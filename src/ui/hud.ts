@@ -939,6 +939,8 @@ export class HUD {
   private focusBefore: FocusMark | null = null;
   /** The control that opened the current drawer, focused again when it closes. */
   private armyPage: 'overview' | 'edit' = 'edit';
+  private cannonInfoPage: 'stats' | 'details' = 'stats';
+  private cannonHammerReview?: string;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number } | null = null;
   private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade'; building: number; scroll: number; focus: FocusMark | null };
@@ -999,6 +1001,30 @@ export class HUD {
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
     const signal = this.listeners.signal;
+    // Allow the two Info pages to be turned by swiping the stat pane or using its buttons.
+    let infoGesture: { pointer: number; x: number; y: number } | undefined;
+    this.modalEl.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0 && (event.target as Element).closest('.ci-content')) {
+        infoGesture = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+    }, { signal });
+    this.modalEl.addEventListener('pointercancel', () => { infoGesture = undefined; }, { signal });
+    this.modalEl.addEventListener('pointerup', event => {
+      const start = infoGesture;
+      infoGesture = undefined;
+      if (!start || start.pointer !== event.pointerId || !(event.target as Element).closest('.ci-content')) return;
+      const dx = event.clientX - start.x;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > 1.5 * Math.abs(event.clientY - start.y)) {
+        this.turnCannonInfo(dx < 0 ? 'details' : 'stats');
+      }
+    }, { signal });
+    this.modalEl.addEventListener('keydown', event => {
+      if (!(event.target as Element).closest('.ci-pages')) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        this.turnCannonInfo(event.key === 'ArrowLeft' ? 'stats' : 'details');
+      }
+    }, { signal });
     this.root.addEventListener('submit', (event) => {
       if (!(event.target instanceof HTMLFormElement) || event.target.id !== 'chief-form') return;
       event.preventDefault();
@@ -1538,6 +1564,7 @@ export class HUD {
     attack.focus({ preventScroll: true });
   }
   private show(panel: Panel) {
+    this.cannonHammerReview = undefined;
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
@@ -2114,6 +2141,21 @@ export class HUD {
         this.render();
         break;
       }
+      case 'cannon-info-hammer':
+      case 'cannon-info-hammer-confirm': {
+        const cannon = m.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
+        if (this.panel !== 'info' || !cannon || arg !== `${cannon.id},${cannon.level}` ||
+            cannon.upgradeEnd || !m.magicItemCount('hammer-of-building') || m.busy >= m.builders) break;
+        if (verb === 'cannon-info-hammer') {
+          this.cannonHammerReview = arg;
+          this.render();
+          this.modalEl.querySelector<HTMLButtonElement>('.ci-item')?.focus({ preventScroll: true });
+        } else if (this.cannonHammerReview === arg) {
+          this.cannonHammerReview = undefined;
+          m.useHammer('hammer-of-building', { building: cannon.id });
+        }
+        break;
+      }
       case 'hammer-building':
         m.useHammer('hammer-of-building', { building: Number(arg) });
         break;
@@ -2591,7 +2633,7 @@ export class HUD {
         }
         this.recipeConfirmation = {
           id: recipe.id,
-          scroll: this.modalEl.querySelector('.modal-body')?.scrollTop ?? 0,
+          scroll: this.modalEl.querySelector('.modal-body, .ci-content')?.scrollTop ?? 0,
         };
         this.show('recipe-confirm');
         break;
@@ -2892,7 +2934,11 @@ export class HUD {
       case 'help':
         this.show('help');
         break;
+      case 'cannon-info-page':
+        if (arg === 'stats' || arg === 'details') this.turnCannonInfo(arg);
+        break;
       case 'info':
+        this.cannonInfoPage = 'stats';
         this.show('info');
         break;
       case 'layouts':
@@ -3609,7 +3655,7 @@ export class HUD {
       return;
     }
     const drawerBody = this.drawerEl.querySelector('.drawer-body');
-    const modalScroll = this.modalEl.querySelector('.modal-body')?.scrollTop ?? 0;
+    const modalScroll = this.modalEl.querySelector('.modal-body, .ci-content')?.scrollTop ?? 0;
     const openMap = this.modalEl.querySelector('.goblin-map-scroll');
     if (openMap) this.mapScroll = openMap.scrollTop;
     const armyDrawer = this.drawerPanel === 'army';
@@ -3711,7 +3757,7 @@ export class HUD {
         !updatingOpenDialog && (this.panel === 'starter' || this.panel === 'campaign-scout')
           ? 0
           : modalScroll;
-      root.querySelector('.modal-body')?.scrollTo(0, scroll);
+      root.querySelector('.modal-body, .ci-content')?.scrollTo(0, scroll);
       if (this.mapScroll !== null) root.querySelector('.goblin-map-scroll')?.scrollTo(0, this.mapScroll);
       rebuilt = true;
     }
@@ -6067,6 +6113,10 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'info') {
+      const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
+      if (selected?.kind === 'cannon') return this.cannonInfo(selected);
+    }
     if (this.panel === 'cannon-upgrade') {
       const m = this.model;
       const b = m.state.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
@@ -6813,6 +6863,63 @@ export class HUD {
       );
     }).join('')}</div>`;
   }
+  private turnCannonInfo(page: 'stats' | 'details') {
+    if (this.cannonInfoPage === page) return;
+    this.cannonInfoPage = page;
+    this.cannonHammerReview = undefined;
+    this.render();
+    this.modalEl.querySelector('.ci-content')?.scrollTo(0, 0);
+    this.modalEl.querySelector<HTMLButtonElement>(`[data-action="cannon-info-page:${page}"]`)?.focus({ preventScroll: true });
+  }
+
+  private cannonInfo(b: Building) {
+    const m = this.model;
+    const max = BUILDINGS.cannon.maxLevel;
+    const current = statRows(b);
+    const stats = new Map(current.map(([, label, value]) => [label, value]));
+    const maxStats = new Map(statRows(b, max).map(([, label, value]) => [label, value]));
+    const capped = b.level >= max;
+    const gated = !capped && b.level >= m.maxLevel('cannon');
+    const unavailable = m.busy >= m.builders;
+    const cost = m.upgradeCost(b);
+    const tile = (label: string, value: string, emblem?: string) => {
+      const fraction = Number(value.replaceAll(',', '')) / Number(maxStats.get(label)?.replaceAll(',', ''));
+      return `<div class="ci-tile${emblem ? ' ci-meter-tile' : ''}">${emblem ? `<img src="/assets/hud-native/info-${emblem}.webp" alt="">` : ''}<dt>${label}:</dt><dd>${html(value)}</dd>${emblem ? `<i class="ci-meter"><i style="width:${pct(fraction * 100)}"></i></i>` : ''}</div>`;
+    };
+    const tiles = tile('Hitpoints', stats.get('Hitpoints')!, 'hp') +
+      tile('Damage per second', stats.get('Damage per second')!, 'damage') +
+      tile('Range', stats.get('Range')!.replace('tiles', 'Tiles')) +
+      tile('Damage type', 'Single Target') + tile('Targets', stats.get('Targets')!.replace(' only', ''));
+    const details = this.cannonInfoPage === 'details';
+    const nextStats = capped ? [] : statRows(b, b.level + 1);
+    const rows = details ? current.map(([, label, value], i) =>
+      `<tr><th scope="row">${label}</th><td>${value}</td>${capped ? '' : `<td>${nextStats[i][2]}</td>`}</tr>`).join('') : '';
+    const pages = (['stats', 'details'] as const).map(page =>
+      `<button data-action="cannon-info-page:${page}" aria-label="${page === 'stats' ? 'Cannon stats' : 'Cannon details'}" aria-pressed="${page === this.cannonInfoPage}"><img src="/assets/hud-native/info-${page === 'stats' ? 'sword' : 'bars'}.webp" alt=""></button>`).join('');
+    const slot = b.geared && b.level >= 7 ? b.level + 14 : b.level - 1;
+    const attackInterval = b.geared ? nativeGearedWeapon('cannon', b.level, b.supercharge ?? 0)?.interval : undefined;
+    const hammer = m.magicItemCount('hammer-of-building');
+    const target = `${b.id},${b.level}`;
+    const confirmingHammer = this.cannonHammerReview === target && hammer > 0 && !unavailable;
+    const actions = capped || gated || b.upgradeEnd || b.constructing
+      ? this.buildingDetailsAction(b, capped, gated, null)
+      : `<button class="ci-item" data-action="cannon-info-hammer${confirmingHammer ? '-confirm' : ''}:${target}" aria-label="${confirmingHammer ? 'Confirm Hammer of Building' : 'Upgrade instantly with the Hammer of Building'}"${!hammer || unavailable ? ' disabled' : ''}><b>${confirmingHammer ? 'Confirm' : 'Upgrade'}</b><span>Hammer of Building</span><img src="/assets/magic-items-native/hammer-of-building.png" alt=""></button>
+         <button class="ci-upgrade" data-action="upgrade:${b.id}" aria-label="Upgrade Cannon for ${n(cost)} gold"${unavailable ? ' disabled title="All builders are busy"' : ''}><b>Upgrade</b><span class="${m.state.gold < cost ? 'short' : ''}">${homeAmount(cost)} <img src="/assets/hud-native/shop-gold.webp" alt=""></span></button>
+         <div class="ci-time">Upgrade time<strong>${time(m.upgradeSeconds(b))}</strong></div>`;
+    return `<div class="modal-backdrop ci-backdrop"><section class="cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="ci-head"><h2 id="modal-title">Cannon <span>Level ${b.level}</span></h2>
+        <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${b.level}"><i style="width:${pct(b.level / max * 100)}"></i></div>
+        <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>
+      <div class="ci-preview" role="img" aria-label="Level ${b.level} Cannon on grass with three Barbarians">
+        <div class="ci-field" style="--attack-period:${attackInterval ?? BUILDINGS.cannon.rate}s"><i class="ci-base"></i>
+        <i class="ci-cannon" data-level="${b.level}" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></i><i class="ci-shot"></i>
+        <i class="ci-health"></i><i class="ci-barb barb-one"></i><i class="ci-barb barb-two"></i><i class="ci-barb barb-three"></i></div></div>
+      <div class="ci-well"><div class="ci-content info-body">${details ?
+        `<p>${html(BUILDINGS.cannon.description)}</p>${b.geared ? '<p>Burst mode</p>' : ''}<table><thead><tr><th>Stat</th><th>Level ${b.level}</th>${capped ? '' : `<th>Level ${b.level + 1}</th>`}</tr></thead><tbody>${rows}</tbody></table>` :
+        `<dl class="ci-tiles">${tiles}</dl>`}</div><div class="ci-pages" role="group" aria-label="Information pages">${pages}</div></div>
+      <footer class="ci-footer info-upgrade">${actions}</footer></section></div>`;
+  }
+
   private info() {
     const m = this.model;
     const b = m.state.buildings.find((v) => v.id === m.selected);

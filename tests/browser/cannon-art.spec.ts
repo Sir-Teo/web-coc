@@ -69,7 +69,7 @@ for (const [width, height] of [
   [390, 844],
   [844, 390],
 ])
-  test(`a paid Cannon upgrade preserves artwork, position and one row of level markers at ${width}px`, async ({
+  test(`a paid Cannon upgrade preserves artwork, position and the level progress bar at ${width}px`, async ({
     page,
     browserName,
   }) => {
@@ -102,7 +102,7 @@ for (const [width, height] of [
       return [im.x, im.y, im.displayWidth, im.displayHeight];
     }, id);
     await page.locator('[data-action="info"]').click();
-    await expect(page.locator('.info-hero img')).toHaveAttribute('src', /icon-2.png$/);
+    await expect(page.locator('.ci-cannon')).toHaveAttribute('data-level', '2');
     await page.locator(`.info-upgrade [data-action="upgrade:${id}"]`).click();
     await page.evaluate((id) => {
       const m = window.__game.model;
@@ -119,25 +119,16 @@ for (const [width, height] of [
     ).toEqual(before);
     await expect.poll(() => page.evaluate(id => window.__game.scene.sprites.get(id)?.texture.key, id)).toBe('cannon-level-3');
     // The Info sheet remains open and updates when the upgrade completes.
-    await expect(page.locator('.info-hero img')).toHaveAttribute('src', /icon-3.png$/);
-    const markers = await page.locator('.info-levels').evaluate((el) => {
-      const bounds = el.getBoundingClientRect();
-      const bars = [...el.children].map((v) => v.getBoundingClientRect());
-      return {
-        count: bars.length,
-        filled: el.querySelectorAll('.on').length,
-        rows: new Set(bars.map((r) => r.top)).size,
-        minWidth: Math.min(...bars.map((r) => r.width)),
-        inside: bars.every((r) => r.left >= bounds.left - 0.01 && r.right <= bounds.right + 0.01),
-        equal: Math.max(...bars.map((r) => r.width)) - Math.min(...bars.map((r) => r.width)),
-      };
-    });
-    expect(markers).toMatchObject({ count: 21, filled: 3, rows: 1, inside: true });
-    expect(markers.minWidth).toBeGreaterThan(5);
-    expect(markers.equal).toBeLessThan(0.1);
+    await expect(page.locator('.ci-cannon')).toHaveAttribute('data-level', '3');
+    const progress = page.getByRole('progressbar', { name: 'Cannon level' });
+    await expect(progress).toHaveAttribute('aria-valuenow', '3');
+    await expect(progress).toHaveAttribute('aria-valuemax', '21');
+    const fill = await progress.locator('i').boundingBox();
+    const track = await progress.boundingBox();
+    expect(Math.abs(fill!.width / track!.width - 3 / 21)).toBeLessThan(.02);
     await expect(page.locator('#toast')).not.toHaveClass(/\bshow\b/);
     await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
-    await page.locator('.info-hero').scrollIntoViewIfNeeded();
+    await page.locator('.ci-cannon').scrollIntoViewIfNeeded();
     await page.screenshot({
       path: `output/playtest/cannon-info-markers-${width}-${browserName}.png`,
       animations: 'disabled',

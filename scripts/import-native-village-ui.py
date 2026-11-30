@@ -5,6 +5,8 @@ import base64
 from copy import copy
 from io import BytesIO
 import json
+import struct
+import runpy
 from pathlib import PurePosixPath
 
 import numpy as np
@@ -58,6 +60,109 @@ def result_star_strip(ui):
         frames.append(f'<svg x="{frame * size}" width="{size}" height="{size}" viewBox="-200 -200 400 400">{"".join(pieces)}</svg>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{14 * size}" height="{size}"><defs>'
             + ''.join(defs) + '</defs>' + ''.join(frames) + '</svg>').encode()
+
+def preview_mesh(graph):
+    """Render the same packed mesh and texture coordinates the game loads."""
+    sampler = runpy.run_path(str(ROOT / 'scripts/import-native-cannon.py'))['poses']
+    compose = runpy.run_path(str(ROOT / 'scripts/native-tesla-gpu-fixtures.py'))['compose']
+    # The web mesh stores normalized UVs. The source sampler uses unsigned 16-bit UVs.
+    for parts in graph['shapes'].values():
+        for _, vertices in parts:
+            for i in range(0, len(vertices), 4):
+                vertices[i + 2] *= 65535
+                vertices[i + 3] *= 65535
+    textures = {int(k): np.asarray(Image.open(ROOT / 'public' / t['path']).convert('RGBA')) / 255
+                for k, t in graph['textures'].items()}
+
+    def image(parts, size):
+        rgba = compose(parts, textures, size)
+        rgba[:, :, :3] /= np.where(rgba[:, :, 3:4] > 0, rgba[:, :, 3:4], 1)
+        return Image.fromarray(np.round(rgba.clip(0, 1) * 255).astype('uint8'))
+    return sampler, image
+
+
+def barbarian_preview_strip():
+    data = json.loads((ROOT / 'public/assets/troops-native/swordsman/graph.json').read_text())
+    graph = data['scenes']['chr_barbarian']
+    poses, image = preview_mesh(graph)
+    root = np.array([[1.4, 0, 54], [0, 1.4, 68], [0, 0, 1]])
+    frames = []
+    for state, count in [('walk', 16), ('attack', 22)]:
+        name = data['levels'][0]['states'][state]['exports'][0]
+        clip = graph['clips'][str(graph['exports'][name])]
+        require(clip['fps'] == 24 and len(clip['timeline']) == count, 'Changed preview troop timing')
+        for phase in range(count):
+            frames.append(image(poses(graph, name, phase, root=root), 110))
+    bounds = [frame.getbbox() for frame in frames]
+    crop = (min(b[0] for b in bounds), min(b[1] for b in bounds),
+            max(b[2] for b in bounds), max(b[3] for b in bounds))
+    w, h = crop[2] - crop[0], crop[3] - crop[1]
+    strip = Image.new('RGBA', (w * len(frames), h))
+    for i, frame in enumerate(frames):
+        strip.paste(frame.crop(crop), (w * i, 0))
+    return strip
+
+
+def cannon_preview_sheet():
+    """Aim each installed Cannon barrel at the demonstration troops."""
+    graph = json.loads((ROOT / 'reference/cannon/runtime.json').read_text())
+    levels = json.loads((ROOT / 'reference/cannon/native.json').read_text())['buildings']['Cannon']
+    poses, image = preview_mesh(graph)
+    cell_w, cell_h = 220, 188
+    sheet = Image.new('RGBA', (cell_w * 7, cell_h * 6))
+    root = np.array([[1, 0, 106], [0, 1, 30], [0, 0, 1]])
+    row = {}
+    for index, changes in enumerate(levels):
+        row.update(changes)
+        modes = [(index, row['ExportName'])]
+        if index >= 6:
+            modes.append((index + 15, row['AlternateExportName']))
+        for slot, name in modes:
+            art = poses(graph, row['ExportNameBase'], root=root)
+            art += poses(graph, name, controls={'turret': 45, 'gearup': False}, root=root)
+            frame = image(art, cell_w)
+            x1, y1, x2, y2 = frame.getbbox()
+            require(0 < x1 < x2 < cell_w and 0 < y1 < y2 < cell_h, 'Clipped Cannon preview')
+            sheet.paste(frame.crop((0, 0, cell_w, cell_h)), (slot % 7 * cell_w, slot // 7 * cell_h))
+    return sheet
+
+
+def export_cannon_info(ui, asset, save):
+    """Export nine-slice faces and the two page glyphs used by info_screen_new."""
+    scene = ui.scene
+    grids = scene.ds.vector(scene.ds.ref(0), 3, 16)
+    rules = ['/* Authored border cuts for info_screen_new. */', '.cannon-info {']
+    for name, clip in [('shell', 8008), ('header', 3841), ('field', 11433), ('well', 11149),
+                       ('stat', 11238), ('price', 7301), ('item', 11422)]:
+        f, t = scene.clips[clip]
+        children = f.values(t, 5, 'H')
+        require(f.field(t, 11) and len(children) == 1 and children[0] in scene.shapes,
+                f'Unexpected Info scaling grid: {name}')
+        draws = list(scene.draw_list(children[0], 0))
+        xy = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
+        x, y = np.floor(xy.min(0))
+        r, b = np.ceil(xy.max(0))
+        l1, t1, r1, b1 = struct.unpack('<4f', scene.ds.span(grids[f.scalar(t, 11)], 16))
+        cuts = [int(t1 - y), int(r - r1), int(b - b1), int(l1 - x)]
+        require(min(cuts) >= 0, f'Invalid Info border cuts: {name}')
+        asset(f'info-{name}', ui.sprite(draws))
+        rules.append(f"  --face-{name}: url('/assets/hud-native/info-{name}.webp') " +
+                     ' '.join(map(str, cuts)) + ' fill;')
+    save('src/ui/cannon-info-faces.css', ('\n'.join(rules + ['}', ''])).encode())
+    for name, export in [('hp', 'info_icon_hp'), ('damage', 'info_icon_damage')]:
+        asset(f'info-{name}', ui.sprite(scene.draw_list(scene.exports[export], 0)))
+    pages = scene.exports['page_icons']
+    for name, label in [('sword', 'info_stats_02'), ('bars', 'info_text')]:
+        frame = scene.clip(pages)['labels'].index(label)
+        art = [p for p in scene.instances(pages, frame) if p['id'] not in scene.textfields]
+        require(len(art) == 1, 'Unexpected Info page glyph')
+        asset(f'info-{name}', ui.sprite(scene.draw_list(art[0]['id'], 0)))
+    asset('info-cannons', cannon_preview_sheet())
+    asset('info-barbarian', barbarian_preview_strip())
+    # The preview field uses unobstructed turf from the pinned Classic Home scenery.
+    asset('info-grass', Image.open(ROOT / 'public/assets/environment/classic-home.webp').crop((828, 622, 1020, 854)))
+
+
 
 def export_wallet(ui, asset, save):
     """Pack the original 200 balance states, from full to empty, into a 10 by 20 sheet."""
@@ -276,6 +381,7 @@ def main():
     asset('build-worker', atlas)
 
     ui = Artwork('sc/ui.sc', PINS)
+    export_cannon_info(ui, asset, save)
     # The source Info and Upgrade clips share their plate. The price, currency
     # and localized label are separate children populated by the live HUD.
     for name, emblem in [('info', 21670), ('upgrade', 21630), ('gearup', 21593)]:

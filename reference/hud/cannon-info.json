@@ -1,0 +1,63 @@
+{
+  "article": "https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses",
+  "source": "https://staticg.sportskeeda.com/editor/2024/08/3f5ed-17242353714357-1920.jpg",
+  "sourceSha256": "eaac28a09ac8888f5d353d60c7d2709f4b1178f311becce3cc7df7c17fc107ca",
+  "sourceSize": [
+    1920,
+    1080
+  ],
+  "comparisonSize": [
+    960,
+    540
+  ],
+  "state": "Published 2024 Home Village Cannon Level 7, Stats page, no available Hammer of Building.",
+  "method": "Reduce the published frame to half size. Read the outside of each painted control, including the shadow. Rectangles are [left, top, width, height] in comparison pixels. Edge uncertainty is about two pixels.",
+  "rectangles": {
+    "dialog": [
+      75,
+      15,
+      791,
+      512
+    ],
+    "preview": [
+      82,
+      86,
+      350,
+      425
+    ],
+    "stats": [
+      438,
+      86,
+      418,
+      345
+    ],
+    "hammer": [
+      439,
+      437,
+      139,
+      70
+    ],
+    "upgrade": [
+      583,
+      437,
+      155,
+      70
+    ],
+    "time": [
+      742,
+      437,
+      114,
+      70
+    ]
+  },
+  "client": "18.400.21",
+  "exports": [
+    "info_screen_new",
+    "info_stat_bar_half",
+    "info_stat_bar_half_02",
+    "page_icons",
+    "info_icon_hp",
+    "info_icon_damage"
+  ],
+  "comparisonLimits": "Device and exact original client build are unspecified. The target build has a different level 8 price and duration. The photograph does not identify the preview playback sequence or the contents of the description page."
+}

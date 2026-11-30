@@ -45,9 +45,11 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
       .locator('.building-context')
       .getByRole('button', { name: 'Info', exact: true })
       .click();
-    const row = page.locator('.info-table tr').filter({ hasText: 'Hitpoints' });
-    await expect(row.locator('td').nth(1)).toHaveText(String(hp));
-    await expect(row.locator('td').nth(2)).toHaveText(new RegExp(String(nextHp)));
+    if (kind === 'cannon') await page.getByRole('button', { name: 'Cannon details' }).click();
+    const statTable = page.locator(kind === 'cannon' ? '.ci-content table' : '.info-table');
+    const row = statTable.locator('tr').filter({ hasText: 'Hitpoints' });
+    await expect(row.locator(':scope > *').nth(1)).toHaveText(String(hp));
+    await expect(row.locator(':scope > *').nth(2)).toHaveText(new RegExp(String(nextHp)));
     const stats =
       kind === 'airdefense'
         ? { dps: '110', nextDps: '140', hit: '110', nextHit: '140', range: '10 tiles', rate: '1s' }
@@ -92,11 +94,9 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
       ['Range', stats.range, stats.range],
       ['Attack speed', stats.rate, stats.rate],
     ]) {
-      const stat = page
-        .locator('.info-table tr')
-        .filter({ has: page.getByRole('cell', { name: label, exact: true }) });
-      await expect(stat.locator('td').nth(1)).toHaveText(current);
-      await expect(stat.locator('td').nth(2)).toContainText(next);
+      const stat = statTable.locator('tr').filter({ has: page.getByRole(kind === 'cannon' ? 'rowheader' : 'cell', { name: label, exact: true }) });
+      await expect(stat.locator(':scope > *').nth(1)).toHaveText(current);
+      await expect(stat.locator(':scope > *').nth(2)).toContainText(next);
     }
     if (kind === 'mortar')
       await expect(
@@ -106,8 +106,13 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
       await expect(
         page.locator('.info-table tr').filter({ hasText: 'Splash radius' }),
       ).toContainText('1 tile');
-    await expect(page.locator('.info-cost')).toContainText(cost.toLocaleString('en-US'));
-    await expect(page.locator('.info-cost')).toContainText(label);
+    if (kind === 'cannon') {
+      await expect(page.locator('.ci-upgrade')).toHaveAccessibleName(`Upgrade Cannon for ${cost.toLocaleString('en-US')} gold`);
+      await expect(page.locator('.ci-time')).toContainText(label);
+    } else {
+      await expect(page.locator('.info-cost')).toContainText(cost.toLocaleString('en-US'));
+      await expect(page.locator('.info-cost')).toContainText(label);
+    }
     await page.screenshot({
       path: `output/playtest/${kind}-progression-${test.info().project.name || 'chromium'}.png`,
       animations: 'disabled',
@@ -149,7 +154,7 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
         return [b.level, b.hp, b.maxHp, m.busy];
       }, id),
     ).toEqual([3, nextHp, nextHp, 0]);
-    await expect(page.locator('.context-info > span')).toContainText('Level 3');
+    await expect(page.locator(kind === 'cannon' ? '.cannon-title' : '.context-info > span')).toContainText('Level 3');
   });
 }
 
@@ -251,7 +256,7 @@ test('TH1 shop permits the first Cannon and Town Hall 2 unlocks its upgrade and 
     .locator('.building-context')
     .getByRole('button', { name: 'Info', exact: true })
     .click();
-  await expect(page.locator('.info-body')).toContainText('Town Hall 2');
+  await expect(page.locator('.ci-footer')).toContainText('Town Hall 2');
   await expect(page.locator('.info-cost')).toHaveCount(0);
   await page.screenshot({
     path: `output/playtest/th1-cannon-gate-${test.info().project.name || 'chromium'}.png`,
@@ -268,7 +273,7 @@ test('TH1 shop permits the first Cannon and Town Hall 2 unlocks its upgrade and 
     .locator('.building-context')
     .getByRole('button', { name: 'Info', exact: true })
     .click();
-  await expect(page.locator('.info-cost')).toContainText('30s');
+  await expect(page.locator('.ci-time')).toContainText('30s');
   await page.locator(`.info-upgrade [data-action="upgrade:${id}"]`).click();
   const end = await page.evaluate((id) => {
     const m = window.__game.model,

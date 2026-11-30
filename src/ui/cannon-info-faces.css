@@ -1,0 +1,10 @@
+/* Authored border cuts for info_screen_new. */
+.cannon-info {
+  --face-shell: url('/assets/hud-native/info-shell.webp') 23 24 33 25 fill;
+  --face-header: url('/assets/hud-native/info-header.webp') 7 7 7 7 fill;
+  --face-field: url('/assets/hud-native/info-field.webp') 23 22 27 20 fill;
+  --face-well: url('/assets/hud-native/info-well.webp') 18 18 22 18 fill;
+  --face-stat: url('/assets/hud-native/info-stat.webp') 21 17 21 17 fill;
+  --face-price: url('/assets/hud-native/info-price.webp') 46 18 28 20 fill;
+  --face-item: url('/assets/hud-native/info-item.webp') 42 15 23 16 fill;
+}
