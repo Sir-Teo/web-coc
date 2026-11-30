@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import type { Battle, Building } from './model';
 import {
   towerArcherAttackTiming,
@@ -10,7 +11,7 @@ import { battleDefenseTarget } from './battle-index';
 /** Original clips face right. These projected angle sectors are a local interpretation. */
 export function towerArcherFacing(dx: number, dy: number): TowerArcherFacing {
   const x = dx - dy,
-    y = (dx + dy) / 2;
+    y = (dx + dy) * TILE_ASPECT;
   return { direction: y < -Math.abs(x) / 2 ? 1 : y > Math.abs(x) / 2 ? 3 : 2, flip: x < 0 };
 }
 

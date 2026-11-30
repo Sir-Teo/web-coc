@@ -36,7 +36,7 @@ export class CastlePresentation {
         this.castles.set(building.id, (view = new NativeSceneView(this.scene, 'clancastle')));
       const point = iso(building.x + 1.5, building.y + 1.5);
       const state =
-        building.hp <= 0
+        building.locked || building.hp <= 0
           ? 'ruin'
           : building.constructing
             ? 'constructing'

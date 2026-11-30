@@ -43,7 +43,7 @@ Combat version 10 marks the Cannon health/damage correction. Incompatible record
 
 ## Follow-ups and scope
 
-The follow-up [Wall audit](WALL-PROGRESSION.md) corrects low-level health and makes placement free. Cannon TH1 limits permit two pieces. The September 13 pinned-source integration supersedes the earlier level-two exception: Cannon level two requires TH2, while already paid saved upgrades still finish at their original deadlines. See [the original source and compatibility checks](../reference/cannon/README.md).
+The follow-up [Wall audit](WALL-PROGRESSION.md) corrects low-level health and makes placement free. TH1 allows one Cannon. A second slot opens at TH2. The September 13 pinned-source integration supersedes the earlier level-two exception: Cannon level two requires TH2, while already paid saved upgrades still finish at their original deadlines. See [the original source and compatibility checks](../reference/cannon/README.md).
 
 Town Hall, resource, army facility and troop tables, original footprints, level-specific
 art and the asset catalog were added in the later pinned-client integration linked above.

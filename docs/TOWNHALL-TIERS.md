@@ -110,7 +110,7 @@ The campaign keeps one thing the home village does not. A campaign-only identity
 
 ## Where this game still differs
 
-- **Counts before Town Hall 9.** A starter village opens with two Cannons rather than one, and Gold Mines, Elixir Collectors and both storages arrive a tier or two earlier. `LOCAL_COUNTS` in `src/game/tiers.ts` holds the five affected columns; all of them have converged on the original by Town Hall 9.
+- **Counts before Town Hall 9.** A fresh village can buy one Cannon at Town Hall 1. Previously built pieces remain in the village. Gold Mines, Elixir Collectors and both storages still arrive a tier or two early. Their four local count tables converge with the original by Town Hall 9.
 - **Research.** The current native roster uses its source level ladders and Laboratory, Barracks and factory gates. The five-level research limit belonged to the initial tier rollout; current troop and spell coverage is listed in [the content inventory](CONTENT-INVENTORY.md).
 
 ## Compatibility

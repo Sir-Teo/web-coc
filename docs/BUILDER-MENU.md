@@ -23,7 +23,9 @@ The client's tables do not say which upgrades its menu suggests; these rules are
 - Rows include every building that could start an upgrade once resources or a builder are free: ones at their Town Hall's ceiling, at their last level, or held by a Town Hall merge are left out.
 - Walls upgrade at once, without a builder, and are not listed. New traps, Builder's Huts, the Crafting Station and the Helper Hut are built without a builder and are not offered as new buildings (trap upgrades, which take one, are listed); nor are kinds made by merging (their upgrades are).
 
-Every row is at least 44 pixels tall at phone width. Before this menu the counter opened the Shop, or the achievements while a builder was busy.
+The Classic menu uses the portrait and plate from `ui_top.worker` and the nine-slice artwork from `infobubble_builder`. It opens under the counter and leaves the village visible. Tap the counter again, tap outside or press Escape to dismiss it. The first guided opening plays the adviser line while suggestions are available. Portrait phone rows have at least 44 pixels of touch height. [Source artwork](../scripts/import-native-village-ui.py) · [Opening and screen checks](CORE-SCREEN-CHECKLIST.md#goblin-forest-to-town-hall-2)
+
+ Before this menu the counter opened the Shop, or the achievements while a builder was busy.
 
 ## Tests
 

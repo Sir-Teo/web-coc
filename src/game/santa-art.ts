@@ -1,3 +1,4 @@
+import { TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import native from '../../reference/santa-trap/runtime.json' with { type: 'json' };
 import type { TrapState } from './traps';
 import { SANTA_TRAP, SANTA_SPELL, santaRandom } from './santa-trap';
@@ -42,7 +43,7 @@ const affine = (x: number, y: number, scale = 1, angle = 0) => {
     s = Math.sin(angle) * SCALE * scale;
   return [c, -s, x, s, c, y];
 };
-const offset = (x: number, y: number) => [(x - y) * 32, (x + y) * 16];
+const offset = (x: number, y: number) => [(x - y) * TILE_HALF_WIDTH, (x + y) * TILE_HALF_HEIGHT];
 export function santaFlightFrame(age: number) {
   return Math.min(native.flight.length - 1, Math.max(0, Math.floor(age * native.flightFps + 1e-9)));
 }

@@ -1,0 +1,43 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "logic/village_backgrounds.csv": "e6d092afe06d07fb0e74cd71c178550a2e41c0dde084095ac445f2023d84528c",
+    "csv/client_globals.csv": "2844ea910bc4c464fc38b8be35eee81cacdf186648976cdeb311e58a52bd717d",
+    "sc/background_gamearea.sc": "33b0f40359a7309c451ed62eb55db5c0cf353d28e11012c0d16143ba5e3138a8",
+    "sc/background_player.sc": "36cbdffa29a6bfdf1799c428b79473a7982568cb4541c734262b2c5300de00e4"
+  },
+  "scenery": "HomeDefault",
+  "base": "Player_village_bg",
+  "foreground": "Player_Background",
+  "frame": 0,
+  "crop": [
+    -1888,
+    -1152,
+    1808,
+    1392
+  ],
+  "fieldCenter": [
+    -0.6,
+    29.45
+  ],
+  "sourceTile": [
+    56,
+    42
+  ],
+  "cameraSourceValues": {
+    "INITIAL_ZOOM_PHONE": 100,
+    "INITIAL_ZOOM_PHONE_WIDESCREEN": 100,
+    "INITIAL_ZOOM_TABLET": 90,
+    "CAMERA_EXTRA_BOUNDS_HOME": 500,
+    "CAMERA_EXTRA_BOUNDS_TOP_HOME": 100,
+    "CAMERA_EXTRA_BOUNDS_BOTTOM_HOME": 300
+  },
+  "image": {
+    "path": "/assets/environment/classic-home.webp",
+    "size": [
+      2048,
+      1410
+    ],
+    "sha256": "5da6fca649f6e250feb86753293c4b2d77ea7f23c8fc1c9b3dc0de48901b0e2b"
+  }
+}

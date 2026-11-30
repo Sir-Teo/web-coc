@@ -32,7 +32,7 @@ async function arena(page: Page) {
     const king = m.battle.units.find((u) => u.hero);
     king.x = 15;
     king.y = 15;
-    scene.cameras.main.centerOn(896, 112 + 30 * 16 - 60);
+    scene.cameras.main.centerOn(896, 112 + 30 * 24 - 60);
     scene.drawOverlay();
   });
 }

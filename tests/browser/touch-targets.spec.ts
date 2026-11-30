@@ -35,7 +35,7 @@ type Point = { x: number; y: number };
 /** The center and points just outside the drawn box on each side (off-screen sides omitted). */
 async function probes(page: Page, selector: string, reach: { x: number; y: number }) {
   const box = (await page.locator(selector).first().boundingBox())!;
-  const { width } = page.viewportSize()!;
+  const { width, height } = page.viewportSize()!;
   const cx = box.x + box.width / 2,
     cy = box.y + box.height / 2;
   const sides: Record<string, Point> = {
@@ -46,7 +46,7 @@ async function probes(page: Page, selector: string, reach: { x: number; y: numbe
     down: { x: cx, y: box.y + box.height + reach.y },
   };
   return Object.fromEntries(
-    Object.entries(sides).filter(([, p]) => p.x >= 0 && p.x < width && p.y >= 0),
+    Object.entries(sides).filter(([, p]) => p.x >= 0 && p.x < width && p.y >= 0 && p.y < height),
   );
 }
 
@@ -182,11 +182,12 @@ for (const [label, width, height] of [
       ['.status-chips [data-action="help"]', 'help'],
       ['.trophy-pill', 'achievements'],
     ]) {
-      const { center, up, down } = await probes(page, selector, { x: 0, y: 8 });
-      expect(await hits(page, { center, up, down }), selector).toEqual({
-        center: action,
-        up: action,
-        down: action,
+      const probesOnScreen = await probes(page, selector, { x: 0, y: 8 });
+      const { center, down, up } = probesOnScreen;
+      // A landscape chip can be closer than 8 px to the top of the display.
+      const top = up ?? { x: center.x, y: 0 };
+      expect(await hits(page, { center, top, down }), selector).toEqual({
+        center: action, top: action, down: action,
       });
     }
   });
@@ -202,11 +203,12 @@ test('the pending update leaves compact village Army controls tappable', async (
     prompt.textContent = 'Update ready · Reload';
     document.body.append(prompt);
   });
+  await page.locator('[data-action="home-roster"]').click();
   const army = page.locator('.bottom-center .army-tray');
   const archer = army.getByRole('button', { name: /^Archer,/ });
   const point = (await archer.boundingBox())!;
   await page.touchscreen.tap(point.x + point.width / 2, point.y + point.height / 2);
-  await expect(page.locator('.drawer-head h2')).toHaveText('Army');
+  await expect(page.locator('.drawer-head h2')).toHaveText('Edit Army');
   await page.locator('[data-action="close-drawer"]').tap();
 
   const update = page.locator('#update-ready');

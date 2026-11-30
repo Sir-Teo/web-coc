@@ -21,7 +21,7 @@ Sources: [Cannon](https://clashofclans.fandom.com/wiki/Cannon) and [Archer Tower
 | 9 | 250,000 | 3h 30m | 880 | 400,000 | 5h | 750 |
 | 10 | 330,000 | 4h | 960 | 460,000 | 6h | 810 |
 
-Cannon counts at TH1–9 are **2, 2, 2, 2, 3, 3, 5, 5, 5**, reaching seven by TH11. Archer Tower counts are **0, 1, 1, 2, 3, 3, 4, 5, 6**, reaching nine by TH17. Both end at level 10 at TH8, level 11 at TH9 and level 21 at TH15. TH1 permits two level-one Cannons; levels two and three require TH2. Previously paid upgrades retain their saved deadlines. Both shop placement and paid upgrades enforce these limits. A new TH2 village starts with two Cannons and one Archer Tower.
+Cannon counts at TH1–9 are **1, 2, 2, 2, 3, 3, 5, 5, 5**, reaching seven by TH11. Archer Tower counts are **0, 1, 1, 2, 3, 3, 4, 5, 6**, reaching nine by TH17. Both end at level 10 at TH8, level 11 at TH9 and level 21 at TH15. TH1 permits one level-one Cannon. TH2 unlocks a second piece and Cannon levels two and three. Previously paid upgrades retain their saved deadlines. Both shop placement and paid upgrades enforce these limits. The Town Hall 2 quick start includes two Cannons and one Archer Tower.
 
 ## Shared behavior and compatibility
 

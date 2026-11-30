@@ -104,7 +104,7 @@ test('a Shovel makes an obstacle movable, and a tap moves it', async ({ page }) 
     let spot: { x: number; y: number } | undefined;
     for (let y = 30; y < 40 && !spot; y++)
       for (let x = 14; x < 24 && !spot; x++) if (m.canPlaceObstacle(id, x, y)) spot = { x, y };
-    scene.cameras.main.centerOn(896 + (spot!.x - spot!.y) * 32, 112 + (spot!.x + spot!.y) * 16);
+    scene.cameras.main.centerOn(896 + (spot!.x - spot!.y) * 32, 112 + (spot!.x + spot!.y) * 24);
     scene.clampCamera();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return { spot: spot!, screen: scene.screenFor(spot!.x + 0.5, spot!.y + 0.5) };

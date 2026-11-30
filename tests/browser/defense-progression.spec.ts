@@ -165,9 +165,9 @@ test('new villages respect defense counts and the shop unlocks the next pieces a
   await expect(page.locator('[data-action="build:cannon"]')).toBeDisabled();
   await expect(page.locator('[data-action="build:archertower"]')).toBeDisabled();
   await expect(page.locator('[data-action="build:airdefense"]')).toBeDisabled();
-  await expect(tile('airdefense')).toContainText('Town Hall 4');
+  await expect(tile('airdefense')).toContainText('Level 4 Town Hall');
   await expect(page.locator('[data-action="build:wizardtower"]')).toBeDisabled();
-  await expect(tile('wizardtower')).toContainText('Town Hall 5');
+  await expect(tile('wizardtower')).toContainText('Level 5 Town Hall');
   await page.evaluate(() => {
     const m = window.__game.model;
     m.townhall!.level = 4;
@@ -175,10 +175,10 @@ test('new villages respect defense counts and the shop unlocks the next pieces a
   });
   await expect(page.locator('[data-action="build:cannon"]')).toBeDisabled();
   await expect(tile('archertower')).toContainText('1/2');
-  await expect(page.locator('[data-action="build:archertower"]')).toContainText('1,000');
+  await expect(page.locator('[data-action="build:archertower"]')).toContainText('1 000');
   await expect(tile('airdefense')).toContainText('0/1');
   await expect(page.locator('[data-action="build:airdefense"]')).toBeEnabled();
-  await expect(page.locator('[data-action="build:airdefense"]')).toContainText('22,000');
+  await expect(page.locator('[data-action="build:airdefense"]')).toContainText('22 000');
   await page.evaluate(() => {
     const m = window.__game.model;
     m.townhall!.level = 5;
@@ -189,7 +189,7 @@ test('new villages respect defense counts and the shop unlocks the next pieces a
   await expect(page.locator('[data-action="build:cannon"]')).toContainText('250');
   await expect(tile('wizardtower')).toContainText('0/1');
   await expect(page.locator('[data-action="build:wizardtower"]')).toBeEnabled();
-  await expect(page.locator('[data-action="build:wizardtower"]')).toContainText('100,000');
+  await expect(page.locator('[data-action="build:wizardtower"]')).toContainText('100 000');
 });
 
 test('older combat recordings retain the result and explain why playback is unavailable', async ({
@@ -214,15 +214,14 @@ test('older combat recordings retain the result and explain why playback is unav
   await expect(page.locator('.raid-score')).toContainText('0%');
 });
 
-test('TH1 shop permits a second Cannon, gates its level 2 at Town Hall 2, then upgrades it there', async ({
+test('TH1 shop permits the first Cannon and Town Hall 2 unlocks its upgrade and a second piece', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     m.townhall.level = 1;
-    const first = m.state.buildings.find((b) => b.kind === 'cannon');
-    m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'cannon' || b.id === first.id);
+    m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'cannon');
     m.state.obstacles = [];
     m.state.gold = 250;
     m.changed();
@@ -288,6 +287,6 @@ test('TH1 shop permits a second Cannon, gates its level 2 at Town Hall 2, then u
   ).toBe(end);
   await page.locator('.shop-btn').click();
   await page.locator('[data-action="tab:Defenses"]').click();
-  await expect(buy).toBeDisabled();
-  await expect(buy).toHaveText('At limit');
+  await expect(buy).toBeEnabled();
+  await expect(page.locator('[data-kind="cannon"] .shop-count')).toHaveText('1/2');
 });

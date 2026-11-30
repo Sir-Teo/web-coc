@@ -13,6 +13,7 @@ for (const [width, height] of [
     }, info) => {
       await page.goto('/');
       await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
+      await page.locator('[data-action="skip-tutorial"]').tap();
       const save = () =>
         page.evaluate(() => {
           const { lastTick, saveRevision, buildings, ...state } = JSON.parse(

@@ -158,7 +158,7 @@ try {
     const drop = await page.evaluate(() => {
       const { model, scene } = window.qa;
       const hall = model.battle.buildings.find((b) => b.kind === 'townhall');
-      scene.cameras.main.centerOn(896 + (hall.x - hall.y) * 32, 112 + (hall.x + hall.y + 3) * 16);
+      scene.cameras.main.centerOn(896 + (hall.x - hall.y) * 32, 112 + (hall.x + hall.y + 3) * 24);
       scene.cameras.main.preRender();
       const point = scene.screenFor(32, 26);
       if (document.elementFromPoint(point.x, point.y) !== scene.game.canvas)

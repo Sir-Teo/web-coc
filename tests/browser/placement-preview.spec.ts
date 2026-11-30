@@ -24,7 +24,7 @@ const alignment = (page: Page) =>
     // of the same snapped tile footprint that will receive the next click/drop.
     const x = Math.floor(grid.x) + 1.5,
       y = Math.floor(grid.y) + 1.5;
-    return Math.hypot(scene.ghost.x - (896 + (x - y) * 32), scene.ghost.y - (112 + (x + y) * 16));
+    return Math.hypot(scene.ghost.x - (896 + (x - y) * 32), scene.ghost.y - (112 + (x + y) * 24));
   });
 
 test('a stationary placement cursor stays aligned while keyboard panning, zooming and resizing', async ({

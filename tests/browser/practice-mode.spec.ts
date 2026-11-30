@@ -17,7 +17,7 @@ async function boot(page: Page, townhall: number) {
     m.changed();
   }, townhall);
   await page.locator('[data-action="campaign"]').first().tap();
-  await expect(page.locator('#modal-title')).toHaveText('The Goblin Valley');
+  await expect(page.locator('#modal-title')).toHaveText('Single Player');
 }
 
 test('a Practice level attacks with its own army and leaves the camps alone', async ({
@@ -25,6 +25,7 @@ test('a Practice level attacks with its own army and leaves the camps alone', as
   browserName,
 }) => {
   await boot(page, 4);
+  await page.getByRole('button', { name: 'Practice', exact: true }).tap();
   const card = page.locator(`#campaign-stage-${GIANT_SMASH}`);
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('.campaign-info > span')).toHaveText('PRACTICE');
@@ -846,7 +847,7 @@ for (const lesson of [
       const { scene } = window.__game;
       scene.cameras.main.centerOn(
         896 + (target.x - target.y) * 32,
-        112 + (target.x + target.y) * 16,
+        112 + (target.x + target.y) * 24,
       );
       scene.clampCamera();
       scene.keepGuideSpotClear(target);

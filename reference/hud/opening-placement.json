@@ -1,0 +1,15 @@
+{
+  "source": "https://img7.gram.pl/20150529224835.jpg",
+  "article": "https://www.gram.pl/artykul/2015/05/29/clash-of-clans-poradnik-dla-poczatkujacych-graczy.shtml",
+  "sha256": "aaa8778b4390f220260eed5f517ac2638b5c19dedc9153a8e0174dedb9354c12",
+  "size": [960, 720],
+  "state": "First Cannon purchase, chosen position on clear ground, before confirmation",
+  "scope": "Historical 2015 English gameplay screenshot. Exact device and game build unspecified. Coordinates are approximate painted edges in the published frame.",
+  "footprintCenter": [456, 382],
+  "footprintWidth": 140,
+  "cancelCenter": [417, 284],
+  "confirmCenter": [496, 284],
+  "balloonXYWH": [217, 406, 320, 113],
+  "suggestedTile": [26, 27],
+  "tileProvenance": "Reconstructed from the relative positions of the Cannon, Town Hall and Army Camp on the pinned starting board."
+}

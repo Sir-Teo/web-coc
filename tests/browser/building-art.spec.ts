@@ -105,7 +105,7 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
               scene.scale.gameSize.width,
           y:
             rect.top +
-            ((c.height / 2 + (112 + (x + y) * 16 - c.midPoint.y) * c.zoomY) * rect.height) /
+            ((c.height / 2 + (112 + (x + y) * 24 - c.midPoint.y) * c.zoomY) * rect.height) /
               scene.scale.gameSize.height,
         };
       },

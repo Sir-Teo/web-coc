@@ -273,9 +273,9 @@ sequence, star badge art, and action arrangement remain unverified.
 The early save contains 16 non-wall buildings, including two mines, two
 collectors, and four storages at levels one and two. Their world bodies already
 use retained scene packs. The default placement and forest-and-stream
-terrain come from Web CoC. The retained references establish building
-exports, but do not establish the original starting layout, camera, tile
-composition, or selection animation.
+terrain come from Web CoC. The subsequent [starting-village import](../reference/hud/starting-home.json)
+establishes the original building and obstacle placements. Camera framing,
+terrain composition and the selection animation still need a matched native capture.
 
 The selected building, Details, and Shop now use the pinned body-and-base
 portraits for Gold Mines, Elixir Collectors, Gold Storage, and Elixir Storage
@@ -618,3 +618,18 @@ layout, `hud-layout.spec.ts` 8/8, `practice-mode.spec.ts` 28/28,
 remain external follow-up outside this x86_64 Linux workspace.
 
 
+
+## Source-backed changes to the first session and campaign map
+
+The [Home Village gameplay and main UI fidelity plan](CORE-GAMEPLAY-FIDELITY-PLAN.md)
+sets the implementation order and the comparison criteria for the playable Home-to-raid loop.
+
+The [village UI source notes](../reference/hud/README.md#opening-village-controls-campaign-map-and-results)
+supersede the earlier finding that the opening dialogue and campaign map artwork were
+unavailable. The first three lines, speaker assignments, voice cues and two music tracks
+come from the pinned mission and English language tables. New villages now use the original five buildings and 51 obstacles.
+The player places a Cannon before a six-Goblin defense, receives three Wizards and
+takes them into Payback. The [opening mission records](../reference/hud/opening-missions.json)
+extend through the builder menu. The remaining original missions after Payback,
+native Tutorial Goblin behavior and same-device comparison of UI, camera and timing
+remain open. [Core gameplay plan](CORE-GAMEPLAY-FIDELITY-PLAN.md)

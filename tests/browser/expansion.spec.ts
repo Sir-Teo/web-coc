@@ -1,3 +1,4 @@
+import { playOpeningDialogue } from './opening-dialogue';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -6,7 +7,7 @@ async function showTile(page: Page, x: number, y: number) {
   await page.evaluate(
     async ([x, y]) => {
       const scene = window.__game.scene;
-      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
       scene.clampCamera();
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     },
@@ -198,6 +199,7 @@ test('a double tap commits a squad of five', async ({ page }) => {
 });
 
 test('the town hall gate holds buildings back until it is upgraded', async ({ page }) => {
+  await page.locator('[data-action="skip-tutorial"]').click();
   await page.locator('[data-action="shop"]').last().click();
   await page.locator('[data-action="tab:Defenses"]').click();
   await expect(page.locator('[data-action="build:mortar"]')).toBeDisabled();
@@ -214,6 +216,7 @@ test('the town hall gate holds buildings back until it is upgraded', async ({ pa
 test('first-run coaching walks the loop, rings its target, and can be skipped', async ({
   page,
 }) => {
+  await playOpeningDialogue(page);
   const banner = page.locator('.coach-banner');
   await expect(banner).toContainText('Goblins are raiding!');
   await expect(page.locator('.coach-watch.coach-target')).toBeVisible();

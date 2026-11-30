@@ -518,42 +518,6 @@
   }
 }
 
-/* Short landscape screens (844×390): the Shop's sheet leaves a tile 83 pixels, too few for art
-   above a name, a count and a price, so the price button was scrolled out of sight. There the
-   art sits beside the text, as army tiles already do, and every price shows. */
-@media (max-height: 550px) {
-  .shop-tile:not(.army-tile) {
-    display: grid;
-    flex-basis: 180px;
-    grid-template-columns: 56px minmax(0, 1fr);
-    grid-auto-rows: min-content;
-    align-content: center;
-    align-items: center;
-    gap: 2px 6px;
-    padding: 5px 6px;
-  }
-  .shop-tile:not(.army-tile) > * {
-    grid-column: 2;
-    min-width: 0;
-  }
-  .shop-tile:not(.army-tile) > .shop-count {
-    justify-content: center;
-  }
-  .shop-tile:not(.army-tile) > .shop-tile-art {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    height: 56px;
-  }
-  .shop-tile:not(.army-tile) .shop-tile-art img {
-    max-width: 56px;
-    max-height: 56px;
-  }
-  .shop-tile:not(.army-tile) > .shop-buy {
-    min-height: 30px;
-    margin: 0;
-  }
-}
-
 /* As in the original's training screen, a troop's or spell's portrait adds one when tapped and
    keeps adding while held (the Add button stays for keyboards and screen readers). A long
    press must not open the browser's image menu or select text. */

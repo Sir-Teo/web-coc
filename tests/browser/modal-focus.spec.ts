@@ -50,6 +50,7 @@ test('keyboard activation and focus trapping return to the launching control', a
 
 test('an empty campaign filter keeps both pickers in the dialog tab order', async ({ page }) => {
   await page.locator('.attack-btn').click();
+  await page.locator('[data-action="campaign-view:list"]').click();
   await page.locator('#campaign-filter').selectOption('done');
   await expect(page.locator('.campaign-card')).toHaveCount(0);
   const section = page.locator('#campaign-section');
@@ -93,7 +94,7 @@ test('campaign pickers stay mounted while filtering and jumping to a section', a
     m.state.nativeCampaign.stars[0] = 3;
     m.changed();
   });
-  await expect(page.locator('#campaign-stage-0 .campaign-stars')).toHaveText('★★★');
+  await expect(page.locator('#campaign-stage-0 .campaign-stars')).toHaveAccessibleName(/3 of 3 stars/i);
   await expect(page.locator('.campaign-nav [data-retained-picker="yes"]')).toHaveCount(2);
 });
 

@@ -1,3 +1,4 @@
+import { EFFECT_GROUND_X, EFFECT_GROUND_Y } from './tile-projection';
 import raw from '../../reference/tesla/effects.json' with { type: 'json' };
 import { nativeScenePoses, type NativeMatrix, type NativeScenePose } from './native-mesh';
 import { teslaGraph } from './tesla-poses';
@@ -213,8 +214,8 @@ function effectPoses(
           const s = TESLA_ART.scale * scale;
           root = [s, 0, 0, 0, s, 0];
           point = {
-            x: ground.x + (n(row, 'StartX') - n(row, 'StartY')) * 0.32,
-            y: ground.y + (n(row, 'StartX') + n(row, 'StartY')) * 0.16 - n(row, 'StartZ') * 0.8,
+            x: ground.x + (n(row, 'StartX') - n(row, 'StartY')) * EFFECT_GROUND_X,
+            y: ground.y + (n(row, 'StartX') + n(row, 'StartY')) * EFFECT_GROUND_Y - n(row, 'StartZ') * 0.8,
           };
         } else {
           // Local isometric projection: horizontal source units are 1/100 tile;
@@ -249,8 +250,8 @@ function effectPoses(
             c = Math.cos(rotation) * s,
             sn = Math.sin(rotation) * s;
           root = [c, -sn, 0, sn, c, 0];
-          point = { x: impact.x + (x - y) * 0.32, y: impact.y + (x + y) * 0.16 - z * 0.8 };
-          if (role === 'grass') depth = impact.y + (x + y) * 0.16;
+          point = { x: impact.x + (x - y) * EFFECT_GROUND_X, y: impact.y + (x + y) * EFFECT_GROUND_Y - z * 0.8 };
+          if (role === 'grass') depth = impact.y + (x + y) * EFFECT_GROUND_Y;
         }
         const poses = particlePoses(exportName, t, life, row, variant, root);
         if (poses.length)

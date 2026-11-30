@@ -1,6 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-test('every buildable tile center sits on grass in the shipping terrain', async ({ page }) => {
+async function enterAwayField(page: Page) {
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    model.startBattle(0);
+    scene.sync();
+  });
+  await page.waitForFunction(() =>
+    window.__game.scene.children.list.some(
+      (child) => child.depth === -1000 && child.texture?.key === 'battle-terrain',
+    ),
+  );
+}
+
+test('Classic terrain registers alternating grass under every buildable tile', async ({ page }) => {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const result = await page.evaluate(() => {
@@ -14,10 +28,15 @@ test('every buildable tile center sits on grass in the shipping terrain', async 
     ctx.drawImage(source, 0, 0);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const failures = [];
+    const checks = s.children.list.find(
+      (child) => child.type === 'Container' && child.depth === -900,
+    );
+    const flags = s.children.list.filter((child) => child.texture?.key === 'flag' && child.visible);
+    const green = [0, 0];
     for (let y = 2; y < 46; y++)
       for (let x = 2; x < 46; x++) {
         const wx = 896 + (x - y) * 32;
-        const wy = 112 + (x + y + 1) * 16;
+        const wy = 112 + (x + y + 1) * 24;
         const px = Math.floor(
           ((wx - terrain.x + terrain.displayWidth / 2) / terrain.displayWidth) * canvas.width,
         );
@@ -26,22 +45,116 @@ test('every buildable tile center sits on grass in the shipping terrain', async 
         );
         const offset = (py * canvas.width + px) * 4;
         const [r, g, b] = pixels.slice(offset, offset + 3);
+        green[(x + y) % 2] += g;
         // This palette check detects the stream, dark forest and dirt that crossed
         // the old field. Visual review still checks the full clearing and its edges.
         if (!(g > r * 1.03 && g > b * 1.4)) failures.push({ x, y, r, g, b });
       }
-    return { failures, width: source.width, height: source.height };
+    return {
+      failures,
+      scaleX: terrain.displayWidth / 3696,
+      scaleY: terrain.displayHeight / 2544,
+      texture: new URL(source.src).pathname,
+      checks: checks?.visible,
+      flags: flags.length,
+      greenDifference: (green[0] - green[1]) / 968,
+    };
   });
   expect(result.failures).toEqual([]);
-  expect(result.width).toBeGreaterThanOrEqual(1600);
-  expect(result.height).toBeGreaterThanOrEqual(900);
+  expect(result.texture).toBe('/assets/environment/classic-home.webp');
+  expect(result.checks).toBe(false);
+  expect(result.flags).toBe(0);
+  expect(result.scaleY).toBeCloseTo(result.scaleX, 10);
+  expect(result.greenDifference).toBeGreaterThan(7);
 });
 
-test('turf checks follow tile centers, stop at the buildable boundary and survive graphics restoration', async ({
+test('Home and battle picking follow the same 4:3 diamond at all camera zooms', async ({
   page,
 }) => {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').click();
+  const samples = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const results = [];
+    for (const mode of ['home', 'practice', 'away']) {
+      if (model.battle) model.returnHome();
+      if (mode !== 'home') model.startBattle(0, mode === 'practice');
+      scene.sync();
+      if (mode !== 'home' && !model.battle) throw Error('Missing battle for projection comparison');
+      for (const zoom of [scene.minZoom, scene.baseZoom, scene.baseZoom * 2]) {
+        scene.setZoom(zoom);
+        scene.cameras.main.centerOn(896, 1264);
+        scene.clampCamera();
+        const x = 23.375,
+          y = 24.625;
+        const first = scene.screenFor(x + 1, y),
+          second = scene.screenFor(x, y + 1);
+        const top = scene.screenFor(x, y),
+          bottom = scene.screenFor(x + 1, y + 1);
+        const picked = scene.gridAtPointer(scene.canvasPoint(top.x, top.y));
+        results.push({
+          mode,
+          ratio: (bottom.y - top.y) / (first.x - second.x),
+          error: Math.hypot(picked.x - x, picked.y - y),
+        });
+      }
+    }
+    return results;
+  });
+  expect(samples).toHaveLength(9);
+  for (const sample of samples) {
+    expect(sample.ratio, sample.mode).toBeCloseTo(42 / 56, 5);
+    expect(sample.error, sample.mode).toBeLessThan(0.0001);
+  }
+});
+
+test('a late away background cannot replace Home after returning from a battle', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  let requests = 0;
+  await page.route('**/assets/environment/terrain-field-v4.webp', async (route) => {
+    requests++;
+    await held;
+    await route.continue();
+  });
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').click();
+  expect(requests).toBe(0);
+  try {
+    await page.evaluate(() => window.__game.model.startBattle(0));
+    await expect.poll(() => requests).toBe(1);
+    await page.evaluate(() => window.__game.model.returnHome());
+  } finally {
+    release();
+  }
+  await page.waitForFunction(() => window.__game.scene.textures.exists('battle-terrain'));
+  const result = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const terrain = () => scene.children.list.find((child) => child.depth === -1000).texture.key;
+    const home = terrain();
+    model.startBattle(0, true);
+    scene.sync();
+    const practice = model.battle?.practice && terrain();
+    model.returnHome();
+    model.startBattle(0);
+    scene.sync();
+    return [home, practice, terrain()];
+  });
+  expect(result).toEqual(['terrain', 'terrain', 'battle-terrain']);
+});
+
+test('away-field turf checks follow tile centers, stop at the buildable boundary and survive graphics restoration', async ({
+  page,
+}) => {
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await enterAwayField(page);
   const result = await page.evaluate(async () => {
     const { scene: s, game } = window.__game;
     const ground = s.children.list.find(
@@ -51,7 +164,7 @@ test('turf checks follow tile centers, stop at the buildable boundary and surviv
     s.paused = true;
     s.tweens.pauseAll();
     for (const child of s.children.list)
-      child.setVisible(child.texture?.key === 'terrain' || child === ground);
+      child.setVisible(child.texture?.key === 'battle-terrain' || child === ground);
     s.setZoom(1);
     const gl = game.renderer.gl;
     const capture = (points: number[][]) =>
@@ -132,7 +245,7 @@ test('turf checks follow tile centers, stop at the buildable boundary and surviv
       }
       for (const points of groups) {
         const [x, y] = points[0];
-        s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+        s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
         s.clampCamera();
         ground.setVisible(true);
         const checked = await capture(points);
@@ -145,7 +258,7 @@ test('turf checks follow tile centers, stop at the buildable boundary and surviv
       }
       // Removing the stencil must leave later world objects visible outside the field.
       const probeX = 896 + (1.5 - 44.5) * 32;
-      const probeY = 112 + (1.5 + 44.5) * 16;
+      const probeY = 112 + (1.5 + 44.5) * 24;
       const probe = s.add.rectangle(probeX, probeY, 8, 8, 0xff00ff).setDepth(-899);
       s.cameras.main.centerOn(probeX, probeY);
       s.clampCamera();
@@ -174,8 +287,7 @@ test('diamond tiles stay within one color step of the stencil reference with two
 }) => {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
-  await expect(page.locator('#loading')).toBeHidden();
+  await enterAwayField(page);
   const cases = [];
   for (const [width, height] of [
     [390, 844],
@@ -198,17 +310,18 @@ test('diamond tiles stay within one color step of the stencil reference with two
         const gl = game.renderer.gl;
         // Independent previous renderer: rectangular repeating tiles with corner stencils.
         const outline = s.add.graphics().fillStyle(0xffffff);
-        outline.fillTriangle(-512, 176, 896, 176, -512, 880);
-        outline.fillTriangle(896, 176, 2304, 176, 2304, 880);
-        outline.fillTriangle(-512, 880, -512, 1584, 896, 1584);
-        outline.fillTriangle(2304, 880, 2304, 1584, 896, 1584);
+        outline.fillTriangle(-512, 208, 896, 208, -512, 1264);
+        outline.fillTriangle(896, 208, 2304, 208, 2304, 1264);
+        outline.fillTriangle(-512, 1264, -512, 2320, 896, 2320);
+        outline.fillTriangle(2304, 1264, 2304, 2320, 896, 2320);
         const stencil = s.add.stencil(0, 0, [outline], {
           stencilInvert: false,
           stencilLayerMode: 'addLayer',
           stencilCompositeCheck: false,
         });
         const tiles = s.add
-          .tileSprite(896, 880, 2816, 1408, 'field-checks')
+          .tileSprite(896, 1264, 2816, 1408, 'field-checks')
+          .setScale(1, 1.5)
           .setTint(0x23491d)
           .setAlpha(0.065);
         const release = s.add.stencilreference(stencil, {

@@ -1,0 +1,41 @@
+{
+  "source": "https://image.winudf.com/v2/user/admin/YWRtaW5fNjIxYzg1YmM0N2FkODI5Nzc3NDk4NjMwYjU2OGM1MzRfNzIwLmpwZ18xNzQzNTc4MzIwMzU3/screen-2.jpg?fakeurl=1&h=520&type=.jpg",
+  "gallery": "https://apkpure.net/tr/clash-of-clans-android-app/com.supercell.clashofclans",
+  "sha256": "0d98b47ee800a0ef1fe2bc62eda300d99e29db8538a4b1b1ff26e563cb6c6387",
+  "size": [
+    1126,
+    520
+  ],
+  "state": "Three level-one Wizards in the deployment tray, 500 gold, 750 elixir and 0% damage. Three translucent example units accompany the teaching hand.",
+  "scope": "Public English mobile frame. The photographed client version, device, touch timestamp and safe area are unspecified. Painted edges are approximate.",
+  "bounds": {
+    "tray": [
+      0,
+      420,
+      1126,
+      100
+    ],
+    "wizardCard": [
+      177,
+      424,
+      68,
+      90
+    ],
+    "damage": [
+      939,
+      357,
+      149,
+      49
+    ]
+  },
+  "groundCenters": {
+    "tutorialCannon": [
+      538.5,
+      213
+    ],
+    "goblinHall": [
+      788.5,
+      281
+    ]
+  }
+}

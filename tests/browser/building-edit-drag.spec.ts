@@ -34,7 +34,7 @@ test('an off-centre edit drag preserves the grab point through preview and save'
     // Pick near the edge of the footprint, then move exactly one tile east.
     const x = building.x + 0.35;
     const y = building.y + 2.55;
-    scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+    scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
     const points = [scene.screenFor(x, y), scene.screenFor(x + 1, y)];
     if (points.some((point) => document.elementFromPoint(point.x, point.y) !== scene.game.canvas))
       throw Error('The edited tile is under a HUD control');

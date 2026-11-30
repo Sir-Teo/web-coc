@@ -29,7 +29,7 @@ test('a new village unlocks Giants only after its Barracks upgrade finishes', as
     // Enough elixir for the upgrade and gems to finish it; the starter village has neither.
     m.state.elixir = 100_000;
     m.state.gems = 5000;
-    window.__game.scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 16);
+    window.__game.scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 24);
     m.changed();
     return m.selected;
   });
@@ -46,7 +46,7 @@ test('a new village unlocks Giants only after its Barracks upgrade finishes', as
     const m = window.__game.model;
     m.selected = id;
     const b = m.state.buildings.find((b) => b.id === id);
-    window.__game.scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 16);
+    window.__game.scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 24);
     m.changed();
   }, id);
   await expect(page.locator('.context-actions [data-action="army"]')).toBeVisible();

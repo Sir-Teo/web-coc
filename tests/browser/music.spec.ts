@@ -1,5 +1,29 @@
 import { test, expect } from '@playwright/test';
 
+test('opening voices follow the displayed speaker and music returns to the village on Skip', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await page.locator('.opening-speech').waitFor();
+  await page.locator('#loading').waitFor({ state: 'detached' });
+  expect(await page.evaluate(() => window.__game.audio.context)).toBeNull();
+  await page.evaluate(() => { window.__game.model.state.settings.music = true; });
+  await page.keyboard.press('Tab');
+  for (const [index, [voice, music]] of [
+    ['tutor_happy_01.ogg', 'fem_talk.mp3'],
+    ['tutor_no_talk_woop_01.ogg', 'fem_talk.mp3'],
+    ['goblin_talk_4.ogg', 'goblin_talk.mp3'],
+  ].entries()) {
+    if (index) await page.locator('.opening-speech').click();
+    await expect.poll(() => page.evaluate(() => {
+      const { openingVoice, tracks } = window.__game.audio;
+      return [openingVoice?.played && openingVoice.path, tracks.playing && tracks.current];
+    })).toEqual(['assets/audio/opening/' + voice, 'assets/audio/opening/' + music]);
+  }
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.current))
+    .toBe('assets/audio/music/home_music_part_1.ogg');
+  expect(await page.evaluate(() => window.__game.audio.openingVoice)).toBeUndefined();
+});
+
 test('the Music switch plays the original Home theme and follows a battle', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
@@ -169,8 +193,9 @@ test('Sound effects off cancels interface samples and tones while music keeps pl
   expect(
     await page.evaluate(() => {
       const { audio } = window.__game;
+      const before = audio.samples.shots.size + audio.tones.size;
       audio.play('deploy');
-      return audio.tones.size;
+      return audio.samples.shots.size + audio.tones.size - before;
     }),
   ).toBeGreaterThan(0);
 });

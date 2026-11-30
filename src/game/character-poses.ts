@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import { animationBlock } from './character-catalog';
 import { characterArt, characterArtLoaded, commonDeathArt } from './character-art';
 import { garrisonStats } from './garrison-kinds';
@@ -42,7 +43,7 @@ const statesFor = (animation: string) => {
  */
 export function characterFacing(dx: number, dy: number) {
   const screenX = dx - dy,
-    screenY = (dx + dy) / 2;
+    screenY = (dx + dy) * TILE_ASPECT;
   const mirror: 1 | -1 = screenX < 0 ? -1 : 1;
   const slope = screenY / Math.max(1e-9, Math.abs(screenX));
   const view = slope < -0.41421356237309503 ? 1 : slope > 0.41421356237309503 ? 3 : 2;

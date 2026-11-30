@@ -240,6 +240,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await page.setViewportSize(viewport);
     await page.goto('/?lazyart');
     await page.locator('[data-action="skip-tutorial"]').click();
+    await page.locator('[data-action="home-roster"]').click();
     const home = page.locator('.bottom-center .army-tray');
     const levels = () => home.locator('.troop-level').allTextContents();
     await page.evaluate(() => {

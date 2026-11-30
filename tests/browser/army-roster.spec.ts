@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('starter trays show prepared units and keep depleted carried cards without selecting absent units', async ({
   page,
 }) => {
+  await page.getByRole('button', { name: 'Current army roster' }).click();
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
   await page.locator('.attack-btn').click();
   await page.locator('[data-action="attack:0"]').click();
@@ -67,7 +68,7 @@ test('catalog jumps and unlock ordering stay usable across phone sizes, with mat
     await expect(page.locator('[data-army-category="troops"]').first()).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-action="train:swordsman"]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-action="train-five:swordsman"]')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('[data-action="remove-troop:swordsman"]')).toBeInViewport({
+    await expect(page.locator('.army-tile [data-action="remove-troop:swordsman"]')).toBeInViewport({
       ratio: 1,
     });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -107,6 +108,7 @@ test('locked catalog portraits stay inspectable and legacy prepared spells remai
     m.state.spells.rage = 1;
     m.changed();
   });
+  await page.getByRole('button', { name: 'Current army roster' }).click();
   await expect(page.locator('.army-tray .spell-card')).toHaveCount(1);
   await page.locator('.train-add').click();
   const wizard = page

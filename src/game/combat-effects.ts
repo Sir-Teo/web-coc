@@ -1,3 +1,4 @@
+import { TILE_HALF_WIDTH, TILE_HALF_HEIGHT, TILE_WIDTH, TILE_HEIGHT } from './tile-projection';
 import Phaser from 'phaser';
 import type { FX } from './model';
 import type { EffectTween } from './effect-timeline';
@@ -108,8 +109,8 @@ export class CombatEffects {
   }
 
   quake(point: Point, radius: number, reduced: boolean) {
-    const rx = radius * 32 * Math.SQRT2,
-      ry = rx / 2;
+    const rx = radius * TILE_HALF_WIDTH * Math.SQRT2,
+      ry = radius * TILE_HALF_HEIGHT * Math.SQRT2;
     const shape = this.shapes.shape(
       `quake:${radius.toFixed(2)}`,
       -rx - 5,
@@ -250,8 +251,8 @@ export class CombatEffects {
     kind: 'bomb' | 'mortar' | 'towerbomb' = 'bomb',
   ) {
     if (this.full()) return;
-    const width = radius * 64 * Math.SQRT2,
-      height = width / 2;
+    const width = radius * TILE_WIDTH * Math.SQRT2,
+      height = radius * TILE_HEIGHT * Math.SQRT2;
     const halfW = Math.max(width / 2, 23) + 2,
       top = Math.max(height / 2, 25) + 2,
       bottom = Math.max(height / 2, 14) + 2;

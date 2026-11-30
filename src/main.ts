@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import './app.css';
 import './game/import-retry';
 import { GameModel } from './game/model';
+import { openingHome } from './game/opening-home';
 import { VillageScene, prepareHomeArt } from './game/scene';
 import { AudioManager } from './game/audio';
 import { MUSIC_VOLUME } from './game/music';
@@ -43,7 +44,7 @@ async function boot() {
       releaseSession();
       throw error;
     }
-    const model = new GameModel(saved);
+    const model = new GameModel(saved ?? openingHome());
     const audio = new AudioManager();
     audio.effectsVolume = model.state.settings.effectsVolume ?? 1;
     audio.musicVolume = model.state.settings.musicVolume ?? MUSIC_VOLUME;

@@ -1,0 +1,158 @@
+[
+  {
+    "name": "Lake of P.E.K.K.A",
+    "x": 416.0,
+    "y": 147.75,
+    "size": 12
+  },
+  {
+    "name": "Forbidden Forest",
+    "x": 348.0,
+    "y": 270.8,
+    "size": 12
+  },
+  {
+    "name": "Victory Valley",
+    "x": 379.0,
+    "y": 622.75,
+    "size": 12
+  },
+  {
+    "name": "Barbaria",
+    "x": 127.0,
+    "y": 642.75,
+    "size": 12
+  },
+  {
+    "name": "Frozen Lake",
+    "x": 301.0,
+    "y": 713.75,
+    "size": 12
+  },
+  {
+    "name": "Looter Creek",
+    "x": 343.0,
+    "y": 1041.8,
+    "size": 12
+  },
+  {
+    "name": "Stone Lake",
+    "x": 59.0,
+    "y": 1286.75,
+    "size": 12
+  },
+  {
+    "name": "Aslan Arc",
+    "x": 228.0,
+    "y": 1851.9,
+    "size": 12
+  },
+  {
+    "name": "Sour Lake",
+    "x": 171.0,
+    "y": 2356.85,
+    "size": 12
+  },
+  {
+    "name": "Goblin Camp",
+    "x": 382.0,
+    "y": 2951.35,
+    "size": 12
+  },
+  {
+    "name": "Rotten Sea",
+    "x": 145.0,
+    "y": 3365.95,
+    "size": 12
+  },
+  {
+    "name": "Gold Oaks Inn",
+    "x": 388.0,
+    "y": 3472.75,
+    "size": 12
+  },
+  {
+    "name": "Colossal Pass",
+    "x": 262.0,
+    "y": 3627.2,
+    "size": 12
+  },
+  {
+    "name": "Abandoned Hideout",
+    "x": 339.0,
+    "y": 4012.95,
+    "size": 12
+  },
+  {
+    "name": "Queen's Haven",
+    "x": 114.5,
+    "y": 4458.4,
+    "size": 12
+  },
+  {
+    "name": "Smouldering Hills",
+    "x": 170.0,
+    "y": 4808.35,
+    "size": 12
+  },
+  {
+    "name": "Dragon Lake",
+    "x": 431.5,
+    "y": 5171.35,
+    "size": 12
+  },
+  {
+    "name": "Eagle's Path",
+    "x": 280.25,
+    "y": 5393.0,
+    "size": 12
+  },
+  {
+    "name": "Eel Lake",
+    "x": 122.3,
+    "y": 5914.95,
+    "size": 12
+  },
+  {
+    "name": "Humming Mountain",
+    "x": 420.25,
+    "y": 6342.95,
+    "size": 12
+  },
+  {
+    "name": "Troubled Water",
+    "x": 124.3,
+    "y": 6450.25,
+    "size": 12
+  },
+  {
+    "name": "Dried Lake",
+    "x": 341.05,
+    "y": 4136.4,
+    "size": 12
+  },
+  {
+    "name": "Dried Lake",
+    "x": 427.7,
+    "y": 6804.05,
+    "size": 12
+  },
+  {
+    "name": "Builder's Rock",
+    "x": 414.6,
+    "y": 7079.65,
+    "size": 12
+  },
+  {
+    "name": "Spell Town",
+    "x": 171.15,
+    "y": 7305.85,
+    "size": 12
+  },
+  {
+    "name": "Rainy Plain",
+    "x": 213.3,
+    "y": 7553.05,
+    "size": 12
+  }
+]

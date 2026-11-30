@@ -1,3 +1,5 @@
+import { chiefNameIssue, openingBuilds, type OpeningMission } from './opening-builds';
+import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
 import {
   startJellyBrainwash,
   stepJellyAttachments,
@@ -411,6 +413,7 @@ import {
   researchLaboratory,
   troopStatsAt,
   buildPrice,
+  unlockTownHall,
   storageCapacity,
   townHallCapacity,
   buildingHp,
@@ -572,6 +575,8 @@ export type BookTarget =
 export type HammerTarget =
   { building: number } | { research: ResearchKind } | { hero: HeroKind } | { pet: PetKind };
 export interface Building {
+  /** The Clan Castle ruin on the original starting board. */
+  locked?: true;
   /** Campaign-only identity; the kind remains a geometry/targeting archetype. */
   npc?: NpcBuildingKind;
   id: number;
@@ -740,6 +745,10 @@ export interface Save {
   saveRevision?: number;
   nextId: number;
   tutorial: boolean;
+  /** Next opening dialogue line. Earlier villages start at their existing coach step. */
+  openingLine?: number;
+  openingMission?: OpeningMission;
+  chiefName?: string;
   /** The opening Goblin raid on this village has been watched (or skipped). */
   goblinRaidSeen?: boolean;
   /** Retired local quests; kept so older saves still load. */
@@ -1182,6 +1191,7 @@ export interface Battle {
   nativeBarbarianWindup?: true;
   /** Version 193: ordinary Goblin source melee charge, preserving resource preference and bonus. */
   nativeGoblinWindup?: true;
+  tutorialGoblins?: true;
   /** The campaign Goblin Castle is an NPC bunker, unlike the Resource-class Clan Castle. */
   nativeGoblinCastleClass?: true;
   /** Version 194: ordinary and Siege Barracks Wizards use source charges and fixed-aim fireballs. */
@@ -1586,7 +1596,7 @@ export const BATTLE_SECONDS = 180;
 export const DEPLOYMENT_BOUNDARY_WARNING = 'Deploy on the grass outside the red boundary.';
 export const SPELL_BOUNDARY_WARNING = 'Tap inside the battlefield to cast.';
 /** The opening Goblin raid: how many goblins, and the step its recording advances by. */
-export const GOBLIN_RAID_SIZE = 10;
+export const GOBLIN_RAID_SIZE = openingGameplay.goblins;
 const GOBLIN_RAID_TICK = 0.05;
 export const BATTLE_SPEEDS = [1, 2, 4] as const;
 export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
@@ -1601,6 +1611,23 @@ export class GameModel {
   replay: ReplayPlayback | null = null;
   /** True while the replay on screen is the opening Goblin raid. */
   goblinRaid = false;
+  get paybackField() {
+    const b = this.battle;
+    return b?.catalog === 'goblin-v1' && b.index === 0 && !b.ladder && !b.practice;
+  }
+  get deploymentMargin() {
+    return this.paybackField ? 1 : DEPLOY_MARGIN;
+  }
+  private guidedOpeningRaid: Battle | null = null;
+  get openingCampaignRaid() {
+    return !!this.battle && this.battle === this.guidedOpeningRaid && !this.replay;
+  }
+  get openingPayback() {
+    return this.openingCampaignRaid && this.paybackField;
+  }
+  get openingDefense() {
+    return this.goblinRaid && !this.state.tutorial && this.state.openingMission === 'cannon';
+  }
   private recording: ReplayData | null = null;
   private recordingLimitReached = false;
   private recordBattles = true;
@@ -1609,6 +1636,7 @@ export class GameModel {
   private replayStep = 0;
   private replayAction = 0;
   private replayBudget = 0;
+  private defenseEndHold = 0;
   private replaySeekPaused = true;
   private replayKeyframes: {
     time: number;
@@ -1632,6 +1660,11 @@ export class GameModel {
     this.wallAxis = null;
   }
   placement: BuildingKind | null = null;
+  /** Tentative position for the current guided purchase. The village changes on confirmation. */
+  private openingTile: { x: number; y: number } | null = null;
+  get openingPlacementPreview() {
+    return this.placement && this.moving === null && !this.state.tutorial ? this.openingTile : null;
+  }
   /**
    * A price the village could not pay that the client offers to complete with gems: the
    * resource, the whole price and the action to retry once bought. The HUD asks first.
@@ -1718,6 +1751,25 @@ export class GameModel {
   clock = Date.now();
   constructor(saved?: Save, now = Date.now()) {
     this.state = saved ?? initialSave(now);
+    // The previous opening ended immediately after Payback. Resume that specific untouched
+    // six-building checkpoint, while established villages and explicitly skipped games keep theirs.
+    if (this.state.openingMission === 'free' && this.state.tutorial && this.state.openingLine === 3 &&
+        (this.state.nativeCampaign?.stars[0] ?? 0) > 0 && this.townhallLevel === 1 &&
+        this.state.buildings.length === 6 && this.countOf('builder') === 1 && this.countOf('cannon') === 1 &&
+        !this.state.stats.trained && !this.state.nativeCampaign?.stars.slice(1).some(Boolean)) {
+      this.state.openingMission = 'builderWelcome';
+      this.state.tutorial = false;
+    }
+    // One release ended the guided opening on the second victory. Only resume its
+    // completed two-stage, eleven-building checkpoint. Skip saves keep their last mission.
+    const stars = this.state.nativeCampaign?.stars;
+    if (this.state.openingMission === 'free' && this.state.tutorial && this.state.openingLine === 3 &&
+        !this.state.chiefName && stars?.[0] && stars[1] && !stars.slice(2).some(Boolean) &&
+        this.townhallLevel === 1 && this.state.buildings.length === 11 && this.countOf('builder') === 2 &&
+        openingBuilds.every(p => this.countOf(p.kind) === p.count)) {
+      this.state.openingMission = 'nameChief';
+      this.state.tutorial = false;
+    }
     expandArmyRoster(this.state);
     this.migrateLegacyEquipment();
     // Saves from before victories were counted apart from attempts: every village holding a
@@ -1766,6 +1818,9 @@ export class GameModel {
     this.changed();
   }
   changed(passive = false) {
+    if (!passive && !this.battle && !this.state.tutorial && this.state.openingMission === 'trainWarriors' &&
+        this.state.army.swordsman > 0 && this.armySize >= openingGameplay.trainingGoal)
+      this.state.openingMission = 'goblinForest';
     this.revision++;
     if (!passive) this.structuralRevision++;
     // A covered magic-item action publishes its final state after consuming the item.
@@ -2371,6 +2426,8 @@ export class GameModel {
     return this.troopLevel(kind) + (superOriginal(kind) ? superLevelOffset(kind) : 0);
   }
   troopStats(kind: DeployTroopKind, level = this.troopLevel(kind)) {
+    if (kind === 'goblin' && this.battle?.tutorialGoblins)
+      return { ...troopStatsAt(kind, 1), ...openingGameplay.tutorialGoblin };
     if (kind === 'wallbreaker' && (!this.battle || this.battle.nativeWallBreakerWindup)) {
       const source = nativeUnitStats(kind, level);
       return {
@@ -2895,6 +2952,7 @@ export class GameModel {
           b.level++;
           if (b.kind === 'townhall') {
             this.boostStarBonus(b.level, b.upgradeEnd);
+            this.completeOpeningHall();
             // Only the step from Town Hall 6 ends the Starter Challenges (with every reward).
             if (b.level === STARTER_END_TOWN_HALL) this.endStarter();
           }
@@ -2910,6 +2968,7 @@ export class GameModel {
         completed.push(`${BUILDINGS[b.kind].name} is ready!${xp ? ` +${xp} XP` : ''}`);
         this.gainXp(xp, completed);
         this.finishedAt(b);
+        this.completeOpeningBuild(b.kind);
         changed = true;
       }
       if (isCollector(b.kind) && !b.upgradeEnd) {
@@ -3117,6 +3176,8 @@ export class GameModel {
   }
   beginBuild(kind: BuildingKind, offer = true) {
     if (this.battle) return;
+    const guided = this.openingShopKind;
+    if (guided && guided !== kind) return;
     const d = BUILDINGS[kind];
     if (isMergedKind(kind))
       return this.notify(
@@ -3149,6 +3210,34 @@ export class GameModel {
     this.movingObstacle = null;
     this.movingDecoration = null;
     this.placement = kind;
+    // The published opening shows the preview just beyond the Town Hall's front edge.
+    const hall = this.townhall;
+    this.openingTile = null;
+    if (guided && hall) {
+      const preferred = { x: hall.x + 2, y: hall.y + BUILDINGS.townhall.size };
+      this.openingTile = kind === 'cannon' ? preferred : this.nearestOpeningTile(kind, preferred);
+    }
+    this.changed();
+  }
+  /** Find clear ground near the adviser’s focus even if the player moved the first Cannon. */
+  private nearestOpeningTile(kind: BuildingKind, start: { x: number; y: number }) {
+    let best = start;
+    let distance = Infinity;
+    for (let y = BUILD_MIN; y < BUILD_MAX; y++) {
+      for (let x = BUILD_MIN; x < BUILD_MAX; x++) {
+        const d = (x - start.x) ** 2 + (y - start.y) ** 2;
+        if (d < distance && this.canPlace(kind, x, y)) {
+          best = { x, y };
+          distance = d;
+        }
+      }
+    }
+    return best;
+  }
+  moveOpeningPlacementPreview(x: number, y: number) {
+    const previous = this.openingPlacementPreview;
+    if (!previous || (previous.x === x && previous.y === y)) return;
+    this.openingTile = { x, y };
     this.changed();
   }
   place(x: number, y: number) {
@@ -3183,6 +3272,7 @@ export class GameModel {
       this.notify('Unable to build. Check your resources and builders.');
       return false;
     }
+    this.openingTile = null;
     this.state[price.resource] -= price.cost;
     const b = makeBuilding(this.state.nextId++, kind, x, y, 1);
     // A home Spell Tower always carries a weapon; the original picks one on placement too.
@@ -3206,6 +3296,7 @@ export class GameModel {
     if (kind !== 'wall') this.state.stats.built = (this.state.stats.built ?? 0) + 1;
     this.placement = null;
     this.selected = coachNeedsArmy ? null : b.id;
+    if (!b.constructing) this.completeOpeningBuild(b.kind);
     // Walls are laid in runs, so the tool stays in hand while another is affordable.
     if (
       kind === 'wall' &&
@@ -3469,7 +3560,7 @@ export class GameModel {
       return;
     }
     const b = this.state.buildings.find((b) => b.id === id);
-    if (!b || b.upgradeEnd) return;
+    if (!b || b.locked || b.upgradeEnd) return;
     if (b.level >= BUILDINGS[b.kind].maxLevel)
       return this.notify('This building is at its maximum level.');
     if (b.level >= this.maxLevel(b.kind))
@@ -3693,7 +3784,7 @@ export class GameModel {
   move(id: number) {
     if (this.battle || this.moving === id) return;
     const b = this.state.buildings.find((b) => b.id === id);
-    if (!b) return;
+    if (!b || b.locked) return;
     this.cancelNativeHandling();
     this.moving = id;
     this.placement = b.kind;
@@ -3733,6 +3824,7 @@ export class GameModel {
     this.endDrag(true);
   }
   cancel() {
+    this.openingTile = null;
     this.cancelNativeHandling();
     if (this.placement || this.decorationPlacement || this.movingObstacle !== null) this.notify('');
     this.selected = null;
@@ -3871,6 +3963,8 @@ export class GameModel {
     for (let i = 0; i < placed.length; i++) {
       const v = placed[i],
         size = BUILDINGS[v.kind].size;
+      const previous = this.state.buildings[i];
+      if (previous.locked && (v.x !== previous.x || v.y !== previous.y)) return false;
       if (v.x < 0 || v.y < 0 || v.x + size > MAP_SIZE || v.y + size > MAP_SIZE) return false;
       for (let j = i + 1; j < placed.length; j++) {
         const o = placed[j];
@@ -4031,7 +4125,7 @@ export class GameModel {
     });
     if (hits.length !== 1) return null;
     const target = hits[0];
-    if (BUILDINGS[target.kind].size !== size) return null;
+    if (target.locked || BUILDINGS[target.kind].size !== size) return null;
     const ox = this.dragOrigin ? this.dragOrigin.x : b.x;
     const oy = this.dragOrigin ? this.dragOrigin.y : b.y;
     if (overlapsObstacle(this.obstacles, ox, oy, size)) return null;
@@ -4046,7 +4140,7 @@ export class GameModel {
   /** Relocates a building during edit mode, or arms a same-size Drag-to-Swap preview. */
   dragTo(id: number, x: number, y: number) {
     const b = this.state.buildings.find((v) => v.id === id);
-    if (!b || !this.editing || this.battle) return false;
+    if (!b || b.locked || !this.editing || this.battle) return false;
     if (!this.canPlace(b.kind, x, y, id)) {
       const swap = this.findSwapTarget(b, x, y);
       if (swap) {
@@ -4790,7 +4884,20 @@ export class GameModel {
   }
   /** The Clan Castle that holds the Treasury, once built. */
   get clanCastle() {
-    return this.state.buildings.find((b) => b.kind === 'clancastle' && !b.constructing);
+    return this.state.buildings.find((b) => b.kind === 'clancastle' && !b.locked && !b.constructing);
+  }
+  rebuildCastle(id: number) {
+    const castle = this.state.buildings.find(b => b.id === id && b.kind === 'clancastle' && b.locked);
+    const price = buildPrice('clancastle', 0);
+    if (this.battle || !castle || this.townhallLevel < unlockTownHall('clancastle')) return false;
+    if (this.state[price.resource] < price.cost) {
+      this.notify(`You need ${price.cost.toLocaleString()} ${price.resource} to rebuild your Clan Castle.`);
+      return false;
+    }
+    this.state[price.resource] -= price.cost;
+    delete castle.locked;
+    this.changed();
+    return true;
   }
   /** What the Treasury holds; without a clan, its size follows the Town Hall alone. */
   get treasury(): Treasury {
@@ -6622,7 +6729,7 @@ export class GameModel {
     this.practiceGuide = null;
     const heroes = drill ? structuredClone(drill.heroes) : this.heroSetups();
     const buildings = practice
-      ? this.state.buildings.map((building) => ({ ...building, hp: building.maxHp, cooldown: 0 }))
+      ? this.state.buildings.filter(b => !b.locked).map((building) => ({ ...building, hp: building.maxHp, cooldown: 0 }))
       : catalog === 'goblin-v1'
         ? nativeBuildings(index)
         : enemyBase(index);
@@ -6722,8 +6829,13 @@ export class GameModel {
           actions: [],
         }
       : null;
+    const guidedPayback = this.paybackField && this.state.openingMission === 'payback' &&
+      initial.army.wizard > 0 && TROOP_KEYS.every(k => k === 'wizard' || !initial.army[k]);
+    const guidedForest = this.battle.catalog === 'goblin-v1' && this.battle.index === 1 &&
+      !this.battle.ladder && !this.battle.practice && this.state.openingMission === 'goblinForest';
+    this.guidedOpeningRaid = !this.state.tutorial && (guidedPayback || guidedForest) ? this.battle : null;
     this.initialTroop = TROOP_KEYS.find((k) => initial.army[k] > 0) ?? 'swordsman';
-    this.troopSelection = practice || drill ? this.initialTroop : undefined;
+    this.troopSelection = practice || drill || this.openingPayback ? this.initialTroop : undefined;
     this.activeSpell = null;
     this.activeHero = false;
     this.activeHeroKind = null;
@@ -6742,16 +6854,17 @@ export class GameModel {
       y > battleMapSize(b) - 1
     )
       return true;
+    const margin = this.deploymentMargin;
     return b.buildings.some(
       (v) =>
         v.hp > 0 &&
         v.kind !== 'wall' &&
         !isTrap(v.kind) &&
         !concealedTesla(b, v) &&
-        x > v.x - DEPLOY_MARGIN &&
-        x < v.x + BUILDINGS[v.kind].size + DEPLOY_MARGIN &&
-        y > v.y - DEPLOY_MARGIN &&
-        y < v.y + BUILDINGS[v.kind].size + DEPLOY_MARGIN,
+        x > v.x - margin &&
+        x < v.x + BUILDINGS[v.kind].size + margin &&
+        y > v.y - margin &&
+        y < v.y + BUILDINGS[v.kind].size + margin,
     );
   }
   /**
@@ -8419,6 +8532,10 @@ export class GameModel {
     if (!b.practice && !b.fixedArmy) {
       this.state.lastArmy = { ...b.carriedArmy };
       this.state.lastSpells = { ...b.carried };
+      if (this.guidedOpeningRaid === b) {
+        if (b.stars > 0) this.state.openingMission = b.index === 0 ? 'builderWelcome' : 'nameChief';
+        else if (b.index === 1 && !this.armyReady) this.state.openingMission = 'trainWarriors';
+      }
     }
     const gold = b.practice
         ? 0
@@ -8540,6 +8657,7 @@ export class GameModel {
     // ends, at which point leaving must settle the same result as surrender.
     if (!b.finished && (spent || (b.ladder && b.started))) this.finishBattle();
     this.battle = null;
+    this.guidedOpeningRaid = null;
     this.recording = null;
     this.selected = null;
     this.activeSpell = null;
@@ -8556,6 +8674,7 @@ export class GameModel {
     if (!this.battle || this.replay || this.battle.finished) return this.state;
     const copy = new GameModel(structuredClone(this.state), this.clock);
     copy.battle = structuredClone(this.battle);
+    if (this.openingCampaignRaid) copy.guidedOpeningRaid = copy.battle;
     copy.recording = structuredClone(this.recording);
     copy.recordingLimitReached = this.recordingLimitReached;
     copy.suspendBattle();
@@ -8602,8 +8721,8 @@ export class GameModel {
   /**
    * The opening Goblin raid: goblins attack this village and its own defenses answer. It is
    * a practice attack recorded on a copy of the village, played back with the replay viewer,
-   * so nothing here is spent, damaged or logged. Ten goblins land in three waves from three
-   * sides; the tutorial's own scripted raid is client data this build does not have.
+   * so nothing here is spent, damaged or logged. The NPC record sets the number of Goblins.
+   * Their approaches and wave timings use the local battle simulation.
    */
   goblinRaidRecording(): ReplayData | null {
     const runner = new GameModel(structuredClone(this.state), this.clock);
@@ -8613,6 +8732,10 @@ export class GameModel {
     runner.startBattle(0, true);
     const b = runner.battle;
     if (!b) return null;
+    if (this.openingTask === 'defend' && runner.recording) {
+      b.tutorialGoblins = true;
+      runner.recording.initial.tutorialGoblins = true;
+    }
     const home = this.townhall;
     const cx = home ? home.x + BUILDINGS[home.kind].size / 2 : MAP_SIZE / 2,
       cy = home ? home.y + BUILDINGS[home.kind].size / 2 : MAP_SIZE / 2;
@@ -8627,20 +8750,21 @@ export class GameModel {
       return null;
     };
     const waves = [
-      { at: 0, angle: 0.4, count: 4 },
-      { at: 60, angle: 2.5, count: 3 },
-      { at: 120, angle: 4.4, count: 3 },
+      { at: 0, angle: 0.4 },
+      { at: 60, angle: 2.5 },
+      { at: 120, angle: 4.4 },
     ];
     runner.activeTroop = 'goblin';
     let step = 0;
-    for (const wave of waves) {
+    for (const [index, wave] of waves.entries()) {
       while (step < wave.at && !b.finished) {
         runner.step(GOBLIN_RAID_TICK);
         step++;
       }
       const spot = landing(wave.angle) ?? landing(wave.angle + Math.PI);
       if (!spot) continue;
-      for (let i = 0; i < wave.count; i++) {
+      const count = Math.floor((index + 1) * GOBLIN_RAID_SIZE / waves.length) - Math.floor(index * GOBLIN_RAID_SIZE / waves.length);
+      for (let i = 0; i < count; i++) {
         const x = spot.x + (i % 2) * 0.6,
           y = spot.y + i * 0.4;
         runner.deploy(
@@ -8656,15 +8780,136 @@ export class GameModel {
   /** Watch the opening Goblin raid; leaving it marks it seen. */
   watchGoblinRaid() {
     if (this.battle) return false;
+    if (this.state.openingMission && this.openingTask !== 'defend') return false;
     const data = this.goblinRaidRecording();
     if (!data || !this.openReplay(data)) {
-      this.state.goblinRaidSeen = true;
+      if (!this.state.openingMission) this.state.goblinRaidSeen = true;
       this.changed();
       return false;
     }
+    this.defenseEndHold = 0;
     this.goblinRaid = true;
     this.changed();
     return true;
+  }
+  private get openingProject() {
+    return !this.state.tutorial && !this.battle
+      ? openingBuilds.find(p => p.instruction === this.state.openingMission)
+      : undefined;
+  }
+  get openingShopKind(): BuildingKind | undefined {
+    if (this.openingTask === 'shop') return 'cannon';
+    const project = this.openingProject;
+    if (project && !this.placement && this.countOf(project.kind) < project.count) return project.kind;
+  }
+  private completeOpeningBuild(kind: BuildingKind) {
+    const project = this.openingProject;
+    if (!project || project.kind !== kind ||
+        this.state.buildings.filter(b => b.kind === kind && !b.constructing).length < project.count) return;
+    if (project.reward) {
+      const { resource, amount } = project.reward;
+      this.state[resource] = Math.min(this.resourceCap(resource), this.state[resource] + amount);
+    }
+    this.state.openingMission = project.next;
+    this.selected = null;
+  }
+  chooseChiefName(name: string) {
+    if (this.openingTask !== 'nameChief' || chiefNameIssue(name)) return false;
+    this.state.chiefName = name.normalize('NFC').trim();
+    this.state.elixir = Math.min(this.resourceCap('elixir'), this.state.elixir + openingGameplay.finishRewards.elixir);
+    this.state.openingMission = 'upgradeHall';
+    this.completeOpeningHall();
+    this.changed();
+    return true;
+  }
+  private completeOpeningHall() {
+    if (this.state.tutorial) return;
+    if (this.state.openingMission === 'builderAdvice' && this.townhallLevel >= 4) {
+      this.state.openingMission = 'free';
+      this.state.tutorial = true;
+      return;
+    }
+    if (this.state.openingMission !== 'upgradeHall' || this.townhallLevel < 2) return;
+    this.state.gold = Math.min(this.resourceCap('gold'), this.state.gold + openingGameplay.finishRewards.gold);
+    this.state.openingMission = 'hallComplete';
+    this.selected = null;
+  }
+  finishBuilderGuide() {
+    if (this.openingTask !== 'builderAdvice') return;
+    this.state.openingMission = 'free';
+    this.state.tutorial = true;
+    this.changed();
+  }
+  get openingTask(): keyof typeof openingGameplay.prompts | null {
+    const mission = this.state.openingMission;
+    if (this.battle || this.state.tutorial || !mission || mission === 'free' || (this.state.openingLine ?? 0) < 3) return null;
+    if (mission !== 'cannon') {
+      if (mission === 'upgradeHall' && this.townhall?.upgradeEnd) return null;
+      const project = this.openingProject;
+      if (project && this.countOf(project.kind) >= project.count) return null;
+      return mission;
+    }
+    const cannon = this.state.buildings.find(b => b.kind === 'cannon');
+    if (!cannon) return this.placement === 'cannon' ? 'place' : 'shop';
+    return cannon.constructing ? 'finish' : 'defend';
+  }
+  /** The existing quick start is available only before the player takes a village action. */
+  get canQuickStart() {
+    const s = this.state;
+    return !this.battle && !s.tutorial && s.openingMission === 'cannon' &&
+      (s.openingLine ?? 3) < 3 && s.buildings.length === 5 &&
+      s.buildings.every(b => b.level === 1 && !b.upgradeEnd) &&
+      !s.xp && !s.trophies && !this.armyReady && !Object.values(s.stats).some(Boolean);
+  }
+  skipTutorial() {
+    if (this.canQuickStart) {
+      const starter = initialSave(this.clock);
+      const s = this.state;
+      s.buildings = starter.buildings;
+      s.obstacles = starter.obstacles;
+      s.army = starter.army;
+      s.xp = starter.xp;
+      s.trophies = starter.trophies;
+      s.nextId = starter.nextId;
+      s.openingLine = 3;
+      delete s.openingMission;
+      delete s.obstacleGrowth;
+      this.tick(this.clock);
+    }
+    this.state.tutorial = true;
+    this.changed();
+  }
+  continueOpening() {
+    const welcome = openingBuilds.find(p => p.welcome && p.welcome === this.openingTask);
+    if (welcome) {
+      this.state.openingMission = welcome.instruction;
+      this.completeOpeningBuild(welcome.kind);
+      this.changed();
+      return;
+    }
+    switch (this.openingTask) {
+      case 'hallComplete':
+        this.state.openingMission = 'builderAdvice';
+        break;
+      case 'goldGoblin':
+        this.state.openingMission = 'barracksShop';
+        this.changed();
+        return;
+      case 'thanks':
+        this.state.openingMission = 'repair';
+        break;
+      case 'repair':
+        this.state.openingMission = 'payback';
+        break;
+      case 'payback':
+        // An unsuccessful attempt can exhaust the only army before this village has a Barracks.
+        if (!this.armyReady) this.state.army.wizard = openingGameplay.wizards;
+        this.startCampaign(0);
+        break;
+      default:
+        return;
+    }
+    this.changed();
   }
   /** Imported recordings are transient and never enter the home result log. */
   openReplay(data: ReplayData, recordId: number | null = null) {
@@ -8898,6 +9143,11 @@ export class GameModel {
       this.advanceReplaySeek();
       return;
     }
+    if (replay.complete && this.openingDefense) {
+      this.defenseEndHold += dt;
+      if (this.defenseEndHold + 1e-9 >= openingGameplay.prompts.thanks.delayMs / 1000) this.returnHome();
+      return;
+    }
     if (replay.paused || replay.complete) return;
     this.replayBudget += dt * replay.speed;
     const data = this.replayData!;
@@ -8924,14 +9174,21 @@ export class GameModel {
   returnHome() {
     if (isSplitHog(this.activeTroop)) this.activeTroop = 'superhogrider';
     if (this.goblinRaid) {
+      if (this.openingDefense && this.replay?.complete) {
+        this.state.goblinRaidSeen = true;
+        this.state.army.wizard += openingGameplay.wizards;
+        this.state.openingMission = 'thanks';
+      } else if (!this.openingDefense) {
+        this.state.goblinRaidSeen = true;
+      }
       this.goblinRaid = false;
-      this.state.goblinRaidSeen = true;
     }
     this.replay = null;
     this.replayRunner = null;
     this.replayData = null;
     this.recording = null;
     this.battle = null;
+    this.guidedOpeningRaid = null;
     this.practiceGuide = null;
     this.selected = null;
     this.activeSpell = null;
@@ -9057,6 +9314,7 @@ export function initialSave(now = Date.now()): Save {
     lastTick: now,
     nextId: id,
     tutorial: false,
+    openingLine: 0,
     settings: { sound: true, music: false, reducedMotion: false },
     stats: { raids: 0, wins: 0, destroyed: 0, collected: 0 },
   };

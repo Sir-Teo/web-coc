@@ -6,7 +6,7 @@ import { initialSave } from '../../src/game/model';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-const terrain = '**/assets/environment/terrain-field-v4.webp';
+const terrain = '**/assets/environment/classic-home.webp';
 
 for (const kind of ['army', 'layout'] as const)
   for (const mode of ['slow terrain', 'retry after failure'] as const)

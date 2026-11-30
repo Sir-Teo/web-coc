@@ -167,7 +167,7 @@ test('decoded Archer art replaces its fallback while a cold Freeze replay stays 
       model.seekReplay(first);
       while (model.replay.seeking) model.step(0.05);
       const u = model.battle.units.find((unit: { id: number }) => unit.id === id);
-      scene.cameras.main.centerOn(896 + (u.x - u.y) * 32, 112 + (u.x + u.y) * 16);
+      scene.cameras.main.centerOn(896 + (u.x - u.y) * 32, 112 + (u.x + u.y) * 24);
     }, r);
     const pose = () =>
       page.evaluate((id) => {

@@ -102,7 +102,8 @@ for (const [width, height] of [
     await closeArmy();
 
     await page.locator('.attack-btn').tap();
-    await page.locator('#campaign-stage-0 [data-action="attack:0"]').tap();
+    await page.getByRole('button', { name: 'Select Payback, 0 of 3 stars' }).tap();
+    await page.getByRole('button', { name: 'Attack Payback', exact: true }).tap();
     const scout = page.locator('.campaign-scout');
     const prepare = scout.getByRole('button', { name: 'Prepare army' });
     await prepare.tap();

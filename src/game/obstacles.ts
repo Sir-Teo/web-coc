@@ -102,8 +102,9 @@ export function validObstacles(
   value: unknown,
   buildings: readonly Building[],
   version: GridVersion = SAVE_VERSION,
+  limit = OBSTACLE_LIMIT,
 ): value is Obstacle[] {
-  if (!Array.isArray(value) || value.length > OBSTACLE_LIMIT) return false;
+  if (!Array.isArray(value) || value.length > limit) return false;
   const ids = new Set<number>();
   for (const o of value) {
     if (

@@ -12,7 +12,7 @@ async function center(page: Page, x: number, y: number) {
   return page.evaluate(
     async ({ x, y }) => {
       const s = window.__game.scene;
-      s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y + 1) * 16);
+      s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y + 1) * 24);
       s.clampCamera();
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return s.screenFor(x + 0.5, y + 0.5);
@@ -88,8 +88,8 @@ test('moving one static wall on a phone updates its native body at the placed ti
         (b) => b.kind === 'wall' && b.x === 11 && b.y === 19,
       )!.id,
   );
-  await expect.poll(async () => (await nativeWallCounts(page, [id]))[0]).toBeGreaterThan(0);
   const start = await center(page, 11, 19);
+  await expect.poll(async () => (await nativeWallCounts(page, [id]))[0]).toBeGreaterThan(0);
   await page.touchscreen.tap(start.x, start.y);
   await page.locator(`[data-action="move:${id}"]`).tap();
   const target = await page.evaluate(() => {
@@ -102,7 +102,7 @@ test('moving one static wall on a phone updates its native body at the placed ti
   const end = await center(page, target.x, target.y);
   await page.touchscreen.tap(end.x, end.y);
   await expect.poll(() => positions(page, [id])).toEqual([{ id, ...target }]);
-  const expected = { x: 896 + (target.x - target.y) * 32, y: 112 + (target.x + target.y + 1) * 16 };
+  const expected = { x: 896 + (target.x - target.y) * 32, y: 112 + (target.x + target.y + 1) * 24 };
   await expect
     .poll(() =>
       page.evaluate(
@@ -209,7 +209,7 @@ test('dragging a preview keeps its grabbed offset, while release does not commit
       grabbed = m.wallPreview.find((w) => w.x === move.x - 1)!;
     s.cameras.main.centerOn(
       896 + (grabbed.x - grabbed.y) * 32,
-      112 + (grabbed.x + grabbed.y + 1) * 16,
+      112 + (grabbed.x + grabbed.y + 1) * 24,
     );
     s.clampCamera();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

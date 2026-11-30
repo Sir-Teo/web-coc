@@ -1,3 +1,4 @@
+import { TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import { BUILDINGS } from './data';
 import { campArt } from './camp-art';
 import type { Building } from './model';
@@ -40,8 +41,8 @@ export function ruinDecalBounds(
   };
   for (const b of buildings) {
     const definition = BUILDINGS[b.kind];
-    const x = (world.ox + (b.x - b.y) * 32 - world.left) * scale,
-      y = (world.oy + (b.x + b.y + definition.size) * 16) * scale,
+    const x = (world.ox + (b.x - b.y) * TILE_HALF_WIDTH - world.left) * scale,
+      y = (world.oy + (b.x + b.y + definition.size) * TILE_HALF_HEIGHT) * scale,
       width = (b.kind === 'camp' ? campArt(b.level).width : definition.width) * 1.12 * scale;
     include(x, y + 4 * scale, width, width * 0.46);
     include(x, y, width * 0.76, width * 0.76 * 0.33);

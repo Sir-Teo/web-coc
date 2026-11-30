@@ -52,7 +52,7 @@ for (const viewport of [
       const { scene, model } = window.__game;
       const b = model.battle.buildings.find((b) => b.kind === 'townhall');
       // Center this target for reliable real pointer input at every viewport.
-      scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 16);
+      scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 24);
       scene.cameras.main.preRender();
       return scene.screenFor(32, 26);
     });

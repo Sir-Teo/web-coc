@@ -1,0 +1,273 @@
+# Screen-by-screen gameplay and UI comparison
+
+Use this alongside the [implementation order](CORE-GAMEPLAY-FIDELITY-PLAN.md). Every row names a player state and a comparison to perform. The backticked route names match the current HUD. Native export names identify candidates to inspect. Several generations of a screen can coexist in one client bundle, and the runtime chooses among them. Verify which one is visible on the target device before adopting its dimensions. [Web routes](../src/ui/hud.ts) · [Pinned screen geometry](../reference/hud/screen-layouts.jsonl)
+
+## Home, Army and Single Player measurements
+
+These measurements use touch in Chromium after choosing the Town Hall 2 quick start. Dimensions are CSS pixels. The Home row includes the updated HUD and its earlier baseline. The Army and Single Player measurements are from the returning-player route through Shop, Army and Payback scouting.
+
+| Screen | Observed web layout | What the comparison should resolve |
+| --- | --- | --- |
+| Home at 844 × 390 | Edit and Settings now both begin at x = 789. Their previous positions were x = 11 and x = 644. Shop begins at x = 754. | The original puts Edit and Settings on the same vertical line and Shop 26 scene units to their left. Six landscape control origins now have a browser regression against the source. A matched client frame is still needed to confirm the overall scale. |
+| Army at 568 × 320 | The editor header fell from 143 to 81 px. The roster grew from 75 to 198 px. The full 176 px Barbarian card and its Add, Fill and Remove controls fit. | Compare visible unit count, portrait scale, quantity and level badges, edit entry and hold behavior on a native landscape phone. |
+| Single Player at 844 × 390 | The scrolling terrain measures 318 × 235 px with Goblin Forest selected. At 568 × 320 it measures 257 × 179 px. At 390 × 844 the stacked web layout gives it 352 × 352 px. The loot readout overlays the bottom of the terrain. | The 600 × 645 published pane establishes the landscape layout ratios. The visible share of the entire native phone screen, first-open zoom, touch travel and portrait adaptation still require comparison. |
+
+![Earlier Home and Single Player views at 844 by 390, and Shop and Army at 568 by 320](screenshots/core-ui-web-baseline.webp)
+
+### First view of the village
+
+Figure 23 of *Mobile game test automation with image recognition* shows the first greeting in Clash of Clans 8.551.4 for Android. The browser surround was excluded. The embedded image contains 719 of the game’s 720 rows. The landmarks below are the centers of the grass foundations under the buildings. The mine and hut are independent checks on the pose fitted to the Hall and tile width. Tolerate about three pixels when reading these textured edges. [Original Android frame](https://oulurepo.oulu.fi/bitstream/handle/10024/12454/nbnfioulu-201802131231.pdf?isAllowed=y&sequence=1) · [Crop and measurements](../reference/hud/opening-home-camera.json)
+
+| At 1280 × 720 | Original estimate | Earlier web | Updated web |
+| --- | --- | --- | --- |
+| Town Hall ground center | 673, 411 | 640, 386 | 673, 411 |
+| Gold Mine ground center | 766, 270 | 711, 279 | 766.8, 270.4 |
+| Builder’s Hut ground center | 578, 294 | 569, 297 | 579.3, 293.8 |
+| Width of a single tile | 62.5 px | 47.5 px | 62.5 px |
+| Top of adviser and top of balloon | 292 and 344 px | 390 and 507 px | 291.6 and 344 px |
+
+![First greeting in the historical Android game, earlier web build and updated web build](screenshots/first-home-greeting.webp)
+
+The three introductory lines accept taps across the village. The counters show the player’s actual balance, and taps over them continue the dialogue. The third tap removes the dim background, keeps the balances visible and reveals the Shop instruction. The yellow arrow points down over Shop. The next neutral ground tap leaves the player on this instruction until they choose Shop. [Original sequence, first row](https://www.gamedeveloper.com/business/ux-comparison-clash-of-clans-vs-rival-kingdoms) A working test published for the original taps the middle of the screen three times and then taps Shop. The web browser check also covers keyboard advance, opening Shop and rotating the phone during the greeting. The upper-left Skip shortcut and portrait framing are web adaptations. [Published tutorial input sequence](https://www.smashingmagazine.com/2015/01/basic-test-automation-for-apps-games-and-mobile-web/) · [Browser regression](../tests/browser/opening-greeting.spec.ts)
+
+The next opening comparison should use 18.400.21 with the original starting save. Capture the frame before the first tap, the pressed state, the Goblin’s entrance and the last frame before Shop. Measure the adviser silhouette, resource text and first Gold Mine collection bubble. Compare the grass beneath the Hall, shadows under the buildings, nearby shrubs and idle villagers against the same tiles. The historical frame’s five-tile Army Camp places the fire about one half-tile farther down than the four-tile camp in the target version. Check the target build’s camp directly before moving it.
+
+### First Cannon purchase
+
+The published tutorial frame shows the Shop covering the game. The hammer tab sits over an illustrated Buildings & Traps ribbon. Four categories sit across the ribbon edge. The unlocked Cannon is centered between the Dark Elixir Drill, Dark Elixir Storage, Archer Tower and Wall. The earlier web Shop displayed one Cannon card at the left of a short drawer. The updated Shop keeps all five in that order with Defenses selected and shows the player’s balances beneath the cards. [Published capture](https://nie.res.netease.com/r/pic/20230412/20d71adb-196d-4e3f-b2f3-dfd3a4043b65.png) · [Crop and measurements](../reference/hud/opening-shop.json)
+
+![The published tutorial Shop and the current web Shop at the same 960 by 540 game resolution](screenshots/cannon-shop-reference.webp)
+
+| Main landmark at 960 × 540 | Published gameplay capture | Web |
+| --- | --- | --- |
+| Illustrated title band, top | y ≈ 109 | y = 109 |
+| Card catalogue, top | y ≈ 202 | y = 203 |
+| Cannon card | x ≈ 390, y ≈ 223, 180 × 240 | x = 390, y = 223, 181 × 240 |
+| Balance bar, top | y ≈ 471 | y = 471 |
+
+The screenshot includes emulator chrome. The comparison takes the 1,690 × 951 game rectangle from the 1,920 × 1,040 image and resizes it to 960 × 540. A three-pixel test tolerance accounts for reading painted edges. This is a geometry check. Card lighting, portrait scale and orientation, type baselines, shadows and transitions still require visual comparison. The exact runtime build for the published frame is unknown.
+
+A fresh Town Hall 1 has one Cannon slot. The card quotes 250 gold, and the current target data sets construction to five seconds and grants 250 starting gems. The earlier screenshot shows ten seconds and 500 gems. The web uses the target gameplay values. The pinned Shop file supplies the hammer, illustrated headers, item faces, info and close buttons, clock, resource icons and balance bar. The preview islands use a crop of Classic village turf. The catalogue and footer remain usable on compact landscape and portrait screens. [Shop artwork extraction](../scripts/import-native-shop-screen.py) · [Town Hall and starting balances](../reference/townhall/catalog.json) · [Cannon construction](DEFENSE-PROGRESSION.md) · [Opening gameplay regression](../tests/browser/goblin-raid.spec.ts)
+
+For the returning player, capture the default entry, category switches, the card information view, a full building type, insufficient currency, a busy builder and the return after purchase. The first placement now has its own measured comparison below. [Placement checks](../tests/browser/shop-pickup.spec.ts)
+
+### The first Cannon on village ground
+
+The original tutorial shows the proposed Cannon on a local green footprint. Movement arrows surround it. A red X sits to the left of a green check, and the orange guide arrow points at the check. The adviser and speech bubble occupy the lower left while the resource bars remain visible in the upper right. Gram.pl published this 960 × 720 gameplay frame in 2015. The exact device and runtime build are unknown. [Original game frame](https://img7.gram.pl/20150529224835.jpg) · [Guide](https://www.gram.pl/artykul/2015/05/29/clash-of-clans-poradnik-dla-poczatkujacych-graczy.shtml) · [Measurements](../reference/hud/opening-placement.json)
+
+![Published original and updated web view of the first Cannon on village ground before confirmation](screenshots/first-cannon-placement.webp)
+
+| At 960 × 720 | Published frame | Web |
+| --- | --- | --- |
+| Center of the three-by-three footprint | About (456, 382) | (456, 382) |
+| Width of the footprint | About 140 px | 140 px |
+| Cancel and confirm centers | About (417, 284) and (496, 284) | (417, 285) and (496, 285), rounded |
+| Speech bubble | About (217, 406), 320 × 113 px | (217, 406), 320 × 113 px |
+
+The earlier web view followed the last pointer position. A clear-ground tap immediately created a Cannon. In the guided opening, the Cannon now appears on proposed ground relative to the Town Hall. A tap proposes a new center. Dragging the Cannon moves it while an ordinary swipe on the surrounding village pans the camera. The buttons follow the chosen tile as the camera moves. Blocked ground displays a red footprint and disables the check. Cancel returns to the purchase prompt without spending. Confirmation calls the ordinary construction rules once. The 250-gold charge takes the fresh balance from 750 to 500 and reserves one builder for five seconds. Reloading during an unconfirmed proposal returns to the purchase prompt. [Touch and geometry regression](../tests/browser/opening-placement.spec.ts) · [Opening through Payback](../tests/browser/goblin-raid.spec.ts) · [Save and accounting checks](../tests/opening-home.test.ts)
+
+Tile (26, 27) is a reconstruction from the pictured Cannon’s position relative to the Town Hall and camp. The game files supply the building sizes, opening dialogue, adviser, controls, arrows and starting balances. The historical frame has 500 gems, different adviser art, and different scenery and resource bars. The web uses the pinned starting grant of 250 gems. A recording of 18.400.21 is still needed for the camera motion into placement, the exact moment the check appears, input timing, confirm sounds and the transition into construction. Portrait uses a separate layout that keeps the actions reachable. [Pinned starting board](../reference/hud/starting-home.json) · [Native UI extraction](../scripts/import-native-village-ui.py)
+
+### First Cannon construction and defense
+
+The historical 1250 × 938 capture shows an adviser speaking at lower left, resources at upper right and two building controls below the village. The arrow points to **Finish Now**. The English 18.400.21 mission specifies a speech bubble without a button. Its global setting disables cancellation of new building construction. In the web game, tapping the speech leaves the gem balance alone. The grey Cancel is disabled, and the green Finish Now spends one gem during the five-second job. Waiting frees the builder and leaves all 250 gems. The historical image shows a different timer, gem balance, character drawing and terrain. [Published game frame](https://miro.medium.com/v2/resize:fit:1400/1*GXjlprGxEHbAa-Co0p7XPQ.png) · [Reference geometry](../reference/hud/opening-construction.json) · [Mission cues](../reference/hud/opening-missions.json) · [Source game settings](../reference/full-client/combat.json)
+
+![Original first Cannon construction screen and web recreation with the guide, resource strip, separate Cancel and Finish Now controls](screenshots/first-cannon-construction.webp)
+
+The published button centers are approximately (555, 831) and (695, 831). At the same size the browser regression allows four pixels around each center and each speech-bubble edge. The web uses the source button faces and diagonal arrow, a green progress bar, and a two-line world label. A builder works beside the unfinished Cannon using the original 18-frame hammer cycle at 24 frames per second. The worker's position beside the site is reconstructed from the historical frame. The approach from the hut, site scale and ground registration, and the resource strip still need comparison. The Skip control is a web shortcut. Compare those details directly on the pinned client. [Touch, timing and geometry test](../tests/browser/opening-placement.spec.ts)
+
+The Goblin challenge uses its source speech face and a separate green **Bring it on!** button. Starting the defense keeps the village camera in place. Six Tutorial Goblins have 1 HP and a movement speed of 7.5 tiles per second. The ordinary trainable Goblin has 25 HP and moves at 4 tiles per second. At the default proposed Cannon tile (26, 27), the web simulation fires at 0.05 seconds, lands its first hit at approximately 0.29 seconds and records six impacts. The source mission specifies a one-second pause before the adviser thanks the player. Three Wizards are ready for Payback after the defense. The three approach directions and wave times are still chosen by the web simulation. Record the target client from the first Goblin's arrival through the Wizard handoff to measure spawn positions, first shot, impact and sound. [Published tutorial sequence](https://www.gamedeveloper.com/business/ux-comparison-clash-of-clans-vs-rival-kingdoms) · [Imported combat and dialogue](../reference/hud/opening-gameplay.json) · [Simulation tests](../tests/opening-home.test.ts)
+
+### First Wizard deployment in Payback
+
+The published landscape frame shows an armed level-one Wizard card with three troops, ten empty slots, the player's two resource balances and 0% damage. The translucent Wizards belong to the teaching animation. At this instant the player still has all three troops. The pinned client contains the field, dirt pads, Wizard portrait, card, damage panel, instruction and 111-frame tap guide. Supercell describes Single Player battles as untimed. [Published gameplay frame](https://image.winudf.com/v2/user/admin/YWRtaW5fNjIxYzg1YmM0N2FkODI5Nzc3NDk4NjMwYjU2OGM1MzRfNzIwLmpwZ18xNzQzNTc4MzIwMzU3/screen-2.jpg?fakeurl=1&h=520&type=.jpg) · [Pinned artwork export](../scripts/import-native-payback.py) · [Single Player rules](https://support.supercell.com/clash-of-clans/en/articles/single-player-attacks-2.html)
+
+![First Wizard deployment in the published mobile frame and the playable web build, at the same resolution](screenshots/payback-deployment.webp)
+
+| Checkpoint | Web behavior and comparison | Remaining check on the original |
+| --- | --- | --- |
+| Tap Attack after receiving the Wizards | The battle opens with the Wizard armed. The camera places the Cannon at (538.5, 213) and the Goblin Hall at (788.5, 281) on the 1126 × 520 reference. The browser check allows three pixels on both ground centers and four pixels on the card, tray and damage panel. | Record the camera travel, the frame when it settles, the guide's first appearance, the Cannon's facing, the idle Goblins, prop shadows and edge shading. The published image leaves the phone and build unidentified. |
+| Touch the Cannon, then clear ground | A one-tile exclusion margin around each structure drives both the red outline and the touch rule. An illegal tap keeps three Wizards. Three taps on open ground count down individually to two, one and zero. The first accepted tap clears the teaching hand and text. The empty portrait turns grey. In the web build, tapping the damage panel also gives access to the exit action. | On the target phone, try both sides of the line, a press that becomes a drag and a held finger. Measure the rejection effect, hand dismissal, first unit appearance, card feedback and sound against the release frame. Check when the original offers exit. |
+| Spend one or spend all three | From the default opening balances, a single well-placed Wizard can clear both buildings in the web simulation. Two undeployed Wizards return to Home. The raid delivers 500 gold and 250 elixir into the remaining storage space, leaving 1,000 of each. | Record the same legal tile, first target, projectile flight, first damage, destruction order, star reveals, displayed loot and homecoming. Compare an early exit and a retry separately. |
+
+[Measured frame](../reference/hud/payback-frame.json) · [Landscape touch and geometry regression](../tests/browser/payback-deployment.spec.ts) · [One-Wizard return and storage regression](../tests/opening-home.test.ts)
+
+### Payback results and the second builder
+
+The first victory now shows stars over the battlefield, total damage, the gold ribbon, credited loot, the number of Wizards spent and one green **Return Home** button. The pinned result scene places its outer stars 123 source units from center at 75% scale. The middle star sits about 43 units higher. Earned stars use the 14 source frames at 24 fps, including the flashes. Reduced motion displays the settled face. Ordinary raids, Practice and replays have different result controls. [Pinned screen layout](../reference/hud/screen-layouts.jsonl) · [Result labels](../reference/hud/raid-result.json) · [Source artwork](../scripts/import-native-village-ui.py)
+
+![Four frames from the playable web opening showing the first victory, the adviser after returning Home, the second Builder’s Hut in Resources and its placement controls](screenshots/payback-homecoming.webp)
+
+| Gesture | Verified in the web game | Compare on the target phone |
+| --- | --- | --- |
+| Finish Payback and return | One well-placed Wizard wins with 100% damage. The result lists one Wizard used, 500 gold and 250 elixir credited after the opening purchase. Home has 1,000 of each and two unused Wizards. Defeat keeps the Payback mission available. | Record the last hit, star order and spacing, whether characters appear beside the ribbon, totals before and after storage fills, the dismissal frame, cloud duration and the Home camera landing. |
+| Hire a second builder | The adviser first explains spending looted gold, then hiring a second builder. Resources opens with the hut selected. Cancel returns to the same instruction. Confirming any legal proposal adds one level-one hut immediately. The next adviser line introduces elixir. | Check the card order, native suggested tile and physical control positions. The web proposes clear ground near the Hall and preserves a moved Cannon. Verify the exact native tile before certifying placement. |
+| Build and train | Place the Collector, Elixir Storage, Gold Storage and Barracks in mission order. Completing the storage missions grants the pinned 1,500 elixir and 1,500 gold up to capacity. A reload resumes the current instruction. Filling the camp with Barbarians closes training and leads to the Goblin Forest map. The touch regression keeps two unused Wizards from Payback and adds 12 Barbarians. | Record the construction-complete cues, exact moment of each resource grant, the training threshold with unused Wizards, map selection motion, the second victory, naming and the first Town Hall upgrade. |
+
+**Builder price requires a version check.** The pinned 18.400.21 table gives the second worker a cost of zero, the third 500, and a new village 250 gems. Supercell’s public support article lists 250 gems for the second hut. The web uses the pinned zero price. Waiting for the Cannon leaves 250 gems after hiring. Spending one gem to finish it leaves 249. The support article does not identify its client build. [Pinned economy](../reference/townhall/catalog.json) · [Supercell support](https://support.supercell.com/clash-of-clans/en/articles/builders-4.html)
+
+[Mission order and original dialogue](../reference/hud/opening-missions.json) · [Return and hut touch regression](../tests/browser/payback-deployment.spec.ts) · [Construction and training touch regression](../tests/browser/opening-economy.spec.ts) · [Save and reward accounting](../tests/opening-home.test.ts)
+
+### Goblin Forest to Town Hall 2
+
+| Interaction | Implemented behavior and source evidence | What still needs a matched phone recording |
+| --- | --- | --- |
+| Win Goblin Forest and return | The result lists each deployed troop family and provides Return Home. The adviser asks the Chief’s name. If all troops are spent in a defeat, the player can train again. A background checkpoint after earning a star settles the raid once. | Compare a partial victory and a full clear. Check deployed cards, displayed versus deposited loot at full storage, the first Home frame and the adviser’s entrance. |
+| Enter a Chief name | The original 530 × 290 form has one input and a green Done button. It accepts a local 2–15 character name, rejects an empty or overlong entry, and preserves the confirmed spelling across reloads. The mission awards up to 400 elixir. The short local hint omits the original account and rename claims. | Capture the on-screen keyboard, safe-area resize, invalid-name state, title baseline, native input focus, voice start and return. The local village does not implement account-service branches. |
+| Upgrade Town Hall 1 | Select the Hall on the field, review its source-framed confirmation and accept the 1,000-gold price. Closing the review spends zero. The regular builder takes ten seconds, raises hitpoints from 400 to 800 and releases the builder. Completion grants up to 900 gold. With 2,500 gold before the purchase, the verified final balance is 2,400. | Compare the building selection controls and their position, bar geometry, unlock order, success effects, builder travel and timing of the second adviser line. |
+| Open the builder menu | The mission points up to the builder counter. Opening it shows the original suggestion speech. The Classic builder portrait, counter plate and scrollable black bubble use the original assets. The menu shows current jobs, suggested upgrades and other upgrades. Selecting a suggestion takes the player to the building or Shop. | Compare the list with zero, one and two busy builders and when funds are low. The client assets establish the bubble art and row layout. Recommendation ranking is local. List height, scroll momentum and the moment the native guide retires still need direct comparison. |
+
+![The name popup, Town Hall confirmation, builder counter and first suggestion from the packaged web game](screenshots/goblin-forest-homecoming.webp)
+
+[Opening mission rows](../reference/hud/opening-missions.json) · [Original form text](../reference/hud/opening-forms.json) · [Town Hall costs and unlocks](../reference/townhall/catalog.json) · [Supercell name rules](https://support.supercell.com/clash-of-clans/en/articles/how-to-change-your-username.html) · [Touch regression](../tests/browser/opening-economy.spec.ts) · [Builder suggestion behavior](BUILDER-MENU.md)
+
+### Attack and Single Player
+
+The pinned English Attack shell names three modes in order, Multiplayer, Single Player and Practice. Its Single Player content includes a scrolling map, Stars Total and two layouts for available loot, with and without dark elixir. The map stores four marker states for open and locked villages before and after selection. The selected open marker places Attack below the village. All four marker faces, both star faces, the Attack face and the three tab icons in the web build now come from that source. [Screen geometry](../reference/hud/screen-layouts.jsonl) · [Map coordinates](../reference/campaign/map-points.json) · [Artwork extraction](../scripts/import-native-village-ui.py)
+
+![Supercell’s selected Goblin Forest beside the web build, with both panes at 600 × 645](screenshots/goblin-forest-reference.webp)
+
+Supercell’s published frame shows Goblin Forest selected with zero stars, 500 gold and 500 elixir. The map title and total are above the parchment. Untouched villages have bare markers, the selected name is white, and the available loot overlays the trail. The artwork importer now recovers 26 landmark captions, including Lake of P.E.K.K.A and Forbidden Forest, from the English client and the map’s text placements. [Official screenshot](https://support.supercell.com/images/CC_Screenshot_SinglePlayer.webp?v=1759323427) · [Single Player instructions](https://sc-clashofclans.zendesk.com/hc/en-us/articles/49529122807323-Single-Player-Attacks) · [Landmark positions](../reference/campaign/map-landmarks.json)
+
+For the comparison, both panes measure 600 × 645 px and the web map is scrolled to the reference village. The published map frame starts near (23, 162) and measures about 560 × 426 px. The web frame starts at (22, 162) and measures 561 × 426 px. The regression compares the frame, counter, loot strip, Attack button and the centers of Payback and Goblin Forest with a four-pixel tolerance for reading painted edges. Typography, shadow pixels, touch behavior and all other states remain separate checks. The source image does not identify its device or exact build. [Measured bounds and image digest](../reference/hud/single-player-pane.json) · [Browser comparison](../tests/browser/native-hud.spec.ts)
+
+| Checkpoint | Current web behavior | What to match on the original phone |
+| --- | --- | --- |
+| Tap Attack from Home | Single Player opens. The counter totals the earned stars across the 90 Goblin villages, up to 270. | On fresh and returning accounts, film the first highlighted tab, initial scroll and village state before touching the map. Record the entire phone, including the area beside the map. Repeat with an event inactive and active. The pinned Attack clip has separate treasure-hunt and card-hunt placements. |
+| Tap an open village | Payback changes from an orange marker to the Goblin portrait. The selected name appears above the portrait, Attack appears below, and the overlay reports remaining resources. Untouched villages display no stars. A village with a recorded score shows its progress. One tap selects and a second tap on Attack enters battle with a ready army. | Compare marker center, name baseline, star spacing, button bounds and the time from release to the selected frame. Repeat on a partially looted village and one with dark elixir. |
+| Tap a locked village, then go back | Its selected locked artwork and prerequisite appear. Attack is unavailable. Opening the scout and returning or switching modes preserves the map position and selection. | Check whether the native client recenters, animates or exposes a scout at this point. Record its exact lock response and return destination. |
+| Prepare with an empty army | Attack opens the selected village’s scout. Prepare Army opens the roster. Closing it returns to that opponent and the attack can start when troops are ready. | Count the taps from the locked-out attack to the first deployment. Record which control owns focus and whether the selected village or camera moves. |
+| Switch modes | Practice offers 17 of the 19 source lessons and enforces their Town Hall locks. Multiplayer routes to the local ladder opponent. The village list and local shortcuts are still visible beside the landscape map. | Capture the native companion pane, Practice lesson tiles, opponent search, cancel and first scout. Move or remove each secondary web control according to that comparison. |
+
+In guided Giant Smash, the same deployment ring appeared 62 px lower on the first retry at 390 × 844. The first entry used the temporarily displayed Home artwork to limit the battlefield camera. The camera now uses the active battlefield for both entries, and the retry test checks that the marker returns within one pixel of its first position. In Yeti Smash at 320 × 568, the Grand Warden target could also sit behind the troop tray after a retry. When panning cannot uncover the target, the guide now uses the regular battle zoom and frames the target again. Comparing these positions with the original game still requires its device recording. [Practice camera regression](../tests/browser/practice-mode.spec.ts)
+
+### Army overview, editing and the trip into battle
+
+The pinned 18.400.21 client contains both a five-tab iPhone training screen and the newer `training_screen_2025`. The newer shell names three tabs, a separate edit header, Back and Close. Its first tab has a dynamic Army title and a Save control. The other two tabs use the English labels “Saved Recipes” and “Cookbook.” The matching Army content places Heroes on the left, Troops across the upper right, Spells and Siege Machines below, and Attack at the lower right. The authored troop plate measures 64 × 66 scene units. The web overview uses these regions and the original artwork for the frame, tabs, regions, roster cards and controls. The nine-slice guides preserve the authored corners as the controls resize. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Artwork importer](../scripts/import-native-army-screen.py) · [Layout](../src/ui/army-screen.css)
+
+![Before and after editing the same Town Hall 2 army, followed by the new Army overview](screenshots/army-screen-layout.webp)
+
+| Playable checkpoint | Implemented web behavior | Remaining original-device check |
+| --- | --- | --- |
+| Enter from Home | Train opens the editor directly. The expanded Home roster opens the overview. The editor’s green Back button also opens the overview. | Record what the original Train control opens on a fresh village and a returning village. Establish the first highlighted tab, view dimensions, and whether the default or wide layout changes at each aspect ratio. |
+| Inspect and change the army | The overview shows live quantities, levels, capacities and facility unlock hints. Tap the troop region to edit, add a Barbarian, return to the overview, then remove it. The editor keeps filtering and bulk controls. | Compare held-input repeat rate, drag cancellation, empty and full card faces, the location of the editing controls and when the separate Save control appears. Check the lock messages at Town Hall 2 and the populated hero, spell, siege and Castle regions at later Town Halls. |
+| Save and equip | Open Saved Recipes or Cookbook from the overview and switch between the three destinations. Existing saved compositions and recipe application remain available. | Compare slot count, active tab art, recipe cell dimensions, save and equip feedback, confirmation behavior and Back/Close destinations. Record live Clan Castle donations separately. |
+| Attack and return | Attack uses the current army and is disabled with an empty roster. From Home it opens Single Player. From campaign preparation the selected opponent is retained. | Record the original Attack destination for each entry, then compare the prepared and deployed counts, including spells and heroes, through scouting, deployment, surrender and return. |
+
+The 844 × 390 editor now gives the catalog 267 px of vertical space, previously 143 px. The 390 × 844 portrait adaptation gives it 502 px, previously 257 px. On all three phone sizes, the touch test starts with 12 Barbarians, adds one, removes one, enters Payback with 12 and deploys one on a legal battlefield tile. The tray drops to 11. Matching the native screen requires a capture of the same army and the same safe area. [Army interaction regression](../tests/browser/army-screen.spec.ts)
+
+### Home controls after the layout change
+
+The pinned artwork gives each control a measurable footprint, including its transparent border. The table compares the center of that footprint with a full, uncropped screenshot from Supercell. Both use a 956 × 440 coordinate system with the origin at the upper left. The original image is 2868 × 1320. The web screenshot uses the Town Hall 2 quick start. Scenery, population, currencies, notifications and army state differ. [Supercell’s original image](https://clashofclans.inbox.supercell.com/lqe2co20rkhw/4MmuEwacattLD2Qhq1BVSm/445de862a05273c933fa49d5a6d4501c/old_hud_coc.PNG) · [Raw measurements and image hashes](../reference/hud/classic-home-frame.json)
+
+| Control or layer | Original center | Earlier web | Updated web |
+| --- | --- | --- | --- |
+| Attack | (98.8, 384.7) | (56.4, 385.1) | (98.4, 384.0) |
+| Shop | (858.3, 384.8) | (900.4, 385.1) | (858.2, 384.0) |
+| Settings | (874.5, 326.8) | (920.4, 309.1) button center | (874.3, 326.1) |
+| Edit | (874.5, 284.7) | — | (874.3, 284.0) |
+| Train | (82.5, 327.0) | — | (82.1, 326.1) |
+| Battle Log | (82.3, 104.0) | — | (82.0, 104.0) |
+| Builder counter | (475.5, 21.7) | (478.0, 28.8) | (475.7, 21.8) |
+| Chief level badge | (82.7, 23.7) | Five-point substitute | (82.2, 23.8) |
+| XP bar | (149.3, 21.8) | Browser-drawn track | (148.8, 21.8) |
+
+![Official Classic Home with the same regions in the earlier and updated web builds](screenshots/classic-home-controls-measured.webp)
+
+**Lettering.** Once the plates lined up, the earlier font scale still left the words visibly small. At 956 × 440, the light pixels of “Attack!” occupy 45 × 8 px in the original and 44 × 8 px in the updated build. “Shop” occupies 28 × 10 px in both. On the second phone frame, the measured text widths differ by one pixel for each label. The ink measurement excludes the outline and shadow. The original Shop face is bright gold in both published examples, while the quick start displays a muted face. Compare its Normal and Special visual states against a village with the same offers and notifications.
+
+**Second phone frame.** A player shared a full 2556 × 1179 Town Hall 16 screenshot in March 2025. At 852 × 393, the observed Attack center is (91.2, 341.0) and Shop is (761.5, 341.0). The updated web centers are (90.7, 341.4) and (761.8, 341.4). Settings, Edit, Train, the builder counter and the Chief badge are visible for additional checks. The Chief name and XP track are obscured in that image. Its side activities and army icons also reflect an earlier game state. [Player’s screenshot and date](https://www.reddit.com/r/ClashOfClans/comments/1jbe7mp/officially_a_maxed_th16/) · [Original image](https://i.redd.it/zsrp5mkqypoe1.jpeg)
+
+**How the fit works.** Fit masked source-art crops to each full-resolution image, excluding changing counts, labels and badges. Convert source pixels to screen coordinates by dividing by three. The corner controls fit a scale of one source unit per 1/768 of the viewport height. The two landscape frames imply side insets of roughly 56 and 53 CSS pixels respectively and a bottom inset near 14–15 px. The web estimates these margins on wide screens when the browser reports zero insets. A larger physical inset takes precedence on each edge. On shorter phones the small control faces keep expanded touch areas. The shared space between Edit and Settings is divided at the midpoint. [Original corner transforms](../reference/hud/screen-layouts.jsonl) · [Web placement](../src/ui/home-controls.css) · [Frame and input regression](../tests/browser/native-hud.spec.ts) · [Safe-area regression](../tests/browser/safe-area.spec.ts)
+
+**Still open on Home.** Check trophy and shield decorations, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Inventory the extra Map, Awards, roster, camera and Collect shortcuts, and verify an accessible path for each before moving it out of the main view. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+
+### Home resource display
+
+The published Home screenshots show two long meters for Gold and Elixir, a shorter Dark Elixir meter, and Gems with a green plus on the left. The earlier web display used equal-width meters, a capacity caption over each amount, and a separate button on the right of every row. Both web columns below use the same local Town Hall 16 village and the balances printed in each original. The original villages’ exact capacities and camera positions are unknown. [Supercell’s full screenshot](https://clashofclans.inbox.supercell.com/lqe2co20rkhw/4MmuEwacattLD2Qhq1BVSm/445de862a05273c933fa49d5a6d4501c/old_hud_coc.PNG) · [March 2025 full screenshot](https://i.redd.it/zsrp5mkqypoe1.jpeg)
+
+![The original game, earlier web build and updated web build show the same balances at two landscape phone sizes](screenshots/classic-home-wallet.webp)
+
+| Currency icon at 956 × 440 | Original center | Earlier web center | Updated web center |
+| --- | --- | --- | --- |
+| Gold | (876.2, 21.3) | (910.0, 28.5) | (876.0, 21.5) |
+| Elixir | (876.3, 56.3) | (910.0, 61.5) | (876.3, 56.4) |
+| Dark Elixir | (877.0, 90.5) | (910.0, 94.5) | (876.8, 90.5) |
+| Gems | (876.7, 123.7) | (910.0, 127.5) | (876.5, 123.7) |
+
+**Layout and live balances.** The source has two top-right layouts. When Dark Elixir appears, the gem row moves down 58 source units. Its plus moves two units right. The web also supports an older save holding Dark Elixir below the ordinary Town Hall threshold. Tests compare icon and plus bounds with both original frames, check the printed light pixels of the balance text, and exercise empty, half-full and full storage. Counts refresh with spaces between thousands. [Phone measurements](../reference/hud/classic-home-frame.json) · [Classic scene placements](../reference/hud/screen-layouts.jsonl) · [Browser checks](../tests/browser/native-hud.spec.ts)
+
+**Collection and input.** Each storage meter uses the original 200 fill states. The 25-frame resource credit animates the currency icon while the amount and its touch area stay in place. Reduced motion keeps it still. The native artwork has a capacity label that is absent in both idle reference frames. The web keeps capacity available in the storage shortcut’s description. Tapping a storage row still opens Treasure; the green gem plus opens the local gem-earning Achievements. The mobile screenshots also have a brighter highlight on the full Gold meter. Compare that highlight at the same rendering scale and over the same ground. A matched recording is needed for native tap destinations, the capacity label’s reveal, the timing of the flight into the counter, and the sound at credit. [Original artwork importer](../scripts/import-native-village-ui.py) · [Motion and collection](../tests/browser/visual-feedback.spec.ts) · [Treasure route](../tests/browser/treasure.spec.ts)
+
+### Classic scenery and Home camera
+
+The original Home field, forest, waterfall and beach now render together behind the village. For the next comparison, place the same Hall, mine and two distant trees on screen in the original and web builds. At entry, minimum zoom and maximum zoom, measure the Hall’s ground contact, tile width and height, distances to the HUD, and which parts of the shore remain visible. Pan to each edge and repeat a pinch around the mine. The field now displays each 56 × 42 source tile as 64 × 48 world units. The grid, placement previews, unit ground positions and tap coordinates use the same angle in Home, practice and raids. Capture the water at rest and after a pan to establish animation timing. [Scenery source](../reference/scenery/classic.json) · [Terrain and camera](TERRAIN-CAMERA.md)
+
+![Earlier implementations showing the scenery replacement and its wider view on the former 2:1 grid](screenshots/classic-village.webp)
+
+Both earlier frames below show the same fresh web village at 844 × 390, after the three greeting lines. In those builds the Town Hall stays centered while the mine and Castle move farther apart vertically. The buildings retain their sprite proportions. Compare this view with the same original-device frame to resolve the absolute zoom, sprite scale and precise camera position.
+
+![Earlier and current web Home Village with original tile locations at both projections](screenshots/classic-field-projection.webp)
+
+## Shared layout, typography and input
+
+- On landscape phones, align the original and web captures by viewport, safe area, scenery, language and progression. Establish the logical UI scale from at least two widely separated fixed controls. An atlas pixel, scene unit and CSS pixel can have different sizes. Fit the same transform to an independent third control and report the residual in screen pixels.
+- Compare the whole control, including face, label baseline, stroke, shadow, icon crop, hit area and pressed state. Check long building names, large resource counts, locked controls, disabled costs, capped storage and countdowns crossing a minute. Use the bundled text-field metadata and English strings where they exist.
+- For each page record the opener, the default selection, the first useful action and every destination on confirm, cancel and Back. Check where scrolling, selected items and the camera resume. Test taps on the edge of a button, a scroll that begins on a card, and an interrupted press.
+- For transitions record the last interactive frame on the way out, the first visible frame on the way in and the first accepted input. Check the sound onset, pressed feedback, screen dimming, HUD reveal and any cloud cover against the same event. On compact screens keep essential targets reachable. Keyboard navigation and reduced motion are web adaptations with their own checks.
+
+## Village, Shop and building
+
+| Player state | Native evidence to start with | Work and acceptance |
+| --- | --- | --- |
+| Cold launch, village entry and resume | Fresh Home layout and opening mission delay fields | Record the first visible village frame, first usable input and each HUD reveal. Compare cold and warm starts. Returning to an existing village must recover its selection and progress according to the observed flow. |
+| Guide, Goblin and tutorial actions | `tutorial_friendly`, `tutorial_friendly_scared`, `tutorial_enemy`, opening rows | Capture each speaker, side, bubble, line wrap, dimmed area, enabled target and cue. During Cannon placement a touch in the world must actually place the building. Verify defense, repair and Wizard grant once across reload. |
+| Idle Home and resource HUD | `ui_top_left`, `ui_top_right`, `ui_bottom_left`, `ui_bottom_right` | Match initial camera, building scale, collect bubbles, counts, shield, builder occupancy, button grouping and unlock visibility. In the bottom-right source group, Settings and Edit share the same horizontal origin and sit above Shop. Check all three against a phone capture. |
+| Selected building, placement and move | Home layout, `village_object_info`, building and obstacle footprints | Compare name/level, ranges, valid and blocked cells, occlusion under the finger, confirm/cancel offsets and edge pan. A failed placement leaves balances and builders unchanged. Check purchased buildings, existing buildings, a run of walls and an obstacle. |
+| Shop `shop` | `shop2`, `iphone_shop2`, `iphone5_shop2`, `shop_category`, `shop2_item` | Record entry tab, category order, scrolling direction, number of visible cards and world visibility. Verify the Cannon card in affordable, capped-count and locked states. Compare title, information button, preview, available count, timer, currency and price with the named slots. |
+| Building details `info` and Town Hall `progression` | `info_screen_new` and its Town Hall information, portrait and upgrade slots | Compare current and next level, health and damage units, max level, price, builder time and prerequisites. Check select → Info → Upgrade → village and the navigation after declining. Verify which portions of the web progression view have an original counterpart. |
+| Builder menu `builders` and village building list `buildings` | Opening mission 13, existing builder suggestion data | Compare a free builder, one busy builder, all busy and a completed job. Tap a suggestion and check world focus and action availability. Verify which list the original opens from the builder counter. Keep keyboard-only building selection reachable independently. |
+| Edit mode, layouts `layouts` and merging `merge-confirm` | `layouts_window`, `layouts_content`, source merge costs | Select, move, undo, save, switch layout and cancel. Confirm the active layout and camera survive a return. For a merge, identify both buildings and verify preview, cost and cancellation. Obtain the defense-specific confirmation capture before choosing a popup skin. |
+| Resource shortfall `shortfall` and packs `treasure` | `pop_up_gem_purchase_new`, Shop currency slots and pinned gem prices | Capture enough, insufficient and exactly sufficient gems. Match the displayed shortfall and the resulting item or job. Cancel returns to the initiating screen. A purchase repeated after a slow response can debit only once. |
+| Treasury `treasury` and Star Bonus `star-bonus` | `treasury_window`, `treasury_resources_content`, `starbonus_info_popup` | Cover ruined Castle, rebuilt Castle, empty, partial and overflowing collection. Compare availability, amounts in each store, target of the collection animation and the next bonus timer. |
+
+## Army and progression
+
+| Player state | Native evidence to start with | Work and acceptance |
+| --- | --- | --- |
+| Army overview and editor `army` | `training_screen_2025`, `iphone_training_screen`, `content_army_2025`, `army_training_troop_2025` | Compare the overview, editing, troop/spell capacity, selected tab and primary Attack action for empty and full armies. The source distinguishes default/wide and editing scroll regions. Check which shows at the target aspect ratio, card size and the result of tapping or holding a portrait. |
+| Troop and spell pages `troop-info`, `spell-info` | `troop_info` includes distinct character, spell and Clan Castle spell slots | Check portrait crop, level badge, stats, labels, upgrade eligibility and Back to the same roster card. Run a locked troop, an unlocked troop, a boosted troop and a spell with a duration. |
+| Saved armies `army-presets`, recipes `cookbook`, apply confirmation `recipe-confirm` | `content_army_presets_2025`, `army_preset_item_2025`, recipe records | Cover an empty preset, save, equip, rename and over-capacity or partly locked composition. Check order of units, quantities and that cancellation preserves the current army. Compare the Cookbook tab and the selected recipe with the same Town Hall and recipe availability. |
+| Laboratory `research` | `new_research_screen_2`, `research_content_2` | Compare available cards, completed levels, in-progress research, timers and gem finish. The source names back and close separately. Exercise each and record its destination. |
+| Hero Hall `heroes`, Hero’s Journey `journey`, equipment `blacksmith` | `blacksmith_inventory_popup` names resources, scroll area and close. Hero and journey entry still need device evidence. | Check locked and recruited heroes, active roster slots, equipment equipped in each slot, insufficient ore and an upgrade. Trace switching heroes and backing out to the same hero. Compare the exact point when a journey reward becomes claimable. |
+| Pets `pets`, Helper Hut `helpers`, Crafting Station `crafting` | `pet_hero_assign_window_03`, building-specific data and menus | Assign, replace and clear a pet. Assign a helper to a live job, observe its cooldown, then reopen. Select an available crafting option and test a locked one. Match availability, confirmation, progress display and home-building feedback individually. |
+| Magic items `magic-items`, trader `trader`, Epic Equipment `trader-equipment` | `magic_item_selection`, item, trader and equipment data | Capture empty inventory, at capacity, use, sale, valid purchase and unavailable purchase. Compare prices and item order at the same offer rotation. Verify count, effect and currency once after returning home. |
+| Early challenges `starter` and achievements `achievements` | Opening progression and `window_achievements` | Capture locked, in progress, claimable and claimed states. Match order, progress bar, reward badge, collection feedback and where the player returns. Distinguish account progression from village state when choosing a reference account. |
+
+## Attack, battle and return
+
+| Player state | Native evidence to start with | Work and acceptance |
+| --- | --- | --- |
+| Attack entry, Single Player and map `campaign` | `hud_button_fight`, `attack_menu_2025`, `content_singleplayer_2025`, four hotspot states and 90 NPC coordinates | Record the very first screen after tapping Attack on fresh and developed accounts. Compare mode order and selected mode, map extent, marker faces, stars, labels, initial scroll and selected-village affordance. Check Payback, a locked neighbor and a distant completed village. Relocate the web list and local-mode shortcuts where they displace the primary action. |
+| Village scouting `campaign-scout`, ordinary opponent search and Practice | Native village layouts, Practice lesson data and visit HUD exports | Compare initial center/zoom, available loot, timer, defense inspection and start/cancel controls. Check normal search, next opponent when allowed, exit before deployment, a locked target and a Practice target with a fixed army. Track local opponent substitution separately from native opponent availability. |
+| Practice cargo `practice-cargo` | Local simulation and the captured reinforcement/army overview for comparison | Check quantity, capacity, selection, use in exactly one Practice fight and return to the original loadout. Record this local control as an extension unless the same native entry is observed. |
+| Deployment, active battle and guided Practice | `attack_menu` names a scrolling item area, hero slots and a next-match slot. Battle and Practice sources supply the actors and rules. | Compare tray one- and two-row arrangements where observed, selected unit, empty stack, spell radius, ability activation, illegal placement, long press and drag. In Giant Smash, try the wrong unit and wrong tile before the prescribed Giant and Wall Breaker. |
+| Combat events | NPC and troop records, attack and damage timelines, `attack_time` | For the same deployment record first target, walk to range, wind-up, projectile release, impact, damage, retarget and destruction. Compare smoke, sound and health bars to the event that causes them. Check the exact trigger for each star and when attacking becomes impossible. |
+| End battle confirmation `surrender` | Screen capture and battle termination rules | Check before deploying, after deploying and after earning a star. Record the exact labels, active actions, clock behavior and selected troop when resuming. Confirm once and verify one result. |
+| Win, defeat and Practice result | `end_of_battle_screen`, `end_of_battle_screen_training` | Compare star sequence, ribbon title, damage, available loot rows, troops used and the primary Home action. The source places the outer stars roughly 123 scene units to either side of center and the middle star about 43 units higher. Use the appropriate parent scale before comparing device pixels. |
+| Battle log `battle-log`, replay, replay end and return | `battle_log_2026`, `replay_hud`, `end_of_replay_screen` | Compare row order, summary, replay entry, transport, speed, pause and return. Watch one victory and one defeat through completion. Match the same battle events and final score. Seeking, reopening and replay completion must leave village rewards unchanged. |
+
+## Global and web-specific screens
+
+| Player state | Native evidence to start with | Work and acceptance |
+| --- | --- | --- |
+| Settings `settings` | `settings`, `settings_window`, `settings_content` | Check title, groups, language-dependent wrapping, sound and music switches, and the separate close/back targets. Check opening Settings, changing sound, returning to Home and reloading. Retain web-only display and accessibility preferences in a clearly reachable place. |
+| Help `help` and backup confirmation `import-confirm` | Native help and settings entry points require a device capture. Backup replacement is a web workflow. | Check discoverability, the close destination and focus. Preview a replacement in a disposable profile, cancel and verify the same village and settings scroll position. Keep recovery actions out of the ordinary attack path. |
+| Alerts, errors and overlays | `popup_template_buildingblocks`, `pop_up_window_ok_close` and the actual screen that raises the message | Exercise insufficient funds, duplicate input, invalid tile, unavailable troop and full storage at the originating control. Check stacking with panels, where the explanation appears, its duration and the state after dismissal. Also check loading, empty, interrupted and recovered states of the underlying page. |
+
+## Review order and evidence
+
+1. Record a native and a web opening through Payback. Align the Town Hall, first Cannon placement, Goblin arrival, Wizard selection and first impact. A disagreement in the map or unit type comes before differences in button shading.
+2. Record an ordinary returning-player raid and a building purchase using the same army and village state wherever possible. Extract Home, Shop, Army, Attack, scout, deployment, results and Home again from this continuous run so transitions and return destinations are measurable.
+3. Repeat the conditional screens with early, middle and developed villages. For each row record build/device, entry gesture, save conditions, stable frame, first differing event, and the consequence for the player. Keep native comparisons traceable even when a UI source export has been identified.
+4. For a static difference, report the position or size in pixels at the matched viewport. For a motion difference, report the frame and elapsed milliseconds. For a rules difference, report the tile, state transition, counter or balance. Retain a regression that fails on that specific difference once it is fixed.

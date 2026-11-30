@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import combat from '../../reference/bombtower/combat.json' with { type: 'json' };
 import {
   nativeScenePoses,
@@ -61,7 +62,7 @@ export function bombTowerPoses(level: number, state: BombTowerVisualState) {
 /** Original Bomber views face right; mirror them for targets to the left. */
 export function bomberFacing(dx: number, dy: number) {
   const x = dx - dy,
-    y = (dx + dy) / 2;
+    y = (dx + dy) * TILE_ASPECT;
   return { direction: y < -Math.abs(x) / 2 ? 1 : y > Math.abs(x) / 2 ? 3 : 2, flip: x < 0 };
 }
 

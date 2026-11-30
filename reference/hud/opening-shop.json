@@ -1,0 +1,19 @@
+{
+  "source": "https://nie.res.netease.com/r/pic/20230412/20d71adb-196d-4e3f-b2f3-dfd3a4043b65.png",
+  "publisher": "MuMu Player",
+  "sha256": "ce6bc7f055792acd47bfbb5e33fdfb1551796905c518f1df8643c4a39b122210",
+  "sourceSize": [1920, 1040],
+  "gameCropXYWH": [115, 36, 1690, 951],
+  "comparisonSize": [960, 540],
+  "state": "First Cannon purchase, English tutorial, Defenses selected",
+  "scope": "Published emulator screenshot. The exact game build and original device settings are unspecified. Coordinates below are approximate painted edges in the normalized comparison.",
+  "bounds": {
+    "ribbonTop": 109,
+    "catalogueTop": 202,
+    "cannonXYWH": [390, 223, 180, 240],
+    "balancesTop": 471
+  },
+  "sourceCardOrder": ["darkdrill", "darkstorage", "cannon", "archertower", "wall"],
+  "clientScene": "sc/shop.sc",
+  "clientSha256": "d058f8404a65539b578c7470e3fc17bbbe8837de5792e3f8e7f251639e724de2"
+}

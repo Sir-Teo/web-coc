@@ -1,3 +1,4 @@
+import { EFFECT_GROUND_X, EFFECT_GROUND_Y } from './tile-projection';
 import raw from '../../reference/garrison/particles.json' with { type: 'json' };
 import art from '../../reference/garrison/particle-art.json' with { type: 'json' };
 import type { NativeMeshGraph } from './native-mesh';
@@ -98,7 +99,7 @@ export function garrisonImpactPoses(
           (slot) => visualRandom(id, index, 1000000 + emitterIndex * 1000 + i * 16 + slot),
           effectRow.IsoLayer ?? rows[0].IsoLayer,
           reduced,
-          Math.atan2((facing.x + facing.y) * 0.16, (facing.x - facing.y) * 0.32),
+          Math.atan2((facing.x + facing.y) * EFFECT_GROUND_Y, (facing.x - facing.y) * EFFECT_GROUND_X),
           Math.atan2(facing.y, facing.x),
         );
         if (pose) result.push(pose);

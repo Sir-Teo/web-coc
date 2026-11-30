@@ -56,7 +56,10 @@ test('original Archer Tower placement preview tracks tiers, validity and cancell
     const fresh = scene.villageArcherTowers.ghost.body.objects.length;
     model.placement = 'goldmine';
     scene.sync();
-    const switched = !scene.villageArcherTowers.ghost && scene.ghost.alpha === 0.72;
+    scene.updateGhost(point(25, 25));
+    const mine = scene.villageNativePresentation.placement?.building;
+    const switched = !scene.villageArcherTowers.ghost && scene.ghost.alpha === 0 &&
+      mine?.kind === 'goldmine' && mine.x === 25 && mine.y === 25;
     model.cancel();
     model.move(999);
     scene.sync();

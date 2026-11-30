@@ -1,0 +1,326 @@
+{
+  "method": "Match opaque pixels of the exported art at full image resolution, excluding changing labels and badges. Divide all coordinates by three. Extents include transparent sprite padding. The builder uses the face only. The 2025 village has different progression and side controls.",
+  "frames": [
+    {
+      "name": "Supercell Classic Home",
+      "page": "https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/",
+      "image": "https://clashofclans.inbox.supercell.com/lqe2co20rkhw/4MmuEwacattLD2Qhq1BVSm/445de862a05273c933fa49d5a6d4501c/old_hud_coc.PNG",
+      "sha256": "2e2b2e139138e4d658109499d46c67362eab0c535d33da67bfbd66a73da54448",
+      "imageSize": [
+        2868,
+        1320
+      ],
+      "viewport": [
+        956,
+        440
+      ],
+      "centers": {
+        "attack": [
+          98.83,
+          384.67
+        ],
+        "shop": [
+          858.33,
+          384.83
+        ],
+        "settings": [
+          874.5,
+          326.83
+        ],
+        "edit": [
+          874.5,
+          284.67
+        ],
+        "train": [
+          82.5,
+          327.0
+        ],
+        "log": [
+          82.33,
+          104.0
+        ],
+        "builder": [
+          475.5,
+          21.67
+        ],
+        "chief": [
+          82.67,
+          23.67
+        ],
+        "xp": [
+          149.33,
+          21.83
+        ]
+      },
+      "artSizes": {
+        "attack": [
+          71.667,
+          70.667
+        ],
+        "shop": [
+          69.333,
+          68.333
+        ],
+        "settings": [
+          38.333,
+          39.667
+        ],
+        "edit": [
+          36.333,
+          37.333
+        ],
+        "train": [
+          37.0,
+          37.333
+        ],
+        "log": [
+          36.667,
+          37.333
+        ],
+        "chief": [
+          36.667,
+          37.333
+        ],
+        "xp": [
+          111.333,
+          18.333
+        ]
+      },
+      "labelInk": {
+        "attack": [
+          76,
+          402,
+          45,
+          8
+        ],
+        "shop": [
+          845,
+          401,
+          28,
+          10
+        ]
+      },
+      "wallet": {
+        "gold": {
+          "icon": [
+            862.667,
+            6.667,
+            27.0,
+            29.333
+          ],
+          "amount": 5290205,
+          "ink": [
+            805,
+            16,
+            53,
+            8
+          ]
+        },
+        "elixir": {
+          "icon": [
+            863.667,
+            41.667,
+            25.333,
+            29.333
+          ],
+          "amount": 4465265,
+          "ink": [
+            807,
+            51,
+            54,
+            8
+          ]
+        },
+        "dark": {
+          "icon": [
+            864.333,
+            76.0,
+            25.333,
+            29.0
+          ],
+          "amount": 69528,
+          "ink": [
+            825,
+            85,
+            36,
+            7
+          ]
+        },
+        "gems": {
+          "icon": [
+            864.333,
+            107.667,
+            24.667,
+            32.0
+          ],
+          "amount": 2051,
+          "ink": [
+            834,
+            118,
+            26,
+            7
+          ]
+        }
+      },
+      "gemPlus": [
+        795.667,
+        114.0,
+        19.0,
+        19.333
+      ]
+    },
+    {
+      "name": "March 2025 Town Hall 16",
+      "page": "https://www.reddit.com/r/ClashOfClans/comments/1jbe7mp/officially_a_maxed_th16/",
+      "image": "https://i.redd.it/zsrp5mkqypoe1.jpeg",
+      "sha256": "aa832c22a500efca9e0d20c61d1602718e05ca42d692c01fe383a89ec5aae659",
+      "imageSize": [
+        2556,
+        1179
+      ],
+      "viewport": [
+        852,
+        393
+      ],
+      "centers": {
+        "attack": [
+          91.17,
+          341.0
+        ],
+        "shop": [
+          761.5,
+          341.0
+        ],
+        "settings": [
+          775.83,
+          289.33
+        ],
+        "edit": [
+          775.83,
+          251.67
+        ],
+        "train": [
+          76.67,
+          289.33
+        ],
+        "builder": [
+          424.5,
+          19.5
+        ],
+        "chief": [
+          76.67,
+          21.17
+        ]
+      },
+      "artSizes": {
+        "attack": [
+          64.333,
+          63.333
+        ],
+        "shop": [
+          61.667,
+          60.667
+        ],
+        "settings": [
+          34.333,
+          35.333
+        ],
+        "edit": [
+          32.333,
+          33.333
+        ],
+        "train": [
+          32.667,
+          33.333
+        ],
+        "chief": [
+          32.667,
+          33
+        ]
+      },
+      "labelInk": {
+        "attack": [
+          71,
+          355,
+          40,
+          8
+        ],
+        "shop": [
+          749,
+          356,
+          26,
+          8
+        ]
+      },
+      "wallet": {
+        "gold": {
+          "icon": [
+            765.333,
+            6.0,
+            24.0,
+            26.333
+          ],
+          "amount": 26000000,
+          "ink": [
+            703,
+            15,
+            58,
+            7
+          ]
+        },
+        "elixir": {
+          "icon": [
+            766.333,
+            37.333,
+            22.667,
+            26.333
+          ],
+          "amount": 26000000,
+          "ink": [
+            705,
+            46,
+            58,
+            7
+          ]
+        },
+        "dark": {
+          "icon": [
+            766.667,
+            68.0,
+            22.667,
+            25.667
+          ],
+          "amount": 430000,
+          "ink": [
+            722,
+            76,
+            42,
+            7
+          ]
+        },
+        "gems": {
+          "icon": [
+            767.0,
+            96.333,
+            21.667,
+            28.333
+          ],
+          "amount": 535,
+          "ink": [
+            748,
+            105,
+            15,
+            7
+          ]
+        }
+      },
+      "gemPlus": [
+        705.333,
+        101.667,
+        17.0,
+        17.667
+      ]
+    }
+  ],
+  "labelMethod": "On the RGB frame at viewport size, bound pixels with every channel above 178 and a max-minus-min range below 57 within the printed label. Measurements exclude outlines and drop shadows."
+}

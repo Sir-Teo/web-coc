@@ -95,6 +95,7 @@ export class AudioManager {
   private lastPlay: Partial<Record<string, number>> = {};
   /** The village sounds load once, after the first gesture with sound on (about 200 KB). */
   private villageLoad?: Promise<void>;
+  private openingVoice?: { path: string; line?: string; loading: boolean; played: boolean };
   constructor() {
     if (typeof document !== 'undefined')
       document.addEventListener('visibilitychange', () => this.updateContext());
@@ -213,6 +214,25 @@ export class AudioManager {
       // Generated tones stand in; the next gesture tries again.
       () => void (this.villageLoad = undefined),
     );
+  }
+  /** Play the voice of the currently visible speaker once, after the first gesture. */
+  syncOpeningVoice(path?: string, line?: string) {
+    if (path !== this.openingVoice?.path || line !== this.openingVoice?.line) {
+      if (this.openingVoice) this.samples.stopShot(this.openingVoice.path);
+      this.openingVoice = path ? { path, line, loading: false, played: false } : undefined;
+    }
+    const voice = this.openingVoice;
+    if (!voice || voice.played || !this.unlocked || !this.effectsAudible || document.hidden) return;
+    if (this.samples.has(voice.path)) {
+      voice.played = this.samples.shot(voice.path, 1);
+    } else if (!voice.loading) {
+      voice.loading = true;
+      void fetch('/' + voice.path)
+        .then(async (response) => {
+          if (response.ok) this.samples.register(voice.path, await response.arrayBuffer());
+        })
+        .catch(() => {});
+    }
   }
   /** Plays a client village sound; false when it is not decoded yet. */
   private playEffect(effect: VillageEffect) {

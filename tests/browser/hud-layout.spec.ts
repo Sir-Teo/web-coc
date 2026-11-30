@@ -1,3 +1,4 @@
+import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -94,12 +95,8 @@ for (const developed of [false, true]) {
         .poll(() => page.evaluate(() => window.__game.scene.viewZoom))
         .toBeLessThan(before);
       if (!developed && width >= 568 && height <= 600 && width / height >= 4 / 3) {
-        const trailingSpace = await page.evaluate(() => {
-          const tray = document.querySelector('.bottom-center .army-tray')!.getBoundingClientRect();
-          const last = document.querySelector('.train-add')!.getBoundingClientRect();
-          return tray.right - last.right;
-        });
-        expect(trailingSpace).toBeLessThan(12);
+        await expect(page.locator('.home-army .army-tray')).toHaveCount(0);
+        await expect(page.locator('.train-add')).toBeInViewport({ ratio: 1 });
       }
     }
     for (const [width, height] of [
@@ -228,13 +225,15 @@ test('compact first-run coaching leaves Collect, Shop and Skip actionable', asyn
   }
 });
 
-test.describe('short landscape onboarding', () => {
+test.describe('short landscape onboarding for a retained Town Hall 2 village', () => {
+  test.beforeEach(async ({ page }) => useEarlierCoach(page));
   test.use({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true });
 
   test('the opening coach leaves Battle Log reachable by touch', async ({ page }) => {
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     const coach = page.locator('.coach-banner');
+    await playOpeningDialogue(page);
     await expect(coach).toContainText('Goblins are raiding');
     await page.getByRole('button', { name: 'Settings', exact: true }).tap();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
@@ -264,6 +263,7 @@ test.describe('small portrait onboarding', () => {
           insets: { top: 59, right: 0, bottom: 34, left: 0 },
         } as never);
       }
+      await useEarlierCoach(page);
       await page.goto('/?lazyart');
       await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
       if (enlarged)
@@ -271,7 +271,8 @@ test.describe('small portrait onboarding', () => {
           content: '.coach-banner b { font-size: 22.5px } .coach-banner small { font-size: 15px }',
         });
       const coach = page.locator('.coach-banner');
-      await expect(coach).toContainText('Goblins are raiding');
+      await playOpeningDialogue(page);
+    await expect(coach).toContainText('Goblins are raiding');
       const settings = page.getByRole('button', { name: 'Settings', exact: true });
       const box = (await settings.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -361,4 +362,22 @@ test.describe('Campaign loot with compact battle controls', () => {
     await surrender.tap();
     await expect(page.locator('[data-action="end"]')).toBeVisible();
   });
+});
+
+test('the fourth resource clears Edit on a short notched phone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Safe-area emulation uses Chromium CDP');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await boot(page);
+  await useDevelopedVillage(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, {
+    insets: { top: 0, left: 59, right: 59, bottom: 21 },
+  } as never);
+  await expect(page.locator('.resource-bar.dark')).toBeVisible();
+  await expect.poll(() => obscuredControls(page)).toEqual([]);
+  const gems = (await page.locator('.resource-bar.gems').boundingBox())!;
+  const edit = page.locator('.native-edit-btn');
+  expect(gems.y + gems.height).toBeLessThan((await edit.boundingBox())!.y);
+  await edit.click();
+  await expect(page.locator('.edit-toolbar')).toBeVisible();
 });

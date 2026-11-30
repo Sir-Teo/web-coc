@@ -1,0 +1,20 @@
+{
+  "article": "https://oulurepo.oulu.fi/bitstream/handle/10024/12454/nbnfioulu-201802131231.pdf?isAllowed=y&sequence=1",
+  "documentSha256": "ec5b847fa5e658cf29607f8689ce4a84baf956efc519f8e81e09e08db85fd3ad",
+  "figure": "23, page 40, 1439 × 810 browser image",
+  "client": "Android 8.551.4, English, first Welcome Chief dialogue",
+  "gameViewport": [1280, 720],
+  "visibleCropXYWH": [79, 91, 1280, 719],
+  "tileWidth": 62.5,
+  "groundCenters": {
+    "townhall": [673, 411],
+    "goldmine": [766, 270],
+    "builder": [578, 294]
+  },
+  "historicalCampCenter": [860, 531],
+  "historicalCampTiles": 5,
+  "speechXYWH": [259, 344, 386, 133],
+  "guideTop": 292,
+  "method": "Fit the four diagonal grass footprint edges in the original game crop. Occlusion, village animation and texture give about three pixels of uncertainty. The historical Army Camp has a five-tile footprint. The target client uses four tiles at the same northwest corner.",
+  "interaction": "https://www.smashingmagazine.com/2015/01/basic-test-automation-for-apps-games-and-mobile-web/"
+}

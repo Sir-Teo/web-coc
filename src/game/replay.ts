@@ -1,3 +1,4 @@
+import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
 import { practiceLevelAt } from './practice-mode';
 import { prepareSiegeCargo, SIEGE_CARGO_REPLAY_VERSION, type SiegeCargoSetup } from './siege-cargo';
 import { defendingHero, type DefendingHeroSetup } from './defending-heroes';
@@ -68,7 +69,7 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 304;
+export const REPLAY_VERSION = 305;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
 /**
  * Version 51 runs the battle from the client's own tables: the native troop roster with its
@@ -497,6 +498,7 @@ export const compatibleReplayVersion = (version: unknown) =>
   version === 301 ||
   version === 302 ||
   version === 303 ||
+  version === 304 ||
   version === REPLAY_VERSION;
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -603,6 +605,8 @@ export type ReplayAction = { step: number } & (
   | { type: 'end' }
 );
 export interface ReplaySetup {
+  /** Version 305, the opening six-Goblin home defense. */
+  tutorialGoblins?: true;
   siegeCargo?: SiegeCargoSetup;
   /** Version 248, stored only when automatic Hero abilities are disabled. */
   manualHeroAbilities?: true;
@@ -1414,6 +1418,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(s.scenery ? { scenery: structuredClone(s.scenery) } : {}),
     index: s.index,
     practice: s.practice,
+    ...(version >= 305 && s.tutorialGoblins ? { tutorialGoblins: true as const } : {}),
     ...(s.ladder ? { ladder: { ...s.ladder } } : {}),
     ...(s.fixedArmy ? { fixedArmy: true } : {}),
     buildings: structuredClone(s.buildings),
@@ -1481,6 +1486,10 @@ export function validateReplay(value: unknown): value is ReplayData {
   const equipmentCeiling = value.version < 47 ? EQUIPMENT_LEVEL_BEFORE_47 : EQUIPMENT_MAX_LEVEL;
   const siegeCargo = prepareSiegeCargo(s.siegeCargo);
   if (
+    (s.tutorialGoblins !== undefined &&
+      (value.version < 305 || s.tutorialGoblins !== true || !s.practice || s.index !== 0 ||
+       !object(s.army) || s.army.goblin !== openingGameplay.goblins ||
+       TROOP_KEYS.some(kind => kind !== 'goblin' && s.army[kind] !== 0))) ||
     (s.siegeCargo !== undefined &&
       (value.version < SIEGE_CARGO_REPLAY_VERSION ||
         s.fixedArmy === true ||

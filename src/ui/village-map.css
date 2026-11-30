@@ -1,0 +1,253 @@
+/* Static faces from the pinned client's Home Village HUD. The button supplies input and focus. */
+.shop-btn {
+  background: url('/assets/hud-native/shop-plate.webp') center / 100% 100% no-repeat;
+  box-shadow: none;
+  border-color: transparent;
+}
+.shop-btn .native-shop-icon {
+  width: 78%;
+  height: 68%;
+  filter: none;
+}
+.shop-btn > span:not(.new-badge) {
+  position: absolute;
+  bottom: 5%;
+}
+.attack-btn {
+  width: auto;
+  aspect-ratio: 125 / 123;
+  container-type: inline-size;
+}
+.attack-btn .campaign-map-icon {
+  top: 3%;
+  width: 73%;
+  height: 57%;
+  filter: none;
+}
+.attack-btn span {
+  position: absolute;
+  bottom: 6%;
+  margin: 0;
+  font-size: 26cqw;
+}
+.left-tools .square-btn:has(> img),
+.bottom-center .train-add {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.left-tools .square-btn > img,
+.train-add > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.home-army-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.home-army .army-label {
+  margin: 0;
+}
+.home-army .army-label .train-add {
+  width: clamp(44px, 5vw, 64px);
+  height: clamp(44px, 5vw, 64px);
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.roster-toggle {
+  min-height: 44px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  color: white;
+  font: 700 12px var(--heading);
+  background: none;
+  text-shadow: var(--coc-outline-sm);
+}
+.home-army.folded {
+  width: max-content;
+  max-width: none;
+  transform: none;
+  left: calc(var(--hud-left) + clamp(84px, 13vw, 160px));
+}
+.home-army.expanded .home-army-controls {
+  justify-content: center;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .home-army.folded {
+    left: var(--hud-left);
+    bottom: var(--hud-bottom);
+  }
+}
+.opening-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(transparent 35%, #18140694);
+  pointer-events: none;
+}
+.opening-intro > img {
+  position: absolute;
+  bottom: 0;
+  left: max(2%, env(safe-area-inset-left));
+  height: min(58%, 330px);
+  max-width: 39%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.opening-speech {
+  position: absolute;
+  left: max(30%, calc((100% - 900px) / 2));
+  bottom: max(15%, env(safe-area-inset-bottom));
+  max-width: min(57%, 510px);
+  border: 0;
+  padding: 20px 22px 20px clamp(38px, 7vw, 65px);
+  min-height: 80px;
+  background: url('/assets/hud-native/speech-left.webp') center / 100% 100% no-repeat;
+  color: #352a21;
+  font:
+    700 clamp(16px, 2.2vw, 25px)/1.3 'Clash Text',
+    sans-serif;
+  filter: drop-shadow(0 3px 2px #25201580);
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  text-align: left;
+  pointer-events: auto;
+}
+.opening-intro.enemy > img {
+  left: auto;
+  right: max(2%, env(safe-area-inset-right));
+}
+.opening-speech:has(.opening-command) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.opening-command {
+  font-family: var(--heading);
+  font-size: .85em;
+  color: #386112;
+}
+.opening-intro.enemy .opening-speech {
+  left: auto;
+  right: max(30%, calc((100% - 900px) / 2));
+}
+.opening-intro.enemy .opening-speech {
+  background-image: url('/assets/hud-native/speech-right.webp');
+  padding-inline: 22px clamp(38px, 7vw, 65px);
+}
+.opening-skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #ded5ba;
+  border-radius: 8px;
+  background: #413c32;
+  color: white;
+  font-family: var(--heading);
+  pointer-events: auto;
+}
+#hud:has(:where(.opening-intro:not(.opening-hall-hint))) > :not(.opening-intro) {
+  visibility: hidden;
+}
+#hud:has(.opening-shop) .shop-btn {
+  visibility: visible;
+  pointer-events: auto;
+}
+#hud:has(.opening-shop) .bottom-right {
+  z-index: 6;
+  bottom: var(--hud-bottom);
+  transform: none;
+}
+.native-opening-defense {
+  position: absolute;
+  top: var(--hud-top);
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  font-family: var(--heading);
+  pointer-events: none;
+}
+#hud:has(.opening-intro:not(.opening-hall-hint)) ~ #context {
+  visibility: hidden;
+}
+.roster-toggle svg {
+  transform: rotate(-90deg);
+}
+.home-army.expanded .roster-toggle svg {
+  transform: rotate(90deg);
+}
+
+.clash-star-svg.empty {
+  filter: drop-shadow(0 1px 1px #211b14);
+}
+.clash-star-svg.earned {
+  filter: drop-shadow(0 2px 2px #221e18);
+}
+#hud :is(.battle-clock, .battle-enemy, .destruction) {
+  background: linear-gradient(90deg, #201b1766, #201b1738);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: var(--coc-outline-sm);
+}
+#hud .prep-banner:not(.scouting-target) {
+  background: #211d166b;
+  border-color: transparent;
+  box-shadow: none;
+}
+.opening-intro {
+  --guide-offset: max(2%, env(safe-area-inset-left));
+  --guide-width: min(39vw, 28.5dvh, 162px);
+  background: #19150e45;
+}
+.opening-intro:not(.enemy) .opening-speech {
+  left: calc(var(--guide-offset) + var(--guide-width) + 12px);
+}
+.result-backdrop {
+  background:
+    url('/assets/hud-native/result-grass.webp') center bottom / 100% auto no-repeat,
+    url('/assets/hud-native/result-backdrop.webp') center / cover;
+  backdrop-filter: none;
+}
+:is(#hud, #star-callout):has(~ #modal-root .result-backdrop) {
+  visibility: hidden;
+}
+.result-backdrop .result-modal {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.result-backdrop .result-rays {
+  display: none;
+}
+.result-modal .result-stars {
+  margin-bottom: 0;
+  align-items: flex-end;
+}
+.result-modal .result-stars .clash-star:nth-child(2) {
+  margin: 0 4px;
+  transform: translateY(-12%) scale(1.33);
+}
+.result-modal #result-title {
+  width: min(90%, 350px);
+  margin: -4px auto 4px;
+  padding: 0.19em 0.9em 0.39em;
+  color: white;
+  font-size: clamp(25px, 6dvh, 44px);
+  background: url('/assets/hud-native/result-ribbon.webp') center / 100% 100% no-repeat;
+  text-shadow: var(--coc-outline);
+}
+.result-backdrop .result-summary > p {
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+}

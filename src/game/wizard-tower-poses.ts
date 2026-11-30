@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import effects from '../../reference/wizard-tower/effects.json' with { type: 'json' };
 import {
   nativeScenePoses,
@@ -69,7 +70,7 @@ export function wizardTowerPoses(level: number, state: WizardTowerVisualState) {
 /** Original views face right; mirror them for targets to the left of the tower. */
 export function towerWizardFacing(dx: number, dy: number) {
   const x = dx - dy,
-    y = (dx + dy) / 2;
+    y = (dx + dy) * TILE_ASPECT;
   return { direction: y < -Math.abs(x) / 2 ? 1 : y > Math.abs(x) / 2 ? 3 : 2, flip: x < 0 };
 }
 /** The original action frame coincides with the recorded shot, leaving combat unchanged. */

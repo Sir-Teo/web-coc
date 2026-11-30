@@ -17,8 +17,6 @@ const TIERS = Array.from({ length: MAX_TOWNHALL }, (_, index) => index + 1);
  * straight from the source.
  */
 const LOCAL_COUNTS: Partial<Record<BuildingKind, readonly number[]>> = {
-  // A starter village opens with two Cannons, one ahead of the original first tier.
-  cannon: [2, 2, 2, 2, 3, 3, 5, 5, 5],
   goldmine: [2, 3, 4, 5, 6, 7, 7, 7, 7],
   collector: [2, 3, 4, 5, 6, 7, 7, 7, 7],
   goldstorage: [1, 2, 2, 3, 3, 4, 4, 4, 4],

@@ -66,7 +66,7 @@ it('lands every gift and its ground shadow at the saved point, with reduced moti
       gift = poses.find((p) => p.key === `gift-${i}`)!,
       shadow = poses.find((p) => p.key === `gift-shadow-${i}`)!;
     const x = (strike.x - state.x - strike.y + state.y) * 32,
-      y = (strike.x - state.x + strike.y - state.y) * 16;
+      y = (strike.x - state.x + strike.y - state.y) * 24;
     expect(gift.matrix[2]).toBeCloseTo(x, 3);
     expect(gift.matrix[5]).toBeCloseTo(y, 3);
     expect(shadow.matrix[2]).toBeCloseTo(x, 10);

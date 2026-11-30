@@ -106,7 +106,7 @@ for (const viewport of [
     }
     expect(await page.evaluate(() => window.__game.model.battle.remaining.swordsman)).toBe(7);
     await page.evaluate(() => window.advanceTime(60000));
-    await expect(page.locator('#result-title')).toHaveText('Victory!');
+    await expect(page.locator('#result-title')).toHaveText('Victory');
     const result = await page.evaluate(() => {
       const m = window.__game.model;
       return {

@@ -1,0 +1,11 @@
+{
+  "title": "My name is...",
+  "done": "Done",
+  "hint": "Pick a name you like. It is shown to other players! You can change your name afterwards in the Settings menu.",
+  "short": "Name is too short!",
+  "invalid": "Invalid name! Please try another one.",
+  "upgrade": "Upgrade to level <number>?",
+  "time": "Upgrade time",
+  "unlocks": "Unlocks:",
+  "idle": "No upgrades in progress"
+}

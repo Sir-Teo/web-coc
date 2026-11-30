@@ -14,7 +14,7 @@ test('collections fly from the producer to its counter across camera zoom and pa
       const { model, scene } = window.__game;
       const mine = model.state.buildings.find((b) => b.kind === 'goldmine');
       mine.stored = 300;
-      model.state.gold = 10000;
+      model.state.gold = 0; // Leave capacity for the credit and its flight on the Town Hall 2 fixture.
       scene.setZoom(scene.baseZoom * factor);
       scene.cameras.main.centerOn(840, 430);
       const origin = scene.screenFor(mine.x + 1.5, mine.y + 1.5);
@@ -135,4 +135,30 @@ test('real collection flights clean up after finishing and when the viewport cha
   await expect(page.locator('.resource-flight').first()).toBeAttached();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.resource-flight')).toHaveCount(0);
+});
+
+test('collecting animates the currency icon and leaves its touch target fixed', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.gold = 0;
+    const mines = m.state.buildings.filter(b => b.kind === 'goldmine');
+    for (const mine of mines) mine.stored = 0;
+    mines[0].stored = 100;
+    m.changed();
+  });
+  await expect(page.locator('.resource-bar.gold .resource-amount')).toHaveText('0');
+  const shortcut = page.locator('.resource-bar.gold .resource-plus');
+  const before = (await shortcut.boundingBox())!;
+  await page.locator('.collect-btn').click();
+  const row = page.locator('.resource-bar.gold');
+  const credited = await page.evaluate(() => Math.floor(window.__game.model.state.gold));
+  expect(credited).toBeGreaterThanOrEqual(100);
+  await expect(row.locator('.resource-amount')).toHaveText(String(credited));
+  await expect(row).toHaveCSS('animation-name', 'none');
+  await expect(row.locator('.resource-svg')).toHaveCSS('animation-name', 'wallet-gold-gain');
+  await expect(row.locator('.resource-svg')).toHaveCSS('animation-duration', '0.416667s');
+  expect(await shortcut.boundingBox()).toEqual(before);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(row.locator('.resource-svg')).toHaveCSS('animation-name', 'none');
 });

@@ -20,7 +20,7 @@ const expected = {
     costs: [250, 1000, 4000, 16000, 50000, 60000, 100000, 160000, 250000, 330000],
     seconds: [5, 30, 120, 1200, 1800, 3600, 7200, 10800, 12600, 14400],
     hp: [300, 360, 420, 500, 600, 660, 730, 800, 880, 960],
-    counts: [2, 2, 2, 2, 3, 3, 5, 5],
+    counts: [1, 2, 2, 2, 3, 3, 5, 5],
   },
   mortar: {
     costs: [5000, 25000, 90000, 180000, 300000, 500000],
@@ -190,19 +190,19 @@ describe.each(['cannon', 'archertower', 'mortar', 'airdefense', 'wizardtower'] a
   },
 );
 
-it('TH1 permits two Cannons and requires source Town Hall two for levels two and three', () => {
+it('TH1 permits one Cannon and requires source Town Hall two for levels two and three', () => {
   const m = new GameModel();
   m.townhall!.level = 1;
   m.state.obstacles = [];
   m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'cannon');
   m.state.gold = 500;
-  expect(m.maxCount('cannon')).toBe(2);
+  expect(m.maxCount('cannon')).toBe(1);
   expect(m.maxLevel('cannon')).toBe(1);
   m.beginBuild('cannon');
   expect(m.place(2, 2)).toBe(true);
   m.beginBuild('cannon');
-  expect(m.place(32, 2)).toBe(true);
-  expect(m.state.gold).toBe(0);
+  expect(m.place(32, 2)).toBe(false);
+  expect(m.state.gold).toBe(250);
   m.tick(m.clock + 5000);
   m.state.gold = 1000;
   m.beginBuild('cannon');

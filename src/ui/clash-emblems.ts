@@ -2,21 +2,9 @@ import type { LeagueTier } from './rea-helpers';
 
 const svgCache = new Map<string, string>();
 
-/** Sculpted Clash-style bevelled 5-point star (gold when earned, recessed slate when empty). */
+/** Keep the same star footprint across earned, empty and animated states. */
 export function clashStarSvg(earned: boolean, size = 22): string {
-  const key = `star:${earned ? 1 : 0}:${size}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
-  const uid = earned ? 'csg' : 'cse';
-  const fill = earned
-    ? `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8b3"/><stop offset="45%" stop-color="#ffd234"/><stop offset="100%" stop-color="#d67806"/></linearGradient></defs>
-       <polygon points="16,2 20.2,10.5 29.6,11.8 22.8,18.4 24.4,27.8 16,23.3 7.6,27.8 9.2,18.4 2.4,11.8 11.8,10.5" fill="url(#${uid})" stroke="#3b1d04" stroke-width="2.1" stroke-linejoin="round"/>
-       <polygon points="16,4.6 19.2,11.2 16,15.6 12.8,11.2" fill="#fffde0" opacity="0.72"/>`
-    : `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5d6473"/><stop offset="100%" stop-color="#2c313b"/></linearGradient></defs>
-       <polygon points="16,2 20.2,10.5 29.6,11.8 22.8,18.4 24.4,27.8 16,23.3 7.6,27.8 9.2,18.4 2.4,11.8 11.8,10.5" fill="url(#${uid})" stroke="#171b22" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>`;
-  const markup = `<svg class="clash-star-svg ${earned ? 'earned' : 'empty'}" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">${fill}</svg>`;
-  svgCache.set(key, markup);
-  return markup;
+  return `<svg class="clash-star-svg ${earned ? 'earned' : 'empty'}" width="${size}" height="${size}" viewBox="0 0 176 169" aria-hidden="true"><image href="/assets/hud-native/${earned ? 'victory-star' : 'empty-star'}.webp" width="176" height="169"/></svg>`;
 }
 
 /** Render a row of Clash sculpted stars (used in Battle HUD, Star Callout, Result, Campaign). */
@@ -30,14 +18,9 @@ export function clashStarsMarkup(earned: number, total = 3, size = 22): string {
   return out;
 }
 
-/** Clash 5-point glossy blue XP star rendered behind the Chief's level number. */
+/** Classic player_profile_info with a separate, live level label in the button. */
 export function xpStarSvg(size = 54): string {
-  const key = `xp:${size}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
-  const markup = `<svg class="xp-star-svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7ce4ff"/><stop offset="48%" stop-color="#2494f0"/><stop offset="100%" stop-color="#1149a6"/></linearGradient></defs><polygon points="32,3 40.6,20.5 60,23.2 46,36.8 49.4,56.2 32,47 14.6,56.2 18,36.8 4,23.2 23.4,20.5" fill="url(#xpg)" stroke="#0d2a5c" stroke-width="3.6" stroke-linejoin="round"/><polygon points="32,8 39,22 32,30 25,22" fill="#d4f6ff" opacity="0.58"/></svg>`;
-  svgCache.set(key, markup);
-  return markup;
+  return `<svg class="xp-star-svg" width="${size}" height="${size}" viewBox="0 0 64 65" aria-hidden="true"><image href="/assets/hud-native/chief-level.webp" width="64" height="65"/></svg>`;
 }
 
 const LEAGUE_PALETTE: Record<
@@ -98,21 +81,8 @@ export function shieldBadgeSvg(size = 22): string {
   return markup;
 }
 
-/** Faceted Clash resource emblem SVGs (Gold Coin, Elixir Drop, Dark Elixir Drop, Emerald Gem). */
+/** The source artwork keeps its own proportions inside the existing scalable HUD slots. */
 export function resourceEmblemSvg(kind: 'gold' | 'elixir' | 'dark' | 'gem'): string {
-  const key = `res:${kind}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
-  let markup: string;
-  if (kind === 'gold') {
-    markup = `<svg class="resource-svg gold" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="rcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff49c"/><stop offset="50%" stop-color="#f4b71a"/><stop offset="100%" stop-color="#a86204"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#rcg)" stroke="#4c2903" stroke-width="1.9"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#fff4a8" stroke-width="1.3" opacity="0.82"/><path d="M12,7.2 L13.4,10.6 L16.8,12 L13.4,13.4 L12,16.8 L10.6,13.4 L7.2,12 L10.6,10.6 Z" fill="#fff9cf"/></svg>`;
-  } else if (kind === 'elixir') {
-    markup = `<svg class="resource-svg elixir" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="reg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb8ff"/><stop offset="50%" stop-color="#d430e0"/><stop offset="100%" stop-color="#750c82"/></linearGradient></defs><path d="M12,2.2 C12,2.2 19.5,10.4 19.5,15.1 C19.5,19.3 16.1,22 12,22 C7.9,22 4.5,19.3 4.5,15.1 C4.5,10.4 12,2.2 12,2.2 Z" fill="url(#reg)" stroke="#3d0647" stroke-width="1.9" stroke-linejoin="round"/><ellipse cx="9.6" cy="13.8" rx="1.9" ry="3.2" transform="rotate(-18 9.6 13.8)" fill="#ffe0ff" opacity="0.72"/></svg>`;
-  } else if (kind === 'dark') {
-    markup = `<svg class="resource-svg dark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="rdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b69b5"/><stop offset="48%" stop-color="#35204d"/><stop offset="100%" stop-color="#140b21"/></linearGradient></defs><path d="M12,2.2 C12,2.2 19.5,10.4 19.5,15.1 C19.5,19.3 16.1,22 12,22 C7.9,22 4.5,19.3 4.5,15.1 C4.5,10.4 12,2.2 12,2.2 Z" fill="url(#rdg)" stroke="#0d0617" stroke-width="1.9" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.8" rx="1.8" ry="3.1" transform="rotate(-18 9.5 13.8)" fill="#c7a3ff" opacity="0.68"/></svg>`;
-  } else {
-    markup = `<svg class="resource-svg gem" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="rgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a6ffbe"/><stop offset="52%" stop-color="#22bd55"/><stop offset="100%" stop-color="#0a6b28"/></linearGradient></defs><polygon points="12,2 21,9.5 17.5,21.5 6.5,21.5 3,9.5" fill="url(#rgg)" stroke="#083d17" stroke-width="1.9" stroke-linejoin="round"/><polygon points="12,4.6 17.6,9.5 12,18.8 6.4,9.5" fill="#d4ffe0" opacity="0.45"/></svg>`;
-  }
-  svgCache.set(key, markup);
-  return markup;
+  const [width, height] = { gold: [47, 51], elixir: [44, 51], dark: [44, 50], gem: [43, 56] }[kind];
+  return `<svg class="resource-svg ${kind}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><image href="/assets/hud-native/${kind === 'gem' ? 'gems' : kind}.webp" width="${width}" height="${height}"/></svg>`;
 }

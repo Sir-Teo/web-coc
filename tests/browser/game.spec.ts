@@ -143,7 +143,7 @@ test('plays an actual battle through results and unlocks the next village', asyn
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/battle-desktop.png' });
   await page.evaluate(() => window.advanceTime(180000));
-  await expect(page.locator('#result-title')).toHaveText('Victory!');
+  await expect(page.locator('#result-title')).toHaveText('Victory');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/victory-desktop.png' });
   await page.locator('[data-action="home"]').click();

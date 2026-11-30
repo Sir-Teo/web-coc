@@ -151,7 +151,7 @@ test('the opening replay keeps deployment feedback from its first recorded step'
     await page.evaluate(({ x, y }) => {
       const { model, scene } = window.__game;
       scene.sync();
-      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
       scene.drawOverlay(0);
       return {
         at: model.replay.time,

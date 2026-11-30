@@ -113,7 +113,7 @@ for (const width of [1440, 390, 320])
       m.selected = b.id;
       m.changed();
       scene.sync();
-      scene.cameras.main.centerOn(896 + 2 * 32, 112 + 20 * 16);
+      scene.cameras.main.centerOn(896 + 2 * 32, 112 + 20 * 24);
     });
     const rotate = page.getByRole('button', { name: 'Rotate Air Sweeper 45 degrees' });
     await expect(rotate).toBeVisible();
@@ -183,7 +183,7 @@ test('mine flight and wind render, then replay seeking reconstructs their states
     m.changed();
     scene.sync();
     scene.drawOverlay();
-    scene.cameras.main.centerOn(896 - 6 * 32, 112 + 16 * 16);
+    scene.cameras.main.centerOn(896 - 6 * 32, 112 + 16 * 24);
   });
   await page.screenshot({ path: `output/playtest/air-control-flight-${browserName}.png` });
   expect(await page.evaluate(() => window.__game.model.battle.traps[4].resolved)).toBe(false);

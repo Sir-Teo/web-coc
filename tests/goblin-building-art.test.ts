@@ -52,8 +52,8 @@ it('registers the original foundation geometry to the local tile diamond without
     }
     expect(Math.min(...x)).toBeCloseTo(-size * 32, 4);
     expect(Math.max(...x)).toBeCloseTo(size * 32, 4);
-    expect(Math.min(...y)).toBeCloseTo(-size * 16, 4);
-    expect(Math.max(...y)).toBeCloseTo(size * 16, 4);
+    expect(Math.min(...y)).toBeCloseTo(-size * 24, 4);
+    expect(Math.max(...y)).toBeCloseTo(size * 24, 4);
     expect(width / height).toBeCloseTo(kind === 'goblin-townhall' ? 400 / 360 : 280 / 260);
     expect(goblinBuildingPoses(kind, 0)).toEqual(
       nativeMeshPoses(GOBLIN_BUILDING_GRAPH, GOBLIN_BUILDING_ART[kind].export, 0, {}, [

@@ -1,3 +1,4 @@
+import { TILE_HEIGHT } from './tile-projection';
 import source from '../../reference/goblin-buildings/runtime.json' with { type: 'json' };
 import { nativeMeshPoses, type NativeMeshGraph } from './native-mesh';
 import { GOBLIN_BUILDING_ART, type GoblinBuildingKind } from './goblin-building-art';
@@ -22,7 +23,7 @@ export function goblinBasePoses(kind: GoblinBuildingKind) {
     baseBounds: [left, top, right, bottom],
   } = GOBLIN_BUILDING_ART[kind];
   const sx = (size * 64) / (right - left),
-    sy = (size * 32) / (bottom - top);
+    sy = (size * TILE_HEIGHT) / (bottom - top);
   return nativeMeshPoses(GOBLIN_BUILDING_GRAPH, base, 0, {}, [
     sx,
     0,

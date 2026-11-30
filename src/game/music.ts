@@ -1,19 +1,33 @@
 import catalog from '../../reference/music/catalog.json' with { type: 'json' };
+import openingDialogue from '../../reference/hud/opening.json' with { type: 'json' };
+import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
 import { audioVolume, setAudioGain } from './audio-volume';
 
 /**
  * Original client music (see reference/music): the classic Home theme in three parts, the
  * battle planning and combat loops, and the battle intro, victory and defeat stings.
  */
-export type MusicScene = 'home' | 'planning' | 'combat' | 'victory' | 'defeat';
-type Loop = 'home' | 'planning' | 'combat';
+type OpeningLoop = 'openingGuide' | 'openingGoblin' | 'openingScared' | 'openingAttack';
+type Loop = 'home' | 'planning' | 'combat' | OpeningLoop;
+export type MusicScene = Loop | 'victory' | 'defeat';
 type Sting = 'intro' | 'victory' | 'defeat';
 const paths = (scene: keyof typeof catalog.tracks) => catalog.tracks[scene].map((t) => t.path);
 const LOOPS: Record<Loop, string[]> = {
   home: paths('home'),
   planning: paths('planning'),
   combat: paths('combat'),
+  openingGuide: [openingDialogue[0].music],
+  openingGoblin: [openingDialogue[2].music],
+  openingScared: [openingGameplay.prompts.shop.music],
+  openingAttack: [openingGameplay.prompts.defend.music],
 };
+export function openingMusicScene(track: string): OpeningLoop | 'home' {
+  if (LOOPS.home.includes(track)) return 'home';
+  if (track === LOOPS.openingScared[0]) return 'openingScared';
+  if (track === LOOPS.openingAttack[0]) return 'openingAttack';
+  if (track === LOOPS.openingGoblin[0]) return 'openingGoblin';
+  return 'openingGuide';
+}
 const STINGS: Record<Sting, string> = {
   intro: paths('intro')[0],
   victory: paths('victory')[0],

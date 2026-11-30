@@ -1,3 +1,4 @@
+import { TILE_HEIGHT } from './tile-projection';
 import runtime from '../../reference/late-goblin-buildings/runtime.json' with { type: 'json' };
 import characters from '../../reference/late-goblin-buildings/characters-runtime.json' with { type: 'json' };
 import {
@@ -72,7 +73,7 @@ const bodyRoot = (anchor: readonly number[]): NativeMatrix => [
 function hallBaseRoot(size: number): NativeMatrix {
   const [left, top, right, bottom] = LATE_GOBLIN_SOURCE.goblinHallBaseBounds;
   const sx = (size * 64) / (right - left),
-    sy = (size * 32) / (bottom - top);
+    sy = (size * TILE_HEIGHT) / (bottom - top);
   return [sx, 0, (-sx * (left + right)) / 2, 0, sy, (-sy * (top + bottom)) / 2];
 }
 

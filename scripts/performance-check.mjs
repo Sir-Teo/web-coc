@@ -128,7 +128,7 @@ if (
       const cx = turf.x,
         cy = turf.y,
         hx = turf.width / 2,
-        hy = turf.height / 2;
+        hy = turf.displayHeight / 2;
       const outline = s.add.graphics().fillStyle(0xffffff);
       outline.fillTriangle(cx - hx, cy - hy, cx, cy - hy, cx - hx, cy);
       outline.fillTriangle(cx, cy - hy, cx + hx, cy - hy, cx + hx, cy);
@@ -142,6 +142,7 @@ if (
       });
       const tiles = s.add
         .tileSprite(cx, cy, turf.width, turf.height, 'field-checks')
+        .setScale(turf.scaleX, turf.scaleY)
         .setTint(0x23491d)
         .setAlpha(0.065);
       const release = s.add.stencilreference(stencil, {

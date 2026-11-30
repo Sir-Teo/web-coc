@@ -1,3 +1,4 @@
+import { chiefNameIssue, openingMissionNames } from './opening-builds';
 import { validLadderMatch } from './ladder';
 import { validJourney } from './heroes-journey';
 import { validAchievements } from './achievements';
@@ -413,6 +414,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !b ||
       !Object.hasOwn(BUILDINGS, b.kind) ||
       b.npc !== undefined ||
+      (b.locked !== undefined && (b.locked !== true || b.kind !== 'clancastle' || b.level !== 1 || b.upgradeEnd !== undefined)) ||
       !Number.isInteger(b.id) ||
       b.id < 1 ||
       ids.has(b.id) ||
@@ -473,7 +475,11 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     ids.add(b.id);
   }
   if (!validArrangement(s.buildings, [], version)) return false;
-  if (s.obstacles !== undefined && !validObstacles(s.obstacles, s.buildings, version)) return false;
+  // Starting Home ships 51 placed obstacles. Wild regrowth still caps at 45.
+  if (s.chiefName !== undefined && (typeof s.chiefName !== 'string' || chiefNameIssue(s.chiefName) ||
+      s.chiefName !== s.chiefName.normalize('NFC').trim())) return false;
+  if (s.openingMission !== undefined && !openingMissionNames.includes(s.openingMission)) return false;
+  if (s.obstacles !== undefined && !validObstacles(s.obstacles, s.buildings, version, s.openingMission ? 51 : undefined)) return false;
   if (
     s.obstacleGrowth !== undefined &&
     (!Array.isArray(s.obstacles) || !validObstacleGrowth(s.obstacleGrowth, s.obstacles))
@@ -505,6 +511,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.ladderSeed !== undefined && (!Number.isSafeInteger(s.ladderSeed) || s.ladderSeed < 0))
     return false;
   if (s.journey !== undefined && !validJourney(s.journey)) return false;
+  if (s.openingLine !== undefined && (!Number.isSafeInteger(s.openingLine) || s.openingLine < 0 || s.openingLine > 3)) return false;
   if (s.goblinRaidSeen !== undefined && typeof s.goblinRaidSeen !== 'boolean') return false;
   if (s.magicItems !== undefined && !validMagicItems(s.magicItems)) return false;
   if (s.boosts !== undefined && !validBoosts(s.boosts)) return false;

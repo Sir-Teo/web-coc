@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { developedSave } from '../fixtures/developed-village';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-const path = '/assets/environment/terrain-field-v4.webp';
+const path = '/assets/environment/classic-home.webp';
 const pattern = `**${path}`;
 const key = 'crown-clan-save-v1';
 

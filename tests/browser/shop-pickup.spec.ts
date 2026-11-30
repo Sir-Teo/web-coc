@@ -57,11 +57,11 @@ test.describe('phone', () => {
     await art.tap();
     await expect(art).toHaveCount(0);
     await expect(page.locator('.placement-banner')).toContainText('Place Gold Mine');
-    await expect(page.getByRole('dialog', { name: 'The Goblin Valley' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Single Player' })).toHaveCount(0);
     expect(await purchaseState(page)).toEqual(pickedUp);
     await page.getByRole('button', { name: 'Cancel placement' }).tap();
     await page.locator('.attack-btn').tap();
-    await expect(page.getByRole('dialog', { name: 'The Goblin Valley' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Single Player' })).toBeVisible();
     await page.getByRole('button', { name: 'Close dialog' }).tap();
     await page.locator('.shop-btn').tap();
     await page.locator('[data-action="tab:Resources"]').tap();
@@ -99,13 +99,20 @@ test.describe('phone', () => {
       type: 'touchStart',
       touchPoints: [{ ...from, id: 1 }],
     });
+    // Leave the catalogue vertically before steering toward a tile. A horizontal
+    // gesture on the enlarged portrait is a request to scroll to the next item.
+    const lifted = { x: from.x, y: from.y - 32 };
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove', touchPoints: [{ ...lifted, id: 1 }],
+    });
+    await expect(page.locator('#drawer')).toHaveClass(/dragging/);
     for (let step = 1; step <= 12; step++)
       await session.send('Input.dispatchTouchEvent', {
         type: 'touchMove',
         touchPoints: [
           {
-            x: from.x + ((drop.x - from.x) * step) / 12,
-            y: from.y + ((drop.y - from.y) * step) / 12,
+            x: lifted.x + ((drop.x - lifted.x) * step) / 12,
+            y: lifted.y + ((drop.y - lifted.y) * step) / 12,
             id: 1,
           },
         ],

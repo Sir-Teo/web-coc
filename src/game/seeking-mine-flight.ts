@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import source from '../../reference/seeking-mine/effects.json' with { type: 'json' };
 
 const row = source.particles.large_airTrap_redSmoke[0];
@@ -38,7 +39,7 @@ export function recordSeekingMineTrail(
   if (end <= start) return;
   const dx = to.x - from.x,
     dy = to.y - from.y,
-    direction = { x: dx - dy, y: (dx + dy) / 2 };
+    direction = { x: dx - dy, y: (dx + dy) * TILE_ASPECT };
   for (
     let at = launch + flight.nextTrail * interval;
     at < end + (impact ? -1e-9 : 1e-9);

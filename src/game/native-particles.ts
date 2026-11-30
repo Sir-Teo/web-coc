@@ -1,3 +1,4 @@
+import { EFFECT_GROUND_X, EFFECT_GROUND_Y } from './tile-projection';
 import {
   nativeScenePoses,
   type NativeMatrix,
@@ -179,7 +180,7 @@ export function nativeParticleSampler(
     if (p.orientMovement) {
       const vx = Math.cos(horizontal) * Math.cos(vertical) * velocity,
         vy = Math.sin(horizontal) * Math.cos(vertical) * velocity;
-      angle += Math.atan2((vx + vy) * 0.16 - verticalSpeed * altitudeScale, (vx - vy) * 0.32);
+      angle += Math.atan2((vx + vy) * EFFECT_GROUND_Y - verticalSpeed * altitudeScale, (vx - vy) * EFFECT_GROUND_X);
     }
     const c = Math.cos(angle) * scale,
       sn = Math.sin(angle) * scale;
@@ -222,18 +223,18 @@ export function nativeParticleSampler(
       key,
       emitter,
       poses,
-      x: ground.x + (x - y) * 0.32,
+      x: ground.x + (x - y) * EFFECT_GROUND_X,
       y:
         ground.y +
-        (x + y) * 0.16 -
+        (x + y) * EFFECT_GROUND_Y -
         (Object.hasOwn(staticEmitters, emitter) || reduced ? 0 : z * altitudeScale),
       depth: groundLayer
         ? -870
         : emitter === 'Grass'
-          ? ground.y + (x + y) * 0.16
+          ? ground.y + (x + y) * EFFECT_GROUND_Y
           : layer === 'Top'
             ? 8000
-            : ground.y + (x + y) * 0.16 + 1,
+            : ground.y + (x + y) * EFFECT_GROUND_Y + 1,
     };
   };
 }

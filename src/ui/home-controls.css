@@ -1,0 +1,460 @@
+.home-tools .native-edit-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.native-edit-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Classic Home uses 768 scene units per screen height in both full-phone
+   references. On wide screens a browser may expose no hardware insets.
+   Recover the observed content frame, then honor any larger device inset. */
+@media (min-aspect-ratio: 4/3) {
+  #hud {
+    --home-unit: clamp(0.36px, calc(100dvh / 768), 1.12px);
+    --home-wide-inset: clamp(0px, calc((100vw - 188dvh) / 2), min(60px, calc(27px + 3vw)));
+    --home-left: max(4px, env(safe-area-inset-left, 0px), var(--home-wide-inset));
+    --home-right: max(4px, env(safe-area-inset-right, 0px), var(--home-wide-inset));
+    --home-bottom: max(env(safe-area-inset-bottom, 0px), min(14.5px, calc(var(--home-wide-inset) / 3)));
+  }
+  #hud .player-hud {
+    inset: env(safe-area-inset-top, 0px) auto auto var(--home-left);
+    width: 0;
+    height: 0;
+    transform: none;
+    filter: none;
+  }
+  #hud .level-shield {
+    --profile-target: max(44px, calc(65 * var(--home-unit)));
+    position: absolute;
+    left: calc(46.3 * var(--home-unit) - var(--profile-target) / 2);
+    top: calc(41.5 * var(--home-unit) - var(--profile-target) / 2);
+    width: var(--profile-target);
+    height: var(--profile-target);
+    z-index: 1;
+    clip-path: none;
+  }
+  #hud .xp-star-svg {
+    width: calc(64 * var(--home-unit));
+    height: calc(65 * var(--home-unit));
+    filter: none;
+  }
+  #hud .xp-level-num {
+    font: 400 max(10px, calc(19 * var(--home-unit)))/1 var(--heading);
+  }
+  #hud .player-name {
+    position: absolute;
+    z-index: 1;
+    left: calc(88.5 * var(--home-unit));
+    top: calc(11 * var(--home-unit));
+    max-width: calc(280 * var(--home-unit));
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font: 700 max(8px, calc(15 * var(--home-unit)))/1 'Clash Text', sans-serif;
+    text-shadow: var(--coc-outline-sm);
+  }
+  #hud .player-xp-track {
+    position: absolute;
+    left: calc(65 * var(--home-unit));
+    top: calc(22 * var(--home-unit));
+    width: calc(195 * var(--home-unit));
+    height: calc(32 * var(--home-unit));
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: url('/assets/hud-native/chief-xp-base.webp') center / 100% 100%;
+    box-shadow: none;
+  }
+  #hud .player-xp-track i,
+  #hud .player-xp-track::after {
+    position: absolute;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #hud .player-xp-track i {
+    inset: 6.25% auto auto 1.03%;
+    width: 98.46%;
+    height: 90.63%;
+    background: url('/assets/hud-native/chief-xp-fill.webp') center / 100% 100%;
+    clip-path: inset(0 calc(100% - var(--chief-xp)) 0 0);
+  }
+  #hud .player-xp-track::after {
+    content: '';
+    inset: 12.5% 3.08% 50% 3.08%;
+    background: url('/assets/hud-native/chief-xp-shine.webp') center / 100% 100%;
+  }
+  #hud .trophy-pill {
+    position: absolute;
+    left: calc(86 * var(--home-unit));
+    top: calc(82 * var(--home-unit));
+    height: calc(43 * var(--home-unit));
+    margin: 0;
+    white-space: nowrap;
+  }
+  .right-tools.home-tools {
+    inset: auto var(--home-right) var(--home-bottom) auto;
+    display: block;
+    width: 0;
+    height: 0;
+    transform: none;
+  }
+  .home-tools > .square-btn.small {
+    --tool-size: max(44px, calc(70 * var(--home-unit)));
+    position: absolute;
+    right: calc(47 * var(--home-unit) - var(--tool-size) / 2);
+    width: var(--tool-size);
+    height: var(--tool-size);
+    overflow: visible;
+  }
+  .home-tools .native-settings-btn {
+    bottom: calc(173 * var(--home-unit) - var(--tool-size) / 2);
+    clip-path: inset(max(0px, calc((var(--tool-size) - 73.45 * var(--home-unit)) / 2)) 0 0);
+  }
+  .home-tools .native-edit-btn {
+    bottom: calc(246.45 * var(--home-unit) - var(--tool-size) / 2);
+    /* Split the shared touch margin at the midpoint on short phones. */
+    clip-path: inset(0 0 max(0px, calc((var(--tool-size) - 73.45 * var(--home-unit)) / 2)));
+  }
+  .home-tools .native-settings-art,
+  .home-tools .native-edit-btn img {
+    flex: none;
+    translate: calc(1.5 * var(--home-unit)) calc(-0.5 * var(--home-unit));
+  }
+  .home-tools .native-settings-art {
+    width: calc(67 * var(--home-unit));
+    height: calc(69 * var(--home-unit));
+  }
+  .home-tools .native-edit-btn img {
+    width: calc(63 * var(--home-unit));
+    height: calc(65 * var(--home-unit));
+  }
+  .right-tools.home-tools .camera-tools {
+    position: absolute;
+    right: calc(89 * var(--home-unit));
+    bottom: calc(173 * var(--home-unit) - 22px);
+    display: flex;
+    flex-direction: row;
+  }
+  .home-tools .camera-tools button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .home-tools .camera-tools button + button {
+    border-left: 1px solid #e7edd432;
+  }
+  /* The Shop plate spans (-61,-60) to (60,59) around its origin
+     at (-73,-72). Its padded icon begins at (-54,-48). */
+  #hud .bottom-right,
+  #hud:has(.opening-shop) .bottom-right {
+    inset: auto calc(var(--home-right) + 13 * var(--home-unit))
+      calc(var(--home-bottom) + 13 * var(--home-unit)) auto;
+    transform: none;
+  }
+  #hud .shop-btn {
+    position: relative;
+    width: calc(121 * var(--home-unit));
+    height: calc(119 * var(--home-unit));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: url('/assets/hud-native/shop-plate.webp') center / 100% 100% no-repeat;
+  }
+  #hud .shop-btn .native-shop-icon {
+    position: absolute;
+    inset: calc(12 * var(--home-unit)) auto auto calc(7 * var(--home-unit));
+    width: calc(104 * var(--home-unit));
+    height: calc(83 * var(--home-unit));
+    transform: none;
+  }
+  #hud .shop-btn > span {
+    left: calc(7 * var(--home-unit));
+    top: calc(90 * var(--home-unit));
+    bottom: auto;
+    width: calc(107 * var(--home-unit));
+    margin: 0;
+    font-size: calc(20.5 * var(--home-unit));
+    line-height: calc(20 * var(--home-unit));
+    text-align: center;
+  }
+  .bottom-right > .collect-btn {
+    position: static;
+    translate: none;
+  }
+}
+
+@media (aspect-ratio < 4/3) and (max-height: 700px) {
+  .right-tools.home-tools {
+    grid-template-columns: repeat(3, 44px);
+  }
+  .home-tools .native-edit-btn {
+    grid-column: 2;
+  }
+}
+
+/* The Fight and Train origins belong to ui_bottom_left. Battle Log belongs
+   to ui_top_left. Keep the displaced roster and navigation shortcuts usable. */
+@media (min-aspect-ratio: 4/3) {
+  #hud .bottom-left {
+    /* Attack owns its visible face where the enlarged Train touch margin reaches it. */
+    z-index: 1;
+    inset: auto auto calc(var(--home-bottom) + 11 * var(--home-unit))
+      calc(var(--home-left) + 12 * var(--home-unit));
+    transform: none;
+  }
+  #hud .attack-btn {
+    width: calc(125 * var(--home-unit));
+    height: calc(123 * var(--home-unit));
+    background: url('/assets/hud-native/fight-button.png') center / 100% 100% no-repeat;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  #hud .attack-btn .campaign-map-icon {
+    inset: calc(12.05 * var(--home-unit)) auto auto calc(18 * var(--home-unit));
+    width: calc(90 * var(--home-unit));
+    height: calc(74 * var(--home-unit));
+  }
+  #hud .attack-btn span {
+    inset: calc(92 * var(--home-unit)) auto auto calc(9 * var(--home-unit));
+    width: calc(107 * var(--home-unit));
+    font-size: calc(20.5 * var(--home-unit));
+    line-height: calc(20 * var(--home-unit));
+    text-align: center;
+  }
+  #hud .home-army.folded {
+    --train-target: max(44px, calc(65 * var(--home-unit)));
+    left: calc(var(--home-left) + 48.2 * var(--home-unit) - var(--train-target) / 2);
+    bottom: calc(
+      var(--home-bottom) + 170.95 * var(--home-unit) - var(--train-target) / 2
+    );
+    transform: none;
+  }
+  .home-army.folded .home-army-controls {
+    align-items: center;
+  }
+  #hud .home-army.folded .train-add {
+    width: var(--train-target);
+    height: var(--train-target);
+    display: grid;
+    place-content: center;
+  }
+  .home-army.folded .train-add img {
+    width: calc(64 * var(--home-unit));
+    height: calc(65 * var(--home-unit));
+    translate: calc(-2 * var(--home-unit)) calc(-2.5 * var(--home-unit));
+  }
+  #hud .left-tools {
+    --log-target: max(44px, calc(65 * var(--home-unit)));
+    inset: calc(env(safe-area-inset-top, 0px) + 181 * var(--home-unit)) auto auto
+      calc(var(--home-left) + 46 * var(--home-unit) - var(--log-target) / 2);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #hud .left-tools button {
+    transform: none;
+  }
+  #hud .left-tools [data-action='battle-log'] {
+    width: var(--log-target);
+    height: var(--log-target);
+    display: grid;
+    place-content: center;
+  }
+  .left-tools [data-action='battle-log'] img {
+    width: calc(64 * var(--home-unit));
+    height: calc(65 * var(--home-unit));
+    translate: 0 calc(0.5 * var(--home-unit));
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-height: 400px) {
+  /* Give the trophy pill its finger margin above the optional Map and Awards
+     shortcuts. Battle Log stays at its measured position. */
+  #hud .left-tools button:not([data-action='battle-log']) {
+    translate: 0 max(0px, calc(36px - 56 * var(--home-unit)));
+  }
+}
+
+.classic-wallet .wallet-plus-art { display: none; }
+.classic-wallet .resource-fill {
+  width: var(--balance);
+}
+
+.classic-wallet .gems .resource-fill { width: calc(100% - 6px); }
+.classic-wallet .resource-bar.resource-bump { animation: none; }
+.full-motion .classic-wallet .resource-bump .resource-svg {
+  transform-origin: top left;
+  animation: var(--gain-motion) 416.6667ms steps(1, end);
+}
+.classic-wallet .gold { --gain-motion: wallet-gold-gain; }
+.classic-wallet .elixir { --gain-motion: wallet-elixir-gain; }
+.classic-wallet .dark { --gain-motion: wallet-dark-gain; }
+.classic-wallet .gems { --gain-motion: wallet-gems-gain; }
+
+/* ui_top_right and ui_top_right2 share their top-right scene origin. The
+   latter inserts Dark Elixir and moves the gem row and its left-side plus. */
+@media (min-aspect-ratio: 4/3) {
+  #hud .classic-wallet {
+    position: absolute;
+    inset: env(safe-area-inset-top, 0px) var(--home-right) auto auto;
+    display: block;
+    width: calc(242 * var(--home-unit));
+    height: calc(186 * var(--home-unit));
+    padding: 0;
+    transform: none;
+    --gem-top: 142;
+    --plus-left: -12;
+  }
+  #hud .classic-wallet:has(.resource-bar.dark) {
+    height: calc(244 * var(--home-unit));
+    --gem-top: 200;
+    --plus-left: -10;
+  }
+  .classic-wallet .resource-bar {
+    --row-x: 0;
+    --row-y: 22;
+    --track-width: 229;
+    --track-height: 32;
+    --track: url('/assets/hud-native/wallet-gold.webp');
+    --icon-x: 176;
+    --icon-y: -10;
+    --icon-width: 47;
+    --icon-height: 51;
+    --amount-right: 60;
+    position: absolute;
+    left: calc(var(--row-x) * var(--home-unit));
+    top: calc(var(--row-y) * var(--home-unit));
+    width: calc(var(--track-width) * var(--home-unit));
+    height: calc(var(--track-height) * var(--home-unit));
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .classic-wallet .resource-bar.elixir {
+    --row-y: 82;
+    --track: url('/assets/hud-native/wallet-elixir.webp');
+    --icon-x: 178;
+    --icon-y: -9;
+    --icon-width: 44;
+    --amount-right: 55;
+  }
+  .classic-wallet .resource-bar.dark {
+    --row-x: 59;
+    --row-y: 141;
+    --track-width: 169;
+    --track: url('/assets/hud-native/wallet-dark.webp');
+    --icon-x: 120;
+    --icon-y: -8;
+    --icon-width: 44;
+    --icon-height: 50;
+    --amount-right: 55;
+  }
+  .classic-wallet .resource-bar.gems {
+    --row-x: 69;
+    --row-y: var(--gem-top);
+    --track-width: 156;
+    --track-height: 31;
+    --track: url('/assets/hud-native/wallet-gems.webp');
+    --icon-x: 110;
+    --icon-y: -12;
+    --icon-width: 43;
+    --icon-height: 56;
+    --amount-right: 52;
+  }
+  #hud .classic-wallet .resource-fill {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background-image: var(--track);
+    background-size: 1000% 2000%;
+    background-repeat: no-repeat;
+    transition: none;
+  }
+  #hud .classic-wallet .gems .resource-fill { background-size: 100% 100%; }
+  #hud .classic-wallet .resource-fill::after { content: none; }
+  #hud .classic-wallet .resource-topline {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #hud .classic-wallet .resource-amount {
+    top: calc(50% + 1.6 * var(--home-unit));
+    right: calc(var(--amount-right) * var(--home-unit));
+    transform: translateY(-50%);
+    font: 400 calc(19.5 * var(--home-unit))/1 var(--heading);
+    color: white;
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-shadow: var(--coc-outline-sm);
+  }
+  #hud .classic-wallet .resource-icon {
+    inset: calc(var(--icon-y) * var(--home-unit)) auto auto calc(var(--icon-x) * var(--home-unit));
+    width: calc(var(--icon-width) * var(--home-unit));
+    height: calc(var(--icon-height) * var(--home-unit));
+    padding: 0;
+    transform: none;
+    filter: none;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  #hud .classic-wallet .resource-svg { width: 100%; height: 100%; filter: none; }
+  /* Each meter remains a Treasure shortcut. Its touch area spans its own row. */
+  #hud .classic-wallet .resource-plus {
+    inset: calc(-13 * var(--home-unit)) 0 auto 0;
+    width: 100%;
+    height: calc(59 * var(--home-unit));
+    padding: 0;
+    font-size: 0;
+    color: transparent;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  #hud .classic-wallet .resource-plus::after { content: none; }
+  #hud .classic-wallet .gems-earn {
+    left: calc(var(--plus-left) * var(--home-unit));
+    width: calc((156 - var(--plus-left)) * var(--home-unit));
+    height: max(44px, calc(59 * var(--home-unit)));
+  }
+  #hud .classic-wallet .gems-earn svg { display: none; }
+  #hud .classic-wallet .wallet-plus-art {
+    display: block;
+    position: absolute;
+    inset: calc(12 * var(--home-unit)) auto auto 0;
+    width: calc(33 * var(--home-unit));
+    height: calc(34 * var(--home-unit));
+    pointer-events: none;
+  }
+}

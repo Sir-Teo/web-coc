@@ -25,7 +25,7 @@ The trap row specifies 25 damage, 1.5-tile ground trigger, 3-tile damage radius,
 
 Nested clips advance from their latest continuous placement and loop at their own frame rate. This produces the source's animated fuse sparks rather than freezing every nested clip at frame zero. Native subclip restart/loop semantics remain unverified. The CPU renderer uses premultiplied bilinear sampling at pixel centers. Native GPU sampling, color space and blend precision have not been compared pixel for pixel. Exporting these assets does not establish that the entire game is visually identical to the original.
 
-The runtime registers the measured ground contact at native coordinate (-3, 26), with 1.5 world pixels per native pixel. This is a visual calibration to the current 64×32 isometric grid, not a recovered native camera transform. Reduced motion displays stable setup/ignited poses; damage timing is unchanged. Spent traps use the source setup export at the existing local spent-trap opacity.
+The runtime registers the measured ground contact at native coordinate (-3, 26), with 1.5 world pixels per native pixel. This is a visual calibration to the earlier 64×32 isometric grid, not a recovered native camera transform. Reduced motion displays stable setup/ignited poses; damage timing is unchanged. Spent traps use the source setup export at the existing local spent-trap opacity.
 
 Explosion particles, sound and spent-trap opacity still use the local effects system; this import reconstructs the setup and triggered building exports. The native effect names remain in the source record for a later effects pass.
 

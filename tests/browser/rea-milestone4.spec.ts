@@ -95,6 +95,7 @@ test('renders scouting countdown bar, spell-armed banner, live star milestones, 
     window.__game.model.finishBattle();
   });
   await expect(page.locator('.result-modal')).toBeVisible();
+  await expect(page.locator('.battle-clock')).toBeHidden();
   expect(await page.locator('.result-stars .clash-star-svg').count()).toBe(3);
   await expect(page.locator('.result-milestones .result-milestone.earned')).toHaveCount(2);
   expect(errors).toEqual([]);

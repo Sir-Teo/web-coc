@@ -5,7 +5,7 @@ async function tile(page: Page, x: number, y: number) {
   return page.evaluate(
     async ({ x, y }) => {
       const { scene } = window.__game;
-      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+      scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
       scene.clampCamera();
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return scene.screenFor(x, y);

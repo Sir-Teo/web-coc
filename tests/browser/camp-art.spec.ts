@@ -84,7 +84,7 @@ test('a paid camp upgrade updates Info and village art, then moves with the same
     m.state.elixir = 100_000;
     m.changed();
     scene.sync();
-    scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 4) * 16);
+    scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 4) * 24);
     const im = scene.sprites.get(b.id);
     return { id: b.id, x: im.x, y: im.y };
   });

@@ -1,0 +1,23 @@
+[
+  {
+    "character": "character_friendly_neutral",
+    "text": "Welcome Chief! We have been waiting for you...",
+    "sound": "assets/audio/opening/tutor_happy_01.ogg",
+    "music": "assets/audio/opening/fem_talk.mp3",
+    "right": false
+  },
+  {
+    "character": "character_friendly_neutral",
+    "text": "This is our new Village! Life here would be perfect if it wasn't for....",
+    "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+    "music": "assets/audio/opening/fem_talk.mp3",
+    "right": false
+  },
+  {
+    "character": "character_enemy_goblin",
+    "text": "Gwahaah, what is this? Another puny human!",
+    "sound": "assets/audio/opening/goblin_talk_4.ogg",
+    "music": "assets/audio/opening/goblin_talk.mp3",
+    "right": true
+  }
+]

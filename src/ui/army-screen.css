@@ -1,0 +1,303 @@
+/* The Army screen uses its own scalable frame. */
+#drawer:has(.army-sheet),
+#modal-root .army-book-backdrop {
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
+    max(3px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  background: #18110fc9;
+  pointer-events: auto;
+}
+#drawer .army-sheet,
+#modal-root .army-book {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  width: min(1246px, 100%);
+  height: min(660px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: 0 3px 12px #140d0c99;
+  animation: army-open .14s ease-out;
+}
+.army-sheet::before,
+.army-group::before,
+.army-nav > :where(h2,.army-nav-link)::before,
+.army-attack::before,
+.army-back::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  border: solid transparent;
+}
+.army-sheet::before { border-width: 12px 9px 14px; border-image: var(--army-frame); }
+.army-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/assets/hud-native/army-trim.webp') center / 100% 100% no-repeat;
+}
+.army-sheet .drawer-head {
+  flex: none;
+  padding: 4px 6px;
+  background: none;
+  border: 0;
+}
+.army-sheet .drawer-head h2,
+.army-sheet .army-nav-link,
+.army-sheet .army-attack,
+.army-sheet .army-group-title {
+  font-family: var(--heading);
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 2px 0 #362318, 1px 0 #362318, -1px 0 #362318, 0 -1px #362318;
+}
+.army-sheet .drawer-head .close-btn {
+  position: relative;
+  inset: auto;
+  grid-area: close;
+  align-self: center;
+  min-width: 36px;
+  width: 40px;
+  height: 40px;
+  justify-self: end;
+  border: 0;
+  border-radius: 0;
+  background: transparent url('/assets/hud-native/army-close.webp') center / 84% auto no-repeat;
+  box-shadow: none;
+}
+.army-sheet button:focus-visible { outline: 2px solid #ffe674; outline-offset: -2px; }
+.army-sheet .drawer-foot {
+  flex: none;
+  min-height: 0;
+  margin: 0 4px 2px;
+  padding: 5px 8px;
+  border: 0;
+  background: #3f312a;
+  color: #f3e6d7;
+}
+.army-sheet .drawer-foot > span { color: #e6d9cc; }
+.army-sheet .army-nav {
+  display: grid;
+  grid-template: 'army recipes cookbook close' auto / 1.12fr 1fr 1fr auto;
+  gap: 3px;
+}
+.army-nav > :is(h2,.army-nav-link) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(13px, 2.7dvh, 23px);
+  height: clamp(42px, 10dvh, 65px);
+  min-width: 0;
+  margin: 0;
+  padding: 0 3px 3px;
+  border: 0;
+  background: none;
+}
+.army-nav > :nth-child(1) { grid-area: army; }
+.army-nav > :nth-child(2) { grid-area: recipes; }
+.army-nav > :nth-child(3) { grid-area: cookbook; }
+.army-book .preset-body {
+  flex: 1;
+  min-height: 0;
+  margin: 4px;
+  border-radius: 5px;
+  background: #eee6d8;
+  overflow: auto;
+}
+.army-nav > h2::before { border-width: 16px 17px 9px; border-image: var(--army-tab); }
+.army-nav > .army-nav-link::before { border-width: 15px 18px 2px; border-image: var(--army-inactive-tab); }
+.army-sheet .army-overview-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template: 'heroes troops troops' 1fr 'heroes spells siege' 1fr 'heroes castle castle' 1fr / 37% 1fr 25%;
+  gap: clamp(4px, .8dvh, 8px);
+  padding: 4px 8px;
+  overflow: auto;
+}
+.army-group {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #745947;
+  text-align: start;
+}
+.army-group::before { border-width: 20px 8px 8px; border-image: var(--army-well); }
+.army-group::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--group-art) right center / auto 96% no-repeat;
+}
+.group-heroes { grid-area: heroes; }
+.group-troops { grid-area: troops; --group-art: url('/assets/hud-native/army-troops.webp'); }
+.group-spells { grid-area: spells; --group-art: url('/assets/hud-native/army-spells.webp'); }
+.group-siege { grid-area: siege; --group-art: url('/assets/hud-native/army-siege.webp'); }
+.group-castle { grid-area: castle; --group-art: url('/assets/hud-native/army-castle.webp'); }
+.army-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 4px;
+  font-size: clamp(12px, 2.8dvh, 20px);
+}
+.army-group-title b { font-size: .82em; }
+.army-group-roster {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 3px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.army-group-roster small {
+  flex: 1;
+  text-align: center;
+  font: 700 clamp(11px, 2.1dvh, 16px)/1.12 'Clash Text', sans-serif;
+  color: #fff4e4;
+  text-shadow: 0 1px 2px #231710;
+}
+.army-slot {
+  position: relative;
+  flex: none;
+  height: min(95%, 66px);
+  aspect-ratio: 64 / 66;
+  background: url('/assets/hud-native/army-card.webp') center / 100% 100% no-repeat;
+  overflow: hidden;
+  font: 800 clamp(9px,2dvh,13px)/1 'Clash Text', sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+.army-slot img { width: 100%; height: 100%; object-fit: contain; }
+.army-slot b { position: absolute; right: 3px; top: 2px; padding: 2px; background: #463324; border-radius: 2px; }
+.army-slot strong { position: absolute; left: 4px; bottom: 4px; }
+.group-heroes .army-group-roster { align-content: start; align-items: start; flex-wrap: wrap; }
+.group-heroes .army-group-roster:has(> small) { align-content: center; }
+.army-sheet .army-overview-foot { justify-content: end; background: none; padding: 1px 8px 3px; }
+.army-sheet .army-attack {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: clamp(100px, 21%, 245px);
+  height: clamp(36px, 8dvh, 56px);
+  font-size: clamp(14px,3.4dvh,23px);
+  background: transparent;
+  border: 0;
+}
+.army-attack::before { border-width: 8px 7px 10px; border-image: var(--army-attack); }
+.army-attack img { height: 77%; }
+.army-attack:disabled { filter: grayscale(1); }
+.army-sheet .army-head {
+  display: grid;
+  grid-template: 'back name categories filters close' auto 'summary summary summary summary summary' auto /
+    auto auto auto minmax(0,1fr) auto;
+  gap: 3px 8px;
+  align-items: center;
+}
+.army-back {
+  grid-area: back;
+  position: relative;
+  isolation: isolate;
+  width: 45px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.army-back::before { border-width: 18px 8px 8px; border-image: var(--army-back); }
+.army-back::after { content: ''; position: absolute; inset: 15% 18% 18%; background: url('/assets/hud-native/army-back-arrow.webp') center / contain no-repeat; }
+.army-head h2 { grid-area: name; }
+.army-sheet .army-head .army-categories { grid-area: categories; }
+.army-sheet .army-head .army-filters { grid-area: filters; min-width: 0; }
+.army-sheet .army-head .army-overview-bar {
+  grid-area: summary;
+  padding: 2px 7px;
+  margin: 0;
+  min-height: 28px;
+  background: #382b25;
+  border: 1px solid #927a65;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 2px #1e130e;
+}
+.army-sheet .army-overview-meta > *, .army-sheet .army-overview-empty { color: #f7eee2; }
+.army-sheet .army-strip {
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: start;
+  padding: 5px 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.army-sheet .army-tile { background: #eee7d8; border-color: #836b58; }
+.army-sheet .army-tile .shop-tile-art { background: url('/assets/hud-native/army-card.webp') center / 100% 100% no-repeat; }
+.army-sheet .army-tile.army-locked .shop-tile-art { filter: saturate(.3); }
+.army-sheet .army-category { min-height: 34px; }
+.home-overview { flex: none; align-self: center; }
+@media (max-width: 760px) {
+  .army-sheet .army-head {
+    grid-template: 'back name categories close' auto 'filters filters filters filters' auto 'summary summary summary summary' auto /
+      auto auto minmax(0,1fr) auto;
+    gap: 2px 6px;
+  }
+  .army-sheet .army-head h2 { font-size: clamp(13px, 3.4vw, 20px); }
+  .army-sheet .army-head .army-filters > * { min-width: 0; }
+}
+@media (orientation: portrait) {
+  .army-sheet .army-overview-body {
+    grid-template: 'heroes heroes' minmax(82px,.85fr) 'troops troops' minmax(90px,1fr)
+      'spells siege' minmax(90px,1fr) 'castle castle' minmax(75px,.8fr) / 1.1fr 1fr;
+  }
+}
+@media (max-height: 550px) {
+  .army-sheet .army-head { padding-block: 1px; }
+  .army-sheet .army-head .army-filters :is(input, select) { min-height: 28px; height: 28px; }
+  .army-sheet .army-foot, .army-sheet .drawer-foot { padding-block: 3px; }
+  .army-sheet .army-overview-meta { flex-direction: row; align-items: center; gap: 4px; }
+  .army-sheet .army-overview-title { display: none; }
+}
+@keyframes army-open { from { opacity: 0; transform: scale(.98); } }
+@media (prefers-reduced-motion: reduce) { #drawer .army-sheet { animation: none; } }
+@media (min-width: 500px) and (max-width: 760px) and (max-height: 550px) {
+  .army-sheet .army-head {
+    grid-template: 'back name categories categories close' auto
+      'summary summary filters filters filters' auto / 45px minmax(135px,.8fr) auto minmax(12px,1fr) 40px;
+  }
+  .army-sheet .army-head .army-overview-bar { overflow: hidden; }
+  .army-sheet .army-head .army-overview-meta { flex-shrink: 1; }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (max-height: 550px) {
+  .army-editor .modern-army-actions { width: 178px; min-width: 178px; }
+  .army-editor .modern-army-actions .game-btn {
+    min-width: 0;
+    padding-inline: 3px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}

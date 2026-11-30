@@ -98,7 +98,7 @@ async function capture(page: Page, name: string, focus?: { x: number; y: number 
         ds = scene.scale.displayScale;
       if (focus) {
         cam.setZoom(zoom * ds.x, zoom * ds.y);
-        cam.centerOn(896 + (focus.x - focus.y) * 32, 112 + (focus.x + focus.y) * 16 - 40);
+        cam.centerOn(896 + (focus.x - focus.y) * 32, 112 + (focus.x + focus.y) * 24 - 40);
       } else scene.resetCamera();
       scene.sync();
       scene.drawOverlay(0);
@@ -119,7 +119,7 @@ async function inspectRange(page: Page, tower: { id: number; x: number; y: numbe
       const cam = scene.cameras.main,
         ds = scene.scale.displayScale;
       cam.setZoom(1.4 * ds.x, 1.4 * ds.y);
-      cam.centerOn(896 + (tower.x - tower.y) * 32, 112 + (tower.x + tower.y) * 16 - 40);
+      cam.centerOn(896 + (tower.x - tower.y) * 32, 112 + (tower.x + tower.y) * 24 - 40);
       // A visible, deploy-blocked point of the tower, nearest its footprint (neighbours may overlap).
       const target = model.battle.buildings.find((b) => b.id === tower.id),
         sprite = scene.sprites.get(tower.id);

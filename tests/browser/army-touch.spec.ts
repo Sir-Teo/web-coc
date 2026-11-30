@@ -58,7 +58,7 @@ test.describe('tall touch screen', () => {
     // "Remove one" and "Remove every" sit apart.
     const [one, every] = await Promise.all(
       ['remove-troop:archer', 'remove-all-troop:archer'].map(
-        async (a) => (await page.locator(`[data-action="${a}"]`).boundingBox())!,
+        async (a) => (await page.locator(`.army-tile [data-action="${a}"]`).boundingBox())!,
       ),
     );
     expect(every.x - (one.x + one.width)).toBeGreaterThanOrEqual(8);

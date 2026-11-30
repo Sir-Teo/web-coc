@@ -9,7 +9,7 @@ async function selectTree(page: Page, id: number) {
     const { OBSTACLES } = await import('/src/game/obstacles.ts');
     const o = model.obstacles.find((o) => o.id === id);
     const size = OBSTACLES[o.kind].size;
-    scene.cameras.main.centerOn(896 + (o.x - o.y) * 32, 112 + (o.x + o.y + 2) * 16);
+    scene.cameras.main.centerOn(896 + (o.x - o.y) * 32, 112 + (o.x + o.y + 2) * 24);
     scene.clampCamera();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const p = scene.screenFor(o.x + size / 2, o.y + size / 2);

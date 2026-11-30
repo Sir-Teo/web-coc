@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import projectileArt from '../../reference/full-client/projectile-art.json' with { type: 'json' };
 import darkOrbArt from '../../reference/dark-orb/effects.json' with { type: 'json' };
 import { nativeScenePoses, type NativeMatrix, type NativeScenePose } from './native-mesh';
@@ -74,7 +75,7 @@ const num = (value: string | undefined, fallback = 0) => {
  */
 export function nativeDirectionRoot(exports: readonly string[], dx: number, dy: number) {
   const sx = dx - dy,
-    sy = (dx + dy) / 2;
+    sy = (dx + dy) * TILE_ASPECT;
   if (exports.length <= 1) return { name: exports[0], flip: false };
   const bucket =
     exports.length === 3

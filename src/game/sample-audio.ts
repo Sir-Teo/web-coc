@@ -133,6 +133,14 @@ export class SampleAudio {
       // Already stopped/ended — disconnect below still applies.
     }
   }
+  /** Cut off the previous speaker when the player advances dialogue. */
+  stopShot(sample: string) {
+    const buffer = this.buffers.get(sample);
+    if (!buffer) return;
+    for (const source of this.shots.keys()) {
+      if (source.buffer === buffer) SampleAudio.safeStop(source);
+    }
+  }
   /** An explicit mute or teardown also stops interface feedback. */
   stopAll() {
     this.stop();

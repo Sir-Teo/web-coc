@@ -43,10 +43,10 @@ test('the shop opens the late families at their own tiers', async ({ page }) => 
   await page.locator('.shop-btn').click();
   await page.locator('[data-action="tab:Defenses"]').click();
   // A starter village sees each one locked behind its original Town Hall.
-  await expect(tile('Inferno Tower')).toContainText('Town Hall 10');
-  await expect(tile('Eagle Artillery')).toContainText('Town Hall 11');
-  await expect(tile('Scattershot')).toContainText('Town Hall 13');
-  await expect(tile('Monolith')).toContainText('Town Hall 15');
+  await expect(tile('Inferno Tower')).toContainText('Level 10 Town Hall');
+  await expect(tile('Eagle Artillery')).toContainText('Level 11 Town Hall');
+  await expect(tile('Scattershot')).toContainText('Level 13 Town Hall');
+  await expect(tile('Monolith')).toContainText('Level 15 Town Hall');
   await tier(page, 16);
   await expect(tile('Inferno Tower').locator('.shop-count')).toHaveText('0/3');
   await expect(tile('Eagle Artillery').locator('.shop-count')).toHaveText('0/1');

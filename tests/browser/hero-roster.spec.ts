@@ -696,6 +696,7 @@ test.describe('phone Hero Hall lineup', () => {
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     expect(await read()).toEqual(researching);
+    await page.locator('[data-action="home-roster"]').click();
     await expect(
       page.locator('.army-tray').getByRole('button', {
         name: `Barbarian King, level ${before.level}, upgrading`,
@@ -708,6 +709,7 @@ test.describe('phone Hero Hall lineup', () => {
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     const completed = { ...before, level: before.level + 1, end: undefined };
     expect(await read()).toEqual(completed);
+    await page.locator('[data-action="home-roster"]').click();
     await expect(
       page.locator('.army-tray').getByRole('button', {
         name: `Barbarian King, level ${completed.level}`,

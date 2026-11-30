@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import { isPetUnitKind } from './native-units';
 import { nativeMiteJump } from './native-mite-jumps';
 import { hogAttackKind } from './native-hog-attacks';
@@ -528,7 +529,7 @@ export class TroopNativePresentation {
       if (!state) continue;
       const deathAge = elapsed - (u.defeatedAt ?? elapsed);
       const sx = facing.dx - facing.dy,
-        sy = (facing.dx + facing.dy) / 2,
+        sy = (facing.dx + facing.dy) * TILE_ASPECT,
         slope = sy / Math.max(1e-9, Math.abs(sx));
       const bucket =
         state.exports.length === 3

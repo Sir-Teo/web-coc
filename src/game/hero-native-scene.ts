@@ -1,3 +1,4 @@
+import { TILE_ASPECT } from './tile-projection';
 import type Phaser from 'phaser';
 import { cancelImageDecodes } from './cancel-image-decodes';
 import { BUILDINGS, TROOPS } from './data';
@@ -80,7 +81,7 @@ const KEYS: Record<string, string> = Object.fromEntries(
 );
 /** The baker's direction order is screen E, SE, S, SW, W, NW, N, NE. */
 export const bakedDirection = (dx: number, dy: number) =>
-  ((Math.round(Math.atan2((dx + dy) / 2, dx - dy) / (Math.PI / 4)) % 8) + 8) % 8;
+  ((Math.round(Math.atan2((dx + dy) * TILE_ASPECT, dx - dy) / (Math.PI / 4)) % 8) + 8) % 8;
 export function bakedFrame(state: BakedState, direction: number, seconds: number) {
   const frames = state.frames[direction % state.frames.length];
   const index = Math.max(0, Math.floor(seconds * state.fps));

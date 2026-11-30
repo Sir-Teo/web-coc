@@ -11,7 +11,7 @@ const select = async (page: Page, kind: string) =>
     const { model: m, scene } = window.__game;
     const b = m.state.buildings.find((b) => b.kind === kind);
     m.selected = b.id;
-    scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 16);
+    scene.cameras.main.centerOn(896 + (b.x - b.y) * 32, 112 + (b.x + b.y + 3) * 24);
     m.changed();
     return b.id;
   }, kind);
@@ -169,9 +169,9 @@ test('the Army shop exposes one Barracks, Laboratory at TH3 and Spell Factory at
     page.locator('.shop-tile').filter({ has: page.locator(`[data-action="build:${kind}"]`) });
   await expect(card('barracks').locator('.shop-count')).toHaveText('1/1');
   await expect(page.locator('[data-action="build:barracks"]')).toBeDisabled();
-  await expect(card('laboratory').locator('.shop-count')).toHaveText('Town Hall 3');
+  await expect(card('laboratory').locator('.shop-count')).toContainText('Level 3 Town Hall');
   await expect(page.locator('[data-action="build:laboratory"]')).toBeDisabled();
-  await expect(card('spellfactory').locator('.shop-count')).toHaveText('Town Hall 5');
+  await expect(card('spellfactory').locator('.shop-count')).toContainText('Level 5 Town Hall');
   await expect(page.locator('[data-action="build:spellfactory"]')).toBeDisabled();
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -179,7 +179,7 @@ test('the Army shop exposes one Barracks, Laboratory at TH3 and Spell Factory at
     m.changed();
   });
   await expect(page.locator('[data-action="build:laboratory"]')).toBeEnabled();
-  await expect(page.locator('[data-action="build:laboratory"]')).toHaveText('5,000');
+  await expect(page.locator('[data-action="build:laboratory"]')).toHaveText('5 000');
   await expect(page.locator('[data-action="build:spellfactory"]')).toBeDisabled();
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -187,7 +187,7 @@ test('the Army shop exposes one Barracks, Laboratory at TH3 and Spell Factory at
     m.state.elixir = 150000;
     m.changed();
   });
-  await expect(page.locator('[data-action="build:spellfactory"]')).toHaveText('150,000');
+  await expect(page.locator('[data-action="build:spellfactory"]')).toHaveText('150 000');
   await page.locator('[data-action="build:spellfactory"]').click();
   expect(await page.evaluate(() => window.__game.model.placement)).toBe('spellfactory');
   const built = await page.evaluate(() => {

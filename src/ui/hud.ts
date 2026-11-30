@@ -1,10 +1,17 @@
+import paybackArt from '../../reference/hud/payback.json';
+import openingDialogue from '../../reference/hud/opening.json';
+import openingGameplay from '../../reference/hud/opening-gameplay.json';
+import openingForms from '../../reference/hud/opening-forms.json';
+import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
+import { chiefNameIssue } from '../game/opening-builds';
+import raidResultText from '../../reference/hud/raid-result.json';
+import { goblinMapMarkup, goblinMapScore } from './goblin-map';
 import { buildingPortrait } from './building-portrait-art';
 import {
-  builderBadgeSvg,
   clashStarsMarkup,
   leagueBadgeSvg,
-  shieldBadgeSvg,
   xpStarSvg,
+  shieldBadgeSvg,
 } from './clash-emblems';
 import { CloudTransition } from './cloud-transition';
 import {
@@ -208,12 +215,14 @@ import {
   type ArmyPreset,
 } from '../game/army';
 import { ARMY_RECIPE_TEXTS, FIRST_RECIPE_TOWN_HALL, type ArmyRecipe } from '../game/army-recipes';
-import { PRACTICE_TEXTS, practiceLevelAt, type PracticeLevel } from '../game/practice-mode';
+import { PRACTICE_LEVELS, PRACTICE_TEXTS, practiceLevelAt, type PracticeLevel } from '../game/practice-mode';
 import { builderHutWeapon } from '../game/builder-hut-stats';
 import { goblinWeaponFor } from '../game/late-goblin-buildings-stats';
 import { NPC_BUILDINGS } from '../game/npc-buildings';
 import {
   BUILDINGS,
+  BUILDING_KEYS,
+  townHallCapacity,
   buildPrice,
   buildingHp,
   TROOPS,
@@ -300,7 +309,7 @@ import { icon, resource, coin, elixir, gem } from './icons';
 import { applyMotionPreference } from './motion';
 import { offlineStatus, retryOfflineWarm, watchOfflineStatus } from '../offline';
 import { ACHIEVEMENTS, UNAVAILABLE_ACHIEVEMENTS } from '../game/achievements';
-import { musicScene, MUSIC_VOLUME } from '../game/music';
+import { musicScene, openingMusicScene, MUSIC_VOLUME } from '../game/music';
 import { decodeLayout, layoutFromLink, layoutLink } from '../game/layout-share';
 import {
   STARTER_END_TEXT,
@@ -310,6 +319,8 @@ import {
   type StarterTier,
 } from '../game/starter-challenges';
 type Panel =
+  | 'chief-name'
+  | 'opening-hall-upgrade'
   | 'magic-items'
   | 'trader'
   | 'trader-equipment'
@@ -346,9 +357,17 @@ type Panel =
   | 'merge-confirm'
   | 'battle-log'
   | null;
-/** Shop and army live in a bottom sheet so the village stays visible and clickable. */
+/** Main screens that return directly to the village. */
 type Drawer = 'shop' | 'army' | null;
 const n = (v: number) => Math.floor(v).toLocaleString('en-US');
+const homeAmount = (value: number) => n(value).replaceAll(',', '\u00a0');
+
+/** The native 200-frame meter runs from full (0) to empty (199). */
+function walletPosition(value: number, capacity: number) {
+  const ratio = Math.max(0, Math.min(1, value / Math.max(1, capacity)));
+  const frame = Math.round(199 * (1 - ratio));
+  return `${(frame % 10) * 100 / 9}% ${Math.floor(frame / 10) * 100 / 19}%`;
+}
 /** A guide step's words: the client's <cRRGGBB>…</c> colours as spans, everything else text. */
 const guideMarkup = (text: string) =>
   html(text)
@@ -761,6 +780,7 @@ type LiveRefs = {
   trayButtons: HTMLButtonElement[];
   deployLabel: HTMLElement | null;
   scoutingHint: HTMLElement | null;
+  opening: boolean;
   resources: HTMLElement[];
   obstacleTimes: HTMLElement[];
   upgrades: HTMLElement[];
@@ -844,6 +864,7 @@ export class HUD {
   private panel: Panel = null;
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
   private drawerPanel: Drawer = null;
+  private rosterExpanded = false;
   private armyReturn?:
     | {
         panel: 'campaign' | 'campaign-scout';
@@ -855,6 +876,7 @@ export class HUD {
   private repeatAttack?: RepeatAttack;
   private replayLogReturn?: BattleLogReturn;
   private tab = 'All';
+  private shopInfo: BuildingKind | null = null;
   /** The decoration whose Stash the context card is asking to confirm. */
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
@@ -911,8 +933,10 @@ export class HUD {
   private contextMarkup = '';
   private lastPanel: Panel = null;
   private lastDrawer: Drawer = null;
+  private trainingOpeningArmy = false;
   private focusBefore: FocusMark | null = null;
   /** The control that opened the current drawer, focused again when it closes. */
+  private armyPage: 'overview' | 'edit' = 'edit';
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number } | null = null;
   private upgradeInfoReturn?: { building: number; scroll: number; focus: FocusMark | null };
@@ -951,7 +975,10 @@ export class HUD {
   private readonly canvasPlaceEl: HTMLElement;
   private starCalloutTimer: number | null = null;
   private lastCountdownSec = -1;
-  private campaignView: 'list' | 'trail' = 'list';
+  private campaignView: 'map' | 'list' | 'trail' = 'map';
+  private battleMenuMode: 'multiplayer' | 'single' | 'practice' = 'single';
+  private mapSelected: number | null = null;
+  private mapScroll: number | null = null;
   private hasRendered = false;
   constructor(
     private model: GameModel,
@@ -970,6 +997,20 @@ export class HUD {
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
     const signal = this.listeners.signal;
+    this.root.addEventListener('submit', (event) => {
+      if (!(event.target instanceof HTMLFormElement) || event.target.id !== 'chief-form') return;
+      event.preventDefault();
+      const input = event.target.querySelector('input')!;
+      const issue = chiefNameIssue(input.value);
+      if (issue) {
+        input.setAttribute('aria-invalid', 'true');
+        setText(event.target.querySelector('#chief-error'), openingForms[issue]);
+        input.focus();
+      } else if (this.model.chooseChiefName(input.value)) {
+        this.audio.play('click');
+        this.closePanel();
+      }
+    }, { signal });
     this.root.addEventListener(
       'click',
       (e) => {
@@ -1086,6 +1127,8 @@ export class HUD {
           this.updateLive();
         }
         this.safeInsets = null;
+        if (this.panel === 'builders') this.scheduleRender();
+        this.centerOpeningShop();
         // Narrowing the viewport can leave the selected deployment card offscreen.
         // Move only the tray, keeping both the selection and the battlefield in place.
         const tray = this.hudEl.querySelector<HTMLElement>('.deploy-tray .army-tray');
@@ -1123,6 +1166,10 @@ export class HUD {
       'input',
       (e) => {
         const t = e.target as HTMLInputElement;
+        if (t.id === 'chief-name') {
+          t.removeAttribute('aria-invalid');
+          setText(this.modalEl.querySelector('#chief-error'), '');
+        }
         if (t.id === 'effects-volume' || t.id === 'music-volume') {
           const key = t.id === 'effects-volume' ? 'effectsVolume' : 'musicVolume';
           const percent = Math.max(0, Math.min(100, Number(t.value)));
@@ -1291,13 +1338,19 @@ export class HUD {
       if (!this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = true;
       return;
     }
-    const pad = 54;
+    const opening = !!this.model.openingPlacementPreview;
+    this.canvasPlaceEl.classList.toggle('opening-place-actions', opening);
+    const pad = opening ? Math.max(54, Math.min(innerWidth / 960, innerHeight / 720) * 73) : 54;
     const x = Math.max(pad, Math.min(window.innerWidth - pad, point.x));
-    const y = Math.max(76, Math.min(window.innerHeight - 96, point.y + 18));
+    const y = opening ? Math.max(66, Math.min(innerHeight - 5, point.y))
+      : Math.max(76, Math.min(window.innerHeight - 96, point.y + 18));
     this.canvasPlaceEl.style.left = `${Math.round(x)}px`;
     this.canvasPlaceEl.style.top = `${Math.round(y)}px`;
-    const confirmBtn = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.confirm');
-    if (confirmBtn) confirmBtn.disabled = !point.valid;
+    const confirm = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.confirm')!;
+    const cancel = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.cancel')!;
+    confirm.disabled = !point.valid;
+    confirm.setAttribute('aria-label', opening ? 'Confirm placement' : 'Place here');
+    cancel.setAttribute('aria-label', opening ? 'Cancel placement' : 'Discard placement');
     if (this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = false;
   }
   private clearStarCallout() {
@@ -1434,7 +1487,9 @@ export class HUD {
   private rememberCampaign() {
     if (this.panel !== 'campaign') return;
     const list = this.modalEl.querySelector<HTMLElement>('.campaign-list');
-    if (list) this.campaignScroll = list.scrollTop;
+    if (list && this.battleMenuMode === 'single') this.campaignScroll = list.scrollTop;
+    const map = this.modalEl.querySelector('.goblin-map-scroll');
+    if (map) this.mapScroll = map.scrollTop;
   }
   /** The next village worth attacking: the first open one without a star, else short of three. */
   private nextCampaignStage() {
@@ -1455,8 +1510,10 @@ export class HUD {
   private positionCampaign() {
     const list = this.modalEl.querySelector<HTMLElement>('.campaign-list');
     if (!list) return;
+    if (this.battleMenuMode !== 'single') return;
     if (this.campaignScroll !== null) list.scrollTop = this.campaignScroll;
     else this.scrollToStage(this.nextCampaignStage(), false);
+    if (this.mapScroll !== null) this.modalEl.querySelector('.goblin-map-scroll')?.scrollTo(0, this.mapScroll);
   }
   private scrollToStage(index: number | null, focus: boolean) {
     if (index === null) return;
@@ -1464,6 +1521,12 @@ export class HUD {
     const list = this.modalEl.querySelector<HTMLElement>('.campaign-list');
     if (!card || !list) return;
     list.scrollTop += card.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+    const map = this.modalEl.querySelector<HTMLElement>('.goblin-map-scroll');
+    const pin = map?.querySelector<HTMLElement>(`[data-map-stage="${index}"]`);
+    if (map && pin) {
+      const rect = pin.getBoundingClientRect();
+      map.scrollTop += rect.top + rect.height / 2 - map.getBoundingClientRect().top - map.clientHeight / 2;
+    }
     if (!focus) return;
     const attack = card.querySelector<HTMLButtonElement>('[data-action^="attack:"]');
     if (!attack || attack.disabled) return;
@@ -1489,7 +1552,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'opening-hall-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1553,7 +1616,7 @@ export class HUD {
     }
     this.restoreFocus();
   }
-  private showDrawer(drawer: Drawer, fromCampaign = false, repeatAttack?: RepeatAttack) {
+  private showDrawer(drawer: Drawer, fromCampaign = false, repeatAttack?: RepeatAttack, armyPage: 'overview' | 'edit' = 'edit') {
     if (this.drawerPanel === drawer) {
       this.closeDrawer();
       return;
@@ -1577,16 +1640,20 @@ export class HUD {
         ? { panel: 'battle-log', ...this.captureBattleLogReturn() }
         : undefined;
     this.repeatAttack = repeatAttack;
+    this.armyPage = armyPage;
     // Remember the launcher (the Train or Shop button) so closing the sheet can return to it.
     if (!this.drawerPanel)
       this.drawerLauncher = focusMark(this.actionSource ?? document.activeElement);
     this.drawerPanel = drawer;
+    this.trainingOpeningArmy = drawer === 'army' && this.model.openingTask === 'trainWarriors';
+    this.shopInfo = null;
     this.panel = null;
     this.drawerBefore = null;
     if (this.drawerPanel) this.model.cancel();
     this.render();
   }
   private closeDrawer() {
+    this.trainingOpeningArmy = false;
     if (this.repeatPointer !== null) {
       // The touch still ends on the detached control. Suppress the compatibility
       // mouse events it would otherwise send to the newly exposed village canvas.
@@ -1672,6 +1739,8 @@ export class HUD {
     const showDrag = () => {
       this.dragging = true;
       this.drawerEl.classList.add('dragging');
+      this.hudEl.inert = false;
+      this.scene.uiBlocked = false;
     };
     // Keep the touch scroll surface in place until the gesture heads out of the strip.
     if (event.pointerType !== 'touch') showDrag();
@@ -1686,6 +1755,10 @@ export class HUD {
       dragged ||= movedFromPress(e);
       if (!this.dragging && dragged && Math.abs(e.clientY - startY) > Math.abs(e.clientX - startX))
         showDrag();
+      if (this.dragging && dragged && this.model.openingPlacementPreview && this.scene.isMapScreenPoint(e.clientX, e.clientY)) {
+        const g = this.scene.gridAtScreen(e.clientX, e.clientY);
+        this.scene.chooseBuildTile(Math.floor(g.x), Math.floor(g.y));
+      }
       this.scene.trackGhost(e.clientX, e.clientY);
     };
     const finish = () => {
@@ -1713,7 +1786,8 @@ export class HUD {
       finish();
       if (dragged && this.scene.isMapScreenPoint(e.clientX, e.clientY)) {
         const g = this.scene.gridAtScreen(e.clientX, e.clientY);
-        if (this.scene.placeBuilding(Math.floor(g.x), Math.floor(g.y))) {
+        if (this.scene.chooseBuildTile(Math.floor(g.x), Math.floor(g.y))) {
+          this.drawerPanel = null;
           this.render();
           return;
         }
@@ -2264,7 +2338,7 @@ export class HUD {
         break;
       }
       case 'shop':
-        this.tab = arg === 'Army' ? 'Army' : 'All';
+        this.tab = m.openingShopKind ? this.openingShopCategory(m.openingShopKind) : arg === 'Army' ? 'Army' : 'All';
         this.showDrawer('shop');
         break;
       case 'resource-shop':
@@ -2273,13 +2347,44 @@ export class HUD {
         if (this.drawerPanel === 'shop') this.render();
         else this.showDrawer('shop');
         break;
+      case 'home-roster':
+        this.rosterExpanded = !this.rosterExpanded;
+        this.render();
+        this.hudEl.querySelector<HTMLElement>('[data-action="home-roster"]')?.focus({ preventScroll: true });
+        break;
       case 'army':
         this.showDrawer('army');
+        break;
+      case 'close-army-book':
+        if (this.inArmyBook()) {
+          this.closePanel();
+          this.closeDrawer();
+        }
+        break;
+      case 'army-overview':
+        if (this.inArmyBook()) {
+          this.closePanel();
+          this.drawerEl.querySelector<HTMLElement>('.army-nav h2')?.focus();
+        } else if (this.drawerPanel !== 'army') this.showDrawer('army', false, undefined, 'overview');
+        else {
+          this.armyPage = 'overview';
+          this.render();
+          this.drawerEl.querySelector<HTMLElement>('.drawer-head h2')?.focus();
+        }
+        break;
+      case 'army-edit':
+        if (this.drawerPanel !== 'army') break;
+        this.armyFilter = { query: '', show: 'all', family: arg === 'spells' || arg === 'siege' ? arg : 'all' };
+        this.armyPage = 'edit';
+        this.render();
+        this.drawerEl.querySelector('.army-strip')?.scrollTo(0, 0);
+        this.drawerEl.querySelector<HTMLElement>('.drawer-head h2')?.focus();
         break;
       case 'campaign-army':
         this.showDrawer('army', true);
         break;
       case 'builders':
+        if (m.openingTask === 'builderAdvice') this.toast('');
         this.show('builders');
         break;
       case 'builder-option': {
@@ -2290,6 +2395,7 @@ export class HUD {
           (o) => o.kind === kind && o.level === Number(level),
         );
         if (!option || m.battle) break;
+        if (this.panel === 'builders' && menu.suggested.includes(option)) m.finishBuilderGuide();
         if (!option.ids.length) {
           // A new building: the Shop, on its own tab.
           this.panel = null;
@@ -2330,6 +2436,45 @@ export class HUD {
       case 'buildings':
         this.show('buildings');
         break;
+      case 'campaign-mode': {
+        if (this.panel !== 'campaign' || (arg !== 'multiplayer' && arg !== 'single' && arg !== 'practice')) break;
+        this.rememberCampaign();
+        this.battleMenuMode = arg;
+        this.render();
+        if (arg === 'single') this.positionCampaign();
+        else this.modalEl.querySelector('.modal-body')?.scrollTo(0, 0);
+        this.modalEl.querySelector<HTMLElement>(`[data-action="campaign-mode:${arg}"]`)?.focus({ preventScroll: true });
+        break;
+      }
+      case 'map-select': {
+        const index = Number(arg);
+        if (this.panel !== 'campaign' || NATIVE_CAMPAIGN[index]?.family !== 'goblin') break;
+        this.mapSelected = index;
+        this.render();
+        const pin = this.modalEl.querySelector<HTMLElement>(`[data-map-stage="${index}"]`);
+        pin?.focus({ preventScroll: true });
+        // Keep both the village name and its action visible after tapping near a map edge.
+        const viewport = pin?.closest('.goblin-map-scroll');
+        const name = pin?.querySelector('.goblin-map-name');
+        const action = pin?.parentElement?.querySelector('.map-pin-attack') ?? pin;
+        if (viewport && name && action) {
+          const bounds = viewport.getBoundingClientRect();
+          const above = name.getBoundingClientRect().top - bounds.top - 2;
+          const loot = viewport.closest('.goblin-map-pane')?.querySelector('.goblin-map-loot');
+          const visibleBottom = loot ? Math.min(bounds.bottom, loot.getBoundingClientRect().top) : bounds.bottom;
+          const below = action.getBoundingClientRect().bottom - visibleBottom + 2;
+          if (above < 0 || below > 0) viewport.scrollTop += above < 0 ? above : below;
+        }
+        break;
+      }
+      case 'map-attack': {
+        const index = Number(arg);
+        if (this.panel !== 'campaign' || index !== this.mapSelected || !m.campaignOpen(index) || campaignPending(index)) break;
+        this.rememberCampaign();
+        this.action(`attack:${index}`);
+        break;
+      }
+      case 'map-scout':
       case 'campaign-scout':
         this.scoutFromResult = false;
         this.scoutLogReturn =
@@ -2343,11 +2488,13 @@ export class HUD {
         this.returnFromScout();
         break;
       case 'campaign-next': {
+        this.battleMenuMode = 'single';
         const next = this.nextGoblinScout();
         if (next === undefined) break;
         m.returnHome();
         this.resultShown = false;
         this.scoutedStage = next;
+        this.mapSelected = next;
         this.scoutLogReturn = undefined;
         this.scoutCampaignFocus = null;
         this.scoutFromResult = true;
@@ -2357,6 +2504,10 @@ export class HUD {
       }
       case 'campaign-continue': {
         const next = this.nextCampaignStage();
+        if (next !== null && NATIVE_CAMPAIGN[next].family === 'goblin') {
+          this.mapSelected = next;
+          this.render();
+        }
         if (next !== null) this.revealCampaignStage(next);
         break;
       }
@@ -2590,7 +2741,7 @@ export class HUD {
         break;
       }
       case 'goblin-raid':
-        m.watchGoblinRaid();
+        if (m.watchGoblinRaid()) this.toast('');
         this.panel = null;
         this.drawerPanel = null;
         this.render();
@@ -2717,7 +2868,11 @@ export class HUD {
         break;
       case 'campaign':
         if (this.panel === 'campaign-scout') this.returnFromScout();
-        else this.show('campaign');
+        else {
+          this.battleMenuMode = 'single';
+          if (m.openingTask === 'goblinForest') this.mapSelected = 1;
+          this.show('campaign');
+        }
         break;
       case 'settings':
         this.show('settings');
@@ -2773,7 +2928,8 @@ export class HUD {
         this.render();
         break;
       case 'campaign-view':
-        if (arg === 'list' || arg === 'trail') {
+        if (arg === 'map' || arg === 'list' || arg === 'trail') {
+          this.rememberCampaign();
           this.campaignView = arg;
           this.audio.play('click');
           this.render();
@@ -2794,7 +2950,15 @@ export class HUD {
       case 'redo':
         m.redo();
         break;
+      case 'shop-info':
+        this.shopInfo = this.shopInfo === arg ? null : arg as BuildingKind;
+        this.render();
+        this.drawerEl.querySelector<HTMLElement>(`[data-action="shop-info:${arg}"]`)?.focus({ preventScroll: true });
+        break;
       case 'tab':
+        if (m.openingShopKind && arg !== this.openingShopCategory(m.openingShopKind)) break;
+        if (this.tab !== arg) this.drawerEl.querySelector('.shop-strip')?.scrollTo(0, 0);
+        this.shopInfo = null;
         this.tab = arg;
         this.render();
         break;
@@ -2841,12 +3005,35 @@ export class HUD {
       case 'cancel':
         m.cancel();
         break;
+      case 'opening-name':
+        if (m.openingTask === 'nameChief') this.show('chief-name');
+        break;
+      case 'opening-select-hall':
+        if (m.openingTask === 'upgradeHall' && m.townhall) this.action(`select-building:${m.townhall.id}`);
+        break;
+      case 'opening-hall-commit': {
+        const hall = m.townhall;
+        if (this.panel !== 'opening-hall-upgrade' || m.openingTask !== 'upgradeHall' || !hall) break;
+        m.upgrade(hall.id);
+        if (hall.upgradeEnd) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'upgrade':
+        if (m.openingTask === 'upgradeHall' && m.townhall?.id === Number(arg)) {
+          this.show('opening-hall-upgrade');
+          break;
+        }
         m.upgrade(Number(arg));
         this.audio.play('build');
         break;
       case 'finish':
         m.finish(Number(arg));
+        break;
+      case 'rebuild-castle':
+        m.rebuildCastle(Number(arg));
         break;
       case 'move':
         m.move(Number(arg));
@@ -3058,10 +3245,30 @@ export class HUD {
         this.panel = null;
         this.render();
         break;
-      case 'skip-tutorial':
-        m.state.tutorial = true;
-        m.changed();
+      case 'opening-next':
+        if (this.coachStep === 0 && m.state.openingLine !== undefined && m.state.openingLine < openingDialogue.length) {
+          m.state.openingLine++;
+          m.changed();
+          this.render();
+          this.hudEl.querySelector<HTMLButtonElement>(m.openingTask === 'shop' ? '.shop-btn' : '.opening-next-surface, .coach-watch')?.focus({ preventScroll: true });
+        }
         break;
+      case 'opening-finish': {
+        const cannon = m.state.buildings.find(b => b.kind === 'cannon' && b.constructing);
+        if (m.openingTask === 'finish' && cannon) m.finish(cannon.id);
+        break;
+      }
+      case 'opening-continue':
+        m.continueOpening();
+        this.render();
+        break;
+      case 'skip-tutorial': {
+        const quickStart = m.canQuickStart;
+        m.skipTutorial();
+        if (quickStart) this.scene.resetCamera();
+        this.render();
+        break;
+      }
     }
   }
   private async importReplay(file: File) {
@@ -3251,7 +3458,11 @@ export class HUD {
     return true;
   }
   private keydown(e: KeyboardEvent) {
-    if (this.root.inert) return;
+    if (this.root.inert || this.model.openingDefense) return;
+    if (this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)')) {
+      if (e.key === 'Escape' && !this.model.canQuickStart) this.action('skip-tutorial');
+      return;
+    }
     if (
       !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
       e.target instanceof HTMLElement && e.target.matches('.preset-tabs [role="tab"]') &&
@@ -3265,7 +3476,7 @@ export class HUD {
     }
     // Results are modal even though they do not set this.panel.
     const result = !!this.model.battle?.finished && !this.model.replay;
-    if (e.key === 'Escape' && !this.panel && !result && this.scene.keyCursor) {
+    if (e.key === 'Escape' && !this.panel && !this.drawerPanel && !result && this.scene.keyCursor) {
       this.scene.toggleKeyCursor(false);
       this.announce('Map cursor off');
       return;
@@ -3275,14 +3486,18 @@ export class HUD {
         this.returnFromScout();
       } else if (this.panel) {
         this.closePanel();
+      } else if (this.drawerPanel === 'shop' && this.shopInfo) {
+        this.action(`shop-info:${this.shopInfo}`);
+        return;
       } else if (this.drawerPanel) {
         this.closeDrawer();
       } else if (this.model.wallMove) this.model.cancel();
       else if (this.model.editing) this.action('edit-done');
       else this.model.cancel();
     }
-    if ((this.panel || result) && e.key === 'Tab') {
-      const dialog = this.modalEl.querySelector<HTMLElement>('[role="dialog"]');
+    const drawerOpen = !!this.drawerPanel;
+    if ((this.panel || result || drawerOpen) && e.key === 'Tab') {
+      const dialog = (drawerOpen && !this.panel ? this.drawerEl : this.modalEl).querySelector<HTMLElement>('[role="dialog"]');
       const items = Array.from(
         dialog?.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],[tabindex]') ??
           [],
@@ -3297,8 +3512,8 @@ export class HUD {
       const first = items[0],
         last = items.at(-1);
       const outside = !!dialog && !dialog.contains(document.activeElement);
-      const resultHeading = result && document.activeElement?.id === 'result-title';
-      if (e.shiftKey && (outside || resultHeading || document.activeElement === first)) {
+      const startingHeading = document.activeElement?.matches('#result-title, .drawer-sheet h2[tabindex="-1"]');
+      if (e.shiftKey && (outside || startingHeading || document.activeElement === first)) {
         e.preventDefault();
         last?.focus();
       } else if (!e.shiftKey && (outside || document.activeElement === last)) {
@@ -3306,7 +3521,7 @@ export class HUD {
         first?.focus();
       }
     }
-    if (this.panel || result || typingTarget(e.target instanceof Element ? e.target : null)) return;
+    if (this.panel || result || drawerOpen || typingTarget(e.target instanceof Element ? e.target : null)) return;
     if (!e.metaKey && !e.ctrlKey && !e.altKey && this.mapKeys(e)) return;
     if (this.model.editing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
@@ -3364,12 +3579,18 @@ export class HUD {
     this.renderPending = false;
     const m = this.model,
       b = m.battle;
+    if (this.trainingOpeningArmy && this.drawerPanel === 'army' && m.openingTask === 'goblinForest') {
+      this.closeDrawer();
+      return;
+    }
     if (this.replayScrubPointer !== null && m.replay) {
       this.updateLive();
       return;
     }
     const drawerBody = this.drawerEl.querySelector('.drawer-body');
     const modalScroll = this.modalEl.querySelector('.modal-body')?.scrollTop ?? 0;
+    const openMap = this.modalEl.querySelector('.goblin-map-scroll');
+    if (openMap) this.mapScroll = openMap.scrollTop;
     const armyDrawer = this.drawerPanel === 'army';
     let drawerScroll = armyDrawer ? 0 : drawerBody?.scrollLeft ?? 0;
     let drawerScrollY = armyDrawer ? 0 : drawerBody?.scrollTop ?? 0;
@@ -3436,11 +3657,14 @@ export class HUD {
     // An open sheet owns the bottom of the screen, so the bars beneath it step aside.
     this.root.classList.toggle('drawer-open', !!this.drawerPanel && !b);
     const result = b?.finished && !m.replay;
-    // Drawers deliberately leave the map live; only real dialogs block it.
-    this.scene.uiBlocked = !!this.panel || !!result;
-    this.hudEl.inert = this.scene.uiBlocked;
+    // A vertical Shop drag exposes the village and hands its release to the placement code.
+    const dialogOpen = !!this.panel || !!result;
+    const blockingOverlay = dialogOpen || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
+    const fullScreenDrawer = !!this.drawerPanel && !this.dragging;
+    this.scene.uiBlocked = blockingOverlay || fullScreenDrawer;
+    this.hudEl.inert = dialogOpen || fullScreenDrawer || !!m.openingPlacementPreview;
     this.contextEl.inert = this.scene.uiBlocked;
-    this.drawerEl.inert = this.scene.uiBlocked;
+    this.drawerEl.inert = blockingOverlay;
     const modalMarkup = result ? this.result() : this.panel ? this.modal() : '';
     if (modalMarkup !== this.modalMarkup) {
       const root = this.modalEl;
@@ -3467,7 +3691,17 @@ export class HUD {
           ? 0
           : modalScroll;
       root.querySelector('.modal-body')?.scrollTo(0, scroll);
+      if (this.mapScroll !== null) root.querySelector('.goblin-map-scroll')?.scrollTo(0, this.mapScroll);
       rebuilt = true;
+    }
+    if (this.panel === 'builders') {
+      const counter = this.hudEl.querySelector('[data-action="builders"]')?.getBoundingClientRect();
+      if (counter) {
+        this.modalEl.style.setProperty('--builder-x', `${counter.left + counter.width / 2}px`);
+        this.modalEl.style.setProperty('--builder-y', `${counter.bottom}px`);
+        this.modalEl.style.setProperty('--builder-hit-width', `${counter.width}px`);
+        this.modalEl.style.setProperty('--builder-hit-height', `${counter.height}px`);
+      }
     }
     if (rebuilt) this.liveRefs = null;
     const armyTray = this.hudEl.querySelector('.army-tray');
@@ -3478,6 +3712,7 @@ export class HUD {
     if (body && drawerChanged && (!armyDrawer || drawerRebuilt)) {
       body.scrollLeft = drawerScroll;
       body.scrollTop = drawerScrollY;
+      if (this.lastDrawer !== 'shop') this.centerOpeningShop();
     }
     const categories = this.drawerEl.querySelector<HTMLElement>('.shop-tabs');
     const activeCategory = categories?.querySelector<HTMLElement>('.active');
@@ -3492,7 +3727,7 @@ export class HUD {
     this.markCoachTarget();
     this.scheduleToastPosition();
     // Every step satisfied: retire the coaching for good.
-    if (!m.state.tutorial && !b && TUTORIAL.every((step) => step.done(m))) {
+    if (!m.state.tutorial && !m.state.openingMission && !b && TUTORIAL.every((step) => step.done(m))) {
       m.state.tutorial = true;
       this.toast('That is the whole loop, Chief. The valley is yours from here.');
     }
@@ -3504,7 +3739,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.modal [data-action="close"]')?.focus();
+      this.modalEl.querySelector<HTMLElement>('#chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -3518,7 +3753,7 @@ export class HUD {
       active?.matches('[data-action="hero-cancel-keep"], [data-action^="hero-cancel-confirm:"]')
     ) {
       this.focusHeroUpgrade(expiredHeroCancel);
-    } else if (focused && active && !active.isConnected && (this.panel || !this.scene.uiBlocked)) {
+    } else if (focused && active && !active.isConnected && (this.panel || this.drawerPanel || !this.scene.uiBlocked)) {
       // The focused control (or text field, with its caret) was rebuilt: focus its replacement.
       restoreFocusMark(focused);
     }
@@ -3542,7 +3777,21 @@ export class HUD {
     const nextNav = template.content.querySelector('.campaign-nav');
     const filter = nav?.querySelector<HTMLSelectElement>('#campaign-filter');
     const nextFilter = nextNav?.querySelector<HTMLSelectElement>('#campaign-filter');
-    const parts = ['.modal-header', '.campaign-summary', '.campaign-rules', '.campaign-list'].map(
+    const map = this.modalEl.querySelector('.goblin-map-scroll');
+    const nextMap = template.content.querySelector('.goblin-map-scroll');
+    if (!!map !== !!nextMap) return false;
+    if (map && nextMap) {
+      // Keep the terrain and untouched markers mounted across selections and reward updates.
+      const pins = map.querySelectorAll('.goblin-map-marker');
+      const updates = nextMap.querySelectorAll('.goblin-map-marker');
+      if (pins.length !== updates.length) return false;
+      updates.forEach((pin, i) => {
+        if (!pins[i].isEqualNode(pin)) pins[i].replaceWith(pin);
+      });
+    }
+    const selectors = ['.modal-header', '.campaign-summary', '.campaign-rules', '.campaign-list', '.campaign-view-toggle'];
+    if (map) selectors.push('.goblin-map-header', '.goblin-map-loot');
+    const parts = selectors.map(
       (selector) => [
         this.modalEl.querySelector(selector),
         template.content.querySelector(selector),
@@ -3642,8 +3891,59 @@ export class HUD {
     if (this.model.state.tutorial || this.model.battle || this.model.editing) return -1;
     return TUTORIAL.findIndex((step) => !step.done(this.model));
   }
+  private openingSpeech(cue: typeof openingDialogue[number], action: string | null, label?: string, transparent = false) {
+    const { text, character, right } = cue;
+    const speech = action === 'opening-next'
+      ? `<button class="opening-next-surface" data-action="opening-next" aria-label="Continue: ${html(text)}"><span class="opening-speech" aria-live="polite">${html(text)}</span></button>`
+      : label && action
+      ? `<div class="opening-speech"><span aria-live="polite">${html(text)}</span>${button(action, html(label), 'opening-command')}</div>`
+      : action ? `<button class="opening-speech" data-action="${action}" aria-label="Continue: ${html(text)}"><span aria-live="polite">${html(text)}</span><span aria-hidden="true">▸</span></button>`
+      : `<div class="opening-speech" role="status">${html(text)}</div>`;
+    const openingClass = action === 'opening-next' ? ' opening-dialogue' :
+      !action && this.model.openingTask === 'shop' ? ' opening-cannon-shop' : '';
+    return `<section class="opening-intro${openingClass}${transparent ? ' opening-hall-hint' : ''}${right ? ' enemy' : ''}${action ? '' : ' opening-shop'}${label ? ' opening-challenge' : ''}" aria-label="Village introduction">
+      <img src="/assets/hud-native/${character}.webp" alt="" draggable="false">
+      ${speech}${button('skip-tutorial', this.model.canQuickStart ? 'Skip to Town Hall 2' : 'Skip', 'opening-skip')}</section>`;
+  }
+  private openingConstruction(cannon: Building) {
+    const { prompts, finishLabel, cancelLabel } = openingGameplay;
+    const cost = this.model.finishCost(cannon);
+    return `<section class="opening-intro opening-construction" aria-label="Cannon construction">
+      <img src="/assets/hud-native/${prompts.finish.character}.webp" alt="" draggable="false">
+      <div class="opening-speech" role="status">${html(prompts.finish.text)}</div>
+      <div class="opening-build-actions" role="group" aria-label="Cannon (Level 1)">
+        <strong>Cannon (Level 1)</strong><div>
+        <button class="opening-build-cancel" disabled>${html(cancelLabel)}</button>
+        <button class="opening-build-finish" data-action="opening-finish" aria-label="${html(finishLabel)}, ${cost} ${cost === 1 ? 'gem' : 'gems'}"${this.model.state.gems < cost ? ' disabled' : ''}>
+          <b aria-hidden="true" data-finish="${cannon.id}">${cost}</b>${html(finishLabel)}</button></div>
+      </div>${button('skip-tutorial', 'Skip', 'opening-skip')}</section>`;
+  }
   private coach() {
     const index = this.coachStep;
+    const line = this.model.state.openingLine;
+    if (index === 0 && line !== undefined && openingDialogue[line] && !this.panel && !this.drawerPanel) {
+      return this.openingSpeech(openingDialogue[line], 'opening-next');
+    }
+    if (this.model.state.openingMission) {
+      const task = this.model.openingTask;
+      if (!task || this.model.openingPlacementPreview || this.model.editing || this.panel || this.drawerPanel) return '';
+      const cue = openingGameplay.prompts[task];
+      if (task === 'builderAdvice') return '';
+      if (task === 'nameChief') return this.openingSpeech(cue, 'opening-name');
+      if (task === 'upgradeHall') return this.model.selected === this.model.townhall?.id
+        ? '' : this.openingSpeech(cue, 'opening-select-hall', undefined, true);
+      if (this.model.openingShopKind) return this.openingSpeech(cue, null);
+      if (task === 'trainWarriors' || task === 'goblinForest') {
+        return this.openingSpeech(cue, task === 'trainWarriors' ? 'army' : 'campaign');
+      }
+      if (task === 'goldGoblin') return this.openingSpeech(cue, 'opening-continue');
+      if (task === 'finish') {
+        const cannon = this.model.state.buildings.find(b => b.kind === 'cannon')!;
+        return this.openingConstruction(cannon);
+      }
+      if (task === 'defend') return this.openingSpeech(cue, 'goblin-raid', openingGameplay.prompts.defend.button);
+      return this.openingSpeech(cue, 'opening-continue', task === 'payback' ? openingGameplay.prompts.payback.button : undefined);
+    }
     if (index < 0) return '';
     const step = TUTORIAL[index];
     const needsArmy = step.target === '.attack-btn' && !this.model.armyReady;
@@ -3680,7 +3980,7 @@ export class HUD {
     ring.style.height = `${Math.round(rect.height)}px`;
     ring.style.borderRadius = radius;
   }
-  /** The chief's level; sculpted Clash XP star with level badge and XP fill indicator. */
+  /** The current level is a dynamic label on the Classic profile button. */
   private levelShield() {
     const { level, into, needed } = this.model.chiefProgress;
     const xp = needed ? `${n(into)} of ${n(needed)} XP to level ${level + 1}` : 'Maximum level';
@@ -3699,9 +3999,9 @@ export class HUD {
     const xpWidth = xpNeeded ? ((xpInto / xpNeeded) * 100).toFixed(1) : '100';
     const tier = leagueTier(m.league.name);
     return `
- <header class="player-hud">${this.levelShield()}<div class="player-info"><div class="eyebrow">CHIEF'S VILLAGE</div><div class="player-name">Oakheart</div><span class="player-xp-track" aria-hidden="true"><i style="width:${xpWidth}%"></i></span><button class="trophy-pill" data-action="achievements" data-league-tier="${tier}">${leagueBadgeSvg(tier, 21)} <b>${n(s.trophies)}</b> <span>${leagueLabel(m.league.name)}</span></button></div></header>
- <div class="village-status"><div class="brand">CROWN <span>&</span> CLAN</div><div class="status-chips"><button data-action="builders" aria-label="Builders: ${free} of ${m.builders} free">${builderBadgeSvg(22)} <b>${free}/${m.builders}</b> <span>Builders</span></button><button data-action="help">${shieldBadgeSvg(22)} <b>Village safe</b></button></div></div>
- <div class="resources">${(
+ <header class="player-hud">${this.levelShield()}<div class="player-info"><div class="player-name">${html(s.chiefName ?? (s.openingMission && !s.tutorial ? '' : 'Oakheart'))}</div><span class="player-xp-track" style="--chief-xp:${xpWidth}%" aria-hidden="true"><i></i></span><button class="trophy-pill" data-action="achievements" data-league-tier="${tier}">${leagueBadgeSvg(tier, 21)} <b>${n(s.trophies)}</b> <span>${leagueLabel(m.league.name)}</span></button></div></header>
+ <div class="village-status"><div class="status-chips"><button data-action="builders"${m.openingTask === 'builderAdvice' && m.townhallLevel < 3 && !this.panel && !this.drawerPanel ? ' class="opening-builder-target"' : ''} aria-label="Builders: ${free} of ${m.builders} free"><img class="builder-counter-info" src="/assets/hud-native/builder-counter-info.webp" alt=""><b>${free}/${m.builders}</b></button><button data-action="help">${shieldBadgeSvg(22)} <b>Village safe</b></button></div></div>
+ <div class="resources classic-wallet" role="group" aria-label="Village resources">${(
    [
      'gold',
      'elixir',
@@ -3709,37 +4009,28 @@ export class HUD {
      'gems',
    ] as const
  )
-   .map(
-     (k) =>
-       `<div class="resource-bar ${k} ${k !== 'gems' && m.resourceCap(k) > 0 && s[k] >= m.resourceCap(k) ? 'full' : ''}"><div class="resource-fill" style="width:${k === 'gems' ? pct((s.gems / 500) * 100) : pct((s[k] / m.resourceCap(k)) * 100)}"></div><div class="resource-topline">${k === 'gems' ? 'Gems' : `Max: ${n(m.resourceCap(k))}`}</div><span class="resource-amount" data-resource="${k}">${n(s[k])}</span>${resource(k)}${
-         k === 'gems'
-           ? `<button class="resource-plus gems-earn" data-action="achievements" aria-label="Earn gems from achievements" title="Earn gems from achievements">${icon('Trophy', 15)}</button>`
-           : `<button class="resource-plus" data-action="resource-shop:${k}" aria-label="Open Treasure for ${GEM_TEXTS[k]}" title="Open Treasure for ${GEM_TEXTS[k]}">+</button>`
-       }</div>`,
-   )
+   .map(k => {
+     const cap = k === 'gems' ? null : m.resourceCap(k);
+     const full = cap !== null && cap > 0 && s[k] >= cap;
+     const meter = cap === null ? '' : ` style="--balance:${pct(100 * s[k] / Math.max(1, cap))};background-position:${walletPosition(s[k], cap)}"`;
+     const label = cap === null ? 'Gems' : `Max: ${n(cap)}`;
+     return `<div class="resource-bar ${k}${full ? ' full' : ''}"><div class="resource-fill" aria-hidden="true"${meter}></div><div class="resource-topline">${label}</div><span class="resource-amount" data-resource="${k}">${homeAmount(s[k])}</span>${resource(k)}${k === 'gems'
+       ? `<button class="resource-plus gems-earn" data-action="achievements" aria-label="Earn gems from achievements" title="Earn gems from achievements">${icon('Trophy', 15)}<img class="wallet-plus-art" src="/assets/hud-native/wallet-plus.webp" alt="" draggable="false"></button>`
+       : `<button class="resource-plus" data-action="resource-shop:${k}" aria-label="Open Treasure for ${GEM_TEXTS[k]}" title="${GEM_TEXTS[k]} · ${label}">+</button>`}</div>`;
+   })
    .join('')}</div>
- <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="campaign" aria-label="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button><button class="square-btn" data-action="edit" aria-label="Edit village layout">${icon('Pencil', 25)}<span class="tool-label">Edit</span></button><button class="square-btn" data-action="battle-log" aria-label="Battle log">${icon('ScrollText', 27)}<span class="tool-label">Log</span></button></nav>
- <div class="right-tools"><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button><div class="camera-tools"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
- <div class="village-caption"><span class="caption-line"></span> HOME VILLAGE <span class="caption-line"></span><small>Town Hall Level ${m.townhallLevel}</small></div>
- <div class="bottom-left"><button class="attack-btn" data-action="campaign"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span><small>SINGLE PLAYER</small></button></div>
- <div class="bottom-center">${
+ <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button><button class="square-btn" data-action="campaign" aria-label="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button></nav>
+ <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button><div class="camera-tools"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
+ <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="Attack! SINGLE PLAYER"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
+ <div class="bottom-center home-army ${this.rosterExpanded ? 'expanded' : 'folded'}">${
    !m.selected && !m.placement && !this.drawerPanel
-     ? `<div class="army-label"><span>${icon('UsersRound', 16)} YOUR ARMY</span><button data-action="army">${m.armySize}/${m.capacity} ${icon('ChevronRight', 14)}</button></div><div class="army-tray">${this.heroCard()}${TROOP_ORDER.filter(
-         (k) => s.army[k] > 0,
-       )
-         .map((k) => this.troopCard(k, s.army[k], 'army'))
-         .join('')}${
-         SPELL_ORDER.some((k) => s.spells[k])
-           ? SPELL_ORDER.filter((k) => s.spells[k])
-               .map((k) => this.spellCard(k, s.spells[k], 'army'))
-               .join('')
-           : ''
-       }<button class="train-add" data-action="army" aria-label="Train troops">${icon('Plus', 24)}<small>Train</small></button></div>`
+     ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="army" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div><button class="roster-toggle" data-action="home-roster" aria-label="Current army roster" aria-expanded="${this.rosterExpanded}">${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}</button></div>
+       ${this.rosterExpanded ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
      : ''
  }</div>
  <div class="bottom-right"><button class="collect-btn${m.state.buildings.some((b) => isCollector(b.kind) && !b.upgradeEnd && b.stored >= 1) ? ' has-loot' : ''}" data-action="collect">${coin}<span>Collect</span></button><button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
  ${this.coach()}
- <div class="control-hint">Drag to explore <span>·</span> Scroll to zoom <span>·</span> Click a building</div>`;
+ `;
   }
   private editHUD() {
     const m = this.model;
@@ -4087,7 +4378,12 @@ export class HUD {
     if (m.battle || m.holdingBuildingForEdit) return '';
     if (m.wallMove) return this.wallMoveContext();
     if (m.placement) {
-      return `<div class="placement-banner">${icon('Move', 23)}<div><b>${m.moving ? 'Move' : 'Place'} ${BUILDINGS[m.placement].name}</b><small>Drop it on a clear green tile</small></div><div class="placement-controls">${button('confirm-place', icon('Check', 20), 'square-btn small placement-confirm', 'aria-label="Confirm placement"')}${button('cancel', icon('X', 20), 'square-btn small placement-cancel', 'aria-label="Cancel placement"')}</div></div>`;
+      if (m.openingPlacementPreview) {
+        const cue = openingGameplay.prompts[m.openingTask!];
+        return `<div class="placement-banner opening-placement"><img class="placement-guide" src="/assets/hud-native/${cue.character}.webp" alt="" draggable="false"><div class="placement-speech" role="status">${html(cue.text)}</div></div>`;
+      }
+      const instruction = 'Drop it on a clear green tile';
+      return `<div class="placement-banner">${icon('Move', 23)}<div><b>${m.moving ? 'Move' : 'Place'} ${BUILDINGS[m.placement].name}</b><small>${html(instruction)}</small></div><div class="placement-controls">${button('confirm-place', icon('Check', 20), 'square-btn small placement-confirm', 'aria-label="Confirm placement"')}${button('cancel', icon('X', 20), 'square-btn small placement-cancel', 'aria-label="Cancel placement"')}</div></div>`;
     }
     const moving = m.obstacles.find((o) => o.id === m.movingObstacle);
     if (moving)
@@ -4109,6 +4405,12 @@ export class HUD {
       if (!o) return '';
       const d = OBSTACLES[o.kind];
       return `<div class="building-context obstacle-context" data-anchor="${-o.id}"><img class="context-art" src="/${d.art.path}" alt=""><div class="context-info"><small>OBSTACLE</small><h2>${d.name}</h2><span>${d.size}×${d.size} tiles</span></div><div class="context-actions">${o.removeEnd ? button(`obstacle-finish:${o.id}`, `<small data-obstacle-time="${o.id}">${time((o.removeEnd - m.clock) / 1000)}</small><span>Finish ${gem} ${m.finishCost({ upgradeEnd: o.removeEnd } as Building)}</span>`) + button(`obstacle-cancel:${o.id}`, `${icon('X', 18)} Cancel`, 'game-btn stone') : button(`obstacle-remove:${o.id}`, `<span>${icon('Axe', 18)} Remove</span><small>${resource(d.resource)} ${n(d.cost)} · ${d.seconds}s</small>`, `game-btn ${m.state[d.resource] < d.cost ? 'stone' : 'green'}`)}${o.removeEnd ? '' : o.movable ? button(`obstacle-move:${o.id}`, `${icon('Move', 18)} Move`, 'game-btn blue') : m.magicItemCount('shovel-of-obstacles') ? button(`obstacle-shovel:${o.id}`, `${icon('Move', 18)} Shovel`, 'game-btn blue', 'aria-label="Make movable with a Shovel of Obstacles"') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close obstacle">${icon('X', 18)}</button></div>`;
+    }
+    if (b.locked) {
+      const price = buildPrice('clancastle', 0);
+      const hall = unlockTownHall('clancastle');
+      const gated = m.townhallLevel < hall;
+      return `<div class="building-context" data-anchor="${b.id}"><div class="context-info"><h2>Clan Castle</h2><span>Ruined</span></div><div class="context-actions">${button(`rebuild-castle:${b.id}`, `Rebuild <small>${gated ? `Town Hall ${hall}` : resource(price.resource) + ' ' + n(price.cost)}</small>`, `game-btn ${gated ? 'stone' : 'green'}`, gated ? 'disabled' : '')}</div><button class="context-close" data-action="cancel" aria-label="Close">${icon('X', 18)}</button></div>`;
     }
     const rotate =
       b.kind === 'inferno' && !b.constructing
@@ -4362,7 +4664,29 @@ export class HUD {
     }
   }
   // ----------------------------------------------------------------- battle
+  private paybackHUD() {
+    const m = this.model, b = m.battle!;
+    const slots = Array.from({ length: 10 }, () => '<i class="payback-slot" aria-hidden="true"></i>').join('');
+    const bank = (['gold', 'elixir'] as const).map(key => {
+      const value = m.state[key] + (b.finished ? 0 : b.loot[key]);
+      return `<div class="payback-bank ${key}" aria-label="${key}"><i style="width:${pct(100 * value / Math.max(1, m.resourceCap(key)))}"></i><b data-resource="${key}" data-raid-balance>${n(value)}</b><img src="/assets/hud-native/shop-${key}.webp" alt=""></div>`;
+    }).join('');
+    return `<section class="payback-hud" aria-label="Payback">
+      <div class="payback-wallet">${bank}</div>
+      ${b.started ? '' : `<p class="payback-hint" role="status">${html(paybackArt.hint)}</p>`}
+      <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
+        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</span>
+        <b id="destruction-value">${b.destruction}%</b></summary>
+        <div>${button(b.started ? 'surrender' : 'home', b.started ? 'Surrender' : 'Return home', 'game-btn red')}</div></details>
+      <div class="payback-tray deploy-tray"><div class="army-tray">
+        <button class="troop-card payback-wizard ${b.remaining.wizard ? 'selected' : 'empty'}" data-action="troop:wizard" aria-label="${this.troopCardLabel('wizard', b.remaining.wizard, false)}"${b.remaining.wizard ? '' : ' disabled'}>
+        <img src="/assets/payback/wizard.webp" alt="" draggable="false"><span class="troop-count">x${b.remaining.wizard}</span><span class="payback-level">${m.troopDisplayLevel('wizard')}</span></button>${slots}
+      </div></div></section>`;
+  }
   private battleHUD() {
+    if (this.model.openingPayback) return this.paybackHUD();
+    if (this.model.openingDefense)
+      return '<section class="native-opening-defense" aria-label="Goblin raid" role="region"><span>Goblins attacking…</span></section>';
     const m = this.model,
       b = m.battle!,
       v = b.practice
@@ -4394,7 +4718,7 @@ export class HUD {
     const prepPct = !b.started && timedBattle(b) ? (b.prep / PREP_SECONDS) * 100 : 0;
     return `<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : m.replay ? (m.replay.recordId === null ? 'SHARED REPLAY' : 'ATTACK REPLAY') : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : m.replay ? '<small class="practice-note">Recorded attack · Watch &amp; learn</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
- <div class="destruction"><span>Total destruction</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
+ <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${
    m.practiceGuide && !m.replay
      ? this.practiceGuideBanner()
@@ -4719,7 +5043,7 @@ export class HUD {
         price = `${o.resource === 'gems' ? gem : resource(o.resource as 'gold')} ${n(o.cost)}`;
       return `<li>${button(
         `builder-option:${o.kind},${o.level}`,
-        `<img src="${hudAsset(o.kind, Math.max(1, o.level))}" alt=""><span><b>${html(d.name)}${o.ids.length > 1 ? ` <i>×${o.ids.length}</i>` : ''}</b><small>${o.level ? `Level ${o.level} → ${o.level + 1}` : 'New'}</small></span><em class="${o.affordable ? '' : 'short'}">${price}</em>`,
+        `<span><b>${html(d.name)}${o.ids.length > 1 ? ` <i>×${o.ids.length}</i>` : ''}</b><small>${o.level ? `Level ${o.level} → ${o.level + 1}` : 'New'}</small></span><em class="${o.affordable ? '' : 'short'}">${price}</em>`,
         'builder-option',
         `aria-label="${html(d.name)}${o.ids.length > 1 ? `, ${o.ids.length} of them` : ''}: ${o.level ? `level ${o.level} to ${o.level + 1}` : 'new'}, ${n(o.cost)} ${o.resource}${o.affordable ? '' : ', not enough'}"`,
       )}</li>`;
@@ -4736,7 +5060,7 @@ export class HUD {
               )}</li>`,
           )
           .join('')}</ul>`
-      : `<p class="builder-idle">${icon('Hammer', 16)} All builders are free.</p>`;
+      : `<p class="builder-idle">${html(openingForms.idle)}</p>`;
     return `<div class="modal-body builder-menu"><h3>${html(BUILDER_MENU_TEXTS.inProgress)}</h3>${jobs}${menu.suggested.length ? `<h3>${html(BUILDER_MENU_TEXTS.suggested)}</h3><ul class="builder-list">${menu.suggested.map(option).join('')}</ul>` : ''}${menu.other.length ? `<h3>${html(BUILDER_MENU_TEXTS.other)}</h3><ul class="builder-list">${menu.other.map(option).join('')}</ul>` : ''}<footer class="builder-foot">${button('builder-hut', `${icon('Plus', 18)} More builders`, 'game-btn green', 'aria-label="Builder huts in the Shop"')}</footer></div>`;
   }
   private treasureTitle() {
@@ -5333,21 +5657,19 @@ export class HUD {
   }
   private drawer() {
     if (!this.drawerPanel || this.model.battle) return '';
-    const titles = { shop: 'Shop', army: 'Army' };
+    const shop = this.drawerPanel === 'shop';
+    const overview = !shop && this.armyPage === 'overview';
     const body: Pick<DrawerParts, 'body' | 'items' | 'foot' | 'fills'> =
-      this.drawerPanel === 'shop' ? this.shop() : this.army();
-    const troopUsed = this.model.armySize + this.model.queuedSize;
-    const troopCap = Math.max(1, this.model.capacity);
-    const troopPct = Math.min(100, Math.round((troopUsed / troopCap) * 100));
-    const troopOver = this.model.capacity > 0 && troopUsed > this.model.capacity;
-    const spellCap = Math.max(1, this.model.spellCapacity);
-    const spellPct = this.model.spellCapacity
-      ? Math.min(100, Math.round((this.model.spellHousing / spellCap) * 100))
-      : 0;
-    const spellOver =
-      this.model.spellCapacity > 0 && this.model.spellHousing > this.model.spellCapacity;
-    const head = `<header class="drawer-head${this.drawerPanel === 'army' ? ' army-head' : ''}"><h2 tabindex="-1">${titles[this.drawerPanel]}</h2>${this.drawerPanel === 'shop' ? `<div class="shop-tabs" role="tablist" aria-label="Building category">${['All', 'Resources', 'Army', 'Defenses', 'Traps', DECORATION_TEXTS.shopTab, GEM_TEXTS.treasureTab].map((t) => button(`tab:${t}`, t, `tab ${this.tab === t ? 'active' : ''}`, `role="tab" aria-selected="${this.tab === t}"`)).join('')}</div>` : `<nav class="army-categories" aria-label="Army catalog">${button('army-jump:troops', `${icon('Tent', 17)}<span>Troops<b>${troopUsed}/${this.model.capacity}</b></span>`, `army-category${troopOver ? ' over' : ''}`, `style="--fill:${troopPct}%" aria-label="Show troops, ${troopUsed} of ${this.model.capacity} housing spaces"`)}${button('army-jump:spells', `${icon('Sparkles', 17)}<span>Spells<b>${this.model.spellHousing}/${this.model.spellCapacity}</b></span>`, `army-category${spellOver ? ' over' : ''}`, `style="--fill:${spellPct}%" aria-label="Show spells, ${this.model.spellHousing} of ${this.model.spellCapacity} housing spaces"`)}</nav>${this.armyFilters()}${this.armyOverviewStrip()}`}<button class="square-btn small close-btn" data-action="close-drawer" aria-label="Close">${icon('X', 22)}</button></header>`;
-    const open = `<section class="drawer-sheet" aria-label="${titles[this.drawerPanel]}">`;
+      shop ? this.shop() : overview ? this.armyOverview() : this.army();
+    const title = shop ? 'Shop' : overview ? 'Army' : 'Edit Army';
+    const close = button('close-drawer', '', 'square-btn small close-btn', 'aria-label="Close"');
+    const head = shop
+      ? this.shopHeader(close)
+      : overview
+        ? this.armyNavigation('army-overview', close)
+        : `<header class="drawer-head army-head">${button('army-overview', '', 'army-back', 'aria-label="Back to Army overview" title="Army overview"')}<h2 tabindex="-1">${title}</h2>${this.armyCategories()}${this.armyFilters()}${this.armyOverviewStrip()}${close}</header>`;
+    const open = shop ? `<section class="drawer-sheet shop-sheet${this.model.openingShopKind ? ' opening-shop' : ''}" role="dialog" aria-modal="true" aria-label="Shop">` :
+      `<section class="drawer-sheet army-sheet ${overview ? 'army-overview' : 'army-editor'}" role="dialog" aria-modal="true" aria-label="${title}">`;
     this.drawerParts = {
       open,
       head,
@@ -5357,6 +5679,40 @@ export class HUD {
       fills: body.fills,
     };
     return `${open}${head}${body.body}${body.items.join('')}</div>${body.foot}</section>`;
+  }
+  /** Preserve the tutorial's selected card on entry and when the phone rotates. */
+  private openingShopCategory(kind: BuildingKind) {
+    return kind === 'builder' ? 'Resources' : BUILDINGS[kind].category;
+  }
+  private centerOpeningShop() {
+    if (this.drawerPanel !== 'shop' || !this.model.openingShopKind) return;
+    const strip = this.drawerEl.querySelector('.shop-strip');
+    const card = strip?.querySelector(`[data-kind="${this.model.openingShopKind}"]`);
+    if (!strip || !card) return;
+    const bounds = card.getBoundingClientRect();
+    strip.scrollLeft += bounds.left + bounds.width / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
+  }
+  private shopHeader(close: string) {
+    const opening = this.model.openingShopKind;
+    const groups = [
+      ['All', 'Buildings &amp; Traps', 'buildings'],
+      [DECORATION_TEXTS.shopTab, DECORATION_TEXTS.shopTab, 'deco'],
+      [GEM_TEXTS.treasureTab, GEM_TEXTS.treasureTab, 'treasure'],
+    ];
+    const group = groups.find(([key]) => key === this.tab) ?? groups[0];
+    const primary = (opening ? groups.slice(0, 1) : groups).map(([key, name, art]) =>
+      button(`tab:${key}`, `<img src="/assets/hud-native/shop-${art}.webp" alt="">`, 'shop-group',
+        `role="tab" aria-label="${name}" title="${name}" aria-selected="${key === group[0]}" ${opening ? 'aria-disabled="true"' : ''}`)).join('');
+    const categories = group[0] === 'All' ? ['Army', 'Resources', 'Defenses', 'Traps'].map(label =>
+      button(`tab:${label}`, label, `tab ${label === this.tab ? 'active' : ''}`,
+        `role="tab" aria-selected="${label === this.tab}" ${opening && label !== this.openingShopCategory(opening) ? 'disabled' : ''}`)).join('') : '';
+    return `<header class="drawer-head shop-head"><div class="shop-groups" role="tablist" aria-label="Shop sections">${primary}</div>${close}<div class="shop-ribbon" data-section="${group[2]}"><h2 tabindex="-1">${group[1]}</h2></div><div class="shop-tabs" role="tablist" aria-label="Building category">${categories}</div></header>`;
+  }
+  private shopBalances() {
+    const m = this.model;
+    const currencies = ['gold', 'elixir', ...(m.resourceCap('dark') > 0 || m.state.dark > 0 ? ['dark'] as const : []), 'gems'] as const;
+    const balances = currencies.map(key => `<span aria-label="${n(m.state[key])} ${key === 'dark' ? 'dark elixir' : key}"><b>${n(m.state[key])}</b><img src="/assets/hud-native/shop-${key}.webp" alt=""></span>`).join('');
+    return `<footer class="drawer-foot shop-balances" aria-label="Resource balances">${balances}</footer>`;
   }
   /** The Decorations tab: the client's Shop rows, with stashed ones placed again for free. */
   private decorationShop() {
@@ -5380,7 +5736,7 @@ export class HUD {
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${icon('Sparkles', 16)} Purely ornamental · no builder needed <span>Decorations may also stand on the outer edge</span></footer>`,
+      foot: this.shopBalances(),
     };
   }
   /** The client's Treasure: each resource the village stores in three packs, bought with gems. */
@@ -5394,50 +5750,105 @@ export class HUD {
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${gem} ${n(m.state.gems)} gems <span>Packs fill your storages at once</span></footer>`,
+      foot: this.shopBalances(),
     };
   }
   private shop() {
     const m = this.model;
     if (this.tab === DECORATION_TEXTS.shopTab) return this.decorationShop();
     if (this.tab === GEM_TEXTS.treasureTab) return this.treasureShop();
-    const cards = (Object.entries(BUILDINGS) as [BuildingKind, (typeof BUILDINGS)[BuildingKind]][])
-      .filter(([k, d]) => k !== 'townhall' && (this.tab === 'All' || d.category === this.tab))
-      // A kind retired past its Town Hall (the Eagle Artillery, merged into the Inferno Artillery
-      // at Town Hall 17) leaves the Shop, as in the original, unless the village still has one.
-      .filter(([k]) => m.maxCount(k) > 0 || m.townhallLevel < unlockTownHall(k) || m.countOf(k) > 0)
-      // Buildable tiles first in catalog order, then locked ones by their Town Hall requirement.
-      .sort(
-        ([a], [b]) =>
-          Number(m.maxCount(a) === 0) - Number(m.maxCount(b) === 0) ||
-          (m.maxCount(a) === 0 ? unlockTownHall(a) - unlockTownHall(b) : 0),
-      )
-      .map(([k, d]) => {
-        const count = m.countOf(k),
-          limit = m.maxCount(k);
-        const locked = limit === 0;
-        const full = !locked && count >= limit;
-        // A Builder's Hut is priced per hut in gems, so the tile quotes the next one.
-        const price = buildPrice(k, count);
-        const afford = m.state[price.resource] >= price.cost;
-        if (isMergedKind(k))
-          return `<article class="shop-tile unavailable"><div class="shop-tile-art"><img src="${hudAsset(k)}" alt="" draggable="false"></div><h3>${d.name}</h3><small class="shop-count">${locked ? `Town Hall ${unlockTownHall(k)}` : `${count}/${limit}`}</small>${button(
-            `build:${k}`,
-            `${icon('Layers', 13)} Merge ${mergeInputs(k)
-              .map(
-                (input) =>
-                  `${input.geared ? 'geared ' : ''}${BUILDINGS[input.kind].name} ${input.level}`,
-              )
-              .join(' + ')}`,
-            'game-btn stone shop-buy',
-            'disabled',
-          )}</article>`;
-        return `<article class="shop-tile ${full || locked ? 'unavailable' : ''}" ${full || locked ? '' : `data-drag="${k}"`}>${!locked && count === 0 ? '<span class="shop-new-badge">NEW</span>' : ''}<div class="shop-tile-art"><img src="${hudAsset(k)}" alt="" draggable="false"></div><h3>${d.name}</h3><small class="shop-count">${locked ? `Town Hall ${unlockTownHall(k)}` : `${count}/${limit}`}</small>${button(`build:${k}`, locked ? `${icon('LockKeyhole', 13)} Locked` : full ? 'At limit' : price.cost === 0 ? 'Free' : `${resource(price.resource)} ${n(price.cost)}`, `game-btn ${locked || full || !afford ? 'stone' : 'green'} shop-buy`, locked || full ? 'disabled' : '')}</article>`;
-      });
+    const opening = m.openingShopKind;
+    const kinds: BuildingKind[] = opening === 'cannon'
+      ? ['darkdrill', 'darkstorage', 'cannon', 'archertower', 'wall']
+      : (Object.keys(BUILDINGS) as BuildingKind[])
+        .filter(k => k !== 'townhall' && (this.tab === 'All' || (opening ? this.openingShopCategory(k) : BUILDINGS[k].category) === this.tab))
+        .filter(k => m.maxCount(k) > 0 || m.townhallLevel < unlockTownHall(k) || m.countOf(k) > 0)
+        .sort((a, b) => Number(m.maxCount(a) === 0) - Number(m.maxCount(b) === 0) ||
+          (m.maxCount(a) === 0 ? unlockTownHall(a) - unlockTownHall(b) : 0));
+    const cards = kinds.map(k => {
+      const d = BUILDINGS[k], count = m.countOf(k), limit = m.maxCount(k);
+      const locked = !limit || (opening === 'cannon' && k !== opening);
+      const full = !locked && count >= limit;
+      const merged = isMergedKind(k);
+      const unavailable = locked || full || merged || (opening && k !== opening);
+      const price = buildPrice(k, count);
+      const currency = `<img class="shop-currency" src="/assets/hud-native/shop-${price.resource}.webp" alt="${price.resource}">`;
+      const cost = price.cost ? n(price.cost).replaceAll(',', ' ') : 'Free';
+      const th = unlockTownHall(k);
+      const requirement = locked ? `Level ${th} Town Hall Required` : full ? 'At limit' : '';
+      const merge = merged ? `Merge ${mergeInputs(k).map(input =>
+        `${input.geared ? 'geared ' : ''}${BUILDINGS[input.kind].name} ${input.level}`).join(' + ')}` : '';
+      const detail = this.shopInfo === k;
+      const info = button(`shop-info:${k}`, '', 'shop-item-info',
+        `aria-label="${detail ? 'Back to' : 'About'} ${d.name}" aria-expanded="${detail}"`);
+      const buy = button(`build:${k}`, merge ? html(merge) : full ? 'At limit' : cost + (price.cost ? currency : ''),
+        `game-btn shop-buy${m.state[price.resource] < price.cost ? ' unaffordable' : ''}`,
+        `aria-label="${d.name}, ${merge || cost + ' ' + price.resource}${requirement ? ', ' + requirement : ''}" ${unavailable ? 'disabled' : ''}`);
+      const status = locked ? `<small class="shop-count shop-requirement" aria-label="${requirement}">Level ${th} Town Hall<br>Required</small>` :
+        `<div class="shop-card-facts"><span class="shop-time"><img src="/assets/hud-native/shop-clock.webp" alt="Build time"> ${time(d.build)}</span><span class="shop-built">Built:<b class="shop-count">${count}/${limit}</b></span></div>`;
+      const badge = !opening && !locked && count === 0 ? '<span class="shop-new-badge">NEW</span>' : '';
+      const pointer = opening && k === opening && !detail ? '<img class="shop-pointer" src="/assets/hud-native/shop-pointer.webp" alt="">' : '';
+      return `<article class="shop-tile building-card ${unavailable ? 'unavailable' : ''}" data-kind="${k}" ${unavailable || detail ? '' : `data-drag="${k}"`}><h3>${html(d.name)}</h3>${info}${detail ? `<div class="shop-item-description" tabindex="0">${html(d.description)}</div>` : `<div class="shop-tile-art"><img src="${k === 'darkstorage' ? '/assets/catalog-native/dark-elixir-storage/level-1.png' : hudAsset(k)}" alt="" draggable="false"></div>${status}${badge}`}${buy}${pointer}</article>`;
+    });
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${icon('Hammer', 16)} ${m.builders - m.busy} of ${m.builders} builders free <span>Drag a building onto the village, or tap to pick it up</span></footer>`,
+      foot: this.shopBalances(),
+    };
+  }
+  private armyCategories() {
+    const m = this.model;
+    const category = (kind: 'troops' | 'spells', label: string, used: number, capacity: number) =>
+      button(`army-jump:${kind}`, `${icon(kind === 'troops' ? 'Tent' : 'Sparkles', 17)}<span>${label}<b>${used}/${capacity}</b></span>`,
+        `army-category${capacity && used > capacity ? ' over' : ''}`,
+        `style="--fill:${capacity ? Math.min(100, Math.round(100 * used / capacity)) : 0}%" aria-label="Show ${kind}, ${used} of ${capacity} housing spaces"`);
+    return `<nav class="army-categories" aria-label="Army catalog">${category('troops', 'Troops', m.armySize + m.queuedSize, m.capacity)}${category('spells', 'Spells', m.spellHousing, m.spellCapacity)}</nav>`;
+  }
+  private inArmyBook() {
+    return this.drawerBefore?.panel === 'army' && this.armyPage === 'overview' &&
+      (this.panel === 'army-presets' || this.panel === 'cookbook');
+  }
+  private armyNavigation(current: 'army-overview' | 'army-presets' | 'cookbook', close: string) {
+    const destinations = [['army-overview', 'Army'], ['army-presets', 'Saved Recipes'], ['cookbook', 'Cookbook']] as const;
+    const links = destinations.map(([page, label]) => page === current
+      ? `<h2 tabindex="-1" id="preset-tab-${page}" aria-current="page">${label}</h2>`
+      : button(page, label, 'army-nav-link'));
+    return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${close}</nav>`;
+  }
+  private armyOverview() {
+    const m = this.model;
+    const card = (name: string, image: string, level: number, count?: number) =>
+      `<span class="army-slot" role="img" aria-label="${html(name)}, level ${level}${count ? `, ${count} ready` : ''}"><img src="${image}" alt="${html(name)}" draggable="false"><b>${level}</b>${count ? `<strong>×${count}</strong>` : ''}</span>`;
+    const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!m.state.army[k] && isSiege(k) === siege)
+      .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), m.state.army[k])).join('');
+    const spells = SPELL_ORDER.filter(k => m.state.spells[k])
+      .map(k => card(SPELLS[k].name, hudAsset(k), m.armySpellLevel(k), m.state.spells[k])).join('');
+    const heroes = m.heroLineup.map(k => {
+      const progress = m.heroProgress(k);
+      return progress ? card(HERO_SOURCE[k], heroRosterIcon(k), progress.level) : '';
+    }).join('');
+    const group = (kind: string, title: string, amount: string, content: string, action?: string) => {
+      const body = `<span class="army-group-title">${title} <b id="army-amount-${kind}">${amount}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
+      return action ? button(action, body, `army-group group-${kind}`, `aria-label="Edit ${title}" aria-describedby="army-amount-${kind} army-roster-${kind}"`)
+        : `<section class="army-group group-${kind}" aria-label="${title}">${body}</section>`;
+    };
+    const hint = (text: string) => `<small>${text}</small>`;
+    const facilityHint = (kind: 'spellfactory' | 'workshop' | 'herohall') =>
+      hint(m.townhallLevel < unlockTownHall(kind)
+        ? `Unlocks at Town Hall ${unlockTownHall(kind)}` : `Build the ${BUILDINGS[kind].name}`);
+    const attack = this.repeatAttack ? 'repeat-adjusted-attack' :
+      this.armyReturn && this.armyReturn.panel !== 'battle-log' ? 'close-drawer' : 'campaign';
+    const canAttack = m.armyReady && m.armySize + m.queuedSize <= m.capacity && m.spellHousing + m.queuedSpellHousing <= m.spellCapacity;
+    return {
+      body: '<div class="drawer-body army-overview-body">',
+      items: [
+        group('heroes', 'Heroes', m.heroHall ? `${m.heroLineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), m.heroHall ? 'heroes' : undefined),
+        group('troops', 'Troops', `${m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-edit:troops'),
+        group('spells', 'Spells', m.spellCapacity ? `${m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-edit:spells' : undefined),
+        group('siege', 'Siege Machines', m.siegeCapacity ? `${m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-edit:siege' : undefined),
+        group('castle', 'Clan Castle', '', hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
+      ],
+      foot: `<footer class="drawer-foot army-overview-foot">${button(attack, '<img src="/assets/hud-native/army-map.webp" alt="">Attack!', 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
     };
   }
   /** Sticky live summary strip of prepared troops and spells with 1-tap removal. */
@@ -5574,7 +5985,7 @@ export class HUD {
       body: '<div class="drawer-body army-strip">',
       fills,
       items: [
-        `<div class="army-actions modern-army-actions" role="toolbar" aria-label="Army actions"><span class="army-ready-label">READY WHEN YOU ARE</span>${armyAction('heroes', 'ShieldCheck', 'Heroes', 'blue')}${armyAction('progression', 'Layers', 'Progression', 'stone')}${armyAction('army-presets', 'Save', 'Quick armies', 'green')}${armyAction('retrain', 'RotateCcw', 'Last army', 'stone', !m.state.lastArmy)}${armyAction('research', 'FlaskConical', 'Research', 'blue')}${armyAction('practice', 'Swords', 'Practice', 'blue', !m.armyReady)}${armyAction('clear-army', 'X', 'Clear army', 'stone', !(m.armySize || m.siegeCount || m.spellCount))}</div>`,
+        `<div class="army-actions modern-army-actions" role="toolbar" aria-label="Army actions">${armyAction('heroes', 'ShieldCheck', 'Heroes', 'blue')}${armyAction('progression', 'Layers', 'Progression', 'stone')}${armyAction('army-presets', 'Save', 'Quick armies', 'green')}${armyAction('retrain', 'RotateCcw', 'Last army', 'stone', !m.state.lastArmy)}${armyAction('research', 'FlaskConical', 'Research', 'blue')}${armyAction('practice', 'Swords', 'Practice', 'blue', !m.armyReady)}${armyAction('clear-army', 'X', 'Clear army', 'stone', !(m.armySize || m.siegeCount || m.spellCount))}</div>`,
         ...troopTiles,
         ...(troopTiles.length && spellTiles.length
           ? ['<span class="tray-divider tall"></span>']
@@ -5590,8 +6001,51 @@ export class HUD {
     };
   }
 
+  private openingHallUpgrade() {
+    const m = this.model, hall = m.townhall!;
+    const level = hall.level + 1;
+    const stats = [
+      ['Hitpoints', buildingHp('townhall', hall.level), buildingHp('townhall', level)],
+      ['Gold storage capacity', townHallCapacity(hall.level, 'gold'), townHallCapacity(level, 'gold')],
+      ['Elixir storage capacity', townHallCapacity(hall.level, 'elixir'), townHallCapacity(level, 'elixir')],
+    ] as const;
+    const rows = stats.map(([label, before, after]) => `<div><span>${label}</span><div class="hall-stat"><i style="width:${100 * before / after}%"></i><b>${n(before)} + ${n(after - before)}</b></div></div>`).join('');
+    const unlocks = Object.entries(TOWNHALL_TIERS[level - 1].counts).flatMap(([name, total]) => {
+      const added = total - sourceCount(name, hall.level);
+      if (added <= 0) return [];
+      const kind = BUILDING_KEYS.find(key => SOURCE_NAME[key] === name);
+      return kind ? [`<li title="${html(BUILDINGS[kind].name)}"><img src="${hudAsset(kind, 1)}" alt="${html(BUILDINGS[kind].name)}"><b>×${added}</b></li>`] : [];
+    }).join('');
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window" role="dialog" aria-modal="true" aria-labelledby="hall-upgrade-title">
+      <h2 id="hall-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(level)))}</h2>
+      <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
+      <div class="hall-preview"><strong>Town Hall</strong><img src="${hudAsset('townhall', level)}" alt=""></div>
+      <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(hall))}</b></p>
+      <div class="hall-unlocks"><strong>${html(openingForms.unlocks)}</strong><ul>${unlocks}</ul></div>
+      <button class="opening-cost-button" data-action="opening-hall-commit" aria-label="Upgrade Town Hall for ${n(m.upgradeCost(hall))} gold">${n(m.upgradeCost(hall))}<img src="/assets/hud-native/shop-gold.webp" alt=""></button>
+    </section></div>`;
+  }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'chief-name') {
+      const hint = openingForms.hint.split('. ')[0] + '.';
+      return `<div class="modal-backdrop opening-form-backdrop"><form id="chief-form" role="dialog" aria-modal="true" aria-labelledby="chief-title">
+        <h2 id="chief-title">${html(openingForms.title)}</h2><p id="chief-error" role="alert"></p>
+        <input id="chief-name" type="text" aria-label="Chief name" aria-describedby="chief-hint chief-error" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+        <button type="submit" class="opening-cost-button">${html(openingForms.done)}</button><p id="chief-hint">${html(hint)}</p>
+      </form></div>`;
+    }
+    if (this.panel === 'opening-hall-upgrade') return this.openingHallUpgrade();
+    if (this.panel === 'builders') {
+      const cue = openingGameplay.prompts.builderAdvice;
+      const guide = this.model.openingTask === 'builderAdvice'
+        ? `<aside class="builder-speech" role="status"><img src="/assets/hud-native/${cue.character}.webp" alt=""><p>${html(cue.text)}</p></aside>` : '';
+      return `<div class="modal-backdrop builder-backdrop${guide ? ' guided' : ''}"><div class="builder-dismiss-area" aria-hidden="true" data-action="close"></div>
+        <section class="builder-popover" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h1 id="modal-title" class="visually-hidden">Builders</h1>
+        <button class="builder-popover-close" data-action="close" aria-label="Close dialog"></button>
+        ${this.builderMenu()}${guide}</section></div>`;
+    }
     const titles: Record<string, string> = {
       'troop-info': TROOPS[this.inspectedTroop].name,
       'spell-info': SPELLS[this.inspectedSpell].name,
@@ -5607,7 +6061,6 @@ export class HUD {
       'trader-equipment': 'Epic Equipment',
       shortfall: this.shortfallTitle(),
       treasure: this.treasureTitle(),
-      builders: 'Builders',
       treasury: 'Treasury',
       starter: STARTER_TITLE,
       journey: 'Hero’s Journey',
@@ -5616,7 +6069,7 @@ export class HUD {
       pets: 'Pet House',
       progression: 'Town Hall progression',
       research: 'The laboratory',
-      campaign: 'The Goblin Valley',
+      campaign: 'Single Player',
       'campaign-scout': 'Scout village',
       'practice-cargo': 'Practice siege cargo',
       settings: 'Settings',
@@ -5645,7 +6098,6 @@ export class HUD {
       treasury: 'Star Bonus loot, kept safe in your Clan Castle.',
       shortfall: 'Gems complete the price, then it goes ahead.',
       treasure: 'Straight into your storages.',
-      builders: BUILDER_MENU_TEXTS.hint,
       starter: STARTER_END_TEXT,
       crafting: 'One platform, three defenses. Switch any time.',
       helpers: 'Assign Helpers to jobs around the village.',
@@ -5673,9 +6125,7 @@ export class HUD {
           ? this.shortfallBody()
           : this.panel === 'treasure'
             ? this.treasureBody()
-            : this.panel === 'builders'
-              ? this.builderMenu()
-              : this.panel === 'trader' || this.panel === 'trader-equipment'
+            : this.panel === 'trader' || this.panel === 'trader-equipment'
                 ? this.trader()
                 : this.panel === 'treasury'
                   ? this.treasury()
@@ -5732,7 +6182,23 @@ export class HUD {
                                                                     : this.panel === 'merge-confirm'
                                                                       ? this.mergePreview()
                                                                       : this.help();
-    return `<div class="modal-backdrop"><section class="modal ${this.panel === 'campaign' ? 'campaign-modal' : ''} ${this.panel === 'surrender' ? 'small-modal' : this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small>CROWN & CLAN</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div><button class="square-btn small close-btn" data-action="close" aria-label="Close dialog">${icon('X', 25)}</button></header>${content}</section></div>`;
+    if (this.inArmyBook() && (this.panel === 'army-presets' || this.panel === 'cookbook')) {
+      const close = button('close-army-book', '', 'square-btn small close-btn', 'aria-label="Close dialog"');
+      return `<div class="modal-backdrop army-book-backdrop"><section class="modal army-sheet army-book" role="dialog" aria-modal="true" aria-labelledby="preset-tab-${this.panel}">${this.armyNavigation(this.panel, close)}${content}</section></div>`;
+    }
+    if (this.panel === 'campaign') {
+      const modes = [['multiplayer', 'Multiplayer'], ['single', 'Single Player'], ['practice', 'Practice']] as const;
+      const practiceComplete = PRACTICE_LEVELS.filter(level =>
+        level.stage !== null && this.model.state.nativeCampaign?.stars[level.stage - 1] === 3,
+      ).length;
+      const practiceCount = `<small class="practice-tab-count" aria-hidden="true">${practiceComplete}/${PRACTICE_LEVELS.length}</small>`;
+      const tabs = modes.map(([mode, label]) => button(`campaign-mode:${mode}`,
+        `<span class="battle-mode-icon"><img src="/assets/hud-native/map-tab-${mode}.webp" alt="" draggable="false">${mode === 'practice' ? practiceCount : ''}</span><span>${label}</span>`,
+        'battle-mode-button', `aria-pressed="${mode === this.battleMenuMode}"${mode === 'practice' ? ` aria-description="${practiceComplete} of ${PRACTICE_LEVELS.length} lessons completed"` : ''}`)).join('');
+      const title = modes.find(([mode]) => mode === this.battleMenuMode)![1];
+      return `<div class="modal-backdrop battle-menu-backdrop"><section class="modal campaign-modal battle-menu mode-${this.battleMenuMode}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header battle-menu-head"><h1 id="modal-title" class="battle-mode-title">${title}</h1><nav aria-label="Battle mode">${tabs}</nav>${button('close', '', 'square-btn small close-btn', 'aria-label="Close dialog"')}</header>${content}</section></div>`;
+    }
+    return `<div class="modal-backdrop"><section class="modal ${this.panel === 'surrender' ? 'small-modal' : this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small>CROWN & CLAN</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div><button class="square-btn small close-btn" data-action="close" aria-label="Close dialog">${icon('X', 25)}</button></header>${content}</section></div>`;
   }
   private composition(
     army: import('../game/model').Army,
@@ -5836,6 +6302,7 @@ export class HUD {
   }
   /** Quick armies and the Cookbook, as the original's army screen tabs them. */
   private presetTabs() {
+    if (this.inArmyBook()) return '';
     const tab = (panel: Panel, label: string) =>
       button(
         panel!,
@@ -6633,6 +7100,21 @@ export class HUD {
   private campaignScroll: number | null = null;
   /** Card markup by stage; rebuilt only when that stage's stars, lock or loot change. */
   private campaignCards = new Map<number, { key: string; markup: string }>();
+  private singlePlayerMap(stars: readonly number[]) {
+    const m = this.model;
+    const score = goblinMapScore(stars);
+    const i = this.mapSelected;
+    const stage = i === null ? null : NATIVE_CAMPAIGN[i];
+    const loot = i === null ? null : m.campaignLoot(i, 'goblin-v1');
+    const reason = i === null ? '' : this.campaignLockReason(i);
+    const amounts = loot ? `<b aria-label="${n(loot.gold)} gold">${n(loot.gold)} ${coin}</b><b aria-label="${n(loot.elixir)} elixir">${n(loot.elixir)} ${elixir}</b>${loot.dark !== undefined ? `<b aria-label="${n(loot.dark)} dark elixir">${n(loot.dark)} ${resource('dark')}</b>` : ''}` : '';
+    const description = reason || (loot ? `${n(loot.gold)} gold, ${n(loot.elixir)} elixir${loot.dark !== undefined ? `, ${n(loot.dark)} dark elixir` : ''}` : '');
+    const footer = stage ? button(`map-scout:${i}`,
+      `<strong>${reason ? html(stage.name) : 'Available loot:'}</strong><span>${reason ? html(reason) : amounts}</span>`,
+      'map-loot-readout', `aria-label="Scout ${html(stage.name)} from map" aria-description="${html(description)}" title="Scout ${html(stage.name)}"`)
+      : '<span class="map-select-hint">Select a village</span>';
+    return `<section class="goblin-map-pane" aria-label="Goblin campaign"><header class="goblin-map-header"><h2>Single Player</h2><span aria-label="Stars Total ${score.earned} of ${score.maximum}"><b>${score.earned}/${score.maximum}</b><img src="/assets/hud-native/map-star-earned.webp" alt=""></span></header><div class="goblin-map-window">${goblinMapMarkup(stars, index => m.campaignOpen(index), i, html)}<footer class="goblin-map-loot" aria-live="polite">${footer}</footer></div></section>`;
+  }
   private campaign() {
     const stars = this.model.state.nativeCampaign?.stars ?? [];
     const next = this.nextCampaignStage();
@@ -6651,11 +7133,12 @@ export class HUD {
       challenge: PRACTICE_TEXTS.title,
       forged: 'Fan-made villages',
     };
-    // The client ships 103 stages; the rest are the project's own, and say so.
+    // Distinguish the community villages from the Goblin campaign and Practice lessons.
     const forged = NATIVE_CAMPAIGN.filter((v) => v.family === 'forged').length;
     const shown = (i: number) => {
       const score = stars[i] ?? 0;
       const open = this.model.campaignOpen(i) && !campaignPending(i);
+      if (this.battleMenuMode === 'practice') return !!practiceLevelAt(i);
       if (filter === 'open') return open && !score;
       if (filter === 'stars') return open && score < 3;
       if (filter === 'done') return score === 3;
@@ -6666,9 +7149,15 @@ export class HUD {
     const prepare = armyReady
       ? ''
       : button('campaign-army', `${icon('Tent', 17)} Prepare army`, 'game-btn green');
-    const viewToggle = `<div class="campaign-view-toggle" role="group" aria-label="Campaign layout">${button('campaign-view:list', `${icon('List', 15)} List`, `view-pill${this.campaignView === 'list' ? ' active' : ''}`, `aria-pressed="${this.campaignView === 'list'}"`)}${button('campaign-view:trail', `${icon('Map', 15)} Trail map`, `view-pill${this.campaignView === 'trail' ? ' active' : ''}`, `aria-pressed="${this.campaignView === 'trail'}"`)}</div>`;
+    const practice = button('practice', `${icon('ShieldCheck', 17)} Practice your defense`, 'game-btn blue', armyReady ? '' : 'disabled');
+    const cargo = this.model.siegeCount && this.model.clanCastle ? button('practice-cargo', 'Practice siege cargo', 'game-btn blue') : '';
+    const match = button('ladder', `${icon('Trophy', 17)} Ladder match <small>+${ladder.win} / −${ladder.loss}</small>`, 'game-btn orange', `${armyReady ? '' : 'disabled'} aria-label="Ladder match: win up to ${ladder.win} trophies, lose ${ladder.loss}"`);
+    if (this.battleMenuMode === 'multiplayer') {
+      return `<div class="modal-body battle-local-match"><img src="/assets/hud-native/map-tab-multiplayer.webp" alt=""><h2>Ladder match</h2><p>Scout a local opponent. Earn up to ${ladder.win} trophies with a three-star victory.</p>${prepare}${match}</div>`;
+    }
+    const viewToggle = `<div class="campaign-view-toggle" role="group" aria-label="Campaign layout">${button('campaign-view:map', 'Map', `view-pill${this.campaignView === 'map' ? ' active' : ''}`, `aria-pressed="${this.campaignView === 'map'}"`)}${button('campaign-view:list', `${icon('List', 15)} List`, `view-pill${this.campaignView === 'list' ? ' active' : ''}`, `aria-pressed="${this.campaignView === 'list'}"`)}${button('campaign-view:trail', `${icon('Map', 15)} Trail map`, `view-pill${this.campaignView === 'trail' ? ' active' : ''}`, `aria-pressed="${this.campaignView === 'trail'}"`)}</div>`;
     const body =
-      this.campaignView === 'trail'
+      this.battleMenuMode === 'single' && this.campaignView === 'trail'
         ? this.campaignTrailMap(stars, shown, armyReady, next)
         : `<div class="modal-body campaign-list">${NATIVE_CAMPAIGN.map(
             (v, i) => {
@@ -6689,7 +7178,10 @@ export class HUD {
               return markup;
             },
           ).join('')}</div>`;
-    return `<div class="campaign-summary">${prepare}${button('practice', `${icon('ShieldCheck', 17)} Practice your defense`, 'game-btn blue', armyReady ? '' : 'disabled')}${this.model.siegeCount && this.model.clanCastle ? button('practice-cargo', 'Practice siege cargo', 'game-btn blue') : ''}${button('ladder', `${icon('Trophy', 17)} Ladder match <small>+${ladder.win} / −${ladder.loss}</small>`, 'game-btn orange', `${armyReady ? '' : 'disabled'} aria-label="Ladder match: win up to ${ladder.win} trophies, lose ${ladder.loss}"`)}${icon('Map', 23)} <span>${NATIVE_CAMPAIGN.length} villages · ${forged} fan-made</span><b>${stars.reduce((a, b) => a + b, 0)} / ${NATIVE_CAMPAIGN.length * 3} ${icon('Star', 17)}</b></div><div class="campaign-nav">${next === null ? '' : button('campaign-continue', `${icon('ArrowRight', 17)} Continue · ${html(NATIVE_CAMPAIGN[next].name)}`, 'game-btn orange')}${viewToggle}<select id="campaign-filter" aria-label="Show villages">${option('all', 'All villages')}${option('open', 'Not yet won')}${option('stars', 'Missing stars')}${option('done', 'Three stars')}</select><select id="campaign-section" aria-label="Jump to">${'<option value="">Jump to…</option>'}${sections.map(([family, i]) => `<option value="${i}">${sectionName[family]} · ${NATIVE_CAMPAIGN[i].stage}+</option>`).join('')}</select></div><p class="campaign-rules">Campaign villages: no time limit · no trophy changes · loot does not replenish</p>${body}`;
+    if (this.battleMenuMode === 'practice') {
+      return `<div class="practice-mode-toolbar"><h2>Practice</h2>${practice}${cargo}</div>${body}`;
+    }
+    return `<div class="campaign-summary">${prepare}${practice}${cargo}${match}${icon('Map', 23)} <span>${NATIVE_CAMPAIGN.length} villages · ${forged} fan-made</span><b>${stars.reduce((a, b) => a + b, 0)} / ${NATIVE_CAMPAIGN.length * 3} ${icon('Star', 17)}</b></div><div class="campaign-nav">${next === null ? '' : button('campaign-continue', `${icon('ArrowRight', 17)} Continue · ${html(NATIVE_CAMPAIGN[next].name)}`, 'game-btn orange')}${viewToggle}<select id="campaign-filter" aria-label="Show villages">${option('all', 'All villages')}${option('open', 'Not yet won')}${option('stars', 'Missing stars')}${option('done', 'Three stars')}</select><select id="campaign-section" aria-label="Jump to">${'<option value="">Jump to…</option>'}${sections.map(([family, i]) => `<option value="${i}">${sectionName[family]} · ${NATIVE_CAMPAIGN[i].stage}+</option>`).join('')}</select></div><p class="campaign-rules">Campaign villages: no time limit · no trophy changes · loot does not replenish</p>${body}${this.campaignView === 'map' ? this.singlePlayerMap(stars) : ''}`;
   }
   private campaignTrailMap(
     stars: number[],
@@ -6968,7 +7460,31 @@ export class HUD {
     );
     return next < 0 ? undefined : next;
   }
+  private openingRaidResult() {
+    const b = this.model.battle!, r = b.result!;
+    const used = TROOP_ORDER.flatMap(kind => {
+      const count = b.carriedArmy[kind] - b.remaining[kind];
+      if (!count) return [];
+      const name = TROOPS[kind].name;
+      const image = kind === 'wizard' ? '/assets/payback/wizard.webp' : hudAsset(kind);
+      return [`<div class="raid-result-unit raid-result-${kind}" aria-label="${count} ${html(name)}${count === 1 ? '' : 's'} expended"><img src="${image}" alt=""><b>x${count}</b><small>${this.model.troopDisplayLevel(kind)}</small></div>`];
+    }).join('');
+    const stars = Array.from({ length: 3 }, (_, index) =>
+      `<i class="raid-result-star star-${index + 1}${index < r.stars && !this.model.reducedMotion ? ' reveal' : ''}"><img src="/assets/hud-native/${index < r.stars ? 'victory-star' : 'empty-star'}.webp" alt=""></i>`).join('');
+    const rows = (['gold', 'elixir'] as const).map(key =>
+      `<div class="raid-result-loot ${key}" aria-label="${r[key]} ${key} received"><b data-count="${r[key]}">0</b><img src="/assets/hud-native/shop-${key}.webp" alt=""></div>`).join('');
+    return `<div class="modal-backdrop result-backdrop payback-end"><section class="result-modal payback-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="raid-result-ribbon"></div><div class="raid-result-stars" role="img" aria-label="${starCountLabel(r.stars)}">${stars}</div>
+      <div class="raid-result-damage"><span>${html(raidResultText.total)}</span><b>${r.destruction}%</b></div>
+      <h1 id="result-title" class="${r.stars ? 'win' : 'loss'}" tabindex="-1">${html(r.stars ? raidResultText.victory : raidResultText.defeat)}</h1>
+      <p class="raid-result-got">${html(raidResultText.loot)}</p>${rows}
+      <p class="raid-result-used">${html(raidResultText.used)}</p>
+      <div class="raid-result-army">${used}</div>
+      <button class="raid-result-home" data-action="home">${html(raidResultText.home)}</button>
+    </section></div>`;
+  }
   private result() {
+    if (this.model.openingCampaignRaid) return this.openingRaidResult();
     const b = this.model.battle!,
       r = b.result!,
       next = this.nextGoblinScout();
@@ -7009,7 +7525,7 @@ export class HUD {
           .join('')}</div></div>`
       : '';
     const milestones = battleStarMilestones(b);
-    return `<div class="modal-backdrop result-backdrop"><section class="result-modal ${outcomeClass}" role="dialog" aria-modal="true" aria-labelledby="result-title"><div class="result-summary"><div class="result-rays"></div><span class="result-eyebrow">BATTLE COMPLETE</span><h1 id="result-title" tabindex="-1">${b.practice ? 'Practice complete' : r.stars ? 'Victory!' : 'A brave attempt'}</h1><div class="result-stars" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}">${clashStarsMarkup(r.stars, 3, 42)}</div><p>${r.destruction}% destruction <span>·</span> ${b.practice ? 'Your village' : campaignStage(b.index, b.catalog).name}</p><div class="result-milestones" aria-label="Star conditions"><span class="result-milestone${milestones.half ? ' earned' : ''}">★ 50%</span><span class="result-milestone${milestones.townHall ? ' earned' : ''}">★ Town Hall</span><span class="result-milestone${milestones.full ? ' earned' : ''}">★ 100%</span></div>${
+    return `<div class="modal-backdrop result-backdrop"><section class="result-modal ${outcomeClass}" role="dialog" aria-modal="true" aria-labelledby="result-title"><div class="result-summary"><div class="result-rays"></div><div class="result-stars" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}">${clashStarsMarkup(r.stars, 3, 42)}</div><h1 id="result-title" tabindex="-1">${b.practice ? 'Practice complete' : r.stars ? 'Victory' : 'Defeat'}</h1><p>${r.destruction}% destruction <span>·</span> ${b.practice ? 'Your village' : campaignStage(b.index, b.catalog).name}</p><div class="result-milestones" aria-label="Star conditions"><span class="result-milestone${milestones.half ? ' earned' : ''}">★ 50%</span><span class="result-milestone${milestones.townHall ? ' earned' : ''}">★ Town Hall</span><span class="result-milestone${milestones.full ? ' earned' : ''}">★ 100%</span></div>${
       b.practice
         ? '<p class="practice-result-note">Your village, troops and spells are unchanged.<br>Rearrange your defenses and try a different approach.</p>'
         : b.ladder
@@ -7074,6 +7590,7 @@ export class HUD {
         : [],
       deployLabel: this.hudEl.querySelector<HTMLElement>('.deploy-label'),
       scoutingHint: this.hudEl.querySelector<HTMLElement>('.prep-banner [role="status"]'),
+      opening: !!this.hudEl.querySelector('.opening-intro'),
       resources: all('[data-resource]'),
       obstacleTimes: all('[data-obstacle-time]'),
       upgrades: all('[data-upgrade]'),
@@ -7107,8 +7624,15 @@ export class HUD {
   private prevResources: Partial<Record<'gold' | 'elixir' | 'dark' | 'gems', number>> = {};
   private updateLive() {
     const m = this.model;
-    this.audio.musicScene(musicScene(m.battle));
     let refs = (this.liveRefs ??= this.collectLiveRefs());
+    const task = m.openingTask;
+    const dialogue = this.panel === 'builders' && task === 'builderAdvice' ? openingGameplay.prompts.builderAdvice
+      : !this.panel && !this.drawerPanel && m.openingPlacementPreview && task
+      ? openingGameplay.prompts[task]
+      : refs.opening ? (task ? openingGameplay.prompts[task] : openingDialogue[m.state.openingLine ?? -1]) : undefined;
+    const cueMusic = m.openingDefense ? openingGameplay.prompts.defend.music : dialogue?.music;
+    this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : musicScene(m.battle));
+    this.audio.syncOpeningVoice(dialogue?.sound, dialogue?.text);
     if (refs.scoutingHint)
       setText(
         refs.scoutingHint,
@@ -7302,16 +7826,30 @@ export class HUD {
     }
     for (const el of refs.resources) {
       const key = el.dataset.resource as 'gold' | 'elixir' | 'dark' | 'gems';
-      const val = Math.floor(m.state[key]);
+      const raidBalance = el.hasAttribute('data-raid-balance') && m.battle && !m.battle.finished &&
+        (key === 'gold' || key === 'elixir') ? m.battle.loot[key] : 0;
+      const val = Math.floor(m.state[key] + raidBalance);
+      if (el.hasAttribute('data-raid-balance') && (key === 'gold' || key === 'elixir')) {
+        const fill = el.previousElementSibling as HTMLElement;
+        const width = pct(100 * val / Math.max(1, m.resourceCap(key)));
+        if (fill.style.width !== width) fill.style.width = width;
+      }
       const prev = this.prevResources[key] ?? val;
       this.prevResources[key] = val;
-      setText(el, n(val));
       const bar = el.closest<HTMLElement>('.resource-bar');
+      setText(el, bar ? homeAmount(val) : n(val));
       if (bar) {
-        const fill = bar.querySelector<HTMLElement>('.resource-fill');
-        const nextWidth =
-          key === 'gems' ? pct((val / 500) * 100) : pct((val / Math.max(1, m.resourceCap(key))) * 100);
-        if (fill && fill.style.width !== nextWidth) fill.style.width = nextWidth;
+        if (key !== 'gems') {
+          const cap = m.resourceCap(key);
+          const full = cap > 0 && val >= cap;
+          if (bar.classList.contains('full') !== full) bar.classList.toggle('full', full);
+          const fill = bar.querySelector<HTMLElement>('.resource-fill');
+          const percent = pct(100 * val / Math.max(1, cap));
+          if (fill && fill.style.getPropertyValue('--balance') !== percent) {
+            fill.style.setProperty('--balance', percent);
+            fill.style.backgroundPosition = walletPosition(val, cap);
+          }
+        }
         if (val > prev && !m.reducedMotion) {
           bar.classList.remove('resource-bump');
           void bar.offsetWidth;

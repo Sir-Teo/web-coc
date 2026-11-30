@@ -58,7 +58,7 @@ test('camp Barbarians use the new atlas and rest on a fixed frame with reduced m
     scene.sync();
     const camp = m.state.buildings.find((b) => b.kind === 'camp');
     scene.setZoom(1.8);
-    scene.cameras.main.centerOn(896 + (camp.x - camp.y) * 32, 112 + (camp.x + camp.y + 4) * 16);
+    scene.cameras.main.centerOn(896 + (camp.x - camp.y) * 32, 112 + (camp.x + camp.y + 4) * 24);
     scene.drawCampUnits();
     return scene.ambientUnits
       .filter((im) => im.getData('kind') === 'swordsman')

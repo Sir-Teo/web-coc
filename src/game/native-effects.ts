@@ -1,3 +1,4 @@
+import { EFFECT_GROUND_X, EFFECT_GROUND_Y } from './tile-projection';
 import {
   nativeScenePoses,
   type NativeMatrix,
@@ -317,7 +318,7 @@ export function nativeEffectPoses(
   const seed = nativeEffectSeed(event.key);
   const result: NativeEffectPose[] = [];
   const facing = event.facing ?? { x: 1, y: 0 };
-  const parentAngle = Math.atan2((facing.x + facing.y) * 0.16, (facing.x - facing.y) * 0.32);
+  const parentAngle = Math.atan2((facing.x + facing.y) * EFFECT_GROUND_Y, (facing.x - facing.y) * EFFECT_GROUND_X);
   const parentMapAngle = Math.atan2(facing.y, facing.x);
   for (const index of rows.keys()) {
     const row = nativeEffectRow(rows, index);
@@ -325,9 +326,9 @@ export function nativeEffectPoses(
     const ox = n(row, 'OffsetX'),
       oy = n(row, 'OffsetY');
     const origin = {
-      x: event.ground.x + (ox - oy) * 0.32,
+      x: event.ground.x + (ox - oy) * EFFECT_GROUND_X,
       y:
-        event.ground.y + (ox + oy) * 0.16 - (event.lift ?? 0) - n(row, 'OffsetZ') * NATIVE_ALTITUDE,
+        event.ground.y + (ox + oy) * EFFECT_GROUND_Y - (event.lift ?? 0) - n(row, 'OffsetZ') * NATIVE_ALTITUDE,
     };
     const looping = (row.Looping === 'TRUE' || event.sustain === true) && event.until !== undefined;
     const delay = n(row, 'EmitterDelayMs') / 1000;
@@ -388,8 +389,8 @@ export function nativeEffectPoses(
             angle = random(7) * Math.PI * 2,
             sx = n(config, 'StartX') + Math.cos(angle) * radius,
             sy = n(config, 'StartY') + Math.sin(angle) * radius;
-          from.x += (sx - sy) * 0.32;
-          from.y += (sx + sy) * 0.16;
+          from.x += (sx - sy) * EFFECT_GROUND_X;
+          from.y += (sx + sy) * EFFECT_GROUND_Y;
         }
         const to = {
           x: event.target!.x,
@@ -489,7 +490,7 @@ export function nativeTrailPoses(
   const emitter = pack.emitters[emitterName];
   if (!emitter || reduced) return [];
   const seed = nativeEffectSeed(key);
-  const parentAngle = Math.atan2((facing.x + facing.y) * 0.16, (facing.x - facing.y) * 0.32);
+  const parentAngle = Math.atan2((facing.x + facing.y) * EFFECT_GROUND_Y, (facing.x - facing.y) * EFFECT_GROUND_X);
   const result: NativeEffectPose[] = [];
   for (const birth of births) {
     const random = (slot: number) => visualRandom(seed, birth.index, slot);

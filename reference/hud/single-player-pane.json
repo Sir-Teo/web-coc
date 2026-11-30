@@ -1,0 +1,19 @@
+{
+  "source": "https://support.supercell.com/images/CC_Screenshot_SinglePlayer.webp?v=1759323427",
+  "article": "https://sc-clashofclans.zendesk.com/hc/en-us/articles/49529122807323-Single-Player-Attacks",
+  "sha256": "9a7492373232876d43c446854bdc55c876172cd3c6e3adf1b5c6e92454e2a3cd",
+  "width": 600,
+  "height": 645,
+  "state": "Goblin Forest selected, 0/270 stars, 500 gold and 500 elixir",
+  "scope": "Published English pane crop. Device, full-screen bounds and runtime build are unspecified.",
+  "bounds": {
+    "mapFrame": [23, 162, 560, 426],
+    "score": [357, 125, 227, 30],
+    "loot": [49, 521, 513, 61],
+    "attack": [263, 402, 137, 56]
+  },
+  "centers": {
+    "payback": [177, 341],
+    "goblinForest": [331, 376]
+  }
+}

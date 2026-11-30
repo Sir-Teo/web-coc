@@ -9,10 +9,10 @@ test.beforeEach(async ({ page }) => {
 test('renders sculpted Clash emblems across Home HUD and floating world-space building nameplate on selection', async ({
   page,
 }) => {
-  // Sculpted XP star, league badge, builder/shield medallions, and resource emblems.
-  await expect(page.locator('.level-shield.clash-xp-shield .xp-star-svg')).toBeVisible();
+  // Original profile face and builder counter alongside league, shield and currencies.
+  await expect(page.locator('.level-shield .xp-star-svg')).toBeVisible();
   await expect(page.locator('.trophy-pill .league-badge-svg')).toBeVisible();
-  await expect(page.locator('.status-chips .builder-badge-svg')).toBeVisible();
+  await expect(page.locator('.status-chips [data-action="builders"]')).toHaveCSS('background-image', /builder-counter\.webp/);
   await expect(page.locator('.status-chips .shield-badge-svg')).toBeVisible();
   await expect(page.locator('.resource-bar .resource-svg').first()).toBeVisible();
 

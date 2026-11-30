@@ -3123,7 +3123,7 @@ h3 {
 }
 
 /* ============================================================
-   Bottom drawers — the shop and army sheets keep the map live
+   Base layout for Shop and Army screen controls
    ============================================================ */
 #drawer {
   position: absolute;

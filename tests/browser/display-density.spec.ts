@@ -68,8 +68,7 @@ for (const profile of [
       const point = await page.evaluate(async () => {
         const s = window.__game.scene;
         s.setZoom(0.95);
-        s.cameras.main.centerOn(1000, 600);
-        s.clampCamera();
+        s.focusBuilding(window.__game.model.townhall!.id);
         await new Promise((resolve) => s.game.events.once('postrender', resolve));
         return s.screenFor(12.5, 11.5);
       });
@@ -100,7 +99,7 @@ for (const profile of [
           for (let x = 3; x < 30; x++) {
             if (!m.canPlace(mine.kind, x, y, mine.id) || (x === mine.x && y === mine.y)) continue;
             m.move(mine.id);
-            s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+            s.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
             s.clampCamera();
             await new Promise((resolve) => s.game.events.once('postrender', resolve));
             const p = s.screenFor(x + 0.2, y + 0.2);
@@ -114,7 +113,7 @@ for (const profile of [
       expect(placement.grid.y).toBeCloseTo(placement.y + 0.2, 4);
       expect(placement.ghost).toEqual([
         896 + (placement.x - placement.y) * 32,
-        112 + (placement.x + placement.y + 3) * 16,
+        112 + (placement.x + placement.y + 3) * 24,
       ]);
       await page.mouse.click(placement.p.x, placement.p.y);
       await expect
@@ -129,7 +128,8 @@ for (const profile of [
       await page.evaluate(() => {
         const s = window.__game.scene;
         s.setZoom(0.95);
-        s.cameras.main.centerOn(1000, 600);
+        // This focus fits both orientations on the taller Classic field.
+        s.cameras.main.centerOn(1000, 1264);
         s.clampCamera();
       });
       const beforeRotation = await view(page);

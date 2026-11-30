@@ -1,0 +1,187 @@
+{
+  "prompts": {
+    "shop": {
+      "character": "character_friendly_fear",
+      "text": "Oh no, GOBLINS! Quickly, set up a Cannon to defend the Village!",
+      "sound": "assets/audio/opening/tutor_urgency_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "place": {
+      "character": "character_friendly_fear",
+      "text": "Place the Cannon in the Village. We must protect the Town Hall!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "finish": {
+      "character": "character_friendly_neutral",
+      "text": "Chief, you can spend some Gems to speed things up!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "defend": {
+      "character": "character_enemy_goblin",
+      "text": "Gwar! Goblins ATTAAACK!!",
+      "sound": "assets/audio/opening/goblin_talk_3.ogg",
+      "music": "assets/audio/opening/gob_attack.mp3",
+      "right": true,
+      "button": "Bring it on!"
+    },
+    "thanks": {
+      "character": "character_friendly_neutral",
+      "text": "Phew, that was a close call. Thanks Chief!",
+      "sound": "assets/audio/opening/tutor_relief_01.ogg",
+      "music": "assets/audio/opening/fem_talk.mp3",
+      "right": false,
+      "delayMs": 1000
+    },
+    "repair": {
+      "character": "character_friendly_neutral",
+      "text": "In these magical lands, Buildings repair themselves... magically.",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk.mp3",
+      "right": false
+    },
+    "payback": {
+      "character": "character_friendly_neutral",
+      "text": "All fixed! Now let's take out a Goblin camp with the help of Wizards!",
+      "sound": "assets/audio/opening/tutor_hey_01.ogg",
+      "music": "assets/audio/opening/fem_talk.mp3",
+      "right": false,
+      "button": "Attack!"
+    },
+    "builderWelcome": {
+      "character": "character_friendly_neutral",
+      "text": "Spend the Gold you loot on Buildings and upgrades. Build and battle, easy-peasy!",
+      "sound": "assets/audio/opening/tutor_wow_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "builderShop": {
+      "character": "character_friendly_neutral",
+      "text": "Hiring a second Builder will let you start two constructions at the same time.",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "collectorWelcome": {
+      "character": "character_friendly_neutral",
+      "text": "In addition to Gold, we\u2019ll need Elixir.",
+      "sound": "assets/audio/opening/tutor_urgency_02.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "collectorShop": {
+      "character": "character_friendly_neutral",
+      "text": "You can pump Elixir from underground. Let's try it!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "elixirWelcome": {
+      "character": "character_friendly_neutral",
+      "text": "Great! Elixir is used to construct and upgrade Buildings.",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "elixirShop": {
+      "character": "character_friendly_neutral",
+      "text": "Let's build an Elixir Storage so we don't waste a single drop.",
+      "sound": "assets/audio/opening/tutor_urgency_04.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "goldWelcome": {
+      "character": "character_friendly_neutral",
+      "text": "Let\u2019s build somewhere to store our Gold too!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "goldShop": {
+      "character": "character_friendly_neutral",
+      "text": "Build a Gold Storage so we can stockpile the shiny stuff!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/music/home_music_part_1.ogg",
+      "right": false
+    },
+    "goldGoblin": {
+      "character": "character_enemy_goblin",
+      "text": "Gwarh, GOLD! We Goblins love Gold!",
+      "sound": "assets/audio/opening/goblin_talk_2.ogg",
+      "music": "assets/audio/opening/gob_attack.mp3",
+      "right": true,
+      "button": "Attack!"
+    },
+    "barracksShop": {
+      "character": "character_friendly_fear",
+      "text": "Chief, we need an army to fight those Goblins! Let's build a Barracks.",
+      "sound": "assets/audio/opening/tutor_urgency_05.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "trainWarriors": {
+      "character": "character_friendly_neutral",
+      "text": "Now let's train some Troops!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "goblinForest": {
+      "character": "character_friendly_neutral",
+      "text": "That's it! Now, unleash those Barbarians!",
+      "sound": "assets/audio/opening/tutor_talk_aha_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false,
+      "delayMs": 200
+    },
+    "nameChief": {
+      "character": "character_friendly_neutral",
+      "text": "Nice! Attacking is the best way to get loot! What shall we call you?",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "upgradeHall": {
+      "character": "character_friendly_neutral",
+      "text": "With the Gold we took from the Goblins, we can afford to upgrade the Town Hall.",
+      "sound": "assets/audio/opening/tutor_happy_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "hallComplete": {
+      "character": "character_friendly_neutral",
+      "text": "Upgrade the Town Hall to unlock new things! If you're short on Gold, battle for more!",
+      "sound": "assets/audio/opening/tutor_no_talk_woop_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    },
+    "builderAdvice": {
+      "character": "character_friendly_neutral",
+      "text": "Select a building suggestion from here and start it right away!",
+      "sound": "assets/audio/opening/tutor_happy_01.ogg",
+      "music": "assets/audio/opening/fem_talk_scared.mp3",
+      "right": false
+    }
+  },
+  "storageRewards": {
+    "elixir": 1500,
+    "gold": 1500
+  },
+  "finishRewards": {
+    "elixir": 400,
+    "gold": 900
+  },
+  "trainingGoal": 20,
+  "goblins": 6,
+  "wizards": 3,
+  "tutorialGoblin": {
+    "hp": 1,
+    "speed": 7.5
+  },
+  "finishLabel": "Finish Now",
+  "cancelLabel": "Cancel"
+}

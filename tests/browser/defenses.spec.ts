@@ -52,7 +52,7 @@ test('all defense artwork loads and locked buildings show their actual unlock', 
     page
       .locator('.shop-tile')
       .filter({ has: page.getByRole('heading', { name: 'Wizard Tower', exact: true }) }),
-  ).toContainText('Town Hall 5');
+  ).toContainText('Level 5 Town Hall');
   // Their Shop pictures load; the scene loads a kind's sprite once the village owns one.
   await expect
     .poll(() =>
@@ -146,7 +146,7 @@ test('practice conceals traps, reveals a pointer-triggered bomb, and rearms on r
       // boundary around the buildings next to it.
       x = bomb.x - 0.5,
       y = bomb.y + 0.5;
-    scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+    scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 24);
     scene.clampCamera();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return scene.screenFor(x, y);
@@ -175,7 +175,7 @@ test('phone shop categories and trap info stay usable in portrait and landscape'
   await boot(page);
   await page.evaluate(() => {
     const camera = window.__game.scene.cameras.main;
-    camera.centerOn(896 + (2.5 - 13.5) * 32, 112 + (2.5 + 13.5) * 16);
+    camera.centerOn(896 + (2.5 - 13.5) * 32, 112 + (2.5 + 13.5) * 24);
   });
   const id = await placeBomb(page);
   // Select the placed object at phone camera scale, then use its real context control.

@@ -21,7 +21,7 @@ const pack = JSON.parse(
     'utf8',
   ),
 ) as NativeArtPack;
-const iso = (x: number, y: number) => ({ x: (x - y) * 32, y: (x + y) * 16 });
+const iso = (x: number, y: number) => ({ x: (x - y) * 32, y: (x + y) * 24 });
 const duration = (effect: string) => nativeEffectDuration(pack, effect, Infinity);
 const leaves = (poses: readonly NativeScenePose[]): NativeMeshPose[] =>
   poses.flatMap((p) => ('group' in p ? leaves(p.group) : [p]));
@@ -93,7 +93,7 @@ it('three scattered sky origins still stretch the original bolt art all the way 
   for (const bolt of bolts) {
     // Invert the isometric origin projection: every source spawn lies on the radius-80 circle.
     const dx = (bolt.x - event.ground.x) / 0.32,
-      dy = (bolt.y - event.ground.y + 3200) / 0.16;
+      dy = (bolt.y - event.ground.y + 3200) / 0.24;
     expect(Math.hypot((dx + dy) / 2, (dy - dx) / 2)).toBeCloseTo(80, 8);
     const tx = event.target!.x - bolt.x,
       ty = event.target!.y - bolt.y,

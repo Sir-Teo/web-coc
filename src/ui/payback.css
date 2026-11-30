@@ -1,0 +1,294 @@
+/* The published first deployment frame measures 1126 × 520 in landscape. */
+.payback-hud {
+  --unit: min(.08881vw, .19231dvh);
+  --tray-height: max(64px, calc(100 * var(--unit)));
+  position: absolute;
+  inset: 0;
+  color: white;
+  font: 400 max(12px, calc(18 * var(--unit)))/1.05 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+  pointer-events: none;
+}
+.payback-hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 49%, transparent 33%, #221a0960 100%);
+}
+.payback-wallet {
+  position: absolute;
+  top: max(env(safe-area-inset-top), calc(20 * var(--unit)));
+  right: max(env(safe-area-inset-right), calc(51 * var(--unit)));
+  display: grid;
+  gap: calc(12 * var(--unit));
+}
+.payback-bank {
+  box-sizing: border-box;
+  position: relative;
+  width: calc(125 * var(--unit));
+  height: max(12px, calc(20 * var(--unit)));
+  border: max(1px, calc(2 * var(--unit))) solid #35270f;
+  border-radius: calc(5 * var(--unit));
+  background: linear-gradient(#656352cc, #93896b99);
+  box-shadow: 0 1px 1px #211b0d;
+}
+.payback-bank i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  max-width: 100%;
+  background: linear-gradient(#fce164 10%, #f5bb28 65%, #cf8d12);
+}
+.payback-bank.elixir i { background: linear-gradient(#f36af5 10%, #db40df 65%, #b12aba); }
+.payback-bank b {
+  position: absolute;
+  top: 50%; right: 13%;
+  transform: translateY(-50%);
+  font: inherit;
+  font-size: max(10px, calc(13 * var(--unit)));
+}
+.payback-bank img {
+  position: absolute;
+  right: 0; top: 50%;
+  transform: translate(48%, -50%);
+  width: calc(32 * var(--unit));
+  height: calc(32 * var(--unit));
+  object-fit: contain;
+}
+#hud .payback-hint {
+  position: absolute;
+  bottom: calc(var(--tray-height) + 53 * var(--unit));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: min(89%, calc(413 * var(--unit)));
+  text-align: center;
+  font: 400 max(13px, calc(25 * var(--unit)))/1 var(--heading);
+  text-shadow: var(--coc-outline);
+}
+.payback-score {
+  position: absolute;
+  right: max(env(safe-area-inset-right), calc(38 * var(--unit)));
+  bottom: calc(var(--tray-height) + 14 * var(--unit));
+  z-index: 2;
+  pointer-events: auto;
+}
+.payback-score summary {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  text-align: right;
+  width: calc(149 * var(--unit));
+  min-width: 84px;
+  height: max(34px, calc(49 * var(--unit)));
+  padding: calc(5 * var(--unit)) calc(7 * var(--unit));
+  background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
+  cursor: pointer;
+}
+.payback-score summary::-webkit-details-marker { display: none; }
+.payback-score summary > span:first-child {
+  grid-column: span 2;
+  text-align: center;
+  font-size: max(9px, calc(13 * var(--unit)));
+}
+.payback-score summary b { font-size: max(14px, calc(21 * var(--unit))); }
+.payback-score .battle-stars { display: flex; gap: 0; margin: 0; }
+.payback-score .battle-stars svg { width: calc(19 * var(--unit)); height: calc(19 * var(--unit)); }
+.payback-score .clash-star.empty { filter: brightness(.19); }
+.payback-score > div {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+#hud .payback-tray {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--tray-height);
+  transform: none;
+  padding: 0;
+  border: 0;
+  border-top: max(1px, calc(2 * var(--unit))) solid #c0b8a680;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(#231d1a72,#151114bd);
+  pointer-events: auto;
+}
+#hud .payback-tray .army-tray {
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  gap: calc(7 * var(--unit));
+  padding: 0 0 env(safe-area-inset-bottom) max(env(safe-area-inset-left), calc(50% - 386 * var(--unit)));
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.payback-slot {
+  flex: 0 0 calc(63 * var(--unit));
+  transform: translateY(calc(-1 * var(--unit)));
+  box-sizing: border-box;
+  height: calc(84 * var(--unit));
+  border: max(1px, calc(2 * var(--unit))) dashed #f5f0db94;
+  border-radius: calc(11 * var(--unit));
+}
+#hud .payback-wizard.troop-card {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: max(44px, calc(68 * var(--unit)));
+  min-width: 0;
+  height: max(51px, calc(90 * var(--unit)));
+  flex: 0 0 auto;
+  padding: 0;
+  margin-inline-end: calc(-3 * var(--unit));
+  transform: translateY(calc(-2 * var(--unit)));
+  border: max(1px, calc(2 * var(--unit))) solid #cfe5ff;
+  border-radius: calc(7 * var(--unit));
+  background: #467bb5 url('/assets/payback/card.webp') center / 100% 100% no-repeat;
+  box-shadow: 0 calc(2 * var(--unit)) calc(3 * var(--unit)) #120c09;
+  overflow: hidden;
+}
+#hud .payback-wizard.troop-card.empty { filter: grayscale(1) brightness(.67); }
+#hud .payback-wizard img {
+  position: absolute;
+  inset: auto 2% 3%;
+  width: 96%;
+  height: 75%;
+  transform: none;
+  object-fit: contain;
+}
+#hud .payback-wizard .troop-count {
+  position: absolute; inset: 1% 4% auto auto;
+  margin: 0; padding: 0; background: none;
+  color: white; font: 400 max(11px, calc(17 * var(--unit)))/1 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+.payback-level {
+  display: grid; place-items: center;
+  position: absolute; bottom: 4%; left: 4%;
+  width: 30%; aspect-ratio: 1;
+  background: url('/assets/payback/badge.webp') center / 100% 100% no-repeat;
+  color: white;
+  font: 400 max(8px, calc(10 * var(--unit)))/1 var(--heading);
+}
+@media (orientation: portrait) {
+  .payback-hud { --unit: min(.15vw, .14dvh); --tray-height: max(75px, calc(100 * var(--unit))); }
+  #hud .payback-tray .army-tray { justify-content: flex-start; padding-inline: max(8px, env(safe-area-inset-left)); }
+  .payback-slot { flex-shrink: 0; }
+}
+
+/* Native end_of_battle_screen coordinates share one scale from ribbon to Home button. */
+#modal-root .payback-end {
+  --ru: min(.14vw, .152dvh);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: url('/assets/hud-native/result-backdrop.webp') center / cover;
+}
+#modal-root .payback-end::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% + 256 * var(--ru)) 0 0;
+  background: url('/assets/hud-native/result-grass.webp') center top / max(100%, calc(1796 * var(--ru))) auto no-repeat;
+  pointer-events: none;
+}
+#modal-root .payback-result {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(696 * var(--ru));
+  height: calc(650 * var(--ru));
+  max-width: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  text-align: center;
+  color: white;
+  font-family: var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+.payback-result > * { position: absolute; }
+.payback-result .raid-result-ribbon {
+  left: 50%; top: calc(138 * var(--ru));
+  transform: translateX(-50%);
+  width: calc(636 * var(--ru)); height: calc(136 * var(--ru));
+  background: url('/assets/hud-native/result-ribbon.webp') center / contain no-repeat;
+}
+.raid-result-stars { inset: 0; pointer-events: none; }
+.raid-result-star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(132 * var(--ru));
+}
+.raid-result-star.star-1 { left: calc(50% - 123 * var(--ru)); top: calc(139 * var(--ru)); }
+.raid-result-star.star-2 { left: 50%; top: calc(97 * var(--ru)); width: calc(176 * var(--ru)); }
+.raid-result-star.star-3 { left: calc(50% + 123 * var(--ru)); top: calc(140 * var(--ru)); }
+.raid-result-damage {
+  inset: calc(73 * var(--ru)) 0 auto;
+  display: grid; gap: calc(4 * var(--ru));
+  font-size: max(11px, calc(15 * var(--ru)));
+}
+.raid-result-damage b { font-size: max(15px, calc(20 * var(--ru))); color: #88c859; }
+#modal-root .payback-result #result-title {
+  inset: calc(190 * var(--ru)) 0 auto;
+  width: auto; margin: 0; padding: 0; background: none;
+  color: #fff871; text-transform: none; font: 400 max(17px, calc(26 * var(--ru)))/1.1 var(--heading);
+}
+#modal-root .payback-result #result-title.loss { color: #ff6133; }
+#modal-root .payback-result p {
+  right: 0; left: 0; margin: 0; font: 400 max(12px, calc(16 * var(--ru)))/1.15 var(--heading);
+}
+.raid-result-got { top: calc(253 * var(--ru)); }
+.raid-result-loot {
+  inset-inline: 0;
+  display: flex; justify-content: center; align-items: center; gap: calc(7 * var(--ru));
+  font-size: max(17px, calc(26 * var(--ru)));
+}
+.raid-result-loot.gold { top: calc(274 * var(--ru)); }
+.raid-result-loot.elixir { top: calc(320 * var(--ru)); }
+.raid-result-loot img { width: calc(42 * var(--ru)); height: calc(42 * var(--ru)); object-fit: contain; }
+.raid-result-used { top: calc(453 * var(--ru)); color: #ffb571; }
+.raid-result-army {
+  top: calc(478 * var(--ru)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: calc(3 * var(--ru));
+}
+.raid-result-unit {
+  position: relative;
+  width: calc(53 * var(--ru)); height: calc(61 * var(--ru));
+  background: url('/assets/payback/card.webp') center / 100% 100%;
+}
+.raid-result-unit img { width: 90%; height: 76%; position: absolute; bottom: 4%; left: 5%; object-fit: contain; }
+.raid-result-unit b, .raid-result-unit small { position: absolute; }
+.raid-result-unit b { top: 2%; right: 4%; font-size: max(10px, calc(14 * var(--ru))); }
+.raid-result-unit small { bottom: 4%; left: 4%; background: #1c1613; padding: 0 3%; font-size: max(8px, calc(10 * var(--ru))); }
+#modal-root .raid-result-home {
+  left: 50%; top: calc(545 * var(--ru)); transform: translateX(-50%);
+  width: max(90px, calc(174 * var(--ru))); height: max(42px, calc(80 * var(--ru)));
+  border: 0; padding: 0 4px 4px;
+  background: url('/assets/hud-native/result-home.webp') center / 100% 100% no-repeat;
+  color: white; font: 400 max(13px, calc(20 * var(--ru)))/1.05 var(--heading); text-shadow: var(--coc-outline-sm);
+  cursor: pointer;
+}
+#modal-root .raid-result-home:active { filter: brightness(.87); }
+.raid-result-star { aspect-ratio: 176 / 169; }
+.raid-result-star img { display: block; width: 100%; height: 100%; }
+.raid-result-star.reveal img { animation: raid-star-face .58333s step-end; }
+.raid-result-star.reveal::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); width: 227.2727%; aspect-ratio: 1;
+  background: url('/assets/hud-native/result-star-frames.svg') left / 1400% 100% no-repeat;
+  animation: raid-star-frames .541667s steps(13, end) forwards, raid-star-glow .58333s step-end forwards;
+}
+@keyframes raid-star-frames { to { background-position: right; } }
+@keyframes raid-star-face { from { opacity: 0; } to { opacity: 1; } }
+@keyframes raid-star-glow { from { opacity: 1; } to { opacity: 0; } }

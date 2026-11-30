@@ -1,3 +1,4 @@
+import { EFFECT_GROUND_X, EFFECT_GROUND_Y } from './tile-projection';
 import type { Battle } from './model';
 import type { NativeArtPack } from './native-art-pack';
 import {
@@ -48,10 +49,10 @@ export function reviveIndicatorBounds(pack: NativeArtPack, event: NativeEffectEv
   const n = (row: Record<string, string>, key: string, fallback = 0) =>
       Number(row[key] ?? fallback),
     scale = (NATIVE_ART_SCALE * n(row, 'Scale', 100) * n(emitter, 'StartScale', 100)) / 10000,
-    x = event.ground.x + (n(row, 'OffsetX') - n(row, 'OffsetY')) * 0.32,
+    x = event.ground.x + (n(row, 'OffsetX') - n(row, 'OffsetY')) * EFFECT_GROUND_X,
     y =
       event.ground.y +
-      (n(row, 'OffsetX') + n(row, 'OffsetY')) * 0.16 -
+      (n(row, 'OffsetX') + n(row, 'OffsetY')) * EFFECT_GROUND_Y -
       n(row, 'OffsetZ') * NATIVE_ALTITUDE;
   return {
     left: x + bounds[0] * scale,

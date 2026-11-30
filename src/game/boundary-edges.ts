@@ -46,6 +46,7 @@ export function deploymentBoundary(
   footprints: readonly { x: number; y: number; size: number }[],
   mapSize: number,
   grid: Uint8Array,
+  margin = DEPLOY_MARGIN,
 ) {
   const scale = DEPLOY_CELLS_PER_TILE;
   const size = mapSize * scale;
@@ -53,10 +54,10 @@ export function deploymentBoundary(
   const end = size - scale;
   grid.fill(0);
   for (const building of footprints) {
-    const x0 = Math.max(start, (building.x - DEPLOY_MARGIN) * scale);
-    const x1 = Math.min(end, (building.x + building.size + DEPLOY_MARGIN) * scale);
-    const y0 = Math.max(start, (building.y - DEPLOY_MARGIN) * scale);
-    const y1 = Math.min(end, (building.y + building.size + DEPLOY_MARGIN) * scale);
+    const x0 = Math.max(start, (building.x - margin) * scale);
+    const x1 = Math.min(end, (building.x + building.size + margin) * scale);
+    const y0 = Math.max(start, (building.y - margin) * scale);
+    const y1 = Math.min(end, (building.y + building.size + margin) * scale);
     if (x0 >= x1) continue;
     for (let y = y0; y < y1; y++) grid.fill(1, y * size + x0, y * size + x1);
   }

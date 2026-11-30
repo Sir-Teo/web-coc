@@ -205,7 +205,7 @@ test('Bomber poses, ballistic shadow and exposed fuse follow battle time through
       facing: actorPose(),
       flight: g.getData('nativeBombProjectile').progress,
       y: g.y,
-      landing: 112 + (shot.x + shot.y) * 16,
+      landing: 112 + (shot.x + shot.y) * 24,
       shadow: scene.bombTowerPresentation.shadows.has(shot.id),
     };
   });

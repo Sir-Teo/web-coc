@@ -5,7 +5,7 @@ async function selectWall(page: Page) {
   const point = await page.evaluate(async () => {
     const { scene, model } = window.__game;
     const w = model.state.buildings.find((b) => b.kind === 'wall' && b.x === 11 && b.y === 19)!;
-    scene.cameras.main.centerOn(896 + (w.x - w.y) * 32, 112 + (w.x + w.y + 1) * 16);
+    scene.cameras.main.centerOn(896 + (w.x - w.y) * 32, 112 + (w.x + w.y + 1) * 24);
     scene.clampCamera();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return scene.screenFor(w.x + 0.5, w.y + 0.5);

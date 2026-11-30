@@ -35,6 +35,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.locator('[data-action="close"]').click();
   // The Laboratory returns to the army sheet it opened from; the tray shows once it closes.
   await page.locator('[data-action="close-drawer"]').click();
+  await page.locator('[data-action="home-roster"]').click();
   await expect(
     page.locator('.troop-card').filter({ hasText: 'Giant' }).locator('.troop-level'),
   ).toHaveText('★ 2');
@@ -122,7 +123,7 @@ test('twenty raid transitions release scene objects and keep saves valid', async
       }
       window.advanceTime(180000);
     });
-    await expect(page.locator('#result-title')).toHaveText('Victory!');
+    await expect(page.locator('#result-title')).toHaveText('Victory');
     await page.locator('[data-action="home"]').click();
     await page.waitForTimeout(100);
     if (i % 5 === 4) {

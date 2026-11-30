@@ -1,4 +1,6 @@
+import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
+import welcomeFrame from '../../reference/hud/opening-home-camera.json' with { type: 'json' };
 
 async function boot(page: Page) {
   await page.goto('/');
@@ -27,8 +29,10 @@ test.describe('first-run touch zoom', () => {
     }) => {
       test.skip(browserName !== 'chromium', 'Multi-touch injection requires CDP.');
       await page.setViewportSize({ width, height });
+      await useEarlierCoach(page);
       await page.goto('/?lazyart');
       await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
+      await playOpeningDialogue(page);
       const coach = page.locator('.coach-banner');
       await expect(coach).toContainText('Goblins are raiding');
       const midpoint = await page.evaluate(() => {
@@ -85,7 +89,7 @@ test('terrain covers every canvas edge through zoom, pan, aspect changes and bat
             scene.paused = true;
             // Inspect the actual terrain framebuffer without sprites masking missing scenery.
             for (const child of scene.children.list)
-              child.setVisible(child.texture?.key === 'terrain');
+              child.setVisible(child.depth === -1000);
             const c = scene.cameras.main;
             c.setBackgroundColor('#ff00ff');
             const gl = game.renderer.gl;
@@ -110,7 +114,7 @@ test('terrain covers every canvas edge through zoom, pan, aspect changes and bat
                   resolve(count);
                 });
               });
-            const terrain = scene.children.list.find((child) => child.texture?.key === 'terrain');
+            const terrain = scene.children.list.find((child) => child.depth === -1000);
             terrain.setVisible(false);
             const uncovered = await capture();
             if (uncovered !== 2 * (gl.drawingBufferWidth + gl.drawingBufferHeight))
@@ -163,7 +167,7 @@ test('rotation preserves world focus and zoom, and recenter remains explicit', a
   }
   await page.locator('[data-action="recenter"]').click();
   expect((await camera(page)).zoom).toBe(await page.evaluate(() => window.__game.scene.baseZoom));
-  expect((await camera(page)).x).toBe(896);
+  expect((await camera(page)).x).toBe(928);
   await page.locator('[data-action="zoom-out"]').click();
   await page.screenshot({
     path: `output/playtest/village-camera-phone-${test.info().project.name}.png`,
@@ -181,28 +185,46 @@ test('rotation preserves world focus and zoom, and recenter remains explicit', a
   });
 });
 
-test('a village that boots with no visible area frames itself once it is shown', async ({
-  page,
-}) => {
-  // A background tab or collapsed pane can start the game before its container has a size.
-  await page.addInitScript(() => {
-    const hidden = new CSSStyleSheet();
-    hidden.replaceSync('#game { display: none !important; }');
-    document.adoptedStyleSheets = [hidden];
-  });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__game?.scene.ready);
-  await page.evaluate(() => (document.adoptedStyleSheets = []));
-  await page.waitForFunction(() => window.__game.scene.cameras.main.width > 1);
-  const view = await page.evaluate(() => {
-    const { scene } = window.__game;
-    const c = scene.cameras.main;
-    return { zoom: scene.viewZoom, base: scene.baseZoom, x: c.scrollX + c.width / 2 };
-  });
-  expect(view.zoom).toBeGreaterThan(0);
-  expect(view.zoom).toBeCloseTo(view.base);
-  expect(view.x).toBe(896);
+test('rotating back restores a village landmark after the narrow view temporarily clamps it', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await boot(page);
+  await page.locator('[data-action="recenter"]').click();
+  const before = await camera(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => window.__game.scene.scale.canvasBounds.height === 844);
+  expect((await camera(page)).y).toBeGreaterThan(before.y + 20);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(() => window.__game.scene.scale.canvasBounds.height === 390);
+  expect(await camera(page)).toEqual(before);
 });
+
+for (const fresh of [true, false]) {
+  test(`a ${fresh ? 'fresh' : 'returning'} village that boots with no visible area frames itself once shown`, async ({ page }) => {
+    const [width, height] = welcomeFrame.gameViewport;
+    await page.setViewportSize({ width, height });
+    if (!fresh) await useEarlierCoach(page);
+    // A background tab or collapsed pane can start the game before its container has a size.
+    await page.addInitScript(() => {
+      const hidden = new CSSStyleSheet();
+      hidden.replaceSync('#game { display: none !important; }');
+      document.adoptedStyleSheets = [hidden];
+    });
+    await page.goto('/');
+    await page.waitForFunction(() => window.__game?.scene.ready);
+    await page.evaluate(() => (document.adoptedStyleSheets = []));
+    await page.waitForFunction(() => window.__game.scene.cameras.main.width > 1);
+    await expect.poll(async () => {
+      const view = await page.evaluate(() => {
+        const { model, scene } = window.__game;
+        const hall = model.townhall!;
+        return { zoom: scene.viewZoom, base: scene.baseZoom, center: scene.screenFor(hall.x + 2, hall.y + 2) };
+      });
+      const [x, y] = fresh ? welcomeFrame.groundCenters.townhall : [width / 2, height / 2 + 35 * view.base];
+      const zoom = fresh ? welcomeFrame.tileWidth / 64 : view.base;
+      return Math.hypot(view.center.x - x, view.center.y - y) < .1 && Math.abs(view.zoom - zoom) < .0001;
+    }).toBe(true);
+  });
+}
 
 test('resizing cancels an in-progress pan and clamps zoom to the new viewport limits', async ({
   page,

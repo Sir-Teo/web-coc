@@ -1,0 +1,564 @@
+[
+  {
+    "name": "step0 enter age",
+    "rows": [
+      {
+        "Name": "step0 enter age",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "Action": "enter_age",
+        "TutorialText": "TID_TUTORIAL_ENTER_AGE_ALTERNATE_PATH",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "AlternateAgeGateFlow": "TRUE",
+        "AutoCompleteCondition": "!useAlternateAgeGateFlow",
+        "TutorialTextEnglish": "Welcome Chief! Let's get started."
+      }
+    ]
+  },
+  {
+    "name": "step0b parental consent",
+    "rows": [
+      {
+        "Name": "step0b parental consent",
+        "Dependencies": "step0 enter age",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "Action": "check_parental_consent",
+        "TutorialText": "TID_TUTORIAL_CHECK_PARENTAL_CONSENT",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "AlternateAgeGateFlow": "TRUE",
+        "AutoCompleteCondition": "!useAlternateAgeGateFlow",
+        "TutorialTextEnglish": "Chief, before you can play we'll need to get a trusted adult's approval."
+      }
+    ]
+  },
+  {
+    "name": "step1 cannon",
+    "rows": [
+      {
+        "Name": "step1 cannon",
+        "Dependencies": "step0b parental consent",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Cannon",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "1",
+        "Delay": "2000",
+        "TutorialText": "TID_TUTORIAL_CANNON_1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialMusic": "music/fem_talk.mp3",
+        "TutorialSound": "sfx/tutor_happy_01.ogg",
+        "TutorialTextEnglish": "Welcome Chief! We have been waiting for you..."
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_CANNON_2",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "This is our new Village! Life here would be perfect if it wasn't for...."
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_DEFEND_1b",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_enemy",
+        "TutorialCharacter": "character_enemy_goblin",
+        "CharacterSWF": "sc/tutorial_characters.sc",
+        "SpeechBubble": "bubble_no_button_right",
+        "RightAlignTextBox": "TRUE",
+        "TutorialMusic": "music/goblin_talk.mp3",
+        "TutorialSound": "sfx/goblin_talk_4.ogg",
+        "TutorialTextEnglish": "Gwahaah, what is this? Another puny human!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_CANNON_3",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly_scared",
+        "TutorialCharacter": "character_friendly_fear",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialMusic": "music/fem_talk_scared.mp3",
+        "TutorialSound": "sfx/tutor_urgency_01.ogg",
+        "TutorialTextEnglish": "Oh no, GOBLINS! Quickly, set up a Cannon to defend the Village!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_CANNON_4",
+        "TutorialStep": "2",
+        "TutorialTextBox": "tutorial_friendly_scared",
+        "TutorialCharacter": "character_friendly_fear",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "Place the Cannon in the Village. We must protect the Town Hall!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_CANNON_5",
+        "TutorialStep": "3",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "Chief, you can spend some Gems to speed things up!"
+      }
+    ]
+  },
+  {
+    "name": "step2 defend",
+    "rows": [
+      {
+        "Name": "step2 defend",
+        "Dependencies": "step1 cannon",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "DefendNPC": "TutorialNPC",
+        "TutorialText": "TID_TUTORIAL_DEFEND_1",
+        "TutorialStep": "1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_enemy",
+        "TutorialCharacter": "character_enemy_goblin",
+        "CharacterSWF": "sc/tutorial_characters.sc",
+        "SpeechBubble": "bubble_with_button_right",
+        "RightAlignTextBox": "TRUE",
+        "ButtonText": "TID_TUTORIAL_DEFEND_BUTTON",
+        "TutorialMusic": "music/gob_attack.mp3",
+        "TutorialSound": "sfx/goblin_talk_3.ogg",
+        "RewardTroop": "Wizard",
+        "RewardTroopCount": "3",
+        "TutorialTextEnglish": "Gwar! Goblins ATTAAACK!!",
+        "ButtonTextEnglish": "Bring it on!"
+      },
+      {
+        "Delay": "1000",
+        "TutorialText": "TID_TUTORIAL_DEFEND_2",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialMusic": "music/fem_talk.mp3",
+        "TutorialSound": "sfx/tutor_relief_01.ogg",
+        "TutorialTextEnglish": "Phew, that was a close call. Thanks Chief!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_DEFEND_4",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "In these magical lands, Buildings repair themselves... magically."
+      }
+    ]
+  },
+  {
+    "name": "step3 first attack",
+    "rows": [
+      {
+        "Name": "step3 first attack",
+        "Dependencies": "step2 defend",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "AttackNPC": "TutorialNPC",
+        "TutorialText": "TID_TUTORIAL_ATTACK_NPC_1",
+        "TutorialStep": "1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_with_button_left",
+        "RightAlignTextBox": "FALSE",
+        "ButtonText": "TID_TUTORIAL_ATTACK_NPC_BUTTON",
+        "TutorialSound": "sfx/tutor_hey_01.ogg",
+        "CustomData": "0",
+        "TutorialTextEnglish": "All fixed! Now let's take out a Goblin camp with the help of Wizards!",
+        "ButtonTextEnglish": "Attack!"
+      }
+    ]
+  },
+  {
+    "name": "step4 second builder",
+    "rows": [
+      {
+        "Name": "step4 second builder",
+        "Dependencies": "step3 first attack",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Builders Hut",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "2",
+        "TutorialText": "TID_TUTORIAL_WORKER_1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialMusic": "music/home_music_part_1.ogg",
+        "TutorialSound": "sfx/tutor_wow_01.ogg",
+        "TutorialTextEnglish": "Spend the Gold you loot on Buildings and upgrades. Build and battle, easy-peasy!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_WORKER_2",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "Hiring a second Builder will let you start two constructions at the same time."
+      }
+    ]
+  },
+  {
+    "name": "step5 elixir pump",
+    "rows": [
+      {
+        "Name": "step5 elixir pump",
+        "Dependencies": "step4 second builder",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Elixir Collector",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "1",
+        "TutorialText": "TID_TUTORIAL_ELIXIR_1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_urgency_02.ogg",
+        "TutorialTextEnglish": "In addition to Gold, we\u2019ll need Elixir."
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_ELIXIR_2",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "You can pump Elixir from underground. Let's try it!"
+      }
+    ]
+  },
+  {
+    "name": "step6 elixir storage",
+    "rows": [
+      {
+        "Name": "step6 elixir storage",
+        "Dependencies": "step5 elixir pump",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Elixir Storage",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "1",
+        "TutorialText": "TID_TUTORIAL_ELIXIR_STORAGE_1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "RewardResource": "Elixir",
+        "RewardResourceCount": "1500",
+        "TutorialTextEnglish": "Great! Elixir is used to construct and upgrade Buildings."
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_ELIXIR_STORAGE_2",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_urgency_04.ogg",
+        "TutorialTextEnglish": "Let's build an Elixir Storage so we don't waste a single drop."
+      }
+    ]
+  },
+  {
+    "name": "step7 gold storage",
+    "rows": [
+      {
+        "Name": "step7 gold storage",
+        "Dependencies": "step6 elixir storage",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Gold Storage",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "1",
+        "TutorialText": "TID_TUTORIAL_GOLD_STORAGE_1",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "RewardResource": "Gold",
+        "RewardResourceCount": "1500",
+        "TutorialTextEnglish": "Let\u2019s build somewhere to store our Gold too!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_GOLD_STORAGE_2",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "Build a Gold Storage so we can stockpile the shiny stuff!"
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_DEFEND_5",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_enemy",
+        "TutorialCharacter": "character_enemy_goblin",
+        "CharacterSWF": "sc/tutorial_characters.sc",
+        "SpeechBubble": "bubble_no_button_right",
+        "RightAlignTextBox": "TRUE",
+        "ButtonText": "TID_TUTORIAL_ATTACK_NPC_BUTTON",
+        "TutorialMusic": "music/gob_attack.mp3",
+        "TutorialSound": "sfx/goblin_talk_2.ogg",
+        "TutorialTextEnglish": "Gwarh, GOLD! We Goblins love Gold!",
+        "ButtonTextEnglish": "Attack!"
+      }
+    ]
+  },
+  {
+    "name": "step8 barrack",
+    "rows": [
+      {
+        "Name": "step8 barrack",
+        "Dependencies": "step7 gold storage",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Barracks",
+        "BuildBuildingLevel": "1",
+        "BuildBuildingCount": "1",
+        "TutorialText": "TID_TUTORIAL_BARRACK_1",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly_scared",
+        "TutorialCharacter": "character_friendly_fear",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialMusic": "music/fem_talk_scared.mp3",
+        "TutorialSound": "sfx/tutor_urgency_05.ogg",
+        "TutorialTextEnglish": "Chief, we need an army to fight those Goblins! Let's build a Barracks."
+      }
+    ]
+  },
+  {
+    "name": "step9 train warriors",
+    "rows": [
+      {
+        "Name": "step9 train warriors",
+        "Dependencies": "step8 barrack",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "TrainTroops": "20",
+        "TutorialText": "TID_TUTORIAL_TRAIN_1",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "ClientAction": "hideTroopTrainingGuidance",
+        "TutorialTextEnglish": "Now let's train some Troops!"
+      }
+    ]
+  },
+  {
+    "name": "step10 second attack",
+    "rows": [
+      {
+        "Name": "step10 second attack",
+        "Dependencies": "step9 train warriors",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "AttackNPC": "TutorialNPC2",
+        "Delay": "200",
+        "ShowMap": "TRUE",
+        "TutorialText": "TID_TUTORIAL_TRAIN_3",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_talk_aha_01.ogg",
+        "ClientAction": "closeArmyTrainingMenu",
+        "CustomData": "1",
+        "TutorialTextEnglish": "That's it! Now, unleash those Barbarians!"
+      }
+    ]
+  },
+  {
+    "name": "step11 change name",
+    "rows": [
+      {
+        "Name": "step11 change name",
+        "Dependencies": "step10 second attack",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "Action": "change_name",
+        "TutorialText": "TID_TUTORIAL_CHANGE_NAME",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "RewardResource": "Elixir",
+        "RewardResourceCount": "400",
+        "TutorialTextEnglish": "Nice! Attacking is the best way to get loot! What shall we call you?"
+      }
+    ]
+  },
+  {
+    "name": "step11a enter age",
+    "rows": [
+      {
+        "Name": "step11a enter age",
+        "Dependencies": "step11 change name",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "Action": "enter_age",
+        "TutorialText": "TID_TUTORIAL_ENTER_AGE",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "AutoCompleteCondition": "useAlternateAgeGateFlow",
+        "TutorialTextEnglish": "Oh, and one more question..."
+      }
+    ]
+  },
+  {
+    "name": "step11b parental consent",
+    "rows": [
+      {
+        "Name": "step11b parental consent",
+        "Dependencies": "step11a enter age",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "Action": "check_parental_consent",
+        "TutorialText": "TID_TUTORIAL_CHECK_PARENTAL_CONSENT",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "AutoCompleteCondition": "useAlternateAgeGateFlow",
+        "TutorialTextEnglish": "Chief, before you can play we'll need to get a trusted adult's approval."
+      }
+    ]
+  },
+  {
+    "name": "step12 upgrade town hall",
+    "rows": [
+      {
+        "Name": "step12 upgrade town hall",
+        "Dependencies": "step11b parental consent",
+        "MissionCategory": "START",
+        "VillageType": "0",
+        "BuildBuilding": "Town Hall",
+        "BuildBuildingLevel": "2",
+        "BuildBuildingCount": "1",
+        "TutorialText": "TID_TUTORIAL_TOWN_HALL_1",
+        "TutorialStep": "1",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_happy_01.ogg",
+        "RewardResource": "Gold",
+        "RewardResourceCount": "900",
+        "TutorialTextEnglish": "With the Gold we took from the Goblins, we can afford to upgrade the Town Hall."
+      },
+      {
+        "TutorialText": "TID_TUTORIAL_TOWN_HALL_2",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_no_talk_woop_01.ogg",
+        "TutorialTextEnglish": "Upgrade the Town Hall to unlock new things! If you're short on Gold, battle for more!"
+      }
+    ]
+  },
+  {
+    "name": "step13 show builder menu",
+    "rows": [
+      {
+        "Name": "step13 show builder menu",
+        "Dependencies": "step12 upgrade town hall",
+        "MissionCategory": "INFO",
+        "VillageType": "0",
+        "Action": "custom",
+        "ClientCondition": "noPopups && townHallLevel() < 3",
+        "TutorialStep": "-1",
+        "HighlightArrowPath": "UI:HUD.buildermenu",
+        "HighlightArrowDirection": "up",
+        "AutoCompleteCondition": "townHallLevel() >= 4"
+      },
+      {
+        "ClientCondition": "noPopups && isBuilderMenuVisible",
+        "TutorialText": "TID_TUTORIAL_BUILDER_MENU",
+        "TutorialStep": "0",
+        "Darken": "TRUE",
+        "TutorialTextBox": "tutorial_friendly",
+        "TutorialCharacter": "character_friendly_neutral",
+        "CharacterSWF": "sc/tutorial_character_neutral.sc",
+        "SpeechBubble": "bubble_no_button_left",
+        "RightAlignTextBox": "FALSE",
+        "TutorialSound": "sfx/tutor_happy_01.ogg",
+        "TutorialTextEnglish": "Select a building suggestion from here and start it right away!"
+      }
+    ]
+  }
+]
