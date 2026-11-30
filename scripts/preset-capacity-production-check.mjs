@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play a spell-housing refusal, completed upgrade, preset replacement and replay.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -120,7 +121,7 @@ try {
       await page.waitForFunction(() => window.qa?.scene.ready);
     };
     const openPresets = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await tap('army-presets');
     };
     const close = () => page.locator('.modal [data-action="close"]').tap();

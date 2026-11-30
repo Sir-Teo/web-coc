@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ hasTouch: true });
@@ -32,7 +33,7 @@ async function fixture(page: Page, townhall = 8, level = 10) {
   );
 }
 async function panel(page: Page) {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="heroes"]').click();
 }
 for (const width of [1440, 390, 320])

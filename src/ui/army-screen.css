@@ -301,3 +301,137 @@
     line-height: 1.1;
   }
 }
+
+/* My Army. The landscape positions are relative to the brown sheet in the reference frame. */
+.army-overview, .army-book { container-type: inline-size; }
+.army-overview .army-nav, .army-book .army-nav { position: relative; z-index: 2; }
+.army-nav .army-save {
+  grid-area: army;
+  align-self: center;
+  justify-self: end;
+  z-index: 1;
+  width: clamp(28px, 4.6cqw, 52px);
+  height: clamp(27px, 4.5cqw, 50px);
+  margin-right: 2%;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.army-save img { width: 100%; height: 100%; object-fit: contain; }
+.army-overview .army-nav h2 { padding-inline-end: 12%; }
+.army-group-title { justify-content: start; align-items: center; gap: .3em; }
+.army-group-title img { width: 1.25em; height: 1.25em; object-fit: contain; }
+.army-slot b, .army-hero-level {
+  position: absolute;
+  inset: auto auto 3px 3px;
+  padding: .12em .18em;
+  background: #875823;
+  color: white;
+  border: 1px solid #e2b659;
+  border-radius: 3px;
+  font: 700 clamp(9px, 1.5cqw, 15px)/1 'Clash Text', sans-serif;
+  text-shadow: 0 1px 1px #311d10;
+}
+.army-slot strong { inset: 2px auto auto 3px; font-size: 1.12em; }
+.army-boosts { display: flex; align-items: stretch; gap: 3%; min-height: 0; }
+.army-boost {
+  flex: 1; min-width: 0; min-height: 0; padding: 1% 5%;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(#ece4de, #a7958b 52%, #8d796e 53%, #bba699);
+  border: 1px solid #56351f; border-radius: 7px;
+  box-shadow: inset 0 1px #fff8, 0 2px #422a20;
+  font: 400 clamp(10px, 1.7cqw, 20px)/1.05 var(--heading);
+  color: white; text-shadow: -1px 0 #483729, 0 2px #483729, 1px 0 #483729;
+}
+.army-boost > span { max-width: 60%; }
+.army-boost img { height: 90%; width: 32%; object-fit: contain; }
+.army-boost small { display: block; font: bold .8em 'Clash Text', sans-serif; }
+.army-boost:disabled { filter: grayscale(.9) brightness(.9); }
+.group-heroes .army-group-roster { flex-wrap: nowrap; align-items: stretch; overflow-x: auto; }
+.army-hero {
+  flex: 0 0 calc((100% - 9px) / 4);
+  min-width: 0; min-height: 0; position: relative; isolation: isolate;
+  overflow: hidden; border-radius: 5px; border: 1px solid #c5a3ec;
+  background: linear-gradient(165deg, #423975, #685fade 54%, #383362 78%, #775cb7);
+  box-shadow: inset 0 0 0 1px #493864;
+}
+.army-hero-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.army-hero-level { inset: 2px auto auto 2px; }
+.army-hero-pet { position: absolute; top: 2px; right: 2px; width: 31%; aspect-ratio: 1; object-fit: contain; }
+.army-equipment { position: absolute; inset: auto 3% 2%; display: flex; justify-content: space-between; gap: 3%; }
+.army-equipped {
+  width: 48%; aspect-ratio: 1; border-radius: 4px;
+  background: linear-gradient(#7dd7ff, #5676ca); border: 1px solid #763756;
+}
+.army-equipped img { width: 100%; height: 100%; object-fit: contain; }
+@media (orientation: landscape) {
+  #drawer .army-overview, #modal-root .army-book {
+    width: min(93.5vw, 169.5dvh, 1246px, 100%); height: auto; aspect-ratio: 844 / 444;
+    padding: 0;
+  }
+  .army-overview .army-nav, .army-book .army-nav {
+    position: absolute; inset: 1% 1% auto 4.2%; height: 9.5%;
+    grid-template-columns: 31.6% 28% 28% 1fr;
+    align-items: center; gap: 1%; padding: 0;
+  }
+  .army-nav > :is(h2,.army-nav-link) { height: 100%; font-size: clamp(11px,1.75cqw,24px); }
+  .army-overview .army-nav .close-btn, .army-book .army-nav .close-btn {
+    width: max(27px,4.4cqw); height: max(27px,4.4cqw);
+  }
+  .army-book .preset-body { margin: 6% 1% 1%; }
+  .army-sheet .army-overview-body {
+    position: absolute; inset: 0; display: block; padding: 0; pointer-events: none; overflow: visible;
+  }
+  .army-overview-body > * { position: absolute; pointer-events: auto; }
+  .army-overview-body .army-group {
+    display: flex; padding: 0; border-radius: 0; background: none;
+  }
+  .army-overview .army-group::before, .army-overview .army-group::after { content: none; }
+  .army-overview .army-group-title {
+    position: absolute; bottom: 100%; left: 1%; width: 98%; height: 3.6cqw;
+    font-size: clamp(10px,1.75cqw,23px);
+  }
+  .army-overview .army-group-title b { font-size: 1em; }
+  .army-overview .army-group-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .army-overview .army-group-roster {
+    position: relative; isolation: isolate;
+    width: 100%; height: 100%; align-items: start; padding: .4cqw; gap: .3cqw;
+    background: linear-gradient(#523729aa, #654135aa), var(--group-art,none) right center / auto 102% no-repeat, #77523d;
+    border: 1px solid #584333; border-radius: .8cqw; box-shadow: inset 0 2px 3px #37231970, 0 1px #a87a55;
+  }
+  .army-group-roster small { align-self: center; }
+  .army-overview .group-heroes { left: 1.2%; top: 23.4%; width: 40.8%; height: 72.7%; }
+  .army-overview .group-heroes .army-group-roster { align-items: stretch; padding: 0; border: 0; }
+  .army-overview .group-troops { left: 43.4%; top: 23.4%; width: 55.4%; height: 17.2%; }
+  .army-overview .group-spells { left: 43.4%; top: 49.8%; width: 34.8%; height: 17.8%; }
+  .army-overview .group-siege { left: 79.3%; top: 49.8%; width: 19.5%; height: 17.8%; }
+  .army-overview .group-castle { left: 43.4%; top: 77.5%; width: 34.8%; height: 18.6%; }
+  .army-overview .army-slot { height: min(99%, 7.7cqw); }
+  .army-overview .army-boosts { top: 12.1%; right: 5.5%; width: 27.4%; height: 8.3%; }
+  .army-sheet .army-overview-foot {
+    position: absolute; left: 79.3%; top: 87.6%; width: 19.5%; height: 8.9%; margin: 0; padding: 0;
+  }
+  .army-overview-foot .army-attack { width: 100%; height: 100%; min-height: 0; font-size: clamp(12px,2.5cqw,29px); }
+}
+@media (orientation: portrait) {
+  .army-sheet .army-overview-body {
+    grid-template: 'boost boost' 34px 'heroes heroes' minmax(100px,1.5fr) 'troops troops' minmax(82px,1fr)
+      'spells siege' minmax(82px,1fr) 'castle castle' minmax(68px,.8fr) / 1.1fr 1fr;
+  }
+  .army-boosts { grid-area: boost; justify-content: end; gap: 5px; }
+  .army-boost { flex: 0 1 100px; padding: 2px 7px; }
+  .army-boost > span { max-width: 70%; }
+  .army-overview .army-nav h2 { padding-inline-end: 20%; }
+  .army-nav .army-save { width: 22px; margin: 0; }
+  .army-hero-portrait { object-fit: cover; object-position: center 20%; }
+  .army-equipped { max-width: 25px; }
+  .army-overview .army-castle-capacity { margin-inline-end: .3em; }
+}
+.army-castle-capacity { display: inline-flex; align-items: center; gap: .15em; margin-inline-end: .65em; }
+.group-castle .army-group-title:has(.army-castle-capacity) > img { display: none; }
+.army-overview::after, .army-book::after {
+  inset: .7% .4% 1.2%; border-radius: 5px;
+  background: linear-gradient(to bottom, transparent 0 9%, #985e38de 12%, #885634e6 21%, transparent 24%),
+    url('/assets/hud-native/army-trim.webp') center / 100% 100% no-repeat,
+    linear-gradient(to bottom, #735641e0 0 10%, #aa6e42cf 11%, #895936ea 24%, #875a40e8 25%, #724c38ee 65%, #6c4635f0);
+}

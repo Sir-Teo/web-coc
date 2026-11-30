@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -231,7 +232,7 @@ test('imported duplicate factories retain spells while using one factory capacit
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await expect(page.locator('#loading')).toBeHidden();
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('[data-action="army-jump:spells"]')).toHaveAttribute(
     'aria-label',
     'Show spells, 8 of 6 housing spaces',
@@ -289,7 +290,7 @@ test.describe('simultaneous village completions on a compact phone', () => {
     }, now + 15000);
 
     const openResearch = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('[data-action="research"]').tap();
     };
     const read = () =>

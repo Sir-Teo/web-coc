@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 const cases = [
@@ -636,7 +637,7 @@ for (const viewport of [
       await page.goto('/?lazyart');
       await page.waitForFunction(() => window.__game?.scene.artSettled);
       await page.locator('[data-action="skip-tutorial"]').click();
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       // Dialog layout and source stats do not depend on the village's animation loop.
       await page.evaluate(() => window.__game.game.loop.sleep());
       for (const c of group) {
@@ -739,7 +740,7 @@ for (const viewport of [
       await page.goto('/?lazyart');
       await page.waitForFunction(() => window.__game?.scene.artSettled);
       await page.locator('[data-action="skip-tutorial"]').click();
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       // Dialog layout and source stats do not depend on the village's animation loop.
       await page.evaluate(() => window.__game.game.loop.sleep());
       for (const upgraded of upgradedGroup) {

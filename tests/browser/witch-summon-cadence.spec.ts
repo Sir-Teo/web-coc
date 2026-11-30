@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -16,7 +17,7 @@ test('a Witch raises a capped second wave in a phone raid and its replay', async
     m.state.army.witch = 1;
     m.changed();
   });
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await page.locator('.drawer-sheet [data-action="practice"]').tap();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:witch"]').tap();

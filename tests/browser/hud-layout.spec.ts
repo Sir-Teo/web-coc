@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { enableHomeCameraButtons } from './home-camera-buttons';
 import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
@@ -157,7 +158,7 @@ test.describe('dense touch controls', () => {
       } else await page.locator('#ui').evaluate((el) => el.removeAttribute('style'));
       await expect.poll(() => obscuredControls(page)).toEqual([]);
       await page.locator('.train-add').scrollIntoViewIfNeeded();
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await expect(page.locator('.drawer-sheet')).toBeVisible();
       const header = page.locator('.army-head');
       const headerControls = header.locator('.army-category, input, select, .close-btn');

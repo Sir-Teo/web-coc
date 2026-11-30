@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 // Regressions for the 2026-09 HUD audit: each check drives the real HUD rather than the model.
@@ -76,7 +77,7 @@ test('an expired super boost locks the troop and offers the boost again', async 
     model.state.troopLevels = Object.fromEntries(TROOP_KEYS.map((k) => [k, maxTroopLevel(k)]));
     model.boostSuperTroop('superbarbarian');
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const tile = page.locator('.army-tile', {
     has: page.locator('[data-action="train:superbarbarian"]'),
   });
@@ -330,7 +331,7 @@ test('an idle home village lowers its frame rate until the player acts', async (
 
 test('on a phone the Army drawer gives the troop catalog most of its width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const layout = await page.evaluate(() => {
     const width = (s: string) => document.querySelector(s)!.getBoundingClientRect().width;
     const sheet = width('.drawer-sheet');
@@ -349,7 +350,7 @@ test('on a phone the Army drawer gives the troop catalog most of its width', asy
 test('the Army catalog can be searched and filtered by readiness and family', async ({ page }) => {
   // Full-art startup and the expanded live filter sequence share this case's budget.
   test.setTimeout(120000);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const names = () =>
     page
       .locator('.army-tile h3')
@@ -446,7 +447,7 @@ test('an army can be filled, emptied per type and grown by holding Add', async (
   await page.evaluate(() => {
     window.__game.model.clearArmy();
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const count = () => page.evaluate(() => window.__game.model.state.army.swordsman);
   const capacity = await page.evaluate(() => window.__game.model.capacity);
   await expect(page.locator('[data-action="train-fill:swordsman"]')).toContainText(`+${capacity}`);

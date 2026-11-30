@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 test('baked heroes, pets and Guardians render without missing assets', async ({ page }) => {
   const errors: string[] = [];
@@ -71,7 +72,7 @@ test('Workshop and super boost controls prepare their new troops', async ({ page
     m.state.troopLevels.swordsman = 7;
     m.changed();
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="train:wallwrecker"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.model.state.army.wallwrecker)).toBe(1);
   await page.locator('[data-action="boost-super:superbarbarian"]').click();

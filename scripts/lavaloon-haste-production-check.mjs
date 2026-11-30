@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -100,7 +101,7 @@ try {
         path: `${artifacts}/${baseline ? 'baseline' : 'patched'}-${name}.png`,
       });
 
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await expect(page.locator('.drawer-sheet')).toContainText('Lava Hound');
     await expect(page.locator('.drawer-sheet')).toContainText('Haste');
     await shot('army');

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -33,7 +34,7 @@ test('upgrading facilities keep phone army editing and saved presets available',
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await expect(page.locator('.drawer-foot')).toContainText('Free & instant during upgrades');
   await page.locator('[data-action="train-five:giant"]').click();
@@ -45,7 +46,7 @@ test('upgrading facilities keep phone army editing and saved presets available',
   await page.locator('[data-action="preset-save:0"]').click();
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="army-presets"]').click();
   await page.locator('[data-action="preset-load:0"]').click();
@@ -62,7 +63,7 @@ test('upgrading facilities keep phone army editing and saved presets available',
   ).toEqual({ giants: 5, spells: { heal: 2 }, housing: 4, busy: 2 });
   // Closing the presets returns to the army sheet they were opened from.
   await page.keyboard.press('Escape');
-  if (!(await page.locator('.drawer-sheet').isVisible())) await page.locator('.train-add').click();
+  if (!(await page.locator('.drawer-sheet').isVisible())) await openHomeArmyEditor(page);
   await expect(page.locator('.drawer-sheet')).toBeVisible();
   await expect(page.locator('.drawer-foot')).toContainText('Free & instant during upgrades');
   await expect(page.locator('.drawer-foot')).toBeInViewport({ ratio: 1 });

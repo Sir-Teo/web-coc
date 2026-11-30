@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -10,7 +11,7 @@ async function openArmy(page: Page) {
   await page.locator('[data-action="skip-tutorial"]').click();
   await expect(page.locator('#loading')).toBeHidden();
   await useDevelopedVillage(page);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('.army-tile').first()).toBeVisible();
 }
 

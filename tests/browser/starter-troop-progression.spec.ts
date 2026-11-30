@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -15,7 +16,7 @@ for (const viewport of [
     await page.locator('#loading').waitFor({ state: 'detached' });
     await useDevelopedVillage(page);
     await page.locator('[data-action="skip-tutorial"]').click();
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
     const barbarian = page
       .locator('.training-card')
@@ -48,7 +49,7 @@ for (const viewport of [
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('#loading').waitFor({ state: 'detached' });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.end)).toBe(before.end);
     await page.locator('[data-action="research-finish"]').click();

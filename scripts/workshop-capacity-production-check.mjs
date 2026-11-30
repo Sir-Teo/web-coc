@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Workshop reserve capacity before and after a completed upgrade.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -121,7 +122,7 @@ try {
       await page.waitForFunction(() => window.qa?.scene.ready);
     };
     const openArmy = async name => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('#army-search').fill(name);
     };
     const trainWrecker = page.locator('[data-action="train:wallwrecker"]');

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 import { developedSave } from '../fixtures/developed-village';
 import { emptyArmy, emptySpells } from '../../src/game/army';
@@ -27,7 +28,7 @@ test('a timed result and completed replay show elapsed time, and a rewind restor
       model.step = step;
     };
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').last().click();
   await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
   await page.evaluate(() => {

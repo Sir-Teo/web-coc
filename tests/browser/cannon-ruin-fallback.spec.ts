@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 import { cannonVillage } from '../fixtures/cannon-battle';
 
@@ -11,7 +12,7 @@ test('a Cannon keeps visible rubble while its authored pages are unavailable', a
   );
   await page.goto('/');
   await page.locator('#loading').waitFor({ state: 'detached' });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').last().click();
   await page.waitForFunction(
     () => window.__game.model.battle && !window.__game.scene.scoutingArtNotice(),

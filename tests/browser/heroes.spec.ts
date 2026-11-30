@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -20,7 +21,7 @@ async function unlock(page: Page, th = 7) {
   }, th);
 }
 async function heroes(page: Page) {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="heroes"]').click();
 }
 
@@ -55,7 +56,7 @@ test('Hero Hall, dark buildings, and King art load with accurate unlock labels',
     }),
   ).toBe(true);
   await page.locator('[data-action="close-drawer"]').click();
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="progression"]').click();
   await expect(page.locator('.progression-tier')).toHaveCount(18);
   await expect(page.locator('.progression-tier.current')).toContainText('Town Hall 2');
@@ -111,7 +112,7 @@ test('deploy King by pointer, activate with H, and start a fresh practice from t
 }) => {
   await boot(page);
   await unlock(page);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="practice"]').click();
   await page.getByRole('button', { name: 'Barbarian King, Deploy King' }).click();

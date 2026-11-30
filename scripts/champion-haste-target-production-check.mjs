@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Haste Vial through a Hidden Tesla reveal and replay.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -135,7 +136,7 @@ try {
         { ticks, reveal },
       );
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const champion = page.locator('.hero-section[data-hero="champion"]');
     await champion.getByRole('heading', { name: 'Haste Vial' }).scrollIntoViewIfNeeded();

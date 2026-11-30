@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Hero Hall 3 and the Minion Prince’s second attack slot.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -124,7 +125,7 @@ try {
     await ready();
     const first = await read();
     expect(first).toMatchObject({townHall:9,hall:2,prince:undefined,slots:1,lineup:['queen']});
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const lockedPrince = page.locator('[data-hero="prince"]');
     await expect(lockedPrince).toContainText(/Locked.*Hero Hall 3/);
@@ -169,7 +170,7 @@ try {
       expect((await read()).townEnd).toBeGreaterThan(Date.now());
       await page.keyboard.press('Escape');
     }
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     await expect(page.locator('[data-hero="king"]')).toContainText('SLOT 2');
     await tap('hero-lineup:prince');

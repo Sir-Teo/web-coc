@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -14,7 +15,7 @@ for (const mobile of [false, true])
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     if (mobile) await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="practice"]').click();
     await page.locator('[data-action="troop:giant"]').click();
     const p = await page.evaluate(() => {
@@ -123,7 +124,7 @@ test('the opening replay keeps deployment feedback from its first recorded step'
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.evaluate(() => {
     // Freeze the renderer's clock so the real Practice entry records no scouting ticks.
     window.__game.scene.paused = true;

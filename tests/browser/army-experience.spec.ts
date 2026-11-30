@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -10,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test('army editing is immediate, free, and respects weighted spell housing', async ({ page }) => {
   const elixir = await page.evaluate(() => window.__game.model.state.elixir);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="train:giant"]').click();
   await page.locator('[data-action="train:archer"]').click();
@@ -51,7 +52,7 @@ test('named quick armies save, safely render names, and restore after reload', a
     army: window.__game.model.state.army,
     spells: window.__game.model.state.spells,
   }));
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
   const name = '<img src=x onerror=alert(1)>';
   await page.locator('#preset-name-0').fill(name);
@@ -64,7 +65,7 @@ test('named quick armies save, safely render names, and restore after reload', a
   await page.screenshot({ path: 'output/playtest/quick-armies-desktop.png' });
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="army-presets"]').click();
   await expect(page.locator('#preset-name-0')).toHaveValue('Giants & friends');
@@ -78,7 +79,7 @@ test('named quick armies save, safely render names, and restore after reload', a
 });
 
 test('Quick armies and Cookbook tabs keep keyboard focus while switching', async ({ page }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
   const quick = page.getByRole('tab', { name: 'Quick armies' });
   const cookbook = page.getByRole('tab', { name: 'Cookbook' });
@@ -106,7 +107,7 @@ test('Quick armies and Cookbook tabs keep keyboard focus while switching', async
 });
 
 test('undoing a Quick army overwrite restores its name before saving again', async ({ page }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
   const name = page.locator('#preset-name-0');
   const otherName = page.locator('#preset-name-1');
@@ -134,7 +135,7 @@ test('practice uses real pointer deployment, preserves the army, and resets on r
     const s = window.__game.model.state;
     return { army: s.army, spells: s.spells, gold: s.gold, elixir: s.elixir, stars: s.stars };
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').click();
   await expect(page.locator('.battle-enemy')).toContainText('PRACTICE ATTACK');
   await page.locator('[data-action="troop:giant"]').click();
@@ -295,7 +296,7 @@ test('campaign results prepare the last army and start a fresh repeat attack', a
 test('the Army drawer reads each housing capacity a bounded number of times per render', async ({
   page,
 }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const result = await page.evaluate(() => {
     const { model, hud, scene } = window.__game;
     scene.paused = true;
@@ -340,7 +341,7 @@ test('editing a scrolled Army catalog on a phone keeps its position without forc
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const drawer = page.locator('.army-strip');
   await page.locator('[data-action="train:giant"]').scrollIntoViewIfNeeded();
   const result = await drawer.evaluate((element) => {
@@ -444,7 +445,7 @@ test.describe('repeat raid preparation on touch', () => {
       if (action !== 'cancel') await retry.tap();
       else {
         await page.locator('[data-action="close-drawer"]').tap();
-        await page.locator('.train-add').tap();
+        await openHomeArmyEditor(page, 'tap');
         await expect(retry).toHaveCount(0);
       }
       expect(await read()).toEqual({
@@ -524,7 +525,7 @@ test.describe('blocked Quick Army on touch', () => {
       return m.state.buildings.find((building) => building.kind === 'barracks')!.id;
     });
     const open = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('[data-action="army-presets"]').tap();
     };
     await open();

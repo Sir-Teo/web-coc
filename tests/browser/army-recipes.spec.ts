@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -36,7 +37,7 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
       m.state.buildings.push(makeBuilding(m.state.nextId++, 'camp', x, 4, BUILDINGS.camp.maxLevel));
     m.changed();
   });
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="army-presets"]').tap();
   await expect(page.locator('#modal-title')).toHaveText('Quick armies');
   // Unsaved names belong to the old slot contents, not a recipe saved there later.

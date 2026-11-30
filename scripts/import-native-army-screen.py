@@ -76,7 +76,10 @@ def main():
 
     for name, child in [('close', 11801), ('back-arrow', 19695), ('card', 14410),
                         ('troops', 19517), ('spells', 19518), ('siege', 19519),
-                        ('castle', 19520), ('map', 19514)]:
+                        ('castle', 19520), ('map', 19514), ('save', 19697),
+                        ('capacity-troops', 624), ('capacity-spells', 19322),
+                        ('capacity-siege', 19521), ('capacity-heroes', 10559),
+                        ('capacity-castle', 14432)]:
         sprite(name, sc.draw_list(child, 0))
 
 

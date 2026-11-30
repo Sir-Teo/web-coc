@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -38,7 +39,7 @@ test('catalog jumps and unlock ordering stay usable across phone sizes, with mat
 }) => {
   await useDevelopedVillage(page);
   await page.evaluate(() => window.__game.model.brew('lightning'));
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   // The full native catalog follows, but the Barracks roster leads in unlock order.
   expect(
     (
@@ -110,7 +111,7 @@ test('locked catalog portraits stay inspectable and legacy prepared spells remai
   });
   await page.getByRole('button', { name: 'Current army roster' }).click();
   await expect(page.locator('.army-tray .spell-card')).toHaveCount(1);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const wizard = page
     .locator('.army-tile')
     .filter({ has: page.locator('[data-action="train:wizard"]') });
@@ -121,7 +122,7 @@ test('locked catalog portraits stay inspectable and legacy prepared spells remai
 });
 
 test('spell details display the same sourced icon as the Army card', async ({ page }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const about = page.getByRole('button', { name: 'About Lightning Spell', exact: true });
   const card = page.locator('.army-tile').filter({ has: about }).locator('.shop-tile-art img');
   const source = await card.getAttribute('src');

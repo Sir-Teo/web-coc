@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -67,7 +68,7 @@ test.describe('phone browser gestures', () => {
   test('form fields keep 16px text so focusing one does not zoom the page', async ({ page }) => {
     await boot(page);
     test.skip(!(await coarsePointer(page)), 'this engine does not emulate a coarse pointer');
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await expect(page.locator('#army-search')).toBeVisible();
     for (const selector of ['#army-search', '#army-show', '#army-family']) {
       expect(parseFloat(await style(page, selector, 'font-size'))).toBeGreaterThanOrEqual(16);
@@ -88,7 +89,7 @@ test.describe('phone browser gestures', () => {
 test('a mouse keeps the compact desktop field text', async ({ page }) => {
   await boot(page);
   test.skip(await coarsePointer(page), 'this engine reports a coarse pointer without touch');
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('#army-search')).toBeVisible();
   expect(parseFloat(await style(page, '#army-search', 'font-size'))).toBe(13);
 });

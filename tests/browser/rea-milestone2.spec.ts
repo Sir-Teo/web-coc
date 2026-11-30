@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -30,7 +31,7 @@ test('uses native Wall & Hero Hall portraits and displays Clash stat progress ba
   await page.locator('[data-action="close-drawer"]').click();
 
   // Troop Info and Spell Info modals render Clash two-tone stat progress bars.
-  await page.locator('[data-action="army"]').first().click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="troop-info:swordsman"]').first().click();
   await expect(page.locator('.troop-info-body .stat-bar').first()).toBeVisible();
   await page.locator('.modal .close-btn').click();

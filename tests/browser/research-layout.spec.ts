@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -50,7 +51,7 @@ for (const viewport of [
       m.state.elixir = 250000;
       m.changed();
     });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
     await page.locator('.modal').evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((a) => a.finished));
@@ -145,7 +146,7 @@ test.describe('compact portrait research', () => {
       });
     const open = async () => {
       const research = page.locator('[data-action="research"]');
-      if (!(await research.isVisible())) await page.locator('.train-add').tap();
+      if (!(await research.isVisible())) await openHomeArmyEditor(page, 'tap');
       await research.tap();
     };
     const noHorizontalOverflow = async () => {
@@ -195,7 +196,7 @@ test.describe('first Laboratory research entry', () => {
     await page.locator('[data-action="skip-tutorial"]').tap();
     const open = async () => {
       const research = page.locator('[data-action="research"]').last();
-      if (!(await research.isVisible())) await page.locator('.train-add').tap();
+      if (!(await research.isVisible())) await openHomeArmyEditor(page, 'tap');
       await research.tap();
     };
 

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -164,7 +165,7 @@ test.describe('early Laboratory research on a compact phone', () => {
       });
     const openResearch = async () => {
       const research = page.locator('[data-action="research"]');
-      if (!(await research.isVisible())) await page.locator('.train-add').tap();
+      if (!(await research.isVisible())) await openHomeArmyEditor(page, 'tap');
       await research.tap();
     };
     const start = page.locator('[data-action="research-start:swordsman"]');

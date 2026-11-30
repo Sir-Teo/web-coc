@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Totem concealment and its effect on Cannon targeting.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -126,7 +127,7 @@ try {
         scene.drawOverlay(0);
       }, ticks);
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     const army = page.locator('.drawer-sheet');
     await expect(army.locator('[data-army-count="spell:totem"]')).toHaveText('1');
     await expect(army.locator('[data-army-count="spell:invisibility"]')).toHaveText('1');

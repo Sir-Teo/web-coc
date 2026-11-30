@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -69,7 +70,7 @@ for (const width of [1440, 390, 320])
       return matches;
     });
     expect(textures).toEqual([true, true, true, true]);
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="heroes"]').click();
     await expect(page.locator('[data-hero="king"] .hero-portrait img')).toHaveAttribute(
       'src',

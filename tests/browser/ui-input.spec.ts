@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test('a cancelled shop drag leaves resources and buildings untouched', async ({ page }) => {
@@ -83,7 +84,7 @@ test('a queued redraw cannot detach a pressed Save button or interrupt an army c
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
   await page.locator('#preset-name-0').fill('Keep this click');
   const save = page.locator('[data-action="preset-save:0"]');

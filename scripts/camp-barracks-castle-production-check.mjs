@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play early readiness and Clan Castle rebuilding while both builders are busy.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -162,7 +163,7 @@ try {
       await ready();
     };
     const openArmy = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('#army-search').fill('Giant');
     };
     await rebootAt(pending.barracksEnd+1);

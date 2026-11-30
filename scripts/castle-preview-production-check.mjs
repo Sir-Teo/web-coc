@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Exercise the packaged touch and replay paths. The local QA hook only reads scene/model state.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -102,7 +103,7 @@ try {
         };
       });
     const shot = (name) => page.screenshot({ path: `${artifacts}/${name}.png` });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await tap('army-presets');
     await page
       .locator('#army-code')

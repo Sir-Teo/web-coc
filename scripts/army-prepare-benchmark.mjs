@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({
@@ -44,7 +45,7 @@ try {
           buildings.push(makeBuilding(model.state.nextId++, 'wall', x, y, 1));
     model.clearArmy();
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="train:swordsman"]').waitFor({ state: 'visible' });
   const samples = await page.evaluate(async () => {
     const { model, hud } = window.__game;

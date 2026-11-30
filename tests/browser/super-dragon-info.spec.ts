@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 for (const viewport of [
@@ -19,7 +20,7 @@ for (const viewport of [
         m.state.troopLevels = { ...m.state.troopLevels, dragon: max ? 13 : 3 };
         m.changed();
       }, max);
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       await page.evaluate(() => window.__game.game.loop.sleep());
       const tile = page
         .locator('.army-tile')

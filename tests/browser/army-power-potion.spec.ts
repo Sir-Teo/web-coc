@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const viewport of [
@@ -31,7 +32,7 @@ for (const viewport of [
       m.tick(m.clock);
       m.changed();
     });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     // Only DOM previews are under test; real combat retains separate potion checks.
     await page.evaluate(() => window.__game.game.loop.sleep());
     const tile = (name: string) =>

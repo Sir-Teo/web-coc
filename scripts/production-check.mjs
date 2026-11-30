@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { createServer } from 'vite';
 import fs from 'node:fs/promises';
@@ -354,7 +355,7 @@ for (const [name, engine] of Object.entries(engines)) {
   await page.waitForFunction(
     () => document.querySelector('#loading') === null && document.querySelector('.shop-btn'),
   );
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="research"]').click();
   await expect(page.getByRole('heading', { name: 'Research unlocks at Town Hall 3' })).toBeVisible();
   await expect(page.locator('.research-banner')).toHaveCount(0);
@@ -559,7 +560,7 @@ for (const [name, engine] of Object.entries(engines)) {
     await page.locator('.replay-controls').waitFor();
     await page.locator('[data-action="replay-exit"]').click();
     await page.locator('[data-action="close"]').click();
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('.drawer-sheet').waitFor();
     await page.waitForTimeout(400);
     await page.screenshot({ path: 'output/playtest/offline-army.png' });
@@ -596,7 +597,7 @@ for (const [name, engine] of Object.entries(engines)) {
     research.on('pageerror', (error) => errors.push(error.message));
     await research.goto(baseURL);
     await research.locator('#loading').waitFor({ state: 'hidden' });
-    await research.locator('.train-add').click();
+    await openHomeArmyEditor(research);
     await research.locator('[data-action="research"]').click();
     await expect(research.locator('.research-banner')).toContainText('LABORATORY LEVEL 1');
     await research.screenshot({ path: `output/playtest/production-research-${name}.png` });

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -35,7 +36,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await boot(page);
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.getByRole('button', { name: 'About Healing Spell', exact: true }).click();
     await expect(page.locator('.spell-info-body')).toContainText('615');
     await expect(page.locator('.spell-info-body')).toContainText('338.25');
@@ -70,7 +71,7 @@ for (const viewport of [
         };
       }),
     ).toEqual(paid);
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
     await page.locator('[data-action="research-finish"]').click();
     expect(await page.evaluate(() => window.__game.model.state.spellLevels.heal)).toBe(2);
@@ -112,7 +113,7 @@ for (const viewport of [
       m.state.spellLevels = { lightning: 5, heal: 5, rage: 5 };
       m.changed();
     });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     for (const [kind, name, expected] of [
       ['lightning', 'Lightning Spell', ['270', '0.1 s', 'Town Halls']],
       ['heal', 'Healing Spell', ['1,435', '789.25', '41 · every 0.3s']],

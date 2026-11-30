@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Toggle Warden mode, then touch-play the same low-weight group approach in both packaged builds.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -101,7 +102,7 @@ try {
         };
       });
     const openHeroes = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await tap('heroes');
     };
     await openHeroes();

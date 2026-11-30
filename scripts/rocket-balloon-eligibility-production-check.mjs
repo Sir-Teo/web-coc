@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play the Rocket Balloon eligibility and deployment flow.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -114,7 +115,7 @@ try {
     }, count);
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     const openArmy = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('#army-search').fill('Rocket Balloon');
     };
     await openArmy();

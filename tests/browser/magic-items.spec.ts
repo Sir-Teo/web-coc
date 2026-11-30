@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -165,7 +166,7 @@ test('a Super Potion boosts the army card without dark elixir and survives reloa
     m.addMagicItem('super-potion', 1);
     m.changed();
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('#army-search').fill('Super Barbarian');
   const tile = page
     .locator('.army-tile')

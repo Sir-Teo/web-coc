@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 for (const width of [390, 1440])
@@ -23,7 +24,7 @@ for (const width of [390, 1440])
       m.changed();
       scene.sync();
     });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('#army-search').fill('Super Minion');
     const tile = page
         .locator('.army-tile')
@@ -106,7 +107,7 @@ test('Army and Research agree on the completed dark facility and Super Troop res
     model.changed();
     return lab.id;
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('#army-search').fill('Earthquake');
   const brew = page.locator('[data-action="brew:earthquake"]');
   await expect(brew).toBeDisabled();

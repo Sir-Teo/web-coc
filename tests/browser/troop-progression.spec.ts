@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -30,7 +31,7 @@ for (const viewport of [
     }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       await page.locator('[data-action="research"]').click();
       for (const [kind, stats, cost] of [
         ['giant', /Health 400 → 500.*Damage 24 → 30/, '40,000'],
@@ -72,7 +73,7 @@ for (const viewport of [
       await page.reload();
       await page.waitForFunction(() => window.__game?.scene.artSettled);
       await page.locator('#loading').waitFor({ state: 'detached' });
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       await page.locator('[data-action="research"]').click();
       expect(await page.evaluate(() => window.__game.model.state.research.end)).toBe(before.end);
       await page.locator('[data-action="research-finish"]').click();
@@ -111,7 +112,7 @@ for (const viewport of [
         );
         m.changed();
       });
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       for (const [name, stats] of [
         [
           'Giant',

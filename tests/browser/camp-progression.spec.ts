@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { initialSave, makeBuilding } from '../../src/game/model';
 
@@ -59,7 +60,7 @@ test('the camp Info panel shows native capacity, health, cost and time and prese
   ).toEqual({ capacity: 30, elixir: before.elixir - 10000, deadline, duration: 1800000 });
   await page.evaluate((deadline) => window.__game.model.tick(deadline), deadline);
   expect(await page.evaluate(() => window.__game.model.capacity)).toBe(35);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('[data-action="army-jump:troops"]')).toHaveAttribute(
     'aria-label',
     'Show troops, 22 of 35 housing spaces',
@@ -123,7 +124,7 @@ test('legacy over-capacity armies remain visible, reload intact, and recover cap
       };
     }, camp.id),
   ).toEqual({ capacity: 40, army: 55, hp: 40, maxHp: 100, end: camp.upgradeEnd });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   for (const [width, height] of [
     [320, 740],
     [844, 390],

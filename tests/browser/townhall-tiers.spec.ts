@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -25,7 +26,7 @@ test('the progression browser lists every tier and the families each one unlocks
   page,
 }) => {
   await boot(page);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="progression"]').click();
   await expect(page.locator('.progression-tier')).toHaveCount(18);
   await expect(tierCard(page, 9)).toContainText('X-Bow');

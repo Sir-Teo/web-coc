@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Prepare troops, advance the boost clock, then touch-play the same Campaign battle.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -85,7 +86,7 @@ try {
     await page.waitForFunction(() => window.qa?.scene.ready);
     const tap = (action) => page.locator(`[data-action="${action}"]`).tap();
     const shot = (name) => page.screenshot({ path: `${screenshots}/${label}-${name}.png` });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('#army-search').fill('Super Bowler');
     await tap('super-potion:superbowler');
     await expect(page.locator('.army-tile .boost-left')).toContainText('Boosted');

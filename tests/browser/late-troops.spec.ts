@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -31,7 +32,7 @@ for (const [width, height] of [
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize({ width, height });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     for (const kind of ['healer', 'dragon', 'pekka']) {
       const train = page.locator(`[data-action="train:${kind}"]`);
       await expect(train).toBeEnabled();

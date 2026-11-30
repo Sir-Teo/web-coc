@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -41,7 +42,7 @@ async function develop(page: Page) {
 }
 
 async function heroes(page: Page) {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="heroes"]').click();
 }
 
@@ -596,7 +597,7 @@ test.describe('phone Hero Hall lineup', () => {
     await page.clock.setFixedTime(Date.now());
     await boot(page);
     await develop(page);
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const king = page.locator('[data-hero="king"]');
     const upgrade = king.locator('[data-action="hero-upgrade:king"]');
@@ -655,7 +656,7 @@ test.describe('phone Hero Hall lineup', () => {
     await expect(villageHeroes).toBeFocused();
 
     await context.getByRole('button', { name: 'Close building', exact: true }).tap();
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     const armyHeroes = page.locator('.modern-army-actions').getByRole('button', {
       name: 'Heroes',
       exact: true,
@@ -781,7 +782,7 @@ test.describe('phone Quick Army hero readiness', () => {
         throw Error('Preset fixture lineup failed');
     });
     const presets = async () => {
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('[data-action="army-presets"]').tap();
     };
     await presets();

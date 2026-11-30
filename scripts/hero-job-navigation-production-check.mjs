@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Hero Hall, the builder job shortcut, and the completed hero in Practice.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -142,7 +143,7 @@ try {
       await tap('item-potion:hero-potion');
       await page.locator('.modal [data-action="close"]').tap();
     }
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const overview = page.locator('.hero-body > .hero-stats-note').first();
     const warden = page.locator('.hero-section[data-hero="warden"]');

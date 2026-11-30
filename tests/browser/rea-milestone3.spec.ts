@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -100,7 +101,7 @@ test('shows sticky Army overview bar with 1-tap remove, Blacksmith stat bars, La
   });
 
   // Army drawer shows sticky live overview bar with 1-tap removal chip while preserving 3-child sheet structure.
-  await page.locator('[data-action="army"]').first().click();
+  await openHomeArmyEditor(page);
   const overview = page.locator('.army-overview-bar');
   await expect(overview).toBeVisible();
   const chip = overview.locator('.army-chip').first();

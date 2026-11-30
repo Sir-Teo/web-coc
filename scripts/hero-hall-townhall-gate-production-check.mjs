@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play the Town Hall 8 Hero Hall prerequisite and the unlocked Queen in Practice.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -159,7 +160,7 @@ try {
       expect((await read()).townEnd).toBeGreaterThan(Date.now());
       await page.keyboard.press('Escape');
     }
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     await tap('hero-lineup:queen');
     expect((await read()).lineup).toEqual(['queen']);

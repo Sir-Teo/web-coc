@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
@@ -12,7 +13,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
     m.upgrade(lab.id);
     m.finish(lab.id);
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="research"]').click();
   await expect(page.locator('#modal-title')).toHaveText('The laboratory');
   await page.locator('[data-action="research-start:giant"]').click();
@@ -23,7 +24,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.waitForTimeout(1200);
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="research"]').click();
   await expect(page.locator('[data-research]')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

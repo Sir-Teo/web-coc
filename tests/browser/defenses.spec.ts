@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -116,7 +117,7 @@ test('practice conceals traps, reveals a pointer-triggered bomb, and rearms on r
         [...(views?.values() ?? [])].some((e) => e.view.objects.some((o) => o.visible))
       );
     }, id);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').click();
   await expect.poll(() => drawn(id)).toBe(false);
   expect(

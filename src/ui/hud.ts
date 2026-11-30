@@ -2120,6 +2120,16 @@ export class HUD {
         m.useRune(arg);
         this.render();
         break;
+      case 'army-boost': {
+        if (this.drawerPanel !== 'army' || (arg !== 'hero-potion' && arg !== 'power-potion')) break;
+        this.show('magic-items');
+        const use = this.modalEl.querySelector<HTMLButtonElement>(`[data-action="item-potion:${arg}"]`);
+        if (use) {
+          use.scrollIntoView({ block: 'center' });
+          use.focus({ preventScroll: true });
+        }
+        break;
+      }
       case 'item-potion':
         m.usePotion(arg);
         this.render();
@@ -2422,7 +2432,8 @@ export class HUD {
         break;
       case 'army-edit':
         if (this.drawerPanel !== 'army') break;
-        this.armyFilter = { query: '', show: 'all', family: arg === 'spells' || arg === 'siege' ? arg : 'all' };
+        if (arg !== 'troops' || this.armyFilter.family === 'spells' || this.armyFilter.family === 'siege')
+          this.armyFilter = { query: '', show: 'all', family: arg === 'spells' || arg === 'siege' ? arg : 'all' };
         this.armyPage = 'edit';
         this.render();
         this.drawerEl.querySelector('.army-strip')?.scrollTo(0, 0);
@@ -2615,6 +2626,10 @@ export class HUD {
         break;
       case 'brew-five':
         m.brew(arg as SpellKind, 5);
+        break;
+      case 'army-save-recipe':
+        this.show('army-presets');
+        this.modalEl.querySelector<HTMLElement>('[data-action^="preset-save:"]')?.focus();
         break;
       case 'army-presets':
       case 'cookbook': {
@@ -4099,7 +4114,7 @@ export class HUD {
  <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="Attack! SINGLE PLAYER"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
  <div class="bottom-center home-army ${this.rosterExpanded ? 'expanded' : 'folded'}">${
    !m.selected && !m.placement && !this.drawerPanel
-     ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="army" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div><button class="roster-toggle" data-action="home-roster" aria-label="Current army roster" aria-expanded="${this.rosterExpanded}">${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}</button></div>
+     ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="${s.tutorial || s.openingMission === 'free' ? 'army-overview' : 'army'}" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div><button class="roster-toggle" data-action="home-roster" aria-label="Current army roster" aria-expanded="${this.rosterExpanded}">${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}</button></div>
        ${this.rosterExpanded ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
      : ''
  }</div>
@@ -5903,11 +5918,13 @@ export class HUD {
       (this.panel === 'army-presets' || this.panel === 'cookbook');
   }
   private armyNavigation(current: 'army-overview' | 'army-presets' | 'cookbook', close: string) {
-    const destinations = [['army-overview', 'Army'], ['army-presets', 'Saved Recipes'], ['cookbook', 'Cookbook']] as const;
+    const destinations = [['army-overview', 'My Army'], ['army-presets', 'Saved Recipes'], ['cookbook', 'Cookbook']] as const;
     const links = destinations.map(([page, label]) => page === current
       ? `<h2 tabindex="-1" id="preset-tab-${page}" aria-current="page">${label}</h2>`
       : button(page, label, 'army-nav-link'));
-    return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${close}</nav>`;
+    const save = current === 'army-overview'
+      ? button('army-save-recipe', '<img src="/assets/hud-native/army-save.webp" alt="">', 'army-save', 'aria-label="Save current army to a recipe slot"') : '';
+    return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${save}${close}</nav>`;
   }
   private armyOverview() {
     const m = this.model;
@@ -5917,12 +5934,27 @@ export class HUD {
       .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), m.state.army[k])).join('');
     const spells = SPELL_ORDER.filter(k => m.state.spells[k])
       .map(k => card(SPELLS[k].name, hudAsset(k), m.armySpellLevel(k), m.state.spells[k])).join('');
-    const heroes = m.heroLineup.map(k => {
-      const progress = m.heroProgress(k);
-      return progress ? card(HERO_SOURCE[k], heroRosterIcon(k), progress.level) : '';
+    const gear = m.gear;
+    const heroes = m.heroLineup.map(kind => {
+      const level = m.battleHeroLevel(kind);
+      const pet = m.petProgress.assigned[kind];
+      const loadout = (gear.loadouts[kind] ?? []).filter(slug => gear.levels[slug] !== undefined);
+      const items = loadout.map(slug => `<span class="army-equipped" role="img" aria-label="${html(nativeItemName(slug))}, level ${gear.levels[slug]}">${nativeItemImage(slug)}</span>`).join('');
+      return `<span class="army-hero"><img class="army-hero-portrait" src="/assets/hud-native/army-hero-${kind}.webp" alt="${HERO_SOURCE[kind]}"><b class="army-hero-level" aria-label="Level ${level}">${level}</b>${pet ? `<img class="army-hero-pet" src="${PET_PORTRAIT[pet]}" alt="${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}">` : ''}<span class="army-equipment">${items}</span></span>`;
     }).join('');
+    const boost = (item: 'power-potion' | 'hero-potion', label: string) => {
+      const def = MAGIC_ITEMS[item];
+      const kind = item === 'power-potion' ? 'army' : 'heroes';
+      const left = m.boostLeft(kind);
+      const timer = left ? `<small data-boost-end="${m.state.boosts![kind]!.end}">${time(left)}</small>` : '';
+      return button(`army-boost:${item}`, `<span>${label}${timer}</span>${def.icon ? `<img src="/${def.icon.path}" alt="">` : ''}`, 'army-boost', `aria-label="${label}" ${m.magicItemCount(item) ? '' : 'disabled'}`);
+    };
+    const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
+    const castleCapacity = castle ? ([['troops', 'HousingSpace'], ['spells', 'HousingSpaceAlt'], ['siege', 'HousingSpaceSiege']] as const)
+      .filter(([, field]) => sourceNumber(castle, field) > 0)
+      .map(([kind, field]) => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">0/${sourceNumber(castle, field)}</span>`).join('') : '';
     const group = (kind: string, title: string, amount: string, content: string, action?: string) => {
-      const body = `<span class="army-group-title">${title} <b id="army-amount-${kind}">${amount}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
+      const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
       return action ? button(action, body, `army-group group-${kind}`, `aria-label="Edit ${title}" aria-describedby="army-amount-${kind} army-roster-${kind}"`)
         : `<section class="army-group group-${kind}" aria-label="${title}">${body}</section>`;
     };
@@ -5936,13 +5968,14 @@ export class HUD {
     return {
       body: '<div class="drawer-body army-overview-body">',
       items: [
+        `<div class="army-boosts">${boost('power-potion', 'Boost Army')}${boost('hero-potion', 'Boost Heroes')}</div>`,
         group('heroes', 'Heroes', m.heroHall ? `${m.heroLineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), m.heroHall ? 'heroes' : undefined),
         group('troops', 'Troops', `${m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-edit:troops'),
         group('spells', 'Spells', m.spellCapacity ? `${m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-edit:spells' : undefined),
         group('siege', 'Siege Machines', m.siegeCapacity ? `${m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-edit:siege' : undefined),
-        group('castle', 'Clan Castle', '', hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
+        group('castle', 'Clan Castle', castleCapacity, hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
       ],
-      foot: `<footer class="drawer-foot army-overview-foot">${button(attack, '<img src="/assets/hud-native/army-map.webp" alt="">Attack!', 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
+      foot: `<footer class="drawer-foot army-overview-foot">${button(attack, `<img src="/assets/hud-native/army-map.webp" alt="">${attack === 'campaign' ? 'Battle' : 'Attack!'}`, 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
     };
   }
   /** Sticky live summary strip of prepared troops and spells with 1-tap removal. */

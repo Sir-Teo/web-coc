@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -141,7 +142,7 @@ for (const { width, index } of [
       model.changed();
       scene.sync();
     });
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="heroes"]').click();
     const stats = page.locator(`[data-hero="${expected.kind}"] .hero-stat-grid > div`);
     const displayed = async (label: string) =>

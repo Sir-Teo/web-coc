@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -119,7 +120,7 @@ test('a version 189 bomb draws its ground blast below the Balloon and damages ne
 
 test('Balloon information explains splash and fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.getByRole('button', { name: 'About Balloon', exact: true }).click();
   await expect(page.locator('.troop-stats')).toContainText('Attack splash');
   await expect(page.locator('.troop-stats')).toContainText('1.2 tiles');

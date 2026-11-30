@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
@@ -18,7 +19,7 @@ test('Wizard and Bomb Towers keep rubble until the authored ruin pages recover',
   );
   await page.goto('/?lazyart');
   await page.locator('#loading').waitFor({ state: 'detached' });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').last().click();
   await page.waitForFunction(
     () => window.__game.model.battle && !window.__game.scene.scoutingArtNotice(),

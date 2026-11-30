@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -229,7 +230,7 @@ test.describe('phone Bomb splash', () => {
         m.changed();
         return bomb.id;
       }, kind);
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('.drawer-sheet [data-action="practice"]').tap();
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
       const point = await page.evaluate(async (coordinate) => {

@@ -342,9 +342,7 @@ def mesh_arrays(geometry):
                 hasTangent=tangent is not None, vertexBuffers=len(buffers))
 
 
-def prepare(src, spec, basis, ppu, work):
-    right, up, back = basis
-    elevation_sin = float(back[1])
+def prepare(src, spec, basis, ppu, work, portrait=None):
     key = spec['key']
     geometry = fla2.Document(src.read(spec['geometry']), spec['geometry'])
     joints, ibm = geometry.skin(0)
@@ -352,16 +350,20 @@ def prepare(src, spec, basis, ppu, work):
     used = np.unique(mesh['indices'])
     positions = np.concatenate([mesh['position'][used], np.ones((len(used), 1), np.float32)], axis=1).astype(np.float64)
     v_joints, v_weights = mesh['joints'][used], mesh['weights'][used].astype(np.float64)
-    view = np.eye(4)
-    view[0, :3], view[1, :3], view[2, :3] = right, up, back
-    yaws = [rot_y(facing_yaw(k, elevation_sin)) for k in range(DIRECTIONS)]
+    if portrait is None:
+        right, up, back = basis
+        view = np.eye(4)
+        view[0, :3], view[1, :3], view[2, :3] = right, up, back
+        yaws = [rot_y(facing_yaw(k, float(back[1]))) for k in range(DIRECTIONS)]
     poses, renders, states, clips = [], [], {}, {}
     for label, state in spec['states'].items():
         if state['file'] not in clips:
             clips[state['file']] = fla2.Retarget(geometry, fla2.Document(src.read(state['file']), state['file']))
         retarget = clips[state['file']]
         chosen, fps, loop_start, action, info = sample_plan(label, state, retarget.an)
-        directions = [2] if state['lookAtCamera'] else list(range(DIRECTIONS))
+        directions = [2] if state['lookAtCamera'] or portrait else list(range(DIRECTIONS))
+        if portrait:
+            chosen = [max(0, (state['loopStartFrame'] or 1) - 1)]
         scale = np.diag([state['scale']] * 3 + [1.0])
         refs = {}
         for f, native in enumerate(chosen):
@@ -369,6 +371,9 @@ def prepare(src, spec, basis, ppu, work):
             skins = np.stack([globals_[j] @ ibm[i] for i, j in enumerate(joints)])
             pose = len(poses)
             poses.append(skins)
+            if portrait:
+                renders.append(dict(portrait, pose=pose))
+                continue
             world = np.einsum('vi,vijk,vk->vj', v_weights, skins[v_joints], positions)
             for k in directions:
                 model = yaws[k] @ scale

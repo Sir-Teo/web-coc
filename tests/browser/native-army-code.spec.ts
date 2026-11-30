@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test, type Page } from '@playwright/test';
 
 const originalCode = 'h2m1i1x0d1x1u4x0';
@@ -11,7 +12,7 @@ async function openArmies(page: Page) {
     model.clearArmy();
     model.train('swordsman', 3);
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
 }
 

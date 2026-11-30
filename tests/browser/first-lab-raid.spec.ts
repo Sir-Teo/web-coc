@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -53,7 +54,7 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   });
   const before = await snapshot();
   expect(before.raidLog![0].replay!.initial.troopLevels.swordsman).toBe(1);
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="research"]').tap();
   const research = page.locator('[data-action="research-start:swordsman"]');
   await expect(research).toContainText('10,000');

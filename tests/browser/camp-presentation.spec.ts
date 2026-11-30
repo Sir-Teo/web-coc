@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('camp occupants match army edits, including one Giant rather than five housing spaces', async ({
   page,
 }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="clear-army"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.scene.ambientUnits.length)).toBe(0);
   await page.locator('[data-action="train:giant"]').click();

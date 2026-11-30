@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import fs from 'node:fs/promises';
@@ -73,7 +74,7 @@ try {
       // Imports are reviewed before they replace the village.
       await page.locator('[data-action="import-confirm"]').click();
       await expect(page.locator('#toast')).toContainText('Village restored');
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       await page.locator('[data-action="heroes"]').click();
       await expect(page.locator('[data-hero="king"] .hero-stat-grid')).toContainText(
         '1,754 → 1,790',
@@ -103,7 +104,7 @@ try {
         await context.setOffline(true);
         await page.reload();
         await expect(page.locator('.shop-btn')).toBeVisible();
-        await page.locator('.train-add').click();
+        await openHomeArmyEditor(page);
         await page.locator('[data-action="heroes"]').click();
         await expect(page.locator('[data-hero="king"]')).toContainText('Level 2');
       }

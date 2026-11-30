@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 import {
   balloonRecording,
@@ -14,7 +15,7 @@ for (const width of [390, 1440])
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.getByRole('button', { name: 'About Balloon', exact: true }).click();
     const row = (label: string) =>
       page

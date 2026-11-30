@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Exercise recipe confirmation and the resulting army in packaged phone Chromium.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -114,7 +115,7 @@ try {
       });
     const shot = (name) =>
       page.screenshot({ path: `${artifacts}/${name}.png`, animations: 'disabled' });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await tap('army-presets');
     await tap('cookbook');
     const old = await read();

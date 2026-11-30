@@ -148,8 +148,8 @@ window.renderBatch = (records) => {
     gl.useProgram(s.prog); gl.bindVertexArray(s.vao);
     gl.uniformMatrix4fv(s.loc('uJoints'), false, s.poses.subarray(r.pose * s.joints * 16, (r.pose + 1) * s.joints * 16));
     gl.uniformMatrix4fv(s.loc('uModelView'), false, new Float32Array(r.modelView));
-    const [l, rt, b, t, n, f] = r.window;
-    gl.uniformMatrix4fv(s.loc('uProj'), false, new Float32Array([2/(rt-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(rt+l)/(rt-l),-(t+b)/(t-b),-(f+n)/(f-n),1]));
+    const [l, rt, b, t, n, f] = r.window ?? [];
+    gl.uniformMatrix4fv(s.loc('uProj'), false, new Float32Array(r.projection ?? [2/(rt-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(rt+l)/(rt-l),-(t+b)/(t-b),-(f+n)/(f-n),1]));
     let unit = 0;
     for (const [name, flag] of [['base', null], ['normal', 'uHasNormal'], ['emission', 'uHasEmission']]) {
       if (flag) gl.uniform1i(s.loc(flag), s.tex[name] ? 1 : 0);

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page, smith = true) {
@@ -22,7 +23,7 @@ async function boot(page: Page, smith = true) {
     m.changed();
     scene.sync();
   }, smith);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="heroes"]').click();
   // The King card links each equipped item to the Blacksmith, which edits the King's gear.
   await page.locator('[data-hero="king"] [data-action="native-slot:barbarian-puppet"]').click();
@@ -92,7 +93,7 @@ for (const [width, height] of [
     await page.waitForTimeout(1100);
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.locator('[data-action="heroes"]').click();
     await expect(page.locator('[data-hero="king"] .hero-equipment')).toContainText(
       'Earthquake Boots',

@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { readFileSync } from 'node:fs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('new troop portraits, tactical details, training and reload persistence', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.getByRole('button', { name: 'About Goblin', exact: true }).click();
   await expect(page.locator('#modal-title')).toHaveText('Goblin');
   await expect(page.locator('.troop-stats')).toContainText('Resources (2× damage)');

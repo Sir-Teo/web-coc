@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test('starter army, troop details and saved additions use the Barbarian presentation', async ({
@@ -11,7 +12,7 @@ test('starter army, troop details and saved additions use the Barbarian presenta
   await expect(card).toHaveAccessibleName(/Barbarian/);
   const rosterArt = '/assets/catalog-native/roster/troop-barbarian.png';
   await expect(card.locator('img')).toHaveAttribute('src', rosterArt);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="train:swordsman"]').click();
   await page.getByRole('button', { name: 'About Barbarian', exact: true }).click();
   await expect(page.locator('.troop-info-hero h2')).toHaveText('Barbarian');

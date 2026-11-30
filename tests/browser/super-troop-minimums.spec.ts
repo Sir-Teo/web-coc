@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 for (const c of [
@@ -34,7 +35,7 @@ for (const c of [
         m.changed();
         scene.sync();
       }, c);
-      await page.locator('.train-add').click();
+      await openHomeArmyEditor(page);
       await page.locator('#army-search').fill(c.name);
       const tile = page
           .locator('.army-tile')

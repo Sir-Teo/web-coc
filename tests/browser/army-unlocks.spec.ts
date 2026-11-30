@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test('a new village unlocks Giants only after its Barracks upgrade finishes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('[data-action="train:archer"]')).toBeEnabled();
   await expect(page.locator('[data-action="train:giant"]')).toBeDisabled();
   await expect(page.locator('[data-action="train:giant"]')).toContainText('Barracks 3');
@@ -38,7 +39,7 @@ test('a new village unlocks Giants only after its Barracks upgrade finishes', as
   await page.locator(`.info-upgrade [data-action="upgrade:${id}"]`).click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await expect(page.locator('[data-action="train:giant"]')).toBeDisabled();
   await expect(page.locator('[data-action="train:archer"]')).toBeEnabled();
   await page.locator('[data-action="close-drawer"]').click();
@@ -56,13 +57,13 @@ test('a new village unlocks Giants only after its Barracks upgrade finishes', as
   });
   await page.locator(`[data-action="finish:${id}"]`).click();
   await page.keyboard.press('Escape');
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="train:giant"]').click();
   expect(await page.evaluate(() => window.__game.model.state.army.giant)).toBe(1);
   await expect(page.locator('[data-action="train:goblin"]')).toBeDisabled();
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   // The first Giant leaves 27/30 spaces occupied. It stays unlocked, but a
   // second five-space Giant cannot fit until the player makes room.
   await expect(page.locator('[data-action="train:giant"]')).toBeDisabled();
@@ -92,7 +93,7 @@ test('factory construction and each completed upgrade unlock the next spell', as
   for (let level = 1; level <= 3; level++) {
     await page.locator(`[data-action="finish:${id}"]`).click();
     await page.keyboard.press('Escape');
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await expect(page.locator('[data-action="brew:lightning"]')).toBeEnabled();
     if (level >= 2) await expect(page.locator('[data-action="brew:heal"]')).toBeEnabled();
     else await expect(page.locator('[data-action="brew:heal"]')).toBeDisabled();

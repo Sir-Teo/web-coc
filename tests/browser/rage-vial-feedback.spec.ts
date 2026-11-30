@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 import { developedSave } from '../fixtures/developed-village';
 import { makeBuilding } from '../../src/game/model';
@@ -20,7 +21,7 @@ test('King card distinguishes a spent activation from active Vial under reduced 
   );
   await page.goto('/?lazyart');
   await page.locator('#loading').waitFor({ state: 'detached' });
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="practice"]').last().tap();
   const king = page.locator('[data-action="hero-select:king"]');
   await expect(king).toHaveAccessibleName(/Deploy King/);

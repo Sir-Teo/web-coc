@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Action Figure and a Queen loadout without the item.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -161,7 +162,7 @@ try {
         scene.drawOverlay(0);
       }, ticks);
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await expect(page.locator('[data-army-count="spell:freeze"]')).toHaveText('1');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const queen = page.locator('.hero-section[data-hero="queen"]');

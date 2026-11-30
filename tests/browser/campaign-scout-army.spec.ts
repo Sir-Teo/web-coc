@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -9,7 +10,7 @@ test('an empty-army campaign row preserves the opponent through preparation and 
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').tap();
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="clear-army"]').tap();
   await page.locator('[data-action="close-drawer"]').tap();
   await page.locator('.attack-btn').tap();
@@ -86,7 +87,7 @@ for (const [width, height] of [
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     await page.locator('[data-action="skip-tutorial"]').tap();
-    const openArmy = () => page.getByRole('button', { name: 'Train troops', exact: true }).tap();
+    const openArmy = () => openHomeArmyEditor(page, 'tap');
     const closeArmy = () => page.getByRole('button', { name: 'Close', exact: true }).tap();
     const search = page.getByRole('searchbox', { name: 'Search troops and spells' });
     const barbarian = page.locator('[data-action="train:swordsman"]');

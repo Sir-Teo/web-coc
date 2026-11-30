@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Poison research and verify the upgraded cast in Practice and replay.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -122,7 +123,7 @@ try {
       await page.waitForFunction(() => window.qa?.scene.ready);
     };
     await ready();
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await tap('research');
     const stats = page.locator('[data-research-kind="poison"] .research-stats');
     const research = page.locator('[data-action="research-start:poison"]');
@@ -145,7 +146,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?devtools=1`);
     await ready();
     expect(await read()).toMatchObject({ dark: 0, level: 2, research: undefined });
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('#army-search').fill('Poison');
     const tile = page.locator('.army-tile').filter({ has: page.locator('[data-action="spell-info:poison"]') });
     await expect(tile).toContainText('115 DPS');

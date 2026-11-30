@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 /** An open grass point near the middle of the screen, where a finger could deploy. */
@@ -464,7 +465,7 @@ test.describe('phone campaign preparation', () => {
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     const clear = page.locator('[data-action="clear-army"]');
     if (await clear.isEnabled()) await clear.tap();
     await page.locator('[data-action="close-drawer"]').tap();
@@ -492,7 +493,7 @@ test.describe('phone campaign preparation', () => {
       await page.goto('/?lazyart');
       await page.waitForFunction(() => window.__game?.scene.artSettled);
       await page.locator('[data-action="skip-tutorial"]').tap();
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       const clear = page.locator('[data-action="clear-army"]');
       if (await clear.isEnabled()) await clear.tap();
       await page.locator('[data-action="close-drawer"]').tap();
@@ -565,7 +566,7 @@ test.describe('phone campaign preparation', () => {
       await page.locator('[data-action="surrender"]').tap();
       await page.locator('[data-action="end"]').tap();
       await page.locator('.result-modal [data-action="home"]').tap();
-      await page.locator('.train-add').tap();
+      await openHomeArmyEditor(page, 'tap');
       await page.locator('[data-action="retrain"]').tap();
       await expect
         .poll(() => page.evaluate(() => window.__game.model.state.army.swordsman))

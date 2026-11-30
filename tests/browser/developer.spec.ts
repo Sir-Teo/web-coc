@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 async function boot(page: Page, enabled = true) {
   await page.goto(enabled ? '/?devtools=1' : '/');
@@ -72,7 +73,7 @@ test('opening the toolbox pauses attacks and completion uses the normal results 
   page,
 }) => {
   await boot(page);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').click();
   await open(page);
   const elapsed = await page.evaluate(() => window.__game.model.battle!.prep);

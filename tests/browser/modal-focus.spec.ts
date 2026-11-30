@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -102,7 +103,7 @@ test('Army pickers keep their keyboard input while the map cursor is on', async 
   await page.keyboard.press('m');
   const cursor = await page.evaluate(() => window.__game.scene.keyCursor);
   expect(cursor).not.toBeNull();
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const family = page.locator('#army-family');
   await family.focus();
   await page.keyboard.press('ArrowDown');
@@ -116,7 +117,7 @@ test('Army pickers keep their keyboard input while the map cursor is on', async 
 test('Army filters stay mounted through filtering, an empty search and clearing filters', async ({
   page,
 }) => {
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const fields = page.locator('.army-filters input, .army-filters select');
   await fields.evaluateAll((elements) =>
     elements.forEach((element) => element.setAttribute('data-retained-filter', 'yes')),
@@ -253,7 +254,7 @@ test('nested Army dialogs return to the same card, scroll position and keyboard 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   const about = page.getByRole('button', { name: 'About Rage Spell', exact: true });
   await about.scrollIntoViewIfNeeded();
   const scroll = await page.locator('.drawer-body').evaluate((el) => el.scrollLeft);

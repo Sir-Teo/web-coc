@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -125,7 +126,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   expect(pendingArmy).toMatchObject({ elixir: 0, busy: 2, xp: builtHall.xp });
   expect(pendingArmy.barracks.end! - pendingArmy.barracks.start!).toBe(120000);
   await closeBuilding();
-  await page.getByRole('button', { name: 'Train troops' }).tap();
+  await openHomeArmyEditor(page, 'tap');
   await expect(giant).toBeDisabled();
   await expect(giant).toContainText('Barracks 3');
   await advanceOffline(pendingArmy.barracks.end!);
@@ -139,7 +140,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   });
   await reload();
   expect(await state()).toEqual(completed);
-  await page.getByRole('button', { name: 'Train troops' }).tap();
+  await openHomeArmyEditor(page, 'tap');
   await expect(giant).toBeEnabled();
   await giant.tap();
   await expect(giant).toBeDisabled();

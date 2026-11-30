@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { expect, test } from '@playwright/test';
 
 for (const viewport of [
@@ -13,7 +14,7 @@ for (const viewport of [
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
-    await page.locator('.train-add').click();
+    await openHomeArmyEditor(page);
     await page.evaluate(() => window.__game.game.loop.sleep());
     for (const profile of [
       {

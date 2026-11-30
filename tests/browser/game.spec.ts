@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { enableHomeCameraButtons } from './home-camera-buttons';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -95,7 +96,7 @@ test('the shop drawer leaves the village live and places by tap or drag', async 
 });
 test('trains troops and brews spells through the army drawer', async ({ page }) => {
   await useDevelopedVillage(page);
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="train:archer"]').click();
   await expect(page.locator('.drawer-foot')).toContainText('Free & instant');
   await page.waitForTimeout(300);
@@ -173,7 +174,7 @@ test('mobile portrait preserves playfield and usable menus', async ({ page }) =>
   await expect(page.locator('.shop-strip')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.keyboard.press('Escape');
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   // Every troop and spell in the catalog, locked ones included, in a strip that scrolls itself.
   const catalog = await page.evaluate(async () => {
     const { TROOP_ORDER, SPELL_ORDER } = await import('/src/ui/army-roster.ts');

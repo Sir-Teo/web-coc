@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -14,7 +15,7 @@ async function openArmy(page: Page) {
     m.state.buildings.push(makeBuilding(m.state.nextId++, 'spellfactory', 30, 30, 1));
     m.clearArmy();
   });
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   await expect(page.locator('.army-tile').first()).toBeVisible();
   await page.locator('.drawer-sheet').evaluate(async (sheet) => {
     await Promise.all(sheet.getAnimations().map((animation) => animation.finished));
@@ -94,7 +95,7 @@ test('closing Army with Escape ends a held training touch before release', async
   await page.waitForTimeout(600);
   expect(await barbarians(page)).toBe(stopped);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.locator('.train-add').tap();
+  await openHomeArmyEditor(page, 'tap');
   expect(await barbarians(page)).toBe(stopped);
   await page.locator(portrait).tap();
   expect(await barbarians(page)).toBe(stopped + 1);

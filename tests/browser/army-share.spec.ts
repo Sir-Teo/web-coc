@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { decodeArmy, encodeArmy, armyLink } from '../../src/game/army-share';
 import { emptyArmy, emptySpells } from '../../src/game/army';
@@ -18,7 +19,7 @@ async function ready(page: Page) {
     m.clearArmy();
     m.train('swordsman', 4);
   });
-  await page.locator('.train-add').click();
+  await openHomeArmyEditor(page);
   await page.locator('[data-action="army-presets"]').click();
   await expect(page.locator('#modal-title')).toHaveText('Quick armies');
 }

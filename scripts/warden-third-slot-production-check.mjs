@@ -1,3 +1,4 @@
+import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Hero Hall 5 and the Grand Warden’s third attack slot.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -124,7 +125,7 @@ try {
     await ready();
     const first = await read();
     expect(first).toMatchObject({townHall:11,hall:4,warden:undefined,slots:2,lineup:['queen','king']});
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     const lockedWarden = page.locator('[data-hero="warden"]');
     await expect(lockedWarden).toContainText(/Locked.*Hero Hall 5/);
@@ -169,7 +170,7 @@ try {
       expect((await read()).townEnd).toBeGreaterThan(Date.now());
       await page.keyboard.press('Escape');
     }
-    await page.locator('.train-add').tap();
+    await openHomeArmyEditor(page, 'tap');
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
     await expect(page.locator('[data-hero="king"]')).toContainText('SLOT 2');
     await tap('hero-lineup:warden');
