@@ -55,7 +55,8 @@ def main():
     grids = sc.ds.vector(sc.ds.ref(0), 3, 16)
     for name, clip in [('frame', 6503), ('well', 20758), ('tab', 21108),
                        ('inactive-tab', 21110), ('attack', 12310), ('back', 4083),
-                       ('hero-face', 21085), ('hero-rim', 21088), ('pet-well', 21089)]:
+                       ('hero-face', 21085), ('hero-rim', 21088), ('pet-well', 21089),
+                       ('picker-face', 5115), ('picker-well', 4080)]:
         f, t = sc.clips[clip]
         children = f.values(t, 5, 'H')
         start = f.scalar(t, 9)
@@ -94,7 +95,9 @@ def main():
                         ('castle', 19520), ('map', 19514), ('save', 19697),
                         ('capacity-troops', 624), ('capacity-spells', 19322),
                         ('capacity-siege', 19521), ('capacity-heroes', 10559),
-                        ('capacity-castle', 14432), ('gear-common', 19571), ('gear-epic', 19572)]:
+                        ('capacity-castle', 14432), ('gear-common', 19571), ('gear-epic', 19572),
+                        ('picker-tail', 5116), ('picker-card', 11365), ('picker-band', 19631),
+                        ('picker-remove', 19649), ('picker-info', 14955), ('picker-trash', 19383)]:
         sprite(name, sc.draw_list(child, 0))
 
 

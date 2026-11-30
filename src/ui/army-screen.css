@@ -451,3 +451,60 @@
     url('/assets/hud-native/army-trim.webp') center / 100% 100% no-repeat,
     linear-gradient(to bottom, #735641e0 0 10%, #aa6e42cf 11%, #895936ea 24%, #875a40e8 25%, #724c38ee 65%, #6c4635f0);
 }
+
+/* edit_army_content_2024 has an 896 × 243 scroll area and train_item_2025 uses 112 × 116 plates. */
+.army-sheet .army-picker-cover {
+  position: absolute; inset: 0; z-index: 5; pointer-events: auto;
+}
+.army-picker {
+  position: absolute; isolation: isolate; display: flex; flex-direction: column;
+  width: 74%; height: min(25.6cqw, 66%); min-height: 116px;
+  padding: .5cqw .8cqw .9cqw; color: #3b3028;
+}
+.army-picker::before, .army-picker::after { content: ''; position: absolute; pointer-events: none; }
+.army-picker::before { inset: 0; z-index: -1; border: solid transparent; border-width: 12px; border-image: var(--army-picker-face); }
+.army-picker::after {
+  width: 16px; height: 20px; left: var(--picker-arrow); top: 100%; margin-top: -7px;
+  background: url('/assets/hud-native/army-picker-tail.webp') center / contain no-repeat;
+  transform: translateX(-50%) rotate(-90deg);
+}
+.army-picker.opens-below::after { top: auto; bottom: 100%; margin: 0 0 -7px; transform: translateX(-50%) rotate(90deg); }
+.picker-head { display: flex; align-items: center; gap: .65cqw; padding: 0 .3cqw; height: max(26px, 3.8cqw); flex: none; }
+.picker-head h3 { margin: 0; min-width: 0; font: 400 clamp(11px,1.8cqw,21px)/1.1 var(--heading); }
+.picker-more { padding: .1em .5em; border-radius: 4px; border: 1px solid #8a8075; background: #d3c8bb; color: #3b3028; font: 700 clamp(10px,1.3cqw,16px) 'Clash Text', sans-serif; }
+.picker-capacity { margin-left: auto; display: flex; align-items: center; gap: .35em; font: 400 clamp(11px,1.65cqw,22px) var(--heading); }
+.picker-capacity img { width: 1.2em; height: 1.2em; object-fit: contain; }
+.picker-trash,.picker-close { flex: none; width: max(27px,3cqw); height: 100%; padding: 0; border: 0; background: transparent center / auto 70% no-repeat; }
+.picker-trash { background-image: url('/assets/hud-native/army-picker-trash.webp'); }
+.picker-close { background-image: url('/assets/hud-native/army-close.webp'); }
+.picker-trash:disabled { opacity: .38; }
+.picker-catalog {
+  display: grid; flex: 1 1 0; min-height: 0; isolation: isolate;
+  grid-auto-flow: column; grid-template-rows: repeat(2, minmax(0,1fr)); grid-auto-columns: max(41px, 8.5cqw);
+  gap: 2px; align-content: start; padding: 1px; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: thin;
+  border: 3px solid transparent; border-image: var(--army-picker-well);
+}
+.picker-card { position: relative; min-width: 0; min-height: 0; isolation: isolate; container-type: size; }
+.picker-add {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 2px;
+  border: 0; background: url('/assets/hud-native/army-picker-card.webp') center / 100% 100% no-repeat;
+  border-radius: 4px; overflow: hidden; color: white; text-shadow: 0 1px 2px #271b17; touch-action: pan-x;
+}
+.picker-add:disabled { opacity: 1; }
+.picker-locked .picker-add { filter: saturate(.12) brightness(.75); }
+.picker-add > img { width: 100%; height: 94%; object-fit: contain; }
+.picker-band { position: absolute; inset: auto 4% 4%; height: 20%; display: flex; align-items: center; justify-content: space-between; padding-inline: 3px;
+  background: url('/assets/hud-native/army-picker-band.webp') center / 100% 100% no-repeat;
+  font: 800 clamp(9px,15cqw,18px)/1 'Clash Text', sans-serif;
+}
+.picker-band small { display: flex; align-items: center; height: 100%; gap: 1px; }
+.picker-band img { height: 95%; width: auto; max-width: 1.3em; object-fit: contain; }
+.picker-level { position: absolute; bottom: 25%; left: 5%; padding: 1px 2px; border-radius: 2px; background: #886127; border: 1px solid #edbf62; font: 800 clamp(8px,13cqw,15px)/1 'Clash Text',sans-serif; }
+.picker-info,.picker-remove { position: absolute; top: 0; width: 32%; height: 31%; min-width: 15px; padding: 0; border: 0; background: transparent center / 82% auto no-repeat; touch-action: pan-x; }
+.picker-info { right: 0; background-image: url('/assets/hud-native/army-picker-info.webp'); }
+.picker-remove { left: 0; background-image: url('/assets/hud-native/army-picker-remove.webp'); }
+@media (orientation: portrait) {
+  .army-sheet .army-picker { width: calc(100% - 8px); height: clamp(150px, 48cqw, 230px); }
+  .picker-catalog { grid-auto-columns: max(52px, 19cqw); }
+}

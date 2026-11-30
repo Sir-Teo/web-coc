@@ -9,4 +9,6 @@
   --army-hero-face: url('/assets/hud-native/army-hero-face.webp') 103 9 14 9 fill;
   --army-hero-rim: url('/assets/hud-native/army-hero-rim.webp') 9 12 10 10 fill;
   --army-pet-well: url('/assets/hud-native/army-pet-well.webp') 12 13 13 12 fill;
+  --army-picker-face: url('/assets/hud-native/army-picker-face.webp') 20 21 24 20 fill;
+  --army-picker-well: url('/assets/hud-native/army-picker-well.webp') 15 15 14 13 fill;
 }

@@ -105,6 +105,29 @@ describe('instant army preparation', () => {
     expect(m.state.army).toEqual(emptyArmy());
     expect(m.state.spells).toEqual(emptySpells());
   });
+  it('clears only the selected roster and its queued entries', () => {
+    const m = new GameModel();
+    m.state.army = { ...emptyArmy(), swordsman: 4, wallwrecker: 1 };
+    m.state.spells = { ...emptySpells(), lightning: 2 };
+    const end = m.clock + 1000;
+    m.state.queue = [{ kind: 'giant', end }, { kind: 'wallwrecker', end }];
+    m.state.spellQueue = [{ kind: 'heal', end }];
+    m.clearArmy('troops');
+    expect(m.armySize).toBe(0);
+    expect(m.siegeCount).toBe(1);
+    expect(m.state.queue).toEqual([{ kind: 'wallwrecker', end }]);
+    m.clearArmy('spells');
+    expect(m.state.spells).toEqual(emptySpells());
+    expect(m.state.spellQueue).toEqual([]);
+    expect(m.siegeCount).toBe(1);
+    m.state.army.archer = 3;
+    m.state.spells.lightning = 1;
+    m.clearArmy('siege');
+    expect(m.state.army).toEqual({ ...emptyArmy(), archer: 3 });
+    expect(m.state.spells.lightning).toBe(1);
+    expect(m.state.queue).toEqual([]);
+  });
+
   it('completes old paid queues once when a village opens', () => {
     const s = initialSave();
     s.army = emptyArmy();

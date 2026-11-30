@@ -6,5 +6,6 @@ export async function openHomeArmyEditor(page, input = 'click') {
   await train[input]();
   if (destination === 'army-overview') {
     await page.getByRole('button', { name: 'Edit Troops', exact: true })[input]();
+    await page.getByRole('button', { name: 'Open full army catalog' })[input]();
   }
 }

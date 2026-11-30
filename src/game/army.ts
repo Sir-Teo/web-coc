@@ -4,6 +4,8 @@ import { EXTRA_TROOP_KINDS } from './extra-troops';
 import type { Army, SpellBook, Save } from './model';
 import type { HeroKind, PetKind, WardenMode } from './native-hero-data';
 
+export type ArmySection = 'troops' | 'spells' | 'siege';
+
 /** A hero a Quick army attacks with: its two items and its pet, as they were saved. */
 export interface PresetHero {
   kind: HeroKind;

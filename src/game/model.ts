@@ -375,6 +375,7 @@ import {
   expandArmyRoster,
   type ArmyPreset,
   type PresetHero,
+  type ArmySection,
 } from './army';
 import { ARMY_RECIPE_TEXTS, armyRecipesFor } from './army-recipes';
 import {
@@ -4577,12 +4578,20 @@ export class GameModel {
     this.state.spells[kind] -= Math.min(this.state.spells[kind], Math.floor(count));
     this.changed();
   }
-  clearArmy() {
+  clearArmy(section?: ArmySection) {
     if (this.battle) return;
-    this.state.army = emptyArmy();
-    this.state.spells = emptySpells();
-    this.state.queue = [];
-    this.state.spellQueue = [];
+    if (!section || section === 'spells') {
+      this.state.spells = emptySpells();
+      this.state.spellQueue = [];
+    }
+    if (!section) {
+      this.state.army = emptyArmy();
+      this.state.queue = [];
+    } else if (section !== 'spells') {
+      const belongs = (kind: TroopKind) => isSiege(kind) === (section === 'siege');
+      for (const kind of TROOP_KEYS) if (belongs(kind)) this.state.army[kind] = 0;
+      this.state.queue = this.state.queue.filter(item => !belongs(item.kind));
+    }
     this.changed();
   }
   /** Shared validation for preparation controls and atomic composition changes. */
