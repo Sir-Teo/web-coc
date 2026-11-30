@@ -154,11 +154,35 @@ The pinned 18.400.21 client contains both a five-tab iPhone training screen and 
 | Playable checkpoint | Implemented web behavior | Remaining original-device check |
 | --- | --- | --- |
 | Enter from Home | The returning player’s Train control and expanded Home roster open My Army. The guided first training step still opens the editor directly. In the editor, Back returns to My Army. Close returns to the launcher. | Record what the original Train control opens on a fresh village and a returning village. Establish the first highlighted tab, view dimensions, and whether the default or wide layout changes at each aspect ratio. |
-| Inspect and change the army | The overview shows the four-column hero lineup, equipped gear and pets, troop quantities at the top left, levels at the bottom left, capacities and facility unlock hints. Tap the troop region to edit, add a Barbarian, return to the overview, then remove it. The editor keeps filtering and bulk controls. | Compare held-input repeat rate, drag cancellation, empty and full card faces, the location of the editing controls and when the separate Save control appears. Check the lock messages at Town Hall 2 and the populated hero, spell, siege and Castle regions at later Town Halls. |
+| Inspect and change the army | The overview shows the four-column hero lineup, equipped gear and pets, troop quantities at the top left, levels at the bottom left, capacities and facility unlock hints. Tap a roster to open its two-row picker. Add or remove a unit while the overview stays visible. Catalog opens search, research and bulk controls. | Compare held-input repeat rate, drag cancellation, empty and full card faces, the location of the editing controls and when the separate Save control appears. Check the lock messages at Town Hall 2 and the populated hero, spell, siege and Castle regions at later Town Halls. |
 | Save and equip | The Save icon opens Saved Recipes and focuses the first available Save button. Choosing a slot writes the current composition. Both books retain the three-tab navigation. Boost Army and Boost Heroes open the corresponding owned potion for review. Spending it updates the timer and effective levels. | Compare slot count, active tab art, recipe cell dimensions, save and equip feedback, confirmation behavior and Back/Close destinations. Record live Clan Castle donations separately. |
 | Attack and return | The standard My Army button reads “Battle.” It uses the current army, disables when the roster is empty and opens Single Player from Home. From campaign preparation the selected opponent is retained. | Record the original Attack destination for each entry, then compare the prepared and deployed counts, including spells and heroes, through scouting, deployment, surrender and return. |
 
-The 844 × 390 editor now gives the catalog 267 px of vertical space, previously 143 px. The 390 × 844 portrait adaptation gives it 502 px, previously 257 px. On all three phone sizes, the touch test starts with 12 Barbarians, adds one, removes one, enters Payback with 12 and deploys one on a legal battlefield tile. The tray drops to 11. Matching the native screen requires a capture of the same army and the same safe area. [Army interaction regression](../tests/browser/army-screen.spec.ts)
+The separate 844 × 390 detailed editor gives the catalog 267 px of vertical space, previously 143 px. The 390 × 844 portrait adaptation gives it 502 px, previously 257 px. On all three phone sizes, the touch test starts with 12 Barbarians, adds one, removes one, enters Payback with 12 and deploys one on a legal battlefield tile. The tray drops to 11. Matching the native screen requires a capture of the same army and the same safe area. [Army interaction regression](../tests/browser/army-screen.spec.ts)
+
+#### Editing troops, spells and siege machines
+
+Tapping a roster opens a picker beside it. The point on its frame follows the selected roster. The other army sections remain visible. Its count uses troop housing, spell housing or siege slots. Tapping a portrait adds one, holding repeats, and the red minus removes one. The trash button clears only the open section. Scrolling horizontally reveals more units. Opening unit information and returning restores the picker, the scroll position and the selected control. The separate Catalog button is a web shortcut to the detailed editor.
+
+![Earlier and updated web troop editing at the same viewport and village](screenshots/army-picker-comparison.webp)
+
+| Viewport in CSS pixels | Complete troop cards before | Complete troop cards now |
+| --- | --- | --- |
+| 903 × 498 landscape | 3 | 16 |
+| 568 × 320 landscape | 2 | 16 |
+| 390 × 844 portrait | 1 | 10 |
+
+Counts include cards completely inside the horizontal scroll region on first open. The 18.400.21 export `edit_army_content_2024` defines an 896 × 243 scroll region, capacity, trash, stone inset and pointing frame. The `train_item_2025` unit plate measures 112 × 116 scene units. These dimensions support two rows. Supercell’s June 2025 notes also describe scrolling troop icons in the Army editor. The comparison shows two web builds. A target-device recording is still needed to measure panel placement, first unit and ordering, labels, opening animation, how long a hold takes to repeat, and the result of tapping outside. Record those interactions separately for troops, spells and siege machines. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Supercell’s June update](https://supercell.com/en/games/clashofclans/blog/release-notes/welcome-to-lets-get-crafty-update/) · [Picker interaction tests](../tests/browser/army-picker.spec.ts)
+
+#### Saved Recipes and Cookbook
+
+| Page and state | What still needs to match | Check in play |
+| --- | --- | --- |
+| Saved Recipes, empty and occupied slots | The pinned recipe item has a 1,238 × 238 scene-unit boundary. It puts the main army strip above separate Hero and Clan Castle strips. Capacity counters sit above them. The right-hand column contains Load, Edit and Share, with Trash above. The web currently uses editable text fields and general-purpose cards. | Record one empty slot, one occupied slot and the bottom of the list at identical progression. Compare the number of complete rows, quantities, control positions and the boundary between scrolling a unit strip and scrolling the list. |
+| Saved Recipes, changing a slot | The client has a reorder handle, editable title and separate control for saving the current army. Measure what happens after Edit, saving to an occupied slot, deletion and cancel. | Start with two named recipes containing different spells and heroes. Reorder them, rename one, cancel an edit, reload the village and verify both compositions, ordering, active army and focus after returning. |
+| Cookbook | Supercell places the unlock at Town Hall 4 and Featured and Creator recipes at Town Hall 10. The web now keeps the tab locked through Town Hall 3 on My Army, Saved Recipes and the detailed editor. At Town Hall 4, it opens by touch or keyboard. The precise locked-tab appearance still needs a device capture. The pinned table includes Featured and Creator compositions. Starter recipe names alone do not establish their armies. | Compare the tab at Town Halls 3 and 4, then the same Featured recipe at Town Hall 10. Check unavailable units, an equipment substitution, cancellation, applying the recipe and the resulting army on My Army. |
+
+[Pinned recipe layout](../reference/hud/screen-layouts.jsonl) · [Recipe data and source limits](ARMY-RECIPES.md) · [Supercell’s Cookbook unlocks](https://supercell.com/en/games/clashofclans/blog/release-notes/welcome-to-lets-get-crafty-update/)
 
 #### Returning player’s My Army at 903 × 498
 
@@ -166,7 +190,7 @@ A published English screenshot shows all three tabs, the boost controls, four ta
 
 ![Published My Army screen beside the updated web overview, with the earlier web layout below](screenshots/army-overview-comparison.webp)
 
-A packaged-build recording follows the returning player from Home into My Army, opens the Archer Queen’s assigned Unicorn, returns to her card, adds a Barbarian, and enters Payback with 13. Deploying one reduces the tray to 12. [Watch the walkthrough](screenshots/classic-army-to-battle.mp4)
+A packaged-build recording follows the returning player from Home into My Army, opens the Archer Queen’s assigned Unicorn, returns to her card, adds a Barbarian in the troop picker, and enters Payback with 13. Deploying one reduces the tray to 12. [Watch the walkthrough](screenshots/classic-army-to-battle.mp4)
 
 | Region | Published width × height, approximately | Earlier web | Updated web |
 | --- | --- | --- | --- |
@@ -346,7 +370,7 @@ Both earlier frames below show the same fresh web village at 844 × 390, after t
 
 | Player state | Native evidence to start with | Work and acceptance |
 | --- | --- | --- |
-| Army overview and editor `army` | `training_screen_2025`, `iphone_training_screen`, `content_army_2025`, `army_training_troop_2025` | Compare the overview, editing, troop/spell capacity, selected tab and primary Attack action for empty and full armies. The source distinguishes default/wide and editing scroll regions. Check which shows at the target aspect ratio, card size and the result of tapping or holding a portrait. |
+| Army overview and editor `army` | `training_screen_2025`, `iphone_training_screen`, `content_army_2025`, `edit_army_content_2024`, `train_item_2025`, `army_training_troop_2025` | Compare the overview, editing, troop/spell capacity, selected tab and primary Attack action for empty and full armies. The source distinguishes default/wide and editing scroll regions. Check which shows at the target aspect ratio, card size and the result of tapping or holding a portrait. |
 | Troop and spell pages `troop-info`, `spell-info` | `troop_info` includes distinct character, spell and Clan Castle spell slots | Check portrait crop, level badge, stats, labels, upgrade eligibility and Back to the same roster card. Run a locked troop, an unlocked troop, a boosted troop and a spell with a duration. |
 | Saved armies `army-presets`, recipes `cookbook`, apply confirmation `recipe-confirm` | `content_army_presets_2025`, `army_preset_item_2025`, recipe records | Cover an empty preset, save, equip, rename and over-capacity or partly locked composition. Check order of units, quantities and that cancellation preserves the current army. Compare the Cookbook tab and the selected recipe with the same Town Hall and recipe availability. |
 | Laboratory `research` | `new_research_screen_2`, `research_content_2` | Compare available cards, completed levels, in-progress research, timers and gem finish. The source names back and close separately. Exercise each and record its destination. |
