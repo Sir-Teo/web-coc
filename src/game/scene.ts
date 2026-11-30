@@ -2,6 +2,8 @@ import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './ti
 import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
+import collectionBubbles from '../../reference/hud/collection-bubbles.json';
+import { collectorBubbleFrame, isCollector } from './collector-production';
 import { nativeDefense } from './native-defenses';
 import { isRecoverableBootImage, markRecoverableBootImage } from './image-decode';
 import { HEADING_FONT } from '../ui/fonts';
@@ -230,6 +232,7 @@ import {
 import Phaser from 'phaser';
 import {
   BUILDINGS,
+  producedResource,
   isTrap,
   SPELLS,
   TROOPS,
@@ -703,7 +706,7 @@ export class VillageScene extends Phaser.Scene {
   private obstacleGhost?: Phaser.GameObjects.Image;
   sprites = new Map<number, Phaser.GameObjects.Image>();
   unitSprites = new Map<number, Phaser.GameObjects.Image>();
-  bubbles = new Map<number, Phaser.GameObjects.Container>();
+  bubbles = new Map<number, Phaser.GameObjects.Image>();
   /** Ground-level markings that buildings must sit on top of. */
   private groundMarks!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -1011,6 +1014,8 @@ export class VillageScene extends Phaser.Scene {
       if (this.model.heroProgress(kind))
         this.load.image(`hero-fallback-${kind}`, heroPortraitImage(kind));
     this.load.image('terrain', classicScenery.image.path);
+    const [frameWidth, frameHeight] = collectionBubbles.frameSize;
+    this.load.spritesheet('collection-bubbles', collectionBubbles.path, { frameWidth, frameHeight });
     // Base sprites only for the kinds the village owns; the Shop's other kinds, and those a
     // battle brings, load when something first draws them (see deferredTexture).
     const ownedKinds = new Set(home.filter((b) => !b.npc).map((b) => b.kind as string));
@@ -3238,6 +3243,20 @@ export class VillageScene extends Phaser.Scene {
       }
       return;
     }
+    if (!this.model.editing) {
+      let hit: [number, Phaser.GameObjects.Image] | undefined;
+      for (const entry of this.bubbles) {
+        const bubble = entry[1];
+        if ((!hit || bubble.depth > hit[1].depth) && bubble.getBounds().contains(world.x, world.y))
+          hit = entry;
+      }
+      if (hit) {
+        const producer = this.model.buildings.find(b => b.id === hit[0]);
+        const resource = producer && !producer.upgradeEnd && producedResource(producer.kind);
+        if (resource) this.model.collect(undefined, resource);
+        return;
+      }
+    }
     const hit = this.pickBuilding(world.x, world.y, grid);
     // The Trader's camp and the Super Troop building stand beside the field, clear of it.
     const object = hit ? undefined : this.villageObjectAt(world.x, world.y);
@@ -4077,76 +4096,26 @@ export class VillageScene extends Phaser.Scene {
     else this.ruinSynced.delete(b.id);
   }
   private syncBubble(b: Building, p: { x: number; y: number }, im: Phaser.GameObjects.Image) {
-    const shouldBubble =
-      !this.model.battle &&
-      b.id !== this.model.moving &&
-      (b.kind === 'goldmine' || b.kind === 'collector' || b.kind === 'darkdrill') &&
-      b.stored >= 100 &&
-      !b.upgradeEnd;
-    if (shouldBubble && !this.bubbles.has(b.id)) {
-      const c = this.add.container(p.x, p.y - im.displayHeight * 0.86 - 13).setDepth(p.y + 300);
-      const bg = this.add.graphics();
-      // Soft ground-facing shadow behind the speech plaque
-      bg.fillStyle(0x162112, 0.34);
-      bg.fillRoundedRect(-17, -13, 34, 28, 9);
-      bg.fillTriangle(-5, 13, 5, 13, 0, 21);
-      // Warm Clash parchment speech plaque with bronze border
-      bg.fillStyle(0xfff9e4, 1);
-      bg.lineStyle(2, 0x6b5230, 1);
-      bg.fillRoundedRect(-18, -16, 36, 29, 9);
-      bg.strokeRoundedRect(-18, -16, 36, 29, 9);
-      bg.fillStyle(0xfff9e4, 1);
-      bg.fillTriangle(-6, 12, 6, 12, 0, 19);
-      bg.lineStyle(2, 0x6b5230, 1);
-      bg.beginPath();
-      bg.moveTo(-6, 13);
-      bg.lineTo(0, 19);
-      bg.lineTo(6, 13);
-      bg.strokePath();
-      // Glossy Clash resource emblem (Gold coin / Elixir droplet / Dark Elixir droplet)
-      if (b.kind === 'goldmine') {
-        bg.fillStyle(0xb56d09, 1);
-        bg.fillCircle(1, -1, 10);
-        bg.fillStyle(0xf5b91d, 1);
-        bg.fillCircle(0, -2, 10);
-        bg.lineStyle(1.5, 0xffe875, 1);
-        bg.strokeCircle(0, -2, 8.5);
-        bg.fillStyle(0xfff8c4, 0.85);
-        bg.fillEllipse(-3, -5.5, 6, 3.5);
-        bg.fillStyle(0xc2770c, 0.85);
-        bg.fillCircle(0, -2, 3);
-      } else if (b.kind === 'darkdrill') {
-        bg.fillStyle(0x190d2b, 1);
-        bg.fillCircle(0, 1, 8.5);
-        bg.fillTriangle(-7.5, -1, 7.5, -1, 0, -12);
-        bg.fillStyle(0x4b3173, 1);
-        bg.fillCircle(0, 1, 7);
-        bg.fillTriangle(-6, -1, 6, -1, 0, -10);
-        bg.fillStyle(0xd9c7f7, 0.85);
-        bg.fillEllipse(-2.5, -2.5, 3.5, 5);
-      } else {
-        bg.fillStyle(0x781794, 1);
-        bg.fillCircle(0, 1, 8.5);
-        bg.fillTriangle(-7.5, -1, 7.5, -1, 0, -12);
-        bg.fillStyle(0xe354f2, 1);
-        bg.fillCircle(0, 1, 7);
-        bg.fillTriangle(-6, -1, 6, -1, 0, -10);
-        bg.fillStyle(0xffe6ff, 0.9);
-        bg.fillEllipse(-2.5, -2.5, 3.5, 5);
-      }
-      c.add([bg]);
-      c.setSize(38, 40).setInteractive();
-      c.on('pointerup', () => {
-        if (this.dragged || this.uiBlocked || this.model.placement) return;
-        // The collect effect plays the resource's own sound.
-        this.model.collect(b.id);
-      });
-      this.bubbles.set(b.id, c);
+    if (!isCollector(b.kind)) {
+      this.removeBubble(b.id);
+      return;
     }
-    if (shouldBubble) {
-      const c = this.bubbles.get(b.id)!;
-      const y =
-        b.kind === 'darkdrill'
+    const frame = !this.model.battle && b.id !== this.model.moving && !b.upgradeEnd
+      ? collectorBubbleFrame(b.kind, b.level, b.stored, b.supercharge)
+      : null;
+    if (frame !== null) {
+      let c = this.bubbles.get(b.id);
+      if (!c) {
+        c = this.add.image(p.x, p.y, 'collection-bubbles', frame)
+          .setScale(TILE_WIDTH / classicScenery.sourceTile[0])
+          .setOrigin(0.5, 41 / collectionBubbles.frameSize[1]);
+        this.bubbles.set(b.id, c);
+      } else if (Number(c.frame.name) !== frame) c.setFrame(frame);
+      // The first Gold Mine's icon pivot is about 45 px above its ground center
+      // in the 1280 × 720 original, where one tile is 62.5 px wide.
+      const y = b.kind === 'goldmine' && b.level === 1
+        ? p.y - welcomeFrame.mineIconPivotAboveGround * TILE_WIDTH / welcomeFrame.tileWidth
+        : b.kind === 'darkdrill'
           ? p.y + darkDrillBounds(b, 0)[1] - 13
           : p.y - im.displayHeight * 0.86 - 13;
       const reduced = this.model.reducedMotion;

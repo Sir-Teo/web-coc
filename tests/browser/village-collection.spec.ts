@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { initialSave, makeBuilding } from '../../src/game/model';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -145,4 +146,59 @@ test('full Gold Storage leaves legacy mine overflow available after an upgrade',
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await read()).toEqual(drained);
+});
+
+test('one field icon harvests ready producers of its resource type and survives reload', async ({ page }) => {
+  await page.setViewportSize({ width: 956, height: 440 });
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
+  const save = initialSave(now);
+  save.tutorial = true;
+  save.obstacles = [];
+  save.settings.reducedMotion = true;
+  save.gold = save.elixir = save.dark = 0;
+  save.buildings = [
+    makeBuilding(1, 'townhall', 16, 22, 8),
+    makeBuilding(2, 'builder', 17, 18),
+    { ...makeBuilding(3, 'goldmine', 20, 20), stored: 150 },
+    { ...makeBuilding(4, 'goldmine', 26, 22), stored: 8 },
+    { ...makeBuilding(5, 'collector', 24, 29), stored: 1000 },
+    { ...makeBuilding(6, 'darkdrill', 13, 24), stored: 8 },
+    { ...makeBuilding(7, 'goldmine', 26, 26), stored: 5 },
+    { ...makeBuilding(8, 'goldmine', 29, 30), stored: 12, upgradeEnd: now + 3600000 },
+  ];
+  save.nextId = 9;
+  await page.addInitScript(state => {
+    if (!localStorage.getItem('crown-clan-save-v1'))
+      localStorage.setItem('crown-clan-save-v1', JSON.stringify(state));
+  }, save);
+  await page.goto('/?lazyart');
+  const loading = page.locator('#loading');
+  await expect(loading).toBeHidden({ timeout: 45000 });
+  const read = () => page.evaluate(() => {
+    const { model, scene } = window.__game;
+    return {
+      balances: [model.state.gold, model.state.elixir, model.state.dark],
+      stored: model.buildings.slice(2).map(b => Math.floor(b.stored)),
+      frames: model.buildings.slice(2).map(b => scene.bubbles.get(b.id)?.frame.name ?? null),
+      selected: model.selected,
+    };
+  });
+  const before = await read();
+  expect(before.balances).toEqual([0, 0, 0]);
+  expect(before.frames.map(v => v === null ? null : Number(v))).toEqual([0, 0, 4, 2, null, null]);
+  const point = await page.evaluate(async () => {
+    const { scene } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    const base = iso(21.5, 21.5), point = scene.screenFor(21.5, 21.5);
+    const icon = scene.bubbles.get(3)!;
+    return { x: point.x, y: point.y + (icon.y - base.y) * scene.viewZoom };
+  });
+  await page.touchscreen.tap(point.x, point.y);
+  const after = { ...before, balances: [163, 0, 0], stored: [0, 0, 1000, 8, 0, 12],
+    frames: [null, null, before.frames[2], before.frames[3], null, null], selected: null };
+  await expect.poll(read).toEqual(after);
+  await page.reload();
+  await expect(loading).toBeHidden({ timeout: 45000 });
+  expect(await read()).toEqual(after);
 });

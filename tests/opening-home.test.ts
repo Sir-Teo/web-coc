@@ -56,6 +56,9 @@ describe('the fresh Home Village', () => {
       board.buildings.map((b) => [b.x, b.y, b.lvl + 1]),
     );
     expect(m.obstacles.map((o) => [o.x, o.y])).toEqual(board.obstacles.map((o) => [o.x, o.y]));
+    const mine = m.buildings.find(b => b.kind === 'goldmine')!;
+    expect(Math.floor(mine.stored)).toBe(579);
+    expect(m.state.gold).toBe(750);
     expect(m.armySize).toBe(0);
     expect(m.townhallLevel).toBe(1);
     expect(m.clanCastle).toBeUndefined();

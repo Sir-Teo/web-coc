@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { collectorProduction, produceCollector } from '../src/game/collector-production';
+import { collectorBubbleFrame, collectorProduction, produceCollector } from '../src/game/collector-production';
 import { GameModel, makeBuilding } from '../src/game/model';
 
 describe('collector production', () => {
+  it('uses each producer’s level for the ready icon and its internal capacity for the full icon', () => {
+    for (const [kind, level, threshold, ready, full] of [
+      ['goldmine', 1, 6, 0, 3], ['goldmine', 16, 1000, 0, 3],
+      ['collector', 2, 15, 1, 4], ['darkdrill', 1, 1, 2, 5], ['darkdrill', 11, 8, 2, 5],
+    ] as const) {
+      expect(collectorBubbleFrame(kind, level, threshold - 0.1)).toBeNull();
+      expect(collectorBubbleFrame(kind, level, threshold)).toBe(ready);
+      const { capacity } = collectorProduction(kind, level);
+      expect(collectorBubbleFrame(kind, level, capacity - 0.1)).toBe(ready);
+      expect(collectorBubbleFrame(kind, level, capacity)).toBe(full);
+      expect(collectorBubbleFrame(kind, level, capacity + 100)).toBe(full);
+    }
+  });
+
   it('never loses income across an upgrade', () => {
     for (const kind of ['goldmine', 'collector', 'darkdrill'] as const) {
       const max = kind === 'darkdrill' ? 11 : 17;

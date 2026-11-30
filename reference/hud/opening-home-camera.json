@@ -6,6 +6,7 @@
   "gameViewport": [1280, 720],
   "visibleCropXYWH": [79, 91, 1280, 719],
   "tileWidth": 62.5,
+  "mineIconPivotAboveGround": 45,
   "groundCenters": {
     "townhall": [673, 411],
     "goldmine": [766, 270],

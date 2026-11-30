@@ -9,6 +9,21 @@ test('the first village, adviser and touch-to-continue match the published welco
   const next = page.getByRole('button', { name: /Continue: Welcome Chief!/ });
   await expect(next).toBeVisible();
 
+  const mineIcon = await page.evaluate(() => {
+    const { scene, model } = window.__game;
+    const mine = model.buildings.find(b => b.kind === 'goldmine')!;
+    const icon = scene.bubbles.get(mine.id)!;
+    const sprite = scene.sprites.get(mine.id)!;
+    return { frame: Number(icon.frame.name), width: icon.displayWidth * scene.viewZoom,
+      aboveGround: (sprite.y - icon.y) * scene.viewZoom, wholeGold: Math.floor(mine.stored) };
+  });
+  expect(mineIcon.frame).toBe(0);
+  expect(mineIcon.width).toBeCloseTo(frame.tileWidth, 1);
+  expect(mineIcon.aboveGround).toBeGreaterThanOrEqual(frame.mineIconPivotAboveGround - 1);
+  expect(mineIcon.aboveGround).toBeLessThan(frame.mineIconPivotAboveGround + 6);
+  // The normal game clock can add one unit on slow runners.
+  expect(mineIcon.wholeGold).toBeGreaterThanOrEqual(579);
+
   const centers = await page.evaluate(() => {
     const { scene, model } = window.__game;
     const footprint = (kind: 'townhall' | 'goldmine' | 'builder', size: number) => {

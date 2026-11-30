@@ -32,6 +32,10 @@ The three introductory lines accept taps across the village. The counters show t
 
 The next opening comparison should use 18.400.21 with the original starting save. Capture the frame before the first tap, the pressed state, the Goblin’s entrance and the last frame before Shop. Measure the adviser silhouette, resource text and first Gold Mine collection bubble. Compare the grass beneath the Hall, shadows under the buildings, nearby shrubs and idle villagers against the same tiles. The historical frame’s five-tile Army Camp places the fire about one half-tile farther down than the four-tile camp in the target version. Check the target build’s camp directly before moving it.
 
+The untouched Gold Mine now begins with a ready icon. The pinned layout sets its timer to 7,570 seconds. A level-one mine produces 200 gold per hour and fills its 1,000 capacity in 18,000 seconds. Reading the value as time remaining yields 579 whole gold available in the mine at launch. The wallet still shows 750. A historical implementation documents the timer semantics, and the published greeting independently shows a ready icon. A recording of collecting the starting mine in the target build is still needed to verify its exact initial payout. [Starting layout](../reference/hud/starting-home.json) · [Producer timer calculation](https://github.com/Mimi8298/Supercell.Magic/blob/277245bc0c78bc01686685c00a681d1b66472229/Supercell.Magic.Logic/GameObject/Component/LogicResourceProductionComponent.cs#L60-L77) · [Mine collection comparison](#collecting-from-mines-pumps-and-drills)
+
+![The Gold Mine in the published greeting, before the fix and on a new web save](screenshots/opening-mine-collection.webp)
+
 ### First Cannon purchase
 
 The published tutorial frame shows the Shop covering the game. The hammer tab sits over an illustrated Buildings & Traps ribbon. Four categories sit across the ribbon edge. The unlocked Cannon is centered between the Dark Elixir Drill, Dark Elixir Storage, Archer Tower and Wall. The earlier web Shop displayed one Cannon card at the left of a short drawer. The updated Shop keeps all five in that order with Defenses selected and shows the player’s balances beneath the cards. [Published capture](https://nie.res.netease.com/r/pic/20230412/20d71adb-196d-4e3f-b2f3-dfd3a4043b65.png) · [Crop and measurements](../reference/hud/opening-shop.json)
@@ -206,6 +210,22 @@ The published Home screenshots show two long meters for Gold and Elixir, a short
 **Layout and live balances.** The source has two top-right layouts. When Dark Elixir appears, the gem row moves down 58 source units. Its plus moves two units right. The web also supports an older save holding Dark Elixir below the ordinary Town Hall threshold. Tests compare icon and plus bounds with both original frames, check the printed light pixels of the balance text, and exercise empty, half-full and full storage. Counts refresh with spaces between thousands. [Phone measurements](../reference/hud/classic-home-frame.json) · [Classic scene placements](../reference/hud/screen-layouts.jsonl) · [Browser checks](../tests/browser/native-hud.spec.ts)
 
 **Collection and input.** Each storage meter uses the original 200 fill states. The 25-frame resource credit animates the currency icon while the amount and its touch area stay in place. Reduced motion keeps it still. The native artwork has a capacity label that is absent in both idle reference frames. The web keeps capacity available in the storage shortcut’s description. Tapping a storage row still opens Treasure; the green gem plus opens the local gem-earning Achievements. The mobile screenshots also have a brighter highlight on the full Gold meter. Compare that highlight at the same rendering scale and over the same ground. A matched recording is needed for native tap destinations, the capacity label’s reveal, the timing of the flight into the counter, and the sound at credit. [Original artwork importer](../scripts/import-native-village-ui.py) · [Motion and collection](../tests/browser/visual-feedback.spec.ts) · [Treasure route](../tests/browser/treasure.spec.ts)
+
+### Collecting from mines, pumps and drills
+
+The pinned resource table names a separate field icon for gold, elixir and dark elixir. All three have ready and full artwork. The building table supplies an icon threshold for each level. The old web village showed a hand-drawn marker at 100 stored units for every producer. The current icons use the matching level and the producer’s internal capacity. A full village storage can still leave a ready producer on the field. When every producer is empty, the ordinary Home HUD leaves the space beside Shop clear. The earlier collection tutorial can still highlight its action. [Target exports and per-level values](../reference/hud/collection-bubbles.json) · [Importer](../scripts/import-native-collection-bubbles.py)
+
+| Level-one producer | First ready icon | Full icon |
+| --- | ---: | ---: |
+| Gold Mine | 6 gold | 1,000 gold |
+| Elixir Collector | 6 elixir | 1,000 elixir |
+| Dark Elixir Drill | 1 dark elixir | 160 dark elixir |
+
+At 200 gold per hour a level-one mine reaches its ready threshold in 108 seconds from empty. The earlier universal threshold took 30 minutes. The first Gold Mine’s icon is now anchored to the measured opening view. The historical capture has a tile width of 62.5 px and puts the icon pivot approximately 45 px above the mine’s ground center. The after-image below uses a returning save with a stocked level-one mine. The original greeting dims the field. [Published original, figure 23](https://oulurepo.oulu.fi/bitstream/handle/10024/12454/nbnfioulu-201802131231.pdf?isAllowed=y&sequence=1)
+
+![Gold Mine icon in the original, previous and updated games at the same tile scale, with six source icons and a two-mine collection example](screenshots/home-resource-collection.webp)
+
+Tapping a field icon collects transferable units from producers of the same resource, including a mine below its own icon threshold. The packaged-build checks start with 150 and 8 gold, 1,000 elixir and 8 dark elixir. One gold tap credits 158 gold. A separate elixir tap credits 1,000 elixir. Both balances survive reload. A further regression covers a third mine with 5 gold, an upgrading mine, other currencies, and selection after the tap. The selected building’s explicit Collect command still targets that building. Compare that command on the native client, along with overlap between two icons, anchors at later building levels, bobbing, sound, and flight timing. [Collection behavior history](https://clashofclans.fandom.com/wiki/Gold_Mine/Home_Village) · [Touch regressions](../tests/browser/village-collection.spec.ts)
 
 ### Selected Cannon on a returning village
 

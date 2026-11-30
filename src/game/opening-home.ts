@@ -1,6 +1,7 @@
 import board from '../../reference/hud/starting-home.json' with { type: 'json' };
 import obstacleCatalog from '../../reference/obstacles/catalog.json' with { type: 'json' };
 import { emptyArmy } from './army';
+import { collectorProduction, isCollector, produceCollector } from './collector-production';
 import type { BuildingKind } from './data';
 import { initialSave, makeBuilding, type Save } from './model';
 import { NATIVE_SCENERY } from './native-campaign';
@@ -20,6 +21,12 @@ export function openingHome(now = Date.now()): Save {
   state.buildings = board.buildings.map((row, i) => {
     const b = makeBuilding(i + 1, buildings[row.data], row.x, row.y, row.lvl + 1);
     if (row.locked) b.locked = true;
+    if (row.res_time !== undefined && isCollector(b.kind)) {
+      // The starting board stores seconds remaining until the producer is full.
+      const { capacity, perHour } = collectorProduction(b.kind, b.level);
+      const elapsed = capacity * 3600 / perHour - row.res_time;
+      b.stored = produceCollector(b.kind, b.level, 0, elapsed);
+    }
     return b;
   });
   state.obstacles = board.obstacles.map((row, i) => {

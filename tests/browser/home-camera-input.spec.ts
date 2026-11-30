@@ -24,6 +24,7 @@ test('a returning village receives the Cannon tap and remembers optional camera 
   await expect(loading).toBeHidden({ timeout: 45000 });
   const controls = page.getByRole('group', { name: 'Village camera' });
   await expect(controls).toHaveCount(0);
+  await expect(page.locator('.collect-btn')).toBeHidden();
   // Fixed CSS point on the roof of the saved Cannon, on the previous Center button.
   const field = { x: 248, y: 426 };
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, field)).toBe('CANVAS');

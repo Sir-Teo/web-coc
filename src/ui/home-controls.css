@@ -1,3 +1,9 @@
+/* Empty producers leave the field beside Shop free. The older collection tutorial
+   can still point to its action before a producer has accrued a whole unit. */
+#hud .collect-btn:not(.has-loot):not(.coach-target) {
+  display: none;
+}
+
 .home-tools .native-edit-btn {
   padding: 0;
   border: 0;

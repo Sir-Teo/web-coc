@@ -1,3 +1,4 @@
+import bubbles from '../../reference/hud/collection-bubbles.json' with { type: 'json' };
 import nativeProgressionSource from '../../reference/full-client/progression.json' with { type: 'json' };
 import { produceDarkElixir, darkDrillProduction } from './dark-drill-production';
 import { superchargeBonus } from './native-supercharge';
@@ -9,6 +10,14 @@ const nativeProgression = nativeProgressionSource as unknown as {
 export type CollectorKind = 'goldmine' | 'collector' | 'darkdrill';
 export const isCollector = (kind: string): kind is CollectorKind =>
   kind === 'goldmine' || kind === 'collector' || kind === 'darkdrill';
+
+/** Ready icons occupy the first atlas row. A full producer uses the second row. */
+export function collectorBubbleFrame(kind: CollectorKind, level: number, stored: number, supercharge = 0) {
+  const icon = bubbles.kinds[kind];
+  const limit = icon.limits[Math.max(0, Math.min(level, icon.limits.length) - 1)];
+  if (stored < limit) return null;
+  return icon.column + (stored >= collectorProduction(kind, level, supercharge).capacity ? 3 : 0);
+}
 
 /**
  * Hourly production and capacity of a resource building, supercharges included. Every level

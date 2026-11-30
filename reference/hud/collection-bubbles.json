@@ -1,0 +1,81 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
+    "logic/globals.csv": "16210fc28bfb86d00ea04d581a99fe98e128172017b2d4f637b8848c0cf20087",
+    "logic/resources.csv": "15f321776bb2ae323bef624a7d7f0235d3f5f40420a6a78e1586b33e972a19d0",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "collectAll": true,
+  "kinds": {
+    "goldmine": {
+      "icon": "building_resources_gold",
+      "column": 0,
+      "limits": [
+        6,
+        15,
+        25,
+        40,
+        60,
+        100,
+        160,
+        220,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1000
+      ]
+    },
+    "collector": {
+      "icon": "building_resources_elixir",
+      "column": 1,
+      "limits": [
+        6,
+        15,
+        25,
+        40,
+        60,
+        100,
+        160,
+        220,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1000
+      ]
+    },
+    "darkdrill": {
+      "icon": "building_resources_dark_elixir",
+      "column": 2,
+      "limits": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "path": "/assets/environment/collection-bubbles.webp",
+  "frameSize": [
+    56,
+    66
+  ],
+  "sha256": "1c4d779cce55ddc0de89f9d16ff82c1fe5ac96715a142fe18cd34dd18f428aca"
+}
