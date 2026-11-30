@@ -553,7 +553,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   cannon: {
     name: 'Cannon',
-    description: 'A dependable defense with a powerful punch. Ground troops only.',
+    description: 'Cannons are great for point defense. Upgrade Cannons to increase their firepower, but beware that your defenses cannot shoot while being upgraded!',
     size: 3,
     width: 94,
     hp: DEFENSE_PROGRESSION.cannon[0].hp,

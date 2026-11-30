@@ -1,0 +1,115 @@
+/* The two-command 960 × 540 reference anchors the controls to the screen
+   while the building name and range ring travel with the village. */
+#context .cannon-context {
+  --command-u: min(.185185dvh, .17vw);
+  position: absolute;
+  inset: auto auto max(env(safe-area-inset-bottom, 0px), calc(18 * var(--command-u))) 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: calc(6 * var(--command-u));
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100vw - 20px);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.cannon-context .cannon-title {
+  white-space: nowrap;
+  color: #fff4a0;
+  font: 400 max(12px, calc(26.3 * var(--command-u)))/1.14 var(--heading);
+  text-shadow: var(--coc-outline);
+}
+.cannon-title h2 { display: inline; margin: 0; font: inherit; color: inherit; }
+.cannon-commands { display: flex; align-items: end; justify-content: center; gap: calc(7 * var(--command-u)); }
+.cannon-commands button { pointer-events: auto; }
+.cannon-commands:has(> :nth-child(4)) {
+  max-width: min(76vw, calc(100vw - 100px));
+  overflow-x: auto;
+  justify-content: safe center;
+  pointer-events: auto;
+}
+.cannon-commands > * { flex-shrink: 0; }
+.cannon-commands .cannon-command {
+  position: relative;
+  box-sizing: border-box;
+  width: max(44px, calc(98.3 * var(--command-u)));
+  height: max(44px, calc(97.6 * var(--command-u)));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent center / 100% 100% no-repeat;
+  color: white;
+  font: 400 max(10px, calc(17.1 * var(--command-u)))/1 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+.cannon-commands .cannon-command-info { background-image: url('/assets/hud-native/building-info.webp'); }
+.cannon-commands .cannon-command-upgrade { background-image: url('/assets/hud-native/building-upgrade.webp'); }
+.cannon-commands .cannon-command-gear-up { background-image: url('/assets/hud-native/building-gearup.webp'); }
+.cannon-command > span { position: absolute; inset: 68% 0 auto; text-align: center; }
+.cannon-command:active { filter: brightness(.85); }
+.cannon-price {
+  position: absolute;
+  inset: 9% 4% auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2%;
+  font: 400 max(8px, calc(12.5 * var(--command-u)))/1 var(--heading);
+  white-space: nowrap;
+}
+.cannon-price img { width: 16%; height: auto; }
+.cannon-price.short { color: #ff7873; }
+.cannon-utilities {
+  position: absolute;
+  left: calc(100% + 3px);
+  bottom: 0;
+  z-index: 1;
+  pointer-events: auto;
+}
+.cannon-utilities summary {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  font: bold 11px/1 sans-serif;
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  cursor: pointer;
+  list-style: none;
+}
+.cannon-utilities summary::-webkit-details-marker { display: none; }
+.cannon-utilities > div {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  display: grid;
+  gap: 5px;
+  padding: 8px;
+  width: max-content;
+  border-radius: 8px;
+  background: #393129f2;
+  color: white;
+}
+.cannon-utilities .context-art { display: block; width: 48px; height: 48px; margin: 0; justify-self: center; }
+.cannon-utilities .game-btn { min-height: 44px; }
+.cannon-upgrade-description, .cannon-builder-note {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 55%;
+  text-align: center;
+  font: 700 max(12px, calc(17 * var(--unit)))/1.2 'Clash Text', sans-serif;
+}
+.cannon-builder-note { top: 70%; color: #7b231c; }
+.cannon-upgrade-window .opening-cost-button:disabled { filter: grayscale(.85); }

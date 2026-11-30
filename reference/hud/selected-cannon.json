@@ -1,0 +1,36 @@
+{
+  "article": "https://a-afandi.blogspot.com/2017/07/cara-upgrade-gear-up-cannon-to-double-clash-of-clans-town-hall.html",
+  "source": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzdXbrwK75ytmyw09q6AkUJ8i-c5Qo_15NvlLduSZGLiE2ZSEt5Uv4FmljPHkYeu2KKGw6UyWh_0rzf-MIWstqGZYtqAxWB5Q8EmUWrR8cRx0FYmcKDpRRUbzarQwOjPRv9FcExxyGPSU/s1600/Screenshot_2017-07-19-20-06-29.png",
+  "sha256": "8ab6e8ff6ee8c0ffb7c8631327c450100fa9dc68b3534b550c06e5bbc87f4bf9",
+  "viewport": [
+    960,
+    540
+  ],
+  "state": "English Home Village, July 2017, level 7 Cannon selected, Info and Upgrade visible.",
+  "centers": {
+    "info": [
+      428.15,
+      473.2
+    ],
+    "upgrade": [
+      533.54,
+      473.22
+    ]
+  },
+  "faceSize": [
+    98.3,
+    97.6
+  ],
+  "method": "Fit the native blue Info emblem and hammer to the full-resolution capture. Infer plate size from the outer edges and use a two-pixel tolerance. The game build and device are unspecified.",
+  "client": "18.400.21",
+  "exports": [
+    "building_menu",
+    "iphone_buildingbutton_info",
+    "iphone_buildingbutton_upgrade",
+    "iphone_buildingbutton_gearup",
+    "upgrade_window"
+  ],
+  "descriptionTid": "TID_BASIC_TURRET_INFO",
+  "infoExample": "https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses",
+  "webFixture": "Both web comparison builds use the same level 7 Cannon on a Town Hall 8 village. A different Cannon already has Gear Up, giving the selected Cannon the same two primary commands as the reference."
+}

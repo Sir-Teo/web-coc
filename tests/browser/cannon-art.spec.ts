@@ -96,6 +96,7 @@ for (const [width, height] of [
       return id;
     });
     await expect(page.locator('.context-art')).toHaveAttribute('src', /cannon-native\/icon-2.png$/);
+    await expect.poll(() => page.evaluate(id => window.__game.scene.sprites.get(id)?.texture.key, id)).toBe('cannon-level-2');
     const before = await page.evaluate((id) => {
       const im = window.__game.scene.sprites.get(id);
       return [im.x, im.y, im.displayWidth, im.displayHeight];
@@ -116,6 +117,7 @@ for (const [width, height] of [
         return [im.x, im.y, im.displayWidth, im.displayHeight];
       }, id),
     ).toEqual(before);
+    await expect.poll(() => page.evaluate(id => window.__game.scene.sprites.get(id)?.texture.key, id)).toBe('cannon-level-3');
     // The Info sheet remains open and updates when the upgrade completes.
     await expect(page.locator('.info-hero img')).toHaveAttribute('src', /icon-3.png$/);
     const markers = await page.locator('.info-levels').evaluate((el) => {
@@ -154,6 +156,7 @@ test('moving a high-level Cannon preserves its artwork in the placement preview'
     m.changed();
     return b.id;
   });
+  await page.getByLabel('More Cannon actions').click();
   await page
     .locator('.building-context')
     .getByRole('button', { name: 'Move', exact: true })

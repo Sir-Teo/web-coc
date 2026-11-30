@@ -247,6 +247,7 @@ import {
   MAP_CURSOR_KEY,
   BUILDING_LIST_KEY,
   type BuildingKind,
+  type Resource,
   type TroopKind,
   type SpellKind,
   type ResearchKind,
@@ -321,6 +322,7 @@ import {
 type Panel =
   | 'chief-name'
   | 'opening-hall-upgrade'
+  | 'cannon-upgrade'
   | 'magic-items'
   | 'trader'
   | 'trader-equipment'
@@ -939,7 +941,7 @@ export class HUD {
   private armyPage: 'overview' | 'edit' = 'edit';
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number } | null = null;
-  private upgradeInfoReturn?: { building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1539,9 +1541,10 @@ export class HUD {
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
-    this.upgradeInfoReturn =
-      panel === 'shortfall' && this.panel === 'info' && this.model.selected !== null
+    this.upgradeOfferReturn =
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade') && this.model.selected !== null
         ? {
+            panel: this.panel,
             building: this.model.selected,
             scroll: this.modalEl.querySelector('.info-body')?.scrollTop ?? 0,
             focus: focusMark(this.actionSource ?? document.activeElement),
@@ -1552,7 +1555,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'opening-hall-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1588,8 +1591,8 @@ export class HUD {
     this.heroCancelConfirm = null;
     this.rememberCampaign();
     if (this.panel === 'shortfall') {
-      const previous = this.upgradeInfoReturn;
-      this.upgradeInfoReturn = undefined;
+      const previous = this.upgradeOfferReturn;
+      this.upgradeOfferReturn = undefined;
       this.model.dismissShortfall();
       if (
         previous &&
@@ -1597,10 +1600,13 @@ export class HUD {
         this.model.state.buildings.some((building) => building.id === previous.building)
       ) {
         this.model.selected = previous.building;
-        this.show('info');
-        this.modalEl.querySelector('.info-body')?.scrollTo(0, previous.scroll);
-        restoreFocusMark(previous.focus);
-        return;
+        const building = this.model.state.buildings.find(b => b.id === previous.building)!;
+        if (previous.panel === 'info' || !building.upgradeEnd) {
+          this.show(previous.panel);
+          this.modalEl.querySelector('.info-body')?.scrollTo(0, previous.scroll);
+          restoreFocusMark(previous.focus);
+          return;
+        }
       }
     }
     if (this.panel === 'treasure') this.treasureConfirm = null;
@@ -3026,9 +3032,24 @@ export class HUD {
           this.show('opening-hall-upgrade');
           break;
         }
+        if (!this.panel && m.selected === Number(arg) && m.state.buildings.some(b => b.id === m.selected && b.kind === 'cannon' && !b.upgradeEnd)) {
+          this.show('cannon-upgrade');
+          break;
+        }
         m.upgrade(Number(arg));
         this.audio.play('build');
         break;
+      case 'cannon-upgrade-commit': {
+        const [id, level] = arg.split(',').map(Number);
+        const cannon = m.state.buildings.find(b => b.id === id && b.kind === 'cannon');
+        if (this.panel !== 'cannon-upgrade' || m.selected !== id || !cannon || cannon.level !== level || cannon.upgradeEnd) break;
+        m.upgrade(id);
+        if (cannon.upgradeEnd) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'finish':
         m.finish(Number(arg));
         break;
@@ -4340,7 +4361,7 @@ export class HUD {
         (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
       ).length;
       if (quote && b.level >= quote.level && geared < quote.limit)
-        html += button(
+        html += b.kind === 'cannon' ? this.cannonCostCommand(b.id, 'gear-up', 'Gear Up', quote.resource, quote.cost) : button(
           `gear-up:${b.id}`,
           `<span>${icon('Gauge', 19)} Gear Up</span><small>${resource(quote.resource)} ${n(quote.cost)}</small>`,
           'game-btn blue',
@@ -4470,6 +4491,7 @@ export class HUD {
     const production = producedResource(b.kind);
     const capped = b.level >= d.maxLevel;
     const gated = !capped && b.level >= m.maxLevel(b.kind);
+    if (b.kind === 'cannon' && !b.upgradeEnd && !b.constructing) return this.cannonContext(b, capped, gated);
     return `<div class="building-context" data-anchor="${b.id}"><img class="context-art" src="${hudAsset(b.kind, b.level, b.skeletonMode, b.xbowMode, b.infernoMode, b.spellMode ?? b.spellTowerWeapon, b.gearMode)}" alt=""><div class="context-info"><small>${d.category.toUpperCase()}</small><h2>${d.name}</h2><span>Level ${b.level} <i>·</i> ${d.trap ? `${icon('ShieldCheck', 13)} ${b.upgradeEnd ? 'Inactive' : 'Armed'}` : `${icon('Heart', 13)} ${n(b.maxHp)} HP`}</span></div><div class="context-actions">${button('info', `${icon('Info', 21)}<span>Info</span>`, 'game-btn stone')}${button(`move:${b.id}`, `${icon('Move', 21)}<span>Move</span>`, 'game-btn stone')}${rotate}${
       b.upgradeEnd
         ? button(
@@ -4484,6 +4506,24 @@ export class HUD {
     }${this.itemButtons(b, capped || gated)}${b.kind === 'blacksmith' ? button('blacksmith', `${icon('Anvil', 20)} Equipment`, 'game-btn blue') : ''}${b.kind === 'clancastle' && !b.constructing && !b.npc ? button('treasury', `${icon('Landmark', 20)} Treasury${TREASURY_RESOURCES.some((k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k]) ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'herohall' ? button('heroes', `${icon('ShieldCheck', 20)} Heroes`, 'game-btn blue', 'id="hero-hall-heroes"') : ''}${b.kind === 'herohall' && m.journeyOpen ? button('journey', `${icon('Map', 20)} Journey${m.journeyClaimable.length ? '<span class="notification">!</span>' : ''}`, 'game-btn orange') : ''}${b.kind === 'pethouse' ? button('pets', `${icon('PawPrint', 20)} Pets`, 'game-btn blue') : ''}${b.kind === 'helperhut' ? button('helpers', `${icon('Users', 20)} Helpers${m.helpersIdle ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'townhall' ? button('progression', `${icon('Layers', 20)} Progression`, 'game-btn blue') : ''}${this.mergeButtons(b)}${this.guardianButtons(b)}${this.craftingButton(b)}${b.kind === 'townhall' && !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) ? button(`th-weapon:${b.id}`, `<span>${icon('Zap', 19)} Weapon ${(b.weaponLevel ?? 1) + 1}</span><small>${resource(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.resource)} ${n(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.cost)}</small>`, 'game-btn green') : ''}${b.kind === 'laboratory' ? button('research', `${icon('FlaskConical', 20)} Research`, 'game-btn blue') : ''}${b.kind === 'barracks' || b.kind === 'camp' || b.kind === 'spellfactory' ? button('army', `${icon('Swords', 20)} Train`, 'game-btn blue') : ''}${production ? button(`collect-building:${b.id}`, `${resource(production)} Collect`, 'game-btn gold') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close building">${icon('X', 18)}</button></div>`;
   }
 
+  private cannonCostCommand(id: number, action: 'upgrade' | 'gear-up', label: string, currency: Resource, cost: number) {
+    const short = this.model.state[currency] < cost;
+    return button(`${action}:${id}`,
+      `<small class="cannon-price${short ? ' short' : ''}">${homeAmount(cost)}<img src="/assets/hud-native/shop-${currency}.webp" alt=""></small><span>${label}</span>`,
+      `cannon-command cannon-command-${action}`, `aria-label="${label} Cannon, ${n(cost)} ${currency}"`);
+  }
+  private cannonContext(b: Building, capped: boolean, gated: boolean) {
+    const gate = requiredTownHall(b.kind, b.level + 1);
+    const upgrade = capped || gated ? '' : this.cannonCostCommand(b.id, 'upgrade', 'Upgrade', 'gold', this.model.upgradeCost(b));
+    return `<section class="building-context cannon-context" aria-label="Selected Cannon">
+      <div class="cannon-title"><h2>Cannon</h2> <span>(Level ${b.level})</span></div>
+      <div class="cannon-commands">${button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${upgrade}${this.itemButtons(b, capped || gated)}${this.mergeButtons(b)}</div>
+      <details class="cannon-utilities"><summary aria-label="More Cannon actions">•••</summary><div>
+        <img class="context-art" src="${hudAsset(b.kind, b.level)}" alt="">
+        ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
+        ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
+      </div></details></section>`;
+  }
   /**
    * A building's magic items: a Book for its running upgrade, the Hammer of Building for its next
    * level, and on the Town Hall the inventory itself.
@@ -6027,6 +6067,28 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'cannon-upgrade') {
+      const m = this.model;
+      const b = m.state.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
+      if (!b) return '';
+      const next = b.level + 1;
+      const stats = [
+        ['Hitpoints', buildingHp(b.kind, b.level), buildingHp(b.kind, next)],
+        ['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)],
+      ] as const;
+      const rows = stats.map(([label, before, after]) => `<div><span>${label}</span><div class="hall-stat"><i style="width:${100 * before / after}%"></i><b>${damageNumber(before)} + ${damageNumber(after - before)}</b></div></div>`).join('');
+      const cost = m.upgradeCost(b);
+      const busy = m.busy >= m.builders;
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
+        <h2 id="cannon-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(next)))}</h2>
+        <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
+        <div class="hall-preview"><strong>Cannon</strong><img src="${hudAsset(b.kind, next)}" alt=""></div>
+        <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(b))}</b></p>
+        <p class="cannon-upgrade-description">${html(BUILDINGS.cannon.description)}</p>
+        ${busy ? '<p class="cannon-builder-note" role="status">All builders are busy.</p>' : ''}
+        <button class="opening-cost-button" data-action="cannon-upgrade-commit:${b.id},${b.level}" aria-label="Upgrade Cannon for ${n(cost)} gold"${busy ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-gold.webp" alt=""></button>
+      </section></div>`;
+    }
     if (this.panel === 'chief-name') {
       const hint = openingForms.hint.split('. ')[0] + '.';
       return `<div class="modal-backdrop opening-form-backdrop"><form id="chief-form" role="dialog" aria-modal="true" aria-labelledby="chief-title">

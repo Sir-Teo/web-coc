@@ -72,7 +72,7 @@ test('the builder counter opens the builder menu, whose suggestions show each bu
   await expect(menu.locator('.working')).toContainText('Gold Storage');
   // Measured in one pass: the window redraws each second for its countdowns.
   const heights = await menu
-    .locator('.builder-option')
+    .locator('.builder-option:visible')
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
   expect(heights.length).toBeGreaterThan(0);
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
@@ -218,6 +218,7 @@ test('a shrinking Builder suggestion continues at the next eligible building', a
   await row.tap();
   expect(await selected()).toBe(ids[0]);
   await page.locator(`[data-action="upgrade:${ids[0]}"]`).tap();
+  await page.locator(`[data-action^="cannon-upgrade-commit:${ids[0]},"]`).tap();
   await counter.tap();
   await expect(row).toContainText('×2');
   await expect(page.locator('.builder-menu .working')).toContainText('Cannon');
@@ -274,6 +275,7 @@ test('a normal offline upgrade frees the sole builder for the next affordable su
   await counter.tap();
   await page.locator('[data-action="builder-option:cannon,1"]').tap();
   await upgrade(fixture.cannon).tap();
+  await page.locator(`[data-action^="cannon-upgrade-commit:${fixture.cannon},"]`).tap();
   const active = await read();
   expect(active).toMatchObject({
     builders: 1,

@@ -10,6 +10,8 @@ The implemented reference is **Clash of Clans 18.400.21, English, Classic Home V
 
 **The first greeting now has a measured camera and touch target.** A published Android 8.551.4 frame shows the untouched Town Hall 1 village. At 1280 × 720 the Hall, Gold Mine and Builder’s Hut are now within 1.3 pixels of their estimated ground centers. Previously the largest offset was 55 pixels. The adviser’s balloon moved up 163 pixels. Tapping clear ground or a resource counter advances one line, and the opening wallet stays visible. The historical Army Camp was five tiles wide. The playable village retains the four-tile camp from 18.400.21. The first-minute comparison still needs the target build’s building bases, mine collection bubble, moving villagers and transition into placement. [Original figure 23](https://oulurepo.oulu.fi/bitstream/handle/10024/12454/nbnfioulu-201802131231.pdf?isAllowed=y&sequence=1) · [Opening comparison](CORE-SCREEN-CHECKLIST.md#first-view-of-the-village)
 
+**A returning player can now inspect a Cannon upgrade before paying.** Selecting an idle Cannon opens the bottom action row. At 960 × 540 both command centers are within one pixel of the historical reference. The previous web controls sat about 221 pixels higher. The player can inspect the stats and duration, close the review or commit the cost. Declining a missing-gold offer returns to the same review with the Cannon selected. The separate Info screen still needs a visual comparison with the target build. [Selection measurements and remaining work](CORE-SCREEN-CHECKLIST.md#selected-cannon-on-a-returning-village)
+
 ## Priorities for the next playable comparison
 
 | Order | What still feels different | Work and acceptance |

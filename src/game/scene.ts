@@ -4465,7 +4465,7 @@ export class VillageScene extends Phaser.Scene {
         .setOrigin(npcVisual.originX, npcVisual.originY)
         .setFlipX(false)
         .setDisplaySize(npcVisual.width, (npcVisual.width * im.height) / im.width);
-    const texture = buildingTexture(
+    let texture = buildingTexture(
       kind,
       level,
       direction,
@@ -4492,6 +4492,13 @@ export class VillageScene extends Phaser.Scene {
       )
         return this.styleBuilding(im, kind, 1, appearance);
       return this.blankBuilding(im, kind);
+    }
+    // Keep the mounted Cannon at its native ground anchor while the new level
+    // loads. Replacing it with the small boot portrait makes a completed upgrade jump.
+    if (kind === 'cannon' && !this.textures.exists(texture)) {
+      const previous = im.texture.key;
+      if (previous.startsWith('cannon-level-') && this.textures.exists(previous)) texture = previous;
+      else if (this.textures.exists('cannon-level-1')) texture = 'cannon-level-1';
     }
     // Per-level cannon/X-Bow portraits arrive with deferred art. Keep a real boot texture
     // on screen until then, including placement previews and retries after a load failure.
@@ -5938,6 +5945,8 @@ export class VillageScene extends Phaser.Scene {
     const b = construction
       ? this.model.state.buildings.find(building => building.kind === 'cannon')
       : this.model.selected === null ? undefined : this.buildingMap(this.model.buildings).get(this.model.selected);
+    const selectedHomeCannon = b?.kind === 'cannon' && this.model.selected === b.id &&
+      !b.upgradeEnd && !this.model.battle && !this.model.editing && !this.model.placement;
     for (const wall of this.model.selectedWalls)
       if (wall.id !== b?.id) this.diamond(g, wall.x, wall.y, 1, 0xffe8a0);
     const obstacle = this.model.selectedObstacle;
@@ -5952,25 +5961,26 @@ export class VillageScene extends Phaser.Scene {
         this.selectAt = this.model.reducedMotion ? 0 : now;
       }
       const d = BUILDINGS[b.kind];
-      const pulse = this.model.reducedMotion ? 0.18 : 0.14 + Math.sin(now / 220) * 0.06;
-      this.diamond(g, b.x, b.y, d.size, 0xffe8a0, pulse);
-      // Soft outer gold halo for authentic Clash selection emphasis.
-      g.lineStyle(4, 0xffd654, 0.28);
-      g.strokePoints(this.diamondPoints, true);
-      g.lineStyle(2, 0xfff7c7, 0.94);
-      g.strokePoints(this.diamondPoints, true);
-      if (this.selectAt > 0 && !this.model.reducedMotion) {
-        const t = (now - this.selectAt) / 280;
-        if (t >= 0 && t < 1) {
-          const pad = t * 0.22 * d.size;
-          const ring = [
-            iso(b.x - pad, b.y - pad),
-            iso(b.x + d.size + pad, b.y - pad),
-            iso(b.x + d.size + pad, b.y + d.size + pad),
-            iso(b.x - pad, b.y + d.size + pad),
-          ];
-          g.lineStyle(3 * (1 - t * 0.5), 0xfff08a, 0.85 * (1 - t));
-          g.strokePoints(ring, true);
+      if (!selectedHomeCannon) {
+        const pulse = this.model.reducedMotion ? 0.18 : 0.14 + Math.sin(now / 220) * 0.06;
+        this.diamond(g, b.x, b.y, d.size, 0xffe8a0, pulse);
+        g.lineStyle(4, 0xffd654, 0.28);
+        g.strokePoints(this.diamondPoints, true);
+        g.lineStyle(2, 0xfff7c7, 0.94);
+        g.strokePoints(this.diamondPoints, true);
+        if (this.selectAt > 0 && !this.model.reducedMotion) {
+          const t = (now - this.selectAt) / 280;
+          if (t >= 0 && t < 1) {
+            const pad = t * 0.22 * d.size;
+            const ring = [
+              iso(b.x - pad, b.y - pad),
+              iso(b.x + d.size + pad, b.y - pad),
+              iso(b.x + d.size + pad, b.y + d.size + pad),
+              iso(b.x - pad, b.y + d.size + pad),
+            ];
+            g.lineStyle(3 * (1 - t * 0.5), 0xfff08a, 0.85 * (1 - t));
+            g.strokePoints(ring, true);
+          }
         }
       }
       const range = d.trap?.trigger ?? buildingRange(b);
@@ -6053,7 +6063,7 @@ export class VillageScene extends Phaser.Scene {
             for (let dy = 0; dy < preview.size; dy++)
               this.diamond(g, preview.x + dx, preview.y + dy, 1, preview.valid ? 0x00d000 : 0xef3521, .89,
                 preview.valid ? 0x48ec12 : 0xff7956);
-          this.drawOpeningPlacementArrows(preview);
+          this.drawNativeMoveArrows(preview);
         } else {
           this.diamond(g, preview.x, preview.y, preview.size, color, 0.28);
           this.drawPlacementArrows(g, preview.x, preview.y, preview.size, color);
@@ -6064,9 +6074,11 @@ export class VillageScene extends Phaser.Scene {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
-    if (!this.model.openingPlacementPreview && this.openingArrows.length) {
-      this.openingArrows.forEach(sprite => sprite.destroy());
-      this.openingArrows = [];
+    if (selectedHomeCannon) {
+      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS.cannon.size });
+    } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
+      this.nativeMoveArrows.forEach(sprite => sprite.destroy());
+      this.nativeMoveArrows = [];
     }
     this.drawDragSwapHighlight(g);
     this.drawInvalidDrop(g);
@@ -6089,14 +6101,14 @@ export class VillageScene extends Phaser.Scene {
     const frame = this.model.reducedMotion ? 9 : Math.floor(age * 24 / 1000) % 18;
     worker.setFrame(frame).setPosition(ground.x + 36, ground.y - 32).setDepth(ground.y + 1).setVisible(true);
   }
-  private openingArrows: Phaser.GameObjects.Image[] = [];
-  private drawOpeningPlacementArrows(tile: { x: number; y: number; size: number }) {
+  private nativeMoveArrows: Phaser.GameObjects.Image[] = [];
+  private drawNativeMoveArrows(tile: { x: number; y: number; size: number }) {
     const mid = tile.size / 2;
     const edges = [[-.48, mid], [mid, -.48], [mid, tile.size + .48], [tile.size + .48, mid]];
     const faces = ['up_left', 'up_right', 'down_left', 'down_right'];
     edges.forEach(([dx, dy], index) => {
       const pt = iso(tile.x + dx, tile.y + dy);
-      const arrow = this.openingArrows[index] ??= this.add.image(0, 0, 'place-' + faces[index]).setDepth(6599);
+      const arrow = this.nativeMoveArrows[index] ??= this.add.image(0, 0, 'place-' + faces[index]).setDepth(6599);
       arrow.setPosition(pt.x, pt.y).setDisplaySize(36, 31);
     });
   }
@@ -8385,7 +8397,7 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     const def = BUILDINGS[b.kind];
-    const text = b.kind === 'cannon' && this.model.openingTask === 'finish'
+    const text = b.kind === 'cannon' && !this.model.battle
       ? `Cannon\nLevel ${b.level}` : `${def.name} (Level ${b.level})`;
     if (!this.nameplate) {
       this.nameplate = this.add

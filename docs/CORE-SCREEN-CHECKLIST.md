@@ -199,6 +199,27 @@ The published Home screenshots show two long meters for Gold and Elixir, a short
 
 **Collection and input.** Each storage meter uses the original 200 fill states. The 25-frame resource credit animates the currency icon while the amount and its touch area stay in place. Reduced motion keeps it still. The native artwork has a capacity label that is absent in both idle reference frames. The web keeps capacity available in the storage shortcut’s description. Tapping a storage row still opens Treasure; the green gem plus opens the local gem-earning Achievements. The mobile screenshots also have a brighter highlight on the full Gold meter. Compare that highlight at the same rendering scale and over the same ground. A matched recording is needed for native tap destinations, the capacity label’s reveal, the timing of the flight into the counter, and the sound at credit. [Original artwork importer](../scripts/import-native-village-ui.py) · [Motion and collection](../tests/browser/visual-feedback.spec.ts) · [Treasure route](../tests/browser/treasure.spec.ts)
 
+### Selected Cannon on a returning village
+
+A July 2017 capture shows a level 7 Home Village Cannon with two actions along the bottom. The current build draws its two plates and emblems from the English target client’s `iphone_buildingbutton_info` and `iphone_buildingbutton_upgrade` exports. The title and price are live text. Both web builds use the same saved village with another Cannon already geared, which leaves two primary actions on the selected Cannon. An eligible Cannon adds Gear Up with its own original plate and price. Four green arrows and the two-line name follow the selected Cannon while the action row stays on screen during a pan. The physical camera, buildings and balances differ between villages. Compare the two controls at the same screen size. [Original gameplay capture](https://a-afandi.blogspot.com/2017/07/cara-upgrade-gear-up-cannon-to-double-clash-of-clans-town-hall.html) · [Frame, source digest and fit](../reference/hud/selected-cannon.json)
+
+| At 960 × 540 | Original reference | Earlier web | Updated web |
+| --- | --- | --- | --- |
+| Info center | 428.2, 473.2 | 364.4, 252.5 | 427.4, 473.2 |
+| Upgrade center | 533.5, 473.2 | 521.6, 252.5 | 532.7, 473.2 |
+| Info plate size | About 98 × 98 px | 41 × 59 px | 98.3 × 97.6 px |
+| Title ink, “Cannon (Level 7)” | 218 × 19 px | Name and level on separate lines | 218 × 19 px |
+
+![Original, earlier and updated Cannon selection with the web upgrade review](screenshots/selected-cannon-controls.webp)
+
+| Player action | Behavior checked | Remaining comparison |
+| --- | --- | --- |
+| Select → Info → Back | The same Cannon stays selected and Info regains keyboard focus. The bottom menu stays fixed as the player pans. | Measure the separate Info panel. A 2024 gameplay image shows a large defensive preview, stat tiles and the upgrade controls in the footer. Compare both information tabs, preview animation and Back on 18.400.21. |
+| Select → Upgrade → Close | The review shows the next level, hitpoint and damage increases, price and build duration. Closing it keeps the gold and builder count and returns focus to Upgrade. | Compare the target client’s review dimensions, stat bar lengths, resource formatting, pressed face, entry motion and sound. |
+| Confirm the cost or decline a shortfall | One successful payment starts one timer and takes one builder. The new state survives reload. A cancelled gem offer returns to the same level’s review. The mounted Cannon keeps its native size as its next level loads. | Compare the pressed states with a full builder queue, held magic items, an eligible Gear Up and the first completed-upgrade frame. The captured 2017 cost was 400,000 gold. The pinned client charges 160,000 for level 8. |
+
+Move and Close are available under More Cannon actions in the web build. Direct touch movement, mid-upgrade actions and the alternate firing mode need their own reference runs. Other buildings still use their existing selection cards. Verify an Archer Tower, a Gold Mine and a Town Hall as distinct next cases because each exposes different actions. [2024 Cannon Info reference](https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses) · [Browser regression](../tests/browser/cannon-selection.spec.ts)
+
 ### Classic scenery and Home camera
 
 The original Home field, forest, waterfall and beach now render together behind the village. For the next comparison, place the same Hall, mine and two distant trees on screen in the original and web builds. At entry, minimum zoom and maximum zoom, measure the Hall’s ground contact, tile width and height, distances to the HUD, and which parts of the shore remain visible. Pan to each edge and repeat a pinch around the mine. The field now displays each 56 × 42 source tile as 64 × 48 world units. The grid, placement previews, unit ground positions and tap coordinates use the same angle in Home, practice and raids. Capture the water at rest and after a pan to establish animation timing. [Scenery source](../reference/scenery/classic.json) · [Terrain and camera](TERRAIN-CAMERA.md)

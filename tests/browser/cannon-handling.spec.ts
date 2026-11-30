@@ -74,6 +74,7 @@ for (const width of [1440, 390])
   }) => {
     await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
     await setup(page);
+    await page.getByLabel('More Cannon actions').tap();
     await page.locator('[data-action="move:3"]').tap();
     await expect.poll(async () => (await audit(page)).samples.length).toBe(1);
     const preview = await page.evaluate(() => {

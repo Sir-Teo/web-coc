@@ -276,6 +276,11 @@ def main():
     asset('build-worker', atlas)
 
     ui = Artwork('sc/ui.sc', PINS)
+    # The source Info and Upgrade clips share their plate. The price, currency
+    # and localized label are separate children populated by the live HUD.
+    for name, emblem in [('info', 21670), ('upgrade', 21630), ('gearup', 21593)]:
+        clip = ui.scene.exports[f'iphone_buildingbutton_{name}']
+        asset(f'building-{name}', ui.sprite(ui.layers(clip, {8635, emblem})))
     export_wallet(ui, asset, save)
     for name, clip in [('chief-form', ui.scene.exports['name_popup']), ('hall-upgrade', 16563), ('hall-timer', 16567)]:
         artwork = {p['id'] for p in ui.scene.instances(clip, 0) if not p['name'] and
