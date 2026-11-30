@@ -214,11 +214,41 @@ A July 2017 capture shows a level 7 Home Village Cannon with two actions along t
 
 | Player action | Behavior checked | Remaining comparison |
 | --- | --- | --- |
-| Select → Info → Back | The same Cannon stays selected and Info regains keyboard focus. The bottom menu stays fixed as the player pans. | Measure the separate Info panel. A 2024 gameplay image shows a large defensive preview, stat tiles and the upgrade controls in the footer. Compare both information tabs, preview animation and Back on 18.400.21. |
+| Select → Info → Back | The same Cannon stays selected and Info regains keyboard focus. The bottom menu stays fixed as the player pans. | The separate Info panel now has a 2024 full-frame comparison below. Record its page transition, preview and Back on 18.400.21. |
 | Select → Upgrade → Close | The review shows the next level, hitpoint and damage increases, price and build duration. Closing it keeps the gold and builder count and returns focus to Upgrade. | Compare the target client’s review dimensions, stat bar lengths, resource formatting, pressed face, entry motion and sound. |
 | Confirm the cost or decline a shortfall | One successful payment starts one timer and takes one builder. The new state survives reload. A cancelled gem offer returns to the same level’s review. The mounted Cannon keeps its native size as its next level loads. | Compare the pressed states with a full builder queue, held magic items, an eligible Gear Up and the first completed-upgrade frame. The captured 2017 cost was 400,000 gold. The pinned client charges 160,000 for level 8. |
 
 Move and Close are available under More Cannon actions in the web build. Direct touch movement, mid-upgrade actions and the alternate firing mode need their own reference runs. Other buildings still use their existing selection cards. Verify an Archer Tower, a Gold Mine and a Town Hall as distinct next cases because each exposes different actions. [2024 Cannon Info reference](https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses) · [Browser regression](../tests/browser/cannon-selection.spec.ts)
+
+### Cannon Info and upgrade from the village
+
+Open Info on an idle level-seven Cannon. The August 2024 image shows the facing of the barrel, three Barbarians, five visible stat tiles, a level progress bar and three footer controls. The target client’s `info_screen_new` export identifies the building video frame, stat area, page switcher, magic-item button, upgrade button, timer and close button. At the original aspect ratio the web panel keeps all six measured regions on screen. Portrait stacks the preview above the stats and keeps the footer visible. [Original image](https://staticg.sportskeeda.com/editor/2024/08/3f5ed-17242353714357-1920.jpg) · [Article](https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses) · [Original rectangles and source digest](../reference/hud/cannon-info.json) · [Source client layout](../reference/hud/screen-layouts.jsonl)
+
+| Region at 960 × 540 | Original bounds (x, y, width, height) | Production bounds | Largest edge difference |
+| --- | --- | --- | --- |
+| Info frame | 75, 15, 791, 512 | 75.5, 15, 791, 512 | 0.5 px |
+| Grass preview | 82, 86, 350, 425 | 82.5, 86, 350, 425 | 0.5 px |
+| Stats panel | 438, 86, 418, 345 | 438.5, 86, 418, 344.7 | 0.5 px |
+| Hammer | 439, 437, 139, 70 | 439.3, 436.9, 138.7, 69.6 | 0.5 px |
+| Gold upgrade | 583, 437, 155, 70 | 583.5, 436.9, 153.7, 69.6 | 0.8 px |
+| Upgrade time | 742, 437, 114, 70 | 742.7, 436.9, 112.8, 69.6 | 0.7 px |
+
+The painted source edges can be read to about two pixels. These measurements cover the control boundaries. Interior artwork, ink and motion have their own comparisons.
+
+![Original, updated and earlier Cannon Info with compact landscape and portrait views](screenshots/cannon-info-comparison.webp)
+
+A nine-second production recording follows the player from the selected Cannon into Info, across both pages and back to the village. [Watch the walkthrough](screenshots/cannon-info-walkthrough.mp4)
+
+| Player action | Verified behavior | Remaining comparison |
+| --- | --- | --- |
+| Tap Info | The default page shows 730 hitpoints, 40 damage per second, nine tiles of range, Single Target and Ground. The level bar shows 7 of 21. The web uses the selected level and geared state to choose the barrel and stat values. | Capture the same state at the same zoom on 18.400.21. Measure text baselines, tile bevels, turf, health bar, HUD dimming and frame edges. |
+| Watch the preview | The display uses the selected Cannon mesh at a forward angle, the native Barbarian’s 16 run frames and 22 attack frames at 24 fps, and the weapon’s attack interval. Reduced motion holds a still frame. Viewing the demonstration preserves the army, Cannon hitpoints, builder count and gold. | Record the native opening frame, spawn paths, recoil, projectile travel, contact timing and restart. The playback is reconstructed from the source art and a still. |
+| Change pages and return | Tap the sword or text icon, swipe the stat area or use the arrow keys on the page controls. Details keeps the original description and the current and next level comparison. Close returns to the same Cannon. Reopening starts on Stats. | The published image shows only the default page. Compare the description page’s content, native paging gesture, transition and return focus. |
+| Use the footer | A disabled Hammer, an affordable upgrade and the duration are all visible on entry. A missing-gold offer can be dismissed back to the same page. A held Hammer asks for confirmation before consumption. A paid upgrade starts one builder timer and survives reload. A finished upgrade updates the level, barrel and progress bar. | Record the first tap on an owned Hammer, a full builder queue, a running upgrade, a Town Hall gate and a max-level Cannon. The historic image shows 240,000 gold and 7h. The target economy gives 160,000 gold and 3h. |
+
+The production run opens Info by touching the field at 960 × 540, 844 × 390, 568 × 320 and 390 × 844. At 320 × 640 the web recenter shortcut overlies the fixture’s original field-tap point. The Builder menu opens the same Cannon there. All five runs check both pages, Close, a paid upgrade, and the saved balance after reload. Track that shortcut in the returning Home comparison.
+
+The landscape reference gives an outside rectangle of approximately 791 × 512 pixels at 960 × 540. The earlier web dialog measured 820 × 520 and showed the header and comparison table, with the footer below the fold. Keep the per-control rectangles alongside the paired images so later changes can be checked against the same frame. [Touch and geometry tests](../tests/browser/cannon-selection.spec.ts) · [Level and timer regression](../tests/browser/cannon-art.spec.ts)
 
 ### Classic scenery and Home camera
 
