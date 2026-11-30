@@ -215,7 +215,7 @@ import {
   type ArmyPreset,
   type ArmySection,
 } from '../game/army';
-import { ARMY_RECIPE_TEXTS, FIRST_RECIPE_TOWN_HALL, type ArmyRecipe } from '../game/army-recipes';
+import { ARMY_RECIPE_TEXTS, COOKBOOK_TOWN_HALL, FIRST_RECIPE_TOWN_HALL, type ArmyRecipe } from '../game/army-recipes';
 import { PRACTICE_LEVELS, PRACTICE_TEXTS, practiceLevelAt, type PracticeLevel } from '../game/practice-mode';
 import { builderHutWeapon } from '../game/builder-hut-stats';
 import { goblinWeaponFor } from '../game/late-goblin-buildings-stats';
@@ -1583,6 +1583,7 @@ export class HUD {
     attack.focus({ preventScroll: true });
   }
   private show(panel: Panel) {
+    if (panel === 'cookbook' && this.cookbookLocked) return;
     this.cannonHammerReview = undefined;
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
@@ -5963,11 +5964,20 @@ export class HUD {
     return this.drawerBefore?.panel === 'army' && this.armyPage === 'overview' &&
       (this.panel === 'army-presets' || this.panel === 'cookbook');
   }
+  private get cookbookLocked() {
+    return this.model.townhallLevel < COOKBOOK_TOWN_HALL;
+  }
+  private cookbookTab(label: string, cls: string, attributes = '') {
+    if (!this.cookbookLocked) return button('cookbook', label, cls, attributes);
+    const hint = `Unlocks at Town Hall ${COOKBOOK_TOWN_HALL}`;
+    return button('cookbook', `${icon('LockKeyhole', 13)} ${label}`, `${cls} cookbook-locked`,
+      `${attributes} disabled title="${hint}" aria-description="${hint}"`);
+  }
   private armyNavigation(current: 'army-overview' | 'army-presets' | 'cookbook', close: string) {
     const destinations = [['army-overview', 'My Army'], ['army-presets', 'Saved Recipes'], ['cookbook', 'Cookbook']] as const;
     const links = destinations.map(([page, label]) => page === current
       ? `<h2 tabindex="-1" id="preset-tab-${page}" aria-current="page">${label}</h2>`
-      : button(page, label, 'army-nav-link'));
+      : page === 'cookbook' ? this.cookbookTab(label, 'army-nav-link') : button(page, label, 'army-nav-link'));
     const save = current === 'army-overview'
       ? button('army-save-recipe', '<img src="/assets/hud-native/army-save.webp" alt="">', 'army-save', 'aria-label="Save current army to a recipe slot"') : '';
     return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${save}${close}</nav>`;
@@ -6585,13 +6595,12 @@ export class HUD {
   /** Quick armies and the Cookbook, as the original's army screen tabs them. */
   private presetTabs() {
     if (this.inArmyBook()) return '';
-    const tab = (panel: Panel, label: string) =>
-      button(
-        panel!,
-        label,
-        `tab ${this.panel === panel ? 'active' : ''}`,
-        `id="preset-tab-${panel}" role="tab" aria-selected="${this.panel === panel}" tabindex="${this.panel === panel ? 0 : -1}" aria-controls="preset-panel-${panel}"`,
-      );
+    const tab = (panel: 'army-presets' | 'cookbook', label: string) => {
+      const selected = this.panel === panel;
+      const cls = `tab ${selected ? 'active' : ''}`;
+      const attrs = `id="preset-tab-${panel}" role="tab" aria-selected="${selected}" tabindex="${selected ? 0 : -1}" aria-controls="preset-panel-${panel}"`;
+      return panel === 'cookbook' ? this.cookbookTab(label, cls, attrs) : button(panel, label, cls, attrs);
+    };
     return `<div class="shop-tabs preset-tabs" role="tablist" aria-label="Army recipes">${tab('army-presets', 'Quick armies')}${tab('cookbook', ARMY_RECIPE_TEXTS.tab)}</div>`;
   }
   /** The Cookbook: the client's Featured and Creator recipes for this Town Hall. */
@@ -6605,7 +6614,7 @@ export class HUD {
     return `<div class="modal-body preset-body cookbook-body">${this.presetTabs()}<div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}"><p class="preset-current">Current army: <b>${m.armySize}/${m.capacity}</b> troop spaces · <b>${m.spellHousing}/${m.spellCapacity}</b> spell spaces</p>${
       recipes.length
         ? recipes.map((recipe) => this.recipeCard(recipe)).join('')
-        : `<p class="preset-empty">${empty} Save your own armies under Quick armies.</p>`
+        : `<p class="preset-empty">${empty} Save your own armies under ${this.inArmyBook() ? 'Saved Recipes' : 'Quick armies'}.</p>`
     }</div></div>`;
   }
   private recipeConfirmation?: { id: string; scroll: number };

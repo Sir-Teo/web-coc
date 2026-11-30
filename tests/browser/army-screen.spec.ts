@@ -24,8 +24,8 @@ for (const [width, height] of [[568, 320], [844, 390], [390, 844]]) {
     await expect(troops).toContainText('×13');
     await overview.getByRole('button', { name: 'Saved Recipes' }).tap();
     const saved = page.getByRole('dialog', { name: 'Saved Recipes' });
-    await saved.getByRole('button', { name: 'Cookbook' }).tap();
-    await page.getByRole('dialog', { name: 'Cookbook' }).getByRole('button', { name: 'My Army', exact: true }).tap();
+    await expect(saved.getByRole('button', { name: 'Cookbook' })).toBeDisabled();
+    await saved.getByRole('button', { name: 'My Army', exact: true }).tap();
     await troops.tap();
     await picker.getByRole('button', { name: 'Remove one Barbarian', exact: true }).tap();
     await page.keyboard.press('Escape');
@@ -73,7 +73,8 @@ test('an empty roster explains how to edit and Close returns to the Home roster'
   const overview = page.getByRole('dialog', { name: 'Army', exact: true });
   await expect(overview.getByRole('button', { name: 'Edit Troops' })).toContainText('Tap to edit');
   await expect(overview.getByRole('button', { name: 'Battle', exact: true })).toBeDisabled();
-  await overview.getByRole('button', { name: 'Cookbook' }).tap();
+  await expect(overview.getByRole('button', { name: 'Cookbook' })).toBeDisabled();
+  await overview.getByRole('button', { name: 'Saved Recipes' }).tap();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(opener).toBeFocused();

@@ -6,6 +6,8 @@ The Quick armies window has a second tab, **Cookbook**, as the original's army s
 - "Featured/ Creator Armies: Time-limited Army Recipe suggestions based on an on-going Event or hand-crafted by a Creator."
 - "Featured and Creator Army Recipes will start appearing at Town Hall 10."
 
+Cookbook unlocks at Town Hall 4. Through Town Hall 3 its tab stays locked in My Army, Saved Recipes and the detailed army editor. Featured and Creator recipes start at Town Hall 10. The TH4–9 starter compositions are still missing from the pinned catalog. [Supercell’s June 2025 release notes](https://supercell.com/en/games/clashofclans/blog/release-notes/welcome-to-lets-get-crafty-update/)
+
 ## Source
 
 The client ships the Featured and Creator recipes in `logic/cookbook_armies.csv`. There are 37 rows, for Town Halls 10 to 17:

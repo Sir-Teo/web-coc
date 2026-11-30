@@ -129,13 +129,33 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
   await expect(page.locator('[data-action="preset-undo:1"]')).toBeVisible();
 });
 
-test('below Town Hall 10 the Cookbook says when its recipes begin', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
+test('Cookbook unlocks at Town Hall 4 on both Army screens', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
   await page.locator('[data-action="skip-tutorial"]').click();
-  await page.evaluate(() => window.__game.hud.show('cookbook'));
-  await expect(page.locator('.cookbook-body')).toContainText(
-    'Featured and Creator recipes start appearing at Town Hall 10.',
-  );
+  const setHall = (level: number) => page.evaluate(level => {
+    window.__game.model.townhall!.level = level;
+    window.__game.model.changed();
+  }, level);
+  await setHall(3);
+  await page.locator('.train-add').click();
+  const army = page.getByRole('dialog', { name: 'Army', exact: true });
+  await expect(army.getByRole('button', { name: 'Cookbook' })).toBeDisabled();
+  await army.getByRole('button', { name: 'Saved Recipes' }).click();
+  await expect(page.getByRole('button', { name: 'Cookbook' })).toHaveAttribute('title', 'Unlocks at Town Hall 4');
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await openHomeArmyEditor(page);
+  await page.locator('[data-action="army-presets"]').click();
+  const quick = page.getByRole('tab', { name: 'Quick armies' });
+  await quick.focus();
+  await page.keyboard.press('End');
+  await expect(quick).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Cookbook' })).toBeDisabled();
+  await setHall(4);
+  await expect(page.getByRole('tab', { name: 'Cookbook' })).toBeEnabled();
+  await quick.focus();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tabpanel', { name: 'Cookbook' })).toBeVisible();
+  await expect(page.locator('.cookbook-body')).toContainText('Featured and Creator recipes start appearing at Town Hall 10.');
   await expect(page.locator('.recipe-card')).toHaveCount(0);
 });

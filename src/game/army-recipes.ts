@@ -27,6 +27,9 @@ export interface ArmyRecipe extends ArmyPreset {
   heroes: PresetHero[];
   castle: { troops: [TroopKind, number][]; spells: [SpellKind, number][] };
 }
+/** Supercell introduced the Cookbook at Town Hall 4 in the June 2025 update. */
+export const COOKBOOK_TOWN_HALL = 4;
+
 /** The client's Cookbook strings: tab names, tooltip and messages. */
 export const ARMY_RECIPE_TEXTS = catalog.texts;
 

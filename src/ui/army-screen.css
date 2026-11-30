@@ -508,3 +508,6 @@
   .army-sheet .army-picker { width: calc(100% - 8px); height: clamp(150px, 48cqw, 230px); }
   .picker-catalog { grid-auto-columns: max(52px, 19cqw); }
 }
+
+.cookbook-locked { filter: saturate(.3) brightness(.78); }
+.cookbook-locked svg { width: .85em; height: .85em; vertical-align: baseline; }
