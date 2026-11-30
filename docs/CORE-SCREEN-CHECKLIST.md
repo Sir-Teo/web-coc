@@ -166,6 +166,8 @@ A published English screenshot shows all three tabs, the boost controls, four ta
 
 ![Published My Army screen beside the updated web overview, with the earlier web layout below](screenshots/army-overview-comparison.webp)
 
+A packaged-build recording follows the returning player from Home into My Army, opens the Archer Queen’s assigned Unicorn, returns to her card, adds a Barbarian, and enters Payback with 13. Deploying one reduces the tray to 12. [Watch the walkthrough](screenshots/classic-army-to-battle.mp4)
+
 | Region | Published width × height, approximately | Earlier web | Updated web |
 | --- | --- | --- | --- |
 | Brown sheet | 846 × 445 | 895 × 492 | 844 × 444 |
@@ -175,13 +177,13 @@ A published English screenshot shows all three tabs, the boost controls, four ta
 | Clan Castle roster | 294 × 82 | 528 × 98 | 294 × 83 |
 | Battle control | 163 × 39 | 181 × 40 | 165 × 40 |
 
-The web sheet is centered. Its left edge sits about 8 px farther right than the published sheet. The relative upper-left corners of the hero, troop and spell rosters fall within roughly 1 px of the measured reference positions. Those bounds measure layout only. The reference player uses different troops, skills and cosmetic skins. The web portraits render the six original default-skin models with their individual Army camera positions, rotations, field-of-view and altitude adjustments. Each portrait holds one pose. [Portrait renderer](../scripts/native3d/bake_army_portraits.py)
+The web sheet is centered. Its left edge sits about 8 px farther right than the published sheet. The relative upper-left corners of the hero, troop and spell rosters fall within roughly 1 px of the measured reference positions. Those bounds measure layout only. The reference player uses different troops, skills and cosmetic skins. The web portraits render the six original default-skin models with their individual Army camera positions, rotations, field-of-view and altitude adjustments. Each portrait holds one pose. The small-card export places the assigned pet directly above the two equipment icons at the hero’s feet. The web uses the client’s twelve pet illustrations, purple hero face and common or epic item plates. [Portrait renderer](../scripts/native3d/bake_army_portraits.py)
 
 | Remaining check | Playable comparison and acceptance |
 | --- | --- |
 | Default My Army entry | Use the same 18.400.21 save on a landscape phone. Record the Train press, first painted tab, panel edges and corresponding Home return. Match the sequence and measure the origin against the phone’s safe area. |
 | Army editing | Capture a populated and an empty roster. Tap Troops, Spells and Siege separately. Compare the card rows, selected item, add/remove/hold behavior, scroll position after Back and the clear controls. |
-| Heroes and Castle | Equip the same four skins, pets and gear. Compare the idle pose cycle, background, lighting, level badges, empty slots and the appearance of received reinforcements. Compare the Request and Add flows with an eligible Castle. |
+| Heroes and Castle | Equip the same four skins, pets and gear. Compare the idle pose cycle, background, lighting, level badges, empty slots and the appearance of received reinforcements. Supercell documents tapping an individual hero and choosing the clothes hanger to change skins. Each web portrait opens that hero’s section. Tapping an equipped item opens its Blacksmith detail and tapping the pet opens that companion in the Pet House. The clothes hanger and the exact native selection menu remain open. Compare the Request and Add flows with an eligible Castle. [Supercell release notes](https://supercell.com/en/games/clashofclans/blog/release-notes/welcome-to-lets-get-crafty-update/) |
 | Boosts, saving and Battle | Record an available and unavailable potion, one save to an empty slot, an overwrite and a battle entry. Compare pressed states, labels, confirmations, sounds and the destination after each action. The web currently reviews potions in Magic Items and routes the standard Battle button to Single Player. |
 
 ### Home controls after the layout change

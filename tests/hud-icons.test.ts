@@ -12,8 +12,8 @@ describe('HUD icons', () => {
   for (const match of hud.matchAll(/\[\s*'([A-Z][A-Za-z0-9]+)',\s*'/g)) names.add(match[1]);
   for (const match of hud.matchAll(/^\s*'([A-Z][a-z]+[A-Z][A-Za-z]+)',$/gm)) names.add(match[1]);
 
-  // Tuples that start with a capitalised word but are labels, not glyphs.
-  for (const label of ['All', 'Walls', 'Damage']) names.delete(label);
+  // Category lists and stat labels also match the tuple pattern.
+  for (const label of ['All', 'Army', 'Walls', 'Damage']) names.delete(label);
   it('registers every glyph the HUD names', () => {
     expect(names.size).toBeGreaterThan(40);
     expect([...names].filter((name) => !hasIcon(name))).toEqual([]);

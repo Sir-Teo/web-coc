@@ -6,4 +6,7 @@
   --army-inactive-tab: url('/assets/hud-native/army-inactive-tab.webp') 26 39 2 39 fill;
   --army-attack: url('/assets/hud-native/army-attack.webp') 13 11 16 11 fill;
   --army-back: url('/assets/hud-native/army-back.webp') 32 13 14 14 fill;
+  --army-hero-face: url('/assets/hud-native/army-hero-face.webp') 103 9 14 9 fill;
+  --army-hero-rim: url('/assets/hud-native/army-hero-rim.webp') 9 12 10 10 fill;
+  --army-pet-well: url('/assets/hud-native/army-pet-well.webp') 12 13 13 12 fill;
 }

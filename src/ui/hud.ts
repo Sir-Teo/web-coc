@@ -2073,8 +2073,19 @@ export class HUD {
         this.closeDrawer();
         break;
       case 'heroes':
-        this.show('heroes');
+      case 'pets': {
+        this.show(verb);
+        const kind = verb === 'heroes' ? 'hero' : 'pet';
+        const section = Array.from(this.modalEl.querySelectorAll<HTMLElement>(`.hero-section[data-${kind}]`))
+          .find(el => el.dataset[kind] === arg);
+        const heading = section?.querySelector<HTMLElement>('h2');
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.scrollIntoView({ block: 'center' });
+          heading.focus({ preventScroll: true });
+        }
         break;
+      }
       case 'hero-builder-job': {
         if (m.battle || !(HERO_KINDS as readonly string[]).includes(arg)) break;
         this.show('heroes');
@@ -2315,9 +2326,6 @@ export class HUD {
         if (!m.setHeroLineup(next)) m.notify('That hero cannot join the lineup right now.');
         break;
       }
-      case 'pets':
-        this.show('pets');
-        break;
       case 'pet-research':
         if (validPet(arg)) m.researchPet(arg);
         break;
@@ -5939,8 +5947,14 @@ export class HUD {
       const level = m.battleHeroLevel(kind);
       const pet = m.petProgress.assigned[kind];
       const loadout = (gear.loadouts[kind] ?? []).filter(slug => gear.levels[slug] !== undefined);
-      const items = loadout.map(slug => `<span class="army-equipped" role="img" aria-label="${html(nativeItemName(slug))}, level ${gear.levels[slug]}">${nativeItemImage(slug)}</span>`).join('');
-      return `<span class="army-hero"><img class="army-hero-portrait" src="/assets/hud-native/army-hero-${kind}.webp" alt="${HERO_SOURCE[kind]}"><b class="army-hero-level" aria-label="Level ${level}">${level}</b>${pet ? `<img class="army-hero-pet" src="${PET_PORTRAIT[pet]}" alt="${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}">` : ''}<span class="army-equipment">${items}</span></span>`;
+      const items = loadout.map(slug => button(`native-slot:${slug}`, nativeItemImage(slug),
+        `army-equipped rarity-${itemRarity(slug).toLowerCase()}`, `aria-label="Edit ${html(nativeItemName(slug))}, level ${gear.levels[slug]}"`)).join('');
+      const portrait = button(`heroes:${kind}`,
+        `<img class="army-hero-portrait" src="/assets/hud-native/army-hero-${kind}.webp" alt="${HERO_SOURCE[kind]}"><b class="army-hero-level">${level}</b>`,
+        'army-hero-inspect', `aria-label="Edit ${HERO_SOURCE[kind]}, level ${level}"`);
+      const companion = pet ? button(`pets:${pet}`, `<img class="army-hero-pet" src="/assets/hud-native/army-pet-${pet}.webp" alt="${PET_DISPLAY[pet]}">`,
+        'army-pet-open', `aria-label="Edit ${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}"`) : '';
+      return `<span class="army-hero" role="group" aria-label="${HERO_SOURCE[kind]}">${portrait}${companion}<span class="army-equipment">${items}</span></span>`;
     }).join('');
     const boost = (item: 'power-potion' | 'hero-potion', label: string) => {
       const def = MAGIC_ITEMS[item];
@@ -5969,7 +5983,7 @@ export class HUD {
       body: '<div class="drawer-body army-overview-body">',
       items: [
         `<div class="army-boosts">${boost('power-potion', 'Boost Army')}${boost('hero-potion', 'Boost Heroes')}</div>`,
-        group('heroes', 'Heroes', m.heroHall ? `${m.heroLineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), m.heroHall ? 'heroes' : undefined),
+        group('heroes', 'Heroes', m.heroHall ? `${m.heroLineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), m.heroHall && !heroes ? 'heroes' : undefined),
         group('troops', 'Troops', `${m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-edit:troops'),
         group('spells', 'Spells', m.spellCapacity ? `${m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-edit:spells' : undefined),
         group('siege', 'Siege Machines', m.siegeCapacity ? `${m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-edit:siege' : undefined),
