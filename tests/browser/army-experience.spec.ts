@@ -186,16 +186,16 @@ test('practice uses real pointer deployment, preserves the army, and resets on r
 
 test('mobile presets and practice results remain usable without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.army-label button').click();
+  const train = page.getByRole('button', { name: 'Train troops', exact: true });
+  await train.click();
   await page.locator('[data-action="army-presets"]').click();
   await page.locator('#preset-name-0').fill('Village defense');
   await page.locator('[data-action="preset-save:0"]').click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/quick-armies-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  // Closing the window returns to the army drawer it was opened from; close that too.
-  await page.locator('[data-action="close"]').click();
-  await page.locator('[data-action="close-drawer"]').click();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await expect(train).toBeFocused();
   await page.locator('[data-action="battle-log"]').click();
   await expect(page.locator('.empty-log')).toBeVisible();
   await page.locator('[data-action="practice"]').click();

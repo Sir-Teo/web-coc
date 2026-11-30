@@ -72,13 +72,14 @@ test('mobile army and battle trays scroll to every specialist without overflowin
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.army-label button').click();
+  await openHomeArmyEditor(page);
   await page.getByRole('button', { name: 'About Wall Breaker', exact: true }).click();
   await expect(page.locator('#modal-title')).toHaveText('Wall Breaker');
   await page.waitForTimeout(350);
   await page.screenshot({ path: 'output/playtest/wallbreaker-details-mobile.png' });
   await page.locator('[data-action="close"]').click();
-  await page.locator('[data-action="campaign"]').first().click();
+  await page.getByRole('button', { name: 'Back to Army overview' }).click();
+  await page.getByRole('dialog', { name: 'Army', exact: true }).getByRole('button', { name: 'Battle', exact: true }).click();
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:wallbreaker"]').click();
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);

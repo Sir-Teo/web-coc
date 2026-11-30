@@ -172,6 +172,8 @@ Tapping a roster opens a picker beside it. The point on its frame follows the se
 | 568 × 320 landscape | 2 | 16 |
 | 390 × 844 portrait | 1 | 10 |
 
+At 903 × 498, the white frame measures 624.6 × 206.1 CSS pixels and the first blue card measures 75.9 × 78.2. The source face measures 922.45 × 304.34 scene units and the card 112 × 115.5. Scaling both by the frame width predicts 206.1 px for its height and 75.8 × 78.2 for the card. Counting the tail as part of the frame previously made the popup 10 px too tall. The landscape layout now reads the face ratio and inner scroll-area insets from the client artwork. These checks establish relative geometry. A matching original-device capture is still required for absolute size and placement.
+
 Counts include cards completely inside the horizontal scroll region on first open. The 18.400.21 export `edit_army_content_2024` defines an 896 × 243 scroll region, capacity, trash, stone inset and pointing frame. The `train_item_2025` unit plate measures 112 × 116 scene units. These dimensions support two rows. Supercell’s June 2025 notes also describe scrolling troop icons in the Army editor. The comparison shows two web builds. A target-device recording is still needed to measure panel placement, first unit and ordering, labels, opening animation, how long a hold takes to repeat, and the result of tapping outside. Record those interactions separately for troops, spells and siege machines. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Supercell’s June update](https://supercell.com/en/games/clashofclans/blog/release-notes/welcome-to-lets-get-crafty-update/) · [Picker interaction tests](../tests/browser/army-picker.spec.ts)
 
 #### Saved Recipes and Cookbook

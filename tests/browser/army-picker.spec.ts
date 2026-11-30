@@ -53,6 +53,10 @@ test('swiping scrolls the picker, unit info restores it, and rotating keeps its 
   await strip.evaluate(el => el.scrollTo(0, 0));
   const add = picker.getByRole('button', { name: 'Add one Barbarian', exact: true });
   const tile = (await add.boundingBox())!;
+  const face = (await picker.boundingBox())!;
+  // Source bounds exclude the pointing tail and the transparent edge of the WebP export.
+  expect(Math.abs(face.height - face.width * 304.34 / 922.45)).toBeLessThan(1);
+  expect(Math.abs(tile.height - tile.width * 115.5 / 112)).toBeLessThan(1);
   const cdp = await page.context().newCDPSession(page);
   const y = tile.y + tile.height * .55;
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = tile.x + tile.width / 2) =>

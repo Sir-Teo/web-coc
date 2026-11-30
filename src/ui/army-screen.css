@@ -504,6 +504,16 @@
 .picker-info,.picker-remove { position: absolute; top: 0; width: 32%; height: 31%; min-width: 15px; padding: 0; border: 0; background: transparent center / 82% auto no-repeat; touch-action: pan-x; }
 .picker-info { right: 0; background-image: url('/assets/hud-native/army-picker-info.webp'); }
 .picker-remove { left: 0; background-image: url('/assets/hud-native/army-picker-remove.webp'); }
+@media (orientation: landscape) {
+  .army-picker { height: auto; min-height: 0; max-height: calc(100% - 4px); aspect-ratio: var(--army-picker-ratio); padding: 0; }
+  .picker-head { position: absolute; inset: 0 1.3% auto; height: var(--army-picker-header-height); }
+  .picker-catalog {
+    position: absolute; inset: var(--army-picker-grid-inset);
+    grid-auto-columns: 12.5%; gap: 0; padding: 0; scrollbar-width: none;
+    border-width: clamp(1px, .2cqw, 3px);
+  }
+  .picker-card { align-self: center; width: 100%; max-height: 100%; aspect-ratio: var(--army-picker-card-ratio); }
+}
 @media (orientation: portrait) {
   .army-sheet .army-picker { width: calc(100% - 8px); height: clamp(150px, 48cqw, 230px); }
   .picker-catalog { grid-auto-columns: max(52px, 19cqw); }

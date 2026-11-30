@@ -74,6 +74,29 @@ def main():
         cuts = [int(y1 - y), int(right - x2), int(bottom - y2), int(x1 - x)]
         css.append(f"  --army-{name}: url('/assets/hud-native/army-{name}.webp') " +
                    ' '.join(map(str, cuts)) + ' fill;')
+    def placed_face(export, child):
+        parent = sc.clip(sc.exports[export])
+        transform, = [trans for index, trans, _ in parent['frames'][0] if parent['children'][index] == child]
+        f, t = sc.clips[child]
+        shape, = f.values(t, 5, 'H')
+        draws = sc.draw_list(shape, 0, sc.matrix(parent['bank'], transform))
+        points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
+        return points.min(axis=0), points.max(axis=0)
+
+    # The pointing tail is a separate child. Only the stone face sets the popup height.
+    outer, end = placed_face('edit_army_content_2024', 5115)
+    well, well_end = placed_face('edit_army_content_2024', 4080)
+    width, height = end - outer
+    left, top = (well - outer) / (end - outer) * 100
+    right, bottom = (end - well_end) / (end - outer) * 100
+    card, card_end = placed_face('train_item_2025', 11365)
+    plate_w, plate_h = card_end - card
+    css.extend([
+        f'  --army-picker-ratio: {width:.3f} / {height:.3f};',
+        f'  --army-picker-grid-inset: {top:.3f}% {right:.3f}% {bottom:.3f}% {left:.3f}%;',
+        f'  --army-picker-header-height: {top:.3f}%;',
+        f'  --army-picker-card-ratio: {plate_w:.3f} / {plate_h:.3f};',
+    ])
     save('src/ui/army-faces.css', ('\n'.join(css + ['}', ''])).encode())
 
     # hero_item_small keeps the warm highlight behind the 3D hero. The original
