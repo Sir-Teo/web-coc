@@ -140,7 +140,7 @@ test('legacy over-capacity armies remain visible, reload intact, and recover cap
       path: `output/playtest/camp-over-capacity-${width}-${test.info().project.name || 'chromium'}.png`,
     });
   }
-  for (let i = 0; i < 16; i++) await page.locator('[data-action="remove-troop:swordsman"]').click();
+  for (let i = 0; i < 16; i++) await page.locator('.army-tile [data-action="remove-troop:swordsman"]').click();
   await expect(page.locator('.army-over-capacity')).toHaveCount(0);
   await page.locator('[data-action="train:swordsman"]').click();
   await expect(page.locator('[data-action="train:swordsman"]')).toBeDisabled();

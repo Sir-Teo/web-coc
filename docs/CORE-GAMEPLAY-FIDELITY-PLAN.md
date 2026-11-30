@@ -64,6 +64,8 @@ The first milestone uses only the pieces of camera, Shop and battle work needed 
 
 For the **returning player's ordinary raid**, follow a second reference run from Home through Army, Attack, opponent selection, scouting, first deployment, results and the next attack. Capture the mode's actual preparation clock, battle clock, visible loot, trophy rules and use of undeployed troops. Reproduce the observed opponent locally to compare inputs and combat. The current ladder uses local opponents and different rewards. A matching fight against a fixed opponent verifies the playable interaction, while live matchmaking and server settlement remain separate claims. [Current ladder rules](LADDER.md)
 
+A returning player can now open **My Army** from Home, inspect the tall hero lineup, edit the troop, spell or siege roster, review a boost, save a recipe and enter Payback. At 903 × 498, the troop well moved from 528 × 98 to 468 × 76 CSS pixels, matching the measured size in the published English frame. The outer sheet still starts about 8 px farther right. The next Army pass needs the same equipped village on both builds for skin motion, exact navigation, the recipe and potion confirmations, and the Clan Castle controls. [Returning Army measurements and comparison](CORE-SCREEN-CHECKLIST.md#returning-players-my-army-at-903--498)
+
 ## How to verify a match
 
 | Dimension | Evidence required |

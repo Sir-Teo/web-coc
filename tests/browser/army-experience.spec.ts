@@ -15,15 +15,15 @@ test('army editing is immediate, free, and respects weighted spell housing', asy
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="train:giant"]').click();
   await page.locator('[data-action="train:archer"]').click();
-  await page.locator('[data-action="remove-troop:archer"]').click();
-  await expect(page.locator('[data-action="remove-troop:archer"]')).toBeDisabled();
+  await page.locator('.army-tile [data-action="remove-troop:archer"]').click();
+  await expect(page.locator('.army-tile [data-action="remove-troop:archer"]')).toBeDisabled();
   await page.locator('[data-action="brew:rage"]').click();
   await page.locator('[data-action="brew:rage"]').click();
   await page.locator('[data-action="brew:lightning"]').click();
   await expect(page.locator('[data-action="brew:heal"]')).toBeDisabled();
   await page.locator('[data-action="brew:lightning"]').click();
   await expect(page.locator('[data-action="brew:lightning"]')).toBeDisabled();
-  await page.locator('[data-action="remove-spell:rage"]').click();
+  await page.locator('.army-tile [data-action="remove-spell:rage"]').click();
   await page.locator('[data-action="brew:heal"]').click();
   expect(
     await page.evaluate(() => {
@@ -440,7 +440,7 @@ test.describe('repeat raid preparation on touch', () => {
         archer: 0,
       };
       expect(await read()).toEqual(expected);
-      await page.locator('[data-action="remove-troop:swordsman"]').tap();
+      await page.locator('.army-tile [data-action="remove-troop:swordsman"]').tap();
       await page.locator('[data-action="train:archer"]').tap();
       if (action !== 'cancel') await retry.tap();
       else {

@@ -243,10 +243,10 @@ test('imported duplicate factories retain spells while using one factory capacit
   await expect(page.locator('[data-action="brew:lightning"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('[data-action="brew:heal"]')).toBeDisabled();
   await page.screenshot({ path: `output/playtest/facility-legacy-spells-${browserName}.png` });
-  await page.locator('[data-action="remove-spell:heal"]').click();
+  await page.locator('.army-tile [data-action="remove-spell:heal"]').click();
   await expect(page.locator('.army-over-capacity')).toHaveCount(0);
   await expect(page.locator('[data-action="brew:heal"]')).toBeDisabled();
-  await page.locator('[data-action="remove-spell:heal"]').click();
+  await page.locator('.army-tile [data-action="remove-spell:heal"]').click();
   await expect(page.locator('[data-action="brew:heal"]')).toBeEnabled();
   await page.locator('[data-action="brew:heal"]').click();
   // The spells held; the book lists every other spell at 0.

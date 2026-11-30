@@ -1,0 +1,119 @@
+{
+  "scene": "English My Army, Classic Home Village, standard preparation",
+  "clientDataVersion": "18.400.21",
+  "primary": {
+    "page": "https://www.ldshop.gg/blog/clash-of-clans/clan-rush-guide.html",
+    "image": "https://shop.ldrescdn.com/rms/ld-space/process/img/ac456a9fffa7413daeb112e55be48f7a1774358170.png",
+    "sha256": "ac29a432e044d98f11d1543a2ae02c23413f0de6a331f094ac3372d30683187d",
+    "width": 903,
+    "height": 498,
+    "exactClientVersionVerified": false
+  },
+  "corroborating": {
+    "image": "https://shop.tapin.gg/cdn/shop/files/TSUgWGykvI.png?v=1768669664",
+    "sha256": "e1bf63e2c394b6b190bb61bc85476c462d8234b90b3fd429e7f0676e06b1495b",
+    "width": 1569,
+    "height": 869,
+    "exactClientVersionVerified": false
+  },
+  "coordinateSystem": "[left, top, width, height] in image pixels. Published bounds use the visible edges and are approximate. Web bounds use DOM rectangles at the same viewport. Scene content and cosmetic skins differ.",
+  "published": {
+    "sheet": [
+      21,
+      28,
+      846,
+      445
+    ],
+    "heroes": [
+      31,
+      132,
+      344,
+      323
+    ],
+    "troops": [
+      387,
+      132,
+      468,
+      76
+    ],
+    "spells": [
+      387,
+      249,
+      294,
+      79
+    ],
+    "siege": [
+      691,
+      249,
+      163,
+      79
+    ],
+    "castle": [
+      387,
+      372,
+      294,
+      82
+    ],
+    "battle": [
+      690,
+      417,
+      163,
+      39
+    ]
+  },
+  "web": {
+    "sheet": [
+      29.4,
+      27,
+      844.1,
+      444
+    ],
+    "heroes": [
+      39.6,
+      130.9,
+      344.4,
+      322.8
+    ],
+    "troops": [
+      395.8,
+      130.9,
+      467.6,
+      76.4
+    ],
+    "spells": [
+      395.8,
+      248.1,
+      293.8,
+      79
+    ],
+    "siege": [
+      698.8,
+      248.1,
+      164.6,
+      79
+    ],
+    "castle": [
+      395.8,
+      371.1,
+      293.8,
+      82.6
+    ],
+    "battle": [
+      698.8,
+      416,
+      164.6,
+      39.5
+    ]
+  },
+  "clientExports": [
+    "training_screen_2025",
+    "content_army_2025"
+  ],
+  "openQuestions": [
+    "Native safe area and panel origin at this aspect ratio",
+    "Default vs. wide Army layout threshold",
+    "Home entry transition and exact tap sequence on the pinned release",
+    "Hero animation phase, equipped cosmetic skins and material rendering",
+    "Boost, save, clear and request flows through their return states"
+  ]
+}

@@ -73,7 +73,11 @@ def main():
             if args.check:
                 # Allow the existing native renderer's cross-GPU pixel tolerance.
                 actual = np.asarray(frame).astype(float)
-                error = np.abs(np.asarray(Image.open(target).convert('RGBA')) - actual)
+                stored = np.asarray(Image.open(target).convert('RGBA')).astype(float)
+                # Lossless WebP can change the colour behind fully transparent pixels.
+                actual[actual[:, :, 3] == 0] = 0
+                stored[stored[:, :, 3] == 0] = 0
+                error = np.abs(stored - actual)
                 bake.require(error.mean() < bake.CHECK_MEAN_TOLERANCE and
                              (error.max(axis=2) > 24).mean() < bake.CHECK_OUTLIER_FRACTION, f'{key} differs')
             else:

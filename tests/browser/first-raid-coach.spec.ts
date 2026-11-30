@@ -183,6 +183,7 @@ test('a returning Town Hall 2 village completes its first raid and rearms on a c
   await expect.poll(homeCamera).toEqual(replayReturnView);
   expect(await state()).toEqual({ ...settled, tutorial: true });
   await train.tap();
+  await page.getByRole('button', { name: 'Edit Troops', exact: true }).tap();
   await page.getByRole('button', { name: 'Last army' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
   await page.locator('.attack-btn').tap();

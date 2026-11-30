@@ -120,7 +120,7 @@ for (const c of [
         await expect(tile).toContainText('Use or remove one of your prepared Super Troop types');
         await page.screenshot({ path: 'output/playtest/super-boost-prepared-limit.png' });
         await page.locator('#army-search').fill('Sneaky Goblin');
-        await page.locator('[data-action="remove-troop:sneakygoblin"]').click();
+        await page.locator('.army-tile [data-action="remove-troop:sneakygoblin"]').click();
         await page.locator('#army-search').fill(c.name);
         await expect(currency).toBeEnabled();
         await expect(potion).toBeEnabled();

@@ -67,7 +67,7 @@ test('a new village unlocks Giants only after its Barracks upgrade finishes', as
   // The first Giant leaves 27/30 spaces occupied. It stays unlocked, but a
   // second five-space Giant cannot fit until the player makes room.
   await expect(page.locator('[data-action="train:giant"]')).toBeDisabled();
-  await page.locator('[data-action="remove-troop:giant"]').click();
+  await page.locator('.army-tile [data-action="remove-troop:giant"]').click();
   await expect(page.locator('[data-action="train:giant"]')).toBeEnabled();
   await page.locator('[data-action="train:giant"]').scrollIntoViewIfNeeded();
   await expect(page.locator('.drawer-foot')).toBeInViewport({ ratio: 1 });

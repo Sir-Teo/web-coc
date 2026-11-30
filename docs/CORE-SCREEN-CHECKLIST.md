@@ -147,18 +147,42 @@ In guided Giant Smash, the same deployment ring appeared 62 px lower on the firs
 
 ### Army overview, editing and the trip into battle
 
-The pinned 18.400.21 client contains both a five-tab iPhone training screen and the newer `training_screen_2025`. The newer shell names three tabs, a separate edit header, Back and Close. Its first tab has a dynamic Army title and a Save control. The other two tabs use the English labels “Saved Recipes” and “Cookbook.” The matching Army content places Heroes on the left, Troops across the upper right, Spells and Siege Machines below, and Attack at the lower right. The authored troop plate measures 64 × 66 scene units. The web overview uses these regions and the original artwork for the frame, tabs, regions, roster cards and controls. The nine-slice guides preserve the authored corners as the controls resize. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Artwork importer](../scripts/import-native-army-screen.py) · [Layout](../src/ui/army-screen.css)
+The pinned 18.400.21 client contains both a five-tab iPhone training screen and the newer `training_screen_2025`. The newer shell names three tabs, a separate edit header, Back and Close. Its first tab has a dynamic Army title and a Save control. The other two tabs use the English labels “Saved Recipes” and “Cookbook.” The matching Army content places Heroes on the left, Troops across the upper right, Spells and Siege Machines below, and the battle control at the lower right. The authored troop plate measures 64 × 66 scene units. The web overview uses these regions and the original artwork for the frame, tabs, regions, roster cards and controls. The nine-slice guides preserve the authored corners as the controls resize. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Artwork importer](../scripts/import-native-army-screen.py) · [Layout](../src/ui/army-screen.css)
 
-![Before and after editing the same Town Hall 2 army, followed by the new Army overview](screenshots/army-screen-layout.webp)
+![Earlier editor comparison and the first web Army overview](screenshots/army-screen-layout.webp)
 
 | Playable checkpoint | Implemented web behavior | Remaining original-device check |
 | --- | --- | --- |
-| Enter from Home | Train opens the editor directly. The expanded Home roster opens the overview. The editor’s green Back button also opens the overview. | Record what the original Train control opens on a fresh village and a returning village. Establish the first highlighted tab, view dimensions, and whether the default or wide layout changes at each aspect ratio. |
-| Inspect and change the army | The overview shows live quantities, levels, capacities and facility unlock hints. Tap the troop region to edit, add a Barbarian, return to the overview, then remove it. The editor keeps filtering and bulk controls. | Compare held-input repeat rate, drag cancellation, empty and full card faces, the location of the editing controls and when the separate Save control appears. Check the lock messages at Town Hall 2 and the populated hero, spell, siege and Castle regions at later Town Halls. |
-| Save and equip | Open Saved Recipes or Cookbook from the overview and switch between the three destinations. Existing saved compositions and recipe application remain available. | Compare slot count, active tab art, recipe cell dimensions, save and equip feedback, confirmation behavior and Back/Close destinations. Record live Clan Castle donations separately. |
-| Attack and return | Attack uses the current army and is disabled with an empty roster. From Home it opens Single Player. From campaign preparation the selected opponent is retained. | Record the original Attack destination for each entry, then compare the prepared and deployed counts, including spells and heroes, through scouting, deployment, surrender and return. |
+| Enter from Home | The returning player’s Train control and expanded Home roster open My Army. The guided first training step still opens the editor directly. In the editor, Back returns to My Army. Close returns to the launcher. | Record what the original Train control opens on a fresh village and a returning village. Establish the first highlighted tab, view dimensions, and whether the default or wide layout changes at each aspect ratio. |
+| Inspect and change the army | The overview shows the four-column hero lineup, equipped gear and pets, troop quantities at the top left, levels at the bottom left, capacities and facility unlock hints. Tap the troop region to edit, add a Barbarian, return to the overview, then remove it. The editor keeps filtering and bulk controls. | Compare held-input repeat rate, drag cancellation, empty and full card faces, the location of the editing controls and when the separate Save control appears. Check the lock messages at Town Hall 2 and the populated hero, spell, siege and Castle regions at later Town Halls. |
+| Save and equip | The Save icon opens Saved Recipes and focuses the first available Save button. Choosing a slot writes the current composition. Both books retain the three-tab navigation. Boost Army and Boost Heroes open the corresponding owned potion for review. Spending it updates the timer and effective levels. | Compare slot count, active tab art, recipe cell dimensions, save and equip feedback, confirmation behavior and Back/Close destinations. Record live Clan Castle donations separately. |
+| Attack and return | The standard My Army button reads “Battle.” It uses the current army, disables when the roster is empty and opens Single Player from Home. From campaign preparation the selected opponent is retained. | Record the original Attack destination for each entry, then compare the prepared and deployed counts, including spells and heroes, through scouting, deployment, surrender and return. |
 
 The 844 × 390 editor now gives the catalog 267 px of vertical space, previously 143 px. The 390 × 844 portrait adaptation gives it 502 px, previously 257 px. On all three phone sizes, the touch test starts with 12 Barbarians, adds one, removes one, enters Payback with 12 and deploys one on a legal battlefield tile. The tray drops to 11. Matching the native screen requires a capture of the same army and the same safe area. [Army interaction regression](../tests/browser/army-screen.spec.ts)
+
+#### Returning player’s My Army at 903 × 498
+
+A published English screenshot shows all three tabs, the boost controls, four tall hero cards and a Battle button. A second independently published frame shows the same arrangement with a different army. Neither image identifies the exact client build. The measurements below use the first image and a web Town Hall 17 village with four equipped Classic heroes. [Published frame](https://www.ldshop.gg/blog/clash-of-clans/clan-rush-guide.html) · [Second frame](https://shop.tapin.gg/cdn/shop/files/TSUgWGykvI.png?v=1768669664) · [Coordinates and image hashes](../reference/hud/army-overview-frame.json)
+
+![Published My Army screen beside the updated web overview, with the earlier web layout below](screenshots/army-overview-comparison.webp)
+
+| Region | Published width × height, approximately | Earlier web | Updated web |
+| --- | --- | --- | --- |
+| Brown sheet | 846 × 445 | 895 × 492 | 844 × 444 |
+| Hero roster | 344 × 323 | 306 × 346 | 344 × 323 |
+| First hero card | 82 × 322 | 64 × 66 | 84 × 323 |
+| Troop roster | 468 × 76 | 528 × 98 | 468 × 76 |
+| Clan Castle roster | 294 × 82 | 528 × 98 | 294 × 83 |
+| Battle control | 163 × 39 | 181 × 40 | 165 × 40 |
+
+The web sheet is centered. Its left edge sits about 8 px farther right than the published sheet. The relative upper-left corners of the hero, troop and spell rosters fall within roughly 1 px of the measured reference positions. Those bounds measure layout only. The reference player uses different troops, skills and cosmetic skins. The web portraits render the six original default-skin models with their individual Army camera positions, rotations, field-of-view and altitude adjustments. Each portrait holds one pose. [Portrait renderer](../scripts/native3d/bake_army_portraits.py)
+
+| Remaining check | Playable comparison and acceptance |
+| --- | --- |
+| Default My Army entry | Use the same 18.400.21 save on a landscape phone. Record the Train press, first painted tab, panel edges and corresponding Home return. Match the sequence and measure the origin against the phone’s safe area. |
+| Army editing | Capture a populated and an empty roster. Tap Troops, Spells and Siege separately. Compare the card rows, selected item, add/remove/hold behavior, scroll position after Back and the clear controls. |
+| Heroes and Castle | Equip the same four skins, pets and gear. Compare the idle pose cycle, background, lighting, level badges, empty slots and the appearance of received reinforcements. Compare the Request and Add flows with an eligible Castle. |
+| Boosts, saving and Battle | Record an available and unavailable potion, one save to an empty slot, an overwrite and a battle entry. Compare pressed states, labels, confirmations, sounds and the destination after each action. The web currently reviews potions in Magic Items and routes the standard Battle button to Single Player. |
 
 ### Home controls after the layout change
 
