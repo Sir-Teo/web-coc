@@ -1,3 +1,4 @@
+import { enableHomeCameraButtons } from './home-camera-buttons';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
@@ -182,6 +183,8 @@ test('mobile portrait preserves playfield and usable menus', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 test('camera responds to zoom and drag while dialogs block the playfield', async ({ page }) => {
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await enableHomeCameraButtons(page);
   const before = await page.evaluate(() => window.__game.scene.cameras.main.zoom);
   await page.locator('[data-action="zoom-in"]').click();
   expect(await page.evaluate(() => window.__game.scene.cameras.main.zoom)).toBeGreaterThan(before);
@@ -191,8 +194,10 @@ test('camera responds to zoom and drag while dialogs block the playfield', async
   await page.mouse.up();
   await page.locator('[data-action="recenter"]').click();
   await page.locator('.shop-btn').click();
-  expect(await page.evaluate(() => window.__game.scene.uiBlocked)).toBe(false);
+  await expect(page.getByRole('dialog', { name: 'Shop' })).toBeVisible();
+  expect(await page.evaluate(() => window.__game.scene.uiBlocked)).toBe(true);
   await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => window.__game.scene.uiBlocked)).toBe(false);
   await page.locator('[data-action="settings"]').click();
   expect(await page.evaluate(() => window.__game.scene.uiBlocked)).toBe(true);
 });

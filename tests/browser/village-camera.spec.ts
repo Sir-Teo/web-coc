@@ -1,3 +1,4 @@
+import { enableHomeCameraButtons } from './home-camera-buttons';
 import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json' with { type: 'json' };
@@ -150,6 +151,7 @@ test('terrain covers every canvas edge through zoom, pan, aspect changes and bat
 test('rotation preserves world focus and zoom, and recenter remains explicit', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await boot(page);
+  await enableHomeCameraButtons(page);
   await page.evaluate(() => {
     const s = window.__game.scene;
     s.setZoom(0.95);
@@ -188,6 +190,7 @@ test('rotation preserves world focus and zoom, and recenter remains explicit', a
 test('rotating back restores a village landmark after the narrow view temporarily clamps it', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await boot(page);
+  await enableHomeCameraButtons(page);
   await page.locator('[data-action="recenter"]').click();
   const before = await camera(page);
   await page.setViewportSize({ width: 390, height: 844 });

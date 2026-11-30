@@ -1,3 +1,4 @@
+import { enableHomeCameraButtons } from './home-camera-buttons';
 import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
@@ -61,6 +62,7 @@ for (const developed of [false, true]) {
     test.setTimeout(60000);
     await boot(page);
     if (developed) await useDevelopedVillage(page);
+    await enableHomeCameraButtons(page);
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await expect

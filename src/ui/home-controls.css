@@ -201,6 +201,8 @@
 @media (aspect-ratio < 4/3) and (max-height: 700px) {
   .right-tools.home-tools {
     grid-template-columns: repeat(3, 44px);
+    /* Keep Edit and Settings on their row when the optional camera buttons are hidden. */
+    grid-template-rows: 44px 44px;
   }
   .home-tools .native-edit-btn {
     grid-column: 2;

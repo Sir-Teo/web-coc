@@ -3232,6 +3232,11 @@ export class HUD {
         m.toggleReducedMotion();
         applyMotionPreference(m);
         break;
+      case 'camera-buttons':
+        if (m.state.settings.cameraButtons) delete m.state.settings.cameraButtons;
+        else m.state.settings.cameraButtons = true;
+        m.changed();
+        break;
       case 'battery':
         m.toggleBatterySaver();
         break;
@@ -4057,6 +4062,9 @@ export class HUD {
     const { level, into, needed } = this.model.chiefProgress;
     return `<div class="chief-xp"><div class="journey-bar"><i style="transform:${fillScale(needed ? (into / needed) * 100 : 100)}"></i></div><small>${needed ? `${n(into)} / ${n(needed)} XP to level ${level + 1}` : 'Maximum chief level'}</small></div>`;
   }
+  private cameraButtons() {
+    return `<div class="camera-tools" role="group" aria-label="Village camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div>`;
+  }
   private homeHUD() {
     const m = this.model,
       s = m.state;
@@ -4087,7 +4095,7 @@ export class HUD {
    })
    .join('')}</div>
  <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button><button class="square-btn" data-action="campaign" aria-label="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button></nav>
- <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button><div class="camera-tools"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
+ <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button>${s.settings.cameraButtons ? this.cameraButtons() : ''}</div>
  <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="Attack! SINGLE PLAYER"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
  <div class="bottom-center home-army ${this.rosterExpanded ? 'expanded' : 'folded'}">${
    !m.selected && !m.placement && !this.drawerPanel
@@ -4106,7 +4114,7 @@ export class HUD {
       return `<div class="photo-mode-bar">${button('edit-photo', `${icon('Camera', 18)}<span>Exit Photo Mode</span>`, 'game-btn stone photo-exit-btn', 'aria-label="Exit Photo Mode"')}</div>`;
     return `
  <div class="village-caption edit-caption"><span class="caption-line"></span> EDIT MODE${m.editScoutView ? ' · SCOUT VIEW' : ''} <span class="caption-line"></span><small>Drag onto a clear tile or swap with another building · Ctrl/⌘+Z to undo · Esc to finish</small></div>
- <div class="right-tools"><div class="camera-tools"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
+ <div class="right-tools">${this.cameraButtons()}</div>
  <div class="edit-toolbar">
    ${button('undo', `${icon('Undo2', 20)}<span>Undo</span>`, 'game-btn stone edit-tool', m.canUndo ? '' : 'disabled')}
    ${button('redo', `${icon('Redo2', 20)}<span>Redo</span>`, 'game-btn stone edit-tool', m.canRedo ? '' : 'disabled')}
@@ -7421,6 +7429,7 @@ export class HUD {
           'Draws 30 frames a second at no more than 2× sharpness, so phones run cooler and last longer.',
           !!s.batterySaver,
         ],
+        ['camera-buttons', 'Village camera buttons', 'Show zoom and center buttons on Home.', !!s.cameraButtons],
         [
           'hero-ability-auto',
           'Automatic Hero abilities',

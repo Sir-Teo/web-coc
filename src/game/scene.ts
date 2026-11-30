@@ -1,6 +1,7 @@
 import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
+import returningFrame from '../../reference/hud/returning-home-camera.json';
 import { nativeDefense } from './native-defenses';
 import { isRecoverableBootImage, markRecoverableBootImage } from './image-decode';
 import { HEADING_FONT } from '../ui/fonts';
@@ -2691,21 +2692,24 @@ export class VillageScene extends Phaser.Scene {
     if (width < 700) this.baseZoom = Math.max(width / 1250, height / 1400);
   }
   get minZoom() {
-    const fit = Math.min(
+    const { width, height } = this.scale.canvasBounds;
+    let fit = Math.min(
       this.baseZoom * 0.78,
       Math.max(
-        this.scale.canvasBounds.width / this.worldBounds.width,
-        this.scale.canvasBounds.height / this.worldBounds.height,
+        width / this.worldBounds.width,
+        height / this.worldBounds.height,
       ) * 0.95,
     );
     // A raid can temporarily display the Home texture as its battlefield art loads.
     // The current board determines camera limits on the first visit and on a retry.
     if (!this.onHomeGround || !this.terrain) return fit;
-    return Math.max(
-      fit,
-      this.scale.canvasBounds.width / this.terrain.displayWidth,
-      this.scale.canvasBounds.height / this.terrain.displayHeight,
-    );
+    if (!this.model.battle && width >= height) {
+      // The Classic Home capture includes scenery beyond the buildable board.
+      const [frameWidth, frameHeight] = returningFrame.viewport;
+      const scale = Math.min(width / frameWidth, height / frameHeight);
+      fit = Math.min(fit, (returningFrame.tileWidth / TILE_WIDTH) * scale);
+    }
+    return Math.max(fit, width / this.terrain.displayWidth, height / this.terrain.displayHeight);
   }
   /** Camera zoom in CSS pixels per world pixel, independent of display density. */
   get viewZoom() {

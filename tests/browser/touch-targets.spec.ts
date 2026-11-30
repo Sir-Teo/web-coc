@@ -1,3 +1,4 @@
+import { enableHomeCameraButtons } from './home-camera-buttons';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({
@@ -74,6 +75,7 @@ const lastPress = (page: Page) =>
 test('tall phone HUD controls take a 44-pixel finger', async ({ page }) => {
   await boot(page);
   test.skip(!(await coarsePointer(page)), 'This engine does not emulate a coarse pointer.');
+  await enableHomeCameraButtons(page);
   for (const action of ['settings', 'zoom-in', 'recenter', 'zoom-out']) {
     const box = (await page.locator(`.right-tools [data-action="${action}"]`).boundingBox())!;
     expect(box.width, action).toBeGreaterThanOrEqual(44);

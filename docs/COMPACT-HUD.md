@@ -1,5 +1,8 @@
 # Compact village controls
 
+On Classic Home the camera strip is available under **Settings → Village camera buttons**. The default HUD leaves those field taps available for building selection, dragging and pinching. The layout editor includes explicit camera buttons. The 19-viewport button checks below exercise the opt-in layout. [Original and web Home controls](CORE-SCREEN-CHECKLIST.md#returning-home-field-taps)
+
+
 The previous HUD positioned side tools using a percentage of screen height while independently anchoring Attack, Collect and Shop to the bottom. At 844×390, pressing the center of Zoom out actually hit Collect. Shorter portrait and landscape views also put activity buttons behind Attack or moved controls beyond the viewport. The old landscape breakpoint excluded phones narrower than 701 CSS pixels.
 
 `src/ui/compact-hud.css`, imported after the base stylesheet, gives short views explicit control rows and space for the army tray. Camera, Settings and activity buttons have 44×44 CSS-pixel targets. Their hit areas are checked directly; DOM visibility alone did not catch the old obstruction.

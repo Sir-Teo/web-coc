@@ -1,3 +1,4 @@
+import { enableHomeCameraButtons } from './home-camera-buttons';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({
@@ -144,6 +145,7 @@ test('a quick touch pan glides on, and a resting finger, a tap or a pinch stop i
 }) => {
   test.skip(browserName !== 'chromium', 'The spec constructs Touch objects in Chromium only.');
   await boot(page);
+  await enableHomeCameraButtons(page);
 
   // A quick leftward swipe: the camera keeps moving right after the finger lifts.
   await swipe(page, { stride: 24 });

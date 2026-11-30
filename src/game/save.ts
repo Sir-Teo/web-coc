@@ -200,6 +200,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       typeof s.settings.manualHeroAbilities !== 'boolean') ||
     (s.wardenMode !== undefined && s.wardenMode !== 'ground' && s.wardenMode !== 'air') ||
     (s.settings.fullMotion !== undefined && typeof s.settings.fullMotion !== 'boolean') ||
+    (s.settings.cameraButtons !== undefined && typeof s.settings.cameraButtons !== 'boolean') ||
     (s.settings.batterySaver !== undefined && typeof s.settings.batterySaver !== 'boolean') ||
     (s.settings.haptics !== undefined && typeof s.settings.haptics !== 'boolean') ||
     (['effectsVolume', 'musicVolume'] as const).some((key) => {

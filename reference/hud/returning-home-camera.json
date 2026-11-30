@@ -1,0 +1,15 @@
+{
+  "name": "Supercell Classic Home landscape field scale",
+  "page": "https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/",
+  "image": "https://clashofclans.inbox.supercell.com/lqe2co20rkhw/4MmuEwacattLD2Qhq1BVSm/445de862a05273c933fa49d5a6d4501c/old_hud_coc.PNG",
+  "sha256": "2e2b2e139138e4d658109499d46c67362eab0c535d33da67bfbd66a73da54448",
+  "imageSize": [2868, 1320],
+  "viewport": [956, 440],
+  "tileWidth": 16.5,
+  "method": "Match the same patch on consecutive single-tile wall caps in the full source image. Estimate one translation per run using normalized cross-correlation of high-pass luminance (Gaussian sigma 3 source pixels). Double the absolute horizontal step for a full tile and divide by three for viewport pixels. The two independent fits give approximately 16.5 CSS pixels in both directions.",
+  "runs": [
+    {"center": [972, 648], "patchRadius": 9, "intervals": 3, "step": [24.77, -18.60]},
+    {"center": [1592, 632], "patchRadius": 7, "intervals": 2, "step": [24.76, 18.54]}
+  ],
+  "interpretation": "One reachable view of a developed village. The capture does not establish entry zoom, maximum or minimum native zoom, or the player's pan position."
+}

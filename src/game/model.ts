@@ -779,6 +779,8 @@ export interface Save {
     fullMotion?: boolean;
     /** Battery saver: 30 FPS in play and at most 2× canvas density; absent means off. */
     batterySaver?: boolean;
+    /** Show explicit camera controls on Home in addition to pan and pinch. */
+    cameraButtons?: boolean;
     /** Vibration on phones that support it; absent means on. */
     haptics?: boolean;
   };

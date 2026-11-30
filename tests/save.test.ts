@@ -359,3 +359,11 @@ it('opens an existing progress-only undo backup', async () => {
   local.set('crown-clan-save-v1-before-import', JSON.stringify({ at: 123, state }));
   expect(replacedVillage()).toMatchObject({ at: 123, state: { gold: 314 } });
 });
+
+it('accepts optional Home camera buttons only as a boolean in a village backup', () => {
+  const save = initialSave();
+  expect(validateSave(save)).toBe(true);
+  for (const value of [true, false, 'yes', null, 1])
+    expect(validateSave({ ...save, settings: { ...save.settings, cameraButtons: value } }))
+      .toBe(typeof value === 'boolean');
+});
