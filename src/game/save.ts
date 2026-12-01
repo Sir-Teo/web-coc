@@ -243,6 +243,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !s.heroLineup.every((hero) => HERO_KINDS.includes(hero)))
   )
     return false;
+  if (s.exactHeroLineup !== undefined && (s.exactHeroLineup !== true || !s.heroLineup)) return false;
   if (s.equipment !== undefined) {
     if (!validEquipment(s.equipment)) return false;
     const requiresBlacksmith =
@@ -304,6 +305,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
             !armyRecord(p.army) ||
             !spellRecord(p.spells) ||
             (p.castle !== undefined && !validCastleRequest(p.castle)) ||
+            (p.exactHeroLineup !== undefined && (p.exactHeroLineup !== true || !p.heroes)) ||
             (p.heroes !== undefined && !validPresetHeroes(p.heroes))),
       ))
   )

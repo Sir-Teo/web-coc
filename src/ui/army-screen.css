@@ -645,3 +645,52 @@
 }
 
 .native-preset-list .recipe-save-intent { margin: 0; padding: 6px 12px; color: #fff; background: #554033; font-family: var(--heading); text-align: center; }
+
+/* hero_gear_select_pets places the hero, pet and two equipment slots above a horizontal scroll area. */
+.editing-recipe .empty-hero-slot {
+  display: grid; place-items: center; align-self: stretch; border: 0; padding: 0;
+  color: #fff5dd; font: 400 clamp(20px,4cqw,46px) var(--heading); text-shadow: 0 2px #533625;
+}
+.editing-recipe :is(.army-pet-open,.army-equipped) { color: #fff; font-family: var(--heading); text-shadow: 0 1px #482e1e; }
+.army-sheet .loadout-picker {
+  --slot-size: clamp(36px,6.2cqw,76px);
+  width: min(calc(100% - 8px),clamp(235px,34cqw,430px)); height: auto; min-height: 0;
+  max-height: calc(100% - 8px); padding: 5px 8px 9px; gap: 3px; aspect-ratio: auto;
+}
+.loadout-picker header { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
+.loadout-picker h3 { margin: 0; color: #382b23; font: 400 clamp(12px,1.7cqw,21px)/1.12 var(--heading); }
+.loadout-picker .picker-close { height: max(25px,3cqw); }
+.loadout-fields {
+  display: grid; gap: 2px 3px; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto var(--slot-size);
+}
+.loadout-fields.with-pets { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.loadout-fields > span { font: 700 clamp(10px,1.2cqw,16px)/1.2 'Clash Text',sans-serif; text-align: center; }
+.loadout-pet-label { grid-column: 2; }
+.without-pets .loadout-pet-label { display: none; }
+.loadout-equipment-label { grid-column: -3 / -1; }
+.loadout-slot,.loadout-choice {
+  position: relative; min-width: 0; min-height: 0; padding: 1px; border: 0; border-radius: 4px;
+  color: white; font: 400 18px/1 var(--heading); text-shadow: 0 1px 2px #35281c;
+  background: url('/assets/hud-native/army-picker-card.webp') center / 100% 100%;
+}
+.loadout-slot { grid-row: 2; }
+.loadout-slot img,.loadout-choice img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.loadout-slot.field-hero { background-image: url('/assets/hud-native/army-loadout-hero.webp'); }
+.loadout-slot.field-pet,.loadout-choice.face-pet { background-image: url('/assets/hud-native/army-loadout-pet.webp'); }
+.loadout-slot.field-pet[aria-pressed="true"] { background-image: url('/assets/hud-native/army-loadout-pet-selected.webp'); }
+.loadout-slot:is(.field-gear1,.field-gear2),.loadout-choice.face-common { background-image: url('/assets/hud-native/army-gear-common.webp'); }
+.loadout-choice.face-epic { background-image: url('/assets/hud-native/army-gear-epic.webp'); }
+.loadout-picker button[aria-pressed="true"] { outline: 3px solid #ffd650; outline-offset: -3px; }
+.loadout-picker button:focus-visible { outline: 3px solid white; outline-offset: -3px; }
+.loadout-picker button:disabled { filter: grayscale(1); opacity: .52; }
+.loadout-choices {
+  display: flex; min-height: 0; gap: 3px; overflow: auto hidden; touch-action: pan-x; overscroll-behavior-x: contain;
+  padding: 3px; border: 3px solid transparent; border-image: var(--army-picker-well); scrollbar-width: thin;
+}
+.loadout-choice { flex: 0 0 var(--slot-size); height: calc(var(--slot-size) + 14px); }
+.loadout-choice img { height: 75%; align-self: start; }
+.loadout-choice b { position: absolute; top: 2px; left: 2px; padding: 1px 3px; border-radius: 2px; background: #39322b; font-size: clamp(9px,1.15cqw,14px); }
+.loadout-choice small { position: absolute; inset: auto 0 0; padding: 2px 0; color: white; border-radius: 0 0 3px 3px; background: #31241dda; font: 700 clamp(9px,1.15cqw,15px)/1 'Clash Text',sans-serif; }
+@media (orientation: portrait) {
+  .army-sheet .loadout-picker { --slot-size: 50px; width: min(calc(100% - 8px), 330px); }
+}

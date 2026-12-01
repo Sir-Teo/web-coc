@@ -28,6 +28,7 @@ SCREENS = {
         'village_object_info', 'info_screen_new', 'layouts_window', 'layouts_content',
         'iphone_training_screen', 'training_screen_2025', 'content_army_2025', 'army_training_troop_2025',
         'content_army_presets_2025', 'army_preset_item_community', 'army_preset_item_2025', 'army_preset_item_empty_2025',
+        'hero_gear_select_pets', 'hero_gear_select_no_pets',
         'hero_item_army_preset', 'hero_item_army_preset_pet', 'edit_army_content_2024', 'train_item_2025', 'troop_info',
         'attack_menu', 'attack_confirm', 'ui_top_left_visit', 'ui_top_right_visit',
         'ui_top_right_attack', 'attack_time', 'end_of_battle_screen',

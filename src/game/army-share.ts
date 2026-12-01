@@ -13,6 +13,7 @@ interface Composition {
   troops: Entry[];
   spells: Entry[];
   heroes?: PresetHero[];
+  exactHeroLineup?: true;
   castle?: CastleRequest;
 }
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -60,6 +61,10 @@ function composition(value: unknown): Composition | null {
     if (!validCastleRequest(value.castle)) return null;
     result.castle = value.castle;
   }
+  if (value.exactHeroLineup !== undefined) {
+    if (value.exactHeroLineup !== true || !Array.isArray(value.heroes)) return null;
+    result.exactHeroLineup = true;
+  }
   if (value.heroes !== undefined) {
     if (!Array.isArray(value.heroes) || value.heroes.length > HERO_KINDS.length) return null;
     const heroes: PresetHero[] = [],
@@ -105,6 +110,7 @@ export function encodeArmy(preset: ArmyPreset): string | null {
       preset.spells[kind],
     ]),
     ...(preset.castle ? { castle: preset.castle } : {}),
+    ...(preset.exactHeroLineup ? { exactHeroLineup: true } : {}),
     ...(preset.heroes ? { heroes: preset.heroes } : {}),
   });
   if (!data) return null;
@@ -129,7 +135,7 @@ export function decodeArmy(code: string): ArmyPreset | null {
       spells = emptySpells();
     for (const [kind, count] of data.troops) army[kind as keyof typeof army] = count;
     for (const [kind, count] of data.spells) spells[kind as keyof typeof spells] = count;
-    return { name: data.name, army, spells, ...(data.castle ? { castle: data.castle } : {}), ...(data.heroes ? { heroes: data.heroes } : {}) };
+    return { name: data.name, army, spells, ...(data.exactHeroLineup ? { exactHeroLineup: true } : {}), ...(data.castle ? { castle: data.castle } : {}), ...(data.heroes ? { heroes: data.heroes } : {}) };
   } catch {
     return null;
   }

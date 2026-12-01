@@ -700,6 +700,8 @@ export interface Save {
   pets?: PetProgress;
   /** Heroes chosen for attacks, in slot order (limited by Hero Hall slots). */
   heroLineup?: HeroKind[];
+  /** An explicitly edited recipe can take fewer heroes than the Hall permits. */
+  exactHeroLineup?: true;
   equipment?: KingEquipment;
   ores?: Ores;
   /** Stars banked toward the daily Star Bonus, and when it may next be taken. */
@@ -4682,19 +4684,23 @@ export class GameModel {
   }
   /** A fresh composition snapshot excludes research, balances and other village state. */
   private currentArmyComposition(name: string): ArmyPreset {
-    const gear = this.gear,
-      pets = this.petProgress;
-    const heroes = this.heroLineup.map((kind) => ({
-      kind,
-      items: (gear.loadouts[kind] ?? []).filter((slug) => gear.levels[slug] !== undefined),
-      ...(pets.assigned[kind] ? { pet: pets.assigned[kind] } : {}),
-      ...(kind === 'warden' ? { wardenMode: this.wardenMode } : {}),
-    }));
+    const heroes = this.heroLineup.map(kind => this.currentPresetHero(kind));
     return {
       name: name.slice(0, 32),
       army: { ...this.state.army },
       spells: { ...this.state.spells },
-      ...(heroes.length ? { heroes } : {}),
+      ...(heroes.length || this.state.exactHeroLineup ? { heroes } : {}),
+      ...(this.state.exactHeroLineup ? { exactHeroLineup: true as const } : {}),
+    };
+  }
+  currentPresetHero(kind: HeroKind): PresetHero {
+    const gear = this.gear;
+    const pet = this.petProgress.assigned[kind];
+    return {
+      kind,
+      items: (gear.loadouts[kind] ?? []).filter(slug => gear.levels[slug] !== undefined),
+      ...(pet ? { pet } : {}),
+      ...(kind === 'warden' ? { wardenMode: this.wardenMode } : {}),
     };
   }
   armyShareCode(slot?: number) {
@@ -4784,14 +4790,18 @@ export class GameModel {
   }
   /** Puts a preset's heroes, items and pets in place as `presetHeroPlan` allows; its notes. */
   private applyPresetHeroes(preset: ArmyPreset, restoreUnassignedPets = false) {
-    if (!preset.heroes?.length) return [];
+    if (!preset.heroes || (!preset.heroes.length && !preset.exactHeroLineup)) return [];
     const { lineup, changes } = this.presetHeroPlan(preset);
-    if (lineup.length) this.state.heroLineup = lineup.map((hero) => hero.kind);
+    if (lineup.length || preset.exactHeroLineup) {
+      this.state.heroLineup = lineup.map(hero => hero.kind);
+      if (preset.exactHeroLineup) this.state.exactHeroLineup = true;
+      else delete this.state.exactHeroLineup;
+    }
     const wardenMode = lineup.find((hero) => hero.kind === 'warden')?.wardenMode;
     if (wardenMode) this.state.wardenMode = wardenMode;
     if (this.blacksmith) {
       const gear = structuredClone(this.gear);
-      for (const hero of lineup) if (hero.items.length) gear.loadouts[hero.kind] = [...hero.items];
+      for (const hero of lineup) if (hero.items.length || preset.exactHeroLineup) gear.loadouts[hero.kind] = [...hero.items];
       this.state.gear = gear;
     }
     if (this.petHouse) {
@@ -4800,7 +4810,7 @@ export class GameModel {
         if (!hero.pet) {
           // A saved slot can describe a hero without a pet. An unavailable requested pet
           // still follows the existing substitution warning.
-          if (restoreUnassignedPets && preset.heroes.some((entry) => entry.kind === hero.kind && !entry.pet))
+          if ((restoreUnassignedPets || preset.exactHeroLineup) && preset.heroes.some((entry) => entry.kind === hero.kind && !entry.pet))
             delete pets.assigned[hero.kind];
           continue;
         }
@@ -5861,13 +5871,15 @@ export class GameModel {
   get heroLineup(): HeroKind[] {
     const ready = HERO_KINDS.filter((kind) => this.heroProgress(kind));
     const chosen = (this.state.heroLineup ?? []).filter((kind) => ready.includes(kind));
-    for (const kind of ready) if (!chosen.includes(kind)) chosen.push(kind);
+    if (!this.state.exactHeroLineup)
+      for (const kind of ready) if (!chosen.includes(kind)) chosen.push(kind);
     return chosen.slice(0, this.heroSlotCount);
   }
   setHeroLineup(heroes: HeroKind[]) {
     if (this.battle || !heroes.every((kind) => this.heroProgress(kind))) return false;
     if (new Set(heroes).size !== heroes.length || heroes.length > this.heroSlotCount) return false;
     this.state.heroLineup = [...heroes];
+    delete this.state.exactHeroLineup;
     this.changed();
     return true;
   }

@@ -154,8 +154,14 @@ def main():
     row_background('army_preset_item_empty_2025', 'recipe-empty')
     for name, shape in [('recipe-trash', 19524), ('recipe-save', 19624),
                         ('recipe-pencil', 19621), ('recipe-grip', 19625), ('recipe-empty-save', 19623),
-                        ('recipe-hero', 14539), ('cookbook-event-icon', 19552)]:
+                        ('recipe-hero', 14539), ('cookbook-event-icon', 19552),
+                        ('loadout-hero', 19404), ('loadout-pet', 14538)]:
         sprite(name, sc.draw_list(shape, 0))
+
+    # The pet selector uses the same plate twice, with a green multiplier in its selected state.
+    pet_item = sc.clip(21150)
+    tint, = [color for i, _, color in pet_item['frames'][0] if pet_item['names'][i] == 'selected']
+    sprite('loadout-pet-selected', sc.draw_list(14538, 0, color=sc.color(pet_item['bank'], tint)))
 
     # hero_item_small keeps the warm highlight behind the 3D hero. The original
     # pet artworks have an invisible registration textbox and one painted layer.

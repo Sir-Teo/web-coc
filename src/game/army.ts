@@ -21,6 +21,8 @@ export interface ArmyPreset {
   castle?: CastleRequest;
   /** The hero lineup, in slot order (absent in presets saved before heroes were kept). */
   heroes?: PresetHero[];
+  /** The player explicitly chose these slots, including any they left empty. */
+  exactHeroLineup?: true;
 }
 export interface CastleRequest {
   troops: [keyof Army, number][];

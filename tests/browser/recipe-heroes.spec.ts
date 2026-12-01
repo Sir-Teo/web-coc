@@ -1,0 +1,116 @@
+import { test, expect, type Page } from '@playwright/test';
+
+test.use({ hasTouch: true, isMobile: true, viewport: { width: 903, height: 498 } });
+async function openRecipe(page: Page, pets: boolean) {
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(async pets => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
+    const m = window.__game.model;
+    m.state.obstacles = [];
+    m.state.buildings = [
+      makeBuilding(1, 'townhall', 20, 20, 14), makeBuilding(2, 'herohall', 4, 4, 7),
+      makeBuilding(3, 'builder', 30, 30), makeBuilding(4, 'blacksmith', 8, 4, 6),
+      makeBuilding(5, 'camp', 12, 12, 5), makeBuilding(6, 'barracks', 16, 12, 10),
+    ];
+    if (pets) m.state.buildings.push(makeBuilding(7, 'pethouse', 16, 4, 4));
+    m.state.nextId = 10;
+    m.state.army = { ...emptyArmy(), swordsman: 5 };
+    m.state.spells = emptySpells();
+    m.state.king = { level: 10 };
+    m.state.heroes = { queen: { level: 5 }, warden: { level: 4 } };
+    if (pets) m.state.pets = { levels: { unicorn: 1, lassi: 1 }, assigned: { queen: 'unicorn' } };
+    m.state.heroLineup = ['king', 'queen', 'warden'];
+    m.saveArmyPreset(0, 'Raid lineup');
+    m.changed();
+  }, pets);
+  await page.locator('.train-add').tap();
+  await page.getByRole('button', { name: 'Saved Recipes' }).tap();
+  return page.locator('[data-preset-slot="0"]');
+}
+
+test('a recipe hero, pet and equipment survive Save and enter Payback only after Use', async ({ page }) => {
+  const row = await openRecipe(page, true);
+  const live = () => page.evaluate(() => JSON.stringify(window.__game.model.heroSetups()));
+  const initial = await live();
+  const edit = row.getByRole('button', { name: 'Edit', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Editing recipe Raid lineup' });
+  const picker = editor.locator('.loadout-picker');
+  const field = (part: string) => picker.locator(`[data-action="draft-hero-field:${part}"]`);
+  const choose = (value: string) => picker.locator(`[data-action="draft-hero-choose:${value}"]`).tap();
+  for (const save of [false, true]) {
+    await edit.tap();
+    const queen = editor.getByRole('button', { name: 'Change Archer Queen' });
+    await editor.getByRole('button', { name: 'Change Barbarian King' }).tap();
+    await expect(picker.getByRole('heading')).toBeFocused();
+    await expect(picker.locator('.loadout-slot')).toHaveCount(4);
+    await choose('queen');
+    await expect(field('hero')).toHaveAccessibleName('Hero, Archer Queen');
+    await field('pet').tap();
+    await choose('lassi');
+    await field('gear1').tap();
+    await choose('invisibility-vial');
+    await picker.getByRole('button', { name: 'Close picker' }).tap();
+    await expect(queen).toBeFocused();
+    await editor.getByRole('button', { name: 'Change Grand Warden' }).tap();
+    await choose('none');
+    await expect(picker).toHaveCount(0);
+    await editor.getByRole('button', { name: save ? 'Save' : 'Back to Saved Recipes', exact: true }).tap();
+    expect(await live()).toBe(initial);
+    const snapshot = await page.evaluate(() => window.__game.model.state.armyPresets![0]!.heroes!);
+    expect(snapshot.map(h => h.kind)).toEqual(save ? ['queen','king'] : ['king','queen','warden']);
+  }
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+  await page.locator('.train-add').tap();
+  await page.getByRole('button', { name: 'Saved Recipes' }).tap();
+  await expect(row.locator('.recipe-hero')).toHaveCount(2);
+  await row.getByRole('button', { name: 'Use', exact: true }).tap();
+  await page.getByRole('button', { name: 'My Army' }).tap();
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await page.locator('[data-action="attack:0"]').tap();
+  await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
+  const raid = await page.evaluate(() => window.__game.model.battle!.nativeHeroes!);
+  expect(raid.map(h => h.kind)).toEqual(['queen','king']);
+  expect(raid[0]).toMatchObject({ items: [{ slug: 'invisibility-vial' }, { slug: 'archer-puppet' }], pet: { kind: 'lassi' } });
+  await expect(page.locator('.cloud-veil')).toBeHidden();
+  await page.locator('[data-action="hero-select:queen"]').tap();
+  for (const [x,y] of [[.34,.52],[.31,.48],[.25,.51],[.41,.58],[.64,.65],[.54,.64],[.27,.72]]) {
+    await page.touchscreen.tap(903*x,498*y);
+    if (await page.evaluate(() => window.__game.model.battleHero('queen')?.deployed)) break;
+  }
+  expect(await page.evaluate(() => window.__game.model.battleHero('queen')?.deployed)).toBe(true);
+  await page.locator('[data-action="hero-select:queen"]').tap();
+  await expect.poll(() => page.evaluate(() => window.__game.model.battleHero('queen')?.abilityUsed)).toBe(true);
+});
+
+for (const [width,height] of [[568,320],[390,844]]) {
+  test(`creating a hero lineup without a Pet House at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openRecipe(page, false);
+    const empty = page.locator('[data-preset-slot="1"]');
+    await empty.getByRole('button', { name:'Create New' }).tap();
+    const add = page.getByRole('button',{ name:'Add hero to recipe' });
+    await add.tap();
+    const picker = page.locator('.loadout-picker');
+    await expect(picker.getByRole('heading')).toBeFocused();
+    await expect(picker.locator('.loadout-slot')).toHaveCount(3);
+    await expect(picker.locator('[data-action="draft-hero-field:gear1"]')).toBeDisabled();
+    const b = (await picker.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.y).toBeGreaterThanOrEqual(0);
+    expect(b.x+b.width).toBeLessThanOrEqual(width+1);
+    expect(b.y+b.height).toBeLessThanOrEqual(height+1);
+    await picker.getByRole('button', { name:'Archer Queen',exact:true }).tap();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button',{ name:'Change Archer Queen' })).toBeFocused();
+    await page.getByRole('button',{ name:'Choose equipment 1 for Archer Queen' }).tap();
+    await expect(picker.locator('[data-action="draft-hero-field:gear1"]')).toHaveAttribute('aria-pressed','true');
+    await expect(picker.locator('[data-action="draft-hero-choose:giant-gauntlet"]')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name:'Back to Saved Recipes' }).tap();
+    await expect(empty.getByRole('button',{ name:'Create New' })).toBeFocused();
+  });
+}
