@@ -130,6 +130,8 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   });
   await expect(stars.locator('.earned')).toHaveCount(1);
   await expect(hud.locator('#destruction-value')).toHaveText('50%');
+  // The surviving Hall keeps its four edges after the Cannon and its perimeter disappear.
+  expect(await page.evaluate(() => window.__game.scene.battleBoundary().length)).toBe(4);
   await page.evaluate(() => {
     const m = window.__game.model;
     for (let i = 0; i < 1200 && !m.battle!.finished && !m.battle!.loot.gold; i++) m.step(.05);

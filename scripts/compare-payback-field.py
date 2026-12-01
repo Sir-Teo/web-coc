@@ -32,6 +32,31 @@ REGIONS = {
 }
 
 
+def perimeter_pixels(pin):
+    # Sample three sides of each diamond. Omit the fourth side under the teaching hand
+    # and mask the residents which cross the line in the published frame.
+    width, height = pin['size']
+    x, y = np.meshgrid(np.arange(width) + 0.5, np.arange(height) + 0.5)
+    pixels = {}
+    for name, center, tiles in [('Cannon perimeter', 'tutorialCannon', 5), ('Hall perimeter', 'goblinHall', 6)]:
+        cx, cy = pin['groundCenters'][center]
+        half_width, half_height = tiles * 250 / 11, tiles * 187.5 / 11
+        corners = [(cx, cy - half_height), (cx + half_width, cy), (cx, cy + half_height), (cx - half_width, cy)]
+        mask = np.zeros(x.shape, dtype=bool)
+        for edge in (0, 1, 3):
+            x0, y0 = corners[edge]
+            dx, dy = np.subtract(corners[(edge + 1) % 4], corners[edge])
+            length = np.hypot(dx, dy)
+            along = ((x - x0) * dx + (y - y0) * dy) / length ** 2
+            across = ((x - x0) * dy - (y - y0) * dx) / length
+            mask |= (along >= 0.16) & (along <= 0.80) & (np.abs(across) <= 5)
+        for boxes in (REGIONS['Cannon resident'], REGIONS['West Hall resident'], REGIONS['Doorway resident']):
+            for x0, y0, x1, y1 in boxes:
+                mask[y0 - 5:y1 + 5, x0 - 5:x1 + 5] = False
+        pixels[name] = mask
+    return pixels
+
+
 def load(path, size):
     with Image.open(path) as frame:
         if frame.size != tuple(size):
@@ -50,12 +75,15 @@ def main():
     if sha256(args.reference.read_bytes()).hexdigest() != pin['sha256']:
         parser.error('The reference JPEG differs from the documented frame')
     reference = load(args.reference, pin['size'])
+    perimeters = perimeter_pixels(pin)
     for path in args.captures:
         error = np.abs(load(path, pin['size']) - reference)
         print(path.name)
         for name, boxes in REGIONS.items():
             pixels = np.concatenate([error[y0:y1, x0:x1].reshape(-1, 3) for x0, y0, x1, y1 in boxes])
             print(f'  {name:<18} {len(pixels):6d} pixels   {pixels.mean():5.2f} mean RGB error')
+        for name, mask in perimeters.items():
+            print(f'  {name:<18} {mask.sum():6d} pixels   {error[mask].mean():5.2f} mean RGB error')
 
 
 if __name__ == '__main__':

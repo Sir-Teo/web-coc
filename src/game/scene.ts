@@ -690,6 +690,12 @@ export const uniso = (x: number, y: number) => ({
  * asking for theirs fetched a page that does not decode as an image.
  */
 const WALK_FRAMES = { frameWidth: 128, frameHeight: 128 };
+
+const BATTLE_BOUNDARY_BANDS = [[8, 0xff362e, 0.24], [2.5, 0xff5247, 0.96]] as const;
+// Broad, warm shoulder and a darker center measured across the published NPC1 border.
+const PAYBACK_BOUNDARY_BANDS = [
+  [13, 0xd26d4b, 0.11], [8, 0xd26d4b, 0.24], [4.8, 0x8f5b33, 0.45], [2.9, 0x8f5b33, 0.50],
+] as const;
 const WALK_SHEET_KINDS: ReadonlySet<string> = new Set(PRE_EXPANSION_TROOP_KEYS);
 const hasWalkSheet = (kind: string) => WALK_SHEET_KINDS.has(kind);
 const walkSheetUrl = (kind: string) =>
@@ -6249,24 +6255,27 @@ export class VillageScene extends Phaser.Scene {
         // Clash translucent red danger band beneath a crisp red perimeter line.
         const payback = this.model.paybackField;
         g.setDepth(payback ? -797 : -850);
-        if (payback && battle) this.fillPaybackBoundary(g, battleMapSize(battle));
-        g.lineStyle(payback ? 5 : 8, payback ? 0xb75628 : 0xff362e, payback ? 0.26 : 0.24);
-        for (const [x0, y0, x1, y1] of edges) {
-          g.lineBetween(
-            WORLD.ox + (x0 - y0) * TILE_HALF_WIDTH,
-            WORLD.oy + (x0 + y0) * TILE_HALF_HEIGHT,
-            WORLD.ox + (x1 - y1) * TILE_HALF_WIDTH,
-            WORLD.oy + (x1 + y1) * TILE_HALF_HEIGHT,
-          );
-        }
-        g.lineStyle(2.5, payback ? 0xb4512c : 0xff5247, payback ? 0.67 : 0.96);
-        for (const [x0, y0, x1, y1] of edges) {
-          g.lineBetween(
-            WORLD.ox + (x0 - y0) * TILE_HALF_WIDTH,
-            WORLD.oy + (x0 + y0) * TILE_HALF_HEIGHT,
-            WORLD.ox + (x1 - y1) * TILE_HALF_WIDTH,
-            WORLD.oy + (x1 + y1) * TILE_HALF_HEIGHT,
-          );
+        const mapSize = battle ? battleMapSize(battle) : MAP_SIZE;
+        if (payback) this.fillPaybackBoundary(g, mapSize);
+        const segments = edges.map(([x0, y0, x1, y1]) => {
+          const a = iso(x0, y0), b = iso(x1, y1);
+          if (payback) {
+            // Sample the half-cell on the positive side of this edge to point the paint
+            // into the restricted area. The deployment boundary itself stays on its tile.
+            const fixedX = x0 === x1;
+            const col = Math.floor(((x0 + x1) / 2 + (fixedX ? 0.25 : 0)) * DEPLOY_CELLS_PER_TILE);
+            const row = Math.floor(((y0 + y1) / 2 + (fixedX ? 0 : 0.25)) * DEPLOY_CELLS_PER_TILE);
+            const side = this.blockedGrid[row * mapSize * DEPLOY_CELLS_PER_TILE + col] ? 1 : -1;
+            // Unit normals to our 4:3 projected diamond are (±0.6, 0.8).
+            const dx = 0.95 * side * (fixedX ? 0.6 : -0.6), dy = 0.95 * side * 0.8;
+            a.x += dx; a.y += dy;
+            b.x += dx; b.y += dy;
+          }
+          return [a, b] as const;
+        });
+        for (const [width, color, alpha] of payback ? PAYBACK_BOUNDARY_BANDS : BATTLE_BOUNDARY_BANDS) {
+          g.lineStyle(width, color, alpha);
+          for (const [a, b] of segments) g.lineBetween(a.x, a.y, b.x, b.y);
         }
       }
     }
