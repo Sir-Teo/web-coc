@@ -42,7 +42,7 @@ import { HERO_MAX_LEVEL } from './heroes';
 import { validEquipment, validOres, EQUIPMENT_KEYS } from './equipment';
 import { validStarBonus, validTreasury } from './leagues';
 import { BUILDINGS, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
-import { emptySpells, expandArmyRoster } from './army';
+import { emptySpells, expandArmyRoster, validCastleRequest } from './army';
 import { maxSpellLevelFor } from './spell-progression';
 import { BATTLE_SPEEDS, type Save } from './model';
 const KEY = 'crown-clan-save-v1';
@@ -303,6 +303,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
             p.name.length > 32 ||
             !armyRecord(p.army) ||
             !spellRecord(p.spells) ||
+            (p.castle !== undefined && !validCastleRequest(p.castle)) ||
             (p.heroes !== undefined && !validPresetHeroes(p.heroes))),
       ))
   )

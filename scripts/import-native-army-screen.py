@@ -56,7 +56,7 @@ def main():
     for name, clip in [('frame', 6503), ('well', 20758), ('tab', 21108),
                        ('inactive-tab', 21110), ('attack', 12310), ('back', 4083),
                        ('hero-face', 21085), ('hero-rim', 21088), ('pet-well', 21089),
-                       ('picker-face', 5115), ('picker-well', 4080)]:
+                       ('picker-face', 5115), ('picker-well', 4080), ('cookbook-event-head', 20850)]:
         f, t = sc.clips[clip]
         children = f.values(t, 5, 'H')
         start = f.scalar(t, 9)
@@ -154,7 +154,7 @@ def main():
     row_background('army_preset_item_empty_2025', 'recipe-empty')
     for name, shape in [('recipe-trash', 19524), ('recipe-save', 19624),
                         ('recipe-pencil', 19621), ('recipe-grip', 19625), ('recipe-empty-save', 19623),
-                        ('recipe-hero', 14539)]:
+                        ('recipe-hero', 14539), ('cookbook-event-icon', 19552)]:
         sprite(name, sc.draw_list(shape, 0))
 
     # hero_item_small keeps the warm highlight behind the 3D hero. The original

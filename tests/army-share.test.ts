@@ -14,7 +14,7 @@ import { validateSave } from '../src/game/save';
 const raw = (value: unknown) => '1.' + Buffer.from(JSON.stringify(value)).toString('base64url');
 const body = () => ({ name: 'My army', troops: [['swordsman', 4]], spells: [['rage', 1]] });
 
-it('round trips a real recipe including its ordered heroes, gear and pets', () => {
+it('round trips a real recipe including its ordered heroes, gear, pets and requested reinforcements', () => {
   const recipe = armyRecipe('EV_TH14_HotHogSummer')!;
   const code = encodeArmy(recipe)!;
   expect(code).toMatch(/^1\.[A-Za-z0-9_-]+$/);
@@ -23,8 +23,8 @@ it('round trips a real recipe including its ordered heroes, gear and pets', () =
     army: recipe.army,
     spells: recipe.spells,
     heroes: recipe.heroes,
+    castle: recipe.castle,
   });
-  expect(decodeArmy(code)).not.toHaveProperty('castle');
 });
 
 it('round trips a Unicode name and three siege reserves without exporting village progress', () => {
@@ -41,6 +41,8 @@ it('round trips a Unicode name and three siege reserves without exporting villag
 });
 
 for (const [label, patch] of [
+  ['unknown requested troop', { castle: { troops: [['cannon', 1]], spells: [] } }],
+  ['duplicate requested spell', { castle: { troops: [], spells: [['rage', 1], ['rage', 2]] } }],
   ['unknown troop', { troops: [['cannon', 1]] }],
   [
     'duplicate troop',

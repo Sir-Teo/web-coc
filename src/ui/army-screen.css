@@ -522,7 +522,7 @@
 .cookbook-locked { filter: saturate(.3) brightness(.78); }
 .cookbook-locked svg { width: .85em; height: .85em; vertical-align: baseline; }
 
-/* army_preset_item_2025 uses the same 1238 × 238 canvas for empty and occupied slots. */
+/* Occupied army_preset_item_2025 rows use a 1238 × 238 canvas. */
 .army-book .native-preset-list { padding: 0; background: transparent; border-radius: 0; scrollbar-width: thin; }
 .native-preset-list .preset-current { display: none; }
 .native-preset-list .preset-card.native-recipe-row {
@@ -620,3 +620,27 @@
 @media (orientation: portrait) {
   .native-preset-list .preset-card.empty-recipe-row { aspect-ratio: auto; height: 104px; }
 }
+
+.community-header {
+  display: flex; align-items: center; inset: 3.2% 1.8% auto; height: 17.7%; padding: 0 1%; gap: .6%;
+  isolation: isolate; color: #fff; text-shadow: 0 1px 2px #322118;
+}
+.community-header::before { content: ''; position: absolute; z-index: -1; inset: 0; border: 4px solid transparent; border-image: var(--army-cookbook-event-head); }
+.community-header > img { width: 2.6%; max-height: 76%; object-fit: contain; }
+.community-header h3 { font: 400 max(10px,1.8cqw)/1.1 var(--heading); margin: 0; max-width: 42%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.native-recipe-row .community-header small { margin: 0; color: #faefdc; font: 700 max(9px,1.35cqw)/1 'Clash Text',sans-serif; max-width: 19%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.community-recipe .recipe-counts { right: 2.9%; top: 4.8%; width: 32%; }
+.community-recipe .recipe-row-actions { gap: 0; display: grid; grid-template-rows: repeat(3,minmax(0,1fr)); row-gap: 3%; }
+.community-recipe .recipe-row-button { text-decoration: none; }
+.community-recipe .recipe-fit-warning { border: 0; min-width: 21px; min-height: 21px; top: 23%; }
+@media (orientation: portrait) {
+  .army-sheet .army-nav > :is(h2,.army-nav-link) { font-size: clamp(11px, 3.8cqw, 20px); line-height: 1.1; }
+  .community-recipe .recipe-fit-warning { right: 3%; top: 4.5%; }
+  .community-header { top: 3%; height: 18%; }
+  .community-header > img { width: 18px; }
+  .community-header h3 { max-width: 60%; }
+  .native-recipe-row .community-header small { max-width: 28%; }
+  .community-recipe .recipe-counts { width: 69%; height: 10%; top: 21%; left: 5%; right: auto; }
+}
+
+.native-preset-list .recipe-save-intent { margin: 0; padding: 6px 12px; color: #fff; background: #554033; font-family: var(--heading); text-align: center; }

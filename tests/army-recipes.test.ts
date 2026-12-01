@@ -162,6 +162,7 @@ describe('army recipes', () => {
       army: recipe.army,
       spells: recipe.spells,
       heroes: recipe.heroes,
+      castle: recipe.castle,
     });
     expect(toasts.at(-1)).toBe('Hot Hog Summer saved as Quick army 2.');
     expect(validateSave(m.state)).toBe(true);

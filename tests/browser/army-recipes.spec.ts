@@ -1,12 +1,9 @@
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-test('the Cookbook lists its Town Hall’s recipes and confirms substitutions before replacing the army', async ({
-  page,
-  browserName,
-}) => {
+async function openTownHallTenVillage(page: Page) {
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
@@ -37,6 +34,13 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
       m.state.buildings.push(makeBuilding(m.state.nextId++, 'camp', x, 4, BUILDINGS.camp.maxLevel));
     m.changed();
   });
+}
+
+test('the Cookbook lists its Town Hall’s recipes and confirms substitutions before replacing the army', async ({
+  page,
+  browserName,
+}) => {
+  await openTownHallTenVillage(page);
   await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="army-presets"]').tap();
   await expect(page.locator('#modal-title')).toHaveText('Quick armies');
@@ -158,4 +162,72 @@ test('Cookbook unlocks at Town Hall 4 on both Army screens', async ({ page }) =>
   await expect(page.getByRole('tabpanel', { name: 'Cookbook' })).toBeVisible();
   await expect(page.locator('.cookbook-body')).toContainText('Featured and Creator recipes start appearing at Town Hall 10.');
   await expect(page.locator('.recipe-card')).toHaveCount(0);
+});
+
+test('Home Cookbook previews the requested army, selects an overwrite slot, and applies only on Use', async ({ page }) => {
+  await page.setViewportSize({ width: 903, height: 498 });
+  await openTownHallTenVillage(page);
+  await page.locator('.train-add').tap();
+  const cookbook = page.getByRole('button', { name: 'Cookbook', exact: true });
+  await cookbook.tap();
+  const list = page.getByRole('tabpanel', { name: 'Cookbook' });
+  const recipes = list.locator('article[data-recipe]');
+  await expect(recipes).toHaveCount(4);
+  const hogs = recipes.first();
+  await expect(hogs.getByRole('heading')).toHaveText('Hot Hog Summer');
+  await expect(hogs.locator('.community-header small')).toHaveText('by Hog Rider');
+  await expect(hogs.locator('.recipe-row-army [aria-label="16 Hog Rider"]')).toBeVisible();
+  await expect(hogs.locator('.recipe-row-heroes img[alt="Barbarian King"]')).toBeVisible();
+  await expect(hogs.locator('.recipe-row-castle .composition img').first()).toBeVisible();
+  await expect(recipes.nth(1).getByRole('link', { name: 'Guide' })).toHaveAttribute('href', /youtube/);
+  const areas = await list.evaluate(panel => {
+    const rows = [...panel.querySelectorAll('article')].map(el => el.getBoundingClientRect());
+    const body = panel.closest('.preset-body')!.getBoundingClientRect();
+    return { whole: rows.filter(r => r.top >= body.top - 1 && r.bottom <= body.bottom + 1).length,
+      next: rows[2].top < body.bottom && rows[2].bottom > body.bottom };
+  });
+  expect(areas).toEqual({ whole: 2, next: true });
+  const army = () => page.evaluate(() => JSON.stringify([window.__game.model.state.army, window.__game.model.state.spells]));
+  const start = await army();
+  for (const row of await recipes.all()) await row.getByRole('button', { name: 'Save', exact: true }).tap();
+  const target = page.getByRole('tabpanel', { name: 'Saved Recipes' });
+  await expect(target.getByRole('status')).toContainText('Wicked Witches');
+  const slot = target.locator('[data-preset-slot="1"]');
+  await slot.getByRole('button', { name: 'Save Army' }).tap();
+  await expect(slot.getByRole('textbox')).toHaveValue('Wicked Witches');
+  await expect(slot.locator('.recipe-row-castle .composition img').first()).toBeVisible();
+  await slot.getByRole('button', { name: 'Undo' }).tap();
+  await expect(slot.getByRole('textbox')).toHaveValue('Army of the Month');
+  expect(await army()).toBe(start);
+  await cookbook.tap();
+  const use = hogs.getByRole('button', { name: 'Use', exact: true });
+  await use.tap();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
+  await expect(use).toBeFocused();
+  expect(await army()).toBe(start);
+  await use.tap();
+  await page.getByRole('button', { name: 'Use army', exact: true }).tap();
+  await expect(page.locator('#toast')).toContainText('Hot Hog Summer set as active army');
+  expect(await page.evaluate(() => window.__game.model.state.army.hogrider)).toBe(16);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.buildings = m.state.buildings.filter(b => b.kind !== 'camp');
+    m.changed();
+  });
+  await expect(use).toBeDisabled();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const heading = page.locator('.army-book .army-nav h2');
+  const textBox = await heading.evaluate(h => {
+    const range = document.createRange();
+    range.selectNodeContents(h);
+    return range.getBoundingClientRect().right;
+  });
+  expect(textBox).toBeLessThan((await page.getByRole('button', { name: 'Close dialog' }).boundingBox())!.x);
+  const why = hogs.getByRole('button', { name: 'Why this army is unavailable' });
+  const warning = (await why.boundingBox())!;
+  expect(warning.y + warning.height).toBeLessThan((await use.boundingBox())!.y);
+  const blocked = await army();
+  await hogs.getByRole('button', { name: 'Why this army is unavailable' }).tap();
+  await expect(page.locator('#toast')).toContainText('spaces');
+  expect(await army()).toBe(blocked);
 });

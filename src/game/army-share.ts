@@ -1,5 +1,5 @@
 import { decodeNativeArmyCode, type NativeArmyCode } from './native-army-code';
-import { emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
+import { emptyArmy, emptySpells, validCastleRequest, type ArmyPreset, type PresetHero, type CastleRequest } from './army';
 import { TROOP_KEYS, SPELL_KEYS } from './data';
 import { isSiege } from './special-troops';
 import { HERO_KINDS, validHero, validItem, itemHero, validPet } from './native-hero-data';
@@ -13,6 +13,7 @@ interface Composition {
   troops: Entry[];
   spells: Entry[];
   heroes?: PresetHero[];
+  castle?: CastleRequest;
 }
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
@@ -55,6 +56,10 @@ function composition(value: unknown): Composition | null {
   )
     return null;
   const result: Composition = { name: value.name.trim(), troops, spells };
+  if (value.castle !== undefined) {
+    if (!validCastleRequest(value.castle)) return null;
+    result.castle = value.castle;
+  }
   if (value.heroes !== undefined) {
     if (!Array.isArray(value.heroes) || value.heroes.length > HERO_KINDS.length) return null;
     const heroes: PresetHero[] = [],
@@ -99,6 +104,7 @@ export function encodeArmy(preset: ArmyPreset): string | null {
       kind,
       preset.spells[kind],
     ]),
+    ...(preset.castle ? { castle: preset.castle } : {}),
     ...(preset.heroes ? { heroes: preset.heroes } : {}),
   });
   if (!data) return null;
@@ -123,7 +129,7 @@ export function decodeArmy(code: string): ArmyPreset | null {
       spells = emptySpells();
     for (const [kind, count] of data.troops) army[kind as keyof typeof army] = count;
     for (const [kind, count] of data.spells) spells[kind as keyof typeof spells] = count;
-    return { name: data.name, army, spells, ...(data.heroes ? { heroes: data.heroes } : {}) };
+    return { name: data.name, army, spells, ...(data.castle ? { castle: data.castle } : {}), ...(data.heroes ? { heroes: data.heroes } : {}) };
   } catch {
     return null;
   }
@@ -151,7 +157,7 @@ export function decodeSharedArmy(
   code: string,
 ): { preset: ArmyPreset; notes: string[]; castle?: NativeArmyCode['castle'] } | null {
   const local = decodeArmy(code);
-  if (local) return { preset: local, notes: [] };
+  if (local) return { preset: local, notes: [], castle: local.castle };
   const native = decodeNativeArmyCode(code);
   if (!native) return null;
   const notes: string[] = [];

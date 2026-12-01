@@ -4648,6 +4648,7 @@ export class GameModel {
     this.state.armyPresets ??= [null, null, null];
     const previous = this.state.armyPresets[slot];
     if (previous) this.overwritten.presets.set(slot, structuredClone(previous));
+    else this.overwritten.presets.delete(slot);
     this.state.armyPresets[slot] = this.currentArmyComposition(
       name?.trim() || previous?.name || `Army ${slot + 1}`,
     );
@@ -4850,10 +4851,12 @@ export class GameModel {
     }
     const previous = presets[target];
     if (previous) this.overwritten.presets.set(target, structuredClone(previous));
+    else this.overwritten.presets.delete(target);
     presets[target] = {
       name: recipe.name.slice(0, 32),
       army: { ...recipe.army },
       spells: { ...recipe.spells },
+      castle: structuredClone(recipe.castle),
       ...(recipe.heroes.length
         ? { heroes: recipe.heroes.map((hero) => ({ ...hero, items: [...hero.items] })) }
         : {}),

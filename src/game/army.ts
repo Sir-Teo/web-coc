@@ -17,9 +17,28 @@ export interface ArmyPreset {
   name: string;
   army: Army;
   spells: SpellBook;
+  /** Requested reinforcements are displayed with the recipe, independently of the active army. */
+  castle?: CastleRequest;
   /** The hero lineup, in slot order (absent in presets saved before heroes were kept). */
   heroes?: PresetHero[];
 }
+export interface CastleRequest {
+  troops: [keyof Army, number][];
+  spells: [keyof SpellBook, number][];
+}
+
+export function validCastleRequest(value: unknown): value is CastleRequest {
+  if (!value || typeof value !== 'object' || !('troops' in value) || !('spells' in value)) return false;
+  const valid = (entries: unknown, keys: readonly string[]) => Array.isArray(entries) &&
+    entries.length <= keys.length && entries.every(entry => Array.isArray(entry) && entry.length === 2 &&
+      keys.includes(entry[0]) && Number.isInteger(entry[1]) && entry[1] > 0 && entry[1] < 1000) &&
+    new Set(entries.map(entry => entry[0])).size === entries.length;
+  return valid(value.troops, TROOP_KEYS) && valid(value.spells, SPELL_KEYS);
+}
+
+export const castleTroopSpace = (castle: CastleRequest) => castle.troops.reduce(
+  (space, [kind, count]) => space + (isSiege(kind) ? 0 : TROOPS[kind].space * count), 0,
+);
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army) =>
   TROOP_KEYS.reduce((n, k) => n + (isSiege(k) ? 0 : (army[k] ?? 0) * TROOPS[k].space), 0);
