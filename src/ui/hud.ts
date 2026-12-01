@@ -377,6 +377,17 @@ function walletPosition(value: number, capacity: number) {
   const frame = Math.round(199 * (1 - ratio));
   return `${(frame % 10) * 100 / 9}% ${Math.floor(frame / 10) * 100 / 19}%`;
 }
+function walletMeterStyle(value: number, capacity: number) {
+  return `--balance:${pct(100 * value / Math.max(1, capacity))};background-position:${walletPosition(value, capacity)}`;
+}
+
+function updateWalletMeter(fill: HTMLElement | null, value: number, capacity: number) {
+  const percent = pct(100 * value / Math.max(1, capacity));
+  if (fill && fill.style.getPropertyValue('--balance') !== percent) {
+    fill.style.setProperty('--balance', percent);
+    fill.style.backgroundPosition = walletPosition(value, capacity);
+  }
+}
 /** A guide step's words: the client's <cRRGGBB>…</c> colours as spans, everything else text. */
 const guideMarkup = (text: string) =>
   html(text)
@@ -4311,7 +4322,7 @@ export class HUD {
    .map(k => {
      const cap = k === 'gems' ? null : m.resourceCap(k);
      const full = cap !== null && cap > 0 && s[k] >= cap;
-     const meter = cap === null ? '' : ` style="--balance:${pct(100 * s[k] / Math.max(1, cap))};background-position:${walletPosition(s[k], cap)}"`;
+     const meter = cap === null ? '' : ` style="${walletMeterStyle(s[k], cap)}"`;
      const label = cap === null ? 'Gems' : `Max: ${n(cap)}`;
      return `<div class="resource-bar ${k}${full ? ' full' : ''}"><div class="resource-fill" aria-hidden="true"${meter}></div><div class="resource-topline">${label}</div><span class="resource-amount" data-resource="${k}">${homeAmount(s[k])}</span>${resource(k)}${k === 'gems'
        ? `<button class="resource-plus gems-earn" data-action="achievements" aria-label="Earn gems from achievements" title="Earn gems from achievements">${icon('Trophy', 15)}<img class="wallet-plus-art" src="/assets/hud-native/wallet-plus.webp" alt="" draggable="false"></button>`
@@ -4987,7 +4998,7 @@ export class HUD {
     const slots = Array.from({ length: 10 }, () => '<i class="payback-slot" aria-hidden="true"></i>').join('');
     const bank = (['gold', 'elixir'] as const).map(key => {
       const value = m.state[key] + (b.finished ? 0 : b.loot[key]);
-      return `<div class="payback-bank ${key}" aria-label="${key}"><i style="width:${pct(100 * value / Math.max(1, m.resourceCap(key)))}"></i><b data-resource="${key}" data-raid-balance>${n(value)}</b><img src="/assets/hud-native/shop-${key}.webp" alt=""></div>`;
+      return `<div class="payback-bank ${key}" aria-label="${key}"><i aria-hidden="true" style="${walletMeterStyle(value, m.resourceCap(key))}"></i><b data-resource="${key}" data-raid-balance>${n(value)}</b><img src="/assets/hud-native/${key}.webp" alt=""></div>`;
     }).join('');
     return `<section class="payback-hud" aria-label="Payback">
       <div class="payback-wallet">${bank}</div>
@@ -8481,9 +8492,7 @@ export class HUD {
         (key === 'gold' || key === 'elixir') ? m.battle.loot[key] : 0;
       const val = Math.floor(m.state[key] + raidBalance);
       if (el.hasAttribute('data-raid-balance') && (key === 'gold' || key === 'elixir')) {
-        const fill = el.previousElementSibling as HTMLElement;
-        const width = pct(100 * val / Math.max(1, m.resourceCap(key)));
-        if (fill.style.width !== width) fill.style.width = width;
+        updateWalletMeter(el.previousElementSibling as HTMLElement | null, val, m.resourceCap(key));
       }
       const prev = this.prevResources[key] ?? val;
       this.prevResources[key] = val;
@@ -8494,12 +8503,7 @@ export class HUD {
           const cap = m.resourceCap(key);
           const full = cap > 0 && val >= cap;
           if (bar.classList.contains('full') !== full) bar.classList.toggle('full', full);
-          const fill = bar.querySelector<HTMLElement>('.resource-fill');
-          const percent = pct(100 * val / Math.max(1, cap));
-          if (fill && fill.style.getPropertyValue('--balance') !== percent) {
-            fill.style.setProperty('--balance', percent);
-            fill.style.backgroundPosition = walletPosition(val, cap);
-          }
+          updateWalletMeter(bar.querySelector<HTMLElement>('.resource-fill'), val, cap);
         }
         if (val > prev && !m.reducedMotion) {
           bar.classList.remove('resource-bump');

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure ground and landmark color against the published English Payback opening frame."""
+"""Measure ground, landmark and resource meter color against the published English Payback opening frame."""
 import argparse
 from hashlib import sha256
 import json
@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 
-# Reference-screen pixels, in the x0, y0, x1, y1 convention. Static areas exclude
-# the teaching hand, HUD, Wizards and Goblins. Adjacent groups may share pixels.
+# Reference-screen pixels, in the x0, y0, x1, y1 convention. The world samples exclude
+# the hand, HUD, Wizards and Goblins. Each resource sample includes its amount and icon.
 REGIONS = {
     'Clear grass': [(32, 45, 135, 150), (260, 50, 355, 139), (306, 198, 398, 310),
                     (82, 296, 198, 368), (486, 50, 578, 110), (887, 26, 940, 88),
@@ -22,6 +22,8 @@ REGIONS = {
     'Trees and rocks': [(359, 100, 448, 189), (156, 193, 280, 287), (652, 109, 743, 174),
                         (853, 103, 943, 189), (926, 212, 1009, 277)],
     'Hall shadow': [(711, 276, 731, 289), (727, 283, 742, 304)],
+    'Gold meter': [(946, 10, 1092, 44)],
+    'Elixir meter': [(946, 44, 1092, 77)],
 }
 
 

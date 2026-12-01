@@ -31,42 +31,38 @@
   opacity: .1;
 }
 .payback-wallet {
+  --meter-unit: max(.62px, var(--unit));
   position: absolute;
-  top: max(env(safe-area-inset-top), calc(20 * var(--unit)));
-  right: max(env(safe-area-inset-right), calc(51 * var(--unit)));
+  top: max(env(safe-area-inset-top), calc(19 * var(--unit)));
+  right: max(env(safe-area-inset-right), calc(38 * var(--unit)));
   display: grid;
-  gap: calc(12 * var(--unit));
+  gap: calc(12.5 * var(--meter-unit));
 }
 .payback-bank {
-  box-sizing: border-box;
   position: relative;
-  width: calc(125 * var(--unit));
-  height: max(12px, calc(20 * var(--unit)));
-  border: max(1px, calc(2 * var(--unit))) solid #35270f;
-  border-radius: calc(5 * var(--unit));
-  background: linear-gradient(#656352cc, #93896b99);
-  box-shadow: 0 1px 1px #211b0d;
+  width: calc(139 * var(--meter-unit));
+  height: calc(19 * var(--meter-unit));
 }
 .payback-bank i {
   position: absolute;
-  inset: 0 0 0 auto;
-  max-width: 100%;
-  background: linear-gradient(#fce164 10%, #f5bb28 65%, #cf8d12);
+  inset: 0;
+  background: url('/assets/hud-native/wallet-gold.webp') no-repeat;
+  background-size: 1000% 2000%;
 }
-.payback-bank.elixir i { background: linear-gradient(#f36af5 10%, #db40df 65%, #b12aba); }
+.payback-bank.elixir i { background-image: url('/assets/hud-native/wallet-elixir.webp'); }
 .payback-bank b {
   position: absolute;
-  top: 50%; right: 13%;
+  top: 50%; right: calc(30 * var(--meter-unit));
   transform: translateY(-50%);
   font: inherit;
-  font-size: max(10px, calc(13 * var(--unit)));
+  font-size: max(10px, calc(13 * var(--meter-unit)));
 }
 .payback-bank img {
   position: absolute;
   right: 0; top: 50%;
-  transform: translate(48%, -50%);
-  width: calc(32 * var(--unit));
-  height: calc(32 * var(--unit));
+  transform: translateY(-50%);
+  width: calc(31 * var(--meter-unit));
+  height: calc(31 * var(--meter-unit));
   object-fit: contain;
 }
 #hud .payback-hint {

@@ -134,10 +134,16 @@ The Payback layout places building 1000001, a Town Hall with the Goblin roof. Th
 | Dirt inside the red line | 773 | 9.24 | 3.53 | 3.30 |
 | Trees and rocks | 38,627 | 13.55 | 4.52 | 4.50 |
 | Exposed Hall shadow | 575 | 47.64 | 7.19 | 6.98 |
+| Gold meter, icon and amount | 4,964 | 23.39 | 12.34 | 12.34 |
+| Elixir meter, icon and amount | 4,818 | 26.67 | 13.82 | 13.36 |
 
 The values are mean absolute differences per RGB channel on a 0–255 scale. Lower values mean closer colors. The comparison applies the same one-pixel Gaussian blur to each frame to reduce JPEG noise. Both production browser captures use the three-Wizard opening and the same camera. The mobile reference leaves its client version unspecified, so the measured exposure, overlay intensity and exclusion color remain estimates. [Reproducible color comparison](../scripts/compare-payback-field.py)
 
 In production, a tap on the Cannon keeps all three Wizards. A legal tap spends one. The Chromium recording follows that Wizard through both destructions, the 100% victory and Return Home, with two Wizards left. WebKit also rejected the blocked tap and accepted its legal neighbor. Next, compare the three green Goblins visible around the buildings and the deployment line through the first legal tap. The pinned tutorial level records its buildings, obstacles and decorations without individual patrol positions or paths. A time-stamped phone recording on 18.400.21 would establish where those Goblins start, which way each walks before the first tap, and when the perimeter changes. [Production playthrough](screenshots/payback-field-gameplay.mp4)
+
+The gold and elixir counters use the same 200-frame meter artwork as the returning Home wallet. The two tracks span approximately 139 × 19 pixels in the published opening. At 500 gold and 750 elixir, each track shows the corresponding fraction of its 1,000 capacity. The packaged one-Wizard run showed seven distinct meter states, from 500 gold and 750 elixir to both counters full at 1,000. The straight-alpha conversion now also covers the texture page carrying the middle of the elixir highlight. This restores the continuous reflection on the Home elixir and dark-elixir tracks as well. [Wallet source importer](../scripts/import-native-village-ui.py) · [Home meter regression](../tests/browser/native-hud.spec.ts)
+
+![Original mobile resource meters beside the previous and current web meters at the same magnification](screenshots/payback-wallet-comparison.webp)
 
 Both torches now play the client’s `deco_torch1` export during scouting and combat. Its flame repeats every 37 source frames and its additive glow every 100, both at 24 fps. The glow brightens the dirt around the post. Reduced motion holds the first pose, and replay samples the animation at the selected battle time. The registered portrait stays visible while the two texture pages load and if one fails. [Source timelines](../reference/hud/payback-torch.json) · [Animation regression](../tests/goblin-building-art.test.ts)
 

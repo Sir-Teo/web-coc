@@ -51,6 +51,8 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
     actual.forEach((v, i) => expect(Math.abs(v - target[i])).toBeLessThanOrEqual(3));
   const rectangles = [
     { element: card, target: [177, 424, 68, 90] },
+    { element: hud.locator('.payback-bank.gold'), target: [949, 19, 139, 19] },
+    { element: hud.locator('.payback-bank.elixir'), target: [949, 51, 139, 19] },
     { element: hud.locator('.payback-tray'), target: [0, 420, 1126, 100] },
     { element: hud.locator('summary'), target: [939, 357, 149, 49] },
   ];
@@ -58,6 +60,11 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
     const box = (await element.boundingBox())!;
     [box.x, box.y, box.width, box.height].forEach((n, i) =>
       expect(Math.abs(n - target[i])).toBeLessThanOrEqual(4));
+  }
+  for (const [currency, balance] of [['gold', '50%'], ['elixir', '75%']]) {
+    const track = hud.locator('.payback-bank.' + currency + ' i');
+    await expect(track).toHaveCSS('--balance', balance);
+    await expect(track).toHaveCSS('background-image', new RegExp('wallet-' + currency + '[.]webp'));
   }
   const torchFrame = () => page.evaluate(() => window.__game.scene.paybackTorches.frame);
   await expect.poll(torchFrame).toBeGreaterThan(0);
@@ -89,6 +96,14 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await expect(card).toBeDisabled();
   await page.screenshot({ path: 'output/playtest/payback-deployment-empty.png' });
   expect(await page.evaluate(() => window.__game.model.battle!.remaining.wizard)).toBe(0);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    for (let i = 0; i < 1200 && !m.battle!.finished && !m.battle!.loot.gold; i++) m.step(.05);
+  });
+  await expect.poll(() => hud.locator('.payback-bank.gold i').evaluate(el =>
+    parseFloat((el as HTMLElement).style.getPropertyValue('--balance')))).toBeGreaterThan(50);
+  await expect.poll(() => hud.locator('.payback-bank.gold b').innerText().then(text =>
+    Number(text.replaceAll(',', '')))).toBeGreaterThan(500);
   await page.evaluate(() => {
     const m = window.__game.model;
     for (let i = 0; i < 1200 && !m.battle!.finished; i++) m.step(.05);

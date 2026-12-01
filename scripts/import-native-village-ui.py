@@ -166,17 +166,17 @@ def export_cannon_info(ui, asset, save):
 
 def export_wallet(ui, asset, save):
     """Pack the original 200 balance states, from full to empty, into a 10 by 20 sheet."""
-    # The moving glint and white gloss in atlas 0 store premultiplied RGB.
-    # Artwork's bilinear compositor accepts straight RGBA. Decode this atlas
-    # locally so other UI exports retain their original, independently pinned inputs.
+    # Gold gloss and the Elixir gloss end caps use atlas 0. The middle of the
+    # Elixir gloss uses atlas 1. Both store premultiplied white at partial alpha.
     ui = copy(ui)
     ui.textures = dict(ui.textures)
-    texture, _, _, _ = next(ui.scene.draw_list(21574, 0))
-    atlas = np.asarray(ui.scene.embedded_texture(texture), dtype=np.float32) / 255
-    rgb, alpha = atlas[:, :, :3], atlas[:, :, 3:]
-    np.divide(rgb, alpha, out=rgb, where=alpha > 0)
-    np.minimum(rgb, 1, out=rgb)
-    ui.textures[texture] = atlas
+    textures = {next(ui.scene.draw_list(shape, 0))[0] for shape in (21574, 21576, 21577)}
+    for texture in textures:
+        atlas = np.asarray(ui.scene.embedded_texture(texture), dtype=np.float32) / 255
+        rgb, alpha = atlas[:, :, :3], atlas[:, :, 3:]
+        np.divide(rgb, alpha, out=rgb, where=alpha > 0)
+        np.minimum(rgb, 1, out=rgb)
+        ui.textures[texture] = atlas
     for name, clip, width, origin in [
         ('gold', 22740, 229, (-115, -16)),
         ('elixir', 22747, 229, (-115, -16)),
