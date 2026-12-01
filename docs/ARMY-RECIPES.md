@@ -58,6 +58,12 @@ Tap **Save** to copy the displayed recipe into the first empty Saved Recipes slo
 
 When all three slots are full, Save opens Saved Recipes and identifies the incoming recipe. Tap **Save Army** on the slot to replace. **Undo** restores that slot. The detailed editor keeps its three numbered overwrite buttons.
 
+## Hero loadouts in Saved Recipes
+
+Open a saved slot and tap **Edit**. Tap the hero portrait to change the hero, the pet strip to assign a pet, or an equipment slot to choose an item. The Pet House adds the pet selector. The player can move an assigned pet between heroes, swap a pair of equipment items, change the lineup order and remove a hero. A horizontal swipe or the arrows reveal more choices. Tap outside the popup or press Escape to return to the draft.
+
+**Save** stores edits in the chosen slot. **Use** equips those choices for the next raid. If you remove heroes or equipment, the remaining choices keep their order. You can save, reload or share a recipe with no heroes, or a hero with no equipment. Recipes from earlier saves with no specified heroes retain the village’s existing lineup when used. [Source geometry and recorded deployment](CORE-SCREEN-CHECKLIST.md#editing-recipe-heroes-pets-and-equipment)
+
 ## Choices
 
 - **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook shows every row whose Town Hall range includes the village's.
