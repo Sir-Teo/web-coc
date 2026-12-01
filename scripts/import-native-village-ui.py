@@ -2,7 +2,6 @@
 """Bake the pinned campaign terrain, named NPC anchors and Home Village control art."""
 import argparse
 import base64
-from copy import copy
 from io import BytesIO
 import json
 import struct
@@ -168,15 +167,8 @@ def export_wallet(ui, asset, save):
     """Pack the original 200 balance states, from full to empty, into a 10 by 20 sheet."""
     # Gold gloss and the Elixir gloss end caps use atlas 0. The middle of the
     # Elixir gloss uses atlas 1. Both store premultiplied white at partial alpha.
-    ui = copy(ui)
-    ui.textures = dict(ui.textures)
-    textures = {next(ui.scene.draw_list(shape, 0))[0] for shape in (21574, 21576, 21577)}
-    for texture in textures:
-        atlas = np.asarray(ui.scene.embedded_texture(texture), dtype=np.float32) / 255
-        rgb, alpha = atlas[:, :, :3], atlas[:, :, 3:]
-        np.divide(rgb, alpha, out=rgb, where=alpha > 0)
-        np.minimum(rgb, 1, out=rgb)
-        ui.textures[texture] = atlas
+    pages = {next(ui.scene.draw_list(shape, 0))[0] for shape in (21574, 21576, 21577)}
+    ui = ui.with_straight_alpha(pages)
     for name, clip, width, origin in [
         ('gold', 22740, 229, (-115, -16)),
         ('elixir', 22747, 229, (-115, -16)),

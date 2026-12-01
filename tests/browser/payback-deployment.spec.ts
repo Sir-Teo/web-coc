@@ -66,6 +66,14 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
     await expect(track).toHaveCSS('--balance', balance);
     await expect(track).toHaveCSS('background-image', new RegExp('wallet-' + currency + '[.]webp'));
   }
+  const stars = hud.locator('#battle-stars');
+  await expect(stars.locator('.payback-star')).toHaveCount(3);
+  await expect(stars.locator('.earned')).toHaveCount(0);
+  for (const [i, target] of [956, 980, 1004].entries()) {
+    const star = (await stars.locator('i').nth(i).boundingBox())!;
+    expect(Math.abs(star.x + star.width / 2 - target)).toBeLessThan(1);
+    expect(Math.abs(star.y + star.height / 2 - 389)).toBeLessThan(1);
+  }
   const torchFrame = () => page.evaluate(() => window.__game.scene.paybackTorches.frame);
   await expect.poll(torchFrame).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__game.scene.paybackTorches.actors.map(
@@ -116,6 +124,12 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await expect.poll(visibleResidents, { timeout: 10000 }).toBe(0);
   await page.screenshot({ path: 'output/playtest/payback-deployment-empty.png' });
   expect(await page.evaluate(() => window.__game.model.battle!.remaining.wizard)).toBe(0);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    for (let i = 0; i < 1200 && !m.battle!.finished && !m.battle!.stars; i++) m.step(.05);
+  });
+  await expect(stars.locator('.earned')).toHaveCount(1);
+  await expect(hud.locator('#destruction-value')).toHaveText('50%');
   await page.evaluate(() => {
     const m = window.__game.model;
     for (let i = 0; i < 1200 && !m.battle!.finished && !m.battle!.loot.gold; i++) m.step(.05);

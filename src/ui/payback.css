@@ -86,27 +86,44 @@
 .payback-score summary {
   box-sizing: border-box;
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
+  display: block;
   text-align: right;
   width: calc(149 * var(--unit));
   min-width: 84px;
   height: max(34px, calc(49 * var(--unit)));
-  padding: calc(5 * var(--unit)) calc(7 * var(--unit));
-  background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
+  background: url('/assets/payback/damage.webp') center / 99% 100% no-repeat;
   cursor: pointer;
 }
 .payback-score summary::-webkit-details-marker { display: none; }
 .payback-score summary > span:first-child {
-  grid-column: span 2;
+  position: absolute;
+  inset: 11% 0 auto;
   text-align: center;
-  font-size: max(9px, calc(13 * var(--unit)));
+  font-size: max(9px, calc(13.4 * var(--unit)));
+  line-height: 1;
 }
-.payback-score summary b { font-size: max(14px, calc(21 * var(--unit))); }
-.payback-score .battle-stars { display: flex; gap: 0; margin: 0; }
-.payback-score .battle-stars svg { width: calc(19 * var(--unit)); height: calc(19 * var(--unit)); }
-.payback-score .clash-star.empty { filter: brightness(.19); }
+.payback-score summary b {
+  position: absolute;
+  right: 4.7%;
+  bottom: 6%;
+  font-size: max(14px, calc(22 * var(--unit)));
+  text-shadow: -1px -1px #140f0b, 1px -1px #140f0b, -1px 1px #140f0b, 1px 1px #140f0b, 0 3px #140f0b;
+}
+.payback-score .battle-stars { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+.payback-star {
+  position: absolute;
+  width: var(--star-width);
+  height: var(--star-height);
+  transform: translate(-50%, -50%);
+  background: url('/assets/payback/damage-stars.webp') 0 0 / 800% 100% no-repeat;
+}
+.payback-star.earned { background-position-x: 100%; }
+.payback-star.reveal { animation: payback-star-award var(--award-time) steps(6, end); }
+@keyframes payback-star-award {
+  from { background-position-x: calc(100% / 7); }
+  to { background-position-x: 100%; }
+}
+.reduce-motion .payback-star.reveal { animation: none; }
 .payback-score > div {
   position: absolute;
   bottom: 100%;

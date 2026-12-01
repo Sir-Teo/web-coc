@@ -4993,6 +4993,13 @@ export class HUD {
     }
   }
   // ----------------------------------------------------------------- battle
+  private paybackDamageStars(earned: number, previous = earned) {
+    return paybackArt.score.anchors.map(([x, y], index) => {
+      const active = index < earned;
+      const awarded = active && index >= previous && !this.model.reducedMotion;
+      return `<i class="payback-star${active ? ' earned' : ''}${awarded ? ' reveal' : ''}" style="left:${x}%;top:${y}%" aria-hidden="true"></i>`;
+    }).join('');
+  }
   private paybackHUD() {
     const m = this.model, b = m.battle!;
     const slots = Array.from({ length: 10 }, () => '<i class="payback-slot" aria-hidden="true"></i>').join('');
@@ -5004,7 +5011,8 @@ export class HUD {
       <div class="payback-wallet">${bank}</div>
       ${b.started ? '' : `<p class="payback-hint" role="status">${html(paybackArt.hint)}</p>`}
       <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
-        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</span>
+        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}"
+          style="--star-width:${paybackArt.score.width}%;--star-height:${paybackArt.score.height}%;--award-time:${(paybackArt.score.frames - 2) / paybackArt.score.fps}s">${this.paybackDamageStars(b.stars)}</span>
         <b id="destruction-value">${b.destruction}%</b></summary>
         <div>${button(b.started ? 'surrender' : 'home', b.started ? 'Surrender' : 'Return home', 'game-btn red')}</div></details>
       <div class="payback-tray deploy-tray"><div class="army-tray">
@@ -8638,9 +8646,9 @@ export class HUD {
         const prev = Number(stars.dataset.stars ?? '0');
         stars.dataset.stars = String(b.stars);
         stars.setAttribute('aria-label', starCountLabel(b.stars));
-        stars.innerHTML = clashStarsMarkup(b.stars, 3, 22);
+        stars.innerHTML = m.openingPayback ? this.paybackDamageStars(b.stars, prev) : clashStarsMarkup(b.stars, 3, 22);
         if (b.stars > prev) {
-          if (!m.reducedMotion) {
+          if (!m.reducedMotion && !m.openingPayback) {
             stars.classList.remove('star-pop');
             void stars.offsetWidth;
             stars.classList.add('star-pop');

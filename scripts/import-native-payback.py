@@ -47,6 +47,39 @@ def resident_sheet(pins):
                        speed=float(goblin['Speed']) / 100, clips=clips)
 
 
+def damage_panel(ui, image):
+    """Use the translucent plate and eight star poses from the Overall Damage control."""
+    scene = ui.scene
+    parts = {part['name']: part for part in scene.instances(scene.exports['overall_damage'], 0)}
+    plate, first = parts[''], parts['star1']
+    node = first['id']
+    poses = scene.clip(node)
+    require(len(poses['frames']) == 8 and poses['fps'] == 24, 'Overall Damage star reveal changed')
+    plate_draws = list(scene.draw_list(plate['id'], 0, plate['matrix'], plate['color']))
+    pages = {draw[0] for draw in plate_draws}
+    for frame in range(8):
+        pages.update(draw[0] for draw in scene.draw_list(node, frame))
+    artwork = ui.with_straight_alpha(pages)
+    image('damage', artwork.sprite(scene.draw_list(plate['id'], 0)))
+    bounds = [-20, -20, 20, 20]
+    scale = 3
+    cell = 40 * scale
+    sheet = Image.new('RGBA', (8 * cell, cell))
+    for frame in range(8):
+        draws = scene.draw_list(node, frame, np.diag([scale, scale, 1]))
+        sheet.paste(rasterize(draws, artwork.textures, [v * scale for v in bounds]), (frame * cell, 0))
+    image('damage-stars', sheet)
+    xy = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in plate_draws])
+    low, high = xy.min(0), xy.max(0)
+    anchors = []
+    for name in ('star1', 'star2', 'star3'):
+        part = parts[name]
+        require(part['id'] == node, 'Different damage stars in one control')
+        anchors.append([round(float(v), 3) for v in 100 * (part['matrix'][:2, 2] - low) / (high - low)])
+    return dict(frames=len(poses['frames']), fps=poses['fps'], anchors=anchors,
+                width=round(float(4000 / (high - low)[0]), 3), height=round(float(4000 / (high - low)[1]), 3))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
@@ -116,8 +149,10 @@ def main():
         image('screen-' + name, plane.convert('RGB').resize((256, 192), Image.Resampling.LANCZOS))
 
     ui = Artwork('sc/ui.sc', pins)
-    for name, shape in [('card', 5279), ('badge', 572), ('wizard', 8214), ('damage', 5230)]:
+    for name, shape in [('card', 5279), ('badge', 572), ('wizard', 8214)]:
         image(name, ui.sprite(ui.scene.draw_list(shape, 0)))
+
+    score = damage_panel(ui, image)
 
     tutorial = Artwork('sc/tutorial2.sc', pins)
     graph = capture_graph(tutorial.scene, {'tap_guide': tutorial.scene.exports['tap_guide']})
@@ -212,7 +247,7 @@ def main():
     english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     record('reference/hud/payback.json', dict(scenery=row['Name'], foreground=row['Foreground'],
            crop=crop, sourceTile=source_tile, fieldCenter=frame_reference['terrain']['fieldCenter'],
-           residents=resident_art, shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames),
+           score=score, residents=resident_art, shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames),
            torch=dict(data=int(torch_row['GlobalID']), export=torch_name, fps=torch_fps), hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
            damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30, cannon=cannon))
 

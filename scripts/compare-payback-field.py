@@ -25,6 +25,8 @@ REGIONS = {
     'Cannon resident': [(490, 241, 517, 269)],
     'West Hall resident': [(703, 211, 728, 240)],
     'Doorway resident': [(790, 299, 816, 330)],
+    'Damage panel': [(937, 354, 1091, 409)],
+    'Damage stars': [(944, 378, 1017, 401)],
     'Gold meter': [(946, 10, 1092, 44)],
     'Elixir meter': [(946, 44, 1092, 77)],
 }

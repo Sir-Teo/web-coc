@@ -1,4 +1,6 @@
 """Rasterize pinned UI and campaign scene layers at their authored size."""
+from copy import copy
+
 import numpy as np
 from PIL import Image
 
@@ -11,6 +13,18 @@ class Artwork:
         self.path = path
         self.scene = SC6(source(path, pins), max_decompressed_bytes=512 * 1024**2)
         self.textures = {}
+
+    def with_straight_alpha(self, pages):
+        """Convert premultiplied atlas pages before the straight-alpha UI sampler reads them."""
+        art = copy(self)
+        art.textures = dict(self.textures)
+        for page in pages:
+            atlas = np.asarray(self.scene.embedded_texture(page), dtype=np.float32) / 255
+            rgb, alpha = atlas[:, :, :3], atlas[:, :, 3:]
+            np.divide(rgb, alpha, out=rgb, where=alpha > 0)
+            np.minimum(rgb, 1, out=rgb)
+            art.textures[page] = atlas
+        return art
 
     def paint(self, image, draws, origin=(0, 0)):
         for texture, vertices, matrix, color in draws:
