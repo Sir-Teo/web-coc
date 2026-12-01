@@ -102,7 +102,7 @@ The Tutorial Cannon starts with its barrel pointing toward the upper left, then 
 
 ![The Tutorial Cannon in the published game frame, the earlier web build, and the updated build](screenshots/payback-cannon-comparison.webp)
 
-At 1126 × 520, comparing all 36 distinct barrel directions against the published mobile frame gives the best match at turret frame 150. The previous web build displayed frame zero and the body sat about 13 pixels too high relative to its dirt pad. The updated build uses the 56-unit source tile to size the artwork. Repeating the fit on the web capture selects frame 150, with about one pixel of difference in registration. The published image does not identify its device or client version. Its warmer ground color and lighting are still visible in the comparison. [Reference frame and measurements](../reference/hud/payback-frame.json)
+At 1126 × 520, comparing all 36 distinct barrel directions against the published mobile frame gives the best match at turret frame 150. The previous web build displayed frame zero and the body sat about 13 pixels too high relative to its dirt pad. The updated build uses the 56-unit source tile to size the artwork. Repeating the fit on the web capture selects frame 150, with about one pixel of difference in registration. The published image does not identify its device or client version. The later field comparison below measures the ground color and lighting in the same frame. [Reference frame and measurements](../reference/hud/payback-frame.json)
 
 For the web timing run, deploy one level-one Wizard at (24.5, 28.05), just outside the southern edge of the Cannon’s exclusion zone. Time zero is the accepted deployment. The table distinguishes the calculated arrival time from the simulation update that displays the change. This run advances the simulation in 50 ms steps. The separate production recording follows the touch route at normal speed and has no audio track. [First-hit regression](../tests/opening-home.test.ts) · [Production playthrough](screenshots/payback-cannon-first-fight.mp4)
 
@@ -116,6 +116,28 @@ For the web timing run, deploy one level-one Wizard at (24.5, 28.05), just outsi
 | Final fireball destroys the Hall | 18.663 s | The 18.700 s update awards three stars. The result credits 500 gold and 250 elixir, and two unused Wizards return Home. |
 
 The source supplies five rubble arrangements. The web chooses one by building ID so returning to the same replay reproduces it. Record the same touch on an original phone to check the idle direction over time, the angle while tracking, which debris appears, the audible shot and the delay between release, visible contact and the health bar. Version 306 records the source cannonball. Through version 305, playback retains the previous 16-tile-per-second shot. [Replay regression](../tests/npc-buildings.test.ts) · [Browser checks for aiming, fallbacks and rubble](../tests/browser/native-cannon-states.spec.ts)
+
+#### Payback terrain, shadows and deployment boundaries
+
+In the published opening frame, the Cannon’s dirt pad turns warm brown inside the red line. The pine trees and sharp stones cast shadows onto their own pads. The yellow-roofed Hall casts a broad diamond shadow to its left. All three details now follow the underlying game objects as the player pans and zooms. [Original frame and registration](../reference/hud/payback-frame.json) · [Source artwork importer](../scripts/import-native-payback.py)
+
+![Original mobile frame, previous web build and current production build, with enlarged tree, Cannon and Hall crops](screenshots/payback-field-comparison.webp)
+
+Matching unobstructed grass patches showed that the web terrain sat about 21 screen pixels too low at 1126 × 520. The source tile pitch already matched within 0.3%. The correction moves the field texture independently of the buildings and touch targets. The web renderer now uses both planes of the client’s screen overlay and the seven distinct NPC shadows for the twelve obstacles and two torches. The exclusion fill uses the same half-tile cells as the visible perimeter. [Source metadata](../reference/hud/payback.json) · [Ground and input regression](../tests/browser/payback-deployment.spec.ts)
+
+The Payback layout places building 1000001, a Town Hall with the Goblin roof. The client assigns that row the diamond shadow in `townhall_base`. The visually similar Goblin Hall is a different building, 1000017, with a rounded shadow. Fitting the roof to the original frame gives 0.812 screen pixels per source unit and a ground anchor at approximately source y = 84.5. A four-tile footprint gives y = 84. The shadow clears when the Hall falls. [Payback layout](../reference/campaign/layouts.jsonl) · [Town Hall artwork and source transforms](../reference/goblin-buildings/native.json)
+
+| Region in the 1126 × 520 opening | Sampled pixels | Previous Chromium | Current Chromium | Current WebKit |
+| --- | ---: | ---: | ---: | ---: |
+| Clear grass | 57,375 | 7.99 | 2.29 | 2.29 |
+| Grass inside the red line | 697 | 10.17 | 3.65 | 3.81 |
+| Dirt inside the red line | 773 | 9.24 | 3.53 | 3.30 |
+| Trees and rocks | 38,627 | 13.55 | 4.52 | 4.50 |
+| Exposed Hall shadow | 575 | 47.64 | 7.19 | 6.98 |
+
+The values are mean absolute differences per RGB channel on a 0–255 scale. Lower values mean closer colors. The comparison applies the same one-pixel Gaussian blur to each frame to reduce JPEG noise. Both production browser captures use the three-Wizard opening and the same camera. The mobile reference leaves its client version unspecified, so the measured exposure, overlay intensity and exclusion color remain estimates. [Reproducible color comparison](../scripts/compare-payback-field.py)
+
+In production, a tap on the Cannon keeps all three Wizards. A legal tap spends one. The Chromium recording follows that Wizard through both destructions, the 100% victory and Return Home, with two Wizards left. WebKit also rejected the blocked tap and accepted its legal neighbor. Next, compare the three green Goblins visible around the buildings, the torch flame and the deployment line through the first legal tap. A time-stamped phone recording on 18.400.21 would establish the actors’ paths and the timing of those changes. [Production playthrough](screenshots/payback-field-gameplay.mp4)
 
 ### Payback results and the second builder
 
