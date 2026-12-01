@@ -180,91 +180,6 @@ textarea:focus-visible,
   text-shadow: var(--coc-outline);
 }
 
-.trophy-pill {
-  background: linear-gradient(180deg, #2e3b27e6 0%, #1b2418ed 100%);
-  border: 1.5px solid #dccb8c70;
-  border-bottom-color: #141b11;
-  box-shadow:
-    inset 0 1px 0 #ffffff28,
-    0 2px 5px #10190d66;
-  font-variant-numeric: tabular-nums;
-  text-shadow: var(--coc-outline-sm);
-  transition: filter 0.14s ease;
-}
-
-.trophy-pill[data-league-tier='bronze'] {
-  border-color: #d9955999;
-}
-
-.trophy-pill[data-league-tier='silver'] {
-  border-color: #d8e5f299;
-}
-
-.trophy-pill[data-league-tier='gold'] {
-  border-color: #ffdc66aa;
-}
-
-.trophy-pill[data-league-tier='crystal'] {
-  border-color: #d496ffaa;
-}
-
-.trophy-pill[data-league-tier='master'] {
-  border-color: #e87a6eaa;
-}
-
-.trophy-pill[data-league-tier='champion'] {
-  border-color: #ff8a66bb;
-}
-
-.trophy-pill[data-league-tier='titan'] {
-  border-color: #ffd978bb;
-}
-
-.trophy-pill[data-league-tier='legend'] {
-  border-color: #f5b3ffbb;
-  background: linear-gradient(180deg, #3e2854eb 0%, #241636f0 100%);
-}
-
-.trophy-pill:hover {
-  filter: brightness(1.1);
-}
-
-.trophy-pill svg {
-  color: #ffd859;
-  filter: drop-shadow(0 1px 1px #241806);
-}
-
-.trophy-pill[data-league-tier='bronze'] svg {
-  color: #e89c5e;
-}
-
-.trophy-pill[data-league-tier='silver'] svg {
-  color: #e2eef7;
-}
-
-.trophy-pill[data-league-tier='crystal'] svg {
-  color: #df9eff;
-}
-
-.trophy-pill[data-league-tier='master'] svg,
-.trophy-pill[data-league-tier='champion'] svg {
-  color: #ff8c66;
-}
-
-.trophy-pill[data-league-tier='legend'] svg {
-  color: #ffe375;
-}
-
-.trophy-pill b {
-  color: #fff8de;
-}
-
-.trophy-pill span {
-  color: #efe5b8;
-  padding-left: 5px;
-  border-left: 1px solid #d4c48844;
-}
-
 /* ============================================================================
    Top-Center Village Status Plaques
    ============================================================================ */
@@ -4461,7 +4376,6 @@ textarea:focus-visible,
 /* Respect both OS reduced-motion and in-app reduced-motion setting */
 @media (prefers-reduced-motion: reduce) {
   .level-shield,
-  .trophy-pill,
   .status-chips button,
   .resource-fill,
   .resource-plus,
@@ -4509,7 +4423,6 @@ textarea:focus-visible,
 }
 
 .reduce-motion .level-shield,
-.reduce-motion .trophy-pill,
 .reduce-motion .status-chips button,
 .reduce-motion .resource-fill,
 .reduce-motion .resource-plus,

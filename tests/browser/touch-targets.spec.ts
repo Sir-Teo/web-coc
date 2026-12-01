@@ -173,7 +173,7 @@ for (const [label, width, height] of [
   ['portrait', 390, 844],
   ['landscape', 844, 390],
 ] as const)
-  test(`${label}: the top status chips and trophy pill take a finger above and below`, async ({
+  test(`${label}: the top status chips take a finger above and below`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -182,7 +182,6 @@ for (const [label, width, height] of [
     for (const [selector, action] of [
       ['.status-chips [data-action="builders"]', 'builders'],
       ['.status-chips [data-action="help"]', 'help'],
-      ['.trophy-pill', 'achievements'],
     ]) {
       const probesOnScreen = await probes(page, selector, { x: 0, y: 8 });
       const { center, down, up } = probesOnScreen;

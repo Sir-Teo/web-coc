@@ -162,13 +162,14 @@ def main():
     badge.thumbnail((47, 48), Image.Resampling.LANCZOS)
     face.alpha_composite(badge, ((face.width-badge.width)//2, (face.height-badge.height)//2-1))
     asset('home-unranked', face)
+    asset('ranking-info', art.frame(12234, (1200, 120), (0, 0), omit={12226, 12229, 12233}))
     asset('ranking-field', art.frame(12226, (1200, 395), (-600, -235)))
     asset('overview-field', art.frame(12224, (1200, 505), (-600, -235)))
     # The cost text and icons are supplied at runtime from the player's TH row.
     asset('card', art.frame(12189, (268, 464), (0, 0),
                             omit={12171, 12175, 5019}))
     for name, node in [('line', 12159), ('gold-elixir', 12175), ('dark', 5019),
-                       ('shiny', 11116), ('glowy', 11112), ('starry', 10561)]:
+                       ('modifier-info', 11699), ('shiny', 11116), ('glowy', 11112), ('starry', 10561)]:
         asset(name, art.art.sprite(scene.draw_list(node, 0)))
 
     labels = {key: text['TID_'+tid] for key, tid in {
@@ -177,8 +178,10 @@ def main():
         'signup':'LEAGUE_OVERVIEW_SIGN_UP_INSTRUCTION', 'tournament':'LEAGUE_OVERVIEW_BATTLES_PER_SEASON',
         'daily':'LEAGUE_OVERVIEW_BATTLES_PER_SEASON_LEGENDS', 'bonus':'LEAGUE_BONUS',
         'star':'MULTIPLAYER_STAR_BONUS', 'unlockTitle':'LEAGUE_UNLOCK_TITLE',
+        'intro':'JOIN_LEAGUE_TITLE_INFO', 'modifier':'BATTLE_MODE_MODIFIER',
         'shiny':'GEAR_RESOURCE_COMMON', 'glowy':'GEAR_RESOURCE_RARE', 'starry':'GEAR_RESOURCE_EPIC'
     }.items()}
+    modifiers = records(decoded_rows(source('logic/battle_modifiers.csv', pins)))
     families, tiers, badges = [], [], {}
     for key, (row, *more) in ranked.items():
         if key == 'Unranked':
@@ -198,8 +201,25 @@ def main():
             rewards.append([int(r[k]) for k in ('GoldReward','DarkElixirReward','GoldRewardStarBonus',
                             'DarkElixirRewardStarBonus','CommonOreRewardStarBonus','RareOreRewardStarBonus','EpicOreRewardStarBonus')])
         name = text[row['TIDShort']] if key.startswith('Legendary') else text[row['TID']]
-        tiers.append(dict(name=name, badge=badges[export], battles=int(row['MaxBattleCount']),
-                          daily=key=='Legendary1', rewards=rewards))
+        tier = dict(name=name, badge=badges[export], battles=int(row['MaxBattleCount']),
+                    daily=key=='Legendary1', rewards=rewards)
+        if 'BattleModifier' in row:
+            effects = []
+            for effect in modifiers[row['BattleModifier']]:
+                if effect.get('Heroes') or effect.get('Guardians'):
+                    require(effect['HPMultiplier'] == effect['DamageMultiplier'], 'Unexpected split hero modifier')
+                    unit = 'ATK_HERO' if effect.get('Attacker') else 'DEF_GUARDIAN' if effect.get('Guardians') else 'DEF_HERO'
+                    label = unit + '_DAMAGE_HP'
+                else:
+                    require(effect.get('BuildingClass') == 'Any Building', 'Unexpected modifier target')
+                    label = 'DEFENSE_DAMAGE'
+                change = int(effect['DamageMultiplier']) - 100
+                tid = 'TID_MODIFIER_' + label + ('_UP' if change > 0 else '_DOWN')
+                effects.append(text[tid].replace('<value>', str(abs(change))))
+            tier['effects'] = effects
+        else:
+            tier['number'] = int(text[row['TIDShort']].rsplit(' ', 1)[1])
+        tiers.append(tier)
     require(len(families)==12 and len(tiers)==36, 'League progression changed')
     catalog = dict(minimumTH=minimum, labels=labels, families=families, tiers=tiers)
     output(CATALOG, (json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))+'\n').encode())

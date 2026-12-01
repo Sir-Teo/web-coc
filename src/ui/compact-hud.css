@@ -94,19 +94,6 @@
   .player-name {
     font-size: 23px;
   }
-  .trophy-pill {
-    font-size: 10px;
-    padding: 2px 5px;
-    margin-top: 3px;
-    gap: 4px;
-  }
-  .trophy-pill svg {
-    width: 13px;
-    height: 13px;
-  }
-  .trophy-pill span {
-    display: none;
-  }
   .resources {
     top: 14px;
     right: calc(var(--hud-right) + 12px);
@@ -475,26 +462,10 @@
   }
 }
 
-/* The top status chips (26–28 pixels tall) sit 4 pixels apart, so with a finger they grow only
-   up and down, into the brand title and open map: 44 or more. The 20-pixel trophy pill grows
-   the same way; beside it is the level shield, which opens the same Achievements. Insets
-   include the 1-pixel borders. */
+/* Extend the top status chips into the clear space away from adjacent controls. */
 @media (pointer: coarse) {
-  .status-chips button,
-  .trophy-pill {
-    position: relative;
-  }
-  .status-chips button::after,
-  .trophy-pill::after {
-    content: '';
-    position: absolute;
-  }
-  .status-chips button::after {
-    inset: -10px -1px;
-  }
-  .trophy-pill::after {
-    inset: -13px -1px;
-  }
+  .status-chips button { position: relative; }
+  .status-chips button::after { content: ''; position: absolute; inset: -10px -1px; }
 }
 
 /* Windows on touch screens: every button, tab and field takes a 44-pixel finger. Windows

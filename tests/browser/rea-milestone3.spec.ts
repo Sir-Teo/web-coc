@@ -12,7 +12,7 @@ test('renders sculpted Clash emblems across Home HUD and floating world-space bu
 }) => {
   // Original profile face and builder counter alongside league, shield and currencies.
   await expect(page.locator('.level-shield .xp-star-svg')).toBeVisible();
-  await expect(page.locator('.trophy-pill .league-badge-svg')).toBeVisible();
+  await expect(page.locator('.home-leaderboard img')).toBeVisible();
   await expect(page.locator('.status-chips [data-action="builders"]')).toHaveCSS('background-image', /builder-counter\.webp/);
   await expect(page.locator('.status-chips .shield-badge-svg')).toBeVisible();
   await expect(page.locator('.resource-bar .resource-svg').first()).toBeVisible();

@@ -1,0 +1,207 @@
+/* ui_top_left.button_leaderboards is registered between the Chief and Battle Log. */
+.home-leaderboard {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 2px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+.home-leaderboard img { width: 37px; aspect-ratio: 64 / 65; pointer-events: none; }
+.home-leaderboard:active img { scale: .96; }
+@media (min-aspect-ratio: 4/3) {
+  #hud .home-leaderboard {
+    --league-hit: max(44px, calc(65 * var(--home-unit)));
+    left: calc(46 * var(--home-unit) - var(--league-hit) / 2);
+    top: calc(112.5 * var(--home-unit) - var(--league-hit) / 2);
+    width: var(--league-hit);
+    height: var(--league-hit);
+    /* Split narrow inter-button gaps at their midpoint on short phones. */
+    clip-path: inset(max(0px, calc(var(--league-hit) / 2 - 35 * var(--home-unit))) 0
+                     max(0px, calc(var(--league-hit) / 2 - 34 * var(--home-unit))));
+  }
+  #hud .home-leaderboard img { width: calc(64 * var(--home-unit)); }
+  #hud .level-shield { clip-path: inset(0 0 max(0px, calc(var(--profile-target) / 2 - 35.5 * var(--home-unit)))); }
+  #hud .left-tools [data-action='battle-log'] {
+    clip-path: inset(max(0px, calc(var(--log-target) / 2 - 34 * var(--home-unit))) 0 0);
+  }
+}
+
+.league-backdrop {
+  --u: clamp(.38px, min(.078vw, .148dvh), 1px);
+  --backdrop-pad: 6px;
+  background: #101010b0;
+}
+.league-window {
+  width: min(100%, calc(1232 * var(--u)));
+  min-width: 0;
+  color: white;
+  font-family: 'Clash Text', sans-serif;
+  text-shadow: var(--coc-outline-sm);
+  border: solid transparent;
+  border-width: calc(16 * var(--u)) calc(16 * var(--u)) calc(22 * var(--u));
+  border-image: url('/assets/hud-native/army-frame.webp') 20 17 25 17 fill;
+}
+.league-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: calc(5 * var(--u));
+}
+.league-head [role='tablist'] { display: flex; align-items: flex-end; gap: 2px; }
+.league-head [role='tab'] {
+  background: transparent;
+  border: solid transparent;
+  border-width: calc(12 * var(--u)) calc(18 * var(--u));
+  border-image: url('/assets/hud-native/army-inactive-tab.webp') 26 39 2 39 fill;
+  min-height: max(44px, calc(71 * var(--u)));
+  min-width: min(32vw, calc(260 * var(--u)));
+  padding: 0 calc(4 * var(--u));
+  color: #e4dfd6;
+  font: 400 max(12px, calc(21 * var(--u)))/1.2 var(--heading);
+  text-shadow: var(--coc-outline);
+}
+.league-head [role='tab'][aria-selected='true'] {
+  border-image: url('/assets/hud-native/army-tab.webp') 26 31 16 36 fill;
+  color: white;
+}
+.league-close {
+  flex: 0 0 max(44px, calc(66 * var(--u)));
+  height: max(44px, calc(66 * var(--u)));
+  border: 0;
+  background: transparent url('/assets/hud-native/army-close.webp') center / min(85%, calc(63 * var(--u))) auto no-repeat;
+}
+.league-page {
+  height: calc(520 * var(--u));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #452c41;
+  border-radius: calc(5 * var(--u));
+}
+.league-page.overview { background: #492e43 url('/assets/leagues/overview-field.webp') center / 100% 100%; }
+.league-intro {
+  position: relative;
+  flex: none;
+  min-height: calc(120 * var(--u));
+  background: #d2c9bd url('/assets/leagues/ranking-info.webp') center / 100% 100% no-repeat;
+}
+.league-intro h2, .league-intro p, .league-th, .league-card h3, .league-card h4, .league-card p { margin: 0; }
+.league-intro h2 {
+  padding: calc(7 * var(--u)) 12% 0 calc(56 * var(--u));
+  font: 400 max(12px, calc(17 * var(--u)))/1.2 var(--heading);
+}
+.league-intro p {
+  margin: calc(22 * var(--u)) 13% calc(10 * var(--u)) calc(13 * var(--u));
+  color: #333;
+  text-shadow: none;
+  font: 600 max(12px, calc(18 * var(--u)))/1.2 'Clash Text', sans-serif;
+}
+.league-page.ranking { position: relative; }
+.league-status {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: calc(145 * var(--u));
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  color: #ffffcc;
+  font: 400 max(12px, calc(18 * var(--u)))/1.2 var(--heading);
+}
+.league-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-color: #e4c6ab80 #39233390;
+  scrollbar-width: thin;
+}
+.league-scroll:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.league-scroll ol {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  margin: 0;
+  list-style: none;
+  box-sizing: border-box;
+  align-items: center;
+}
+.league-progression { background: url('/assets/leagues/ranking-field.webp') center / 100% 100%; }
+.league-progression ol { padding: 0 calc(27 * var(--u)); }
+.league-progression li {
+  width: calc(179 * var(--u));
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: calc(10 * var(--u));
+  font: 400 max(11px, calc(18 * var(--u)))/1.25 var(--heading);
+}
+.league-progression li + li::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  width: calc(160 * var(--u));
+  height: calc(14 * var(--u));
+  left: calc(-80 * var(--u));
+  top: calc(73 * var(--u));
+  background: url('/assets/leagues/line.webp') center / contain no-repeat;
+}
+.league-progression img { position: relative; z-index: 1; width: calc(156 * var(--u)); height: calc(151 * var(--u)); object-fit: contain; }
+.league-progression strong { font-weight: 400; }
+.league-th { padding: calc(9 * var(--u)) calc(20 * var(--u)) 0; font-weight: 700; font-size: max(12px, calc(17 * var(--u))); }
+.league-cards ol { padding: 0 calc(5 * var(--u)); }
+.league-card {
+  position: relative;
+  text-align: center;
+  width: calc(268 * var(--u));
+  height: calc(464 * var(--u));
+  background: url('/assets/leagues/card.webp') center / 100% 100%;
+  font-weight: 700;
+  font-size: max(10px, calc(17 * var(--u)));
+}
+.league-card-badge { position: absolute; top: 0; left: 33%; width: 36%; height: 23%; }
+.league-card-badge img { width: 100%; height: 100%; object-fit: contain; }
+.league-card-badge b { position: absolute; right: 11%; bottom: 3%; font: 400 max(10px, calc(16 * var(--u)))/1 var(--heading); text-shadow: var(--coc-outline); }
+.league-modifier { position: absolute; z-index: 2; top: 27.5%; left: 5%; right: 3%; font-size: max(10px, calc(16 * var(--u))); }
+.league-modifier summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: calc(43 * var(--u));
+  cursor: pointer; list-style: none; touch-action: manipulation;
+}
+.league-modifier summary::-webkit-details-marker { display: none; }
+.league-modifier summary img { height: calc(25 * var(--u)); }
+.league-modifier > div { padding: 5px 8px; background: #332a29; border: 2px solid #a18b78; border-radius: 5px; }
+.league-modifier ul { padding-left: 12px; text-align: left; }
+.league-modifier li + li { margin-top: 4px; }
+.league-card h3, .league-battles, .league-payout { position: absolute; left: 6%; right: 4%; line-height: 1.12; }
+.league-card h3 { top: 22%; font: 400 max(11px, calc(20 * var(--u)))/1.15 var(--heading); }
+.league-battles { top: 37.6%; left: 14%; }
+.league-payout { top: 45.5%; display: grid; align-content: start; justify-items: center; gap: calc(4 * var(--u)); }
+.league-payout.star { top: 65.8%; }
+.league-payout h4 { font: 400 max(11px, calc(17 * var(--u)))/1.25 var(--heading); }
+.league-payout span { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); }
+.league-payout img { width: auto; height: calc(22 * var(--u)); }
+.league-ores { display: flex; justify-content: center; gap: calc(8 * var(--u)); margin-top: calc(5 * var(--u)); }
+.league-ores span { font-size: max(9px, calc(15 * var(--u))); gap: calc(2 * var(--u)); }
+.league-ores img { height: calc(20 * var(--u)); }
+@media (max-aspect-ratio: 4/3) {
+  .league-backdrop { --u: clamp(.65px, .14dvh, 1px); }
+  .league-page { max-height: 76dvh; }
+  .league-head [role='tab'] { min-width: 0; }
+  .league-intro { background-position: right center; background-size: auto 100%; padding-bottom: 5px; }
+  .league-intro h2 { padding-left: 10px; padding-right: 20%; }
+  .league-intro p { margin: 12px min(25%, 85px) 4px 10px; }
+  .league-status { position: static; padding: 8px 4px 0; background: #572437; }
+}
+
+@media (max-width: 700px) and (max-aspect-ratio: 4/3) {
+  #hud .village-status { top: max(113px, calc(101px + var(--hud-top))); }
+}

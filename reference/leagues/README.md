@@ -27,4 +27,16 @@ python3 scripts/import-native-leagues.py --check
 
 ## Scope
 
-Only the trophy band and Star Bonus are recorded. League icons, war weights, shields, village guard and the placement and bucket machinery are deliberately absent: this game awards trophies from single-player attacks and has no matchmaking to promote or demote against.
+The offline ladder catalog records the trophy band and Star Bonus. League icons, war weights, shields, village guard and the placement and bucket machinery are deliberately absent: this game awards trophies from single-player attacks and has no matchmaking to promote or demote against.
+
+## Ranked Home interface
+
+The Home leaderboard uses the client’s separate Ranked system. Town Hall 7 unlocks Ranked. The local village has no tournament enrollment record, so its eligible Home state uses the source Unranked badge. The offline trophy total is still available in the chief profile.
+
+The Ranked catalog follows all 36 named divisions in `logic/league_tiers.csv`. Each reward row holds Gold and Elixir each, Dark Elixir, Star Bonus Gold and Elixir each, Star Bonus Dark Elixir, Shiny Ore, Glowy Ore and Starry Ore, in that order. Rows begin at Town Hall 7. The three Legend cards also read their defense, hero and guardian modifiers from `logic/battle_modifiers.csv`. All labels, screen chrome and badge art originate in the pinned English text and `sc/ui.sc`. [Ranked data](ranked-ui.json) · [Source manifest](../full-client/manifest.json)
+
+The source-art importer requires the native-art Python dependencies. Running it in check mode re-bakes both Home button states, league artwork, reward cards and the Ranked catalog, then compares their bytes to the checkout.
+
+```sh
+python3 scripts/import-native-ranked-ui.py --check
+```

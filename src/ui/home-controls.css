@@ -99,14 +99,6 @@
     inset: 12.5% 3.08% 50% 3.08%;
     background: url('/assets/hud-native/chief-xp-shine.webp') center / 100% 100%;
   }
-  #hud .trophy-pill {
-    position: absolute;
-    left: calc(86 * var(--home-unit));
-    top: calc(82 * var(--home-unit));
-    height: calc(43 * var(--home-unit));
-    margin: 0;
-    white-space: nowrap;
-  }
   .right-tools.home-tools {
     inset: auto var(--home-right) var(--home-bottom) auto;
     display: block;
@@ -294,8 +286,7 @@
 }
 
 @media (min-aspect-ratio: 4/3) and (max-height: 400px) {
-  /* Give the trophy pill its finger margin above the optional Map and Awards
-     shortcuts. Battle Log stays at its measured position. */
+  /* Keep the optional Map and Awards shortcuts clear of the status controls. */
   #hud .left-tools button:not([data-action='battle-log']) {
     translate: 0 max(0px, calc(36px - 56 * var(--home-unit)));
   }

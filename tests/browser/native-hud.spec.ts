@@ -176,7 +176,7 @@ test('Classic Home artwork matches the two published phone frames', async ({ pag
     attack: '.attack-btn', shop: '.shop-btn', settings: '.native-settings-art',
     edit: '.native-edit-btn img', train: '.train-add img', log: '.left-tools [data-action="battle-log"] img',
     builder: '.status-chips [data-action="builders"]', chief: '.xp-star-svg',
-    xp: '.player-xp-track',
+    xp: '.player-xp-track', leaderboard: '.home-leaderboard img',
   };
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();

@@ -248,25 +248,6 @@ h3 {
   line-height: 1.2;
   text-shadow: 0 2px #3a4227;
 }
-.trophy-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: linear-gradient(90deg, #2d392cbd, #2d392c60);
-  border: 1px solid #d4dab726;
-  border-radius: 6px;
-  padding: 4px 8px;
-  margin-top: 5px;
-  font-size: 12px;
-}
-.trophy-pill svg {
-  color: #ffd15c;
-}
-.trophy-pill span {
-  color: #e1e5ce;
-  font-size: 10px;
-  margin-left: 3px;
-}
 .village-status {
   position: absolute;
   top: 21px;
@@ -2199,9 +2180,6 @@ h3 {
     height: 65px;
     font-size: 30px;
   }
-  .trophy-pill span {
-    display: none;
-  }
   .attack-btn {
     width: 126px;
     height: 100px;
@@ -2294,16 +2272,6 @@ h3 {
   }
   .player-name {
     font-size: 23px;
-  }
-  .trophy-pill {
-    font-size: 10px;
-    padding: 2px 5px;
-    margin-top: 3px;
-    gap: 4px;
-  }
-  .trophy-pill svg {
-    width: 13px;
-    height: 13px;
   }
   .resources {
     right: 13px;

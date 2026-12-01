@@ -5,11 +5,11 @@ import openingForms from '../../reference/hud/opening-forms.json';
 import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
 import { chiefNameIssue } from '../game/opening-builds';
 import raidResultText from '../../reference/hud/raid-result.json';
+import { homeLeaderboard, leagueScreen, type LeagueView } from './league-screen';
 import { goblinMapMarkup, goblinMapScore } from './goblin-map';
 import { buildingPortrait } from './building-portrait-art';
 import {
   clashStarsMarkup,
-  leagueBadgeSvg,
   xpStarSvg,
   shieldBadgeSvg,
 } from './clash-emblems';
@@ -351,6 +351,7 @@ type Panel =
   | 'settings'
   | 'import-confirm'
   | 'buildings'
+  | 'leaderboards'
   | 'achievements'
   | 'star-bonus'
   | 'help'
@@ -883,6 +884,7 @@ export class HUD {
   private recallCardImages = new Map<string, HTMLImageElement>();
   private root: HTMLElement;
   private panel: Panel = null;
+  private leagueView: LeagueView = 'ranking';
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
   private drawerPanel: Drawer = null;
   private rosterExpanded = false;
@@ -1051,6 +1053,13 @@ export class HUD {
         if (popup) syncRecipeHeroScroll(popup);
       }
     }, { capture: true, signal });
+    this.modalEl.addEventListener('wheel', event => {
+      const scroll = (event.target as Element).closest<HTMLElement>('.league-scroll');
+      if (!scroll || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroll.clientWidth : 1;
+      scroll.scrollLeft += event.deltaY * unit;
+    }, { signal, passive: false });
     bindRecipeReorder(this.modalEl, signal, (from, to) => {
       if (!this.inArmyBook() || !this.model.moveArmyPreset(from, to)) return;
       this.render();
@@ -3152,6 +3161,17 @@ export class HUD {
       case 'star-bonus':
         this.model.collectStarBonus();
         return;
+      case 'leaderboards':
+        this.leagueView = 'ranking';
+        this.show('leaderboards');
+        break;
+      case 'league-view':
+        if (this.panel === 'leaderboards' && (arg === 'ranking' || arg === 'overview')) {
+          this.leagueView = arg;
+          this.render();
+          this.modalEl.querySelector<HTMLElement>('.league-head [aria-selected="true"]')?.focus({ preventScroll: true });
+        }
+        break;
       case 'achievements':
         this.show('achievements');
         break;
@@ -3762,6 +3782,29 @@ export class HUD {
       if (e.key === 'Escape' && !this.model.canQuickStart) this.action('skip-tutorial');
       return;
     }
+    if (this.panel === 'leaderboards' && e.target instanceof HTMLElement && e.target.matches('.league-scroll') &&
+        (e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault();
+      e.target.scrollLeft = e.key === 'Home' ? 0 : e.target.scrollWidth;
+      return;
+    }
+    if (this.panel === 'leaderboards' && e.key === 'Escape') {
+      const detail = this.modalEl.querySelector<HTMLDetailsElement>('.league-modifier[open]');
+      if (detail) {
+        e.preventDefault();
+        detail.open = false;
+        detail.querySelector('summary')?.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (this.panel === 'leaderboards' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+        e.target instanceof HTMLElement && e.target.matches('.league-head [role="tab"]') &&
+        ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const ranking = e.key === 'Home' || (e.key !== 'End' && this.leagueView === 'overview');
+      this.action(ranking ? 'league-view:ranking' : 'league-view:overview');
+      return;
+    }
     if (
       !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
       e.target instanceof HTMLElement && e.target.matches('.preset-tabs [role="tab"]') &&
@@ -4046,7 +4089,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('#chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -4307,9 +4350,8 @@ export class HUD {
     const free = m.builders - m.busy;
     const { into: xpInto, needed: xpNeeded } = m.chiefProgress;
     const xpWidth = xpNeeded ? ((xpInto / xpNeeded) * 100).toFixed(1) : '100';
-    const tier = leagueTier(m.league.name);
     return `
- <header class="player-hud">${this.levelShield()}<div class="player-info"><div class="player-name">${html(s.chiefName ?? (s.openingMission && !s.tutorial ? '' : 'Oakheart'))}</div><span class="player-xp-track" style="--chief-xp:${xpWidth}%" aria-hidden="true"><i></i></span><button class="trophy-pill" data-action="achievements" data-league-tier="${tier}">${leagueBadgeSvg(tier, 21)} <b>${n(s.trophies)}</b> <span>${leagueLabel(m.league.name)}</span></button></div></header>
+ <header class="player-hud">${this.levelShield()}<div class="player-info"><div class="player-name">${html(s.chiefName ?? (s.openingMission && !s.tutorial ? '' : 'Oakheart'))}</div><span class="player-xp-track" style="--chief-xp:${xpWidth}%" aria-hidden="true"><i></i></span></div>${homeLeaderboard(m.townhallLevel)}</header>
  <div class="village-status"><div class="status-chips"><button data-action="builders"${m.openingTask === 'builderAdvice' && m.townhallLevel < 3 && !this.panel && !this.drawerPanel ? ' class="opening-builder-target"' : ''} aria-label="Builders: ${free} of ${m.builders} free"><img class="builder-counter-info" src="/assets/hud-native/builder-counter-info.webp" alt=""><b>${free}/${m.builders}</b></button><button data-action="help">${shieldBadgeSvg(22)} <b>Village safe</b></button></div></div>
  <div class="resources classic-wallet" role="group" aria-label="Village resources">${(
    [
@@ -6539,6 +6581,7 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'leaderboards') return leagueScreen(this.model.townhallLevel, this.leagueView);
     if (this.panel === 'recipe-choice-info' && this.recipeDraft?.picker && this.inspectedRecipeChoice)
       return recipeChoiceDetail(this.model, this.recipeDraft.recipe, this.recipeDraft.picker.field, this.inspectedRecipeChoice, this.infoPage);
     if (this.panel === 'army-presets' && this.pendingRecipeDelete) {
