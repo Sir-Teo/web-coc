@@ -69,6 +69,18 @@ def main():
     for name in ['base_3x3', 'base_4x4', 'obstacle_base_2x2', 'obstacle_base_3x3']:
         image(name, bases.sprite(bases.scene.draw_list(bases.scene.exports[name], 0)))
 
+    # The overlay atlas stores gradients at low resolution. Preserve the authored transforms
+    # and keep transparent parts of the multiply pass neutral when sampled by CSS.
+    overlay = Artwork('sc/overlay.sc', pins)
+    screen = overlay.scene.exports['screen_overlay']
+    layers = {part['name']: part for part in overlay.scene.instances(screen, 0)}
+    require(set(layers) == {'additive', 'multiply'}, 'Unexpected screen overlay passes')
+    for name, part in layers.items():
+        draws = overlay.scene.draw_list(part['id'], 0, part['matrix'], part['color'])
+        plane = Image.new('RGBA', (1024, 768), 'white' if name == 'multiply' else 'black')
+        overlay.paint(plane, draws)
+        image('screen-' + name, plane.convert('RGB').resize((256, 192), Image.Resampling.LANCZOS))
+
     ui = Artwork('sc/ui.sc', pins)
     for name, shape in [('card', 5279), ('badge', 572), ('wizard', 8214), ('damage', 5230)]:
         image(name, ui.sprite(ui.scene.draw_list(shape, 0)))
@@ -83,7 +95,34 @@ def main():
     record('public/assets/payback/tap-guide.json', runtime)
     npc = records(decoded_rows(source('logic/buildings.csv', pins)))['Tutorial Cannon'][0]
     buildings = Artwork(npc['SWF'], pins).scene
-    art_fit = json.loads((ROOT / 'reference/hud/payback-frame.json').read_text())['tutorialCannonArt']
+    frame_reference = json.loads((ROOT / 'reference/hud/payback-frame.json').read_text())
+    art_fit = frame_reference['tutorialCannonArt']
+
+    layout = json.loads((ROOT / 'reference/campaign/layouts.jsonl').read_text().splitlines()[0])
+    scenery = json.loads((ROOT / 'reference/campaign/runtime.json').read_text())['scenery']
+    props = sorted({obj['data'] for obj in layout['obstacles'] + layout['decos']})
+    sources = records(decoded_rows(source('logic/obstacles.csv', pins)))
+    sources.update(records(decoded_rows(source('logic/decos.csv', pins))))
+    source_tile = [56, 42]
+    cell_w, cell_h = [3 * value for value in source_tile]
+    shadows = Image.new('RGBA', (cell_w * len(props), cell_h))
+    textures = {}
+    shadow_frames = {}
+    for frame, data in enumerate(props):
+        prop = scenery[str(data)]
+        row_prop = sources[prop['name']][0]
+        export = 'npc_' + row_prop['ExportNameBase']
+        draws = list(buildings.draw_list(buildings.exports[export], 0))
+        y_center = prop['size'] * source_tile[1] / 2
+        box = [-cell_w // 2, int(y_center - cell_h / 2), cell_w // 2, int(y_center + cell_h / 2)]
+        for t, v, m, _ in draws:
+            xy = v[:, :2] @ m[:2, :2].T + m[:2, 2]
+            require((xy.min(0) >= box[:2]).all() and (xy.max(0) <= box[2:]).all(), 'Clipped NPC shadow')
+            if t not in textures:
+                textures[t] = np.asarray(decode_sctx(source(f'sc/buildings_{t}.sctx', pins)), dtype=float) / 255
+        shadows.paste(rasterize(draws, textures, box), (cell_w * frame, 0))
+        shadow_frames[data] = frame
+    image('scenery-shadows', shadows)
     body = capture_graph(buildings, {k: buildings.exports[k] for k in (npc['ExportNameBase'], npc['ExportName'])})
     controls = {'gearup': False, 'turret': art_fit['idleTurretFrame']}
     pose = [draw for node in body['exports'].values() for draw in graph_draws(body, node, 0, controls)]
@@ -113,7 +152,8 @@ def main():
     cannon['rubble'] = dict(frames=len(frames), bounds=bounds, scale=scale)
     english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     record('reference/hud/payback.json', dict(scenery=row['Name'], foreground=row['Foreground'],
-           crop=crop, sourceTile=[56, 42], hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
+           crop=crop, sourceTile=source_tile, fieldCenter=frame_reference['terrain']['fieldCenter'],
+           shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames), hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
            damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30, cannon=cannon))
 
 

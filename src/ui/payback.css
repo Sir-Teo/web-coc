@@ -9,11 +9,26 @@
   text-shadow: var(--coc-outline-sm);
   pointer-events: none;
 }
-.payback-hud::before {
+/* The client composites these two screen_overlay planes over the world, below the HUD. */
+#game.payback-field { isolation: isolate; }
+#game.payback-field canvas { filter: brightness(1.03); }
+#game.payback-field::before,
+#game.payback-field::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 49%, transparent 33%, #221a0960 100%);
+  z-index: 1;
+  pointer-events: none;
+  background-size: 100% 100%;
+}
+#game.payback-field::before {
+  background-image: url('/assets/payback/screen-multiply.webp');
+  mix-blend-mode: multiply;
+}
+#game.payback-field::after {
+  background-image: url('/assets/payback/screen-additive.webp');
+  mix-blend-mode: plus-lighter;
+  opacity: .1;
 }
 .payback-wallet {
   position: absolute;

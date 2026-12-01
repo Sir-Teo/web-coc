@@ -39,12 +39,15 @@ export class GoblinBuildingPresentation {
     elapsed: number,
     reduced: boolean,
     iso: (x: number, y: number) => { x: number; y: number },
+    payback = false,
   ) {
     const wanted = new Set<number>(),
       alive = new Set<number>();
     let ready: boolean | undefined;
     for (const b of buildings) {
       if (!isGoblinBuilding(b.npc) || !(ready ??= this.artReady)) continue;
+      const paybackHall = payback && b.npc === 'goblin-townhall';
+      if (paybackHall && b.hp <= 0) continue;
       wanted.add(b.id);
       const kind = b.npc,
         art = GOBLIN_BUILDING_ART[kind],
@@ -54,9 +57,9 @@ export class GoblinBuildingPresentation {
         base = new NativeMeshView(this.scene, 'goblin-building');
         this.bases.set(b.id, base);
       }
-      const baseSignature = `${kind}:${p.x}:${p.y}`;
+      const baseSignature = `${kind}:${p.x}:${p.y}:${paybackHall}`;
       if (this.baseSignatures.get(b.id) !== baseSignature) {
-        base.render(goblinBasePoses(kind), p.x, p.y, -880);
+        base.render(goblinBasePoses(kind, paybackHall), p.x, p.y, paybackHall ? -798 : -880);
         this.baseSignatures.set(b.id, baseSignature);
       }
       if (b.hp <= 0) continue;
@@ -71,7 +74,7 @@ export class GoblinBuildingPresentation {
       const signature = `${baseSignature}:${b.level}:${frame}`;
       if (this.signatures.get(b.id) === signature) continue;
       this.signatures.set(b.id, signature);
-      view.render(goblinBuildingPoses(kind, reduced ? 0 : elapsed), p.x, p.y, p.y);
+      view.render(goblinBuildingPoses(kind, reduced ? 0 : elapsed, paybackHall), p.x, p.y, p.y);
       for (const mesh of view.meshes.values())
         mesh.setData('goblinBuilding', { id: b.id, kind, level: b.level });
     }

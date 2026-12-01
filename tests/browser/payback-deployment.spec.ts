@@ -31,6 +31,14 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await page.waitForFunction(() => window.__game.scene.textures.exists('payback-field') &&
     window.__game.scene.textures.exists('payback-guide:mesh:0'));
+  // Every NPC1 obstacle and torch needs the matching registered ground shadow.
+  await expect(page.locator('#game')).toHaveClass(/payback-field/);
+  await page.waitForFunction(() => {
+    const { model, scene } = window.__game;
+    const shadows = scene.paybackBases.filter((obj: { visible: boolean; texture: { key: string } }) =>
+      obj.visible && obj.texture.key === 'payback-scenery-shadows');
+    return shadows.length === model.battle!.scenery!.length && shadows.length === 14;
+  });
   const metrics = await page.evaluate(() => {
     const { model, scene } = window.__game;
     const cannon = model.battle!.buildings.find(b => b.kind === 'cannon')!;
@@ -100,6 +108,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await page.screenshot({ path: 'output/playtest/payback-raid-result.png' });
   await result.getByRole('button', { name: 'Return Home' }).tap();
   await expect(page.locator('.opening-speech')).toContainText('Spend the Gold you loot');
+  await expect(page.locator('#game')).not.toHaveClass(/payback-field/);
   await expect(page.locator('.cloud-veil')).toBeHidden();
   await page.screenshot({ path: 'output/playtest/payback-return-home.png' });
   await page.locator('.opening-speech').tap();

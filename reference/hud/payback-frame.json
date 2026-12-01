@@ -42,5 +42,19 @@
     "idleTurretFrame": 150,
     "anchorY": 64,
     "comparison": "Masked grayscale template matching of all 36 distinct basic_turret_lvl1 directions against the published 1126 × 520 frame. The strongest match is the band beginning at frame 150, at 0.80–0.82 screen pixels per source unit. The field scale gives 0.812. At that scale the source art registers about 13 screen pixels below the earlier anchor at y = 80."
+  },
+  "terrain": {
+    "fieldCenter": [
+      -1,
+      26
+    ],
+    "comparison": "High-pass matching of unobscured 85 × 85 grass patches against the packaged 2048 × 1638 field. At 1126 × 520 the original samples about 21 texture pixels farther down than the former registration. The matching texture pitches agree within 0.3%.",
+    "lighting": "The pinned client enables screen_overlay and names its multiply and additive passes. The terrain exposure, additive strength and warm exclusion fill are calibrated to this JPEG. The fill crosses the dirt and the Hall’s ground shadow."
+  },
+  "goblinHallArt": {
+    "buildingId": 1000001,
+    "body": "goblin_townhall_lvl1",
+    "base": "townhall_base",
+    "comparison": "The Payback layout uses the Town Hall row. Matching its NPC roof to the original at 1126 × 520 gives 0.812 screen pixels per source unit and a ground anchor near source y = 84.5, consistent with the native four-tile footprint at y = 84. Its named shadow has the diamond silhouette visible left of the roof."
   }
 }

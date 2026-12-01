@@ -1728,6 +1728,7 @@ export class VillageScene extends Phaser.Scene {
       this.input.off('pointerdownoutside', cancelGesture);
       this.input.off('pointerupoutside', cancelGesture);
       this.input.off('wheel', onWheel);
+      this.game.canvas.parentElement?.classList.remove('payback-field');
       this.game.canvas.removeEventListener('pointercancel', cancelGesture);
       window.removeEventListener('blur', cancelGesture);
       document.removeEventListener('visibilitychange', cancelHiddenGesture);
@@ -2577,10 +2578,11 @@ export class VillageScene extends Phaser.Scene {
     if (this.model.paybackField && this.deferredArt.has('payback-field', '/assets/payback/field.webp')) {
       if (this.terrain.texture.key !== 'payback-field') {
         const [left, top, right, bottom] = paybackArt.crop;
+        const [cx, cy] = paybackArt.fieldCenter;
         const scale = TILE_WIDTH / paybackArt.sourceTile[0];
         const center = iso(size / 2, size / 2);
         this.terrain.setTexture('payback-field')
-          .setPosition(center.x + (left + right) * scale / 2, center.y + (top + bottom) * scale / 2)
+          .setPosition(center.x + ((left + right) / 2 - cx) * scale, center.y + ((top + bottom) / 2 - cy) * scale)
           .setDisplaySize((right - left) * scale, (bottom - top) * scale);
         this.fieldChecks?.setVisible(false);
         this.terrainMapSize = size;
@@ -2647,9 +2649,26 @@ export class VillageScene extends Phaser.Scene {
       const size = BUILDINGS[building.kind].size;
       if (size === 3 || size === 4) add(building.x, building.y, size);
     }
+    const key = 'payback-scenery-shadows';
+    const { width: frameWidth, height: frameHeight, frames } = paybackArt.shadows;
+    const ready = this.deferredArt.has(key, '/assets/payback/scenery-shadows.webp', { frameWidth, frameHeight });
+    const scale = TILE_WIDTH / paybackArt.sourceTile[0];
     for (const prop of b.scenery ?? []) {
-      const size = NATIVE_SCENERY[prop.data].size;
+      const def = NATIVE_SCENERY[prop.data];
+      const size = def.size;
       if (size === 2 || size === 3) add(prop.x, prop.y, size, true);
+      const frame = (frames as Record<number, number>)[prop.data];
+      if (frame === undefined) continue;
+      const p = iso(prop.x + size / 2, prop.y + size / 2);
+      const shadow = this.add.image(p.x, p.y, '__DEFAULT').setDepth(-798)
+        .setAlpha(!this.model.openingPayback && def.faded ? 0.5 : 1).setVisible(false);
+      this.paybackBases.push(shadow);
+      const show = () => {
+        if (shadow.active && this.textures.exists(key))
+          shadow.setTexture(key, frame).setScale(scale).setVisible(true);
+      };
+      if (ready) show();
+      else void this.deferredArt.whenSettled(key).then(show);
     }
   }
   private paybackGuide?: NativeSceneView;
@@ -3887,6 +3906,7 @@ export class VillageScene extends Phaser.Scene {
       }
       for (const im of this.campaignScenery) im.destroy();
       this.campaignScenery = [];
+      this.game.canvas.parentElement?.classList.toggle('payback-field', this.model.paybackField);
       this.syncPaybackBases();
       this.syncTerrain();
       for (const flag of this.homeDecorations)
@@ -4248,7 +4268,7 @@ export class VillageScene extends Phaser.Scene {
   private showScenery() {
     for (const im of this.campaignScenery) {
       const data = im.getData('nativeScenery');
-      const native = nativeSceneryArt(data);
+      const native = nativeSceneryArt(data, this.model.paybackField);
       if (native && this.deferredArt.has(native.texture, native.path)) {
         if (im.texture.key !== native.texture) {
           im.setTexture(native.texture)
@@ -5820,7 +5840,7 @@ export class VillageScene extends Phaser.Scene {
     this.drawGroundMarks(battle);
     this.drawBuildingDetail(battle, reduced);
     const teslaCues = this.teslaPresentation.render(visible, battle, clock, reduced, iso, AIR_LIFT);
-    this.goblinBuildingPresentation.render(this.model.buildings, clock, reduced, iso);
+    this.goblinBuildingPresentation.render(this.model.buildings, clock, reduced, iso, this.model.paybackField);
     this.darkStoragePresentation.render(
       this.model.buildings,
       battle,
@@ -6167,6 +6187,28 @@ export class VillageScene extends Phaser.Scene {
     }
     if (!this.gridLayer.visible) this.gridLayer.setVisible(true);
   }
+  /** Shade the same half-tile union as the outline, above the dirt pads and below the actors. */
+  private fillPaybackBoundary(g: Phaser.GameObjects.Graphics, mapSize: number) {
+    const cells = DEPLOY_CELLS_PER_TILE;
+    const stride = mapSize * cells;
+    const limit = stride - cells;
+    g.fillStyle(0xff4328, 0.14);
+    for (let row = cells; row < limit; row++) {
+      let col = cells;
+      while (col < limit) {
+        while (col < limit && !this.blockedGrid[row * stride + col]) col++;
+        const start = col;
+        while (col < limit && this.blockedGrid[row * stride + col]) col++;
+        if (col > start) {
+          const top = row / cells, bottom = (row + 1) / cells;
+          g.fillPoints([
+            iso(start / cells, top), iso(col / cells, top),
+            iso(col / cells, bottom), iso(start / cells, bottom),
+          ], true);
+        }
+      }
+    }
+  }
   private boundarySignature = NaN;
   /**
    * The red deploy boundary, painted on the grass under the base. It is re-recorded only when
@@ -6188,6 +6230,8 @@ export class VillageScene extends Phaser.Scene {
       if (edges) {
         // Clash translucent red danger band beneath a crisp red perimeter line.
         const payback = this.model.paybackField;
+        g.setDepth(payback ? -797 : -850);
+        if (payback && battle) this.fillPaybackBoundary(g, battleMapSize(battle));
         g.lineStyle(payback ? 5 : 8, payback ? 0xb75628 : 0xff362e, payback ? 0.26 : 0.24);
         for (const [x0, y0, x1, y1] of edges) {
           g.lineBetween(

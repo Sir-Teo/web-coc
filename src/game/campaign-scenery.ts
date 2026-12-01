@@ -1,5 +1,7 @@
 import decorationCatalog from '../../reference/decorations/catalog.json' with { type: 'json' };
 import obstacleCatalog from '../../reference/obstacles/catalog.json' with { type: 'json' };
+import paybackArt from '../../reference/hud/payback.json' with { type: 'json' };
+import { TILE_WIDTH } from './tile-projection';
 import { NATIVE_SCENERY } from './native-campaign';
 import { DECORATIONS, DECORATION_GROUND, DECORATION_SCALE } from './decorations';
 import { OBSTACLES, obstacleArtPlacement } from './obstacles';
@@ -13,11 +15,22 @@ const decorationPortraits = new Map(
 );
 
 /** Matched retained exports. Registration follows the corresponding Home Village prop. */
-export function nativeSceneryArt(data: number) {
+export function nativeSceneryArt(data: number, payback = false) {
   const source = NATIVE_SCENERY[data];
   if (!source) return undefined;
   const key = portraitKey(source);
   const decoration = decorationPortraits.get(key);
+  const obstacle = obstaclePortraits.get(key);
+  if (payback) {
+    const prop = decoration ? DECORATIONS[decoration] : obstacle ? OBSTACLES[obstacle] : undefined;
+    if (prop) {
+      const { art, texture } = prop;
+      const [width, height] = paybackArt.sourceTile;
+      const scale = TILE_WIDTH / width;
+      return { texture, path: '/' + art.path, width: art.width * scale, height: art.height * scale,
+        originX: art.originX, originY: art.originY + source.size * height / (2 * art.height) };
+    }
+  }
   if (decoration) {
     const { texture, art } = DECORATIONS[decoration];
     return {
@@ -29,7 +42,6 @@ export function nativeSceneryArt(data: number) {
       originY: art.originY + DECORATION_GROUND / art.height,
     };
   }
-  const obstacle = obstaclePortraits.get(key);
   if (obstacle) {
     const def = OBSTACLES[obstacle];
     return { ...obstacleArtPlacement(def), texture: def.texture, path: '/' + def.art.path };

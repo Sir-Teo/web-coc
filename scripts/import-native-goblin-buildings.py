@@ -45,7 +45,12 @@ def build():
         levels[key] = dict(globalId=int(inherited['GlobalID']), size=int(inherited['Width']), levels=records)
     require(rows['Town Hall'][11]['Weapon'] == 'Townhall12', 'Passive Town Hall boundary differs')
     sc = SC6(source('sc/buildings.sc', PINS))
-    graph = capture_graph(sc, {name: sc.exports[name] for name in BOUNDS})
+    # Payback's 1000001 swaps only its foreground to ExportNameNpc. The normal Town Hall
+    # base has a named shadow that differs from the separate Goblin Hall (1000017).
+    hall_row = rows['Town Hall'][0]
+    require(hall_row['ExportNameNpc'] == 'goblin_townhall_lvl1' and
+            hall_row['ExportNameBase'] == 'townhall_base', 'Payback Hall artwork changed')
+    graph = capture_graph(sc, {name: sc.exports[name] for name in [*BOUNDS, hall_row['ExportNameBase']]})
     used = {t for commands in graph['shapes'].values() for t, _ in commands}
     require(used == {8, 37}, 'Goblin texture set differs')
     decoded = {t: decode_sctx(source(f'sc/buildings_{t}.sctx', PINS)) for t in used}
