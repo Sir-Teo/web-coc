@@ -86,10 +86,13 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   // All three exact photographed strides, registered at their feet at this landscape zoom.
   await expect.poll(() => page.evaluate(() => window.__game.scene.paybackResidents.actors
     .map(actor => Number(actor.frame.name)))).toEqual([30, 40, 6]);
-  const feet = await page.evaluate(() => {
-    const scene = window.__game.scene, camera = scene.cameras.main;
-    return scene.paybackResidents.actors.map(actor =>
-      [(actor.x - camera.worldView.x) * camera.zoom, (actor.y - camera.worldView.y) * camera.zoom]);
+  const feet = await page.evaluate(async () => {
+    const scene = window.__game.scene;
+    const { uniso } = await import('/src/game/scene.ts');
+    return scene.paybackResidents.actors.map(actor => {
+      const tile = uniso(actor.x, actor.y), foot = scene.screenFor(tile.x, tile.y);
+      return [foot.x, foot.y];
+    });
   });
   for (const [i, target] of [[502.6, 263.5], [715.6, 234.5], [802.2, 323.4]].entries())
     target.forEach((v, axis) => expect(Math.abs(feet[i][axis] - v)).toBeLessThan(3));
