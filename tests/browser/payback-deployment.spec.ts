@@ -74,15 +74,31 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await expect.poll(guideFrame).toBeGreaterThan(0);
   const firstFrame = await guideFrame();
   await expect.poll(guideFrame).not.toBe(firstFrame);
+  const visibleResidents = () => page.evaluate(() => window.__game.scene.paybackResidents.actors
+    .filter(actor => actor.visible).length);
+  await expect.poll(visibleResidents).toBe(3);
+  const firstFoot = await page.evaluate(() => window.__game.scene.paybackResidents.actors[0].x);
+  await expect.poll(() => page.evaluate(() => window.__game.scene.paybackResidents.actors[0].x)).not.toBe(firstFoot);
   // The static accessibility pose shows the three examples and the hand at the third tap.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(guideFrame).toBe(50);
   await expect.poll(torchFrame).toBe(0);
+  // All three exact photographed strides, registered at their feet at this landscape zoom.
+  await expect.poll(() => page.evaluate(() => window.__game.scene.paybackResidents.actors
+    .map(actor => Number(actor.frame.name)))).toEqual([30, 40, 6]);
+  const feet = await page.evaluate(() => {
+    const scene = window.__game.scene, camera = scene.cameras.main;
+    return scene.paybackResidents.actors.map(actor =>
+      [(actor.x - camera.worldView.x) * camera.zoom, (actor.y - camera.worldView.y) * camera.zoom]);
+  });
+  for (const [i, target] of [[502.6, 263.5], [715.6, 234.5], [802.2, 323.4]].entries())
+    target.forEach((v, axis) => expect(Math.abs(feet[i][axis] - v)).toBeLessThan(3));
   await page.screenshot({ path: 'output/playtest/payback-deployment-start.png' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.touchscreen.tap(metrics.cannon[0], metrics.cannon[1]);
   await expect(card.locator('.troop-count')).toHaveText('x3');
   await expect(hud.getByRole('status')).toBeVisible();
+  await expect.poll(visibleResidents).toBe(3);
   const spot = { x: 571, y: 300 };
   await page.touchscreen.tap(spot.x, spot.y);
   await expect(card.locator('.troop-count')).toHaveText('x2');
@@ -94,6 +110,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await page.touchscreen.tap(spot.x, spot.y);
   await expect(card.locator('.troop-count')).toHaveText('x0');
   await expect(card).toBeDisabled();
+  await expect.poll(visibleResidents, { timeout: 10000 }).toBe(0);
   await page.screenshot({ path: 'output/playtest/payback-deployment-empty.png' });
   expect(await page.evaluate(() => window.__game.model.battle!.remaining.wizard)).toBe(0);
   await page.evaluate(() => {
@@ -130,6 +147,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await result.getByRole('button', { name: 'Return Home' }).tap();
   await expect(page.locator('.opening-speech')).toContainText('Spend the Gold you loot');
   await expect(page.locator('#game')).not.toHaveClass(/payback-field/);
+  expect(await page.evaluate(() => window.__game.scene.paybackResidents.actors.length)).toBe(0);
   await expect(page.locator('.cloud-veil')).toBeHidden();
   await page.screenshot({ path: 'output/playtest/payback-return-home.png' });
   await page.locator('.opening-speech').tap();

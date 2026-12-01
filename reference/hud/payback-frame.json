@@ -68,5 +68,36 @@
     "body": "goblin_townhall_lvl1",
     "base": "townhall_base",
     "comparison": "The Payback layout uses the Town Hall row. Matching its NPC roof to the original at 1126 × 520 gives 0.812 screen pixels per source unit and a ground anchor near source y = 84.5, consistent with the native four-tile footprint at y = 84. Its named shadow has the diamond silhouette visible left of the roof."
+  },
+  "residents": {
+    "comparison": "Each level-one Goblin walk and idle frame was composited over the previous web field and compared with the published JPEG at both facings and several scales. The three best fits use the original walk frames. The source bounds include the foot shadow.",
+    "openingFeet": [
+      [
+        502.6,
+        263.5
+      ],
+      [
+        715.6,
+        234.5
+      ],
+      [
+        802.2,
+        323.4
+      ]
+    ],
+    "walkExports": [
+      "goblin1_run1_2",
+      "goblin1_run1_3",
+      "goblin1_run1_1"
+    ],
+    "walkFrames": [
+      14,
+      8,
+      6
+    ],
+    "fieldPixelsPerSourceUnit": 0.812,
+    "characterScaleRelativeToField": 1.03,
+    "motion": "The level file gives no civilian paths. The community documents Goblins retreating into the Hall when the player attacks. Patrol ranges, route around the Hall, doorway and travel speed are reconstructed.",
+    "behaviorSource": "https://clashofclans.fandom.com/wiki/Goblin"
   }
 }

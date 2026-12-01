@@ -338,6 +338,7 @@ import {
   compatibleReplayVersion,
   REPLAY_LIMIT,
   MAX_REPLAY_STEPS,
+  PAYBACK_PATROL_PERIOD,
   MAX_REPLAY_ACTIONS,
   MAX_REPLAY_STEPS_PER_UPDATE,
   MAX_REPLAY_UPDATE_MS,
@@ -1621,6 +1622,10 @@ export class GameModel {
   get paybackField() {
     const b = this.battle;
     return b?.catalog === 'goblin-v1' && b.index === 0 && !b.ladder && !b.practice;
+  }
+  private scoutingPatrolSeconds = 0;
+  get paybackPatrolSeconds() {
+    return this.replay ? this.replayData?.initial.paybackPatrolSeconds ?? 0 : this.scoutingPatrolSeconds;
   }
   get deploymentMargin() {
     return this.paybackField ? 1 : DEPLOY_MARGIN;
@@ -6871,6 +6876,7 @@ export class GameModel {
         ? { manualHeroAbilities: true as const }
         : {}),
     };
+    this.scoutingPatrolSeconds = 0;
     this.battle = replayBattle(initial);
     resetPathCaches();
     this.recordingLimitReached = false;
@@ -7430,6 +7436,11 @@ export class GameModel {
   private beginFight() {
     const b = this.battle!;
     if (b.started) return;
+    if (this.paybackField) {
+      if (this.reducedMotion) this.scoutingPatrolSeconds = 0;
+      if (this.recording && this.scoutingPatrolSeconds)
+        this.recording.initial.paybackPatrolSeconds = this.scoutingPatrolSeconds;
+    }
     b.started = true;
     b.prep = 0;
   }
@@ -7447,7 +7458,11 @@ export class GameModel {
       this.advanceGuide();
     }
     // Untimed campaign scouting changes no combat state and needs no replay frames.
-    if (!timedBattle(b) && !b.started) return;
+    if (!timedBattle(b) && !b.started) {
+      if (this.paybackField) this.scoutingPatrolSeconds = this.reducedMotion ? 0 :
+        (this.scoutingPatrolSeconds + dt) % PAYBACK_PATROL_PERIOD;
+      return;
+    }
     // A Practice guide's step can hold the battle (frozen, or slowed) until the player acts.
     if (this.practiceGuide && b.started) {
       // A step just met (an ability used, a building down, time spent) releases the battle.

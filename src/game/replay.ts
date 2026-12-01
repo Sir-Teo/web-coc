@@ -70,6 +70,8 @@ import {
 
 // Bump when combat rules change; old results remain readable even if playback expires.
 export const REPLAY_VERSION = 306;
+// The three Payback patrols repeat together every 24 seconds.
+export const PAYBACK_PATROL_PERIOD = 24;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
 /**
  * Version 51 runs the battle from the client's own tables: the native troop roster with its
@@ -606,6 +608,8 @@ export type ReplayAction = { step: number } & (
   | { type: 'end' }
 );
 export interface ReplaySetup {
+  /** Cosmetic scouting phase at the first deployment. Older raids open on the reference pose. */
+  paybackPatrolSeconds?: number;
   /** Version 305, the opening six-Goblin home defense. */
   tutorialGoblins?: true;
   siegeCargo?: SiegeCargoSetup;
@@ -1490,6 +1494,9 @@ export function validateReplay(value: unknown): value is ReplayData {
   const equipmentCeiling = value.version < 47 ? EQUIPMENT_LEVEL_BEFORE_47 : EQUIPMENT_MAX_LEVEL;
   const siegeCargo = prepareSiegeCargo(s.siegeCargo);
   if (
+    (s.paybackPatrolSeconds !== undefined &&
+      (s.catalog !== 'goblin-v1' || s.index !== 0 || s.practice || s.ladder ||
+       !number(s.paybackPatrolSeconds, 0, PAYBACK_PATROL_PERIOD) || s.paybackPatrolSeconds === PAYBACK_PATROL_PERIOD)) ||
     (s.tutorialGoblins !== undefined &&
       (value.version < 305 || s.tutorialGoblins !== true || !s.practice || s.index !== 0 ||
        !object(s.army) || s.army.goblin !== openingGameplay.goblins ||

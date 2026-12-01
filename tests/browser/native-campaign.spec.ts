@@ -160,6 +160,12 @@ for (const viewport of [
       const frame = model.reducedMotion ? 0 : Math.floor(model.battle.elapsed * 24 + 1e-9);
       return scene.paybackTorches.ready && scene.paybackTorches.frame === frame;
     });
+    expect(await page.evaluate(() => window.__game.scene.paybackResidents.actors.every(actor => !actor.visible))).toBe(true);
+    // Scrub a finished raid back to first contact. The civilians reappear at the recorded start.
+    await slider.press('Home');
+    await page.waitForFunction(() => window.__game.scene.paybackResidents.actors.filter(actor => actor.visible).length === 3);
+    await slider.press('End');
+    await expect(page.locator('.replay-status')).toContainText('Replay complete');
     expect(await page.evaluate(() => window.__game.model.battle.result)).toEqual(result.result);
     expect(await page.evaluate(() => window.__game.model.state.nativeCampaign)).toEqual(
       result.native,

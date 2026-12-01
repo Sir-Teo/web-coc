@@ -31,6 +31,35 @@ function clear(m: GameModel) {
 }
 
 describe('native campaign adapter and progress isolation', () => {
+  it('retains the three residents’ departure phase across a saved Payback replay and rewind', () => {
+    const m = new GameModel();
+    m.state.army.swordsman = 5;
+    m.startBattle(0, false, 'goblin-v1');
+    m.step(25.5);
+    expect(m.paybackPatrolSeconds).toBe(1.5);
+    const cannon = m.battle!.buildings.find(b => b.npc === 'tutorial-cannon')!;
+    m.activeTroop = 'swordsman';
+    expect(m.deploy(cannon.x + 1, cannon.y + 1)).toBe(false);
+    expect(m.battle).toMatchObject({ elapsed: 0, started: false, units: [] });
+    expect(m.deploy(32, 26)).toBe(true);
+    m.step(0.5);
+    m.finishBattle();
+    const recording = m.state.raidLog![0].replay!;
+    expect(recording.steps).toEqual([0.5]);
+    expect(recording.initial.paybackPatrolSeconds).toBe(1.5);
+    const data = parseReplayFile(JSON.stringify(makeReplayFile(recording)));
+    const viewer = new GameModel();
+    expect(viewer.openReplay(data)).toBe(true);
+    viewer.seekReplay(0.5);
+    viewer.seekReplay(0);
+    expect(viewer.paybackPatrolSeconds).toBe(1.5);
+    delete data.initial.paybackPatrolSeconds;
+    expect(viewer.openReplay(data)).toBe(true);
+    expect(viewer.paybackPatrolSeconds).toBe(0);
+    data.initial.paybackPatrolSeconds = 24;
+    expect(validateReplay(data)).toBe(false);
+  });
+
   it('preserves every supported village tile, level, entity and native scenery identity', () => {
     // 90 Goblin map villages, 17 playable Challenges and the 47 forged ones after them.
     expect(NATIVE_CAMPAIGN).toHaveLength(154);

@@ -128,6 +128,7 @@ import { SPELL_SOURCE } from './spell-progression';
 import { garrisonStats, isGarrisonKind } from './garrison-kinds';
 import { nativeMeshTexture, nativeScenePoses, type NativeMeshGraph } from './native-mesh';
 import { NativeSceneView } from './native-scene-view';
+import { PaybackResidents } from './payback-residents';
 import { PaybackTorches } from './payback-torches';
 import paybackArt from '../../reference/hud/payback.json';
 import { characterBarHeight } from './character-poses';
@@ -893,6 +894,7 @@ export class VillageScene extends Phaser.Scene {
   private villageArcherTowers!: VillageArcherTowers;
   /** Per-level fallback sprites fetched on first use (see deferredTexture). */
   private deferredArt!: LazyTextures;
+  private paybackResidents!: PaybackResidents;
   private paybackTorches!: PaybackTorches;
   /** Kinds whose base sprite the boot left for first use: the village owns none of them. */
   private deferredBases = new Set<string>();
@@ -1251,6 +1253,7 @@ export class VillageScene extends Phaser.Scene {
     this.castlePresentation = new CastlePresentation(this);
     this.infernoPresentation = new InfernoPresentation(this, this.audio);
     this.deferredArt = new LazyTextures(this);
+    this.paybackResidents = new PaybackResidents(this, this.deferredArt);
     this.paybackTorches = new PaybackTorches(this, this.deferredArt);
     this.archerTowerProjectiles = new ArcherTowerProjectiles(this, this.deferredArt);
     this.archerTowerProjectiles.prefetch();
@@ -1373,6 +1376,7 @@ export class VillageScene extends Phaser.Scene {
       this.darkStoragePresentation.destroy();
       this.goblinBuildingPresentation.destroy();
       this.paybackTorches.clear();
+      this.paybackResidents.clear();
       this.teslaPresentation.destroy();
       this.lateCampaign.destroy();
       this.bombTowerPresentation.destroy();
@@ -2652,6 +2656,8 @@ export class VillageScene extends Phaser.Scene {
     for (const building of b.buildings) {
       const size = BUILDINGS[building.kind].size;
       if (size === 3 || size === 4) add(building.x, building.y, size);
+      if (building.npc === 'goblin-townhall')
+        this.paybackResidents.enter(iso(building.x + size / 2, building.y + size / 2));
     }
     const key = 'payback-scenery-shadows';
     const { width: frameWidth, height: frameHeight, frames } = paybackArt.shadows;
@@ -3890,6 +3896,7 @@ export class VillageScene extends Phaser.Scene {
       this.archerTowerProjectiles.clear();
       this.cannonPresentation.clear();
       this.paybackTorches.clear();
+      this.paybackResidents.clear();
       this.effectTimeline.clear();
       this.resourceFlights.clear();
       const keepCamera = !!this.model.replay && this.renderedReplay === this.model.replay;
@@ -5336,6 +5343,9 @@ export class VillageScene extends Phaser.Scene {
     else this.drawWorld();
     this.drawPaybackGuide();
     this.paybackTorches.render(this.renderClock, this.model.replay ? battle?.elapsed : undefined, this.model.reducedMotion);
+    if (battle && this.model.paybackField)
+      this.paybackResidents.render(this.model.paybackPatrolSeconds, battle.started ? battle.elapsed : undefined,
+        this.model.reducedMotion, battle.finished || !battle.buildings.some(b => b.npc === 'goblin-townhall' && b.hp > 0));
     const troopArt = this.troopNativePresentation.artRevision;
     if (!unchanged || !live || this.interpolation.moved || this.troopArtSeen !== troopArt) {
       this.troopArtSeen = troopArt;

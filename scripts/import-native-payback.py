@@ -9,8 +9,42 @@ from PIL import Image, ImageChops
 from native_art.bundle import ROOT, source
 from native_art.scene_graph import capture_graph, crop_textures, graph_draws
 from native_art.sc6 import decode_sctx, rasterize, require
-from native_art.source_csv import decoded_rows, records
+from native_art.source_csv import animation_blocks, decoded_rows, records
 from native_art.ui_artwork import Artwork
+
+
+def resident_sheet(pins):
+    """Bake just the six ground clips with the same foot origin, including the painted shadows."""
+    goblin = records(decoded_rows(source('logic/characters.csv', pins)))['Goblin'][0]
+    events = animation_blocks(decoded_rows(source('csv/animations.csv', pins)))[goblin['Animation']]['rows']
+    walk, idle = [next(event for event in events if event['Name'] == name) for name in ('walk', 'idle')]
+    require(walk['SWF'] == idle['SWF'], 'Goblin locomotion scene changed')
+    scene = Artwork(walk['SWF'], pins).scene
+    bounds, scale = [-20, -32, 20, 8], 2
+    cell = 40 * scale
+    atlas = Image.new('RGBA', (16 * cell, 6 * cell))
+    textures, clips = {}, {}
+    for state, event in enumerate((walk, idle)):
+        frames = 16 if state == 0 else 10
+        clips[event['Name']] = dict(export=event['ExportName'], firstRow=3 * state, frames=frames)
+        for direction in range(3):
+            node = scene.exports[f"{event['ExportName']}_{direction + 1}"]
+            clip = scene.clip(node)
+            require(len(clip['frames']) == frames and clip['fps'] == 24, 'Goblin stride changed')
+            for frame in range(frames):
+                draws = list(scene.draw_list(node, frame))
+                for page, vertices, matrix, _ in draws:
+                    xy = vertices[:, :2] @ matrix[:2, :2].T + matrix[:2, 2]
+                    require((xy.min(0) >= bounds[:2]).all() and (xy.max(0) <= bounds[2:]).all(),
+                            'Clipped Goblin resident')
+                    if page not in textures:
+                        path = 'sc/' + scene.textures[page]['external']
+                        textures[page] = np.asarray(decode_sctx(source(path, pins)), dtype=float) / 255
+                scaled = [(t, v, np.diag([scale, scale, 1]) @ m, c) for t, v, m, c in draws]
+                sprite = rasterize(scaled, textures, [value * scale for value in bounds])
+                atlas.paste(sprite, (cell * frame, cell * (3 * state + direction)))
+    return atlas, dict(scene=walk['SWF'], bounds=bounds, scale=scale, columns=16, fps=24,
+                       speed=float(goblin['Speed']) / 100, clips=clips)
 
 
 def main():
@@ -164,10 +198,21 @@ def main():
     cannon = {k: npc[k] for k in ('Name', 'ExportName', 'AnimateTurret', 'ExportNameBase', 'Projectile',
                                    'AttackEffect', 'HitEffect', 'DestroyEffect', 'ExportNameDamaged')}
     cannon['rubble'] = dict(frames=len(frames), bounds=bounds, scale=scale)
+    residents, resident_art = resident_sheet(pins)
+    image('residents', residents)
+    fit = frame_reference['residents']
+    center = frame_reference['groundCenters']['goblinHall']
+    resident_art['bodyScale'] = fit['characterScaleRelativeToField']
+    resident_art['opening'] = [
+        dict(x=round((x - center[0]) / fit['fieldPixelsPerSourceUnit'], 2),
+             y=round((y - center[1]) / fit['fieldPixelsPerSourceUnit'], 2),
+             direction=int(export.rsplit('_', 1)[1]) - 1, frame=frame)
+        for (x, y), export, frame in zip(fit['openingFeet'], fit['walkExports'], fit['walkFrames'], strict=True)
+    ]
     english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     record('reference/hud/payback.json', dict(scenery=row['Name'], foreground=row['Foreground'],
            crop=crop, sourceTile=source_tile, fieldCenter=frame_reference['terrain']['fieldCenter'],
-           shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames),
+           residents=resident_art, shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames),
            torch=dict(data=int(torch_row['GlobalID']), export=torch_name, fps=torch_fps), hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
            damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30, cannon=cannon))
 
