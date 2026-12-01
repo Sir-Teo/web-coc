@@ -1,0 +1,89 @@
+import { expect, test } from '@playwright/test';
+import { useDevelopedVillage } from './developed-village';
+
+test.use({ isMobile: true, hasTouch: true, viewport: { width: 903, height: 498 } });
+test.beforeEach(async ({ page }) => {
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+  await useDevelopedVillage(page);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.locator('.train-add').tap();
+  await page.getByRole('button', { name: 'Saved Recipes' }).tap();
+});
+for (const [width, height] of [[903,498], [568,320], [390,844]]) {
+  test(`editing a saved army is independent of the active army at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const row = page.locator('[data-preset-slot="0"]');
+    await row.getByRole('textbox', { name: 'Army name' }).fill('First raid');
+    await row.getByRole('button', { name: 'Save Army' }).tap();
+    await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
+    const box = (await row.boundingBox())!;
+    if (width > height) expect(Math.abs(box.height - box.width * 238 / 1238)).toBeLessThan(1);
+    const live = () => page.evaluate(() => window.__game.model.state.army.swordsman);
+    const saved = () => page.evaluate(() => window.__game.model.state.armyPresets?.[0]?.army.swordsman);
+    const initial = await live();
+    const edit = row.getByRole('button', { name: 'Edit', exact: true });
+    for (const keep of [false, true]) {
+      await edit.tap();
+      const editor = page.getByRole('dialog', { name: 'Editing recipe First raid' });
+      await expect(editor.getByRole('heading')).toBeFocused();
+      await editor.getByRole('button', { name: 'Edit Troops' }).tap();
+      const picker = page.getByRole('dialog', { name: 'Troops', exact: true });
+      await picker.getByRole('button', { name: 'Add one Barbarian', exact: true }).tap();
+      await expect(picker.locator('[data-picker-unit="swordsman"] .picker-count')).toHaveText('×' + (initial + 1));
+      await picker.getByRole('button', { name: 'About Barbarian', exact: true }).tap();
+      await page.getByRole('button', { name: 'Close dialog' }).tap();
+      await expect(picker.getByRole('button', { name: 'About Barbarian', exact: true })).toBeFocused();
+      await picker.getByRole('button', { name: 'Close picker' }).tap();
+      await editor.getByRole('button', { name: keep ? 'Save' : 'Back to Saved Recipes', exact: true }).tap();
+      await expect(edit).toBeFocused();
+      expect(await saved()).toBe(initial + Number(keep));
+      expect(await live()).toBe(initial);
+    }
+    await page.reload();
+    await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+    await page.locator('.train-add').tap();
+    await page.getByRole('button', { name: 'Saved Recipes' }).tap();
+    await row.getByRole('button', { name: 'Use', exact: true }).tap();
+    await expect.poll(live).toBe(initial + 1);
+  });
+}
+
+test('renaming, reordering and deleting a recipe retain its composition and support undo', async ({ page }) => {
+  const row = (i: number) => page.locator(`[data-preset-slot="${i}"]`);
+  const title = (i: number) => row(i).getByRole('textbox', { name: 'Army name' });
+  await title(0).fill('Alpha');
+  await row(0).getByRole('button', { name: 'Save Army' }).tap();
+  await title(1).fill('Bravo');
+  await row(1).getByRole('button', { name: 'Save Army' }).tap();
+  await title(0).fill('March');
+  await title(0).press('Tab');
+  await expect(row(0).getByRole('button', { name: 'Reorder March' })).toBeVisible();
+  const grip = row(0).locator('.recipe-grip');
+  const a = (await grip.boundingBox())!, b = (await row(1).boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const points = { x: a.x + a.width/2, y: a.y + a.height/2, id: 1 };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [points] });
+  await expect(row(0)).toHaveClass(/recipe-lifted/);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...points, y: b.y + b.height/2 }] });
+  await expect(row(1)).toHaveClass(/recipe-drop/);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(title(1)).toHaveValue('March');
+  await expect(title(0)).toHaveValue('Bravo');
+  await expect(row(1).locator('.recipe-grip')).toBeFocused();
+  await row(1).locator('.recipe-grip').press('ArrowUp');
+  await expect(title(0)).toHaveValue('March');
+  const trash = row(0).getByRole('button', { name: 'Delete March' });
+  await trash.tap();
+  const confirm = page.getByRole('dialog', { name: 'Delete recipe?' });
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trash).toBeFocused();
+  await trash.tap();
+  await confirm.getByRole('button', { name: 'Delete', exact: true }).tap();
+  await expect(row(0).getByRole('button', { name: 'Save Army' })).toBeFocused();
+  await row(0).getByRole('button', { name: 'Undo' }).tap();
+  await expect(title(0)).toHaveValue('March');
+  await expect(title(1)).toHaveValue('Bravo');
+  expect(await page.evaluate(() => window.__game.model.state.armyPresets?.[0]?.army.swordsman)).toBe(12);
+});

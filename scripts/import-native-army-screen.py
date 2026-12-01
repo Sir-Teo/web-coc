@@ -99,6 +99,50 @@ def main():
     ])
     save('src/ui/army-faces.css', ('\n'.join(css + ['}', ''])).encode())
 
+    # The preset row shares three nine-slice shapes. Bake their native stretch,
+    # tint and quarter-turns at the item's authored size. Text and controls stay live.
+    preset_row = Image.new('RGBA', (1238, 238))
+    origin = np.array([-619.3, -115.7])
+    row = sc.clip(sc.exports['army_preset_item_2025'])
+    for index, transform, tint in row['frames'][0]:
+        if row['names'][index]:
+            continue
+        child = row['children'][index]
+        matrix = sc.matrix(row['bank'], transform)
+        color = sc.color(row['bank'], tint)
+        if child in sc.shapes:
+            art.paint(preset_row, sc.draw_list(child, 0, matrix, color), tuple(np.rint(origin).astype(int)))
+            continue
+        require(child in (6503, 20758, 6505), 'Unexpected preset background')
+        f, table = sc.clips[child]
+        shape, = f.values(table, 5, 'H')
+        draws = list(sc.draw_list(shape, 0, color=color))
+        base = art.sprite(draws)
+        vertices = np.concatenate([v[:, :2] for _, v, _, _ in draws])
+        low = np.floor(vertices.min(0)).astype(int)
+        placed = vertices @ matrix[:2, :2].T + matrix[:2, 2]
+        x, y = np.rint(placed.min(0) - origin).astype(int)
+        extent = np.rint(placed.max(0) - origin).astype(int) - (x, y)
+        rotated = matrix[0, 0] == 0
+        width, height = extent[::-1] if rotated else extent
+        guide = struct.unpack('<4f', sc.ds.span(grids[f.scalar(table, 11)], 16))
+        l, t, r, b = np.rint(np.array(guide) - np.tile(low, 2)).astype(int)
+        sx, sy = (0, l, r, base.width), (0, t, b, base.height)
+        dx, dy = (0, l, width - base.width + r, width), (0, t, height - base.height + b, height)
+        face = Image.new('RGBA', (width, height))
+        for col in range(3):
+            for band in range(3):
+                patch = base.crop((sx[col], sy[band], sx[col+1], sy[band+1]))
+                size = (dx[col+1] - dx[col], dy[band+1] - dy[band])
+                face.paste(patch.resize(size, Image.Resampling.BILINEAR), (dx[col], dy[band]))
+        if rotated:
+            face = face.transpose(Image.Transpose.ROTATE_90)
+        preset_row.alpha_composite(face, (x, y))
+    image('recipe-row', preset_row)
+    for name, shape in [('recipe-trash', 19524), ('recipe-save', 19624),
+                        ('recipe-pencil', 19621), ('recipe-grip', 19625)]:
+        sprite(name, sc.draw_list(shape, 0))
+
     # hero_item_small keeps the warm highlight behind the 3D hero. The original
     # pet artworks have an invisible registration textbox and one painted layer.
     hero = sc.clip(sc.exports['hero_item_small'])

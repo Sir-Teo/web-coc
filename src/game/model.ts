@@ -4654,6 +4654,29 @@ export class GameModel {
     this.notify('Army saved.');
     this.changed();
   }
+  /** Edit or remove the recipe the player opened, even if the active army has changed since. */
+  replaceArmyPreset(slot: number, original: ArmyPreset, draft: ArmyPreset | null) {
+    const slots = this.state.armyPresets;
+    if (this.battle || !original || slots?.[slot] !== original) return false;
+    this.overwritten.presets.set(slot, structuredClone(original));
+    slots[slot] = draft ? { ...structuredClone(draft), name: draft.name.trim().slice(0, 32) || original.name } : null;
+    this.changed();
+    return true;
+  }
+  moveArmyPreset(from: number, to: number) {
+    const slots = this.state.armyPresets;
+    if (this.battle || !slots || !slots[from] || from === to ||
+        ![from, to].every(index => Number.isInteger(index) && index >= 0 && index < 3)) return false;
+    const order = [0, 1, 2];
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    this.state.armyPresets = order.map(index => slots[index] ?? null);
+    // Undo belongs to the recipe or empty slot it came from.
+    const history = this.overwritten.presets;
+    this.overwritten.presets = new Map(order.flatMap((old, index) =>
+      history.has(old) ? [[index, history.get(old)!] as const] : []));
+    this.changed();
+    return true;
+  }
   /** A fresh composition snapshot excludes research, balances and other village state. */
   private currentArmyComposition(name: string): ArmyPreset {
     const gear = this.gear,

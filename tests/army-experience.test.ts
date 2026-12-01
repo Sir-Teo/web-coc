@@ -128,6 +128,31 @@ describe('instant army preparation', () => {
     expect(m.state.queue).toEqual([]);
   });
 
+  it('edits stored recipes independently and moves their undo history with the slot', () => {
+    const m = new GameModel(developedSave());
+    m.saveArmyPreset(0, 'First');
+    m.saveArmyPreset(1, 'Second');
+    const original = m.state.armyPresets![0]!;
+    const changed = structuredClone(original);
+    changed.army.swordsman++;
+    changed.name = ' Edited ';
+    expect(m.replaceArmyPreset(0, original, changed)).toBe(true);
+    expect(m.state.army.swordsman).toBe(original.army.swordsman);
+    expect(m.replaceArmyPreset(0, original, null)).toBe(false);
+    expect(m.moveArmyPreset(0, 2)).toBe(true);
+    expect(m.state.armyPresets!.map(p => p?.name ?? null)).toEqual(['Second', null, 'Edited']);
+    expect(m.canUndoSlot('preset', 0)).toBe(false);
+    expect(m.undoSlot('preset', 2)).toBe(true);
+    expect(m.state.armyPresets![2]).toEqual(original);
+    expect(m.moveArmyPreset(1, 2)).toBe(false);
+    expect(m.moveArmyPreset(2, 3)).toBe(false);
+    m.state.armyPresets![2]!.heroes = undefined;
+    expect(m.replaceArmyPreset(2, m.state.armyPresets![2]!, null)).toBe(true);
+    expect(m.state.armyPresets![2]).toBe(null);
+    expect(m.undoSlot('preset', 2)).toBe(true);
+    expect(m.state.armyPresets![2]!.heroes).toBeUndefined();
+  });
+
   it('completes old paid queues once when a village opens', () => {
     const s = initialSave();
     s.army = emptyArmy();

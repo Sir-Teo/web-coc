@@ -108,6 +108,7 @@ import {
 } from '../game/builder-menu';
 import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
+import { bindRecipeReorder } from './recipe-reorder';
 import { TROOP_ORDER, SPELL_ORDER, spellUnlockLabel } from './army-roster';
 import {
   troopAttackTargets,
@@ -889,6 +890,9 @@ export class HUD {
   private inspectedSmithHero: HeroKind = 'king';
   private inspectedNativeItem = '';
   private nativeOrePurchase: { slug: string; level: number; gems: number } | null = null;
+  private choosingRecipeSlot = false;
+  private recipeDraft?: { slot: number; original: ArmyPreset; recipe: ArmyPreset; scroll: number };
+  private pendingRecipeDelete?: { slot: number; original: ArmyPreset; scroll: number };
   private presetNames = new Map<number, { name: string; preset: ArmyPreset | null }>();
   /** A shared layout link or code waiting to be copied into a slot (pasted or opened). */
   private layoutCode = '';
@@ -1014,6 +1018,20 @@ export class HUD {
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
     const signal = this.listeners.signal;
+    this.modalEl.addEventListener('change', event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.closest('.recipe-row-name') || this.choosingRecipeSlot) return;
+      const slot = Number(input.id.slice('preset-name-'.length));
+      const preset = this.model.state.armyPresets?.[slot];
+      const name = input.value.trim() || preset?.name;
+      if (preset && name && name !== preset.name) this.model.replaceArmyPreset(slot, preset, { ...preset, name });
+      else if (preset) input.value = preset.name;
+    }, { signal });
+    bindRecipeReorder(this.modalEl, signal, (from, to) => {
+      if (!this.inArmyBook() || !this.model.moveArmyPreset(from, to)) return;
+      this.render();
+      this.modalEl.querySelector<HTMLElement>(`[data-preset-slot="${to}"] .recipe-grip`)?.focus();
+    });
     // Allow the two Info pages to be turned by swiping the stat pane or using its buttons.
     let infoGesture: { pointer: number; x: number; y: number } | undefined;
     this.modalEl.addEventListener('pointerdown', event => {
@@ -1626,6 +1644,7 @@ export class HUD {
     }
   }
   private closePanel() {
+    if (this.pendingRecipeDelete) { this.finishRecipeDelete(false); return; }
     if (this.panel === 'merge-confirm' && this.pendingMerge) {
       this.cancelMergePreview();
       return;
@@ -1709,6 +1728,7 @@ export class HUD {
     this.render();
   }
   private closeDrawer() {
+    if (this.recipeDraft && this.drawerPanel === 'army') { this.finishRecipeEdit(false); return; }
     this.armyPicker = null;
     this.trainingOpeningArmy = false;
     this.interruptHeldControl();
@@ -2468,7 +2488,15 @@ export class HUD {
         break;
       }
       case 'army-picker-clear':
-        if (this.drawerPanel === 'army' && this.armyPicker) m.clearArmy(this.armyPicker);
+        if (this.drawerPanel === 'army' && this.armyPicker) {
+          const draft = this.recipeDraft?.recipe;
+          if (!draft) m.clearArmy(this.armyPicker);
+          else {
+            if (this.armyPicker === 'spells') draft.spells = emptySpells();
+            else for (const kind of TROOP_ORDER) if (isSiege(kind) === (this.armyPicker === 'siege')) draft.army[kind] = 0;
+            this.render();
+          }
+        }
         break;
       case 'army-edit':
         this.armyPicker = null;
@@ -2669,11 +2697,13 @@ export class HUD {
         m.brew(arg as SpellKind, 5);
         break;
       case 'army-save-recipe':
+        this.choosingRecipeSlot = true;
         this.show('army-presets');
         this.modalEl.querySelector<HTMLElement>('[data-action^="preset-save:"]')?.focus();
         break;
       case 'army-presets':
       case 'cookbook': {
+        this.choosingRecipeSlot = false;
         const fromTab = this.actionSource?.matches('.preset-tabs [role="tab"]');
         this.show(verb);
         if (fromTab) this.focusPresetTab();
@@ -2732,7 +2762,37 @@ export class HUD {
         this.render();
         break;
       }
+      case 'preset-edit': {
+        const slot = Number(arg);
+        const original = m.state.armyPresets?.[slot];
+        if (!original || !this.inArmyBook()) break;
+        const scroll = this.modalEl.querySelector('.preset-body')?.scrollTop ?? 0;
+        this.closePanel();
+        this.recipeDraft = { slot, original, recipe: structuredClone(original), scroll };
+        this.render();
+        this.drawerEl.querySelector<HTMLElement>('.recipe-edit-title')?.focus();
+        break;
+      }
+      case 'preset-edit-save': this.finishRecipeEdit(true); break;
+      case 'preset-edit-cancel': this.finishRecipeEdit(false); break;
+      case 'preset-delete': {
+        const slot = Number(arg);
+        const original = m.state.armyPresets?.[slot];
+        if (!original || !this.inArmyBook()) break;
+        this.pendingRecipeDelete = { slot, original, scroll: this.modalEl.querySelector('.preset-body')?.scrollTop ?? 0 };
+        this.render();
+        this.modalEl.querySelector<HTMLElement>('[data-action="preset-delete-cancel"]')?.focus();
+        break;
+      }
+      case 'preset-delete-cancel': this.finishRecipeDelete(false); break;
+      case 'preset-delete-confirm': this.finishRecipeDelete(true); break;
+      case 'recipe-grip': break;
+      case 'draft-add':
+      case 'draft-remove':
+        this.adjustRecipeUnit(arg as TroopKind | SpellKind, verb === 'draft-add' ? 1 : -1);
+        break;
       case 'preset-save': {
+        this.choosingRecipeSlot = false;
         const slot = Number(arg);
         m.saveArmyPreset(
           slot,
@@ -3463,6 +3523,8 @@ export class HUD {
     this.model.state = data;
     this.model.clearSlotHistory();
     this.presetNames.clear();
+    this.recipeDraft = this.pendingRecipeDelete = undefined;
+    this.choosingRecipeSlot = false;
     this.model.returnHome();
     this.model.endEdit();
     this.model.tick(Date.now());
@@ -5817,15 +5879,16 @@ export class HUD {
     const overview = !shop && this.armyPage === 'overview';
     const body: Pick<DrawerParts, 'body' | 'items' | 'foot' | 'fills'> =
       shop ? this.shop() : overview ? this.armyOverview() : this.army();
-    const title = shop ? 'Shop' : overview ? 'Army' : 'Edit Army';
+    const edit = this.recipeDraft;
+    const title = shop ? 'Shop' : edit ? `Editing recipe ${html(edit.recipe.name)}` : overview ? 'Army' : 'Edit Army';
     const close = button('close-drawer', '', 'square-btn small close-btn', 'aria-label="Close"');
     const head = shop
       ? this.shopHeader(close)
       : overview
-        ? this.armyNavigation('army-overview', close)
+        ? edit ? `<header class="drawer-head recipe-edit-head">${button('preset-edit-cancel', '', 'army-back', 'aria-label="Back to Saved Recipes"')}<h2 class="recipe-edit-title" tabindex="-1">${title}</h2>${close}</header>` : this.armyNavigation('army-overview', close)
         : `<header class="drawer-head army-head">${button('army-overview', '', 'army-back', 'aria-label="Back to Army overview" title="Army overview"')}<h2 tabindex="-1">${title}</h2>${this.armyCategories()}${this.armyFilters()}${this.armyOverviewStrip()}${close}</header>`;
     const open = shop ? `<section class="drawer-sheet shop-sheet${this.model.openingShopKind ? ' opening-shop' : ''}" role="dialog" aria-modal="true" aria-label="Shop">` :
-      `<section class="drawer-sheet army-sheet ${overview ? 'army-overview' : 'army-editor'}" role="dialog" aria-modal="true" aria-label="${title}">`;
+      `<section class="drawer-sheet army-sheet ${overview ? 'army-overview' : 'army-editor'}${edit ? ' editing-recipe' : ''}" role="dialog" aria-modal="true" aria-label="${title}">`;
     this.drawerParts = {
       open,
       head,
@@ -5982,6 +6045,44 @@ export class HUD {
       ? button('army-save-recipe', '<img src="/assets/hud-native/army-save.webp" alt="">', 'army-save', 'aria-label="Save current army to a recipe slot"') : '';
     return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${save}${close}</nav>`;
   }
+  private finishRecipeDelete(confirm: boolean) {
+    const pending = this.pendingRecipeDelete;
+    if (!pending) return;
+    this.pendingRecipeDelete = undefined;
+    const removed = confirm && this.model.replaceArmyPreset(pending.slot, pending.original, null);
+    this.render();
+    this.modalEl.querySelector('.preset-body')?.scrollTo(0, pending.scroll);
+    this.modalEl.querySelector<HTMLElement>(`[data-action="${removed ? 'preset-save' : 'preset-delete'}:${pending.slot}"]`)?.focus({ preventScroll: true });
+  }
+  private finishRecipeEdit(save: boolean) {
+    const edit = this.recipeDraft;
+    if (!edit) return;
+    if (save) this.model.replaceArmyPreset(edit.slot, edit.original, edit.recipe);
+    this.interruptHeldControl();
+    this.recipeDraft = undefined;
+    this.armyPicker = null;
+    this.choosingRecipeSlot = false;
+    this.show('army-presets');
+    this.modalEl.querySelector('.preset-body')?.scrollTo(0, edit.scroll);
+    this.modalEl.querySelector<HTMLElement>(`[data-action="preset-edit:${edit.slot}"]`)?.focus({ preventScroll: true });
+  }
+  private adjustRecipeUnit(kind: TroopKind | SpellKind, delta: 1 | -1) {
+    const draft = this.recipeDraft?.recipe;
+    if (!draft || this.drawerPanel !== 'army' || !this.armyPicker) return;
+    const m = this.model;
+    if (isSpellKind(kind)) {
+      if (this.armyPicker !== 'spells') return;
+      if (delta > 0 && (!m.spellUnlocked(kind) || spellSpace(draft.spells) + SPELLS[kind].space > m.spellCapacity)) return;
+      draft.spells[kind] = Math.max(0, (draft.spells[kind] ?? 0) + delta);
+    } else {
+      const siege = isSiege(kind);
+      if (this.armyPicker !== (siege ? 'siege' : 'troops')) return;
+      if (delta > 0 && (!m.troopUnlocked(kind) || (siege ? presetSiege(draft.army) >= m.siegeCapacity :
+          armySpace(draft.army) + TROOPS[kind].space > m.capacity))) return;
+      draft.army[kind] = Math.max(0, (draft.army[kind] ?? 0) + delta);
+    }
+    this.render();
+  }
   private armyPickerMarkup(section: ArmySection) {
     const label = { troops: 'Troops', spells: 'Spells', siege: 'Siege Machines' }[section];
     const kinds = section === 'spells' ? SPELL_ORDER : TROOP_ORDER.filter(k => isSiege(k) === (section === 'siege'));
@@ -5990,14 +6091,14 @@ export class HUD {
       const entry = spell ? SPELLS[kind] : TROOPS[kind];
       const name = html(entry.name);
       return `<div class="picker-card" data-picker-unit="${kind}">
-        ${button(`${spell ? 'brew' : 'train'}:${kind}`, `<img src="${hudAsset(kind)}" alt="" draggable="false"><b class="picker-level"></b><span class="picker-band"><strong class="picker-count"></strong><small>${entry.space}<img src="/assets/hud-native/army-capacity-${section}.webp" alt=""></small></span>`, 'picker-add', `data-repeat aria-label="Add one ${name}"`)}
+        ${button(`${this.recipeDraft ? 'draft-add' : spell ? 'brew' : 'train'}:${kind}`, `<img src="${hudAsset(kind)}" alt="" draggable="false"><b class="picker-level"></b><span class="picker-band"><strong class="picker-count"></strong><small>${entry.space}<img src="/assets/hud-native/army-capacity-${section}.webp" alt=""></small></span>`, 'picker-add', `data-repeat aria-label="Add one ${name}"`)}
         ${button(`${spell ? 'spell-info' : 'troop-info'}:${kind}`, '', 'picker-info', `aria-label="About ${name}"`)}
-        ${button(`remove-${spell ? 'spell' : 'troop'}:${kind}`, '', 'picker-remove', `data-repeat aria-label="Remove one ${name}"`)}
+        ${button(`${this.recipeDraft ? 'draft-remove' : spell ? 'remove-spell' : 'remove-troop'}:${kind}`, '', 'picker-remove', `data-repeat aria-label="Remove one ${name}"`)}
       </div>`;
     });
     return `<div class="army-picker-cover"><section class="army-picker" role="dialog" aria-modal="true" aria-labelledby="army-picker-title">
       <div class="picker-head"><h3 id="army-picker-title" tabindex="-1">${label}</h3>
-        ${button(`army-edit:${section}`, 'Catalog', 'picker-more', 'aria-label="Open full army catalog"')}
+        ${this.recipeDraft ? '' : button(`army-edit:${section}`, 'Catalog', 'picker-more', 'aria-label="Open full army catalog"')}
         <span class="picker-capacity"><img src="/assets/hud-native/army-capacity-${section}.webp" alt=""><b></b></span>
         ${button('army-picker-clear', '', 'picker-trash', `aria-label="Clear ${label.toLowerCase()}"`)}
         ${button('army-picker-close', '', 'picker-close', 'aria-label="Close picker"')}</div>
@@ -6035,15 +6136,16 @@ export class HUD {
     const popup = sheet.querySelector<HTMLElement>('.army-picker');
     if (!popup) return;
     const m = this.model;
-    const [used, max] = section === 'spells' ? [m.spellHousing + m.queuedSpellHousing, m.spellCapacity] :
-      section === 'siege' ? [m.siegeCount, m.siegeCapacity] : [m.armySize + m.queuedSize, m.capacity];
+    const draft = this.recipeDraft?.recipe;
+    const [used, max] = section === 'spells' ? [draft ? spellSpace(draft.spells) : m.spellHousing + m.queuedSpellHousing, m.spellCapacity] :
+      section === 'siege' ? [draft ? presetSiege(draft.army) : m.siegeCount, m.siegeCapacity] : [draft ? armySpace(draft.army) : m.armySize + m.queuedSize, m.capacity];
     setText(popup.querySelector('.picker-capacity b'), `${used}/${max}`);
     popup.querySelector<HTMLButtonElement>('.picker-trash')!.disabled = used === 0;
     popup.querySelectorAll<HTMLElement>('[data-picker-unit]').forEach(tile => {
       const kind = tile.dataset.pickerUnit as TroopKind | SpellKind;
       const spell = isSpellKind(kind);
       const entry = spell ? SPELLS[kind] : TROOPS[kind];
-      const count = spell ? m.state.spells[kind] : m.state.army[kind];
+      const count = spell ? (draft ?? m.state).spells[kind] : (draft ?? m.state).army[kind];
       const level = spell ? m.armySpellLevel(kind) : m.troopDisplayLevel(kind) + m.armyLevel(kind) - m.troopLevel(kind);
       const issue = spell ? m.spellTrainingIssue(kind) : m.troopTrainingIssue(kind);
       const full = max - used < (section === 'siege' ? 1 : entry.space);
@@ -6060,17 +6162,21 @@ export class HUD {
   }
   private armyOverview() {
     const m = this.model;
+    const draft = this.recipeDraft?.recipe;
+    const { army, spells: spellBook } = draft ?? m.state;
     const card = (name: string, image: string, level: number, count?: number) =>
       `<span class="army-slot" role="img" aria-label="${html(name)}, level ${level}${count ? `, ${count} ready` : ''}"><img src="${image}" alt="${html(name)}" draggable="false"><b>${level}</b>${count ? `<strong>×${count}</strong>` : ''}</span>`;
-    const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!m.state.army[k] && isSiege(k) === siege)
-      .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), m.state.army[k])).join('');
-    const spells = SPELL_ORDER.filter(k => m.state.spells[k])
-      .map(k => card(SPELLS[k].name, hudAsset(k), m.armySpellLevel(k), m.state.spells[k])).join('');
+    const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
+      .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), army[k])).join('');
+    const spells = SPELL_ORDER.filter(k => spellBook[k])
+      .map(k => card(SPELLS[k].name, hudAsset(k), m.armySpellLevel(k), spellBook[k])).join('');
     const gear = m.gear;
-    const heroes = m.heroLineup.map(kind => {
+    const lineup = draft ? draft.heroes?.map(hero => hero.kind) ?? [] : m.heroLineup;
+    const heroes = lineup.map(kind => {
+      const saved = draft?.heroes?.find(hero => hero.kind === kind);
       const level = m.battleHeroLevel(kind);
-      const pet = m.petProgress.assigned[kind];
-      const loadout = (gear.loadouts[kind] ?? []).filter(slug => gear.levels[slug] !== undefined);
+      const pet = saved ? saved.pet : m.petProgress.assigned[kind];
+      const loadout = saved ? saved.items : (gear.loadouts[kind] ?? []).filter(slug => gear.levels[slug] !== undefined);
       const items = loadout.map(slug => button(`native-slot:${slug}`, nativeItemImage(slug),
         `army-equipped rarity-${itemRarity(slug).toLowerCase()}`, `aria-label="Edit ${html(nativeItemName(slug))}, level ${gear.levels[slug]}"`)).join('');
       const portrait = button(`heroes:${kind}`,
@@ -6078,7 +6184,7 @@ export class HUD {
         'army-hero-inspect', `aria-label="Edit ${HERO_SOURCE[kind]}, level ${level}"`);
       const companion = pet ? button(`pets:${pet}`, `<img class="army-hero-pet" src="/assets/hud-native/army-pet-${pet}.webp" alt="${PET_DISPLAY[pet]}">`,
         'army-pet-open', `aria-label="Edit ${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}"`) : '';
-      return `<span class="army-hero" role="group" aria-label="${HERO_SOURCE[kind]}">${portrait}${companion}<span class="army-equipment">${items}</span></span>`;
+      return `<span class="army-hero" ${draft ? 'inert' : ''} role="group" aria-label="${HERO_SOURCE[kind]}">${portrait}${companion}<span class="army-equipment">${items}</span></span>`;
     }).join('');
     const boost = (item: 'power-potion' | 'hero-potion', label: string) => {
       const def = MAGIC_ITEMS[item];
@@ -6106,15 +6212,15 @@ export class HUD {
     return {
       body: '<div class="drawer-body army-overview-body">',
       items: [
-        `<div class="army-boosts">${boost('power-potion', 'Boost Army')}${boost('hero-potion', 'Boost Heroes')}</div>`,
-        group('heroes', 'Heroes', m.heroHall ? `${m.heroLineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), m.heroHall && !heroes ? 'heroes' : undefined),
-        group('troops', 'Troops', `${m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-pick:troops'),
-        group('spells', 'Spells', m.spellCapacity ? `${m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-pick:spells' : undefined),
-        group('siege', 'Siege Machines', m.siegeCapacity ? `${m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-pick:siege' : undefined),
+        ...(draft ? [] : [`<div class="army-boosts">${boost('power-potion', 'Boost Army')}${boost('hero-potion', 'Boost Heroes')}</div>`]),
+        group('heroes', 'Heroes', m.heroHall ? `${lineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), !draft && m.heroHall && !heroes ? 'heroes' : undefined),
+        group('troops', 'Troops', `${draft ? armySpace(army) : m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-pick:troops'),
+        group('spells', 'Spells', m.spellCapacity ? `${draft ? spellSpace(spellBook) : m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-pick:spells' : undefined),
+        group('siege', 'Siege Machines', m.siegeCapacity ? `${draft ? presetSiege(army) : m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-pick:siege' : undefined),
         group('castle', 'Clan Castle', castleCapacity, hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
         ...(this.armyPicker ? [this.armyPickerMarkup(this.armyPicker)] : []),
       ],
-      foot: `<footer class="drawer-foot army-overview-foot">${button(attack, `<img src="/assets/hud-native/army-map.webp" alt="">${attack === 'campaign' ? 'Battle' : 'Attack!'}`, 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
+      foot: draft ? `<footer class="drawer-foot army-overview-foot">${button('preset-edit-save', 'Save', 'army-attack')}</footer>` : `<footer class="drawer-foot army-overview-foot">${button(attack, `<img src="/assets/hud-native/army-map.webp" alt="">${attack === 'campaign' ? 'Battle' : 'Attack!'}`, 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
     };
   }
   /** Sticky live summary strip of prepared troops and spells with 1-tap removal. */
@@ -6293,6 +6399,9 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'army-presets' && this.pendingRecipeDelete) {
+      return `<div class="modal-backdrop"><section class="modal small-modal recipe-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-recipe-title"><header class="modal-header"><h2 id="delete-recipe-title">Delete recipe?</h2></header><div class="modal-body"><p>Are you sure you want to delete this recipe?</p><strong>${html(this.pendingRecipeDelete.original.name)}</strong><div class="confirm-actions">${button('preset-delete-cancel', 'Cancel', 'game-btn stone')}${button('preset-delete-confirm', 'Delete', 'game-btn red')}</div></div></section></div>`;
+    }
     if (this.panel === 'info') {
       const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
       if (selected?.kind === 'cannon') return this.cannonInfo(selected);
@@ -6530,9 +6639,33 @@ export class HUD {
       .join(' · ');
     return `<p class="preset-heroes">${icon('ShieldCheck', 14)} ${heroes}</p>${plan.changes.length ? `<p class="preset-empty">${note} ${plan.changes.map(html).join(' · ')}.</p>` : ''}`;
   }
+  private savedRecipeRow(slot: number, preset: ArmyPreset | null, issue: string | null) {
+    const m = this.model;
+    const name = this.presetNames.get(slot)?.name ?? preset?.name ?? `Army ${slot + 1}`;
+    const capacity = (kind: string, count: number) => `<span><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}"><b>${count}</b></span>`;
+    const grip = preset ? button('recipe-grip', '', 'recipe-grip', `aria-label="Reorder ${html(preset.name)}" aria-description="Hold and drag, or use the up and down arrow keys" title="Tap and hold to reorder Army Recipes"`) : '';
+    const undo = m.canUndoSlot('preset', slot) ? button(`preset-undo:${slot}`, 'Undo', 'recipe-row-undo') : '';
+    const trash = preset ? button(`preset-delete:${slot}`, '', 'recipe-trash', `aria-label="Delete ${html(preset.name)}"`) : '';
+    const editName = `<label class="recipe-row-name"><img src="/assets/hud-native/army-recipe-pencil.webp" alt=""><input id="preset-name-${slot}" aria-label="Army name" maxlength="32" value="${html(name)}"></label>`;
+    const save = !preset || this.choosingRecipeSlot;
+    const actions = save ? button(`preset-save:${slot}`, `<img src="/assets/hud-native/army-recipe-save.webp" alt="">Save Army`, 'recipe-row-save', m.canSaveArmyPreset ? '' : 'disabled') :
+      button(`preset-load:${slot}`, 'Use', 'recipe-row-button', issue ? `disabled title="${html(issue)}" aria-description="${html(issue)}"` : '') +
+      button(`preset-edit:${slot}`, 'Edit', 'recipe-row-button') + button(`army-share:${slot}`, 'Share', 'recipe-row-button');
+    const heroes = preset?.heroes?.map(hero => `<span class="recipe-hero" title="${HERO_SOURCE[hero.kind]}"><img src="/assets/hud-native/army-hero-${hero.kind}.webp" alt="${HERO_SOURCE[hero.kind]}">${hero.pet ? `<img class="recipe-pet" src="/assets/hud-native/army-pet-${hero.pet}.webp" alt="${PET_DISPLAY[hero.pet]}">` : ''}${hero.items.length ? `<span class="recipe-gear">${hero.items.map(slug => nativeItemImage(slug)).join('')}</span>` : ''}</span>`).join('');
+    return `<article class="preset-card native-recipe-row" data-preset-slot="${slot}" aria-label="${html(name)}">
+      ${grip}${editName}${undo}${trash}
+      <div class="recipe-counts">${capacity('troops', preset ? armySpace(preset.army) : 0)}${capacity('spells', preset ? spellSpace(preset.spells) : 0)}${capacity('siege', preset ? presetSiege(preset.army) : 0)}${capacity('castle', 0)}</div>
+      <div class="recipe-row-army" aria-label="Army">${preset ? this.composition(preset.army, preset.spells) : '<small>Troops and Spells</small>'}</div>
+      <div class="recipe-row-heroes" aria-label="Heroes">${heroes || '<small>Heroes</small>'}</div>
+      <div class="recipe-row-castle" aria-label="Clan Castle"><small>Clan Castle</small></div>
+      <div class="recipe-row-actions${save ? ' saving' : ''}">${actions}</div>
+      ${issue ? `<small class="recipe-fit-warning" title="${html(issue)}" aria-label="${html(issue)}">!</small>` : ''}
+    </article>`;
+  }
   private armyPresets() {
     const m = this.model;
-    return `<div class="modal-body preset-body">${this.presetTabs()}<div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}"><p class="preset-current">Current army: <b>${m.armySize}/${m.capacity}</b> troop spaces · <b>${m.spellHousing}/${m.spellCapacity}</b> spell spaces</p>${[
+    const book = this.inArmyBook();
+    return `<div class="modal-body preset-body ${book ? 'native-preset-list' : ''}">${this.presetTabs()}<div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}"><p class="preset-current">Current army: <b>${m.armySize}/${m.capacity}</b> troop spaces · <b>${m.spellHousing}/${m.spellCapacity}</b> spell spaces</p>${[
       0, 1, 2,
     ]
       .map((slot) => {
@@ -6540,6 +6673,7 @@ export class HUD {
         // A draft belongs to these contents; an overwrite or Undo restores the saved name.
         if (this.presetNames.get(slot)?.preset !== p) this.presetNames.delete(slot);
         const issue = p ? m.armyPreparationIssue(p.army, p.spells) : null;
+        if (book) return this.savedRecipeRow(slot, p, issue);
         return `<article class="preset-card"><div class="preset-title"><span class="preset-number">${slot + 1}</span><label for="preset-name-${slot}">Army name<input id="preset-name-${slot}" maxlength="32" value="${html(this.presetNames.get(slot)?.name ?? p?.name ?? `Army ${slot + 1}`)}"></label><small>${p ? `${armySpace(p.army)} troop · ${spellSpace(p.spells)} spell spaces${presetSiege(p.army) ? ` · ${presetSiege(p.army)} siege` : ''}` : 'Empty slot'}</small></div>${p ? this.composition(p.army, p.spells) : '<p class="preset-empty">Build an army in the Army drawer, then save it here.</p>'}${p?.heroes?.length ? this.presetHeroes(p) : ''}<div class="preset-actions">${button(`preset-save:${slot}`, `${icon('Save', 16)} ${p ? 'Save current army' : 'Save army'}`, 'game-btn stone', m.canSaveArmyPreset ? '' : 'disabled')}${m.canUndoSlot('preset', slot) ? button(`preset-undo:${slot}`, `${icon('RotateCcw', 16)} Undo save`, 'game-btn stone') : ''}${button(`army-share:${slot}`, `${icon('Upload', 16)} Share`, 'game-btn stone', p ? '' : 'disabled')}${button(`preset-load:${slot}`, `${icon('Check', 16)} ${issue ? 'Cannot use army' : 'Use army'}`, 'game-btn green', p && !issue ? '' : 'disabled')}</div>${issue ? `<p class="preset-empty">${issue}</p>` : ''}</article>`;
       })
       .join(

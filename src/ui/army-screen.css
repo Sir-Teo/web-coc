@@ -521,3 +521,84 @@
 
 .cookbook-locked { filter: saturate(.3) brightness(.78); }
 .cookbook-locked svg { width: .85em; height: .85em; vertical-align: baseline; }
+
+/* army_preset_item_2025 uses the same 1238 × 238 canvas for empty and occupied slots. */
+.army-book .native-preset-list { padding: 0; background: transparent; border-radius: 0; scrollbar-width: thin; }
+.native-preset-list .preset-current { display: none; }
+.native-preset-list .preset-card.native-recipe-row {
+  display: block; position: relative; container-type: inline-size; aspect-ratio: 1238 / 238;
+  padding: 0; margin: 0; width: 100%; border: 0; border-radius: 0; box-shadow: none;
+  color: white; background: url('/assets/hud-native/army-recipe-row.webp') center / 100% 100% no-repeat;
+}
+.native-recipe-row > * { position: absolute; }
+.native-recipe-row button { cursor: pointer; }
+.native-recipe-row button:disabled { cursor: default; filter: grayscale(.8); opacity: .65; }
+.recipe-row-name { display: flex; left: 5.3%; top: 5.5%; width: 37%; height: 16%; gap: .4em; align-items: center; margin: 0; }
+.recipe-row-name img { width: 1.8cqw; max-height: 85%; object-fit: contain; }
+#modal-root .native-recipe-row .recipe-row-name input {
+  width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; color: #fff; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  font: 400 max(11px, 2.05cqw)/1.1 var(--heading); text-shadow: 0 2px #3b2417, 1px 0 #3b2417;
+}
+#modal-root .recipe-row-name input:focus { outline-offset: 0; background: #523927; }
+.recipe-grip,.recipe-trash { border: 0; padding: 0; background: transparent center / contain no-repeat; }
+.recipe-grip { left: 1.25%; top: 5%; width: 3.8%; height: 17%; background-image: url('/assets/hud-native/army-recipe-grip.webp'); touch-action: none; }
+.recipe-trash { right: 1.8%; top: 4.7%; width: 2.5%; height: 15.2%; background-image: url('/assets/hud-native/army-recipe-trash.webp'); }
+.recipe-row-undo { left: 42.5%; top: 5.5%; height: 14%; border: 0; border-radius: 3px; padding: 0 .5em; font: 700 max(10px,1.2cqw) 'Clash Text',sans-serif; }
+.recipe-counts { right: 14%; top: 6%; width: 31%; height: 15%; display: flex; align-items: center; justify-content: space-between; }
+.recipe-counts span { display: inline-flex; align-items: center; gap: .3em; font: 400 max(9px,1.65cqw)/1 var(--heading); text-shadow: 0 1px 2px #231913; }
+.recipe-counts img { width: 1.2em; height: 1.2em; object-fit: contain; }
+.recipe-row-army,.recipe-row-heroes,.recipe-row-castle {
+  display: flex; overflow: auto hidden; align-items: center; scrollbar-width: none;
+  gap: 2px; touch-action: pan-x pan-y; overscroll-behavior-x: contain;
+}
+.recipe-row-army { left: 4.38%; top: 22.5%; width: 82.07%; height: 31.7%; }
+.recipe-row-heroes { left: 4.45%; top: 56.65%; width: 47.25%; height: 31.7%; }
+.recipe-row-castle { left: 55.35%; top: 56.35%; width: 31.02%; height: 32.1%; }
+.native-recipe-row small:not(.recipe-fit-warning) { margin: auto; color: #c5afa0; font: 400 max(9px, 1.5cqw) var(--heading); }
+.native-recipe-row .composition { margin: 0; height: 93%; display: flex; flex-flow: row nowrap; align-items: stretch; gap: 2px; }
+.native-recipe-row .composition > span,.recipe-hero {
+  display: block; flex: none; position: relative; aspect-ratio: 64 / 66; width: auto; height: 100%;
+  border: 0; border-radius: 2px; padding: 0;
+  background: url('/assets/hud-native/army-card.webp') center / 100% 100% no-repeat; overflow: hidden;
+}
+.native-recipe-row .composition img,.recipe-hero > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+.native-recipe-row .composition b { position: absolute; top: 1px; left: 2px; right: auto; bottom: auto; padding: 0; background: transparent; color: #fff; font: 700 max(9px,1.5cqw)/1 'Clash Text',sans-serif; text-shadow: 0 1px 2px #221a13; }
+.recipe-hero { height: 92%; background-image: url('/assets/hud-native/army-hero-face.webp'); }
+.recipe-hero > img:first-child { object-fit: cover; object-position: center 18%; }
+.recipe-hero .recipe-pet { position: absolute; left: 0; bottom: 0; height: 36%; width: 36%; object-fit: contain; }
+.recipe-gear { position: absolute; right: 0; bottom: 0; display: flex; height: 29%; }
+.recipe-gear img { height: 100%; width: auto; max-width: 1.4em; object-fit: contain; background: #735cc7; }
+.recipe-row-actions { right: 1.9%; top: 21.2%; bottom: 7.7%; width: 10.45%; display: flex; flex-direction: column; gap: 3%; }
+.recipe-row-button,.recipe-row-save,.recipe-edit-head .army-back { position: relative; isolation: isolate; border: 0; background: transparent; }
+.recipe-row-button,.recipe-row-save { display: grid; place-items: center; flex: 1 1 0; min-height: 0; padding: 0; color: white; font: 400 max(10px,1.7cqw)/1 var(--heading); text-shadow: 0 1px 1px #302119; }
+.recipe-row-button::before,.recipe-row-save::before,.recipe-edit-head .army-back::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: 6px; border-image: var(--army-back);
+}
+.recipe-row-save { align-content: center; gap: 6%; }
+.recipe-row-save::before { border-image: var(--army-attack); }
+.recipe-row-save img { width: 47%; max-height: 8cqw; object-fit: contain; }
+.recipe-fit-warning { color: white; background: #ab3329; border-radius: 50%; right: 12.2%; top: 21%; padding: 0 .3em; }
+.native-recipe-row.recipe-lifted { opacity: .7; }
+.native-recipe-row.recipe-drop { outline: 3px solid #efd788; outline-offset: -4px; }
+.army-sheet .recipe-edit-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 3px 8px; z-index: 2; }
+.recipe-edit-head h2 { margin: 0; color: white; font: 400 max(12px,2cqw) var(--heading); text-shadow: 0 2px #32251f; }
+.recipe-edit-head .army-back { width: max(32px,4.3cqw); height: max(24px,3.5cqw); }
+.recipe-edit-head .army-back::after { content: ''; position: absolute; inset: 18%; background: url('/assets/hud-native/army-back-arrow.webp') center / contain no-repeat; }
+@media (orientation: landscape) {
+  .army-book .native-preset-list { margin: 6.8% .6% .5%; }
+  .army-sheet .recipe-edit-head { position: absolute; inset: 1% 1% auto; height: 9.5%; }
+}
+@media (orientation: portrait) {
+  .native-preset-list .preset-card.native-recipe-row { aspect-ratio: auto; height: 170px; background-color: #6c4d3b; border-radius: 5px; margin-bottom: 4px; }
+  .recipe-row-name { left: 8%; width: 58%; top: 4%; height: 17%; }
+  .recipe-row-name img { width: 12px; }
+  .recipe-grip { left: 1%; width: 7%; height: 20%; }
+  .recipe-trash { right: 2%; width: 6%; height: 15%; }
+  .recipe-row-undo { left: auto; right: 11%; }
+  .recipe-counts { left: 6%; right: auto; top: 20.5%; height: 10%; width: 59%; }
+  .recipe-row-army { top: 30%; height: 24%; width: 73%; }
+  .recipe-row-heroes { top: 57%; height: 31%; width: 45%; }
+  .recipe-row-castle { left: 54%; width: 22%; }
+  .recipe-row-actions { right: 2%; width: 18%; top: 24%; }
+  .recipe-row-save img { max-height: 35px; }
+}
