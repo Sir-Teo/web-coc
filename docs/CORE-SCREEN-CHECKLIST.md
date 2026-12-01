@@ -139,7 +139,7 @@ The Payback layout places building 1000001, a Town Hall with the Goblin roof. Th
 
 The values are mean absolute differences per RGB channel on a 0–255 scale. Lower values mean closer colors. The comparison applies the same one-pixel Gaussian blur to each frame to reduce JPEG noise. Both production browser captures use the three-Wizard opening and the same camera. The mobile reference leaves its client version unspecified, so the measured exposure, overlay intensity and exclusion color remain estimates. [Reproducible color comparison](../scripts/compare-payback-field.py)
 
-In production, a tap on the Cannon keeps all three Wizards. A legal tap spends one. The Chromium recording follows that Wizard through both destructions, the 100% victory and Return Home, with two Wizards left. WebKit also rejected the blocked tap and accepted its legal neighbor. Next, compare the three green Goblins visible around the buildings and the deployment line through the first legal tap. The pinned tutorial level records its buildings, obstacles and decorations without individual patrol positions or paths. A time-stamped phone recording on 18.400.21 would establish where those Goblins start, which way each walks before the first tap, and when the perimeter changes. [Production playthrough](screenshots/payback-field-gameplay.mp4)
+In production, a tap on the Cannon keeps all three Wizards. A legal tap spends one. The Chromium recording follows that Wizard through both destructions, the 100% victory and Return Home, with two Wizards left. WebKit also rejected the blocked tap and accepted its legal neighbor. [Production playthrough](screenshots/payback-field-gameplay.mp4)
 
 The gold and elixir counters use the same 200-frame meter artwork as the returning Home wallet. The two tracks span approximately 139 × 19 pixels in the published opening. At 500 gold and 750 elixir, each track shows the corresponding fraction of its 1,000 capacity. The packaged one-Wizard run showed seven distinct meter states, from 500 gold and 750 elixir to both counters full at 1,000. The straight-alpha conversion now also covers the texture page carrying the middle of the elixir highlight. This restores the continuous reflection on the Home elixir and dark-elixir tracks as well. [Wallet source importer](../scripts/import-native-village-ui.py) · [Home meter regression](../tests/browser/native-hud.spec.ts)
 
@@ -150,6 +150,28 @@ Both torches now play the client’s `deco_torch1` export during scouting and co
 ![Five samples of the same torch showing the original flame and glow over Payback ground](screenshots/payback-torch-motion.webp)
 
 To verify the two clocks in the renderer, the web check held the rest of the battlefield still and sampled the same 72 × 71 crop. At frame 12, 1,076 crop pixels differed from frame zero by more than four channel levels. At frame 37 the glow still differed, and at frame 100 the flame still differed. At frame 3,700 the rendered crop matched frame zero exactly. The public mobile screenshot supplies the position but cannot establish the initial flame phase. [Replay and seek regression](../tests/browser/native-campaign.spec.ts)
+
+#### The three Goblins and the Overall Damage panel
+
+The published opening catches all three residents mid-stride. The Cannon-side Goblin is running to the right, the one west of the Hall faces downfield, and the one at the doorway faces upfield. Comparing both facings of the original idle and running clips against the JPEG gave walk frames 14, 8 and 6 respectively, counted from zero. Their estimated foot positions are (503, 264), (716, 235) and (802, 323) at 1126 × 520. Reduced motion holds those three poses during scouting. [Published frame and fitted poses](../reference/hud/payback-frame.json)
+
+![Published mobile frame and two web builds with the three Goblins and the Overall Damage panel enlarged](screenshots/payback-residents-and-damage.webp)
+
+Each resident walks and pauses near its opening position. A blocked deployment keeps the patrols going. A legal deployment sends all three to the doorway. The two farther away pass around the wall. The nearest goes straight inside. The campaign level gives the buildings and obstacles, and the character data gives the 24 fps artwork and the troop’s four-tile-per-second speed. The individual patrol routes, the approach to the door and using the troop’s speed for civilians are reconstructions. The published description of campaign Goblins confirms that they take shelter when attacked. A timed recording of 18.400.21 is still needed to match those movements. [Campaign level](../reference/campaign/provenance.json) · [Character behavior](https://clashofclans.fandom.com/wiki/Goblin) · [Production recording](screenshots/payback-residents-gameplay.mp4)
+
+New Payback recordings preserve the patrol positions at the first deployment. The same residents return on rewind and take the same paths after exporting and importing the raid. Older recordings start their retreat from the photographed positions. Residents have no hit points, targets or army cost. Returning Home clears the three field sprites. [Replay round-trip test](../tests/native-campaign.test.ts) · [Live raid and rewind checks](../tests/browser/native-campaign.spec.ts)
+
+The original damage control places the centers of the three stars near x = 956, 980 and 1004, all at y = 389. Its empty star is a half-opacity black silhouette. Earning a star plays six transitional poses at 24 fps and holds the final white star. The counter and its label use the same touch target for battle options at every damage value. [Source control and star anchors](../reference/hud/payback.json) · [First-deployment and score checks](../tests/browser/payback-deployment.spec.ts)
+
+| Region at 1126 × 520 | Pixels | Previous Chromium | Current Chromium | Current WebKit |
+| --- | ---: | ---: | ---: | ---: |
+| Goblin beside the Cannon | 756 | 22.86 | 7.50 | 7.49 |
+| Goblin west of the Hall | 725 | 24.89 | 9.23 | 9.23 |
+| Goblin at the doorway | 806 | 21.95 | 9.53 | 9.52 |
+| Overall Damage panel | 8,470 | 13.95 | 5.69 | 7.57 |
+| Three damage stars | 1,679 | 14.57 | 3.93 | 3.79 |
+
+The figures use the same one-pixel blur and 0–255 RGB error as the field comparison above. In Chromium the visible white lettering of both the heading and percentage now ends within one pixel of the original on all four sides. In the packaged one-Wizard run the counter showed zero, one and three earned stars. The first award played its quarter-second reveal at 50% damage. The raid delivered 500 gold and 250 elixir, reached 100% and returned Home with two Wizards left. [Comparison script](../scripts/compare-payback-field.py)
 
 ### Payback results and the second builder
 
