@@ -2,12 +2,14 @@
 """Bake the Army screen's authored button faces, stone panels and stretch guides."""
 import argparse
 from io import BytesIO
+import json
 import struct
 
 import numpy as np
 from PIL import Image
 
-from native_art.bundle import ROOT
+from native_art.bundle import ROOT, source
+from native_art.source_csv import decoded_rows, records
 from native_art.sc6 import require
 from native_art.ui_artwork import Artwork
 
@@ -83,6 +85,19 @@ def main():
         points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
         return points.min(axis=0), points.max(axis=0)
 
+    manifest = json.loads((ROOT / 'reference/full-client/manifest.json').read_text())
+    pins = {f['path']: f['sha256'] for f in manifest['files']}
+    english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
+    combat = json.loads((ROOT / 'reference/full-client/combat.json').read_text())
+    descriptions = {}
+    for group, table in [('heroes', 'heroes'), ('pets', 'pets'), ('items', 'character_items')]:
+        rows = records(decoded_rows(source(f'logic/{table}.csv', pins)))
+        names = combat['roster'].get(group, combat[group])
+        descriptions[group] = {name: english[rows[name][0]['InfoTID']] for name in names
+                               if name != 'Phoenix Egg' and rows[name][0].get('Deprecated') != 'TRUE'}
+    save('reference/hud/army-choice-descriptions.json',
+         (json.dumps(descriptions, ensure_ascii=False, indent=2) + '\n').encode())
+
     # The pointing tail is a separate child. Only the stone face sets the popup height.
     outer, end = placed_face('edit_army_content_2024', 5115)
     well, well_end = placed_face('edit_army_content_2024', 4080)
@@ -141,6 +156,67 @@ def main():
                 draws = sc.draw_list(table.values(addr, 5, 'H')[0], 0, matrix)
             points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
             css.append(f'  --army-loadout-{variant}-{part}: {percent_inset(points.min(0), points.max(0))};')
+    # Both choice cards register their tap area with the same unnamed text field.
+    # Keep the painted card, Info glyph and transparent padding in source coordinates.
+    for variant, export in [('unit', 'hero_edit_assign_slot'), ('gear', 'hero_edit_assign_slot_gear')]:
+        choice = sc.clip(sc.exports[export])
+        children = {choice['names'][i]: (choice['children'][i], sc.matrix(choice['bank'], t))
+                    for i, t, _ in choice['frames'][0]}
+        area, transform = children['']
+        bounds = np.array(sc.text_field(area)['bounds']).reshape(2, 2)
+        origin, edge = bounds @ transform[:2, :2].T + transform[:2, 2]
+        extent = edge - origin
+        require(np.allclose(extent, (90, 104)), 'Unexpected hero choice registration')
+        if variant == 'unit':
+            css.append(f'  --army-choice-ratio: {extent[0]:g} / {extent[1]:g};')
+        face, matrix = children['unselected' if variant == 'unit' else 'slot_bg']
+        if variant == 'unit':
+            table, addr = sc.clips[face]
+            face, = table.values(addr, 5, 'H')
+        for part, (child, transform) in [('face', (face, matrix)), ('info', children['info_button'])]:
+            draws = sc.draw_list(child, 0, transform)
+            points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
+            css.append(f'  --army-choice-{variant}-{part}: {percent_inset(points.min(0), points.max(0))};')
+    # info_screen_new registers the skin model and the pet illustration in different fields.
+    def info_box(*path):
+        child = sc.exports['info_screen_new']
+        matrix = np.eye(3)
+        for slot in path:
+            parent = sc.clip(child)
+            index, transform, _ = next(entry for entry in parent['frames'][0]
+                                       if (parent['names'] if isinstance(slot, str) else parent['children'])[entry[0]] == slot)
+            child = parent['children'][index]
+            matrix = matrix @ sc.matrix(parent['bank'], transform)
+        if child in sc.textfields:
+            points = np.array(sc.text_field(child)['bounds']).reshape(2, 2) @ matrix[:2, :2].T + matrix[:2, 2]
+        else:
+            if child in sc.clips:
+                table, addr = sc.clips[child]
+                require(table.field(addr, 11), 'Expected Info scaling grid')
+                child, = table.values(addr, 5, 'H')
+            draws = sc.draw_list(child, 0, matrix)
+            points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
+        return points.min(0), points.max(0)
+
+    css.extend(['}', '.recipe-choice-detail {'])
+    origin, edge = info_box('bounds')
+    extent = edge - origin
+    require(np.allclose(extent, (955, 614)), 'Unexpected Info screen bounds')
+    css.append(f'  --info-ratio: {extent[0]:g} / {extent[1]:g};')
+    hero_stage = info_box('character_bg', 'hero_bg_content', 10773)
+    art_field = info_box('character_bg', 'character_bg_content', 11149)
+    for name, bounds in [('hero-stage', hero_stage), ('art-field', art_field),
+                         ('well', info_box('info_area_large', 11149))]:
+        css.append(f'  --choice-{name}: {percent_inset(*bounds)};')
+    origin, edge = hero_stage
+    extent = edge - origin
+    css.append(f'  --choice-hero-model: {percent_inset(*info_box("character_bg", "hero_bg_content", "hero_model"))};')
+    origin, edge = art_field
+    extent = edge - origin
+    for name, path in [('pet-art', ('character_bg', 'character_bg_content', 'character_big')),
+                       ('item-art', ('character_bg', 'character_bg_content', 'spell_big')),
+                       ('rarity', ('gear_rarity', 11448))]:
+        css.append(f'  --choice-{name}: {percent_inset(*info_box(*path))};')
     save('src/ui/army-faces.css', ('\n'.join(css + ['}', ''])).encode())
 
     # The preset row shares three nine-slice shapes. Bake their native stretch,
@@ -202,6 +278,28 @@ def main():
                         ('loadout-hero', 19404), ('loadout-pet', 14538), ('loadout-arrow', 5209),
                         ('loadout-gear-empty', 14836), ('loadout-check', 19409), ('loadout-locked', 19570)]:
         sprite(name, sc.draw_list(shape, 0))
+
+    pets = records(decoded_rows(source('logic/pets.csv', pins)))
+    for key, name in [('lassi', 'LASSI'), ('yak', 'Mighty Yak'), ('owl', 'Electro Owl'), ('unicorn', 'Unicorn'),
+                      ('phoenix', 'Phoenix'), ('lizard', 'Poison Lizard'), ('diggy', 'Diggy'), ('frosty', 'Frosty'),
+                      ('fox', 'Spirit Fox'), ('jelly', 'Angry Jelly'), ('sneezy', 'Sneezy'), ('crow', 'Crow')]:
+        row = pets[name][0]
+        big = Artwork(row['BigPictureSWF'], pins)
+        instance, = big.scene.instances(big.scene.exports[row['BigPicture']], 0)
+        require(instance['id'] in big.scene.shapes and not instance['blend'], f'Unexpected Info artwork for {name}')
+        image('info-pet-' + key, big.sprite(big.scene.draw_list(instance['id'], 0, instance['matrix'], instance['color'])))
+
+    # The Hall scene is the painted background behind info_screen_new's hero_model slot.
+    sprite('info-hero-hall', sc.draw_list(10773, 0))
+    sprite('info-character-shade', sc.draw_list(10770, 0))
+    rarity = sc.clip(11451)
+    for frame, label in enumerate(('common', 'epic')):
+        children = [(rarity['children'][i], tint) for i, _, tint in rarity['frames'][frame]
+                    if not rarity['names'][i]]
+        (child, tint), = children
+        table, addr = sc.clips[child]
+        shape, = table.values(addr, 5, 'H')
+        sprite('info-rarity-' + label, sc.draw_list(shape, 0, color=sc.color(rarity['bank'], tint)))
 
     # The pet selector uses the same plate twice, with a green multiplier in its selected state.
     pet_item = sc.clip(21150)

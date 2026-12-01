@@ -5,7 +5,7 @@
   padding: 0;
   background: rgb(0 0 0 / .47);
 }
-.cannon-info {
+.native-info-window {
   --u: min(.185185dvh, .110vw);
   --heading-size: max(11px, calc(14 * var(--u)));
   position: relative;
@@ -18,8 +18,8 @@
   font: 400 var(--heading-size)/1.15 var(--heading);
   text-shadow: var(--coc-outline-sm);
 }
-.cannon-info *, .cannon-info *::before { box-sizing: border-box; }
-.cannon-info::before, .ci-head::before, .ci-preview::before, .ci-well::before,
+.native-info-window *, .native-info-window *::before { box-sizing: border-box; }
+.native-info-window::before, .ci-head::before, .ci-preview::before, .ci-well::before,
 .ci-tile::before, .ci-item::before, .ci-upgrade::before {
   content: '';
   position: absolute;
@@ -28,7 +28,7 @@
   pointer-events: none;
   border: solid transparent;
 }
-.cannon-info::before { border-width: calc(22 * var(--u)); border-image: var(--face-shell); }
+.native-info-window::before { border-width: calc(22 * var(--u)); border-image: var(--face-shell); }
 .ci-head { position: absolute; inset: 0 0 auto; height: 14%; text-align: center; isolation: isolate; }
 .ci-head::before { inset: 10% 1% auto; height: 43%; border-width: calc(6 * var(--u)); border-image: var(--face-header); opacity: .15; }
 .ci-head h2 {
@@ -138,7 +138,7 @@
 .reduce-motion :is(.ci-barb, .ci-cannon, .ci-shot) { animation: none; }
 @media (prefers-reduced-motion: reduce) { :is(.ci-barb, .ci-cannon, .ci-shot) { animation: none; } }
 @media (orientation: portrait) {
-  .cannon-info { --u: min(.22vw, 1px); height: min(95dvh, 780px); width: min(96vw, 610px); transform: none; }
+  .native-info-window { --u: min(.22vw, 1px); height: min(95dvh, 780px); width: min(96vw, 610px); transform: none; }
   .ci-head { height: 9%; }
   .ci-preview { inset: 9.4% 2% 54% 2%; }
   .ci-field { background-size: 100% auto; }
@@ -150,4 +150,36 @@
   .ci-content { bottom: max(42px,15%); }
   .ci-tile { min-height: 48px; }
   .ci-pages { height: max(40px,14%); }
+}
+
+.recipe-choice-detail .ci-well { bottom: 3.13%; }
+
+.recipe-choice-detail .ci-preview {
+  display: grid; place-items: center; overflow: hidden; border-radius: calc(13 * var(--u));
+  background: #f4f3f1 url('/assets/hud-native/army-info-character-shade.webp') center / 100% 100% no-repeat;
+}
+.recipe-choice-detail .ci-preview img { width: 89%; height: 85%; object-fit: contain; }
+.recipe-choice-detail .choice-description { margin: .8em .45em; line-height: 1.35; }
+.recipe-choice-detail .choice-locked { color: #854018; }
+
+.recipe-choice-detail[data-choice-kind="hero"] .ci-preview { background-image: url('/assets/hud-native/army-info-hero-hall.webp'); }
+.recipe-choice-detail[data-choice-kind="hero"] .ci-preview img { width: 100%; height: 100%; }
+.choice-art { display: grid; place-items: center; width: 100%; height: 100%; }
+.choice-rarity {
+  position: absolute; top: 3%; right: 3%; padding: 0 .55em; border: solid transparent; border-width: 5px;
+  border-image: url('/assets/hud-native/army-info-rarity-common.webp') 9 fill;
+  text-align: center; white-space: nowrap;
+}
+.choice-rarity.epic { border-image-source: url('/assets/hud-native/army-info-rarity-epic.webp'); }
+
+@media (orientation: landscape) {
+  .recipe-choice-detail { height: auto; aspect-ratio: var(--info-ratio); }
+  .recipe-choice-detail .ci-preview { inset: var(--choice-art-field); }
+  .recipe-choice-detail[data-choice-kind="hero"] .ci-preview { inset: var(--choice-hero-stage); }
+  .recipe-choice-detail .choice-art { width: auto; height: auto; position: absolute; inset: var(--choice-item-art); }
+  .recipe-choice-detail[data-choice-kind="pet"] .choice-art { inset: var(--choice-pet-art); }
+  .recipe-choice-detail[data-choice-kind="hero"] .choice-art { inset: var(--choice-hero-model); }
+  .recipe-choice-detail .ci-preview img { width: 100%; height: 100%; }
+  .recipe-choice-detail .ci-well { inset: var(--choice-well); }
+  .recipe-choice-detail .choice-rarity { inset: var(--choice-rarity); padding: 0; display: grid; place-items: center; }
 }

@@ -690,9 +690,19 @@
 .loadout-picker button:disabled { filter: grayscale(.9); }
 .loadout-choices {
   position: absolute; inset: var(--army-loadout-scroll-inset); display: flex; align-items: center;
-  gap: .25cqw; overflow: auto hidden; touch-action: pan-x; overscroll-behavior-x: contain; scrollbar-width: none;
+  gap: 0; overflow: auto hidden; touch-action: pan-x; overscroll-behavior-x: contain; scrollbar-width: none;
 }
-.loadout-choice { position: relative; flex: none; height: 88%; aspect-ratio: 83 / 88; }
+.loadout-card {
+  position: relative; flex: none; height: 100%; aspect-ratio: var(--army-choice-ratio);
+  --card-face: var(--army-choice-unit-face); --info-glyph: var(--army-choice-unit-info);
+}
+.loadout-card.gear-card { --card-face: var(--army-choice-gear-face); --info-glyph: var(--army-choice-gear-info); }
+.loadout-choice { position: absolute; inset: var(--card-face); }
+.loadout-info {
+  position: absolute; inset: var(--info-glyph); padding: 0; border: 0; touch-action: pan-x;
+  background: transparent url('/assets/hud-native/army-picker-info.webp') center / 100% 100% no-repeat;
+}
+.loadout-info::before { content: ''; position: absolute; inset: -27%; }
 .loadout-choice:is([aria-pressed="true"],:disabled)::after {
   content: ''; position: absolute; bottom: 0; left: 38%; width: 24%; height: 24%;
   background: url('/assets/hud-native/army-loadout-check.webp') center / contain no-repeat;

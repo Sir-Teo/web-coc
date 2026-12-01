@@ -131,7 +131,7 @@ def export_cannon_info(ui, asset, save):
     """Export nine-slice faces and the two page glyphs used by info_screen_new."""
     scene = ui.scene
     grids = scene.ds.vector(scene.ds.ref(0), 3, 16)
-    rules = ['/* Authored border cuts for info_screen_new. */', '.cannon-info {']
+    rules = ['/* Authored border cuts for info_screen_new. */', '.native-info-window {']
     for name, clip in [('shell', 8008), ('header', 3841), ('field', 11433), ('well', 11149),
                        ('stat', 11238), ('price', 7301), ('item', 11422)]:
         f, t = scene.clips[clip]

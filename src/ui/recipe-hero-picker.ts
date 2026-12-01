@@ -7,7 +7,7 @@ import {
 } from '../game/native-hero-data';
 
 const attr = (text: string) => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-const portrait = (kind: string, group: HeroField) => group === 'hero' && validHero(kind)
+export const recipeChoicePortrait = (kind: string, group: HeroField) => group === 'hero' && validHero(kind)
   ? heroRosterIcon(kind) : group === 'pet'
     ? `/assets/hud-native/army-pet-${kind}.webp` : `/assets/catalog-native/roster/equipment-${kind}.png`;
 const fieldName = { hero: 'Hero', pet: 'Pet', gear1: 'Equipment 1', gear2: 'Equipment 2' };
@@ -18,7 +18,7 @@ export function recipeHeroPickerMarkup(m: GameModel, draft: ArmyPreset, picker: 
   const current = { hero: hero?.kind, pet: hero?.pet, gear1: hero?.items[0], gear2: hero?.items[1] };
   const name = (value: string, part: HeroField) => part === 'hero' && validHero(value) ? HERO_SOURCE[value]
     : part === 'pet' && validPet(value) ? PET_DISPLAY[value] : itemName(value);
-  const image = (value: string, part: HeroField) => `<img src="${portrait(value, part)}" alt="" draggable="false">`;
+  const image = (value: string, part: HeroField) => `<img src="${recipeChoicePortrait(value, part)}" alt="" draggable="false">`;
   const fields = heroFields.filter(part => part !== 'pet' || !!m.petHouse);
   const variant = m.petHouse ? 'pets' : 'no-pets';
   const title = field === 'hero' ? 'Select Hero' : field === 'pet' ? 'Select Pet' : 'Select Equipment';
@@ -36,8 +36,9 @@ export function recipeHeroPickerMarkup(m: GameModel, draft: ArmyPreset, picker: 
   const choice = (value: string, label: string, enabled: boolean, level?: number) => {
     const selected = value === (current[field] ?? 'none');
     const key = value === 'none' ? 'empty' : field.startsWith('gear') ? itemRarity(value).toLowerCase() : field;
-    return `<button class="loadout-choice face-${key}" data-action="draft-hero-choose:${value}" aria-label="${attr(label)}" title="${attr(label)}" aria-pressed="${selected}" ${enabled ? '' : 'disabled'}>
-      ${value === 'none' ? '<span aria-hidden="true">−</span>' : image(value, field)}${level ? `<b>${level}</b>` : ''}</button>`;
+    const info = value === 'none' ? '' : `<button class="loadout-info" data-action="draft-hero-info:${value}" aria-label="About ${attr(label)}" title="About ${attr(label)}"></button>`;
+    return `<span class="loadout-card ${field.startsWith('gear') ? 'gear-card' : 'unit-card'}"><button class="loadout-choice face-${key}" data-action="draft-hero-choose:${value}" aria-label="${attr(label)}" title="${attr(label)}" aria-pressed="${selected}" ${enabled ? '' : 'disabled'}>
+      ${value === 'none' ? '<span aria-hidden="true">−</span>' : image(value, field)}${level ? `<b>${level}</b>` : ''}</button>${info}</span>`;
   };
   let choices = current[field] ? choice('none', 'Remove ' + fieldName[field].toLowerCase(), true) : '';
   if (field === 'hero') {
@@ -66,11 +67,11 @@ export function recipeHeroRoster(m: GameModel, draft: ArmyPreset) {
     const face = open('hero', 'Change ' + HERO_SOURCE[hero.kind],
       `<img class="army-hero-portrait" src="/assets/hud-native/army-hero-${hero.kind}.webp" alt="">${level ? `<b class="army-hero-level">${level}</b>` : ''}`, 'army-hero-inspect');
     const pet = m.petHouse || hero.pet ? open('pet', 'Choose pet for ' + HERO_SOURCE[hero.kind],
-      hero.pet ? `<img class="army-hero-pet" src="${portrait(hero.pet,'pet')}" alt="${attr(PET_DISPLAY[hero.pet])}">` : '+', 'army-pet-open', !m.petHouse) : '';
+      hero.pet ? `<img class="army-hero-pet" src="${recipeChoicePortrait(hero.pet,'pet')}" alt="${attr(PET_DISPLAY[hero.pet])}">` : '+', 'army-pet-open', !m.petHouse) : '';
     const gear = ['gear1', 'gear2'].map((part, index) => {
       const slug = hero.items[index];
       return open(part as HeroField, `Choose equipment ${index + 1} for ${HERO_SOURCE[hero.kind]}`,
-        slug ? `<img src="${portrait(slug,'gear1')}" alt="${attr(itemName(slug))}">` : '+',
+        slug ? `<img src="${recipeChoicePortrait(slug,'gear1')}" alt="${attr(itemName(slug))}">` : '+',
         'army-equipped' + (slug ? ' rarity-' + itemRarity(slug).toLowerCase() : ''), !m.blacksmith);
     }).join('');
     return `<span class="army-hero" role="group" aria-label="${HERO_SOURCE[hero.kind]}">${face}${pet}<span class="army-equipment">${gear}</span></span>`;
@@ -86,7 +87,7 @@ export function syncRecipeHeroScroll(picker: HTMLElement, revealSelection = fals
   if (!strip) return;
   const selected = revealSelection && strip.querySelector<HTMLElement>('[aria-pressed="true"]');
   if (selected) {
-    const card = selected.getBoundingClientRect(), view = strip.getBoundingClientRect();
+    const card = selected.closest('.loadout-card')!.getBoundingClientRect(), view = strip.getBoundingClientRect();
     if (card.left < view.left) strip.scrollLeft += card.left - view.left;
     else if (card.right > view.right) strip.scrollLeft += card.right - view.right;
   }

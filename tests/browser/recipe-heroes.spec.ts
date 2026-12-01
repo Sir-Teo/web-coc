@@ -148,3 +148,46 @@ test('on a portrait phone the hero pet and equipment have separate touch targets
   await gear.tap();
   await expect(page.locator('.loadout-picker h3')).toHaveText('Select Equipment');
 });
+
+for (const [width, height] of [[903, 498], [390, 844]]) {
+  test(`Info returns to the same hero, pet and equipment choices at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const row = await openRecipe(page, true);
+    const original = await page.evaluate(() => JSON.stringify(window.__game.model.state.armyPresets));
+    await row.getByRole('button', { name: 'Edit', exact: true }).tap();
+    await page.getByRole('button', { name: 'Change Barbarian King' }).tap();
+    const picker = page.locator('.loadout-picker'), strip = picker.locator('.loadout-choices');
+    const dialog = page.locator('.recipe-choice-detail');
+    await picker.getByRole('button', { name: 'Archer Queen', exact: true }).tap();
+    for (const [field, name, title, description] of [
+      ['hero', 'Archer Queen', 'Archer Queen Level 5', 'powerful X-Bow'],
+      ['pet', 'Phoenix', 'Phoenix Level 1', 'Requires Pet House level'],
+      ['gear1', 'Invisibility Vial', 'Invisibility Vial Level 1', 'Turns the Queen invisible'],
+    ]) {
+      await picker.locator(`[data-action="draft-hero-field:${field}"]`).tap();
+      const info = picker.getByRole('button', { name: 'About ' + name, exact: true });
+      const face = picker.getByRole('button', { name, exact: true });
+      await info.evaluate(el => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
+      const left = await strip.evaluate(el => el.scrollLeft);
+      if (name === 'Phoenix') await expect(face).toBeDisabled();
+      await info.tap();
+      await expect(dialog.getByRole('heading')).toHaveText(title);
+      await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeFocused();
+      await expect(dialog.locator('.ci-tiles')).toBeVisible();
+      await dialog.getByRole('button', { name: name + ' details' }).tap();
+      await expect(dialog).toContainText(description);
+      await page.keyboard.press('ArrowLeft');
+      await expect(dialog.getByRole('button', { name: name + ' stats' })).toBeFocused();
+      if (field === 'pet') await page.keyboard.press('Escape');
+      else await dialog.getByRole('button', { name: 'Close dialog' }).tap();
+      await expect(info).toBeFocused();
+      await expect(picker.locator(`[data-action="draft-hero-field:${field}"]`)).toHaveAttribute('aria-pressed','true');
+      await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeCloseTo(left, 0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Change Archer Queen' })).toBeFocused();
+    await page.getByRole('button', { name: 'Back to Saved Recipes' }).tap();
+    await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
+    expect(await page.evaluate(() => JSON.stringify(window.__game.model.state.armyPresets))).toBe(original);
+  });
+}

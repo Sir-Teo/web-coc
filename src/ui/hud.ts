@@ -109,6 +109,7 @@ import {
 import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { chooseRecipeHeroPart, heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
+import { infoPageButtons, recipeChoiceDetail } from './recipe-choice-detail';
 import { recipeHeroPickerMarkup, recipeHeroRoster, syncRecipeHeroScroll } from './recipe-hero-picker';
 import { bindRecipeReorder } from './recipe-reorder';
 import { TROOP_ORDER, SPELL_ORDER, spellUnlockLabel } from './army-roster';
@@ -359,6 +360,7 @@ type Panel =
   | 'spell-info'
   | 'army-presets'
   | 'cookbook'
+  | 'recipe-choice-info'
   | 'recipe-confirm'
   | 'merge-confirm'
   | 'battle-log'
@@ -893,6 +895,7 @@ export class HUD {
   private inspectedNativeItem = '';
   private nativeOrePurchase: { slug: string; level: number; gems: number } | null = null;
   private choosingRecipeSlot: 'current' | { cookbookId: string } | null = null;
+  private inspectedRecipeChoice?: string;
   private recipeDraft?: { slot: number; original: ArmyPreset | null; recipe: ArmyPreset; scroll: number; picker?: RecipeHeroPicker; launcher?: string };
   private pendingRecipeDelete?: { slot: number; original: ArmyPreset; scroll: number };
   private presetNames = new Map<number, { name: string; preset: ArmyPreset | null }>();
@@ -958,7 +961,7 @@ export class HUD {
   /** The control that opened the current drawer, focused again when it closes. */
   private armyPage: 'overview' | 'edit' = 'edit';
   private armyPicker: ArmySection | null = null;
-  private cannonInfoPage: 'stats' | 'details' = 'stats';
+  private infoPage: 'stats' | 'details' = 'stats';
   private cannonHammerReview?: string;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
@@ -1054,14 +1057,14 @@ export class HUD {
       if (!start || start.pointer !== event.pointerId || !(event.target as Element).closest('.ci-content')) return;
       const dx = event.clientX - start.x;
       if (Math.abs(dx) >= 40 && Math.abs(dx) > 1.5 * Math.abs(event.clientY - start.y)) {
-        this.turnCannonInfo(dx < 0 ? 'details' : 'stats');
+        this.turnInfoPage(dx < 0 ? 'details' : 'stats');
       }
     }, { signal });
     this.modalEl.addEventListener('keydown', event => {
       if (!(event.target as Element).closest('.ci-pages')) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        this.turnCannonInfo(event.key === 'ArrowLeft' ? 'stats' : 'details');
+        this.turnInfoPage(event.key === 'ArrowLeft' ? 'stats' : 'details');
       }
     }, { signal });
     this.root.addEventListener('submit', (event) => {
@@ -1636,7 +1639,7 @@ export class HUD {
       this.focusBefore = focusMark(this.actionSource ?? document.activeElement);
       const body = document.querySelector('.drawer-body');
       this.drawerBefore = this.drawerPanel
-        ? { panel: this.drawerPanel, left: body?.scrollLeft ?? 0, top: body?.scrollTop ?? 0, pickerLeft: body?.querySelector('.picker-catalog')?.scrollLeft }
+        ? { panel: this.drawerPanel, left: body?.scrollLeft ?? 0, top: body?.scrollTop ?? 0, pickerLeft: body?.querySelector('.picker-catalog, .loadout-choices')?.scrollLeft }
         : null;
     }
     this.panel = panel;
@@ -1685,6 +1688,7 @@ export class HUD {
     }
     if (this.panel === 'army-presets') this.choosingRecipeSlot = null;
     if (this.panel === 'treasure') this.treasureConfirm = null;
+    this.inspectedRecipeChoice = undefined;
     this.panel = null;
     const previous = this.drawerBefore;
     this.drawerBefore = null;
@@ -1694,8 +1698,12 @@ export class HUD {
     if (body && previous) {
       body.scrollLeft = previous.left;
       body.scrollTop = previous.top;
-      const catalog = body.querySelector('.picker-catalog');
-      if (catalog && previous.pickerLeft) catalog.scrollLeft = previous.pickerLeft;
+      const catalog = body.querySelector('.picker-catalog, .loadout-choices');
+      if (catalog && previous.pickerLeft !== undefined) {
+        catalog.scrollLeft = previous.pickerLeft;
+        const popup = catalog.closest<HTMLElement>('.loadout-picker');
+        if (popup) syncRecipeHeroScroll(popup);
+      }
     }
     this.restoreFocus();
   }
@@ -2503,6 +2511,14 @@ export class HUD {
         this.drawerEl.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
         break;
       }
+      case 'draft-hero-info':
+        if (this.drawerPanel === 'army' && this.recipeDraft?.picker && this.actionSource?.matches('.loadout-info')) {
+          this.inspectedRecipeChoice = arg;
+          this.infoPage = 'stats';
+          this.show('recipe-choice-info');
+          this.modalEl.querySelector<HTMLElement>('.ci-close')?.focus({ preventScroll: true });
+        }
+        break;
       case 'draft-hero-scroll': {
         const popup = this.drawerEl.querySelector<HTMLElement>('.loadout-picker');
         const strip = popup?.querySelector<HTMLElement>('.loadout-choices');
@@ -3128,11 +3144,12 @@ export class HUD {
       case 'help':
         this.show('help');
         break;
+      case 'recipe-choice-page':
       case 'cannon-info-page':
-        if (arg === 'stats' || arg === 'details') this.turnCannonInfo(arg);
+        if (arg === 'stats' || arg === 'details') this.turnInfoPage(arg);
         break;
       case 'info':
-        this.cannonInfoPage = 'stats';
+        this.infoPage = 'stats';
         this.show('info');
         break;
       case 'layouts':
@@ -6498,6 +6515,8 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'recipe-choice-info' && this.recipeDraft?.picker && this.inspectedRecipeChoice)
+      return recipeChoiceDetail(this.model, this.recipeDraft.recipe, this.recipeDraft.picker.field, this.inspectedRecipeChoice, this.infoPage);
     if (this.panel === 'army-presets' && this.pendingRecipeDelete) {
       return `<div class="modal-backdrop"><section class="modal small-modal recipe-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-recipe-title"><header class="modal-header"><h2 id="delete-recipe-title">Delete recipe?</h2></header><div class="modal-body"><p>Are you sure you want to delete this recipe?</p><strong>${html(this.pendingRecipeDelete.original.name)}</strong><div class="confirm-actions">${button('preset-delete-cancel', 'Cancel', 'game-btn stone')}${button('preset-delete-confirm', 'Delete', 'game-btn red')}</div></div></section></div>`;
     }
@@ -7321,13 +7340,13 @@ export class HUD {
       );
     }).join('')}</div>`;
   }
-  private turnCannonInfo(page: 'stats' | 'details') {
-    if (this.cannonInfoPage === page) return;
-    this.cannonInfoPage = page;
+  private turnInfoPage(page: 'stats' | 'details') {
+    if (this.infoPage === page) return;
+    this.infoPage = page;
     this.cannonHammerReview = undefined;
     this.render();
     this.modalEl.querySelector('.ci-content')?.scrollTo(0, 0);
-    this.modalEl.querySelector<HTMLButtonElement>(`[data-action="cannon-info-page:${page}"]`)?.focus({ preventScroll: true });
+    this.modalEl.querySelector<HTMLButtonElement>('.ci-pages [aria-pressed="true"]')?.focus({ preventScroll: true });
   }
 
   private cannonInfo(b: Building) {
@@ -7348,12 +7367,11 @@ export class HUD {
       tile('Damage per second', stats.get('Damage per second')!, 'damage') +
       tile('Range', stats.get('Range')!.replace('tiles', 'Tiles')) +
       tile('Damage type', 'Single Target') + tile('Targets', stats.get('Targets')!.replace(' only', ''));
-    const details = this.cannonInfoPage === 'details';
+    const details = this.infoPage === 'details';
     const nextStats = capped ? [] : statRows(b, b.level + 1);
     const rows = details ? current.map(([, label, value], i) =>
       `<tr><th scope="row">${label}</th><td>${value}</td>${capped ? '' : `<td>${nextStats[i][2]}</td>`}</tr>`).join('') : '';
-    const pages = (['stats', 'details'] as const).map(page =>
-      `<button data-action="cannon-info-page:${page}" aria-label="${page === 'stats' ? 'Cannon stats' : 'Cannon details'}" aria-pressed="${page === this.cannonInfoPage}"><img src="/assets/hud-native/info-${page === 'stats' ? 'sword' : 'bars'}.webp" alt=""></button>`).join('');
+    const pages = infoPageButtons('Cannon', this.infoPage, 'cannon-info-page');
     const slot = b.geared && b.level >= 7 ? b.level + 14 : b.level - 1;
     const attackInterval = b.geared ? nativeGearedWeapon('cannon', b.level, b.supercharge ?? 0)?.interval : undefined;
     const hammer = m.magicItemCount('hammer-of-building');
@@ -7364,7 +7382,7 @@ export class HUD {
       : `<button class="ci-item" data-action="cannon-info-hammer${confirmingHammer ? '-confirm' : ''}:${target}" aria-label="${confirmingHammer ? 'Confirm Hammer of Building' : 'Upgrade instantly with the Hammer of Building'}"${!hammer || unavailable ? ' disabled' : ''}><b>${confirmingHammer ? 'Confirm' : 'Upgrade'}</b><span>Hammer of Building</span><img src="/assets/magic-items-native/hammer-of-building.png" alt=""></button>
          <button class="ci-upgrade" data-action="upgrade:${b.id}" aria-label="Upgrade Cannon for ${n(cost)} gold"${unavailable ? ' disabled title="All builders are busy"' : ''}><b>Upgrade</b><span class="${m.state.gold < cost ? 'short' : ''}">${homeAmount(cost)} <img src="/assets/hud-native/shop-gold.webp" alt=""></span></button>
          <div class="ci-time">Upgrade time<strong>${time(m.upgradeSeconds(b))}</strong></div>`;
-    return `<div class="modal-backdrop ci-backdrop"><section class="cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <header class="ci-head"><h2 id="modal-title">Cannon <span>Level ${b.level}</span></h2>
         <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${b.level}"><i style="width:${pct(b.level / max * 100)}"></i></div>
         <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>

@@ -1,5 +1,5 @@
 /* Authored border cuts for info_screen_new. */
-.cannon-info {
+.native-info-window {
   --face-shell: url('/assets/hud-native/info-shell.webp') 23 24 33 25 fill;
   --face-header: url('/assets/hud-native/info-header.webp') 7 7 7 7 fill;
   --face-field: url('/assets/hud-native/info-field.webp') 23 22 27 20 fill;

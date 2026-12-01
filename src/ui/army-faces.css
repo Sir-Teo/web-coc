@@ -37,4 +37,19 @@
   --army-loadout-no-pets-hero: 13.895% 74.209% 51.726% 3.090%;
   --army-loadout-no-pets-gear1: 14.638% 50.872% 51.168% 27.712%;
   --army-loadout-no-pets-gear2: 14.676% 27.233% 51.129% 51.350%;
+  --army-choice-ratio: 90 / 104;
+  --army-choice-unit-face: 4.519% 7.333% 19.904% 9.333%;
+  --army-choice-unit-info: 7.597% 12.895% 71.332% 63.310%;
+  --army-choice-gear-face: 4.455% 8.563% 20.762% 10.148%;
+  --army-choice-gear-info: 7.657% 14.907% 71.297% 61.325%;
+}
+.recipe-choice-detail {
+  --info-ratio: 955 / 614;
+  --choice-hero-stage: 16.630% 54.806% 6.344% 4.607%;
+  --choice-art-field: 16.124% 54.489% 5.704% 4.257%;
+  --choice-well: 16.197% 4.079% 6.117% 46.812%;
+  --choice-hero-model: 0.657% 1.119% 1.177% 0.373%;
+  --choice-pet-art: 2.990% 4.526% 10.132% 3.592%;
+  --choice-item-art: 20.063% 24.070% 33.060% 23.136%;
+  --choice-rarity: 2.488% 2.661% 89.531% 72.085%;
 }
