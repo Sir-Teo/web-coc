@@ -56,7 +56,7 @@ def main():
     for name, clip in [('frame', 6503), ('well', 20758), ('tab', 21108),
                        ('inactive-tab', 21110), ('attack', 12310), ('back', 4083),
                        ('hero-face', 21085), ('hero-rim', 21088), ('pet-well', 21089),
-                       ('picker-face', 5115), ('picker-well', 4080), ('cookbook-event-head', 20850)]:
+                       ('picker-face', 5115), ('picker-well', 4080), ('loadout-well', 4716), ('loadout-tab', 6505), ('cookbook-event-head', 20850)]:
         f, t = sc.clips[clip]
         children = f.values(t, 5, 'H')
         start = f.scalar(t, 9)
@@ -74,9 +74,9 @@ def main():
         cuts = [int(y1 - y), int(right - x2), int(bottom - y2), int(x1 - x)]
         css.append(f"  --army-{name}: url('/assets/hud-native/army-{name}.webp') " +
                    ' '.join(map(str, cuts)) + ' fill;')
-    def placed_face(export, child):
+    def placed_face(export, child, frame=0):
         parent = sc.clip(sc.exports[export])
-        transform, = [trans for index, trans, _ in parent['frames'][0] if parent['children'][index] == child]
+        transform, = [trans for index, trans, _ in parent['frames'][frame] if parent['children'][index] == child]
         f, t = sc.clips[child]
         shape, = f.values(t, 5, 'H')
         draws = sc.draw_list(shape, 0, sc.matrix(parent['bank'], transform))
@@ -97,6 +97,50 @@ def main():
         f'  --army-picker-header-height: {top:.3f}%;',
         f'  --army-picker-card-ratio: {plate_w:.3f} / {plate_h:.3f};',
     ])
+    # The Army editor has its own bubble. The petless frame retains the same width.
+    bubble = 'hero_edit_bubble_pets'
+    origin, edge = placed_face(bubble, 5115)
+    extent = edge - origin
+    w, h = extent
+    bg, bg_end = placed_face(bubble, 4716)
+    def percent_inset(start, end):
+        left, top = (start - origin) / extent * 100
+        right, bottom = (edge - end) / extent * 100
+        return f'{top:.3f}% {right:.3f}% {bottom:.3f}% {left:.3f}%'
+    clip = sc.clip(sc.exports[bubble])
+    require(clip['labels'] == ['hero', 'pet', 'gear1', 'gear2'], 'Unexpected hero selector states')
+    def text_box(name):
+        child, transform = next((clip['children'][i], t) for i, t, _ in clip['frames'][0] if clip['names'][i] == name)
+        bounds = np.array(sc.text_field(child)['bounds']).reshape(2, 2)
+        matrix = sc.matrix(clip['bank'], transform)
+        return bounds @ matrix[:2, :2].T + matrix[:2, 2]
+    css.extend([
+        f'  --army-loadout-width: {100*w/1246:.3f}%;',
+        f'  --army-loadout-ratio: {w:.3f} / {h:.3f};',
+        f'  --army-loadout-well-inset: {percent_inset(bg, bg_end)};',
+        f'  --army-loadout-scroll-inset: {percent_inset(*text_box("scroll_area_hero"))};',
+        f'  --army-loadout-title-inset: {percent_inset(*text_box("TID_TRAINING_EDIT_HERO_SELECT_HERO"))};',
+    ])
+    # The slot centers move when pets are unavailable. Their source faces supply the dimensions.
+    for export, variant in [(bubble, 'pets'), ('hero_edit_bubble_no_pets', 'no-pets')]:
+        parent = sc.clip(sc.exports[export])
+        for frame, label in enumerate(parent['labels']):
+            css.append(f'  --army-loadout-{variant}-active-{label}: {percent_inset(*placed_face(export, 6505, frame))};')
+        for part, face in [('hero', 20613), ('pet', 16673), ('gear1', 20907), ('gear2', 20907)]:
+            positions = [(parent['children'][i], t) for i, t, _ in parent['frames'][0] if parent['names'][i] == 'item_' + part]
+            if not positions:
+                continue
+            item, t = positions[0]
+            slot = sc.clip(item)
+            _, inner, _ = next(row for row in slot['frames'][0] if slot['children'][row[0]] == face)
+            matrix = sc.matrix(parent['bank'], t) @ sc.matrix(slot['bank'], inner)
+            if face == 20907:
+                draws = sc.draw_list(face, 0, matrix)
+            else:
+                table, addr = sc.clips[face]
+                draws = sc.draw_list(table.values(addr, 5, 'H')[0], 0, matrix)
+            points = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in draws])
+            css.append(f'  --army-loadout-{variant}-{part}: {percent_inset(points.min(0), points.max(0))};')
     save('src/ui/army-faces.css', ('\n'.join(css + ['}', ''])).encode())
 
     # The preset row shares three nine-slice shapes. Bake their native stretch,
@@ -155,7 +199,8 @@ def main():
     for name, shape in [('recipe-trash', 19524), ('recipe-save', 19624),
                         ('recipe-pencil', 19621), ('recipe-grip', 19625), ('recipe-empty-save', 19623),
                         ('recipe-hero', 14539), ('cookbook-event-icon', 19552),
-                        ('loadout-hero', 19404), ('loadout-pet', 14538)]:
+                        ('loadout-hero', 19404), ('loadout-pet', 14538), ('loadout-arrow', 5209),
+                        ('loadout-gear-empty', 14836), ('loadout-check', 19409), ('loadout-locked', 19570)]:
         sprite(name, sc.draw_list(shape, 0))
 
     # The pet selector uses the same plate twice, with a green multiplier in its selected state.

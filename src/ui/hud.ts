@@ -109,7 +109,7 @@ import {
 import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { chooseRecipeHeroPart, heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
-import { recipeHeroPickerMarkup, recipeHeroRoster } from './recipe-hero-picker';
+import { recipeHeroPickerMarkup, recipeHeroRoster, syncRecipeHeroScroll } from './recipe-hero-picker';
 import { bindRecipeReorder } from './recipe-reorder';
 import { TROOP_ORDER, SPELL_ORDER, spellUnlockLabel } from './army-roster';
 import {
@@ -1029,6 +1029,12 @@ export class HUD {
       if (preset && name && name !== preset.name) this.model.replaceArmyPreset(slot, preset, { ...preset, name });
       else if (preset) input.value = preset.name;
     }, { signal });
+    this.drawerEl.addEventListener('scroll', event => {
+      if (event.target instanceof HTMLElement && event.target.matches('.loadout-choices')) {
+        const popup = event.target.closest<HTMLElement>('.loadout-picker');
+        if (popup) syncRecipeHeroScroll(popup);
+      }
+    }, { capture: true, signal });
     bindRecipeReorder(this.modalEl, signal, (from, to) => {
       if (!this.inArmyBook() || !this.model.moveArmyPreset(from, to)) return;
       this.render();
@@ -1193,7 +1199,7 @@ export class HUD {
           this.updateLive();
         }
         this.safeInsets = null;
-      if (this.armyPopupOpen) this.positionArmyPicker();
+        if (this.armyPopupOpen) this.positionArmyPicker();
         if (this.panel === 'builders') this.scheduleRender();
         this.centerOpeningShop();
         // Narrowing the viewport can leave the selected deployment card offscreen.
@@ -2491,8 +2497,15 @@ export class HUD {
         if (verb === 'draft-hero-open') edit.launcher = `draft-hero-open:${slot},${field}`;
         edit.picker = { slot, field };
         this.render();
+        const popup = this.drawerEl.querySelector<HTMLElement>('.loadout-picker');
+        if (popup) syncRecipeHeroScroll(popup, true);
         const focus = verb === 'draft-hero-open' ? '#army-picker-title' : `[data-action="draft-hero-field:${field}"]`;
         this.drawerEl.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+        break;
+      }
+      case 'draft-hero-scroll': {
+        const strip = this.drawerEl.querySelector<HTMLElement>('.loadout-choices');
+        if (strip) strip.scrollLeft += (arg === 'previous' ? -1 : 1) * strip.clientWidth * .85;
         break;
       }
       case 'draft-hero-choose': {
@@ -2502,6 +2515,8 @@ export class HUD {
           this.action('army-picker-close');
         } else {
           this.render();
+          const popup = this.drawerEl.querySelector<HTMLElement>('.loadout-picker');
+          if (popup) syncRecipeHeroScroll(popup, true);
           this.drawerEl.querySelector<HTMLElement>(`[data-action="draft-hero-field:${edit.picker.field}"]`)?.focus({ preventScroll: true });
         }
         break;
@@ -6179,6 +6194,7 @@ export class HUD {
       : this.drawerEl.querySelector(`.group-${this.armyPicker} .army-group-roster`);
     if (!cover || !popup || !anchor) return;
     const bounds = cover.getBoundingClientRect();
+    if (hero) syncRecipeHeroScroll(popup);
     const target = anchor.getBoundingClientRect();
     const scale = bounds.width / cover.clientWidth || 1;
     const x = (target.left + target.width / 2 - bounds.left) / scale;

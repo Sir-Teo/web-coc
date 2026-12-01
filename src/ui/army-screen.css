@@ -646,51 +646,78 @@
 
 .native-preset-list .recipe-save-intent { margin: 0; padding: 6px 12px; color: #fff; background: #554033; font-family: var(--heading); text-align: center; }
 
-/* hero_gear_select_pets places the hero, pet and two equipment slots above a horizontal scroll area. */
+/* The training editor uses hero_edit_bubble_pets or hero_edit_bubble_no_pets. */
 .editing-recipe .empty-hero-slot {
   display: grid; place-items: center; align-self: stretch; border: 0; padding: 0;
   color: #fff5dd; font: 400 clamp(20px,4cqw,46px) var(--heading); text-shadow: 0 2px #533625;
 }
 .editing-recipe :is(.army-pet-open,.army-equipped) { color: #fff; font-family: var(--heading); text-shadow: 0 1px #482e1e; }
+
 .army-sheet .loadout-picker {
-  --slot-size: clamp(36px,6.2cqw,76px);
-  width: min(calc(100% - 8px),clamp(235px,34cqw,430px)); height: auto; min-height: 0;
-  max-height: calc(100% - 8px); padding: 5px 8px 9px; gap: 3px; aspect-ratio: auto;
+  width: var(--army-loadout-width); height: auto; min-height: 0; aspect-ratio: var(--army-loadout-ratio);
+  padding: 0; max-height: calc(100% - 4px);
 }
-.loadout-picker header { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
-.loadout-picker h3 { margin: 0; color: #382b23; font: 400 clamp(12px,1.7cqw,21px)/1.12 var(--heading); }
-.loadout-picker .picker-close { height: max(25px,3cqw); }
-.loadout-fields {
-  display: grid; gap: 2px 3px; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto var(--slot-size);
+.loadout-picker h3 {
+  position: absolute; inset: var(--army-loadout-title-inset); margin: 0; text-align: center;
+  font: 400 clamp(8px,1.124cqw,16px)/1.15 var(--heading); color: white; text-shadow: 0 1px 2px #33291e, 0 -1px 1px #33291e;
 }
-.loadout-fields.with-pets { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.loadout-fields > span { font: 700 clamp(10px,1.2cqw,16px)/1.2 'Clash Text',sans-serif; text-align: center; }
-.loadout-pet-label { grid-column: 2; }
-.without-pets .loadout-pet-label { display: none; }
-.loadout-equipment-label { grid-column: -3 / -1; }
+.loadout-picker .loadout-dismiss { position: absolute; right: 1%; top: 1%; height: 17%; width: 10%; opacity: 0; pointer-events: none; }
+.loadout-picker .loadout-dismiss:focus-visible { opacity: 1; pointer-events: auto; z-index: 2; }
+.loadout-fields::before,.loadout-trough { position: absolute; border: solid transparent; pointer-events: none; }
+.loadout-fields::before { content: ''; inset: var(--active-slot); border-width: 6px 5px 1px; border-image: var(--army-loadout-tab); }
+.loadout-trough { inset: var(--army-loadout-well-inset); border-width: 4px; border-image: var(--army-loadout-well); }
 .loadout-slot,.loadout-choice {
-  position: relative; min-width: 0; min-height: 0; padding: 1px; border: 0; border-radius: 4px;
-  color: white; font: 400 18px/1 var(--heading); text-shadow: 0 1px 2px #35281c;
-  background: url('/assets/hud-native/army-picker-card.webp') center / 100% 100%;
+  min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: transparent center / 100% 100% no-repeat;
+  color: white; font: 400 clamp(12px,2.3cqw,30px)/1 var(--heading); text-shadow: 0 1px 2px #35281c;
 }
-.loadout-slot { grid-row: 2; }
-.loadout-slot img,.loadout-choice img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.loadout-slot { position: absolute; }
+.loadout-slot:not(:disabled)::after {
+  content: ''; position: absolute; right: 6%; bottom: 6%; width: 23%; height: 23%;
+  background: url('/assets/hud-native/army-recipe-pencil.webp') center / contain no-repeat;
+}
+.loadout-slot b,.loadout-choice b {
+  position: absolute; left: 5%; bottom: 8%; padding: 1px 2px; border-radius: 2px; background: #32271dba;
+  font: 700 clamp(8px,1.1cqw,14px)/1 'Clash Text',sans-serif;
+}
+.loadout-slot img,.loadout-choice img { display: block; width: 96%; height: 92%; object-fit: contain; pointer-events: none; margin: auto; }
 .loadout-slot.field-hero { background-image: url('/assets/hud-native/army-loadout-hero.webp'); }
-.loadout-slot.field-pet,.loadout-choice.face-pet { background-image: url('/assets/hud-native/army-loadout-pet.webp'); }
-.loadout-slot.field-pet[aria-pressed="true"] { background-image: url('/assets/hud-native/army-loadout-pet-selected.webp'); }
-.loadout-slot:is(.field-gear1,.field-gear2),.loadout-choice.face-common { background-image: url('/assets/hud-native/army-gear-common.webp'); }
-.loadout-choice.face-epic { background-image: url('/assets/hud-native/army-gear-epic.webp'); }
-.loadout-picker button[aria-pressed="true"] { outline: 3px solid #ffd650; outline-offset: -3px; }
-.loadout-picker button:focus-visible { outline: 3px solid white; outline-offset: -3px; }
-.loadout-picker button:disabled { filter: grayscale(1); opacity: .52; }
+.loadout-slot.field-pet,.loadout-choice:is(.face-hero,.face-pet) { background-image: url('/assets/hud-native/army-loadout-pet.webp'); }
+.loadout-slot.field-pet[aria-pressed="true"],.loadout-choice:is(.face-pet,.face-hero)[aria-pressed="true"] { background-image: url('/assets/hud-native/army-loadout-pet-selected.webp'); }
+.loadout-picker .face-empty { background-image: url('/assets/hud-native/army-loadout-gear-empty.webp'); }
+.loadout-picker .face-common { background-image: url('/assets/hud-native/army-gear-common.webp'); }
+.loadout-picker .face-epic { background-image: url('/assets/hud-native/army-gear-epic.webp'); }
+.loadout-picker button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+.loadout-picker button:disabled { filter: grayscale(.9); }
 .loadout-choices {
-  display: flex; min-height: 0; gap: 3px; overflow: auto hidden; touch-action: pan-x; overscroll-behavior-x: contain;
-  padding: 3px; border: 3px solid transparent; border-image: var(--army-picker-well); scrollbar-width: thin;
+  position: absolute; inset: var(--army-loadout-scroll-inset); display: flex; align-items: center;
+  gap: .25cqw; overflow: auto hidden; touch-action: pan-x; overscroll-behavior-x: contain; scrollbar-width: none;
 }
-.loadout-choice { flex: 0 0 var(--slot-size); height: calc(var(--slot-size) + 14px); }
-.loadout-choice img { height: 75%; align-self: start; }
-.loadout-choice b { position: absolute; top: 2px; left: 2px; padding: 1px 3px; border-radius: 2px; background: #39322b; font-size: clamp(9px,1.15cqw,14px); }
-.loadout-choice small { position: absolute; inset: auto 0 0; padding: 2px 0; color: white; border-radius: 0 0 3px 3px; background: #31241dda; font: 700 clamp(9px,1.15cqw,15px)/1 'Clash Text',sans-serif; }
+.loadout-choice { position: relative; flex: none; height: 88%; aspect-ratio: 83 / 88; }
+.loadout-choice:is([aria-pressed="true"],:disabled)::after {
+  content: ''; position: absolute; bottom: 0; left: 38%; width: 24%; height: 24%;
+  background: url('/assets/hud-native/army-loadout-check.webp') center / contain no-repeat;
+}
+.loadout-choice:disabled::after { background-image: url('/assets/hud-native/army-loadout-locked.webp'); }
+.loadout-arrow {
+  position: absolute; top: 52%; height: 39%; width: 7%; border: 0; padding: 0;
+  background: url('/assets/hud-native/army-loadout-arrow.webp') center / contain no-repeat;
+}
+.loadout-arrow.previous { left: -1%; transform: scaleX(-1); }
+.loadout-arrow.next { right: -1%; }
+.loadout-arrow:disabled { visibility: hidden; }
 @media (orientation: portrait) {
-  .army-sheet .loadout-picker { --slot-size: 50px; width: min(calc(100% - 8px), 330px); }
+  .army-sheet .loadout-picker { width: min(calc(100% - 8px), 310px); }
+  .loadout-picker h3 { font-size: clamp(10px,3cqw,14px); }
+}
+@media (orientation: portrait) {
+  .army-hero:has(.army-hero-inspect) {
+    display: grid; grid-template-rows: minmax(0,1fr) minmax(22px,18%) minmax(24px,23%);
+  }
+  .army-hero .army-pet-open {
+    position: relative; grid-row: 2; inset: auto; justify-self: center; width: 90%; height: 100%;
+  }
+  .army-hero .army-equipment {
+    position: relative; grid-row: 3; inset: auto; justify-content: center; align-items: center; height: 100%;
+  }
+  .army-hero .army-equipped { width: auto; height: 94%; max-width: 46%; }
 }

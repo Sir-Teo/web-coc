@@ -20,17 +20,24 @@ export function recipeHeroPickerMarkup(m: GameModel, draft: ArmyPreset, picker: 
     : part === 'pet' && validPet(value) ? PET_DISPLAY[value] : itemName(value);
   const image = (value: string, part: HeroField) => `<img src="${portrait(value, part)}" alt="" draggable="false">`;
   const fields = heroFields.filter(part => part !== 'pet' || !!m.petHouse);
+  const variant = m.petHouse ? 'pets' : 'no-pets';
+  const title = field === 'hero' ? 'Select Hero' : field === 'pet' ? 'Select Pet' : 'Select Equipment';
+  const gear = m.gear;
+  const partLevel = (value: string, part: HeroField) => part === 'hero' && validHero(value) ? m.heroProgress(value)?.level
+    : part === 'pet' && validPet(value) ? m.petProgress.levels[value] : gear.levels[value];
   const slots = fields.map(part => {
     const value = current[part];
     const disabled = part !== 'hero' && (!hero || (part !== 'pet' && !m.blacksmith));
     const label = value ? `${fieldName[part]}, ${name(value, part)}` : `${fieldName[part]}, empty`;
-    return `<button class="loadout-slot field-${part}" data-action="draft-hero-field:${part}" aria-label="${attr(label)}" title="${attr(label)}" aria-pressed="${field === part}" ${disabled ? 'disabled' : ''}>${value ? image(value, part) : '<span aria-hidden="true">+</span>'}</button>`;
+    const level = value && partLevel(value, part);
+    const gearFace = part.startsWith('gear') ? ' face-' + (value ? itemRarity(value).toLowerCase() : 'empty') : '';
+    return `<button class="loadout-slot field-${part}${gearFace}" style="inset:var(--army-loadout-${variant}-${part})" data-action="draft-hero-field:${part}" aria-label="${attr(label)}" title="${attr(label)}" aria-pressed="${field === part}" ${disabled ? 'disabled' : ''}>${value ? image(value, part) : '<span aria-hidden="true">+</span>'}${level ? `<b>${level}</b>` : ''}</button>`;
   }).join('');
   const choice = (value: string, label: string, enabled: boolean, level?: number) => {
     const selected = value === (current[field] ?? 'none');
     const key = value === 'none' ? 'empty' : field.startsWith('gear') ? itemRarity(value).toLowerCase() : field;
-    return `<button class="loadout-choice face-${key}" data-action="draft-hero-choose:${value}" aria-label="${attr(label)}" aria-pressed="${selected}" ${enabled ? '' : 'disabled'}>
-      ${value === 'none' ? '<span aria-hidden="true">−</span>' : image(value, field)}${level ? `<b>${level}</b>` : ''}<small>${attr(label)}</small></button>`;
+    return `<button class="loadout-choice face-${key}" data-action="draft-hero-choose:${value}" aria-label="${attr(label)}" title="${attr(label)}" aria-pressed="${selected}" ${enabled ? '' : 'disabled'}>
+      ${value === 'none' ? '<span aria-hidden="true">−</span>' : image(value, field)}${level ? `<b>${level}</b>` : ''}</button>`;
   };
   let choices = current[field] ? choice('none', 'Remove ' + fieldName[field].toLowerCase(), true) : '';
   if (field === 'hero') {
@@ -39,13 +46,14 @@ export function recipeHeroPickerMarkup(m: GameModel, draft: ArmyPreset, picker: 
   } else if (field === 'pet') {
     for (const pet of PET_KINDS) choices += choice(pet, PET_DISPLAY[pet], !!m.petProgress.levels[pet], m.petProgress.levels[pet]);
   } else if (hero) {
-    const gear = m.gear;
     for (const slug of heroItems(hero.kind)) choices += choice(slug, itemName(slug), !!gear.levels[slug], gear.levels[slug]);
   }
   return `<div class="army-picker-cover"><section class="army-picker loadout-picker" role="dialog" aria-modal="true" aria-labelledby="army-picker-title">
-    <header><h3 id="army-picker-title" tabindex="-1">${hero ? HERO_SOURCE[hero.kind] : 'Choose a hero'}</h3><button class="picker-close" data-action="army-picker-close" aria-label="Close picker"></button></header>
-    <div class="loadout-fields ${m.petHouse ? 'with-pets' : 'without-pets'}"><span class="loadout-pet-label">${m.petHouse ? 'Pet' : ''}</span><span class="loadout-equipment-label">Hero Equipment</span>${slots}</div>
-    <div class="loadout-choices" role="group" aria-label="${fieldName[field]} choices">${choices}</div>
+    <h3 id="army-picker-title" tabindex="-1">${title}</h3><button class="picker-close loadout-dismiss" data-action="army-picker-close" aria-label="Close picker"></button>
+    <div class="loadout-fields" style="--active-slot:var(--army-loadout-${variant}-active-${field})">${slots}</div>
+    <div class="loadout-trough"></div><div class="loadout-choices" role="group" aria-label="${fieldName[field]} choices">${choices}</div>
+    <button class="loadout-arrow previous" data-action="draft-hero-scroll:previous" aria-label="Previous choices"></button>
+    <button class="loadout-arrow next" data-action="draft-hero-scroll:next" aria-label="More choices"></button>
   </section></div>`;
 }
 
@@ -70,4 +78,18 @@ export function recipeHeroRoster(m: GameModel, draft: ArmyPreset) {
   if (heroes.length < m.heroSlotCount) cards.push(
     `<button class="army-hero empty-hero-slot" data-action="draft-hero-open:${heroes.length},hero" aria-label="Add hero to recipe">+</button>`);
   return cards.join('');
+}
+
+/** Scroll the choices only. The village and the editor stay under the original touch point. */
+export function syncRecipeHeroScroll(picker: HTMLElement, revealSelection = false) {
+  const strip = picker.querySelector<HTMLElement>('.loadout-choices');
+  if (!strip) return;
+  const selected = revealSelection && strip.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (selected) {
+    const card = selected.getBoundingClientRect(), view = strip.getBoundingClientRect();
+    if (card.left < view.left) strip.scrollLeft += card.left - view.left;
+    else if (card.right > view.right) strip.scrollLeft += card.right - view.right;
+  }
+  picker.querySelector<HTMLButtonElement>('.previous')!.disabled = strip.scrollLeft <= 1;
+  picker.querySelector<HTMLButtonElement>('.next')!.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
 }

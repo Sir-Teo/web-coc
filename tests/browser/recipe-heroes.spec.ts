@@ -46,13 +46,21 @@ test('a recipe hero, pet and equipment survive Save and enter Payback only after
     await editor.getByRole('button', { name: 'Change Barbarian King' }).tap();
     await expect(picker.getByRole('heading')).toBeFocused();
     await expect(picker.locator('.loadout-slot')).toHaveCount(4);
+    await expect(picker.getByRole('heading')).toHaveText('Select Hero');
     await choose('queen');
     await expect(field('hero')).toHaveAccessibleName('Hero, Archer Queen');
     await field('pet').tap();
+    await expect(picker.getByRole('heading')).toHaveText('Select Pet');
+    const strip = picker.locator('.loadout-choices');
+    await picker.getByRole('button', { name: 'More choices' }).tap();
+    await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    while (await picker.locator('.previous').isEnabled())
+      await picker.getByRole('button', { name: 'Previous choices' }).tap();
     await choose('lassi');
     await field('gear1').tap();
     await choose('invisibility-vial');
-    await picker.getByRole('button', { name: 'Close picker' }).tap();
+    const cover = editor.locator('.army-picker-cover');
+    await cover.tap({ position: { x: (await cover.boundingBox())!.width - 3, y: 3 } });
     await expect(queen).toBeFocused();
     await editor.getByRole('button', { name: 'Change Grand Warden' }).tap();
     await choose('none');
@@ -99,6 +107,10 @@ for (const [width,height] of [[568,320],[390,844]]) {
     await expect(picker.locator('.loadout-slot')).toHaveCount(3);
     await expect(picker.locator('[data-action="draft-hero-field:gear1"]')).toBeDisabled();
     const b = (await picker.boundingBox())!;
+    const strip = (await picker.locator('.loadout-choices').boundingBox())!;
+    expect(Math.abs(b.height - b.width * 258.719 / 388.344)).toBeLessThan(1);
+    expect(Math.abs(strip.width - b.width * 369 / 388.344)).toBeLessThan(1);
+    expect(Math.abs(strip.height - b.width * 102 / 388.344)).toBeLessThan(1);
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.y).toBeGreaterThanOrEqual(0);
     expect(b.x+b.width).toBeLessThanOrEqual(width+1);
@@ -114,3 +126,19 @@ for (const [width,height] of [[568,320],[390,844]]) {
     await expect(empty.getByRole('button',{ name:'Create New' })).toBeFocused();
   });
 }
+
+test('on a portrait phone the hero pet and equipment have separate touch targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const row = await openRecipe(page, true);
+  await row.getByRole('button', { name: 'Edit', exact: true }).tap();
+  const queen = page.getByRole('group', { name:'Archer Queen',exact:true });
+  const pet = queen.getByRole('button', { name:'Choose pet for Archer Queen' });
+  const gear = queen.getByRole('button', { name:'Choose equipment 1 for Archer Queen' });
+  const petBox = (await pet.boundingBox())!, gearBox = (await gear.boundingBox())!;
+  expect(petBox.y + petBox.height).toBeLessThanOrEqual(gearBox.y);
+  await pet.tap();
+  await expect(page.locator('.loadout-picker h3')).toHaveText('Select Pet');
+  await page.keyboard.press('Escape');
+  await gear.tap();
+  await expect(page.locator('.loadout-picker h3')).toHaveText('Select Equipment');
+});
