@@ -20,6 +20,8 @@ Use footage from the same interface generation. On 8 October 2026 Supercell move
 
 **Cannon Info now fits the whole decision on one screen.** A level-seven Cannon shows its grass preview, five stat tiles, Hammer of Building, gold price and upgrade time together in landscape. At 960 × 540 the six measured regions differ by at most 0.8 pixels at an edge, within the roughly two-pixel precision of the source. The earlier scrolling table hid the payment controls on entry. The second page preserves the level comparison. The 2024 reference shows 240,000 gold and 7h for level eight. The pinned client gives 160,000 gold and 3h. The next recordings needed for this screen are its page change, gear mode, the first and last preview shots, and a running upgrade. [Original, earlier and updated Info screens](CORE-SCREEN-CHECKLIST.md#cannon-info-and-upgrade-from-the-village)
 
+**Payback’s first exchange now has a measured visual and gameplay baseline.** The Tutorial Cannon starts in the direction seen in the published mobile frame, turns toward the first Wizard, fires its original cannonball and leaves its own debris. The earlier web body sat roughly 13 pixels too high and the ball traveled at 16 tiles per second. The original projectile travels at 12. One repeatable deployment now records both projectiles’ release and arrival, the first hitpoint changes, both destructions and the return to Home. Compare those moments against a recording from the pinned phone. [Before and after, encounter timings and playable recording](CORE-SCREEN-CHECKLIST.md#the-tutorial-cannon-and-the-first-wizard-hit)
+
 ## Priorities for the next playable comparison
 
 | Order | What still feels different | Work and acceptance |

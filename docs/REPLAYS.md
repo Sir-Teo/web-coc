@@ -12,6 +12,8 @@ also bounds panel height at 190 pixels in narrow portrait and 136 pixels in
 landscape, leaving more of the recorded battlefield visible. Desktop controls
 retain their text labels. This presentation change adds no recording version.
 
+Version 306 uses the source cannonball for the Tutorial Cannon in Goblin campaign layouts. It tracks the target at 12 tiles per second and records the fire, hit and destruction effects. A version 305 Payback export still replays with the earlier 16-tile-per-second shot. Both versions reconstruct their in-flight state when seeking backwards. [First-fight comparison](CORE-SCREEN-CHECKLIST.md#the-tutorial-cannon-and-the-first-wizard-hit)
+
 ## Reproduction and isolation
 
 `src/game/replay.ts` defines a versioned initial snapshot containing the actual enemy layout, defense levels and upgrade state, original army/spells, troop and spell research levels, King level/Town Hall, and starting unit identifier. A compact event stream records successful troop deployments, spell casts, hero deployment, manual hero activation, and battle termination, in order at simulation-step boundaries. Failed inputs and selection/camera movements are not recorded. The actual simulation deltas are preserved, including scouting time. Automatic hero activation, traps, mortar impacts, and combat outcomes are reproduced by the normal simulation.

@@ -96,6 +96,27 @@ The published landscape frame shows an armed level-one Wizard card with three tr
 
 [Measured frame](../reference/hud/payback-frame.json) · [Landscape touch and geometry regression](../tests/browser/payback-deployment.spec.ts) · [One-Wizard return and storage regression](../tests/opening-home.test.ts)
 
+#### The Tutorial Cannon and the first Wizard hit
+
+The Tutorial Cannon starts with its barrel pointing toward the upper left, then turns toward the deployed Wizard. The earlier web build kept the same frame throughout the fight. The client’s Tutorial Cannon row enables the movable turret and names its base, body, muzzle effect, projectile, hit effect and damaged artwork. Its NPC stats give it 250 hitpoints and 1.6 damage per shot. [Imported presentation fields](../reference/hud/payback.json) · [NPC stats](../reference/campaign/npc-buildings.json) · [Source projectile](../reference/cannon/projectiles.json)
+
+![The Tutorial Cannon in the published game frame, the earlier web build, and the updated build](screenshots/payback-cannon-comparison.webp)
+
+At 1126 × 520, comparing all 36 distinct barrel directions against the published mobile frame gives the best match at turret frame 150. The previous web build displayed frame zero and the body sat about 13 pixels too high relative to its dirt pad. The updated build uses the 56-unit source tile to size the artwork. Repeating the fit on the web capture selects frame 150, with about one pixel of difference in registration. The published image does not identify its device or client version. Its warmer ground color and lighting are still visible in the comparison. [Reference frame and measurements](../reference/hud/payback-frame.json)
+
+For the web timing run, deploy one level-one Wizard at (24.5, 28.05), just outside the southern edge of the Cannon’s exclusion zone. Time zero is the accepted deployment. The table distinguishes the calculated arrival time from the simulation update that displays the change. This run advances the simulation in 50 ms steps. The separate production recording follows the touch route at normal speed and has no audio track. [First-hit regression](../tests/opening-home.test.ts) · [Production playthrough](screenshots/payback-cannon-first-fight.mp4)
+
+| Event | Time in the web run | What the player sees |
+| --- | ---: | --- |
+| Cannon acquires the Wizard and fires | 0.050 s | The barrel turns and the source cannonball leaves the Cannon. The attack tray shows two Wizards remaining. |
+| First cannonball arrives | 0.263 s | The Wizard takes 1.6 damage at the 0.300 s update. The source projectile travels at 12 tiles per second. |
+| Wizard releases his first fireball | 1.500 s | The bolt crosses 2.55 tiles at five tiles per second. The Cannon still has 250 hitpoints. |
+| First fireball arrives | 2.010 s | The Cannon drops to 175 hitpoints at the 2.050 s update. |
+| Fourth fireball destroys the Cannon | 6.510 s | At the 6.550 s update, rock-and-wood debris replaces the turret. The Wizard advances toward the Goblin Hall. |
+| Final fireball destroys the Hall | 18.663 s | The 18.700 s update awards three stars. The result credits 500 gold and 250 elixir, and two unused Wizards return Home. |
+
+The source supplies five rubble arrangements. The web chooses one by building ID so returning to the same replay reproduces it. Record the same touch on an original phone to check the idle direction over time, the angle while tracking, which debris appears, the audible shot and the delay between release, visible contact and the health bar. Version 306 records the source cannonball. Through version 305, playback retains the previous 16-tile-per-second shot. [Replay regression](../tests/npc-buildings.test.ts) · [Browser checks for aiming, fallbacks and rubble](../tests/browser/native-cannon-states.spec.ts)
+
 ### Payback results and the second builder
 
 The first victory now shows stars over the battlefield, total damage, the gold ribbon, credited loot, the number of Wizards spent and one green **Return Home** button. The pinned result scene places its outer stars 123 source units from center at 75% scale. The middle star sits about 43 units higher. Earned stars use the 14 source frames at 24 fps, including the flashes. Reduced motion displays the settled face. Ordinary raids, Practice and replays have different result controls. [Pinned screen layout](../reference/hud/screen-layouts.jsonl) · [Result labels](../reference/hud/raid-result.json) · [Source artwork](../scripts/import-native-village-ui.py)
