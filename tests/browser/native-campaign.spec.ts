@@ -99,7 +99,7 @@ for (const viewport of [
     });
     // An unselected battlefield tap inspects the base during scouting.
     await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
-    await page.locator('[data-action="troop:swordsman"]').click();
+    await expect(page.locator('.cloud-veil')).toBeHidden();
     const deploymentPoint = () => page.evaluate(() => {
       const { x, y } = window.__game.scene.screenFor(32, 26);
       return { x, y, exposed: document.elementFromPoint(x, y)?.tagName === 'CANVAS' };
@@ -111,9 +111,11 @@ for (const viewport of [
       await page.mouse.down();
       await page.mouse.move(145, 215, { steps: 5 });
       await page.mouse.up();
+      await expect.poll(async () => (await deploymentPoint()).exposed).toBe(true);
       point = await deploymentPoint();
     }
     expect(point.exposed).toBe(true);
+    await page.locator('[data-action="troop:swordsman"]').click();
     for (let i = 0; i < 5; i++) {
       await page.mouse.click(point.x, point.y);
       await page.waitForTimeout(400);
