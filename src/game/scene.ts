@@ -139,7 +139,8 @@ import {
 import { preloadCastles, CastlePresentation } from './castle-scene';
 import { CASTLE_ART } from './castle-art';
 import { castleArtLoaded, castleBounds, loadCastleArt } from './castle-graph';
-import { CANNON_ART } from './cannon-art';
+import { CANNON_ART, TUTORIAL_CANNON_ART } from './cannon-art';
+import { usesNativeCannon } from './cannon-attack';
 import { preloadCannons, CannonPresentation } from './cannon-scene';
 import { cannonBounds } from './cannon-poses';
 import { preloadSeekingMines, SeekingMinePresentation } from './seeking-mine-scene';
@@ -2274,8 +2275,8 @@ export class VillageScene extends Phaser.Scene {
     const cannons = new Set<number>(),
       towers = new Set<number>();
     for (const building of this.model.buildings) {
+      if (usesNativeCannon(building, this.model.battle)) cannons.add(building.level);
       if (building.npc) continue;
-      if (building.kind === 'cannon') cannons.add(building.level);
       if (building.kind === 'archertower') towers.add(building.level);
     }
     const level = this.model.state.buildings.find((b) => b.id === this.model.moving)?.level ?? 1;
@@ -2480,7 +2481,7 @@ export class VillageScene extends Phaser.Scene {
         // The village's own Cannon levels load with the batch; others load as they first draw.
         preloadCannons(
           this,
-          this.model.buildings.filter((b) => b.kind === 'cannon' && !b.npc).map((b) => b.level),
+          this.model.buildings.filter((b) => usesNativeCannon(b, this.model.battle)).map((b) => b.level),
           (key) => this.deferredArt.loading(key),
         );
         this.load.start();
@@ -3449,6 +3450,12 @@ export class VillageScene extends Phaser.Scene {
         b,
         this.model.reducedMotion ? 0 : (this.model.battle?.elapsed ?? this.renderClock / 1000),
       );
+    if (b.npc === 'tutorial-cannon' && this.model.battle?.nativeTutorialCannon) {
+      if (b.hp > 0) return cannonBounds(b.level, 'setup', true);
+      const { scale, anchorX, anchorY } = TUTORIAL_CANNON_ART;
+      const [l, t, r, d] = paybackArt.cannon.rubble.bounds;
+      return [(l - anchorX) * scale, (t - anchorY) * scale, (r - anchorX) * scale, (d - anchorY) * scale];
+    }
     const sample =
       b.kind === 'inferno'
         ? infernoBounds
@@ -3814,9 +3821,10 @@ export class VillageScene extends Phaser.Scene {
                 : [],
           ),
         );
+      if (this.model.battle?.nativeTutorialCannon) this.tutorialCannonRubble();
       if (this.cannonPresentation.artReady)
         void this.cannonPresentation.prefetchLevels(
-          this.model.buildings.filter((b) => b.kind === 'cannon' && !b.npc).map((b) => b.level),
+          this.model.buildings.filter((b) => usesNativeCannon(b, this.model.battle)).map((b) => b.level),
         );
       void this.villageArcherTowers.prefetchLevels(
         this.model.buildings.filter((b) => b.kind === 'archertower').map((b) => b.level),
@@ -4029,7 +4037,7 @@ export class VillageScene extends Phaser.Scene {
     im.setAlpha(trap?.resolved ? 0.35 : b.constructing ? 0.58 : 1);
     // Fallback sprites hide only once native bodies actually draw: X-Bow and
     // Cannon art bundles in after boot (see loadHeavyArt).
-    const deferredNative = b.kind === 'xbow' || (b.kind === 'cannon' && !b.npc);
+    const deferredNative = b.kind === 'xbow' || usesNativeCannon(b, this.model.battle);
     if (
       (b.kind === 'clancastle' ||
         b.kind === 'xbow' ||
@@ -4039,7 +4047,7 @@ export class VillageScene extends Phaser.Scene {
         b.kind === 'wizardtower' ||
         b.kind === 'airsweeper' ||
         b.kind === 'mortar' ||
-        (b.kind === 'cannon' && !b.npc) ||
+        usesNativeCannon(b, this.model.battle) ||
         b.kind === 'seekingairmine' ||
         b.npc === 'shrink-trap' ||
         isGoblinBuilding(b.npc)) &&
@@ -4148,7 +4156,7 @@ export class VillageScene extends Phaser.Scene {
     if (b.kind === 'darkdrill') return span(darkDrillBounds(intact, 0));
     if (b.kind === 'inferno') return span(infernoBounds(b.level, 'setup', 0, b.infernoMode));
     if (b.kind === 'clancastle') return span(castleBounds(b.level, b.locked ? 'ruin' : 'setup'));
-    if (b.kind === 'cannon' && !b.npc) return span(cannonBounds(b.level));
+    if (usesNativeCannon(b, this.model.battle)) return span(cannonBounds(b.level, 'setup', !!b.npc));
     if (b.kind === 'mortar') return span(mortarBounds(b.level));
     if (b.kind === 'airsweeper') return span(sweeperBounds(b.level));
     if (b.kind === 'bombtower') return span(bombTowerBounds(b.level));
@@ -4425,9 +4433,17 @@ export class VillageScene extends Phaser.Scene {
         .setDisplaySize(art.width, (art.width * art.frameHeight) / art.frameWidth);
     }
     const npcVisual = npc && npcArt(npc);
-    // Payback's NPC explicitly names the normal level-one body. Use its retained
-    // frame-zero portrait without opting the NPC into normal Cannon animation or combat.
-    if (npc === 'tutorial-cannon') return this.styleBuilding(im, 'cannon', 1);
+    // The frame-zero portrait covers the tutorial until the aimed turret pages arrive.
+    if (npc === 'tutorial-cannon') {
+      if (this.model.battle?.nativeTutorialCannon &&
+          this.deferredArt.has('tutorial-cannon-idle', '/assets/payback/cannon-idle.webp')) {
+        const art = TUTORIAL_CANNON_ART;
+        return im.setTexture('tutorial-cannon-idle').setFlipX(false)
+          .setOrigin((101 + art.anchorX) / 205, (25 + art.anchorY) / 173)
+          .setDisplaySize(205 * art.scale, 173 * art.scale);
+      }
+      return this.styleBuilding(im, 'cannon', 1);
+    }
     // A first offline raid can use the already loaded village portraits for Goblin targets.
     if (npcVisual && isGoblinBuilding(npc) && !this.textures.exists(npcVisual.texture))
       return this.styleBuilding(im, kind, 1);
@@ -4669,8 +4685,23 @@ export class VillageScene extends Phaser.Scene {
       }
     }
   }
+  private tutorialCannonRubble() {
+    const { bounds: [left, top, right, bottom], scale } = paybackArt.cannon.rubble;
+    return this.deferredArt.has('tutorial-cannon-rubble', '/assets/payback/cannon-rubble.webp', {
+      frameWidth: (right - left) * scale, frameHeight: (bottom - top) * scale,
+    });
+  }
   private renderRuin(b: Building, im: Phaser.GameObjects.Image) {
     const p = iso(b.x + BUILDINGS[b.kind].size / 2, b.y + BUILDINGS[b.kind].size / 2);
+    if (b.npc === 'tutorial-cannon' && this.model.battle?.nativeTutorialCannon && this.tutorialCannonRubble()) {
+      const { bounds: [left, top, right, bottom], frames } = paybackArt.cannon.rubble;
+      const width = right - left, height = bottom - top;
+      im.setTexture('tutorial-cannon-rubble', b.id % frames).setCrop().setPosition(p.x, p.y)
+        .setOrigin((TUTORIAL_CANNON_ART.anchorX - left) / width, (TUTORIAL_CANNON_ART.anchorY - top) / height)
+        .setDisplaySize(width * TUTORIAL_CANNON_ART.scale, height * TUTORIAL_CANNON_ART.scale)
+        .clearTint().setFlipX(false).setAlpha(1).setDepth(p.y - 2);
+      return;
+    }
     // Keep the local rubble visible when the same Cannon pages used by the intact body
     // are unavailable. The normal art revision pass restyles it when those pages arrive.
     if (b.kind === 'cannon' && !b.npc && this.cannonPresentation.drawsLevel(b.level)) {
@@ -4741,7 +4772,7 @@ export class VillageScene extends Phaser.Scene {
         b.kind === 'wizardtower' ||
         b.kind === 'airsweeper' ||
         b.kind === 'mortar' ||
-        (b.kind === 'cannon' && !b.npc) ||
+        usesNativeCannon(b, this.model.battle) ||
         // Late campaign families draw their own native rubble.
         this.lateCampaign.handles(b)
       )
@@ -7402,8 +7433,7 @@ export class VillageScene extends Phaser.Scene {
         source &&
         (source.kind === 'airsweeper' ||
           source.kind === 'mortar' ||
-          (source.kind === 'cannon' &&
-            !source.npc &&
+          (usesNativeCannon(source, this.model.battle) &&
             this.cannonPresentation.drawsLevel(source.level)))
       ) {
         this.ruinsDirty = true;
@@ -7682,8 +7712,7 @@ export class VillageScene extends Phaser.Scene {
     ) {
       const cannon = this.fxBuildings.get(fx.sourceId);
       if (
-        cannon?.kind === 'cannon' &&
-        !cannon.npc &&
+        cannon && usesNativeCannon(cannon, this.model.battle) &&
         this.cannonPresentation.drawsLevel(cannon.level)
       )
         return;
@@ -7999,8 +8028,7 @@ export class VillageScene extends Phaser.Scene {
         if (p.weapon === 'cannonball' && p.sourceId !== undefined) {
           const tower = buildings.get(p.sourceId);
           if (
-            tower?.kind === 'cannon' &&
-            !tower.npc &&
+            tower && usesNativeCannon(tower, b) &&
             this.cannonPresentation.drawsLevel(tower.level)
           )
             continue;

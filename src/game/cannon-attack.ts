@@ -3,6 +3,11 @@ import type { CombatProjectile } from './projectiles';
 import { cannonTrail } from './cannon-stats';
 import { distance2D } from './distance';
 
+/** The tutorial uses the level-one Cannon weapon and turret starting with version 306. */
+export function usesNativeCannon(tower: Building, battle: Battle | null) {
+  return tower.kind === 'cannon' && (!tower.npc || (tower.npc === 'tutorial-cannon' && !!battle?.nativeTutorialCannon));
+}
+
 export interface CannonTrailPoint {
   index: number;
   at: number;

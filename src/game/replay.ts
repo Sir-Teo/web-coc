@@ -69,7 +69,7 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 305;
+export const REPLAY_VERSION = 306;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
 /**
  * Version 51 runs the battle from the client's own tables: the native troop roster with its
@@ -499,6 +499,7 @@ export const compatibleReplayVersion = (version: unknown) =>
   version === 302 ||
   version === 303 ||
   version === 304 ||
+  version === 305 ||
   version === REPLAY_VERSION;
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -698,6 +699,9 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
+    ...(version >= 306 && s.catalog === 'goblin-v1' && s.buildings.some(b => b.npc === 'tutorial-cannon')
+      ? { nativeTutorialCannon: true as const }
+      : {}),
     ...(version >= 304 &&
     ((s.spells.earthquake > 0 && (s.spellLevels?.earthquake ?? 1) >= 6) ||
       s.hero?.equipment?.loadout.includes('boots') ||

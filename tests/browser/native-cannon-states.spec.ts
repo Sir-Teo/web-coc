@@ -1,51 +1,70 @@
 import { test, expect } from '@playwright/test';
 
-test('Payback uses the pinned level-one Cannon art without a normal Cannon presentation', async ({
-  page,
-}) => {
-  await page.goto('/');
+test('Payback aims at the deployed Wizard, draws the shot and leaves the tutorial rubble', async ({ page }) => {
+  await page.setViewportSize({ width: 1126, height: 520 });
+  await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     scene.paused = true;
+    model.state.army.wizard = 1;
     model.startCampaign(0);
     scene.sync();
   });
-  await page.waitForFunction(() => window.__game.scene.textures.exists('cannon-level-1'));
-  const state = await page.evaluate(async () => {
-    const { model: m, scene } = window.__game;
-    scene.drawOverlay();
-    const npc = m.battle.buildings.find((b) => b.npc === 'tutorial-cannon'),
-      sprite = scene.sprites.get(npc.id);
-    const original = new Image();
-    original.src = '/assets/buildings/cannon-native/level-1.png';
-    await original.decode();
-    const pixels = async (image: HTMLImageElement) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      return {
-        width: canvas.width,
-        height: canvas.height,
-        hash: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', rgba))).join(','),
-      };
-    };
-    return {
-      texture: sprite.texture.key,
-      source: await pixels(sprite.texture.source[0].image),
-      original: await pixels(original),
-      alpha: sprite.alpha,
-      width: sprite.displayWidth,
-      native: scene.cannonPresentation.towers.size,
-    };
+  await page.waitForFunction(() => {
+    const { model, scene } = window.__game;
+    const cannon = model.battle!.buildings.find(b => b.npc === 'tutorial-cannon')!;
+    scene.drawOverlay(0);
+    return scene.cannonPresentation.towers.has(cannon.id) && scene.textures.exists('tutorial-cannon-rubble');
   });
-  expect(state).toMatchObject({ texture: 'cannon-level-1', alpha: 1, native: 0 });
-  expect(state.source).toEqual(state.original);
-  expect(state.width).toBeCloseTo(205 * 1.2);
+  const report = await page.evaluate(() => {
+    const { model, scene } = window.__game, battle = model.battle!;
+    const cannon = battle.buildings.find(b => b.npc === 'tutorial-cannon')!;
+    const pose = () => scene.cannonPresentation.towers.get(cannon.id)?.objects
+      .find(o => o.visible && o.alpha > 0)?.getData('nativeCannon');
+    const idle = pose();
+    model.activeTroop = 'wizard';
+    if (!model.deploy(24.5, 28.05)) throw new Error('Wizard deployment failed');
+    model.step(0.05);
+    scene.sync();
+    scene.drawOverlay(0);
+    const shot = scene.cannonPresentation.projectiles.get(cannon.id + ':1');
+    const aimed = pose(), projectile = shot?.objects.find(o => o.visible)?.getData('nativeCannonProjectile');
+    while (cannon.hp > 0 && battle.elapsed < 20) model.step(0.05);
+    scene.sync();
+    scene.drawOverlay(0);
+    const rubble = scene.sprites.get(cannon.id)!;
+    return { idle, aimed, projectile, bodyLeft: scene.cannonPresentation.towers.has(cannon.id),
+      rubble: { texture: rubble.texture.key, frame: rubble.frame.name, visible: rubble.visible, alpha: rubble.alpha } };
+  });
+  expect(report.idle.turret).toBe(150);
+  expect(report.aimed.turret).toBe(95);
+  expect(report.projectile).toMatchObject({ level: 1, export: 'basic_turret_ammo' });
+  expect(report.bodyLeft).toBe(false);
+  expect(report.rubble).toEqual({ texture: 'tutorial-cannon-rubble', frame: 1, visible: true, alpha: 1 });
+});
+
+test('Payback keeps the matched idle pose while the Cannon mesh is unavailable', async ({ page }) => {
+  const pages = /\/assets\/native-pages\/[^/]+\/graph-\d+\.(?:png|webp)$/;
+  await page.route(pages, route => route.abort());
+  await page.goto('/?lazyart');
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(() => {
+    window.__game.model.startCampaign(0);
+    window.__game.scene.sync();
+  });
+  const shown = () => page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const id = model.battle!.buildings.find(b => b.npc === 'tutorial-cannon')!.id;
+    const im = scene.sprites.get(id)!;
+    return { texture: im.texture.key, alpha: im.alpha, mesh: scene.cannonPresentation.towers.has(id) };
+  });
+  await expect.poll(shown).toEqual({ texture: 'tutorial-cannon-idle', alpha: 1, mesh: false });
+  await page.unroute(pages);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(shown, { timeout: 30000 })
+    .toEqual({ texture: 'tutorial-cannon-idle', alpha: 0, mesh: true });
 });
 
 test('every original Cannon level retains its bounds, preview, scaffolds and rubble in the live scene', async ({

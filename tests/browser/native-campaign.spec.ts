@@ -74,7 +74,7 @@ for (const viewport of [
     await page.waitForFunction(() => {
       const { model, scene } = window.__game;
       const cannon = model.battle?.buildings.find((b) => b.npc === 'tutorial-cannon');
-      return cannon && scene.sprites.get(cannon.id)?.texture.key === 'cannon-level-1';
+      return cannon && scene.sprites.get(cannon.id)?.texture.key === 'tutorial-cannon-idle';
     });
     const native = await page.evaluate(() => {
       const { model: m, scene } = window.__game;
@@ -92,7 +92,7 @@ for (const viewport of [
       ['tutorial-cannon', 23, 24, 250],
     ]);
     expect(native.scenery).toBe(14);
-    expect(native.textures).toEqual(['goblin-townhall-native', 'cannon-level-1']);
+    expect(native.textures).toEqual(['goblin-townhall-native', 'tutorial-cannon-idle']);
     await page.screenshot({
       animations: 'disabled',
       path: `output/playtest/native-payback-${viewport.width}-${browserName}.png`,

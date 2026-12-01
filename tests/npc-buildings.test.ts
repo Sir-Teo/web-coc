@@ -99,6 +99,34 @@ describe('native Goblin building identities', () => {
     expect(m.state).toEqual(home);
   });
 
+  for (const version of [305, 306]) {
+    it(`rebuilds the Tutorial Cannon's version-${version} flight when rewound`, () => {
+      const m = new GameModel();
+      m.startCampaign(0);
+      expect(m.deploy(24.5, 28.05)).toBe(true);
+      for (let i = 0; i < 20; i++) m.step(0.05);
+      m.finishBattle();
+      const recording = structuredClone(m.state.raidLog![0].replay!);
+      recording.version = version;
+      const playback = new GameModel();
+      expect(playback.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(recording))))).toBe(true);
+      function seek(at: number) {
+        playback.seekReplay(at);
+        while (playback.replay!.seeking) playback.step(0.05);
+        return playback.battle!;
+      }
+      const battle = seek(0.10);
+      const cannon = battle.buildings.find(b => b.npc === 'tutorial-cannon')!;
+      const projectile = battle.projectiles!.find(p => p.sourceId === cannon.id)!;
+      expect(projectile.variant).toBe(version === 306 ? 1 : undefined);
+      expect(!!battle.cannons?.[cannon.id]).toBe(version === 306);
+      expect(projectile.damage).toBe(1.6);
+      const inFlight = structuredClone(battle);
+      seek(0.70);
+      expect(seek(0.10)).toEqual(inFlight);
+    });
+  }
+
   it('rejects NPCs in home villages and practice, and mismatched or unknown identities', () => {
     const m = new GameModel();
     m.state.buildings[0].npc = 'goblin-townhall';

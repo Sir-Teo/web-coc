@@ -27,7 +27,7 @@ function arena(level = 1) {
   return { m, b, cannon, u };
 }
 
-it('preserves the distinct tutorial Cannon projectile and leaves it outside normal Cannon history', () => {
+it('retains the historical tutorial projectile when the battle predates native tutorial fire', () => {
   const { m, b, u } = arena();
   const npc = makeNpcBuilding(9000, 'tutorial-cannon', 10, 10);
   b.buildings[0] = npc;

@@ -7,8 +7,8 @@ import numpy as np
 from PIL import Image, ImageChops
 
 from native_art.bundle import ROOT, source
-from native_art.scene_graph import capture_graph, crop_textures
-from native_art.sc6 import require
+from native_art.scene_graph import capture_graph, crop_textures, graph_draws
+from native_art.sc6 import decode_sctx, rasterize, require
 from native_art.source_csv import decoded_rows, records
 from native_art.ui_artwork import Artwork
 
@@ -81,10 +81,40 @@ def main():
     image('guide', next(iter(atlas.values())))
     runtime['textures']['0']['path'] = 'assets/payback/guide.webp'
     record('public/assets/payback/tap-guide.json', runtime)
+    npc = records(decoded_rows(source('logic/buildings.csv', pins)))['Tutorial Cannon'][0]
+    buildings = Artwork(npc['SWF'], pins).scene
+    art_fit = json.loads((ROOT / 'reference/hud/payback-frame.json').read_text())['tutorialCannonArt']
+    body = capture_graph(buildings, {k: buildings.exports[k] for k in (npc['ExportNameBase'], npc['ExportName'])})
+    controls = {'gearup': False, 'turret': art_fit['idleTurretFrame']}
+    pose = [draw for node in body['exports'].values() for draw in graph_draws(body, node, 0, controls)]
+    require(all(blend == 0 for *_, blend in pose), 'Unsupported tutorial Cannon blend')
+    textures = {t: np.asarray(decode_sctx(source(f'sc/buildings_{t}.sctx', pins)), dtype=float) / 255
+                for t in {draw[0] for draw in pose}}
+    bounds = [-101, -25, 104, 148]  # Same two-times source canvas as the regular Cannon portrait.
+    image('cannon-idle', rasterize([(t, v, np.diag([2, 2, 1]) @ m, c) for t, v, m, c, _ in pose],
+                                   textures, [b * 2 for b in bounds]))
+    damaged = buildings.exports[npc['ExportNameDamaged']]
+    frames = buildings.clip(damaged)['frames']
+    draws = [list(buildings.draw_list(damaged, i)) for i in range(len(frames))]
+    vertices = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for frame in draws for _, v, m, _ in frame])
+    low, high = np.floor(vertices.min(0)).astype(int), np.ceil(vertices.max(0)).astype(int)
+    bounds = [*map(int, low), *map(int, high)]
+    scale = 2
+    width, height = map(int, (high - low) * scale)
+    sheet = Image.new('RGBA', (width * len(frames), height))
+    textures = {t: np.asarray(decode_sctx(source(f'sc/buildings_{t}.sctx', pins)), dtype=float) / 255
+                for t in {t for frame in draws for t, _, _, _ in frame}}
+    for i, frame in enumerate(draws):
+        transformed = [(t, v, np.diag([scale, scale, 1]) @ m, c) for t, v, m, c in frame]
+        sheet.paste(rasterize(transformed, textures, [b * scale for b in bounds]), (i * width, 0))
+    image('cannon-rubble', sheet)
+    cannon = {k: npc[k] for k in ('Name', 'ExportName', 'AnimateTurret', 'ExportNameBase', 'Projectile',
+                                   'AttackEffect', 'HitEffect', 'DestroyEffect', 'ExportNameDamaged')}
+    cannon['rubble'] = dict(frames=len(frames), bounds=bounds, scale=scale)
     english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     record('reference/hud/payback.json', dict(scenery=row['Name'], foreground=row['Foreground'],
            crop=crop, sourceTile=[56, 42], hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
-           damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30))
+           damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30, cannon=cannon))
 
 
 if __name__ == '__main__':

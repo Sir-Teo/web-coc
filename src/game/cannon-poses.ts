@@ -1,6 +1,6 @@
 import raw from '../../reference/cannon/runtime.json' with { type: 'json' };
 import { nativeScenePoses, type NativeMeshGraph, type NativeMatrix } from './native-mesh';
-import { CANNON_ART } from './cannon-art';
+import { CANNON_ART, TUTORIAL_CANNON_ART } from './cannon-art';
 import { CANNON, CANNON_BUILDING, cannonStats, cannonProjectileRow } from './cannon-stats';
 import type { Battle, Building } from './model';
 import type { CannonShot, CannonTrailPoint } from './cannon-attack';
@@ -48,14 +48,15 @@ export function cannonPose(
   const facing = target ?? (shot ? { x: shot.aimX, y: shot.aimY } : undefined);
   return {
     state,
-    turret: facing ? cannonFacing(facing.x - tower.x - 1.5, facing.y - tower.y - 1.5) : 0,
+    turret: facing ? cannonFacing(facing.x - tower.x - 1.5, facing.y - tower.y - 1.5)
+      : tower.npc === 'tutorial-cannon' ? TUTORIAL_CANNON_ART.idleTurret : 0,
     time: reduced ? 0 : Math.max(0, elapsed),
   };
 }
-export function cannonPoses(level: number, pose: CannonPose) {
+export function cannonPoses(level: number, pose: CannonPose, tutorial = false) {
   const row = cannonStats(level);
   if (!row) throw Error(`Unsupported native Cannon level: ${level}`);
-  const { scale: s, anchorX: x, anchorY: y } = CANNON_ART;
+  const { scale: s, anchorX: x, anchorY: y } = tutorial ? TUTORIAL_CANNON_ART : CANNON_ART;
   const root: NativeMatrix = [s, 0, -x * s, 0, s, -y * s];
   const sample = (name: string) =>
     nativeScenePoses(CANNON_GRAPH, name, pose.time, { turret: pose.turret, gearup: false }, root);
@@ -111,8 +112,8 @@ function sourceBound(id: number): Bounds | undefined {
   return result;
 }
 const bounds = new Map<string, Bounds>();
-export function cannonBounds(level: number, state: CannonVisualState = 'setup'): Bounds {
-  const key = `${level}:${state}`;
+export function cannonBounds(level: number, state: CannonVisualState = 'setup', tutorial = false): Bounds {
+  const key = `${level}:${state}:${tutorial}`;
   if (bounds.has(key)) return bounds.get(key)!;
   const row = cannonStats(level);
   if (!row) throw Error(`Unsupported native Cannon level: ${level}`);
@@ -123,12 +124,13 @@ export function cannonBounds(level: number, state: CannonVisualState = 'setup'):
         ? [row.base, CANNON_BUILDING.ExportNameConstruction]
         : [row.base, row.body, ...(state === 'upgrading' ? [row.scaffold] : [])];
   const boxes = names.map((n) => sourceBound(CANNON_GRAPH.exports[n])!).filter(Boolean),
-    s = CANNON_ART.scale;
+    art = tutorial ? TUTORIAL_CANNON_ART : CANNON_ART,
+    s = art.scale;
   const result: Bounds = [
-    (Math.min(...boxes.map((b) => b[0])) - CANNON_ART.anchorX) * s,
-    (Math.min(...boxes.map((b) => b[1])) - CANNON_ART.anchorY) * s,
-    (Math.max(...boxes.map((b) => b[2])) - CANNON_ART.anchorX) * s,
-    (Math.max(...boxes.map((b) => b[3])) - CANNON_ART.anchorY) * s,
+    (Math.min(...boxes.map((b) => b[0])) - art.anchorX) * s,
+    (Math.min(...boxes.map((b) => b[1])) - art.anchorY) * s,
+    (Math.max(...boxes.map((b) => b[2])) - art.anchorX) * s,
+    (Math.max(...boxes.map((b) => b[3])) - art.anchorY) * s,
   ];
   bounds.set(key, result);
   return result;

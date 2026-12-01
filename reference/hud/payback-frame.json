@@ -37,5 +37,10 @@
       788.5,
       281
     ]
+  },
+  "tutorialCannonArt": {
+    "idleTurretFrame": 150,
+    "anchorY": 64,
+    "comparison": "Masked grayscale template matching of all 36 distinct basic_turret_lvl1 directions against the published 1126 × 520 frame. The strongest match is the band beginning at frame 150, at 0.80–0.82 screen pixels per source unit. The field scale gives 0.812. At that scale the source art registers about 13 screen pixels below the earlier anchor at y = 80."
   }
 }

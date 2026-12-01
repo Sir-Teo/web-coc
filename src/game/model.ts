@@ -152,7 +152,7 @@ import {
 } from './late-campaign';
 import { validInfernoMode, type InfernoMode } from './inferno-weapon';
 import { stepInfernos, type InfernoBattleState } from './inferno-battle';
-import { recordCannonShot, recordCannonDestroyed, type CannonAttackState } from './cannon-attack';
+import { usesNativeCannon, recordCannonShot, recordCannonDestroyed, type CannonAttackState } from './cannon-attack';
 import {
   launchMortarShell,
   stepMortarShells,
@@ -1436,6 +1436,8 @@ export interface Battle {
   mortars?: Record<number, MortarAttackState>;
   /** Versions 34–35 retain fixed-deadline normal Cannon shots at the previous speed. */
   legacyCannonFlight?: true;
+  /** Version 306 follows the original Tutorial Cannon projectile and effects. */
+  nativeTutorialCannon?: true;
   cannons?: Record<number, CannonAttackState>;
   /** Version 41+ tower arrows travel at source speed while tracking the original target. */
   nativeArcherTowers?: true;
@@ -8210,7 +8212,7 @@ export class GameModel {
                     : tower.kind === 'wizardtower'
                       ? 'arcane'
                       : 'cannonball',
-            ...(tower.kind === 'cannon' && !tower.npc && !b.legacyCannonFlight
+            ...(usesNativeCannon(tower, b) && !b.legacyCannonFlight
               ? { variant: tower.level }
               : {}),
             ...(tower.kind === 'archertower' && b.nativeArcherTowers
@@ -8227,7 +8229,7 @@ export class GameModel {
         );
         if (tower.kind === 'archertower' && b.nativeArcherTowers)
           recordArcherTowerShot(b, tower, projectile);
-        if (tower.kind === 'cannon' && !tower.npc) recordCannonShot(b, tower, projectile);
+        if (usesNativeCannon(tower, b)) recordCannonShot(b, tower, projectile);
         if (tower.kind === 'bombtower') recordBombTowerShot(b, tower, projectile);
         if (tower.kind === 'wizardtower') recordWizardTowerShot(b, tower, projectile);
       }
@@ -8489,7 +8491,7 @@ export class GameModel {
       if (this.battle && b.kind === 'wizardtower') recordWizardTowerDestroyed(this.battle, b, at);
       if (this.battle && b.kind === 'airsweeper') recordSweeperDestroyed(this.battle, b, at);
       if (this.battle && b.kind === 'mortar') recordMortarDestroyed(this.battle, b, at);
-      if (this.battle && b.kind === 'cannon' && !b.npc) recordCannonDestroyed(this.battle, b, at);
+      if (this.battle && usesNativeCannon(b, this.battle)) recordCannonDestroyed(this.battle, b, at);
       if (this.battle && b.kind === 'bombtower') {
         recordBombTowerDestroyed(this.battle, b, at);
         primeDeathBomb(
@@ -8509,7 +8511,7 @@ export class GameModel {
         ...(b.kind === 'darkstorage' && !b.npc ? { sourceId: b.id } : {}),
         ...(b.kind === 'bombtower' ? { sourceId: b.id, weapon: 'towerbomb' as const } : {}),
         ...(b.kind === 'wizardtower' ? { sourceId: b.id, weapon: 'arcane' as const } : {}),
-        ...(['airsweeper', 'mortar'].includes(b.kind) || (b.kind === 'cannon' && !b.npc)
+        ...(['airsweeper', 'mortar'].includes(b.kind) || usesNativeCannon(b, this.battle)
           ? { sourceId: b.id }
           : {}),
         x: b.x + BUILDINGS[b.kind].size / 2,

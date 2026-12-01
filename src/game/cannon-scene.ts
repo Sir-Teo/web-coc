@@ -9,6 +9,7 @@ import { guardRender } from './render-guard';
 import { NativeLevelPages } from './native-level-pages';
 import { CANNON_ART_LEVELS, cannonAsset, cannonTexture } from './cannon-art';
 import { CANNON_GRAPH, cannonPose, cannonPoses, cannonProjectilePose } from './cannon-poses';
+import { usesNativeCannon } from './cannon-attack';
 import { cannonStats } from './cannon-stats';
 import {
   CANNON_SOUNDS,
@@ -160,10 +161,11 @@ export class CannonPresentation {
     const camera = this.scene.cameras.main;
     const zoom = quantizedDensity(Math.max(1, camera.zoomX, camera.zoomY));
     for (const tower of buildings) {
-      if (tower.kind !== 'cannon' || tower.npc) continue;
+      if (!usesNativeCannon(tower, battle)) continue;
       const p = iso(tower.x + 1.5, tower.y + 1.5);
       wanted.add(tower.id);
-      if (art && this.drawsLevel(tower.level)) {
+      // The NPC has a separate rock-and-wood rubble sprite in the village scene.
+      if (art && (!tower.npc || tower.hp > 0) && this.drawsLevel(tower.level)) {
         drawn.add(tower.id);
         const pose = cannonPose(tower, battle, elapsed, reduced);
         let view = this.towers.get(tower.id);
@@ -172,7 +174,7 @@ export class CannonPresentation {
         if (this.signatures.get(tower.id) !== signature) {
           const poses = guardRender(
             `cannon level ${tower.level}`,
-            () => cannonPoses(tower.level, pose),
+            () => cannonPoses(tower.level, pose, !!tower.npc),
             [],
           );
           view.render(poses, p.x, p.y, p.y + (pose.state === 'ruin' ? -2 : 0));
