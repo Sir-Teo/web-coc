@@ -128,6 +128,7 @@ import { SPELL_SOURCE } from './spell-progression';
 import { garrisonStats, isGarrisonKind } from './garrison-kinds';
 import { nativeMeshTexture, nativeScenePoses, type NativeMeshGraph } from './native-mesh';
 import { NativeSceneView } from './native-scene-view';
+import { PaybackTorches } from './payback-torches';
 import paybackArt from '../../reference/hud/payback.json';
 import { characterBarHeight } from './character-poses';
 import {
@@ -892,6 +893,7 @@ export class VillageScene extends Phaser.Scene {
   private villageArcherTowers!: VillageArcherTowers;
   /** Per-level fallback sprites fetched on first use (see deferredTexture). */
   private deferredArt!: LazyTextures;
+  private paybackTorches!: PaybackTorches;
   /** Kinds whose base sprite the boot left for first use: the village owns none of them. */
   private deferredBases = new Set<string>();
   private heroNativePresentation!: HeroNativePresentation;
@@ -1249,6 +1251,7 @@ export class VillageScene extends Phaser.Scene {
     this.castlePresentation = new CastlePresentation(this);
     this.infernoPresentation = new InfernoPresentation(this, this.audio);
     this.deferredArt = new LazyTextures(this);
+    this.paybackTorches = new PaybackTorches(this, this.deferredArt);
     this.archerTowerProjectiles = new ArcherTowerProjectiles(this, this.deferredArt);
     this.archerTowerProjectiles.prefetch();
     this.villageArcherTowers = new VillageArcherTowers(this, this.audio);
@@ -1369,6 +1372,7 @@ export class VillageScene extends Phaser.Scene {
       this.xbowPresentation.destroy();
       this.darkStoragePresentation.destroy();
       this.goblinBuildingPresentation.destroy();
+      this.paybackTorches.clear();
       this.teslaPresentation.destroy();
       this.lateCampaign.destroy();
       this.bombTowerPresentation.destroy();
@@ -3885,6 +3889,7 @@ export class VillageScene extends Phaser.Scene {
       this.villageArcherTowers.clear();
       this.archerTowerProjectiles.clear();
       this.cannonPresentation.clear();
+      this.paybackTorches.clear();
       this.effectTimeline.clear();
       this.resourceFlights.clear();
       const keepCamera = !!this.model.replay && this.renderedReplay === this.model.replay;
@@ -3922,6 +3927,8 @@ export class VillageScene extends Phaser.Scene {
           .setAlpha(!this.model.openingPayback && NATIVE_SCENERY[o.data].faded ? 0.5 : 1)
           .setVisible(false);
         this.campaignScenery.push(im);
+        if (this.model.paybackField && o.data === paybackArt.torch.data)
+          this.paybackTorches.add(im, art.size, this.renderClock);
       }
       this.showScenery();
       this.boundary.signature = -1;
@@ -5328,6 +5335,7 @@ export class VillageScene extends Phaser.Scene {
     if (unchanged) this.renderSanta(this.lastCues);
     else this.drawWorld();
     this.drawPaybackGuide();
+    this.paybackTorches.render(this.renderClock, this.model.replay ? battle?.elapsed : undefined, this.model.reducedMotion);
     const troopArt = this.troopNativePresentation.artRevision;
     if (!unchanged || !live || this.interpolation.moved || this.troopArtSeen !== troopArt) {
       this.troopArtSeen = troopArt;

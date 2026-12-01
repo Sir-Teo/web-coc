@@ -59,6 +59,10 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
     [box.x, box.y, box.width, box.height].forEach((n, i) =>
       expect(Math.abs(n - target[i])).toBeLessThanOrEqual(4));
   }
+  const torchFrame = () => page.evaluate(() => window.__game.scene.paybackTorches.frame);
+  await expect.poll(torchFrame).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__game.scene.paybackTorches.actors.map(
+    (torch: { portrait: { visible: boolean } }) => torch.portrait.visible))).toEqual([false, false]);
   const guideFrame = () => page.evaluate(() => window.__game.scene.paybackGuideFrame);
   await expect.poll(guideFrame).toBeGreaterThan(0);
   const firstFrame = await guideFrame();
@@ -66,6 +70,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   // The static accessibility pose shows the three examples and the hand at the third tap.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(guideFrame).toBe(50);
+  await expect.poll(torchFrame).toBe(0);
   await page.screenshot({ path: 'output/playtest/payback-deployment-start.png' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.touchscreen.tap(metrics.cannon[0], metrics.cannon[1]);
@@ -76,6 +81,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await expect(card.locator('.troop-count')).toHaveText('x2');
   await expect(hud.getByRole('status')).toHaveCount(0);
   await expect.poll(guideFrame).toBe(-1);
+  await expect.poll(torchFrame).toBeGreaterThan(0);
   await page.touchscreen.tap(spot.x, spot.y);
   await expect(card.locator('.troop-count')).toHaveText('x1');
   await page.touchscreen.tap(spot.x, spot.y);

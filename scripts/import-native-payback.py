@@ -123,6 +123,20 @@ def main():
         shadows.paste(rasterize(draws, textures, box), (cell_w * frame, 0))
         shadow_frames[data] = frame
     image('scenery-shadows', shadows)
+    torch_row = sources['Torch'][0]
+    torch_name = torch_row['ExportName']
+    torch = capture_graph(buildings, {torch_name: buildings.exports[torch_name]})
+    pages = {t for commands in torch['shapes'].values() for t, _ in commands}
+    decoded = {t: decode_sctx(source(f'sc/buildings_{t}.sctx', pins)) for t in pages}
+    atlases, _, torch_graph = crop_textures(torch, decoded, 'assets/payback/torch')
+    for path, atlas in atlases.items():
+        image(path.removeprefix('assets/payback/').removesuffix('.png'), atlas)
+    for page in torch_graph['textures'].values():
+        page['path'] = page['path'].removesuffix('.png') + '.webp'
+    torch_fps = torch_graph['clips'][str(torch_graph['exports'][torch_name])]['fps']
+    require(sorted(len(c['timeline']) for c in torch_graph['clips'].values()) == [1, 37, 100]
+            and torch_fps == 24, 'Payback torch timelines changed')
+    record('reference/hud/payback-torch.json', torch_graph)
     body = capture_graph(buildings, {k: buildings.exports[k] for k in (npc['ExportNameBase'], npc['ExportName'])})
     controls = {'gearup': False, 'turret': art_fit['idleTurretFrame']}
     pose = [draw for node in body['exports'].values() for draw in graph_draws(body, node, 0, controls)]
@@ -153,7 +167,8 @@ def main():
     english = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     record('reference/hud/payback.json', dict(scenery=row['Name'], foreground=row['Foreground'],
            crop=crop, sourceTile=source_tile, fieldCenter=frame_reference['terrain']['fieldCenter'],
-           shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames), hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
+           shadows=dict(width=cell_w, height=cell_h, frames=shadow_frames),
+           torch=dict(data=int(torch_row['GlobalID']), export=torch_name, fps=torch_fps), hint=english['TID_PLACEMENT_HINT_TUTORIAL1'],
            damageLabel=english['TID_OVERALL_DAMAGE'], guide='tap_guide', frames=111, fps=30, cannon=cannon))
 
 

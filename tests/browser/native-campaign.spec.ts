@@ -155,6 +155,11 @@ for (const viewport of [
     await slider.focus();
     await slider.press('End');
     await expect(page.locator('.replay-status')).toContainText('Replay complete');
+    await page.waitForFunction(() => {
+      const { model, scene } = window.__game;
+      const frame = model.reducedMotion ? 0 : Math.floor(model.battle.elapsed * 24 + 1e-9);
+      return scene.paybackTorches.ready && scene.paybackTorches.frame === frame;
+    });
     expect(await page.evaluate(() => window.__game.model.battle.result)).toEqual(result.result);
     expect(await page.evaluate(() => window.__game.model.state.nativeCampaign)).toEqual(
       result.native,

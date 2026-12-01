@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import torch from '../reference/hud/payback-torch.json' with { type: 'json' };
 import witness from './fixtures/native-goblin-mesh/manifest.json';
 import {
   GOBLIN_BUILDING_GRAPH,
@@ -6,9 +7,17 @@ import {
   goblinBasePoses,
 } from '../src/game/goblin-building-poses';
 import { GOBLIN_BUILDING_ART } from '../src/game/goblin-building-art';
-import { nativeMeshPoses, nativeVertices, type NativeMatrix } from '../src/game/native-mesh';
+import { nativeMeshPoses, nativeScenePoses, nativeVertices, type NativeMatrix, type NativeMeshGraph } from '../src/game/native-mesh';
 import { NATIVE_CAMPAIGN, goblinMap } from '../src/game/native-campaign';
 import { makeNpcBuilding } from '../src/game/model';
+
+it('plays the 37-frame Payback flame and 100-frame glow on their independent source clocks', () => {
+  const graph = torch as unknown as NativeMeshGraph;
+  const pose = (frame: number) => nativeScenePoses(graph, 'deco_torch1', frame / 24);
+  const start = pose(0);
+  for (const frame of [12, 37, 100]) expect(pose(frame)).not.toEqual(start);
+  expect(pose(3700)).toEqual(start);
+});
 
 it.each(witness.cases)('matches independent Python source poses for $export at $time', (c) => {
   const poses = nativeMeshPoses(
