@@ -74,6 +74,8 @@ The returning player’s troop, spell and siege rosters now open an anchored two
 
 **Hero recipes now reach the battlefield with their selected loadouts.** The saved-recipe editor uses the original three- and four-slot hero selectors. At 903 × 498 the popup measures 263.1 × 175.3 CSS pixels. Save writes to the chosen recipe slot. Cancel discards the draft. Use equips the specified heroes, pets and equipment. A recorded run takes the Queen and King to Payback, deploys the Queen with L.A.S.S.I and activates her ability. [Selector measurements, reference and gameplay recording](CORE-SCREEN-CHECKLIST.md#editing-recipe-heroes-pets-and-equipment)
 
+**Army choice Info now opens from the card itself.** The hero preview uses each Classic skin’s Info camera, the pet preview uses its large client illustration, and equipment shows its rarity and level-specific effects. Close restores the same card and draft. The locked Phoenix, the Queen and the Invisibility Vial provide three repeatable comparisons for the original phone. [Captures, source geometry and outstanding comparisons](CORE-SCREEN-CHECKLIST.md#inspecting-a-hero-pet-or-equipment-choice)
+
 The next matched run starts with this same Queen, pet, equipment order and Payback deployment tile on both builds. Compare the first touch accepted, spawn and pet positions, ability activation, retargeting, first impact and return to Home. On the way into battle, capture the selector opening, swiping, item information and dismissal. Record an unavailable loadout separately to establish the original substitution order and warning.
 
 ## How to verify a match
