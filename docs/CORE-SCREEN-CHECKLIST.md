@@ -225,11 +225,34 @@ At 903 × 498 the packaged landscape window measures 729.5 × 469.0 CSS pixels. 
 
 | What appears on screen | Evidence used in this build | Still to compare on an original phone |
 | --- | --- | --- |
-| Hero | The 955 × 614 Info scene defines the landscape portrait stage, model bounds and information pane. Each of the six Classic skins supplies its own Info field of view and camera altitude. The web renders the selected pose against the client’s painted Hero Hall and shows stats with the draft’s equipment applied. | Check the idle animation, lighting, backdrop behind the dialog and first displayed stats for the same hero, level and equipment. The current portraits hold one frame. |
+| Hero | The 955 × 614 Info scene defines the landscape portrait stage, model bounds and information pane. Each of the six Classic skins supplies its own Info field of view and camera altitude. The web plays the skin’s idle or menu animation in the client’s painted Hero Hall and shows stats with the draft’s equipment applied. | Compare the first visible pose, lighting, backdrop behind the dialog and first displayed stats for the same hero, level and equipment. |
 | Pet | All 12 companions use the large illustration named by their own `pets.csv` row. The sword tab shows that pet’s hitpoints, attack or healing rate, attack range and movement speed. A locked pet shows its Pet House requirement and level-one preview. | Check the original locked page, stat order, illustration alignment and any action available there. |
 | Equipment | All 42 playable items have the English description linked by `character_items.csv`. The web resolves level-dependent numbers in the Electro Fangs and Monolith Arrow descriptions. The Common and Epic badges use their respective `gear_rarity` frames. | Capture the original equipment preview, including any demonstration animation, the first page and the available actions for an owned and an unowned item. |
 
 Use the sword and text buttons or swipe the information pane. On a keyboard the arrow keys change pages when those buttons have focus. Close or Escape returns to the Info button at the previous scroll offset. Browser tests exercise all three kinds of choice in a modified draft, then cancel and compare the saved army with its original state. The authored dimensions and artwork are reproducible from 18.400.21. The selection of the detail template and the exact navigation, animation and audio still need a same-state device recording. [English descriptions](../reference/hud/army-choice-descriptions.json) · [Camera renderer](../scripts/native3d/bake_army_portraits.py) · [Browser input tests](../tests/browser/recipe-heroes.spec.ts)
+
+#### Hero motion on My Army, in a recipe draft and in Info
+
+The six Classic skins use two cameras and six animation clips. The Army card and its draft editor use the Army camera. Opening a hero’s Info view uses that skin’s Info camera. Both views sample every source pose in the repeating range at 30 frames per second. The start and end times below use the client clip, with duplicate terminal poses removed where the file closes on the starting pose. The browser assets use whole milliseconds, distributed across frames to preserve the total duration. [Skin, clip and timing records](../reference/hud/hero-portrait-motion.json) · [Renderer and verification](../scripts/native3d/bake_army_portraits.py)
+
+| Classic hero | Source pose | Repeating frames | Duration |
+| --- | --- | ---: | ---: |
+| Barbarian King | Idle | 48 | 1.600 s |
+| Archer Queen | Idle | 58 | 1.933 s |
+| Grand Warden | Idle | 38 | 1.267 s |
+| Royal Champion | Idle | 38 | 1.267 s |
+| Minion Prince | Menu | 28 | 0.933 s |
+| Dragon Duke | Menu | 50 | 1.667 s |
+
+The Duke’s source file begins with a 149-frame entrance. The Army card starts in the repeating pose so the player can identify him immediately. Info plays the 4.967-second entrance once, then repeats the remaining 50 frames. Changing between Stats and Details keeps the running portrait. Closing Info removes its pending transition. The Army-versus-Info entrance policy is a web presentation choice to compare against the pinned device.
+
+![Archer Queen and Dragon Duke at four points in the Info animation](screenshots/hero-portrait-motion.webp)
+
+The filmstrip samples the shipped images. The recording follows the actual My Army → Saved Recipes → hero Info path. Reduced motion keeps the original still, including when the device preference changes with the screen open. A failed animated image falls back to the still, so the portrait remains usable for selection. The export checks every frame against the renderer’s pixel tolerance and preserves the alpha mask during encoding. [Production recording](screenshots/hero-portrait-motion.mp4) · [Browser regression tests](../tests/browser/recipe-heroes.spec.ts)
+
+For an original-phone comparison, record the Queen and Duke at the same village state. Align the first visible frame, the end of the Duke’s entrance and two complete cycles. Compare the skin lighting, any particles, whether changing pages restarts the pose and how a cold load affects the first accepted tap. The clip timing is verified from source. Equivalence of the final composited frames and frame delivery on a phone remains open.
+
+Supercell’s February 2026 release notes identify three more screens changed for the sixth hero. With a Town Hall 15 or higher village, open the Hero Hall and select the Duke, find his equipment in the Blacksmith, then inspect his entry on the player Profile. Capture the initial scroll position, the gesture that reveals him and where Back returns on each screen. These checks use the same six-hero roster as My Army. [February update notes](https://supercell.com/en/games/clashofclans/blog/release-notes/the-february-update-has-escaped/)
 
 #### Returning player’s My Army at 903 × 498
 

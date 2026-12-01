@@ -76,6 +76,8 @@ The returning player’s troop, spell and siege rosters now open an anchored two
 
 **Army choice Info now opens from the card itself.** The hero preview uses each Classic skin’s Info camera, the pet preview uses its large client illustration, and equipment shows its rarity and level-specific effects. Close restores the same card and draft. The locked Phoenix, the Queen and the Invisibility Vial provide three repeatable comparisons for the original phone. [Captures, source geometry and outstanding comparisons](CORE-SCREEN-CHECKLIST.md#inspecting-a-hero-pet-or-equipment-choice)
 
+**My Army and Info now play the six Classic hero animations.** The Army and recipe cards use the source Army camera. Info uses the separate Info camera, including the Duke’s entrance into the Hero Hall. The Queen’s 58-frame idle lasts 1.933 seconds. The reduced-motion path keeps a still portrait. [Frame samples, source timing and production recording](CORE-SCREEN-CHECKLIST.md#hero-motion-on-my-army-in-a-recipe-draft-and-in-info)
+
 The next matched run starts with this same Queen, pet, equipment order and Payback deployment tile on both builds. Compare the first touch accepted, spawn and pet positions, ability activation, retargeting, first impact and return to Home. On the way into battle, capture the selector opening, swiping, item information and dismissal. Record an unavailable loadout separately to establish the original substitution order and warning.
 
 ## How to verify a match
