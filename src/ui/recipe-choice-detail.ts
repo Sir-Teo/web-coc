@@ -1,3 +1,4 @@
+import { heroPortraitMarkup } from './hero-portrait-motion';
 import descriptions from '../../reference/hud/army-choice-descriptions.json';
 import type { ArmyPreset } from '../game/army';
 import type { GameModel } from '../game/model';
@@ -73,15 +74,15 @@ export function recipeChoiceDetail(m: GameModel, draft: ArmyPreset, field: HeroF
     if (num(ability, 'DeactivateAfterTime')) stats.push(['Ability duration', number.format(num(ability, 'DeactivateAfterTime') / 1000) + 's']);
   } else return '';
   const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const portrait = field === 'hero' ? `/assets/hud-native/info-hero-${value}.webp` : field === 'pet'
-    ? `/assets/hud-native/army-info-pet-${value}.webp` : recipeChoicePortrait(value, field);
+  const portrait = field === 'hero' && validHero(value) ? heroPortraitMarkup('info', value, m.reducedMotion)
+    : `<img src="${field === 'pet' ? '/assets/hud-native/army-info-pet-' + value + '.webp' : recipeChoicePortrait(value, field)}" alt="" draggable="false">`;
   const tiles = stats.map(([label, val, meter]) =>
     `<div class="ci-tile${meter ? ' ci-meter-tile' : ''}">${meter ? `<img src="/assets/hud-native/info-${meter.icon}.webp" alt="">` : ''}
       <dt>${escape(label)}</dt><dd>${escape(val)}</dd>${meter ? `<i class="ci-meter" aria-hidden="true"><i style="width:${Math.min(100, meter.fraction * 100)}%"></i></i>` : ''}</div>`).join('');
   return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window recipe-choice-detail" data-choice-kind="${field}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <header class="ci-head"><h2 id="modal-title">${escape(name)} <span>Level ${level ?? 1}</span></h2>
     <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>
-    <div class="ci-preview"><span class="choice-art"><img src="${portrait}" alt="" draggable="false"></span>${rarity ? `<b class="choice-rarity ${rarity.toLowerCase()}">${rarity}</b>` : ''}</div>
+    <div class="ci-preview"><span class="choice-art">${portrait}</span>${rarity ? `<b class="choice-rarity ${rarity.toLowerCase()}">${rarity}</b>` : ''}</div>
     <div class="ci-well"><div class="ci-content">${level ? '' : `<p class="choice-locked">${escape(unavailable)}</p>`}
     ${page === 'stats' ? `<dl class="ci-tiles">${tiles}</dl>` : `<p class="choice-description">${escape(description)}</p>`}</div>
     <div class="ci-pages" role="group" aria-label="Information pages">${infoPageButtons(name, page, 'recipe-choice-page')}</div></div></section></div>`;

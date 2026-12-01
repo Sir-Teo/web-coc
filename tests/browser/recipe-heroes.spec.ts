@@ -191,3 +191,64 @@ for (const [width, height] of [[903, 498], [390, 844]]) {
     expect(await page.evaluate(() => JSON.stringify(window.__game.model.state.armyPresets))).toBe(original);
   });
 }
+
+test('My Army and recipe portraits move, and turning on reduced motion restores the still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const motionRequests: string[] = [];
+  page.on('request', req => {
+    if (/hud-native\/(army|info)-hero-.*-(intro|loop)\.webp/.test(req.url())) motionRequests.push(req.url());
+  });
+  const saved = await openRecipe(page, true);
+  await page.getByRole('button', { name: 'My Army', exact: true }).tap();
+  const portrait = page.getByRole('button', { name: /^Edit Archer Queen, level/ }).locator('img.army-hero-portrait');
+  await expect(portrait).toHaveAttribute('src', '/assets/hud-native/army-hero-queen.webp');
+  expect(motionRequests).toHaveLength(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(portrait).toHaveAttribute('src', /army-hero-queen-loop\.webp/);
+  await portrait.evaluate(img => (img as HTMLImageElement).decode());
+  const before = await portrait.screenshot();
+  await expect.poll(async () => !(await portrait.screenshot()).equals(before)).toBe(true);
+  await page.getByRole('button', { name: 'Saved Recipes', exact: true }).tap();
+  await saved.getByRole('button', { name: 'Edit', exact: true }).tap();
+  const draft = page.getByRole('button', { name: 'Change Archer Queen' }).locator('img');
+  await expect(draft).toHaveAttribute('src', /army-hero-queen-loop\.webp/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(draft).toHaveAttribute('src', /army-hero-queen\.webp/);
+  expect(motionRequests.some(url => /duke|info-hero/.test(url))).toBe(false);
+});
+
+test('the Dragon Duke plays one entrance, preserves it across Info pages and then repeats his menu pose', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const saved = await openRecipe(page, false);
+  await saved.getByRole('button', { name: 'Edit', exact: true }).tap();
+  await page.getByRole('button', { name: 'Change Archer Queen' }).tap();
+  const info = page.getByRole('button', { name: 'About Dragon Duke' });
+  await info.evaluate(el => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  await info.tap();
+  const dialog = page.locator('.recipe-choice-detail');
+  const picture = dialog.locator('.choice-art img');
+  await expect(picture).toHaveAttribute('src', /info-hero-duke-intro\.webp/);
+  const original = await picture.elementHandle();
+  await dialog.getByRole('button', { name: 'Dragon Duke details' }).tap();
+  expect(await picture.evaluate((el, first) => el === first, original)).toBe(true);
+  await expect(picture).toHaveAttribute('src', /info-hero-duke-loop\.webp/, { timeout: 20000 });
+  await picture.evaluate(el => (el as HTMLImageElement).decode());
+  await dialog.getByRole('button', { name: 'Dragon Duke stats' }).tap();
+  expect(await picture.evaluate((el, first) => el === first, original)).toBe(true);
+  await expect(picture).toHaveAttribute('src', /info-hero-duke-loop\.webp/);
+  await dialog.getByRole('button', { name: 'Close dialog' }).tap();
+  await expect(info).toBeFocused();
+});
+
+test('a missing animated portrait uses the still and its hero card remains operable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let failures = 0;
+  await page.route('**/army-hero-queen-loop.webp', async route => { failures++; await route.abort(); });
+  const saved = await openRecipe(page, false);
+  await saved.getByRole('button', { name: 'Edit', exact: true }).tap();
+  const queen = page.getByRole('button', { name: 'Change Archer Queen' });
+  await expect.poll(() => failures).toBeGreaterThan(0);
+  await expect(queen.locator('img')).toHaveAttribute('src', /army-hero-queen\.webp/);
+  await queen.tap();
+  await expect(page.getByRole('heading', { name: 'Select Hero' })).toBeVisible();
+});

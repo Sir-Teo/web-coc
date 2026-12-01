@@ -1,3 +1,4 @@
+import { heroPortraitMarkup } from './hero-portrait-motion';
 import { heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
 import { heroRosterIcon } from './roster-art';
 import type { ArmyPreset } from '../game/army';
@@ -65,7 +66,7 @@ export function recipeHeroRoster(m: GameModel, draft: ArmyPreset) {
       `<button class="${cls}" data-action="draft-hero-open:${slot},${part}" aria-label="${attr(label)}" ${disabled ? 'disabled' : ''}>${content}</button>`;
     const level = m.heroProgress(hero.kind) ? m.battleHeroLevel(hero.kind) : undefined;
     const face = open('hero', 'Change ' + HERO_SOURCE[hero.kind],
-      `<img class="army-hero-portrait" src="/assets/hud-native/army-hero-${hero.kind}.webp" alt="">${level ? `<b class="army-hero-level">${level}</b>` : ''}`, 'army-hero-inspect');
+      `${heroPortraitMarkup('army', hero.kind, m.reducedMotion)}${level ? `<b class="army-hero-level">${level}</b>` : ''}`, 'army-hero-inspect');
     const pet = m.petHouse || hero.pet ? open('pet', 'Choose pet for ' + HERO_SOURCE[hero.kind],
       hero.pet ? `<img class="army-hero-pet" src="${recipeChoicePortrait(hero.pet,'pet')}" alt="${attr(PET_DISPLAY[hero.pet])}">` : '+', 'army-pet-open', !m.petHouse) : '';
     const gear = ['gear1', 'gear2'].map((part, index) => {

@@ -109,6 +109,7 @@ import {
 import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { chooseRecipeHeroPart, heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
+import { HeroPortraitMotion, heroPortraitMarkup } from './hero-portrait-motion';
 import { infoPageButtons, recipeChoiceDetail } from './recipe-choice-detail';
 import { recipeHeroPickerMarkup, recipeHeroRoster, syncRecipeHeroScroll } from './recipe-hero-picker';
 import { bindRecipeReorder } from './recipe-reorder';
@@ -867,6 +868,7 @@ function heroRevivalPending(battle: Battle, hero: NativeBattleHero, unit?: Unit)
 type BattleLogReturn = { scroll: number; focus: FocusMark | null; launcher: FocusMark | null };
 
 export class HUD {
+  private readonly portraitMotion = new HeroPortraitMotion();
   private recallCardImages = new Map<string, HTMLImageElement>();
   private root: HTMLElement;
   private panel: Panel = null;
@@ -1389,6 +1391,7 @@ export class HUD {
     if (this.raf) cancelAnimationFrame(this.rafId);
     this.raf = false;
     this.listeners.abort();
+    this.portraitMotion.destroy();
     cancelAnimationFrame(this.toastFrame);
     this.clearStarCallout();
     this.clouds.destroy();
@@ -3957,7 +3960,8 @@ export class HUD {
     this.contextEl.inert = this.scene.uiBlocked;
     this.drawerEl.inert = blockingOverlay;
     const modalMarkup = result ? this.result() : this.panel ? this.modal() : '';
-    if (modalMarkup !== this.modalMarkup) {
+    const modalChanged = modalMarkup !== this.modalMarkup;
+    if (modalChanged) {
       const root = this.modalEl;
       const updatingOpenDialog =
         !!this.modalMarkup &&
@@ -3994,6 +3998,7 @@ export class HUD {
         this.modalEl.style.setProperty('--builder-hit-height', `${counter.height}px`);
       }
     }
+    if (drawerChanged || modalChanged) this.portraitMotion.sync(this.root);
     if (rebuilt) this.liveRefs = null;
     const armyTray = this.hudEl.querySelector('.army-tray');
     if (armyTray && armyTray.scrollLeft !== armyScroll) armyTray.scrollLeft = armyScroll;
@@ -6285,7 +6290,7 @@ export class HUD {
       const items = loadout.map(slug => button(`native-slot:${slug}`, nativeItemImage(slug),
         `army-equipped rarity-${itemRarity(slug).toLowerCase()}`, `aria-label="Edit ${html(nativeItemName(slug))}, level ${gear.levels[slug]}"`)).join('');
       const portrait = button(`heroes:${kind}`,
-        `<img class="army-hero-portrait" src="/assets/hud-native/army-hero-${kind}.webp" alt="${HERO_SOURCE[kind]}"><b class="army-hero-level">${level}</b>`,
+        `${heroPortraitMarkup('army', kind, m.reducedMotion, true)}<b class="army-hero-level">${level}</b>`,
         'army-hero-inspect', `aria-label="Edit ${HERO_SOURCE[kind]}, level ${level}"`);
       const companion = pet ? button(`pets:${pet}`, `<img class="army-hero-pet" src="/assets/hud-native/army-pet-${pet}.webp" alt="${PET_DISPLAY[pet]}">`,
         'army-pet-open', `aria-label="Edit ${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}"`) : '';

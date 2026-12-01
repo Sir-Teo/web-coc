@@ -342,7 +342,7 @@ def mesh_arrays(geometry):
                 hasTangent=tangent is not None, vertexBuffers=len(buffers))
 
 
-def prepare(src, spec, basis, ppu, work, portrait=None):
+def prepare(src, spec, basis, ppu, work, portrait=None, portrait_sequence=None):
     key = spec['key']
     geometry = fla2.Document(src.read(spec['geometry']), spec['geometry'])
     joints, ibm = geometry.skin(0)
@@ -363,7 +363,13 @@ def prepare(src, spec, basis, ppu, work, portrait=None):
         chosen, fps, loop_start, action, info = sample_plan(label, state, retarget.an)
         directions = [2] if state['lookAtCamera'] or portrait else list(range(DIRECTIONS))
         if portrait:
-            chosen = [max(0, (state['loopStartFrame'] or 1) - 1)]
+            loop_start = max(0, (state['loopStartFrame'] or 1) - 1)
+            if portrait_sequence:
+                require(state['loop'], f'{key}: expected a repeating portrait pose')
+                chosen = range(loop_start if portrait_sequence == 'loop' else 0, info['nativeRange'][1] + 1)
+                fps = retarget.an['frameRate']
+            else:
+                chosen = [loop_start]
         scale = np.diag([state['scale']] * 3 + [1.0])
         refs = {}
         for f, native in enumerate(chosen):

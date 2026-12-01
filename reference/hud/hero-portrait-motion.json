@@ -1,0 +1,57 @@
+{
+  "king": {
+    "skin": "BarbarianKingDefault",
+    "pose": "idle",
+    "clip": "sc3d/barbking_default_idle1.glb",
+    "fps": 30.0,
+    "frames": 48,
+    "loopStart": 0,
+    "loopMs": 1600
+  },
+  "queen": {
+    "skin": "ArcherQueenDefault",
+    "pose": "idle",
+    "clip": "sc3d/archerqueen_default_idle1.glb",
+    "fps": 30.0,
+    "frames": 58,
+    "loopStart": 0,
+    "loopMs": 1933
+  },
+  "warden": {
+    "skin": "GrandWardenDefault",
+    "pose": "idle",
+    "clip": "sc3d/grandwarden_anim_idle1.glb",
+    "fps": 30.0,
+    "frames": 38,
+    "loopStart": 0,
+    "loopMs": 1267
+  },
+  "champion": {
+    "skin": "WarriorPrincessDefault",
+    "pose": "idle",
+    "clip": "sc3d/royalchampion_default_idle1.glb",
+    "fps": 30.0,
+    "frames": 38,
+    "loopStart": 0,
+    "loopMs": 1267
+  },
+  "prince": {
+    "skin": "MinionHeroDefault",
+    "pose": "menu",
+    "clip": "sc3d/princeminion_default_ui1.glb",
+    "fps": 30.0,
+    "frames": 28,
+    "loopStart": 0,
+    "loopMs": 933
+  },
+  "duke": {
+    "skin": "DragonDukeDefault",
+    "pose": "menu",
+    "clip": "sc3d/dragonduke_default_menu1.glb",
+    "fps": 30.0,
+    "frames": 199,
+    "loopStart": 149,
+    "introMs": 4967,
+    "loopMs": 1667
+  }
+}
