@@ -52,10 +52,16 @@ test('a recipe hero, pet and equipment survive Save and enter Payback only after
     await field('pet').tap();
     await expect(picker.getByRole('heading')).toHaveText('Select Pet');
     const strip = picker.locator('.loadout-choices');
+    const offset = () => strip.evaluate(el => el.scrollLeft);
+    const initialOffset = await offset();
     await picker.getByRole('button', { name: 'More choices' }).tap();
-    await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-    while (await picker.locator('.previous').isEnabled())
-      await picker.getByRole('button', { name: 'Previous choices' }).tap();
+    await expect.poll(offset).toBeGreaterThan(initialOffset);
+    const previous = picker.locator('.loadout-arrow.previous');
+    for (let left = await offset(); left > 1; left = await offset()) {
+      await previous.tap();
+      await expect.poll(offset).toBeLessThan(left);
+    }
+    await expect(previous).toBeDisabled();
     await choose('lassi');
     await field('gear1').tap();
     await choose('invisibility-vial');

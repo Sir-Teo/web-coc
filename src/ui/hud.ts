@@ -2504,8 +2504,12 @@ export class HUD {
         break;
       }
       case 'draft-hero-scroll': {
-        const strip = this.drawerEl.querySelector<HTMLElement>('.loadout-choices');
-        if (strip) strip.scrollLeft += (arg === 'previous' ? -1 : 1) * strip.clientWidth * .85;
+        const popup = this.drawerEl.querySelector<HTMLElement>('.loadout-picker');
+        const strip = popup?.querySelector<HTMLElement>('.loadout-choices');
+        if (popup && strip) {
+          strip.scrollLeft += (arg === 'previous' ? -1 : 1) * strip.clientWidth * .85;
+          syncRecipeHeroScroll(popup);
+        }
         break;
       }
       case 'draft-hero-choose': {
