@@ -2815,8 +2815,9 @@ export class HUD {
         );
         break;
       }
+      case 'preset-requirement':
       case 'recipe-requirement': {
-        const recipe = m.armyRecipes.find(row => row.id === arg);
+        const recipe = verb === 'preset-requirement' ? m.state.armyPresets?.[Number(arg)] : m.armyRecipes.find(row => row.id === arg);
         const issue = recipe && m.armyPreparationIssue(recipe.army, recipe.spells);
         if (issue) m.notify(issue);
         break;
@@ -6188,8 +6189,8 @@ export class HUD {
     const m = this.model;
     const draft = this.recipeDraft?.recipe;
     const { army, spells: spellBook } = draft ?? m.state;
-    const card = (name: string, image: string, level: number, count?: number) =>
-      `<span class="army-slot" role="img" aria-label="${html(name)}, level ${level}${count ? `, ${count} ready` : ''}"><img src="${image}" alt="${html(name)}" draggable="false"><b>${level}</b>${count ? `<strong>×${count}</strong>` : ''}</span>`;
+    const card = (name: string, image: string, level?: number, count?: number) =>
+      `<span class="army-slot" role="img" aria-label="${html(name)}${level === undefined ? '' : `, level ${level}`}${count ? `, ${count} ${level === undefined ? 'requested' : 'ready'}` : ''}"><img src="${image}" alt="${html(name)}" draggable="false">${level === undefined ? '' : `<b>${level}</b>`}${count ? `<strong>×${count}</strong>` : ''}</span>`;
     const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
       .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), army[k])).join('');
     const spells = SPELL_ORDER.filter(k => spellBook[k])
@@ -6218,9 +6219,19 @@ export class HUD {
       return button(`army-boost:${item}`, `<span>${label}${timer}</span>${def.icon ? `<img src="/${def.icon.path}" alt="">` : ''}`, 'army-boost', `aria-label="${label}" ${m.magicItemCount(item) ? '' : 'disabled'}`);
     };
     const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
+    const request = draft?.castle;
+    const requestCards = request ? [
+      ...request.troops.map(([kind, count]) => card(TROOPS[kind].name, hudAsset(kind), undefined, count)),
+      ...request.spells.map(([kind, count]) => card(SPELLS[kind].name, hudAsset(kind), undefined, count)),
+    ].join('') : '';
+    const requestedSpaces = {
+      troops: request ? castleTroopSpace(request) : 0,
+      spells: request?.spells.reduce((sum, [kind, count]) => sum + SPELLS[kind].space * count, 0) ?? 0,
+      siege: request?.troops.reduce((sum, [kind, count]) => sum + (isSiege(kind) ? count : 0), 0) ?? 0,
+    };
     const castleCapacity = castle ? ([['troops', 'HousingSpace'], ['spells', 'HousingSpaceAlt'], ['siege', 'HousingSpaceSiege']] as const)
       .filter(([, field]) => sourceNumber(castle, field) > 0)
-      .map(([kind, field]) => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">0/${sourceNumber(castle, field)}</span>`).join('') : '';
+      .map(([kind, field]) => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${sourceNumber(castle, field)}</span>`).join('') : '';
     const group = (kind: string, title: string, amount: string, content: string, action?: string) => {
       const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
       return action ? button(action, body, `army-group group-${kind}`, `aria-label="Edit ${title}" aria-describedby="army-amount-${kind} army-roster-${kind}"`)
@@ -6237,11 +6248,11 @@ export class HUD {
       body: '<div class="drawer-body army-overview-body">',
       items: [
         ...(draft ? [] : [`<div class="army-boosts">${boost('power-potion', 'Boost Army')}${boost('hero-potion', 'Boost Heroes')}</div>`]),
-        group('heroes', 'Heroes', m.heroHall ? `${lineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint('Tap to edit') : facilityHint('herohall')), !draft && m.heroHall && !heroes ? 'heroes' : undefined),
+        group('heroes', 'Heroes', m.heroHall ? `${lineup.length}/${m.heroSlotCount}` : '', heroes || (m.heroHall ? hint(draft ? 'No heroes in this recipe' : 'Tap to edit') : facilityHint('herohall')), !draft && m.heroHall && !heroes ? 'heroes' : undefined),
         group('troops', 'Troops', `${draft ? armySpace(army) : m.armySize}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-pick:troops'),
         group('spells', 'Spells', m.spellCapacity ? `${draft ? spellSpace(spellBook) : m.spellHousing}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-pick:spells' : undefined),
         group('siege', 'Siege Machines', m.siegeCapacity ? `${draft ? presetSiege(army) : m.siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-pick:siege' : undefined),
-        group('castle', 'Clan Castle', castleCapacity, hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
+        group('castle', 'Clan Castle', castleCapacity, requestCards || hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
         ...(this.armyPicker ? [this.armyPickerMarkup(this.armyPicker)] : []),
       ],
       foot: draft ? `<footer class="drawer-foot army-overview-foot">${button('preset-edit-save', 'Save', 'army-attack')}</footer>` : `<footer class="drawer-foot army-overview-foot">${button(attack, `<img src="/assets/hud-native/army-map.webp" alt="">${attack === 'campaign' ? 'Battle' : 'Attack!'}`, 'army-attack', canAttack ? '' : 'disabled title="Prepare an army to attack"')}</footer>`,
@@ -6703,7 +6714,7 @@ export class HUD {
       <div class="recipe-row-heroes" aria-label="Heroes">${heroes || '<small>Heroes</small>'}</div>
       <div class="recipe-row-castle" aria-label="Clan Castle">${preset.castle && (preset.castle.troops.length || preset.castle.spells.length) ? this.castleStrip(preset.castle) : '<small>Clan Castle</small>'}</div>
       <div class="recipe-row-actions${save ? ' saving' : ''}">${actions}</div>
-      ${issue ? `<small class="recipe-fit-warning" title="${html(issue)}" aria-label="${html(issue)}">!</small>` : ''}
+      ${issue ? button(`preset-requirement:${slot}`, '!', 'recipe-fit-warning', `aria-label="Why this army is unavailable" title="${html(issue)}"`) : ''}
     </article>`;
   }
   private armyPresets() {
@@ -6712,6 +6723,8 @@ export class HUD {
     const source = this.choosingRecipeSlot;
     const replacement = book && source && source !== 'current' && m.armyRecipes.find(recipe => recipe.id === source.cookbookId);
     const intent = replacement ? `<p class="recipe-save-intent" role="status">Choose a slot for ${html(replacement.name)}</p>` : '';
+    const shareActions = book ? '' : `<div class="preset-actions">${button('army-share:current', `${icon('Upload', 16)} Share current army`, 'game-btn stone', m.canSaveArmyPreset ? '' : 'disabled')}${button('army', `${icon('Swords', 17)} Edit current army`, 'game-btn blue')}</div>`;
+    const importForm = !book || this.sharedArmyCode ? `<section class="layout-import army-import"><h3>${icon('Download', 18)} Shared army</h3><label for="army-code">Army link</label><input id="army-code" inputmode="url" autocomplete="off" spellcheck="false" maxlength="8192" placeholder="Paste a Crown &amp; Clan or Clash army link" value="${html(this.sharedArmyCode)}"><div class="army-import-preview" aria-live="polite">${this.sharedArmyPreview()}</div></section>` : '';
     return `<div class="modal-body preset-body ${book ? 'native-preset-list' : ''}">${this.presetTabs()}<div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}">${intent}<p class="preset-current">Current army: <b>${m.armySize}/${m.capacity}</b> troop spaces · <b>${m.spellHousing}/${m.spellCapacity}</b> spell spaces</p>${[
       0, 1, 2,
     ]
@@ -6723,9 +6736,7 @@ export class HUD {
         if (book) return this.savedRecipeRow(slot, p, issue);
         return `<article class="preset-card"><div class="preset-title"><span class="preset-number">${slot + 1}</span><label for="preset-name-${slot}">Army name<input id="preset-name-${slot}" maxlength="32" value="${html(this.presetNames.get(slot)?.name ?? p?.name ?? `Army ${slot + 1}`)}"></label><small>${p ? `${armySpace(p.army)} troop · ${spellSpace(p.spells)} spell spaces${presetSiege(p.army) ? ` · ${presetSiege(p.army)} siege` : ''}` : 'Empty slot'}</small></div>${p ? this.composition(p.army, p.spells) : '<p class="preset-empty">Build an army in the Army drawer, then save it here.</p>'}${p?.heroes?.length ? this.presetHeroes(p) : ''}<div class="preset-actions">${button(`preset-save:${slot}`, `${icon('Save', 16)} ${p ? 'Save current army' : 'Save army'}`, 'game-btn stone', m.canSaveArmyPreset ? '' : 'disabled')}${m.canUndoSlot('preset', slot) ? button(`preset-undo:${slot}`, `${icon('RotateCcw', 16)} Undo save`, 'game-btn stone') : ''}${button(`army-share:${slot}`, `${icon('Upload', 16)} Share`, 'game-btn stone', p ? '' : 'disabled')}${button(`preset-load:${slot}`, `${icon('Check', 16)} ${issue ? 'Cannot use army' : 'Use army'}`, 'game-btn green', p && !issue ? '' : 'disabled')}</div>${issue ? `<p class="preset-empty">${issue}</p>` : ''}</article>`;
       })
-      .join(
-        '',
-      )}<div class="preset-actions">${button('army-share:current', `${icon('Upload', 16)} Share current army`, 'game-btn stone', m.canSaveArmyPreset ? '' : 'disabled')}${button('army', `${icon('Swords', 17)} Edit current army`, 'game-btn blue')}</div><section class="layout-import army-import"><h3>${icon('Download', 18)} Shared army</h3><label for="army-code">Army link</label><input id="army-code" inputmode="url" autocomplete="off" spellcheck="false" maxlength="8192" placeholder="Paste a Crown &amp; Clan or Clash army link" value="${html(this.sharedArmyCode)}"><div class="army-import-preview" aria-live="polite">${this.sharedArmyPreview()}</div></section></div></div>`;
+      .join('')}${shareActions}${importForm}</div></div>`;
   }
   private sharedArmyPreview() {
     const code = armyFromLink(this.sharedArmyCode) ?? this.sharedArmyCode.trim(),

@@ -112,3 +112,17 @@ test('Create New starts a separate empty recipe and cancel leaves its slot empty
   await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
   expect(await page.evaluate(() => [window.__game.model.state.army.swordsman, window.__game.model.state.armyPresets![1]!.army.swordsman])).toEqual([12, 1]);
 });
+
+test('Share opens the copyable link on the main recipe list when device sharing is unavailable', async ({ page }) => {
+  await saveCurrent(page, 0, 'Raid copy');
+  await expect(page.locator('#army-code')).toHaveCount(0);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  });
+  await page.locator('[data-preset-slot="0"]').getByRole('button', { name: 'Share' }).tap();
+  const field = page.getByRole('textbox', { name: 'Army link' });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(/#army=1\./);
+  await expect(page.locator('.army-import-preview h4')).toHaveText('Raid copy');
+});

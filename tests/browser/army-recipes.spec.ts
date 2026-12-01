@@ -198,6 +198,10 @@ test('Home Cookbook previews the requested army, selects an overwrite slot, and 
   await expect(slot.locator('.recipe-row-castle .composition img').first()).toBeVisible();
   await slot.getByRole('button', { name: 'Undo' }).tap();
   await expect(slot.getByRole('textbox')).toHaveValue('Army of the Month');
+  await expect(target.getByRole('button', { name: 'Edit current army' })).toHaveCount(0);
+  await slot.getByRole('button', { name: 'Edit', exact: true }).tap();
+  await expect(page.locator('.editing-recipe .group-castle .army-slot').first()).toHaveAccessibleName(/requested/);
+  await page.getByRole('button', { name: 'Back to Saved Recipes' }).tap();
   expect(await army()).toBe(start);
   await cookbook.tap();
   const use = hogs.getByRole('button', { name: 'Use', exact: true });
