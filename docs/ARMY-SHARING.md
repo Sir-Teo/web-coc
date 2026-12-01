@@ -35,9 +35,8 @@ are retained, while transient query parameters are omitted from outgoing links.
 live game’s army codes. Incoming original-game codes use their pinned roster
 indices through a [dedicated adapter](../reference/army-codes/README.md). The link contains bounded UTF-8
 JSON encoded as URL-safe base64. It includes a short name, known troop/spell
-counts and optional hero loadouts. No account, village balances, permanent
-research, saved layouts or battle recordings are exported. Clan Castle donations
-and cargo are outside the current composition model.
+counts, optional hero loadouts and any Clan Castle request saved with a recipe. No account, village balances, permanent
+research, saved layouts or battle recordings are exported. Requested reinforcements can be previewed. Applying a link prepares the village’s own troops and spells.
 
 The decoder caps code length, rejects unsupported versions, malformed JSON/UTF-8,
 unknown roster entries, repeated entries, invalid counts, more than three siege

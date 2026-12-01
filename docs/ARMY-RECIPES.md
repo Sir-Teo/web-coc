@@ -1,6 +1,6 @@
 # Army recipes (Cookbook)
 
-The Quick armies window has a second tab, **Cookbook**, as the original's army screen does. It lists the ready-made Army Recipes for the village's Town Hall, and **Use army** makes a recipe the active army after any required confirmation. The wiki's [Version History/2025](https://clashofclans.fandom.com/wiki/Version_History/2025) page (revision 624584, read through the MediaWiki API on October 6, 2026) describes the Cookbook this way:
+From Home, open Army and select **Cookbook**, the third tab after **My Army** and **Saved Recipes**. It lists ready-made recipes for this village’s Town Hall. **Use** prepares the selected army after any required confirmation. The detailed army editor also offers Cookbook beside Quick armies. The wiki's [Version History/2025](https://clashofclans.fandom.com/wiki/Version_History/2025) page (revision 624584, read through the MediaWiki API on October 6, 2026) describes the Cookbook this way:
 
 - "Starter Armies: Simple Army Recipe suggestions catered to your current Town Hall level."
 - "Featured/ Creator Armies: Time-limited Army Recipe suggestions based on an on-going Event or hand-crafted by a Creator."
@@ -43,7 +43,7 @@ A troop or spell entry is `<count>x<id>`. The id is the record's `GlobalID` less
 A recipe works like a Quick army, through the same rules:
 
 - Its troops, siege machines and spells replace the army, but only if the whole army can be trained here. That means enough troop and spell housing, unlocked troops and spells, and an active boost for any Super Troop.
-- If it cannot be trained, the card's button reads "You cannot train this army" and the reason shows beneath. The army is left as it was.
+- If the village cannot train the recipe, its Use button is disabled. Tap the warning beside it for the reason. The detailed editor also spells out the reason under the recipe.
 - Heroes, items and pets go where the village has them. When substitutions or omissions are needed, **Use army** opens a confirmation listing the changes before the active army is replaced. Cancel returns to the same recipe. The pinned `TID_POPUP_CONFIRM_AUTOFIX_RECIPE_TEXT` supplies the warning. The web dialog's layout and button labels are local choices. When a requested item is unowned, the web loadout retains a compatible equipped item if one is free and names it in the preview. The pinned warning describes substitutions or removal. The original item priority is unverified.
 
 Each card shows:
@@ -54,19 +54,19 @@ Each card shows:
 
 ## Saving a recipe
 
-The original's **Save** keeps a Cookbook recipe among the player's own recipes. Here it saves the recipe as a Quick army, with its name, army, spells, heroes, items and pets, in the first empty slot.
+Tap **Save** to copy the displayed recipe into the first empty Saved Recipes slot. The slot keeps its name, army, spells, heroes, equipment, pets and requested Clan Castle units. Only **Use** changes the active army.
 
-When all three slots are full, the card shows "Save over 1 2 3" instead. Each slot button is 44 pixels square, and Quick armies' **Undo save** restores the army it replaced.
+When all three slots are full, Save opens Saved Recipes and identifies the incoming recipe. Tap **Save Army** on the slot to replace. **Undo** restores that slot. The detailed editor keeps its three numbered overwrite buttons.
 
 ## Choices
 
 - **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook shows every row whose Town Hall range includes the village's.
 - **Starter Armies.** Town Halls 4 to 9 have names in `texts.csv` (`TID_STARTERARMY_*`) but no rows, because their armies come from the server. Below Town Hall 10 the Cookbook says when its recipes begin.
-- **Clan Castle.** Each recipe's Clan Castle troops and spells sit in a folded "Clan Castle · not used here" section. This game has no clan to send them.
-- **Warden mode.** Some codes give the Grand Warden a mode (`m1`). The importer records it but the game does not apply it, since this game's Warden has no mode switch.
+- **Clan Castle.** Requested reinforcements occupy their own strip and are preserved when a Cookbook recipe is saved or shared. The detailed editor and shared-army preview show them in an expandable section. Receiving actual donations needs a clan service.
+- **Warden mode.** Some source codes include a numeric mode. The importer records that value. Its mapping to ground or air in these Cookbook records still needs confirmation.
 - **Mass Dragons.** The client's Town Hall 11 row carries the same code as Root Titans (Town Hall 16), so a Town Hall 11 village cannot train it. It stays as the client has it.
 
-Every button and the Clan Castle toggle are at least 44 pixels tall at phone width, and the window does not scroll sideways.
+The Home Cookbook scales its rows to the occupied-slot proportions in the 18.400.21 client. Each unit strip scrolls horizontally and the recipe list scrolls vertically. The detailed editor uses 44 px phone controls. [Landscape and portrait measurements](CORE-SCREEN-CHECKLIST.md#saved-recipes-and-cookbook)
 
 ## Tests
 
@@ -87,6 +87,8 @@ Every button and the Clan Castle toggle are at least 44 pixels tall at phone wid
 - saves three recipes, checks the 44-pixel "Save over" buttons once the slots are full, and saves over slot 2;
 - returns to the Quick armies tab and finds the saved recipes and the undo button;
 - checks the message shown below Town Hall 10.
+
+The Home Cookbook test also opens the three-tab Army screen, inspects the strips, uses or cancels a substitution, saves over a selected slot, restores it and opens the capacity warning on a compact screen.
 
 Quick armies can also [share current or saved compositions as local links](ARMY-SHARING.md).
 Opening a link offers a preview before applying the receiving village’s housing,
