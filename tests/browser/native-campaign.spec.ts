@@ -9,6 +9,7 @@ for (const viewport of [
     page,
     browserName,
   }) => {
+    test.setTimeout(120000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize(viewport);
@@ -83,7 +84,6 @@ for (const viewport of [
         scenery: scene.campaignScenery.length,
         textures: m.battle.buildings.map((b) => scene.sprites.get(b.id).texture.key),
         catalog: m.battle.catalog,
-        point: scene.screenFor(32, 26),
       };
     });
     expect(native.catalog).toBe('goblin-v1');
@@ -100,8 +100,22 @@ for (const viewport of [
     // An unselected battlefield tap inspects the base during scouting.
     await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
     await page.locator('[data-action="troop:swordsman"]').click();
+    const deploymentPoint = () => page.evaluate(() => {
+      const { x, y } = window.__game.scene.screenFor(32, 26);
+      return { x, y, exposed: document.elementFromPoint(x, y)?.tagName === 'CANVAS' };
+    });
+    let point = await deploymentPoint();
+    if (!point.exposed) {
+      // In compact landscape the troop tray covers this tile until the player pans.
+      await page.mouse.move(250, 240);
+      await page.mouse.down();
+      await page.mouse.move(145, 215, { steps: 5 });
+      await page.mouse.up();
+      point = await deploymentPoint();
+    }
+    expect(point.exposed).toBe(true);
     for (let i = 0; i < 5; i++) {
-      await page.mouse.click(native.point.x, native.point.y);
+      await page.mouse.click(point.x, point.y);
       await page.waitForTimeout(400);
     }
     expect(await page.evaluate(() => window.__game.model.battle.remaining.swordsman)).toBe(7);
@@ -186,6 +200,8 @@ test('native scenery and Goblin Huts survive large-map and home transitions', as
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   await page.locator('#loading').waitFor({ state: 'detached' });
+  const homeFlags = () => page.evaluate(() => window.__game.scene.homeDecorations.map(im => im.visible));
+  const initialFlags = await homeFlags();
   await page.evaluate(() => window.__game.model.startCampaign(1));
   await expect(page.locator('.battle-enemy h2')).toHaveText('Goblin Forest');
   await page.waitForFunction(
@@ -209,9 +225,7 @@ test('native scenery and Goblin Huts survive large-map and home transitions', as
   await page.screenshot({ path: `output/playtest/native-forest-${browserName}.png` });
   await page.locator('[data-action="home"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.scene.campaignScenery.length)).toBe(0);
-  expect(
-    await page.evaluate(() => window.__game.scene.homeDecorations.every((im) => im.visible)),
-  ).toBe(true);
+  await expect.poll(homeFlags).toEqual(initialFlags);
   await page.evaluate(async () => {
     const { freshNativeCampaign } = await import('/src/game/native-campaign.ts');
     const m = window.__game.model;

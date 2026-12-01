@@ -1,23 +1,33 @@
 import { chromium, webkit, expect } from '@playwright/test';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 // This verifies shipping asset delivery; the live browser suite checks presentation.
 const native = JSON.parse(await fs.readFile('reference/cannon/native.json', 'utf8'));
 await fs.mkdir('output/playtest', { recursive: true });
+// The release pages the live Cannon graph by level and encodes its source PNGs as WebP.
+const modules = await createServer({ server: { middlewareMode: true }, logLevel: 'error' });
+let graph;
+try {
+  ({ default: graph } = await modules.ssrLoadModule('/reference/cannon/runtime.json'));
+} finally {
+  await modules.close();
+}
 const assets = [
-  ...Object.values(native.world.textures),
+  ...Object.values(graph.textures),
   ...Object.values(native.previews),
   ...Object.values(native.icons),
   ...Object.values(native.sounds),
-].map((value) => '/' + value.path);
+  { path: 'assets/payback/cannon-idle.webp' },
+  { path: 'assets/payback/cannon-rubble.webp' },
+].map(({ path }) => '/' + path.replace(/\.png$/, '.webp'));
 const expectedHashes = new Map(
   await Promise.all(
     assets.map(async (path) => [
       path,
       createHash('sha256')
-        .update(await fs.readFile(`public${path}`))
+        .update(await fs.readFile(`dist${path}`))
         .digest('hex'),
     ]),
   ),
@@ -50,9 +60,15 @@ try {
       page.on('response', (response) => {
         if (response.status() >= 400) errors.push(response.url());
       });
-      await page.goto(url);
+      await page.goto(url + '/?lazyart');
       await page.locator('[data-action="skip-tutorial"]').click();
       await page.locator('#loading').waitFor({ state: 'detached' });
+      // Warm assets through the active release worker before exercising its offline cache.
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller)
+          await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      });
       expect(await page.evaluate(() => window.__game)).toBeUndefined();
       const decode = () =>
         page.evaluate(async (paths) => {
@@ -95,7 +111,7 @@ try {
           }
         }, assets);
       const online = await decode();
-      expect(online).toHaveLength(53);
+      expect(online).toHaveLength(Object.keys(graph.textures).length + 49);
       expect(online.filter((v) => v.seconds !== undefined)).toHaveLength(5);
       for (const value of online) {
         expect(value.sha256).toBe(expectedHashes.get(value.path));
@@ -105,19 +121,14 @@ try {
           expect(value.height).toBeGreaterThan(0);
         }
       }
-      expect(online.find((v) => v.path.endsWith('/level-21.png'))).toMatchObject({
+      expect(online.find((v) => v.path.endsWith('/level-21.webp'))).toMatchObject({
         width: 410,
         height: 346,
       });
+      expect(online.find(v => v.path.endsWith('/cannon-idle.webp'))).toMatchObject({ width: 410, height: 346 });
+      expect(online.find(v => v.path.endsWith('/cannon-rubble.webp'))).toMatchObject({ width: 1000, height: 148 });
       let offline = false;
       if (name === 'chromium') {
-        await page.evaluate(async () => {
-          await navigator.serviceWorker.ready;
-          if (!navigator.serviceWorker.controller)
-            await new Promise((resolve) =>
-              navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
-            );
-        });
         await context.setOffline(true);
         await page.reload();
         await expect(page.locator('.shop-btn')).toBeVisible();
