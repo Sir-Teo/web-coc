@@ -4655,11 +4655,13 @@ export class GameModel {
     this.changed();
   }
   /** Edit or remove the recipe the player opened, even if the active army has changed since. */
-  replaceArmyPreset(slot: number, original: ArmyPreset, draft: ArmyPreset | null) {
-    const slots = this.state.armyPresets;
-    if (this.battle || !original || slots?.[slot] !== original) return false;
-    this.overwritten.presets.set(slot, structuredClone(original));
-    slots[slot] = draft ? { ...structuredClone(draft), name: draft.name.trim().slice(0, 32) || original.name } : null;
+  replaceArmyPreset(slot: number, original: ArmyPreset | null, draft: ArmyPreset | null) {
+    if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2 || (!original && !draft) ||
+        (this.state.armyPresets?.[slot] ?? null) !== original) return false;
+    const slots = this.state.armyPresets ??= [null, null, null];
+    if (original) this.overwritten.presets.set(slot, structuredClone(original));
+    else this.overwritten.presets.delete(slot);
+    slots[slot] = draft ? { ...structuredClone(draft), name: (draft.name.trim() || original?.name || `Army ${slot + 1}`).slice(0, 32) } : null;
     this.changed();
     return true;
   }

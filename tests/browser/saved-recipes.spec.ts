@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
 test.use({ isMobile: true, hasTouch: true, viewport: { width: 903, height: 498 } });
@@ -10,12 +10,20 @@ test.beforeEach(async ({ page }) => {
   await page.locator('.train-add').tap();
   await page.getByRole('button', { name: 'Saved Recipes' }).tap();
 });
+async function saveCurrent(page: Page, slot: number, name: string) {
+  await page.getByRole('button', { name: 'My Army', exact: true }).tap();
+  await page.getByRole('button', { name: 'Save current army to a recipe slot' }).tap();
+  const row = page.locator(`[data-preset-slot="${slot}"]`);
+  await row.getByRole('button', { name: 'Save Army' }).tap();
+  const title = row.getByRole('textbox', { name: 'Army name' });
+  await title.fill(name);
+  await title.press('Tab');
+}
 for (const [width, height] of [[903,498], [568,320], [390,844]]) {
   test(`editing a saved army is independent of the active army at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const row = page.locator('[data-preset-slot="0"]');
-    await row.getByRole('textbox', { name: 'Army name' }).fill('First raid');
-    await row.getByRole('button', { name: 'Save Army' }).tap();
+    await saveCurrent(page, 0, 'First raid');
     await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     const box = (await row.boundingBox())!;
     if (width > height) expect(Math.abs(box.height - box.width * 238 / 1238)).toBeLessThan(1);
@@ -52,10 +60,8 @@ for (const [width, height] of [[903,498], [568,320], [390,844]]) {
 test('renaming, reordering and deleting a recipe retain its composition and support undo', async ({ page }) => {
   const row = (i: number) => page.locator(`[data-preset-slot="${i}"]`);
   const title = (i: number) => row(i).getByRole('textbox', { name: 'Army name' });
-  await title(0).fill('Alpha');
-  await row(0).getByRole('button', { name: 'Save Army' }).tap();
-  await title(1).fill('Bravo');
-  await row(1).getByRole('button', { name: 'Save Army' }).tap();
+  await saveCurrent(page, 0, 'Alpha');
+  await saveCurrent(page, 1, 'Bravo');
   await title(0).fill('March');
   await title(0).press('Tab');
   await expect(row(0).getByRole('button', { name: 'Reorder March' })).toBeVisible();
@@ -81,9 +87,28 @@ test('renaming, reordering and deleting a recipe retain its composition and supp
   await expect(trash).toBeFocused();
   await trash.tap();
   await confirm.getByRole('button', { name: 'Delete', exact: true }).tap();
-  await expect(row(0).getByRole('button', { name: 'Save Army' })).toBeFocused();
+  await expect(row(0).getByRole('button', { name: 'Create New' })).toBeFocused();
   await row(0).getByRole('button', { name: 'Undo' }).tap();
   await expect(title(0)).toHaveValue('March');
   await expect(title(1)).toHaveValue('Bravo');
   expect(await page.evaluate(() => window.__game.model.state.armyPresets?.[0]?.army.swordsman)).toBe(12);
+});
+
+test('Create New starts a separate empty recipe and cancel leaves its slot empty', async ({ page }) => {
+  const row = page.locator('[data-preset-slot="1"]');
+  const create = row.getByRole('button', { name: 'Create New' });
+  const box = (await row.boundingBox())!;
+  expect(Math.abs(box.height - box.width * 148 / 1238)).toBeLessThan(1);
+  for (const save of [false, true]) {
+    await create.tap();
+    const draft = page.getByRole('dialog', { name: 'Editing recipe Army 2' });
+    await expect(draft.getByRole('button', { name: 'Edit Troops' })).toContainText('Tap to edit');
+    await draft.getByRole('button', { name: 'Edit Troops' }).tap();
+    await draft.getByRole('button', { name: 'Add one Barbarian', exact: true }).tap();
+    await draft.getByRole('button', { name: 'Close picker' }).tap();
+    await draft.getByRole('button', { name: save ? 'Save' : 'Back to Saved Recipes', exact: true }).tap();
+    if (!save) await expect(create).toBeFocused();
+  }
+  await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
+  expect(await page.evaluate(() => [window.__game.model.state.army.swordsman, window.__game.model.state.armyPresets![1]!.army.swordsman])).toEqual([12, 1]);
 });

@@ -602,3 +602,21 @@
   .recipe-row-actions { right: 2%; width: 18%; top: 24%; }
   .recipe-row-save img { max-height: 35px; }
 }
+
+.native-preset-list .preset-card.empty-recipe-row {
+  background-image: url('/assets/hud-native/army-recipe-empty.webp'); aspect-ratio: 1238 / 148;
+}
+.empty-recipe-row .recipe-row-actions { top: 12%; bottom: 17%; }
+.empty-recipe-row .recipe-row-undo { top: 16%; left: 5%; }
+.native-recipe-row .recipe-hero { display: grid; grid-template: 1fr 1fr / 2fr 1fr; gap: 1px; aspect-ratio: 98 / 66; background: transparent; }
+.native-recipe-row .recipe-hero.with-pet { grid-template-columns: 2fr 2fr; aspect-ratio: 131 / 66; }
+.recipe-hero > .recipe-hero-face:first-child { grid-row: 1 / 3; object-fit: contain; background: url('/assets/hud-native/army-recipe-hero.webp') center / 100% 100%; }
+.recipe-hero .recipe-gear { position: static; height: auto; grid-row: 1 / 3; display: grid; grid-template-rows: 1fr 1fr; gap: 1px; min-height: 0; }
+.recipe-hero.with-pet .recipe-gear { grid-row: 1; grid-template: 1fr / 1fr 1fr; }
+.recipe-item { display: grid; min-height: 0; min-width: 0; background: url('/assets/hud-native/army-gear-common.webp') center / 100% 100%; }
+.recipe-item.rarity-epic { background-image: url('/assets/hud-native/army-gear-epic.webp'); }
+.recipe-gear .recipe-item img { height: 100%; width: 100%; max-width: none; object-fit: contain; background: transparent; }
+.recipe-hero.with-pet .recipe-pet { position: static; grid-area: 2 / 2; height: 100%; width: 100%; background: url('/assets/hud-native/army-pet-well.webp') center / 100% 100%; }
+@media (orientation: portrait) {
+  .native-preset-list .preset-card.empty-recipe-row { aspect-ratio: auto; height: 104px; }
+}

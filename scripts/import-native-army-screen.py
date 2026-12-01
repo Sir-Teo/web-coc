@@ -101,46 +101,60 @@ def main():
 
     # The preset row shares three nine-slice shapes. Bake their native stretch,
     # tint and quarter-turns at the item's authored size. Text and controls stay live.
-    preset_row = Image.new('RGBA', (1238, 238))
-    origin = np.array([-619.3, -115.7])
-    row = sc.clip(sc.exports['army_preset_item_2025'])
-    for index, transform, tint in row['frames'][0]:
-        if row['names'][index]:
-            continue
-        child = row['children'][index]
-        matrix = sc.matrix(row['bank'], transform)
-        color = sc.color(row['bank'], tint)
-        if child in sc.shapes:
-            art.paint(preset_row, sc.draw_list(child, 0, matrix, color), tuple(np.rint(origin).astype(int)))
-            continue
-        require(child in (6503, 20758, 6505), 'Unexpected preset background')
-        f, table = sc.clips[child]
-        shape, = f.values(table, 5, 'H')
-        draws = list(sc.draw_list(shape, 0, color=color))
-        base = art.sprite(draws)
-        vertices = np.concatenate([v[:, :2] for _, v, _, _ in draws])
-        low = np.floor(vertices.min(0)).astype(int)
-        placed = vertices @ matrix[:2, :2].T + matrix[:2, 2]
-        x, y = np.rint(placed.min(0) - origin).astype(int)
-        extent = np.rint(placed.max(0) - origin).astype(int) - (x, y)
-        rotated = matrix[0, 0] == 0
-        width, height = extent[::-1] if rotated else extent
-        guide = struct.unpack('<4f', sc.ds.span(grids[f.scalar(table, 11)], 16))
-        l, t, r, b = np.rint(np.array(guide) - np.tile(low, 2)).astype(int)
-        sx, sy = (0, l, r, base.width), (0, t, b, base.height)
-        dx, dy = (0, l, width - base.width + r, width), (0, t, height - base.height + b, height)
-        face = Image.new('RGBA', (width, height))
-        for col in range(3):
-            for band in range(3):
-                patch = base.crop((sx[col], sy[band], sx[col+1], sy[band+1]))
-                size = (dx[col+1] - dx[col], dy[band+1] - dy[band])
-                face.paste(patch.resize(size, Image.Resampling.BILINEAR), (dx[col], dy[band]))
-        if rotated:
-            face = face.transpose(Image.Transpose.ROTATE_90)
-        preset_row.alpha_composite(face, (x, y))
-    image('recipe-row', preset_row)
+    def row_background(export, filename):
+        row = sc.clip(sc.exports[export])
+        field, = [(row['children'][i], trans) for i, trans, _ in row['frames'][0] if row['names'][i] == 'bounds']
+        bounds = sc.text_field(field[0])['bounds']
+        origin = sc.matrix(row['bank'], field[1])[:2, 2] + bounds[:2]
+        preset_row = Image.new('RGBA', (bounds[2] - bounds[0], bounds[3] - bounds[1]))
+        for index, transform, tint in row['frames'][0]:
+            if row['names'][index]:
+                continue
+            child = row['children'][index]
+            matrix = sc.matrix(row['bank'], transform)
+            color = sc.color(row['bank'], tint)
+            if child in sc.shapes:
+                art.paint(preset_row, sc.draw_list(child, 0, matrix, color), tuple(np.rint(origin).astype(int)))
+                continue
+            require(child in (6503, 20758, 6505), 'Unexpected preset background')
+            f, table = sc.clips[child]
+            shape, = f.values(table, 5, 'H')
+            draws = list(sc.draw_list(shape, 0, color=color))
+            base = art.sprite(draws)
+            vertices = np.concatenate([v[:, :2] for _, v, _, _ in draws])
+            low = np.floor(vertices.min(0)).astype(int)
+            placed = vertices @ matrix[:2, :2].T + matrix[:2, 2]
+            x, y = np.rint(placed.min(0) - origin).astype(int)
+            extent = np.rint(placed.max(0) - origin).astype(int) - (x, y)
+            rotated = matrix[0, 0] == 0
+            width, height = extent[::-1] if rotated else extent
+            guide = struct.unpack('<4f', sc.ds.span(grids[f.scalar(table, 11)], 16))
+            l, t, r, b = np.rint(np.array(guide) - np.tile(low, 2)).astype(int)
+            sx, sy = (0, l, r, base.width), (0, t, b, base.height)
+            def stretch_axis(length, near, far):
+                if length < near + far:
+                    edge = round(length * near / (near + far))
+                    return (0, edge, edge, length)
+                return (0, near, length - far, length)
+            dx = stretch_axis(width, l, base.width - r)
+            dy = stretch_axis(height, t, base.height - b)
+            face = Image.new('RGBA', (width, height))
+            for col in range(3):
+                for band in range(3):
+                    patch = base.crop((sx[col], sy[band], sx[col+1], sy[band+1]))
+                    size = (dx[col+1] - dx[col], dy[band+1] - dy[band])
+                    if min(size) > 0:
+                        face.paste(patch.resize(size, Image.Resampling.BILINEAR), (dx[col], dy[band]))
+            if rotated:
+                face = face.transpose(Image.Transpose.ROTATE_90)
+            preset_row.alpha_composite(face, (x, y))
+        image(filename, preset_row)
+
+    row_background('army_preset_item_2025', 'recipe-row')
+    row_background('army_preset_item_empty_2025', 'recipe-empty')
     for name, shape in [('recipe-trash', 19524), ('recipe-save', 19624),
-                        ('recipe-pencil', 19621), ('recipe-grip', 19625)]:
+                        ('recipe-pencil', 19621), ('recipe-grip', 19625), ('recipe-empty-save', 19623),
+                        ('recipe-hero', 14539)]:
         sprite(name, sc.draw_list(shape, 0))
 
     # hero_item_small keeps the warm highlight behind the 3D hero. The original

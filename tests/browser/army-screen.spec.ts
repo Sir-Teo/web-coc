@@ -142,8 +142,9 @@ test('My Army shows the equipped hero, previews a boost, and saves only to the c
   await army.getByRole('button', { name: 'Save current army to a recipe slot' }).tap();
   const saved = page.getByRole('dialog', { name: 'Saved Recipes' });
   await expect(saved.locator('[data-action="preset-save:0"]')).toBeFocused();
-  await saved.locator('#preset-name-1').fill('Home lineup');
   await saved.locator('[data-action="preset-save:1"]').tap();
+  await saved.locator('#preset-name-1').fill('Home lineup');
+  await saved.locator('#preset-name-1').press('Tab');
   expect(await page.evaluate(() => window.__game.model.state.armyPresets?.map(slot => slot?.name ?? null))).toEqual([null, 'Home lineup', null]);
   await saved.getByRole('button', { name: 'My Army', exact: true }).tap();
   await army.getByRole('button', { name: 'Close', exact: true }).tap();

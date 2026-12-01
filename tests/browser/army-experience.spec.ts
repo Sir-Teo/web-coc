@@ -188,9 +188,10 @@ test('mobile presets and practice results remain usable without overflow', async
   await page.setViewportSize({ width: 390, height: 844 });
   const train = page.getByRole('button', { name: 'Train troops', exact: true });
   await train.click();
-  await page.locator('[data-action="army-presets"]').click();
-  await page.locator('#preset-name-0').fill('Village defense');
+  await page.getByRole('button', { name: 'Save current army to a recipe slot' }).click();
   await page.locator('[data-action="preset-save:0"]').click();
+  await page.locator('#preset-name-0').fill('Village defense');
+  await page.locator('#preset-name-0').press('Tab');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/quick-armies-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
