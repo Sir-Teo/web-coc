@@ -29,7 +29,8 @@
 
 @media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
   .raid-placement-hint {
-    bottom: calc(var(--raid-tray-bottom-inset) + 9.7dvh); max-width: 49%;
-    font-size: clamp(12px, 4.35dvh, 26px);
+    /* The two published phone views have the same lettering width at 640 and 642 px. */
+    left: 49.68%; bottom: calc(var(--raid-tray-bottom-inset) + 5.9dvw); max-width: 49%;
+    font-size: clamp(12px, 2.72dvw, 26px); line-height: .80;
   }
 }
