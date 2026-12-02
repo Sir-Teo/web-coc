@@ -43,7 +43,7 @@ import { HERO_MAX_LEVEL } from './heroes';
 import { validEquipment, validOres, EQUIPMENT_KEYS } from './equipment';
 import { validMagicShield } from './magic-shield';
 import { validStarBonus, validTreasury } from './leagues';
-import { BUILDINGS, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
+import { BUILDINGS, hasFieldCommands, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
 import { emptySpells, expandArmyRoster, validCastleRequest } from './army';
 import { maxSpellLevelFor } from './spell-progression';
 import { BATTLE_SPEEDS, type Save } from './model';
@@ -474,8 +474,8 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !finite(b.hp) ||
       !finite(b.maxHp) ||
       !finite(b.stored) ||
-      (b.producerJobRevision !== undefined && (!isCollector(b.kind) || !Number.isSafeInteger(b.producerJobRevision) || b.producerJobRevision < 1)) ||
-      (b.producerUpgradePaid !== undefined && (!isCollector(b.kind) || !b.upgradeEnd || b.constructing ||
+      (b.producerJobRevision !== undefined && (!hasFieldCommands(b.kind) || !Number.isSafeInteger(b.producerJobRevision) || b.producerJobRevision < 1)) ||
+      (b.producerUpgradePaid !== undefined && (!hasFieldCommands(b.kind) || !b.upgradeEnd || b.constructing ||
         !Number.isSafeInteger(b.producerUpgradePaid) || b.producerUpgradePaid < 0)) ||
       (b.productionBoost !== undefined && (!isCollector(b.kind) || !b.productionBoost ||
         !finite(b.productionBoost.start) || !finite(b.productionBoost.end) ||

@@ -411,6 +411,7 @@ import {
   maxCountFor,
   maxLevelFor,
   producedResource,
+  hasFieldCommands,
   researchCost,
   researchSeconds,
   researchLaboratory,
@@ -594,9 +595,9 @@ export interface Building {
   upgradeStart?: number;
   resourceBoostCanceledUntil?: number;
   productionBoost?: ProductionBoost;
-  /** Distinguishes replacement builder jobs even when a potion moves both ends of a timer. */
+  /** Historical save key for the selected building’s job identity, independent of timer acceleration. */
   producerJobRevision?: number;
-  /** Resource actually charged for the running producer upgrade. Older saves use the level price. */
+  /** Resource actually charged for a refundable field upgrade. Older saves use the level price. */
   producerUpgradePaid?: number;
   constructing?: boolean;
   stored: number;
@@ -2344,6 +2345,7 @@ export class GameModel {
       return false;
     }
     this.state[quote.resource] -= quote.cost;
+    if (hasFieldCommands(b.kind)) b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
     b.improving = 'gearup';
     b.upgradeStart = this.clock;
     b.upgradeEnd = this.clock + quote.seconds * 1000;
@@ -3647,15 +3649,17 @@ export class GameModel {
       const issue = this.townHallMergeIssue(b.level);
       if (issue) return this.notify(issue);
     }
-    if (!this.itemCoversCost && this.state[d.resource] < cost)
-      return this.lacking(
-        d.resource,
-        cost,
-        `You need ${cost.toLocaleString()} ${d.resource}.`,
-        () => {
-          this.upgrade(id);
-        },
-      );
+    if (!this.itemCoversCost && this.state[d.resource] < cost) {
+      const level = b.level, revision = b.producerJobRevision ?? 0;
+      return this.lacking(d.resource, cost, `You need ${cost.toLocaleString()} ${d.resource}.`, () => { this.upgrade(id); },
+        hasFieldCommands(b.kind) ? () => {
+          const target = this.state.buildings.find(v => v.id === id);
+          if (!target || target.kind !== b.kind || target.level !== level || target.upgradeEnd || target.constructing ||
+              target.locked || (target.producerJobRevision ?? 0) !== revision || target.level >= this.maxLevel(target.kind))
+            return 'This upgrade is no longer available.';
+          return this.busy >= this.builders ? 'All builders are busy.' : null;
+        } : undefined);
+    }
     if (!this.itemCoversCost) this.state[d.resource] -= cost;
     if (b.kind === 'townhall') {
       // The Town Hall 17 upgrade merges the level 7 Eagle Artillery into the Inferno Artillery.
@@ -3672,9 +3676,11 @@ export class GameModel {
     }
     b.upgradeStart = this.clock;
     const produced = producedResource(b.kind);
-    if (produced) {
+    if (hasFieldCommands(b.kind)) {
       b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
       b.producerUpgradePaid = this.itemCoversCost ? 0 : cost;
+    }
+    if (produced) {
       delete b.productionBoost;
       // A confirmed upgrade empties this producer, even when its storage has no more room.
       this.recordCollection(produced, this.transferProduce(b, produced));
@@ -3817,7 +3823,7 @@ export class GameModel {
       return false;
     }
     this.state[quote.resource] -= quote.cost;
-    if (isCollector(b.kind)) {
+    if (hasFieldCommands(b.kind)) {
       b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
       b.producerUpgradePaid = quote.cost;
     }
@@ -3858,8 +3864,15 @@ export class GameModel {
     this.changed();
     return true;
   }
+  // Older village integrations call the producer-specific entry points.
   producerCancellation(b: Building) {
-    if (this.battle || !isCollector(b.kind) || b.constructing || !b.upgradeEnd || b.upgradeEnd <= this.clock ||
+    return isCollector(b.kind) ? this.buildingCancellation(b) : undefined;
+  }
+  cancelProducerUpgrade(id: number, revision: number) {
+    return this.state.buildings.some(b => b.id === id && isCollector(b.kind)) && this.cancelBuildingUpgrade(id, revision);
+  }
+  buildingCancellation(b: Building) {
+    if (this.battle || !hasFieldCommands(b.kind) || b.constructing || !b.upgradeEnd || b.upgradeEnd <= this.clock ||
         (b.improving && b.improving !== 'supercharge')) return;
     const charge = b.improving === 'supercharge' ? superchargeQuote(b.kind, b.supercharge ?? 0) : undefined;
     if (b.improving && !charge) return;
@@ -3870,9 +3883,9 @@ export class GameModel {
     const credit = Math.min(refund, Math.max(0, this.resourceCap(resource) - this.state[resource]));
     return { revision: b.producerJobRevision ?? 0, resource, percent, refund, credit };
   }
-  cancelProducerUpgrade(id: number, revision: number) {
+  cancelBuildingUpgrade(id: number, revision: number) {
     const b = this.state.buildings.find(building => building.id === id);
-    const quote = b && this.producerCancellation(b);
+    const quote = b && this.buildingCancellation(b);
     if (!b || !quote || quote.revision !== revision) return false;
     delete b.upgradeEnd;
     delete b.upgradeStart;

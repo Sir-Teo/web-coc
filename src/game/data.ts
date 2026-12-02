@@ -462,8 +462,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   darkstorage: {
     name: 'Dark Elixir Storage',
-    description:
-      'Protects Dark Elixir for hero upgrades. Upgrade to increase its capacity and durability.',
+    description: producerInfoSource.descriptions.darkstorage,
     size: 3,
     width: 240,
     hp: DARK_STORAGE_LEVELS[0].hp,
@@ -515,7 +514,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   goldstorage: {
     name: 'Gold Storage',
-    description: 'A well-guarded treasury. Each level expands your gold capacity.',
+    description: producerInfoSource.descriptions.goldstorage,
     size: 3,
     width: 115,
     hp: 1200,
@@ -528,7 +527,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   elixirstorage: {
     name: 'Elixir Storage',
-    description: 'Keep your elixir safe in this reinforced magical reservoir.',
+    description: producerInfoSource.descriptions.elixirstorage,
     size: 3,
     width: 114,
     hp: 1200,
@@ -1127,6 +1126,13 @@ export const producedResource = (kind: BuildingKind): Resource | null =>
       : kind === 'darkdrill'
         ? 'dark'
         : null;
+export type StorageKind = 'goldstorage' | 'elixirstorage' | 'darkstorage';
+export const isStorage = (kind: BuildingKind): kind is StorageKind =>
+  kind === 'goldstorage' || kind === 'elixirstorage' || kind === 'darkstorage';
+export const storageResource = (kind: StorageKind): Resource =>
+  kind === 'goldstorage' ? 'gold' : kind === 'elixirstorage' ? 'elixir' : 'dark';
+export const hasFieldCommands = (kind: BuildingKind) =>
+  kind === 'cannon' || isStorage(kind) || producedResource(kind) !== null;
 export interface SpellDef {
   name: string;
   role: string;
