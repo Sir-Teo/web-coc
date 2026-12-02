@@ -351,10 +351,19 @@ test.describe('battle map multitouch', () => {
         type,
         touchPoints: point ? [{ x: point.x, y: point.y, id: 1 }] : [],
       });
+    // A loaded renderer can miss a whole repeat interval between two CDP calls.
+    // Advance the hold clock once, move onto the card, then cross several more intervals.
+    const setHoldTime = (t: number) => page.evaluate(t => {
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => t });
+    }, t);
+    const now = await page.evaluate(() => performance.now());
+    await setHoldTime(now);
     await touch('touchStart', grass);
+    await setHoldTime(now + 300);
     await expect.poll(remaining, { intervals: [25] }).toBe(start - 1);
     await touch('touchMove', covered!);
-    await page.waitForTimeout(550);
+    await setHoldTime(now + 900);
+    await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
     await touch('touchEnd');
     expect(await remaining()).toBe(start - 1);
     await page.touchscreen.tap(grass.x, grass.y);

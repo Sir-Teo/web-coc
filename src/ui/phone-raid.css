@@ -1,0 +1,188 @@
+.raid-exit-phone, .raid-search-price, .raid-wallet, .raid-clock { display: none; }
+
+/* The phone capture is 2340 × 1080. At 844 × 390 the first face is at
+   (37, 334), the next is 42 px away, and the rail continues to both edges. */
+@media (orientation: landscape) and (max-height: 599px) {
+  #hud:has(.battle-bottom) {
+    --raid-u: calc(100dvh / 390);
+    --raid-face: calc(39 * var(--raid-u));
+    --raid-gap: calc(3 * var(--raid-u));
+    --raid-gutter: calc(37 * var(--raid-u));
+    --raid-left: max(var(--raid-gutter), env(safe-area-inset-left));
+    --raid-right: max(var(--raid-gutter), env(safe-area-inset-right));
+  }
+  .battle-bottom {
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: var(--raid-left) auto auto minmax(0, 1fr) max(88px, 29dvh) var(--raid-right);
+    grid-template-rows: auto auto;
+    align-items: end;
+    gap: 0;
+    height: auto;
+  }
+  .battle-bottom > .deploy-tray { display: contents; }
+  .battle-bottom .battle-tip { display: none; }
+  .battle-bottom > :is(.end-battle, .next-match-btn, .battle-speed) {
+    position: relative; inset: auto; grid-row: 1;
+    align-self: end; margin: 0; translate: none; transform: none;
+  }
+  .battle-bottom > .end-battle {
+    grid-column: 2; justify-self: start; min-height: 44px;
+    width: max(70px, calc(84 * var(--raid-u))); padding: 0;
+    border: 0; background: none; box-shadow: none;
+  }
+  .battle-bottom .end-battle :is(svg, .raid-exit-label) { display: none; }
+  .battle-bottom .raid-exit-phone {
+    display: grid; place-items: center;
+    width: 98%; height: calc(28 * var(--raid-u));
+    border: 1px solid #291314; border-radius: calc(6 * var(--raid-u));
+    background: linear-gradient(#ff7067 3%, #ff4e46 45%, #dc1717 48%, #ac0809);
+    box-shadow: inset 0 1px 1px #ffc6a6, 0 1px 2px #180b09; color: white;
+    font: 400 max(9px, calc(10 * var(--raid-u)))/1 var(--heading);
+    text-shadow: var(--coc-outline-sm);
+  }
+  .battle-bottom > .battle-speed {
+    grid-column: 3; justify-self: start; align-self: center; margin: 0 3px;
+    border: 0; background: transparent; box-shadow: none; color: white; text-shadow: var(--coc-outline-sm);
+    min-width: 44px; min-height: 44px; padding: 0 4px;
+    font-size: max(10px, calc(12 * var(--raid-u)));
+  }
+  .battle-bottom > .next-match-btn {
+    grid-column: 5; display: grid; align-content: center; gap: 1px;
+    width: max(88px, calc(113 * var(--raid-u))); height: max(44px, calc(55 * var(--raid-u)));
+    margin-bottom: calc(10 * var(--raid-u)); padding: 3px 12% 4px 24%;
+    border: 0; background: transparent url('/assets/hud-native/raid-next.webp') center / 100% 100% no-repeat;
+    box-shadow: none; color: white; text-shadow: var(--coc-outline-sm);
+    font: 400 max(12px, calc(14 * var(--raid-u)))/1.15 var(--heading);
+  }
+  .battle-bottom .next-match-btn svg { display: none; }
+  .battle-bottom .raid-search-price { display: inline; font: inherit; }
+  .battle-bottom .deploy-label {
+    grid-column: 4; grid-row: 1; align-self: center; justify-self: center;
+    width: fit-content; max-width: 100%; margin: 0; padding: 2px 5px;
+    font-size: clamp(9px, 2.7dvh, 14px); text-align: center;
+  }
+  .battle-bottom .army-tray {
+    grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; align-items: center;
+    width: 100%; margin: 0; gap: var(--raid-gap);
+    padding: calc(5 * var(--raid-u)) var(--raid-right) max(calc(4 * var(--raid-u)), env(safe-area-inset-bottom)) var(--raid-left);
+    border: 0; border-radius: 0; box-shadow: none;
+    background: url('/assets/hud-native/raid-rail.webp') center / 100% 100% no-repeat;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x;
+  }
+  .battle-bottom .army-tray .troop-card, .battle-bottom .raid-open-slots i {
+    flex: 0 0 var(--raid-face); width: var(--raid-face);
+    height: calc(var(--raid-face) * 106 / 80);
+  }
+  .battle-bottom .army-tray .troop-card {
+    --face-image: url('/assets/payback/card.webp');
+    margin: 0; padding: 0; border: 0; border-radius: calc(5 * var(--raid-u));
+    transform: none; background: none; box-shadow: none;
+  }
+  .battle-bottom .army-tray .troop-card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--face-image) center / 100% 100% no-repeat;
+  }
+  .battle-bottom .army-tray :is(.siege-card, .siege-release-card) { --face-image: url('/assets/hud-native/raid-siege.webp'); }
+  .battle-bottom .army-tray .spell-card::before { filter: hue-rotate(52deg); }
+  .battle-bottom .army-tray .super-card::before { filter: hue-rotate(147deg) saturate(1.8); }
+  .battle-bottom .army-tray .troop-card::after { background: none; }
+  .battle-bottom .army-tray .troop-card.selected::after {
+    z-index: 2; pointer-events: none;
+    background: url('/assets/hud-native/raid-selected.webp') center / 100% 100% no-repeat;
+  }
+  .battle-bottom .army-tray .troop-card.empty { filter: grayscale(1) brightness(.73); opacity: 1; }
+  .battle-bottom .army-tray .troop-card img {
+    inset: auto 3% 5%; width: 94%; height: 71%;
+    max-width: none; object-fit: cover; object-position: center; transform: none; filter: none;
+  }
+  .battle-bottom .army-tray .hero-card img { height: 91%; }
+  .battle-bottom .army-tray .troop-count {
+    inset: 2% 6% auto auto; margin: 0; padding: 0; background: none;
+    font: 400 max(8px, calc(var(--raid-face) * .24))/1 var(--heading);
+    text-shadow: var(--coc-outline-sm);
+  }
+  .battle-bottom .army-tray .troop-level {
+    inset: auto auto 7% 6%; display: grid; place-items: center;
+    width: 28%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0;
+    background: url('/assets/payback/badge.webp') center / 100% 100% no-repeat;
+    color: white; font: 400 max(6px, calc(var(--raid-face) * .17))/1 var(--heading);
+    text-shadow: var(--coc-outline-sm);
+  }
+  .battle-bottom .army-tray .troop-level.maxed { background: linear-gradient(#ffe789, #ffa91d); border-radius: 25%; }
+  .battle-bottom .army-tray .troop-level.boosted { background: linear-gradient(#85e4ff, #2989dd); border-radius: 25%; }
+  .battle-bottom .army-tray :is(.level-star, .troop-key, .air-tag, .troop-name) { display: none; }
+  .battle-bottom .army-tray .hero-health { inset: auto 5% 5% 36%; height: 6%; }
+  .battle-bottom .army-tray .hero-ability-pill { inset: 2% 2% auto; padding: 1px 0; font-size: max(6px, calc(var(--raid-face) * .16)); }
+  .battle-bottom .tray-divider { flex: 0 0 var(--raid-gap); height: 75%; margin: 0; }
+  .battle-bottom .raid-open-slots {
+    display: flex; flex: 1 1 0; min-width: 0; height: calc(var(--raid-face) * 106 / 80);
+    flex-wrap: wrap; align-content: flex-start; gap: var(--raid-gap); overflow: hidden; pointer-events: none;
+  }
+  .battle-bottom .raid-open-slots i { border: 1px dashed #fff8; border-radius: calc(4 * var(--raid-u)); }
+  #hud .raid-wallet {
+    --meter-unit: calc(.75 * var(--raid-u));
+    position: absolute; display: grid; gap: calc(12 * var(--meter-unit));
+    top: max(env(safe-area-inset-top), calc(14 * var(--raid-u)));
+    right: var(--raid-right); color: white;
+    font-family: var(--heading); text-shadow: var(--coc-outline-sm);
+  }
+  .raid-wallet .payback-bank.dark i { background-image: url('/assets/hud-native/wallet-dark.webp'); }
+  #hud:has(.battle-bottom) :is(.battle-enemy,.battle-clock) {
+    border: 0; background: none; box-shadow: none; border-radius: 0;
+    color: white; padding: 0; text-shadow: var(--coc-outline-sm);
+    top: max(env(safe-area-inset-top), calc(7 * var(--raid-u)));
+  }
+  #hud:has(.battle-bottom) .battle-enemy { left: var(--raid-left); max-width: 27%; }
+  #hud:has(.battle-bottom) .battle-enemy h2 { font-size: max(13px, 4dvh); margin: 0 0 .4em; }
+  #hud:has(.battle-bottom) .battle-enemy > .eyebrow { display: none; }
+  #hud:has(.battle-bottom) .battle-enemy small { font-size: max(9px, 2.6dvh); letter-spacing: 0; line-height: 1.15; }
+  #hud:has(.battle-bottom) .loot-bars { gap: calc(2 * var(--raid-u)); }
+  #hud:has(.battle-bottom) .loot-row { gap: 3px; font-size: max(10px, 2.9dvh); }
+  #hud:has(.battle-bottom) .loot-row .resource-svg { width: max(14px, 4.6dvh); height: max(14px, 4.6dvh); }
+  #hud:has(.battle-bottom) .loot-track { display: none; }
+  #hud:has(.battle-bottom) .battle-clock > span, .raid-clock > span {
+    font: 700 max(10px, 2.7dvh)/1 'Clash Text', sans-serif;
+    color: white; letter-spacing: 0;
+  }
+  #hud:has(.battle-bottom) .battle-clock > b, .raid-clock > b {
+    display: block; margin: 0; color: white;
+    font: 400 max(16px, 4.6dvh)/1.15 var(--heading);
+  }
+  .battle-clock .raid-clock { display: block; }
+  #hud .battle-clock:has(.raid-clock) > :is(span, b, .battle-prep-bar) { display: none; }
+  #hud .battle-clock.urgent .raid-clock b { color: #ff8c72; }
+  #hud:has(.battle-bottom) .destruction {
+    top: auto; right: var(--raid-right);
+    bottom: calc(max(4 * var(--raid-u), env(safe-area-inset-bottom)) + 13 * var(--raid-u) + var(--raid-face) * 106 / 80);
+    display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0 2px;
+    width: max(83px, 27dvh); height: max(30px, 8.9dvh);
+    padding: 0 5px 1px; border: 0; box-shadow: none; border-radius: 0;
+    background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
+  }
+  /* Scouting instructions remain available to assistive technology. Loading
+     notices and deliberately inspected defenses still appear on the field. */
+  #hud:has(.battle-bottom) .prep-banner:not(.loading-art, .scouting-target),
+  .battle-bottom .deploy-label.waiting {
+    width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+  }
+  #hud:has(.battle-bottom) .destruction > span {
+    grid-column: 1 / -1; font: 700 max(9px, 2.7dvh)/1 'Clash Text', sans-serif;
+  }
+  #hud:has(.battle-bottom) .destruction .battle-stars { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; }
+  #hud:has(.battle-bottom) .destruction .clash-star-svg { display: block; width: max(12px, 3.7dvh); height: auto; }
+  #hud:has(.battle-bottom) .destruction > b { font: 400 max(13px, 4dvh)/1 var(--heading); align-self: center; }
+  #hud:has(.battle-bottom) .destruction :is(.destruction-bar,.destruction-milestones),
+  #hud:has(.battle-bottom) .battle-clock.prep ~ .destruction { display: none; }
+}
+@media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
+  #hud:has(.battle-bottom) {
+    --raid-face: calc(100dvh * 91 / 720);
+    --raid-gutter: calc(100dvh * 109 / 720);
+    --raid-gap: calc(100dvh * 7 / 720);
+  }
+  /* The selected Goblin in the 1280 × 720 frame rises above the adjacent Giant. */
+  .battle-bottom .army-tray .troop-card.selected {
+    transform: scale(1.055); transform-origin: center bottom;
+  }
+}

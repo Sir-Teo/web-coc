@@ -6459,7 +6459,7 @@ export class VillageScene extends Phaser.Scene {
     const canvas = this.game.canvas.getBoundingClientRect();
     const blockers = Array.from(
       document.querySelectorAll(
-        '.practice-guide,.battle-enemy,.battle-clock,.destruction,.battle-bottom > button,.deploy-label,.army-tray',
+        '.practice-guide,.battle-enemy,.raid-wallet,.battle-clock,.destruction,.battle-bottom > button,.deploy-label,.army-tray',
       ),
       (element) => element.getBoundingClientRect(),
     ).filter((rect) => rect.width && rect.height);

@@ -498,6 +498,7 @@ const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds + 1e-9));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+const phoneExitLabel = (b: Battle) => b.started && b.stars === 0 ? 'Surrender' : 'End Battle';
 const starCountLabel = (stars: number) => `${stars} of 3 stars`;
 const battleClockLabel = (battle: Battle) =>
   battle.finished
@@ -507,11 +508,16 @@ const battleClockLabel = (battle: Battle) =>
       : battle.started
         ? 'BATTLE ENDS IN'
         : 'SCOUTING — BATTLE BEGINS IN';
+const battleSecondsLeft = (b: Battle) => Math.max(0, Math.ceil((b.started ? BATTLE_SECONDS - b.elapsed : b.prep) - 1e-9));
+function raidCountdown(b: Battle) {
+  const seconds = battleSecondsLeft(b);
+  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+}
 const battleClockValue = (battle: Battle) =>
   battle.finished
     ? clock(battle.elapsed)
     : timedBattle(battle)
-      ? clock(Math.ceil((battle.started ? BATTLE_SECONDS - battle.elapsed : battle.prep) - 1e-9))
+      ? clock(battleSecondsLeft(battle))
       : '∞';
 /** 1.5M, 10K: an amount short enough for a stat box. */
 const short = (v: number) =>
@@ -849,6 +855,9 @@ type LiveRefs = {
   replayProgress: HTMLInputElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
+  phoneExit: HTMLElement | null;
+  phonePhase: HTMLElement | null;
+  phoneTimer: HTMLElement | null;
   battlePrepFill: HTMLElement | null;
   destructionValue: HTMLElement | null;
   destructionFill: HTMLElement | null;
@@ -5381,15 +5390,19 @@ export class HUD {
       return `<i class="payback-star${active ? ' earned' : ''}${awarded ? ' reveal' : ''}" style="left:${x}%;top:${y}%" aria-hidden="true"></i>`;
     }).join('');
   }
+  private raidWallet(keys: readonly CampaignResource[], phone = false) {
+    const m = this.model, b = m.battle!;
+    return keys.map(key => {
+      const earned = !b.finished && !b.practice ? campaignAmount(b.loot, key) : 0;
+      const value = m.state[key] + earned;
+      return `<div class="payback-bank ${key}" aria-label="${key}"><i aria-hidden="true" style="${walletMeterStyle(value, m.resourceCap(key))}"></i><b data-resource="${key}" data-raid-balance="${phone ? 'phone' : 'opening'}">${phone ? homeAmount(value) : n(value)}</b><img src="/assets/hud-native/${key}.webp" alt=""></div>`;
+    }).join('');
+  }
   private paybackHUD() {
     const m = this.model, b = m.battle!;
     const slots = Array.from({ length: 10 }, () => '<i class="payback-slot" aria-hidden="true"></i>').join('');
-    const bank = (['gold', 'elixir'] as const).map(key => {
-      const value = m.state[key] + (b.finished ? 0 : b.loot[key]);
-      return `<div class="payback-bank ${key}" aria-label="${key}"><i aria-hidden="true" style="${walletMeterStyle(value, m.resourceCap(key))}"></i><b data-resource="${key}" data-raid-balance>${n(value)}</b><img src="/assets/hud-native/${key}.webp" alt=""></div>`;
-    }).join('');
     return `<section class="payback-hud" aria-label="Payback">
-      <div class="payback-wallet">${bank}</div>
+      <div class="payback-wallet">${this.raidWallet(['gold', 'elixir'])}</div>
       ${b.started ? '' : `<p class="payback-hint" role="status">${html(paybackArt.hint)}</p>`}
       <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
         <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}"
@@ -5434,8 +5447,10 @@ export class HUD {
       `<div class="loot-row ${k}" aria-label="${k === 'dark' ? 'Dark Elixir' : k} remaining">${resource(k)}<div class="loot-track"><i data-lootbar="${k}" style="transform:${fillScale((lootLeft(k) / Math.max(1, campaignAmount(v, k))) * 100)}"></i></div><b data-loot="${k}">${n(lootLeft(k))}</b></div>`;
     const milestones = battleStarMilestones(b);
     const prepPct = !b.started && timedBattle(b) ? (b.prep / PREP_SECONDS) * 100 : 0;
-    return `<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : m.replay ? (m.replay.recordId === null ? 'SHARED REPLAY' : 'ATTACK REPLAY') : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : m.replay ? '<small class="practice-note">Recorded attack · Watch &amp; learn</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
- <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
+    const bank: CampaignResource[] = ['gold', 'elixir'];
+    if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
+    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, true)}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : m.replay ? (m.replay.recordId === null ? 'SHARED REPLAY' : 'ATTACK REPLAY') : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : m.replay ? '<small class="practice-note">Recorded attack · Watch &amp; learn</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
+ <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
  <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${
    m.practiceGuide && !m.replay
@@ -5479,7 +5494,7 @@ export class HUD {
                   'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">End Battle</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray">${TROOP_ORDER.filter(
+          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray">${TROOP_ORDER.filter(
             (k) => b.carriedArmy[k] > 0,
           )
             .map((k) =>
@@ -8769,6 +8784,9 @@ export class HUD {
       replayProgress: one<HTMLInputElement>('#replay-progress'),
       battleTimer: one('#battle-timer'),
       battlePhase: one('.battle-clock > span'),
+      phoneExit: one('.raid-exit-phone'),
+      phonePhase: one('.raid-clock > span'),
+      phoneTimer: one('.raid-clock > b'),
       battlePrepFill: one('#battle-prep-fill'),
       destructionValue: one('#destruction-value'),
       destructionFill: one('#destruction-fill'),
@@ -8797,11 +8815,11 @@ export class HUD {
     const cueMusic = m.openingDefense ? openingGameplay.prompts.defend.music : dialogue?.music;
     this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : musicScene(m.battle));
     this.audio.syncOpeningVoice(dialogue?.sound, dialogue?.text);
-    if (refs.scoutingHint)
-      setText(
-        refs.scoutingHint,
-        this.scene.scoutingArtNotice() ?? 'Tap a defense to see its range · Deploy to start',
-      );
+    if (refs.scoutingHint) {
+      const notice = this.scene.scoutingArtNotice();
+      setText(refs.scoutingHint, notice ?? 'Tap a defense to see its range · Deploy to start');
+      refs.scoutingHint.closest('.prep-banner')?.classList.toggle('loading-art', !!notice);
+    }
     // Legacy King and per-hero upgrade timers in the roster panel.
     for (const el of refs.heroTimers) {
       const kind = el.dataset.heroTimer;
@@ -8990,16 +9008,17 @@ export class HUD {
     }
     for (const el of refs.resources) {
       const key = el.dataset.resource as 'gold' | 'elixir' | 'dark' | 'gems';
-      const raidBalance = el.hasAttribute('data-raid-balance') && m.battle && !m.battle.finished &&
-        (key === 'gold' || key === 'elixir') ? m.battle.loot[key] : 0;
+      const raidMeter = el.hasAttribute('data-raid-balance') && key !== 'gems';
+      const raidBalance = raidMeter && m.battle && !m.battle.finished && !m.battle.practice
+        ? campaignAmount(m.battle.loot, key) : 0;
       const val = Math.floor(m.state[key] + raidBalance);
-      if (el.hasAttribute('data-raid-balance') && (key === 'gold' || key === 'elixir')) {
+      if (raidMeter) {
         updateWalletMeter(el.previousElementSibling as HTMLElement | null, val, m.resourceCap(key));
       }
       const prev = this.prevResources[key] ?? val;
       this.prevResources[key] = val;
       const bar = el.closest<HTMLElement>('.resource-bar');
-      setText(el, bar ? homeAmount(val) : n(val));
+      setText(el, bar || el.dataset.raidBalance === 'phone' ? homeAmount(val) : n(val));
       if (bar) {
         if (key !== 'gems') {
           const cap = m.resourceCap(key);
@@ -9102,6 +9121,11 @@ export class HUD {
     const b = m.battle;
     if (b) {
       setText(refs.battlePhase, battleClockLabel(b));
+      setText(refs.phoneExit, phoneExitLabel(b));
+      if (refs.phoneTimer) {
+        setText(refs.phonePhase, b.finished ? 'Time elapsed' : b.started ? 'Battle ends in:' : 'Battle starts in:');
+        setText(refs.phoneTimer, b.finished ? clock(b.elapsed) : raidCountdown(b));
+      }
       const clockBox = refs.battlePhase?.parentElement;
       clockBox?.classList.toggle('prep', !b.started);
       const urgent =
@@ -9127,6 +9151,7 @@ export class HUD {
           refs.battlePrepFill.style.transform = nextPrep;
       }
       refs.deployLabel?.classList.toggle('spell-armed', Boolean(m.activeSpell));
+      refs.deployLabel?.classList.toggle('waiting', !m.deploymentSelected);
       setText(refs.destructionValue, `${b.destruction}%`);
       if (refs.milestoneHalf || refs.milestoneTh || refs.milestoneFull) {
         const milestones = battleStarMilestones(b);
