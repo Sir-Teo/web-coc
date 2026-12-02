@@ -30,6 +30,8 @@ Use footage from the same interface generation. On 8 October 2026 Supercell move
 
 **Payback’s first exchange now has a measured visual and gameplay baseline.** The Tutorial Cannon starts in the direction seen in the published mobile frame, turns toward the first Wizard, fires its original cannonball and leaves its own debris. The earlier web body sat roughly 13 pixels too high and the ball traveled at 16 tiles per second. The original projectile travels at 12. One repeatable deployment now records both projectiles’ release and arrival, the first hitpoint changes, both destructions and the return to Home. Compare those moments against a recording from the pinned phone. [Before and after, encounter timings and playable recording](CORE-SCREEN-CHECKLIST.md#the-tutorial-cannon-and-the-first-wizard-hit)
 
+**Selecting a working Gold Mine, Elixir Collector or Dark Elixir Drill now opens its bottom command row.** Supercell’s level 16 mine shows Info, Boost, Boost All and Collect. A village with seven eligible level 16 mines reproduces its 11- and 77-gem offers. Tapping a price opens the native confirmation. Closing it preserves the balance and selection. The next comparison for this route is the producer Info page, the construction and finish controls after an upgrade, and the first field effect after confirming a boost. [Original frame, measurements and remaining checks](CORE-SCREEN-CHECKLIST.md#selected-resource-buildings)
+
 ## Priorities for the next playable comparison
 
 | Order | What still feels different | Work and acceptance |

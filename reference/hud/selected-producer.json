@@ -1,0 +1,60 @@
+{
+  "article": "https://ingame.support.supercell.com/clash-of-clans/en/articles/supercharge-2-2.html",
+  "source": "https://ingame.support.supercell.com/images/CC_Supercharge_MapView.png?v=1725004456",
+  "sha256": "eda708963f86188ef6872a42ef9078e586e1d96639d1246d77d7cc627b3a5b8b",
+  "cropSize": [
+    800,
+    837
+  ],
+  "state": "English Home Village, selected level 16 Gold Mine with three Supercharge bolts.",
+  "commands": [
+    "Info",
+    "Boost",
+    "Boost All",
+    "Collect"
+  ],
+  "pricesInGems": [
+    11,
+    77
+  ],
+  "duration": "1d",
+  "plateCentersX": [
+    178.5,
+    330,
+    481,
+    632
+  ],
+  "firstPlateEdgesX": [
+    111,
+    246
+  ],
+  "centerSpacingInPlateWidths": 1.12,
+  "method": "Read the outer vertical edges at y=702 and y=721. Average the center spacing of the four plates and divide by the inclusive first plate width. The crop omits the device edges.",
+  "webFixtures": [
+    "Town Hall 14, seven level 16 Gold Mines. The Town Hall gate produces the same four commands and prices.",
+    "Town Hall 18, seven level 17 Gold Mines. The selected mine has all three Supercharges in the pinned client.",
+    "Town Hall 16, seven level 16 Gold Mines. This adds the ordinary Upgrade command to the four-command row."
+  ],
+  "faceComparison": {
+    "fit": "Resize the rendered native plate to 136 by 138 pixels. Sample grass in the five-pixel strip ten pixels to its left and alpha-composite it behind the plate. Compare the RGB channels in the emblem rectangle [30,25,106,73].",
+    "metric": "Mean absolute 8-bit channel difference after restoring straight alpha",
+    "order": [
+      "Info",
+      "Boost",
+      "Boost All",
+      "Collect"
+    ],
+    "standard": [
+      21.5,
+      25.2,
+      29.1,
+      19.7
+    ],
+    "iphone": [
+      34.7,
+      37.8,
+      61.1,
+      38.5
+    ]
+  }
+}

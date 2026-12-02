@@ -387,6 +387,24 @@ The pinned artwork gives each control a measurable footprint, including its tran
 
 **Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Record the arrival, spread and disappearance of the collection particles. The bulk Collect and roster shortcuts are available in Settings. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
 
+### Selected resource buildings
+
+Supercell’s support image shows a level 16 Gold Mine with three blue Supercharge bolts. The command order, both gem prices, the one-day duration and the relative spacing are directly visible. The 800 × 837 image crops the game screen. It cannot establish an absolute command position on a phone. [Original image](https://ingame.support.supercell.com/images/CC_Supercharge_MapView.png?v=1725004456) · [Measurement record](../reference/hud/selected-producer.json)
+
+| Visible state | Original observation | Web check |
+| --- | --- | --- |
+| Selection | Name and level above the roof, green arrows at four edges | All three working producers retain the field label after native art loads. Panning carries the arrows and label with the building. The commands stay on screen. |
+| Four-command row | Info, Boost, Boost All, Collect. Centers at x = 178.5, 330, 481 and 632 in the crop | Seven level 16 mines at Town Hall 14 expose the same four actions. A level 16 mine at Town Hall 16 also offers Upgrade. |
+| Plate spacing | About 1.12 plate widths from one center to the next | At 852 × 393 the web centers are 79.53 CSS px apart and the plates are 71.53 px wide, a ratio of 1.11. |
+| Single and bulk boosts | 11 and 77 gems, both for 1d | The quote sums each eligible mine’s level price. Only confirmed purchases spend gems. An active boost covers the specified interval even across a reload. |
+| Supercharge indicator | Three blue bolts below each title | The pinned version grants charges at level 17. The three-charge comparison uses a fully charged level 17 mine. A partially charged mine shows filled and empty bolts. |
+
+The client has two sets of command faces. Normalizing both to the same plate width and comparing their emblems with the support image favored the standard exports for all four commands. The shared plate atlas stores premultiplied colors. Correcting it before resampling restores its light upper panel and its translucent lower panel. The confirmation frame, button, close artwork, prices, duration and English strings come from the pinned client. [Command artwork and source values](../reference/hud/producer-commands.json)
+
+![Supercell’s selected Gold Mine compared with the web commands, earlier card and gem purchase screen](screenshots/selected-resource-buildings.webp)
+
+**Still to match on this route.** Capture producer Info, the upgrade review, an upgrading building, Finish, a purchased boost counting down, and the Supercharge field effect in the target build. Record one steady camera position before, during and after the taps. The published crop has a different camera, village and level cap. It establishes the visible command row and field labels. It cannot establish full-screen pixel identity or the timing of these transitions.
+
 ### News beside Shop
 
 Both original landscape captures show the pinned papers beside Shop. The two visible layers of the native button are its plate and newspaper. A numbered badge and a live banner are independent layers. The web renders the unbadged face and links to the English fullscreen News feed configured by the original client. Supercell serves the feed with same-origin framing, so the web opens a new tab. Closing it leaves the village and its selection in place. [Client artwork and destination](../reference/hud/home-news.json) · [Source extraction](../scripts/import-native-home-news.py) · [Official English feed](https://clash-static.inbox.supercell.com/en/index.html)
