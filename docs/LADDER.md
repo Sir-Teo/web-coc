@@ -1,6 +1,8 @@
-# Ladder matches
+# Local regular and ladder battles
 
-The live game moves trophies through multiplayer attacks against other players' villages. This build has no server, so trophies stayed at a new village's 1,248 and the league and its Star Bonus never changed. Ladder matches are the project's own stand-in. **Nothing in them comes from the client**: the opponent pool, the trophy offer and the rules below are invented, and are kept in `src/game/ladder.ts`.
+The regular Battle card opens an editable army review and charges the Town Hall’s search fee when the player confirms. A search draws a local opponent from native layouts. The player can take loot, earn Star Bonus progress, return with the same prepared army and view a replay. The Goblin Map has its own persistent loot and stars. [Battle menu walkthrough and limitations](CORE-SCREEN-CHECKLIST.md#regular-battles-from-my-army)
+
+The Single Player sidebar also offers the project's Trophy Ladder. It uses the following local rules for opponents and trophy offers. [Opponent model](../src/game/ladder.ts)
 
 ## Rules
 

@@ -66,3 +66,48 @@ test('returning from league information and Battle Log preserves the battle choi
   await page.keyboard.press('Escape');
   await expect(modes.getByRole('button',{name:/Star Bonus,/})).toBeFocused();
 });
+
+test('the regular battle cards line up with the published panel and show earned stars', async ({ page }) => {
+  await page.setViewportSize({width:1200, height:675});
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({timeout:60000});
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 10;
+    m.state.starBonus = {stars:2, readyAt:0};
+    m.changed();
+  });
+  await page.locator('.train-add').tap();
+  await page.getByRole('button',{name:'Battle',exact:true}).tap();
+  const pane = page.getByRole('dialog',{name:'Multiplayer'});
+  const bounds = await pane.boundingBox();
+  expect(bounds).not.toBeNull();
+  // Supercell's published pane scaled to 466 by 465 pixels. The web photo uses
+  // an unranked account, so the contents of the right-hand card differ.
+  const regions = [
+    [pane.locator('.mm-card').first(), [18,80,200,312]],
+    [pane.locator('.mm-card').last(), [245,80,200,312]],
+    [pane.getByRole('button',{name:'Find a Match for 900 gold'}), [31,305,172,57]],
+    [pane.getByRole('button',{name:'Star Bonus, 2 of 5 stars'}), [21,414,422,33]],
+  ] as const;
+  for (const [label, reference] of regions) {
+    const rect = (await label.boundingBox())!;
+    const scaled = [(rect.x - bounds!.x) * 466 / bounds!.width, (rect.y - bounds!.y) * 465 / bounds!.height,
+      rect.width * 466 / bounds!.width, rect.height * 465 / bounds!.height];
+    scaled.forEach((n,i) => expect(Math.abs(n - reference[i])).toBeLessThan(4));
+  }
+  const stars = pane.locator('.mm-bonus span img');
+  await expect(stars).toHaveCount(5);
+  const rendered = await stars.evaluateAll(async elements => Promise.all(elements.map(async el => {
+    const img = el as HTMLImageElement;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 16;
+    canvas.getContext('2d')!.drawImage(img,0,0,16,16);
+    return canvas.toDataURL();
+  })));
+  expect(rendered[0]).toBe(rendered[1]);
+  expect(rendered[1]).not.toBe(rendered[2]);
+  expect(new Set(rendered.slice(2)).size).toBe(1);
+});

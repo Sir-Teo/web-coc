@@ -1,7 +1,10 @@
 import { toggleHomeRoster } from './optional-home-roster';
 import { expect, test } from '@playwright/test';
 
-test.use({ isMobile: true, hasTouch: true });
+test.use({
+  hasTouch: true,
+  isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); },
+});
 
 for (const [width, height] of [[568, 320], [844, 390], [390, 844]]) {
   test(`Army editing, recipes and attack at ${width} × ${height}`, async ({ page }) => {
