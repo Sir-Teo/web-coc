@@ -212,5 +212,29 @@ test('one field icon harvests ready producers of its resource type and survives 
   expect((await read()).selected).toBeNull();
   await page.touchscreen.tap(pump.x, pump.y);
   await expect.poll(async () => (await read()).selected).toBe(5);
+  const cap = await page.evaluate(() => {
+    const m = window.__game.model;
+    m.selected = null;
+    m.state.elixir = m.resourceCap('elixir');
+    m.buildings.find(b => b.id === 5)!.stored = 20;
+    m.changed();
+    return m.state.elixir;
+  });
+  await page.touchscreen.tap(pump.x, pump.y);
+  await expect.poll(async () => (await read()).selected).toBe(5);
+  expect((await read()).balances[1]).toBe(cap);
+  expect((await read()).stored[2]).toBe(20);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.elixir = 0;
+    m.changed();
+  });
+  await page.getByRole('button', { name: 'Edit village layout' }).tap();
+  const editPump = await page.evaluate(() => window.__game.scene.screenFor(25.5, 30.5));
+  await page.touchscreen.tap(editPump.x, editPump.y);
+  expect((await read()).balances[1]).toBe(0);
+  expect((await read()).stored[2]).toBe(20);
+
 
 });

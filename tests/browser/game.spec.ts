@@ -24,6 +24,7 @@ test('boots with a complete village and no browser errors', async ({ page }) => 
   ).toBeGreaterThan(40);
 });
 test('collects, upgrades, finishes and persists through reload', async ({ page }) => {
+  await page.locator('[data-action="skip-tutorial"]').click();
   const before = await page.evaluate(() => window.__game.model.state.gold);
   await enableVillageShortcuts(page);
   await page.locator('[data-action="collect"]').last().click();

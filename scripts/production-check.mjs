@@ -6,6 +6,8 @@ import fs from 'node:fs/promises';
 const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/native.json', 'utf8'));
+const { bounds: newsBounds } = JSON.parse(await fs.readFile('reference/hud/home-news.json', 'utf8'));
+const newsFace = { width: newsBounds[2] - newsBounds[0], height: newsBounds[3] - newsBounds[1] };
 
 // Seed the unlocked Research check in its own profile. The primary profile stays fresh
 // for the onboarding lock, session handoff, replay and offline checks.
@@ -27,19 +29,20 @@ try {
 
 async function checkNativeHud(page, cached = false) {
   return page.evaluate(
-    async ({ expected, cached }) => {
+    async ({ expected, newsFace, cached }) => {
       const image = document.querySelector('.campaign-map-icon');
       if (!(image instanceof HTMLImageElement)) throw Error('Native campaign icon missing');
       const background = new Image();
-      const url = getComputedStyle(image.closest('button')).borderImageSource.match(
-        /^url\(["']?(.*?)["']?\)$/,
-      )?.[1];
+      const style = getComputedStyle(image.closest('button'));
+      const face = [style.backgroundImage, style.borderImageSource].find(value => value.startsWith('url('));
+      const url = face?.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
       if (!url) throw Error('Native Attack background missing from CSS');
       background.src = url;
       const result = {};
       for (const [role, source, asset] of [
         ['icon', image, expected],
         ['background', background, expected.background],
+        ['news', document.querySelector('.home-news img'), newsFace],
         ...expected.controls.map((asset) => [
           asset.role,
           document.querySelector(
@@ -63,13 +66,14 @@ async function checkNativeHud(page, cached = false) {
         const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', pixels))]
           .map((byte) => byte.toString(16).padStart(2, '0'))
           .join('');
-        result[role] = { width: canvas.width, height: canvas.height, hash };
+        result[role] = { width: canvas.width, height: canvas.height, hash,
+          path: new URL(source.currentSrc || source.src).pathname };
       }
       // Compare browser-decoded pixels before and after offline reload; canvas
       // premultiplication can round translucent RGB relative to the raw asset.
       return result;
     },
-    { expected: nativeHud, cached },
+    { expected: nativeHud, newsFace, cached },
   );
 }
 const engines = { chromium, webkit };
@@ -339,6 +343,8 @@ for (const [name, engine] of Object.entries(engines)) {
   for (const button of await page.locator('[data-action^="layout-import:"]').all())
     await expect(button).toBeDisabled();
   await page.locator('.modal [data-action="close"]').click();
+  // The economy and replay checks use the playable Town Hall 2 quick start.
+  await page.locator('[data-action="skip-tutorial"]').click();
   await enableVillageShortcuts(page);
   const gold = page.locator('.resource-bar.gold .resource-amount');
   const beforeCollect = await gold.textContent();
@@ -428,7 +434,6 @@ for (const [name, engine] of Object.entries(engines)) {
     .toEqual({ css: [844, 390], inBudget: true, proportional: true });
   // At short phone widths, the base HUD can cover this button if the
   // packaged stylesheets lose the order of the compact overrides.
-  await page.locator('[data-action="skip-tutorial"]').click();
   await page.setViewportSize({ width: 568, height: 320 });
   await page.locator('[data-action="battle-log"]').click();
   await page.getByRole('button', { name: 'Watch replay', exact: true }).click();
@@ -516,34 +521,18 @@ for (const [name, engine] of Object.entries(engines)) {
   if (name === 'chromium') {
     // Poll resolved cache checks before disconnecting. waitForFunction sees a
     // returned Promise as truthy even when the asynchronous result is false.
+    const shellAssets = [
+      '/index.html',
+      ...Object.values(report[name].nativeHud).map(asset => asset.path),
+      ...nativeFonts.map(font => '/' + font.path),
+    ];
     await expect
       .poll(
-        () =>
-          page.evaluate(async (fonts) => {
-            if (!navigator.serviceWorker.controller) return false;
-            const icon = document.querySelector('.campaign-map-icon');
-            const background = icon?.closest('button')
-              ? getComputedStyle(icon.closest('button')).borderImageSource.match(
-                  /^url\(["']?(.*?)["']?\)$/,
-                )?.[1]
-              : undefined;
-            const images = [
-              ...document.querySelectorAll(
-                '.campaign-map-icon,.native-shop-icon,.native-settings-art',
-              ),
-            ];
-            if (!background || images.length !== 3 || images.some((image) => !image.currentSrc))
-              return false;
-            const urls = [
-              '/index.html',
-              background,
-              ...images.map((image) => image.currentSrc),
-              ...fonts.map((font) => '/' + font.path),
-            ];
-            return (
-              await Promise.all(urls.map(async (url) => !!(await caches.match(url))?.ok))
-            ).every(Boolean);
-          }, nativeFonts),
+        () => page.evaluate(async urls => {
+          if (!navigator.serviceWorker.controller) return false;
+          const cached = await Promise.all(urls.map(async url => !!(await caches.match(url))?.ok));
+          return cached.every(Boolean);
+        }, shellAssets),
         { timeout: 30000, message: 'Wait for the service worker and offline shell assets' },
       )
       .toBe(true);

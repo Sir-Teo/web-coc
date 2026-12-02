@@ -100,7 +100,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   });
   await shop();
   await expect(lab).toBeEnabled();
-  await expect(lab).toContainText('5,000');
+  await expect(lab).toContainText('5 000');
   await lab.tap();
   const spot = await page.evaluate(() => {
     const { model, scene, game } = window.__game;
