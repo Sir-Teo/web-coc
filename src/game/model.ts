@@ -3548,8 +3548,12 @@ export class GameModel {
       b.hp = b.maxHp;
     }
     const anchor = walls.find((b) => b.id === this.selected) ?? walls[0];
-    if (this.wallBatch && anchor.id === this.selected && anchor.level >= this.maxLevel('wall'))
-      this.selected = anchor.id;
+    if (this.wallBatch) {
+      const selection = this.selectedWalls;
+      const current = selection.find(b => b.id === this.selected);
+      if (current && (current.level >= this.maxLevel('wall') || selection.some(b => b.level !== current.level)))
+        this.selected = current.id;
+    }
     this.onEffect({ type: 'upgrade', x: anchor.x + 0.5, y: anchor.y + 0.5 });
     this.notify(`${walls.length === 1 ? 'Wall' : `${walls.length} walls`} upgraded instantly.`);
     this.changed();

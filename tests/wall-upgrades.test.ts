@@ -77,6 +77,18 @@ describe('wall selection and instant upgrades', () => {
     expect(m.openWallBatch()).toBe(false);
   });
 
+  it('leaves same-level selection when Info upgrades only the displayed wall', () => {
+    const m = village();
+    const anchor = m.state.buildings.find(b => b.kind === 'wall')!;
+    m.selected = anchor.id;
+    m.openWallBatch();
+    m.adjustWallSelection(1);
+    expect(m.selectedWalls).toHaveLength(2);
+    expect(m.upgradeWalls([anchor.id], 'gold')).toBe(true);
+    expect(m.wallBatch).toBe(false);
+    expect(m.selectedWalls.map(b => b.id)).toEqual([anchor.id]);
+  });
+
   it('uses storage capacity for selection and only offers shortfalls that fit', () => {
     const m = village();
     const anchor = m.state.buildings.find((b) => b.kind === 'wall')!;

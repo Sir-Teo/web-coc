@@ -287,6 +287,8 @@
 #context .wall-context { gap: 0; }
 #ui:has(.edit-toolbar) #context .wall-context { bottom: max(calc(env(safe-area-inset-bottom, 0px) + 100px), 18dvh); }
 .wall-context .cannon-commands { gap: calc(11 * var(--command-u)); }
+/* Allow for fractional control bounds inside WebKit’s rounded horizontal scroll clip. */
+.wall-context .cannon-commands:has(> :nth-child(4)) { padding-block: 1px; }
 .wall-context .cannon-command { font-size: max(9px, calc(16 * var(--command-u))); }
 .wall-context .cannon-command-info { background-image: url('/assets/hud-native/producer-info.webp'); }
 .wall-context .cannon-command-upgrade { background-image: url('/assets/hud-native/producer-upgrade.webp'); }
