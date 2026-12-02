@@ -1,0 +1,286 @@
+{
+  "targetClient": "18.400.21",
+  "physicalTargetDeviceVerified": false,
+  "publishedTablet": {
+    "post": "https://www.reddit.com/r/ClashOfClans/comments/14jbsbf",
+    "image": "https://i.redd.it/orcpijrvsb8b1.jpg",
+    "sha256": "cec056b772137afae5cb65a41d86699815330cd66412b221360416037e4321d8",
+    "jpegSize": [
+      2388,
+      1668
+    ],
+    "comparisonViewport": [
+      1194,
+      834
+    ],
+    "state": "Active attack, 34 seconds remaining. Device, build and prior gestures unknown.",
+    "method": "Luminance minus Gaussian blur (sigma 4). Correlate 49 by 35 source-pixel patches at the five wall caps with neighboring caps, using bilinear interpolation for the displacement. Source-pixel centers and displacements follow. One grid step in either direction covers half a diamond.",
+    "caps": [
+      {
+        "center": [
+          464,
+          258
+        ],
+        "neighborDisplacement": [
+          82.51,
+          -61.86
+        ],
+        "correlation": 0.988
+      },
+      {
+        "center": [
+          536,
+          204
+        ],
+        "neighborDisplacement": [
+          82.5,
+          -61.86
+        ],
+        "correlation": 0.991
+      },
+      {
+        "center": [
+          1482,
+          156
+        ],
+        "neighborDisplacement": [
+          82.51,
+          61.86
+        ],
+        "correlation": 0.96
+      },
+      {
+        "center": [
+          2200,
+          1040
+        ],
+        "neighborDisplacement": [
+          82.51,
+          -61.86
+        ],
+        "correlation": 0.98
+      },
+      {
+        "center": [
+          1736,
+          904
+        ],
+        "neighborDisplacement": [
+          82.5,
+          61.85
+        ],
+        "correlation": 0.982
+      }
+    ],
+    "tileWidthHeightAtComparisonViewport": [
+      82.5,
+      61.86
+    ]
+  },
+  "publishedPhone": {
+    "source": "https://repositorio.ufmg.br/bitstreams/5dda56e6-291a-463a-bd2d-e416fb85887d/download#page=62",
+    "pages": [
+      62,
+      63
+    ],
+    "jpegSize": [
+      1280,
+      720
+    ],
+    "sha256": [
+      "de42d55c44fef6308ec38fc3be6dcc4778304ddb21eb5d46fcb8e6f98c40f237",
+      "276bb68340ce73b92b4775411dd0b9b4d54851de87b971477d9e8ccd2cd228d5"
+    ],
+    "states": [
+      "27 seconds of scouting, 41 Goblins selected",
+      "2m 33s remaining, 53 percent destruction"
+    ],
+    "landmarkSearch": "Within ±12 source pixels in x and y, compare 29 × 29 grayscale patches by normalized cross-correlation. The best integer offset for each is (0,0).",
+    "survivingLandmarkCenters": {
+      "Elixir Storage": [
+        598,
+        160
+      ],
+      "red roof east of the storage": [
+        710,
+        196
+      ],
+      "left small timber roof": [
+        358,
+        330
+      ],
+      "right small timber roof": [
+        838,
+        332
+      ]
+    },
+    "scoutingHint": "The selected Goblin shows the two-line English instruction before any visible refusal. It is absent from the combat frame."
+  },
+  "compactPhoneHint": {
+    "referenceSizes": [
+      [
+        640,
+        360
+      ],
+      [
+        642,
+        389
+      ]
+    ],
+    "secondReference": "raid-placement-comparison.json",
+    "method": "Reduce the UFMG frame to 640 × 360 with Lanczos. Measure light near-neutral lettering within the two text lines, keeping rows with more than 20 bright pixels. For the web capture isolate the HUD lettering on transparent background. Boxes are inclusive x, y, right, bottom.",
+    "sourceBoxes": [
+      [
+        [
+          174,
+          223,
+          461,
+          233
+        ],
+        [
+          290,
+          239,
+          350,
+          247
+        ]
+      ],
+      [
+        [
+          174,
+          248,
+          461,
+          257
+        ],
+        [
+          291,
+          264,
+          351,
+          272
+        ]
+      ]
+    ],
+    "webBoxes": [
+      [
+        [
+          173,
+          224,
+          462,
+          235
+        ],
+        [
+          287,
+          240,
+          348,
+          249
+        ]
+      ],
+      [
+        [
+          173,
+          247,
+          463,
+          258
+        ],
+        [
+          288,
+          263,
+          349,
+          272
+        ]
+      ]
+    ]
+  },
+  "web": {
+    "previousRevision": "0ec274f8",
+    "cameraRevision": "b88e1339",
+    "hintRevision": "c882b32d",
+    "viewport": [
+      1194,
+      834
+    ],
+    "deviceScaleFactor": 2,
+    "input": "Chromium CDP, actual touch events. Two fingers initially 96 CSS pixels apart.",
+    "opponent": "Witch Slap, Local Ladder",
+    "wallId": 1290,
+    "wallTileCenter": [
+      25.5,
+      21.5
+    ],
+    "startingWall": {
+      "x": 613.8529434204102,
+      "y": 326.94210863113403
+    },
+    "startingTileWidth": 33.70588302612305,
+    "targetTileWidth": 82.5,
+    "movingPinchMidpointDelta": [
+      107,
+      61
+    ],
+    "twoFingerPanDelta": [
+      -80,
+      28
+    ],
+    "pinchTarget": [
+      720.8529434204102,
+      387.94210863113403
+    ],
+    "panTarget": [
+      640.8529434204102,
+      415.94210863113403
+    ],
+    "before": {
+      "zoom": {
+        "wall": {
+          "x": 550.9053955078125,
+          "y": 291.0560302734375
+        },
+        "tileWidth": 82.5,
+        "zoom": 1.2890624666915216,
+        "stock": 12,
+        "started": false
+      },
+      "pan": {
+        "wall": {
+          "x": 550.9053955078125,
+          "y": 291.0560302734375
+        },
+        "tileWidth": 82.5,
+        "zoom": 1.2890624666915216,
+        "stock": 12,
+        "started": false
+      },
+      "zoomError": 195.6248481687293,
+      "panError": 153.9061205509832
+    },
+    "after": {
+      "zoom": {
+        "wall": {
+          "x": 720.8529052734375,
+          "y": 387.9420166015625
+        },
+        "tileWidth": 82.5,
+        "zoom": 1.2890624666915216,
+        "stock": 12,
+        "started": false
+      },
+      "pan": {
+        "wall": {
+          "x": 640.8529052734375,
+          "y": 415.9420166015625
+        },
+        "tileWidth": 82.5,
+        "zoom": 1.2890624666915216,
+        "stock": 12,
+        "started": false
+      },
+      "zoomError": 9.962245509633677e-05,
+      "panError": 9.962245509633677e-05
+    },
+    "check": "Twelve Barbarians remain through the gestures. A Lightning Spell starts the attack on the same wall and the camera settles there. The production run ends back at Home."
+  },
+  "limits": [
+    "The original tablet and local Witch Slap have different layouts and wall levels.",
+    "The original phone pair samples two moments. It does not measure intermediate motion, first-frame latency, touch thresholds, entry zoom, pan bounds or either zoom endpoint.",
+    "Source client camera values are in native units. The width measured here belongs to one observed active frame."
+  ]
+}
