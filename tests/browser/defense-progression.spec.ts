@@ -45,8 +45,9 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
       .locator('.building-context')
       .getByRole('button', { name: 'Info', exact: true })
       .click();
-    if (kind === 'cannon') await page.getByRole('button', { name: 'Cannon details' }).click();
-    const statTable = page.locator(kind === 'cannon' ? '.ci-content table' : '.info-table');
+    const twoPageName = { cannon: 'Cannon', archertower: 'Archer Tower', mortar: 'Mortar', airdefense: '', wizardtower: '' }[kind];
+    if (twoPageName) await page.getByRole('button', { name: `${twoPageName} details` }).click();
+    const statTable = page.getByRole('dialog').getByRole('table');
     const row = statTable.locator('tr').filter({ hasText: 'Hitpoints' });
     await expect(row.locator(':scope > *').nth(1)).toHaveText(String(hp));
     await expect(row.locator(':scope > *').nth(2)).toHaveText(new RegExp(String(nextHp)));
@@ -94,20 +95,20 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
       ['Range', stats.range, stats.range],
       ['Attack speed', stats.rate, stats.rate],
     ]) {
-      const stat = statTable.locator('tr').filter({ has: page.getByRole(kind === 'cannon' ? 'rowheader' : 'cell', { name: label, exact: true }) });
+      const stat = statTable.locator('tr').filter({ has: page.getByRole(twoPageName ? 'rowheader' : 'cell', { name: label, exact: true }) });
       await expect(stat.locator(':scope > *').nth(1)).toHaveText(current);
       await expect(stat.locator(':scope > *').nth(2)).toContainText(next);
     }
     if (kind === 'mortar')
       await expect(
-        page.locator('.info-table tr').filter({ hasText: 'Splash radius' }),
+        statTable.getByRole('row').filter({ hasText: 'Splash radius' }),
       ).toContainText('1.5 tiles');
     if (kind === 'wizardtower')
       await expect(
-        page.locator('.info-table tr').filter({ hasText: 'Splash radius' }),
+        statTable.getByRole('row').filter({ hasText: 'Splash radius' }),
       ).toContainText('1 tile');
-    if (kind === 'cannon') {
-      await expect(page.locator('.ci-upgrade')).toHaveAccessibleName(`Upgrade Cannon for ${cost.toLocaleString('en-US')} gold`);
+    if (twoPageName) {
+      await expect(page.locator('.ci-upgrade')).toHaveAccessibleName(`Upgrade ${twoPageName} for ${cost.toLocaleString('en-US')} gold`);
       await expect(page.locator('.ci-time')).toContainText(label);
     } else {
       await expect(page.locator('.info-cost')).toContainText(cost.toLocaleString('en-US'));
@@ -154,7 +155,7 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
         return [b.level, b.hp, b.maxHp, m.busy];
       }, id),
     ).toEqual([3, nextHp, nextHp, 0]);
-    await expect(page.locator(kind === 'cannon' ? '.cannon-title' : '.context-info > span')).toContainText('Level 3');
+    await expect(page.locator(twoPageName ? '.cannon-title' : '.context-info > span')).toContainText('Level 3');
   });
 }
 

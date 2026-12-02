@@ -7611,7 +7611,7 @@ export class HUD {
       <div class="log-outcome-face" aria-hidden="true"></div>
       <header class="log-players"><b title="${html(attacker)}">${html(attacker)}</b><span>vs</span><h3 title="${html(opponent)}">${html(opponent)}</h3></header>
       <section class="log-army" aria-label="Deployed army"><small>${mode}</small><div class="log-troops" tabindex="0" role="group" aria-label="Troops and spells deployed">${hasArmy ? army : '<span>None deployed</span>'}</div></section>
-      ${heroes.length ? `<section class="log-heroes" aria-label="Deployed heroes"><small>Heroes</small><div tabindex="0" role="group" aria-label="Hero levels and abilities">${heroCards}</div></section>` : ''}
+      ${heroes.length ? `<section class="log-heroes" aria-label="Deployed heroes"><small>Heroes</small><div tabindex="0" role="group" aria-label="Hero levels and abilities">${heroCards}</div></section>` : '<div class="log-heroes empty" aria-hidden="true"><small>&nbsp;</small><div></div></div>'}
       <div class="raid-loot" aria-label="Recorded rewards">${r.practice ? '<small>Practice · no army losses or rewards</small>' : trophies + resources}</div>
       <div class="raid-score"><b>${r.result.destruction}%</b><span class="log-stars" role="img" aria-label="${starCountLabel(r.result.stars)}">${stars}</span><strong>${html(outcome)}</strong></div>
       <div class="log-actions">${watch}${button(`raid-stats:${r.id}`, html(attackLogText.stats), 'log-face', `aria-expanded="${expanded}"${expanded ? ` aria-controls="raid-stats-${r.id}"` : ''}`)}${share}${rematch}</div>

@@ -681,14 +681,33 @@ In the campaign example, the defender lost 5,333 elixir. Of that, 123 fit in the
 
 ### Battle Log and the return from a replay
 
-The client contains both a tabbed `battle_log` and the paged `battle_log_2026`. The tabbed layout includes a separate tablet bounds rectangle and an Attack Log tab with a new-entry badge. The paged layout supplies Back, Next and page dots. Capture which presentation opens from the shield on the chosen client build and account. The `attack_log_item_2025` export identifies the two player names, score, stars, destruction, troop strip, loot, time, Replay, statistics and sharing controls. [Pinned log and row layouts](../reference/hud/screen-layouts.jsonl)
+The 18.400.21 client’s `attack_log_item_2025` frame is 871 × 201 source pixels. Two names and a versus label sit above the army wells on the left. The Replay, Stats and share controls sit below them. The result panel begins 66.4% of the way across the row. It has a dark reward column, three small stars, destruction and the age of the attack. The frame at upper left below shows the exported art before the client fills its text and army slots. The other three panels show a saved web attack. [Pinned Attack Log layout and text](../reference/hud/screen-layouts.jsonl) · [Artwork import](../scripts/import-native-attack-log.py)
 
-| Player action | Next comparison |
+![Authored client row, a saved web attack and the same phone Battle Log before and after](screenshots/attack-log.webp)
+
+| Web viewport | Previous row height | Current row height | Previous Replay top | Current Replay top |
+| --- | ---: | ---: | ---: | ---: |
+| 1024 × 768 | 307 px | 207 px | 465 px | 261 px |
+| 844 × 390 | 307 px | 181 px | 404 px | 206 px |
+| 568 × 320 | 291 px | 146 px | 412 px | 175 px |
+| 320 × 568 | 379 px | 173 px | 471 px | 184 px |
+
+**Opening and reading an attack.** On both landscape phones the first Replay button is now fully visible when the log opens. Each row uses the source win or loss face and shows the saved stars, damage, opponent and credited resources or trophy change. A saved two-trophy Ladder loss still shows −2 after the chief changes name. A long army scrolls separately from the vertical history. The levels come from the saved attack and a missing recording carries its reason. Portrait rearranges the row to keep Replay, Stats and share at least 44 × 44 CSS pixels. The web checks cover all four sizes in Chromium, Firefox and WebKit. [Attack row checks](../tests/browser/attack-log.spec.ts)
+
+**Opening Stats and returning.** The web Stats button expands the local battle receipt in the selected row. On the recorded Maginot Line attack, 123 elixir fit in storage and 5,210 overflowed. The production phone recording opens an older attack, expands Stats, watches the replay through the final hit, rewinds and returns. Returning restores the log’s scroll position and keyboard focus on that attack’s Replay button. Separate checks exercise preparing a campaign or Ladder rematch and opening a shared recording. [Phone recording](screenshots/raid-replay-return.mp4) · [Scroll and rotation checks](../tests/browser/replay-tools.spec.ts) · [Campaign rematch](../tests/browser/campaign-scout-army.spec.ts) · [Ladder rematch](../tests/browser/ladder.spec.ts)
+
+**What remains to match.** The same client archive contains the tabbed `battle_log`, the 900 × 735 `battle_log_2025` shell and the 59-frame paged `battle_log_2026`. The selected shell, transition, first actionable frame and empty history need a recording from the target build and account. The published ranked-defense frame shows a different entry type. The web stores local attacks and receipts. Matching the original defense history, clan identities, avatars, sharing destination and full Stats screen needs examples of each screen and the corresponding game data. [Ranked defense example](https://akarigaming.com/new-base-th18-leo-rank-5k3-5k4-huyen-thoai-co-may-phong-dung-nham-clash-of-clans-2685.htm) · [Separate attack, defense and shell exports](../reference/hud/screen-layouts.jsonl)
+
+### Watching an attack in progress
+
+Two published gameplay frames show the defender and available loot at upper left and the attacker and loot gained at upper right. The Queen Walk frame shows 1m 26s remaining at 17% destruction and 2× playback. TRB Dima’s frame shows 1m 56s remaining at 13% and ½× playback. Both put the remaining time above the troops, the damage and red Replay label at lower right, and a context-specific exit at lower left. The web recording currently puts a shared transport panel across the bottom. The comparison should use the same replay timestamp, speed, camera and viewport for each capture. [Queen Walk gameplay frame](https://gamingonphone.com/guides/clash-of-clans-queen-walk-guide-with-tips-and-tricks/) · [TRB Dima gameplay frame](https://pbs.twimg.com/ext_tw_video_thumb/2038062371436969984/pu/img/d-NuXt95nOpr4vqt.jpg) · [Current web playback](screenshots/raid-replay-return.mp4)
+
+| Player action | Comparison to make |
 | --- | --- |
-| Open the log from Home | Match the opening frame, panel bounds, selected tab or page, first row and close target on a phone and tablet. Measure the tap-to-open and close timings. |
-| Compare a victory and a defeat | Use two saved attacks with known names and receipts. Match the order of name, result, time, damage, stars, loot, expended troops and Replay. Check the empty, unavailable and long-name states. |
-| Scroll to an older attack and watch it | Preserve the selected row and scroll position through replay, completion, rewind, rotation and return. The web already exercises the return path with touch and keyboard. [Navigation checks](../tests/browser/replay-tools.spec.ts) |
-| Open a shared file | Keep import and export accessible around the native list. Check that a shared file returns focus to the import control and that local replays return focus to the original row. [Shared-file checks](../tests/browser/replay-result.spec.ts) |
+| Open a local or shared replay | Capture the two names, clan or fallback, available and gained loot, starting army and first countdown value. Compare a campaign with storage overflow, a Ladder match and a practice attack. |
+| Watch the first deployment | Compare the precise remaining count, zero-count card appearance and first frame that shows damage. Check the read-only troop, spell and hero slots after a backward seek. |
+| Pause and change speed | Compare the original pause and speed button bounds, pressed states, speed sequence and resumed clock. The pinned replay HUD exports the two buttons as separate children. [Replay control exports](../reference/hud/screen-layouts.jsonl) |
+| Finish and return | Measure the delay from the last damaging hit to the completed score. Compare the final resources and stars, then the first actionable log frame and exact return position. |
 
 ### Town Hall idle and scouting
 

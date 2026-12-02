@@ -317,7 +317,7 @@ test.describe('phone Ladder rematch from the Battle Log', () => {
       const { emptyArmy } = await import('/src/game/army.ts');
       const m = window.__game.model;
       m.state.trophies = 800;
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         m.state.army = { ...emptyArmy(), swordsman: 1 };
         m.startLadder();
         m.activeTroop = 'swordsman';

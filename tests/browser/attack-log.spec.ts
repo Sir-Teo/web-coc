@@ -99,3 +99,46 @@ test('attack rows show the recorded names, army, result and available actions ac
   await expect(watch).toBeFocused();
   expect(await page.evaluate(() => window.__game.model.state.trophies)).toBe(0);
 });
+
+test('the first practice attack records the deployed hero and its ability in the empty log', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const m = window.__game.model;
+    m.state.buildings = [makeBuilding(1, 'townhall', 36, 36, 12), makeBuilding(2, 'herohall', 36, 30)];
+    m.state.king = { level: 5 };
+    m.state.heroLineup = ['king'];
+    m.state.army.swordsman = 1;
+    m.changed();
+  });
+  const open = page.getByRole('button', { name: 'Battle log', exact: true });
+  await open.click();
+  const log = page.getByRole('region', { name: 'Attack Log' });
+  await expect(log.getByRole('heading', { name: 'No attacks yet' })).toBeVisible();
+  await log.getByRole('button', { name: 'Practice your defense' }).click();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    if (!m.battle?.practice) throw Error('Practice did not open');
+    if (!m.deployHero(2.5, 2.5) || !m.activateHeroAbility()) throw Error('King ability failed');
+    m.step(.05);
+    m.finishBattle();
+  });
+  await page.locator('.result-modal [data-action="home"]').click();
+  await open.click();
+  const attack = log.locator('.raid-record');
+  await expect(attack).toHaveCount(1);
+  const hero = attack.getByRole('img', { name: 'Barbarian King · Level 5 · Ability used' });
+  for (const [width, height] of [[320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await expect(hero).toBeVisible();
+    const label = (await attack.locator('.log-heroes > small').boundingBox())!;
+    const card = (await hero.boundingBox())!;
+    expect(label.y + label.height).toBeLessThanOrEqual(card.y + 1);
+  }
+  await expect(attack.locator('.raid-loot')).toHaveText('Practice · no army losses or rewards');
+  await attack.getByRole('button', { name: 'Stats' }).click();
+  await expect(attack.getByRole('region', { name: 'Attack stats' })).toContainText('Barbarian King · Level 5 · Ability used');
+});

@@ -133,13 +133,14 @@ test('an empty army can prepare a campaign rematch from the Battle Log', async (
   await page.evaluate(async () => {
     const { emptyArmy } = await import('/src/game/army.ts');
     const m = window.__game.model;
-    for (let attempt = 0; attempt < 4; attempt++) {
+    const recordedRaids = 5;
+    for (let attempt = 0; attempt < recordedRaids; attempt++) {
       m.state.army = { ...emptyArmy(), swordsman: 1 };
       m.startCampaign(0);
       m.activeTroop = 'swordsman';
       if (!m.deploy(2, 2)) throw Error('Payback deployment refused');
       m.finishBattle();
-      if (attempt < 3) m.returnHome();
+      if (attempt + 1 < recordedRaids) m.returnHome();
     }
   });
   await page.locator('.result-modal [data-action="home"]').tap();
@@ -180,5 +181,5 @@ test('an empty army can prepare a campaign rematch from the Battle Log', async (
       army: window.__game.model.armySize,
       records: window.__game.model.state.raidLog?.length,
     })),
-  ).toEqual({ army: 1, records: 4 });
+  ).toEqual({ army: 1, records: 5 });
 });
