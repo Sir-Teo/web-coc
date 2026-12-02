@@ -714,7 +714,7 @@ Two published gameplay frames show the defender and available loot at upper left
 | --- | --- |
 | Open a local or shared replay | Capture the two clan identities and badges, starting army and first countdown frame. Repeat with a campaign, Ladder, shared file and practice attack on a matched client. |
 | Watch the first deployment | Compare the precise remaining count, zero-count card appearance and first frame that shows damage. Check the read-only troop, spell and hero slots after a backward seek. |
-| Pause and change speed | Compare the original pause and speed button bounds, pressed states, speed sequence and resumed clock. The pinned replay HUD exports the two buttons as separate children. [Replay control exports](../reference/hud/screen-layouts.jsonl) |
+| Pause and change speed | Compare the original pause and speed button bounds, pressed states, speed sequence and resumed clock. In the pinned HUD the pause registration point is 128 source units left of speed and half a source unit higher. Both share the same face. Pause switches its play and pause children, while speed fills its own text field. Verify the scale against a matched phone. [Replay control exports](../reference/hud/screen-layouts.jsonl) |
 | Finish and return | Measure the delay from the last damaging hit to the completed score. Compare the final resources and stars, then the first actionable log frame and exact return position. |
 
 ### Town Hall idle and scouting

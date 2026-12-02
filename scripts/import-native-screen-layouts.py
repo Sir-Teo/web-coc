@@ -33,6 +33,7 @@ SCREENS = {
         'attack_menu', 'attack_confirm', 'ui_top_left_visit', 'ui_top_right_visit',
         'ui_top_right_attack', 'attack_time', 'end_of_battle_screen',
         'end_of_battle_screen_training', 'end_of_replay_screen', 'replay_hud', 'replay_hud_bottom_left',
+        'button_replay_pause', 'button_replay_speed',
         'battle_log', 'tab_attack_log', 'battle_log_2025', 'attack_log_item_2025', 'defence_log_item_2025', 'battle_log_2026',
         'settings', 'settings_window', 'settings_content',
         'new_research_screen_2', 'research_content_2', 'window_achievements',
