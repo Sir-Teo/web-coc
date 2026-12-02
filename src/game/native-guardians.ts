@@ -146,6 +146,9 @@ export function guardianStats(kind: GuardianKind, level = 1): GuardianStats {
   }
   return stats;
 }
+export const guardianPatrolRadius = (kind: GuardianKind, level: number) =>
+  tiles(guardianRow(kind, level), 'PatrolRadius');
+
 /** Project the native Town Hall roof socket onto the stone platform in the village artwork. */
 export const guardianRoofLift = () => num(nativeRow('buildings', 'Town Hall', 18), 'DefenderZ') * FIELD_ALTITUDE;
 

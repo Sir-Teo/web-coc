@@ -422,3 +422,81 @@ test('Guardian card entrances settle into their loops and survive a selection', 
   await page.evaluate(() => { const m = window.__game.model; m.state.settings.reducedMotion = true; m.changed(); });
   await expect(pose).toHaveAttribute('src', /\/logger\.webp$/);
 });
+
+function guardianRoofPoints(page: Page) {
+  return page.evaluate(() => {
+    const { scene } = window.__game;
+    const actor = scene.children.list.find(node => node.visible && node.texture?.key === 'guardian-roof');
+    const camera = scene.cameras.main;
+    camera.preRender();
+    // The center of the torso is opaque through every idle. The pixel below the feet is clear.
+    const project = (frameY: number) => {
+      const world = actor.getWorldTransformMatrix().transformPoint(73 - actor.displayOriginX, frameY - actor.displayOriginY);
+      const point = camera.matrixCombined.transformPoint(world.x, world.y);
+      return { x: scene.scale.canvasBounds.left + point.x / scene.scale.displayScale.x,
+        y: scene.scale.canvasBounds.top + point.y / scene.scale.displayScale.y };
+    };
+    return { body: project(70), stone: project(119) };
+  });
+}
+
+test('tapping a Guardian body shows its ground patrol and tapping the stone roof selects the Hall', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await guardianVillage(page);
+  const menu = page.getByRole('dialog', { name: 'Guardians', exact: true });
+  for (const kind of ['longshot', 'smasher', 'logger'] as const) {
+    if (kind !== 'longshot') {
+      await commands(page).getByRole('button', { name: 'Guardians' }).click();
+      await menu.getByRole('button', { name: 'Select ' + (kind === 'smasher' ? 'Smasher' : 'Logger') }).click();
+    }
+    await menu.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.waitForFunction(k => window.__game.scene.children.list.some(
+      node => node.visible && node.getData('guardian') === k), kind);
+    const points = await guardianRoofPoints(page);
+    await page.mouse.click(points.body.x, points.body.y);
+    await expect.poll(() => page.evaluate(() => window.__game.model.guardianPatrol)).toBe(kind);
+    await expect(commands(page)).toHaveCount(0);
+    const ring = await page.evaluate(() => {
+      const { scene, model } = window.__game;
+      const rim = scene.children.list.find(node => node.visible && node.texture?.key === 'home-defense-range');
+      const hall = model.townhall!, center = scene.screenFor(hall.x + 2, hall.y + 2);
+      const p = scene.cameras.main.matrixCombined.transformPoint(rim.x, rim.y);
+      return { width: rim.displayWidth, height: rim.displayHeight,
+        offsetX: scene.scale.canvasBounds.left + p.x / scene.scale.displayScale.x - center.x,
+        offsetY: scene.scale.canvasBounds.top + p.y / scene.scale.displayScale.y - center.y };
+    });
+    expect(ring.width).toBeCloseTo(3.5 * 64 * Math.SQRT2, 3);
+    expect(ring.height).toBeCloseTo(3.5 * 48 * Math.SQRT2, 3);
+    expect(ring.offsetX).toBeCloseTo(0, 3);
+    expect(ring.offsetY).toBeCloseTo(0, 3);
+    await page.mouse.click(points.stone.x, points.stone.y);
+    await expect(commands(page)).toBeVisible();
+    expect(await page.evaluate(() => window.__game.model.guardianPatrol)).toBeNull();
+  }
+});
+
+
+test.describe('Home Guardian touch inspection', () => {
+  test.use({ hasTouch: true, viewport: { width: 844, height: 390 } });
+
+  test('a phone tap inspects the roof and never carries the patrol into a reloaded village', async ({ page }) => {
+    await guardianVillage(page);
+    await page.getByRole('dialog', { name: 'Guardians', exact: true }).getByRole('button', { name: 'Close', exact: true }).tap();
+    await page.waitForFunction(() => window.__game.scene.children.list.some(
+      node => node.visible && node.getData('guardian') === 'longshot'));
+    const { body, stone } = await guardianRoofPoints(page);
+    await page.touchscreen.tap(body.x, body.y);
+    await expect.poll(() => page.evaluate(() => window.__game.model.guardianPatrol)).toBe('longshot');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate(() => window.__game.model.guardianPatrol)).toBeNull();
+    await page.touchscreen.tap(body.x, body.y);
+    await page.touchscreen.tap(stone.x, stone.y);
+    await expect(commands(page)).toBeVisible();
+    await page.touchscreen.tap(body.x, body.y);
+    await expect.poll(() => page.evaluate(() => window.__game.model.guardianPatrol)).toBe('longshot');
+    await page.reload();
+    await page.waitForFunction(() => window.__game?.scene.artSettled);
+    expect(await page.evaluate(() => window.__game.model.guardianPatrol)).toBeNull();
+    await expect(commands(page)).toHaveCount(0);
+  });
+});

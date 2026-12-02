@@ -1701,6 +1701,8 @@ export class GameModel {
     nextId: number;
   }[] = [];
   private selection: number | null = null;
+  private inspectedGuardian: GuardianKind | null = null;
+  get guardianPatrol() { return this.inspectedGuardian; }
   private wallGroup: number[] = [];
   wallMove: WallMove | null = null;
   wallAxis: WallAxis | null = null;
@@ -1710,6 +1712,7 @@ export class GameModel {
   }
   set selected(value: number | null) {
     this.selection = value;
+    this.inspectedGuardian = null;
     this.decorationSelection = null;
     this.wallMove = null;
     this.wallGroup = [];
@@ -3796,6 +3799,19 @@ export class GameModel {
     return this.state.guardians?.[kind] ?? { level: (th?.guardian ?? 'longshot') === kind ? th?.guardianLevel ?? 1 : 1 };
   }
 
+  /** Inspect the defender on the Home roof without opening the Town Hall commands. */
+  inspectGuardianPatrol() {
+    const hall = this.townhall;
+    if (this.battle || this.editing || this.placement || this.decorationPlacement || this.wallMove ||
+        this.movingObstacle !== null || !hall || hall.level < 18 || hall.constructing || hall.guardianUnavailable || hall.hp <= 0) return false;
+    const kind = hall.guardian ?? 'longshot';
+    if (this.guardianProgress(kind).upgradeEnd) return false;
+    this.selected = null;
+    this.inspectedGuardian = kind;
+    this.changed();
+    return true;
+  }
+
   selectGuardian(kind: GuardianKind) {
     const th = this.townhall;
     if (this.battle || !th || th.level < 18 || !GUARDIAN_KINDS.includes(kind) || this.guardianProgress(kind).upgradeEnd) return false;
@@ -3803,6 +3819,7 @@ export class GameModel {
     if (kind === old) return true;
     const previous = this.guardianProgress(old), next = this.guardianProgress(kind);
     if (previous.level > 1) (this.state.guardians ??= {})[old] = previous;
+    this.inspectedGuardian = null;
     th.guardian = kind;
     th.guardianLevel = next.level;
     this.changed();
@@ -3890,6 +3907,7 @@ export class GameModel {
     }
     const g = this.guardianProgress(kind);
     this.state[next.resource] -= next.cost;
+    if (this.inspectedGuardian === kind) this.inspectedGuardian = null;
     (this.state.guardians ??= {})[kind] = { level: g.level, revision: (g.revision ?? 0) + 1, paid: next.cost,
       upgradeStart: this.clock, upgradeEnd: this.clock + next.seconds * 1000 };
     this.changed();

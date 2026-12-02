@@ -1,3 +1,4 @@
+import { guardianPatrolRadius } from '../src/game/native-guardians';
 import { describe, expect, it } from 'vitest';
 import { TROOP_KEYS, maxTroopLevel, type TroopKind } from '../src/game/data';
 import { GameModel, makeBuilding, type Building } from '../src/game/model';
@@ -205,6 +206,39 @@ describe('Town Hall 18 Guardians', () => {
     expect(restored.townhall!.guardianLevel).toBe(1);
     expect(restored.busy).toBe(0);
     expect(validateSave(restored.state)).toBe(true);
+  });
+
+  it('inspects only the available Home defender and drops the patrol on a change of selection', () => {
+    const m = new GameModel();
+    m.skipTutorial();
+    expect(m.inspectGuardianPatrol()).toBe(false);
+    m.townhall!.level = 18;
+    for (const kind of ['longshot','smasher','logger'] as const) {
+      for (let level = 1; level <= 5; level++) expect(guardianPatrolRadius(kind, level)).toBe(3.5);
+      expect(m.selectGuardian(kind)).toBe(true);
+      expect(m.guardianPatrol).toBeNull();
+      expect(m.inspectGuardianPatrol()).toBe(true);
+      expect(m.guardianPatrol).toBe(kind);
+      expect(m.selected).toBeNull();
+    }
+    expect(new GameModel(structuredClone(m.state)).guardianPatrol).toBeNull();
+    m.selected = m.townhall!.id;
+    expect(m.guardianPatrol).toBeNull();
+    m.inspectGuardianPatrol();
+    m.beginEdit();
+    expect(m.guardianPatrol).toBeNull();
+    expect(m.inspectGuardianPatrol()).toBe(false);
+    m.endEdit();
+    m.inspectGuardianPatrol();
+    m.state.elixir = 18_000_000;
+    expect(m.upgradeGuardian('logger')).toBe(true);
+    expect(m.guardianPatrol).toBeNull();
+    expect(m.inspectGuardianPatrol()).toBe(false);
+    m.selectGuardian('longshot');
+    m.inspectGuardianPatrol();
+    m.startBattle(0, true);
+    expect(m.guardianPatrol).toBeNull();
+    expect(m.inspectGuardianPatrol()).toBe(false);
   });
 
   it('saves the selected defender’s availability in a practice replay', () => {

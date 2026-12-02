@@ -1,5 +1,5 @@
 import guardianUI from '../../reference/hud/guardians.json';
-import { guardianRoofLift } from './native-guardians';
+import { guardianPatrolRadius, guardianRoofLift } from './native-guardians';
 import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import { CLASSIC_SCENERY, type HOME_SCENERIES } from './home-scenery';
 import classicScenery from '../../reference/scenery/classic.json';
@@ -3263,6 +3263,8 @@ export class VillageScene extends Phaser.Scene {
   private tap(p: Phaser.Input.Pointer) {
     const world = this.cameras.main.getWorldPoint(p.x, p.y),
       grid = uniso(world.x, world.y);
+    // A field tap outside the defender dismisses inspection, including taps consumed by a resource bubble.
+    if (this.model.guardianPatrol) this.model.selected = null;
     if (this.model.wallMove) {
       this.model.previewWallMove(Math.floor(grid.x), Math.floor(grid.y));
       return;
@@ -3344,6 +3346,10 @@ export class VillageScene extends Phaser.Scene {
       }
     }
     const hit = this.pickBuilding(world.x, world.y, grid);
+    if (!this.model.editing && this.hitsRoofGuardian(world.x, world.y, hit) && this.model.inspectGuardianPatrol()) {
+      this.onSelect();
+      return;
+    }
     if (!this.model.editing && hit && this.bubbles.has(hit.id)) {
       const resource = producedResource(hit.kind);
       // A full wallet leaves the building selectable for Info and upgrades.
@@ -6155,11 +6161,7 @@ export class VillageScene extends Phaser.Scene {
           const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
           g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
         } else if ((b.kind === 'mortar' || (!this.model.battle && isDefense(b.kind) && !d.minRange)) && this.textures.exists('home-defense-range')) {
-          const rim = this.homeRange ??= this.add.image(0, 0, 'home-defense-range').setDepth(6598);
-          rim.setTexture(b.kind === 'mortar' ? 'mortar-range' : 'home-defense-range')
-            .setAlpha(b.kind === 'mortar' ? 0.50 : 1).setPosition(p.x, p.y)
-            .setDisplaySize(range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2)
-            .setVisible(true);
+          this.showFieldRange(p.x, p.y, range, b.kind === 'mortar');
         } else {
           g.fillStyle(0xffffff, 0.07);
           g.fillEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
@@ -6235,6 +6237,22 @@ export class VillageScene extends Phaser.Scene {
     this.drawOpeningBuilder(construction ? b : undefined);
     this.syncSelectedNameplate(b);
   }
+  private showFieldRange(x: number, y: number, radius: number, mortar = false) {
+    const texture = mortar ? 'mortar-range' : 'home-defense-range';
+    const rim = this.homeRange ??= this.add.image(0, 0, texture).setDepth(6598);
+    rim.setTexture(texture).setAlpha(mortar ? .5 : 1).setPosition(x, y)
+      .setDisplaySize(radius * TILE_WIDTH * Math.SQRT2, radius * TILE_HEIGHT * Math.SQRT2).setVisible(true);
+  }
+
+  private hitsRoofGuardian(x: number, y: number, building?: Building) {
+    const sprite = this.roofGuardian;
+    if (!sprite?.visible || !sprite.getBounds().contains(x, y)) return false;
+    // A nearer building can cover the Guardian. Transparent space around the current pose belongs to the field.
+    if (building && building !== this.model.townhall && (this.sprites.get(building.id)?.depth ?? -Infinity) > sprite.depth) return false;
+    const local = sprite.getLocalPoint(x, y);
+    return (this.textures.getPixelAlpha(Math.floor(local.x), Math.floor(local.y), sprite.texture.key, sprite.frame.name) ?? 0) >= 16;
+  }
+
   private roofGuardian?: Phaser.GameObjects.Image;
   private drawGuardianRoof(visible: readonly Building[], clock: number, reduced: boolean) {
     const battle = this.model.battle;
@@ -6253,6 +6271,9 @@ export class VillageScene extends Phaser.Scene {
       .setOrigin(roof.anchorX / roof.frameWidth, roof.anchorY / roof.frameHeight).setScale(.6);
     sprite.setFrame(frame).setPosition(pos.x, pos.y - guardianRoofLift())
       .setDepth(pos.y + 4).setVisible(true).setData('guardian', kind);
+    if (!battle && this.model.guardianPatrol === kind && this.textures.exists('home-defense-range')) {
+      this.showFieldRange(pos.x, pos.y, guardianPatrolRadius(kind, this.model.guardianProgress(kind).level));
+    }
   }
   private openingBuilder?: Phaser.GameObjects.Image;
   private drawOpeningBuilder(cannon?: Building) {
