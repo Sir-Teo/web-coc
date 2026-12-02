@@ -283,13 +283,18 @@
 .cannon-commands .cannon-command-mode.mode-fast { background-image: url('/assets/hud-native/archer-tower-mode-fast.webp'); }
 .gear-review-archer { position: absolute; left: 16%; top: 19%; width: 31%; height: 39%; object-fit: contain; }
 
-/* Relative plate spacing in the English Home wall-selection captures. */
-#context .wall-context { gap: 0; }
+/* At a 97px visible face, the original five-command row spans 433px between end centers. */
+#context .wall-context { --wall-basis: min(100dvh, 91.8vw); gap: 0; }
 #ui:has(.edit-toolbar) #context .wall-context { bottom: max(calc(env(safe-area-inset-bottom, 0px) + 100px), 18dvh); }
-.wall-context .cannon-commands { gap: calc(11 * var(--command-u)); }
+.wall-context .cannon-commands { gap: calc(var(--wall-basis) * 10 / 540); }
 /* Allow for fractional control bounds inside WebKit’s rounded horizontal scroll clip. */
 .wall-context .cannon-commands:has(> :nth-child(4)) { padding-block: 1px; }
-.wall-context .cannon-command { font-size: max(9px, calc(16 * var(--command-u))); }
+.wall-context .cannon-command {
+  /* Calculate from the full viewport basis before rounding to a layout pixel. */
+  width: max(44px, calc(var(--wall-basis) * 98.3 / 540));
+  height: max(44px, calc(var(--wall-basis) * 97.6 / 540));
+  font-size: max(9px, calc(var(--wall-basis) * 16 / 540));
+}
 .wall-context .cannon-command-info { background-image: url('/assets/hud-native/producer-info.webp'); }
 .wall-context .cannon-command-upgrade { background-image: url('/assets/hud-native/producer-upgrade.webp'); }
 .wall-context .wall-select-command { background-image: url('/assets/hud-native/wall-select.webp'); }
@@ -317,7 +322,7 @@
 }
 .wall-context .wall-note { max-width: 19em; }
 @media (orientation: portrait) {
-  #context .wall-context { --command-u: min(.185185dvh, .147vw); }
+  #context .wall-context { --wall-basis: min(100dvh, 79.38vw); --command-u: min(.185185dvh, .147vw); }
   .wall-context .cannon-commands:has(> :nth-child(4)) { max-width: calc(100vw - 12px); }
   .wall-context .cannon-utilities { left: auto; right: 0; bottom: calc(100% - 13px); }
 }

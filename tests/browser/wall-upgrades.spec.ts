@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import layout from '../../reference/hud/wall-selection-layout.json' with { type: 'json' };
 test.use({ hasTouch: true });
 
 async function selectWall(page: Page) {
@@ -454,7 +455,22 @@ test('the single and three-wall menus follow the two original command rows', asy
   await selectWall(page);
   const dock = page.locator('.wall-context .cannon-commands');
   const actions = () => dock.locator('button').evaluateAll(buttons => buttons.map(b => b.dataset.action));
+  const verifySpacing = async (edges: number[][]) => {
+    const centers = edges.map(([left, right]) => (left + right) / 2);
+    const nativeWidth = edges.reduce((sum, [left, right]) => sum + right - left + 1, 0) / edges.length;
+    const span = await dock.locator('button').evaluateAll(buttons => {
+      const center = (button: Element) => {
+        const r = button.getBoundingClientRect();
+        return r.left + r.width / 2;
+      };
+      return center(buttons[buttons.length - 1]) - center(buttons[0]);
+    });
+    // The original crop has no viewport. Normalize by the 97px visible plate in this 960px web frame.
+    const normalized = 97 * (centers[4] - centers[0]) / nativeWidth;
+    expect(Math.abs(span - normalized)).toBeLessThan(1.5);
+  };
   await expect.poll(actions).toEqual(['info', 'wall-row', 'wall-more', 'wall-upgrade:gold', 'wall-upgrade:elixir']);
+  await verifySpacing(layout.original.single);
   await page.getByRole('button', { name: 'Upgrade More' }).tap();
   await expect.poll(actions).toEqual(['wall-count:-1', 'wall-count:10', 'wall-count:1', 'wall-upgrade:gold', 'wall-upgrade:elixir']);
   const add = page.getByRole('button', { name: 'Add 1 wall', exact: true });
@@ -463,6 +479,7 @@ test('the single and three-wall menus follow the two original command rows', asy
   await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 11) x 3');
   await expect(add).toBeDisabled();
   await expect(dock.locator('.wall-group-upgrade')).toHaveCount(2);
+  await verifySpacing(layout.original.three);
   const cost = await page.evaluate(() => window.__game.model.state.gold);
   for (const price of await dock.locator('.cannon-price').all()) {
     expect((await price.innerText()).replace(/\s/g, '')).toBe(String(cost));

@@ -1,0 +1,67 @@
+{
+  "original": {
+    "title": "February 2025 level-16 Home wall selection",
+    "page": "https://www.clash.ninja/blog/february-2025-update-is-here",
+    "image": "https://www.clash.ninja/images/content/february-2025-update-is-here-11.jpg",
+    "sha256": "bf8065ca3237a5885aa1277bf5aed60d62e1d180f657bd5a0b184be42c8a667e",
+    "size": [
+      2953,
+      1085
+    ],
+    "measurement": "Inclusive outer columns of the two dark vertical edges of each square command. RGB channels are below 88 in more than 65 percent of rows 848 through 1013.",
+    "single": [
+      [
+        159,
+        365
+      ],
+      [
+        390,
+        597
+      ],
+      [
+        620,
+        827
+      ],
+      [
+        853,
+        1061
+      ],
+      [
+        1085,
+        1291
+      ]
+    ],
+    "three": [
+      [
+        1672,
+        1878
+      ],
+      [
+        1903,
+        2110
+      ],
+      [
+        2135,
+        2341
+      ],
+      [
+        2368,
+        2575
+      ],
+      [
+        2600,
+        2806
+      ]
+    ]
+  },
+  "secondExample": {
+    "title": "Level-11 wall tools with different Add 1 and Add 10 eligibility",
+    "image": "https://i0.wp.com/gamingonphone.com/wp-content/uploads/2025/02/Wall-Tools-feature-in-CoC.jpg",
+    "sha256": "4f9799281ac3ac57c4a9ace65e1ff78d93f8306fb3fe1e5be645cb6dda82966d",
+    "size": [
+      1048,
+      720
+    ]
+  },
+  "applicability": "Compare horizontal pitch relative to visible plate width. The image is a composite of two crops and does not establish the full device viewport or bottom inset."
+}
