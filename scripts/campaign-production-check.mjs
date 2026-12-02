@@ -108,16 +108,18 @@ try {
         errors = [],
         assetRequests = [],
         santaAssets = new Set();
+      const santaSounds = () => [...santaAssets].filter(path => path.endsWith('.ogg'));
+      const santaAtlases = () => [...santaAssets].filter(path => /-0\.(?:png|webp)$/.test(path));
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('response', (r) => {
         if (r.status() >= 400) errors.push(r.url());
-        if (r.url().endsWith('/assets/buildings/pumpkin-bomb-native.png') && r.ok())
+        if (/\/assets\/buildings\/pumpkin-bomb-native\.(?:png|webp)$/.test(r.url()) && r.ok())
           assetRequests.push(r.url());
         if (r.url().includes('/assets/effects/santa-native/') && r.ok())
           santaAssets.add(new URL(r.url()).pathname);
       });
       await page.goto(url);
-      await expect(page.locator('.shop-btn')).toBeVisible();
+      await expect(page.locator('#loading')).toBeHidden({ timeout: 60000 });
       expect(await page.evaluate(() => window.__game)).toBeUndefined();
       await page.locator('#import-file').setInputFiles({
         name: 'campaign-village.json',
@@ -131,7 +133,7 @@ try {
       await expect(page.locator('.campaign-loot').first()).toContainText(
         String(expected.loot.remaining[0].gold),
       );
-      await expect(page.locator('.campaign-rules')).toContainText('Loot does not replenish');
+      await expect(page.locator('.campaign-rules')).toContainText(/loot does not replenish/i);
       await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
       await page.locator('[data-action="battle-log"]').click();
       await page.getByRole('button', { name: 'Watch replay', exact: true }).click();
@@ -142,7 +144,7 @@ try {
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).battle.result),
       ).toEqual(expected.result);
-      await expect(page.locator('#battle-timer')).toHaveText('∞');
+      await expect(page.getByRole('region', { name: 'Replay results' })).toBeVisible();
       const download = page.waitForEvent('download');
       await page.locator('[data-action="replay-export"]').click();
       const downloaded = await download;
@@ -160,6 +162,27 @@ try {
               navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
             );
         });
+        // Visit the portable battles once while connected, so the service worker has
+        // their on-demand art when the same files are opened after the offline reload.
+        for (const [stage, replay] of [
+          ['Rat Valley', pumpkinFile], ['Obsidian Tower', obsidianFile], ['Goblin Picnic', santaFile],
+        ]) {
+          await page.locator('#import-replay-file').setInputFiles({
+            name: stage + '.crown-replay.json', mimeType: 'application/json', buffer: Buffer.from(replay),
+          });
+          await expect(page.locator('.live-defender')).toContainText(stage);
+          if (stage === 'Rat Valley')
+            await expect.poll(() => assetRequests.length, { timeout: 30000 }).toBeGreaterThan(0);
+          if (stage === 'Goblin Picnic') {
+            await expect.poll(santaSounds, { timeout: 30000 }).toHaveLength(4);
+            await expect.poll(santaAtlases, { timeout: 30000 }).toHaveLength(5);
+          }
+          await page.getByRole('slider', { name: 'Replay position' }).press('End');
+          await expect(page.locator('.replay-status')).toContainText('Replay complete');
+          await page.locator('[data-action="replay-exit"]').click();
+        }
+        assetRequests.length = 0;
+        santaAssets.clear();
         cache = await page.evaluate(() => caches.keys());
         await context.setOffline(true);
         offline = true;
@@ -187,7 +210,7 @@ try {
       await page.locator('[data-action="home"]').click();
       await page.locator('[data-action="battle-log"]').click();
       await page.locator('#import-replay-file').setInputFiles(file);
-      await expect(page.locator('.battle-enemy')).toContainText('SHARED REPLAY');
+      await expect(page.getByRole('region', { name: 'Shared replay' })).toBeVisible();
       await page.getByRole('slider', { name: 'Replay position' }).focus();
       await page.getByRole('slider', { name: 'Replay position' }).press('End');
       await expect(page.locator('.replay-status')).toContainText('Replay complete');
@@ -200,7 +223,7 @@ try {
         mimeType: 'application/json',
         buffer: Buffer.from(pumpkinFile),
       });
-      await expect(page.locator('.battle-enemy')).toContainText('Rat Valley');
+      await expect(page.locator('.live-defender')).toContainText('Rat Valley');
       const pumpkinSlider = page.getByRole('slider', { name: 'Replay position' });
       await pumpkinSlider.focus();
       await pumpkinSlider.press('End');
@@ -237,7 +260,7 @@ try {
         mimeType: 'application/json',
         buffer: Buffer.from(obsidianFile),
       });
-      await expect(page.locator('.battle-enemy')).toContainText('Obsidian Tower');
+      await expect(page.locator('.live-defender')).toContainText('Obsidian Tower');
       const obsidianSlider = page.getByRole('slider', { name: 'Replay position' });
       await obsidianSlider.focus();
       await obsidianSlider.press('End');
@@ -262,7 +285,7 @@ try {
         mimeType: 'application/json',
         buffer: Buffer.from(santaFile),
       });
-      await expect(page.locator('.battle-enemy')).toContainText('Goblin Picnic');
+      await expect(page.locator('.live-defender')).toContainText('Goblin Picnic');
       const santaSlider = page.getByRole('slider', { name: 'Replay position' });
       await santaSlider.focus();
       await santaSlider.press('End');
@@ -310,8 +333,8 @@ try {
       expect(
         (await page.evaluate(() => JSON.parse(window.render_game_to_text()))).battle.troops[0].hp,
       ).toBe(2100);
-      expect([...santaAssets].filter((p) => p.endsWith('.ogg'))).toHaveLength(4);
-      expect([...santaAssets].filter((p) => p.endsWith('-0.png'))).toHaveLength(5);
+      expect(santaSounds()).toHaveLength(4);
+      expect(santaAtlases()).toHaveLength(5);
       expect(errors).toEqual([]);
       report[name] = {
         errors,
