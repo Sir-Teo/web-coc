@@ -1,6 +1,6 @@
 # Local regular and ladder battles
 
-The regular Battle card opens an editable army review and charges the Town Hall’s search fee when the player confirms. A search draws a local opponent from native layouts. The player can take loot, earn Star Bonus progress, return with the same prepared army and view a replay. The Goblin Map has its own persistent loot and stars. [Battle menu walkthrough and limitations](CORE-SCREEN-CHECKLIST.md#regular-battles-from-my-army)
+The regular Battle card opens an editable army review and charges the Town Hall’s search fee when the player confirms. A search draws a local opponent from native layouts. A paid Next search chooses a different layout from the current scout whenever the eligible pool has an alternative. The reviewed Town Hall 10 route spends 900 gold per successful search. Each regular battle begins at normal speed. At 120 combat seconds, Fast Forward becomes available and switches between normal and fourfold speed for the rest of that attack. The player can take loot, earn Star Bonus progress, return with the same prepared army and view a replay. The Goblin Map has its own persistent loot and stars. [Battle menu walkthrough and limitations](CORE-SCREEN-CHECKLIST.md#regular-battles-from-my-army)
 
 The Single Player sidebar also offers the project's Trophy Ladder. It uses the following local rules for opponents and trophy offers. [Opponent model](../src/game/ladder.ts)
 

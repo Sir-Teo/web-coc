@@ -224,6 +224,51 @@
           ]
         }
       ]
+    },
+    "paidNextAt844x390": {
+      "cost": 1700,
+      "townHall": 18,
+      "before": {
+        "orangeFill": [
+          698,
+          266,
+          105,
+          48
+        ],
+        "nextLettering": [
+          740,
+          276,
+          34,
+          10
+        ],
+        "feeLettering": [
+          742,
+          293,
+          31,
+          10
+        ]
+      },
+      "after": {
+        "orangeFill": [
+          699,
+          267,
+          108,
+          49
+        ],
+        "nextLettering": [
+          747,
+          276,
+          42,
+          11
+        ],
+        "feeLettering": [
+          748,
+          297,
+          33,
+          10
+        ]
+      },
+      "measurement": "Chromium packaged build, CSS pixels. Compare the colored shape and the clipped white glyph interiors with widePhone.paidNextAt844x390."
     }
   },
   "open": "Verify the native slider curve, endpoints and two-row device eligibility on the same build and display. The web interval of 75–125% and 600 CSS pixel short-side threshold are provisional."
