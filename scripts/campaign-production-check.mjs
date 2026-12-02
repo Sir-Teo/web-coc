@@ -29,7 +29,8 @@ try {
   const m = new GameModel(developedSave());
   m.state.tutorial = true;
   m.state.settings.sound = false;
-  m.state.spells = { lightning: 0, heal: 0, rage: 0 };
+  m.state.spells.heal = 0;
+  m.state.spells.rage = 0;
   m.state.nativeCampaign = freshNativeCampaign();
   m.state.nativeCampaign.remaining[0] = { gold: 400, elixir: 300, dark: 0 };
   m.state.gold = m.resourceCap('gold');
