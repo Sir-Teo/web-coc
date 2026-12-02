@@ -345,6 +345,14 @@ The earlier web build sent My Army’s Battle button to the Goblin Map. Choosing
 
 [Supercell’s published panel](https://clashofclans.inbox.supercell.com/lqe2co20rkhw/2tky4myDUiabZYHUl3GpGe/35ecc1040a14f78c6a4ba1340e4a89d8/Battle_Ranked_NEW_Mockup.png) · [Pinned panel dimensions and strings](../reference/hud/multiplayer-menu.json) · [Playable touch and layout checks](../tests/browser/regular-battle.spec.ts) · [Match, rewards and replay checks](../tests/regular-battle.test.ts) · [Packaged web walkthrough](screenshots/regular-battle.mp4)
 
+#### Battle Info and Ranked Battle Info
+
+The blue button on each card opens its own illustrated guide. The regular guide has Overview, Shield and Revenge. The ranked guide has Overview, Sign-up, Battle and Results. The 968 × 580 window, selected and deselected tabs, seven illustrations and placement of all 24 paragraphs come from the pinned client. On a landscape screen the guide scales as one piece. On a portrait phone its rows stack and scroll. Touch and keyboard users can change pages and close back to the button that opened the guide.
+
+The guide describes the original game’s rules, including incoming defenses and weekly tournaments. The web build supports local regular attacks. Online defense and tournament entry still need implementation. The Ranked Overview Guide opens Supercell’s written explanation. The original destination and any in-game video playback still need a same-build comparison. [Supercell’s guide](https://support.supercell.com/clash-of-clans/en/articles/battle-vs-ranked-battle-whats-the-difference.html)
+
+![The three regular Battle Info pages and four Ranked Battle Info pages from the web build, with the portrait Results view](screenshots/regular-battle-info.webp)
+
 ### Army overview, editing and the trip into battle
 
 The pinned 18.400.21 client contains both a five-tab iPhone training screen and the newer `training_screen_2025`. The newer shell names three tabs, a separate edit header, Back and Close. Its first tab has a dynamic Army title and a Save control. The other two tabs use the English labels “Saved Recipes” and “Cookbook.” The matching Army content places Heroes on the left, Troops across the upper right, Spells and Siege Machines below, and the battle control at the lower right. The authored troop plate measures 64 × 66 scene units. The web overview uses these regions and the original artwork for the frame, tabs, regions, roster cards and controls. The nine-slice guides preserve the authored corners as the controls resize. [Pinned screen geometry](../reference/hud/screen-layouts.jsonl) · [Artwork importer](../scripts/import-native-army-screen.py) · [Layout](../src/ui/army-screen.css)
