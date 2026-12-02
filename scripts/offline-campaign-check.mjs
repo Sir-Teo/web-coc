@@ -201,6 +201,8 @@ try {
             expect(await summary()).toEqual(settled);
             await page.locator('[data-action="battle-log"]').tap();
             await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
+            if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
+              await page.getByRole('button', { name: 'Replay tools', exact: true }).tap();
             await page.locator('[data-action="replay-skip"]').tap();
             await expect.poll(async () => (await snapshot()).battle.units).toBeGreaterThan(0);
             await expect(page.locator('.replay-status')).toContainText('Replay complete', {
@@ -427,6 +429,8 @@ try {
         await expect(page.locator('.raid-record')).toHaveCount(1);
         await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
         await expect(page.getByRole('slider', { name: 'Replay position' })).toBeVisible();
+        if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
+          await page.getByRole('button', { name: 'Replay tools', exact: true }).tap();
         await page.locator('[data-action="replay-skip"]').tap();
         await expect.poll(async () => (await snapshot()).battle.units).toBeGreaterThan(0);
         await expect(page.locator('.replay-status')).toContainText('Replay complete');

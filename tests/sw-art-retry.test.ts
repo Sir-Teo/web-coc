@@ -24,6 +24,8 @@ beforeAll(async () => {
   for (const face of ['info-cannons', 'info-barbarian', 'info-tombstone', 'info-grass', 'info-shell', 'info-header', 'info-field',
     'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
     'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'archer-tower-mode-long', 'archer-tower-mode-fast', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
+  for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed'])
+    await fs.writeFile(path.join(hud, face + '.webp'), face);
   for (const face of ['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress', 'master-builder', 'gear-review'])
     await fs.writeFile(path.join(hud, 'job-' + face + '.webp'), face);
   for (const face of ['gold', 'elixir', 'dark', 'gems', 'plus'])

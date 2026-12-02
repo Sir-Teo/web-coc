@@ -335,6 +335,7 @@ import {
   type TreasurePack,
 } from './gem-costs';
 import {
+  REPLAY_SPEEDS,
   REPLAY_VERSION,
   compatibleReplayVersion,
   REPLAY_LIMIT,
@@ -9376,8 +9377,10 @@ export class GameModel {
     this.changed();
   }
   setReplaySpeed(speed: number) {
-    if (!this.replay || (speed !== 1 && speed !== 2 && speed !== 4)) return;
-    this.replay.speed = speed;
+    const playback = this.replay;
+    const supported = REPLAY_SPEEDS.find(value => value === speed);
+    if (!playback || supported === undefined) return;
+    playback.speed = supported;
     this.replayBudget = 0;
     this.changed();
   }

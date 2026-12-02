@@ -648,6 +648,7 @@ export interface ReplayData {
   steps: number[];
   actions: ReplayAction[];
 }
+export const REPLAY_SPEEDS = [1, 2, 4, 0.5] as const;
 export interface ReplayPlayback {
   recordId: number | null;
   seeking: boolean;
@@ -655,7 +656,7 @@ export interface ReplayPlayback {
   /** Presentation revision, including seeks completed within the initiating call. */
   seekRevision?: number;
   paused: boolean;
-  speed: 1 | 2 | 4;
+  speed: (typeof REPLAY_SPEEDS)[number];
   time: number;
   duration: number;
   complete: boolean;

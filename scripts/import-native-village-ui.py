@@ -469,13 +469,20 @@ def main():
     for name, shape in [('gold', 517), ('elixir', 516), ('dark', 515)]:
         asset(f'replay-{name}', ui.sprite(ui.scene.draw_list(shape, 0)))
     asset('replay-star-frames', replay_star_strip(ui))
+    pause_clip = ui.scene.exports['button_replay_pause']
+    speed_clip = ui.scene.exports['button_replay_speed']
+    play, pause = (next(p['id'] for p in ui.scene.instances(pause_clip, 0) if p['name'] == name)
+                   for name in ('play_icon', 'pause_icon'))
+    for name, clip, layers in [('play', pause_clip, {5326, play}), ('pause', pause_clip, {5326, pause}),
+                               ('speed', speed_clip, {5326})]:
+        asset(f'replay-{name}', ui.sprite(ui.layers(clip, layers)))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
     save('reference/hud/raid-result.json', (json.dumps({name: english[key] for name, key in {
         'home': 'TID_BUTTON_HOME', 'victory': 'TID_VICTORY', 'defeat': 'TID_DEFEAT',
         'total': 'TID_TOTAL_DAMAGE', 'loot': 'TID_WHAT_YOU_GOT', 'used': 'TID_TROOPS_USED',
         'attacker': 'TID_HUD_ATTACKER', 'defender': 'TID_HUD_DEFENDER',
         'gained': 'TID_LOOT_GAINED', 'available': 'TID_AVAILABLE_LOOT',
-        'replayTime': 'TID_REPLAY_TIME', 'replay': 'TID_REPLAY_REPLAY',
+        'replayTime': 'TID_REPLAY_TIME', 'replay': 'TID_REPLAY_REPLAY', 'troopsAvailable': 'TID_AVAILABLE_TROOPS',
     }.items()}, indent=2) + '\n').encode())
     # The speech bubble grows in from zero scale. Bake the source face at its resting size.
     asset('speech-left', ui.sprite(ui.layers(21293, {21193, 14791})))

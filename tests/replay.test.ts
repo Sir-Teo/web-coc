@@ -177,6 +177,14 @@ describe('recorded battle playback', () => {
       clock.mockRestore();
     }
     expect(loaded.replay!.time).toBeCloseTo(1);
+    loaded.setReplaySpeed(0.5);
+    const slowClock = vi.spyOn(performance, 'now').mockReturnValue(0);
+    try {
+      for (let i = 0; i < 4; i++) loaded.step(0.25);
+    } finally {
+      slowClock.mockRestore();
+    }
+    expect(loaded.replay!.time).toBeCloseTo(1.5);
     const id = loaded.replay!.recordId;
     loaded.startReplay(id);
     expect(loaded.replay).toMatchObject({ time: 0, speed: 1, paused: false });

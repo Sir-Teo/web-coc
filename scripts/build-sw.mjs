@@ -115,7 +115,12 @@ const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-d
   .concat(['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
-const required = [...shell, ...starterArt, ...purchaseArt];
+// Playback can be opened for the first time after the village has gone offline.
+const replayControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed']
+  .map(name => '/assets/hud-native/' + name + '.webp');
+for (const url of replayControls)
+  if (!hashes[url]) throw new Error(`Replay control ${url} is missing from ${dist}.`);
+const required = [...new Set([...shell, ...starterArt, ...purchaseArt, ...replayControls])];
 const version = crypto
   .createHash('sha256')
   .update(JSON.stringify({ hashes, required }))

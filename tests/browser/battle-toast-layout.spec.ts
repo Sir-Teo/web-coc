@@ -210,8 +210,9 @@ test('replay notifications stay clear of playback controls after rotation', asyn
         return result.fits && result.overlap.length === 0;
       })
       .toBe(true);
-    await expect(page.locator('[data-action="replay-restart"]')).toBeVisible();
+    await expect(page.locator('[data-action="replay-cycle-speed"]')).toBeVisible();
   }
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await page.locator('[data-action="replay-restart"]').click();
   await expect(page.locator('.replay-controls')).toBeVisible();
   expect(await page.evaluate(() => window.__game.game.renderer.gl.getError())).toBe(0);

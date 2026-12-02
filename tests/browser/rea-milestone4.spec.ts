@@ -131,6 +131,7 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
 
   await page.locator('[data-action="battle-log"]').click();
   await page.getByRole('button', { name: 'Watch replay' }).click();
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await expect(page.locator('.replay-controls')).toBeVisible();
   await page.locator('[data-action="replay-pause"]').click();
   const markers = page.locator('.replay-marker');

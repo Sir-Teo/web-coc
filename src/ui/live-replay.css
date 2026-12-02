@@ -30,9 +30,114 @@
 .live-damage > b { grid-row: 2; grid-column: 2; font: inherit; font-size: 1.3em; }
 .live-damage .battle-stars { grid-row: 2; grid-column: 1; display: flex; margin: 0; }
 .live-damage .battle-stars svg { width: clamp(11px, 2.75dvh, 19px); height: auto; }
-.live-score > strong { display: block; margin: 3px 2px 0; color: #ff5d63; font: inherit; font-size: 1.5em; }
 #hud .live-replay .replay-transport { position: relative; inset: auto; justify-self: center; transform: none; margin: 0; pointer-events: auto; }
 @media (orientation: portrait) {
   .live-side, .live-score, .replay-countdown { font-size: clamp(10px, 3.3vw, 16px); }
   .live-loot img { width: clamp(15px, 5vw, 24px); }
+}
+
+/* The control faces are 72 × 79 in the pinned client. Keep their touch targets on narrow phones. */
+#hud .live-replay.compact {
+  --review-face: clamp(44px, min(11.8dvh, 7.55vw), 72px);
+  --review-card: clamp(24px, 7.5dvh, 48px);
+  --review-exit: clamp(48px, 17.5dvh, 98px);
+}
+#hud .live-replay .replay-native-bar {
+  display: grid; grid-template-columns: var(--review-exit) minmax(0, 1fr) auto; gap: clamp(6px, 2.5dvh, 16px);
+  align-items: end; justify-self: stretch; width: auto; max-width: none; min-height: 0;
+  height: auto; margin: 0 max(5px, .72vw) 0 max(6px, 1.25vw); padding: 0 0 max(3px, .7dvh);
+  border: 0; border-radius: 0; background: none; box-shadow: none; pointer-events: none;
+}
+.replay-native-bar button, .replay-roster { pointer-events: auto; }
+#hud .replay-native-bar button {
+  position: relative; min-width: 44px; min-height: 44px; border: 0; padding: 0; border-radius: 5px;
+  box-shadow: none; cursor: pointer; color: white; font-family: var(--heading); text-shadow: var(--coc-outline-sm);
+}
+#hud .replay-return { width: var(--review-exit); height: calc(var(--review-exit) * .96); background: transparent; }
+.replay-return img { display: block; margin: auto; height: 100%; max-width: 100%; object-fit: contain; }
+.replay-return span { position: absolute; inset: auto 0 3%; font-size: clamp(10px, 2.75dvh, 17px); line-height: 1; }
+.replay-native-buttons { display: flex; gap: clamp(2px, .6dvh, 5px); }
+#hud .replay-native-button {
+  display: grid; place-items: center; width: var(--review-face); aspect-ratio: 72 / 79;
+  background: transparent; line-height: 1;
+}
+.replay-native-button img { width: 100%; height: 100%; object-fit: contain; }
+#hud .replay-cycle { background: url('/assets/hud-native/replay-speed.webp') center / contain no-repeat; font-size: calc(.44 * var(--review-face)); }
+.replay-cycle span { transform: translateY(-4%); }
+.replay-native-button:active, .replay-return:active { transform: translateY(1px); }
+.replay-army { min-width: 0; align-self: center; color: #ffbc8b; text-shadow: var(--coc-outline-sm); }
+.replay-army > span { font: 700 clamp(10px, 2.55dvh, 16px)/1.1 'Clash Text', sans-serif; }
+.replay-roster {
+  display: flex; align-items: center; gap: 1px; overflow-x: auto; overscroll-behavior-inline: contain;
+  min-height: calc(var(--review-card) * 1.29); padding: 1px 0; scrollbar-width: thin;
+  touch-action: pan-x; color: white;
+}
+.replay-stock-line { flex: none; display: flex; gap: 1px; }
+@media (orientation: landscape) and (min-height: 500px) {
+  .replay-roster { flex-wrap: wrap; }
+}
+.replay-stock {
+  flex: none; width: var(--review-card); aspect-ratio: 47 / 61; border-radius: 3px; overflow: hidden;
+  background: #30231eaa; position: relative; color: white; text-shadow: var(--coc-outline-sm);
+  font: 400 clamp(9px, 2.3dvh, 16px)/1.05 var(--heading);
+}
+.replay-stock[hidden] { display: none; }
+.replay-stock img { position: absolute; inset: auto 0 0; width: 100%; height: 91%; object-fit: cover; }
+.replay-stock.spent { background: #242022c0; }
+.replay-stock.spent img { filter: grayscale(1) brightness(.7); }
+.replay-stock b, .replay-stock small { position: absolute; left: 2px; top: 1px; font: inherit; }
+.replay-stock small { inset: auto auto 2px 2px; font-size: .84em; }
+.live-replay.compact .replay-countdown { bottom: 0; min-width: 76px; padding: 0 3px 3px; }
+.replay-countdown input {
+  pointer-events: auto; cursor: ew-resize; position: absolute; inset: auto 0 0; width: 100%; height: 44px;
+  appearance: none; margin: 0; background: transparent; border: 0; padding: 0;
+}
+.replay-countdown input::-webkit-slider-runnable-track {
+  height: 2px; border-radius: 2px; background: #ffe5a4a8; transform: translateY(20px);
+}
+.replay-countdown input::-webkit-slider-thumb {
+  appearance: none; width: 6px; height: 6px; border-radius: 100%; background: #fff1b7; margin-top: -2px;
+}
+.replay-countdown input::-moz-range-track {
+  height: 2px; border-radius: 2px; background: #ffe5a4a8; transform: translateY(20px);
+}
+.replay-countdown input::-moz-range-thumb {
+  width: 6px; height: 6px; border: 0; border-radius: 100%; background: #fff1b7; transform: translateY(20px);
+}
+.replay-countdown:has(input:focus-visible) { outline: 2px solid #fff1b7; border-radius: 4px; }
+.live-replay.compact .live-score { bottom: 0; }
+.live-score .replay-tools-toggle {
+  display: inline-flex; align-items: center; justify-content: end; gap: 3px; position: relative;
+  border: 0; box-shadow: none; background: transparent; pointer-events: auto; cursor: pointer;
+  min-width: 44px; min-height: 44px; padding: 0 2px; margin: -4px 0;
+  color: #ff5d63; text-shadow: var(--coc-outline-sm); font: inherit; font-size: 1.5em;
+}
+.replay-tools-toggle i { border: solid currentColor; border-width: 0 2px 2px 0; width: .32em; height: .32em; transform: rotate(45deg); }
+.replay-tools-toggle[aria-expanded="true"] i { transform: rotate(225deg); }
+@media (orientation: portrait) {
+  #hud .live-replay.compact { --review-face: 44px; --review-card: clamp(25px, 7.5vw, 41px); --review-exit: clamp(46px, 13vw, 70px); }
+  .replay-army > span { font-size: 10px; }
+}
+
+@media (max-width: 350px) {
+  #hud :is(.tools-open, .completed-replay) .replay-transport { width: calc(100% - 4px); padding-inline: 1px; }
+  :is(.tools-open, .completed-replay) :is(.replay-buttons, .replay-speeds) { gap: 0; }
+}
+@media (orientation: landscape) and (min-width: 540px) and (max-width: 620px) {
+  #hud .live-replay.tools-open .replay-transport, #hud .completed-replay .replay-transport {
+    width: calc(100% - 8px); padding-inline: 3px; column-gap: 3px;
+  }
+  :is(.tools-open, .completed-replay) :is(.replay-buttons, .replay-speeds, .replay-shortcuts) { gap: 1px; }
+}
+
+#hud .replay-native-status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+}
+#hud .replay-native-status.replay-notice {
+  inset: auto auto calc(100% + 4px) 0; width: auto; height: auto; max-width: 34vw;
+  clip-path: none; border-radius: 4px; padding: 3px 6px; background: #201e16df; color: white;
+}
+.replay-native-status #replay-time { display: none; }
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  #hud .live-replay .replay-native-bar { padding-bottom: calc(1.8dvh + 2px); gap: 1.45dvh; }
 }

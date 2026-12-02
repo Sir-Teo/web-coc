@@ -26,6 +26,7 @@ test('playback targets stay reachable at narrow portrait and landscape sizes', a
   );
   await page.getByRole('button', { name: 'Watch replay' }).click();
   await expect(page.locator('#toast')).not.toHaveClass(/show/, { timeout: 500 });
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await page.locator('[data-action="replay-pause"]').click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   const pause = page.getByRole('button', { name: 'Pause', exact: true });
@@ -208,6 +209,7 @@ test('downloads a recording, opens it without replacing the village, and rejects
   await expect(page.getByRole('region', { name: 'Defender' }).getByRole('heading', { name: 'Shared village' })).toBeVisible();
   await page.locator('[data-action="replay-pause"]').click();
   await page.screenshot({ path: 'output/playtest/replay-imported.png' });
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await page.locator('[data-action="replay-restart"]').click();
   await expect(page.locator('.replay-status')).toContainText('Watching replay');
   await page.locator('[data-action="replay-exit"]').click();
@@ -248,6 +250,7 @@ test('phone replay controls refresh when the window blurs during a scrub', async
   await page.getByRole('button', { name: 'Watch replay' }).click();
   const range = page.getByRole('slider', { name: 'Replay position' });
   await expect(range).toBeEnabled();
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await range.dispatchEvent('pointerdown', {
     pointerId: 31,
     pointerType: 'touch',

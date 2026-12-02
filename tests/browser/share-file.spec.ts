@@ -95,6 +95,7 @@ test.describe('phone', () => {
       m.startReplay(m.state.raidLog![0].id);
       m.changed();
     });
+    await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
     await page.locator('[data-action="replay-export"]').click();
     await expect.poll(async () => (await shared(page)).length).toBe(2);
     const replay = (await shared(page))[1];

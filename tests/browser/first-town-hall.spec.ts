@@ -192,6 +192,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await page.locator('[data-action="battle-log"]').tap();
   await page.getByRole('button', { name: 'Watch replay' }).tap();
   await expect(page.getByRole('slider', { name: 'Replay position' })).toBeVisible();
+  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
   await page.getByRole('button', { name: 'First deployment' }).tap();
   await expect
     .poll(() =>

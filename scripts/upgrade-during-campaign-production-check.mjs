@@ -265,6 +265,8 @@ try {
         )
         .toBe(true);
     }
+    if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
+      await tap('replay-tools');
     await tap('replay-skip');
     if (rotate) await page.getByRole('button', { name: 'Play', exact: true }).tap();
     await expect(page.locator('.replay-status')).toContainText('Replay complete');
