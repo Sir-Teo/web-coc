@@ -1,0 +1,139 @@
+{
+  "targetClient": "18.400.21",
+  "sourceInputs": {
+    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
+    "sc/buildings.sc": "f73ec949fc070bc03175d6bb3af8b62d8f607094bf2b343c9846a499a35be0ed",
+    "sc/buildings_25.sctx": "c290a82b3940513f16b55dba2305e875d923d4120c5997b6b6908c680ec8ca3d",
+    "sc/buildings_68.sctx": "ba24538bee15ab16a4908bce2186ce16c8489834592856a21dfe4d0e353366f5"
+  },
+  "runtimePack": {
+    "path": "assets/village-native/wall/graph.json",
+    "sha256": "5e704debaf7344afff485a406343c091037d127349b8f8d971dc8546ef96f852",
+    "levels": 19
+  },
+  "sourceBodies": {
+    "levels": 19,
+    "additionalJoins": 57,
+    "additionalCorners": 44,
+    "fieldOrder": [
+      "back-left",
+      "back-right",
+      "both back neighbors"
+    ],
+    "selection": "Back-left is a wall at (x-1,y), back-right is (x,y-1). Front neighbors alter the endpoint, turn or junction state of this piece. Isolated and four-way pieces keep the ordinary family. Levels 9–19 specify custom ends and turns. Levels 17–19 also specify custom T junctions. Each family keeps its own source timeline.",
+    "noSkippedJoinOrCornerExports": true
+  },
+  "web": {
+    "baseline": "c882b32d",
+    "updated": "0aca13fd",
+    "route": "Home → Attack → Local Ladder → Witch Slap",
+    "scenario": "Four level-one Earthquake Spells aimed at the same level-ten wall after a two-finger pinch to 82.5 CSS pixels per tile. The model trace resolves five seconds per cast at a 0.05-second step. Browser checks separately replay real taps and wait for the visible breach.",
+    "simulation": {
+      "target": {
+        "id": 1290,
+        "x": 25,
+        "y": 21,
+        "level": 10
+      },
+      "spellLevel": 1,
+      "states": [
+        {
+          "hp": 4000,
+          "walls": 250,
+          "joinedPairs": 264,
+          "linkedAtTarget": [
+            1214,
+            1284,
+            1291
+          ],
+          "barbarians": 12
+        },
+        {
+          "hp": 3420,
+          "walls": 250,
+          "joinedPairs": 264,
+          "linkedAtTarget": [
+            1214,
+            1284,
+            1291
+          ],
+          "barbarians": 12
+        },
+        {
+          "hp": 2930,
+          "walls": 250,
+          "joinedPairs": 264,
+          "linkedAtTarget": [
+            1214,
+            1284,
+            1291
+          ],
+          "barbarians": 12
+        },
+        {
+          "hp": 1936.6666666666672,
+          "walls": 250,
+          "joinedPairs": 264,
+          "linkedAtTarget": [
+            1214,
+            1284,
+            1291
+          ],
+          "barbarians": 12
+        },
+        {
+          "hp": 0,
+          "walls": 230,
+          "joinedPairs": 239,
+          "linkedAtTarget": [],
+          "barbarians": 12
+        }
+      ],
+      "survivingNewEnds": [
+        {
+          "id": 1135,
+          "x": 25,
+          "y": 16,
+          "level": 10
+        },
+        {
+          "id": 1210,
+          "x": 26,
+          "y": 17,
+          "level": 10
+        },
+        {
+          "id": 1216,
+          "x": 21,
+          "y": 23,
+          "level": 10
+        },
+        {
+          "id": 1280,
+          "x": 30,
+          "y": 21,
+          "level": 10
+        },
+        {
+          "id": 1296,
+          "x": 23,
+          "y": 25,
+          "level": 10
+        }
+      ]
+    },
+    "recording": {
+      "size": [
+        1194,
+        834
+      ],
+      "durationSeconds": 50.0,
+      "lastScreen": "Home after surrender confirmation and the result screen"
+    }
+  },
+  "open": [
+    "Exact physical-client ground pivot, mixed-level seam ownership and relative animation phase have not been measured on this Witch Slap layout.",
+    "Row drag previews still draw their temporary connectors.",
+    "The 2023 tablet screenshot shows other wall tiers and a different village."
+  ]
+}

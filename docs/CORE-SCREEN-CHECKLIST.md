@@ -698,7 +698,21 @@ On the original tablet, adjacent wall caps repeat in both diagonal directions. F
 
 At 640 × 360 the original instruction’s first line spans x = 174–461. The updated web spans x = 173–462 using the same two-line break. At 642 × 389 the corresponding spans are 174–461 and 173–463. The individual second-line edges still differ by up to three pixels. The tablet recording follows the gestures, the first spell, surrender, the result and the return to Home. Chromium exercises real two-finger input. WebKit and Firefox check wheel focus and the scouting-to-combat handoff. Physical-device input timing remains open. [Phone lettering and wall coordinates](../reference/hud/raid-camera.json) · [Browser regression](../tests/browser/raid-camera.spec.ts) · [Watch the production raid](screenshots/raid-camera-framing.mp4)
 
-For the next matched-device recording, use one fixed opponent, register three surviving landmarks, and record the entry, both pinch endpoints, all four pan limits and the first legal deployment. Keep a second run on the same wall through the first troop’s walking and attack frames. The earlier web field draws original isolated wall posts for all 19 levels and adds procedural connectors. Its fallback art shares a texture key for levels eight and above. The client archive also contains joining pieces and corner exports. Compare a straight line, turn, endpoint, T-junction, mixed-level seam and first breach against those exports. [Current wall rendering](../src/game/wall-art.ts) · [Pinned client building catalogue](../reference/full-client/catalog.json)
+For the next matched-device recording, use one fixed opponent, register three surviving landmarks, and record the entry, both pinch endpoints, all four pan limits and the first legal deployment. Keep a second run on the same wall through the first troop’s walking and attack frames.
+
+### Wall joins, corners and the first breach
+
+In the earlier Witch Slap raid, every intact wall drew its original isolated post. The web filled the gaps with its own painted links. The updated field picks the original adjoining pieces from the client’s building archive. It imports three joining directions at each of the 19 levels, plus four corner orientations at levels 9–19. The building table gives levels 9–19 custom ends and turns and gives levels 17–19 custom three-way junctions. A surviving wall changes shape when a neighbor falls, moves or is placed beside it. The placed walls use the same code at Home, in live raids and in replay. [Client exports, corner rules and spell trace](../reference/hud/raid-wall-joins.json) · [Native pose comparison through a broken and restored connection](../tests/native-unit-presentation.test.ts)
+
+![Original wall pieces, the same Witch Slap section before and after, and the fourth Earthquake opening the wall](screenshots/raid-wall-breach.webp)
+
+| Four level-one Earthquakes centered on tile (25.5, 21.5) | Selected level-ten wall | Intact walls across Witch Slap | Connected pairs |
+| --- | --- | --- | --- |
+| Before the first cast | 4,000 HP, three neighbors | 250 | 264 |
+| After the third cast resolves | About 1,937 HP, three neighbors | 250 | 264 |
+| After the fourth cast resolves | Destroyed, zero neighbors | 230 | 239 |
+
+Five surviving walls become endpoints. The 12 Barbarians stay in the army throughout. The production recording follows the same target through the spell casts and Return Home. The original source poses establish the silhouettes and timelines. A physical-device sequence on this layout is still needed for exact ground registration, mixed-level seams and timing between adjacent animated pieces. Row move previews still use temporary drawn connectors as the row is dragged. [Playable breach test](../tests/browser/raid-walls.spec.ts) · [Watch four Earthquakes on Witch Slap](screenshots/raid-wall-breach.mp4)
 
 ### Ordinary raid victory and defeat
 
