@@ -710,9 +710,24 @@ test.describe('full deployment tray on touch', () => {
           touchPoints: type === 'touchEnd' ? [] : [{ x: at, y, id: 1 }],
         });
       const before = await tray.evaluate((el) => el.scrollLeft);
+      // A native pan sends pointercancel while the finger is still down.
+      // A wallet or roster refresh during that pan must keep its scrolling element.
+      const original = await tray.elementHandle();
       await touch('touchStart', x);
-      for (let step = 1; step <= 8; step++)
+      for (let step = 1; step <= 8; step++) {
         await touch('touchMove', x - Math.round((box.width * 0.6 * step) / 8));
+        // Give each sample a rendered frame, as a real drag across the row would.
+        await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+        if (step === 3) {
+          await page.evaluate(async () => {
+            const m = window.__game.model;
+            m.state.gold++;
+            m.changed();
+            await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+          });
+          expect(await original!.evaluate(el => el.isConnected)).toBe(true);
+        }
+      }
       await touch('touchEnd', x);
       await expect.poll(() => tray.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + 20);
     };

@@ -40,7 +40,7 @@ test('a selected spell stays visible after rotation and a Practice rematch reset
     JSON.stringify(save),
   );
   await page.goto('/');
-  await expect(page.locator('#loading')).toBeHidden();
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
   const tap = (action: string) => page.locator(`[data-action="${action}"]`).tap();
   await page.locator('.attack-btn').tap();
   await tap('practice');

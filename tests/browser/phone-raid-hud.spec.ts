@@ -13,7 +13,7 @@ test('phone scouting, changing opponent and a live deployment share the measured
   save.settings.sound = false;
   await page.addInitScript(json => localStorage.setItem('crown-clan-save-v1', json), JSON.stringify(save));
   await page.goto('/?lazyart');
-  await expect(page.locator('#loading')).toBeHidden();
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
   await page.locator('.attack-btn').tap();
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
 

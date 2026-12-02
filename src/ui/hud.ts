@@ -967,6 +967,7 @@ export class HUD {
   private resultShown = false;
   private raf = false;
   private pressedActions = new Set<number>();
+  private touchingRaidTray = false;
   /** Hold-to-repeat on Add and Remove: a short delay, then steady repeats until release. */
   private repeatTimer?: ReturnType<typeof setTimeout>;
   private repeatPointer: number | null = null;
@@ -1238,11 +1239,25 @@ export class HUD {
     };
     document.addEventListener('pointerup', releaseAction, { signal });
     document.addEventListener('pointercancel', releaseAction, { signal });
+    // Browsers cancel pointer events when a native horizontal pan takes over.
+    // Its touch sequence still owns the scrolling DOM node until the finger lifts.
+    const trackTrayTouches = (event: TouchEvent) => {
+      const touching = Array.from(event.touches).some(touch =>
+        touch.target instanceof Element && !!touch.target.closest('.deploy-tray .army-tray'),
+      );
+      if (this.touchingRaidTray === touching) return;
+      this.touchingRaidTray = touching;
+      if (!touching && this.renderPending) this.scheduleRender();
+    };
+    this.root.addEventListener('touchstart', trackTrayTouches, { passive: true, signal });
+    document.addEventListener('touchend', trackTrayTouches, { passive: true, signal });
+    document.addEventListener('touchcancel', trackTrayTouches, { passive: true, signal });
     const cancelActions = () => {
       finishScrub();
       this.stopRepeat();
       for (const pointer of this.pressedActions) this.cancelledActionPointers.add(pointer);
       this.pressedActions.clear();
+      this.touchingRaidTray = false;
       this.cancelDrawerDrag?.();
       if (this.renderPending) this.scheduleRender();
     };
@@ -4199,7 +4214,7 @@ export class HUD {
       this.raf = false;
     }
     // A structural update must not remove a control between press and release.
-    if (this.pressedActions.size) {
+    if (this.pressedActions.size || this.touchingRaidTray) {
       this.renderPending = true;
       if (this.drawerPanel === 'army' && this.armyPicker) this.updateArmyPicker();
       this.updateLive();
