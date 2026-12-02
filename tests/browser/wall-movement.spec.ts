@@ -151,6 +151,9 @@ test('touch rotates and places a whole row atomically, with ghost cleanup and sa
     ),
   ).toBe(true);
   await expect.poll(() => nativeWallCounts(page, ids)).toEqual(ids.map(() => 0));
+  const previewIds = ids.map((id) => -2 - id);
+  await expect.poll(async () => (await nativeWallCounts(page, previewIds)).every((n) => n > 0)).toBe(true);
+  expect(await page.evaluate(() => [...window.__game.scene.wallGhosts.values()].some((s) => s.visible))).toBe(false);
   await page.screenshot({
     path: `output/playtest/wall-move-phone-${test.info().project.name}.png`,
   });
@@ -159,6 +162,7 @@ test('touch rotates and places a whole row atomically, with ghost cleanup and sa
   expect(await positions(page, ids)).toEqual(preview);
   expect(await page.evaluate(() => window.__game.model.state.gold)).toBe(gold);
   await expect.poll(() => page.evaluate(() => window.__game.scene.wallGhosts.size)).toBe(0);
+  await expect.poll(() => nativeWallCounts(page, previewIds)).toEqual(ids.map(() => 0));
   // Native wall bodies draw after placement; their fallback images stay hidden.
   await expect
     .poll(async () => (await nativeWallCounts(page, ids)).every((count) => count > 0))

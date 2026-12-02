@@ -475,6 +475,7 @@ export class VillageNativePresentation {
     projectInto?: (out: Point, x: number, y: number) => void,
     homeBusy = 0,
     wallNeighbors?: ReadonlyMap<number, number>,
+    rowPreview?: { buildings: readonly Building[]; valid: boolean },
   ) {
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
@@ -513,12 +514,16 @@ export class VillageNativePresentation {
       ? Math.max(1, 2 / Math.min(Math.abs(cam.zoomX), Math.abs(cam.zoomY))) +
         cameraShakePadding(cam)
       : 0;
-    const count = buildings.length + (this.placement ? 1 : 0);
+    const rowEnd = buildings.length + (rowPreview?.buildings.length ?? 0);
+    const count = rowEnd + (this.placement ? 1 : 0);
     // Home saves track reservations, not the identity of the worker. Use completed
     // huts in village order, before viewport culling, so panning cannot move a sign.
     let remainingBusyHuts = homeBusy;
     for (let i = 0; i < count; i++) {
-      const b = i < buildings.length ? buildings[i] : this.placement!.building;
+      const inRow = i >= buildings.length && i < rowEnd;
+      const b = i < buildings.length ? buildings[i]
+        : inRow ? rowPreview!.buildings[i - buildings.length] : this.placement!.building;
+      const preview = inRow || b.id === -1;
       if (!hasVillageNativeArt(b.kind) || b.npc) continue;
       const homeHut = !battle && b.kind === 'builder';
       const builderOut = homeHut && b.id !== -1 && !b.constructing && remainingBusyHuts > 0;
@@ -533,7 +538,7 @@ export class VillageNativePresentation {
         earlyPoint = this.point;
         projectInto(earlyPoint, b.x + size / 2, b.y + size / 2);
       } else earlyPoint = iso(b.x + size / 2, b.y + size / 2);
-      if (camView && b.id !== -1) {
+      if (camView && !preview) {
         // Mode variants may supply another graph. Keep the existing broad margin until
         // their complete geometry is known; ordinary packs include every field/state.
         const bounds =
@@ -571,7 +576,7 @@ export class VillageNativePresentation {
         void this.load(b.kind);
         continue;
       }
-      if (!level) continue;
+      if (!level || (inRow && !level.refs.WallJoin1)) continue;
       if (!this.ready(packKey(b.kind), b.level)) {
         void this.loadLevel(b.kind, undefined, b.level);
         continue;
@@ -606,7 +611,7 @@ export class VillageNativePresentation {
                     ? wallFields(wallNeighbors?.get(b.id) ?? 0, level.wallCorners)
                     : IDLE;
       if (
-        b.id !== -1 &&
+        !preview &&
         !trap &&
         !hasNativeDefenseBody(b.kind) &&
         stillFields(pack, level, fields)
@@ -670,7 +675,7 @@ export class VillageNativePresentation {
             )
           : undefined;
       if (body?.aim && b.id !== -1) this.aims.set(b.id, body.aim);
-      const tintedPreview = b.id === -1 && !this.placement?.valid;
+      const tintedPreview = inRow ? !rowPreview!.valid : b.id === -1 && !this.placement?.valid;
       // Resolve fields to scene groups and their render signatures before sampling any pose.
       const groups = new Map<
         string,
@@ -758,9 +763,10 @@ export class VillageNativePresentation {
         let entry = entries.get(key);
         if (!entry)
           entries.set(key, (entry = { view: new NativeSceneView(this.scene, group.prefix) }));
-        const depth = b.id === -1 ? 6600 + order++ * 0.01 : point.y + order++ * 0.01;
-        const alpha = b.id === -1 ? 0.72 : b.constructing ? 0.8 : 1;
-        const signature = `${group.signature}|${point.x},${point.y},${depth},${alpha},${density}`;
+        const baseDepth = inRow ? 6601 + point.y / 10000 : b.id === -1 ? 6600 : point.y;
+        const depth = baseDepth + order++ * 0.01;
+        const alpha = inRow ? 0.85 : b.id === -1 ? 0.72 : b.constructing ? 0.8 : 1;
+        const signature = `${group.signature}|${point.x},${point.y},${depth},${alpha},${density},${tintedPreview}`;
         // Static walls and idle buildings: nothing baked into the view changed, skip the
         // resample, retessellation and object updates entirely. The placement preview (tinted
         // per validity) always renders.

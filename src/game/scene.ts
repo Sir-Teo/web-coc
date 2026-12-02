@@ -219,7 +219,7 @@ import { mortarShake } from './mortar-shake';
 import { infernoShake } from './inferno-shake';
 import { infernoDragonShake } from './inferno-dragon-effects';
 import { SPRING_AIRTIME } from './trap-stats';
-import { wallArt, wallTexture } from './wall-art';
+import { wallArt, wallTexture, wallNeighborMask, wallPreviewId } from './wall-art';
 import { LazyTextures } from './lazy-textures';
 import { OBSTACLES, obstacleArtPlacement } from './obstacles';
 import {
@@ -733,6 +733,7 @@ export class VillageScene extends Phaser.Scene {
   private ghost?: Phaser.GameObjects.Image;
   wallGhosts = new Map<number, Phaser.GameObjects.Image>();
   private wallGhostLinks?: Phaser.GameObjects.Graphics;
+  private wallRowPreview?: { buildings: Building[]; valid: boolean };
   private wallDragOffset?: { x: number; y: number };
   private mode = '';
   private homeCamera?: { x: number; y: number; zoom: number };
@@ -4962,13 +4963,18 @@ export class VillageScene extends Phaser.Scene {
     const tiles = new Map<number, Building>();
     for (const b of this.model.buildings)
       if (b.kind === 'wall' && b.hp > 0 && !moving?.has(b.id)) tiles.set(b.x * 4096 + b.y, b);
-    const seen = new Set<string>();
+    const preview = this.model.wallPreview;
+    const previewTiles = new Set(preview.map(w => w.x * 4096 + w.y));
+    const valid = !!preview.length && !this.model.wallPlacementIssue;
+    // A legal preview connects to its destination. An occupied tile still belongs to the
+    // stationary wall, and the blocked row keeps its own internal connections.
+    const occupied = valid ? new Set([...tiles.keys(), ...previewTiles]) : tiles;
     this.wallNeighbors.clear();
+    for (const w of preview)
+      this.wallNeighbors.set(wallPreviewId(w.id), wallNeighborMask(valid ? occupied : previewTiles, w.x, w.y));
+    const seen = new Set<string>();
     for (const b of tiles.values()) {
-      const tile = b.x * 4096 + b.y;
-      const neighbors = Number(tiles.has(tile - 4096)) | (Number(tiles.has(tile - 1)) << 1)
-        | (Number(tiles.has(tile + 4096)) << 2) | (Number(tiles.has(tile + 1)) << 3);
-      this.wallNeighbors.set(b.id, neighbors);
+      this.wallNeighbors.set(b.id, wallNeighborMask(occupied, b.x, b.y));
       for (let axis = 0; axis < 2; axis++) {
         const next = tiles.get((b.x + (axis === 0 ? 1 : 0)) * 4096 + b.y + (axis === 1 ? 1 : 0));
         if (!next) continue;
@@ -5139,6 +5145,7 @@ export class VillageScene extends Phaser.Scene {
       }
     this.wallGhostLinks?.clear();
     if (!preview.length) {
+      this.wallRowPreview = undefined;
       this.wallGhostLinks?.destroy();
       this.wallGhostLinks = undefined;
       return;
@@ -5148,6 +5155,8 @@ export class VillageScene extends Phaser.Scene {
     // Previews sit above home flying camp units (6500), like the placement ghost.
     const g = (this.wallGhostLinks ??= this.add.graphics().setDepth(6600));
     const buildings = this.buildingMap(this.model.state.buildings);
+    const row: Building[] = [];
+    this.wallRowPreview = { buildings: row, valid: !blocked };
     for (const w of preview) {
       const p = iso(w.x + 0.5, w.y + 0.5);
       let im = this.wallGhosts.get(w.id);
@@ -5155,7 +5164,9 @@ export class VillageScene extends Phaser.Scene {
         im = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0.88);
         this.wallGhosts.set(w.id, im);
       }
-      const owned = buildings.get(w.id)!.level,
+      const source = buildings.get(w.id)!;
+      row.push({ ...source, ...w, id: wallPreviewId(w.id) });
+      const owned = source.level,
         level = this.deferredTexture('wall', owned, wallTexture(owned)) ? owned : 1,
         art = wallArt(level);
       im.setTexture(wallTexture(level))
@@ -5163,6 +5174,7 @@ export class VillageScene extends Phaser.Scene {
         .setPosition(p.x, p.y)
         .setDisplaySize(art.height * 0.75, art.height)
         .setDepth(6601 + p.y / 10000)
+        .setVisible(!this.villageNativePresentation.wallJoinsReady(owned))
         .setTint(color)
         .setAlpha(0.85);
       for (const [dx, dy] of [
@@ -5173,7 +5185,8 @@ export class VillageScene extends Phaser.Scene {
         if (!next) continue;
         const q = iso(next.x + 0.5, next.y + 0.5);
         const nextLevel = buildings.get(next.id)!.level;
-        this.paintWallLink(g, p, q, level, nextLevel, blocked);
+        if (!this.villageNativePresentation.wallJoinsReady(nextLevel))
+          this.paintWallLink(g, p, q, level, nextLevel, blocked);
       }
     }
   }
@@ -5949,12 +5962,14 @@ export class VillageScene extends Phaser.Scene {
       isoInto,
       this.homeBusyBuilders,
       this.wallNeighbors,
+      this.wallRowPreview,
     );
     // A wall page can arrive between model changes. Retire its fallback join on the
     // same render, and restore that fallback if the native texture needs reloading.
     const wallArtRevision = this.villageNativePresentation.loadedRevision;
     if (this.wallLinkArtRevision !== wallArtRevision) {
       this.wallLinkArtRevision = wallArtRevision;
+      if (this.wallRowPreview) this.syncWallPreview();
       for (const link of this.wallLinks.values())
         link.image?.setVisible(!link.nativeLevel || !this.villageNativePresentation.wallJoinsReady(link.nativeLevel));
     }

@@ -1417,6 +1417,41 @@ it('selects the source side and corner as a neighbor is breached or restored', (
   verify(2, 'defense_wall_lvl8_2', 4.5);
 });
 
+it('renders each row preview with its own source join and restores colors after a blocked move', () => {
+  const pack = JSON.parse(fs.readFileSync('public/assets/village-native/wall/graph.json', 'utf8'));
+  const p = new VillageNativePresentation(fakeScene(), () => {}, () => 0);
+  const state = p as unknown as {
+    packs: Map<string, typeof pack>;
+    levelsReady: Map<string, Set<number>>;
+    views: Map<number, Map<string, { view: { lastPoses: ReturnType<typeof nativeScenePoses> } }>>;
+  };
+  state.packs.set('wall', pack);
+  state.levelsReady.set('wall', new Set([8, 10]));
+  const real = makeBuilding(10, 'wall', 9, 10, 8);
+  const buildings = [makeBuilding(-3, 'wall', 10, 10, 8), makeBuilding(-4, 'wall', 11, 10, 10)];
+  const masks = new Map([[real.id, 4], [-3, 5], [-4, 1]]);
+  const draw = (valid: boolean) => p.render([real], null, 1, iso, new Map(), undefined, 0, masks, { buildings, valid });
+  const poses = (id: number) => [...state.views.get(id)!.values()][0].view.lastPoses;
+  const expected = (name: string) => nativeScenePoses(pack.scenes.buildings, name, 1, {}, [1.2, 0, 0, 0, 1.2, -32]);
+  draw(true);
+  const side = expected('defense_wall_lvl8_1'), end = expected('defense_wall_lvl10_corner_1');
+  expect(poses(-3)).toEqual(side);
+  expect(poses(-4)).toEqual(end);
+  const placed = poses(real.id);
+  draw(false);
+  for (const [i, id] of [-3, -4].entries()) {
+    const shape = [side, end][i];
+    expect(poses(id)).toEqual(shape.map(pose => ({
+      ...pose, multiply: pose.multiply.map((v, channel) => channel === 1 || channel === 2 ? v * 0.45 : v),
+    })));
+  }
+  expect(poses(real.id)).toEqual(placed);
+  draw(true);
+  expect(poses(-4)).toEqual(end);
+  p.render([real], null, 1, iso, new Map(), undefined, 0, masks);
+  expect([...state.views.keys()]).toEqual([real.id]);
+});
+
 it('keeps resource controls distinct when sharing building samples', () => {
   const pack = JSON.parse(
     fs.readFileSync('public/assets/village-native/goldmine/graph.json', 'utf8'),

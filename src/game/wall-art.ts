@@ -101,3 +101,12 @@ export const wallTexture = (level: number) => {
 export const wallAsset = (level: number) =>
   `/assets/environment/walls-v1/level-${wallArt(level).level}.webp`;
 export const WALL_ART_LEVELS = WALL_ART.map((a) => a.level);
+
+/** A picked-up row uses separate render ids from the saved wall and the single-placement preview (-1). */
+export const wallPreviewId = (id: number) => -2 - id;
+
+export function wallNeighborMask(occupied: { has(tile: number): boolean }, x: number, y: number) {
+  const tile = x * 4096 + y;
+  return Number(occupied.has(tile - 4096)) | (Number(occupied.has(tile - 1)) << 1)
+    | (Number(occupied.has(tile + 4096)) << 2) | (Number(occupied.has(tile + 1)) << 3);
+}
