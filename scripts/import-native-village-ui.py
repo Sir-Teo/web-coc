@@ -148,7 +148,7 @@ def export_cannon_info(ui, asset, save):
         rules.append(f"  --face-{name}: url('/assets/hud-native/info-{name}.webp') " +
                      ' '.join(map(str, cuts)) + ' fill;')
     save('src/ui/cannon-info-faces.css', ('\n'.join(rules + ['}', ''])).encode())
-    for name, export in [('hp', 'info_icon_hp'), ('damage', 'info_icon_damage')]:
+    for name, export in [('hp', 'info_icon_hp'), ('damage', 'info_icon_damage'), ('burst', 'info_icon_burst_amount')]:
         asset(f'info-{name}', ui.sprite(scene.draw_list(scene.exports[export], 0)))
     pages = scene.exports['page_icons']
     for name, label in [('sword', 'info_stats_02'), ('bars', 'info_text')]:

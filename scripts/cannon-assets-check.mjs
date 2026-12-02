@@ -14,7 +14,9 @@ try {
 } finally {
   await modules.close();
 }
+const modes = JSON.parse(await fs.readFile('reference/hud/cannon-modes.json', 'utf8'));
 const assets = [
+  ...Object.values(modes.faces),
   ...Object.values(graph.textures),
   ...Object.values(native.previews),
   ...Object.values(native.icons),
@@ -32,6 +34,8 @@ const expectedHashes = new Map(
     ]),
   ),
 );
+for (const face of Object.values(modes.faces))
+  expect(expectedHashes.get('/' + face.path)).toBe(face.sha256);
 const server = await preview({
   preview: { host: '127.0.0.1', port: 0, strictPort: true },
   logLevel: 'warn',

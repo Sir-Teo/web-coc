@@ -1,0 +1,32 @@
+{
+  "descriptions": "https://clashofclans.fandom.com/wiki/Cannon/Home_Village",
+  "locale": "English",
+  "faceSize": [
+    205,
+    205
+  ],
+  "sourceNote": "The caption identifies the current weapon. The source supplies individual button faces. Full-screen placement needs a matched capture.",
+  "faces": {
+    "normal": {
+      "source": "https://static.wikia.nocookie.net/clashofclans/images/4/43/Icon_Normal.png",
+      "path": "assets/hud-native/cannon-mode-normal.webp",
+      "sha256": "6980b8922b6fde8b291118aa26411a97405811e65d0cdcae5ec8b38a90714f56"
+    },
+    "burst": {
+      "source": "https://static.wikia.nocookie.net/clashofclans/images/d/d5/Icon_Burst.png",
+      "path": "assets/hud-native/cannon-mode-burst.webp",
+      "sha256": "35e609a0f602c32585768d077395c72fdff566af71c14cb6b2359d2707afab18"
+    }
+  },
+  "upgradeInfo": {
+    "source": "https://i.redd.it/a3nvaseq6w3e1.jpeg",
+    "published": "https://www.reddit.com/r/ClashOfClans/comments/1h2tphl/",
+    "date": "2024-11-29",
+    "sha256": "fb843b62446468060ada52e16849fbf70c714eda596c1f8106fa29a40abb6f94",
+    "size": [
+      2034,
+      1315
+    ],
+    "state": "Cropped Info panel for a Burst Cannon upgrading from level 12 to 13. Seven tiles, Book Finish Now, gem Finish Now, time left. The post reports a display error in the values. Use the pinned weapon rows for simulation and stat values."
+  }
+}

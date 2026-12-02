@@ -272,3 +272,6 @@
 .gear-review-pay img { height: 55%; max-width: 26%; object-fit: contain; }
 .gear-review-pay .short { color: #ff8c80; }
 .gear-review-pay:disabled { color: #b9b7b3; cursor: default; }
+
+.cannon-commands .cannon-command-mode.mode-normal { background-image: url('/assets/hud-native/cannon-mode-normal.webp'); }
+.cannon-commands .cannon-command-mode.mode-burst { background-image: url('/assets/hud-native/cannon-mode-burst.webp'); }

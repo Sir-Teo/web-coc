@@ -108,7 +108,7 @@ if (starterArtBytes > 128 * 1024)
 // and the unopened job and boost controls available together when the shell becomes ready.
 const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog',
   'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress', 'job-master-builder', 'job-gear-review',
-  'info-cannons', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
+  'info-cannons', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
   .map(name => '/assets/hud-native/' + name + '.webp')
   .concat(['book-of-building', 'book-of-everything', 'builder-potion'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)

@@ -71,6 +71,12 @@
 }
 .ci-shot { position: absolute; left: 49.5%; top: 49%; width: 1.7%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 30% 20%, #777, #211b19 72%); opacity: 0; animation: ci-fire var(--attack-period) linear infinite; }
 @keyframes ci-recoil { 0%, 16%, 100% { transform: translate(-50%,-50%); } 5% { transform: translate(-50%,-51%); } }
+/* Four shots spaced 192 ms apart with 1.6 s recovery. Each shot starts 8.82353% of a cycle after the last. */
+.ci-burst .ci-cannon { animation-name: ci-burst-recoil; }
+@keyframes ci-burst-recoil {
+  0%, 7%, 8.82353%, 15.82353%, 17.64706%, 24.64706%, 26.47059%, 33.47059%, 100% { transform: translate(-50%,-50%); }
+  2%, 10.82353%, 19.64706%, 28.47059% { transform: translate(-50%,-51%); }
+}
 @keyframes ci-fire { 0%, 11% { opacity: 1; } 0% { transform: translateY(0); } 12%, 100% { opacity: 0; transform: translateY(240%); } }
 .ci-health { padding: 1px; top: 51%; left: 46.5%; width: 13%; height: 1.8%; }
 .ci-health::before { content: ''; width: 67%; }
@@ -183,3 +189,7 @@
   .recipe-choice-detail .ci-well { inset: var(--choice-well); }
   .recipe-choice-detail .choice-rarity { inset: var(--choice-rarity); padding: 0; display: grid; place-items: center; }
 }
+
+.cannon-info .cannon-stat.improved::before { border: 0; background: url('/assets/hud-native/producer-info-gain.webp') center / 100% 100%; }
+.cannon-stat.improved strong { color: #adff49; font-weight: 400; }
+.cannon-info .cannon-stat.improved .ci-meter > i { background: #83d03a; }

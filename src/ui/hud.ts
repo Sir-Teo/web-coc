@@ -284,6 +284,8 @@ import {
 } from '../game/model';
 import {
   nativeGearedWeapon,
+  usesGearedWeapon,
+  isCannonMode,
   nativeWeapon,
   spellTowerModes,
   townHallWeaponUpgrade,
@@ -599,7 +601,7 @@ function statRows(building: Building, level = building.level): [string, string, 
   const gearWeapon =
     kind === 'multigeartower'
       ? nativeWeapon(kind, level, { mode: building.gearMode, supercharge })
-      : building.geared && isGearable(kind)
+      : usesGearedWeapon(building) && isGearable(kind)
         ? nativeGearedWeapon(kind, level, supercharge)
         : null;
   if (gearWeapon) {
@@ -1667,7 +1669,7 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
-    if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge' || panel === 'producer-finish') && this.model.selected !== null) {
+    if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge' || panel === 'producer-finish' || panel === 'producer-book') && this.model.selected !== null) {
       this.producerInfoReturn = { id: this.model.selected, page: this.infoPage, scroll: this.modalEl.querySelector('.ci-content')?.scrollTop ?? 0 };
       this.infoPage = 'stats';
     } else if (panel !== 'shortfall' && panel !== 'producer-upgrade' && panel !== 'producer-charge') {
@@ -1732,15 +1734,17 @@ export class HUD {
       this.modalEl.querySelector<HTMLButtonElement>('.charge-review-hint')?.focus({ preventScroll: true });
       return;
     }
-    if (this.producerInfoReturn && (this.panel === 'producer-upgrade' || this.panel === 'producer-charge' || this.panel === 'producer-finish')) {
+    if (this.producerInfoReturn && (this.panel === 'producer-upgrade' || this.panel === 'producer-charge' || this.panel === 'producer-finish' || this.panel === 'producer-book')) {
+      const book = this.panel === 'producer-book';
       const { id, page, scroll } = this.producerInfoReturn;
       const b = this.model.buildings.find(b => b.id === id);
       this.producerInfoReturn = undefined;
-      if (b && this.model.selected === id && (!b.upgradeEnd || this.panel === 'producer-finish')) {
+      if (b && this.model.selected === id && (!b.upgradeEnd || this.panel === 'producer-finish' || book)) {
         this.infoPage = page;
         this.show('info');
         this.modalEl.querySelector('.ci-content')?.scrollTo(0, scroll);
-        this.modalEl.querySelector<HTMLButtonElement>('.ci-upgrade')?.focus({ preventScroll: true });
+        const launcher = book && b.upgradeEnd ? '.cannon-info-book:enabled' : '.ci-upgrade:enabled';
+        (this.modalEl.querySelector<HTMLButtonElement>(launcher) ?? this.modalEl.querySelector<HTMLButtonElement>('.ci-close'))?.focus({ preventScroll: true });
         return;
       }
     }
@@ -2239,6 +2243,15 @@ export class HUD {
         this.model.cycleSpellTowerMode();
         this.audio.playModeToggle();
         break;
+      case 'cannon-mode': {
+        const [id, mode] = arg.split(',');
+        if (!this.panel && isCannonMode(mode) && m.setCannonMode(Number(id), mode)) {
+          this.audio.playModeToggle();
+          this.render();
+          this.contextEl.querySelector<HTMLButtonElement>('.cannon-command-mode')?.focus({ preventScroll: true });
+        }
+        break;
+      }
       case 'gear-mode':
         this.model.toggleGearMode();
         this.audio.playModeToggle();
@@ -5109,6 +5122,10 @@ export class HUD {
   }
   private selectedBuildingCommands(b: Building, capped: boolean, gated: boolean) {
     const m = this.model, d = BUILDINGS[b.kind];
+    const mode = b.cannonMode ?? 'burst', nextMode = mode === 'burst' ? 'normal' : 'burst';
+    const switchMode = b.kind === 'cannon' && b.geared && b.level >= 7 && !b.upgradeEnd && !b.constructing
+      ? button(`cannon-mode:${b.id},${nextMode}`, '', `cannon-command cannon-command-mode mode-${mode}`,
+          `aria-label="${mode === 'burst' ? 'Burst mode. Switch to Normal' : 'Normal mode. Switch to Burst'}"`) : '';
     const gate = requiredTownHall(b.kind, b.level + 1);
     const upgrade = capped || gated ? '' : this.buildingCostCommand(b, 'upgrade', 'Upgrade', d.resource, m.upgradeCost(b));
     const currency = producedResource(b.kind);
@@ -5132,7 +5149,7 @@ export class HUD {
       `<img src="/assets/hud-native/producer-charge-${i < b.supercharge! ? 'on' : 'off'}.webp" alt="">`).join('')}</div>` : '';
     return `<section class="building-context ${currency ? 'producer-context' : 'cannon-context'}${b.upgradeEnd ? ' field-job-context' : ''}${b.improving === 'gearup' ? ' gear-job-context' : ''} command-menu" aria-label="Selected ${d.name}">
       <div class="cannon-title"><h2>${d.name}</h2> <span>(Level ${b.level})</span></div>${marks}
-      <div class="cannon-commands">${b.improving === 'gearup' ? '' : button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.fieldJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + collect}</div>
+      <div class="cannon-commands">${b.improving === 'gearup' ? '' : button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.fieldJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + switchMode + collect}</div>
       <details class="cannon-utilities"><summary aria-label="More ${d.name} actions">•••</summary><div>
         <img class="context-art" src="${hudAsset(b.kind, b.level)}" alt="">
         ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
@@ -6981,9 +6998,15 @@ export class HUD {
       if (!b) return '';
       const next = b.level + 1;
       const def = BUILDINGS[b.kind];
+      const geared = usesGearedWeapon(b);
+      const dps = (level: number) => {
+        if (!geared) return defenseDps(b.kind, level);
+        const w = nativeGearedWeapon('cannon', level, b.supercharge);
+        return w.damage * w.burst / w.interval;
+      };
       const stats: [string, number, number][] = [
         ['Hitpoints', buildingHp(b.kind, b.level), buildingHp(b.kind, next)],
-        ['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)],
+        ['Damage per second', dps(b.level), dps(next)],
       ];
       const rows = stats.map(([label, before, after]) => `<div><span>${label}</span><div class="hall-stat"><i style="width:${100 * before / after}%"></i><b>${damageNumber(before)} + ${damageNumber(after - before)}</b></div></div>`).join('');
       const cost = m.upgradeCost(b);
@@ -7816,24 +7839,38 @@ export class HUD {
     const maxStats = new Map(statRows(b, max).map(([, label, value]) => [label, value]));
     const capped = b.level >= max;
     const gated = !capped && b.level >= m.maxLevel('cannon');
-    const tile = (label: string, value: string, emblem?: string) => {
-      const fraction = Number(value.replaceAll(',', '')) / Number(maxStats.get(label)?.replaceAll(',', ''));
-      return `<div class="ci-tile${emblem ? ' ci-meter-tile' : ''}">${emblem ? `<img src="/assets/hud-native/info-${emblem}.webp" alt="">` : ''}<dt>${label}:</dt><dd>${html(value)}</dd>${emblem ? `<i class="ci-meter"><i style="width:${pct(fraction * 100)}"></i></i>` : ''}</div>`;
+    const nextStats = capped ? [] : statRows(b, b.level + 1);
+    const upcoming = new Map(nextStats.map(([, label, value]) => [label, value]));
+    const upgrading = !!b.upgradeEnd && !b.constructing && !b.improving && !capped;
+    const weapon = usesGearedWeapon(b) ? nativeGearedWeapon('cannon', b.level, b.supercharge ?? 0) : undefined;
+    const tile = (label: string, value: string) =>
+      `<div class="ci-tile"><dt>${label}:</dt><dd>${html(value)}</dd></div>`;
+    const stat = (key: string, emblem: string, caption = key, meter = true) => {
+      const value = stats.get(key)!;
+      const number = (s: string) => Number(s.replaceAll(',', ''));
+      const before = number(value), after = upgrading ? number(upcoming.get(key)!) : before;
+      const gain = after - before;
+      return `<div class="ci-tile ci-meter-tile cannon-stat${gain ? ' improved' : ''}"><img src="/assets/hud-native/info-${emblem}.webp" alt=""><dt>${caption}:</dt>
+        <dd>${html(value)}${gain ? ` <strong>+ ${damageNumber(gain)}</strong>` : ''}</dd>
+        ${meter ? `<i class="ci-meter"><i style="width:${pct(after / number(maxStats.get(key)!) * 100)}"></i></i>` : ''}</div>`;
     };
-    const tiles = tile('Hitpoints', stats.get('Hitpoints')!, 'hp') +
-      tile('Damage per second', stats.get('Damage per second')!, 'damage') +
+    const tiles = stat('Hitpoints', 'hp') + stat('Damage per second', 'damage') +
+      (weapon ? stat('Damage per hit', 'damage') + stat('Shots per burst', 'burst', 'Burst fire shots', false) : '') +
       tile('Range', stats.get('Range')!.replace('tiles', 'Tiles')) +
       tile('Damage type', 'Single Target') + tile('Targets', stats.get('Targets')!.replace(' only', ''));
     const details = this.infoPage === 'details';
-    const nextStats = capped ? [] : statRows(b, b.level + 1);
     const rows = details ? current.map(([, label, value], i) =>
       `<tr><th scope="row">${label}</th><td>${value}</td>${capped ? '' : `<td>${nextStats[i][2]}</td>`}</tr>`).join('') : '';
     const pages = infoPageButtons('Cannon', this.infoPage, 'cannon-info-page');
-    const level = b.upgradeEnd && !b.constructing && !b.improving ? Math.min(max, b.level + 1) : b.level;
-    const title = buildingInfoTitle(level === b.level ? buildingLabels.info : buildingLabels.upgrading, 'Cannon', level);
-    const slot = b.geared && level >= 7 ? level + 14 : level - 1;
-    const attackInterval = b.geared ? nativeGearedWeapon('cannon', b.level, b.supercharge ?? 0)?.interval : undefined;
-    const actions = b.upgradeEnd ? fieldJobFooter(m, b) : capped || gated || b.constructing
+    const level = upgrading ? b.level + 1 : b.level;
+    const title = buildingInfoTitle(upgrading ? buildingLabels.upgrading : buildingLabels.info, 'Cannon', level);
+    const slot = weapon && level >= 7 ? level + 14 : level - 1;
+    const shots = Array.from({ length: weapon?.burst ?? 1 }, (_, i) =>
+      `<i class="ci-shot" style="animation-delay:${i * (weapon?.burstDelay ?? 0)}s"></i>`).join('');
+    const book = b.upgradeEnd ? m.booksFor({ building: b.id })[0] : undefined;
+    const item = MAGIC_ITEMS[book ?? 'book-of-building'];
+    const finishBook = `<button class="ci-item cannon-info-book" data-action="producer-book:${b.id}" aria-label="Finish with the ${html(item.name)}"${book ? '' : ' disabled'}><b>${buildingLabels.finish}</b><span>${html(item.name)}</span><img src="/${item.icon!.path}" alt=""></button>`;
+    const actions = b.upgradeEnd ? finishBook + fieldJobFooter(m, b) : capped || gated || b.constructing
       ? this.buildingDetailsAction(b, capped, gated, null)
       : this.buildingInfoPurchase(b, false);
     return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -7841,11 +7878,11 @@ export class HUD {
         <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${level}"><i style="width:${pct(level / max * 100)}"></i></div>
         <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>
       <div class="ci-preview" role="img" aria-label="Level ${level} Cannon on grass with three Barbarians">
-        <div class="ci-field" style="--attack-period:${attackInterval ?? BUILDINGS.cannon.rate}s"><i class="ci-base"></i>
-        <i class="ci-cannon" data-level="${level}" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></i><i class="ci-shot"></i>
+        <div class="ci-field${weapon ? ' ci-burst' : ''}" style="--attack-period:${weapon?.interval ?? BUILDINGS.cannon.rate}s"><i class="ci-base"></i>
+        <i class="ci-cannon" data-level="${level}" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></i>${shots}
         <i class="ci-health"></i><i class="ci-barb barb-one"></i><i class="ci-barb barb-two"></i><i class="ci-barb barb-three"></i></div></div>
       <div class="ci-well"><div class="ci-content info-body">${details ?
-        `<p>${html(BUILDINGS.cannon.description)}</p>${b.geared ? '<p>Burst mode</p>' : ''}<table><thead><tr><th>Stat</th><th>Level ${b.level}</th>${capped ? '' : `<th>Level ${b.level + 1}</th>`}</tr></thead><tbody>${rows}</tbody></table>` :
+        `<p>${html(BUILDINGS.cannon.description)}</p>${b.geared ? `<p>${weapon ? 'Burst' : 'Normal'} mode</p>` : ''}<table><thead><tr><th>Stat</th><th>Level ${b.level}</th>${capped ? '' : `<th>Level ${b.level + 1}</th>`}</tr></thead><tbody>${rows}</tbody></table>` :
         `<dl class="ci-tiles">${tiles}</dl>`}</div><div class="ci-pages" role="group" aria-label="Information pages">${pages}</div></div>
       <footer class="ci-footer info-upgrade">${actions}</footer></section></div>`;
   }

@@ -524,6 +524,7 @@ for (const [name, engine] of Object.entries(engines)) {
     const shellAssets = [
       '/index.html',
       ...Object.values(report[name].nativeHud).map(asset => asset.path),
+      '/assets/hud-native/info-burst.webp', '/assets/hud-native/cannon-mode-normal.webp', '/assets/hud-native/cannon-mode-burst.webp',
       '/assets/hud-native/info-cannons.webp', '/assets/hud-native/shop-gold.webp',
       ...['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress', 'master-builder', 'gear-review'].map(face => '/assets/hud-native/job-' + face + '.webp'),
       ...['gold', 'elixir', 'dark', 'gems', 'plus'].map(face => '/assets/hud-native/wallet-' + face + '.webp'),
