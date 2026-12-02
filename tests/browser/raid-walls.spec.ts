@@ -35,6 +35,7 @@ test('a fourth Earthquake breaches the connected wall on Witch Slap and rewindin
   await expect.poll(async () => (await sample()).attached).toBeGreaterThan(0);
   await expect.poll(async () => (await sample()).visibleFallbacks).toBe(0);
   const initial = await sample();
+  expect([initial.hp, initial.total, initial.attached]).toEqual([4000, 264, 3]);
   // Keep this tile in place under the wheel while enlarging the joins and subsequent breach.
   await page.mouse.move(point.x, point.y);
   await page.mouse.wheel(0, -450);
@@ -77,4 +78,9 @@ test('a fourth Earthquake breaches the connected wall on Witch Slap and rewindin
   expect((await sample()).total).toBe(initial.total);
   await page.getByRole('button', { name: 'Back to log' }).tap();
   await expect(watch).toBeVisible();
+  const actions = await page.evaluate(() => window.__game.model.state.raidLog![0].replay!.actions);
+  await info.attach('wall-breach-replay.json', {
+    contentType: 'application/json',
+    body: JSON.stringify({ initial, breached, actions }, null, 2),
+  });
 });

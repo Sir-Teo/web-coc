@@ -706,13 +706,13 @@ In the earlier Witch Slap raid, every intact wall drew its original isolated pos
 
 ![Original wall pieces, the same Witch Slap section before and after, and the fourth Earthquake opening the wall](screenshots/raid-wall-breach.webp)
 
-| Four level-one Earthquakes centered on tile (25.5, 21.5) | Selected level-ten wall | Intact walls across Witch Slap | Connected pairs |
+| Four level-one Earthquakes simulated at exactly (25.5, 21.5) | Selected level-ten wall | Intact walls across Witch Slap | Connected pairs |
 | --- | --- | --- | --- |
 | Before the first cast | 4,000 HP, three neighbors | 250 | 264 |
 | After the third cast resolves | About 1,937 HP, three neighbors | 250 | 264 |
 | After the fourth cast resolves | Destroyed, zero neighbors | 230 | 239 |
 
-Five surviving walls become endpoints. The 12 Barbarians stay in the army throughout. The production recording follows the same target through the spell casts and Return Home. Opening that saved attack from the Battle Log reproduces all 239 remaining connections. Rewinding restores the starting 264 connections, including the three at the target. The original source poses establish the silhouettes and timelines. A physical-device sequence on this layout is still needed for exact ground registration, mixed-level seams and timing between adjacent animated pieces. Row move previews still use temporary drawn connectors as the row is dragged. [Playable breach test](../tests/browser/raid-walls.spec.ts) · [Watch four Earthquakes on Witch Slap](screenshots/raid-wall-breach.mp4)
+Five surviving walls become endpoints in the exact-center simulation. The production recording follows four screen taps at the same wall through Return Home. All 12 Barbarians stay in the army. In the browser, the saved replay reproduces the connection count from its own live attack. Rewinding restores the original 264, including the three at the target. The original source poses establish the silhouettes and timelines. A physical-device sequence on this layout is still needed for exact ground registration, mixed-level seams and timing between adjacent animated pieces. Row move previews still use temporary drawn connectors as the row is dragged. [Playable breach test](../tests/browser/raid-walls.spec.ts) · [Watch four Earthquakes on Witch Slap](screenshots/raid-wall-breach.mp4)
 
 ### Ordinary raid victory and defeat
 
