@@ -1,0 +1,68 @@
+{
+  "clientVersion": "18.400.21",
+  "originalField": {
+    "article": "https://clashofclanstactics.blogspot.com/2013/04/basic-defense-tactics.html",
+    "original": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6LlayLbZrgvf9oA5TxDUk0SQbgFdGYwad5vWkZdy0CMMz9kWV0OfqFG8q_YvoMeNoHy-b_29hfe5BBISPDinieeHk-tBewo0-3eQJ1ItHSqJiA0DzoiNfDKkPoNzuF_CcukQbJBH4AB0_/s1600/Basic+Defense+Tactics+04.jpeg",
+    "sha256": "ab7c5ce280216f17df653731ab713d9ae94b267156e9346e29d8f1d27233bdea",
+    "state": "Selected level 3 Mortar in April 2013. Historical field crop.",
+    "width": 857,
+    "height": 646,
+    "center": [
+      432,
+      324
+    ],
+    "outerRadii": [
+      414,
+      307
+    ],
+    "innerRadii": [
+      166,
+      123.5
+    ],
+    "landmarks": "The level caption meets the top of the barrel. The visible wheels end around y=349. The building name is about 85 pixels wide."
+  },
+  "range": {
+    "source": "image/range.png",
+    "sha256": "aeb071fb21bf01fe0ef0aaffdd40cd10ad93752a4ddf4e3818330638432ce616",
+    "profile": "32 source alpha samples. The web uses an inward band 0.18 of the radius, white at 0.50 opacity and red #d73402 at 0.65 opacity.",
+    "geometry": "Use both modern combat radii, four and eleven tiles. At an outer radius of 414 px, this produces a 151 px inner radius. The older inner arc was measured at 166 px."
+  },
+  "controls": {
+    "article": "https://clashofclans.fandom.com/wiki/Mortar",
+    "faces": "The active Normal and Burst button faces are shared with Cannon. See reference/hud/cannon-modes.json.",
+    "gear": "Level 8, 6000000 gold, 14 days, one Home Village installation. The original also requires a Builder Base level 8 Multi Mortar."
+  },
+  "runtime": {
+    "barrels": "Fourteen alternate body exports, including eleven playable levels 8 through 18. Installed Normal keeps the gear layer on the ordinary barrel.",
+    "preview": "DefenseMortar in csv/preview_scenarios.csv. Both modes use the same 24 wooden walls and four Barbarian deployments.",
+    "verification": "The full-screen modern field, source of the grass patch under a selected defense, preview camera, stat rounding, shell pushback and wind-up timing still need a same-build comparison."
+  },
+  "registeredWebField": {
+    "headerInk": {
+      "original": [
+        390,
+        246,
+        473,
+        260
+      ],
+      "before": [
+        407,
+        225,
+        455,
+        233
+      ],
+      "after": [
+        392,
+        246,
+        471,
+        260
+      ]
+    },
+    "bottomWheelY": {
+      "original": 350,
+      "before": 331,
+      "after": 351
+    },
+    "method": "Coordinates in the 857 \u00d7 646 crop. Compare light heading pixels in (370,218)\u2013(494,266) with RGB above (190,180,145). Compare dark wheel pixels in (400,314)\u2013(462,359) with maximum channel below 92 and channel spread below 29."
+  }
+}

@@ -9,12 +9,12 @@ export const mortarAsset = (level = 1, mode: MortarBodyMode = 'normal') =>
 export const MORTAR_ART = {
   scale: 1.2,
   anchorX: 0,
-  anchorY: 80,
+  anchorY: 60,
   altitudeScale: 0.8,
   width: 173 * 1.2,
   height: 168 * 1.2,
   originX: 84 / 173,
-  originY: 102 / 168,
+  originY: (60 + 22) / 168,
 };
 
 export function mortarBodyMode(building: { level: number; geared?: true; mortarMode?: 'normal' | 'burst' }): MortarBodyMode {

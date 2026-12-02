@@ -55,10 +55,6 @@ for (const witness of witnesses)
       for (const child of scene.children.list) child.setVisible(false);
       scene.cameras.main.setScroll(0, 0).setZoom(1).setBackgroundColor(reference.background);
       preloadNativeMeshes(scene, world, 'mortar-test-world');
-      scene.load.image(
-        'mortar-source-reference',
-        `/tests/fixtures/native-mortar-mesh/${reference.sourceCategory}.png`,
-      );
       await new Promise<void>((resolve) => {
         scene.load.once('complete', resolve);
         scene.load.start();
@@ -126,9 +122,17 @@ for (const witness of witnesses)
       scene.cameras.main.setForceComposite(true);
       const actual = await capture();
       for (const view of views) for (const object of view.objects) object.setVisible(false);
-      const image = scene.add
-        .image(0, -reference.sourceY, 'mortar-source-reference')
-        .setOrigin(0, 0);
+      // Decode the source sheet on the CPU. Late-tier direction coverage makes
+      // the complete body image taller than common WebGL texture limits.
+      const source = new Image();
+      source.src = `/tests/fixtures/native-mortar-mesh/${reference.sourceCategory}.png`;
+      await source.decode();
+      const strip = document.createElement('canvas');
+      strip.width = reference.width;
+      strip.height = reference.height;
+      strip.getContext('2d')!.drawImage(source, 0, -reference.sourceY);
+      scene.textures.addCanvas('mortar-source-reference', strip);
+      const image = scene.add.image(0, 0, 'mortar-source-reference').setOrigin(0, 0);
       const expected = await capture();
       image.destroy();
       for (const view of views) for (const object of view.objects) object.setVisible(true);
@@ -195,7 +199,7 @@ for (const witness of witnesses)
       `output/playtest/native-mortar-${witness.category}-${browserName}.json`,
       JSON.stringify(report, null, 2),
     );
-    console.log('Native Mortar GPU comparison', browserName, JSON.stringify(report));
+    console.log('Native Mortar GPU comparison', browserName, witness.category, report.cases.length, 'cases');
     await page.screenshot({
       path: `output/playtest/native-mortar-${witness.category}-${browserName}.png`,
       clip: report.clip,

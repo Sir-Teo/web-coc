@@ -3522,24 +3522,23 @@ export class VillageScene extends Phaser.Scene {
     const state =
       b.hp <= 0 ? 'ruin' : b.constructing ? 'constructing' : b.upgradeEnd ? 'upgrading' : 'setup';
     if (b.kind === 'cannon' && !b.npc) return cannonBounds(b.level, state, false, showsDoubleCannon(b, this.model.battle));
+    if (b.kind === 'mortar') return mortarBounds(b.level, state, mortarBodyMode(b));
     const sample =
       b.kind === 'inferno'
         ? infernoBounds
         : b.kind === 'clancastle'
           ? castleBounds
-          : b.kind === 'mortar'
-            ? mortarBounds
-            : b.kind === 'airsweeper'
-              ? sweeperBounds
-              : b.kind === 'tesla'
-                ? teslaBodyBounds
-                : b.kind === 'bombtower'
-                  ? bombTowerBounds
-                  : b.kind === 'wizardtower'
-                    ? wizardTowerBounds
-                    : b.kind === 'seekingairmine'
-                      ? seekingMineBounds
-                      : undefined;
+          : b.kind === 'airsweeper'
+            ? sweeperBounds
+            : b.kind === 'tesla'
+              ? teslaBodyBounds
+              : b.kind === 'bombtower'
+                ? bombTowerBounds
+                : b.kind === 'wizardtower'
+                  ? wizardTowerBounds
+                  : b.kind === 'seekingairmine'
+                    ? seekingMineBounds
+                    : undefined;
     if (!sample) return;
     if (b.kind === 'seekingairmine' && state === 'setup' && seekingMineArtLoaded()) {
       const pose = seekingMineBodyState(
@@ -8520,6 +8519,9 @@ export class VillageScene extends Phaser.Scene {
       this.nameplate.setText(heading);
       this.nameplateText = text;
     }
+    const mortarField = fieldLabel && b.kind === 'mortar';
+    const headingSize = mortarField ? '25px' : '15px';
+    if (this.nameplate.style.fontSize !== headingSize) this.nameplate.setFontSize(headingSize);
     const nativeBounds = this.nativeBuildingBounds(b);
     const topY = roof !== undefined ? im.y + roof - 5 : nativeBounds
       ? im.y + nativeBounds[1] - 10
@@ -8532,6 +8534,8 @@ export class VillageScene extends Phaser.Scene {
         : 0;
     let y = topY - bounce - (b.upgradeEnd ? (fieldLabel ? 33 : 18) : 0);
     if (fieldLabel) {
+      // The Mortar's visible barrel sits below its full rotating mesh bounds.
+      if (mortarField) y += 23;
       const total = b.supercharge ? superchargeCount(b.kind) : 0;
       for (let i = 0; i < Math.max(total, this.producerChargeMarks.length); i++) {
         if (i >= total) { this.producerChargeMarks[i].setVisible(false); continue; }
@@ -8545,8 +8549,10 @@ export class VillageScene extends Phaser.Scene {
         color: '#e2ff89', stroke: '#241406', strokeThickness: 4,
         shadow: { offsetX: 0, offsetY: 2, color: '#000000', fill: true },
       }).setOrigin(.5, 1).setDepth(9100);
+      const levelSize = mortarField ? '23px' : '15px';
+      if (level.style.fontSize !== levelSize) level.setFontSize(levelSize);
       level.setText(`Level ${b.level}`).setPosition(im.x, y).setVisible(true);
-      y -= level.height - 3;
+      y -= level.height + (mortarField ? 4 : -3);
     }
     this.nameplate.setPosition(im.x, y).setVisible(true);
   }
