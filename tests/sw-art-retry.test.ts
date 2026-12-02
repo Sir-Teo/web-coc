@@ -30,7 +30,7 @@ beforeAll(async () => {
     await fs.writeFile(path.join(hud, 'wallet-' + face + '.webp'), face);
   const books = path.join(directory, 'assets/magic-items-native');
   await fs.mkdir(books);
-  for (const book of ['book-of-building', 'book-of-everything', 'builder-potion'])
+  for (const book of ['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'])
     await fs.writeFile(path.join(books, book + '.webp'), book);
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
   await fs.writeFile(path.join(goblinArt, 'texture-37.webp'), 'second atlas page');

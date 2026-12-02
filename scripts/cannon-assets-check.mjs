@@ -15,8 +15,15 @@ try {
   await modules.close();
 }
 const modes = JSON.parse(await fs.readFile('reference/hud/cannon-modes.json', 'utf8'));
+const modeFaces = Object.values(modes.faces);
+const previewArt = [
+  { path: 'assets/hud-native/info-cannons.webp', width: 1540, height: 1128 },
+  { path: 'assets/hud-native/info-barbarian.webp', width: 2090, height: 77 },
+  { path: 'assets/hud-native/info-tombstone.webp', width: 61, height: 42 },
+];
 const assets = [
-  ...Object.values(modes.faces),
+  ...modeFaces,
+  ...previewArt,
   ...Object.values(graph.textures),
   ...Object.values(native.previews),
   ...Object.values(native.icons),
@@ -34,7 +41,7 @@ const expectedHashes = new Map(
     ]),
   ),
 );
-for (const face of Object.values(modes.faces))
+for (const face of modeFaces)
   expect(expectedHashes.get('/' + face.path)).toBe(face.sha256);
 const server = await preview({
   preview: { host: '127.0.0.1', port: 0, strictPort: true },
@@ -115,7 +122,13 @@ try {
           }
         }, assets);
       const online = await decode();
-      expect(online).toHaveLength(Object.keys(graph.textures).length + 49);
+      expect(online).toHaveLength(Object.keys(graph.textures).length + 49 + modeFaces.length + previewArt.length);
+      for (const face of modeFaces)
+        expect(online.find(asset => asset.path === '/' + face.path)).toMatchObject({
+          width: modes.faceSize[0], height: modes.faceSize[1], sha256: face.sha256,
+        });
+      for (const { path, width, height } of previewArt)
+        expect(online.find(asset => asset.path === '/' + path)).toMatchObject({ width, height });
       expect(online.filter((v) => v.seconds !== undefined)).toHaveLength(5);
       for (const value of online) {
         expect(value.sha256).toBe(expectedHashes.get(value.path));

@@ -112,7 +112,7 @@ const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-d
   'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
   'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
   .map(name => '/assets/hud-native/' + name + '.webp')
-  .concat(['book-of-building', 'book-of-everything', 'builder-potion'].map(name => '/assets/magic-items-native/' + name + '.webp'));
+  .concat(['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
 const required = [...shell, ...starterArt, ...purchaseArt];

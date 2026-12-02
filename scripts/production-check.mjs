@@ -530,7 +530,7 @@ for (const [name, engine] of Object.entries(engines)) {
         'hall-close','shop-turf','shop-gems','producer-info-gain'].map(face => '/assets/hud-native/' + face + '.webp'), '/assets/hud-native/shop-gold.webp',
       ...['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress', 'master-builder', 'gear-review'].map(face => '/assets/hud-native/job-' + face + '.webp'),
       ...['gold', 'elixir', 'dark', 'gems', 'plus'].map(face => '/assets/hud-native/wallet-' + face + '.webp'),
-      ...['book-of-building', 'book-of-everything', 'builder-potion'].map(book => '/assets/magic-items-native/' + book + '.webp'),
+      ...['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'].map(book => '/assets/magic-items-native/' + book + '.webp'),
       ...nativeFonts.map(font => '/' + font.path),
     ];
     await expect
