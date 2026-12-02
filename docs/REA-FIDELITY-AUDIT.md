@@ -475,10 +475,7 @@ breaking existing layout or asset contracts:
   exports via `buildingPortrait()`, while Hero Hall roster cards for Archer
   Queen, Minion Prince, Grand Warden, Royal Champion, and Dragon Duke use their
   packaged `/assets/catalog-native/roster/hero-*.png` icons (preserving the
-  Barbarian King portrait contract). Resource HUD icons received beveled
-  coin/droplet/gem facet styling, and collection flights in
-  `src/ui/resource-flight.ts` follow curved parabolic trajectories while
-  preserving exact start and counter-center landing endpoints.
+  Barbarian King portrait contract). The current Home wallet uses the native resource icons. The current collection renderer plays the source coin and droplet emitters at each credited producer. [Home harvest comparison](CORE-SCREEN-CHECKLIST.md#collecting-from-mines-pumps-and-drills)
 - **Cloud-parting transitions and live star celebrations**: Switching between
   Home Village, Scouting/Battle, and Replay now triggers a non-blocking
   (`pointer-events: none`) billowing cloud veil (`src/ui/cloud-transition.ts`),

@@ -385,7 +385,20 @@ The pinned artwork gives each control a measurable footprint, including its tran
 
 **How the fit works.** Fit masked source-art crops to each full-resolution image, excluding changing counts, labels and badges. Convert source pixels to screen coordinates by dividing by three. The corner controls fit a scale of one source unit per 1/768 of the viewport height. The two landscape frames imply side insets of roughly 56 and 53 CSS pixels respectively and a bottom inset near 14–15 px. The web estimates these margins on wide screens when the browser reports zero insets. A larger physical inset takes precedence on each edge. On shorter phones the small control faces keep expanded touch areas. The shared space between Edit and Settings is divided at the midpoint. [Original corner transforms](../reference/hud/screen-layouts.jsonl) · [Web placement](../src/ui/home-controls.css) · [Frame and input regression](../tests/browser/native-hud.spec.ts) · [Safe-area regression](../tests/browser/safe-area.spec.ts)
 
-**Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Verify the visibility, hit area and collection feedback of the remaining Collect shortcut. The roster shortcut is available in Settings. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+**Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Record the arrival, spread and disappearance of the collection particles. The bulk Collect and roster shortcuts are available in Settings. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+
+### News beside Shop
+
+Both original landscape captures show the pinned papers beside Shop. The two visible layers of the native button are its plate and newspaper. A numbered badge and a live banner are independent layers. The web renders the unbadged face and links to the English fullscreen News feed configured by the original client. Supercell serves the feed with same-origin framing, so the web opens a new tab. Closing it leaves the village and its selection in place. [Client artwork and destination](../reference/hud/home-news.json) · [Source extraction](../scripts/import-native-home-news.py) · [Official English feed](https://clash-static.inbox.supercell.com/en/index.html)
+
+| Landscape viewport | Original center | Web center | Original face | Web face |
+| --- | --- | --- | --- | --- |
+| 956 × 440 | 799.50, 400.00 | 799.23, 399.17 | 36.33 × 37.33 | 36.09 × 37.23 |
+| 852 × 393 | 708.83, 354.67 | 709.15, 354.99 | 32.33 × 33.33 | 32.23 × 33.25 |
+
+The touch check taps the village 32 CSS pixels left of the original center with gold waiting to be collected. The wallet stays at zero. The next two taps open News and Shop independently. Enabling Village shortcuts restores the bulk action and it collects the waiting gold. The web uses the normal gray Shop face. Both originals show the yellow offer face and a purple count. Reproduce those states with a known offer inventory before assigning a count or choosing a different face. Account-specific News badge behavior, earliest unlock and the original News open/close transition still need a device recording. [Reference frames](../reference/hud/classic-home-frame.json) · [Input checks](../tests/browser/home-news.spec.ts)
+
+![Original and web News and Shop at two phone sizes, followed by release-build collection on the field](screenshots/classic-home-news-and-harvest.webp)
 
 ### Home Magic Shield and Shield Shop
 
@@ -456,7 +469,7 @@ The published Home screenshots show two long meters for Gold and Elixir, a short
 
 ### Collecting from mines, pumps and drills
 
-The pinned resource table names a separate field icon for gold, elixir and dark elixir. All three have ready and full artwork. The building table supplies an icon threshold for each level. The old web village showed a hand-drawn marker at 100 stored units for every producer. The current icons use the matching level and the producer’s internal capacity. A full village storage can still leave a ready producer on the field. When every producer is empty, the ordinary Home HUD leaves the space beside Shop clear. The earlier collection tutorial can still highlight its action. [Target exports and per-level values](../reference/hud/collection-bubbles.json) · [Importer](../scripts/import-native-collection-bubbles.py)
+The pinned resource table names a separate field icon for gold, elixir and dark elixir. All three have ready and full artwork. The building table supplies an icon threshold for each level. The old web village showed a hand-drawn marker at 100 stored units for every producer. The current icons use the matching level and the producer’s internal capacity. A full village storage can still leave a ready producer on the field. Returning Home shows News beside Shop. The optional bulk Collect control appears with Village shortcuts. The older collection lesson reveals its action until the first successful harvest. [Target exports and per-level values](../reference/hud/collection-bubbles.json) · [Importer](../scripts/import-native-collection-bubbles.py)
 
 | Level-one producer | First ready icon | Full icon |
 | --- | ---: | ---: |
@@ -468,7 +481,19 @@ At 200 gold per hour a level-one mine reaches its ready threshold in 108 seconds
 
 ![Gold Mine icon in the original, previous and updated games at the same tile scale, with six source icons and a two-mine collection example](screenshots/home-resource-collection.webp)
 
-Tapping a field icon collects transferable units from producers of the same resource, including a mine below its own icon threshold. The packaged-build checks start with 150 and 8 gold, 1,000 elixir and 8 dark elixir. One gold tap credits 158 gold. A separate elixir tap credits 1,000 elixir. Both balances survive reload. A further regression covers a third mine with 5 gold, an upgrading mine, other currencies, and selection after the tap. The selected building’s explicit Collect command still targets that building. Compare that command on the native client, along with overlap between two icons, anchors at later building levels, bobbing, sound, and flight timing. [Collection behavior history](https://clashofclans.fandom.com/wiki/Gold_Mine/Home_Village) · [Touch regressions](../tests/browser/village-collection.spec.ts)
+Tapping a field icon collects transferable units from producers of the same resource, including a mine below its own icon threshold. The packaged-build checks start with 150 and 8 gold, 1,000 elixir and 8 dark elixir. One gold tap credits 158 gold. The next two taps credit 1,000 elixir and 8 dark elixir. All three balances survive reload at 956 × 440, 852 × 393, 568 × 320 and 390 × 844 in Chromium and WebKit. A further regression covers a third mine with 5 gold, an upgrading mine, other currencies, and selection after the tap. The selected building’s explicit Collect command still targets that building. Compare that command on the native client, along with overlap between two icons, anchors at later building levels, bubble motion and sound timing. [Collection behavior history](https://clashofclans.fandom.com/wiki/Gold_Mine/Home_Village) · [Touch regressions](../tests/browser/village-collection.spec.ts)
+
+A tap on a stocked building also collects that resource. A second tap on the drained building selects it. The building remains selectable in Edit mode or with a full wallet. Starting a supported producer upgrade transfers the amount that fits, empties that producer and leaves other producers alone. An invalid upgrade leaves the balance and the producer intact. A Hammer follows the same rule. Existing upgrades loaded from a save keep their recorded balances. [Gold Mine gameplay](https://clashofclans.fandom.com/wiki/Gold_Mine/Home_Village) · [Elixir Collector gameplay](https://clashofclans.fandom.com/wiki/Elixir_Collector/Home_Village) · [Dark Elixir Drill gameplay](https://clashofclans.fandom.com/wiki/Dark_Elixir_Drill) · [Upgrade accounting checks](../tests/collector-production.test.ts)
+
+| Field feedback | Gold | Elixir | Dark elixir |
+| --- | --- | --- | --- |
+| Emission window | 150 ms | 200 ms | 200 ms |
+| Particles per producer | 20 coins | 30 droplets | 30 droplets |
+| Individual lifetime | 300–1,300 ms | 500–1,200 ms | 500–1,200 ms |
+| Source art | One coin export | Ten pink variants | Ten dark variants |
+| Amount color | `#f8f887` | `#e790e7` | `#c9b9f6` |
+
+The world-space emitters stay over their producers as the player pans. The matching wallet counter and floating amount identify what was credited. A screen reader receives the successful field total. Storage-limit messages remain visible. Reduced motion retains the credit and amount while suppressing particles. Record a same-level mine, pump and drill at the same zoom to measure maximum height, spread, bounce, fade and the frame of the wallet update. The two elixir rows also name Sirius effects. Which renderer the original device chooses remains open. [Source effects and timelines](../reference/hud/collection-effects.json) · [Particle and wallet checks](../tests/browser/visual-feedback.spec.ts)
 
 ### Selected Cannon on a returning village
 
