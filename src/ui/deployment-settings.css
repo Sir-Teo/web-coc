@@ -1,0 +1,78 @@
+/* The preview and live raid use the same card dimensions at each viewport size. */
+#ui {
+  --deploy-base-width: 77px; --deploy-base-height: 94px;
+  --deploy-card-width: calc(var(--deploy-base-width) * var(--deployment-scale, 1));
+  --deploy-card-height: calc(var(--deploy-base-height) * var(--deployment-scale, 1));
+}
+@media (max-width: 700px) {
+  #ui { --deploy-base-width: 65px; --deploy-base-height: 85px; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  #ui { --deploy-base-width: 10dvh; --deploy-base-height: calc(var(--deploy-base-width) * 106 / 80); }
+}
+@media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
+  #ui { --deploy-base-width: calc(100dvh * 91 / 720); }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  #ui { --deploy-base-width: min(8.0078125vw, 10.67708333dvh); --deploy-base-height: calc(var(--deploy-base-width) * 104 / 82); }
+}
+@media (orientation: portrait) {
+  .battle-bottom .army-tray .troop-card { zoom: var(--deployment-scale, 1); }
+}
+.raid-unit-row, .raid-spell-row { display: contents; }
+.deploy-rows-choice { display: none; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .deploy-two-rows :is(.battle-bottom .army-tray, .deployment-preview) {
+    display: grid; grid-template-columns: minmax(100%, max-content);
+    grid-template-rows: repeat(2, var(--deploy-card-height));
+    align-items: center; justify-content: start; row-gap: 4px;
+  }
+  .deploy-two-rows :is(.raid-unit-row, .raid-spell-row) { display: flex; align-items: center; gap: 4px; width: max-content; }
+  .deploy-two-rows .raid-unit-row { grid-row: 1; }
+  .deploy-two-rows .raid-spell-row { grid-row: 2; }
+  .deploy-two-rows .battle-bottom :is(.tray-divider, .raid-open-slots) { display: none; }
+  .deploy-rows-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+}
+.deploy-setting-window {
+  position: relative; margin: auto; width: min(510px, calc(100% - 24px)); padding: 6px 10px 12px;
+  color: #27211e; background: #d8d5d2; border: 2px solid #332e2b; border-radius: 12px;
+  box-shadow: inset 0 2px #fff, inset 0 -4px #aaa5a0, 0 3px 4px #0008;
+  font: 700 clamp(13px, 2.8dvh, 22px)/1.1 'Clash Text', sans-serif;
+}
+.deploy-setting-header { display: flex; align-items: center; justify-content: center; position: relative; min-height: 49px; }
+.deploy-setting-header h1 { margin: 0 42px; text-align: center; color: white; text-shadow: var(--coc-outline-sm); font: 800 clamp(18px, 4.7dvh, 31px)/1 var(--heading); }
+.deploy-setting-close { position: absolute; right: -2px; width: 44px; height: 44px; padding: 0; border: 0; background: url('/assets/hud-native/hall-close.webp') center / 82% auto no-repeat; }
+.deploy-setting-row, .deploy-rows-choice { padding: 6px 10px; border-radius: 5px; background: #f1efed; }
+.deploy-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.deploy-setting-action {
+  padding: 6px 12px; min-width: 100px; min-height: 44px; color: white; border: 0;
+  background: url('/assets/hud-native/advanced-setting-button.webp') center / 100% 90% no-repeat;
+  text-shadow: var(--coc-outline-sm); font: 800 clamp(14px, 2.9dvh, 20px)/1 var(--heading);
+}
+.deploy-setting-row { background: url('/assets/hud-native/advanced-setting-row.webp') center / 100% 100% no-repeat; }
+#modal-root .deploy-adjust-backdrop { padding: 0; }
+.deployment-adjust {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: min(17dvh, 98px);
+}
+.deploy-adjust-body { display: grid; gap: 4px; padding: 6px 10px; }
+#deployment-size { width: 100%; min-height: 44px; margin: 0; accent-color: #78ad28; cursor: pointer; }
+.deployment-preview {
+  position: absolute; inset: auto 0 0; display: flex; gap: 3px; align-items: center;
+  min-height: var(--deploy-card-height); padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x;
+  background: url('/assets/hud-native/raid-rail.webp') center / 100% 100% no-repeat;
+}
+.deploy-preview-card {
+  position: relative; flex: none; width: var(--deploy-card-width); height: var(--deploy-card-height);
+  background: url('/assets/payback/card.webp') center / 100% 100% no-repeat;
+  font: 800 max(8px, calc(.24 * var(--deploy-card-width)))/1 var(--heading);
+  color: white; text-shadow: var(--coc-outline-sm);
+}
+.deploy-preview-card img { position: absolute; left: 3%; bottom: 5%; width: 94%; height: 71%; object-fit: cover; }
+.deploy-preview-card b { position: absolute; right: 6%; top: 3%; }
+.deploy-preview-card small {
+  position: absolute; left: 6%; bottom: 7%; width: 28%; aspect-ratio: 1; display: grid; place-items: center;
+  font-size: .75em; background: url('/assets/payback/badge.webp') center / 100% 100% no-repeat;
+}

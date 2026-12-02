@@ -12,6 +12,8 @@ import openingGameplay from '../../reference/hud/opening-gameplay.json';
 import openingForms from '../../reference/hud/opening-forms.json';
 import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
 import { chiefNameIssue } from '../game/opening-builds';
+import deploymentText from '../../reference/hud/deployment-settings.json';
+import { deploymentKeys, deploymentSize, readDeploymentBar, storeDeploymentChoice } from './deployment-bar';
 import raidResultText from '../../reference/hud/raid-result.json';
 import attackLogText from '../../reference/hud/attack-log.json';
 import { homeLeaderboard, leagueScreen, type LeagueView } from './league-screen';
@@ -380,6 +382,8 @@ type Panel =
   | 'campaign-scout'
   | 'practice-cargo'
   | 'settings'
+  | 'more-settings'
+  | 'deployment-bar'
   | 'import-confirm'
   | 'buildings'
   | 'leaderboards'
@@ -941,6 +945,7 @@ export class HUD {
   private recallCardImages = new Map<string, HTMLImageElement>();
   private root: HTMLElement;
   private panel: Panel = null;
+  private deploymentBar = readDeploymentBar();
   private leagueView: LeagueView = 'ranking';
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
   private drawerPanel: Drawer = null;
@@ -1094,6 +1099,7 @@ export class HUD {
     private audio: AudioManager,
   ) {
     this.root = document.querySelector('#ui')!;
+    this.applyDeploymentBar();
     this.root.addEventListener('animationend', event => {
       const field = event.target;
       if (event.animationName === 'at-replay' && field instanceof HTMLElement && field.matches('.at-field, .mo-field'))
@@ -1213,7 +1219,7 @@ export class HUD {
         const target = e.target as HTMLElement;
         if (
           target.closest('[data-action], [data-add]') ||
-          target.matches('#effects-volume, #music-volume')
+          target.matches('#effects-volume, #music-volume, #deployment-size')
         )
           this.pressedActions.add(e.pointerId);
         const repeat = target.closest<HTMLElement>('[data-repeat]');
@@ -1346,10 +1352,20 @@ export class HUD {
       },
       { signal },
     );
+    window.addEventListener('storage', event => {
+      if (event.key !== null && event.key !== deploymentKeys.size && event.key !== deploymentKeys.rows) return;
+      this.deploymentBar = readDeploymentBar();
+      this.applyDeploymentBar();
+    }, { signal });
     this.root.addEventListener(
       'input',
       (e) => {
         const t = e.target as HTMLInputElement;
+        if (t.id === 'deployment-size' && Number.isFinite(t.valueAsNumber)) {
+          this.deploymentBar.size = t.valueAsNumber;
+          this.applyDeploymentBar();
+          storeDeploymentChoice('size', this.deploymentBar.size);
+        }
         if (t.id === 'chief-name') {
           t.removeAttribute('aria-invalid');
           setText(this.modalEl.querySelector('#chief-error'), '');
@@ -1782,6 +1798,12 @@ export class HUD {
     this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
   private closePanel(afterShieldExit = false) {
+    if (this.panel === 'more-settings' || this.panel === 'deployment-bar') {
+      const closed = this.panel;
+      this.show(closed === 'deployment-bar' ? 'more-settings' : 'settings');
+      this.modalEl.querySelector<HTMLElement>(`[data-action="${closed}"]`)?.focus();
+      return;
+    }
     if (this.panel === 'producer-charge' && this.chargeHelp) {
       this.chargeHelp = false;
       this.render();
@@ -3421,6 +3443,15 @@ export class HUD {
           this.show('campaign');
         }
         break;
+      case 'more-settings':
+      case 'deployment-bar':
+        this.show(verb);
+        break;
+      case 'deployment-rows':
+        this.deploymentBar.rows = !this.deploymentBar.rows;
+        this.applyDeploymentBar();
+        storeDeploymentChoice('rows', this.deploymentBar.rows);
+        break;
       case 'settings':
         this.show('settings');
         break;
@@ -4369,6 +4400,7 @@ export class HUD {
         !this.patchCampaign(modalMarkup)
       )
         root.innerHTML = modalMarkup;
+      if (this.panel === 'deployment-bar') this.applyDeploymentBar();
       this.observeCampaignMaps();
       // Updating research, settings or results must not fade/shrink an already open dialog.
       if (updatingOpenDialog)
@@ -5553,7 +5585,7 @@ export class HUD {
                   'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray">${TROOP_ORDER.filter(
+          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-unit-row">${TROOP_ORDER.filter(
             (k) => b.carriedArmy[k] > 0,
           )
             .map((k) =>
@@ -5574,11 +5606,11 @@ export class HUD {
                 m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell && m.activeTroop === kind,
               ),
             )
-            .join('')}${this.battleHeroCards()}${
+            .join('')}${this.battleHeroCards()}</div>${
             SPELL_ORDER.some((k) => b.carried[k])
-              ? `<span class="tray-divider"></span>${SPELL_ORDER.filter((k) => b.carried[k])
+              ? `<span class="tray-divider"></span><div class="raid-spell-row">${SPELL_ORDER.filter((k) => b.carried[k])
                   .map((k) => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
-                  .join('')}`
+                  .join('')}</div>`
               : ''
           }<span class="raid-open-slots" aria-hidden="true">${'<i></i>'.repeat(11)}</span></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`;
         })()
@@ -7132,6 +7164,7 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'more-settings' || this.panel === 'deployment-bar') return this.deploymentSettings();
     if (this.panel === 'shortfall') {
       const offer = this.model.shortfallOffer;
       if (!offer) return '';
@@ -8631,6 +8664,56 @@ export class HUD {
     return `<div class="modal-body campaign-trail-map" aria-label="Goblin Trail Map"><div class="trail-road" aria-hidden="true"></div>${nodes}</div>`;
   }
 
+  private applyDeploymentBar() {
+    const { size, rows } = this.deploymentBar;
+    this.root.style.setProperty('--deployment-scale', String(size / 100));
+    this.root.classList.toggle('deploy-two-rows', rows);
+    const range = this.root.querySelector<HTMLInputElement>('#deployment-size');
+    if (range) {
+      range.value = String(size);
+      range.setAttribute('aria-valuetext', `${size}%`);
+    }
+    const toggle = this.root.querySelector<HTMLButtonElement>('[data-action="deployment-rows"]');
+    if (toggle) {
+      toggle.setAttribute('aria-checked', String(rows));
+      toggle.textContent = rows ? 'Yes' : 'No';
+    }
+  }
+
+  private deploymentSettings() {
+    const adjusting = this.panel === 'deployment-bar';
+    const title = adjusting ? deploymentText.size : deploymentText.more;
+    const s = this.model.state;
+    // Show the player's army, with a sample on a new village whose camps are empty.
+    const sample = !TROOP_ORDER.some(k => s.army[k]) && !SPELL_ORDER.some(k => s.spells[k]);
+    const card = (name: string, image: string, count: number, level: number) =>
+      `<span class="deploy-preview-card" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
+    let content: string;
+    if (adjusting) {
+      const army = sample ? ['swordsman','archer','giant','goblin','wallbreaker','wizard'] as const : TROOP_ORDER.filter(k => s.army[k]);
+      const spells = sample ? ['lightning','heal'] as const : SPELL_ORDER.filter(k => s.spells[k]);
+      const troops = army.map(k => card(TROOPS[k].name, hudAsset(k), sample ? 1 : s.army[k], this.model.troopDisplayLevel(k))).join('');
+      const heroes = this.model.heroLineup.flatMap(k => {
+        const hero = this.model.heroProgress(k);
+        return hero?.level ? [card(HERO_SOURCE[k], heroRosterIcon(k), 1, hero.level)] : [];
+      }).join('');
+      const magic = spells.map(k => card(SPELLS[k].name, hudAsset(k), sample ? 1 : s.spells[k], this.model.spellLevel(k))).join('');
+      content = `<div class="deploy-adjust-body"><input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1">
+        <div class="deploy-rows-choice"><label id="deployment-rows-label">${deploymentText.rows}</label>
+        <button data-action="deployment-rows" class="deploy-setting-action" role="switch" aria-labelledby="deployment-rows-label" aria-checked="false">No</button></div></div>`;
+      return `<div class="modal-backdrop deploy-adjust-backdrop"><section class="deployment-adjust" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="deploy-setting-window">${this.deploymentHeader(title)}${content}</div>
+        <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${troops}${heroes}</div><div class="raid-spell-row">${magic}</div></div>
+        </section></div>`;
+    }
+    content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>`;
+    return `<div class="modal-backdrop"><section class="deploy-setting-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">${this.deploymentHeader(title)}${content}</section></div>`;
+  }
+
+  private deploymentHeader(title: string) {
+    return `<header class="deploy-setting-header"><h1 id="modal-title">${title}</h1>${button('close','','deploy-setting-close','aria-label="Close dialog"')}</header>`;
+  }
+
   private settings() {
     const s = this.model.state.settings;
     const volume = (kind: 'sound' | 'music', on: boolean) => {
@@ -8699,7 +8782,7 @@ export class HUD {
       !this.fullscreen.available && safariTab()
         ? `<div class="setting-row setting-tip"><div><h3>Full screen</h3><p>Tap Share, then Add to Home Screen, to play without the browser's bars. The installed game keeps its own save: export your village below and import it there.</p></div></div>`
         : ''
-    }<div class="save-section"><h3>${icon('Save', 20)} Your village, saved</h3><p>Progress is saved automatically in this browser. Export a backup to keep it safe or move to another device. Importing replaces this village.</p><div>${button('export', `${icon('Download', 18)} Export village`, 'game-btn blue')}${button('export-village', `${icon('Download', 18)} Export without recordings`, 'game-btn stone')}${button('import', `${icon('Upload', 18)} Import backup`, 'game-btn stone')}${(() => {
+    }<div class="setting-row"><button class="deploy-setting-action" data-action="more-settings">${deploymentText.more}</button></div><div class="save-section"><h3>${icon('Save', 20)} Your village, saved</h3><p>Progress is saved automatically in this browser. Export a backup to keep it safe or move to another device. Importing replaces this village.</p><div>${button('export', `${icon('Download', 18)} Export village`, 'game-btn blue')}${button('export-village', `${icon('Download', 18)} Export without recordings`, 'game-btn stone')}${button('import', `${icon('Upload', 18)} Import backup`, 'game-btn stone')}${(() => {
       const replaced = replacedVillage();
       return replaced
         ? button(
@@ -9221,9 +9304,10 @@ export class HUD {
           )
             continue;
           const card = this.troopCard(kind, m.troopRemaining(kind), `troop:${kind}`),
-            next = tray.querySelector('.hero-card, .tray-divider, .raid-open-slots');
+            unitRow = tray.querySelector('.raid-unit-row') ?? tray,
+            next = unitRow.querySelector('.hero-card, .tray-divider, .raid-open-slots');
           if (next) next.insertAdjacentHTML('beforebegin', card);
-          else tray.insertAdjacentHTML('beforeend', card);
+          else unitRow.insertAdjacentHTML('beforeend', card);
           added = true;
         }
       if (added) refs = this.liveRefs = this.collectLiveRefs();

@@ -395,7 +395,7 @@
 /* The 1024-unit raid control has a left-anchored scrolling item area. The
    historical 4:3 tablet frame shows 11 slots when they fit at default size. */
 .raid-open-slots { display: none; }
-@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) {
+@media (orientation: landscape) and (min-height: 600px) {
   .battle-bottom {
     --raid-unit: min(.09765625vw, .13020833dvh);
     left: max(env(safe-area-inset-left), calc(15 * var(--raid-unit)));
@@ -424,8 +424,8 @@
   }
   .battle-bottom .army-tray .troop-card,
   .raid-open-slots i {
-    flex: 0 0 calc(82 * var(--raid-unit));
-    width: calc(82 * var(--raid-unit)); height: calc(104 * var(--raid-unit));
+    flex: 0 0 var(--deploy-card-width);
+    width: var(--deploy-card-width); height: var(--deploy-card-height);
     border-radius: calc(10 * var(--raid-unit));
   }
   .battle-bottom .army-tray .troop-card.selected {
@@ -434,7 +434,7 @@
   }
   .battle-bottom .army-tray .troop-card.empty { filter: grayscale(1); opacity: 1; }
   .raid-open-slots {
-    display: flex; flex: 1 1 0; min-width: 0; height: calc(104 * var(--raid-unit));
+    display: flex; flex: 1 1 0; min-width: 0; height: var(--deploy-card-height);
     gap: calc(4 * var(--raid-unit)); flex-wrap: wrap; overflow: hidden; align-content: flex-start;
     pointer-events: none;
   }

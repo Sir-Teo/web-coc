@@ -5,7 +5,7 @@
 @media (orientation: landscape) and (max-height: 599px) {
   #hud:has(.battle-bottom) {
     --raid-u: calc(100dvh / 390);
-    --raid-face: calc(39 * var(--raid-u));
+    --raid-face: var(--deploy-card-width);
     --raid-gap: calc(3 * var(--raid-u));
     --raid-gutter: calc(37 * var(--raid-u));
     --raid-left: max(var(--raid-gutter), env(safe-area-inset-left));
@@ -177,7 +177,6 @@
 }
 @media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
   #hud:has(.battle-bottom) {
-    --raid-face: calc(100dvh * 91 / 720);
     --raid-gutter: calc(100dvh * 109 / 720);
     --raid-gap: calc(100dvh * 7 / 720);
   }

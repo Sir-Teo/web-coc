@@ -477,6 +477,15 @@ def main():
                                ('speed', speed_clip, {5326})]:
         asset(f'replay-{name}', ui.sprite(ui.layers(clip, layers)))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
+    setting_item = ui.scene.exports['adv_settings_item']
+    setting_parts = {p['name']: p['id'] for p in ui.scene.instances(setting_item, 0)}
+    asset('advanced-setting-row', ui.sprite(ui.scene.draw_list(setting_parts['GameCenterBg'], 0)))
+    asset('advanced-setting-button', ui.sprite(ui.layers(setting_parts['button0'], {17741})))
+    save('reference/hud/deployment-settings.json', (json.dumps({name: english[key] for name, key in {
+        'more': 'TID_ADVANCED_SETTINGS', 'size': 'TID_SETTING_DEPLOYMENT_BAR_SIZE',
+        'adjust': 'TID_SETTING_DEPLOYMENT_BAR_SIZE_BUTTON', 'rows': 'TID_SETTINGS_2_ROW_DEPLOYMENT_BAR',
+        'rowsInfo': 'TID_SETTINGS_2_ROW_DEPLOYMENT_BAR_INFO',
+    }.items()}, indent=2) + '\n').encode())
     save('reference/hud/raid-result.json', (json.dumps({name: english[key] for name, key in {
         'home': 'TID_BUTTON_HOME', 'victory': 'TID_VICTORY', 'defeat': 'TID_DEFEAT',
         'total': 'TID_TOTAL_DAMAGE', 'loot': 'TID_WHAT_YOU_GOT', 'used': 'TID_TROOPS_USED',
