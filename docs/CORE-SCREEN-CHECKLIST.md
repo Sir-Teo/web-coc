@@ -403,7 +403,7 @@ The client has two sets of command faces. Normalizing both to the same plate wid
 
 ![Supercell’s selected Gold Mine compared with the web commands, earlier card and gem purchase screen](screenshots/selected-resource-buildings.webp)
 
-**Still to match on this route.** Capture ordinary producer Info, the standard upgrade review, an upgrading building, Finish, a purchased boost counting down, and the Supercharge field effect in the target build. Record one steady camera position before, during and after the taps. The published crop has a different camera, village and level cap. It establishes the visible command row and field labels. It cannot establish full-screen pixel identity or the timing of these transitions.
+**Still to match on this route.** Record the target client’s ordinary producer Info, upgrade review, upgrading field controls, Finish, paid boost countdown and Supercharge field effect against the current web screens. Record one steady camera position before, during and after the taps. The published crop has a different camera, village and level cap. It establishes the visible command row and field labels. It cannot establish full-screen pixel identity or the timing of these transitions.
 
 ### Supercharging a producer
 
@@ -416,6 +416,26 @@ Reviewing stats, switching pages, reading help or closing the window preserves t
 ![Original Supercharge review and the packaged Dark Elixir Drill review with their respective values](screenshots/producer-supercharge-review.webp)
 
 The official comparison is a still image. The exact preview animation, transition timing, help presentation and position on the full phone viewport remain open.
+
+### Producer Info, regular upgrades and Finish Now
+
+The pinned client names the ordinary building window `info_screen_new`. Its normal, upgrading and upgrade-review titles come from separate English strings. The stat background has three authored states. A normal upgrade uses the green changed state and Supercharge uses the blue state. The Gold Mine, Elixir Collector and Dark Elixir Drill each have their own rate icon, capacity icon and building description. [Source faces and English text](../reference/hud/producer-info.json) · [Building window measurements](../reference/hud/cannon-info.json)
+
+| Playable step | What to compare | Current web behavior |
+| --- | --- | --- |
+| Select a producer and open Info | Current level in yellow, level bar, field preview, three stat tiles and footer | The current level supplies the artwork, hitpoints, hourly production and storage capacity. The Details page shows the original description and compares the next level when one exists. |
+| Tap Upgrade | Next-level artwork and title, changed stat tiles, spend currency, Hammer and timer | A level 5 Gold Mine shows 500 + 50 hitpoints, 1,000 + 300 per hour and 10,000 + 10,000 capacity. The quote for level 6 is 7,000 elixir and 15 minutes. A gold-funded Collector uses the gold icon. An active boost adds its cancellation warning. |
+| Back out of a review | Selected building, active page and keyboard focus | Opening Upgrade from Details and canceling restores Details and its Upgrade button. Opening from the village returns to the selected building. Canceling a gem offer goes back to the pending review. |
+| Use a Hammer or start a timed job | An inventory item or a payment, one level change and one builder | The Hammer asks for confirmation and completes one level instantly. A regular payment starts one saved job. Info then shows the destination level, remaining time and Finish Now. A Town Hall gate, a fully charged building and an eligible Supercharge each have a distinct footer. |
+| Spend gems | Wording, price, close target and outcome | A resource shortfall and a producer finish prompt use the original gem confirmation artwork. Closing either keeps the wallet and job intact. Finish displays the live gem cost. A quote for an expired job cannot finish a replacement job. |
+
+![Previous and current Gold Mine interfaces alongside the published building panel](screenshots/ordinary-producer-info.webp)
+
+![Missing elixir and Finish Now prompts for the same level 5 Gold Mine](screenshots/producer-gem-prompts.webp)
+
+In the recorded village, the empty elixir balance produced a 15-gem offer for 7,000 elixir. The 15-minute job then cost five gems to finish. Canceling each offer preserved the current wallet. Confirming both moved the balance from 125 to 110 to 105 gems and left the mine at level 6 after reload. The gem panel and its button occupy the same 446 × 271 source bitmap in both states.
+
+At 960 × 540, the Gold Mine shell measures 791 × 512, the preview measures 350 × 425 and the stat panel measures 418 × 345. Across those three rectangles and the Hammer, Upgrade and time controls, the largest difference in rounded position or size from the published Cannon frame is one CSS pixel. Supercell’s Drill still establishes the checkerboard field in a producer review. The gameplay checks use web saves. Direct captures of the three ordinary producer pages from client 18.400.21 are still needed to establish preview motion, icon order, text baselines, panel transitions and whether Details returns exactly the same way on the original device. The portrait arrangement adapts the landscape composition to a narrow screen. [Published ordinary Info frame](https://www.sportskeeda.com/esports/cannon-clash-clans-modes-best-uses) · [Official Drill review](https://ingame.support.supercell.com/images/CC_Supercharge_InfoScreen.png?v=1725004615) · [Gem prompt source](../reference/hud/gem-dialog.json)
 
 ### News beside Shop
 
