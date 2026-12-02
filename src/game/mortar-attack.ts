@@ -32,6 +32,8 @@ export function launchMortarShell(
   target: { x: number; y: number },
   damage: number,
   emit: (fx: FX) => void,
+  at = battle.elapsed,
+  burst = false,
 ) {
   const fromX = tower.x + 1.5,
     fromY = tower.y + 1.5;
@@ -45,8 +47,9 @@ export function launchMortarShell(
     fromY,
     x: target.x,
     y: target.y,
-    launched: battle.elapsed,
-    impact: battle.elapsed + Math.max(0.01, duration),
+    ...(burst ? { burst: true as const } : {}),
+    launched: at,
+    impact: at + Math.max(0.01, duration),
     damage,
     radius: MORTAR.splash,
   };
@@ -65,11 +68,12 @@ export function stepMortarShells(battle: Battle, emit: (fx: FX) => void) {
     for (const unit of battle.units)
       if (
         unit.hp > 0 &&
+        (!shell.burst || (!unit.native?.burrowed && !unit.native?.recalled && !unit.ejected)) &&
         !TROOPS[unit.kind].flying &&
         (unit.spawnedAt ?? 0) <= shell.impact + 1e-9 &&
         distance2D(unit.x - shell.x, unit.y - shell.y) <= shell.radius
       )
-        hurtUnit(battle, unit, shell.damage, shell.impact);
+        hurtUnit(battle, unit, shell.damage, shell.impact, shell.burst ? shell.sourceId : undefined);
     const state = battle.mortars?.[shell.sourceId];
     const shot = state?.shots.find((v) => v.launched === shell.launched);
     if (state && shot) {

@@ -638,6 +638,7 @@ export interface Building {
   geared?: true;
   /** A geared Cannon defaults to Burst, including in older villages. */
   cannonMode?: CannonMode;
+  mortarMode?: CannonMode;
 }
 export interface QueueItem {
   kind: TroopKind;
@@ -662,6 +663,7 @@ export interface Layout {
     spellMode?: SpellTowerMode;
     gearMode?: GearMode;
     cannonMode?: CannonMode;
+    mortarMode?: CannonMode;
   }[];
 }
 export type Army = Record<TroopKind, number>;
@@ -864,6 +866,7 @@ export interface Aura {
   pulses: number;
 }
 export interface MortarShell {
+  burst?: true;
   sourceId: number;
   fromX: number;
   fromY: number;
@@ -1487,6 +1490,8 @@ export interface Battle {
   nativeRecallPetCapacity?: true;
   nativeCampaignScattershotConcealment?: true;
   nativeLessonGearedDefenses?: true;
+  /** Version 307. Burst Mortar shells land on the tile targeted at release. */
+  nativeMortarBurstFlight?: true;
   nativeCampaignInfernoProtection?: true;
   /** Original Drill destruction presentation, enabled by replay version 40. */
   drillDestructions?: Record<number, { at: number; x: number; y: number; level: number }>;
@@ -3988,6 +3993,7 @@ export class GameModel {
         : {}),
       ...(b.kind === 'multigeartower' ? { gearMode: b.gearMode ?? 'long' } : {}),
       ...(b.kind === 'archertower' && b.geared ? { gearMode: b.gearMode ?? 'fast' } : {}),
+      ...(b.kind === 'mortar' && b.geared ? { mortarMode: b.mortarMode ?? 'burst' } : {}),
       ...(b.kind === 'cannon' && b.geared ? { cannonMode: b.cannonMode ?? 'burst' } : {}),
     }));
   }
@@ -4036,16 +4042,20 @@ export class GameModel {
     this.changed();
     return true;
   }
-  private selectedGearedDefense(id: number, kind: 'archertower' | 'cannon') {
+  private selectedGearedDefense(id: number, kind: 'archertower' | 'cannon' | 'mortar') {
     if (this.battle || this.placement || this.wallMove || this.moving !== null || this.selected !== id) return;
     const b = this.state.buildings.find(building => building.id === id);
     if (b?.kind === kind && b.geared && b.level >= gearUpQuote(kind)!.level && !b.constructing && !b.upgradeEnd) return b;
   }
   setCannonMode(id: number, mode: CannonMode) {
-    const b = this.selectedGearedDefense(id, 'cannon');
-    if (!b || !isCannonMode(mode) || (b.cannonMode ?? 'burst') === mode) return false;
+    return this.setBurstMode(id, 'cannon', mode);
+  }
+  setBurstMode(id: number, kind: 'cannon' | 'mortar', mode: CannonMode) {
+    const b = this.selectedGearedDefense(id, kind);
+    const field = kind === 'mortar' ? 'mortarMode' : 'cannonMode';
+    if (!b || !isCannonMode(mode) || (b[field] ?? 'burst') === mode) return false;
     if (this.editing) this.recordPositions();
-    b.cannonMode = mode;
+    b[field] = mode;
     this.changed();
     return true;
   }
@@ -4148,9 +4158,10 @@ export class GameModel {
         const spell = moved.get(b.id)?.spellMode;
         if (spell && spellTowerModes(b.level).includes(spell)) b.spellMode = spell;
       }
-      if (b.kind === 'cannon' && b.geared) {
-        const mode = moved.get(b.id)?.cannonMode;
-        if (mode) b.cannonMode = mode;
+      if ((b.kind === 'cannon' || b.kind === 'mortar') && b.geared) {
+        const field = b.kind === 'mortar' ? 'mortarMode' : 'cannonMode';
+        const mode = moved.get(b.id)?.[field];
+        if (mode) b[field] = mode;
       }
       if (b.kind === 'multigeartower' || (b.kind === 'archertower' && b.geared)) {
         const gear = moved.get(b.id)?.gearMode;
@@ -6974,6 +6985,7 @@ export class GameModel {
           if (tower.geared && !usesGearedWeapon(tower)) delete tower.geared;
           if (tower.kind === 'archertower') delete tower.gearMode;
           delete tower.cannonMode;
+          if (tower.mortarMode !== 'normal') delete tower.mortarMode;
           return tower;
         })
       : catalog === 'goblin-v1'

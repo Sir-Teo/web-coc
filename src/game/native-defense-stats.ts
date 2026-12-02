@@ -58,8 +58,8 @@ export type CannonMode = 'normal' | 'burst';
 export const isCannonMode = (value: unknown): value is CannonMode => value === 'normal' || value === 'burst';
 
 /** Historical villages and the replay wire format use geared alone for the alternate weapon. */
-export const usesGearedWeapon = (building: { kind?: BuildingKind; geared?: true; cannonMode?: CannonMode; gearMode?: GearMode }) =>
-  !!building.geared && building.cannonMode !== 'normal' && !(building.kind === 'archertower' && building.gearMode === 'long');
+export const usesGearedWeapon = (building: { kind?: BuildingKind; geared?: true; cannonMode?: CannonMode; mortarMode?: CannonMode; gearMode?: GearMode }) =>
+  !!building.geared && building.cannonMode !== 'normal' && building.mortarMode !== 'normal' && !(building.kind === 'archertower' && building.gearMode === 'long');
 
 /**
  * Burst weapons start a new burst only on whole 64 ms combat steps. The official wiki's frame

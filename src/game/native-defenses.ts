@@ -1,3 +1,4 @@
+import { launchMortarShell } from './mortar-attack';
 import { recordArcherTowerShot } from './archer-tower-attack';
 import { distance2D } from './distance';
 import { BUILDINGS, TROOPS, isDefense, isTrap } from './data';
@@ -617,6 +618,10 @@ function fire(
     weapon.damage *
     damageScale(ctx, tower, at) *
     (weapon.heroMultiplier && target.hero ? weapon.heroMultiplier : 1);
+  if (tower.kind === 'mortar' && battle.nativeMortarBurstFlight) {
+    launchMortarShell(battle, tower, target, damage, ctx.effect, at, true);
+    return;
+  }
   if (weapon.pierce) return firePiercing(ctx, tower, weapon, target, at, damage);
   if (weapon.chain) {
     hurtUnit(battle, target, damage, at, tower.id);

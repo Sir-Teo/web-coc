@@ -69,7 +69,7 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 306;
+export const REPLAY_VERSION = 307;
 // The three Payback patrols repeat together every 24 seconds.
 export const PAYBACK_PATROL_PERIOD = 24;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
@@ -502,6 +502,7 @@ export const compatibleReplayVersion = (version: unknown) =>
   version === 303 ||
   version === 304 ||
   version === 305 ||
+  version === 306 ||
   version === REPLAY_VERSION;
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -703,6 +704,8 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
+    ...(version >= 307 && s.buildings.some(b => b.kind === 'mortar' && b.geared)
+      ? { nativeMortarBurstFlight: true as const } : {}),
     ...(version >= 306 && s.catalog === 'goblin-v1' && s.buildings.some(b => b.npc === 'tutorial-cannon')
       ? { nativeTutorialCannon: true as const }
       : {}),
@@ -1758,6 +1761,8 @@ export function validateReplay(value: unknown): value is ReplayData {
       !validGearMode(b.gearMode, b.kind) ||
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
       b.cannonMode !== undefined ||
+      (b.mortarMode !== undefined && (value.version < 307 || !s.practice || b.kind !== 'mortar' ||
+        b.level < 8 || b.geared || b.mortarMode !== 'normal')) ||
       (b.geared !== undefined &&
         (b.geared !== true || !['cannon', 'archertower', 'mortar'].includes(b.kind))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&

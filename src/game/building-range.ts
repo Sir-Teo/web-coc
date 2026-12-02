@@ -16,6 +16,7 @@ type RangeBuilding = Pick<
   | 'gearMode'
   | 'geared'
   | 'cannonMode'
+  | 'mortarMode'
   | 'supercharge'
 >;
 

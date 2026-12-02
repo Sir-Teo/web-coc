@@ -14,6 +14,7 @@ import { maxSpellLevel } from '../src/game/spell-progression';
 import {
   BURST_STEP,
   monolithProjectile,
+  nativeGearedWeapon,
   nativeWeapon,
   revengeTier,
   spellTowerModes,
@@ -501,6 +502,61 @@ describe('native defense combat', () => {
     for (let i = 0; i < 200 && !loaded.replay!.complete; i++) loaded.step(.05);
     expect(loaded.replay!.complete).toBe(true);
     expect(playbackState(loaded)).toEqual(expected);
+  });
+
+  it.each(['normal', 'burst'] as const)('runs the %s Mortar through its blind spot, firing cycle, and replay', mode => {
+    for (const [distance, kind, fires] of [[3.9, 'golem', false], [4, 'golem', true], [11, 'golem', true], [11.1, 'golem', false], [6, 'dragon', false]] as const) {
+      const m = arena([['mortar', 20, 20, 8, { geared: true, mortarMode: mode }]], { [kind]: 1 });
+      const [unit] = deploy(m, kind, 21.5, 21.5 - distance);
+      unit.springUntil = 100;
+      run(m, 6.7, .02);
+      const shots = m.battle!.mortars?.[10]?.shots ?? [];
+      expect(shots.length > 0, `${distance} tiles, ${kind}`).toBe(fires);
+      if (!fires) continue;
+      const expected = nativeGearedWeapon('mortar', 8);
+      expect(shots[0].damage).toBeCloseTo(mode === 'normal' ? 100 : expected.damage, 6);
+      const firstInterval = shots[1].launched - shots[0].launched;
+      if (mode === 'normal') expect(Math.abs(firstInterval - 5)).toBeLessThanOrEqual(.020001);
+      else expect(firstInterval).toBeCloseTo(.5, 5);
+      if (mode === 'burst') {
+        expect(shots[2].launched - shots[1].launched).toBeCloseTo(.5, 5);
+        expect(shots[3].launched - shots[0].launched).toBeCloseTo(expected.interval, 5);
+      }
+    }
+    const live = arena([['mortar', 20, 20, 8, { geared: true, mortarMode: mode }]], { golem: 1 });
+    deploy(live, 'golem', 21.5, 12);
+    run(live, 6);
+    live.finishBattle();
+    const record = live.state.raidLog![0];
+    expect(validateReplay(record.replay)).toBe(true);
+    const initial = record.replay!.initial.buildings.find(b => b.kind === 'mortar')!;
+    expect(initial.geared).toBe(mode === 'burst' ? true : undefined);
+    expect(initial.mortarMode).toBe(mode === 'normal' ? 'normal' : undefined);
+    const replay = new GameModel(JSON.parse(JSON.stringify(live.state)));
+    expect(replay.startReplay(record.id)).toBe(true);
+    for (let i = 0; i < 250 && !replay.replay!.complete; i++) replay.step(.05);
+    expect(replay.replay!.complete).toBe(true);
+    expect(replay.battle!.mortars).toEqual(live.battle!.mortars);
+    expect(replay.battle!.units.map(u => u.hp)).toEqual(live.battle!.units.map(u => u.hp));
+  });
+
+  it('lets the aimed-at troop dodge a Burst Mortar shell while a bystander takes the splash', () => {
+    for (const version of [306, REPLAY_VERSION]) {
+      const m = arena([['mortar', 20, 20, 8, { geared: true }]], { giant: 2 });
+      const { recording } = m as unknown as { recording: ReplayData };
+      m.battle = replayBattle(recording.initial, version);
+      const [target] = deploy(m, 'giant', 21.5, 12.5);
+      target.springUntil = 100;
+      run(m, .65, .01);
+      const shell = version === 306 ? m.battle.projectiles![0] : m.battle.shells[0];
+      expect(shell).toBeDefined();
+      const [bystander] = deploy(m, 'giant', shell.x, shell.y);
+      bystander.springUntil = 100;
+      target.x += 4;
+      run(m, shell.impact - m.battle.elapsed + .01, .01);
+      expect(lost(bystander)).toBeCloseTo(shell.damage);
+      expect(lost(target)).toBeCloseTo(version === 306 ? shell.damage : 0);
+    }
   });
 
   it('fires Multi-Gear Fast Attack bursts of four balls 0.192 s apart', () => {

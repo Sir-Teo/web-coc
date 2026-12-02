@@ -6,7 +6,7 @@ import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { validateReplay } from '../src/game/replay';
 import { validateSave } from '../src/game/save';
 
-function village(kind: StorageKind | 'cannon' | 'archertower', level = 5) {
+function village(kind: StorageKind | 'cannon' | 'archertower' | 'mortar', level = 5) {
   const m = new GameModel(undefined, 1_000_000);
   const b = makeBuilding(3, kind, 24, 24, level);
   m.state.buildings = [makeBuilding(1, 'townhall', 15, 15, 14), makeBuilding(2, 'builder', 10, 10), b];
@@ -127,6 +127,27 @@ describe('Home storage and Cannon jobs', () => {
     expect(m.gearUpIssue(m.buildings[3])).toMatch(/Only 1 Archer Tower/);
     b.upgradeEnd = m.clock + 10000; m.selected = b.id;
     expect(m.setArcherTowerMode(b.id, 'fast')).toBe(false);
+  });
+
+  it('keeps the installed Mortar gear through Normal mode, reload, and old layouts', () => {
+    const { m, b } = village('mortar', 8);
+    m.selected = b.id;
+    expect(m.setBurstMode(b.id, 'mortar', 'normal')).toBe(false);
+    m.state.gold = 6000000;
+    expect(m.gearUp(b.id)).toBe(true);
+    expect(b.upgradeEnd! - m.clock).toBe(14 * 86400000);
+    m.tick(b.upgradeEnd!);
+    m.beginEdit(); m.selected = b.id;
+    m.saveLayout(0);
+    expect(m.setBurstMode(b.id, 'mortar', 'normal')).toBe(true);
+    expect(m.setBurstMode(b.id, 'mortar', 'normal')).toBe(false);
+    expect(validateSave(m.state)).toBe(true);
+    expect(new GameModel(structuredClone(m.state), m.clock).buildings.find(v => v.id === b.id)).toMatchObject({ geared: true, mortarMode: 'normal' });
+    m.undo(); expect(b.mortarMode).toBe('burst');
+    m.redo(); expect(b.mortarMode).toBe('normal');
+    m.loadLayout(0); expect(b.mortarMode).toBe('burst');
+    delete m.state.layouts![0].slots.find(slot => slot.id === b.id)!.mortarMode;
+    m.setBurstMode(b.id, 'mortar', 'normal'); m.loadLayout(0); expect(b.mortarMode).toBe('normal');
   });
 
   it('distinguishes a level upgrade from a Cannon Gear Up, including after a reload', () => {
