@@ -451,6 +451,8 @@ def main():
     save('reference/hud/raid-result.json', (json.dumps({name: english[key] for name, key in {
         'home': 'TID_BUTTON_HOME', 'victory': 'TID_VICTORY', 'defeat': 'TID_DEFEAT',
         'total': 'TID_TOTAL_DAMAGE', 'loot': 'TID_WHAT_YOU_GOT', 'used': 'TID_TROOPS_USED',
+        'attacker': 'TID_HUD_ATTACKER', 'defender': 'TID_HUD_DEFENDER',
+        'gained': 'TID_LOOT_GAINED', 'available': 'TID_AVAILABLE_LOOT',
     }.items()}, indent=2) + '\n').encode())
     # The speech bubble grows in from zero scale. Bake the source face at its resting size.
     asset('speech-left', ui.sprite(ui.layers(21293, {21193, 14791})))

@@ -4,5 +4,9 @@
   "defeat": "Defeat",
   "total": "Total damage:",
   "loot": "You got:",
-  "used": "Troops expended:"
+  "used": "Troops expended:",
+  "attacker": "Attacker",
+  "defender": "Defender",
+  "gained": "Loot gained:",
+  "available": "Available Loot:"
 }

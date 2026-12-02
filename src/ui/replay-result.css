@@ -1,0 +1,92 @@
+/* end_of_replay_screen uses two mirrored readouts over the final battlefield.
+   Reserve the real height of the web transport before scaling the score sheet. */
+#hud .completed-replay {
+  position: absolute; inset: 0;
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) max(4px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: url('/assets/hud-native/result-backdrop.webp') center / cover;
+}
+.completed-replay .replay-result { position: relative; container-type: size; min-height: 0; overflow: hidden; }
+.replay-score-stage {
+  --su: min(calc(100cqw / 760), calc(100cqh / 445));
+  --ru: var(--su);
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  width: 100%; height: calc(445 * var(--su));
+  color: white; font: 400 max(11px, calc(16 * var(--su)))/1.1 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+.replay-side {
+  position: absolute; inset-block: 0 auto; width: calc(50% - 96 * var(--su)); height: calc(272 * var(--su));
+}
+.replay-defender { right: calc(50% + 96 * var(--su)); text-align: right; }
+.replay-attacker { left: calc(50% + 96 * var(--su)); text-align: left; }
+.replay-side > header { position: absolute; top: calc(13 * var(--su)); inset-inline: 0; }
+.replay-defender > header { padding-right: calc(42 * var(--su)); padding-left: 4px; }
+.replay-attacker > header { padding-left: calc(42 * var(--su)); padding-right: 4px; }
+.replay-side header > span, .replay-side-loot h3 { color: #ffff99; }
+.replay-side header h2 {
+  margin: calc(5 * var(--su)) 0 0; color: white;
+  font: 400 max(12px, calc(16 * var(--su)))/1.08 var(--heading); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.replay-side-loot { position: absolute; inset: calc(79 * var(--su)) 0 auto; }
+.replay-side-loot h3, .replay-expended h3 { margin: 0; font: inherit; }
+.replay-loot-row, .replay-trophy > div {
+  display: flex; align-items: center; justify-content: flex-start; gap: calc(5 * var(--su));
+  min-height: calc(39 * var(--su));
+}
+.replay-defender :is(.replay-loot-row, .replay-trophy > div) { flex-direction: row-reverse; }
+.replay-loot-row img, .replay-trophy img { width: calc(34 * var(--su)); height: calc(34 * var(--su)); object-fit: contain; }
+.replay-loot-row b, .replay-trophy b { font: 400 max(11px, calc(14 * var(--su)))/1 var(--heading); }
+.replay-trophy { position: absolute; inset: calc(204 * var(--su)) 0 auto; }
+.replay-trophy b { font-size: max(13px, calc(22 * var(--su))); }
+.replay-trophy small { font: 700 max(10px, calc(13 * var(--su)))/1.1 'Clash Text', sans-serif; }
+.replay-score-total, .replay-score-stars, .replay-expended { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; }
+.replay-score-total { top: calc(116 * var(--su)); white-space: nowrap; }
+.replay-score-total span { display: block; font-size: max(10px, calc(15 * var(--su))); }
+#hud .replay-score-total b { display: block; margin-top: calc(7 * var(--su)); color: #88c859; font: 400 max(16px, calc(20 * var(--su)))/1 var(--heading); }
+.replay-score-stars { top: calc(184 * var(--su)); display: flex; gap: calc(5 * var(--su)); }
+.replay-score-stars img { width: calc(26 * var(--su)); height: calc(26 * var(--su)); object-fit: contain; }
+.replay-expended { top: calc(349 * var(--su)); width: min(96%, calc(946 * var(--su))); }
+.replay-expended h3 { margin-bottom: calc(7 * var(--su)); color: #ffb571; }
+#hud .replay-used-strip {
+  position: static; transform: none; display: flex; justify-content: safe center;
+  gap: calc(4 * var(--su)); min-height: calc(62 * var(--su) + 1px);
+  overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; pointer-events: auto;
+}
+.replay-used-strip .raid-result-unit {
+  flex: 0 0 calc(47 * var(--su)); width: calc(47 * var(--su)); height: calc(61 * var(--su));
+  border: 0; border-radius: calc(5 * var(--su)); background: #211a18dc; box-shadow: none; overflow: hidden;
+}
+.replay-used-strip .raid-result-unit img { inset: auto 0 0; width: 100%; height: 79%; object-fit: cover; }
+.replay-used-strip .raid-result-unit b { inset: 0 auto auto 4%; color: #ff9595; background: none; padding: 0; font-size: max(9px, calc(14 * var(--su))); }
+.replay-used-strip .raid-result-unit small { font-size: max(8px, calc(10 * var(--su))); }
+.replay-army-empty { align-self: center; }
+#hud .completed-replay .replay-transport { position: relative; inset: auto; justify-self: center; transform: none; margin: 0; }
+#hud .replay-status .replay-final-clock { position: static; transform: none; width: auto; padding: 0; margin: 0; background: none; box-shadow: none; border: 0; }
+#hud .replay-final-clock :is(span,b) { display: inline; font: 700 10px/1.1 'Clash Text', sans-serif; color: white; }
+@media (orientation: portrait) {
+  .replay-score-stage { --su: min(calc(100cqw / 590), calc(100cqh / 445)); }
+  .replay-defender > header { padding-right: 0; }
+  .replay-attacker > header { padding-left: 0; }
+}
+@media (max-height: 450px) {
+  #hud .replay-status .replay-final-clock { display: none; }
+}
+
+/* A single transport row on landscape phones and tablets leaves the field and
+   the score at their authored scale while retaining each 44px control. */
+@media (orientation: landscape) and (min-width: 800px) {
+  #hud .completed-replay .replay-transport {
+    display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto;
+    align-items: center; gap: 8px; width: min(1140px, calc(100% - 16px)); padding: 4px 8px;
+  }
+  .completed-replay .replay-transport :is(.replay-status, .replay-track-wrap, .replay-shortcuts, .replay-buttons) {
+    grid-column: auto; margin: 0;
+  }
+  .completed-replay .replay-transport .replay-status { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 12px; }
+  .completed-replay .replay-transport .replay-control-label { display: none; }
+  .completed-replay .replay-transport :is(.replay-shortcuts, .replay-buttons, .replay-speeds) { display: flex; gap: 3px; }
+  .completed-replay .replay-transport .replay-buttons button { width: 44px; min-height: 44px; padding: 0; }
+  #hud .completed-replay .replay-status .replay-final-clock { display: none; }
+}
