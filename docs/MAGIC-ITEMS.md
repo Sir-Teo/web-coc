@@ -18,7 +18,7 @@ Super Giant, Super Hog Rider, Clone, Freeze and Healing, source-tier facts, poti
 research, advancing note/footer countdowns, mounted dialogs and automatic expiry.
 Existing model checks verify that battles record the boosted levels.
 
-The Town Hall card has an **Items** button that opens the village's magic items. Each item shows what it does, how many are held out of its limit, its use, and a Sell button that cashes one in for gems.
+The Town Hall’s **Magic Items** button opens a scrollable five-column inventory. Tap a pouch to inspect the description and current count. Sell opens the exchange for one item. Use opens the current effect or job for review. Cancel returns to the item, and a confirmed use returns to its launcher. Potions show their active timer even after the last dose. [Screen comparisons](CORE-SCREEN-CHECKLIST.md#magic-items-from-the-town-hall)
 
 ## Source
 
