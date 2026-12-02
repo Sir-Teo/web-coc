@@ -777,7 +777,7 @@ export class VillageScene extends Phaser.Scene {
   private terrainWasHome = false;
   private get onHomeGround() {
     const battle = this.model.battle;
-    return !battle || this.model.goblinRaid || battle.practice;
+    return !battle || this.model.goblinRaid || battle.practice || !!(battle.ladder && battle.fixedHomeDeployment);
   }
   private get worldBounds() {
     return battleMapSize(this.model.battle) === FULL_MAP_SIZE ? FULL_MAP_WORLD : WORLD;
@@ -788,7 +788,13 @@ export class VillageScene extends Phaser.Scene {
   /** CPU time of the previous frame's step and render submission, from the game loop events. */
   private frameStartedAt = NaN;
   private lastBusyMs = NaN;
-  private pinchDistance = 0;
+  private pinch?: {
+    first: Phaser.Input.Pointer;
+    second: Phaser.Input.Pointer;
+    distance: number;
+    x: number;
+    y: number;
+  };
   private tick = 0;
   private renderClock = 0;
   private focusKeys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -808,7 +814,7 @@ export class VillageScene extends Phaser.Scene {
     this.down = undefined;
     this.gesture = 'none';
     this.dragged = false;
-    this.pinchDistance = 0;
+    this.pinch = undefined;
   };
   /** An explicit tray selection starts a new deployment gesture, including from a shortcut. */
   interruptDeploymentInput() {
@@ -1457,14 +1463,17 @@ export class VillageScene extends Phaser.Scene {
       // A finger on the map catches a gliding camera; a second one makes the gesture a pinch,
       // which clears the pan's samples so it ends without momentum.
       this.fling.stop();
-      if (this.uiBlocked || this.contextGone()) return;
+      if (this.uiBlocked || this.contextGone() || this.pinch) return;
       const otherTouch = p.wasTouch
         ? this.input.manager.pointers.find((other) => other !== p && other.isDown && other.wasTouch)
         : undefined;
       if (otherTouch) {
         // Consume the tap and measure the spread before the first move samples it.
         cancelGesture();
-        this.pinchDistance = pinchDistance(otherTouch, p);
+        this.pinch = {
+          first: otherTouch, second: p, distance: pinchDistance(otherTouch, p),
+          x: (otherTouch.x + p.x) / 2, y: (otherTouch.y + p.y) / 2,
+        };
         return;
       }
       // Pointer input takes over from the keyboard map cursor.
@@ -1519,23 +1528,20 @@ export class VillageScene extends Phaser.Scene {
     this.input.on('pointerdown', onPointerDown);
     const onPointerMove = (p: Phaser.Input.Pointer) => {
       if (this.uiBlocked) return;
-      const pointers = this.input.manager.pointers.filter((v) => v.isDown);
-      if (pointers.length >= 2) {
-        this.model.endDrag(true);
-        const dist = pinchDistance(pointers[0], pointers[1]);
-        // Zoom about the pinch midpoint so the content between the fingers stays put.
-        if (this.pinchDistance)
-          this.zoomAt(
-            (this.viewZoom * dist) / this.pinchDistance,
-            (pointers[0].x + pointers[1].x) / 2,
-            (pointers[0].y + pointers[1].y) / 2,
-          );
-        this.pinchDistance = dist;
-        this.dragged = true;
-        this.gesture = 'pan';
+      const pinch = this.pinch;
+      if (pinch) {
+        const { first, second } = pinch;
+        if ((p !== first && p !== second) || !first.isDown || !second.isDown) return;
+        const distance = pinchDistance(first, second);
+        const x = (first.x + second.x) / 2, y = (first.y + second.y) / 2;
+        // Keep the ground under the old midpoint between the fingers as they spread and pan.
+        if (pinch.distance > 0 && distance > 0)
+          this.zoomAt(this.viewZoom * distance / pinch.distance, x, y, pinch.x, pinch.y);
+        pinch.distance = distance;
+        pinch.x = x;
+        pinch.y = y;
         return;
       }
-      this.pinchDistance = 0;
       this.ghostPoint = undefined;
       if (p.isDown && this.down) {
         const dx = p.x - this.down.x,
@@ -1571,7 +1577,10 @@ export class VillageScene extends Phaser.Scene {
     };
     this.input.on('pointermove', onPointerMove);
     const onPointerUp = (p: Phaser.Input.Pointer) => {
-      this.pinchDistance = 0;
+      if (this.pinch) {
+        if (p === this.pinch.first || p === this.pinch.second) this.cancelMapGesture();
+        return;
+      }
       const gesture = this.gesture;
       this.gesture = 'none';
       const down = this.down;
@@ -3093,11 +3102,11 @@ export class VillageScene extends Phaser.Scene {
     this.cameras.main.setZoom(zoom * this.scale.displayScale.x, zoom * this.scale.displayScale.y);
     this.clampCamera();
   }
-  /** Zooms so the world point under screen point (x, y), in canvas pixels, stays under it. */
-  zoomAt(value: number, x: number, y: number) {
+  /** Move the previous focal point to (x, y) in canvas pixels. A wheel has one fixed focus. */
+  zoomAt(value: number, x: number, y: number, fromX = x, fromY = y) {
     const c = this.cameras.main;
-    const worldX = c.scrollX + c.width / 2 + (x - c.width / 2) / c.zoomX,
-      worldY = c.scrollY + c.height / 2 + (y - c.height / 2) / c.zoomY;
+    const worldX = c.scrollX + c.width / 2 + (fromX - c.width / 2) / c.zoomX,
+      worldY = c.scrollY + c.height / 2 + (fromY - c.height / 2) / c.zoomY;
     this.setZoom(value);
     c.scrollX = worldX - c.width / 2 - (x - c.width / 2) / c.zoomX;
     c.scrollY = worldY - c.height / 2 - (y - c.height / 2) / c.zoomY;
