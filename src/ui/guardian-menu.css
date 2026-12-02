@@ -121,9 +121,12 @@
 }
 .gd-stat dt, .gd-stat dd {
   position: absolute; left: 3%; right: 1%; top: 15%; margin: 0;
-  font: 700 3.55cqw/1.06 'Clash Text', sans-serif; color: #171513;
+  font: 700 3.55cqw/1.06 'Clash Text', sans-serif; color: black;
 }
-.gd-stat dd { top: 52%; color: white; font: 400 4cqw/1 var(--heading); text-shadow: var(--coc-outline-sm); }
+.gd-stat dd {
+  top: 56%; color: white; font: 400 4cqw/1 var(--heading);
+  text-shadow: -1px -1px 0 black, 1px -1px 0 black, -1px 1px 0 black, 1px 1px 0 black, 0 2px 0 black;
+}
 .gd-meter { background-image: url('/assets/hud-native/guardians/stat-empty.webp'); }
 .gd-meter::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -132,8 +135,8 @@
 }
 .gd-meter img { position: absolute; left: 4%; top: 9%; width: 16%; height: 57%; object-fit: contain; }
 .gd-meter dt, .gd-meter dd { left: 26%; }
-.gd-meter dt { top: 8%; }
-.gd-meter dd { top: 39%; font-size: 4.8cqw; }
+.gd-meter dt { top: 8%; color: #202020; }
+.gd-meter dd { top: 45%; font-size: 4.8cqw; }
 .gd-info-description {
   margin: .65em .55em; color: white; text-align: left; white-space: pre-line;
   font: 700 max(12px, calc(17 * var(--u)))/1.18 'Clash Text', sans-serif; text-shadow: var(--coc-outline-sm);
