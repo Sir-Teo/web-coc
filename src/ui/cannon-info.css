@@ -193,3 +193,14 @@
 .cannon-info .cannon-stat.improved::before { border: 0; background: url('/assets/hud-native/producer-info-gain.webp') center / 100% 100%; }
 .cannon-stat.improved strong { color: #adff49; font-weight: 400; }
 .cannon-info .cannon-stat.improved .ci-meter > i { background: #83d03a; }
+
+@media (orientation: landscape) {
+  /* Four rows in the 791 × 512 Burst Cannon panel, measured from the November 2024 capture. */
+  .cannon-burst-info .ci-content { inset: calc(7 * var(--u)) calc(10 * var(--u)) 12% calc(13 * var(--u)); }
+  .cannon-burst-info .ci-tiles { gap: calc(4.3 * var(--u)) calc(6 * var(--u)); }
+  .cannon-burst-info .ci-tile { height: calc(53 * var(--u)); min-height: 0; }
+  .cannon-burst-info .ci-tile dt { font-size: max(8px, calc(14 * var(--u))); }
+  .cannon-burst-info .ci-tile dd { font-size: max(9px, calc(16 * var(--u))); }
+  .cannon-burst-info .ci-meter-tile { padding-bottom: calc(11 * var(--u)); }
+}
+.cannon-info .cannon-stat.improved img { background: #8fbe27; }

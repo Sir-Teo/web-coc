@@ -7873,7 +7873,7 @@ export class HUD {
     const actions = b.upgradeEnd ? finishBook + fieldJobFooter(m, b) : capped || gated || b.constructing
       ? this.buildingDetailsAction(b, capped, gated, null)
       : this.buildingInfoPurchase(b, false);
-    return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info${weapon ? ' cannon-burst-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <header class="ci-head"><h2 id="modal-title">${title}</h2>
         <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${level}"><i style="width:${pct(level / max * 100)}"></i></div>
         <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>

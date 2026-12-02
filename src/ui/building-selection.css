@@ -275,3 +275,6 @@
 
 .cannon-commands .cannon-command-mode.mode-normal { background-image: url('/assets/hud-native/cannon-mode-normal.webp'); }
 .cannon-commands .cannon-command-mode.mode-burst { background-image: url('/assets/hud-native/cannon-mode-burst.webp'); }
+
+/* Center the paid action without a transformed hit box on narrow touch screens. */
+.cannon-upgrade-window .opening-cost-button { inset-inline: 0; margin-inline: auto; transform: none; }

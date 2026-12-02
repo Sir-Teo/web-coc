@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import modes from '../../reference/hud/cannon-modes.json' with { type: 'json' };
 import gear from '../../reference/hud/cannon-gear-job.json' with { type: 'json' };
 
 test.use({ hasTouch: true, isMobile: true });
@@ -195,6 +196,21 @@ test('the original mode face switches the field barrel, range and Info demonstra
   await expect(dialog).toHaveAccessibleName('Upgrading Cannon to Level 13');
   await expect(dialog.locator('.ci-tiles dt')).toHaveText(['Hitpoints:', 'Damage per second:', 'Damage per hit:', 'Burst fire shots:', 'Range:', 'Damage type:', 'Targets:']);
   await expect(dialog.locator('.ci-tiles dd').first()).toContainText('1,160 + 100');
+  await page.setViewportSize({ width: 852, height: 393 });
+  const grid = modes.upgradeInfo.statGrid;
+  const cards = await dialog.evaluate((el, size) => {
+    const panel = el.getBoundingClientRect();
+    return Array.from(el.querySelectorAll('.ci-tile'), tile => {
+      const r = tile.getBoundingClientRect();
+      return [(r.x - panel.x) * size[0] / panel.width, (r.y - panel.y) * size[1] / panel.height,
+        r.width * size[0] / panel.width, r.height * size[1] / panel.height];
+    });
+  }, grid.panelSize);
+  cards.forEach((rect, i) => {
+    const expected = [grid.columns[i % 2], grid.rows[Math.floor(i / 2)], ...grid.cardSize];
+    rect.forEach((value, j) => expect(Math.abs(value - expected[j])).toBeLessThan(1));
+  });
+
   await dialog.getByRole('button', { name: 'Cannon details' }).tap();
   const book = dialog.getByRole('button', { name: 'Finish with the Book of Building' });
   await book.tap(); await page.keyboard.press('Escape'); await expect(book).toBeFocused();

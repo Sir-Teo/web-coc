@@ -27,6 +27,27 @@
       2034,
       1315
     ],
-    "state": "Cropped Info panel for a Burst Cannon upgrading from level 12 to 13. Seven tiles, Book Finish Now, gem Finish Now, time left. The post reports a display error in the values. Use the pinned weapon rows for simulation and stat values."
+    "state": "Cropped Info panel for a Burst Cannon upgrading from level 12 to 13. Seven tiles, Book Finish Now, gem Finish Now, time left. The post reports a display error in the values. Use the pinned weapon rows for simulation and stat values.",
+    "statGrid": {
+      "panelSize": [
+        791,
+        512
+      ],
+      "units": "Pixels after scaling the outer edges of the cropped dialog to panelSize. Rectangle edges include the visible card shadow.",
+      "columns": [
+        376,
+        576
+      ],
+      "rows": [
+        78,
+        135,
+        193,
+        250
+      ],
+      "cardSize": [
+        195,
+        53
+      ]
+    }
   }
 }
