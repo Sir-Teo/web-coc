@@ -15,6 +15,19 @@
     "upgrade": "Upgrade",
     "cancel": "Cancel",
     "finish": "Finish Now",
+    "stats": {
+      "hp": "Hitpoints:",
+      "dps": "Damage per second:",
+      "pushback": "Pushback tile range:",
+      "postHit": "Post-hit tile range:",
+      "range": "Range:",
+      "type": "Damage type:",
+      "targets": "Targets:",
+      "speed": "Movement speed:",
+      "splash": "Area Splash",
+      "both": "Ground & Air",
+      "tiles": "<number> Tiles"
+    },
     "helpTitle": "Guardians",
     "continue": "Continue",
     "help": [

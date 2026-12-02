@@ -371,7 +371,12 @@ test('Guardian selector supports a narrow phone, individual Info, help and maxim
   await logger.scrollIntoViewIfNeeded();
   const info = logger.getByRole('button', { name: 'Info about Logger' });
   await info.click();
-  await expect(page.getByRole('dialog', {name:'Logger (Level 1)'})).toContainText('Hitpoints');
+  const sheet = page.getByRole('dialog', { name: 'Logger (Level 1)' });
+  const stats = sheet.locator('.gd-stat-grid');
+  await expect(stats.locator('dt')).toHaveText(['Hitpoints:', 'Damage per second:', 'Pushback tile range:',
+    'Post-hit tile range:', 'Range:', 'Damage type:', 'Targets:', 'Movement speed:']);
+  await expect(stats.locator('dd')).toHaveText(['8 000', '230', '1.5', '5', '7 Tiles', 'Area Splash', 'Ground & Air', '8']);
+  await expect(stats).toBeInViewport({ ratio: .99 });
   await page.keyboard.press('Escape');
   await expect(info).toBeFocused();
   await expect(info).toBeInViewport();
@@ -385,6 +390,19 @@ test('Guardian selector supports a narrow phone, individual Info, help and maxim
   await page.evaluate(() => { const m=window.__game.model; m.state.guardians={logger:{level:5}}; m.townhall!.guardianLevel=5; m.changed(); });
   await expect(logger).toContainText('Max Level');
   await expect(logger.getByRole('button',{name:/Upgrade Logger/})).toHaveCount(0);
+  await info.click();
+  const maxStats = page.getByRole('dialog', { name: 'Logger (Level 5)' }).locator('.gd-stat-grid');
+  await expect(maxStats.locator('dd')).toHaveText(['12 000', '350', '1.5', '6', '7 Tiles', 'Area Splash', 'Ground & Air', '8']);
+  await expect(maxStats).toBeInViewport({ ratio: .99 });
+  await page.getByRole('button', {name:'Close', exact:true}).click();
+  await expect(info).toBeFocused();
+  for (const [name, speed] of [['Longshot', '12'], ['Smasher', '20']]) {
+    await menu.getByRole('button', {name:'Info about ' + name}).click();
+    const cells = page.getByRole('dialog', {name: name + ' (Level 1)'}).locator('.gd-stat');
+    await expect(cells).toHaveCount(6);
+    await expect(cells.last().locator('dd')).toHaveText(speed);
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('Guardian elixir shortfall returns to the same card review and commits one job', async ({ page }) => {
@@ -456,6 +474,8 @@ test('tapping a Guardian body shows its ground patrol and tapping the stone roof
     await page.mouse.click(points.body.x, points.body.y);
     await expect.poll(() => page.evaluate(() => window.__game.model.guardianPatrol)).toBe(kind);
     await expect(commands(page)).toHaveCount(0);
+    await page.waitForFunction(() => window.__game.scene.children.list.some(
+      node => node.visible && node.texture?.key === 'home-defense-range'));
     const ring = await page.evaluate(() => {
       const { scene, model } = window.__game;
       const rim = scene.children.list.find(node => node.visible && node.texture?.key === 'home-defense-range');

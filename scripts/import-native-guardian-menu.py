@@ -62,6 +62,25 @@ def build():
             face = window.frame(node, (310, 100), (-155, -50), frame=i)
             if face.getbbox():
                 write(label, face)
+    # The Info screen assigns icons and progress independently inside the 220 × 58 stat cells.
+    for name, export in [('pushback', 'info_icon_wind_power'), ('post-hit', 'info_icon_hit_distance')]:
+        icon = hud.frame(hud.scene.exports[export], (120, 120), (-60, -60))
+        write(name, icon.crop(icon.getbbox()))
+    for cell in ['info_stat_bar_half', 'info_stat_bar_half_02']:
+        node = hud.scene.exports[cell]
+        clip = hud.scene.clip(node)
+        parts = dict(zip(clip['names'], clip['children']))
+        omit = {child for key, child in parts.items() if key.startswith('mini_level') or key in ('info', 'stat_icon')}
+        if 'progress_bar' not in parts:
+            write('stat-plain', hud.frame(node, (220, 58), (-110, -29), omit=omit))
+            continue
+        bar = hud.scene.clip(parts['progress_bar'])
+        segments = dict(zip(bar['names'], bar['children']))
+        omit.add(segments['extra'])
+        write('stat-empty', hud.frame(node, (220, 58), (-110, -29), omit=omit | {segments['fill']}))
+        fill = hud.scene.clip(segments['fill'])
+        fill['frames'][0] = fill['frames'][-1]
+        write('stat-full', hud.frame(node, (220, 58), (-110, -29), omit=omit))
     info = hud.scene.exports['guardians_info']
     clip = hud.scene.clip(info)
     children_by_name = dict(zip(clip['names'], clip['children']))
@@ -126,6 +145,11 @@ def build():
         active='GUARDIAN_MENU_SELECT_ACTIVE', select='GUARDIAN_MENU_SELECT_ACTIVATE',
         busy='GUARDIAN_MENU_SELECT_INACTIVE', upgrading='GUARDIAN_MENU_STATUS_UPGRADING',
         upgrade='BUTTON_UPGRADE', cancel='BUTTON_CANCEL', finish='BUTTON_SPEEDUP').items()}
+    text['stats'] = {key: strings['TID_' + tid].removesuffix(' <number>') for key, tid in dict(
+        hp='HITPOINTS', dps='DPS', pushback='KNOCKBACK', postHit='PIERCE_RANGE', range='INFO_RANGE',
+        type='INFO_DAMAGE_TYPE', targets='INFO_TARGET_TYPE', speed='MOVEMENT_SPEED',
+        splash='INFO_DAMAGE_TYPE_AOE', both='INFO_TARGET_TYPE_GROUND_AND_AIR',
+        tiles='INFO_RANGE_VALUE').items()}
     text['helpTitle'] = strings['TID_GUARDIANS_INFO_SCREEN_TITLE']
     text['continue'] = strings['TID_CONTINUE']
     text['help'] = [strings['TID_GUARDIANS_INFO_SCREEN_ITEM_' + str(i)] for i in range(1, 5)]

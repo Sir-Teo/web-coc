@@ -1,6 +1,6 @@
 import motion from '../../reference/hud/guardian-menu-poses.json';
 import source from '../../reference/hud/guardians.json';
-import { GUARDIAN_KINDS, guardianStats, type GuardianKind } from '../game/native-guardians';
+import { GUARDIAN_KINDS, guardianLevels, guardianStats, type GuardianKind } from '../game/native-guardians';
 import { shieldTime } from '../game/magic-shield';
 import { MAGIC_ITEMS } from '../game/magic-items';
 import type { GameModel } from '../game/model';
@@ -39,6 +39,30 @@ function card(m: GameModel, kind: GuardianKind, selected: GuardianKind) {
     ${upgrade}${status}</article>`;
 }
 
+function guardianInfo(kind: GuardianKind, level: number) {
+  const unit = source.guardians[kind], labels = words.stats;
+  const stats = guardianStats(kind, level), max = guardianStats(kind, guardianLevels(kind));
+  const tile = (label: string, value: string) =>
+    `<div class="gd-stat"><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`;
+  const meter = (label: string, current: number, maximum: number, icon: string) =>
+    `<div class="gd-stat gd-meter" style="--unfilled:${3 + 94 * (1 - current / maximum)}%">
+      <img src="${icon}" alt=""><dt>${html(label)}</dt><dd>${amount(current)}</dd></div>`;
+  const dps = (s: typeof stats) => Math.round(s.damage / s.interval);
+  const reach = stats.pierce && max.pierce ?
+    meter(labels.pushback, stats.pushback, max.pushback, art + 'pushback.webp') +
+    meter(labels.postHit, stats.pierce.extra, max.pierce.extra, art + 'post-hit.webp') : '';
+  return `<section class="native-info-window gd-info" role="dialog" aria-modal="true" aria-labelledby="gd-detail-title">
+    <header class="ci-head"><h2 id="gd-detail-title">${html(unit.name)} (Level ${level})</h2>
+      <button class="ci-close" data-action="close" aria-label="Close"></button></header>
+    <div class="ci-preview gd-info-portrait"><img src="${art}${kind}.webp" alt=""></div>
+    <div class="gd-info-data"><div class="ci-well"><dl class="gd-stat-grid" aria-label="${unit.name} statistics">
+      ${meter(labels.hp, stats.hp, max.hp, '/assets/hud-native/info-hp.webp')}
+      ${meter(labels.dps, dps(stats), dps(max), '/assets/hud-native/info-damage.webp')}${reach}
+      ${tile(labels.range, labels.tiles.replace('<number>', amount(stats.range)))}${tile(labels.type, labels.splash)}
+      ${tile(labels.targets, labels.both)}${tile(labels.speed, amount(stats.speed * 8))}
+    </dl></div><p class="gd-info-description">${html(unit.description)}</p></div></section>`;
+}
+
 function overlay(m: GameModel, review: GuardianReview) {
   if (review.view === 'help') {
     const tips = words.help.map(t => html(t).replace(/&lt;cffcc33&gt;(.*?)&lt;\/c&gt;/g, '<strong>$1</strong>'));
@@ -48,22 +72,21 @@ function overlay(m: GameModel, review: GuardianReview) {
       <button class="gd-help-continue" data-action="close">${words.continue}</button></section>`;
   }
   const kind = review.kind, unit = source.guardians[kind], g = m.guardianProgress(kind);
-  if (review.view === 'info' || review.view === 'upgrade') {
-    const stats = guardianStats(kind, review.view === 'upgrade' ? review.level - 1 : g.level);
-    const next = review.view === 'upgrade' ? guardianStats(kind, review.level) : undefined;
-    const row = (label: string, current: number | string, gain?: number) => `<li><small>${label}</small><b>${typeof current === 'number' ? amount(current) : html(current)}${gain ? ` <em>(+${amount(Math.round(gain))})</em>` : ''}</b></li>`;
-    const title = review.view === 'info' ? `${unit.name} (Level ${g.level})` : `Upgrade to level ${review.level}?`;
-    const available = review.view === 'upgrade' && m.guardianOffer(kind)?.key === review.key;
-    const reason = review.view !== 'upgrade' ? '' : !available ? 'This upgrade is no longer available.' : m.busy >= m.builders ? 'All builders are busy.' :
+  if (review.view === 'info') return guardianInfo(kind, g.level);
+  if (review.view === 'upgrade') {
+    const stats = guardianStats(kind, review.level - 1), next = guardianStats(kind, review.level);
+    const row = (label: string, current: number, gain: number) => `<li><small>${label}</small><b>${amount(current)}${gain ? ` <em>(+${amount(Math.round(gain))})</em>` : ''}</b></li>`;
+    const available = m.guardianOffer(kind)?.key === review.key;
+    const reason = !available ? 'This upgrade is no longer available.' : m.busy >= m.builders ? 'All builders are busy.' :
       m.state.elixir < review.cost && m.resourceCap('elixir') < review.cost ? 'Increase your Elixir Storage capacity first.' : '';
-    return `<section class="opening-hall-window gd-detail ${review.view === 'info' ? 'gd-stats-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="gd-detail-title">
-      <h2 id="gd-detail-title">${html(title)}</h2><button data-action="close" class="opening-hall-close" aria-label="Close"></button>
+    return `<section class="opening-hall-window gd-detail" role="dialog" aria-modal="true" aria-labelledby="gd-detail-title">
+      <h2 id="gd-detail-title">Upgrade to level ${review.level}?</h2><button data-action="close" class="opening-hall-close" aria-label="Close"></button>
       <div class="gd-portrait"><img src="${art}${kind}.webp" alt="${unit.name}"></div>
-      <ul>${row('Damage per second', stats.damage / stats.interval, next && next.damage / next.interval - stats.damage / stats.interval)}${row('Hitpoints', stats.hp, next && next.hp - stats.hp)}${review.view === 'info' ? row('Range', `${stats.range} tiles`) + row('Attack speed', `${stats.interval}s`) + row('Targets', 'Ground & Air') : ''}</ul>
+      <ul>${row('Damage per second', stats.damage / stats.interval, next.damage / next.interval - stats.damage / stats.interval)}${row('Hitpoints', stats.hp, next.hp - stats.hp)}</ul>
       <p class="gd-description">${html(unit.description)}</p>
-      ${review.view === 'upgrade' ? `<p class="hall-timer">Upgrade time<b>${shieldTime(review.seconds * 1000)}</b></p>
-        ${reason ? `<p class="gd-warning" role="status">${html(reason)}</p>` : ''}
-        <button class="opening-cost-button ${m.state.elixir < review.cost ? 'short' : ''}" data-action="guardian-commit" aria-label="Upgrade ${unit.name} for ${review.cost.toLocaleString('en-US')} elixir"${reason ? ' disabled' : ''}>${amount(review.cost)}<img src="/assets/hud-native/shop-elixir.webp" alt=""></button>` : ''}
+      <p class="hall-timer">Upgrade time<b>${shieldTime(review.seconds * 1000)}</b></p>
+      ${reason ? `<p class="gd-warning" role="status">${html(reason)}</p>` : ''}
+      <button class="opening-cost-button ${m.state.elixir < review.cost ? 'short' : ''}" data-action="guardian-commit" aria-label="Upgrade ${unit.name} for ${review.cost.toLocaleString('en-US')} elixir"${reason ? ' disabled' : ''}>${amount(review.cost)}<img src="/assets/hud-native/shop-elixir.webp" alt=""></button>
       </section>`;
   }
   const live = !!g.upgradeEnd && g.revision === review.revision;

@@ -64,7 +64,6 @@
 .gd-detail li small { font: inherit; }
 .gd-detail em { color: #457522; font-style: normal; }
 .gd-detail .gd-description { position: absolute; inset: 53% 5% 19%; overflow: auto; margin: 0; font: 700 max(12px,calc(18 * var(--unit)))/1.18 'Clash Text',sans-serif; white-space: pre-line; }
-.gd-stats-info .gd-description { top: 62%; bottom: 6%; }
 .gd-detail .hall-timer { top: 41%; width: 29%; left: 5%; }
 .gd-detail:has(.gd-warning) .gd-description { bottom: 33%; }
 .gd-detail .gd-warning { position: absolute; inset: 67% 5% 20%; margin: 0; align-content: center; color: #812725; font-weight: bold; }
@@ -100,4 +99,46 @@
 .hall-context .hall-guardians { background-image: url('/assets/hud-native/guardians/field.webp'); }
 @media (max-height: 500px) and (orientation: landscape) {
   .hall-context .hall-guardians { background-image: url('/assets/hud-native/guardians/phone-field.webp'); }
+}
+
+.gd-info-portrait {
+  display: grid; place-items: center; overflow: hidden; border-radius: calc(12 * var(--u));
+  background: #c6c2bb url('/assets/hud-native/army-info-character-shade.webp') center / 100% 100%;
+}
+.gd-info-portrait img { width: 95%; height: 90%; object-fit: contain; }
+.gd-info-data {
+  position: absolute; inset: 13.87% 1.27% 4% 45.89%; overflow-y: auto;
+  overscroll-behavior: contain; touch-action: pan-y; text-shadow: none;
+}
+.gd-info-data .ci-well { position: relative; inset: auto; padding: 1.2% 2.7% 3.4% 3.5%; }
+.gd-stat-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(7 * var(--u)) calc(6 * var(--u));
+  padding: 0; margin: 0; text-align: left; container-type: inline-size;
+}
+.gd-stat {
+  position: relative; aspect-ratio: 220 / 58;
+  background: url('/assets/hud-native/guardians/stat-plain.webp') center / 100% 100%;
+}
+.gd-stat dt, .gd-stat dd {
+  position: absolute; left: 3%; right: 1%; top: 15%; margin: 0;
+  font: 700 3.55cqw/1.06 'Clash Text', sans-serif; color: #171513;
+}
+.gd-stat dd { top: 52%; color: white; font: 400 4cqw/1 var(--heading); text-shadow: var(--coc-outline-sm); }
+.gd-meter { background-image: url('/assets/hud-native/guardians/stat-empty.webp'); }
+.gd-meter::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url('/assets/hud-native/guardians/stat-full.webp') center / 100% 100%;
+  clip-path: inset(75% var(--unfilled) 0 0);
+}
+.gd-meter img { position: absolute; left: 4%; top: 9%; width: 16%; height: 57%; object-fit: contain; }
+.gd-meter dt, .gd-meter dd { left: 26%; }
+.gd-meter dt { top: 8%; }
+.gd-meter dd { top: 39%; font-size: 4.8cqw; }
+.gd-info-description {
+  margin: .65em .55em; color: white; text-align: left; white-space: pre-line;
+  font: 700 max(12px, calc(17 * var(--u)))/1.18 'Clash Text', sans-serif; text-shadow: var(--coc-outline-sm);
+}
+@media (orientation: portrait) {
+  .gd-info .gd-info-portrait { inset: 9.4% 2% 59%; }
+  .gd-info-data { inset: 42% 2% 3%; }
 }
