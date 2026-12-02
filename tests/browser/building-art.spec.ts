@@ -81,7 +81,8 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
     m.state.obstacles = [];
     m.selected = b.id;
     m.changed();
-    scene.cameras.main.centerOn(896, 490);
+    // Frame both the occupied Hall and the clear destination above the phone controls.
+    scene.cameras.main.centerOn(896, 800);
     return { id: b.id, x: b.x, y: b.y, gold: m.state.gold, busy: m.busy };
   });
   // The card shows the client's own level 8 portrait.
@@ -90,27 +91,11 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
     /archer-tower-native\/portrait\/8\.png$/,
   );
   const placed = await appearance(page, original.id);
+  await page.getByLabel('More Archer Tower actions').click();
   await page.locator(`[data-action="move:${original.id}"]`).click();
   await expect.poll(() => appearance(page)).toEqual(placed);
-  const point = async (x: number, y: number) =>
-    page.evaluate(
-      ({ x, y }) => {
-        const scene = window.__game.scene,
-          c = scene.cameras.main;
-        const rect = scene.game.canvas.getBoundingClientRect();
-        return {
-          x:
-            rect.left +
-            ((c.width / 2 + (896 + (x - y) * 32 - c.midPoint.x) * c.zoomX) * rect.width) /
-              scene.scale.gameSize.width,
-          y:
-            rect.top +
-            ((c.height / 2 + (112 + (x + y) * 24 - c.midPoint.y) * c.zoomY) * rect.height) /
-              scene.scale.gameSize.height,
-        };
-      },
-      { x, y },
-    );
+  const point = (x: number, y: number) =>
+    page.evaluate(([x, y]) => window.__game.scene.screenFor(x, y), [x, y]);
   const occupied = await page.evaluate(() => {
     const b = window.__game.model.townhall;
     return { x: b.x + 0.2, y: b.y + 0.2 };
@@ -129,6 +114,7 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
     m.selected = id;
     m.changed();
   }, original.id);
+  await page.getByLabel('More Archer Tower actions').click();
   await page.locator(`[data-action="move:${original.id}"]`).click();
   const destination = await point(19.2, 15.2);
   await page.mouse.move(destination.x, destination.y);

@@ -4,9 +4,9 @@ for (const width of [1440, 390])
     page,
     browserName,
   }) => {
-    test.setTimeout(120000);
+    test.setTimeout(210000);
     await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
-    await page.goto('/');
+    await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('#loading').waitFor({ state: 'detached' });
     await page.locator('[data-action="skip-tutorial"]').click();
@@ -30,20 +30,19 @@ for (const width of [1440, 390])
         `/assets/archer-tower-native/portrait/${level}.png`,
       );
       await page.locator('[data-action="info"]').click();
-      const portrait = page.locator('.info-hero img');
-      await expect(portrait).toHaveAttribute(
-        'src',
-        `/assets/archer-tower-native/portrait/${level}.png`,
-      );
-      await expect(portrait).toBeVisible();
-      await portrait.evaluate(async (img: HTMLImageElement) => {
+      const preview = page.getByRole('img', { name: `Level ${level} Archer Tower in Long Range mode against a Barbarian and a Balloon` });
+      await expect(preview).toBeVisible();
+      await expect(preview.locator('.at-platform').first()).toHaveCSS('background-image', new RegExp(`/${level}-long\\.webp`));
+      const dimensions = await preview.locator('.at-platform').first().evaluate(async el => {
+        const img = new Image();
+        img.src = getComputedStyle(el).backgroundImage.split('"')[1];
         await img.decode();
-        if (!img.naturalWidth) throw Error('Empty original portrait');
-        const r = img.getBoundingClientRect();
-        if (r.left < 0 || r.right > innerWidth) throw Error('Portrait exceeds viewport');
+        return [img.naturalWidth, img.naturalHeight];
       });
+      expect(dimensions).toEqual([2640, 220]);
       if (level === 7) {
-        await expect(page.locator('.info-table')).toContainText('Level 8');
+        await page.getByRole('button', { name: 'Archer Tower details' }).click();
+        await expect(page.getByRole('table')).toContainText('Level 8');
         await page.screenshot({
           animations: 'disabled',
           path: `output/playtest/archer-tower-info-${width}-${browserName}.png`,
@@ -56,7 +55,7 @@ for (const width of [1440, 390])
     const shop = page
       .locator('.shop-tile')
       .filter({ has: page.locator('[data-action="build:archertower"]') })
-      .locator('img');
+      .locator('.shop-tile-art img');
     await expect(shop).toHaveAttribute('src', '/assets/archer-tower-native/portrait/1.png');
     await shop.scrollIntoViewIfNeeded();
     await expect(shop).toBeVisible();

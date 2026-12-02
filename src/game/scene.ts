@@ -723,6 +723,7 @@ export class VillageScene extends Phaser.Scene {
   /** Ground-level markings that buildings must sit on top of. */
   private groundMarks!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
+  private homeRange?: Phaser.GameObjects.Image;
   private detail!: Phaser.GameObjects.Graphics;
   private defenderMarkers!: Phaser.GameObjects.Graphics;
   private unitBars!: Phaser.GameObjects.Graphics;
@@ -986,6 +987,7 @@ export class VillageScene extends Phaser.Scene {
   }
   preload() {
     preloadCollectionEffects(this);
+    this.load.image('home-defense-range', '/assets/hud-native/defense-range.webp');
     const progress = resourceJobs.faces.progress;
     this.load.spritesheet('producer-job-progress', '/assets/hud-native/job-progress.webp', {
       frameWidth: progress.width, frameHeight: progress.height, endFrame: progress.frames - 1,
@@ -6009,6 +6011,7 @@ export class VillageScene extends Phaser.Scene {
   }
   /** Selection, ranges, the edit grid and the placement footprint on the overlay layer. */
   private drawSelection() {
+    this.homeRange?.setVisible(false);
     const g = this.overlay;
     g.clear();
     const task = this.model.openingTask;
@@ -6087,6 +6090,11 @@ export class VillageScene extends Phaser.Scene {
           g.lineStyle(2, 0xe1fbff, 0.8).strokePoints(points, true);
           const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
           g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
+        } else if (!this.model.battle && isDefense(b.kind) && !d.minRange && this.textures.exists('home-defense-range')) {
+          const rim = this.homeRange ??= this.add.image(0, 0, 'home-defense-range').setDepth(6598);
+          rim.setPosition(p.x, p.y)
+            .setDisplaySize(range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2)
+            .setVisible(true);
         } else {
           g.fillStyle(0xffffff, 0.07);
           g.fillEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);

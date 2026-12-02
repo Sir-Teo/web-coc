@@ -37,5 +37,30 @@
       1600,
       1060
     ]
+  },
+  "range": {
+    "clientPath": "image/range.png",
+    "sha256": "aeb071fb21bf01fe0ef0aaffdd40cd10ad93752a4ddf4e3818330638432ce616",
+    "size": [
+      2,
+      32
+    ],
+    "fieldEllipse": [
+      469.5,
+      324,
+      114,
+      90
+    ],
+    "sampleArcDegrees": [
+      147,
+      260
+    ],
+    "sampleRadiusFractions": [
+      0.84,
+      1.09
+    ],
+    "rimWidthFraction": 0.102,
+    "opacity": 0.73,
+    "method": "Median grass color sampled along the clear left arc of the official still. Fit the mean of the two source alpha columns to the brightness above the surrounding grass. The displayed outer boundary is the selected weapon range. Width and opacity are reconstructed from the historical inset."
   }
 }

@@ -486,6 +486,21 @@ describe('native defense combat', () => {
         expect(tower.gearMode).toBeUndefined();
       }
     }
+    const live = arena([['archertower', 20, 20, 10, { geared: true, gearMode: mode }]], { dragon: 1 });
+    deploy(live, 'dragon', 21.5, 14.5);
+    run(live, 2);
+    live.finishBattle();
+    const playbackState = (model: GameModel) => ({
+      releases: model.battle!.archerTowerReleases,
+      targets: model.battle!.units.map(unit => [unit.id, unit.hp, unit.x, unit.y]),
+    });
+    const expected = structuredClone(playbackState(live));
+    expect(expected.releases!.length).toBeGreaterThanOrEqual(3);
+    const loaded = new GameModel(JSON.parse(JSON.stringify(live.state)));
+    expect(loaded.startReplay(loaded.state.raidLog![0].id)).toBe(true);
+    for (let i = 0; i < 200 && !loaded.replay!.complete; i++) loaded.step(.05);
+    expect(loaded.replay!.complete).toBe(true);
+    expect(playbackState(loaded)).toEqual(expected);
   });
 
   it('fires Multi-Gear Fast Attack bursts of four balls 0.192 s apart', () => {
