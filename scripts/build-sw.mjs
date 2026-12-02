@@ -110,7 +110,7 @@ const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-d
   'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress', 'job-master-builder', 'job-gear-review',
   'info-cannons', 'info-barbarian', 'info-tombstone', 'info-grass', 'info-shell', 'info-header', 'info-field',
   'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
-  'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
+  'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'archer-tower-mode-long', 'archer-tower-mode-fast', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
   .map(name => '/assets/hud-native/' + name + '.webp')
   .concat(['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)

@@ -1132,7 +1132,7 @@ export const isStorage = (kind: BuildingKind): kind is StorageKind =>
 export const storageResource = (kind: StorageKind): Resource =>
   kind === 'goldstorage' ? 'gold' : kind === 'elixirstorage' ? 'elixir' : 'dark';
 export const hasFieldCommands = (kind: BuildingKind) =>
-  kind === 'cannon' || isStorage(kind) || producedResource(kind) !== null;
+  kind === 'cannon' || kind === 'archertower' || isStorage(kind) || producedResource(kind) !== null;
 export interface SpellDef {
   name: string;
   role: string;

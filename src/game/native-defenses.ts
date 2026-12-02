@@ -1,3 +1,4 @@
+import { recordArcherTowerShot } from './archer-tower-attack';
 import { distance2D } from './distance';
 import { BUILDINGS, TROOPS, isDefense, isTrap } from './data';
 import { battleMapSize } from './grid';
@@ -686,7 +687,7 @@ function fire(
       ? { spell: { name: text(row, 'HitSpell'), level: num(row, 'HitSpellLevel', 1) || 1 } }
       : {}),
   };
-  launchProjectile(
+  const launched = launchProjectile(
     battle,
     {
       weapon: 'native',
@@ -705,6 +706,8 @@ function fire(
     ctx.effect,
     at,
   );
+  if (tower.kind === 'archertower' && battle.nativeArcherTowers)
+    recordArcherTowerShot(battle, tower, launched);
 }
 
 function stepChains(ctx: NativeDefenseContext, tower: Building, state: NativeDefenseState) {

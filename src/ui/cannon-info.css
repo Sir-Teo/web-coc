@@ -244,3 +244,29 @@
 }
 .cannon-burst-info .ci-upgrade span { display: flex; justify-content: center; gap: 5%; padding-right: 0; }
 .cannon-burst-info .ci-upgrade span img { position: static; height: calc(23 * var(--u)); transform: none; }
+
+/* The Archer Tower and its resident share the original frame registration in both modes. */
+.at-field { --muzzle: 32%; }
+.at-field.at-fast { --muzzle: 41%; }
+.at-platform {
+  position: absolute; width: 64%; aspect-ratio: 1; left: 50%; top: 50%;
+  transform: translate(-47.273%,-71.818%); background: var(--tower) no-repeat 0 0 / calc(100% * var(--frames)) 100%;
+}
+.at-field { animation: at-replay var(--replay) linear; }
+@keyframes at-replay { from, to { outline-offset: 0; } }
+.at-drawing { visibility: hidden; animation: at-draw var(--period) steps(var(--frames)) var(--start) var(--shots), at-armed var(--armed) linear var(--start); }
+@keyframes at-draw { from { background-position-x: 0; } to { background-position-x: var(--end-frame); } }
+@keyframes at-armed { from, to { visibility: visible; } }
+.at-field .ci-attacker { animation: ci-approach var(--walk) linear var(--deploy) both, at-defeated 1ms step-end var(--down) forwards; }
+@keyframes at-defeated { to { visibility: hidden; } }
+.at-air { width: 16%; }
+.at-air img { width: 100%; }
+.at-arrow {
+  position: absolute; left: 49%; top: var(--muzzle); width: 2.3%; height: 5%; opacity: 0;
+  background: var(--arrow) center / contain no-repeat; animation: at-shoot var(--travel) linear var(--launch);
+}
+@keyframes at-shoot { from { top: var(--muzzle); opacity: 1; } to { top: var(--impact); opacity: 1; } }
+.reduce-motion :is(.at-field, .at-field .ci-attacker, .at-drawing, .at-arrow) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.at-field, .at-field .ci-attacker, .at-drawing, .at-arrow) { animation: none; }
+}

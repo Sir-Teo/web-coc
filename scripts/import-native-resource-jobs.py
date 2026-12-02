@@ -101,6 +101,7 @@ def build():
                 boostBuilders='TID_BUTTON_BOOST_BUILDERS', potionTitle='TID_POPUP_BOOST_BUILDERS_TITLE',
                 potionText='TID_POPUP_BOOST_BUILDERS_TEXT', gearTitle='TID_GEAR_UP_BUILDING',
                 gearSubtitle='TID_GEAR_UP_BUILDING_SUBTITLE', gearCannon='TID_GEAR_UP_CANNON',
+                gearArcherTower='TID_GEAR_UP_ARCHER_TOWER',
                 gearTime='TID_GEAR_UP_TIME')
     record = dict(sources=pins, faces=faces, labels={k: strings[v] for k, v in tids.items()})
     files[ROOT / 'reference/hud/resource-jobs.json'] = (json.dumps(record, indent=2) + '\n').encode()

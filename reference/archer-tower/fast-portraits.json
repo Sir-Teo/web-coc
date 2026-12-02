@@ -1,0 +1,311 @@
+{
+  "sourceSha256": {
+    "native.json": "646950cc4fb4210740371a663d17ed70edee3cac8aad67354c27c720fb659073",
+    "buildings-source.json": "608a3cd96fd8ebc4959a6a5cc8cef20806cc7c380013054bccf98659d00933ca",
+    "defenders-source.json": "6f3f7682e318fd84a90eb83bc7adf04001123bd85b905142460963bcaa16e305"
+  },
+  "nativePlaybackVerified": false,
+  "projection": "Local village convention: y=60-AltDefenderZ*0.5; idle direction 3, frame zero.",
+  "portraits": [
+    {
+      "level": 10,
+      "path": "assets/archer-tower-native/portrait/10-fast.webp",
+      "width": 226,
+      "height": 222,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -15,
+        46,
+        96
+      ],
+      "bodyExport": "tower_turret_lvl10_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer3_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        20.0
+      ],
+      "rgbaSha256": "cad8a098e588b7da44f1ba2f0d2b5b1b6c5b968e1f63c04c923a485a3606db3d"
+    },
+    {
+      "level": 11,
+      "path": "assets/archer-tower-native/portrait/11-fast.webp",
+      "width": 242,
+      "height": 236,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -22,
+        54,
+        96
+      ],
+      "bodyExport": "tower_turret_lvl11_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer6_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        20.0
+      ],
+      "rgbaSha256": "e549071d824514504b6b4b77d200ccdb180499d4f449646d9ca21fdd38eecb34"
+    },
+    {
+      "level": 12,
+      "path": "assets/archer-tower-native/portrait/12-fast.webp",
+      "width": 242,
+      "height": 232,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -14,
+        54,
+        102
+      ],
+      "bodyExport": "tower_turret_lvl12_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer6_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "rgbaSha256": "c23bd2bf8a72fa500973fc1da5acd6e7b1944dfa7afc41d654e81d08847619f9"
+    },
+    {
+      "level": 13,
+      "path": "assets/archer-tower-native/portrait/13-fast.webp",
+      "width": 242,
+      "height": 230,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -12,
+        54,
+        103
+      ],
+      "bodyExport": "tower_turret_lvl13_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer7_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "rgbaSha256": "28a9ccbca9fcb55d2771b3df76dd1424d9a1ea47166964a308cce2812fbb0b50"
+    },
+    {
+      "level": 14,
+      "path": "assets/archer-tower-native/portrait/14-fast.webp",
+      "width": 242,
+      "height": 234,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -20,
+        54,
+        97
+      ],
+      "bodyExport": "tower_turret_lvl14_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer7_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "5c6b5712edf99221d5569f67afb003deee79b39dd7b5161fdab50bfaed138e3c"
+    },
+    {
+      "level": 15,
+      "path": "assets/archer-tower-native/portrait/15-fast.webp",
+      "width": 244,
+      "height": 240,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -20,
+        55,
+        100
+      ],
+      "bodyExport": "tower_turret_lvl15_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer7_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "e4f60c042228a1b24d5e712b44f09d7e1190be99d9afb9b989bc5b5eb8f8a0af"
+    },
+    {
+      "level": 16,
+      "path": "assets/archer-tower-native/portrait/16-fast.webp",
+      "width": 246,
+      "height": 230,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -12,
+        56,
+        103
+      ],
+      "bodyExport": "tower_turret_lvl16_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer8_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "513e5dbaae1651c4e5ef033b818b387ca93dc658e7ddae06d4a5044e4ac5515e"
+    },
+    {
+      "level": 17,
+      "path": "assets/archer-tower-native/portrait/17-fast.webp",
+      "width": 246,
+      "height": 228,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -11,
+        56,
+        103
+      ],
+      "bodyExport": "tower_turret_lvl17_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer8_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "3db5a417ffa41fd4570727f2cdbb436300b759dabf2f40aeb209598a34ef13d6"
+    },
+    {
+      "level": 18,
+      "path": "assets/archer-tower-native/portrait/18-fast.webp",
+      "width": 250,
+      "height": 244,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -15,
+        58,
+        107
+      ],
+      "bodyExport": "tower_turret_lvl18_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer8_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "268a5a2ef9a9ef4ee353c939107730b11202c09ae68889e641919c2128ff572d"
+    },
+    {
+      "level": 19,
+      "path": "assets/archer-tower-native/portrait/19-fast.webp",
+      "width": 286,
+      "height": 238,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -12,
+        76,
+        107
+      ],
+      "bodyExport": "tower_turret_lvl19_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer9_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "0b4323f2cb00ed4255cfa9999f13148e0bc1b0183ed4ef30a382bd2084073cb2"
+    },
+    {
+      "level": 20,
+      "path": "assets/archer-tower-native/portrait/20-fast.webp",
+      "width": 290,
+      "height": 262,
+      "scale": 2,
+      "bounds": [
+        -71,
+        -16,
+        74,
+        115
+      ],
+      "bodyExport": "tower_turret_lvl20_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer10_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "9bf17eb76cf7dce6faa9a48b4495cbf5cac375eae5e422970e361c8b48d503da"
+    },
+    {
+      "level": 21,
+      "path": "assets/archer-tower-native/portrait/21-fast.webp",
+      "width": 252,
+      "height": 246,
+      "scale": 2,
+      "bounds": [
+        -67,
+        -20,
+        59,
+        103
+      ],
+      "bodyExport": "tower_turret_lvl21_down",
+      "baseExport": "defense_tower_turret_base",
+      "residentExport": "archer11_idle1_3",
+      "residentRoot": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        25.0
+      ],
+      "rgbaSha256": "3176bc5be82faf74bf2e413605fede96634c79b2b500aad98c10ea7f21249735"
+    }
+  ]
+}

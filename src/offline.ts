@@ -18,8 +18,10 @@ export function recordBootResources() {
   }
 }
 
+let villageArt = (): string[] => [];
+
 function loadedPaths() {
-  const paths = new Set<string>();
+  const paths = new Set(villageArt());
   for (const entry of performance.getEntriesByType('resource')) {
     try {
       const url = new URL(entry.name);
@@ -66,7 +68,8 @@ const idle = (callback: () => void) =>
  * Registers the worker once the village is on screen and the browser is idle, so
  * the install never competes with the boot preload for bandwidth.
  */
-export function registerOfflineSupport() {
+export function registerOfflineSupport(currentVillageArt = (): string[] => []) {
+  villageArt = currentVillageArt;
   let updating = false;
   let reloadPending = false;
   const activateUpdate = (worker: ServiceWorker) => {

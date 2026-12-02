@@ -278,3 +278,7 @@
 
 /* Center the paid action without a transformed hit box on narrow touch screens. */
 .cannon-upgrade-window .opening-cost-button { inset-inline: 0; margin-inline: auto; transform: none; }
+
+.cannon-commands .cannon-command-mode.mode-long { background-image: url('/assets/hud-native/archer-tower-mode-long.webp'); }
+.cannon-commands .cannon-command-mode.mode-fast { background-image: url('/assets/hud-native/archer-tower-mode-fast.webp'); }
+.gear-review-archer { position: absolute; left: 16%; top: 19%; width: 31%; height: 39%; object-fit: contain; }

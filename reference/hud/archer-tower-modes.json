@@ -1,0 +1,41 @@
+{
+  "article": "https://supercell.com/en/games/clashofclans/blog/news/cheer-up-its-an-archer-tower-gear-up/",
+  "controls": "https://clashofclans.fandom.com/wiki/Archer_Tower/Home_Village",
+  "faces": {
+    "long": {
+      "source": "https://static.wikia.nocookie.net/clashofclans/images/f/fb/Icon_LongRange.png",
+      "path": "assets/hud-native/archer-tower-mode-long.webp",
+      "size": [
+        205,
+        205
+      ],
+      "sha256": "6688245188815d3d3a0944d2b1de4a647cbdb4fde69d27ea6264da4edd53c2fe"
+    },
+    "fast": {
+      "source": "https://static.wikia.nocookie.net/clashofclans/images/2/29/Icon_FastAttack.png",
+      "path": "assets/hud-native/archer-tower-mode-fast.webp",
+      "size": [
+        205,
+        205
+      ],
+      "sha256": "b151a201050765279bf7b82437461e0a45e19b450d3b4bb5bb297b84d356c7f9"
+    }
+  },
+  "field": {
+    "source": "https://clashofclans.inbox.supercell.com/lqe2co20rkhw/DDsLqAZAmeh3OfPkn4UBQifxdRDngZmSsUzLsi7_ZCQ/e7da502363142aa22a54cc2d0c4eb7f2/Screen-Shot-2017-06-28-at-11.21.23.jpg",
+    "sha256": "e5edd42be2023b79641085779417bdf2038b3c92d805f35b83a7c42f558422b8",
+    "sourceSize": [
+      960,
+      540
+    ],
+    "state": "Official 2017 video still, level 11, Fast Attack. The cropped field shows Info, Upgrade and Fast Attack from left to right. The inset does not establish current full-screen coordinates."
+  },
+  "comparison": {
+    "source": "https://clashofclans.inbox.supercell.com/lqe2co20rkhw/p_S2FHhJlfMkivxuArZalNmFdv3GWio7ikKxzR1CixM/4c8ae0c02fcc5799f40a44a04acbd08c/1600x1060_3.jpg",
+    "sha256": "c32cd0c5deb579d2b17051125b1d4cfa708e0d032d5db82b502c61b5adc7f24c",
+    "sourceSize": [
+      1600,
+      1060
+    ]
+  }
+}

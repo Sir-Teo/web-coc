@@ -1,0 +1,55 @@
+{
+  "sources": {
+    "csv/preview_scenarios.csv": "020e38b78843a9a118e56dff3c4383fa3b61928bcb18e382e5f46513911d0dbd"
+  },
+  "scenarios": {
+    "AirAndGroundDefense": {
+      "building": [
+        24,
+        24
+      ],
+      "troops": [
+        {
+          "character": "Barbarian",
+          "tile": [
+            29,
+            29
+          ],
+          "timeMs": 500
+        },
+        {
+          "character": "Balloon",
+          "tile": [
+            29,
+            29
+          ],
+          "timeMs": 5500
+        }
+      ]
+    },
+    "AirAndGroundDefense4": {
+      "building": [
+        24,
+        24
+      ],
+      "troops": [
+        {
+          "character": "Barbarian",
+          "tile": [
+            31,
+            31
+          ],
+          "timeMs": 500
+        },
+        {
+          "character": "Balloon",
+          "tile": [
+            31,
+            31
+          ],
+          "timeMs": 4500
+        }
+      ]
+    }
+  }
+}

@@ -5,7 +5,8 @@ import {
   type TowerArcherAction,
   type TowerArcherFacing,
 } from './archer-tower-art';
-import { ARCHER_TOWER } from './archer-tower-stats';
+import { usesGearedWeapon } from './native-defense-stats';
+import { archerTowerWeapon } from './archer-tower-stats';
 import { battleDefenseTarget } from './battle-index';
 
 /** Original clips face right. These projected angle sectors are a local interpretation. */
@@ -26,7 +27,8 @@ export function battleTowerArcherFacing(
   if (!target || target.hp <= 0) return idle;
   const dx = target.x - tower.x - 1.5,
     dy = target.y - tower.y - 1.5;
-  return Math.hypot(dx, dy) <= ARCHER_TOWER.range ? towerArcherFacing(dx, dy) : idle;
+  const range = archerTowerWeapon(tower.level, usesGearedWeapon(tower)).range / 100;
+  return Math.hypot(dx, dy) <= range ? towerArcherFacing(dx, dy) : idle;
 }
 
 /** Sample the original release and follow-through from actual launch time.

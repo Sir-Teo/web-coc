@@ -468,6 +468,8 @@ describe('native defense combat', () => {
           for (const shot of m.battle!.projectiles ?? [])
             if (shot.sourceId === 10) shots.set(shot.launched, shot.damage);
         }
+        const releases = m.battle!.archerTowerReleases ?? [];
+        expect(releases.map(shot => shot.at)).toEqual([...shots.keys()].filter(t => [...shots.keys()].at(-1)! - t < 2));
         if (mode === 'fast' && distance === 9) expect(shots.size).toBe(0);
         else {
           const times = [...shots.keys()];

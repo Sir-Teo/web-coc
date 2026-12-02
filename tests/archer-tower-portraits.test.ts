@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import fast from '../reference/archer-tower/fast-portraits.json';
+import modes from '../reference/hud/archer-tower-modes.json';
 import portraits from '../reference/archer-tower/portraits.json';
 import definitions from '../reference/archer-tower/native.json';
 import { archerTowerPortrait } from '../src/ui/archer-tower-portrait';
@@ -18,12 +20,14 @@ it('binds every portrait to original source graphics and the live rooftop compos
   expect(portraits.portraits.map((p) => p.level)).toEqual(
     Array.from({ length: 21 }, (_, i) => i + 1),
   );
-  for (const portrait of portraits.portraits) {
+  expect(fast.portraits.map(p => p.level)).toEqual(Array.from({ length: 12 }, (_, i) => i + 10));
+  for (const portrait of [...portraits.portraits, ...fast.portraits]) {
+    const lowered = fast.portraits.includes(portrait);
     const row = definitions.levels[portrait.level - 1];
-    expect(portrait.bodyExport).toBe(row.ExportName);
+    expect(portrait.bodyExport).toBe(lowered ? row.AlternateExportName : row.ExportName);
     expect(portrait.baseExport).toBe(row.ExportNameBase);
-    expect(portrait.residentRoot).toEqual([1, 0, 0, 0, 1, 60 - Number(row.DefenderZ) * 0.5]);
-    const composition = archerTowerComposition(portrait.level, 'ready', 0);
+    expect(portrait.residentRoot).toEqual([1, 0, 0, 0, 1, 60 - Number(lowered ? row.AltDefenderZ : row.DefenderZ) * 0.5]);
+    const composition = archerTowerComposition(portrait.level, 'ready', 0, lowered);
     const pending = [...composition.body, ...composition.residents];
     const xs: number[] = [],
       ys: number[] = [];
@@ -53,9 +57,27 @@ it('binds every portrait to original source graphics and the live rooftop compos
     expect(portrait.width).toBe((portrait.bounds[2] - portrait.bounds[0]) * 2);
     expect(portrait.height).toBe((portrait.bounds[3] - portrait.bounds[1]) * 2);
     expect(createHash('sha256').update(data).digest('hex')).toBe(portrait.rgbaSha256);
-    expect(archerTowerPortrait(portrait.level)).toBe('/' + portrait.path);
+    expect(archerTowerPortrait(portrait.level, lowered)).toBe('/' + portrait.path);
   }
 });
 it('rejects missing tiers instead of substituting another tower portrait', () => {
   for (const level of [0, 22, 1.5, NaN]) expect(() => archerTowerPortrait(level)).toThrow();
+});
+
+it('uses the original English mode faces and source-length firing strips at every supported level', async () => {
+  for (const face of Object.values(modes.faces)) {
+    const data = readFileSync('public/' + face.path);
+    expect(createHash('sha256').update(data).digest('hex')).toBe(face.sha256);
+    const { width, height } = await sharp(data).metadata();
+    expect([width, height]).toEqual(face.size);
+  }
+  for (const row of definitions.levels) {
+    const level = Number(row.BuildingLevel);
+    for (const mode of level >= 10 ? ['long', 'fast'] : ['long']) {
+      const ms = Number(mode === 'fast' ? row.AltAttackSpeed : row.AttackSpeed);
+      const { width, height } = await sharp(`public/assets/archer-tower-native/demo/${level}-${mode}.webp`).metadata();
+      expect(height).toBe(220);
+      expect(width).toBe(220 * Math.round(24 * ms / 1000));
+    }
+  }
 });

@@ -21,6 +21,7 @@ import { HUD } from './ui/hud';
 import { developerToolsEnabled } from './dev/access';
 import { configureDisplay, displaySize } from './game/display';
 import { correctCappedClock } from './game/capped-clock';
+import { archerTowerInfoArt } from './ui/archer-tower-demonstration';
 import { recordBootResources, registerOfflineSupport } from './offline';
 import { decodeLoadedImages } from './game/image-decode';
 import { watchSystemMotion } from './ui/motion';
@@ -257,7 +258,7 @@ async function boot() {
       hud.showMapUpgrade();
       void saveGame(model.state);
       // After the boot preload, on idle: the worker install must not compete with it.
-      if (!import.meta.env.DEV) registerOfflineSupport();
+      if (!import.meta.env.DEV) registerOfflineSupport(() => archerTowerInfoArt(model.state.buildings));
     };
     // Structured browser QA surface; no renderer internals in saved data.
     const debug = { model, scene, game, hud, audio };
