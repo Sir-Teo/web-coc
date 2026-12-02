@@ -1,5 +1,6 @@
 import art from '../../reference/hud/deployment-target.json' with { type: 'json' };
-import type { Battle } from './model';
+import ring from '../../reference/hud/deployment-ring.json' with { type: 'json' };
+import type { Battle, Unit } from './model';
 
 export type DeploymentTarget = {
   kind: 'building' | 'defender' | 'ally';
@@ -7,19 +8,26 @@ export type DeploymentTarget = {
   at: number;
 };
 
-type Targets = { pending: Set<number>; visible: DeploymentTarget[] };
+type Drop = { id: number; x: number; y: number; at: number };
+type Targets = { pending: Set<number>; visible: DeploymentTarget[]; drops: Drop[] };
+const ringKinds = new Set(ring.kinds);
+const dropLifetime = Number(ring.emitter.MaxLife) / 1000;
+const noDrops: readonly Drop[] = [];
 const byBattle = new WeakMap<Battle, Targets>();
 const empty: readonly DeploymentTarget[] = [];
 const lifetime = art.frames / art.fps;
 
 /** Only accepted player drops enter this list. Pets, summoned units and spells spawn elsewhere. */
-export function noteDeployment(battle: Battle, unitId: number) {
+export function noteDeployment(battle: Battle, unitId: number, freshTroop?: Unit) {
   let state = byBattle.get(battle);
   if (!state) {
-    state = { pending: new Set(), visible: [] };
+    state = { pending: new Set(), visible: [], drops: [] };
     byBattle.set(battle, state);
   }
   state.pending.add(unitId);
+  if (!freshTroop || !ringKinds.has(freshTroop.kind)) return false;
+  state.drops.push({ id: unitId, x: freshTroop.x, y: freshTroop.y, at: battle.elapsed });
+  return true;
 }
 
 /** Observe combat's assigned target once, after the attackers have taken their turn. */
@@ -28,6 +36,13 @@ export function advanceDeploymentTargets(battle: Battle) {
   if (!state) return;
   for (let i = state.visible.length - 1; i >= 0; i--)
     if (battle.elapsed - state.visible[i].at >= lifetime) state.visible.splice(i, 1);
+  let expired = 0;
+  while (
+    expired < state.drops.length &&
+    battle.elapsed - state.drops[expired].at + 1e-9 >= dropLifetime
+  )
+    expired++;
+  if (expired) state.drops.splice(0, expired);
   if (state.pending.size) {
     const waiting = new Set<number>();
     for (const unit of battle.units) {
@@ -37,18 +52,27 @@ export function advanceDeploymentTargets(battle: Battle) {
         if (unit.hp > 0 && !unit.native?.recalled) waiting.add(unit.id);
         continue;
       }
-      const kind = unit.defenderTarget !== undefined ? 'defender' : unit.healTarget !== undefined ? 'ally' : 'building';
-      const current = state.visible.find(target => target.kind === kind && target.id === id);
+      const kind =
+        unit.defenderTarget !== undefined
+          ? 'defender'
+          : unit.healTarget !== undefined
+            ? 'ally'
+            : 'building';
+      const current = state.visible.find((target) => target.kind === kind && target.id === id);
       if (current) current.at = battle.elapsed;
       else state.visible.push({ kind, id, at: battle.elapsed });
     }
     state.pending = waiting;
   }
-  if (!state.visible.length && !state.pending.size) byBattle.delete(battle);
+  if (!state.visible.length && !state.pending.size && !state.drops.length) byBattle.delete(battle);
+}
+
+export function deploymentDrops(battle: Battle | null): readonly Drop[] {
+  return battle && !battle.finished ? (byBattle.get(battle)?.drops ?? noDrops) : noDrops;
 }
 
 export function deploymentTargets(battle: Battle | null): readonly DeploymentTarget[] {
-  return battle && !battle.finished ? byBattle.get(battle)?.visible ?? empty : empty;
+  return battle && !battle.finished ? (byBattle.get(battle)?.visible ?? empty) : empty;
 }
 
 /** Keyframes restore the short visual history without adding presentation fields to saved battles. */

@@ -26,7 +26,7 @@ beforeAll(async () => {
     'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'archer-tower-mode-long', 'archer-tower-mode-fast', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
   await fs.mkdir(path.join(hud, 'magic-inventory'));
   for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed', 'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward', 'raid-end',
-    'raid-hero', 'raid-pet-frame', 'hero-level', 'army-hero-level-boost', 'raid-hero-level-boost', 'magic-inventory/use-review',
+    'deployment-ring', 'raid-hero', 'raid-pet-frame', 'hero-level', 'army-hero-level-boost', 'raid-hero-level-boost', 'magic-inventory/use-review',
     'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
     'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset'])
     await fs.writeFile(path.join(hud, face + '.webp'), face);

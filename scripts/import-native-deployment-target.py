@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the original texture regions and registered frames of the original first-target crosshair."""
+"""Export the texture regions and registered frames of the original first-target crosshair."""
 import argparse
 from io import BytesIO
 import json
