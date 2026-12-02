@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { emptyArmy } from '../../src/game/army';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 import { waitForDeploymentPaint } from './deployment-crosshair-pixels';
@@ -17,15 +18,10 @@ test('the Balloon plays its deploy sample and marks the defense without ground p
   );
   await page.goto('/?lazyart');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
-  await page.evaluate(() => window.__game.model.startBattle(0, true));
+  await openHomeArmyEditor(page, 'tap');
+  await page.locator('[data-action="practice"]').last().tap();
   const card = page.locator('[data-action="troop:balloon"]');
   await card.tap();
-  await page.evaluate(async () => {
-    const { audio } = window.__game;
-    audio.enabled = true;
-    audio.unlock();
-    await audio.context.resume();
-  });
   await page.waitForFunction(() => {
     const { audio, scene, model } = window.__game;
     return (

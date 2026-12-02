@@ -175,5 +175,54 @@
       "outerSpanPixels": 94,
       "method": "On the center row, identify the contiguous gold fill of each horizontal blade with R > 160, G > 88, G − B > 55 and R − G > 30. Measure between the two outermost inclusive edges. The published image and frozen web frame have different compression, shading and unknown phase alignment."
     }
+  },
+  "balloonComparison": {
+    "priorWebCommit": "852ec1d213e42962d2e97cb2cb11839337ce7f1b",
+    "viewport": [
+      1126,
+      520
+    ],
+    "scenario": "A level-one Balloon in a Town Hall 8 practice village targets a level-two Wizard Tower. Compare the same normal-speed game at approximately 0.20 battle seconds after a touch at tile (24, 19.5).",
+    "sourceEffect": "Balloon Goblin Deploy",
+    "sample": "sfx/balloon_deploy_02.ogg",
+    "volume": 80,
+    "trainedOrCarriedKindsWithSoundOnlyEffect": [
+      "babydragon",
+      "balloon",
+      "battleblimp",
+      "druid",
+      "healer",
+      "infernodragon",
+      "minion",
+      "rocketballoon",
+      "ruinwitch",
+      "stoneslammer",
+      "superminion"
+    ],
+    "before": {
+      "spawnSparks": 5,
+      "spawnEllipses": 1,
+      "playedDeploySample": 1
+    },
+    "after": {
+      "spawnSparks": 0,
+      "spawnEllipses": 0,
+      "touchRipples": 0,
+      "nativeGroundRings": 0,
+      "playedDeploySample": 1,
+      "remainingBalloons": 1,
+      "firstTarget": "Wizard Tower"
+    },
+    "remaining": "Match flying height, shadow placement, release latency and impact against footage from 18.400.21.",
+    "historicalReference": {
+      "article": "https://clashofclans.gamea.co/c/p9ukoguo",
+      "image": "https://clashofclans.gamea.co/file/content/gm05ki5v/p9ukoguo/22806/4303a9bd99f18ab023edb0226f617a86b0d7592b_500.jpg",
+      "sha256": "75dba0a9a1df52142f4faf25e4df942773cece5476e90614745c6b9f4c251711",
+      "imageSize": [
+        500,
+        401
+      ],
+      "description": "The published level-six Balloon crosses a wall in Brute Force. A single dark spot is visible on grass below its basket, and an orange crosshair marks the Mortar. Level, zoom, ground and opponent differ from the practice test."
+    }
   }
 }
