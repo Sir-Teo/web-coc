@@ -91,7 +91,7 @@ test('the regular battle cards line up with the published panel and show earned 
   await page.locator('[data-action="skip-tutorial"]').tap();
   await page.evaluate(() => {
     const m = window.__game.model;
-    m.townhall!.level = 10;
+    m.townhall!.level = 16;
     m.state.starBonus = {stars:2, readyAt:0};
     m.changed();
   });
@@ -102,13 +102,14 @@ test('the regular battle cards line up with the published panel and show earned 
   // scales the entire pane, and the raster reference measures the settled crop.
   const regions = await pane.evaluate(el => {
     const pane = el.getBoundingClientRect();
-    return ['.mm-card:first-child','.mm-card:last-child','.mm-find','.mm-bonus'].map(selector => {
+    return ['.mm-card:first-child','.mm-card:last-child','.mm-find','.mm-bonus','.mm-bonus span'].map(selector => {
       const r = el.querySelector(selector)!.getBoundingClientRect();
-      return [(r.x-pane.x)*466/pane.width, (r.y-pane.y)*465/pane.height, r.width*466/pane.width, r.height*465/pane.height];
+      return [(r.x-pane.x)*466/pane.width, (r.y-pane.y)*498/pane.height, r.width*466/pane.width, r.height*498/pane.height];
     });
   });
-  // The published account is enrolled. The right card's bounds are comparable.
-  const reference = [[18,80,200,312], [245,80,200,312], [31,305,172,57], [21,414,422,33]];
+  await expect(pane.getByRole('button',{name:'Find a Match for 1500 gold'})).toBeVisible();
+  // Supercell's 998 × 1067 in-game support screenshot at 466 × 498. The original account is enrolled. The right card's bounds are comparable.
+  const reference = [[29,101,200,310], [243,101,199,310], [43,324,171,56], [29,455,414,33], [180,462,106,22]];
   regions.forEach((rect,region) => rect.forEach((n,axis) => {
     expect(Math.abs(n-reference[region][axis]), `region ${region}, axis ${axis}`).toBeLessThan(4);
   }));
