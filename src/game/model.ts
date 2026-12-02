@@ -5824,12 +5824,21 @@ export class GameModel {
     this.changed();
     return true;
   }
-  /** Builder, Research, Pet and Resource Potions; another of a running kind extends it. */
+  get canBoostScoutingHeroes(): boolean {
+    const b = this.battle;
+    return !!b?.regularMatch && !this.replay && !b.started && !b.finished &&
+      !!this.magicItemCount('hero-potion') && !this.boostLeft('heroes') &&
+      !!b.nativeHeroes?.some(h => h.level < this.townHallHeroLevel(h.kind) ||
+        (h.pet && h.pet.level < this.townHallPetLevel(h.pet.kind)));
+  }
+  /** Use an inventory potion at Home, or a Hero Potion during regular raid preparation. */
   usePotion(kind: MagicItemKind) {
     const effect = MAGIC_ITEMS[kind]?.effect;
-    if (this.battle || !effect || !('boost' in effect) || !this.magicItemCount(kind)) return false;
+    const scouting = this.battle;
+    if (scouting && (kind !== 'hero-potion' || !this.canBoostScoutingHeroes)) return false;
+    if (!effect || !('boost' in effect) || !this.magicItemCount(kind)) return false;
     if (
-      (effect.boost === 'army' || effect.boost === 'heroes') &&
+      !scouting && (effect.boost === 'army' || effect.boost === 'heroes') &&
       !this.potionRaises(effect.boost)
     ) {
       this.notify(
@@ -5851,6 +5860,16 @@ export class GameModel {
         applied: this.clock,
       };
     this.spendItem(kind);
+    if (scouting) {
+      // The replay starts with the same army that will enter combat. Scouting
+      // has no deployed units and spending an inventory item is a Home event.
+      for (const roster of [scouting.nativeHeroes, this.recording?.initial.heroes]) {
+        for (const h of roster ?? []) {
+          h.level = Math.max(h.level, this.townHallHeroLevel(h.kind));
+          if (h.pet) h.pet.level = Math.max(h.pet.level, this.townHallPetLevel(h.pet.kind));
+        }
+      }
+    }
     this.notify(`${MAGIC_ITEMS[kind].name} active.`);
     this.changed();
     return true;
