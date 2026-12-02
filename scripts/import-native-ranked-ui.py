@@ -169,7 +169,7 @@ def main():
     asset('card', art.frame(12189, (268, 464), (0, 0),
                             omit={12171, 12175, 5019}))
     for name, node in [('line', 12159), ('gold-elixir', 12175), ('dark', 5019),
-                       ('modifier-info', 11699), ('shiny', 11116), ('glowy', 11112), ('starry', 10561)]:
+                       ('modifier-info', 11699), ('ranking-guide', 11742), ('shiny', 11116), ('glowy', 11112), ('starry', 10561)]:
         asset(name, art.art.sprite(scene.draw_list(node, 0)))
 
     labels = {key: text['TID_'+tid] for key, tid in {

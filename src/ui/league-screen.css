@@ -93,6 +93,7 @@
   min-height: calc(120 * var(--u));
   background: #d2c9bd url('/assets/leagues/ranking-info.webp') center / 100% 100% no-repeat;
 }
+.league-guide { display: none; }
 .league-intro h2, .league-intro p, .league-th, .league-card h3, .league-card h4, .league-card p { margin: 0; }
 .league-intro h2 {
   padding: calc(7 * var(--u)) 12% 0 calc(56 * var(--u));
@@ -196,9 +197,18 @@
   .league-backdrop { --u: clamp(.65px, .14dvh, 1px); }
   .league-page { max-height: 76dvh; }
   .league-head [role='tab'] { min-width: 0; }
-  .league-intro { background-position: right center; background-size: auto 100%; padding-bottom: 5px; }
-  .league-intro h2 { padding-left: 10px; padding-right: 20%; }
-  .league-intro p { margin: 12px min(25%, 85px) 4px 10px; }
+  .league-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(54px, 19vw, 90px);
+    align-content: center;
+    gap: 7px;
+    padding: 10px 8px;
+    background: #d2c9bd;
+  }
+  .league-intro h2 { grid-column: 1; padding: 0; font-size: clamp(12px, 3.8vw, 16px); }
+  .league-intro p { grid-column: 1; margin: 0; font-size: clamp(12px, 3.8vw, 16px); }
+  .league-guide { display: block; grid-area: 1 / 2 / 3 / 3; align-self: end; width: 100%; }
+  .league-progression, .league-page.overview { background-size: auto 100%; }
   .league-status { position: static; padding: 8px 4px 0; background: #572437; }
 }
 

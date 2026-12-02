@@ -19,7 +19,7 @@ function ranking(level: number) {
   const message = locked ? labels.locked.replace('<level>', String(minimumTH)) : labels.signup;
   const emblems = catalog.families.map(family =>
     `<li>${picture(family.badge)}<strong>${family.name}</strong></li>`).join('');
-  return `<header class="league-intro"><h2>${labels.intro}</h2><p>${message}</p></header>
+  return `<header class="league-intro"><h2>${labels.intro}</h2><p>${message}</p><img class="league-guide" src="/assets/leagues/ranking-guide.webp" alt="" draggable="false"></header>
     <h3 class="league-status">${locked ? unlockTitle : labels.unranked}</h3>
     <div class="league-scroll league-progression" role="region" aria-label="League progression" tabindex="0">
       <ol>${emblems}</ol></div>`;

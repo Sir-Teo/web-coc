@@ -35,6 +35,11 @@ for (const [width, height, level] of [[956, 440, 6], [844, 390, 7], [390, 844, 8
     await expect(dialog.getByRole('heading', { name: level < 7 ? 'Leagues unlock at Town Hall 7' : 'Unranked' })).toBeVisible();
     await expect(dialog.locator('.league-intro p')).toContainText(level < 7 ? 'Reach Town Hall 7' : 'Sign up for Ranked Battles');
     await expect(dialog.locator('.league-progression li')).toHaveCount(12);
+    if (height > width) {
+      const guide = (await dialog.locator('.league-guide').boundingBox())!;
+      const caption = (await dialog.locator('.league-intro p').boundingBox())!;
+      expect(caption.x + caption.width).toBeLessThan(guide.x);
+    }
     const progression = dialog.locator('.league-progression');
     if (browserName === 'chromium') {
       const session = await page.context().newCDPSession(page);
