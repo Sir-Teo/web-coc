@@ -121,7 +121,7 @@ try {
           claimed: model.state.starter?.claimed ?? [],
         };
       });
-    const awards = () => page.locator('.left-tools [data-action="achievements"]').tap();
+    const awards = () => page.locator('.level-shield[data-action="achievements"]').tap();
     const panel = page.locator('.starter-body');
     const challenge = (id) => panel.locator(`[data-challenge="${id}"]`);
     const tier = panel.locator('[data-tier="0"]');

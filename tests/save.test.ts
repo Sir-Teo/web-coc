@@ -360,10 +360,10 @@ it('opens an existing progress-only undo backup', async () => {
   expect(replacedVillage()).toMatchObject({ at: 123, state: { gold: 314 } });
 });
 
-it('accepts optional Home camera buttons only as a boolean in a village backup', () => {
+it.each(['cameraButtons', 'villageShortcuts'])('accepts optional %s only as a boolean in a village backup', setting => {
   const save = initialSave();
   expect(validateSave(save)).toBe(true);
   for (const value of [true, false, 'yes', null, 1])
-    expect(validateSave({ ...save, settings: { ...save.settings, cameraButtons: value } }))
+    expect(validateSave({ ...save, settings: { ...save.settings, [setting]: value } }))
       .toBe(typeof value === 'boolean');
 });

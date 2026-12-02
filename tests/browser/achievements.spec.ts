@@ -10,6 +10,9 @@ for (const viewport of [
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
     await page.locator('#loading').waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('switch', { name: 'Village shortcuts' }).click();
+    await page.keyboard.press('Escape');
     const awards = page.locator('.left-tools [data-action="achievements"]');
     const ready = await page.evaluate(() => window.__game.model.achievementsReady);
     expect(ready).toBeGreaterThan(0);

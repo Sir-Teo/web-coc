@@ -90,7 +90,7 @@ try {
         };
       });
     const openPass = async () => {
-      await page.locator('.left-tools [data-action="achievements"]').tap();
+      await page.locator('.level-shield[data-action="achievements"]').tap();
       await tap('starter');
     };
     const grabber = page.locator('[data-challenge="TH2_Battle_LootGold"]');

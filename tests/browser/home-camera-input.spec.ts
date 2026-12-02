@@ -93,3 +93,47 @@ test('the Classic landscape wall spacing is reachable from Home by touch', async
   await page.touchscreen.tap(hall.x, hall.y - 3);
   await expect(page.locator('.building-context h2')).toHaveText('Town Hall');
 });
+
+test('the Classic field beside Battle Log stays playable and village shortcuts survive a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 956, height: 440 });
+  const save = initialSave();
+  save.tutorial = true;
+  await page.addInitScript(state => {
+    if (!localStorage.getItem('crown-clan-save-v1')) localStorage.setItem('crown-clan-save-v1', JSON.stringify(state));
+  }, save);
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+  const activities = page.getByRole('navigation', { name: 'Village activities' });
+  const settings = page.getByRole('button', { name: 'Settings', exact: true });
+  const shortcuts = page.getByRole('switch', { name: 'Village shortcuts' });
+  const controls = activities.getByRole('button');
+  await expect(controls).toHaveCount(1);
+  for (const x of [137, 193])
+    expect(await page.evaluate(x => document.elementFromPoint(x, 102)?.tagName, x)).toBe('CANVAS');
+  await page.locator('.attack-btn').tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.goblin-map-pin').first()).toBeAttached();
+  await page.keyboard.press('Escape');
+  await page.locator('.level-shield').tap();
+  await expect(page.locator('.starter-card')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await settings.tap();
+  await shortcuts.tap();
+  await page.keyboard.press('Escape');
+  await expect(controls).toHaveCount(3);
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
+  await expect(controls).toHaveCount(3);
+  await activities.getByRole('button', { name: 'Campaign map' }).tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const awards = activities.getByRole('button', { name: /Achievements/ });
+  await awards.tap();
+  await expect(page.locator('.starter-card')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(awards).toBeFocused();
+  await settings.tap();
+  await shortcuts.tap();
+  await page.keyboard.press('Escape');
+  await expect(controls).toHaveCount(1);
+});

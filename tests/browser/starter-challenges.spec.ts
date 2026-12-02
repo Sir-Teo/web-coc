@@ -4,7 +4,7 @@ for (const [width, height] of [
   [390, 844],
   [1440, 960],
 ])
-  test(`the Starter Pass opens from Awards and claims a tier at ${width}px`, async ({
+  test(`the Starter Pass opens from the chief profile and claims a tier at ${width}px`, async ({
     page,
     browserName,
   }) => {
@@ -21,9 +21,9 @@ for (const [width, height] of [
       m.state.elixir = 0;
       m.changed();
     });
-    // The Awards badge counts the claimable tier with any ready achievements.
-    const awards = page.locator('.left-tools [data-action="achievements"]');
-    await expect(awards.locator('.notification')).toBeVisible();
+    // The profile announces the claimable tier together with ready achievements.
+    const awards = page.locator('.level-shield');
+    await expect(awards).toHaveAccessibleDescription(/\d+ ready to claim/);
     await awards.click();
     const card = page.locator('.starter-card');
     await expect(card).toContainText('Starter Pass');

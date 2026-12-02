@@ -785,6 +785,8 @@ export interface Save {
     batterySaver?: boolean;
     /** Show explicit camera controls on Home in addition to pan and pinch. */
     cameraButtons?: boolean;
+    /** Duplicate Map and Awards entry points beside Battle Log on Home. */
+    villageShortcuts?: boolean;
     /** Vibration on phones that support it; absent means on. */
     haptics?: boolean;
   };

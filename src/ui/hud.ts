@@ -3478,10 +3478,13 @@ export class HUD {
         applyMotionPreference(m);
         break;
       case 'camera-buttons':
-        if (m.state.settings.cameraButtons) delete m.state.settings.cameraButtons;
-        else m.state.settings.cameraButtons = true;
+      case 'village-shortcuts': {
+        const setting = verb === 'camera-buttons' ? 'cameraButtons' : 'villageShortcuts';
+        if (m.state.settings[setting]) delete m.state.settings[setting];
+        else m.state.settings[setting] = true;
         m.changed();
         break;
+      }
       case 'battery':
         m.toggleBatterySaver();
         break;
@@ -4334,11 +4337,17 @@ export class HUD {
   private levelShield() {
     const { level, into, needed } = this.model.chiefProgress;
     const xp = needed ? `${n(into)} of ${n(needed)} XP to level ${level + 1}` : 'Maximum level';
-    return `<button class="level-shield clash-xp-shield" data-action="achievements" aria-label="Chief level ${level}, ${xp}" title="${xp}" style="--xp:${needed ? ((into / needed) * 100).toFixed(1) : 100}%">${xpStarSvg(50)}<span class="xp-level-num">${level}</span></button>`;
+    const ready = this.awardsReady;
+    return `<button class="level-shield clash-xp-shield" data-action="achievements" aria-label="Chief level ${level}, ${xp}" aria-description="Achievements${ready ? `, ${ready} ready to claim` : ''}" title="${xp}" style="--xp:${needed ? ((into / needed) * 100).toFixed(1) : 100}%">${xpStarSvg(50)}<span class="xp-level-num">${level}</span></button>`;
   }
   private chiefXpLine() {
     const { level, into, needed } = this.model.chiefProgress;
     return `<div class="chief-xp"><div class="journey-bar"><i style="transform:${fillScale(needed ? (into / needed) * 100 : 100)}"></i></div><small>${needed ? `${n(into)} / ${n(needed)} XP to level ${level + 1}` : 'Maximum chief level'}</small></div>`;
+  }
+  private villageShortcuts() {
+    const s = this.model.state;
+    if (!s.settings.villageShortcuts) return '';
+    return `<button class="square-btn" data-action="campaign" aria-label="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button>`;
   }
   private cameraButtons() {
     return `<div class="camera-tools" role="group" aria-label="Village camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div>`;
@@ -4371,7 +4380,7 @@ export class HUD {
        : `<button class="resource-plus" data-action="resource-shop:${k}" aria-label="Open Treasure for ${GEM_TEXTS[k]}" title="${GEM_TEXTS[k]} · ${label}">+</button>`}</div>`;
    })
    .join('')}</div>
- <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button><button class="square-btn" data-action="campaign" aria-label="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button></nav>
+ <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button>${this.villageShortcuts()}</nav>
  <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button>${s.settings.cameraButtons ? this.cameraButtons() : ''}</div>
  <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="Attack! SINGLE PLAYER"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
  <div class="bottom-center home-army ${this.rosterExpanded ? 'expanded' : 'folded'}">${
@@ -7964,6 +7973,7 @@ export class HUD {
           'Draws 30 frames a second at no more than 2× sharpness, so phones run cooler and last longer.',
           !!s.batterySaver,
         ],
+        ['village-shortcuts', 'Village shortcuts', 'Show Map and Awards beside Battle Log on Home.', !!s.villageShortcuts],
         ['camera-buttons', 'Village camera buttons', 'Show zoom and center buttons on Home.', !!s.cameraButtons],
         [
           'hero-ability-auto',

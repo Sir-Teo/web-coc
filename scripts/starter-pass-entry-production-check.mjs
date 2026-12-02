@@ -92,7 +92,7 @@ try {
     const ready = () => expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     await ready();
     await page.waitForFunction(() => window.qa?.scene.ready);
-    const awards = page.locator('.left-tools [data-action="achievements"]');
+    const awards = page.locator('.level-shield[data-action="achievements"]');
     const awardsBody = page.locator('.modal-body').filter({ has: page.locator('.starter-card') });
     const starter = page.locator('.starter-card [data-action="starter"]');
     const panel = page.locator('.starter-body');
