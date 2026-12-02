@@ -1,0 +1,100 @@
+/* Generated from the guardians_info timeline in sc/ui.sc. */
+.gd-help .gd-help-heading { left: 4.3878%; top: 2.6562%; width: 90.6122%; height: 13.9062%; animation: gd-help-in-heading 0.116667s linear 0.000000s backwards; }
+@keyframes gd-help-in-heading {
+  0.000% { opacity: 0.0000; transform: translateY(calc(78.350 * var(--hu))) scale(1.0000, 1.0000); }
+  14.286% { opacity: 0.1412; transform: translateY(calc(63.300 * var(--hu))) scale(1.0000, 1.0000); }
+  28.571% { opacity: 0.2824; transform: translateY(calc(52.300 * var(--hu))) scale(1.0000, 1.0000); }
+  42.857% { opacity: 0.4235; transform: translateY(calc(44.450 * var(--hu))) scale(1.0000, 1.0000); }
+  57.143% { opacity: 0.5725; transform: translateY(calc(36.500 * var(--hu))) scale(1.0000, 1.0000); }
+  71.429% { opacity: 0.7137; transform: translateY(calc(26.150 * var(--hu))) scale(1.0000, 1.0000); }
+  85.714% { opacity: 0.8549; transform: translateY(calc(14.000 * var(--hu))) scale(1.0000, 1.0000); }
+  100.000% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help.closing .gd-help-heading { animation: gd-help-out-heading 0.083333s linear forwards; }
+@keyframes gd-help-out-heading {
+  0% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  25% { opacity: 0.7529; transform: translateY(calc(7.600 * var(--hu))) scale(1.0000, 1.0000); }
+  50% { opacity: 0.4902; transform: translateY(calc(15.250 * var(--hu))) scale(1.0000, 1.0000); }
+  75% { opacity: 0.2392; transform: translateY(calc(22.800 * var(--hu))) scale(1.0000, 1.0000); }
+  100% { opacity: 0.0000; transform: translateY(calc(30.400 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help .gd-help-1 { left: 1.6327%; top: 23.2812%; width: 31.0204%; height: 56.5625%; animation: gd-help-in-1 0.150000s linear 0.216667s backwards; }
+@keyframes gd-help-in-1 {
+  0.000% { opacity: 0.0000; transform: translateY(calc(10.500 * var(--hu))) scale(1.0000, 1.0000); }
+  11.111% { opacity: 0.1098; transform: translateY(calc(9.350 * var(--hu))) scale(1.0000, 1.0000); }
+  22.222% { opacity: 0.2196; transform: translateY(calc(8.200 * var(--hu))) scale(1.0000, 1.0000); }
+  33.333% { opacity: 0.3294; transform: translateY(calc(7.000 * var(--hu))) scale(1.0000, 1.0000); }
+  44.444% { opacity: 0.4431; transform: translateY(calc(5.850 * var(--hu))) scale(1.0000, 1.0000); }
+  55.556% { opacity: 0.5529; transform: translateY(calc(4.700 * var(--hu))) scale(1.0000, 1.0000); }
+  66.667% { opacity: 0.6627; transform: translateY(calc(3.500 * var(--hu))) scale(1.0000, 1.0000); }
+  77.778% { opacity: 0.7725; transform: translateY(calc(2.350 * var(--hu))) scale(1.0000, 1.0000); }
+  88.889% { opacity: 0.8824; transform: translateY(calc(1.200 * var(--hu))) scale(1.0000, 1.0000); }
+  100.000% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help.closing .gd-help-1 { animation: gd-help-out-1 0.083333s linear forwards; }
+@keyframes gd-help-out-1 {
+  0% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  25% { opacity: 0.7529; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  50% { opacity: 0.4902; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  75% { opacity: 0.2392; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  100% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help .gd-help-2 { left: 32.9592%; top: 24.6875%; width: 32.6531%; height: 55.6250%; animation: gd-help-in-2 0.150000s linear 0.383333s backwards; }
+@keyframes gd-help-in-2 {
+  0.000% { opacity: 0.0000; transform: translateY(calc(7.050 * var(--hu))) scale(1.0000, 1.0000); }
+  11.111% { opacity: 0.1098; transform: translateY(calc(6.300 * var(--hu))) scale(1.0000, 1.0000); }
+  22.222% { opacity: 0.2196; transform: translateY(calc(5.500 * var(--hu))) scale(1.0000, 1.0000); }
+  33.333% { opacity: 0.3294; transform: translateY(calc(4.700 * var(--hu))) scale(1.0000, 1.0000); }
+  44.444% { opacity: 0.4431; transform: translateY(calc(3.950 * var(--hu))) scale(1.0000, 1.0000); }
+  55.556% { opacity: 0.5529; transform: translateY(calc(3.150 * var(--hu))) scale(1.0000, 1.0000); }
+  66.667% { opacity: 0.6627; transform: translateY(calc(2.350 * var(--hu))) scale(1.0000, 1.0000); }
+  77.778% { opacity: 0.7725; transform: translateY(calc(1.600 * var(--hu))) scale(1.0000, 1.0000); }
+  88.889% { opacity: 0.8824; transform: translateY(calc(0.800 * var(--hu))) scale(1.0000, 1.0000); }
+  100.000% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help.closing .gd-help-2 { animation: gd-help-out-2 0.083333s linear forwards; }
+@keyframes gd-help-out-2 {
+  0% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  25% { opacity: 0.7529; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  50% { opacity: 0.4902; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  75% { opacity: 0.2392; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  100% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help .gd-help-3 { left: 67.1429%; top: 24.8438%; width: 30.7143%; height: 55.3125%; animation: gd-help-in-3 0.133333s linear 0.550000s backwards; }
+@keyframes gd-help-in-3 {
+  0.000% { opacity: 0.0000; transform: translateY(calc(6.900 * var(--hu))) scale(1.0000, 1.0000); }
+  12.500% { opacity: 0.1216; transform: translateY(calc(6.050 * var(--hu))) scale(1.0000, 1.0000); }
+  25.000% { opacity: 0.2510; transform: translateY(calc(5.200 * var(--hu))) scale(1.0000, 1.0000); }
+  37.500% { opacity: 0.3725; transform: translateY(calc(4.350 * var(--hu))) scale(1.0000, 1.0000); }
+  50.000% { opacity: 0.5020; transform: translateY(calc(3.450 * var(--hu))) scale(1.0000, 1.0000); }
+  62.500% { opacity: 0.6235; transform: translateY(calc(2.600 * var(--hu))) scale(1.0000, 1.0000); }
+  75.000% { opacity: 0.7529; transform: translateY(calc(1.750 * var(--hu))) scale(1.0000, 1.0000); }
+  87.500% { opacity: 0.8745; transform: translateY(calc(0.900 * var(--hu))) scale(1.0000, 1.0000); }
+  100.000% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help.closing .gd-help-3 { animation: gd-help-out-3 0.083333s linear forwards; }
+@keyframes gd-help-out-3 {
+  0% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  25% { opacity: 0.7529; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  50% { opacity: 0.5020; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  75% { opacity: 0.2510; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  100% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help .gd-help-continue { left: 39.8980%; top: 85.4688%; width: 20.3061%; height: 13.1250%; animation: gd-help-in-continue 0.100000s linear 0.866667s backwards; }
+@keyframes gd-help-in-continue {
+  0.000% { opacity: 0.0000; transform: translateY(calc(0.150 * var(--hu))) scale(0.8271, 0.8271); }
+  16.667% { opacity: 0.2510; transform: translateY(calc(0.100 * var(--hu))) scale(0.8887, 0.8887); }
+  33.333% { opacity: 0.5020; transform: translateY(calc(0.050 * var(--hu))) scale(0.9502, 0.9502); }
+  50.000% { opacity: 0.7529; transform: translateY(calc(0.000 * var(--hu))) scale(1.0107, 1.0107); }
+  66.667% { opacity: 1.0000; transform: translateY(calc(-0.050 * var(--hu))) scale(1.0723, 1.0723); }
+  83.333% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0361, 1.0361); }
+  100.000% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}
+.gd-help.closing .gd-help-continue { animation: gd-help-out-continue 0.083333s linear forwards; }
+@keyframes gd-help-out-continue {
+  0% { opacity: 1.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  25% { opacity: 0.4902; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  50% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  75% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+  100% { opacity: 0.0000; transform: translateY(calc(0.000 * var(--hu))) scale(1.0000, 1.0000); }
+}

@@ -380,7 +380,7 @@ test('Guardian selector supports a narrow phone, individual Info, help and maxim
   for (const k of ['longshot','smasher','logger']) await expect(menu.locator(`[data-guardian="${k}"]`)).toBeInViewport({ratio:.95});
   await menu.getByRole('button', {name:'About Guardians'}).click();
   await expect(page.getByRole('dialog', {name:'About Guardians'})).toContainText('switch between them anytime');
-  await page.getByRole('button', {name:'Okay',exact:true}).click();
+  await page.getByRole('button', {name:'Continue',exact:true}).click();
   await expect(menu.getByRole('button', {name:'About Guardians'})).toBeFocused();
   await page.evaluate(() => { const m=window.__game.model; m.state.guardians={logger:{level:5}}; m.townhall!.guardianLevel=5; m.changed(); });
   await expect(logger).toContainText('Max Level');

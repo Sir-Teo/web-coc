@@ -4,6 +4,7 @@ import { shieldTime } from '../game/magic-shield';
 import { MAGIC_ITEMS } from '../game/magic-items';
 import type { GameModel } from '../game/model';
 import { html } from './html';
+import './guardian-help-entry.css';
 import './guardian-menu.css';
 
 const words = source.text;
@@ -39,9 +40,10 @@ function card(m: GameModel, kind: GuardianKind, selected: GuardianKind) {
 function overlay(m: GameModel, review: GuardianReview) {
   if (review.view === 'help') {
     const tips = words.help.map(t => html(t).replace(/&lt;cffcc33&gt;(.*?)&lt;\/c&gt;/g, '<strong>$1</strong>'));
-    return `<section class="gd-help" role="dialog" aria-modal="true" aria-label="About Guardians"><h2>${words.title}</h2>
-      <div>${[0,1,2].map(i => `<article><img src="${art}help-${i+1}.webp" alt=""><p>${tips[i]}</p></article>`).join('')}</div>
-      <p>${tips[3]}</p><button data-action="close" class="game-btn green">Okay</button></section>`;
+    return `<section class="gd-help" role="dialog" aria-modal="true" aria-label="About Guardians" data-still="${m.reducedMotion}">
+      <h2 class="gd-help-heading">${words.helpTitle}</h2>
+      ${tips.slice(0, 3).map((tip, i) => `<article class="gd-help-${i+1}"><img src="${art}help-${i+1}.webp" alt=""><p>${tip}</p></article>`).join('')}
+      <button class="gd-help-continue" data-action="close">${words.continue}</button></section>`;
   }
   const kind = review.kind, unit = source.guardians[kind], g = m.guardianProgress(kind);
   if (review.view === 'info' || review.view === 'upgrade') {

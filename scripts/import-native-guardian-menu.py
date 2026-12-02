@@ -65,9 +65,52 @@ def build():
     info = hud.scene.exports['guardians_info']
     clip = hud.scene.clip(info)
     children_by_name = dict(zip(clip['names'], clip['children']))
-    for i in range(1, 4):
-        tile = hud.frame(children_by_name[f'info_item{i}'], (760, 720), (-380, -360))
-        write(f'help-{i}', tile.crop(tile.getbbox()))
+    # Match the resting canvas of the three-panel tutorial and replay its authored 60 Hz entrance.
+    stop = clip['labels'].index('anim_stop')
+    css = ['/* Generated from the guardians_info timeline in sc/ui.sc. */']
+    layers = [('title', 'heading'), ('info_item1', '1'), ('info_item2', '2'),
+              ('info_item3', '3'), ('button_continue', 'continue')]
+    for layer, name in layers:
+        child = children_by_name[layer]
+        face = hud.frame(info, (980, 640), (-490, -290), frame=stop,
+                         omit=set(clip['children']) - {child})
+        x, y, right, bottom = face.getbbox()
+        write('help-' + name, face.crop((x, y, right, bottom)))
+        poses = []
+        for index, frame in enumerate(clip['frames'][:stop+1]):
+            for i, transform, tint in frame:
+                if clip['children'][i] == child:
+                    matrix = hud.scene.matrix(clip['bank'], transform)
+                    poses.append((index, matrix[1, 2], hud.scene.color(clip['bank'], tint)[0][3],
+                                  matrix[0, 0], matrix[1, 1]))
+        rest = poses[-1][1]
+        while len(poses) > 1 and poses[-1][1:] == poses[-2][1:]:
+            poses.pop()
+        start, end = poses[0][0], poses[-1][0]
+        fps = clip['fps']
+        css.append(f'.gd-help .gd-help-{name} {{ left: {x/980:.4%}; top: {y/640:.4%}; '
+                   f'width: {(right-x)/980:.4%}; height: {(bottom-y)/640:.4%}; '
+                   f'animation: gd-help-in-{name} {(end-start)/fps:.6f}s linear {start/fps:.6f}s backwards; }}')
+        css.append(f'@keyframes gd-help-in-{name} {{')
+        for index, pos, alpha, sx, sy in poses:
+            css.append(f'  {100*(index-start)/(end-start):.3f}% {{ opacity: {alpha:.4f}; '
+                       f'transform: translateY(calc({pos-rest:.3f} * var(--hu))) scale({sx:.4f}, {sy:.4f}); }}')
+        css.append('}')
+        closing = clip['frames'][clip['labels'].index('anim_close'):]
+        css.append(f'.gd-help.closing .gd-help-{name} {{ animation: gd-help-out-{name} {len(closing)/fps:.6f}s linear forwards; }}')
+        css.append(f'@keyframes gd-help-out-{name} {{')
+        for index, frame in enumerate(closing):
+            part = next((part for part in frame if clip['children'][part[0]] == child), None)
+            if part is None:
+                css.append(f'  {100*index/(len(closing)-1):.0f}% {{ opacity: 0; }}')
+                continue
+            _, tr, tint = part
+            m = hud.scene.matrix(clip['bank'], tr)
+            alpha = hud.scene.color(clip['bank'], tint)[0][3]
+            css.append(f'  {100*index/(len(closing)-1):.0f}% {{ opacity: {alpha:.4f}; '
+                       f'transform: translateY(calc({m[1,2]-rest:.3f} * var(--hu))) scale({m[0,0]:.4f}, {m[1,1]:.4f}); }}')
+        css.append('}')
+    files[ROOT / 'src/ui/guardian-help-entry.css'] = ('\n'.join(css) + '\n').encode()
     rows = {}
     for kind, key in [('longshot', 'InfernoArtillery'), ('smasher', 'MeleeAreaaaa'), ('logger', 'Logger')]:
         row = defs[key][0]
@@ -83,6 +126,8 @@ def build():
         active='GUARDIAN_MENU_SELECT_ACTIVE', select='GUARDIAN_MENU_SELECT_ACTIVATE',
         busy='GUARDIAN_MENU_SELECT_INACTIVE', upgrading='GUARDIAN_MENU_STATUS_UPGRADING',
         upgrade='BUTTON_UPGRADE', cancel='BUTTON_CANCEL', finish='BUTTON_SPEEDUP').items()}
+    text['helpTitle'] = strings['TID_GUARDIANS_INFO_SCREEN_TITLE']
+    text['continue'] = strings['TID_CONTINUE']
     text['help'] = [strings['TID_GUARDIANS_INFO_SCREEN_ITEM_' + str(i)] for i in range(1, 5)]
     # Only the forward idle direction is needed on the roof. Keep the complete battle atlases deferred.
     cells, timers = [], {}

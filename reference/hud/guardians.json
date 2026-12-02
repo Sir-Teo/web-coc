@@ -15,6 +15,8 @@
     "upgrade": "Upgrade",
     "cancel": "Cancel",
     "finish": "Finish Now",
+    "helpTitle": "Guardians",
+    "continue": "Continue",
     "help": [
       "<cffcc33>Guardians defend your Village</c> when attacked, each in their own unique way.",
       "Select and upgrade Guardians. You can <cffcc33>switch between them anytime</c>.",

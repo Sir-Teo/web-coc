@@ -1879,9 +1879,20 @@ export class HUD {
       this.focusModalAction(`mi-select:${item}`, true);
     }
   }
-  private closePanel(afterShieldExit = false) {
+  private closePanel(afterExit = false) {
     if (this.panel === 'guardians' && this.guardianReview) {
       const review = this.guardianReview;
+      const help = review.view === 'help' && this.modalEl.querySelector<HTMLElement>('.gd-help');
+      if (help && !afterExit && !this.model.reducedMotion) {
+        if (!help.inert) {
+          help.inert = true;
+          help.classList.add('closing');
+          void Promise.allSettled(help.getAnimations({ subtree: true }).map(animation => animation.finished)).then(() => {
+            if (help.isConnected && this.guardianReview === review) this.closePanel(true);
+          });
+        }
+        return;
+      }
       this.guardianReview = undefined;
       this.render();
       this.focusGuardianCard(review);
@@ -1937,7 +1948,7 @@ export class HUD {
         return;
       }
     }
-    if (this.panel === 'shield-info' && !afterShieldExit && !this.model.reducedMotion) {
+    if (this.panel === 'shield-info' && !afterExit && !this.model.reducedMotion) {
       const view = this.modalEl.querySelector<HTMLElement>('.shield-backdrop');
       if (view) {
         if (!view.inert) {

@@ -319,8 +319,9 @@
 #chief-name:focus { outline: none; }
 #chief-name:focus-visible { box-shadow: inset 0 0 0 2px #705f4388; }
 #chief-name[aria-invalid] { box-shadow: inset 0 0 0 2px #af352c; }
+/* Keep the visible center and the touch target together in Firefox at phone scale. */
 .opening-cost-button {
-  position: absolute; left: 50%; transform: translateX(-50%); width: calc(174 * var(--unit)); height: calc(80 * var(--unit));
+  position: absolute; inset-inline: 0; margin-inline: auto; width: calc(174 * var(--unit)); height: calc(80 * var(--unit));
   display: flex; align-items: center; justify-content: center; gap: 5%;
   border: 0; padding: 0 0 calc(4 * var(--unit)); cursor: pointer; color: white;
   background: url('/assets/hud-native/chief-done.webp') center / 100% 100% no-repeat;

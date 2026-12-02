@@ -60,13 +60,18 @@
 .gd-detail:has(.gd-warning) .gd-description { bottom: 33%; }
 .gd-detail .gd-warning { position: absolute; inset: 67% 5% 20%; margin: 0; align-content: center; color: #812725; font-weight: bold; }
 .gd-detail .opening-cost-button { font-size: calc(18 * var(--unit)); }
-.gd-help { color: white; width: min(96vw,1000px); max-height: 96dvh; overflow: auto; text-align: center; font: 700 clamp(13px,2.8dvh,22px)/1.12 'Clash Text',sans-serif; text-shadow: var(--coc-outline-sm); }
-.gd-help h2 { margin: 0 0 .5em; font: 400 1.5em var(--heading); }
-.gd-help > div { display: flex; gap: 1%; }
-.gd-help article { position: relative; flex: 1 1 0; }
-.gd-help article img { width: 100%; height: 100%; }
-.gd-help article p { position: absolute; inset: 65% 4% 3%; margin: 0; align-content: center; }
+.gd-shade:has(.gd-help) { background: rgb(0 0 0 / .82); }
+.gd-help { --hu: min(1.05px,.101vw,.155dvh); position: relative; width: calc(980 * var(--hu)); height: calc(640 * var(--hu)); text-align: center; color: white; text-shadow: var(--coc-outline-sm); }
+.gd-help > * { position: absolute; margin: 0; }
+.gd-help h2, .gd-help button { display: grid; place-content: center; border: 0; padding: 0; color: white; text-shadow: var(--coc-outline-sm); font: 400 calc(34 * var(--hu))/1 var(--heading); }
+.gd-help h2 { background: url('/assets/hud-native/guardians/help-heading.webp') center / 100% 100%; }
+.gd-help button { background: url('/assets/hud-native/guardians/help-continue.webp') center / 100% 100%; font-size: calc(23 * var(--hu)); cursor: pointer; }
+.gd-help article img { display: block; width: 100%; height: 100%; }
+.gd-help article p { position: absolute; inset: 54% 7% 5%; margin: 0; align-content: center; font: 700 clamp(10px,calc(20 * var(--hu)),23px)/1.14 'Clash Text',sans-serif; }
 .gd-help strong { color: #ffcc33; }
+.gd-help.closing { pointer-events: none; }
+.gd-help[data-still="true"] > * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gd-help > * { animation: none; } }
 @media (orientation: portrait) {
   .gd-window { --gu: min(.9px,.207vw,.147dvh); width: 97vw; }
   .gd-window #gd-title { left: 9%; width: 55%; font-size: 1.22em; }
@@ -76,8 +81,12 @@
   .gd-banner img { width: 25%; }
   .gd-cards { justify-content: flex-start; scroll-snap-type: x proximity; gap: 4px; }
   .gd-card { flex: 0 0 calc(336 * var(--gu)); scroll-snap-align: center; }
-  .gd-help > div { flex-direction: column; align-items: center; }
-  .gd-help article { width: 57%; }
+  .gd-help { --hu: min(1px,.25vw); display: flex; flex-direction: column; align-items: center; width: 96vw; height: auto; max-height: 96dvh; overflow-y: auto; }
+  .gd-help > :is(h2,article,button) { position: relative; inset: auto; flex: none; }
+  .gd-help h2 { width: 95%; height: 44px; }
+  .gd-help article { width: min(58%,230px); height: auto; }
+  .gd-help article p { font-size: 14px; }
+  .gd-help button { width: 120px; height: 48px; }
 }
 .hall-context .hall-guardians { background-image: url('/assets/hud-native/guardians/field.webp'); }
 @media (max-height: 500px) and (orientation: landscape) {
