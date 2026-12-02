@@ -1,6 +1,6 @@
 import guardianUI from '../../reference/hud/guardians.json';
 import { guardianPatrolRadius, guardianRoofLift } from './native-guardians';
-import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
+import { FIELD_ART_SCALE, TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import { CLASSIC_SCENERY, type HOME_SCENERIES } from './home-scenery';
 import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
@@ -6967,6 +6967,7 @@ export class VillageScene extends Phaser.Scene {
     this.unitMarks.begin();
     this.unitBars.clear();
     this.fallbackMarks.length = 0;
+    this.visibleBalloons.length = 0;
     if (battle) this.drawBattleUnits(battle, reduced);
     this.troopNativePresentation.render(
       battle,
@@ -6979,6 +6980,22 @@ export class VillageScene extends Phaser.Scene {
       this.detailLevel,
       this.model.replay?.paused,
     );
+    // The walk sheet needs a ground mark only until the source art takes over this frame.
+    for (const u of this.visibleBalloons) {
+      const im = this.unitSprites.get(u.id)!;
+      this.interpolation.projectInto(this.unitPoint, u.x, u.y);
+      const { x, y } = this.unitPoint;
+      if (!this.troopNativePresentation.hasView(u.id)) {
+        const s = im.getData('shrinkScale');
+        this.unitMarks.put(this.ellipseShape(), x, y, 26 * s / 64, 13 * s / 32, 0x1f2a16, 0.28);
+      }
+      if (u.hp < u.maxHp) {
+        const life = phoenixLifeFraction(u, battle!.elapsed);
+        const top = this.troopNativePresentation.balloonTop(u.id);
+        this.bar(x, top === undefined ? y - AIR_LIFT - im.displayHeight : top - 10, 22,
+          life ?? u.hp / u.maxHp, life === undefined ? 0x8dea68 : 0xfff2bf, this.unitBars);
+      }
+    }
     this.drawDefenders();
     this.heroNativePresentation.render(
       battle,
@@ -7010,6 +7027,7 @@ export class VillageScene extends Phaser.Scene {
   }
   /** Flat [id, x, y, scale] entries for fallback units drawn this frame. */
   private fallbackMarks: number[] = [];
+  private visibleBalloons: Battle['units'] = [];
   /** Whether a native troop mesh or baked hero/pet sprite drew this unit this frame. */
   private nativelyDrawn(id: number) {
     return this.troopNativePresentation.drewUnit(id) || this.heroNativePresentation.drewUnit(id);
@@ -7081,7 +7099,9 @@ export class VillageScene extends Phaser.Scene {
       // their position, and tall sprites otherwise pop at the bottom edge.
       {
         const marginX = cullMargin + im.displayWidth / 2;
-        const marginY = cullMargin + im.displayHeight / 2 + (flying ? AIR_LIFT : 0);
+        const marginY = cullMargin + (u.kind === 'balloon'
+          ? 170 * FIELD_ART_SCALE
+          : im.displayHeight / 2 + (flying ? AIR_LIFT : 0));
         if (
           Math.abs(p.x - worldView.centerX) > worldView.width / 2 + marginX ||
           Math.abs(p.y - worldView.centerY) > worldView.height / 2 + marginY
@@ -7100,6 +7120,11 @@ export class VillageScene extends Phaser.Scene {
       const width = (u.hero ? KING_ART.width : TROOPS[u.kind].width * art.displayScale) * bodyScale;
       if (im.displayWidth !== width || im.displayHeight !== width) im.setDisplaySize(width, width);
       if (im.getData('shrinkScale') !== shrinkScale) im.setData('shrinkScale', shrinkScale);
+      if (u.hp > 0) {
+        if (u.kind === 'balloon') this.visibleBalloons.push(u);
+        else if (flying || (u.springUntil ?? 0) > battle.elapsed)
+          marks.put(shadow, p.x, p.y, (26 * shrinkScale) / 64, (13 * shrinkScale) / 32, 0x1f2a16, 0.28);
+      }
       // A native view stands in for this unit and hides its sprite every frame: only the
       // shadow, the health bar (which the sprite pass owns) and the sprite's status tint
       // (read as the unit's status by tools and specs) are kept up while it lasts.
@@ -7123,17 +7148,7 @@ export class VillageScene extends Phaser.Scene {
                   Math.PI,
               ) * 45
             : 0;
-        if (flying || sprung)
-          marks.put(
-            shadow,
-            p.x,
-            p.y,
-            (26 * shrinkScale) / 64,
-            (13 * shrinkScale) / 32,
-            0x1f2a16,
-            0.28,
-          );
-        if (u.hp < u.maxHp)
+        if (u.kind !== 'balloon' && u.hp < u.maxHp)
           this.bar(
             p.x,
             p.y - lift - width,
@@ -7281,16 +7296,6 @@ export class VillageScene extends Phaser.Scene {
       const wantDepth = unitDepth(p.y, u.id, flying || sprung, 1);
       if (im.depth !== wantDepth) im.setDepth(wantDepth);
       if (im.getData('springLift') !== springLift) im.setData('springLift', springLift);
-      if (flying || sprung)
-        marks.put(
-          shadow,
-          p.x,
-          p.y,
-          (26 * shrinkScale) / 64,
-          (13 * shrinkScale) / 32,
-          0x1f2a16,
-          0.28,
-        );
       if (isFallback) this.fallbackMarks.push(u.id, p.x, p.y, shrinkScale);
       const rate =
         u.hero && battle.hero
@@ -7305,7 +7310,7 @@ export class VillageScene extends Phaser.Scene {
       if (im.x !== x || im.y !== y) im.setPosition(x, y);
       const angle = flying ? impulse * 4 : facing * impulse * 9;
       if (im.angle !== angle) im.setAngle(angle);
-      if (u.hp < u.maxHp)
+      if (u.kind !== 'balloon' && u.hp < u.maxHp)
         this.bar(
           p.x,
           p.y - lift - (u.hero ? KING_ART.healthHeight * bodyScale : im.displayHeight),
@@ -7357,7 +7362,9 @@ export class VillageScene extends Phaser.Scene {
           const stats = garrisonStats(d.kind, d.level);
           this.bar(
             p.x,
-            p.y - (stats.flying ? AIR_LIFT : 0) - characterBarHeight(stats.animation),
+            p.y - (d.kind === 'balloon'
+              ? characterBarHeight(stats.animation, FIELD_ART_SCALE)
+              : (stats.flying ? AIR_LIFT : 0) + characterBarHeight(stats.animation)),
             28,
             d.hp / d.maxHp,
             0xea654d,

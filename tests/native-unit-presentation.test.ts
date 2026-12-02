@@ -226,6 +226,41 @@ it('faces an Archer along its route on the first rendered walking frame', () => 
   expect(JSON.stringify(r.battle)).toBe(before);
 });
 
+it('keeps the Balloon shadow at ground depth when a distant body follows, culls and returns', () => {
+  const { p } = loadedTroopPresentation(['balloon']);
+  const u = unit(47, 12, 12, { kind: 'balloon', level: 6 });
+  const b = battleOf([u]);
+  const render = () => p.render(b, false, iso, 46, new Map(), undefined, undefined, 2);
+  const view = () => (p as unknown as { views: Map<number, {
+    view: { objects: { x: number; y: number; depth: number }[] };
+    groundShadow: { objects: { x: number; y: number; depth: number }[] };
+  }> }).views.get(u.id)!;
+  const check = () => {
+    const point = iso(u.x, u.y);
+    expect(view().groundShadow.objects[0]).toMatchObject({ ...point, depth: -839 });
+    expect(view().view.objects[0]).toMatchObject({ ...point, depth: unitDepth(point.y, u.id, true) });
+  };
+  render();
+  check();
+  u.x += 0.25;
+  render();
+  expect(p.lodFrozen).toBe(1);
+  check();
+  const retired = view();
+  u.x = 100;
+  render();
+  expect(p.hasView(u.id)).toBe(false);
+  expect(retired.groundShadow.objects).toHaveLength(0);
+  u.x = 12;
+  render();
+  check();
+  const recalled = view();
+  u.native = { ...u.native, recalled: true };
+  render();
+  expect(p.hasView(u.id)).toBe(false);
+  expect(recalled.groundShadow.objects).toHaveLength(0);
+});
+
 describe('unit motion tracker', () => {
   it('keeps walking across rendered frames between 20 Hz simulation steps', () => {
     const motion = new UnitMotionTracker();

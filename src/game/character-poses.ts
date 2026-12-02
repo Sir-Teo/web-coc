@@ -52,8 +52,8 @@ export function characterFacing(dx: number, dy: number) {
 export const rowExport = (row: Row, view: number) =>
   row.HasDirections === 'TRUE' ? `${row.ExportName}_${view}` : row.ExportName;
 /** Animation `Scale` is a percentage of the character's local world scale. */
-export const rowScale = (row: Row) =>
-  row.Scale ? (CHARACTER_SCALE * Number(row.Scale)) / 100 : CHARACTER_SCALE;
+export const rowScale = (row: Row, worldScale = CHARACTER_SCALE) =>
+  row.Scale ? (worldScale * Number(row.Scale)) / 100 : worldScale;
 
 function variant(rows: Row[], id: number, ordinal: number) {
   if (rows.length === 1) return rows[0];
@@ -171,6 +171,7 @@ export function characterPose(
   defender: GarrisonDefender,
   battle: Battle,
   reduced = false,
+  worldScale = CHARACTER_SCALE,
 ): CharacterPose | null {
   if (battle.elapsed < defender.spawnedAt) return null;
   const stats = garrisonStats(defender.kind, defender.level);
@@ -192,7 +193,7 @@ export function characterPose(
     const time = reduced
       ? last
       : Math.min(last, Math.max(0, battle.elapsed - (defender.defeatedAt ?? battle.elapsed)));
-    const scale = rowScale(row);
+    const scale = rowScale(row, worldScale);
     return {
       prefix: death.prefix,
       shadows: death.shadows,
@@ -238,7 +239,7 @@ export function characterPose(
             : states.idle)[0];
   const time = special ? special.time : attack ? attack.time : reduced ? 0 : age;
   const mirror = row.HasDirections === 'TRUE' ? facing.mirror : 1;
-  const scale = rowScale(row);
+  const scale = rowScale(row, worldScale);
   const root: NativeMatrix = [scale * mirror, 0, 0, 0, scale, 0];
   return {
     prefix: art.prefix,
@@ -252,20 +253,21 @@ const barHeights = new Map<string, number>();
  * Local health-bar height above the ground point (before air lift): the top of the idle row's
  * front view at frame zero. No Flight Zone keeps its established Dragon/Balloon offsets.
  */
-export function characterBarHeight(animation: string) {
+export function characterBarHeight(animation: string, worldScale = CHARACTER_SCALE) {
   if (animation === 'Dragon7') return 94;
-  if (animation === 'Balloon Goblin8') return 115;
+  if (animation === 'Balloon Goblin8' && worldScale === CHARACTER_SCALE) return 115;
   // Before the graphs arrive, a typical troop's height.
   if (!characterArtLoaded(animation)) return 60;
-  let height = barHeights.get(animation);
+  const key = `${animation}:${worldScale}`;
+  let height = barHeights.get(key);
   if (height !== undefined) return height;
   const row = statesFor(animation).idle[0];
   const poses = nativeScenePoses(characterArt(animation).graph, rowExport(row, 3), 0, {}, [
-    rowScale(row),
+    rowScale(row, worldScale),
     0,
     0,
     0,
-    rowScale(row),
+    rowScale(row, worldScale),
     0,
   ]);
   let top = 0;
@@ -278,7 +280,7 @@ export function characterBarHeight(animation: string) {
     }
   };
   visit(poses);
-  barHeights.set(animation, (height = Math.round(-top) + 3));
+  barHeights.set(key, (height = Math.round(-top) + (worldScale === CHARACTER_SCALE ? 3 : 10)));
   return height;
 }
 

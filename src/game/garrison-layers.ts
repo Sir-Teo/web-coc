@@ -18,8 +18,13 @@ function shadowVertices(prefix: string) {
 }
 
 /** Original body and ground-shadow commands plus the graph prefix that owns their textures. */
-export function characterLayers(defender: GarrisonDefender, battle: Battle, reduced = false) {
-  const pose = characterPose(defender, battle, reduced);
+export function characterLayers(
+  defender: GarrisonDefender,
+  battle: Battle,
+  reduced = false,
+  worldScale?: number,
+) {
+  const pose = characterPose(defender, battle, reduced, worldScale);
   if (!pose) return undefined;
   const shadows = shadowVertices(pose.prefix);
   const split = (poses: NativeScenePose[]) => {

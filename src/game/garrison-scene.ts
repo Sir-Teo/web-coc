@@ -21,6 +21,7 @@ import { GarrisonLateEffects } from './garrison-late-scene';
 import { NativeEffectViews } from './native-effect-views';
 import { registerCachedSample } from './sample-audio';
 import { presentationLive, presentationTime } from './presentation-clock';
+import { FIELD_ART_SCALE } from './tile-projection';
 import { unitDepth } from './unit-depth';
 import { guardRender } from './render-guard';
 import { applyStatusTint } from './troop-native-scene';
@@ -142,7 +143,13 @@ export class GarrisonPresentation {
       const guard = `garrison ${defender.kind} level ${defender.level}`;
       const layers = guardRender(
         guard,
-        () => characterLayers(defender, battle!, reduced),
+        () =>
+          characterLayers(
+            defender,
+            battle!,
+            reduced,
+            defender.kind === 'balloon' ? FIELD_ART_SCALE : undefined,
+          ),
         undefined,
       );
       const family =
@@ -167,14 +174,14 @@ export class GarrisonPresentation {
         () => garrisonStats(defender.kind, defender.level).flying,
         false,
       );
-      // Original shadows stay on the ground; flyers receive the local air lift and draw above
-      // rooftops, while ground troops sort with buildings by their projected ground point.
+      // The Balloon art already includes its height above the ground. All flying bodies
+      // clear rooftops while their original shadows stay beneath the buildings.
       shadow.render(layers?.shadow ?? [], point.x, point.y, flying ? -839 : point.y + 1.05);
       tag(shadow.objects, 'nativeGarrisonShadow', defender.id);
       view.render(
         layers?.body ?? [],
         point.x,
-        point.y - (flying ? lift : 0),
+        point.y - (flying && defender.kind !== 'balloon' ? lift : 0),
         // Flyers sort inside the shared air band with the attacking air troops.
         flying ? unitDepth(point.y, defender.id, true) : point.y + 1.1,
         // Spell Tower concealment and Royal Ghost stealth share the strongest local cue.

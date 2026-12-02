@@ -3,6 +3,7 @@
 import classic from '../../reference/scenery/classic.json' with { type: 'json' };
 
 export const TILE_WIDTH = 64;
+export const FIELD_ART_SCALE = TILE_WIDTH / classic.sourceTile[0];
 export const TILE_ASPECT = classic.sourceTile[1] / classic.sourceTile[0];
 export const TILE_HEIGHT = TILE_WIDTH * TILE_ASPECT;
 export const TILE_HALF_WIDTH = TILE_WIDTH / 2;

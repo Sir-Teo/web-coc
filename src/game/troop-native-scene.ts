@@ -1,4 +1,4 @@
-import { TILE_ASPECT } from './tile-projection';
+import { FIELD_ART_SCALE, TILE_ASPECT } from './tile-projection';
 import { isPetUnitKind } from './native-units';
 import { nativeMiteJump } from './native-mite-jumps';
 import { hogAttackKind } from './native-hog-attacks';
@@ -9,7 +9,7 @@ import type { Battle, Building, Unit } from './model';
 import { nativeScenePosesShared, nativeSceneLocator, type NativeMeshGraph } from './native-mesh';
 import { nativeTroopFacingTarget } from './native-troop-facing';
 import { nativeMeshTexture } from './native-mesh-scene';
-import { NativeSceneView } from './native-scene-view';
+import { NativeSceneView, nativeSceneBounds } from './native-scene-view';
 import type { NativeScenePose } from './native-mesh';
 import { unitAttackIntervalScale } from './native-status';
 import { isShrunk } from './shrink-trap';
@@ -45,6 +45,7 @@ interface TroopView {
   kind: string;
   scene: string;
   view: NativeSceneView;
+  groundShadow?: NativeSceneView;
   /** Clip state drawn by the last full render: walk, idle, attack or die. */
   state: string;
   /** Origin and depth of the last render, for LOD position following. */
@@ -61,8 +62,29 @@ interface TroopView {
     scale: number;
     mirror: number;
     poses: readonly NativeScenePose[];
+    balloon?: ReturnType<typeof balloonLayers>;
     attachments?: Record<string, { x: number; y: number } | undefined>;
   };
+}
+// All 33 chr_balloon exports place the same black-alpha quad first, or omit it on
+// the empty terminal frame. Keep each divided sample shared across units and LOD frames.
+const balloonSamples = new WeakMap<
+  readonly NativeScenePose[],
+  {
+    body: readonly NativeScenePose[];
+    shadow: readonly NativeScenePose[];
+    top?: number;
+  }
+>();
+function balloonLayers(graph: NativeMeshGraph, poses: readonly NativeScenePose[]) {
+  let layers = balloonSamples.get(poses);
+  if (!layers) {
+    const first = poses[0];
+    const hasShadow = first && 'vertices' in first && first.vertices === graph.shapes[0][0][1];
+    layers = { body: hasShadow ? poses.slice(1) : poses, shadow: hasShadow ? [first] : [] };
+    balloonSamples.set(poses, layers);
+  }
+  return layers;
 }
 /** Source direction roots and native clip timing follow the deterministic battle clock. */
 // Viewport culling skips mesh work for off-screen units. LOD keeps distant units visible: their
@@ -221,7 +243,10 @@ export class TroopNativePresentation {
     cancelImageDecodes(request.images);
   }
   clear() {
-    for (const { view } of this.views.values()) view.destroy();
+    for (const { view, groundShadow } of this.views.values()) {
+      view.destroy();
+      groundShadow?.destroy();
+    }
     this.views.clear();
     this.motion.clear();
     this.facings.clear();
@@ -277,6 +302,14 @@ export class TroopNativePresentation {
    */
   hasView(id: number) {
     return this.views.has(id);
+  }
+  /** World y of the current Balloon envelope, for its health bar after the native draw. */
+  balloonTop(id: number) {
+    const owned = this.views.get(id);
+    const layers = owned?.sample?.balloon;
+    if (!owned || !layers?.body.length) return undefined;
+    layers.top ??= nativeSceneBounds(layers.body)?.[1];
+    return layers.top === undefined ? undefined : owned.y + layers.top;
   }
   /** World point of a named locator in the exact pose retained by this unit's body. */
   attachment(id: number, name: string) {
@@ -362,6 +395,7 @@ export class TroopNativePresentation {
       if (u.native?.recalled) {
         const owned = this.views.get(u.id);
         if (owned) {
+          owned.groundShadow?.retire();
           owned.view.retire();
           this.views.delete(u.id);
         }
@@ -376,6 +410,8 @@ export class TroopNativePresentation {
         point = scratch;
       } else point = iso(u.x, u.y);
       const air = !!TROOPS[u.kind].flying;
+      // chr_balloon registers both its elevated basket and its shadow to the ground.
+      const originY = point.y - (air && u.kind !== 'balloon' ? lift : 0);
       if (culling) {
         const kept = this.views.get(u.id);
         const margin = kept ? CULL_MARGIN_KEPT : CULL_MARGIN;
@@ -383,7 +419,7 @@ export class TroopNativePresentation {
           // Off-screen: leave the (now invisible) fallback as-is; it is off screen.
           continue;
         }
-        if (lodActive && kept && kept.kind === u.kind && (kept.state === 'die') === (u.hp <= 0)) {
+        if (lodActive && kept && kept.kind === u.kind && (kept.state === 'die') === u.hp <= 0) {
           const dx = point.x - cx;
           const dy = point.y - cy;
           const radius = lodRadius * LOD_HYSTERESIS;
@@ -398,8 +434,8 @@ export class TroopNativePresentation {
             const deathAge = elapsed - (u.defeatedAt ?? elapsed);
             if (u.hp <= 0 && deathAge >= deathDuration(kept.sample?.name)) {
               for (const object of kept.view.objects) if (object.visible) object.setVisible(false);
-            } else
-              follow(kept, point.x, point.y - (air ? lift : 0), unitDepth(point.y, u.id, air, 1));
+              for (const object of kept.groundShadow?.objects ?? []) object.setVisible(false);
+            } else follow(kept, point.x, originY, unitDepth(point.y, u.id, air, 1));
             continue;
           }
         }
@@ -577,10 +613,14 @@ export class TroopNativePresentation {
           unitAnimationClock(u, elapsed) +
           (state.loop && clip ? unitAnimationPhase(u.id, clipSeconds(clip)) : 0);
       if (!state.loop && clip) seconds = Math.min(seconds, (clip.timeline.length - 1) / clip.fps);
-      const scale = 0.6 * state.scale * (isShrunk(u, elapsed) ? 0.5 : 1);
+      const scale =
+        (u.kind === 'balloon' ? FIELD_ART_SCALE : 0.6) *
+        state.scale *
+        (isShrunk(u, elapsed) ? 0.5 : 1);
       const mirror = sx < 0 ? -1 : 1;
       let owned = this.views.get(u.id);
       if (owned && (owned.scene !== state.scene || owned.kind !== u.kind)) {
+        owned.groundShadow?.retire();
         owned.view.retire();
         this.views.delete(u.id);
         owned = undefined;
@@ -630,6 +670,10 @@ export class TroopNativePresentation {
           kind: u.kind,
           scene: state.scene,
           view,
+          groundShadow:
+            u.kind === 'balloon'
+              ? new NativeSceneView(this.scene, `troop:${u.kind}:${state.scene}`)
+              : undefined,
           state: requested,
           x: 0,
           y: 0,
@@ -639,24 +683,24 @@ export class TroopNativePresentation {
         this.views.set(u.id, owned);
       }
       owned.state = requested;
-      if (poses !== last?.poses) owned.sample = { graph, name, frame, scale, mirror, poses };
+      if (poses !== last?.poses) {
+        owned.sample = { graph, name, frame, scale, mirror, poses };
+        if (owned.groundShadow) owned.sample.balloon = balloonLayers(graph, poses);
+      }
       owned.view.gpuSaturate = detail > 0;
       wanted.add(u.id);
       sprites.get(u.id)?.setVisible(false);
       owned.x = point.x;
-      owned.y = point.y - (air ? lift : 0);
+      owned.y = originY;
       // Unique per-unit depth: parts of overlapping units never interleave.
       owned.depth = unitDepth(point.y, u.id, air, 1);
-      owned.view.render(
-        poses,
-        owned.x,
-        owned.y,
-        owned.depth,
+      const alpha =
         (u.hp <= 0 && name !== COMMON_DEATH_EXPORT
           ? Math.max(0, 1 - deathAge / OTHER_DEATH_SECONDS)
-          : 1) *
-          ((u.native?.effects?.invisibleUntil ?? 0) > elapsed ? 0.35 : 1),
-      );
+          : 1) * ((u.native?.effects?.invisibleUntil ?? 0) > elapsed ? 0.35 : 1);
+      const layers = owned.sample?.balloon;
+      if (layers) owned.groundShadow!.render(layers.shadow, point.x, point.y, -839, alpha);
+      owned.view.render(layers?.body ?? poses, owned.x, owned.y, owned.depth, alpha);
       applyStatusTint(owned.view, u.hp > 0 ? unitStatusTint(u, battle!) : undefined);
       // Tag every drawn object: recycled meshes may arrive from another unit's view.
       for (const object of owned.view.objects)
@@ -665,9 +709,10 @@ export class TroopNativePresentation {
     }
     // Views of units that left the screen or died park their meshes for the next view: a
     // camera pan across the army used to destroy and rebuild hundreds of meshes.
-    for (const [id, { view }] of this.views)
+    for (const [id, { view, groundShadow }] of this.views)
       if (!wanted.has(id)) {
         view.retire();
+        groundShadow?.retire();
         this.views.delete(id);
       }
     this.motion.prune(present);
@@ -739,6 +784,9 @@ function follow(owned: TroopView, x: number, y: number, depth: number) {
     if (dd) object.setDepth(object.depth + dd);
     if (!object.visible) object.setVisible(true);
   }
+  if (dx || dy)
+    for (const object of owned.groundShadow?.objects ?? [])
+      object.setPosition(object.x + dx, object.y + dy);
   owned.x = x;
   owned.y = y;
   owned.depth = depth;
