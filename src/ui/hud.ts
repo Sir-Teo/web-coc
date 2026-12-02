@@ -5,6 +5,7 @@ import { html } from './html';
 import { archerTowerDemonstration } from './archer-tower-demonstration';
 import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
+import weaponSource from '../../reference/hud/town-hall-weapon.json';
 import hallCommands from '../../reference/hud/town-hall-commands.json';
 import { HOME_SCENERIES, homeScenery } from '../game/home-scenery';
 import wallCommands from '../../reference/hud/wall-commands.json';
@@ -284,6 +285,7 @@ import {
 } from '../game/data';
 import {
   GameModel,
+  buildingJobName,
   formatTime,
   BATTLE_SECONDS,
   PREP_SECONDS,
@@ -364,6 +366,8 @@ type Panel =
   | 'scenery'
   | 'scenery-preview'
   | 'hall-upgrade'
+  | 'hall-weapon-upgrade'
+  | 'hall-weapon-hammer'
   | 'cannon-upgrade'
   | 'cannon-gear'
   | 'producer-charge'
@@ -1066,7 +1070,8 @@ export class HUD {
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
-  private upgradeOfferReturn?: { panel: 'info' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
+  private hallWeaponReview?: NonNullable<ReturnType<GameModel['townHallWeaponOffer']>>;
+  private upgradeOfferReturn?: { panel: 'info' | 'hall-weapon-upgrade' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1789,6 +1794,7 @@ export class HUD {
     } else if (!this.panel) this.producerInfoReturn = undefined;
     this.chargeHelp = false;
     if (panel !== 'producer-finish' && panel !== 'producer-cancel' && panel !== 'producer-book' && panel !== 'field-potion') this.fieldJob = undefined;
+    if (panel !== 'hall-weapon-upgrade' && panel !== 'hall-weapon-hammer' && panel !== 'shortfall') this.hallWeaponReview = undefined;
     if (panel !== 'cannon-gear' && panel !== 'shortfall') this.cannonGear = undefined;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
     this.buildingHammerReview = undefined;
@@ -1796,7 +1802,7 @@ export class HUD {
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1808,7 +1814,7 @@ export class HUD {
     if (panel !== 'shortfall') this.model.shortfall = null;
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
-    const hallPanel = (['magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
+    const hallPanel = (['hall-weapon-hammer', 'hall-weapon-upgrade', 'magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
       (this.inventoryParent === 'magic-items' && (panel === 'trader' || panel === 'trader-equipment'))) &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
     const preserveSelection = hallPanel ||
@@ -1942,6 +1948,7 @@ export class HUD {
     this.superCancelConfirm = null;
     this.heroCancelConfirm = null;
     this.rememberCampaign();
+    const weaponReview = this.hallWeaponReview;
     if (this.panel === 'shortfall') {
       const previous = this.upgradeOfferReturn;
       this.upgradeOfferReturn = undefined;
@@ -1962,6 +1969,7 @@ export class HUD {
       }
     }
     this.cannonGear = undefined;
+    this.hallWeaponReview = undefined;
     if (this.panel === 'army-presets') this.choosingRecipeSlot = null;
     if (this.panel === 'treasure') this.treasureConfirm = null;
     this.inspectedRecipeChoice = undefined;
@@ -1982,6 +1990,11 @@ export class HUD {
       }
     }
     this.restoreFocus();
+    if (weaponReview && this.model.selected === weaponReview.id && document.activeElement === document.body) {
+      const hall = this.model.townhall!;
+      const next = hall.upgradeEnd ? `finish:${hall.id}` : this.model.townHallWeaponOffer(hall.id) ? `th-weapon:${hall.id}` : 'info';
+      this.contextEl.querySelector<HTMLButtonElement>(`[data-action="${next}"]`)?.focus({ preventScroll: true });
+    }
     if (fieldId !== undefined && this.model.selected === fieldId && document.activeElement === document.body)
       this.contextEl.querySelector<HTMLButtonElement>('.cannon-commands button')?.focus({ preventScroll: true });
   }
@@ -2399,8 +2412,27 @@ export class HUD {
         break;
       }
       case 'th-weapon':
-        if (m.upgradeTownHallWeapon(Number(arg))) this.audio.play('build');
+      case 'th-weapon-hammer': {
+        if (this.panel || m.selected !== Number(arg)) break;
+        const offer = m.townHallWeaponOffer(Number(arg));
+        const hammer = verb === 'th-weapon-hammer';
+        if (!offer || (hammer && !m.magicItemCount('hammer-of-building'))) break;
+        this.hallWeaponReview = offer;
+        this.show(hammer ? 'hall-weapon-hammer' : 'hall-weapon-upgrade');
         break;
+      }
+      case 'hall-weapon-commit': {
+        const offer = this.hallWeaponReview;
+        const hammer = this.panel === 'hall-weapon-hammer';
+        if ((!hammer && this.panel !== 'hall-weapon-upgrade') || !offer || m.selected !== offer.id || arg !== offer.key) break;
+        const started = hammer ? m.useHammer('hammer-of-building', { weapon: offer.id, review: offer.key })
+          : m.upgradeTownHallWeapon(offer.id, offer.key);
+        if (started) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'spelltower-mode':
         this.model.cycleSpellTowerMode();
         this.audio.playModeToggle();
@@ -4646,7 +4678,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -5431,9 +5463,13 @@ export class HUD {
     const weapon = !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1);
     const upgrade = !capped ? this.buildingCostCommand(b, 'upgrade', 'Upgrade', 'gold', m.upgradeCost(b)) : '';
     const extra = weapon ? this.buildingCostCommand(b, 'th-weapon', labels.weapon, weapon.resource, weapon.cost) : '';
+    const hammers = m.magicItemCount('hammer-of-building');
+    const hammer = weapon && hammers ? button(`th-weapon-hammer:${b.id}`,
+      `<small class="job-price">${hammers}</small><img class="job-item" src="/${MAGIC_ITEMS['hammer-of-building'].icon!.path}" alt=""><span>${html(labels.weapon)}</span>`,
+      'cannon-command hall-weapon-hammer', 'aria-label="Upgrade Inferno Artillery with a Hammer of Building"') : '';
     const commands = [
       button('info', '<span>Info</span>', 'cannon-command cannon-command-info'),
-      b.upgradeEnd ? this.fieldJobCommands(b) : upgrade + extra,
+      b.upgradeEnd ? this.fieldJobCommands(b) : upgrade + extra + hammer,
       button('magic-items', `<span>${html(labels.items)}</span>`, 'cannon-command hall-items'),
       button('scenery', `<span>${html(labels.scenery)}</span>`, 'cannon-command hall-scenery'),
       button('progression', `<span>${html(labels.journey)}</span>`, 'cannon-command hall-journey'),
@@ -5481,7 +5517,7 @@ export class HUD {
       </div></details></section>`;
   }
   private fieldJobCommands(b: Building) {
-    const m = this.model, name = BUILDINGS[b.kind].name, labels = resourceJobs.labels;
+    const m = this.model, name = buildingJobName(b), labels = resourceJobs.labels;
     const cancel = m.buildingCancellation(b) ? button(`producer-cancel:${b.id}`, `<span>${labels.cancel}</span>`, 'cannon-command producer-command-cancel', `aria-label="Cancel ${name} upgrade"`) : '';
     const cost = m.finishCost(b);
     const finish = button(`finish:${b.id}`,
@@ -7284,6 +7320,46 @@ export class HUD {
     };
   }
 
+  private hallWeaponUpgrade() {
+    const m = this.model, offer = this.hallWeaponReview;
+    if (!offer) return '';
+    const { current, level, hallLevel, cost, resource: currency } = offer;
+    const { labels, portraits } = weaponSource;
+    if (this.panel === 'hall-weapon-hammer') {
+      const item = MAGIC_ITEMS['hammer-of-building'];
+      const available = m.townHallWeaponOffer(offer.id)?.key === offer.key && m.magicItemCount('hammer-of-building') > 0;
+      const busy = m.busy >= m.builders;
+      const text = labels.hammerText.replace('<booster>', item.name).replace('<item>', `${labels.name} (Level ${level})`);
+      const prompt = !available ? 'This weapon upgrade is no longer available.' : busy ? 'All builders are busy.' : text;
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-book-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">${html(labels.hammerTitle)}</h2><p class="gem-dialog-text">${html(prompt)}</p>
+        <button class="gem-dialog-close" data-action="close" aria-label="Close"></button>
+        <button class="gem-dialog-buy" data-action="hall-weapon-commit:${offer.key}" aria-label="Use one Hammer of Building for Inferno Artillery level ${level}"${available && !busy ? '' : ' disabled'}><span>1</span><img src="/${item.icon!.path}" alt=""></button>
+        </section></div>`;
+    }
+    const dps = (tier: number) => {
+      const w = nativeWeapon('townhall', hallLevel, { weaponLevel: tier })!;
+      return w.damage * w.burst / w.interval;
+    };
+    const before = dps(current), after = dps(level);
+    const missing = m.state[currency] < cost;
+    const capacity = missing && cost > m.resourceCap(currency);
+    const storage = capacity && m.buildings.find(b => b.kind === 'goldstorage' && !b.constructing);
+    const reason = m.townHallWeaponOffer(offer.id)?.key !== offer.key ? 'This weapon upgrade is no longer available.'
+      : m.busy >= m.builders ? 'All builders are busy.'
+      : capacity ? 'Increase your Gold Storage capacity first.' : '';
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window hall-weapon-review" role="dialog" aria-modal="true" aria-labelledby="weapon-upgrade-title">
+      <h2 id="weapon-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(level)))}</h2>
+      <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
+      <div class="hall-preview"><strong>${html(labels.name)}</strong><img src="/${portraits[level - 1]}" alt="${html(labels.name)} level ${level}"></div>
+      <div class="hall-stats"><img src="/assets/hud-native/info-damage.webp" alt=""><div class="hall-stat"><i style="width:${100 * before / after}%"></i>
+        <b>${html(labels.upgradeDps.replace('<old>', String(before)).replace('<num>', String(after - before)))}</b></div></div>
+      <p class="hall-timer">${html(openingForms.time)}<b>${shieldTime(offer.seconds * 1000)}</b></p>
+      <p class="weapon-description">${html(labels.description)}</p>
+      ${reason ? `<p class="weapon-requirement" id="weapon-requirement" role="status">${html(reason)} ${storage ? button(`select-building:${storage.id}`, 'Show Gold Storage', 'replay-link') : ''}</p>` : ''}
+      <button class="opening-cost-button${missing ? ' short' : ''}" data-action="hall-weapon-commit:${offer.key}" aria-label="Upgrade ${html(labels.name)} to level ${level} for ${n(cost)} ${currency}"${reason ? ' disabled aria-describedby="weapon-requirement"' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-${currency}.webp" alt=""></button>
+      </section></div>`;
+  }
   private hallUpgrade(guided: boolean) {
     const m = this.model, hall = m.townhall!;
     const level = hall.level + 1;
@@ -7331,6 +7407,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
     if (this.panel === 'magic-items') return magicInventory(this.model, this.inventoryItem, this.inventoryReview);
     if (this.panel === 'chiefs-journey') return chiefsJourney(this.model.townhallLevel);
     if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();
@@ -7347,7 +7424,7 @@ export class HUD {
       const { id, revision, book } = this.fieldJob;
       const b = this.model.buildings.find(b => b.id === id);
       const current = b && b.id === this.model.selected && b.upgradeEnd && b.upgradeEnd > this.model.clock && (b.producerJobRevision ?? 0) === revision;
-      const name = b ? BUILDINGS[b.kind].name : '';
+      const name = b ? buildingJobName(b) : '';
       const copy = resourceJobs.labels;
       const action = `${this.panel}-commit:${id},${revision}`;
       const ended = 'This building job has ended.';

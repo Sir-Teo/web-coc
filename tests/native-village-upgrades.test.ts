@@ -205,6 +205,65 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(m.state.elixir).toBe(quote.cost - 1);
     expect(drill.upgradeEnd).toBeUndefined();
   });
+  it('binds a weapon shortfall to the quoted tier and available builder before exchanging gems', () => {
+    const m = village(17, [makeBuilding(20, 'goldstorage', 15, 15, 17)]);
+    const hall = m.townhall!;
+    for (const change of ['tier', 'builders', 'capacity'] as const) {
+      hall.weaponLevel = 1;
+      const storage = m.buildings.find(b => b.id === 20)!;
+      storage.level = 17;
+      m.state.gold = 9_999_000;
+      // A developed Town Hall can hold the quoted ten million across several storages.
+      if (!m.buildings.some(b => b.id === 21)) m.state.buildings.push(makeBuilding(21, 'goldstorage', 10, 10, 17));
+      const previous = [m.state.gold, m.state.gems];
+      const offer = m.townHallWeaponOffer(hall.id)!;
+      expect(m.upgradeTownHallWeapon(hall.id, offer.key)).toBe(false);
+      expect(m.shortfallOffer?.missing).toBe(1000);
+      if (change === 'tier') hall.weaponLevel = 2;
+      if (change === 'builders') for (const b of m.buildings.filter(b => b.kind === 'builder')) b.upgradeEnd = m.clock + 60_000;
+      if (change === 'capacity') storage.level = 1;
+      expect(m.buyShortfall()).toBe(false);
+      expect([m.state.gold, m.state.gems]).toEqual(previous);
+      expect(hall.upgradeEnd).toBeUndefined();
+      for (const b of m.buildings.filter(b => b.kind === 'builder')) delete b.upgradeEnd;
+    }
+  });
+  it('refunds the weapon job once at its own price, including a saved job without a recorded cost', () => {
+    const m = village(17, [makeBuilding(20, 'goldstorage', 10, 10, 17)]);
+    const hall = m.townhall!;
+    for (const saved of [false, true]) {
+      m.state.gold = 10_000_000;
+      const offer = m.townHallWeaponOffer(hall.id)!;
+      expect(m.upgradeTownHallWeapon(hall.id, offer.key)).toBe(true);
+      expect(validateSave(m.state)).toBe(true);
+      if (saved) delete hall.producerUpgradePaid;
+      const quote = m.buildingCancellation(hall)!;
+      expect(quote.refund).toBe(5_000_000);
+      expect(m.cancelBuildingUpgrade(hall.id, quote.revision)).toBe(true);
+      expect(m.cancelBuildingUpgrade(hall.id, quote.revision)).toBe(false);
+      expect([m.state.gold, hall.weaponLevel ?? 1, hall.level, m.busy]).toEqual([5_000_000, 1, 17, 0]);
+      expect(m.upgradeTownHallWeapon(hall.id, offer.key)).toBe(false);
+    }
+  });
+  it('spends a reviewed weapon Hammer once and leaves the Hall, resources and builder free', () => {
+    const m = village(17), hall = m.townhall!;
+    m.state.gold = 0;
+    m.addMagicItem('hammer-of-building');
+    const target = { weapon: hall.id, review: m.townHallWeaponOffer(hall.id)!.key };
+    for (const b of m.buildings.filter(b => b.kind === 'builder')) b.upgradeEnd = m.clock + 60_000;
+    expect(m.useHammer('hammer-of-building', target)).toBe(false);
+    expect(m.magicItemCount('hammer-of-building')).toBe(1);
+    for (const b of m.buildings.filter(b => b.kind === 'builder')) delete b.upgradeEnd;
+    const published: number[][] = [];
+    m.onChange = () => published.push([hall.weaponLevel ?? 1, m.magicItemCount('hammer-of-building')]);
+    expect(m.useHammer('hammer-of-building', target)).toBe(true);
+    expect(published.length).toBeGreaterThan(0);
+    expect(published.every(([level, count]) => level === 2 && count === 0)).toBe(true);
+    expect([m.state.gold, hall.level, hall.upgradeEnd, m.busy, m.shortfallOffer]).toEqual([0, 17, undefined, 0, null]);
+    m.addMagicItem('hammer-of-building');
+    expect(m.useHammer('hammer-of-building', target)).toBe(false);
+    expect(m.magicItemCount('hammer-of-building')).toBe(1);
+  });
   it('upgrades the Inferno Artillery weapon level with a builder at Town Hall 17', () => {
     const m = village(17);
     const th = m.state.buildings[0];

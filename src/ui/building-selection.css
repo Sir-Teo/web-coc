@@ -202,9 +202,9 @@
 .gem-dialog-buy span { display: block; margin-right: 29%; }
 .gem-dialog-buy:disabled { color: #ff9990; cursor: default; }
 
-.field-job-context .producer-command-cancel { background-image: url('/assets/hud-native/job-cancel.webp'); }
-.field-job-context .producer-command-finish { background-image: url('/assets/hud-native/job-finish.webp'); }
-.field-job-context .producer-command-book { background-image: url('/assets/hud-native/job-book.webp'); }
+:is(.field-job-context, .hall-context) .producer-command-cancel { background-image: url('/assets/hud-native/job-cancel.webp'); }
+:is(.field-job-context, .hall-context) .producer-command-finish { background-image: url('/assets/hud-native/job-finish.webp'); }
+:is(.field-job-context, .hall-context) .producer-command-book { background-image: url('/assets/hud-native/job-book.webp'); }
 .producer-command-finish > span, .producer-command-book > span {
   inset: 61% 15% auto;
   line-height: .98;
@@ -456,3 +456,30 @@
 .cj-milestones button[aria-current]::before { content: ''; position: absolute; top: 0; left: 36%; width: 28%; height: 20%; background: url('/assets/hud-native/chiefs-journey/marker.webp') center / contain no-repeat; transform: rotate(180deg); }
 .cj-milestones img { display: block; width: 100%; height: 57%; object-fit: contain; }
 .cj-milestones b { position: absolute; bottom: 0; left: 0; right: 0; }
+
+.hall-weapon-review .hall-preview { width: 31%; height: 25%; }
+.hall-weapon-review .hall-timer { left: 4%; width: 28%; }
+.hall-weapon-review .hall-stats { gap: calc(4 * var(--unit)); }
+.hall-weapon-review .weapon-description, .hall-weapon-review .weapon-requirement {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  margin: 0;
+  text-align: center;
+  font: 700 max(11px,calc(18 * var(--unit)))/1.12 'Clash Text', sans-serif;
+}
+.hall-weapon-review .weapon-description { top: 54%; bottom: 21%; overflow: auto; }
+.hall-weapon-review:has(.weapon-requirement) .weapon-description { top: 50.8%; bottom: 32%; }
+.hall-weapon-review .weapon-requirement { top: 68.4%; bottom: 20%; color: #812725; align-content: center; }
+.hall-weapon-review .weapon-requirement button { padding: 0 .3em; color: inherit; font: inherit; }
+.hall-weapon-review .opening-cost-button { gap: 3%; font-size: calc(18 * var(--unit)); }
+.hall-weapon-review .opening-cost-button img { width: 21%; }
+.hall-weapon-review .opening-cost-button.short { color: #ff7772; }
+.hall-weapon-review .hall-stats { grid-template-columns: calc(35 * var(--unit)) 1fr; align-items: center; }
+.hall-weapon-review .hall-stats img { width: 100%; }
+.hall-context .hall-weapon-hammer { background-image: url('/assets/hud-native/town-hall-weapon/hammer.webp'); }
+.hall-weapon-hammer .job-price { z-index: 1; }
+@media (orientation: portrait) {
+  .hall-context:has(.hall-weapon-hammer) .cannon-commands { gap: max(1px, .35vw); }
+  .hall-context:has(.hall-weapon-hammer) .cannon-command { width: calc((100vw - 27px) / 7); }
+}

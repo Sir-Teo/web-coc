@@ -6,6 +6,7 @@ from io import BytesIO
 
 from native_art.bundle import ROOT, BUNDLE, source
 from native_art.sc6 import require
+from native_art.ui_frame import FrameRenderer
 from native_art.source_csv import decoded_rows, inherited_levels, records
 
 
@@ -38,8 +39,16 @@ def build():
         files[ROOT / 'public' / path] = data.getvalue()
         paths.append(path)
     labels = {k: strings[rows[0][key]] for k, key in [('name', 'TID'), ('description', 'InfoTID')]}
-    labels['dps'] = strings['TID_DPS'].removesuffix(': <number>')
     labels['upgradeDps'] = strings['TID_UPGRADE_INFO_DPS']
+    labels['hammerTitle'] = strings['TID_POPUP_BOOSTER_INSTANT_UPGRADE_TITLE']
+    labels['hammerText'] = strings['TID_POPUP_BOOSTER_INSTANT_UPGRADE']
+    used['sc/ui.sc'] = pins['sc/ui.sc']
+    ui = FrameRenderer('sc/ui.sc', pins)
+    ui.art = ui.art.with_straight_alpha({0, 2, 3, 5})
+    command = ui.frame(ui.scene.exports['buildingbutton_magic_item_upgrade'], (160, 160), (-80, -80))
+    data = BytesIO()
+    command.crop(command.getbbox()).save(data, 'WEBP', lossless=True, method=6)
+    files[ROOT / 'public/assets/hud-native/town-hall-weapon/hammer.webp'] = data.getvalue()
     data = dict(bundle=BUNDLE, sources=used, labels=labels, portraits=paths)
     files[ROOT / 'reference/hud/town-hall-weapon.json'] = (json.dumps(data, indent=2) + '\n').encode()
     return files

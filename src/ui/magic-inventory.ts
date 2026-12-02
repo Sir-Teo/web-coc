@@ -1,10 +1,10 @@
 import source from '../../reference/hud/magic-inventory.json';
 import { labels as jobs } from '../../reference/hud/resource-jobs.json';
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../game/magic-items';
-import { BUILDINGS, isSpellKind, SPELLS, TROOPS } from '../game/data';
+import { isSpellKind, SPELLS, TROOPS } from '../game/data';
 import { isCollector } from '../game/collector-production';
 import { HERO_KINDS, HERO_SOURCE, PET_DISPLAY } from '../game/native-hero-data';
-import { formatTime, type BookTarget, type GameModel } from '../game/model';
+import { buildingJobName, formatTime, type BookTarget, type GameModel } from '../game/model';
 import { html } from './html';
 import './magic-inventory.css';
 
@@ -33,7 +33,7 @@ function bookOffers(m: GameModel, kind: string) {
     offers.push({ key, target, title: name, text, researchJob: 'research' in target ? m.state.research : undefined });
   };
   for (const b of m.buildings) {
-    if (b.upgradeEnd) add({ building: b.id }, `b-${b.id}-${b.level}-${b.upgradeStart ?? 0}`, BUILDINGS[b.kind].name, !!b.constructing);
+    if (b.upgradeEnd) add({ building: b.id }, `b-${b.id}-${b.level}-${b.upgradeStart ?? 0}`, buildingJobName(b), !!b.constructing);
   }
   const r = m.state.research;
   if (r) add({ research: true }, `r-${r.kind}-${m.researchLevel(r.kind)}`, isSpellKind(r.kind) ? SPELLS[r.kind].name : TROOPS[r.kind].name);

@@ -585,7 +585,7 @@ export type BookTarget =
   { building: number } | { research: true } | { hero: HeroKind } | { pet: true };
 /** What a Hammer upgrades. */
 export type HammerTarget =
-  { building: number } | { research: ResearchKind } | { hero: HeroKind } | { pet: PetKind };
+  { building: number } | { weapon: number; review: string } | { research: ResearchKind } | { hero: HeroKind } | { pet: PetKind };
 export interface Building {
   /** The Clan Castle ruin on the original starting board. */
   locked?: true;
@@ -3902,30 +3902,41 @@ export class GameModel {
     this.changed();
     return true;
   }
+  /** Identify the tier and builder job that the player is reviewing. */
+  townHallWeaponOffer(id: number) {
+    const hall = this.townhall;
+    if (this.battle || !hall || hall.id !== id || hall.upgradeEnd || hall.constructing) return null;
+    const current = hall.weaponLevel ?? 1;
+    const next = townHallWeaponUpgrade(hall.level, current);
+    return next && { ...next, id, hallLevel: hall.level, current,
+      key: [id, hall.level, current, hall.producerJobRevision ?? 0].join(',') };
+  }
   /** Town Hall 17: upgrade the Inferno Artillery weapon with a builder. */
-  upgradeTownHallWeapon(id: number) {
-    if (this.battle) return false;
-    const b = this.state.buildings.find((v) => v.id === id);
-    if (!b || b.kind !== 'townhall' || b.upgradeEnd || b.constructing) return false;
-    const next = townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1);
-    if (!next) return false;
+  upgradeTownHallWeapon(id: number, reviewed?: string) {
+    const next = this.townHallWeaponOffer(id);
+    if (!next || (reviewed !== undefined && reviewed !== next.key)) return false;
+    const b = this.townhall!;
     if (this.busy >= this.builders) {
       this.notify('All builders are busy.');
       return false;
     }
-    if (this.state[next.resource] < next.cost) {
+    if (!this.itemCoversCost && this.state[next.resource] < next.cost) {
       this.lacking(
         next.resource,
         next.cost,
         `You need ${next.cost.toLocaleString()} ${next.resource}.`,
+        () => this.upgradeTownHallWeapon(id, next.key),
         () => {
-          this.upgradeTownHallWeapon(id);
+          if (this.townHallWeaponOffer(id)?.key !== next.key) return 'This weapon upgrade is no longer available.';
+          if (this.busy >= this.builders) return 'All builders are busy.';
+          return this.resourceCap(next.resource) < next.cost ? 'Increase your storage capacity first.' : null;
         },
       );
       return false;
     }
-    this.state[next.resource] -= next.cost;
+    if (!this.itemCoversCost) this.state[next.resource] -= next.cost;
     b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
+    b.producerUpgradePaid = this.itemCoversCost ? 0 : next.cost;
     b.improving = 'weapon';
     b.upgradeStart = this.clock;
     b.upgradeEnd = this.clock + next.seconds * 1000;
@@ -3941,12 +3952,14 @@ export class GameModel {
     return this.state.buildings.some(b => b.id === id && isCollector(b.kind)) && this.cancelBuildingUpgrade(id, revision);
   }
   buildingCancellation(b: Building) {
-    if (this.battle || !hasFieldCommands(b.kind) || b.constructing || !b.upgradeEnd || b.upgradeEnd <= this.clock ||
-        (b.improving && b.improving !== 'supercharge')) return;
-    const charge = b.improving === 'supercharge' ? superchargeQuote(b.kind, b.supercharge ?? 0) : undefined;
-    if (b.improving && !charge) return;
-    const resource = charge?.resource ?? BUILDINGS[b.kind].resource;
-    const paid = b.producerUpgradePaid ?? charge?.cost ?? this.upgradeCost(b);
+    if (this.battle || b.constructing || !b.upgradeEnd || b.upgradeEnd <= this.clock) return;
+    const weapon = b.kind === 'townhall' && b.improving === 'weapon'
+      ? townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) : null;
+    if (!hasFieldCommands(b.kind) && !weapon) return;
+    const improvement = b.improving === 'supercharge' ? superchargeQuote(b.kind, b.supercharge ?? 0) : weapon;
+    if (b.improving && !improvement) return;
+    const resource = improvement?.resource ?? BUILDINGS[b.kind].resource;
+    const paid = b.producerUpgradePaid ?? improvement?.cost ?? this.upgradeCost(b);
     const percent = nativeGlobal('BUILD_CANCEL_MULTIPLIER');
     const refund = Math.floor(paid * percent / 100);
     const credit = Math.min(refund, Math.max(0, this.resourceCap(resource) - this.state[resource]));
@@ -5557,7 +5570,7 @@ export class GameModel {
     if ('building' in target) {
       const b = this.state.buildings.find((v) => v.id === target.building)!;
       finishTimerNow(b, this.clock);
-      name = BUILDINGS[b.kind].name;
+      name = buildingJobName(b);
     } else if ('research' in target) {
       const r = this.state.research!;
       r.end = this.clock;
@@ -5597,6 +5610,13 @@ export class GameModel {
       this.changed();
       return true;
     };
+    if ('weapon' in target) {
+      if (!effect.upgrade.includes('building') ||
+          !this.covered(() => this.upgradeTownHallWeapon(target.weapon, target.review))) return false;
+      finishTimerNow(this.townhall!, this.clock);
+      this.notify(`${MAGIC_ITEMS[kind].name} used: Inferno Artillery upgraded!`);
+      return done();
+    }
     if ('building' in target) {
       const b = this.state.buildings.find((v) => v.id === target.building);
       if (!effect.upgrade.includes('building') || !b || b.kind === 'wall' || b.constructing)
@@ -9533,6 +9553,9 @@ export function canTarget(targets: 'ground' | 'air' | 'both' | undefined, kind: 
   if (!targets || targets === 'both') return true;
   return targets === 'air' ? flying : !flying;
 }
+export const buildingJobName = (b: Building) =>
+  b.improving === 'weapon' ? 'Inferno Artillery' : BUILDINGS[b.kind].name;
+
 export function formatTime(seconds: number) {
   const s = Math.max(0, Math.round(seconds));
   if (s >= 3600) {

@@ -18,6 +18,26 @@ async function selectHall(page: Page) {
   await expect(commands(page)).toBeVisible();
 }
 
+async function stockWeaponVillage(page: Page, capacity: number, gold: number) {
+  const valid = await page.evaluate(async ({ capacity, gold }) => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { validateSave } = await import('/src/game/save.ts');
+    const m = window.__game.model;
+    m.townhall!.level = 17;
+    m.buildings.find(b => b.kind === 'goldstorage')!.level = 17;
+    for (let x = 4; x < 36 && m.resourceCap('gold') < capacity; x++) {
+      for (let y = 4; y < 36 && m.resourceCap('gold') < capacity; y++) {
+        if (m.canPlace('goldstorage', x, y))
+          m.state.buildings.push(makeBuilding(m.state.nextId++, 'goldstorage', x, y, 17));
+      }
+    }
+    m.state.gold = gold;
+    m.changed();
+    return m.resourceCap('gold') >= capacity && validateSave(m.state);
+  }, { capacity, gold });
+  expect(valid).toBe(true);
+}
+
 test('a field tap opens the five original Town Hall actions and closing each returns to the Hall', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 675 });
   await village(page);
@@ -145,4 +165,139 @@ test('a Town Hall upgrade above the village capacity leads to Gold Storage', asy
   await expect(review.locator('#hall-requirement')).toContainText('Increase Gold Storage');
   await review.getByRole('button', { name: 'Show Gold Storage' }).click();
   await expect(page.getByRole('region', { name: 'Selected Gold Storage' })).toBeVisible();
+});
+
+test('Town Hall weapon review quotes its own tier and returns from a declined gold offer', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await village(page);
+  await stockWeaponVillage(page, 10_000_000, 9_999_000);
+  await selectHall(page);
+  const weapon = commands(page).locator('[data-action^="th-weapon:"]');
+  const dialog = page.getByRole('dialog');
+  await weapon.click();
+  await expect(dialog).toHaveAccessibleName('Upgrade to level 2?');
+  await expect(dialog).toContainText('40 damage per second (+5)');
+  await expect(dialog.locator('.hall-timer b')).toHaveText('6d');
+  await expect.poll(() => dialog.getByRole('img', { name: 'Inferno Artillery level 2' }).evaluate((im: HTMLImageElement) => im.naturalWidth)).toBeGreaterThan(0);
+  const snapshot = () => page.evaluate(() => {
+    const m = window.__game.model, th = m.townhall!;
+    return [m.state.gold, m.state.gems, th.weaponLevel ?? 1, th.level, m.busy, !!th.upgradeEnd];
+  });
+  const before = await snapshot();
+  await page.keyboard.press('Escape');
+  await expect(weapon).toBeFocused();
+  expect(await snapshot()).toEqual(before);
+  await weapon.click();
+  const confirm = dialog.getByRole('button', { name: 'Upgrade Inferno Artillery to level 2 for 10,000,000 gold' });
+  await confirm.click();
+  await expect(page.locator('.shortfall-body')).toContainText(/1,000/);
+  await page.keyboard.press('Escape');
+  await expect(confirm).toBeFocused();
+  expect(await snapshot()).toEqual(before);
+  await confirm.click();
+  const gems = await page.evaluate(() => window.__game.model.shortfallOffer!.gems);
+  await page.locator('[data-action="shortfall-buy"]').click();
+  await expect(dialog).toHaveCount(0);
+  expect(await snapshot()).toEqual([0, Number(before[1]) - gems, 1, 17, 1, true]);
+  await expect(commands(page).getByRole('button', { name: 'Finish Inferno Artillery now with gems' })).toBeFocused();
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await selectHall(page);
+  await commands(page).locator('[data-action^="producer-cancel:"]').click();
+  await expect(dialog).toContainText('Inferno Artillery');
+  await expect(dialog).toContainText('50%');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  expect(await snapshot()).toEqual([0, Number(before[1]) - gems, 1, 17, 1, true]);
+  await commands(page).locator('[data-action^="producer-cancel:"]').click();
+  await dialog.getByRole('button', { name: 'Okay', exact: true }).click();
+  expect(await snapshot()).toEqual([5_000_000, Number(before[1]) - gems, 1, 17, 0, false]);
+});
+
+test('Town Hall weapon tiers use the next portrait, respect builders and disappear at maximum level', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await village(page);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 17;
+    m.state.gold = 0;
+    m.changed();
+  });
+  await selectHall(page);
+  const weapon = commands(page).locator('[data-action^="th-weapon:"]');
+  const dialog = page.getByRole('dialog');
+  await weapon.click();
+  await expect(dialog).toContainText('Increase your Gold Storage capacity first.');
+  await expect(dialog.locator('.opening-cost-button')).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Show Gold Storage' }).click();
+  await expect(page.locator('.building-context')).toContainText('Gold Storage');
+  await stockWeaponVillage(page, 18_000_000, 18_000_000);
+  await selectHall(page);
+  for (const tier of [2, 3, 4]) {
+    await page.evaluate(tier => {
+      const m = window.__game.model;
+      m.townhall!.weaponLevel = tier;
+      m.changed();
+    }, tier);
+    await weapon.click();
+    await expect(dialog).toHaveAccessibleName(`Upgrade to level ${tier + 1}?`);
+    await expect(dialog).toContainText(`${35 + tier * 5} damage per second (+5)`);
+    await expect(dialog.getByRole('img', { name: `Inferno Artillery level ${tier + 1}` })).toBeInViewport();
+    if (tier !== 4) await page.keyboard.press('Escape');
+  }
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    for (const b of m.buildings.filter(b => b.kind === 'builder')) b.upgradeEnd = m.clock + 60_000;
+    m.changed();
+  });
+  await expect(dialog).toContainText('All builders are busy.');
+  await expect(dialog.locator('.opening-cost-button')).toBeDisabled();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    for (const b of m.buildings.filter(b => b.kind === 'builder')) delete b.upgradeEnd;
+    m.changed();
+  });
+  await dialog.locator('.opening-cost-button').click();
+  await expect(dialog).toHaveCount(0);
+  await page.evaluate(() => { const m = window.__game.model; m.tick(m.townhall!.upgradeEnd! + 1); });
+  expect(await page.evaluate(() => [window.__game.model.townhall!.level, window.__game.model.townhall!.weaponLevel])).toEqual([17, 5]);
+  await expect(weapon).toHaveCount(0);
+});
+
+test('the weapon Hammer has a separate review and survives a cancelled tap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await village(page);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 17;
+    m.state.gold = 0;
+    m.addMagicItem('hammer-of-building');
+    m.changed();
+  });
+  await selectHall(page);
+  const hammer = commands(page).getByRole('button', { name: 'Upgrade Inferno Artillery with a Hammer of Building' });
+  const paid = commands(page).locator('[data-action^="th-weapon:"]');
+  await expect(paid).toBeInViewport();
+  await expect(hammer).toBeInViewport();
+  await hammer.click();
+  const dialog = page.getByRole('dialog', { name: 'Upgrade now!' });
+  await expect(dialog).toContainText('Use Hammer of Building to instantly upgrade Inferno Artillery (Level 2)?');
+  const header = await dialog.getByRole('heading').boundingBox();
+  const prompt = await dialog.locator('p').boundingBox();
+  const use = dialog.getByRole('button', { name: 'Use one Hammer of Building for Inferno Artillery level 2' });
+  const action = await use.boundingBox();
+  expect(prompt!.y).toBeGreaterThan(header!.y + header!.height);
+  expect(prompt!.y + prompt!.height).toBeLessThan(action!.y);
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(hammer).toBeFocused();
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('hammer-of-building'))).toBe(1);
+  await hammer.click();
+  await use.click();
+  await expect(hammer).toHaveCount(0);
+  await expect(paid).toBeFocused();
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  expect(await page.evaluate(() => {
+    const m = window.__game.model;
+    return [m.townhall!.level, m.townhall!.weaponLevel, m.magicItemCount('hammer-of-building'), m.state.gold, m.busy];
+  })).toEqual([17, 2, 0, 0, 0]);
 });
