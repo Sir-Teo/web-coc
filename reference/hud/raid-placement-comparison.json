@@ -1,0 +1,174 @@
+{
+  "targetClient": "18.400.21",
+  "englishLabels": "raid-placement.json",
+  "publishedPhone": {
+    "source": "https://uhra.herts.ac.uk/id/eprint/14443/1/gamification_20181013.pdf#page=2",
+    "figure": 3,
+    "size": [
+      642,
+      389
+    ],
+    "jpegSHA256": "077e7a08a1fb678b172ad7c2ffb6953f9c0634fc469e774e9aef3b836ed682f1",
+    "warningInkInclusiveXYXY": [
+      167,
+      105,
+      479,
+      115
+    ],
+    "method": "JPEG extracted from Figure 3. Within x=163..480 and y=102..117 keep pixels with R>145, G<0.44R and B<0.45R. Exclude the surrounding white annotation."
+  },
+  "webPhone": {
+    "viewport": [
+      642,
+      389
+    ],
+    "opponent": "Witch Slap",
+    "previousRevision": "456ab129",
+    "updatedFieldRevision": "0da7df79",
+    "warningInkInclusiveXYXY": [
+      165,
+      104,
+      476,
+      115
+    ],
+    "method": "Full red fill pixels (#ff342e) within x=155..489, y=100..118 of the lossless production screenshot. Near-edge antialiasing and JPEG compression differ.",
+    "touches": {
+      "tile": [
+        11,
+        27.5
+      ],
+      "inside": {
+        "x": 11.25,
+        "y": 27.5
+      },
+      "outside": {
+        "x": 10.75,
+        "y": 27.5
+      },
+      "common": {
+        "x": 9.75,
+        "y": 27.5
+      },
+      "blocked": {
+        "x": 152.84558391571045,
+        "y": 143.7711317539215
+      },
+      "legal": {
+        "x": 148.47793674468994,
+        "y": 140.49539637565613
+      },
+      "safe": {
+        "x": 139.74264240264893,
+        "y": 133.94392561912537
+      }
+    },
+    "remaining": {
+      "previous": [
+        12,
+        12,
+        11,
+        6
+      ],
+      "updated": [
+        12,
+        12,
+        11,
+        9
+      ]
+    },
+    "sequence": [
+      "scout with 12 Barbarians",
+      "refused deployment",
+      "one legal tap",
+      "two more taps at the shared legal spot"
+    ],
+    "firstLegal": "The earlier build uses the shared legal spot for the first troop. The updated build uses the adjacent outside point."
+  },
+  "publishedTablet": {
+    "source": "https://www.reddit.com/r/ClashOfClans/comments/14jbsbf",
+    "jpeg": "https://i.redd.it/orcpijrvsb8b1.jpg",
+    "jpegSHA256": "cec056b772137afae5cb65a41d86699815330cd66412b221360416037e4321d8",
+    "size": [
+      2388,
+      1668
+    ],
+    "language": "Thai",
+    "observedHeroColumns": [
+      [
+        "King",
+        "Queen"
+      ],
+      [
+        "Warden",
+        "Royal Champion"
+      ]
+    ],
+    "observedSpells": "Spell cards occupy both rows. The donated spell is a separate stack in this capture.",
+    "scaleSetting": null
+  },
+  "webTablet": {
+    "viewport": [
+      1194,
+      834
+    ],
+    "deploymentSizePercent": 80,
+    "doubleRows": true,
+    "army": "4 Goblins, 1 Wall Wrecker, King 76, Queen 76, Warden 50, Royal Champion 26, Lightning, Rage, Freeze, Skeleton. One Lightning was cast before the capture.",
+    "previousHeroTopLeft": {
+      "king": [
+        194.8,
+        619.09
+      ],
+      "queen": [
+        270.03,
+        619.09
+      ],
+      "warden": [
+        345.27,
+        619.09
+      ],
+      "champion": [
+        420.5,
+        619.09
+      ]
+    },
+    "updatedHeroTopLeft": {
+      "king": [
+        209.58,
+        610.45
+      ],
+      "queen": [
+        209.58,
+        713.44
+      ],
+      "warden": [
+        284.02,
+        610.45
+      ],
+      "champion": [
+        284.02,
+        713.44
+      ]
+    },
+    "warningRedPixelRowsInclusive": [
+      [
+        102,
+        121
+      ],
+      [
+        144,
+        163
+      ],
+      [
+        185,
+        204
+      ],
+      [
+        227,
+        246
+      ]
+    ],
+    "warningMethod": "Screen rows with more than 20 fully red (#ff342e) pixels between x=250 and 946."
+  },
+  "limits": "Published frames come from different interface generations. Full-device 18.400.21 footage is still needed to verify native release timing, warning lifetime, ground fade duration, camera zoom, tablet left gutter and donated stack layout."
+}
