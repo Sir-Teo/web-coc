@@ -117,7 +117,7 @@ for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
 // The deployment settings and replay controls can first open after the village goes offline.
 const battleControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed',
-  'advanced-setting-button', 'advanced-setting-row', 'raid-rail',
+  'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward',
   'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
   'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset']
   .map(name => '/assets/hud-native/' + name + '.webp')

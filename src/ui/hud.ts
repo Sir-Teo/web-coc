@@ -892,6 +892,7 @@ type LiveRefs = {
   replayGains: HTMLElement[];
   replayStock: ReplayStockCard[];
   replayProgress: HTMLInputElement | null;
+  regularSpeed: HTMLButtonElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
   phoneExit: HTMLElement | null;
@@ -6020,7 +6021,12 @@ export class HUD {
                   b.regularMatch ? `aria-label="Next opponent for ${m.matchSearchCost} gold"` : 'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+          const speed = button('battle-speed', b.regularMatch ? `<b>${m.battleSpeed}x</b>` : `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`,
+            `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`,
+            b.regularMatch
+              ? `aria-label="Fast Forward" aria-pressed="${m.battleSpeed === 4}"${m.canFastForwardRegularBattle ? '' : ' hidden'}`
+              : `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`);
+          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${speed}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
             SPELL_ORDER.some(k => b.carried[k])
               ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
                   .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
@@ -9586,6 +9592,7 @@ export class HUD {
         badge: node.querySelector('b')!, level: node.querySelector('small')!,
       })),
       replayProgress: one<HTMLInputElement>('#replay-progress'),
+      regularSpeed: one<HTMLButtonElement>('.regular-battle > .battle-speed'),
       battleTimer: one('#battle-timer'),
       battlePhase: one('.battle-clock > span'),
       phoneExit: one('.raid-exit-phone'),
@@ -9942,6 +9949,7 @@ export class HUD {
     }
     const b = m.battle;
     if (b) {
+      if (refs.regularSpeed) refs.regularSpeed.hidden = !m.canFastForwardRegularBattle;
       setText(refs.battlePhase, battleClockLabel(b));
       setText(refs.phoneExit, phoneExitLabel(b));
       if (refs.phoneTimer) {

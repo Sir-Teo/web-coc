@@ -165,6 +165,7 @@ for (const [width,height] of [[1200,675],[844,390],[390,844]]) {
     await page.getByRole('button',{name:'Attack!',exact:true}).tap();
     const next=page.getByRole('button',{name:'Next opponent for 10 gold'});
     const price=next.locator('.raid-search-price');
+    await expect(page.locator('.regular-battle .battle-speed')).toBeHidden();
     await expect(price).toBeInViewport({ratio:.98});
     await expect(price).toHaveText('10');
     if (width>height) {
@@ -182,3 +183,35 @@ for (const [width,height] of [[1200,675],[844,390],[390,844]]) {
     await expect(page.locator('.attack-btn')).toBeVisible();
   });
 }
+
+test('a regular attack exposes Fast Forward at two combat minutes and toggles from normal to 4×', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60000 });
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.locator('.attack-btn').tap();
+  await page.getByRole('button', { name: 'Find a Match for 10 gold' }).tap();
+  await page.getByRole('button', { name: 'Attack!', exact: true }).tap();
+  const speed = page.getByRole('button', { name: 'Fast Forward' });
+  await expect(page.locator('[data-action="next-regular"]')).toBeVisible();
+  await expect(speed).toBeHidden();
+  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.evaluate(() => {
+    const model = window.__game.model;
+    model.step(30);
+    model.battle!.elapsed = 117;
+    model.changed();
+  });
+  await expect(speed).toBeHidden();
+  await expect(speed).toBeVisible({ timeout: 15000 });
+  const damage = await page.locator('.destruction').boundingBox();
+  const fastForward = await speed.boundingBox();
+  expect(fastForward!.y + fastForward!.height).toBeLessThan(damage!.y);
+  expect(fastForward!.x).toBeGreaterThan(844 * .85);
+  await speed.tap();
+  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed).toHaveText('4x');
+  await speed.tap();
+  await expect(speed).toHaveAttribute('aria-pressed', 'false');
+  await expect(speed).toHaveText('1x');
+});

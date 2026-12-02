@@ -26,6 +26,8 @@ def main():
                      if node['id'] in scene.shapes)
     faces = {'rail': child(menu, 'item_area_bg'), 'next': next_face,
              'siege': child(slot, 'attack_button_4'), 'selected': child(child(slot, 'highlight'), 'white')}
+    fast_forward = child(scene.exports['fast_forward_item'], 'fast_forward_button')
+    faces['fast-forward'] = next(node['id'] for node in scene.instances(fast_forward, 0) if node['id'] in scene.shapes)
     for name, clip in faces.items():
         image = art.sprite(scene.draw_list(clip, 0))
         encoded = BytesIO()

@@ -1530,6 +1530,8 @@ export interface Battle {
   kingQuakes?: KingQuake[];
   /** Peak live Ladder stars before the Starter Challenge deadline. */
   timedStarterStars?: number;
+  /** Playback rate for this live regular attack. */
+  fastForward?: true;
   elapsed: number;
   /** Practice countdown. Campaign scouting has no deadline. */
   prep: number;
@@ -9552,12 +9554,24 @@ export class GameModel {
     this.replayBudget = 0;
     this.changed();
   }
+  get canFastForwardRegularBattle() {
+    const b = this.battle;
+    return !this.replay && !!b?.regularMatch && b.started && !b.finished && b.elapsed >= 120;
+  }
   /** How fast a live attack runs: more fixed steps per frame, never longer steps. */
   get battleSpeed(): BattleSpeed {
-    return this.replay ? 1 : (this.state.settings.battleSpeed ?? 1);
+    if (this.replay) return 1;
+    if (this.battle?.regularMatch) return this.canFastForwardRegularBattle && this.battle.fastForward ? 4 : 1;
+    return this.state.settings.battleSpeed ?? 1;
   }
-  /** Steps through 1×, 2× and 4×. The choice is kept for the next attack. */
   cycleBattleSpeed() {
+    if (this.replay) return;
+    if (this.battle?.regularMatch) {
+      if (!this.canFastForwardRegularBattle) return;
+      this.battle.fastForward = this.battle.fastForward ? undefined : true;
+      this.changed();
+      return;
+    }
     const at = BATTLE_SPEEDS.indexOf(this.state.settings.battleSpeed ?? 1);
     this.state.settings.battleSpeed = BATTLE_SPEEDS[(at + 1) % BATTLE_SPEEDS.length];
     this.changed();
