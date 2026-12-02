@@ -612,6 +612,26 @@ A published 1024 × 768 raid frame shows a selected Barbarian, six carried troop
 
 At this viewport the web card is 82 × 104 pixels and the center spacing is 86 pixels. The underlying battlefield shows through the full-width tray. Selection uses a white edge, depleted units stay in their slots at x0 in grayscale, and open spaces have dashed outlines. An 18-stack army can scroll to the last troop. Test Surrender, speed, next opponent, hero abilities and spell taps above an overflowing tray, as well as a recalled troop returning to it. The web applies this arrangement in landscape at 900 × 600 and larger. The old frame shows different portrait artwork, counter placement and battle controls. Match those independently to 18.400.21. [Tablet and compact layout checks](../tests/browser/battle-deployment-layout.spec.ts)
 
+### Ordinary raid HUD on a phone
+
+A player’s 2340 × 1080 phone screenshot shows scouting with a full army. At 844 × 390, its first card starts near (37, 334) and each new stack starts about 42 pixels farther right. The earlier web raid centered six stacks and placed the first one at (294, 288). The same six stacks now start at (37, 334) on a rail extending to both screen edges. The image below uses the same viewport for all three panels. The source screenshot has a different army and battlefield. [Original phone screenshot](https://i.redd.it/1adqcm6lekkh1.jpeg) · [Player’s deployment-bar discussion](https://www.reddit.com/r/ClashOfClans/comments/1vtpync/its_high_time_supercell_you_should_give_two_row/) · [Measurements and source hashes](../reference/hud/phone-raid-hud.json)
+
+![Original, previous and revised phone raid HUD showing troop size, spacing and battlefield coverage](screenshots/phone-raid-tray.webp)
+
+| At 844 × 390 | Published phone frame | Earlier web raid | Revised web raid |
+| --- | --- | --- | --- |
+| First card, top left | ≈ (37, 334) | (294.3, 288) | (37, 334.3) |
+| Card width × height | ≈ 39 × 51 | 65 × 78 | 39 × 51.7 |
+| Distance between the first two card centers | ≈ 42 | 70 | 42 |
+| Rail | Reaches both screen edges | Rounded panel around six cards | Full 844 px, top at 329.3 |
+| Scout and combat readouts | Balances upper right, timer centered | Damage and milestone panel upper right | Balances upper right, damage above the rail during combat |
+
+The lower-right damage position during combat also appears in Luciene Bassani Emerique’s 2017 battle capture. At 1280 × 720 its selected Goblin has a taller white edge than the adjacent Giant, with dashed spaces after the last real card. Those two phone proportions now have distinct card sizes. Both references leave the exact build and display settings open. [Scouting and combat frames, pages 62–63](https://repositorio.ufmg.br/bitstreams/5dda56e6-291a-463a-bd2d-e416fb85887d/download#page=62)
+
+**From scout to result.** The phone shows counts at the upper right and levels at the lower left. Troops and siege machines come before heroes and spells. A swipe scrolls through the army without spending stock. A legal tap spends the selected stack. The red control reads **End Battle** in scouting, **Surrender** after deployment at zero stars, and **End Battle** again after a star. The countdown switches to battle time and Next disappears. The recording uses a saved village with 20 troop types, a King and three spell types. It shows one Lightning Spell and one Barbarian spent before ending the fight. Local Ladder currently searches for zero gold. The photographed multiplayer search cost is 1,700. [Watch the production raid](screenshots/phone-raid.mp4) · [Phone interaction checks](../tests/browser/phone-raid-hud.spec.ts) · [Hold and scrolling checks](../tests/browser/hold-deploy.spec.ts) · [Multiplayer exit rules](https://clashofclans.fandom.com/wiki/Multiplayer_Battles)
+
+**Next comparison.** On the same original phone, record Settings → More Settings → Deployment Bar Size at default and both endpoints. Repeat one fixed army and camera through the first tap, first star, result and Home. Record the phone model, safe area, chosen HUD, exact game build and card sequence. Check hero ability, spell, siege release and last-item visibility at each scale. On a supported tablet, repeat with Use Two Rows enabled. The current web sizes come from two published captures. The player’s selected scale and the full range of native card sizes still need verification. [Supercell’s deployment settings](https://supercell.com/en/games/clashofclans/blog/game-updates/quality-of-life-improvements-june21/)
+
 ### Town Hall idle and scouting
 
 A level-14 Town Hall disappeared and then exploded in the background of a Home walkthrough. Its original 182-frame clip contains several actions. At 30 fps, frames 1–55 are dormant, 56 starts activation, 81 begins the armed idle, and 143–181 contain destruction. Playing the whole export on repeat made a healthy building appear destroyed about every six seconds.

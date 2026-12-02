@@ -1,0 +1,124 @@
+{
+  "widePhone": {
+    "post": "https://www.reddit.com/r/ClashOfClans/comments/1vtpync/its_high_time_supercell_you_should_give_two_row/",
+    "image": "https://i.redd.it/1adqcm6lekkh1.jpeg",
+    "jpegSha256": "2555d1b6377fb138833700a917bc8470d13a30b9ce5706eef89b19e7bb9af621",
+    "size": [
+      2340,
+      1080
+    ],
+    "build": null,
+    "barSizePreference": null,
+    "state": "Player-submitted scouting screenshot. Single row, full army, End Battle, Boost Heroes, Next and three village balances.",
+    "boundsConvention": "Approximate painted x, y, width, height in the original JPEG. Card pitch is between adjacent regular cards before the hero group.",
+    "firstCard": [
+      102,
+      925,
+      108,
+      142
+    ],
+    "secondCardX": 218,
+    "step": 116,
+    "railTopY": 912,
+    "endBattle": [
+      106,
+      806,
+      227,
+      79
+    ]
+  },
+  "otherAspect": {
+    "source": "https://repositorio.ufmg.br/bitstreams/5dda56e6-291a-463a-bd2d-e416fb85887d/download#page=62",
+    "publication": "Luciene Bassani Emerique, UFMG, 2017, pages 62–63",
+    "firstJpegSha256": "de42d55c44fef6308ec38fc3be6dcc4778304ddb21eb5d46fcb8e6f98c40f237",
+    "size": [
+      1280,
+      720
+    ],
+    "build": null,
+    "selectedGoblinApprox": [
+      106,
+      586,
+      96,
+      127
+    ],
+    "adjacentGiantApprox": [
+      205,
+      593,
+      91,
+      119
+    ],
+    "state": "Two stacks during scouting. The next battle frame shows depleted stacks, balances at the upper right and Overall Damage above the rail."
+  },
+  "client": {
+    "version": "18.400.21",
+    "scene": "sc/ui.sc",
+    "sha256": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0",
+    "phoneMenu": "iphone5_attack_menu",
+    "itemArea": [
+      -558,
+      -123
+    ],
+    "background": [
+      -568,
+      -123
+    ],
+    "nextMatch": [
+      466,
+      -133.2
+    ],
+    "unitSlot": "unit_slot",
+    "faces": {
+      "blueCard": 5279,
+      "levelBadge": 572,
+      "selection": 5252,
+      "siegeCard": 5281,
+      "rail": 5287,
+      "next": 5288
+    }
+  },
+  "web": {
+    "viewport": [
+      844,
+      390
+    ],
+    "firstBoxBefore": [
+      294.3,
+      288,
+      65,
+      78
+    ],
+    "firstBoxAfter": [
+      37,
+      334.3,
+      39,
+      51.7
+    ],
+    "railAfter": [
+      0,
+      329.3,
+      844,
+      60.7
+    ],
+    "balanceStackAfter": [
+      702.8,
+      14,
+      104.3,
+      60.8
+    ],
+    "redButtonFaceAfter": [
+      37.8,
+      293.3,
+      82.3,
+      28
+    ],
+    "scoreAfter": [
+      701.7,
+      286.6,
+      105.3,
+      34.7
+    ],
+    "state": "Six identical carried stacks in both web frames. Healer and Dragon deployed and depleted, Barbarian selected. CSS pixels."
+  },
+  "open": "Match the build, display inset, bar-size setting, identical army order, camera, timing and post-raid home state. Identify default, smallest and largest card scales on the same phone and both rows on a supported tablet."
+}
