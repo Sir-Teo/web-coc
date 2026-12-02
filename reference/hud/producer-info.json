@@ -1,0 +1,49 @@
+{
+  "screen": "info_screen_new",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "faces": {
+    "gain": {
+      "clip": 11344,
+      "frame": "changed",
+      "size": [
+        215,
+        58
+      ]
+    },
+    "max": {
+      "clip": 11397,
+      "frame": "maxed_out",
+      "size": [
+        475,
+        77
+      ]
+    },
+    "locked": {
+      "clip": 11402,
+      "frame": "",
+      "size": [
+        476,
+        82
+      ]
+    }
+  },
+  "labels": {
+    "info": "<object> <cffcc33>Level <number></c>",
+    "upgrade": "Upgrade <object> to <cffcc33>Level <number>?</c>",
+    "upgrading": "Upgrading <object> to <cffcc33>Level <number></c>",
+    "confirm": "Confirm",
+    "finish": "Finish Now",
+    "hp": "Hitpoints: <number>",
+    "rate": "Production Rate: <number> per hour",
+    "capacity": "Capacity: <number>"
+  },
+  "descriptions": {
+    "goldmine": "The Gold Mine produces Gold. Upgrade it to boost its production and Gold Storage capacity.",
+    "collector": "Elixir is pumped from Ley Lines coursing underneath your village. Upgrade your Elixir Collectors to maximize Elixir production.",
+    "darkdrill": "Our Builders have finally figured a way to extract pure Dark Elixir, the rarest form of the magical substance."
+  }
+}
