@@ -24,7 +24,7 @@ test('uses native Wall & Hero Hall portraits and displays Clash stat progress ba
   // Wall Shop portrait uses native catalog PNG.
   await page.locator('.shop-btn').click();
   await page.getByRole('tab', { name: 'Defenses' }).click();
-  await expect(page.locator('.shop-tile[data-drag="wall"] img')).toHaveAttribute(
+  await expect(page.locator('.shop-tile[data-drag="wall"] .shop-tile-art img')).toHaveAttribute(
     'src',
     '/assets/catalog-native/wall/level-1.png',
   );

@@ -2,6 +2,7 @@
    landmarks. Shrink the whole stage when the landscape viewport is shorter. */
 #modal-root .ordinary-end {
   --ru: min(.132vw, .15625dvh, max(1px, min(.09765625vw, .130208dvh)));
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
   background-color: transparent;
 }
@@ -42,13 +43,13 @@
 }
 #modal-root .ordinary-result .raid-result-ribbon { top: calc(129 * var(--ru)); }
 #modal-root .ordinary-result .result-stars {
-  inset: calc(4 * var(--ru)) 0 auto;
+  inset: calc(6 * var(--ru)) 0 auto;
   height: calc(190 * var(--ru));
   margin: 0;
 }
-.ordinary-result .raid-result-star.star-1 { top: calc(126 * var(--ru)); }
-.ordinary-result .raid-result-star.star-2 { top: calc(84 * var(--ru)); }
-.ordinary-result .raid-result-star.star-3 { top: calc(127 * var(--ru)); }
+.ordinary-result .raid-result-star.star-1 { top: calc(124 * var(--ru)); }
+.ordinary-result .raid-result-star.star-2 { top: calc(82 * var(--ru)); }
+.ordinary-result .raid-result-star.star-3 { top: calc(125 * var(--ru)); }
 .ordinary-result .result-stars .earned { filter: none; animation: none; }
 .ordinary-result .raid-result-damage {
   inset-block-start: calc(62 * var(--ru));
@@ -107,6 +108,9 @@
   top: calc(467 * var(--ru)); left: calc(50% + 22 * var(--ru));
   width: min(92vw, calc(507 * var(--ru)));
   gap: calc(4 * var(--ru));
+  /* A scaled card can be half a CSS pixel high. Leave room for WebKit's
+     integral scrollport so the lower edge remains visible after rotation. */
+  min-height: calc(63 * var(--ru) + 1px);
   max-width: none; margin: 0; padding: 0;
   background: none; border: 0; border-radius: 0; box-shadow: none;
   overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none;
@@ -118,6 +122,15 @@
   border-radius: calc(6 * var(--ru));
 }
 .ordinary-result .raid-result-slot { background: #e3e0d339; }
+.ordinary-result .raid-result-slot:nth-child(n + 11) { display: none; }
+/* The wider 960 × 640 reference exposes fifteen card faces; the 4:3 frame exposes ten. */
+@media (min-aspect-ratio: 3/2) {
+  .ordinary-result .raid-result-army {
+    left: calc(50% + 1 * var(--ru));
+    width: min(94vw, calc(761 * var(--ru)));
+  }
+  .ordinary-result .raid-result-slot:nth-child(n + 11) { display: block; }
+}
 .ordinary-result .raid-result-unit {
   overflow: hidden; box-shadow: none; border: 0;
   background: linear-gradient(#241b1a 0 26%, #53422b);

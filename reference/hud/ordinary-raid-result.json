@@ -17,7 +17,8 @@
       "width": 960, "height": 640, "stars": 0, "destruction": 41,
       "centerStarVisibleBounds": [392, 0, 176, 165],
       "ribbonVisibleBounds": [165, 126, 631, 132],
-      "homeVisibleBounds": [409, 532, 176, 77]
+      "homeVisibleBounds": [409, 532, 176, 77],
+      "firstTroopVisibleBounds": [101, 462, 47, 63]
     }
   },
   "client": "18.400.21",

@@ -96,8 +96,10 @@ test('renders scouting countdown bar, spell-armed banner, live star milestones, 
   });
   await expect(page.locator('.result-modal')).toBeVisible();
   await expect(page.locator('.battle-clock')).toBeHidden();
-  expect(await page.locator('.result-stars .clash-star-svg').count()).toBe(3);
-  await expect(page.locator('.result-milestones .result-milestone.earned')).toHaveCount(2);
+  const resultStars = page.locator('.result-stars');
+  await expect(resultStars.locator('.raid-result-star')).toHaveCount(3);
+  await expect(resultStars.locator('.earned')).toHaveCount(2);
+  await expect(resultStars).toHaveAccessibleDescription(/50%: earned · Town Hall: earned · 100%: unearned/);
   expect(errors).toEqual([]);
 });
 

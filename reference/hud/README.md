@@ -78,6 +78,12 @@ and compares their bytes.
   star faces of `end_of_battle_screen`. Score, rewards, troop counts and return controls
   come from the completed battle. Native animation timing, a full opening-village simulation
   and equivalent physical device captures still require verification.
+  The [ordinary result measurements](ordinary-raid-result.json) identify the published
+  victory and defeat frames and their SHA-256 hashes. The village UI importer also
+  exports the authored divider, four receipt icons and the victory glow. The
+  [silhouette importer](../../scripts/import-classic-result-figures.py) takes the two
+  JPEGs extracted with `pdfimages -j` from the cited pages and writes the character
+  alpha mask. The source scene provides empty runtime character bounds at these positions.
 
 ## Screen layout and opening references
 

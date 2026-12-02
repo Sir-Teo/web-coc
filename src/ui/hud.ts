@@ -4079,8 +4079,8 @@ export class HUD {
       if (e.key === 'Escape' && !this.model.canQuickStart) this.action('skip-tutorial');
       return;
     }
-    if (this.panel === 'leaderboards' && e.target instanceof HTMLElement && e.target.matches('.league-scroll') &&
-        (e.key === 'Home' || e.key === 'End')) {
+    if ((e.key === 'Home' || e.key === 'End') && e.target instanceof HTMLElement &&
+        e.target.matches('.league-scroll, .ordinary-result .raid-result-army[tabindex]')) {
       e.preventDefault();
       e.target.scrollLeft = e.key === 'Home' ? 0 : e.target.scrollWidth;
       return;
@@ -8707,7 +8707,6 @@ export class HUD {
 
   private nativeRaidResult() {
     const m = this.model, b = m.battle!, r = b.result!, opening = m.openingCampaignRaid;
-    const slots = 10;
     const entries = this.expendedArmy();
     const used = entries.map(entry => {
       const { name, level } = entry;
@@ -8715,13 +8714,13 @@ export class HUD {
       const label = opening ? `${entry.count} ${name}${entry.count === 1 ? '' : 's'} expended` : `${name}, level ${level}, ${entry.count} deployed`;
       return `<div class="raid-result-unit${opening ? '' : ' result-unit'} ${entry.category} raid-result-${entry.kind}" role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${image}" alt=""><b>x${entry.count}</b><small>${level}</small></div>`;
     }).join('');
-    const blanks = opening ? '' : '<i class="raid-result-slot" aria-hidden="true"></i>'.repeat(Math.max(0, slots - entries.length));
+    const blanks = opening ? '' : '<i class="raid-result-slot" aria-hidden="true"></i>'.repeat(Math.max(0, 15 - entries.length));
     const stars = Array.from({ length: 3 }, (_, index) =>
       `<i class="raid-result-star star-${index + 1}${index < r.stars ? ' earned' : ''}${index < r.stars && !this.model.reducedMotion ? ' reveal' : ''}"><img src="/assets/hud-native/${index < r.stars ? 'victory-star' : 'empty-star'}.webp" alt=""></i>`).join('');
     const rows = campaignResourceKeys(r).map(key => {
       const amount = campaignAmount(r, key);
       const label = key === 'dark' ? 'Dark Elixir' : key === 'gold' ? 'Gold' : 'Elixir';
-      return `<div class="raid-result-loot ${key}" aria-label="${label} received: ${n(amount)}"><b data-count="${amount}">0</b><img src="/assets/hud-native/result-${key}.webp" alt=""><small class="visually-hidden">${label} received</small></div>`;
+      return `<div class="raid-result-loot ${key}" role="group" aria-label="${label} received: ${n(amount)}"><b data-count="${amount}">0</b><img src="/assets/hud-native/result-${key}.webp" alt=""><small class="visually-hidden">${label} received</small></div>`;
     }).join('');
     const trophy = `<div class="raid-result-loot trophies"><b>${r.trophies > 0 ? '+' : ''}${r.trophies}</b><span class="visually-hidden"> trophies</span><img src="/assets/hud-native/result-trophy.webp" alt=""></div>`;
     const bank: CampaignResource[] = ['gold', 'elixir'];
@@ -8732,13 +8731,13 @@ export class HUD {
     const milestones = battleStarMilestones(b);
     const conditions = `${stage} · 50%: ${milestones.half ? 'earned' : 'unearned'} · Town Hall: ${milestones.townHall ? 'earned' : 'unearned'} · 100%: ${milestones.full ? 'earned' : 'unearned'}`;
     return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}" role="dialog" aria-modal="true" aria-labelledby="result-title">
-      ${chief}${wallet}<div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" title="${html(conditions)}">${stars}</div>
+      ${chief}${wallet}<div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" aria-description="${html(conditions)}" title="${html(conditions)}">${stars}</div>
       <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b>${r.destruction}%</b></div>
       <h1 id="result-title" class="${r.stars ? 'win' : 'loss'}" tabindex="-1">${html(r.stars ? raidResultText.victory : raidResultText.defeat)}</h1>
       <p class="raid-result-got">${html(raidResultText.loot)}</p>
       ${opening ? rows : b.ladder ? `<div class="raid-result-rows ladder-result">${trophy} <small>now ${n(m.state.trophies)} · ${leagueLabel(m.league.name)}</small></div>` : `<div class="raid-result-rows result-loot">${rows}</div>`}
       <p class="raid-result-used">${html(raidResultText.used)}</p>
-      <div class="raid-result-army${opening ? '' : ' result-army'}" role="group" aria-label="Troops expended" title="Undeployed troops return home."${entries.length > slots ? ' tabindex="0"' : ''}>${used}${blanks}</div>
+      <div class="raid-result-army${opening ? '' : ' result-army'}" role="group" aria-label="Troops expended" title="Undeployed troops return home."${entries.length > 10 ? ' tabindex="0"' : ''}>${used}${blanks}</div>
       ${opening ? '' : `${this.overflowNote()}<div class="raid-result-shortcuts" role="group" aria-label="Battle options">${this.resultShortcuts()}</div>`}
       <button class="raid-result-home" data-action="home"><span>${html(raidResultText.home)}</span></button>
     </section></div>`;

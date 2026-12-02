@@ -57,8 +57,16 @@ test('an empty campaign filter keeps both pickers in the dialog tab order', asyn
   const section = page.locator('#campaign-section');
   const close = page.getByRole('button', { name: 'Close dialog', exact: true });
   await section.focus();
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
+  const modes = ['multiplayer', 'single', 'practice'].map(mode =>
+    page.locator(`[data-action="campaign-mode:${mode}"]`));
+  for (const control of [...modes, close]) {
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+  }
+  for (const control of modes.reverse()) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(control).toBeFocused();
+  }
   await page.keyboard.press('Shift+Tab');
   await expect(section).toBeFocused();
   await page.keyboard.press('Shift+Tab');

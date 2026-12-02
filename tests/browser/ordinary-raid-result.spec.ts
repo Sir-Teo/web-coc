@@ -59,16 +59,14 @@ test('ordinary results keep the original landmarks and settle each credited amou
     await expect(dialog.locator('.raid-result-unit')).toHaveCount(2);
     await expect(dialog.locator('.raid-result-goblin b')).toHaveText('x2');
     await expect(dialog.locator('.raid-result-lightning b')).toHaveText('x1');
-    await expect(dialog.locator('.raid-result-slot')).toHaveCount(8);
+    await expect(dialog.locator('.raid-result-slot:visible')).toHaveCount(stars === 0 ? 13 : 8);
     const showNumber = (n: number) => n.toLocaleString('en-US');
     await expect(dialog.locator('.raid-result-loot.gold b')).toHaveText(showNumber(receipt.gold));
     await expect(dialog.locator('.raid-result-loot.elixir b')).toHaveText(showNumber(receipt.elixir));
     await expectArtwork(dialog.locator('.raid-result-ribbon'), source.ribbonVisibleBounds);
     await expectArtwork(dialog.locator('.star-2'), source.centerStarVisibleBounds);
     await expectArtwork(dialog.locator('.raid-result-home'), source.homeVisibleBounds);
-    if (stars === 3) {
-      await expectArtwork(dialog.locator('.raid-result-unit').first(), frames.captures.victory.firstTroopVisibleBounds);
-    }
+    await expectArtwork(dialog.locator('.raid-result-unit').first(), source.firstTroopVisibleBounds);
     await page.setViewportSize({ width: 320, height: 568 });
     const home = dialog.getByRole('button', { name: 'Return Home' });
     await expect(dialog.getByRole('heading')).toBeInViewport({ ratio: 1 });
@@ -80,4 +78,47 @@ test('ordinary results keep the original landmarks and settle each credited amou
       return { gold, elixir };
     })).toEqual({ gold: receipt.gold, elixir: receipt.elixir });
   }
+});
+
+test('a long expended army keeps the hero and the last spent spell reachable', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(async () => {
+    const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { model } = window.__game;
+    model.state.buildings = [makeBuilding(1, 'townhall', 36, 36, 12), makeBuilding(2, 'herohall', 36, 30)];
+    model.state.king = { level: 5 };
+    model.state.heroLineup = ['king'];
+    const army = emptyArmy();
+    const kinds = ['swordsman', 'archer', 'goblin', 'giant', 'wallbreaker', 'balloon', 'wizard', 'healer', 'dragon', 'pekka'] as const;
+    for (const kind of kinds) army[kind] = 2;
+    model.state.army = army;
+    model.state.spells = { ...emptySpells(), lightning: 2 };
+    model.startBattle(1, false, 'goblin-v1');
+    if (!model.deployHero(2.5, 2.5)) throw Error('King deployment failed');
+    for (const kind of kinds) {
+      model.activeTroop = kind;
+      if (!model.deploy(2.5, 2.5)) throw Error(`Deployment failed for ${kind}`);
+    }
+    model.activeSpell = 'lightning';
+    if (!model.castSpell(2.5, 2.5)) throw Error('Lightning deployment failed');
+    model.finishBattle();
+  });
+  const dialog = page.getByRole('dialog', { name: 'Defeat' });
+  const strip = dialog.getByRole('group', { name: 'Troops expended' });
+  await expect(strip.locator('.raid-result-unit')).toHaveCount(12);
+  await expect(strip.locator('.raid-result-king small')).toHaveText('5');
+  await expect(strip.locator('.raid-result-goblin b')).toHaveText('x1');
+  await strip.focus();
+  await strip.press('End');
+  await expect(strip.locator('.raid-result-lightning')).toBeInViewport({ ratio: .99 });
+  await strip.press('Home');
+  await expect(strip.locator('.raid-result-king')).toBeInViewport({ ratio: .99 });
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(strip.locator('.raid-result-lightning')).toBeInViewport({ ratio: .99 });
+  await expect(dialog.getByRole('button', { name: 'Return Home' })).toBeInViewport({ ratio: 1 });
 });
