@@ -25,7 +25,33 @@
       806,
       227,
       79
-    ]
+    ],
+    "paidNextAt844x390": {
+      "viewport": [
+        844,
+        390
+      ],
+      "fee": 1700,
+      "measurement": "Resize the original JPEG to 844 × 390 with Lanczos. Bounds are x, y, width, height of the orange fill and the bright interiors of the white glyphs. Exclude the lens, gold coin and outlines. Allow one pixel for edge sampling.",
+      "orangeFill": [
+        699,
+        267,
+        108,
+        49
+      ],
+      "nextLettering": [
+        747,
+        276,
+        42,
+        11
+      ],
+      "feeLettering": [
+        748,
+        297,
+        33,
+        10
+      ]
+    }
   },
   "otherAspect": {
     "source": "https://repositorio.ufmg.br/bitstreams/5dda56e6-291a-463a-bd2d-e416fb85887d/download#page=62",
@@ -75,6 +101,35 @@
       "siegeCard": 5281,
       "rail": 5287,
       "next": 5288
+    },
+    "fastForward": {
+      "export": "fast_forward_item",
+      "child": "fast_forward_button",
+      "shape": 5326,
+      "faceSize": [
+        72,
+        79
+      ],
+      "childPosition": [
+        -45.35,
+        -272.95
+      ],
+      "sourceNotes": "https://supercell.com/en/games/clashofclans/blog/release-notes/the-anime-fury-update-is-here/",
+      "availableAfterCombatSeconds": 120,
+      "rates": [
+        1,
+        4
+      ],
+      "placementReference": {
+        "page": "https://www.gamermir.com/clash-of-clans/articles/clash-of-clans-grand-town-hall-assault-event",
+        "image": "https://static-donatmir.loadstaticfast.com/gamehub-admin-prod/assets/ca5ffdf8a9e4ebc8ddc8d8157a15ab05.jpg",
+        "size": [
+          1200,
+          630
+        ],
+        "sha256": "bb8995e7647d4ce992fb59b747e4ee7ab4b0771ef94ab0d9cfe78d326dcd5001",
+        "state": "Later event screenshot. Shows the green 4x face on the right above Overall Damage. The June release notes supply ordinary attack timing."
+      }
     }
   },
   "web": {

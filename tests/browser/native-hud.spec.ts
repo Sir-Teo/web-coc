@@ -390,3 +390,27 @@ test('the selected Goblin Forest pane aligns with the published support crop', a
   await expect(page.locator('[data-map-stage="0"] img[src$="map-star-earned.webp"]')).toHaveCount(1);
   await expect(pin).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('the paid Next label and its 1700 gold price align with the original phone scout', async ({ page }) => {
+  const { widePhone } = JSON.parse(readFileSync('reference/hud/phone-raid-hud.json', 'utf8'));
+  const reference = widePhone.paidNextAt844x390;
+  const [width, height] = reference.viewport;
+  await page.setViewportSize({ width, height });
+  await page.goto('/?lazyart');
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(() => {
+    const model = window.__game.model;
+    model.townhall!.level = 18;
+    model.state.gold = model.matchSearchCost;
+    model.changed();
+  });
+  await page.locator('.attack-btn').click();
+  await page.getByRole('button', { name: 'Find a Match for 1700 gold' }).click();
+  await page.getByRole('button', { name: 'Attack!', exact: true }).click();
+  const next = page.getByRole('button', { name: 'Next opponent for 1700 gold' });
+  await expect(next).toBeVisible();
+  await expect(page.locator('.cloud-veil')).toBeHidden();
+  await page.evaluate(() => document.fonts.ready);
+  await checkLabelInk(page, 'Next', reference.nextLettering);
+  await checkLabelInk(page, '1700', reference.feeLettering);
+});
