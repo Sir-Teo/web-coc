@@ -7,23 +7,28 @@
   color: #ff342e; text-align: center; text-shadow: var(--coc-outline-sm);
   font: 400 clamp(12px, 3.58dvh, 34px)/1.07 var(--heading);
 }
-.raid-placement-hint { display: none; }
-#toast.raid-placement-warning.show + .raid-placement-hint {
-  display: block; position: absolute; left: 50%; transform: translateX(-50%);
+.raid-placement-hint {
+  display: none; position: absolute; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--raid-tray-bottom-inset) + 5.25dvh);
   width: max-content; max-width: 52%; text-align: center; pointer-events: none;
   color: white; text-shadow: var(--coc-outline-sm); font: 400 clamp(12px, 3.7dvh, 34px)/1.05 var(--heading);
 }
+#toast.raid-placement-warning.show + .raid-placement-hint,
+#ui:has(.scouting-placement):not(:has(.prep-banner.loading-art, .prep-banner.scouting-target)) .raid-placement-hint {
+  display: block;
+}
 #ui:has(.raid-placement-warning.show) .battle-bottom .deploy-label { visibility: hidden; }
+/* The card's tactical description stays available to screen readers during scouting. */
+.battle-bottom .scouting-placement { clip-path: inset(50%); pointer-events: none; }
 #ui:has(.payback-tray, .practice-guide) .raid-placement-hint,
 #ui:has(#modal-root > *) :is(#toast.raid-placement-warning, .raid-placement-hint) { visibility: hidden; }
 @media (orientation: portrait) {
   #ui #toast.raid-placement-warning { font-size: clamp(12px, 3.6vw, 26px); }
-  #toast.raid-placement-warning.show + .raid-placement-hint { max-width: 80%; font-size: clamp(12px, 3.7vw, 27px); }
+  .raid-placement-hint { max-width: 80%; font-size: clamp(12px, 3.7vw, 27px); }
 }
 
 @media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
-  #toast.raid-placement-warning.show + .raid-placement-hint {
+  .raid-placement-hint {
     bottom: calc(var(--raid-tray-bottom-inset) + 9.7dvh); max-width: 49%;
     font-size: clamp(12px, 4.35dvh, 26px);
   }

@@ -12,8 +12,8 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   const toast = root.querySelector<HTMLElement>('#toast');
   if (!toast) return;
   toast.removeAttribute('data-toast-anchor');
-  if (!toast.classList.contains('show')) return;
-  if (toast.classList.contains('raid-placement-warning')) {
+  const refusal = toast.classList.contains('raid-placement-warning');
+  if (refusal || root.querySelector('.scouting-placement')) {
     const tray = root.querySelector('.battle-bottom .army-tray,.payback-tray .army-tray');
     if (!tray) {
       toast.replaceChildren();
@@ -22,8 +22,9 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
     }
     const field = root.getBoundingClientRect();
     root.style.setProperty('--raid-tray-bottom-inset', `${field.bottom - tray.getBoundingClientRect().top}px`);
-    return;
+    if (refusal) return;
   }
+  if (!toast.classList.contains('show')) return;
   const battle = root.querySelector('.battle-clock,.live-replay-field');
   const obstacle = root.querySelector('.obstacle-context:not(.decoration-context)');
   if (!battle && !obstacle) return;

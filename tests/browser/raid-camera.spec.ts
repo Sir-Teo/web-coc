@@ -21,6 +21,10 @@ test('a raid wall follows a moving pinch midpoint and keeps its position through
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
   await page.waitForFunction(() => window.__game.model.battle && !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:swordsman"]').tap();
+  const hint = page.locator('.raid-placement-hint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('Tap or press and hold to deploy troops');
+  await expect(page.locator('#toast.raid-placement-warning')).toHaveCount(0);
   const wall = await page.evaluate(() => {
     const { model, scene } = window.__game;
     // Choose an actual wall well inside the playfield, away from the camera's pan limits.
@@ -69,6 +73,7 @@ test('a raid wall follows a moving pinch midpoint and keeps its position through
   expect([aimed.started, aimed.stock]).toEqual([false, 12]);
   await page.screenshot({ path: info.outputPath('scout-at-wall.png') });
   await page.locator('[data-action="spell:lightning"]').tap();
+  await expect(hint).toBeHidden();
   await page.touchscreen.tap(focus.x, focus.y);
   await expect(page.locator('[data-action="spell:lightning"] .troop-count')).toHaveText('x0');
   await expect.poll(async () => (await sample()).started).toBe(true);

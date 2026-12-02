@@ -5615,7 +5615,7 @@ export class HUD {
                   'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
             SPELL_ORDER.some(k => b.carried[k])
               ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
                   .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
@@ -5801,6 +5801,12 @@ export class HUD {
       <div class="replay-track-wrap">${markerMarkup}${this.replayRange()}</div><div class="replay-shortcuts">${button('replay-jump:-10', '−10s', 'replay-link', r.seeking ? 'disabled' : '')}${button('replay-jump:10', '+10s', 'replay-link', r.seeking ? 'disabled' : '')}${nextEventBtn}${button('replay-skip', `${icon('SkipForward', 17)}<span class="replay-control-label">First deployment</span>`, 'replay-link', `${r.seeking ? 'disabled ' : ''}aria-label="First deployment" title="Jump to first deployment"`)}${button('replay-export', `${icon('Download', 17)}<span class="replay-control-label">Export replay</span>`, 'replay-link', 'aria-label="Export replay" title="Export replay"')}</div>
       <div class="replay-buttons">${button('replay-pause', `${icon(playbackAction, 17)}<span class="replay-control-label">${playbackAction}</span>`, 'game-btn blue', `${r.complete ? 'disabled ' : ''}aria-label="${playbackAction}" title="${playbackAction}"`)}${button('replay-restart', `${icon('RotateCcw', 17)}<span class="replay-control-label">Restart</span>`, 'game-btn stone', 'aria-label="Restart" title="Restart replay"')}<div class="replay-speeds" role="group" aria-label="Playback speed">${REPLAY_SPEEDS.map((speed) => button(`replay-speed:${speed}`, `${speed === 0.5 ? '½' : speed}×`, `game-btn ${r.speed === speed ? 'green' : 'stone'}`, `aria-pressed="${r.speed === speed}"`)).join('')}</div>${button('replay-exit', `${icon('ArrowLeft', 17)}<span class="replay-control-label">Back to log</span>`, 'game-btn stone', 'aria-label="Back to log" title="Back to log"')}</div>
     </section>`;
+  }
+  private showScoutingPlacement() {
+    const m = this.model, b = m.battle;
+    return !!b?.fixedHomeDeployment && !b.started && !m.replay && !m.practiceGuide &&
+      m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell &&
+      m.troopRemaining(m.activeTroop) > 0 && !this.siegeUnavailable(m.activeTroop);
   }
   private deployHint() {
     const m = this.model,
@@ -9559,6 +9565,13 @@ export class HUD {
       }
       refs.deployLabel?.classList.toggle('spell-armed', Boolean(m.activeSpell));
       refs.deployLabel?.classList.toggle('waiting', !m.deploymentSelected);
+      if (refs.deployLabel) {
+        const show = this.showScoutingPlacement();
+        if (show !== refs.deployLabel.classList.contains('scouting-placement')) {
+          refs.deployLabel.classList.toggle('scouting-placement', show);
+          this.scheduleToastPosition();
+        }
+      }
       setText(refs.destructionValue, `${b.destruction}%`);
       if (refs.milestoneHalf || refs.milestoneTh || refs.milestoneFull) {
         const milestones = battleStarMilestones(b);
