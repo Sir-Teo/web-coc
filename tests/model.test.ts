@@ -41,7 +41,7 @@ describe('village progression', () => {
     m.tick(m.clock + 99999);
     expect(b.level).toBe(3);
   });
-  it('starts new producers empty and leaves unfinished buildings holding their resources', () => {
+  it('starts producers empty, harvests on upgrade and preserves stock from an older unfinished upgrade', () => {
     const m = new GameModel();
     m.state.obstacles = []; // Cleared ground for this placement scenario.
     m.state.gold = 0;
@@ -53,13 +53,22 @@ describe('village progression', () => {
     expect(fresh.constructing).toBe(true);
     const running = m.state.buildings.find((b) => b.kind === 'goldmine' && b.id !== fresh.id)!;
     running.stored = 4000;
+    const credited = Math.min(running.stored, m.resourceCap('gold'));
     m.upgrade(running.id);
     expect(running.upgradeEnd).toBeTruthy();
     m.collect(fresh.id);
     m.collect(running.id);
-    expect(m.state.gold).toBe(0);
-    expect(running.stored).toBe(4000);
+    expect(m.state.gold).toBe(credited);
+    expect(running.stored).toBe(0);
     expect(validateSave(m.state)).toBe(true);
+
+    const previous = structuredClone(m.state);
+    previous.gold = 0;
+    previous.buildings.find(b => b.id === running.id)!.stored = 4000;
+    const restored = new GameModel(previous, m.clock);
+    restored.collect(running.id);
+    expect(restored.state.gold).toBe(0);
+    expect(restored.buildings.find(b => b.id === running.id)!.stored).toBe(4000);
   });
   it('says why a collection came back empty', () => {
     const m = new GameModel();
