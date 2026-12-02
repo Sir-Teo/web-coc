@@ -34,6 +34,9 @@ beforeAll(async () => {
     await fs.writeFile(path.join(hud, 'job-' + face + '.webp'), face);
   for (const face of ['gold', 'elixir', 'dark', 'gems', 'plus'])
     await fs.writeFile(path.join(hud, 'wallet-' + face + '.webp'), face);
+  await fs.mkdir(path.join(hud, 'deployment-target'));
+  for (const page of [1, 2, 3, 4])
+    await fs.writeFile(path.join(hud, 'deployment-target', 'texture-' + page + '.webp'), 'target');
   const cardArt = path.join(directory, 'assets/payback');
   await fs.mkdir(cardArt);
   for (const face of ['card', 'badge']) await fs.writeFile(path.join(cardArt, face + '.webp'), face);

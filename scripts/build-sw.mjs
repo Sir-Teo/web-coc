@@ -122,6 +122,7 @@ const battleControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-spe
   'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
   'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset']
   .map(name => '/assets/hud-native/' + name + '.webp')
+  .concat([1, 2, 3, 4].map(page => '/assets/hud-native/deployment-target/texture-' + page + '.webp'))
   .concat(['/assets/payback/card.webp', '/assets/payback/badge.webp', '/assets/magic-items-native/hero-potion.webp']);
 for (const url of battleControls)
   if (!hashes[url]) throw new Error(`Battle control ${url} is missing from ${dist}.`);

@@ -1,0 +1,13 @@
+{
+  "source": "sc/ui.sc",
+  "sha256": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0",
+  "export": "targeting_reticle",
+  "frames": 50,
+  "fps": 60,
+  "labels": {
+    "AppearStart": 0,
+    "AppearEnd": 19,
+    "DisappearStart": 29,
+    "DisappearEnd": 49
+  }
+}
