@@ -410,6 +410,24 @@ The original phone provides a second measurement beside the paid skip. Boost Her
 
 [Original phone capture and provenance](../reference/hud/phone-raid-hud.json) · [Published scouting image](https://i.redd.it/1adqcm6lekkh1.jpeg) · [Browser checks](../tests/browser/regular-battle.spec.ts) · [Paid search and balance checks](../tests/regular-battle.test.ts) · [Watch the packaged run](screenshots/home-attack-to-scout.mp4)
 
+#### Matchmaking clouds and the paid handoff
+
+From a returning village, open Army → Battle → Find a Match → Attack! The closing clouds first cross the army review. At full coverage the search charges the Town Hall’s fee and loads the scout. Next repeats the sequence over the current opponent. With **Show Dark Clouds in Matchmaking** enabled in Settings → More Settings, the two paid searches use the dark animation. Leaving a scout or a settled raid closes light clouds over the battlefield or receipt, then reveals Home. The web selects opponents locally. A live search that waits for a server is a separate state. [Packaged walkthrough with both preferences](screenshots/matchmaking-clouds.mp4)
+
+![Previous matchmaking transition, updated Army review, and matching light and dark frames from the original artwork and web renderer](screenshots/matchmaking-clouds.webp)
+
+The old build changed the board immediately, then pulled two pairs of rounded panels off the sides. The original asset supplies three textured shapes. The light clip places 15 layers per frame and the dark clip places 16, each with its own draw order, position, scale, color and opacity. Both contain 50 frames at 60 fps. The comparison below uses a second renderer reading the original triangle strips directly. Measurements cover all 329,160 pixels at 844 × 390. RGB is multiplied by opacity before comparison so invisible colors have no weight. [Original asset](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/sc/clouds.sc) · [Reproducible export](../scripts/import-native-matchmaking-clouds.py)
+
+| Source frame | What the player sees | Light, largest channel mean error out of 255 | Dark, largest channel mean error out of 255 |
+| --- | --- | ---: | ---: |
+| 16 | The Army screen is still visible between the advancing clouds. | 1.35 | 1.14 |
+| 49 | Every pixel is opaque in both renders. The board can change invisibly. | 0.42 | 0.50 |
+| 29, played on the way out | The new opponent shows through the thinning cover. | 0.85 | 1.30 |
+
+The browser interaction check samples the corners and center at the handoff. The outgoing army still owns search 0 at the first fully covered frame. The opponent owns search 1 when the clouds part. Next advances from 1 to 2 under the second full cover. Repeated activations during a closing animation spend one fee. Escaping the closing army review spends none. A scout exit creates zero log entries. A settled raid keeps its receipt and one log entry through the return. Reduced motion enters the scout immediately. The preference survives a reload and the matching option’s Info control exposes the original English explanation. [Interaction checks](../tests/browser/matchmaking-clouds.spec.ts) · [Original setting text](../reference/hud/dark-clouds-setting.json)
+
+**Remaining device comparison.** Use the same phone, Town Hall, army, language and viewport for two runs with each preference. Record Army → first scout → one paid Next → first deployment → result → Home. Mark the first cloudy frame, last visible part of the outgoing view, fee debit, opponent name, preparation-clock start, first accepted field tap and sound onset. The current web framing centers a 1024 × 768 stage and crops it to fill the viewport. The arrival plays the closing sequence backward. The clip fixes its internal placements and frame rate. A same-build recording is needed to verify that camera fit, playback direction, any hold at peak, the cue, and the order and help placement in the full More Settings list.
+
 #### Paid Next on the phone and Fast Forward in combat
 
 ![Original, earlier and current phone search prices, then the original and packaged live 4x control](screenshots/phone-regular-battle-controls.webp)
