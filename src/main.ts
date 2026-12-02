@@ -259,7 +259,11 @@ async function boot() {
       hud.showMapUpgrade();
       void saveGame(model.state);
       // After the boot preload, on idle: the worker install must not compete with it.
-      if (!import.meta.env.DEV) registerOfflineSupport(() => [...archerTowerInfoArt(model.state.buildings), ...mortarInfoArt(model.state.buildings)]);
+      if (!import.meta.env.DEV) registerOfflineSupport(() => [
+        ...archerTowerInfoArt(model.state.buildings),
+        ...mortarInfoArt(model.state.buildings),
+        ...hud.deploymentPortraits(),
+      ]);
     };
     // Structured browser QA surface; no renderer internals in saved data.
     const debug = { model, scene, game, hud, audio };

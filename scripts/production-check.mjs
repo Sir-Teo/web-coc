@@ -554,6 +554,17 @@ for (const [name, engine] of Object.entries(engines)) {
     await page.waitForFunction(
       () => document.querySelector('#loading') === null && document.querySelector('.shop-btn'),
     );
+    for (const name of ['Settings', 'More Settings', 'Adjust'])
+      await page.getByRole('button', { name, exact: true }).click();
+    const preview = page.getByRole('group', { name: 'Deployment preview' });
+    await preview.waitFor();
+    const deploymentPortraits = await preview.locator('img').evaluateAll(async images => {
+      await Promise.all(images.map(image => image.decode()));
+      return images.length;
+    });
+    expect(deploymentPortraits).toBeGreaterThan(0);
+    for (let i = 0; i < 3; i++)
+      await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await page.locator('[data-action="battle-log"]').click();
     await page.getByRole('button', { name: 'Watch replay', exact: true }).click();
     await page.locator('.replay-controls').waitFor();
@@ -581,6 +592,7 @@ for (const [name, engine] of Object.entries(engines)) {
       reload: true,
       army: true,
       replay: true,
+      deploymentPortraits,
       ...cachesState,
     };
     expect(report.offline.nativeHud).toEqual(report[name].nativeHud);

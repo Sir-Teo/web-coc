@@ -1,6 +1,6 @@
 /* The preview and live raid use the same card dimensions at each viewport size. */
 #ui {
-  --deploy-base-width: 77px; --deploy-base-height: 94px;
+  --deploy-base-width: 85px; --deploy-base-height: 102px;
   --deploy-card-width: calc(var(--deploy-base-width) * var(--deployment-scale, 1));
   --deploy-card-height: calc(var(--deploy-base-height) * var(--deployment-scale, 1));
 }

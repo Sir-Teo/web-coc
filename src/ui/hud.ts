@@ -8680,30 +8680,50 @@ export class HUD {
     }
   }
 
+  private deploymentCards() {
+    const s = this.model.state;
+    const army = TROOP_ORDER.filter(k => s.army[k] > 0);
+    const spells = SPELL_ORDER.filter(k => s.spells[k] > 0);
+    const sample = !army.length && !spells.length;
+    if (sample) {
+      army.push('swordsman', 'archer', 'giant', 'goblin', 'wallbreaker', 'wizard');
+      spells.push('lightning', 'heal');
+    }
+    const troops = army.map(k => ({
+      category: isSiege(k) ? 'siege' : 'troop', name: TROOPS[k].name, image: hudAsset(k),
+      count: sample ? 1 : s.army[k], level: this.model.troopDisplayLevel(k),
+    }));
+    const heroes = this.model.heroLineup.flatMap(k => {
+      const level = this.model.heroProgress(k)?.level;
+      return level ? [{ category: 'hero', name: HERO_SOURCE[k], image: heroRosterIcon(k), count: 1, level }] : [];
+    });
+    const magic = spells.map(k => ({
+      category: 'spell', name: SPELLS[k].name, image: hudAsset(k),
+      count: sample ? 1 : s.spells[k], level: this.model.spellLevel(k),
+    }));
+    return { units: [...troops, ...heroes], spells: magic };
+  }
+
+  /** Warm just the portraits this village will show on its first offline deployment. */
+  deploymentPortraits() {
+    const cards = this.deploymentCards();
+    return [...cards.units, ...cards.spells].map(card => card.image);
+  }
+
   private deploymentSettings() {
     const adjusting = this.panel === 'deployment-bar';
     const title = adjusting ? deploymentText.size : deploymentText.more;
-    const s = this.model.state;
-    // Show the player's army, with a sample on a new village whose camps are empty.
-    const sample = !TROOP_ORDER.some(k => s.army[k]) && !SPELL_ORDER.some(k => s.spells[k]);
-    const card = (category: 'troop' | 'siege' | 'hero' | 'spell', name: string, image: string, count: number, level: number) =>
-      `<span class="deploy-preview-card ${category}" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
     let content: string;
     if (adjusting) {
-      const army = sample ? ['swordsman','archer','giant','goblin','wallbreaker','wizard'] as const : TROOP_ORDER.filter(k => s.army[k]);
-      const spells = sample ? ['lightning','heal'] as const : SPELL_ORDER.filter(k => s.spells[k]);
-      const troops = army.map(k => card(isSiege(k) ? 'siege' : 'troop', TROOPS[k].name, hudAsset(k), sample ? 1 : s.army[k], this.model.troopDisplayLevel(k))).join('');
-      const heroes = this.model.heroLineup.flatMap(k => {
-        const hero = this.model.heroProgress(k);
-        return hero?.level ? [card('hero', HERO_SOURCE[k], heroRosterIcon(k), 1, hero.level)] : [];
-      }).join('');
-      const magic = spells.map(k => card('spell', SPELLS[k].name, hudAsset(k), sample ? 1 : s.spells[k], this.model.spellLevel(k))).join('');
+      const { units, spells } = this.deploymentCards();
+      const card = ({ category, name, image, count, level }: (typeof units)[number]) =>
+        `<span class="deploy-preview-card ${category}" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
       content = `<div class="deploy-adjust-body"><input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1">
         <div class="deploy-rows-choice"><label id="deployment-rows-label">${deploymentText.rows}</label>
         <button data-action="deployment-rows" class="deploy-setting-action" role="switch" aria-labelledby="deployment-rows-label" aria-description="${html(deploymentText.rowsInfo)}" title="${html(deploymentText.rowsInfo)}" aria-checked="false">No</button></div></div>`;
       return `<div class="modal-backdrop deploy-adjust-backdrop"><section class="deployment-adjust" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="deploy-setting-window">${this.deploymentHeader(title)}${content}</div>
-        <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${troops}${heroes}</div><div class="raid-spell-row">${magic}</div></div>
+        <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${units.map(card).join('')}</div><div class="raid-spell-row">${spells.map(card).join('')}</div></div>
         </section></div>`;
     }
     content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>`;

@@ -54,6 +54,10 @@ test('the device deployment settings preview the carried army and survive rotati
   await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(61.5, 1);
   const previewBox = await first.evaluate((el) => el.getBoundingClientRect().toJSON());
   await page.screenshot({ path: info.outputPath('tablet-adjust.png') });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(() => widthOf(first)).toBeCloseTo(63.75, 1);
+  const portraitHeight = await first.evaluate((el) => el.getBoundingClientRect().height);
+  await page.setViewportSize({ width: 1024, height: 768 });
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(adjust).toBeFocused();
   await page.keyboard.press('Escape');
@@ -86,6 +90,12 @@ test('the device deployment settings preview the carried army and survive rotati
       expect(Math.abs(box[key] - previewBox[key]), key).toBeLessThanOrEqual(1);
   }).toPass({ timeout: 15_000 });
   await page.screenshot({ path: info.outputPath('tablet-scout.png') });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(() => widthOf(barb)).toBeCloseTo(63.75, 1);
+  expect(await barb.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(
+    portraitHeight,
+    1,
+  );
   await page.setViewportSize({ width: 844, height: 390 });
   await expect.poll(() => widthOf(barb), { timeout: 30_000 }).toBeCloseTo(29.25, 1);
   await expect.poll(secondRow, { timeout: 30_000 }).toBe(false);
