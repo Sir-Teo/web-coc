@@ -81,10 +81,7 @@ test('live replay follows the recorded stock, hero ability, seek and speed witho
       }),
     )
     .toEqual([0, false, true]);
-  const timeline = (await position.boundingBox())!;
-  await position.click({
-    position: { x: Math.round(timeline.width * 0.4), y: Math.floor(timeline.height / 2) },
-  });
+  await position.click();
   await expect
     .poll(
       () =>
@@ -111,25 +108,52 @@ test('live replay follows the recorded stock, hero ability, seek and speed witho
     [320, 568],
   ]) {
     await page.setViewportSize({ width, height });
-    const exit = page.getByRole('button', { name: 'Back to log' });
-    const play = page.getByRole('button', { name: 'Play', exact: true });
-    const tools = page.getByRole('button', { name: 'Replay tools', exact: true });
-    for (const target of [exit, play, cycle, tools, position]) {
-      const box = (await target.boundingBox())!;
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-      await expect(target).toBeInViewport({ ratio: 0.99 });
-    }
-    const row = (await roster.boundingBox())!,
-      left = (await exit.boundingBox())!,
-      right = (await play.boundingBox())!;
-    expect(left.x + left.width).toBeLessThanOrEqual(row.x);
-    expect(row.x + row.width).toBeLessThanOrEqual(right.x);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(async () => {
+      const layout = await page.evaluate(() => {
+        const bounds = (action: string) =>
+          document.querySelector(`[data-action="${action}"]`)!.getBoundingClientRect().toJSON();
+        const hitAreas = [
+          'replay-exit',
+          'replay-pause',
+          'replay-cycle-speed',
+          'replay-tools',
+          'replay-position',
+        ].map(bounds);
+        return {
+          hitAreas,
+          row: document.querySelector('.replay-roster')!.getBoundingClientRect().toJSON(),
+          width: document.documentElement.scrollWidth,
+        };
+      });
+      for (const box of layout.hitAreas) {
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+        expect(box.bottom).toBeLessThanOrEqual(height);
+      }
+      expect(layout.hitAreas[0].right).toBeLessThanOrEqual(layout.row.left);
+      expect(layout.row.right).toBeLessThanOrEqual(layout.hitAreas[1].left);
+      expect(layout.width).toBe(width);
+    }).toPass({ timeout: 10_000 });
   }
   await page.setViewportSize({ width: 848, height: 624 });
-  const troops = (await wizard.boundingBox())!,
-    spells = (await spell.boundingBox())!;
-  expect(troops.y + troops.height).toBeLessThanOrEqual(spells.y);
+  await expect(async () => {
+    const rows = await roster.evaluate((el) => {
+      const card = (kind: string) =>
+        el.querySelector(`[data-kind="${kind}"]`)!.getBoundingClientRect();
+      return {
+        troopBottom: card('wizard').bottom,
+        spellTop: card('lightning').top,
+        kingRight: card('king').right,
+        rosterRight: el.getBoundingClientRect().right,
+        overflow: el.scrollWidth - el.clientWidth,
+      };
+    });
+    expect(rows.troopBottom).toBeLessThanOrEqual(rows.spellTop);
+    expect(rows.kingRight).toBeLessThanOrEqual(rows.rosterRight + 1);
+    expect(rows.overflow).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 10_000 });
   await page.screenshot({ path: info.outputPath('two-row-replay.png') });
   await page.setViewportSize({ width: 320, height: 568 });
   await roster.focus();

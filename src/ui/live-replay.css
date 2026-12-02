@@ -75,6 +75,8 @@
 .replay-stock-line { flex: none; display: flex; gap: 1px; }
 @media (orientation: landscape) and (min-height: 500px) {
   .replay-roster { flex-wrap: wrap; }
+  .replay-stock-line { max-width: 100%; }
+  .replay-stock-line .replay-stock { flex-shrink: 1; min-width: 24px; }
 }
 .replay-stock {
   flex: none; width: var(--review-card); aspect-ratio: 47 / 61; border-radius: 3px; overflow: hidden;

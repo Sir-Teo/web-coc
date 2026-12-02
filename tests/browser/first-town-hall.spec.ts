@@ -1,3 +1,4 @@
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
@@ -192,7 +193,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await page.locator('[data-action="battle-log"]').tap();
   await page.getByRole('button', { name: 'Watch replay' }).tap();
   await expect(page.getByRole('slider', { name: 'Replay position' })).toBeVisible();
-  await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
+  await openReplayTools(page);
   await page.getByRole('button', { name: 'First deployment' }).tap();
   await expect
     .poll(() =>

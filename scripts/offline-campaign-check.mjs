@@ -1,3 +1,4 @@
+import { openReplayTools } from './open-replay-tools.mjs';
 // Exercise a first campaign raid after the production worker warms only the village.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -113,6 +114,15 @@ try {
           null,
           { timeout: 30000 },
         );
+        if (name === 'replay') {
+          const faces = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed'];
+          const missing = await page.evaluate(async names => {
+            const checks = await Promise.all(names.map(async name =>
+              (await caches.match('/assets/hud-native/' + name + '.webp')) ? null : name));
+            return checks.filter(Boolean);
+          }, faces);
+          expect(missing).toEqual([]);
+        }
         if ((await snapshot()).mode !== 'village')
           throw Error('Warm-up should stay in the village');
         if (name === 'ladderMiss' || name === 'ladderWarm') {
@@ -179,8 +189,10 @@ try {
           } else {
             await expect(status).toHaveText(ready, { timeout: 45000 });
             await deploySwordsman();
-            await expect.poll(async () => (await snapshot()).battle.remaining.swordsman).toBe(7);
-            expect((await snapshot()).battle).toMatchObject({ scouting: false, units: 1 });
+            // Builderopolis can kill the Barbarian before the next browser snapshot.
+            await expect.poll(async () => (await snapshot()).battle).toMatchObject({
+              scouting: false, remaining: { swordsman: 7 },
+            });
             await page.locator('[data-action="surrender"]').tap();
             await page.locator('[data-action="end"]').tap();
             await expect(page.locator('.ladder-result')).toContainText('-15 trophies');
@@ -201,10 +213,9 @@ try {
             expect(await summary()).toEqual(settled);
             await page.locator('[data-action="battle-log"]').tap();
             await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
-            if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
-              await page.getByRole('button', { name: 'Replay tools', exact: true }).tap();
+            await openReplayTools(page);
             await page.locator('[data-action="replay-skip"]').tap();
-            await expect.poll(async () => (await snapshot()).battle.units).toBeGreaterThan(0);
+            await expect.poll(async () => (await snapshot()).battle.remaining.swordsman).toBe(7);
             await expect(page.locator('.replay-status')).toContainText('Replay complete', {
               timeout: 30000,
             });
@@ -429,8 +440,7 @@ try {
         await expect(page.locator('.raid-record')).toHaveCount(1);
         await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
         await expect(page.getByRole('slider', { name: 'Replay position' })).toBeVisible();
-        if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
-          await page.getByRole('button', { name: 'Replay tools', exact: true }).tap();
+        await openReplayTools(page);
         await page.locator('[data-action="replay-skip"]').tap();
         await expect.poll(async () => (await snapshot()).battle.units).toBeGreaterThan(0);
         await expect(page.locator('.replay-status')).toContainText('Replay complete');

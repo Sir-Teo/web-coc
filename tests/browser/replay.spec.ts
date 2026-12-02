@@ -1,3 +1,4 @@
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -70,7 +71,7 @@ for (const mobile of [false, true])
     await page.keyboard.press('1');
     await page.mouse.click(p.x, p.y);
     await page.screenshot({ path: `output/playtest/replay-${mobile ? 'phone' : 'desktop'}.png` });
-    await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
+    await openReplayTools(page);
     for (const action of ['replay-pause', 'replay-restart', 'replay-speed:4', 'replay-exit']) {
       const box = await page.locator(`[data-action="${action}"]`).boundingBox();
       expect(box).not.toBeNull();

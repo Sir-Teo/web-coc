@@ -1,3 +1,4 @@
+import { openReplayTools } from './open-replay-tools.mjs';
 // Play Payback while a Gold Mine upgrade completes, then reload and replay.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -265,8 +266,7 @@ try {
         )
         .toBe(true);
     }
-    if (await page.getByRole('button', { name: 'Replay tools', exact: true }).isVisible())
-      await tap('replay-tools');
+    await openReplayTools(page);
     await tap('replay-skip');
     if (rotate) await page.getByRole('button', { name: 'Play', exact: true }).tap();
     await expect(page.locator('.replay-status')).toContainText('Replay complete');

@@ -1,3 +1,4 @@
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 type Shared = { name: string; type: string; text: string; title?: string };
@@ -95,7 +96,7 @@ test.describe('phone', () => {
       m.startReplay(m.state.raidLog![0].id);
       m.changed();
     });
-    await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
+    await openReplayTools(page);
     await page.locator('[data-action="replay-export"]').click();
     await expect.poll(async () => (await shared(page)).length).toBe(2);
     const replay = (await shared(page))[1];

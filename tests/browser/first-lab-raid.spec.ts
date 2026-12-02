@@ -1,3 +1,4 @@
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
@@ -169,7 +170,7 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   ] as const) {
     const record = page.locator('.raid-record').nth(index);
     await record.getByRole('button', { name: 'Watch replay' }).tap();
-    await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
+    await openReplayTools(page);
     await page.getByRole('button', { name: 'First deployment' }).tap();
     await expect.poll(troopStats).toEqual(stats);
     if (index === 0)
