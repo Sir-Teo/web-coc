@@ -6,6 +6,7 @@ import type { Battle, Building } from './model';
 import type { CannonShot, CannonTrailPoint } from './cannon-attack';
 import { TROOPS } from './data';
 import { battleDefenseTarget } from './battle-index';
+import { nativeDefense } from './native-defenses';
 
 export const CANNON_GRAPH = raw as unknown as NativeMeshGraph;
 export type CannonVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
@@ -53,7 +54,12 @@ export function cannonPose(
     time: reduced ? 0 : Math.max(0, elapsed),
   };
 }
-export function cannonPoses(level: number, pose: CannonPose, tutorial = false) {
+/** Older campaign recordings keep their original normal Cannon presentation. */
+export function showsDoubleCannon(tower: Building, battle: Battle | null) {
+  return !!tower.geared && !tower.npc && (!battle || nativeDefense(battle, tower)) && !!cannonStats(tower.level)?.gearedBody;
+}
+
+export function cannonPoses(level: number, pose: CannonPose, tutorial = false, geared = false) {
   const row = cannonStats(level);
   if (!row) throw Error(`Unsupported native Cannon level: ${level}`);
   const { scale: s, anchorX: x, anchorY: y } = tutorial ? TUTORIAL_CANNON_ART : CANNON_ART;
@@ -65,7 +71,7 @@ export function cannonPoses(level: number, pose: CannonPose, tutorial = false) {
     return [...sample(row.base), ...sample(CANNON_BUILDING.ExportNameConstruction)];
   return [
     ...sample(row.base),
-    ...sample(row.body),
+    ...sample(geared && row.gearedBody ? row.gearedBody : row.body),
     ...(pose.state === 'upgrading' ? sample(row.scaffold) : []),
   ];
 }
@@ -112,8 +118,8 @@ function sourceBound(id: number): Bounds | undefined {
   return result;
 }
 const bounds = new Map<string, Bounds>();
-export function cannonBounds(level: number, state: CannonVisualState = 'setup', tutorial = false): Bounds {
-  const key = `${level}:${state}:${tutorial}`;
+export function cannonBounds(level: number, state: CannonVisualState = 'setup', tutorial = false, geared = false): Bounds {
+  const key = `${level}:${state}:${tutorial}:${geared}`;
   if (bounds.has(key)) return bounds.get(key)!;
   const row = cannonStats(level);
   if (!row) throw Error(`Unsupported native Cannon level: ${level}`);
@@ -122,7 +128,7 @@ export function cannonBounds(level: number, state: CannonVisualState = 'setup', 
       ? [row.rubble]
       : state === 'constructing'
         ? [row.base, CANNON_BUILDING.ExportNameConstruction]
-        : [row.base, row.body, ...(state === 'upgrading' ? [row.scaffold] : [])];
+        : [row.base, geared && row.gearedBody ? row.gearedBody : row.body, ...(state === 'upgrading' ? [row.scaffold] : [])];
   const boxes = names.map((n) => sourceBound(CANNON_GRAPH.exports[n])!).filter(Boolean),
     art = tutorial ? TUTORIAL_CANNON_ART : CANNON_ART,
     s = art.scale;

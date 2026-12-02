@@ -147,7 +147,7 @@ import { castleArtLoaded, castleBounds, loadCastleArt } from './castle-graph';
 import { CANNON_ART, TUTORIAL_CANNON_ART } from './cannon-art';
 import { usesNativeCannon } from './cannon-attack';
 import { preloadCannons, CannonPresentation } from './cannon-scene';
-import { cannonBounds } from './cannon-poses';
+import { cannonBounds, showsDoubleCannon } from './cannon-poses';
 import { preloadSeekingMines, SeekingMinePresentation } from './seeking-mine-scene';
 import { SEEKING_MINE_ART } from './seeking-mine-art';
 import {
@@ -3515,29 +3515,28 @@ export class VillageScene extends Phaser.Scene {
       const [l, t, r, d] = paybackArt.cannon.rubble.bounds;
       return [(l - anchorX) * scale, (t - anchorY) * scale, (r - anchorX) * scale, (d - anchorY) * scale];
     }
+    const state =
+      b.hp <= 0 ? 'ruin' : b.constructing ? 'constructing' : b.upgradeEnd ? 'upgrading' : 'setup';
+    if (b.kind === 'cannon' && !b.npc) return cannonBounds(b.level, state, false, showsDoubleCannon(b, this.model.battle));
     const sample =
       b.kind === 'inferno'
         ? infernoBounds
         : b.kind === 'clancastle'
           ? castleBounds
-          : b.kind === 'cannon' && !b.npc
-            ? cannonBounds
-            : b.kind === 'mortar'
-              ? mortarBounds
-              : b.kind === 'airsweeper'
-                ? sweeperBounds
-                : b.kind === 'tesla'
-                  ? teslaBodyBounds
-                  : b.kind === 'bombtower'
-                    ? bombTowerBounds
-                    : b.kind === 'wizardtower'
-                      ? wizardTowerBounds
-                      : b.kind === 'seekingairmine'
-                        ? seekingMineBounds
-                        : undefined;
+          : b.kind === 'mortar'
+            ? mortarBounds
+            : b.kind === 'airsweeper'
+              ? sweeperBounds
+              : b.kind === 'tesla'
+                ? teslaBodyBounds
+                : b.kind === 'bombtower'
+                  ? bombTowerBounds
+                  : b.kind === 'wizardtower'
+                    ? wizardTowerBounds
+                    : b.kind === 'seekingairmine'
+                      ? seekingMineBounds
+                      : undefined;
     if (!sample) return;
-    const state =
-      b.hp <= 0 ? 'ruin' : b.constructing ? 'constructing' : b.upgradeEnd ? 'upgrading' : 'setup';
     if (b.kind === 'seekingairmine' && state === 'setup' && seekingMineArtLoaded()) {
       const pose = seekingMineBodyState(
         this.model.battle?.traps[b.id],
@@ -4220,7 +4219,7 @@ export class VillageScene extends Phaser.Scene {
     if (b.kind === 'darkdrill') return span(darkDrillBounds(intact, 0));
     if (b.kind === 'inferno') return span(infernoBounds(b.level, 'setup', 0, b.infernoMode));
     if (b.kind === 'clancastle') return span(castleBounds(b.level, b.locked ? 'ruin' : 'setup'));
-    if (usesNativeCannon(b, this.model.battle)) return span(cannonBounds(b.level, 'setup', !!b.npc));
+    if (usesNativeCannon(b, this.model.battle)) return span(cannonBounds(b.level, 'setup', !!b.npc, showsDoubleCannon(b, this.model.battle)));
     if (b.kind === 'mortar') return span(mortarBounds(b.level));
     if (b.kind === 'airsweeper') return span(sweeperBounds(b.level));
     if (b.kind === 'bombtower') return span(bombTowerBounds(b.level));

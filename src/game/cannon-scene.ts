@@ -8,7 +8,7 @@ import { presentationLive, presentationTime } from './presentation-clock';
 import { guardRender } from './render-guard';
 import { NativeLevelPages } from './native-level-pages';
 import { CANNON_ART_LEVELS, cannonAsset, cannonTexture } from './cannon-art';
-import { CANNON_GRAPH, cannonPose, cannonPoses, cannonProjectilePose } from './cannon-poses';
+import { CANNON_GRAPH, cannonPose, cannonPoses, showsDoubleCannon, cannonProjectilePose } from './cannon-poses';
 import { usesNativeCannon } from './cannon-attack';
 import { cannonStats } from './cannon-stats';
 import {
@@ -168,18 +168,19 @@ export class CannonPresentation {
       if (art && (!tower.npc || tower.hp > 0) && this.drawsLevel(tower.level)) {
         drawn.add(tower.id);
         const pose = cannonPose(tower, battle, elapsed, reduced);
+        const geared = showsDoubleCannon(tower, battle);
         let view = this.towers.get(tower.id);
         if (!view) this.towers.set(tower.id, (view = new NativeSceneView(this.scene, 'cannon')));
-        const signature = `${tower.level}:${pose.state}:${pose.turret}:${tower.level === 14 || tower.level === 15 ? Math.floor(pose.time * 30 + 1e-9) : 0}:${p.x}:${p.y}:${zoom}`;
+        const signature = `${tower.level}:${geared}:${pose.state}:${pose.turret}:${tower.level === 14 || tower.level === 15 ? Math.floor(pose.time * 30 + 1e-9) : 0}:${p.x}:${p.y}:${zoom}`;
         if (this.signatures.get(tower.id) !== signature) {
           const poses = guardRender(
             `cannon level ${tower.level}`,
-            () => cannonPoses(tower.level, pose, !!tower.npc),
+            () => cannonPoses(tower.level, pose, !!tower.npc, geared),
             [],
           );
           view.render(poses, p.x, p.y, p.y + (pose.state === 'ruin' ? -2 : 0));
           for (const object of view.objects)
-            object.setData('nativeCannon', { id: tower.id, level: tower.level, ...pose });
+            object.setData('nativeCannon', { id: tower.id, level: tower.level, geared, ...pose });
           this.signatures.set(tower.id, signature);
         }
       }

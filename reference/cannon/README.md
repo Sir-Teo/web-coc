@@ -2,7 +2,7 @@
 
 This reference preserves the Cannon from public client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`. Seventeen inputs are pinned by SHA-256 and checked independently against the original fingerprint's SHA-1 entries. Source records come from the [fingerprint](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/fingerprint.json), [building table](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/logic/buildings.csv), [projectile table](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/logic/projectiles.csv), [effect table](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/logic/effects.csv), [particle table](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/csv/particle_emitters.csv), original SC graph, SCTX textures and five Ogg samples.
 
-All twenty-one normal levels now render and fight with this source data. High Pressure is playable with its original four level-15 Cannons. Home progression ends at level 10 for Town Hall 8; higher source levels remain available in campaign and imported snapshots. Alternate bodies remain preserved without enabling geared-up combat.
+All twenty-one normal levels now render and fight with this source data. High Pressure is playable with its original four level-15 Cannons. Home progression ends at level 10 for Town Hall 8; higher source levels remain available in campaign and imported snapshots. A completed Home Village Gear Up selects the original alternate body. Geared defenses also use that body in battles that support their native weapon.
 
 ## Preserved artwork
 
@@ -18,7 +18,7 @@ Every normal and alternate root retains its **360-frame, 30-fps** timeline. Leve
 
 Normal turret timelines have 360 frames, except level 21, which has **365**. Most preserve 36 placement patterns, but equal ten-frame direction bins would corrupt the source: level 11 includes nine- and eleven-frame bands, level 12 has **41 patterns** including single-frame transitions, levels 17–20 have **35 patterns** with a shared twenty-frame band, and level 21 has a fifteen-frame terminal band. All normal and alternate timelines remain literal. Local aiming selects `floor(mapAngleDegrees + 5)` modulo 360, centering the usual bands while allowing every integer source frame. Native engine angle selection has not been verified.
 
-Separate named gear controls begin at source level 7. Alternate bodies `basic_turret_lvl7_down` through `basic_turret_lvl21_down` are preserved with both enabled and disabled controls. Source burst fields retain range 700, interval 1600, four shots and a 192 delay, alongside the BB Double Cannon level-3 requirement. None is presented as implemented burst behavior.
+Separate named gear controls begin at source level 7. Alternate bodies `basic_turret_lvl7_down` through `basic_turret_lvl21_down` are preserved with both enabled and disabled controls. Source burst fields retain range 700, interval 1600, four shots and a 192 delay, alongside the BB Double Cannon level-3 requirement. The web currently waives the Builder Base prerequisite. A player-facing switch between Normal and Burst still needs implementation and capture on the target client.
 
 ## Source progression and projectiles
 

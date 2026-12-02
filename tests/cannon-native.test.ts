@@ -6,6 +6,7 @@ import { requiredTownHall } from '../src/game/progression';
 import { validateSave } from '../src/game/save';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import {
+  CANNON_GRAPH,
   cannonBounds,
   cannonFacing,
   cannonPose,
@@ -96,14 +97,25 @@ it('aims at every original direction frame, retains the shot on stun and freezes
   }
 });
 
+it('uses the alternate turret for each installed Double Cannon', () => {
+  for (const row of CANNON_LEVELS) {
+    const pose = { state: 'setup', turret: 45, time: 0 } as const;
+    const normal = cannonPoses(row.level, pose), geared = cannonPoses(row.level, pose, false, true);
+    if (row.level < 7) expect(geared).toEqual(normal);
+    else {
+      expect(CANNON_GRAPH.exports[row.gearedBody]).toBeDefined();
+      expect(geared).not.toEqual(normal);
+    }
+  }
+});
+
 it('keeps every original setup, construction, upgrade and rubble mesh inside the picking bounds', () => {
   for (const level of CANNON_LEVELS.map((r) => r.level))
     for (const state of ['setup', 'constructing', 'upgrading', 'ruin'] as const) {
-      const bounds = cannonBounds(level, state);
-      const check = (poses: NativeScenePose[]) => {
+      const check = (poses: NativeScenePose[], bounds: ReturnType<typeof cannonBounds>) => {
         for (const p of poses) {
           if ('group' in p) {
-            check(p.group);
+            check(p.group, bounds);
             continue;
           }
           const [a, c, x, d, e, y] = p.matrix;
@@ -117,8 +129,14 @@ it('keeps every original setup, construction, upgrade and rubble mesh inside the
           }
         }
       };
+      const bounds = cannonBounds(level, state);
       for (const turret of [0, 89, 180, 279, 359])
-        for (const time of [0, 0.4, 2.6]) check(cannonPoses(level, { state, turret, time }));
+        for (const time of [0, 0.4, 2.6]) check(cannonPoses(level, { state, turret, time }), bounds);
+      if (level >= 7 && (state === 'setup' || state === 'upgrading')) {
+        const gearedBounds = cannonBounds(level, state, false, true);
+        for (const turret of [0, 89, 180, 279, 359])
+          check(cannonPoses(level, { state, turret, time: 0.4 }, false, true), gearedBounds);
+      }
     }
 });
 

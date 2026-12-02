@@ -236,12 +236,12 @@ def build():
             preview='Normal body frame zero and turret frame zero with gearup disabled. Conservative common bounds enclose all source placements with eight units of padding at 2x; framing is local. UI icons crop these same pixels with eight pixels of transparent padding. Additive body effects require a shared backdrop for live pixel comparisons.',
             turret='Original direction timelines retained exactly, including irregular transitions and the level-21 terminal frames. Levels 14-15 retain animated parent placements and nested effects. Facing and animation control semantics require native engine corroboration.',
             projectile='Original speed, per-family start height/offset and tracking/rotation flags retained. Version-36 normal Cannons use source speed and continuous tracking; version-34/35 recordings retain their previous physical rules. Screen altitude and particle motion remain local projections.',
-            availability='All twenty-one normal levels are retained; home TH8 remains capped at ten. The source TH2 requirement for level two is enforced for new upgrades, while paid deadlines survive. Version-34/35 replay compatibility is retained. Geared-up mode is not integrated.'))
+            availability='All twenty-one normal levels are retained; home TH8 remains capped at ten. The source TH2 requirement for level two is enforced for new upgrades, while paid deadlines survive. Version-34/35 replay compatibility is retained. A completed Gear Up uses the original alternate turret. Returning to Normal firing mode remains outstanding.'))
     first = levels[0]
     combat = dict(levels=[dict(level=int(v['BuildingLevel']), townhall=int(v['TownHallLevel']), hp=int(v['Hitpoints']),
                     dps=int(v['DPS']), cost=int(v['BuildCost']),
                     seconds=sum(int(v[key]) * scale for key, scale in [('BuildTimeD', 86400), ('BuildTimeH', 3600), ('BuildTimeM', 60), ('BuildTimeS', 1)]),
-                    projectile=v['Projectile'], hitEffect=v['HitEffect'], attackEffect=v['AttackEffect'], body=v['ExportName'], base=v['ExportNameBase'], scaffold=v['ExportNameBuildAnim'], rubble=v['ExportNameDamaged']) for v in levels],
+                    projectile=v['Projectile'], hitEffect=v['HitEffect'], attackEffect=v['AttackEffect'], body=v['ExportName'], gearedBody=v.get('AlternateExportName', ''), base=v['ExportNameBase'], scaffold=v['ExportNameBuildAnim'], rubble=v['ExportNameDamaged']) for v in levels],
                   building=first, intervalMs=int(first['AttackSpeed']), attackRange=int(first['AttackRange']),
                   minAttackRange=int(first.get('MinAttackRange', 0)), damageRadius=int(first.get('DamageRadius', 0)),
                   airTargets=first['AirTargets'] == 'TRUE', groundTargets=first['GroundTargets'] == 'TRUE', size=int(first['Width']))

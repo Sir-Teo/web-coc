@@ -69,7 +69,17 @@ test('paid storage upgrade preserves the old capacity, reviews a shortfall and r
 test('Cannon Gear Up matches the three captured command centers and uses the correct worker and inventory', async ({ page }) => {
   const width = 852, height = 394;
   await page.setViewportSize({ width, height });
-  await village(page); await select(page, 3);
+  await village(page);
+  const tapCannon = async () => {
+    const point = await page.evaluate(() => {
+      const { scene } = window.__game, sprite = scene.sprites.get(3)!;
+      scene.cameras.main.centerOn(sprite.x, sprite.y);
+      scene.clampCamera();
+      return scene.screenFor(23.5, 26.5);
+    });
+    await page.touchscreen.tap(point.x, point.y - 8);
+  };
+  await tapCannon();
   const gearUp = page.locator('[data-action="gear-up:3"]');
   await gearUp.tap();
   const review = page.getByRole('dialog', { name: 'Gear Up Building?' });
@@ -100,10 +110,18 @@ test('Cannon Gear Up matches the three captured command centers and uses the cor
   await row.getByRole('button', { name: 'Finish with the Book of Building' }).tap();
   await page.getByRole('button', { name: 'Use one Book of Building' }).tap();
   await expect.poll(worker).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.__game.scene.children.list.some(obj =>
+    obj.getData('nativeCannon')?.id === 3 && obj.getData('nativeCannon').geared === true))).toBe(true);
   expect(await page.evaluate(() => {
     const m = window.__game.model, b = m.buildings.find(b => b.id === 3)!;
     return [m.busy, b.level, b.geared, m.magicItemCount('builder-potion'), m.magicItemCount('book-of-building'), m.state.gems];
   })).toEqual([0, 12, true, 0, 0, 125]);
+  await page.keyboard.press('Escape');
+  await expect(row).toHaveCount(0);
+  await tapCannon();
+  await expect(row).toContainText('Level 12');
+  await row.getByRole('button', { name: 'Info', exact: true }).tap();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Cannon Level 12');
 });
 
 test('a Cannon Gear Up gold shortfall returns to its review and purchases exactly once', async ({ page }) => {

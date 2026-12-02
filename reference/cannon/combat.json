@@ -11,6 +11,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack",
       "body": "basic_turret_lvl1",
+      "gearedBody": "",
       "base": "basic_cannon_lvl1_base",
       "scaffold": "basic_turret_upg",
       "rubble": "destroyedBuilding_3s_base_rock"
@@ -26,6 +27,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack",
       "body": "basic_turret_lvl2",
+      "gearedBody": "",
       "base": "basic_cannon_lvl2_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3s_base_rock"
@@ -41,6 +43,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack",
       "body": "basic_turret_lvl3",
+      "gearedBody": "",
       "base": "basic_cannon_lvl3_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3s_base_rock"
@@ -56,6 +59,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack",
       "body": "basic_turret_lvl4",
+      "gearedBody": "",
       "base": "basic_cannon_lvl4_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3s_base_rock"
@@ -71,6 +75,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl5",
+      "gearedBody": "",
       "base": "basic_cannon_lvl5_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3s_base_rock"
@@ -86,6 +91,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl6",
+      "gearedBody": "",
       "base": "basic_cannon_lvl6_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -101,6 +107,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl7",
+      "gearedBody": "basic_turret_lvl7_down",
       "base": "basic_cannon_lvl7_base",
       "scaffold": "goldmine_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -116,6 +123,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl8",
+      "gearedBody": "basic_turret_lvl8_down",
       "base": "basic_cannon_lvl8_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -131,6 +139,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl9",
+      "gearedBody": "basic_turret_lvl9_down",
       "base": "basic_cannon_lvl9_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -146,6 +155,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl10",
+      "gearedBody": "basic_turret_lvl10_down",
       "base": "basic_cannon_lvl10_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -161,6 +171,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl11",
+      "gearedBody": "basic_turret_lvl11_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -176,6 +187,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Large",
       "body": "basic_turret_lvl12",
+      "gearedBody": "basic_turret_lvl12_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -191,6 +203,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl13",
+      "gearedBody": "basic_turret_lvl13_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -206,6 +219,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl14",
+      "gearedBody": "basic_turret_lvl14_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -221,6 +235,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl15",
+      "gearedBody": "basic_turret_lvl15_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -236,6 +251,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl16",
+      "gearedBody": "basic_turret_lvl16_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -251,6 +267,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl17",
+      "gearedBody": "basic_turret_lvl17_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -266,6 +283,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl18",
+      "gearedBody": "basic_turret_lvl18_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -281,6 +299,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl19",
+      "gearedBody": "basic_turret_lvl19_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -296,6 +315,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl20",
+      "gearedBody": "basic_turret_lvl20_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
@@ -311,6 +331,7 @@
       "hitEffect": "Generic Hit",
       "attackEffect": "Cannon Attack Larger",
       "body": "basic_turret_lvl21",
+      "gearedBody": "basic_turret_lvl21_down",
       "base": "basic_cannon_lvl11_base",
       "scaffold": "alliance_castle_upg",
       "rubble": "destroyedBuilding_3m_pit_rock"
