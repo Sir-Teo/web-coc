@@ -66,7 +66,7 @@
 }
 .deploy-preview-card {
   position: relative; flex: none; width: var(--deploy-card-width); height: var(--deploy-card-height);
-  background: url('/assets/payback/card.webp') center / 100% 100% no-repeat;
+  isolation: isolate; overflow: hidden;
   font: 800 max(8px, calc(.24 * var(--deploy-card-width)))/1 var(--heading);
   color: white; text-shadow: var(--coc-outline-sm);
 }
@@ -75,4 +75,37 @@
 .deploy-preview-card small {
   position: absolute; left: 6%; bottom: 7%; width: 28%; aspect-ratio: 1; display: grid; place-items: center;
   font-size: .75em; background: url('/assets/payback/badge.webp') center / 100% 100% no-repeat;
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  .deploy-preview-card b { inset: 5.5% auto auto 1px; width: 100%; text-align: center; font-size: max(10px, calc(.25 * var(--deploy-card-width))); }
+  .deploy-preview-card img { inset: auto 2% 3%; width: 96%; height: 77%; object-fit: contain; object-position: bottom; }
+  .deploy-preview-card small { inset: auto auto 4% 4%; width: 21%; font-size: max(7px, calc(.16 * var(--deploy-card-width))); }
+}
+
+.deploy-preview-card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: url('/assets/payback/card.webp') center / 100% 100% no-repeat;
+}
+.deploy-preview-card.spell::before { filter: hue-rotate(52deg); }
+.deploy-preview-card.siege::before { background-image: url('/assets/hud-native/raid-siege.webp'); }
+.deploy-preview-card.hero img { height: 91%; }
+@media (orientation: landscape) and (max-height: 599px) {
+  .deployment-preview {
+    --preview-unit: calc(100dvh / 390); --preview-gutter: calc(37 * var(--preview-unit));
+    gap: calc(3 * var(--preview-unit)); scrollbar-width: none;
+    padding: calc(5 * var(--preview-unit)) max(env(safe-area-inset-right), var(--preview-gutter)) max(env(safe-area-inset-bottom), calc(4 * var(--preview-unit))) max(env(safe-area-inset-left), var(--preview-gutter));
+  }
+}
+@media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
+  .deployment-preview { --preview-gutter: calc(100dvh * 109 / 720); gap: calc(100dvh * 7 / 720); }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  .deployment-preview {
+    --preview-unit: min(.09765625vw, .13020833dvh);
+    left: max(env(safe-area-inset-left), calc(15 * var(--preview-unit)));
+    right: max(env(safe-area-inset-right), calc(15 * var(--preview-unit)));
+    bottom: max(env(safe-area-inset-bottom), calc(13 * var(--preview-unit)));
+    gap: calc(4 * var(--preview-unit)); padding: calc(12 * var(--preview-unit)) calc(24 * var(--preview-unit)) calc(13 * var(--preview-unit));
+    border: 2px solid #191b0e; border-radius: calc(15 * var(--preview-unit)); background: #26331c6b; scrollbar-width: thin;
+  }
 }

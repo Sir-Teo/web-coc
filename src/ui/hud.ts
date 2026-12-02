@@ -8686,21 +8686,21 @@ export class HUD {
     const s = this.model.state;
     // Show the player's army, with a sample on a new village whose camps are empty.
     const sample = !TROOP_ORDER.some(k => s.army[k]) && !SPELL_ORDER.some(k => s.spells[k]);
-    const card = (name: string, image: string, count: number, level: number) =>
-      `<span class="deploy-preview-card" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
+    const card = (category: 'troop' | 'siege' | 'hero' | 'spell', name: string, image: string, count: number, level: number) =>
+      `<span class="deploy-preview-card ${category}" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
     let content: string;
     if (adjusting) {
       const army = sample ? ['swordsman','archer','giant','goblin','wallbreaker','wizard'] as const : TROOP_ORDER.filter(k => s.army[k]);
       const spells = sample ? ['lightning','heal'] as const : SPELL_ORDER.filter(k => s.spells[k]);
-      const troops = army.map(k => card(TROOPS[k].name, hudAsset(k), sample ? 1 : s.army[k], this.model.troopDisplayLevel(k))).join('');
+      const troops = army.map(k => card(isSiege(k) ? 'siege' : 'troop', TROOPS[k].name, hudAsset(k), sample ? 1 : s.army[k], this.model.troopDisplayLevel(k))).join('');
       const heroes = this.model.heroLineup.flatMap(k => {
         const hero = this.model.heroProgress(k);
-        return hero?.level ? [card(HERO_SOURCE[k], heroRosterIcon(k), 1, hero.level)] : [];
+        return hero?.level ? [card('hero', HERO_SOURCE[k], heroRosterIcon(k), 1, hero.level)] : [];
       }).join('');
-      const magic = spells.map(k => card(SPELLS[k].name, hudAsset(k), sample ? 1 : s.spells[k], this.model.spellLevel(k))).join('');
+      const magic = spells.map(k => card('spell', SPELLS[k].name, hudAsset(k), sample ? 1 : s.spells[k], this.model.spellLevel(k))).join('');
       content = `<div class="deploy-adjust-body"><input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1">
         <div class="deploy-rows-choice"><label id="deployment-rows-label">${deploymentText.rows}</label>
-        <button data-action="deployment-rows" class="deploy-setting-action" role="switch" aria-labelledby="deployment-rows-label" aria-checked="false">No</button></div></div>`;
+        <button data-action="deployment-rows" class="deploy-setting-action" role="switch" aria-labelledby="deployment-rows-label" aria-description="${html(deploymentText.rowsInfo)}" title="${html(deploymentText.rowsInfo)}" aria-checked="false">No</button></div></div>`;
       return `<div class="modal-backdrop deploy-adjust-backdrop"><section class="deployment-adjust" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="deploy-setting-window">${this.deploymentHeader(title)}${content}</div>
         <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${troops}${heroes}</div><div class="raid-spell-row">${magic}</div></div>

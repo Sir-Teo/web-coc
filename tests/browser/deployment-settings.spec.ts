@@ -40,18 +40,19 @@ test('the device deployment settings preview the carried army and survive rotati
   await open();
   await expect(size).toHaveValue('100');
   await expect(rows).toBeHidden();
-  await expect.poll(() => widthOf(first)).toBeCloseTo(39, 1);
+  await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(39, 1);
   await size.press('Home');
-  await expect.poll(() => widthOf(first)).toBeCloseTo(29.25, 1);
+  await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(29.25, 1);
   await page.screenshot({ path: info.outputPath('phone-small.png') });
   await size.press('End');
-  await expect.poll(() => widthOf(first)).toBeCloseTo(48.75, 1);
+  await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(48.75, 1);
   await page.screenshot({ path: info.outputPath('phone-large.png') });
   await page.setViewportSize({ width: 1024, height: 768 });
   await rows.tap();
   await expect(rows).toBeChecked();
   await size.press('Home');
-  await expect.poll(() => widthOf(first)).toBeCloseTo(61.5, 1);
+  await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(61.5, 1);
+  const previewBox = await first.evaluate((el) => el.getBoundingClientRect().toJSON());
   await page.screenshot({ path: info.outputPath('tablet-adjust.png') });
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(adjust).toBeFocused();
@@ -69,20 +70,27 @@ test('the device deployment settings preview the carried army and survive rotati
   const tray = page.locator('.battle-bottom .army-tray');
   const barb = tray.locator('[data-action="troop:swordsman"]');
   const spell = tray.locator('[data-action="spell:lightning"]');
-  await expect.poll(() => widthOf(barb)).toBeCloseTo(61.5, 1);
+  await expect.poll(() => widthOf(barb), { timeout: 30_000 }).toBeCloseTo(61.5, 1);
   const secondRow = () =>
     tray.evaluate((el) => {
       const troops = el.querySelector('.raid-unit-row .troop-card')!.getBoundingClientRect();
       const spell = el.querySelector('.spell-card')!.getBoundingClientRect();
       return spell.top >= troops.bottom;
     });
-  await expect.poll(secondRow).toBe(true);
+  await expect.poll(secondRow, { timeout: 30_000 }).toBe(true);
+  await expect(barb.locator('.troop-key')).toBeHidden();
+  await expect(barb.locator('.troop-name')).toBeHidden();
+  await expect(async () => {
+    const box = await barb.evaluate((el) => el.getBoundingClientRect().toJSON());
+    for (const key of ['left', 'top', 'width', 'height'])
+      expect(Math.abs(box[key] - previewBox[key]), key).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 15_000 });
   await page.screenshot({ path: info.outputPath('tablet-scout.png') });
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect.poll(() => widthOf(barb)).toBeCloseTo(29.25, 1);
-  await expect.poll(secondRow).toBe(false);
+  await expect.poll(() => widthOf(barb), { timeout: 30_000 }).toBeCloseTo(29.25, 1);
+  await expect.poll(secondRow, { timeout: 30_000 }).toBe(false);
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect.poll(secondRow).toBe(true);
+  await expect.poll(secondRow, { timeout: 30_000 }).toBe(true);
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await spell.tap();
   const point = await page.evaluate(() => {

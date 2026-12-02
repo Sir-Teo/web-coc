@@ -115,12 +115,14 @@ const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-d
   .concat(['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
-// Playback can be opened for the first time after the village has gone offline.
-const replayControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed']
-  .map(name => '/assets/hud-native/' + name + '.webp');
-for (const url of replayControls)
-  if (!hashes[url]) throw new Error(`Replay control ${url} is missing from ${dist}.`);
-const required = [...new Set([...shell, ...starterArt, ...purchaseArt, ...replayControls])];
+// The deployment settings and replay controls can first open after the village goes offline.
+const battleControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed',
+  'advanced-setting-button', 'advanced-setting-row', 'raid-rail']
+  .map(name => '/assets/hud-native/' + name + '.webp')
+  .concat(['/assets/payback/card.webp', '/assets/payback/badge.webp']);
+for (const url of battleControls)
+  if (!hashes[url]) throw new Error(`Battle control ${url} is missing from ${dist}.`);
+const required = [...new Set([...shell, ...starterArt, ...purchaseArt, ...battleControls])];
 const version = crypto
   .createHash('sha256')
   .update(JSON.stringify({ hashes, required }))

@@ -440,3 +440,38 @@
   }
   .raid-open-slots i { border: 2px dashed #f5f0dca6; }
 }
+
+@media (orientation: landscape) and (min-height: 600px) {
+  .battle-bottom .army-tray .troop-card {
+    padding: 0; border: 0; background: transparent; box-shadow: none; overflow: hidden;
+    --raid-card-face: url('/assets/payback/card.webp');
+  }
+  .battle-bottom .army-tray .troop-card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--raid-card-face) center / 100% 100% no-repeat;
+  }
+  .battle-bottom .army-tray .troop-card::after { background: none; }
+  .battle-bottom .army-tray .troop-card.selected { outline: 3px solid white; outline-offset: -1px; }
+  .battle-bottom .army-tray :is(.siege-card, .siege-release-card) { --raid-card-face: url('/assets/hud-native/raid-siege.webp'); }
+  .battle-bottom .army-tray .spell-card::before { filter: hue-rotate(52deg); }
+  .battle-bottom .army-tray .super-card::before { filter: hue-rotate(147deg) saturate(1.8); }
+  .battle-bottom .army-tray .troop-card img {
+    inset: auto 2% 3%; width: 96%; height: 77%; max-width: none; object-fit: contain; object-position: bottom;
+    transform: none; filter: none;
+  }
+  .battle-bottom .army-tray .hero-card img { height: 91%; }
+  .battle-bottom .army-tray .troop-count {
+    inset: 5.5% auto auto 1px; width: 100%; margin: 0; padding: 0; text-align: center;
+    color: white; background: none; font: 800 max(10px, calc(.25 * var(--deploy-card-width)))/1 var(--heading);
+    text-shadow: var(--coc-outline-sm);
+  }
+  .battle-bottom .army-tray :is(.troop-key, .troop-name, .air-tag, .level-star) { display: none; }
+  .battle-bottom .army-tray .troop-level {
+    inset: auto auto 4% 4%; width: 21%; aspect-ratio: 1; display: grid; place-items: center;
+    margin: 0; padding: 0; border: 0; border-radius: 3px;
+    font: 800 max(7px, calc(.16 * var(--deploy-card-width)))/1 var(--heading);
+  }
+  .battle-bottom .army-tray .troop-level:not(.maxed, .boosted) {
+    background: url('/assets/payback/badge.webp') center / 100% 100% no-repeat;
+  }
+}
