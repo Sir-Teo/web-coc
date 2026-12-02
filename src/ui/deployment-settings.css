@@ -137,3 +137,68 @@
 .deploy-preview-card.spell::before { filter: hue-rotate(52deg); }
 .deploy-preview-card.siege::before { background-image: url('/assets/hud-native/raid-siege.webp'); }
 .deploy-preview-card.hero img { height: 91%; }
+
+/* The 2388 × 1668 two-row battle places the wallet at the top right and the
+   damage score immediately above the double rail. The lower controls follow the slider. */
+@media (orientation: landscape) and (min-height: 600px) {
+  #ui.deploy-two-rows #hud:has(.battle-bottom) {
+    --tablet-row-gap: max(4px, calc(var(--deploy-card-height) * .14));
+    --tablet-rail-inset: max(1.4dvh, env(safe-area-inset-bottom));
+    --tablet-rail-height: calc(2 * var(--deploy-card-height) + var(--tablet-row-gap) + .65dvh + var(--tablet-rail-inset));
+    --tablet-right: max(1.6vw, env(safe-area-inset-right));
+
+    .battle-bottom { inset: auto 0 0; gap: 0; grid-template-columns: max-content max-content 1fr max-content; }
+    .battle-bottom > .end-battle {
+      grid-column: 1; margin: 0 0 2.2dvh max(1.3vw, env(safe-area-inset-left));
+      width: 12.2vw; min-height: max(44px, 5.6dvh); padding: 2px 4px;
+    }
+    .end-battle :is(svg, .raid-exit-label) { display: none; }
+    .raid-exit-phone { display: inline; }
+    .battle-bottom > .battle-speed { grid-column: 2; margin: 0 4px 2.2dvh; }
+    .battle-bottom > .next-match-btn { grid-column: 4; margin: 0 var(--tablet-right) 2.2dvh 0; }
+    .battle-bottom .army-tray {
+      padding: .65dvh max(3.6vw, env(safe-area-inset-right)) var(--tablet-rail-inset) max(3.6vw, env(safe-area-inset-left));
+      border: 0; border-radius: 0;
+      background: url('/assets/hud-native/raid-rail.webp') center / 100% 100% no-repeat;
+    }
+    .deploy-label {
+      position: absolute; left: 50%; bottom: calc(var(--tablet-rail-height) + 3dvh);
+      transform: translateX(-50%); margin: 0; pointer-events: none;
+    }
+    .raid-wallet {
+      --meter-unit: min(.103vw, .148dvh);
+      position: absolute; display: grid; gap: calc(12 * var(--meter-unit));
+      right: var(--tablet-right); top: max(2.2dvh, env(safe-area-inset-top));
+      color: white; font-family: var(--heading); text-shadow: var(--coc-outline-sm);
+    }
+    .raid-wallet .payback-bank.dark i { background-image: url('/assets/hud-native/wallet-dark.webp'); }
+    :is(.battle-enemy, .battle-clock) {
+      top: max(1.6dvh, env(safe-area-inset-top)); border: 0; padding: 0; box-shadow: none; background: none;
+    }
+    .battle-enemy { left: max(5.3vw, env(safe-area-inset-left)); max-width: 29%; }
+    .battle-enemy .eyebrow { display: none; }
+    .battle-enemy h2 { font-size: 2.65dvh; margin: 0 0 .25em; }
+    .battle-clock:has(.raid-clock) > :is(span, b, .battle-prep-bar) { display: none; }
+    .raid-clock { display: block; text-shadow: var(--coc-outline-sm); color: white; }
+    .raid-clock span { font: 700 max(11px, 2.3dvh)/1 'Clash Text', sans-serif; }
+    .raid-clock b { display: block; font: 400 max(17px, 3.65dvh)/1.12 var(--heading); }
+    .battle-clock.urgent .raid-clock b { color: #ff8c72; }
+    .destruction {
+      inset: auto var(--tablet-right) calc(var(--tablet-rail-height) + 1.35dvh) auto;
+      width: 13.5vw; height: 7.6dvh; display: grid; grid-template-columns: 1fr auto;
+      align-content: center; gap: 0 2px; padding: 0 1vw; border: 0; border-radius: 0; box-shadow: none;
+      background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
+    }
+    .destruction > span {
+      grid-column: 1 / -1; white-space: nowrap; letter-spacing: 0;
+      font: 700 max(11px, 1.9dvh)/1 'Clash Text', sans-serif;
+    }
+    .destruction .battle-stars { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0; }
+    .destruction .clash-star-svg { width: 2.6dvh; height: auto; }
+    .destruction > b { align-self: center; font: 400 max(16px, 3.15dvh)/1 var(--heading); }
+    .destruction :is(.destruction-bar, .destruction-milestones), .battle-clock.prep ~ .destruction { display: none; }
+    .prep-banner:not(.loading-art, .scouting-target), .deploy-label.waiting {
+      width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+    }
+  }
+}

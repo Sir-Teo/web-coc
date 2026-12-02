@@ -125,6 +125,11 @@ test('the device deployment settings preview the carried army and survive rotati
     for (const key of ['width', 'height'])
       expect(Math.abs(box[key] - previewBox[key]), key).toBeLessThanOrEqual(1);
   }).toPass({ timeout: 15_000 });
+  const wallet = page.locator('.raid-wallet');
+  const damage = page.locator('.destruction');
+  await expect(wallet).toBeVisible();
+  await expect(page.locator('.raid-clock')).toBeVisible();
+  await expect(damage).toBeHidden();
   await page.screenshot({ path: info.outputPath('tablet-scout.png') });
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect.poll(() => widthOf(barb)).toBeCloseTo(63.75, 1);
@@ -148,5 +153,20 @@ test('the device deployment settings preview the carried army and survive rotati
   });
   await page.touchscreen.tap(point.x, point.y);
   await expect(spell).toHaveAccessibleName('Healing Spell, 0 available');
+  await expect(damage).toBeVisible();
+  expect(await damage.locator(':scope > span').evaluate(label => {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    return range.getClientRects().length;
+  })).toBe(1);
+  const walletBox = (await wallet.boundingBox())!;
+  const damageBox = (await damage.boundingBox())!;
+  const railBox = (await tray.boundingBox())!;
+  expect(walletBox.y).toBeLessThan(768 * .05);
+  expect(walletBox.x).toBeGreaterThan(1024 * .7);
+  expect(damageBox.x).toBeGreaterThan(1024 * .7);
+  expect(damageBox.y).toBeGreaterThan(768 * .55);
+  expect(damageBox.y + damageBox.height).toBeLessThan(railBox.y);
+  expect(railBox.y + railBox.height).toBeCloseTo(768, 0);
   await page.screenshot({ path: info.outputPath('tablet-live.png') });
 });
