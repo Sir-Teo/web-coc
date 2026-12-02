@@ -456,6 +456,36 @@ describe('native defense combat', () => {
     expect((atEight.battle!.projectiles ?? []).some(p => p.sourceId === 10)).toBe(mode === 'normal');
   });
 
+  it.each(['long', 'fast'] as const)('records and fires the selected %s Archer Tower at ground and air targets', mode => {
+    for (const kind of ['golem', 'dragon'] as const) {
+      for (const distance of [7, 9]) {
+        const m = arena([['archertower', 20, 20, 10, { geared: true, gearMode: mode }]], { [kind]: 1 });
+        const target = deploy(m, kind, 21.5, 21.5 - distance)[0];
+        target.springUntil = 100;
+        const shots = new Map<number, number>();
+        for (let i = 0; i < 110; i++) {
+          m.step(.02);
+          for (const shot of m.battle!.projectiles ?? [])
+            if (shot.sourceId === 10) shots.set(shot.launched, shot.damage);
+        }
+        if (mode === 'fast' && distance === 9) expect(shots.size).toBe(0);
+        else {
+          const times = [...shots.keys()];
+          expect(times.length).toBeGreaterThanOrEqual(3);
+          expect(times[2] - times[0]).toBeCloseTo(mode === 'fast' ? .5 : 1, 5);
+          expect([...shots.values()][0]).toBeCloseTo(31.5, 5);
+          expect(target.hp).toBeLessThan(target.maxHp);
+        }
+        m.finishBattle();
+        const replay = m.state.raidLog![0].replay!;
+        expect(validateReplay(replay)).toBe(true);
+        const tower = replay.initial.buildings.find(b => b.kind === 'archertower')!;
+        expect(tower.geared).toBe(mode === 'fast' ? true : undefined);
+        expect(tower.gearMode).toBeUndefined();
+      }
+    }
+  });
+
   it('fires Multi-Gear Fast Attack bursts of four balls 0.192 s apart', () => {
     const m = arena(
       [['multigeartower', 20, 20, 1, { gearMode: 'fast' }]],

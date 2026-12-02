@@ -53,12 +53,13 @@ const SPELL_TOWER_WEAPON: Record<SpellTowerMode, string> = {
   earthquake: 'SpellTowerEarthquake',
 };
 export type GearMode = 'long' | 'fast';
+export const isGearMode = (value: unknown): value is GearMode => value === 'long' || value === 'fast';
 export type CannonMode = 'normal' | 'burst';
 export const isCannonMode = (value: unknown): value is CannonMode => value === 'normal' || value === 'burst';
 
 /** Historical villages and the replay wire format use geared alone for the alternate weapon. */
-export const usesGearedWeapon = (building: { geared?: true; cannonMode?: CannonMode }) =>
-  !!building.geared && building.cannonMode !== 'normal';
+export const usesGearedWeapon = (building: { kind?: BuildingKind; geared?: true; cannonMode?: CannonMode; gearMode?: GearMode }) =>
+  !!building.geared && building.cannonMode !== 'normal' && !(building.kind === 'archertower' && building.gearMode === 'long');
 
 /**
  * Burst weapons start a new burst only on whole 64 ms combat steps. The official wiki's frame
@@ -340,8 +341,8 @@ export const validSpellTowerMode = (value: unknown, kind: string, level: number)
   (kind === 'spelltower' &&
     SPELL_TOWER_MODES.includes(value as SpellTowerMode) &&
     spellTowerModes(level).includes(value as SpellTowerMode));
-export const validGearMode = (value: unknown, kind: string) =>
-  value === undefined || (kind === 'multigeartower' && (value === 'long' || value === 'fast'));
+export const validGearMode = (value: unknown, kind: string, ownedArcherGear = false) =>
+  value === undefined || (isGearMode(value) && (kind === 'multigeartower' || (kind === 'archertower' && ownedArcherGear)));
 export const validWeaponLevel = (value: unknown, kind: string, level: number) =>
   value === undefined ||
   (kind === 'townhall' &&

@@ -439,7 +439,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !validInfernoMode(b.infernoMode) ||
       !validSpellTowerMode(b.spellMode, b.kind, b.level) ||
       !validSpellTowerWeapon(b.spellTowerWeapon) ||
-      !validGearMode(b.gearMode, b.kind) ||
+      !validGearMode(b.gearMode, b.kind, b.geared === true && b.level >= 10) ||
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
       !validCraftedFields(b) ||
       (b.improving !== undefined &&

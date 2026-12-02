@@ -6,7 +6,7 @@ import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { validateReplay } from '../src/game/replay';
 import { validateSave } from '../src/game/save';
 
-function village(kind: StorageKind | 'cannon', level = 5) {
+function village(kind: StorageKind | 'cannon' | 'archertower', level = 5) {
   const m = new GameModel(undefined, 1_000_000);
   const b = makeBuilding(3, kind, 24, 24, level);
   m.state.buildings = [makeBuilding(1, 'townhall', 15, 15, 14), makeBuilding(2, 'builder', 10, 10), b];
@@ -103,6 +103,32 @@ describe('Home storage and Cannon jobs', () => {
     expect(buildingRange(snapshot)).toBe(mode === 'normal' ? 9 : 7);
     expect(b.geared).toBe(true);
   });
+  it('preserves the permanent Archer Tower Gear Up across mode changes, layout undo and save reload', () => {
+    const { m, b } = village('archertower', 10);
+    m.selected = b.id;
+    expect(m.setArcherTowerMode(b.id, 'long')).toBe(false);
+    b.gearMode = 'long'; expect(validateSave(m.state)).toBe(false); delete b.gearMode;
+    b.geared = true;
+    expect(buildingRange(b)).toBe(8);
+    const wallet = [m.state.gold, m.state.gems, m.busy];
+    m.beginEdit(); m.selected = b.id; m.saveLayout(0);
+    expect(m.setArcherTowerMode(b.id, 'long')).toBe(true);
+    expect(m.setArcherTowerMode(b.id, 'long')).toBe(false);
+    expect([b.geared, buildingRange(b), m.state.gold, m.state.gems, m.busy]).toEqual([true, 10, ...wallet]);
+    expect(validateSave(m.state)).toBe(true);
+    expect(buildingRange(new GameModel(structuredClone(m.state), m.clock).buildings.find(v => v.id === b.id)!)).toBe(10);
+    m.undo(); expect(buildingRange(b)).toBe(8);
+    m.redo(); expect(buildingRange(b)).toBe(10);
+    m.loadLayout(0); expect(buildingRange(b)).toBe(8);
+    delete m.state.layouts![0].slots.find(slot => slot.id === b.id)!.gearMode;
+    m.setArcherTowerMode(b.id, 'long'); m.loadLayout(0); expect(buildingRange(b)).toBe(10);
+    m.endEdit();
+    m.state.buildings.push(makeBuilding(4, 'archertower', 31, 31, 10));
+    expect(m.gearUpIssue(m.buildings[3])).toMatch(/Only 1 Archer Tower/);
+    b.upgradeEnd = m.clock + 10000; m.selected = b.id;
+    expect(m.setArcherTowerMode(b.id, 'fast')).toBe(false);
+  });
+
   it('distinguishes a level upgrade from a Cannon Gear Up, including after a reload', () => {
     const { m, b } = village('cannon', 12);
     m.state.gold = 10_000_000;

@@ -492,6 +492,8 @@ import {
   spellTowerModes,
   townHallWeaponUpgrade,
   isCannonMode,
+  isGearMode,
+  usesGearedWeapon,
   type CannonMode,
   type GearMode,
   type SpellTowerMode,
@@ -615,7 +617,7 @@ export interface Building {
   spellTowerWeapon?: SpellTowerWeapon;
   /** Spell Tower spell chosen by the owner; absent means the layout's weapon, then Rage. */
   spellMode?: SpellTowerMode;
-  /** Multi-Gear Tower attack mode; absent means Long Range. */
+  /** Multi-Gear Tower defaults to Long Range. An installed Archer Tower Gear Up defaults to Fast Attack. */
   gearMode?: GearMode;
   /** Town Hall 17 Inferno Artillery weapon level; absent means 1. */
   weaponLevel?: number;
@@ -3985,6 +3987,7 @@ export class GameModel {
         ? { spellTowerWeapon: b.spellTowerWeapon ?? 'rage', spellMode: b.spellMode ?? 'rage' }
         : {}),
       ...(b.kind === 'multigeartower' ? { gearMode: b.gearMode ?? 'long' } : {}),
+      ...(b.kind === 'archertower' && b.geared ? { gearMode: b.gearMode ?? 'fast' } : {}),
       ...(b.kind === 'cannon' && b.geared ? { cannonMode: b.cannonMode ?? 'burst' } : {}),
     }));
   }
@@ -4033,13 +4036,24 @@ export class GameModel {
     this.changed();
     return true;
   }
-  setCannonMode(id: number, mode: CannonMode) {
-    if (!isCannonMode(mode) || this.battle || this.placement || this.wallMove || this.moving !== null || this.selected !== id) return false;
+  private selectedGearedDefense(id: number, kind: 'archertower' | 'cannon') {
+    if (this.battle || this.placement || this.wallMove || this.moving !== null || this.selected !== id) return;
     const b = this.state.buildings.find(building => building.id === id);
-    if (!b || b.kind !== 'cannon' || !b.geared || b.level < 7 || b.constructing || b.upgradeEnd ||
-        (b.cannonMode ?? 'burst') === mode) return false;
+    if (b?.kind === kind && b.geared && b.level >= gearUpQuote(kind)!.level && !b.constructing && !b.upgradeEnd) return b;
+  }
+  setCannonMode(id: number, mode: CannonMode) {
+    const b = this.selectedGearedDefense(id, 'cannon');
+    if (!b || !isCannonMode(mode) || (b.cannonMode ?? 'burst') === mode) return false;
     if (this.editing) this.recordPositions();
     b.cannonMode = mode;
+    this.changed();
+    return true;
+  }
+  setArcherTowerMode(id: number, mode: GearMode) {
+    const b = this.selectedGearedDefense(id, 'archertower');
+    if (!b || !isGearMode(mode) || (b.gearMode ?? 'fast') === mode) return false;
+    if (this.editing) this.recordPositions();
+    b.gearMode = mode;
     this.changed();
     return true;
   }
@@ -4138,7 +4152,7 @@ export class GameModel {
         const mode = moved.get(b.id)?.cannonMode;
         if (mode) b.cannonMode = mode;
       }
-      if (b.kind === 'multigeartower') {
+      if (b.kind === 'multigeartower' || (b.kind === 'archertower' && b.geared)) {
         const gear = moved.get(b.id)?.gearMode;
         if (gear) b.gearMode = gear;
       }
@@ -6957,7 +6971,8 @@ export class GameModel {
       ? this.state.buildings.filter(b => !b.locked).map(building => {
           const tower = { ...building, hp: building.maxHp, cooldown: 0 };
           // Battle snapshots describe the armed weapon. Ownership stays with the Home building.
-          if (tower.cannonMode === 'normal') delete tower.geared;
+          if (tower.geared && !usesGearedWeapon(tower)) delete tower.geared;
+          if (tower.kind === 'archertower') delete tower.gearMode;
           delete tower.cannonMode;
           return tower;
         })

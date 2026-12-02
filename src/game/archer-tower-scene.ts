@@ -21,6 +21,7 @@ import { NativeSceneView, quantizedDensity } from './native-scene-view';
 import { NativeEffectViews } from './native-effect-views';
 import { presentationLive, presentationTime } from './presentation-clock';
 import { registerCachedSample, type SampleCue } from './sample-audio';
+import { usesGearedWeapon } from './native-defense-stats';
 import { nativeDefense } from './native-defenses';
 import { guardRender } from './render-guard';
 import { NativeLevelPages } from './native-level-pages';
@@ -41,7 +42,7 @@ const towerState = (b: Building) =>
   b.hp <= 0 ? 'ruin' : b.constructing ? 'constructing' : b.upgradeEnd ? 'upgrading' : 'ready';
 /** An alternate body belongs to a tower actually using its geared weapon. */
 const alternateTower = (b: Building, battle?: Battle | null) =>
-  !!b.geared && (!battle || nativeDefense(battle, b)) && !!archerTowerSource(b.level).AlternateExportName;
+  usesGearedWeapon(b) && (!battle || nativeDefense(battle, b)) && !!archerTowerSource(b.level).AlternateExportName;
 
 export function villageArcherTowerPoses(
   b: Building,
