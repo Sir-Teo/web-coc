@@ -19,17 +19,19 @@
 @media (orientation: portrait) {
   .battle-bottom .army-tray .troop-card { zoom: var(--deployment-scale, 1); }
 }
-.raid-unit-row, .raid-spell-row { display: contents; }
+.raid-card-group { display: contents; }
 .deploy-rows-choice { display: none; }
 @media (min-width: 600px) and (min-height: 600px) {
   .deploy-two-rows :is(.battle-bottom .army-tray, .deployment-preview) {
-    display: grid; grid-template-columns: minmax(100%, max-content);
-    grid-template-rows: repeat(2, var(--deploy-card-height));
-    align-items: center; justify-content: start; row-gap: 4px;
+    display: flex; align-items: center; column-gap: max(5px, calc(var(--deploy-card-width) * .16));
   }
-  .deploy-two-rows :is(.raid-unit-row, .raid-spell-row) { display: flex; align-items: center; gap: 4px; width: max-content; }
-  .deploy-two-rows .raid-unit-row { grid-row: 1; }
-  .deploy-two-rows .raid-spell-row { grid-row: 2; }
+  .deploy-two-rows .raid-card-group {
+    display: grid; flex: none; grid-auto-flow: column;
+    grid-template-rows: repeat(2, var(--deploy-card-height)); grid-auto-columns: var(--deploy-card-width);
+    column-gap: max(2px, calc(var(--deploy-card-width) * .045));
+    row-gap: max(4px, calc(var(--deploy-card-height) * .14));
+  }
+  .deploy-two-rows .raid-card-group:empty { display: none; }
   .deploy-two-rows .battle-bottom :is(.tray-divider, .raid-open-slots) { display: none; }
   .deploy-rows-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 }
@@ -101,7 +103,6 @@
     --panel-height: 600; --preview-y: 64.55; --preview-h: 306; --track-x: 52; --knob-y: 434; --reset-x: 729;
     background-image: url('/assets/hud-native/deploy-popup-tablet.webp');
   }
-  .deploy-two-rows .deployment-preview { grid-template-columns: max-content; align-content: safe center; justify-content: safe center; }
   .deploy-rows-choice { position: absolute; left: 6.5%; right: 6%; top: calc(499 * var(--u)); height: calc(61 * var(--u)); }
   .deploy-rows-choice span { font-size: calc(17 * var(--u)); color: #fff; }
   .deploy-rows-choice button {

@@ -5599,6 +5599,13 @@ export class HUD {
                 (k) => b.carriedArmy[k] > 0 && b.remaining[k] > 0 && !this.siegeUnavailable(k),
               )
             : undefined;
+          const carried = TROOP_ORDER.filter(k => b.carriedArmy[k] > 0);
+          const armedTroop = (k: DeployTroopKind) =>
+            m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell && m.activeTroop === k;
+          const carriedCard = (k: TroopKind) =>
+            this.troopCard(k, b.remaining[k], `troop:${k}`, armedTroop(k), nextReadyTroop === k);
+          const splitCards = SPLIT_HOG_KINDS.filter(k => b.recalledSplits?.[k] !== undefined)
+            .map(k => this.troopCard(k, m.troopRemaining(k), `troop:${k}`, armedTroop(k)));
           const nextLadderBtn =
             !b.started && b.ladder
               ? button(
@@ -5608,31 +5615,10 @@ export class HUD {
                   'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-unit-row">${TROOP_ORDER.filter(
-            (k) => b.carriedArmy[k] > 0,
-          )
-            .map((k) =>
-              this.troopCard(
-                k,
-                b.remaining[k],
-                `troop:${k}`,
-                m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell && m.activeTroop === k,
-                nextReadyTroop === k,
-              ),
-            )
-            .join('')}${SPLIT_HOG_KINDS.filter((kind) => b.recalledSplits?.[kind] !== undefined)
-            .map((kind) =>
-              this.troopCard(
-                kind,
-                m.troopRemaining(kind),
-                `troop:${kind}`,
-                m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell && m.activeTroop === kind,
-              ),
-            )
-            .join('')}${this.battleHeroCards()}</div>${
-            SPELL_ORDER.some((k) => b.carried[k])
-              ? `<span class="tray-divider"></span><div class="raid-spell-row">${SPELL_ORDER.filter((k) => b.carried[k])
-                  .map((k) => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
+          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+            SPELL_ORDER.some(k => b.carried[k])
+              ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
+                  .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
                   .join('')}</div>`
               : ''
           }<span class="raid-open-slots" aria-hidden="true">${'<i></i>'.repeat(11)}</span></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`;
@@ -8745,7 +8731,10 @@ export class HUD {
         `<span class="deploy-preview-card ${category}" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
       return `<div class="modal-backdrop deploy-adjust-backdrop"><section class="deployment-adjust" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         ${this.deploymentHeader(title)}
-        <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${units.map(card).join('')}</div><div class="raid-spell-row">${spells.map(card).join('')}</div></div>
+        <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0">${['troop', 'siege', 'hero', 'spell'].map(kind => {
+          const group = kind === 'spell' ? spells : units.filter(unit => unit.category === kind);
+          return `<div class="raid-card-group" data-deploy-group="${kind}">${group.map(card).join('')}</div>`;
+        }).join('')}</div>
         <div class="deployment-slider"><span class="deployment-slider-fill"></span><span class="deployment-slider-knob"></span>
           <input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1"></div>
         ${button('deployment-reset', '', 'deployment-reset', `aria-label="${deploymentText.reset}"`)}
@@ -9350,11 +9339,9 @@ export class HUD {
             tray.querySelector(`[data-action="troop:${kind}"]`)
           )
             continue;
-          const card = this.troopCard(kind, m.troopRemaining(kind), `troop:${kind}`),
-            unitRow = tray.querySelector('.raid-unit-row') ?? tray,
-            next = unitRow.querySelector('.hero-card, .tray-divider, .raid-open-slots');
-          if (next) next.insertAdjacentHTML('beforebegin', card);
-          else unitRow.insertAdjacentHTML('beforeend', card);
+          const group = tray.querySelector('[data-deploy-group="troop"]');
+          if (!group) continue;
+          group.insertAdjacentHTML('beforeend', this.troopCard(kind, m.troopRemaining(kind), `troop:${kind}`));
           added = true;
         }
       if (added) refs = this.liveRefs = this.collectLiveRefs();

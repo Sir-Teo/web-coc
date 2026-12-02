@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 
 test.use({
@@ -14,7 +15,12 @@ test('the device deployment settings preview the carried army and survive rotati
 }, info) => {
   test.setTimeout(120_000);
   const save = wizardTowerVillage();
-  Object.assign(save.army, { swordsman: 3, archer: 2, goblin: 1, balloon: 1, wizard: 1 });
+  save.buildings[0] = makeBuilding(1, 'townhall', 30, 30, 16);
+  save.buildings.push(makeBuilding(save.nextId++, 'herohall', 7, 7, 10));
+  save.king = { level: 20 };
+  save.heroes = { queen: { level: 20 }, warden: { level: 20 }, champion: { level: 20 } };
+  save.heroLineup = ['king', 'queen', 'warden', 'champion'];
+  Object.assign(save.army, { swordsman: 3, archer: 2, goblin: 1, balloon: 1, wizard: 1, wallwrecker: 1 });
   Object.assign(save.spells, { lightning: 2, heal: 1 });
   await page.addInitScript((json) => {
     if (!localStorage.getItem('crown-clan-save-v1'))
@@ -60,6 +66,28 @@ test('the device deployment settings preview the carried army and survive rotati
   const sliderBox = await size.boundingBox();
   expect(previewBox.bottom).toBeLessThan(sliderBox!.y);
   await expect(rows).toHaveText('On');
+  const groupPositions = (root: typeof preview) =>
+    root.evaluate(el => Object.fromEntries(Array.from(el.querySelectorAll<HTMLElement>('[data-deploy-group]'), group => [
+      group.dataset.deployGroup!,
+      Array.from(group.children, card => {
+        const { x, y, right, bottom } = card.getBoundingClientRect();
+        return { x, y, right, bottom };
+      }),
+    ])));
+  const checkPairs = async (root: typeof preview) => {
+    const { troop, siege, hero, spell } = await groupPositions(root);
+    expect(hero).toHaveLength(4);
+    for (const pair of [troop.slice(0, 2), hero.slice(0, 2), hero.slice(2), spell.slice(0, 2)]) {
+      expect(pair[1].x).toBeCloseTo(pair[0].x, 1);
+      expect(pair[1].y).toBeGreaterThan(pair[0].bottom);
+    }
+    expect(siege[0].x).toBeGreaterThan(troop.at(-1)!.right);
+    expect(hero[0].x).toBeGreaterThan(siege[0].right);
+    expect(hero[2].x).toBeGreaterThan(hero[0].right);
+    expect(spell[0].x).toBeGreaterThan(hero[2].right);
+    expect(spell[0].y).toBeCloseTo(hero[0].y, 1);
+  };
+  await checkPairs(preview);
   await page.screenshot({ path: info.outputPath('tablet-adjust.png') });
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect.poll(() => widthOf(first)).toBeCloseTo(63.75, 1);
@@ -80,15 +108,16 @@ test('the device deployment settings preview the carried army and survive rotati
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
   const tray = page.locator('.battle-bottom .army-tray');
   const barb = tray.locator('[data-action="troop:swordsman"]');
-  const spell = tray.locator('[data-action="spell:lightning"]');
+  const spell = tray.locator('[data-action="spell:heal"]');
   await expect.poll(() => widthOf(barb), { timeout: 30_000 }).toBeCloseTo(61.5, 1);
   const secondRow = () =>
     tray.evaluate((el) => {
-      const troops = el.querySelector('.raid-unit-row .troop-card')!.getBoundingClientRect();
-      const spell = el.querySelector('.spell-card')!.getBoundingClientRect();
+      const troops = el.querySelector('[data-deploy-group="troop"] .troop-card')!.getBoundingClientRect();
+      const spell = el.querySelector('[data-action="spell:heal"]')!.getBoundingClientRect();
       return spell.top >= troops.bottom;
     });
   await expect.poll(secondRow, { timeout: 30_000 }).toBe(true);
+  await checkPairs(tray);
   await expect(barb.locator('.troop-key')).toBeHidden();
   await expect(barb.locator('.troop-name')).toBeHidden();
   await expect(async () => {
@@ -118,6 +147,6 @@ test('the device deployment settings preview the carried army and survive rotati
     return p;
   });
   await page.touchscreen.tap(point.x, point.y);
-  await expect(spell).toHaveAccessibleName('Lightning Spell, 1 available');
+  await expect(spell).toHaveAccessibleName('Healing Spell, 0 available');
   await page.screenshot({ path: info.outputPath('tablet-live.png') });
 });
