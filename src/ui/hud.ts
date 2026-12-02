@@ -518,10 +518,11 @@ const battleClockLabel = (battle: Battle) =>
         ? 'BATTLE ENDS IN'
         : 'SCOUTING — BATTLE BEGINS IN';
 const battleSecondsLeft = (b: Battle) => Math.max(0, Math.ceil((b.started ? BATTLE_SECONDS - b.elapsed : b.prep) - 1e-9));
-function raidCountdown(b: Battle) {
-  const seconds = battleSecondsLeft(b);
+function minuteSeconds(seconds: number) {
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
+const raidCountdown = (b: Battle) => minuteSeconds(battleSecondsLeft(b));
+const replayCountdown = (duration: number, elapsed: number) => minuteSeconds(Math.max(0, Math.ceil(duration - elapsed - 1e-9)));
 const battleClockValue = (battle: Battle) =>
   battle.finished
     ? clock(battle.elapsed)
@@ -862,6 +863,8 @@ type LiveRefs = {
   queue: HTMLElement | null;
   replayStatus: HTMLElement | null;
   replayTime: HTMLElement | null;
+  replayCountdown: HTMLElement | null;
+  replayGains: HTMLElement[];
   replayProgress: HTMLInputElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
@@ -5456,11 +5459,12 @@ export class HUD {
       return '<section class="native-opening-defense" aria-label="Goblin raid" role="region"><span>Goblins attacking…</span></section>';
     if (this.model.replay?.complete && !this.model.replay.seeking && !this.model.goblinRaid && this.model.battle?.result)
       return `<div class="completed-replay">${this.completedReplayScore()}${this.replayControls()}</div>`;
+    if (this.model.replay && !this.model.goblinRaid) return this.activeReplayHUD();
     const m = this.model,
       b = m.battle!,
       v = b.practice
         ? {
-            name: m.replay?.recordId === null && !m.goblinRaid ? 'Shared village' : 'Your village',
+            name: 'Your village',
             gold: 0,
             elixir: 0,
           }
@@ -5487,7 +5491,7 @@ export class HUD {
     const prepPct = !b.started && timedBattle(b) ? (b.prep / PREP_SECONDS) * 100 : 0;
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
-    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : m.replay ? (m.replay.recordId === null ? 'SHARED REPLAY' : 'ATTACK REPLAY') : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : m.replay ? '<small class="practice-note">Recorded attack · Watch &amp; learn</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
+    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
  <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${
@@ -5564,18 +5568,47 @@ export class HUD {
   }`;
   }
 
-  // ----------------------------------------------------------------- drawer
-  /** Playback uses the recorded village. Shared files have no owner name or settled trophy ledger. */
-  private completedReplayScore() {
-    const m = this.model, b = m.battle!, replay = m.replay!, result = b.result!;
+  /** Local recordings retain the attacker name at settlement. Shared files omit personal names. */
+  private replayParticipants() {
+    const m = this.model, b = m.battle!, replay = m.replay!;
     const local = replay.recordId !== null;
     const record = local ? m.state.raidLog?.find(row => row.id === replay.recordId) : undefined;
-    const credited = record?.result ?? result;
     const village = campaignStage(b.index, b.catalog);
     const defender = b.practice ? (local ? 'Your village' : 'Shared village') : village.name;
     const attacker = local ? (record?.attackerName ?? 'Your army') : 'Shared army';
     const available = b.availableLoot ?? village;
     const keys = b.practice || b.ladder ? [] : campaignResourceKeys(available);
+    return { record, defender, attacker, available, keys };
+  }
+
+  private activeReplayHUD() {
+    const m = this.model, b = m.battle!, r = m.replay!;
+    const { defender, attacker, available, keys } = this.replayParticipants();
+    const side = (attacking: boolean) => {
+      const role = attacking ? raidResultText.attacker : raidResultText.defender;
+      const name = attacking ? attacker : defender;
+      const resources = keys.map(key => {
+        const amount = attacking ? campaignAmount(b.loot, key)
+          : Math.max(0, campaignAmount(available, key) - campaignAmount(b.lootTaken ?? b.loot, key));
+        const currency = key === 'dark' ? 'Dark Elixir' : key === 'gold' ? 'Gold' : 'Elixir';
+        return `<div class="live-loot"><img src="/assets/hud-native/replay-${key}.webp" alt="${currency}"><b data-${attacking ? 'replay-gain' : 'loot'}="${key}">${n(amount)}</b></div>`;
+      }).join('');
+      return `<section class="live-side live-${attacking ? 'attacker' : 'defender'}" aria-label="${html(role)}">
+        <span>${html(role)}</span><h2>${html(name)}</h2>${resources ? `<h3>${html(attacking ? raidResultText.gained : raidResultText.available)}</h3>${resources}` : ''}</section>`;
+    };
+    return `<div class="live-replay"><section class="live-replay-field" aria-label="${r.recordId === null ? 'Shared replay' : 'Attack replay'}">
+      ${side(false)}${side(true)}
+      <div class="replay-countdown"><span>${html(raidResultText.replayTime)}</span><b>${replayCountdown(r.duration, r.time)}</b></div>
+      <div class="live-score"><div class="live-damage"><span>${html(paybackArt.damageLabel)}</span><b id="destruction-value">${b.destruction}%</b>
+        <div id="battle-stars" class="battle-stars" data-stars="${b.stars}" role="img" aria-label="${starCountLabel(b.stars)}">${clashStarsMarkup(b.stars, 3, 18)}</div></div><strong>${html(raidResultText.replay)}</strong></div>
+      </section>${this.replayControls()}</div>`;
+  }
+
+  /** Playback uses the recorded village. Shared files have no owner name or settled trophy ledger. */
+  private completedReplayScore() {
+    const m = this.model, b = m.battle!, result = b.result!;
+    const { record, defender, attacker, available, keys } = this.replayParticipants();
+    const credited = record?.result ?? result;
     const receiptRow = (key: CampaignResource, amount: number) => {
       const label = key === 'dark' ? 'Dark Elixir' : key === 'elixir' ? 'Elixir' : 'Gold';
       return `<div class="replay-loot-row" role="group" aria-label="${label}: ${n(amount)}"><img src="/assets/hud-native/replay-${key}.webp" alt=""><b>${n(amount)}</b></div>`;
@@ -8930,6 +8963,8 @@ export class HUD {
       queue: one('[data-queue]'),
       replayStatus: one('.replay-transport .replay-status strong'),
       replayTime: one('#replay-time'),
+      replayCountdown: one('.replay-countdown b'),
+      replayGains: all('[data-replay-gain]'),
       replayProgress: one<HTMLInputElement>('#replay-progress'),
       battleTimer: one('#battle-timer'),
       battlePhase: one('.battle-clock > span'),
@@ -9252,6 +9287,11 @@ export class HUD {
       if (nextEnd !== Infinity) setText(refs.queue, time((nextEnd - m.clock) / 1000));
     }
     const replay = m.replay;
+    if (replay && refs.replayCountdown) {
+      setText(refs.replayCountdown, replayCountdown(replay.duration, replay.time));
+      if (m.battle) for (const el of refs.replayGains)
+        setText(el, n(campaignAmount(m.battle.loot, el.dataset.replayGain as CampaignResource)));
+    }
     if (replay && refs.replayStatus) setText(refs.replayStatus, this.replayStatusText());
     // Leave the slider to the pointer while scrubbing (and briefly after a value
     // change); focus alone must not freeze the clock once playback resumes.
@@ -9336,7 +9376,7 @@ export class HUD {
       if (refs.loot.size || refs.lootBars.size)
         for (const k of campaignResourceKeys(b.availableLoot ?? { gold: 0, elixir: 0 })) {
           const available = b.availableLoot?.[k] ?? 0;
-          const left = Math.max(0, available - (b.lootTaken?.[k] ?? 0));
+          const left = Math.max(0, available - campaignAmount(b.lootTaken ?? b.loot, k));
           setText(refs.loot.get(k), n(left));
           const bar = refs.lootBars.get(k);
           const next = fillScale((left / Math.max(1, available)) * 100);

@@ -204,8 +204,8 @@ test('downloads a recording, opens it without replacing the village, and rejects
   await expect(page.locator('#toast')).toContainText('replay file');
   await expect(page.locator('.battle-log-body')).toBeVisible();
   await upload(bytes);
-  await expect(page.locator('.battle-enemy')).toContainText('SHARED REPLAY');
-  await expect(page.locator('.battle-enemy')).toContainText('Shared village');
+  await expect(page.getByRole('region', { name: 'Shared replay' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Defender' }).getByRole('heading', { name: 'Shared village' })).toBeVisible();
   await page.locator('[data-action="replay-pause"]').click();
   await page.screenshot({ path: 'output/playtest/replay-imported.png' });
   await page.locator('[data-action="replay-restart"]').click();
@@ -234,7 +234,7 @@ test('downloads a recording, opens it without replacing the village, and rejects
   await upload(Buffer.from(JSON.stringify(wrong)));
   await expect(page.locator('#toast')).toContainText('different game version');
   await upload(bytes);
-  await expect(page.locator('.battle-enemy')).toContainText('SHARED REPLAY');
+  await expect(page.getByRole('region', { name: 'Shared replay' })).toBeVisible();
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await page.evaluate(() => window.__game.model.replay)).toBe(null);

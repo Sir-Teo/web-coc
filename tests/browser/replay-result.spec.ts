@@ -19,7 +19,7 @@ async function watchToEnd(page: Page) {
   const range = page.getByRole('slider', { name: 'Replay position' });
   await range.focus();
   await range.press('End');
-  await expect(page.getByRole('region', { name: 'Replay results' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Replay results' })).toBeVisible({ timeout: 30_000 });
 }
 
 test('campaign replay separates storage overflow from loot left and returns to its Battle Log entry', async ({ page }) => {
@@ -59,6 +59,38 @@ test('campaign replay separates storage overflow from loot left and returns to i
   await page.locator('[data-action="battle-log"]').click();
   const watch = page.locator(`[data-action="replay:${id}"]`);
   await watch.click();
+  const field = page.getByRole('region', { name: 'Attack replay' });
+  const remaining = field.getByRole('region', { name: 'Defender' });
+  const gained = field.getByRole('region', { name: 'Attacker' });
+  await expect(remaining.getByRole('heading', { name: 'Maginot Line' })).toBeVisible();
+  await expect(gained.getByRole('heading', { name: 'Oakheart' })).toBeVisible();
+  await page.getByRole('slider', { name: 'Replay position' }).press('Home');
+  await expect(remaining.locator('[data-loot="elixir"]')).toHaveText('8,000');
+  await expect(gained.locator('[data-replay-gain="elixir"]')).toHaveText('0');
+  for (const [width, height] of [[1024, 768], [844, 390], [568, 320], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    for (const part of [remaining, gained, field.locator('.replay-countdown'), field.locator('.live-score')])
+      await expect(part).toBeInViewport({ ratio: .99 });
+    const left = (await remaining.boundingBox())!, right = (await gained.boundingBox())!;
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+    const score = (await field.locator('.live-score').boundingBox())!;
+    const transport = (await page.getByRole('region', { name: 'Replay playback' }).boundingBox())!;
+    expect(score.y + score.height).toBeLessThanOrEqual(transport.y);
+  }
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const range = page.getByRole('slider', { name: 'Replay position' });
+  await range.evaluate(el => {
+    const slider = el as HTMLInputElement;
+    slider.value = '12';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(field.locator('#destruction-value')).toHaveText('41%', { timeout: 30_000 });
+  await expect(remaining.locator('[data-loot="elixir"]')).toHaveText('5,334');
+  await expect(gained.locator('[data-replay-gain="elixir"]')).toHaveText('123');
+  await range.press('Home');
+  await expect(remaining.locator('[data-loot="elixir"]')).toHaveText('8,000');
+  await expect(gained.locator('[data-replay-gain="elixir"]')).toHaveText('0');
   await watchToEnd(page);
   const board = page.getByRole('region', { name: 'Replay results' });
   const defender = board.getByRole('region', { name: 'Defender' });

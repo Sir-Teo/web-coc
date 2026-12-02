@@ -8,5 +8,7 @@
   "attacker": "Attacker",
   "defender": "Defender",
   "gained": "Loot gained:",
-  "available": "Available Loot:"
+  "available": "Available Loot:",
+  "replayTime": "Replay ends in:",
+  "replay": "Replay"
 }

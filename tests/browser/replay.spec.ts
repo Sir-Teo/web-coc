@@ -58,7 +58,7 @@ for (const mobile of [false, true])
       };
     });
     await page.getByRole('button', { name: 'Watch replay' }).click();
-    await expect(page.locator('.battle-enemy')).toContainText('ATTACK REPLAY');
+    await expect(page.getByRole('region', { name: 'Attack replay' })).toBeVisible();
     await expect(page.getByRole('slider', { name: 'Replay position' })).toBeFocused();
     await expect(page.locator('.deploy-tray')).toHaveCount(0);
     await page.evaluate(() => window.advanceTime(3000));

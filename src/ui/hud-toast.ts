@@ -13,12 +13,12 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   if (!toast) return;
   toast.removeAttribute('data-toast-anchor');
   if (!toast.classList.contains('show')) return;
-  const battle = root.querySelector('.battle-clock');
+  const battle = root.querySelector('.battle-clock,.live-replay-field');
   const obstacle = root.querySelector('.obstacle-context:not(.decoration-context)');
   if (!battle && !obstacle) return;
   const protectedHud = battle
     ? '.battle-enemy,.raid-wallet,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
-      '.battle-bottom > button,.deploy-label,.army-tray,.replay-controls'
+      '.battle-bottom > button,.deploy-label,.army-tray,.live-side,.live-score,.replay-countdown,.replay-controls'
     : '.obstacle-context,.player-hud,.home-leaderboard,.village-status,.resources,.left-tools,.right-tools > button,.right-tools .camera-tools,.right-tools .camera-tools button,' +
       '.bottom-left,.bottom-right,.bottom-center';
   const bounds = root.getBoundingClientRect();

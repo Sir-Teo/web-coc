@@ -1,0 +1,38 @@
+/* Keep the published replay positions relative to the playing field and reserve the web transport's actual height. */
+#hud .live-replay {
+  position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) max(4px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  pointer-events: none;
+}
+.live-replay-field { position: relative; min-height: 0; container-type: size; }
+.live-side, .replay-countdown, .live-score {
+  position: absolute; color: white; font: 400 clamp(11px, 2.6dvh, 18px)/1.12 var(--heading); text-shadow: var(--coc-outline-sm);
+}
+.live-side { top: max(4px, 1.2dvh); width: 42%; }
+.live-defender { left: max(7px, 1.25vw); }
+.live-attacker { right: max(7px, 1.25vw); text-align: right; }
+.live-side > span { color: #ffe7b0; }
+.live-side h2, .live-side h3 { margin: 2px 0; color: white; font: inherit; }
+.live-side h2 { font-size: 1.35em; line-height: 1.13; overflow-wrap: anywhere; }
+.live-side h3 { margin: .5em 0 .15em; color: #fff1cc; }
+.live-loot { display: flex; align-items: center; gap: 4px; margin-bottom: 1px; }
+.live-attacker .live-loot { flex-direction: row-reverse; }
+.live-loot img { width: clamp(17px, 4.7dvh, 32px); aspect-ratio: 1; object-fit: contain; }
+.live-loot b { font: inherit; font-size: 1.07em; }
+.replay-countdown { bottom: 4%; left: 50%; transform: translateX(-50%); text-align: center; }
+.replay-countdown b { display: block; font: inherit; font-size: 1.65em; }
+.live-score { right: max(5px, 1vw); bottom: 2%; text-align: right; }
+.live-damage {
+  display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 3px; padding: 2px 6px 3px;
+  background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
+}
+.live-damage > span { grid-column: 1 / -1; }
+.live-damage > b { grid-row: 2; grid-column: 2; font: inherit; font-size: 1.3em; }
+.live-damage .battle-stars { grid-row: 2; grid-column: 1; display: flex; margin: 0; }
+.live-damage .battle-stars svg { width: clamp(11px, 2.75dvh, 19px); height: auto; }
+.live-score > strong { display: block; margin: 3px 2px 0; color: #ff5d63; font: inherit; font-size: 1.5em; }
+#hud .live-replay .replay-transport { position: relative; inset: auto; justify-self: center; transform: none; margin: 0; pointer-events: auto; }
+@media (orientation: portrait) {
+  .live-side, .live-score, .replay-countdown { font-size: clamp(10px, 3.3vw, 16px); }
+  .live-loot img { width: clamp(15px, 5vw, 24px); }
+}

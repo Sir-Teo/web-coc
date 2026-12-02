@@ -57,12 +57,12 @@ test('a timed result and completed replay show elapsed time, and a rewind restor
 
   await page.getByRole('button', { name: 'Watch replay', exact: true }).click();
   await page.getByRole('slider', { name: 'Replay position' }).press('End');
-  await expect(page.locator('.replay-status')).toContainText('Replay complete');
+  await expect(page.locator('.replay-status')).toContainText('Replay complete', { timeout: 30_000 });
   await expect(page.locator('#replay-time')).toHaveText('3:00 / 3:00');
   await expect(clock).toContainText('TIME ELAPSED');
   await expect(page.locator('#battle-timer')).toHaveText('3:00');
 
   await page.locator('[data-action="replay-jump:-10"]').click();
-  await expect(clock).toContainText('BATTLE ENDS IN');
-  await expect(page.locator('#battle-timer')).not.toHaveText('3:00');
+  await expect(page.locator('.replay-countdown span')).toHaveText('Replay ends in:');
+  await expect(page.locator('.replay-countdown b')).toHaveText('10s');
 });

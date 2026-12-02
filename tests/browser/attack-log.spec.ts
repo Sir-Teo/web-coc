@@ -134,9 +134,12 @@ test('the first practice attack records the deployed hero and its ability in the
   for (const [width, height] of [[320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await expect(hero).toBeVisible();
-    const label = (await attack.locator('.log-heroes > small').boundingBox())!;
-    const card = (await hero.boundingBox())!;
-    expect(label.y + label.height).toBeLessThanOrEqual(card.y + 1);
+    const gap = await attack.locator('.log-heroes').evaluate(section => {
+      const label = section.querySelector('small')!.getBoundingClientRect();
+      const card = section.querySelector('[role="img"]')!.getBoundingClientRect();
+      return card.top - label.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(-1);
   }
   await expect(attack.locator('.raid-loot')).toHaveText('Practice · no army losses or rewards');
   await attack.getByRole('button', { name: 'Stats' }).click();

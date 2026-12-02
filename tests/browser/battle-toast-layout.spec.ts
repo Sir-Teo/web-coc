@@ -20,7 +20,7 @@ async function report(page: Page) {
     });
     const overlap = [
       ...document.querySelectorAll(
-        '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,.battle-bottom > button,.deploy-tray,.replay-controls',
+        '.battle-enemy,.battle-clock,.destruction,.live-side,.live-score,.replay-countdown,.prep-banner,.practice-guide,.battle-bottom > button,.deploy-tray,.replay-controls',
       ),
     ].flatMap((element) => {
       const r = element.getBoundingClientRect();
