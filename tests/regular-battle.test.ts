@@ -42,6 +42,23 @@ describe('regular Battle matchmaking', () => {
     expect(validateSave(m.state)).toBe(true);
   });
 
+  it('spends troops on the field and keeps the prepared army available after an attack', () => {
+    const m = new GameModel();
+    expect(m.findRegularMatch()).toBe(true);
+    const b = m.battle!, start = b.remaining.swordsman;
+    for (let x = 1; x < 47 && !b.started; x++) {
+      for (let y = 1; y < 47 && !b.started; y++) if (!m.deployBlocked(x, y)) m.deploy(x, y);
+    }
+    expect(b.remaining.swordsman).toBe(start - 1);
+    expect(m.state.army.swordsman).toBe(start);
+    expect(m.findRegularMatch(true)).toBe(false);
+    m.finishBattle();
+    expect(m.state.raidLog![0].deployed.swordsman).toBe(1);
+    m.returnHome();
+    expect(m.findRegularMatch()).toBe(true);
+    expect(m.battle!.remaining.swordsman).toBe(start);
+  });
+
   it('retains the timed regular mode in a shared replay and rejects conflicting match types', () => {
     const m = new GameModel();
     expect(m.findRegularMatch()).toBe(true);

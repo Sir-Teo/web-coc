@@ -7354,7 +7354,7 @@ export class GameModel {
       b.siegeDeployed = true;
       if (b.siegeCargo) b.siegeCargo.carrierId = this.state.nextId;
     }
-    if (!b.practice && !b.fixedArmy) this.state.army[k]--;
+    if (!b.practice && !b.fixedArmy && !b.regularMatch) this.state.army[k]--;
     const d = this.troopStats(k);
     const recalled = b.recalledHp?.[k]?.shift();
     if (recalled === undefined) {
@@ -7536,7 +7536,7 @@ export class GameModel {
     this.beginFight();
     recordWakeSpace(b, spellWakeSpace(SPELLS[k].space));
     b.spells[k]--;
-    if (!b.practice && !b.fixedArmy) this.state.spells[k]--;
+    if (!b.practice && !b.fixedArmy && !b.regularMatch) this.state.spells[k]--;
     const d = this.spellStats(k);
     this.onEffect({ type: 'spell', x, y, spell: k, radius: d.radius });
     if (b.nativeContentExpansion) {
