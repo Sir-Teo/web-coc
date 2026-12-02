@@ -7,62 +7,38 @@ test.beforeEach(async ({ page }) => {
   await page.locator('[data-action="skip-tutorial"]').click();
 });
 
-test('collections fly from the producer to its counter across camera zoom and pan', async ({
-  page,
-}) => {
-  for (const factor of [0.8, 1.8]) {
-    const result = await page.evaluate((factor) => {
-      const { model, scene } = window.__game;
-      const mine = model.state.buildings.find((b) => b.kind === 'goldmine');
-      mine.stored = 300;
-      model.state.gold = 0; // Leave capacity for the credit and its flight on the Town Hall 2 fixture.
-      scene.setZoom(scene.baseZoom * factor);
-      scene.cameras.main.centerOn(840, 430);
-      const origin = scene.screenFor(mine.x + 1.5, mine.y + 1.5);
-      origin.y -= 40 * scene.viewZoom;
-      model.collect(mine.id);
-      const particles = Array.from(document.querySelectorAll<HTMLElement>('.resource-flight'));
-      const centers = (nodes: HTMLElement[]) =>
-        nodes.map((node) => {
-          const box = node.getBoundingClientRect();
-          return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-        });
-      for (const p of particles)
-        for (const animation of p.getAnimations()) {
-          animation.pause();
-          animation.currentTime = 0;
-        }
-      const starts = centers(particles);
-      // A camera change during collection must not move particles off their HUD destination.
-      scene.cameras.main.centerOn(1020, 630);
-      scene.setZoom(scene.baseZoom);
-      for (const p of particles)
-        for (const animation of p.getAnimations())
-          animation.currentTime =
-            Number(animation.effect.getTiming().duration) +
-            Number(animation.effect.getTiming().delay);
-      const ends = centers(particles);
-      const target = document.querySelector('[data-resource="gold"]').getBoundingClientRect();
-      for (const p of particles) for (const animation of p.getAnimations()) animation.cancel();
-      return {
-        starts,
-        ends,
-        origin,
-        target: { x: target.x + target.width / 2, y: target.y + target.height / 2 },
-      };
-    }, factor);
-    expect(result.starts).toHaveLength(7);
-    for (const p of result.starts) {
-      expect(Math.abs(p.x - result.origin.x)).toBeLessThanOrEqual(16);
-      expect(Math.abs(p.y - result.origin.y)).toBeLessThanOrEqual(10);
-    }
-    for (const p of result.ends) {
-      expect(p.x).toBeCloseTo(result.target.x, 0);
-      expect(p.y).toBeCloseTo(result.target.y, 0);
-    }
-    // Animation.cancel dispatches cleanup asynchronously, after this evaluate.
-    await expect(page.locator('.resource-flight')).toHaveCount(0);
-  }
+test('collecting gold emits twenty world-space coins that follow camera movement', async ({ page }) => {
+  const sample = await page.evaluate(async () => {
+    const { model, scene } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    const mine = model.buildings.find(b => b.kind === 'goldmine');
+    model.state.gold = 0;
+    mine.stored = 300;
+    const center = iso(mine.x + 1.5, mine.y + 1.5);
+    scene.cameras.main.centerOn(center.x, center.y - 75);
+    const now = scene.time.now / 1000;
+    model.collect(mine.id);
+    const coins = () => scene.children.list.filter(o => o.visible && o.getData('collectionParticle'));
+    const keys = () => new Set(coins().map(o => o.getData('collectionParticle').key)).size;
+    scene.collectionEffects.update(now);
+    const first = coins()[0];
+    const origin = first && { x: first.x, y: first.y };
+    scene.collectionEffects.update(now + .155);
+    const count = keys();
+    const positions = () => coins().map(o => [o.x, o.y]);
+    const before = positions();
+    scene.cameras.main.scrollX += 60;
+    scene.collectionEffects.update(now + .155);
+    const after = positions();
+    scene.collectionEffects.update(now + 1.46);
+    return { count, origin, center, before, after, expired: keys(), gold: model.state.gold };
+  });
+  expect(sample.count).toBe(20);
+  expect(sample.origin).toEqual(sample.center);
+  expect(sample.before).toEqual(sample.after);
+  expect(sample.before.some(([, y]) => y < sample.center.y - 10)).toBe(true);
+  expect(sample.expired).toBe(0);
+  expect(sample.gold).toBe(300);
 });
 
 test('resource bubbles follow moved producers and stop bobbing with reduced motion', async ({
@@ -104,7 +80,7 @@ test('resource bubbles follow moved producers and stop bobbing with reduced moti
   expect((await read()).y).toBeCloseTo(moved.y, 1);
 });
 
-test('reduced motion suppresses collection flights and removed producers leave no bubbles', async ({
+test('reduced motion suppresses collection particles and removed producers leave no bubbles', async ({
   page,
 }) => {
   const state = await page.evaluate(() => {
@@ -116,27 +92,32 @@ test('reduced motion suppresses collection flights and removed producers leave n
     model.changed();
     scene.sync();
     return {
-      flights: document.querySelectorAll('.resource-flight').length,
+      particles: scene.children.list.filter(o => o.visible && o.getData('collectionParticle')).length,
       bubble: scene.bubbles.has(mine.id),
     };
   });
-  expect(state).toEqual({ flights: 0, bubble: false });
+  expect(state).toEqual({ particles: 0, bubble: false });
 });
 
-test('real collection flights clean up after finishing and when the viewport changes', async ({ page }) => {
-  await enableVillageShortcuts(page);
-  await page.locator('[data-action="collect"]').last().click();
-  await expect(page.locator('.resource-flight').first()).toBeAttached();
-  await expect(page.locator('.resource-flight')).toHaveCount(0);
-  await page.evaluate(() => {
-    const { model } = window.__game;
-    const mine = model.state.buildings.find((b) => b.kind === 'goldmine');
+test('turning reduced motion on mid-collection clears live particles', async ({ page }) => {
+  const counts = await page.evaluate(async () => {
+    const { model, scene } = window.__game;
+    const mine = model.buildings.find(b => b.kind === 'goldmine');
+    const { iso } = await import('/src/game/scene.ts');
+    const p = iso(mine.x + 1.5, mine.y + 1.5);
+    scene.cameras.main.centerOn(p.x, p.y);
     mine.stored = 500;
+    model.state.gold = 0;
     model.collect(mine.id);
+    const count = () => scene.children.list.filter(o => o.visible && o.getData('collectionParticle')).length;
+    scene.collectionEffects.update(scene.time.now / 1000 + .12);
+    const before = count();
+    model.state.settings.reducedMotion = true;
+    scene.sync();
+    return [before, count()];
   });
-  await expect(page.locator('.resource-flight').first()).toBeAttached();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.resource-flight')).toHaveCount(0);
+  expect(counts[0]).toBeGreaterThan(0);
+  expect(counts[1]).toBe(0);
 });
 
 test('collecting animates the currency icon and leaves its touch target fixed', async ({ page }) => {

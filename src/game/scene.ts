@@ -252,7 +252,7 @@ import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio
 import { ShapeAtlas, ShapePool, applyShape, type BakedShape } from './shape-atlas';
 import { RenderInterpolation } from './render-interpolation';
 import { AudioManager } from './audio';
-import { ResourceFlights } from '../ui/resource-flight';
+import { CollectionEffects, collectionResources, preloadCollectionEffects } from './collection-effects';
 import { CombatEffects } from './combat-effects';
 import { projectileEffect } from './projectiles';
 import { unitPose } from './unit-pose';
@@ -928,7 +928,7 @@ export class VillageScene extends Phaser.Scene {
   private campShadows!: Phaser.GameObjects.Graphics;
   private campSignature = '';
   private campTime = 0;
-  private resourceFlights = new ResourceFlights();
+  private collectionEffects!: CollectionEffects;
   private combatEffects!: CombatEffects;
   private santaPresentation!: SantaPresentation;
   private shrinkTrapPresentation!: ShrinkTrapPresentation;
@@ -978,6 +978,7 @@ export class VillageScene extends Phaser.Scene {
     this.audio = audio;
   }
   preload() {
+    preloadCollectionEffects(this);
     this.load.json('payback-guide', '/assets/payback/tap-guide.json');
     this.load.spritesheet('opening-builder', '/assets/hud-native/build-worker.webp', { frameWidth: 64, frameHeight: 64 });
     for (const face of ['up_left', 'up_right', 'down_left', 'down_right'])
@@ -1188,6 +1189,7 @@ export class VillageScene extends Phaser.Scene {
       this.offerTerrainRetry(true);
       return;
     }
+    this.collectionEffects = new CollectionEffects(this);
     const bootFamilies = ART_FAMILIES.filter((family) => !this.deferredFamilies.includes(family));
     for (const family of bootFamilies) {
       this.trackBootFamilyTextures(family);
@@ -1408,13 +1410,10 @@ export class VillageScene extends Phaser.Scene {
     this.syncTerrain();
     this.cameras.main.setBackgroundColor('#50683d');
     this.resetCamera();
-    const onResize = () => {
-      this.resourceFlights.clear();
-      this.resizeCamera();
-    };
+    const onResize = () => this.resizeCamera();
     this.scale.on('resize', onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.resourceFlights.clear();
+      this.collectionEffects.clear();
       this.scale.off('resize', onResize);
     });
     this.input.addPointer(2);
@@ -3294,6 +3293,14 @@ export class VillageScene extends Phaser.Scene {
       }
     }
     const hit = this.pickBuilding(world.x, world.y, grid);
+    if (!this.model.editing && hit && this.bubbles.has(hit.id)) {
+      const resource = producedResource(hit.kind);
+      // A full wallet leaves the building selectable for Info and upgrades.
+      if (resource && this.model.state[resource] < this.model.resourceCap(resource)) {
+        this.model.collect(undefined, resource);
+        return;
+      }
+    }
     // The Trader's camp and the Super Troop building stand beside the field, clear of it.
     const object = hit ? undefined : this.villageObjectAt(world.x, world.y);
     if (object) {
@@ -3822,7 +3829,7 @@ export class VillageScene extends Phaser.Scene {
       this.effectTimeline.clear();
     }
     this.reducedCombatMotion = reduced;
-    if (this.model.reducedMotion) this.resourceFlights.clear();
+    if (this.model.reducedMotion) this.collectionEffects.clear();
     const mode = this.model.battle ? 'battle' : 'home';
     if (mode !== this.mode || this.renderedBattle !== this.model.battle) {
       if (this.mode === 'home' && mode === 'battle' && this.cameraFramed && !this.homeCamera) {
@@ -3904,7 +3911,7 @@ export class VillageScene extends Phaser.Scene {
       this.paybackTorches.clear();
       this.paybackResidents.clear();
       this.effectTimeline.clear();
-      this.resourceFlights.clear();
+      this.collectionEffects.clear();
       const keepCamera = !!this.model.replay && this.renderedReplay === this.model.replay;
       this.renderedReplay = this.model.replay;
       this.renderedBattle = this.model.battle;
@@ -7608,30 +7615,24 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     if (fx.type === 'collect') {
-      const resource = fx.color === 0xffd34b ? 'gold' : fx.color === 0x514076 ? 'dark' : 'elixir';
-      this.flyToHud(p.x, p.y - 40, resource);
-      this.audio.effect(
-        resource === 'gold'
-          ? 'Collect Gold'
-          : resource === 'dark'
-            ? 'Collect Dark Elixir'
-            : 'Collect Elixir',
-        'collect',
-      );
+      if (!fx.resource) return;
+      const { effect, color } = collectionResources[fx.resource];
+      if (!this.model.reducedMotion) this.collectionEffects.emit(fx.resource, p, this.time.now / 1000);
+      this.audio.effect(effect, 'collect');
       const text = this.add
         .text(p.x, p.y - 70, fx.text!, {
           fontFamily: HEADING_FONT,
           fontStyle: 'bold',
           fontSize: '23px',
-          color: resource === 'gold' ? '#ffdf66' : resource === 'dark' ? '#cfa8ff' : '#ffb5ff',
-          stroke: resource === 'gold' ? '#3d2808' : resource === 'dark' ? '#231138' : '#42124d',
+          color,
+          stroke: '#23190f',
           strokeThickness: 4,
         })
         .setOrigin(0.5)
         .setDepth(9000);
       this.animateEffect({
         targets: text,
-        y: p.y - 145,
+        y: this.model.reducedMotion ? p.y - 70 : p.y - 145,
         alpha: 0,
         duration: 1200,
         onComplete: () => text.destroy(),
@@ -7916,32 +7917,6 @@ export class VillageScene extends Phaser.Scene {
   private shakeCamera(duration: number, intensity: number) {
     this.cameraShake.shake(duration, intensity * this.scale.canvasBounds.width * this.viewZoom);
   }
-  /**
-   * Sends collected resources into the HUD counter that receives them. The dots
-   * are pinned to the screen, so panning mid-flight cannot pull them off course.
-   */
-  flyToHud(sx: number, sy: number, resource: 'gold' | 'elixir' | 'dark') {
-    if (this.model.reducedMotion) return;
-    const target = document.querySelector<HTMLElement>(`[data-resource="${resource}"]`);
-    if (!target) return;
-    const box = target.getBoundingClientRect(),
-      canvas = this.game.canvas.getBoundingClientRect();
-    const c = this.cameras.main;
-    this.resourceFlights.emit(
-      {
-        x:
-          canvas.left +
-          (((sx - c.scrollX - c.width / 2) * c.zoomX + c.width / 2) * canvas.width) /
-            this.scale.width,
-        y:
-          canvas.top +
-          (((sy - c.scrollY - c.height / 2) * c.zoomY + c.height / 2) * canvas.height) /
-            this.scale.height,
-      },
-      { x: box.left + box.width / 2, y: box.top + box.height / 2 },
-      resource,
-    );
-  }
   sparks(x: number, y: number, color: number, count: number) {
     if (this.model.reducedMotion) return;
     // Off-screen impacts never need dots; the battle layer already culled them.
@@ -8220,6 +8195,7 @@ export class VillageScene extends Phaser.Scene {
     if (this.paused || this.contextGone()) return;
     this.updateIdleRate();
     this.renderClock = time;
+    this.collectionEffects.update(this.time.now / 1000);
     this.detailLevel = this.detailGovernor.sample(
       this.lastBusyMs,
       this.model.battle && !this.model.battle.finished ? this.model.battle.units.length : 0,

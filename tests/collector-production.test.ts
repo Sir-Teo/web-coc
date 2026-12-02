@@ -153,3 +153,49 @@ it.each([0, 25, 100])(
     }
   },
 );
+
+describe('starting a producer upgrade', () => {
+  for (const [kind, currency, payment] of [
+    ['goldmine', 'gold', 'elixir'],
+    ['collector', 'elixir', 'gold'],
+    ['darkdrill', 'dark', 'elixir'],
+  ] as const) {
+    it(`settles only the accepted ${kind} upgrade and credits the space available once`, () => {
+      const model = new GameModel(undefined, START);
+      const producer = makeBuilding(31, kind, 20, 20);
+      const other = makeBuilding(32, kind, 25, 25);
+      model.state.buildings = [makeBuilding(1, 'townhall', 15, 15, 10),
+        makeBuilding(2, 'builder', 12, 18), producer, other];
+      producer.stored = 100.5;
+      other.stored = 37;
+      const cap = model.resourceCap(currency);
+      const cost = model.upgradeCost(producer);
+      model.state[currency] = cap - 40;
+      model.state[payment] = cost - 1;
+      const stats = model.state.stats.collected;
+      model.upgrade(producer.id);
+      expect([producer.stored, producer.upgradeEnd, model.state.stats.collected]).toEqual([100.5, undefined, stats]);
+      model.state[payment] = cost;
+      model.upgrade(producer.id);
+      expect(producer.upgradeEnd).toBeGreaterThan(START);
+      expect([model.state[currency], producer.stored, other.stored, model.state.stats.collected])
+        .toEqual([cap, 0, 37, stats + 40]);
+      const restored = new GameModel(structuredClone(model.state), START);
+      restored.upgrade(producer.id);
+      expect([restored.state[currency], restored.state.stats.collected, restored.buildings.find(b => b.id === 31)?.stored])
+        .toEqual([cap, stats + 40, 0]);
+    });
+  }
+  it('empties a producer with full storage when a Hammer completes the upgrade', () => {
+    const model = new GameModel(undefined, START);
+    const mine = makeBuilding(3, 'goldmine', 20, 20);
+    model.state.buildings = [makeBuilding(1, 'townhall', 15, 15, 8), makeBuilding(2, 'builder', 10, 10), mine];
+    mine.stored = 150;
+    model.state.gold = model.resourceCap('gold');
+    const stats = model.state.stats.collected;
+    model.addMagicItem('hammer-of-building');
+    expect(model.useHammer('hammer-of-building', { building: mine.id })).toBe(true);
+    expect([mine.level, mine.stored, model.state.gold, model.state.stats.collected])
+      .toEqual([2, 0, model.resourceCap('gold'), stats]);
+  });
+});

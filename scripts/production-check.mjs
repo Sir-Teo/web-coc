@@ -340,9 +340,10 @@ for (const [name, engine] of Object.entries(engines)) {
     await expect(button).toBeDisabled();
   await page.locator('.modal [data-action="close"]').click();
   await enableVillageShortcuts(page);
-  await page.locator('[data-action="collect"]').last().click();
-  await page.locator('.resource-flight').first().waitFor({ state: 'attached' });
-  await page.locator('.resource-flight').last().waitFor({ state: 'detached' });
+  const gold = page.locator('.resource-bar.gold .resource-amount');
+  const beforeCollect = await gold.textContent();
+  await page.locator('.collect-btn').click();
+  await expect(gold).not.toHaveText(beforeCollect);
   await page.locator('.shop-btn').click();
   await page.locator('.drawer-sheet').waitFor();
   await page.waitForTimeout(400);

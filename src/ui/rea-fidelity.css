@@ -266,27 +266,6 @@ textarea:focus-visible,
   animation: coc-resource-bump 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
-.resource-flight.gold {
-  background: radial-gradient(circle at 35% 30%, #fffbc4 0%, #ffd53d 55%, #c97f0a 100%);
-  box-shadow:
-    0 0 6px #ffd84daa,
-    inset 0 1px 1px #ffffffcc;
-}
-
-.resource-flight.elixir {
-  background: radial-gradient(circle at 35% 30%, #ffe8ff 0%, #e552f2 55%, #8c169e 100%);
-  box-shadow:
-    0 0 6px #ea66ffaa,
-    inset 0 1px 1px #ffffffcc;
-}
-
-.resource-flight.dark {
-  background: radial-gradient(circle at 35% 30%, #d4c2f5 0%, #5c3c8c 55%, #1d0e33 100%);
-  box-shadow:
-    0 0 6px #9c7cd4aa,
-    inset 0 1px 1px #ffffff88;
-}
-
 .elixir .resource-fill {
   background: linear-gradient(
     180deg,

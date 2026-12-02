@@ -1573,6 +1573,8 @@ export type FX = {
   text?: string;
   spell?: SpellKind;
   radius?: number;
+  /** Currency credited at this producer. */
+  resource?: Resource;
   /** An `upgrade` effect's finished building, or the gems a cleared obstacle paid. */
   building?: BuildingKind;
   gems?: number;
@@ -3114,6 +3116,28 @@ export class GameModel {
     if (completed.length) this.notify(completed.join(' · '));
     if (changed) this.changed(!structural);
   }
+  private transferProduce(b: Building, resource: Resource) {
+    const room = Math.max(0, this.resourceCap(resource) - this.state[resource]);
+    const amount = Math.min(Math.floor(b.stored), room);
+    if (amount <= 0) return 0;
+    this.state[resource] += amount;
+    b.stored -= amount;
+    this.onEffect({
+      type: 'collect',
+      x: b.x + BUILDINGS[b.kind].size / 2,
+      y: b.y + BUILDINGS[b.kind].size / 2,
+      resource,
+      text: `+${amount.toLocaleString()}`,
+    });
+    return amount;
+  }
+
+  private recordCollection(resource: Resource, amount: number) {
+    if (!amount) return;
+    this.state.stats.collected += amount;
+    if (resource !== 'dark')
+      this.starterEvent({ type: 'CollectResources', amount, subject: resource === 'gold' ? 'Gold' : 'Elixir' });
+  }
   /** Collects from one building (`id`), one resource (`only`), or every collector. */
   collect(id?: number, only?: Resource) {
     let gold = 0,
@@ -3132,21 +3156,11 @@ export class GameModel {
         continue;
       }
       const available = Math.floor(b.stored);
-      const amount = Math.min(available, this.resourceCap(k) - this.state[k]);
+      const amount = this.transferProduce(b, k);
       if (amount < available) full.add(k);
-      if (amount <= 0) continue;
-      this.state[k] += amount;
-      b.stored -= amount;
       if (k === 'gold') gold += amount;
       else if (k === 'elixir') elixir += amount;
       else dark += amount;
-      this.onEffect({
-        type: 'collect',
-        x: b.x + BUILDINGS[b.kind].size / 2,
-        y: b.y + BUILDINGS[b.kind].size / 2,
-        color: k === 'gold' ? 0xffd34b : k === 'dark' ? 0x514076 : 0xd567ff,
-        text: `+${amount.toLocaleString()}`,
-      });
     }
     const needsDarkStorage = full.has('dark') && this.resourceCap('dark') === 0;
     if (needsDarkStorage) full.delete('dark');
@@ -3157,9 +3171,9 @@ export class GameModel {
       needsDarkStorage ? 'Build a Dark Elixir Storage to hold what your drills bring up.' : '',
     ].filter(Boolean).join(' ');
     if (gold + elixir + dark) {
-      this.state.stats.collected += gold + elixir + dark;
-      this.starterEvent({ type: 'CollectResources', amount: gold, subject: 'Gold' });
-      this.starterEvent({ type: 'CollectResources', amount: elixir, subject: 'Elixir' });
+      this.recordCollection('gold', gold);
+      this.recordCollection('elixir', elixir);
+      this.recordCollection('dark', dark);
       this.notify(
         `Collected ${gold.toLocaleString()} gold · ${elixir.toLocaleString()} elixir${dark ? ` · ${dark.toLocaleString()} dark elixir` : ''}${storageNotice ? `. ${storageNotice}` : ''}`,
       );
@@ -3617,6 +3631,12 @@ export class GameModel {
       b.resourceBoostCanceledUntil = resourceBoost.end;
     }
     b.upgradeStart = this.clock;
+    const produced = producedResource(b.kind);
+    if (produced) {
+      // A confirmed upgrade empties this producer, even when its storage has no more room.
+      this.recordCollection(produced, this.transferProduce(b, produced));
+      b.stored = 0;
+    }
     b.upgradeEnd = this.clock + this.upgradeSeconds(b) * 1000;
     this.starterEvent({ type: 'StartUpgradeHome', amount: 1 });
     this.notify(`Upgrading ${d.name} to level ${b.level + 1}.`);

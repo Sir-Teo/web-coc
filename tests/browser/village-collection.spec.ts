@@ -203,4 +203,12 @@ test('one field icon harvests ready producers of its resource type and survives 
   await page.reload();
   await expect(loading).toBeHidden({ timeout: 45000 });
   expect(await read()).toEqual(after);
+  const pump = await page.evaluate(() => window.__game.scene.screenFor(25.5, 30.5));
+  // A tap on the footprint is below the bubble. With a ready producer it harvests first.
+  await page.touchscreen.tap(pump.x, pump.y);
+  await expect.poll(async () => (await read()).balances).toEqual([163, 1000, 0]);
+  expect((await read()).selected).toBeNull();
+  await page.touchscreen.tap(pump.x, pump.y);
+  await expect.poll(async () => (await read()).selected).toBe(5);
+
 });
