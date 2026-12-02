@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GameModel, type Building } from '../src/game/model';
+import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { tacticalOverview } from '../src/game/tactical-overview';
 
 function scout() {
@@ -82,6 +82,23 @@ describe('regular attack Tactical Overview', () => {
     inspect(m, m.buildings[0]);
     m.finishBattle();
     expect(m.tacticalTargets).toHaveLength(0);
+  });
+
+  it('dismisses inspection on a first hero deployment and keeps it out of the recording', () => {
+    const m = scout();
+    m.returnHome();
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'herohall', 4, 30, 2));
+    m.state.king = {level: 5};
+    expect(m.findRegularMatch()).toBe(true);
+    const target = m.buildings.find(b => b.kind === 'cannon')!;
+    expect(inspect(m, target)).toBe(true);
+    m.activeHeroKind = 'king';
+    expect(m.deploy(1, 1)).toBe(true);
+    expect(m.tacticalTargets).toHaveLength(0);
+    expect(m.tacticalScouting).toBe(false);
+    m.finishBattle();
+    const actions = m.state.raidLog!.at(-1)!.replay!.actions;
+    expect(actions.map(action => action.type)).toEqual(['hero', 'end']);
   });
 
   it('resolves each tower configuration, healing radius, blind spot, Town Hall weapon and defending reserve separately', () => {
