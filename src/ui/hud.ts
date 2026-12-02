@@ -112,6 +112,7 @@ import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { chooseRecipeHeroPart, heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
 import { HeroPortraitMotion, heroPortraitMarkup } from './hero-portrait-motion';
+import { producerChargeReview } from './producer-supercharge';
 import { infoPageButtons, recipeChoiceDetail } from './recipe-choice-detail';
 import { recipeHeroPickerMarkup, recipeHeroRoster, syncRecipeHeroScroll } from './recipe-hero-picker';
 import { bindRecipeReorder } from './recipe-reorder';
@@ -335,6 +336,7 @@ type Panel =
   | 'chief-name'
   | 'opening-hall-upgrade'
   | 'cannon-upgrade'
+  | 'producer-charge'
   | 'producer-upgrade'
   | 'producer-boost'
   | 'magic-items'
@@ -913,6 +915,7 @@ export class HUD {
   /** The decoration whose Stash the context card is asking to confirm. */
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
+  private chargeHelp = false;
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
   private inspectedTroop: TroopKind = 'swordsman';
@@ -993,7 +996,7 @@ export class HUD {
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
-  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade' | 'producer-upgrade'; building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1650,13 +1653,14 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
+    this.chargeHelp = false;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
     this.cannonHammerReview = undefined;
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade' || this.panel === 'producer-upgrade') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1669,7 +1673,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'producer-boost' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1700,6 +1704,12 @@ export class HUD {
     this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
   private closePanel(afterShieldExit = false) {
+    if (this.panel === 'producer-charge' && this.chargeHelp) {
+      this.chargeHelp = false;
+      this.render();
+      this.modalEl.querySelector<HTMLButtonElement>('.charge-review-hint')?.focus({ preventScroll: true });
+      return;
+    }
     if (this.panel === 'shield-info' && !afterShieldExit && !this.model.reducedMotion) {
       const view = this.modalEl.querySelector<HTMLElement>('.shield-backdrop');
       if (view) {
@@ -2137,9 +2147,37 @@ export class HUD {
       case 'guardian-upgrade':
         if (m.upgradeGuardian()) this.audio.play('build');
         break;
-      case 'supercharge':
-        if (m.supercharge(Number(arg))) this.audio.play('build');
+      case 'supercharge': {
+        const b = m.state.buildings.find(b => b.id === Number(arg));
+        if (!b) break;
+        if (isCollector(b.kind)) {
+          if (m.selected !== b.id || b.upgradeEnd || b.level !== BUILDINGS[b.kind].maxLevel) break;
+          this.infoPage = 'stats';
+          this.show('producer-charge');
+        } else if (m.supercharge(b.id)) this.audio.play('build');
         break;
+      }
+      case 'charge-page':
+        if (this.panel === 'producer-charge' && (arg === 'stats' || arg === 'details')) this.turnInfoPage(arg);
+        break;
+      case 'charge-help':
+        if (this.panel === 'producer-charge') {
+          this.chargeHelp = true;
+          this.render();
+          this.modalEl.querySelector<HTMLButtonElement>('[data-action="close"]')?.focus();
+        }
+        break;
+      case 'charge-commit': {
+        const [id, charge] = arg.split(',').map(Number);
+        const b = m.state.buildings.find(b => b.id === id);
+        if (this.panel !== 'producer-charge' || this.chargeHelp || id !== m.selected || !b ||
+            !isCollector(b.kind) || (b.supercharge ?? 0) + 1 !== charge) break;
+        if (m.supercharge(id)) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'gear-up':
         if (m.gearUp(Number(arg))) this.audio.play('build');
         break;
@@ -6752,6 +6790,10 @@ export class HUD {
     if (this.panel === 'info') {
       const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
       if (selected?.kind === 'cannon') return this.cannonInfo(selected);
+    }
+    if (this.panel === 'producer-charge') {
+      const b = this.model.state.buildings.find(b => b.id === this.model.selected);
+      return b ? producerChargeReview(this.model, b, hudAsset(b.kind, b.level), this.infoPage, this.chargeHelp) : '';
     }
     if (this.panel === 'producer-boost' && this.producerOffer) {
       const offer = this.producerOffer;

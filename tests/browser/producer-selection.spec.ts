@@ -113,3 +113,87 @@ test('a charged mine displays earned and remaining bolts and keeps the update no
   await expect(page.locator('#update-ready')).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.__game.scene.selectedNameplateText)).toBe('');
 });
+
+test('the Drill Supercharge review shows the live quote and spends on Confirm', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await selectVillageProducer(page, 17, 2);
+  const quote = await page.evaluate(async () => {
+    const { model: m } = window.__game;
+    const { superchargeQuote } = await import('/src/game/native-supercharge.ts');
+    const { BUILDINGS } = await import('/src/game/data.ts');
+    const drill = m.state.buildings.find(b => b.id === 21)!;
+    drill.level = BUILDINGS.darkdrill.maxLevel;
+    const q = superchargeQuote('darkdrill', 0)!;
+    m.state[q.resource] = q.cost;
+    m.changed();
+    return q;
+  });
+  await select(page, 21);
+  const button = page.getByRole('button', { name: /Supercharge Dark Elixir Drill/ });
+  await button.tap();
+  const dialog = page.getByRole('dialog', { name: 'Supercharge Dark Elixir Drill to Charge 1?' });
+  await expect(dialog).toBeVisible();
+  const balance = () => page.evaluate(r => window.__game.model.state[r], quote.resource);
+  expect(await balance()).toBe(quote.cost);
+  await expect(dialog.locator('.charge-stat')).toHaveCount(3);
+  await expect(dialog.locator('.charge-stat.improved')).toHaveCount(2);
+  await expect(dialog.locator('.charge-stat.improved strong')).toHaveText(['+ 9', '+ 207']);
+  await dialog.getByRole('button', { name: 'Supercharge details' }).tap();
+  await expect(dialog.getByRole('table')).toBeVisible();
+  await dialog.getByRole('button', { name: 'About Supercharges' }).tap();
+  const help = page.getByRole('dialog', { name: 'Supercharge!' });
+  await expect(help).toContainText('using your Builders');
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('button', { name: 'About Supercharges' })).toBeFocused();
+  await expect(dialog.getByRole('table')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).tap();
+  await expect(button).toBeFocused();
+  expect(await balance()).toBe(quote.cost);
+  await button.tap();
+  await dialog.getByRole('button', { name: /Confirm Supercharge/ }).tap();
+  await expect(dialog).toHaveCount(0);
+  expect(await balance()).toBe(0);
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60000 });
+  const saved = await page.evaluate(() => {
+    const m = window.__game.model;
+    const drill = m.buildings.find(b => b.id === 21)!;
+    return { job: drill.improving, seconds: (drill.upgradeEnd! - drill.upgradeStart!) / 1000, builders: m.busy };
+  });
+  expect(saved).toEqual({ job: 'supercharge', seconds: quote.seconds, builders: 1 });
+});
+
+test('a resource shortfall returns to the same charged mine and a busy builder cannot start it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await selectVillageProducer(page, 17, 2);
+  const cost = await page.evaluate(async () => {
+    const { model: m } = window.__game;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { superchargeQuote } = await import('/src/game/native-supercharge.ts');
+    const q = superchargeQuote('goldmine', 2)!;
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'elixirstorage', 3, 5, 18));
+    m.state[q.resource] = q.cost - 1;
+    m.changed();
+    return q.cost;
+  });
+  const charge = page.getByRole('button', { name: /Supercharge Gold Mine/ });
+  await charge.tap();
+  const review = page.getByRole('dialog', { name: 'Supercharge Gold Mine to Charge 3?' });
+  const confirm = review.getByRole('button', { name: /Confirm Supercharge/ });
+  await confirm.tap();
+  await expect(page.locator('.shortfall-body')).toBeVisible();
+  await page.locator('.shortfall-body [data-action="close"]').tap();
+  await expect(review).toBeVisible();
+  await expect(confirm).toBeFocused();
+  expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(cost - 1);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    const other = m.state.buildings.find(b => b.id === 11)!;
+    other.upgradeStart = m.clock; other.upgradeEnd = m.clock + 60000;
+    m.changed();
+  });
+  await expect(confirm).toBeDisabled();
+  await expect(review.getByRole('status')).toHaveText('All builders are busy.');
+  await page.keyboard.press('Escape');
+  await expect(charge).toBeFocused();
+});

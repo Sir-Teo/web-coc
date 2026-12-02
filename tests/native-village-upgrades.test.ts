@@ -190,6 +190,21 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(validateSave(m.state)).toBe(true);
   });
 
+  it('rechecks an outstanding Supercharge gem offer before paying for a different charge', () => {
+    const drill = makeBuilding(10, 'darkdrill', 13, 20, 11);
+    const storage = makeBuilding(11, 'elixirstorage', 8, 10, 18);
+    const m = village(18, [drill, storage]);
+    const quote = superchargeQuote('darkdrill', 0)!;
+    m.state.elixir = quote.cost - 1;
+    expect(m.supercharge(drill.id)).toBe(false);
+    expect(m.shortfallOffer?.missing).toBe(1);
+    const gems = m.state.gems;
+    drill.supercharge = 1;
+    expect(m.buyShortfall()).toBe(false);
+    expect(m.state.gems).toBe(gems);
+    expect(m.state.elixir).toBe(quote.cost - 1);
+    expect(drill.upgradeEnd).toBeUndefined();
+  });
   it('upgrades the Inferno Artillery weapon level with a builder at Town Hall 17', () => {
     const m = village(17);
     const th = m.state.buildings[0];

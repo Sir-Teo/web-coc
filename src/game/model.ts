@@ -3798,8 +3798,13 @@ export class GameModel {
         quote.resource,
         quote.cost,
         `You need ${quote.cost.toLocaleString()} ${quote.resource}.`,
+        () => this.supercharge(id),
         () => {
-          this.supercharge(id);
+          const current = this.state.buildings.find(building => building.id === id);
+          if (!current || current.kind !== b.kind || current.level !== BUILDINGS[b.kind].maxLevel ||
+              current.upgradeEnd || current.constructing || (current.supercharge ?? 0) + 1 !== quote.charge ||
+              this.townhallLevel < quote.townhall) return 'This Supercharge is no longer available.';
+          return this.busy >= this.builders ? 'All builders are busy.' : null;
         },
       );
       return false;

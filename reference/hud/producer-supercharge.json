@@ -1,0 +1,89 @@
+{
+  "screen": "info_screen_new",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "art": {
+    "banner": {
+      "clip": 11501,
+      "size": [
+        474,
+        69
+      ]
+    },
+    "time": {
+      "clip": 11430,
+      "size": [
+        128,
+        80
+      ]
+    },
+    "confirm": {
+      "clip": 11415,
+      "size": [
+        175,
+        80
+      ]
+    },
+    "rate-gold": {
+      "clip": 16862,
+      "size": [
+        31,
+        31
+      ]
+    },
+    "capacity-gold": {
+      "clip": 17451,
+      "size": [
+        73,
+        50
+      ]
+    },
+    "rate-elixir": {
+      "clip": 16863,
+      "size": [
+        27,
+        31
+      ]
+    },
+    "capacity-elixir": {
+      "clip": 17454,
+      "size": [
+        44,
+        30
+      ]
+    },
+    "rate-dark_elixir": {
+      "clip": 17216,
+      "size": [
+        26,
+        30
+      ]
+    },
+    "capacity-dark_elixir": {
+      "clip": 17455,
+      "size": [
+        46,
+        33
+      ]
+    },
+    "changed-stat": {
+      "clip": 11344,
+      "size": [
+        215,
+        58
+      ]
+    }
+  },
+  "labels": {
+    "title": "Supercharge <object> to <c00ffff>Charge <number></c>?",
+    "confirm": "Confirm",
+    "time": "Upgrade time",
+    "hint": "Supercharging makes Buildings stronger! Tap the info button to learn more.",
+    "helpTitle": "Supercharge!",
+    "help1": "Supercharge some of your max level Buildings using your Builders.",
+    "help2": "Each Supercharge makes your Buildings stronger.\\nPush your Buildings to the limit!",
+    "help3": "Supercharges last until a new upgrade level for the Building becomes available."
+  }
+}

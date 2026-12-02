@@ -56,5 +56,21 @@
       61.1,
       38.5
     ]
+  },
+  "superchargeReview": {
+    "source": "https://ingame.support.supercell.com/images/CC_Supercharge_InfoScreen.png?v=1725004615",
+    "sha256": "318f8713bf1174ef8a08f6f4a98e30f7737ee1be5b6ea8ae276e57534bfe2f42",
+    "cropSize": [
+      1133,
+      744
+    ],
+    "building": "Dark Elixir Drill",
+    "charge": 1,
+    "cost": 5100000,
+    "currency": "Elixir",
+    "days": 3,
+    "originalCapacityGain": 400,
+    "pinnedCapacityGain": 207,
+    "pinnedHourlyProductionGain": 9
   }
 }
