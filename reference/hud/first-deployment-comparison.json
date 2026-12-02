@@ -213,7 +213,7 @@
       "remainingBalloons": 1,
       "firstTarget": "Wizard Tower"
     },
-    "remaining": "Match flying height, shadow placement, release latency and impact against footage from 18.400.21.",
+    "remaining": "Measure release latency and attack timing against footage from 18.400.21. The Brute Force comparison below registers the silhouette and shadow to an older published frame.",
     "historicalReference": {
       "article": "https://clashofclans.gamea.co/c/p9ukoguo",
       "image": "https://clashofclans.gamea.co/file/content/gm05ki5v/p9ukoguo/22806/4303a9bd99f18ab023edb0226f617a86b0d7592b_500.jpg",
@@ -222,7 +222,120 @@
         500,
         401
       ],
-      "description": "The published level-six Balloon crosses a wall in Brute Force. A single dark spot is visible on grass below its basket, and an orange crosshair marks the Mortar. Level, zoom, ground and opponent differ from the practice test."
+      "description": "The published level-six Balloon crosses a wall in Brute Force. A single dark spot is visible on the grass and an orange crosshair marks the nearer Cannon. The pinned stage has two Cannons and no Mortar."
+    },
+    "bruteForce": {
+      "previousWebCommit": "72ff296f138344f7cb53b79d8fe35ae0d30b3d23",
+      "stage": 11,
+      "level": 6,
+      "originalWall": {
+        "outerWallCapCentersApprox": [
+          [
+            45,
+            246
+          ],
+          [
+            369,
+            5
+          ]
+        ],
+        "tileIntervals": 17,
+        "horizontalPixelsPerEdge": 19.06,
+        "verticalPixelsPerEdge": 14.18
+      },
+      "archivalBodyWidthApproxPixels": [
+        55,
+        59
+      ],
+      "archivalShadowCenterApprox": [
+        104,
+        310
+      ],
+      "archivalMethod": "Estimate the visible envelope edges and center of the only dark grass spot in the original 500 × 401 JPEG. The dark canopy overlaps the wall and the JPEG has no alpha channel.",
+      "web": {
+        "viewport": [
+          1126,
+          520
+        ],
+        "zoom": 0.5953125,
+        "sample": "balloon_lvl6_idle1",
+        "sourceFrame": 6,
+        "elapsedSeconds": 0.25,
+        "shadowCenter": [
+          460,
+          307.5
+        ],
+        "firstTarget": "Cannon",
+        "method": "Compare a frozen Chromium screenshot with successive captures hiding the body mesh and ground shadow. Report connected pixels whose summed absolute RGB difference exceeds 24 within x=419..500 and y=193..321. Inclusive bounds use the full web frame.",
+        "before": {
+          "bodyBounds": [
+            445,
+            229,
+            474,
+            268
+          ],
+          "bodyWidth": 30,
+          "shadowInAir": [
+            456,
+            277,
+            464,
+            283
+          ],
+          "proceduralShadow": [
+            452,
+            304,
+            467,
+            311
+          ]
+        },
+        "after": {
+          "bodyBounds": [
+            430,
+            209,
+            488,
+            285
+          ],
+          "bodyWidth": 59,
+          "groundShadowBounds": [
+            452,
+            301,
+            468,
+            314
+          ],
+          "groundShadowPixels": 188
+        }
+      },
+      "source": {
+        "fieldUnitsPerSourceUnit": "64/56",
+        "exports": 33,
+        "levels": 13,
+        "sourceShadowShape": 0,
+        "visibleSourceShadowFrames": 495,
+        "terminalFramesWithoutShadow": 11
+      },
+      "packagedRun": {
+        "viewport": [
+          1126,
+          520
+        ],
+        "selectedCard": "Balloon",
+        "release": [
+          274.42,
+          377.23
+        ],
+        "firstDamageObservedByBattleSeconds": 3.75,
+        "nearCannonHp": [
+          600,
+          114
+        ],
+        "farCannonHp": [
+          600,
+          600
+        ],
+        "clip": "docs/screenshots/brute-force-balloon.mp4",
+        "durationSeconds": 6.67,
+        "audio": false
+      }
     }
   }
 }

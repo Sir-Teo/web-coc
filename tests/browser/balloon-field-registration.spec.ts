@@ -143,4 +143,38 @@ test('a level-six Balloon crosses the Brute Force palisade with one painted grou
   expect(attack.wall).toBe(true);
   expect(attack.windup).toBe(true);
   expect(attack.damage).toBeGreaterThan(0);
+  // Re-open the recording from the attack log and seek back to the photographed pose.
+  const replay = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    model.finishBattle();
+    const record = model.state.raidLog[0];
+    model.returnHome();
+    if (!record.replay || !model.openReplay(record.replay, record.id))
+      throw Error('Missing Brute Force replay');
+    model.replay.paused = true;
+    model.seekReplay(0.25);
+    while (model.replay.seeking) model.step(0.05);
+    model.changed();
+    scene.sync();
+    scene.drawOverlay(0);
+    const unit = model.battle.units[0];
+    return {
+      level: model.battle.troopLevels.balloon,
+      index: model.battle.index,
+      id: unit.id,
+      target: model.battle.buildings.find((b) => b.id === unit.target)?.kind,
+    };
+  });
+  expect(replay).toMatchObject({ level: 6, index: 10, target: 'cannon' });
+  await page.waitForFunction((id) => {
+    const { scene } = window.__game;
+    scene.drawOverlay(0);
+    const v = scene.troopNativePresentation.views.get(id);
+    return (
+      scene.terrain.texture.key === 'payback-field' &&
+      v?.groundShadow.objects.length === 1 &&
+      v.view.objects.some((o) => o.visible && o.depth >= 7500) &&
+      v.groundShadow.objects[0].depth === -839
+    );
+  }, replay.id);
 });
