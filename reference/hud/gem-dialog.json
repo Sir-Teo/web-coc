@@ -1,0 +1,21 @@
+{
+  "export": "pop_up_gem_purchase_new",
+  "clip": 17562,
+  "origin": [
+    -223,
+    -136
+  ],
+  "size": [
+    446,
+    271
+  ],
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "finish": {
+    "title": "Finish now!",
+    "upgrade": "Do you want to finish the upgrade of <item>?",
+    "construct": "Do you want to finish the construction of <item>?"
+  }
+}

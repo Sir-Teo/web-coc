@@ -128,9 +128,9 @@ test.describe('compact portrait research', () => {
         .research-body .research-banner h2 { font-size: 33px; }
         .research-body .research-banner p { font-size: 18px; }
         .research-body .research-stats, .research-body .game-btn,
-        .shortfall-body .game-btn { font-size: 21px; }
+        .shortfall-body .gem-dialog-buy { font-size: 21px; }
         .research-body .training-card h3,
-        .shortfall-body .confirm-line { font-size: 22px; }
+        .shortfall-body .gem-dialog-text { font-size: 22px; }
       `,
     });
 

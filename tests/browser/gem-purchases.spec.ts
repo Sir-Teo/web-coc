@@ -104,6 +104,7 @@ test('a Builder suggestion charges its displayed gems once and persists one upgr
     await page.locator('[data-action="builder-option:cannon,1"]').tap();
     const id = await page.evaluate(() => window.__game.model.selected);
     await page.locator(`[data-action="upgrade:${id}"]`).tap();
+    await page.locator(`[data-action="cannon-upgrade-commit:${id},1"]`).tap();
     await expect(offer()).toBeVisible();
     return id;
   };
@@ -112,6 +113,7 @@ test('a Builder suggestion charges its displayed gems once and persists one upgr
   await expect(offer()).toContainText(`Buy the missing ${target.missing.toLocaleString()} Gold?`);
   await offer().getByRole('button', { name: 'Cancel' }).tap();
   await expect(offer()).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).tap();
   expect(await read()).toEqual(before);
 
   expect(await openOffer()).toBe(target.id);

@@ -67,7 +67,10 @@
 }
 .producer-info-sign.locked { background-image: url('/assets/hud-native/producer-info-locked.webp'); }
 .producer-info .ci-content .producer-boost-warning { color: #852b18; margin: .3em .3em .6em; }
-.producer-info .ci-tile { min-height: max(38px, calc(54 * var(--u))); }
+.producer-info .ci-tile { container-type: inline-size; min-height: max(38px, calc(54 * var(--u))); }
+.producer-info .charge-stat dd {
+  font-size: clamp(8px, calc(132cqi / var(--value-characters)), max(11px, calc(15 * var(--u))));
+}
 .producer-info .charge-stat dt { font-size: max(8px, calc(12 * var(--u))); }
 @media (orientation: landscape) and (max-height: 360px) {
   .producer-info .ci-head h2 { font-size: max(13px, calc(23 * var(--u))); }

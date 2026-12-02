@@ -245,3 +245,50 @@ test('Collector Hammer review consumes one item and the selected level advances 
     return [m.magicItemCount('hammer-of-building'), m.busy, m.state.gold];
   })).toEqual([0, 0, 0]);
 });
+
+test('Finish Now reviews the live producer timer and can be declined or paid exactly once', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await selectVillageProducer(page, 5);
+  const quote = await page.evaluate(() => {
+    const m = window.__game.model, mine = m.buildings.find(b => b.id === 10)!;
+    m.upgrade(mine.id);
+    return { end: mine.upgradeEnd, gems: m.state.gems, price: m.finishCost(mine) };
+  });
+  await page.getByRole('button', { name: 'Info', exact: true }).tap();
+  await page.getByRole('button', { name: 'Gold Mine details' }).tap();
+  const finish = page.getByRole('button', { name: 'Finish Gold Mine now' });
+  await finish.tap();
+  const popup = page.getByRole('dialog', { name: 'Finish now!' });
+  const pay = popup.getByRole('button', { name: 'Confirm Finish Now for Gold Mine' });
+  await expect(popup).toContainText('Do you want to finish the upgrade of Gold Mine?');
+  await expect(pay).toHaveText(String(quote.price));
+  await popup.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(finish).toBeFocused();
+  await expect(page.getByRole('table')).toBeVisible();
+  expect(await page.evaluate(() => [window.__game.model.buildings.find(b => b.id === 10)?.upgradeEnd,
+    window.__game.model.state.gems])).toEqual([quote.end, quote.gems]);
+  await finish.tap();
+  await pay.tap();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Gold Mine Level 6');
+  expect(await page.evaluate(() => [window.__game.model.busy, window.__game.model.state.gems])).toEqual([0, quote.gems - quote.price]);
+});
+
+test('an expired finish quote leaves the next job and gems intact', async ({ page }) => {
+  await selectVillageProducer(page, 5);
+  await page.evaluate(() => window.__game.model.upgrade(10));
+  await page.locator('[data-action="finish:10"]').tap();
+  const dialog = page.getByRole('dialog', { name: 'Finish now!' });
+  await expect(dialog).toBeVisible();
+  const state = await page.evaluate(() => {
+    const m = window.__game.model, mine = m.buildings.find(b => b.id === 10)!;
+    m.tick(mine.upgradeEnd! + 1);
+    m.upgrade(10);
+    return [mine.level, mine.upgradeEnd, m.state.gems];
+  });
+  await expect(dialog.getByRole('button', { name: 'Confirm Finish Now for Gold Mine' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).tap();
+  expect(await page.evaluate(() => {
+    const m = window.__game.model, b = m.buildings.find(b => b.id === 10)!;
+    return [b.level, b.upgradeEnd, m.state.gems];
+  })).toEqual(state);
+});

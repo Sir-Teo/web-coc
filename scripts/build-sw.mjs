@@ -104,12 +104,12 @@ for (const url of starterArt) {
 if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
-// A policy-only change must install beside the active cache, even with identical assets.
-// A player can confirm a boost offline before the village has ever drawn a running boost.
-const producerBoostArt = ['/assets/hud-native/producer-purchase.webp', '/assets/hud-native/producer-boost-left.webp'];
-for (const url of producerBoostArt)
-  if (!hashes[url]) throw new Error(`Producer boost art ${url} is missing from ${dist}.`);
-const required = [...shell, ...starterArt, ...producerBoostArt];
+// A first offline purchase or running boost still needs faces that Home has never displayed.
+const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog']
+  .map(name => '/assets/hud-native/' + name + '.webp');
+for (const url of purchaseArt)
+  if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
+const required = [...shell, ...starterArt, ...purchaseArt];
 const version = crypto
   .createHash('sha256')
   .update(JSON.stringify({ hashes, required }))

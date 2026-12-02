@@ -20,6 +20,7 @@ beforeAll(async () => {
   await fs.mkdir(hud, { recursive: true });
   await fs.writeFile(path.join(hud, 'producer-purchase.webp'), 'purchase review');
   await fs.writeFile(path.join(hud, 'producer-boost-left.webp'), 'running boost');
+  await fs.writeFile(path.join(hud, 'gem-purchase-dialog.webp'), 'gem confirmation');
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
   await fs.writeFile(path.join(goblinArt, 'texture-37.webp'), 'second atlas page');
   await fs.writeFile(path.join(directory, 'index.html'), '<html></html>');

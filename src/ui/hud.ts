@@ -1,3 +1,4 @@
+import gemDialogSource from '../../reference/hud/gem-dialog.json';
 import { MAGIC_SHIELD, shieldTime, shieldOffer, type ShieldOffer } from '../game/magic-shield';
 import { homeShield, shieldScreen, shieldShopCards, shieldPrompt, playShieldExit, updateShieldStatus, updateShieldOffer } from './shield-screen';
 import homeNews from '../../reference/hud/home-news.json';
@@ -338,6 +339,7 @@ type Panel =
   | 'opening-hall-upgrade'
   | 'cannon-upgrade'
   | 'producer-charge'
+  | 'producer-finish'
   | 'producer-upgrade'
   | 'producer-boost'
   | 'magic-items'
@@ -917,6 +919,7 @@ export class HUD {
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
   private chargeHelp = false;
+  private producerFinish?: { id: number; end: number };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
   private inspectedTroop: TroopKind = 'swordsman';
@@ -1655,13 +1658,14 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
-    if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge') && this.model.selected !== null) {
+    if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge' || panel === 'producer-finish') && this.model.selected !== null) {
       this.producerInfoReturn = { id: this.model.selected, page: this.infoPage, scroll: this.modalEl.querySelector('.ci-content')?.scrollTop ?? 0 };
       this.infoPage = 'stats';
     } else if (panel !== 'shortfall' && panel !== 'producer-upgrade' && panel !== 'producer-charge') {
       this.producerInfoReturn = undefined;
     } else if (!this.panel) this.producerInfoReturn = undefined;
     this.chargeHelp = false;
+    if (panel !== 'producer-finish') this.producerFinish = undefined;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
     this.buildingHammerReview = undefined;
     this.superCancelConfirm = null;
@@ -1681,7 +1685,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1718,11 +1722,11 @@ export class HUD {
       this.modalEl.querySelector<HTMLButtonElement>('.charge-review-hint')?.focus({ preventScroll: true });
       return;
     }
-    if (this.producerInfoReturn && (this.panel === 'producer-upgrade' || this.panel === 'producer-charge')) {
+    if (this.producerInfoReturn && (this.panel === 'producer-upgrade' || this.panel === 'producer-charge' || this.panel === 'producer-finish')) {
       const { id, page, scroll } = this.producerInfoReturn;
       const b = this.model.buildings.find(b => b.id === id);
       this.producerInfoReturn = undefined;
-      if (b && this.model.selected === id && !b.upgradeEnd) {
+      if (b && this.model.selected === id && (!b.upgradeEnd || this.panel === 'producer-finish')) {
         this.infoPage = page;
         this.show('info');
         this.modalEl.querySelector('.ci-content')?.scrollTo(0, scroll);
@@ -1757,6 +1761,7 @@ export class HUD {
       return;
     }
     this.producerOffer = undefined;
+    this.producerFinish = undefined;
     this.superCancelConfirm = null;
     this.heroCancelConfirm = null;
     this.rememberCampaign();
@@ -3515,9 +3520,22 @@ export class HUD {
         }
         break;
       }
-      case 'finish':
-        m.finish(Number(arg));
+      case 'finish': {
+        const b = m.buildings.find(b => b.id === Number(arg));
+        if (b && b.id === m.selected && isCollector(b.kind) && b.upgradeEnd) {
+          this.producerFinish = { id: b.id, end: b.upgradeEnd };
+          this.show('producer-finish');
+        } else m.finish(Number(arg));
         break;
+      }
+      case 'producer-finish-commit': {
+        const quote = this.producerFinish;
+        if (this.panel !== 'producer-finish' || !quote || m.selected !== quote.id || arg !== `${quote.id},${quote.end}`) break;
+        const b = m.buildings.find(b => b.id === quote.id);
+        if (b && b.upgradeEnd === quote.end && b.upgradeEnd > m.clock && m.state.gems >= m.finishCost(b)) m.finish(b.id);
+        this.closePanel();
+        break;
+      }
       case 'rebuild-castle':
         m.rebuildCastle(Number(arg));
         break;
@@ -5673,18 +5691,14 @@ export class HUD {
       name = GEM_TEXTS[p.resource];
     return `<div class="modal-body confirm-body shortfall-body"><p class="confirm-line">${resource(p.resource)} ${pack.amount ? html(GEM_TEXTS.packText.replace('<count>', n(pack.amount)).replace('<resource>', name)) : html(GEM_TEXTS.packLocked)}</p><p class="gem-balance">You have ${gem} <b>${n(m.state.gems)}</b> gems</p>${pack.issue ? `<p class="ore-insufficient">${html(pack.issue)}</p>` : ''}<div class="confirm-actions">${button('close', html(GEM_TEXTS.cancel), 'game-btn stone')}${button('treasure-buy', `${gem} ${n(pack.gems)}`, 'game-btn green', `${pack.issue ? 'disabled' : ''} aria-label="Buy ${n(pack.amount)} ${name} for ${n(pack.gems)} gems"`)}</div></div>`;
   }
-  private shortfallTitle() {
-    const offer = this.model.shortfallOffer;
-    return offer ? GEM_TEXTS.header.replace('<resource>', GEM_TEXTS[offer.resource]) : '';
-  }
-  /** The client's offer of a refused price's missing resource for gems. */
-  private shortfallBody() {
-    const m = this.model,
-      offer = m.shortfallOffer;
-    if (!offer) return '';
-    const name = GEM_TEXTS[offer.resource],
-      short = offer.gems > m.state.gems;
-    return `<div class="modal-body confirm-body shortfall-body"><p class="confirm-line">${resource(offer.resource)} ${html(GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name))}</p><p class="gem-balance">You have ${gem} <b>${n(m.state.gems)}</b> gems</p>${short ? `<p class="ore-insufficient">${html(GEM_TEXTS.notEnoughGems)}. Earn more by clearing obstacles and completing achievements.</p>` : ''}<div class="confirm-actions">${button('close', html(GEM_TEXTS.cancel), 'game-btn stone')}${button('shortfall-buy', `${gem} ${n(offer.gems)}`, 'game-btn green', `${short ? 'disabled' : ''} aria-label="Buy ${n(offer.missing)} ${name} for ${n(offer.gems)} gems"`)}</div></div>`;
+  private gemDialog(title: string, text: string, cost: number, action: string, label: string, timerId?: number, ended = false) {
+    const short = this.model.state.gems < cost;
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog${action === 'shortfall-buy' ? ' shortfall-body' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">${html(title)}</h2><button class="gem-dialog-close" data-action="close" aria-label="Cancel"></button>
+      <p class="gem-dialog-text">${html(text)}</p>
+      <small class="gem-dialog-status" role="status"${short ? '' : ' hidden'}>${html(GEM_TEXTS.notEnoughGems)}</small>
+      <button class="gem-dialog-buy" data-action="${action}" aria-label="${html(label)}"${short || ended ? ' disabled' : ''}>
+        <span${timerId === undefined ? '' : ` data-finish="${timerId}"`}>${n(cost)}</span></button></section></div>`;
   }
   /** The Trader's Weekly Deals: the free one, then this week's Gem offers. */
   /** The Clan Castle's Treasury: what it holds against its Town Hall size, and collection. */
@@ -6802,6 +6816,23 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'shortfall') {
+      const offer = this.model.shortfallOffer;
+      if (!offer) return '';
+      const name = GEM_TEXTS[offer.resource];
+      return this.gemDialog(GEM_TEXTS.header.replace('<resource>', name),
+        GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name),
+        offer.gems, 'shortfall-buy', `Buy ${n(offer.missing)} ${name} for ${n(offer.gems)} gems`);
+    }
+    if (this.panel === 'producer-finish' && this.producerFinish) {
+      const { id, end } = this.producerFinish;
+      const b = this.model.buildings.find(b => b.id === id);
+      const current = b && b.upgradeEnd === end && end > this.model.clock;
+      const name = b ? BUILDINGS[b.kind].name : '';
+      const copy = gemDialogSource.finish;
+      return this.gemDialog(copy.title, current ? (b.constructing ? copy.construct : copy.upgrade).replace('<item>', name) : 'This building job has ended.',
+        current ? this.model.finishCost(b) : 0, `producer-finish-commit:${id},${end}`, `Confirm Finish Now for ${name}`, current ? id : undefined, !current);
+    }
     if (this.panel === 'shield-info') return shieldScreen();
     if (this.panel === 'shield-remove') return shieldPrompt('remove');
     if ((this.panel === 'shield-buy' || this.panel === 'shield-detail') && this.inspectedShield)
@@ -6896,7 +6927,6 @@ export class HUD {
       'magic-items': 'Magic items',
       trader: 'Weekly Deals',
       'trader-equipment': 'Epic Equipment',
-      shortfall: this.shortfallTitle(),
       treasure: this.treasureTitle(),
       treasury: 'Treasury',
       starter: STARTER_TITLE,
@@ -6933,7 +6963,6 @@ export class HUD {
       trader: `New deals in ${time((traderWeekEnds(this.model.clock) - this.model.clock) / 1000)}!`,
       'trader-equipment': `Permanent level 1 unlocks · ${n(EPIC_ITEM_GEMS)} gems each`,
       treasury: 'Star Bonus loot, kept safe in your Clan Castle.',
-      shortfall: 'Gems complete the price, then it goes ahead.',
       treasure: 'Straight into your storages.',
       starter: STARTER_END_TEXT,
       crafting: 'One platform, three defenses. Switch any time.',
@@ -6958,9 +6987,7 @@ export class HUD {
     const content =
       this.panel === 'magic-items'
         ? this.magicItems()
-        : this.panel === 'shortfall'
-          ? this.shortfallBody()
-          : this.panel === 'treasure'
+        : this.panel === 'treasure'
             ? this.treasureBody()
             : this.panel === 'trader' || this.panel === 'trader-equipment'
                 ? this.trader()
@@ -8867,7 +8894,15 @@ export class HUD {
       }
       for (const el of refs.finishes) {
         const b = byId.get(Number(el.dataset.finish));
-        if (b?.upgradeEnd) setText(el, String(m.finishCost(b)));
+        if (b?.upgradeEnd) {
+          const cost = m.finishCost(b);
+          setText(el, String(cost));
+          if (this.panel === 'producer-finish' && el.parentElement instanceof HTMLButtonElement && el.parentElement.classList.contains('gem-dialog-buy')) {
+            el.parentElement.disabled = m.state.gems < cost;
+            const status = this.modalEl.querySelector<HTMLElement>('.gem-dialog-status');
+            if (status) status.hidden = m.state.gems >= cost;
+          }
+        }
       }
     }
     if (m.state.research) {

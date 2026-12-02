@@ -25,8 +25,9 @@ export function producerStats(kind: CollectorKind, before: Stats, next: Stats | 
     const after = showGains && next ? next[key] : value;
     const delta = after - value;
     const label = template.replace('<number>', '').replace(/\s+/g, ' ').trim();
+    const display = producerAmount(value) + (delta ? ' + ' + producerAmount(delta) : '');
     return `<div class="ci-tile ci-meter-tile charge-stat${delta ? ' improved' : ''}"><dt><img src="/assets/hud-native/${icon}.webp" alt="">${label}</dt>
-      <dd>${producerAmount(value)}${delta ? ` <strong>+ ${producerAmount(delta)}</strong>` : ''}</dd>
+      <dd style="--value-characters:${display.length}">${producerAmount(value)}${delta ? ` <strong>+ ${producerAmount(delta)}</strong>` : ''}</dd>
       <i class="ci-meter" aria-hidden="true"><i style="width:${Math.min(100, 100 * after / max[key])}%"><i style="width:${100 * value / after}%"></i></i></i></div>`;
   }).join('');
   const rows = fields.map(([template, key]) => {
