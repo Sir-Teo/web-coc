@@ -20,6 +20,8 @@ At 1200 × 675, the approximate horizontal button centers in the published Town 
 
 ![Published and playable Chief’s Journey cards at Town Hall 9 and the first group at Town Hall 2](screenshots/chiefs-journey-home.webp)
 
+A separate packaged Chromium run visited all 18 levels at 844 × 390. All 144 card portraits decoded, all descriptions fit their text area, and the run completed without a failed request or page error.
+
 The production recording starts on Home and uses touch to select the Hall, review the upgrade, open the inventory, preview Jungle and browse Chief’s Journey. The browser tests also exercise locked and earned sceneries, a cold reload, battle entry and return, focus recovery, chapter navigation and rotation. [Watch the production recording](screenshots/town-hall-home-menu.mp4) · [Browser checks](../tests/browser/home-town-hall-menu.spec.ts)
 
 ## Home, Army and Single Player measurements
