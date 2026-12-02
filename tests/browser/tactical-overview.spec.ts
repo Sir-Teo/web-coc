@@ -50,30 +50,31 @@ test('touch inspection shows all matching ranges and labels until the first lega
   const field = () => page.evaluate(() => {
     const {scene,model} = window.__game;
     const rings = scene.children.getByName('Tactical ranges').list.filter(child => child.type === 'Image');
-    const letters = scene.children.getByName('Tactical labels').list;
+    const letters = Array.from(document.querySelectorAll<HTMLElement>('.tactical-field-target'));
     return {
       ids: [...new Set(rings.map(r => Number(r.name)))].sort(),
       matching: model.tacticalTargets.map(t => t.building.id).sort(),
       diameters: rings.map(r => Math.round(r.displayWidth / (64 * Math.SQRT2))),
-      labels: letters.length,
-      // Phaser adjusts high-resolution texture dimensions before rendering every quad.
-      nameWidths: letters.filter((_, i) => i % 2 === 0).map(l => Math.round(l.frame.cutWidth * l.scaleX / l.frame.source.resolution)),
+      labels: letters.reduce((n, l) => n + l.children.length, 0),
+      nameWidths: letters.map(l => l.firstElementChild!.getBoundingClientRect().width),
     };
   });
+  await expect.poll(async () => (await field()).diameters).toEqual([10,10,10,10]);
   const air = await field();
   expect(air.ids).toEqual(air.matching);
   expect(air.diameters).toEqual([10,10,10,10]);
   expect(air.labels).toBe(8);
-  expect(new Set(air.nameWidths).size).toBe(1);
+  expect(Math.max(...air.nameWidths)-Math.min(...air.nameWidths)).toBeLessThan(1);
   await tapBuilding(page, 'mortar');
   await expect(summary).toContainText('Range 4–11 tiles. 4 matching buildings');
+  await expect.poll(async () => (await field()).diameters.length).toBe(8);
   const mortars = await field();
   expect(mortars.ids).toEqual(mortars.matching);
   expect(mortars.diameters.sort((a,b) => a-b)).toEqual([4,4,4,4,11,11,11,11]);
   expect(air.ids.some(id => mortars.ids.includes(id))).toBe(false);
   await tapBuilding(page, 'goldstorage');
   await expect(summary).toContainText('60,000 Gold. 4 matching buildings');
-  expect((await field()).diameters).toHaveLength(0);
+  await expect.poll(async () => (await field()).diameters).toHaveLength(0);
   const placement = await page.evaluate(() => {
     const {scene,model,game}=window.__game;
     for(let x=2.5;x<46;x++) for(let y=2.5;y<46;y++) {
@@ -85,7 +86,7 @@ test('touch inspection shows all matching ranges and labels until the first lega
   await page.touchscreen.tap(placement.x,placement.y);
   await expect(troop.locator('.troop-count')).toHaveText('x9');
   await expect(summary).toBeEmpty();
-  expect((await field()).labels).toBe(0);
+  await expect.poll(async () => (await field()).labels).toBe(0);
   await tapBuilding(page, 'airdefense');
   await expect(summary).toBeEmpty();
 });
@@ -107,5 +108,37 @@ test('the map cursor inspects a group and a paid skip clears it on the next vill
   await page.getByRole('button',{name:'Next opponent for 900 gold'}).tap();
   await expect(page.locator('.battle-enemy h2')).not.toHaveText('Lava & Loons');
   await expect(page.locator('.tactical-summary')).toBeEmpty();
-  await expect.poll(() => page.evaluate(() => window.__game.scene.children.getByName('Tactical labels')?.list.length ?? 0)).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('.tactical-field-target').length)).toBe(0);
+});
+
+test('the scouting labels follow the field when the player pans, zooms and rotates the screen', async ({page}) => {
+  await scout(page);
+  await tapBuilding(page, 'airdefense');
+  const label = page.locator('.tactical-field-target').first();
+  await expect(label).toBeVisible();
+  const alignment = () => page.evaluate(() => {
+    const {model,scene}=window.__game;
+    const labels=Array.from(document.querySelectorAll<HTMLElement>('.tactical-field-target'));
+    return Math.max(...labels.map(l => {
+      const rect=l.getBoundingClientRect();
+      const building=model.buildings.find(b => b.id===Number(l.dataset.building))!;
+      const centre=scene.screenFor(building.x+1.5,building.y+1.5);
+      return Math.abs(centre.x-rect.left-rect.width/2);
+    }));
+  });
+  await expect.poll(alignment).toBeLessThan(1);
+  const start=await label.boundingBox();
+  await page.mouse.move(610,270);
+  await page.mouse.down();
+  await page.mouse.move(690,290,{steps:7});
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await label.boundingBox())!.x-start!.x)).toBeGreaterThan(12);
+  await expect.poll(alignment).toBeLessThan(1);
+  const width=(await label.boundingBox())!.width;
+  await page.mouse.wheel(0,-230);
+  await expect.poll(async () => (await label.boundingBox())!.width).toBeGreaterThan(width+2);
+  await expect.poll(alignment).toBeLessThan(1);
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(alignment).toBeLessThan(1);
+  await expect(page.locator('.tactical-field-target')).toHaveCount(4);
 });

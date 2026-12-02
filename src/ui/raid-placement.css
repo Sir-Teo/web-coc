@@ -34,3 +34,17 @@
     font-size: clamp(12px, 2.72dvw, 26px); line-height: .80;
   }
 }
+
+/* Keep small world labels at screen density even when the battlefield backbuffer scales down. */
+.tactical-field-labels {
+  position: absolute; top: 0; left: 0; transform-origin: 0 0;
+  pointer-events: none; user-select: none;
+}
+.tactical-field-target {
+  position: absolute; width: max-content; transform: translate(-50%, -34px);
+  font: 800 23px/17px 'Clash Headline', sans-serif; color: #fff9df; text-align: center;
+  -webkit-text-stroke: 3px #2a240f; paint-order: stroke fill;
+  text-shadow: 0 2px 0 #1c1b0e;
+}
+.tactical-field-target span { display: block; white-space: nowrap; }
+.tactical-field-target span:nth-child(2) { color: #bde87a; }

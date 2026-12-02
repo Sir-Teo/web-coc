@@ -736,7 +736,8 @@ export class VillageScene extends Phaser.Scene {
   private homeRange?: Phaser.GameObjects.Image;
   private drawnTacticalTargets?: GameModel['tacticalTargets'];
   private tacticalRings?: Phaser.GameObjects.Container;
-  private tacticalLabels?: Phaser.GameObjects.Container;
+  private tacticalLabels?: HTMLDivElement;
+  private tacticalTransform = '';
   private mortarBlindSpot?: Phaser.GameObjects.Image;
   private detail!: Phaser.GameObjects.Graphics;
   private defenderMarkers!: Phaser.GameObjects.Graphics;
@@ -1015,6 +1016,7 @@ export class VillageScene extends Phaser.Scene {
   preload() {
     preloadCollectionEffects(this);
     this.load.image('mortar-range', '/assets/hud-native/mortar-range.webp');
+    this.load.image('tactical-range', '/assets/hud-native/tactical-range.webp');
     this.load.image('home-defense-range', '/assets/hud-native/defense-range.webp');
     const progress = resourceJobs.faces.progress;
     this.load.spritesheet('producer-job-progress', '/assets/hud-native/job-progress.webp', {
@@ -6263,36 +6265,34 @@ export class VillageScene extends Phaser.Scene {
     if (targets === this.drawnTacticalTargets) return;
     this.drawnTacticalTargets = targets;
     this.tacticalRings?.removeAll(true);
-    this.tacticalLabels?.removeAll(true);
+    this.tacticalLabels?.replaceChildren();
     if (!targets.length) return;
     const rings = this.tacticalRings ??= this.add.container().setName('Tactical ranges').setDepth(6598);
-    const labels = this.tacticalLabels ??= this.add.container().setName('Tactical labels').setDepth(9100);
+    if (!this.tacticalLabels) {
+      const layer = document.createElement('div');
+      layer.className = 'tactical-field-labels';
+      layer.setAttribute('aria-hidden', 'true'); // The HUD announces the selected group once.
+      this.game.canvas.parentElement!.append(layer);
+      this.tacticalLabels = layer;
+      this.game.events.on(Phaser.Core.Events.POST_RENDER, this.alignTacticalLabels, this);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.game.events.off(Phaser.Core.Events.POST_RENDER, this.alignTacticalLabels, this);
+        layer.remove();
+        this.tacticalLabels = undefined;
+        this.drawnTacticalTargets = undefined;
+        this.tacticalRings = undefined;
+        this.tacticalTransform = '';
+      });
+    }
+    const labels = document.createDocumentFragment();
     const cones = this.add.graphics();
     rings.add(cones);
-    const lettering = new Map<string, Phaser.GameObjects.Text>();
-    const label = (text: string, color: string, x: number, y: number, id: number) => {
-      // A wall row can repeat a label hundreds of times. Upload each distinct line once.
-      const key = color + text;
-      let template = lettering.get(key);
-      if (template) {
-        labels.add(this.add.image(x, y, template.texture.key).setSize(template.width, template.height)
-          .setOrigin(.5, 1).setName(String(id)));
-      } else {
-        template = this.add.text(x, y, text, {
-          fontFamily: HEADING_FONT, fontSize: '23px', fontStyle: 'bold', color,
-          stroke: '#2a240f', strokeThickness: 3, resolution: 2,
-          shadow: { offsetX: 0, offsetY: 2, color: '#1c1b0e', fill: true },
-        }).setOrigin(.5, 1).setName(String(id));
-        labels.add(template);
-        lettering.set(key, template);
-      }
-    };
     for (const {building, name, detail, configuration, range, minRange} of targets) {
       const half = BUILDINGS[building.kind].size / 2;
       const p = iso(building.x + half, building.y + half);
       const rim = (radius: number, inner: boolean) => {
         const mortar = building.kind === 'mortar';
-        const image = this.add.image(p.x, p.y, mortar ? 'mortar-range' : 'home-defense-range')
+        const image = this.add.image(p.x, p.y, mortar ? 'mortar-range' : 'tactical-range')
           .setDisplaySize(radius * TILE_WIDTH * Math.SQRT2, radius * TILE_HEIGHT * Math.SQRT2)
           .setName(String(building.id));
         if (inner) image.setTint(mortar ? 0xd73402 : 0xffa647).setAlpha(.65);
@@ -6304,12 +6304,34 @@ export class VillageScene extends Phaser.Scene {
         if (minRange) rim(minRange, true);
       }
       const sprite = this.sprites.get(building.id);
-      const bounds = this.nativeBuildingBounds(building);
-      const roof = sprite && bounds ? sprite.y + bounds[1] : p.y - half * TILE_HEIGHT;
-      const baseline = roof + 12;
-      label(name, '#fff9df', p.x, baseline - 17, building.id);
-      label(detail, '#bde87a', p.x, baseline, building.id);
-      if (configuration) label(configuration, '#fff9df', p.x, baseline + 17, building.id);
+      const roof = this.nativeBuildingBounds(building)?.[1] ?? this.villageNativePresentation.buildingRoof(building);
+      const baseline = roof !== undefined ? p.y + roof : sprite?.visible
+        ? sprite.y - sprite.displayHeight * sprite.originY : p.y - half * TILE_HEIGHT;
+      const label = document.createElement('div');
+      label.className = 'tactical-field-target';
+      label.dataset.building = String(building.id);
+      label.style.left = p.x + 'px';
+      label.style.top = baseline + 'px';
+      for (const line of [name, detail, configuration]) {
+        if (!line) continue;
+        const row = document.createElement('span');
+        row.textContent = line;
+        label.append(row);
+      }
+      labels.append(label);
+    }
+    this.tacticalLabels.append(labels);
+  }
+
+  /** Project the group as one layer after Phaser applies camera motion and adaptive backbuffer resizing. */
+  private alignTacticalLabels() {
+    if (!this.tacticalLabels || !this.model.tacticalTargets.length) return;
+    const m = this.cameras.main.matrixCombined;
+    const {x, y} = this.scale.displayScale;
+    const transform = `matrix(${m.a / x},${m.b / y},${m.c / x},${m.d / y},${m.e / x},${m.f / y})`;
+    if (transform !== this.tacticalTransform) {
+      this.tacticalLabels.style.transform = transform;
+      this.tacticalTransform = transform;
     }
   }
 
