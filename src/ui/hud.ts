@@ -874,6 +874,7 @@ type LiveRefs = {
   trayButtons: HTMLButtonElement[];
   deployLabel: HTMLElement | null;
   scoutingHint: HTMLElement | null;
+  tacticalSummary: HTMLElement | null;
   opening: boolean;
   resources: HTMLElement[];
   obstacleTimes: HTMLElement[];
@@ -5972,13 +5973,14 @@ export class HUD {
     return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
  <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
+ ${b.regularMatch && !m.replay ? '<span class="tactical-summary visually-hidden" role="status" aria-atomic="true"></span>' : ''}
  ${
    m.practiceGuide && !m.replay
      ? this.practiceGuideBanner()
      : !b.started && !m.replay
        ? (() => {
            const target =
-             m.selected !== null
+             !b.regularMatch && m.selected !== null
                ? m.buildings.find(
                    (sb) => sb.id === m.selected && sb.hp > 0 && m.visibleBuilding(sb),
                  )
@@ -9570,6 +9572,7 @@ export class HUD {
           )
         : [],
       deployLabel: this.hudEl.querySelector<HTMLElement>('.deploy-label'),
+      tacticalSummary: this.hudEl.querySelector('.tactical-summary'),
       scoutingHint: this.hudEl.querySelector<HTMLElement>('.prep-banner [role="status"]'),
       opening: !!this.hudEl.querySelector('.opening-intro'),
       resources: all('[data-resource]'),
@@ -9627,9 +9630,10 @@ export class HUD {
     const cueMusic = m.openingDefense ? openingGameplay.prompts.defend.music : dialogue?.music;
     this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : musicScene(m.battle, (this.scene.previewHomeScenery ?? m.activeHomeScenery).id));
     this.audio.syncOpeningVoice(dialogue?.sound, dialogue?.text);
+    setText(refs.tacticalSummary, m.tacticalAnnouncement);
     if (refs.scoutingHint) {
       const notice = this.scene.scoutingArtNotice();
-      setText(refs.scoutingHint, notice ?? 'Tap a defense to see its range · Deploy to start');
+      setText(refs.scoutingHint, notice ?? (m.tacticalScouting ? 'Tap a building to inspect matching buildings' : 'Tap a defense to see its range · Deploy to start'));
       refs.scoutingHint.closest('.prep-banner')?.classList.toggle('loading-art', !!notice);
     }
     // Legacy King and per-hero upgrade timers in the roster panel.

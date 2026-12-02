@@ -1,3 +1,4 @@
+import { tacticalOverview, type TacticalTarget } from './tactical-overview';
 import { CLASSIC_SCENERY, homeScenery } from './home-scenery';
 import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
 import { MAGIC_SHIELD, SHIELD_HOUR, shieldOffer, type MagicShield } from './magic-shield';
@@ -219,6 +220,7 @@ import {
   type NpcBuildingKind,
 } from './npc-buildings';
 import {
+  buildingLootWeight,
   freshCampaignLoot,
   campaignAmount,
   campaignResourceKeys,
@@ -1712,11 +1714,46 @@ export class GameModel {
   wallMove: WallMove | null = null;
   wallAxis: WallAxis | null = null;
   wallBatch = false;
+  private regularDeployment = false;
+  private inspection: readonly TacticalTarget[] = [];
+  get tacticalTargets() { return this.inspection; }
+  tacticalAnnouncement = '';
+  get tacticalScouting() {
+    return !!this.battle?.regularMatch && !this.battle.finished && !this.replay && !this.regularDeployment;
+  }
+  /** A roof may project onto legal ground. An armed deployment owns that tap. */
+  inspectTacticalTile(hit: Building | undefined, x: number, y: number) {
+    if (!this.tacticalScouting || this.activeSpell) return false;
+    if (hit && hit.hp > 0 && this.battle!.buildings.includes(hit) && this.visibleBuilding(hit) &&
+        (!this.deploymentSelected || this.deployBlocked(x, y))) {
+      if (this.selected !== hit.id) {
+        this.selected = hit.id;
+        this.inspection = tacticalOverview(this.battle!, hit, b => this.visibleBuilding(b));
+        const target = this.inspection.find(t => t.building.id === hit.id);
+        if (target) {
+          const range = target.range ? `Range ${target.minRange ? target.minRange + '–' : ''}${target.range} tiles` : '';
+          this.tacticalAnnouncement = [target.name, target.detail, target.configuration, range,
+            `${this.inspection.length} matching ${this.inspection.length === 1 ? 'building' : 'buildings'}`].filter(Boolean).join('. ');
+        }
+        this.changed();
+      }
+      return true;
+    }
+    if (!this.deploymentSelected && this.inspection.length) {
+      this.selected = null;
+      this.changed();
+    }
+    return false;
+  }
   get selected() {
     return this.selection;
   }
   set selected(value: number | null) {
     this.selection = value;
+    if (this.inspection.length) {
+      this.inspection = [];
+      this.tacticalAnnouncement = '';
+    }
     this.inspectedGuardian = null;
     this.decorationSelection = null;
     this.wallMove = null;
@@ -7163,6 +7200,7 @@ export class GameModel {
       this.state.gold -= this.matchSearchCost;
       this.state.regularMatchSeed = (this.state.regularMatchSeed ?? 0) + 1;
     }
+    this.regularDeployment = false;
     this.endDrag(true);
     this.cancel();
     this.editing = false;
@@ -7825,6 +7863,10 @@ export class GameModel {
   }
   private beginFight() {
     const b = this.battle!;
+    if (b.regularMatch && !this.regularDeployment) {
+      this.regularDeployment = true;
+      if (this.inspection.length) this.selected = null;
+    }
     if (b.started) return;
     if (this.paybackField) {
       if (this.reducedMotion) this.scoutingPatrolSeconds = 0;
@@ -8812,32 +8854,11 @@ export class GameModel {
     // shares, collectors one, and the Town Hall two of each resource.
     const available = b.availableLoot ?? campaignResources(campaignStage(b.index, b.catalog));
     for (const resource of campaignResourceKeys(available)) {
-      const storage =
-        resource === 'gold'
-          ? 'goldstorage'
-          : resource === 'elixir'
-            ? 'elixirstorage'
-            : 'darkstorage';
-      const weight = (v: Building) =>
-        b.catalog === 'goblin-v1'
-          ? Number(v.kind === 'townhall' || v.kind === storage)
-          : v.kind === 'townhall'
-            ? 2
-            : v.kind === storage
-              ? 4
-              : v.kind ===
-                  (resource === 'gold'
-                    ? 'goldmine'
-                    : resource === 'elixir'
-                      ? 'collector'
-                      : 'darkdrill')
-                ? 1
-                : 0;
       let weightTotal = 0;
       let weightTaken = 0;
       for (const v of b.buildings) {
         if (v.kind === 'wall' || isTrap(v.kind)) continue;
-        const w = weight(v);
+        const w = buildingLootWeight(v.kind, resource, b.catalog);
         if (!w) continue;
         weightTotal += w;
         weightTaken += w * (1 - Math.max(0, lateLootHitpoints(b, v)) / v.maxHp);
@@ -8956,6 +8977,7 @@ export class GameModel {
     if (!b || b.finished) return;
     this.recordAction({ type: 'end' });
     this.refreshBattleScore();
+    if (this.inspection.length) this.selected = null;
     b.finished = true;
     this.practiceGuide = null;
     b.projectiles = [];

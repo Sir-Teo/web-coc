@@ -1,4 +1,5 @@
-import { CAMPAIGN } from './data';
+import { CAMPAIGN, type BuildingKind } from './data';
+import type { CampaignCatalog } from './campaign-catalog';
 
 export type CampaignResources = { gold: number; elixir: number; dark?: number };
 export type CampaignResource = 'gold' | 'elixir' | 'dark';
@@ -16,6 +17,17 @@ export const campaignResources = (
   elixir: v.elixir,
   ...(includeDark ? { dark: campaignAmount(v, 'dark') } : {}),
 });
+const storages = { gold: 'goldstorage', elixir: 'elixirstorage', dark: 'darkstorage' } as const;
+const producers = { gold: 'goldmine', elixir: 'collector', dark: 'darkdrill' } as const;
+
+/** The same shares drive both damage payouts and the attacker's scouting readout. */
+export function buildingLootWeight(kind: BuildingKind, resource: CampaignResource, catalog?: CampaignCatalog) {
+  const storage = storages[resource];
+  if (catalog === 'goblin-v1') return Number(kind === 'townhall' || kind === storage);
+  if (kind === 'townhall') return 2;
+  if (kind === storage) return 4;
+  return Number(kind === producers[resource]);
+}
 /** Namespaces the authored valley's inventory; native maps need their own catalog. */
 export interface CampaignLoot {
   catalog: 'valley-v1';

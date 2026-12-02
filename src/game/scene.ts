@@ -734,6 +734,9 @@ export class VillageScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Graphics;
   private selectedWallTiles?: Phaser.GameObjects.Graphics;
   private homeRange?: Phaser.GameObjects.Image;
+  private drawnTacticalTargets?: GameModel['tacticalTargets'];
+  private tacticalRings?: Phaser.GameObjects.Container;
+  private tacticalLabels?: Phaser.GameObjects.Container;
   private mortarBlindSpot?: Phaser.GameObjects.Image;
   private detail!: Phaser.GameObjects.Graphics;
   private defenderMarkers!: Phaser.GameObjects.Graphics;
@@ -3029,6 +3032,7 @@ export class VillageScene extends Phaser.Scene {
         if (this.model.castSpell(x + 0.5, y + 0.5)) this.castFeedback();
         return;
       }
+      if (this.model.tacticalScouting && this.model.inspectTacticalTile(this.occupant(x, y).building, x + 0.5, y + 0.5)) return;
       if (this.model.deploymentSelected && this.model.deploy(x + 0.5, y + 0.5))
         this.deployFeedback();
       return;
@@ -3300,8 +3304,9 @@ export class VillageScene extends Phaser.Scene {
         return;
       }
       const hit = this.pickBuilding(world.x, world.y, grid);
+      if (this.model.inspectTacticalTile(hit, grid.x, grid.y)) return;
       if (
-        !this.model.openingPayback && hit &&
+        !this.model.battle.regularMatch && !this.model.openingPayback && hit &&
         hit.hp > 0 &&
         (isDefense(hit.kind) || (hit.kind === 'builder' && buildingRange(hit) !== undefined)) &&
         this.model.deployBlocked(grid.x, grid.y)
@@ -6078,6 +6083,8 @@ export class VillageScene extends Phaser.Scene {
     this.mortarBlindSpot?.setVisible(false);
     const g = this.overlay;
     g.clear();
+    this.syncTacticalOverview();
+    const tactical = this.model.tacticalTargets.length > 0;
     const task = this.model.openingTask;
     const construction = task === 'finish';
     const b = construction
@@ -6097,7 +6104,7 @@ export class VillageScene extends Phaser.Scene {
     const decoration = this.model.selectedDecoration;
     if (decoration)
       this.diamond(g, decoration.x, decoration.y, DECORATIONS[decoration.kind].size, 0xffe8a0);
-    if (b && !construction && task !== 'defend' && !this.model.wallMove && b.hp > 0 && this.model.visibleBuilding(b)) {
+    if (b && !tactical && !construction && task !== 'defend' && !this.model.wallMove && b.hp > 0 && this.model.visibleBuilding(b)) {
       const now = performance.now();
       if (b.id !== this.lastSelectedId) {
         this.lastSelectedId = b.id;
@@ -6130,43 +6137,15 @@ export class VillageScene extends Phaser.Scene {
       if (range) {
         const p = iso(b.x + d.size / 2, b.y + d.size / 2);
         g.lineStyle(1, 0xffffff, 0.35);
-        const cone =
-          b.kind === 'airsweeper'
-            ? SWEEPER.cone
-            : b.kind === 'firespitter'
-              ? ((nativeWeapon('firespitter', b.level)?.cone ?? 0) * Math.PI) / 180
-              : 0;
-        if (cone) {
-          const angle =
-            b.kind === 'airsweeper'
-              ? sweeperAngle(b.direction)
-              : (firespitterFacing(b.direction) * Math.PI) / 2;
-          const x = b.x + d.size / 2,
-            y = b.y + d.size / 2;
-          const points = this.selectionArc;
-          for (let i = 0; i < 98; i++) {
-            // Outer arc out, inner arc back.
-            const outer = i < 49,
-              step = outer ? i : 97 - i,
-              radius = outer
-                ? range
-                : b.kind === 'airsweeper'
-                  ? SWEEPER.minRange
-                  : (d.minRange ?? 0);
-            const a = angle + cone * (step / 48 - 0.5);
-            isoInto(points[i], x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+        if (!this.drawRangeCone(g, b, range)) {
+          if ((b.kind === 'mortar' || (!this.model.battle && isDefense(b.kind) && !d.minRange)) && this.textures.exists('home-defense-range')) {
+            this.showFieldRange(p.x, p.y, range, b.kind === 'mortar');
+          } else {
+            g.fillStyle(0xffffff, 0.07);
+            g.fillEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
+            g.lineStyle(2, 0xffffff, 0.78);
+            g.strokeEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
           }
-          g.fillStyle(0xcaf8ff, 0.1).fillPoints(points, true);
-          g.lineStyle(2, 0xe1fbff, 0.8).strokePoints(points, true);
-          const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
-          g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
-        } else if ((b.kind === 'mortar' || (!this.model.battle && isDefense(b.kind) && !d.minRange)) && this.textures.exists('home-defense-range')) {
-          this.showFieldRange(p.x, p.y, range, b.kind === 'mortar');
-        } else {
-          g.fillStyle(0xffffff, 0.07);
-          g.fillEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
-          g.lineStyle(2, 0xffffff, 0.78);
-          g.strokeEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
         }
         if (b.kind === 'mortar' && d.minRange && this.textures.exists('mortar-range')) {
           const inner = this.mortarBlindSpot ??= this.add.image(0, 0, 'mortar-range').setDepth(6598).setTint(0xd73402).setAlpha(.65);
@@ -6235,8 +6214,105 @@ export class VillageScene extends Phaser.Scene {
     this.drawDeployRipples(g);
     this.drawSpellTargetPreview(g);
     this.drawOpeningBuilder(construction ? b : undefined);
-    this.syncSelectedNameplate(b);
+    this.syncSelectedNameplate(tactical ? undefined : b);
   }
+  private drawRangeCone(g: Phaser.GameObjects.Graphics, b: Building, range: number, tactical = false) {
+    const d = BUILDINGS[b.kind];
+    const p = iso(b.x + d.size / 2, b.y + d.size / 2);
+    const cone =
+      b.kind === 'airsweeper'
+        ? SWEEPER.cone
+        : b.kind === 'firespitter'
+          ? ((nativeWeapon('firespitter', b.level)?.cone ?? 0) * Math.PI) / 180
+          : 0;
+    if (!cone) return false;
+
+    const angle =
+      b.kind === 'airsweeper'
+        ? sweeperAngle(b.direction)
+        : (firespitterFacing(b.direction) * Math.PI) / 2;
+    const x = b.x + d.size / 2,
+      y = b.y + d.size / 2;
+    const points = this.selectionArc;
+    for (let i = 0; i < 98; i++) {
+      // Outer arc out, inner arc back.
+      const outer = i < 49,
+        step = outer ? i : 97 - i,
+        radius = outer
+          ? range
+          : b.kind === 'airsweeper'
+            ? SWEEPER.minRange
+            : (d.minRange ?? 0);
+      const a = angle + cone * (step / 48 - 0.5);
+      isoInto(points[i], x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+    }
+    if (tactical) {
+      g.fillStyle(0xffffff, .12).fillPoints(points, true);
+      g.lineStyle(3, 0xffffff, .85).strokePoints(points, true);
+      return true;
+    }
+    g.fillStyle(0xcaf8ff, 0.1).fillPoints(points, true);
+    g.lineStyle(2, 0xe1fbff, 0.8).strokePoints(points, true);
+    const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
+    g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
+    return true;
+  }
+
+  private syncTacticalOverview() {
+    const targets = this.model.tacticalTargets;
+    if (targets === this.drawnTacticalTargets) return;
+    this.drawnTacticalTargets = targets;
+    this.tacticalRings?.removeAll(true);
+    this.tacticalLabels?.removeAll(true);
+    if (!targets.length) return;
+    const rings = this.tacticalRings ??= this.add.container().setName('Tactical ranges').setDepth(6598);
+    const labels = this.tacticalLabels ??= this.add.container().setName('Tactical labels').setDepth(9100);
+    const cones = this.add.graphics();
+    rings.add(cones);
+    const lettering = new Map<string, Phaser.GameObjects.Text>();
+    const label = (text: string, color: string, x: number, y: number, id: number) => {
+      // A wall row can repeat a label hundreds of times. Upload each distinct line once.
+      const key = color + text;
+      let template = lettering.get(key);
+      if (template) {
+        labels.add(this.add.image(x, y, template.texture.key).setSize(template.width, template.height)
+          .setOrigin(.5, 1).setName(String(id)));
+      } else {
+        template = this.add.text(x, y, text, {
+          fontFamily: HEADING_FONT, fontSize: '23px', fontStyle: 'bold', color,
+          stroke: '#2a240f', strokeThickness: 3, resolution: 2,
+          shadow: { offsetX: 0, offsetY: 2, color: '#1c1b0e', fill: true },
+        }).setOrigin(.5, 1).setName(String(id));
+        labels.add(template);
+        lettering.set(key, template);
+      }
+    };
+    for (const {building, name, detail, configuration, range, minRange} of targets) {
+      const half = BUILDINGS[building.kind].size / 2;
+      const p = iso(building.x + half, building.y + half);
+      const rim = (radius: number, inner: boolean) => {
+        const mortar = building.kind === 'mortar';
+        const image = this.add.image(p.x, p.y, mortar ? 'mortar-range' : 'home-defense-range')
+          .setDisplaySize(radius * TILE_WIDTH * Math.SQRT2, radius * TILE_HEIGHT * Math.SQRT2)
+          .setName(String(building.id));
+        if (inner) image.setTint(mortar ? 0xd73402 : 0xffa647).setAlpha(.65);
+        else if (mortar) image.setAlpha(.5);
+        rings.add(image);
+      };
+      if (range && !this.drawRangeCone(cones, building, range, true)) {
+        rim(range, false);
+        if (minRange) rim(minRange, true);
+      }
+      const sprite = this.sprites.get(building.id);
+      const bounds = this.nativeBuildingBounds(building);
+      const roof = sprite && bounds ? sprite.y + bounds[1] : p.y - half * TILE_HEIGHT;
+      const baseline = roof + 12;
+      label(name, '#fff9df', p.x, baseline - 17, building.id);
+      label(detail, '#bde87a', p.x, baseline, building.id);
+      if (configuration) label(configuration, '#fff9df', p.x, baseline + 17, building.id);
+    }
+  }
+
   private showFieldRange(x: number, y: number, radius: number, mortar = false) {
     const texture = mortar ? 'mortar-range' : 'home-defense-range';
     const rim = this.homeRange ??= this.add.image(0, 0, texture).setDepth(6598);
