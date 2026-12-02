@@ -80,15 +80,33 @@
 @keyframes ci-fire { 0%, 11% { opacity: 1; } 0% { transform: translateY(0); } 12%, 100% { opacity: 0; transform: translateY(240%); } }
 .ci-health { padding: 1px; top: 51%; left: 46.5%; width: 13%; height: 1.8%; }
 .ci-health::before { content: ''; width: 67%; }
-.ci-barb {
-  position: absolute; width: 9%; aspect-ratio: 55 / 77; display: block;
-  background: url('/assets/hud-native/info-barbarian.webp') 21.6216% center / 3800% 100% no-repeat;
-  animation: ci-barbarian-strike 1.583333s steps(38) infinite;
+.ci-attacker {
+  position: absolute; left: var(--end-x); top: var(--end-y); width: 9%; aspect-ratio: 55 / 77;
+  transform: translate(-50%, -90%); animation: ci-approach var(--walk) linear var(--deploy) both;
 }
-.barb-one { left: 32.7%; top: 50%; }
-.barb-two { left: 49%; top: 51.5%; animation-delay: -.33s; }
-.barb-three { left: 57%; top: 48%; transform: scaleX(-1); animation-delay: -.79s; }
-@keyframes ci-barbarian-strike { from { background-position-x: 0; } to { background-position-x: 102.7027%; } }
+@keyframes ci-approach {
+  0% { left: var(--spawn-x); top: var(--spawn-y); opacity: 0; }
+  .01% { opacity: 1; }
+  100% { left: var(--end-x); top: var(--end-y); opacity: 1; }
+}
+.ci-barb {
+  display: block; width: 100%; height: 100%; transform: scaleX(var(--facing));
+  background: url('/assets/hud-native/info-barbarian.webp') 43.24324% center / 3800% 100% no-repeat;
+  animation: ci-barbarian-walk .666667s steps(16) var(--deploy) infinite,
+    ci-barbarian-attack .916667s steps(22) calc(var(--deploy) + var(--walk)) infinite;
+}
+/* The shared 24 fps strip has 16 walk frames followed by 22 attack frames. */
+@keyframes ci-barbarian-walk { from { background-position-x: 0; } to { background-position-x: 43.24324%; } }
+@keyframes ci-barbarian-attack { from { background-position-x: 43.24324%; } to { background-position-x: 102.7027%; } }
+.ci-volley { position: absolute; inset: 0; animation: ci-arm-weapon 1ms step-end .5s both; }
+@keyframes ci-arm-weapon { from { visibility: hidden; } to { visibility: visible; } }
+.ci-captured-burst .ci-cannon { width: 56.5%; top: 44.6%; }
+.ci-captured-burst .ci-health { top: 26.6%; left: 44%; width: 13.2%; height: 2.1%; }
+.ci-captured-burst .ci-health::before { width: 87%; background: linear-gradient(#e62de3, #9814b3); }
+.ci-grave { display: none; position: absolute; width: 16%; aspect-ratio: 61 / 42; background: url('/assets/hud-native/info-tombstone.webp') center / contain no-repeat; }
+.grave-left { left: 32.5%; top: 52.2%; }
+.grave-center { left: 46%; top: 51.7%; }
+.grave-right { left: 54%; top: 46.6%; }
 .ci-well { position: absolute; inset: 13.87% 1.27% 18.8% 45.89%; isolation: isolate; color: #171412; text-shadow: none; }
 .ci-well::before { border-width: calc(16 * var(--u)); border-image: var(--face-well); }
 .ci-well::after {
@@ -141,8 +159,14 @@
 .ci-footer .info-cost { flex-wrap: wrap; justify-content: center; gap: .3em; }
 .ci-footer .max-level { align-self: center; margin: auto; }
 .ci-footer > .info-cost { align-self: center; margin-right: auto; }
-.reduce-motion :is(.ci-barb, .ci-cannon, .ci-shot) { animation: none; }
-@media (prefers-reduced-motion: reduce) { :is(.ci-barb, .ci-cannon, .ci-shot) { animation: none; } }
+.reduce-motion :is(.ci-attacker, .ci-barb, .ci-cannon, .ci-shot, .ci-volley) { animation: none; }
+.reduce-motion .ci-captured-burst .ci-attacker { display: none; }
+.reduce-motion .ci-grave { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ci-attacker, .ci-barb, .ci-cannon, .ci-shot, .ci-volley) { animation: none; }
+  .ci-captured-burst .ci-attacker { display: none; }
+  .ci-grave { display: block; }
+}
 @media (orientation: portrait) {
   .native-info-window { --u: min(.22vw, 1px); height: min(95dvh, 780px); width: min(96vw, 610px); transform: none; }
   .ci-head { height: 9%; }
@@ -150,7 +174,8 @@
   .ci-field { background-size: 100% auto; }
   .ci-base { width: 25%; }
   .ci-cannon { width: min(42%, 20dvh); top: 41%; }
-  .ci-barb { width: 7%; }
+  .ci-attacker { width: 7%; }
+  .ci-captured-burst .ci-cannon { width: min(55%, 26dvh); }
   .ci-well { inset: 47% 2% 14.4%; }
   :is(.cannon-info, .producer-info) .ci-footer { inset: 87% 2% 2%; }
   .ci-content { bottom: max(42px,15%); }
@@ -204,3 +229,18 @@
   .cannon-burst-info .ci-meter-tile { padding-bottom: calc(11 * var(--u)); }
 }
 .cannon-info .cannon-stat.improved img { background: #8fbe27; }
+
+.cannon-info .ci-progress { display: flex; }
+.cannon-info .ci-progress .ci-next-level { background: #fff; }
+@media (orientation: landscape) {
+  .cannon-burst-info .ci-close {
+    top: calc(26 * var(--u) - max(22px, 25 * var(--u)));
+    right: calc(31 * var(--u) - max(22px, 25 * var(--u)));
+  }
+  .cannon-burst-info .ci-pages button { position: relative; width: 50%; }
+  .cannon-burst-info .ci-pages img { position: absolute; top: 50%; transform: translateY(-50%); }
+  .cannon-burst-info .ci-pages button:first-child img { right: calc(6 * var(--u)); }
+  .cannon-burst-info .ci-pages button:last-child img { left: calc(6 * var(--u)); }
+}
+.cannon-burst-info .ci-upgrade span { display: flex; justify-content: center; gap: 5%; padding-right: 0; }
+.cannon-burst-info .ci-upgrade span img { position: static; height: calc(23 * var(--u)); transform: none; }

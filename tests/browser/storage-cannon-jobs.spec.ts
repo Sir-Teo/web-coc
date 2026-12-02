@@ -194,6 +194,8 @@ test('the original mode face switches the field barrel, range and Info demonstra
   await dialog.getByRole('button', { name: /Upgrade Cannon for/ }).tap();
   await info.tap();
   await expect(dialog).toHaveAccessibleName('Upgrading Cannon to Level 13');
+  await expect(dialog.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
+  await expect(dialog.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Level 12, upgrading to level 13');
   await expect(dialog.locator('.ci-tiles dt')).toHaveText(['Hitpoints:', 'Damage per second:', 'Damage per hit:', 'Burst fire shots:', 'Range:', 'Damage type:', 'Targets:']);
   await expect(dialog.locator('.ci-tiles dd').first()).toContainText('1,160 + 100');
   await page.setViewportSize({ width: 852, height: 393 });
@@ -217,4 +219,37 @@ test('the original mode face switches the field barrel, range and Info demonstra
   await expect(dialog.getByRole('table')).toBeVisible();
   await book.tap(); await page.getByRole('button', { name: 'Use one Book of Building' }).tap();
   await expect(dialog).toHaveAccessibleName('Cannon Level 13');
+});
+
+test('the Cannon demonstration deploys the client wave on its original tiles and times', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await village(page);
+  const info = page.getByRole('button', { name: 'Info', exact: true });
+  const close = page.getByRole('button', { name: 'Close dialog' });
+  const units = page.locator('.cannon-info .ci-attacker');
+  for (const [level, tiles] of [[1, ['29,29', '29,26']], [2, ['29,29', '29,26', '26,29']]] as const) {
+    await page.evaluate(level => {
+      const model = window.__game.model;
+      model.buildings.find(b => b.id === 3)!.level = level;
+      model.state.settings.reducedMotion = false;
+      model.changed();
+    }, level);
+    await select(page, 3);
+    await info.tap();
+    await expect(units).toHaveCount(tiles.length);
+    expect(await units.evaluateAll(actors => actors.map(actor => actor.getAttribute('data-tile')))).toEqual(tiles);
+    for (const [i, actor] of (await units.all()).entries()) {
+      const timing = await actor.evaluate((el, deployment) => {
+        const animation = el.getAnimations().find(a => (a as CSSAnimation).animationName === 'ci-approach')!;
+        animation.pause();
+        animation.currentTime = deployment - 1;
+        const before = getComputedStyle(el).opacity;
+        animation.currentTime = deployment + 5;
+        return [animation.effect!.getTiming().delay, before, getComputedStyle(el).opacity];
+      }, (i + 1) * 500);
+      expect(timing).toEqual([(i + 1) * 500, '0', '1']);
+    }
+    await close.tap();
+  }
 });

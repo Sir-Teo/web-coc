@@ -17,6 +17,9 @@ from native_art.sc6 import decode_sctx, require
 from native_art.ui_artwork import Artwork
 
 PINS = {
+    'csv/preview_scenarios.csv': '020e38b78843a9a118e56dff3c4383fa3b61928bcb18e382e5f46513911d0dbd',
+    'sc/buildings.sc': 'f73ec949fc070bc03175d6bb3af8b62d8f607094bf2b343c9846a499a35be0ed',
+    'sc/buildings_25.sctx': 'c290a82b3940513f16b55dba2305e875d923d4120c5997b6b6908c680ec8ca3d',
     'sc/tutorial_characters.sc': 'e10ee9b2855b7c941376e48b42f0f5994546dc3ee41514fab77e2e86d945d0a9',
     'sc/tutorial_character_neutral.sc': 'dcc1e6f9a4dbeb6aad0eaa45bca1d755c8a5a730affe3523f61fc2647362cfcd',
     'logic/missions.csv': '52fccdac485ce0dcaa65b224260a777dea96e99ccd5ae5233be18da069c05fe5',
@@ -113,12 +116,15 @@ def cannon_preview_sheet():
     row = {}
     for index, changes in enumerate(levels):
         row.update(changes)
-        modes = [(index, row['ExportName'])]
+        modes = [(index, row['ExportName'], 45)]
         if index >= 6:
-            modes.append((index + 15, row['AlternateExportName']))
-        for slot, name in modes:
+            modes.append((index + 15, row['AlternateExportName'], 45))
+        if index == 12:
+            # Extra pose in a spare cell for the photographed level 13 upgrade preview.
+            modes.append((36, row['AlternateExportName'], 60))
+        for slot, name, facing in modes:
             art = poses(graph, row['ExportNameBase'], root=root)
-            art += poses(graph, name, controls={'turret': 45, 'gearup': False}, root=root)
+            art += poses(graph, name, controls={'turret': facing, 'gearup': False}, root=root)
             frame = image(art, cell_w)
             x1, y1, x2, y2 = frame.getbbox()
             require(0 < x1 < x2 < cell_w and 0 < y1 < y2 < cell_h, 'Clipped Cannon preview')
@@ -158,6 +164,24 @@ def export_cannon_info(ui, asset, save):
         asset(f'info-{name}', ui.sprite(scene.draw_list(art[0]['id'], 0)))
     asset('info-cannons', cannon_preview_sheet())
     asset('info-barbarian', barbarian_preview_strip())
+    buildings = Artwork('sc/buildings.sc', PINS)
+    draws = list(buildings.scene.draw_list(buildings.scene.exports['tombstone'], 0))
+    require({draw[0] for draw in draws} == {25}, 'Tombstone atlas changed')
+    buildings.textures[25] = np.asarray(decode_sctx(source('sc/buildings_25.sctx', PINS)), dtype=np.float32) / 255
+    asset('info-tombstone', buildings.sprite(draws))
+    scenario_path = 'csv/preview_scenarios.csv'
+    rows = records(decoded_rows(source(scenario_path, PINS)))
+    scenarios = {}
+    for name in ('CannonLowLevel', 'Defense'):
+        first = rows[name][0]
+        require(first['Buildings'] == '<selected>' and all(r['Character'] == 'Barbarian' for r in rows[name]),
+                'Cannon demonstration changed')
+        scenarios[name] = dict(building=[int(first['BuildingX']), int(first['BuildingY'])],
+                               camera=[int(first[k]) for k in ('CameraScale', 'CameraOffsetX', 'CameraOffsetY')],
+                               troops=[dict(tile=[int(r['CharacterX']), int(r['CharacterY'])],
+                                           timeMs=int(r['CharacterTimeMS'])) for r in rows[name]])
+    data = dict(source=scenario_path, sha256=PINS[scenario_path], scenarios=scenarios)
+    save('reference/hud/cannon-demonstrations.json', (json.dumps(data, indent=2) + '\n').encode())
     # The preview field uses unobstructed turf from the pinned Classic Home scenery.
     asset('info-grass', Image.open(ROOT / 'public/assets/environment/classic-home.webp').crop((828, 622, 1020, 854)))
 

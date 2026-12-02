@@ -1,3 +1,4 @@
+import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
 import gemDialogSource from '../../reference/hud/gem-dialog.json';
@@ -7864,7 +7865,9 @@ export class HUD {
     const pages = infoPageButtons('Cannon', this.infoPage, 'cannon-info-page');
     const level = upgrading ? b.level + 1 : b.level;
     const title = buildingInfoTitle(upgrading ? buildingLabels.upgrading : buildingLabels.info, 'Cannon', level);
-    const slot = weapon && level >= 7 ? level + 14 : level - 1;
+    const capturedPreview = !!weapon && upgrading && level === 13;
+    const slot = capturedPreview ? 36 : weapon && level >= 7 ? level + 14 : level - 1;
+    const demo = cannonDemonstration(level);
     const shots = Array.from({ length: weapon?.burst ?? 1 }, (_, i) =>
       `<i class="ci-shot" style="animation-delay:${i * (weapon?.burstDelay ?? 0)}s"></i>`).join('');
     const book = b.upgradeEnd ? m.booksFor({ building: b.id })[0] : undefined;
@@ -7875,12 +7878,12 @@ export class HUD {
       : this.buildingInfoPurchase(b, false);
     return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info${weapon ? ' cannon-burst-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <header class="ci-head"><h2 id="modal-title">${title}</h2>
-        <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${level}"><i style="width:${pct(level / max * 100)}"></i></div>
+        <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${b.level}"${upgrading ? ` aria-valuetext="Level ${b.level}, upgrading to level ${level}"` : ''}><i style="width:${pct(b.level / max * 100)}"></i>${upgrading ? `<i class="ci-next-level" style="width:${pct(100 / max)}"></i>` : ''}</div>
         <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>
-      <div class="ci-preview" role="img" aria-label="Level ${level} Cannon on grass with three Barbarians">
-        <div class="ci-field${weapon ? ' ci-burst' : ''}" style="--attack-period:${weapon?.interval ?? BUILDINGS.cannon.rate}s"><i class="ci-base"></i>
-        <i class="ci-cannon" data-level="${level}" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></i>${shots}
-        <i class="ci-health"></i><i class="ci-barb barb-one"></i><i class="ci-barb barb-two"></i><i class="ci-barb barb-three"></i></div></div>
+      <div class="ci-preview" role="img" aria-label="Level ${level} Cannon demonstration with ${demo.count} Barbarians">
+        <div class="ci-field${weapon ? ' ci-burst' : ''}${capturedPreview ? ' ci-captured-burst' : ''}" style="--attack-period:${weapon?.interval ?? BUILDINGS.cannon.rate}s"><i class="ci-base"></i>
+        <i class="ci-cannon" data-level="${level}" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></i><span class="ci-volley">${shots}</span>
+        <i class="ci-health"></i>${demo.attackers}${capturedPreview ? '<i class="ci-grave grave-left"></i><i class="ci-grave grave-center"></i><i class="ci-grave grave-right"></i>' : ''}</div></div>
       <div class="ci-well"><div class="ci-content info-body">${details ?
         `<p>${html(BUILDINGS.cannon.description)}</p>${b.geared ? `<p>${weapon ? 'Burst' : 'Normal'} mode</p>` : ''}<table><thead><tr><th>Stat</th><th>Level ${b.level}</th>${capped ? '' : `<th>Level ${b.level + 1}</th>`}</tr></thead><tbody>${rows}</tbody></table>` :
         `<dl class="ci-tiles">${tiles}</dl>`}</div><div class="ci-pages" role="group" aria-label="Information pages">${pages}</div></div>

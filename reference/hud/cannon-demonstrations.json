@@ -1,0 +1,67 @@
+{
+  "source": "csv/preview_scenarios.csv",
+  "sha256": "020e38b78843a9a118e56dff3c4383fa3b61928bcb18e382e5f46513911d0dbd",
+  "scenarios": {
+    "CannonLowLevel": {
+      "building": [
+        24,
+        24
+      ],
+      "camera": [
+        100,
+        50,
+        50
+      ],
+      "troops": [
+        {
+          "tile": [
+            29,
+            29
+          ],
+          "timeMs": 500
+        },
+        {
+          "tile": [
+            29,
+            26
+          ],
+          "timeMs": 1000
+        }
+      ]
+    },
+    "Defense": {
+      "building": [
+        24,
+        24
+      ],
+      "camera": [
+        100,
+        50,
+        50
+      ],
+      "troops": [
+        {
+          "tile": [
+            29,
+            29
+          ],
+          "timeMs": 500
+        },
+        {
+          "tile": [
+            29,
+            26
+          ],
+          "timeMs": 1000
+        },
+        {
+          "tile": [
+            26,
+            29
+          ],
+          "timeMs": 1500
+        }
+      ]
+    }
+  }
+}

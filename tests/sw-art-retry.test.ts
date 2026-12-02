@@ -21,7 +21,9 @@ beforeAll(async () => {
   await fs.writeFile(path.join(hud, 'producer-purchase.webp'), 'purchase review');
   await fs.writeFile(path.join(hud, 'producer-boost-left.webp'), 'running boost');
   await fs.writeFile(path.join(hud, 'gem-purchase-dialog.webp'), 'gem confirmation');
-  for (const face of ['info-cannons', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
+  for (const face of ['info-cannons', 'info-barbarian', 'info-tombstone', 'info-grass', 'info-shell', 'info-header', 'info-field',
+    'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
+    'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
   for (const face of ['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress', 'master-builder', 'gear-review'])
     await fs.writeFile(path.join(hud, 'job-' + face + '.webp'), face);
   for (const face of ['gold', 'elixir', 'dark', 'gems', 'plus'])
