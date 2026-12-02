@@ -8,17 +8,43 @@ Use this alongside the [implementation order](CORE-GAMEPLAY-FIDELITY-PLAN.md). E
 | --- | --- | --- |
 | Select a completed Town Hall 2 on Home | The field name and level sit above the roof. Info, Upgrade, Magic Items, Change Scenery and Chief’s Journey form a single row. The price turns red at 2,400 gold. | Capture 18.400.21 at the same zoom, language, resolution and aspect ratio to measure text baselines, roof-label clearance and pressed frames. |
 | Review the next Town Hall | Read the next-level portrait, changed hitpoints and storage, duration, newly available buildings and price. Back from a gold shortfall returns to the review. The Hero Hall prerequisite links to the required building on a 568 × 320 screen. An upgrade above storage capacity quotes the limit and leads to Gold Storage. | Record the unlock strip and successive frame times for a low-storage village, a busy village and the Town Hall 17 merge. |
-| View Magic Items or a running Hall job | Magic Items opens the five-column inventory. Closing it restores the selected Hall. A running Hall job offers Finish and eligible Books. | Compare the running-job row, Town Hall weapon review and Guardian controls with same-level original footage. |
+| View Magic Items or a running Hall job | Magic Items opens the five-column inventory. Closing it restores the selected Hall. A running Hall job offers Finish and eligible Books. | Measure the field buttons and their pressed frames during a running Hall job. Compare the Guardian controls with same-level original footage. |
 | Change Home scenery | Classic is available from the start. Jungle unlocks at Town Hall 14 and Magic at 15. Preview temporarily changes terrain and music. Select persists the eligible choice. An outgoing attack uses its own field and music, and Return Home restores the village. | Match the card layout, preview entry and exit, field camera behavior and animated scenery layers. Capture the randomizer and paid inventory on an account that owns them. |
 | Open Chief’s Journey | The active Town Hall opens at the start of its horizontal card group. The lower strip has 18 level buttons. Header arrows step one tier. Scrolling the cards updates the heading and selected marker. Future cards carry a lock. | Record level-to-level swipes and release velocities, card taps, the “New” state and the exact order of all later-tier cards. |
 
 At 1200 × 675, the approximate horizontal button centers in the published Town Hall 2 capture are 383, 492, 600, 709 and 817 pixels. The shipped rectangles measure 100 × 120 with centers at 383, 491.5, 600, 708.5 and 817. They end at y = 614. The comparison uses two different villages and a matched viewport. The published Home frame dates from April 2023, and the Town Hall 9 Journey crop dates from July 2024. The current game uses the English 18.400.21 assets and unlock tables. [Home reference](https://progameguides.com/clash-of-clans/how-to-change-scenery-in-clash-of-clans/) · [Journey reference](https://www.vulta.blog/clash-of-clans-troops-th9/) · [Scenery source data](../reference/scenery/home-choices.json) · [Journey source data](../reference/hud/chiefs-journey.json)
 
-### High-level Town Hall actions to compare next
+### Town Hall 17 weapon upgrades
 
-At Town Hall 17, take the same Inferno Artillery from weapon level 1 to 2 in both games. Record the first tap, the portrait and changed stats, the cost and duration, and the tap that commits the builder. Repeat with a busy builder, insufficient gold and a level-5 weapon. The current field action can start the upgrade on the first tap. A review has to preserve the existing weapon level, wallet and builder count when dismissed. [Existing upgrade behavior](../src/game/model.ts) · [Original level-5 weapon screen](https://bases-coc.com/wp-content/uploads/2024/11/Inferno-Artillery-Max-Level.webp)
+Select the Town Hall and tap Upgrade Weapon. In the earlier build this first tap spent the full price and assigned a builder. In the revised build it opens a review. The player sees the next Inferno Artillery portrait, damage increase, duration and price. Closing restores the field selection. The next tap on the green gold button starts the job. [Production walkthrough](screenshots/town-hall-weapon-review.mp4)
 
-At Town Hall 18, compare the initial Guardian choice, switching among Longshot, Smasher and Logger, opening an upgrade, and returning while a Guardian is upgrading. Capture the selection row at the original zoom before changing the controls. Compare the Guardian that defends in the next battle with the choice displayed at Home. The current web field puts the Guardian controls under More Town Hall actions. [Home action implementation](../src/ui/hud.ts)
+![The same Town Hall 17 after the first field tap before and after the change, with the published level-5 Info screen and the playable Hammer and cancellation reviews](screenshots/town-hall-weapon-review.webp)
+
+| Weapon level | Damage per second | Gold | Time |
+| --- | --- | --- | --- |
+| 1 → 2 | 40 → 45 | 10,000,000 | 6 days |
+| 2 → 3 | 45 → 50 | 12,000,000 | 7 days |
+| 3 → 4 | 50 → 55 | 14,000,000 | 8 days |
+| 4 → 5 | 55 → 60 | 18,000,000 | 10 days |
+
+The four next-level portraits come from the client’s Town Hall 17 weapon exports. The English description and damage label come from the same bundle. A published November 2024 level-5 Info screen shows the 60 damage endpoint and a live attack demonstration. The exact arrangement of the gold review, its opening sound and the interval between tap and confirmation still require a recording of that review on 18.400.21. [Pinned portraits and text](../reference/hud/town-hall-weapon.json) · [Weapon statistics](../reference/official-wiki/defenses/town-hall-inferno-artillery.json) · [Original level-5 Info screen](https://bases-coc.com/wp-content/uploads/2024/11/Inferno-Artillery-Max-Level.webp)
+
+| Player action | Playable result | Next original comparison |
+| --- | --- | --- |
+| Try to pay while short of gold | A payable shortfall quotes the missing gold. Back returns to the same weapon review and confirmation button. If the price exceeds storage capacity, the review links to Gold Storage. A busy village waits for a builder. | Repeat with the same wallet and number of occupied builders. Measure the warning, focus and return timing. |
+| Spend a Hammer of Building | A separate blue Upgrade Weapon button opens a one-item review. Cancel keeps the Hammer. Confirm with an idle builder completes one weapon level instantly. The Town Hall stays at level 17. | Capture a Hall that offers both ordinary and weapon upgrades to compare button order, labels and pressed frames. |
+| Return during an upgrade | Cancel, Finish Now and an eligible Book remain available after loading the village. The review names the Inferno Artillery. Confirming cancellation refunds half the paid price, within available storage. Completing the last tier removes Upgrade Weapon. | Match the field row during the job and immediately after cancellation or completion. Compare the appearance and attack demonstration of a level-5 Hall. |
+
+[Original Town Hall field controls](https://clashofclans.fandom.com/wiki/Town_Hall) · [Supercell’s cancellation rule](https://sc-clashofclans.zendesk.com/hc/en-us/articles/49529088608539-Canceling-an-Upgrade)
+
+### Town Hall 18 Guardian selection
+
+Supercell’s launch notes place a Guardians button on the selected Town Hall. The pinned client contains both the field button and a dedicated selector. The web build puts the choice under More Town Hall actions and cycles through the three names. It stores one Guardian level on the Hall and prevents switching during a Guardian upgrade. These are the first differences to address at Town Hall 18. [Launch notes](https://supercell.com/en/games/clashofclans/blog/release-notes/town-hall-18-crash-lands-update/) · [Original Guardian rules](https://support.supercell.com/clash-of-clans/en/articles/guardians-2.html) · [Web selection and upgrade behavior](../src/game/model.ts)
+
+1. Capture one selected Town Hall 18 and the first selector frame at the same zoom, language and display size. Compare the position of the field control against the original `buildingbutton_guardians` and its phone variant.
+2. Recreate the selector from `ui/sc/guardians_ui.sc`. The `guardians_ui` export identifies phone and tablet bounds, banner, close button, currency display and card area. Each `guardians_card` has a character area, level, name, Info button and separate active and upgrade states. Compare all three cards with the live screen.
+3. Select Longshot, Smasher and Logger in turn. Record their individual levels, the change on the roof, and which one defends after reload. Upgrade one, switch to another, then return to the first. Verify exactly which Guardian gains the level and what the original shows while its builder is occupied.
+4. Compare the Home defense with a Ranked or War defense during the upgrade. The official rules allow the last completed level in those modes. Measure the entry, selection and close frames, the selected card’s motion and the return to the Hall. [Guardian gameplay rules](https://support.supercell.com/clash-of-clans/en/articles/guardians-2.html) · [Pinned client file index](../reference/full-client/manifest.json)
 
 ### Magic Items from the Town Hall
 
