@@ -385,7 +385,25 @@ The pinned artwork gives each control a measurable footprint, including its tran
 
 **How the fit works.** Fit masked source-art crops to each full-resolution image, excluding changing counts, labels and badges. Convert source pixels to screen coordinates by dividing by three. The corner controls fit a scale of one source unit per 1/768 of the viewport height. The two landscape frames imply side insets of roughly 56 and 53 CSS pixels respectively and a bottom inset near 14–15 px. The web estimates these margins on wide screens when the browser reports zero insets. A larger physical inset takes precedence on each edge. On shorter phones the small control faces keep expanded touch areas. The shared space between Edit and Settings is divided at the midpoint. [Original corner transforms](../reference/hud/screen-layouts.jsonl) · [Web placement](../src/ui/home-controls.css) · [Frame and input regression](../tests/browser/native-hud.spec.ts) · [Safe-area regression](../tests/browser/safe-area.spec.ts)
 
-**Still open on Home.** Check trophy and shield decorations, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Inventory the extra Map, Awards, roster, camera and Collect shortcuts, and verify an accessible path for each before moving it out of the main view. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+**Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Inventory the remaining roster and Collect shortcuts, and verify an accessible path for each before moving it out of the main view. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+
+### Returning Home leaderboard and league views
+
+The shared gold face in Supercell’s 956 × 440 Classic Home image measures 36.67 × 37.33 pixels, centered at (82.33, 64.33). The photographed chief is in Valkyrie League 14 and has one unread item. The earlier web control showed a trophy total alongside the chief and opened Achievements. The returning village now places the native square between the chief badge and Battle Log. Its painted center on Chromium measures (82.02, 64.45). The chief badge opens the local statistics and claimable rewards. [Supercell’s Home reference](https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/) · [Measured frame](../reference/hud/classic-home-frame.json)
+
+| Local village | Home artwork | First tap | League Overview |
+| --- | --- | --- | --- |
+| Town Hall 1–6 | Gold ranking podium | Unlock requirement and 12 league families | Preview of Town Hall 7 rewards |
+| Town Hall 7 | Silver unranked badge | Ranked sign-up explanation | Town Hall 7 rewards across 36 divisions |
+| Town Hall 8 and above | Silver unranked badge | Same unranked view | Current Town Hall rewards, including the three ore types where awarded |
+
+Both views use the client’s horizontal scrolling progression. Overview includes battle counts, League Bonus and Star Bonus. The three Legend divisions expose their separate Battle Modifier details. Closing an open modifier returns to its card. Closing the league window returns focus to the same village button. [Ranked source catalog](../reference/leagues/ranked-ui.json) · [Touch and keyboard checks](../tests/browser/league-screen.spec.ts) · [Ranked Home behavior at launch](https://blueprintcoc.com/blogs/new-clash-of-clans-update/ranked-battle-sneak-peek-2)
+
+![Original, earlier web and current Home leaderboard, with locked and eligible village views](screenshots/classic-home-leaderboard.webp)
+
+**Remaining verification.** Record the exact client opening and closing both tabs at Town Halls 6, 7 and 8. Measure the outer frame, tab faces, initial scroll offset, typography, pressed states, swipe inertia and transition timing. Capture the enrolled badge, unread notification, Legend trophy counter and live ranking lists with matching account data. The present league screen covers the two locally available views. The crest on the original Home screenshot belongs to that account.
+
+**Space beside Battle Log.** In the original image, both points (137, 102) and (193, 102) show the village. The old Map and Awards buttons intercepted those taps. Classic Home now leaves both points available to the game canvas. Attack opens the same Single Player map. The chief badge opens achievements and Starter Pass. Players can bring back both shortcuts with Settings → Village shortcuts. That preference survives reload and village backup. [Village field and navigation tests](../tests/browser/home-camera-input.spec.ts)
 
 ### Returning Home field taps
 
