@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
@@ -81,7 +82,7 @@ for (const [width, height] of [
           ),
         );
     expect(await badgesClearCounts()).toBe(true);
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await page.locator('[data-action="attack:0"]').click();
     for (const [kind, key] of [
       ['healer', 'q'],

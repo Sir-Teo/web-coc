@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -79,7 +80,7 @@ test.describe('phone browser gestures', () => {
     await expect(page.locator('#army-search')).toHaveValue('arch');
     await page.locator('[data-action="close-drawer"]').tap();
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await expect(page.locator('#campaign-filter')).toBeVisible();
     for (const selector of ['#campaign-filter', '#campaign-section'])
       expect(parseFloat(await style(page, selector, 'font-size'))).toBeGreaterThanOrEqual(16);

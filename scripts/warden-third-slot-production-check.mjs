@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Hero Hall 5 and the Grand Warden’s third attack slot.
 import { chromium, expect } from '@playwright/test';
@@ -183,7 +184,7 @@ try {
     await page.reload();
     await ready();
     expect((await read()).lineup).toEqual(['queen','king','warden']);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

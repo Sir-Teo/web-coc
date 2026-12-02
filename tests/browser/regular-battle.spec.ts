@@ -127,3 +127,58 @@ test('the regular battle cards line up with the published panel and show earned 
   expect(rendered[1]).not.toBe(rendered[2]);
   expect(new Set(rendered.slice(2)).size).toBe(1);
 });
+
+test('a cold Home Attack opens Multiplayer and the explicit Goblin Map keeps its own destination', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({timeout:60000});
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => { const m=window.__game.model; m.state.settings.villageShortcuts=true; m.changed(); });
+  const attack = page.locator('.attack-btn');
+  const modes = page.getByRole('dialog', {name:'Multiplayer'});
+  const campaign = page.getByRole('dialog', {name:'Single Player'});
+  await page.getByRole('button', {name:'Campaign map'}).tap();
+  await expect(campaign).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name:'Campaign map'})).toBeFocused();
+  await attack.tap();
+  await expect(modes.getByRole('button',{name:'Find a Match for 10 gold'})).toBeVisible();
+  await modes.getByRole('button',{name:'Single Player',exact:true}).tap();
+  await page.keyboard.press('Escape');
+  await expect(attack).toBeFocused();
+  await attack.tap();
+  await expect(campaign).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden({timeout:60000});
+  await attack.tap();
+  await expect(modes).toBeVisible();
+  await expect(modes.getByRole('button',{name:'Multiplayer',exact:true})).toHaveAttribute('aria-pressed','true');
+});
+
+for (const [width,height] of [[1200,675],[844,390],[390,844]]) {
+  test(`a regular scout shows the price of Next at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({width,height});
+    await page.goto('/?lazyart');
+    await expect(page.locator('#loading')).toBeHidden({timeout:60000});
+    await page.locator('[data-action="skip-tutorial"]').tap();
+    await page.locator('.attack-btn').tap();
+    await page.getByRole('button',{name:'Find a Match for 10 gold'}).tap();
+    await page.getByRole('button',{name:'Attack!',exact:true}).tap();
+    const next=page.getByRole('button',{name:'Next opponent for 10 gold'});
+    const price=next.locator('.raid-search-price');
+    await expect(price).toBeInViewport({ratio:.98});
+    await expect(price).toHaveText('10');
+    if (width>height) {
+      await expect(page.locator('.raid-wallet')).toBeInViewport({ratio:.98});
+      await expect(page.locator('.raid-clock')).toBeInViewport({ratio:.98});
+      await expect(page.locator('.destruction')).toBeHidden();
+      await expect(page.locator('.loot-track').first()).toBeHidden();
+      await expect(page.locator('.prep-banner')).toHaveCSS('clip-path', 'inset(50%)');
+      await expect(page.locator('.prep-banner')).toHaveCSS('pointer-events', 'none');
+    }
+    const gold = await page.evaluate(()=>window.__game.model.state.gold);
+    await next.tap();
+    await expect.poll(()=>page.evaluate(()=>window.__game.model.state.gold)).toBe(gold-10);
+    await page.locator('#battle-exit').tap();
+    await expect(page.locator('.attack-btn')).toBeVisible();
+  });
+}

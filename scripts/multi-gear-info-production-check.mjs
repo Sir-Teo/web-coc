@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Touch-select a Multi-Gear Tower, inspect both modes, reload, and scout the saved defense.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -122,7 +123,7 @@ try {
     expect(await read()).toEqual(fast);
     await closeInfo();
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

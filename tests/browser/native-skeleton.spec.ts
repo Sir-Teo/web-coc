@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -91,7 +92,7 @@ for (const viewport of [
       m.state.army = { ...emptyArmy(), giant: 1 };
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await expect(page.locator('[data-action="attack:26"]')).toBeEnabled();
     await expect(page.locator('[data-action="attack:56"]')).toBeEnabled();
     await expect(page.locator('[data-action="attack:89"]')).toBeEnabled();

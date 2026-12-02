@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -50,7 +51,7 @@ test('keyboard activation and focus trapping return to the launching control', a
 });
 
 test('an empty campaign filter keeps both pickers in the dialog tab order', async ({ page }) => {
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="campaign-view:list"]').click();
   await page.locator('#campaign-filter').selectOption('done');
   await expect(page.locator('.campaign-card')).toHaveCount(0);
@@ -74,7 +75,7 @@ test('an empty campaign filter keeps both pickers in the dialog tab order', asyn
 });
 
 test('campaign pickers stay mounted while filtering and jumping to a section', async ({ page }) => {
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   const filter = page.locator('#campaign-filter');
   const section = page.locator('#campaign-section');
   await page

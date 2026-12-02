@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Exercise the packaged touch and replay paths. The local QA hook only reads scene/model state.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -132,7 +133,7 @@ try {
       });
     const saveShot = (name) =>
       page.screenshot({ path: `${artifacts}/${name}.png`, animations: 'disabled' });
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await tap('hero-select:queen');

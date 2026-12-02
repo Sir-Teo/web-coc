@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 
@@ -13,7 +14,7 @@ test('a fourth Earthquake breaches the connected wall on Witch Slap and rewindin
   }, village);
   await page.goto('/?lazyart');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
   await page.waitForFunction(() => window.__game.model.battle && !window.__game.scene.battleArtPending());
   const point = await page.evaluate(() => {

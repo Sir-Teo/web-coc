@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Prepare troops, advance the boost clock, then touch-play the same Campaign battle.
 import { chromium, expect } from '@playwright/test';
@@ -101,7 +102,7 @@ try {
     await shot('boost-expired');
 
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('attack:63');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Bowling Alley');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending(), undefined, { timeout: 30000 });

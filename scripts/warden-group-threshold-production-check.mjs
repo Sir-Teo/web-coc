@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Toggle Warden mode, then touch-play the same low-weight group approach in both packaged builds.
 import { chromium, expect } from '@playwright/test';
@@ -117,7 +118,7 @@ try {
     await page.locator('.modal [data-action="close"]').tap();
     await tap('close-drawer');
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

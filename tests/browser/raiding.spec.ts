@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { readFileSync } from 'node:fs';
 import { useDevelopedVillage } from './developed-village';
@@ -42,7 +43,7 @@ test('new troop portraits, tactical details, training and reload persistence', a
 test('seven troop keys and three spell keys select and deploy the right units', async ({
   page,
 }) => {
-  await page.locator('[data-action="campaign"]').first().click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   await page.keyboard.press('5');
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);

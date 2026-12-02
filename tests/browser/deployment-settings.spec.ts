@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
@@ -104,7 +105,7 @@ test('the device deployment settings preview the carried army and survive rotati
   await expect(rows).toBeChecked();
   for (let i = 0; i < 3; i++)
     await page.getByRole('button', { name: 'Close dialog', exact: true }).tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
   const tray = page.locator('.battle-bottom .army-tray');
   const barb = tray.locator('[data-action="troop:swordsman"]');

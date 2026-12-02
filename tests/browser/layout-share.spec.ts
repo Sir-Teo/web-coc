@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 test('a shared layout link opens in the layouts panel, copies into a slot and restores', async ({
@@ -261,7 +262,7 @@ test.describe('shared layouts during a raid', () => {
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();
     const code = await page.evaluate(() => window.__game.model.layoutShareCode()!);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

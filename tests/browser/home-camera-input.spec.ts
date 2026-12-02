@@ -117,7 +117,7 @@ test('the Classic field beside Battle Log stays playable and village shortcuts s
     expect(await page.evaluate(x => document.elementFromPoint(x, 102)?.tagName, x)).toBe('CANVAS');
   await page.locator('.attack-btn').tap();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.locator('.goblin-map-pin').first()).toBeAttached();
+  await expect(page.getByRole('button', {name:/Find a Match for/})).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('.level-shield').tap();
   await expect(page.locator('.starter-card')).toBeVisible();

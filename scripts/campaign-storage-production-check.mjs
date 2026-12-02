@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -113,7 +114,7 @@ try {
         };
       });
     const start = async () => {
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await tap('attack:8');
       await expect(page.locator('.battle-enemy h2')).toHaveText('Maginot Line');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());
@@ -211,7 +212,7 @@ try {
       elixir,
     });
     expect(progress(reloaded)).toEqual(progress(repeated));
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await expect(page.locator('#campaign-stage-8 .campaign-stars')).toHaveText('★★★');
     await expect(page.locator('[data-action="attack:9"]')).toBeEnabled();
     await page.getByRole('button', { name: 'Close dialog' }).tap();

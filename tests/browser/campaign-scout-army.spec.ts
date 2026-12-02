@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -13,7 +14,7 @@ test('an empty-army campaign row preserves the opponent through preparation and 
   await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="clear-army"]').tap();
   await page.locator('[data-action="close-drawer"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   const rowAction = page.locator('#campaign-stage-0 [data-action="attack:0"]');
   await rowAction.tap();
   const scout = page.locator('.campaign-scout');
@@ -102,7 +103,7 @@ for (const [width, height] of [
     await expect(search).toHaveValue('Goblin');
     await closeArmy();
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.getByRole('button', { name: 'Select Payback, 0 of 3 stars' }).tap();
     await page.getByRole('button', { name: 'Attack Payback', exact: true }).tap();
     const scout = page.locator('.campaign-scout');

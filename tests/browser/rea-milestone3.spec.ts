@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -121,7 +122,7 @@ test('shows sticky Army overview bar with 1-tap remove, Blacksmith stat bars, La
   await page.locator('.modal .close-btn').click();
 
   // Campaign defaults to List view and switches smoothly to the winding Goblin Trail Map.
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await expect(page.locator('.campaign-card').first()).toBeVisible();
   await page.locator('[data-action="campaign-view:trail"]').click();
   await expect(page.locator('.campaign-trail-map')).toBeVisible();

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { defaultSpellLevels } from '../../src/game/army';
 import { makeBuilding } from '../../src/game/model';
@@ -28,7 +29,7 @@ for (const practice of [false, true]) {
       await page.goto('/');
       await expect(page.locator('#loading')).toBeHidden();
       const tap = (action: string) => page.locator(`[data-action="${action}"]`).tap();
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await tap(practice ? 'practice' : 'attack:0');
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
       await tap('spell:lightning');
@@ -102,7 +103,7 @@ for (const viewport of [
       await expect(page.locator('#loading')).toBeHidden();
       const action = (name: string) => page.locator(`[data-action="${name}"]`);
       await action('skip-tutorial').tap();
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await action('attack:0').tap();
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
       await action('troop:swordsman').tap();

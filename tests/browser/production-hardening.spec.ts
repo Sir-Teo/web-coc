@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
@@ -42,7 +43,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await expect(
     page.locator('.troop-card').filter({ hasText: 'Giant' }).locator('.troop-level'),
   ).toHaveText('★ 2');
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/campaign-mobile.png' });
 });

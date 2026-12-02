@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { playOpeningDialogue } from './opening-dialogue';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect, type Page } from '@playwright/test';
@@ -130,7 +131,7 @@ test('a raid scouts first, then deploys by drag and casts a spell', async ({ pag
     m.changed();
     return NATIVE_CAMPAIGN.findIndex((v) => v.family === 'forged');
   });
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator(`[data-action="attack:${stage}"]`).first().click();
   await expect(page.locator('.prep-banner')).toBeVisible();
   await expect(page.locator('.battle-clock')).toHaveClass(/prep/);
@@ -187,7 +188,7 @@ test('a raid scouts first, then deploys by drag and casts a spell', async ({ pag
 
 test('two rapid taps deploy exactly two troops', async ({ page }) => {
   await useDevelopedVillage(page);
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:swordsman"]').click();
   await showTile(page, 3, 12);

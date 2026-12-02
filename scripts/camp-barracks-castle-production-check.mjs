@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play early readiness and Clan Castle rebuilding while both builders are busy.
 import { chromium, expect } from '@playwright/test';
@@ -179,7 +180,7 @@ try {
     await expect(page.locator('[data-action="train:giant"]')).toBeDisabled();
     await shot('army-full');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

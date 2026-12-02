@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -168,7 +169,7 @@ test.describe('unarmed campaign scouting on touch', () => {
     await page.goto('/');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const point = await grassPoint(page);
@@ -477,7 +478,7 @@ test.describe('phone campaign preparation', () => {
     const clear = page.locator('[data-action="clear-army"]');
     if (await clear.isEnabled()) await clear.tap();
     await page.locator('[data-action="close-drawer"]').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     const scout = page.locator('.campaign-scout');
     await scout.getByRole('button', { name: 'Prepare army' }).tap();
@@ -505,7 +506,7 @@ test.describe('phone campaign preparation', () => {
       const clear = page.locator('[data-action="clear-army"]');
       if (await clear.isEnabled()) await clear.tap();
       await page.locator('[data-action="close-drawer"]').tap();
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       const prepare = page.getByRole('button', { name: 'Prepare army', exact: true });
       await expect(prepare).toBeVisible();
       const list = page.locator('.campaign-list');

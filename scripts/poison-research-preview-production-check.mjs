@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Poison research and verify the upgraded cast in Practice and replay.
 import { chromium, expect } from '@playwright/test';
@@ -153,7 +154,7 @@ try {
     await tile.scrollIntoViewIfNeeded();
     await shot('army');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

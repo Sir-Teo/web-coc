@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -31,7 +32,7 @@ for (const viewport of [
       m.changed();
       return m.state.trophies;
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await expect(page.locator('.campaign-rules')).toContainText('no time limit');
     await expect(page.locator('.campaign-loot').first()).toContainText('400');
     await expect(page.locator('.campaign-card').nth(1)).toContainText('Loot depleted');
@@ -132,7 +133,7 @@ test('campaigns depleted of loot stay attackable and show a clean zero-loot resu
     m.state.nativeCampaign.remaining[0] = { gold: 0, elixir: 0, dark: 0 };
     m.changed();
   });
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   await expect(page.locator('[data-loot="gold"]')).toHaveText('0');
   await expect(page.locator('.loot-capacity-note')).toHaveCount(0);

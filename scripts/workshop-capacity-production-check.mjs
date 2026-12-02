@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Workshop reserve capacity before and after a completed upgrade.
 import { chromium, expect } from '@playwright/test';
@@ -163,7 +164,7 @@ try {
     if (!baselineDist) await expect(page.locator('[data-action="train:battleblimp"]')).toBeDisabled();
     await shot('level-two-reserve');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

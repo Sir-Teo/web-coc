@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Play the same disposable Practice layout against each packaged build.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -104,7 +105,7 @@ try {
       });
     const damaged = (state) => state.walls.filter(({ hp, maxHp }) => hp < maxHp).length;
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

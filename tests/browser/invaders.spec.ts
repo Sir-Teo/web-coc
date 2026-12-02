@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const width of [1440, 390])
@@ -22,7 +23,7 @@ for (const width of [1440, 390])
       scene.sync();
       scene.drawOverlay();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     const card = page.locator('[data-stage="51"]');
     await expect(card).toContainText('Invaders');
     await expect(card).toContainText('300,000');

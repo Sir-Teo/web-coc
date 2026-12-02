@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -85,7 +86,7 @@ try {
         path: `${artifacts}/${baseline ? 'baseline' : 'patched'}-${name}.png`,
       });
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
 
     await tap('practice');
     await page.waitForFunction(

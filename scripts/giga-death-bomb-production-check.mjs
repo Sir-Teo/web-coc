@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Play the pinned TH12 destruction blast in the packaged build with real touch.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -92,7 +93,7 @@ try {
       await page.touchscreen.tap(point.x, point.y);
     };
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

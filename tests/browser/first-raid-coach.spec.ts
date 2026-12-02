@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
 import { test, expect, type Page } from '@playwright/test';
 import { emptyArmy } from '../../src/game/army';
@@ -66,7 +67,7 @@ test('a returning Town Hall 2 village completes its first raid and rearms on a c
     const s = window.__game.model.state;
     return { gold: s.gold, elixir: s.elixir, army: s.army };
   });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   await expect(page.locator('.prep-banner')).toBeVisible();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
@@ -187,7 +188,7 @@ test('a returning Town Hall 2 village completes its first raid and rearms on a c
   await page.getByRole('button', { name: 'Open full army catalog' }).tap();
   await page.getByRole('button', { name: 'Last army' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:1"]').tap();
   await expect(page.locator('.prep-banner')).toBeVisible();
   expect(await page.evaluate(() => window.__game.model.battle?.remaining)).toEqual(original.army);
@@ -254,7 +255,7 @@ test('a zero-star first raid resumes coaching and points to rearming on reload',
   await expect(page.locator('#loading')).toBeHidden();
   const coach = page.locator('.coach-banner');
   await expect(coach).toContainText('earn a star in Payback');
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
   await page.locator('[data-action="troop:swordsman"]').tap();

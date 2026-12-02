@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play the Town Hall 8 Hero Hall prerequisite and the unlocked Queen in Practice.
 import { chromium, expect } from '@playwright/test';
@@ -169,7 +170,7 @@ try {
     await shot('queen-ready');
     await page.locator('.modal [data-action="close"]').tap();
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

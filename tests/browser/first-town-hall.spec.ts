@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
@@ -156,7 +157,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await page.screenshot({ path: info.outputPath('first-town-hall-army.png') });
   await reload();
   expect(await state()).toEqual({ ...completed, giant: 1 });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   const card = page.locator('[data-action="troop:giant"]');

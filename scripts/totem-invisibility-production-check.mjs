@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Totem concealment and its effect on Cannon targeting.
 import { chromium, expect } from '@playwright/test';
@@ -134,7 +135,7 @@ try {
     await expect(army.locator('.drawer-head')).toContainText('2/10');
     await shot('army');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     const cameraPose = await page.evaluate(() => {

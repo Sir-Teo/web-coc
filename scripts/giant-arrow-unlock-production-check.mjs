@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Exercise the Giant Arrow unlock, equip, activation and replay using packaged phone Chromium.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -161,7 +162,7 @@ try {
     await page.reload();
     await boot();
     expect((await read()).gear[0]).toBe('piercing-arrow');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

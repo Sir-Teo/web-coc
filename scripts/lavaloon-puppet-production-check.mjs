@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Lavaloon Puppet through bomb impact, support deployment and replay.
 import { chromium, expect } from '@playwright/test';
@@ -144,7 +145,7 @@ try {
     await shot('equipment');
     await page.locator('.modal [data-action="close"]').tap();
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     const cameraPose = await page.evaluate(() => {

@@ -138,13 +138,23 @@
 .deploy-preview-card.siege::before { background-image: url('/assets/hud-native/raid-siege.webp'); }
 .deploy-preview-card.hero img { height: 91%; }
 
-/* The 2388 × 1668 two-row battle places the wallet at the top right and the
-   damage score immediately above the double rail. The lower controls follow the slider. */
+/* The phone scout and the 2388 × 1668 two-row battle share the wallet, timer
+   and lower-right damage score. Anchor damage to the active rail height. */
 @media (orientation: landscape) and (min-height: 600px) {
   #ui.deploy-two-rows #hud:has(.battle-bottom) {
+    --tablet-stack-height: calc(2 * var(--deploy-card-height) + var(--tablet-row-gap));
+  }
+  #ui #hud:has(.regular-battle) {
+    .loot-track { display: none; }
+    .loot-bars { gap: .45dvh; margin-top: .45dvh; }
+    .loot-row { gap: .5dvh; font-size: max(13px, 2.8dvh); }
+    .loot-row .resource-svg { width: 3.9dvh; height: 3.9dvh; }
+    .battle-enemy > small { font: 700 max(11px, 2.1dvh)/1.15 'Clash Text', sans-serif; letter-spacing: 0; }
+  }
+  #ui.deploy-two-rows #hud:has(.battle-bottom), #ui #hud:has(.battle-bottom.regular-battle) {
     --tablet-row-gap: max(4px, calc(var(--deploy-card-height) * .14));
     --tablet-rail-inset: max(1.4dvh, env(safe-area-inset-bottom));
-    --tablet-rail-height: calc(2 * var(--deploy-card-height) + var(--tablet-row-gap) + .65dvh + var(--tablet-rail-inset));
+    --tablet-rail-height: calc(var(--tablet-stack-height, var(--deploy-card-height)) + .65dvh + var(--tablet-rail-inset));
     --tablet-right: max(1.6vw, env(safe-area-inset-right));
 
     .battle-bottom { inset: auto 0 0; gap: 0; grid-template-columns: max-content max-content 1fr max-content; }

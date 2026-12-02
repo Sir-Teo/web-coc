@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openReplayTools } from './open-replay-tools.mjs';
 // Exercise a first campaign raid after the production worker warms only the village.
 import { chromium, expect } from '@playwright/test';
@@ -144,7 +145,7 @@ try {
           const ready = 'Tap a defense to see its range · Deploy to start';
           const homeButton = page.locator('.end-battle[data-action="home"]');
           const enterLadder = async (stake) => {
-            await page.locator('.attack-btn').tap();
+            await openSinglePlayer(page, 'tap');
             await page.locator('.campaign-summary [data-action="ladder"]').tap();
             await expect(title).toHaveText('Builderopolis');
             await expect(page.locator('.ladder-stake')).toContainText(stake);
@@ -240,7 +241,7 @@ try {
           name !== 'starter',
         );
         const enter = async (index, title) => {
-          await page.locator('.attack-btn').tap();
+          await openSinglePlayer(page, 'tap');
           await page.locator(`[data-action="attack:${index}"]`).tap();
           await expect(page.locator('.prep-banner')).toBeVisible();
           await expect(page.locator('.battle-enemy h2')).toHaveText(title);

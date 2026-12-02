@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
@@ -227,7 +228,7 @@ test.describe('phone Hero ability settings', () => {
     await expect(automatic).not.toBeChecked();
     await page.locator('.modal [data-action="close"]').tap();
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     const card = page.locator('[data-action="hero-select:king"]');

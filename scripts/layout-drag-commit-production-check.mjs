@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Compare phone layout drag cancellation, committed placement, and Practice playback.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -187,7 +188,7 @@ try {
       await position(committed);
     }
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

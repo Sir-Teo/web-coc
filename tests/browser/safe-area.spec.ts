@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -56,7 +57,7 @@ for (const [name, viewport, insets] of CASES)
     await emulateInsets(page, insets);
     await boot(page);
     // The campaign list is taller than any phone, so its dialog fills the allowed height.
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await expect(page.locator('.modal .campaign-list')).toBeVisible();
     await expect
       .poll(() => intrusion(page, ['.modal', '.modal [data-action="close"]'], insets))
@@ -70,7 +71,7 @@ test('without insets, the battle menu uses its three-pixel frame', async ({ page
   test.skip(browserName !== 'chromium', 'Safe-area emulation requires CDP.');
   await page.setViewportSize({ width: 390, height: 844 });
   await boot(page);
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await expect(page.locator('.modal .campaign-list')).toBeVisible();
   // The Classic mode picker has a three-pixel vertical backdrop on phones.
   await expect

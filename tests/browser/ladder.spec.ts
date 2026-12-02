@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { leagueLabel } from '../../src/ui/rea-helpers';
 
@@ -11,7 +12,7 @@ for (const viewport of [
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
     await page.locator('#loading').waitFor({ state: 'detached' });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     const ladder = page.locator('.campaign-summary [data-action="ladder"]');
     await expect(ladder).toBeVisible();
     await expect(ladder).toBeInViewport({ ratio: 1 });
@@ -50,7 +51,7 @@ test.describe('phone Ladder recovery', () => {
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();
     const ladder = page.locator('.campaign-summary [data-action="ladder"]');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await ladder.tap();
     await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
     const before = await page.evaluate(() => {
@@ -60,7 +61,7 @@ test.describe('phone Ladder recovery', () => {
     await page.locator('[data-action="home"]').tap();
     expect(await page.evaluate(() => window.__game.model.state.trophies)).toBe(before.trophies);
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await ladder.tap();
     const loss = await page.evaluate(() => {
       const { model, game } = window.__game;
@@ -102,7 +103,7 @@ test.describe('phone Ladder results', () => {
       model.state.trophies = trophies;
       model.changed();
     }, trophies);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('.campaign-summary [data-action="ladder"]').tap();
     await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
   }
@@ -267,7 +268,7 @@ test.describe('phone Ladder results', () => {
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     expect(await paid()).toEqual(payout);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await expect(page.locator('.campaign-summary [data-action="ladder"]')).toContainText(
       `+${outcome.next.match.win} / −${outcome.next.match.loss}`,
     );

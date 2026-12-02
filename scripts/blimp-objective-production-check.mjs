@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Exercise siege delivery in a disposable local Practice battle and its recording.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -126,7 +127,7 @@ try {
       });
     const shot = (name) => page.screenshot({ path: `${artifacts}/${captureLabel}-${name}.png` });
     const village = await read();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice-cargo');
     await tap('practice-cargo-add:balloon');
     await tap('practice-cargo-add:archer');

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -45,7 +46,7 @@ test('a Ladder touch that begins while art is loading cannot deploy when it land
     });
   const cdp = await page.context().newCDPSession(page);
   try {
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     const request = page.waitForRequest((r) => r.url().includes('/late-campaign-scene.ts'));
     await page.locator('.campaign-summary [data-action="ladder"]').tap();
     await request;

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { enableHomeCameraButtons } from './home-camera-buttons';
@@ -117,7 +118,7 @@ test('trains troops and brews spells through the army drawer', async ({ page }) 
 });
 test('plays an actual battle through results and unlocks the next village', async ({ page }) => {
   await useDevelopedVillage(page);
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/campaign-desktop.png' });
   await page.locator('[data-action="attack:0"]').click();
@@ -152,7 +153,7 @@ test('plays an actual battle through results and unlocks the next village', asyn
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/victory-desktop.png' });
   await page.locator('[data-action="home"]').click();
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await expect(page.locator('[data-action="attack:1"]')).toBeEnabled();
 });
 test('settings switches and modal keyboard focus work', async ({ page }) => {

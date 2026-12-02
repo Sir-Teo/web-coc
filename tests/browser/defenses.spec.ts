@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -224,7 +225,7 @@ test('campaign overview hides traps and scouting shows the new Wizard Tower', as
     );
   });
   expect(stage).toBeGreaterThan(0);
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   const thumbnail = page.locator(`#campaign-stage-${stage} .campaign-map`);
   await thumbnail.scrollIntoViewIfNeeded();
   await expect(thumbnail).toHaveAttribute('src', /^(blob:|data:image)/);

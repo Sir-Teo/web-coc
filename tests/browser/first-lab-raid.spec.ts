@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
@@ -74,7 +75,7 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   await reload();
   expect(await snapshot()).toEqual(pending);
   const deployBarbarian = async () => {
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const troop = page.locator('[data-action="troop:swordsman"]');

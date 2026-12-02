@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Touch-play Hero Hall, the builder job shortcut, and the completed hero in Practice.
 import { chromium, expect } from '@playwright/test';
@@ -171,7 +172,7 @@ try {
     await page.locator('.modal [data-action="close"]').tap();
     await tap('close-drawer');
     if (readiness) {
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await tap('practice');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());
       await expect(page.locator('[data-action="hero-select:warden"]')).toHaveCount(0);
@@ -212,7 +213,7 @@ try {
     await page.reload();
     await ready();
     expect(await read()).toEqual(completed);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     await page.evaluate(() => { window.qa.scene.paused = true; });

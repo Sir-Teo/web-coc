@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { developedSave } from '../fixtures/developed-village';
 import { initialSave } from '../../src/game/model';
@@ -73,7 +74,7 @@ for (const village of ['starter', 'developed'] as const) {
     await settings.tap();
     await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Close dialog' }).tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

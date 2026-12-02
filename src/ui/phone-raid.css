@@ -185,3 +185,22 @@
     transform: scale(1.055); transform-origin: center bottom;
   }
 }
+
+/* A regular opponent skip has a gold price on every display. */
+@media (orientation: portrait), (min-height: 600px) {
+  .regular-battle > .next-match-btn {
+    position: relative; display: grid; align-content: center; justify-items: center;
+    box-sizing: border-box; width: clamp(92px, 16dvh, 160px); aspect-ratio: 191 / 93; height: auto; min-height: 44px;
+    border: 0; padding: 0;
+    background: url('/assets/hud-native/raid-next.webp') center / 100% 100% no-repeat;
+    box-shadow: none; color: white; text-shadow: var(--coc-outline-sm);
+    font: 400 clamp(12px, 2.15dvh, 19px)/1.08 var(--heading);
+  }
+  .regular-battle > .next-match-btn :is(span, small) { transform: translateX(.3em); }
+  .regular-battle > .next-match-btn svg { display: none; }
+  .regular-battle .raid-search-price { display: block; font: inherit; }
+}
+
+@media (orientation: landscape) and (min-height: 600px) {
+  .regular-battle > .next-match-btn { width: clamp(108px, 13.3vw, 29dvh); font-size: max(13px, 2.9dvh); }
+}

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -16,7 +17,7 @@ test('pinching the scouting banner across rotation keeps the next cast on target
     window.__game.model.state.spells.lightning = 2;
     window.__game.model.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="practice"]').tap();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await page.locator('[data-action="spell:lightning"]').tap();

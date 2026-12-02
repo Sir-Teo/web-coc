@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openReplayTools } from './open-replay-tools.mjs';
 // Play Payback while a Gold Mine upgrade completes, then reload and replay.
 import { chromium, expect } from '@playwright/test';
@@ -152,7 +153,7 @@ try {
     expect(booked.end).toBeGreaterThan(Date.now());
     await shot('booked');
 
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('attack:0');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

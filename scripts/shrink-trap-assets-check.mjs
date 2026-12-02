@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import fs from 'node:fs/promises';
@@ -197,7 +198,7 @@ try {
         // Imports are reviewed before they replace the village.
         await page.locator('[data-action="import-confirm"]').click();
         await expect(page.locator('#toast')).toContainText('Village restored');
-        await page.locator('.attack-btn').click();
+        await openSinglePlayer(page);
         await expect(page.locator('[data-action="attack:54"]')).toBeEnabled();
         // Every native village is playable; none is held back as coming soon.
         await expect(page.getByText('This village is coming soon.')).toHaveCount(0);

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 import native from '../../reference/santa-trap/native.json' with { type: 'json' };
 
@@ -30,7 +31,7 @@ for (const viewport of [
       m.state.settings.reducedMotion = false;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await expect(page.locator('[data-action="attack:37"]')).toBeEnabled();
     await page.locator('[data-action="attack:37"]').click();
     await expect(page.locator('.battle-enemy h2')).toHaveText('Goblin Picnic');

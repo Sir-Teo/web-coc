@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Touch-play the Campaign Eagle threshold with a Recall reserve and one Siege Machine.
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -79,7 +80,7 @@ try {
     await page.waitForFunction(() => window.qa?.scene.ready);
     const tap = (action) => page.locator(`[data-action="${action}"]`).tap();
     const shot = (name) => page.screenshot({ path: `${screenshots}/${label}-${name}.png` });
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('attack:63');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Bowling Alley');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending(), undefined, { timeout: 30000 });

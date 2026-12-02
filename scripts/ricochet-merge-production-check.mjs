@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Exercise Ricochet Cannon merge preview and construction in packaged phone Chromium.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -190,7 +191,7 @@ try {
       await page.reload();
       await boot();
       expect(await read()).toEqual(complete);
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await tap('practice');
       await expect(page.locator('.prep-banner')).toBeVisible();
       expect((await read()).battle).toEqual(complete.home);

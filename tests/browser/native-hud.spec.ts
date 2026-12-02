@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
@@ -16,7 +17,7 @@ for (const width of [390, 1440]) {
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
-    const attack = page.getByRole('button', { name: 'Attack! SINGLE PLAYER', exact: true });
+    const attack = page.getByRole('button', { name: 'Attack!', exact: true });
     await expect(attack).toBeVisible();
     for (const [selector, dimensions] of [
       ['.native-shop-icon', [104, 83]],
@@ -82,6 +83,8 @@ for (const width of [390, 1440]) {
     });
     await page.screenshot({ path: `output/playtest/native-campaign-hud-${width}.png` });
     await attack.click();
+    await expect(page.getByRole('dialog', {name:'Multiplayer'})).toBeVisible();
+    await page.getByRole('button', {name:'Single Player', exact:true}).click();
     await expect(page.getByRole('dialog', { name: 'Single Player' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Scout Payback' })).toBeVisible();
     const map = page.getByRole('region', { name: 'Single Player map' });
@@ -329,7 +332,7 @@ test('the selected Goblin Forest pane aligns with the published support crop', a
   await page.setViewportSize({ width: 1240, height: 665 });
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   const pin = page.locator('[data-map-stage="1"]');
   await pin.click();
   await expect(pin).toHaveAttribute('aria-pressed', 'true');

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { GameModel, initialSave, makeBuilding } from '../../src/game/model';
@@ -83,7 +84,7 @@ for (const moduleName of ['late-campaign-scene', 'character-graphs']) {
     if (moduleName === 'character-graphs') {
       // Home loads building art only. Scouting an armed Hut creates genuine worker demand.
       await expect(page.locator('#loading')).toBeHidden();
-      await page.locator('.attack-btn').click();
+      await openSinglePlayer(page);
       await page.locator('[data-action="practice"]').click();
       await expect(page.locator('.battle-enemy')).toBeVisible();
     }
@@ -159,7 +160,7 @@ test('a cold Go to Bat visit downloads shared Ghost coffins through the shipped 
   await page.goto('/');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
   expect(loaded.size).toBe(0);
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:75"]').click();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Go to Bat');
   await expect.poll(() => [...loaded].sort(), { timeout: 30000 }).toEqual([...required].sort());

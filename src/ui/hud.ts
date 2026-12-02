@@ -358,6 +358,8 @@ import {
   STARTER_TITLE,
   type StarterTier,
 } from '../game/starter-challenges';
+type BattleMenuMode = 'multiplayer' | 'single' | 'practice';
+
 type Panel =
   | 'shield-info'
   | 'shield-remove'
@@ -1120,7 +1122,13 @@ export class HUD {
   private starCalloutTimer: number | null = null;
   private lastCountdownSec = -1;
   private campaignView: 'map' | 'list' | 'trail' = 'map';
-  private battleMenuMode: 'multiplayer' | 'single' | 'practice' = 'single';
+  private battleMenuMode: BattleMenuMode = 'single';
+  // The guided Goblin Map can open before the player's first regular Attack.
+  private homeBattleMode: BattleMenuMode = 'multiplayer';
+
+  private get homeAttackMode(): BattleMenuMode {
+    return this.model.openingTask ? 'single' : this.homeBattleMode;
+  }
   private mapSelected: number | null = null;
   private mapScroll: number | null = null;
   private hasRendered = false;
@@ -3234,6 +3242,7 @@ export class HUD {
       case 'army-battle-modes':
         if (this.drawerPanel !== 'army' || m.battle) break;
         this.battleMenuMode = 'multiplayer';
+        this.homeBattleMode = 'multiplayer';
         this.show('campaign');
         this.focusModalAction('regular-review');
         break;
@@ -3281,6 +3290,7 @@ export class HUD {
         if (this.panel !== 'campaign' || (arg !== 'multiplayer' && arg !== 'single' && arg !== 'practice')) break;
         this.rememberCampaign();
         this.battleMenuMode = arg;
+        if (!m.openingTask) this.homeBattleMode = arg;
         this.render();
         if (arg === 'single') this.positionCampaign();
         else this.modalEl.querySelector('.modal-body')?.scrollTo(0, 0);
@@ -3786,7 +3796,7 @@ export class HUD {
       case 'campaign':
         if (this.panel === 'campaign-scout') this.returnFromScout();
         else {
-          if (!this.actionSource?.closest('.attack-btn') || m.openingTask) this.battleMenuMode = 'single';
+          this.battleMenuMode = this.actionSource?.closest('.attack-btn') ? this.homeAttackMode : 'single';
           if (m.openingTask === 'goblinForest') this.mapSelected = 1;
           this.show('campaign');
         }
@@ -5154,7 +5164,7 @@ export class HUD {
    .join('')}</div>
  <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button>${this.villageShortcuts()}</nav>
  <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button>${s.settings.cameraButtons ? this.cameraButtons() : ''}</div>
- <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="${this.battleMenuMode === 'single' || m.openingTask ? 'Attack! SINGLE PLAYER' : 'Attack!'}"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
+ <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="${this.homeAttackMode === 'single' ? 'Attack! SINGLE PLAYER' : 'Attack!'}"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
  <div class="bottom-center home-army ${openRoster ? 'expanded' : 'folded'}">${
    !m.selected && !m.placement && !this.drawerPanel
      ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="${s.tutorial || s.openingMission === 'free' ? 'army-overview' : 'army'}" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div>${rosterToggle}</div>
@@ -5958,7 +5968,7 @@ export class HUD {
     const prepPct = !b.started && timedBattle(b) ? (b.prep / PREP_SECONDS) * 100 : 0;
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
-    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>AVAILABLE LOOT</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
+    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
  <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${
@@ -6010,7 +6020,7 @@ export class HUD {
                   b.regularMatch ? `aria-label="Next opponent for ${m.matchSearchCost} gold"` : 'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
             SPELL_ORDER.some(k => b.carried[k])
               ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
                   .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))

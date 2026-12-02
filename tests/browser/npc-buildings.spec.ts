@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const viewport of [
@@ -184,7 +185,7 @@ test.describe('Goblin targets on a phone', () => {
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

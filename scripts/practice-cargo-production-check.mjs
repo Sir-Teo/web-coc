@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 // Exercise local practice preparation, exactly-once release, replay, and Ladder isolation.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -106,7 +107,7 @@ try {
       });
     const shot = (name) => page.screenshot({ path: `${artifacts}/${name}.png` });
     const village = await read();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice-cargo');
     await expect(page.getByRole('heading', { name: 'Practice siege cargo' })).toBeVisible();
     const start = page.getByRole('button', { name: 'Start practice' });
@@ -214,7 +215,7 @@ try {
     expect(reloaded.army).toEqual(village.army);
     expect(reloaded.trophies).toBe(village.trophies);
     expect(reloaded.actions.filter(({ type }) => type === 'siege-end')).toHaveLength(1);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('ladder');
     await expect.poll(async () => !!(await read()).ladder, { timeout: 30000 }).toBe(true);
     const ranked = await read();

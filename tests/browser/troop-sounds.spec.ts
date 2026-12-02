@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 test('troops deploy and fall with their own sounds, fetched only for the army that fights', async ({
@@ -132,7 +133,7 @@ test.describe('Campaign scouting audio', () => {
     await page.waitForFunction(() =>
       window.__game.scene.audio.samples.has('village-button_click.ogg'),
     );
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.evaluate(() => {
       const audio = window.__game.scene.audio;
       const original = audio.play.bind(audio);

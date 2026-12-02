@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Exercise recipe confirmation and the resulting army in packaged phone Chromium.
 import { chromium, expect } from '@playwright/test';
@@ -145,7 +146,7 @@ try {
     expect(prepared.gear.queen).toEqual(queen);
     await tap('close');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('attack:0');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
     expect((await read()).battleGear).toEqual([

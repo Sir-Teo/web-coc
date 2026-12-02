@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
@@ -165,7 +166,7 @@ test.describe('phone attack preparation', () => {
     await page.locator('.modal [data-action="close"]').tap();
     const closeDrawer = page.locator('[data-action="close-drawer"]');
     if (await closeDrawer.isVisible()) await closeDrawer.tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('[data-action="hero-select:warden"]')).toBeVisible();
     const deployed = await page.evaluate(() => {
@@ -242,7 +243,7 @@ test.describe('phone attack preparation', () => {
     if (await closeArmy.isVisible()) await closeArmy.tap();
 
     const attack = async () => {
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await page.locator('[data-action="attack:0"]').tap();
       await expect(page.locator('.prep-banner')).toBeVisible();
       return page.evaluate(() => window.__game.model.battleHero('king')!.pet ?? null);
@@ -580,7 +581,7 @@ test.describe('phone pet upgrade items', () => {
       expect(await state()).toEqual(finished);
       await reload();
       expect(await state()).toEqual(finished);
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await page.locator('[data-action="attack:0"]').tap();
       await expect(page.locator('.prep-banner')).toBeVisible();
       expect(await page.evaluate(() => window.__game.model.battleHero('king')!.pet)).toEqual({
@@ -728,7 +729,7 @@ test.describe('phone Hero Hall lineup', () => {
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     expect(await read()).toEqual(completed);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     const roster = await page.evaluate(() => window.__game.model.battle!.nativeHeroes!);
@@ -759,7 +760,7 @@ test.describe('phone Hero Hall lineup', () => {
     expect(await page.evaluate(() => window.__game.model.heroLineup)).toEqual(lineup);
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     expect(
@@ -830,7 +831,7 @@ test.describe('phone Quick Army hero readiness', () => {
     };
     expect(await read()).toEqual(upgrading);
     const raid = async () => {
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await page.locator('[data-action="attack:0"]').tap();
       await expect(page.locator('.prep-banner')).toBeVisible();
     };

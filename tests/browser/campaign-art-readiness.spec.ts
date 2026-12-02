@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { freshNativeCampaign } from '../../src/game/native-campaign';
 import { developedSave } from '../fixtures/developed-village';
@@ -28,7 +29,7 @@ test('a touch released as Campaign art becomes ready prompts a fresh deployment 
     );
     await page.goto('/?lazyart');
     await page.locator('#loading').waitFor({ state: 'detached' });
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:23"]').tap();
     await page.waitForFunction(() => window.__game.scene.scoutingArtNotice());
     await page.locator('[data-action="troop:swordsman"]').tap();

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 // Exercise the packaged touch and replay paths. The local QA hook only reads scene/model state.
 import { chromium, expect } from '@playwright/test';
@@ -131,7 +132,7 @@ try {
     expect(Object.values(prepared.spells).some(Boolean)).toBe(false);
     await tap('close');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
     await tap('troop:battledrill');

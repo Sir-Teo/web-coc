@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const width of [1440, 390])
@@ -21,7 +22,7 @@ for (const width of [1440, 390])
       m.state.nativeCampaign.stars[54] = 0;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await expect(page.locator('[data-action="attack:55"]')).toBeDisabled();
     await expect(page.locator('[data-action="attack:55"]')).not.toHaveText('Coming soon');
     // Every native village is playable; No Flight Zone waits only on High Pressure's star.
@@ -33,7 +34,7 @@ for (const width of [1440, 390])
       m.state.nativeCampaign.stars[54] = 1;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await expect(page.locator('[data-action="attack:55"]')).toBeEnabled();
     await page.locator('[data-action="attack:55"]').click();
     await expect(page.locator('.battle-enemy h2')).toHaveText('High Pressure');

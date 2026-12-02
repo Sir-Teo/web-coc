@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const native = JSON.parse(readFileSync('reference/pumpkin-bomb/native.json', 'utf8'));
@@ -31,7 +32,7 @@ for (const viewport of [
       m.state.settings.reducedMotion = false;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     for (const index of [9, 10, 19, 32])
       await expect(page.locator(`[data-action="attack:${index}"]`)).toBeEnabled();
     await page.locator('[data-action="attack:9"]').click();

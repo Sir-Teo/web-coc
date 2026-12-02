@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
@@ -261,7 +262,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await expect.poll(levels).toEqual(['★ 5', '★ 3', '★ 5']);
     await expect(home.getByRole('button', { name: 'Goblin, 1 available' }))
       .toHaveAccessibleDescription('Level 5 with Power Potion');
-    await page.locator('.attack-btn').click();
+    await openSinglePlayer(page);
     await page.locator('[data-action="attack:0"]').click();
     const battle = page.locator('.deploy-tray .army-tray');
     await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveText('★ 5');

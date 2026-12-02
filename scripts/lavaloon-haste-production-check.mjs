@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -106,7 +107,7 @@ try {
     await expect(page.locator('.drawer-sheet')).toContainText('Haste');
     await shot('army');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('practice');
     await page.waitForFunction(() => {
       const { scene } = window.qa;

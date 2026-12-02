@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 import labels from '../../reference/hud/raid-placement.json' with { type: 'json' };
@@ -17,7 +18,7 @@ test('adjacent raid touches reject, stack feedback and spend one Barbarian per t
   }, JSON.stringify(village));
   await page.goto('/?lazyart');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 60000 });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('.campaign-summary [data-action="ladder"]').tap();
   const barb = page.locator('.battle-bottom [data-action="troop:swordsman"]');
   await expect(barb).toBeVisible();

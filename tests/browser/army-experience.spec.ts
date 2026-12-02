@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -230,7 +231,7 @@ test('campaign results prepare the last army and start a fresh repeat attack', a
     army: window.__game.model.state.army,
     spells: window.__game.model.state.spells,
   }));
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:giant"]').click();

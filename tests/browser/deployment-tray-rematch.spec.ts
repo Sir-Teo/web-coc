@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
@@ -42,7 +43,7 @@ test('a selected spell stays visible after rotation and a Practice rematch reset
   await page.goto('/');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
   const tap = (action: string) => page.locator(`[data-action="${action}"]`).tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await tap('practice');
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   const tray = page.locator('.deploy-tray .army-tray');

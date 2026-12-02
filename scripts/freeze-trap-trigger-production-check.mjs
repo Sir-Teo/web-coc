@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -109,7 +110,7 @@ try {
           replay: model.replay,
         };
       }, trapId);
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     // The source layout is stage 65. Runtime indices start at zero.
     await tap('attack:64');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Keep Your Cool');

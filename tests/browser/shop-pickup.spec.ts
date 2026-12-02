@@ -57,11 +57,11 @@ test.describe('phone', () => {
     await art.tap();
     await expect(art).toHaveCount(0);
     await expect(page.locator('.placement-banner')).toContainText('Place Gold Mine');
-    await expect(page.getByRole('dialog', { name: 'Single Player' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Multiplayer' })).toHaveCount(0);
     expect(await purchaseState(page)).toEqual(pickedUp);
     await page.getByRole('button', { name: 'Cancel placement' }).tap();
     await page.locator('.attack-btn').tap();
-    await expect(page.getByRole('dialog', { name: 'Single Player' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Multiplayer' })).toBeVisible();
     await page.getByRole('button', { name: 'Close dialog' }).tap();
     await page.locator('.shop-btn').tap();
     await page.locator('[data-action="tab:Resources"]').tap();

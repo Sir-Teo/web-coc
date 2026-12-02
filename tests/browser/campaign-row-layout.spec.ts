@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -13,7 +14,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto('/?lazyart');
     await page.locator('[data-action="skip-tutorial"]').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     const list = page.locator('.campaign-list');
     await expect(list).toBeVisible();
     await expect(list.locator('[data-action="attack:0"]')).toBeEnabled();
@@ -54,7 +55,7 @@ test('Continue reveals the next encounter when the current Campaign filter hides
     model.state.nativeCampaign = progress;
     model.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   const filter = page.getByLabel('Show villages');
   const next = page.getByRole('button', { name: 'Continue · Goblin Forest' });
   const attack = page.locator('#campaign-stage-1 [data-action="attack:1"]');
@@ -78,7 +79,7 @@ test('locked Campaign cards and scouting name the source prerequisite', async ({
   await page.setViewportSize({ width: 568, height: 320 });
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   const outpost = page.locator('#campaign-stage-2');
   await expect(outpost).toContainText('Earn a star in Goblin Forest to unlock.');
   await expect(outpost.getByRole('img', { name: '0 of 3 stars' })).toBeAttached();
@@ -101,7 +102,7 @@ test('short landscape leaves room to scroll and restores a distant scout row', a
   await page.setViewportSize({ width: 568, height: 320 });
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   const list = page.locator('.campaign-list');
   const scout = list.locator('[data-action="campaign-scout:107"]');
   expect(await list.evaluate((el) => el.clientHeight)).toBeGreaterThanOrEqual(100);
@@ -128,7 +129,7 @@ test('scouting lists pinned armed buildings and keeps concealed defenses out', a
     model.state.nativeCampaign.stars.fill(1, 0, 84);
     model.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="campaign-scout:84"]').tap();
   const list = page.locator('.campaign-scout-defenses');
   await expect(list.getByText('36× Builder’s Hut', { exact: true })).toBeVisible();
@@ -154,7 +155,7 @@ test('compact landscape reaches deployment, results and replay by touch', async 
   });
   await page.locator('.train-add').tap();
   await page.locator('[data-action="close-drawer"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="campaign-scout:0"]').tap();
   const scout = page.locator('.campaign-scout');
   const attack = scout.getByRole('button', { name: 'Attack', exact: true });
@@ -200,7 +201,7 @@ test('short landscape keeps Practice scout actions visible while details scroll'
     model.townhall!.level = 8;
     model.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openSinglePlayer(page, 'tap');
   const row = page.locator('[data-action="campaign-scout:92"]');
   await row.tap();
   const scout = page.locator('.campaign-scout');
@@ -229,7 +230,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await page.goto('/?lazyart');
     const action = (name: string) => page.locator(`[data-action="${name}"]`);
     await action('skip-tutorial').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await expect(action('attack:2')).toBeDisabled();
     await action('attack:1').tap();
     const before = await page.evaluate(() => {

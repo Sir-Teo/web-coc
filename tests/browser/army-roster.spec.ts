@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
@@ -17,7 +18,7 @@ test('starter trays show prepared units and keep depleted carried cards without 
 }) => {
   await toggleHomeRoster(page);
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
   await page.keyboard.press('3');
@@ -85,7 +86,7 @@ test('catalog jumps and unlock ordering stay usable across phone sizes, with mat
     path: `output/playtest/army-roster-phone-${test.info().project.name}.png`,
   });
   await page.locator('[data-action="close-drawer"]').click();
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   for (const [index, kind] of troops.entries()) {
     await page.keyboard.press(String(index + 1));

@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -77,7 +78,7 @@ try {
         };
       });
     const open = async () => {
-      await page.locator('.attack-btn').tap();
+      await openSinglePlayer(page, 'tap');
       await tap('ladder');
       await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());

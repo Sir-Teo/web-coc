@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -35,7 +36,7 @@ test('starter army, troop details and saved additions use the Barbarian presenta
   expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(13);
   await expect(card).toHaveAccessibleName(/Barbarian/);
   await expect(page.locator('body')).not.toContainText('Swordsman');
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
   const deploy = page.locator('[data-action="troop:swordsman"]');
   await expect(deploy.locator('img')).toHaveAttribute('src', rosterArt);

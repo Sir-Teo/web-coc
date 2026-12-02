@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -26,7 +27,7 @@ test('shows Shop NEW badges on unlocked unbuilt tiles and Goblin Trail biome hea
   await page.locator('[data-action="close-drawer"]').click();
 
   // Campaign Goblin Trail Map groups stages into biome banners with star tallies & NEXT FRONTIER beacon.
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="campaign-view:trail"]').click();
   const banners = page.locator('.campaign-trail-map .trail-biome-banner');
   expect(await banners.count()).toBeGreaterThanOrEqual(2);
@@ -188,7 +189,7 @@ test('keeps Milestone 4 layouts overflow-free on 390x844 mobile portrait and 568
   // Mobile portrait 390x844: Goblin Trail Map biome banners have zero horizontal overflow.
   await page.setViewportSize({ width: 390, height: 844 });
   await returnBtn.click();
-  await page.locator('.attack-btn').click();
+  await openSinglePlayer(page);
   await page.locator('[data-action="campaign-view:trail"]').click();
   await expect(page.locator('.trail-biome-banner').first()).toBeVisible();
   const overflow = await page.evaluate(

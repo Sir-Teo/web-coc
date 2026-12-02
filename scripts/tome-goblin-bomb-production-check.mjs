@@ -1,3 +1,4 @@
+import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -102,7 +103,7 @@ try {
           replay: model.replay,
         };
       });
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await tap('attack:89');
     await expect(page.locator('.battle-enemy h2')).toHaveText("M.O.M.M.A's Madhouse");
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

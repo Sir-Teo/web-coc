@@ -17,7 +17,7 @@ async function boot(page: Page, townhall: number) {
     m.changed();
   }, townhall);
   await page.locator('[data-action="campaign"]').first().tap();
-  await expect(page.locator('#modal-title')).toHaveText('Single Player');
+  await expect(page.locator('#modal-title')).toHaveText('Multiplayer');
 }
 
 test('a Practice level attacks with its own army and leaves the camps alone', async ({

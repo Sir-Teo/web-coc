@@ -1,3 +1,4 @@
+import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true });
@@ -13,7 +14,7 @@ for (const { index, width, height } of [
     await page.goto('/?lazyart');
     await page.locator('#loading').waitFor({ state: 'detached' });
     await page.locator('[data-action="skip-tutorial"]').tap();
-    await page.locator('.attack-btn').tap();
+    await openSinglePlayer(page, 'tap');
     await page.locator(`[data-action="attack:${index}"]`).tap();
     await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
     await page.locator('[data-action="troop:swordsman"]').tap();
