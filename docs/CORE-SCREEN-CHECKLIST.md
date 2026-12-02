@@ -385,7 +385,31 @@ The pinned artwork gives each control a measurable footprint, including its tran
 
 **How the fit works.** Fit masked source-art crops to each full-resolution image, excluding changing counts, labels and badges. Convert source pixels to screen coordinates by dividing by three. The corner controls fit a scale of one source unit per 1/768 of the viewport height. The two landscape frames imply side insets of roughly 56 and 53 CSS pixels respectively and a bottom inset near 14–15 px. The web estimates these margins on wide screens when the browser reports zero insets. A larger physical inset takes precedence on each edge. On shorter phones the small control faces keep expanded touch areas. The shared space between Edit and Settings is divided at the midpoint. [Original corner transforms](../reference/hud/screen-layouts.jsonl) · [Web placement](../src/ui/home-controls.css) · [Frame and input regression](../tests/browser/native-hud.spec.ts) · [Safe-area regression](../tests/browser/safe-area.spec.ts)
 
-**Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Inventory the remaining roster and Collect shortcuts, and verify an accessible path for each before moving it out of the main view. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+**Still open on Home.** Check enrolled and Legend league badges, notification and shield states, XP fill and name baselines, overflow, pressed frames, unlock timing and entry animation on the pinned client. Verify the visibility, hit area and collection feedback of the remaining Collect shortcut. The roster shortcut is available in Settings. Use a matched village and fixed ground landmarks for camera and scenery comparisons. The measured centers cover stable controls; the remaining pixels and interactions still require evidence.
+
+### Home Magic Shield and Shield Shop
+
+Tap the blue information badge or the timer at the top of a returning village. The panel shows the three illustrated rules, shield status and Continue. An empty village can open the Shop here. An active village can remove its shield after confirmation. The green plus on Home opens the Shield tab directly. Closing the Shop returns to the control that opened it. The active timer and purchase cooldowns save with the village. [Interface](../src/ui/shield-screen.ts) · [Village model](../src/game/magic-shield.ts)
+
+| Regular offer | Price | Time added | Available again |
+| --- | ---: | ---: | ---: |
+| One Day Magic Shield | 100 gems | 24 hours | 4 days after purchase |
+| Two Day Magic Shield | 150 gems | 48 hours | 7 days after purchase |
+| One Week Magic Shield | 250 gems | 168 hours | 35 days after purchase |
+
+Buying different offers extends an active shield. Removing it keeps each purchase cooldown. A new local installation starts with the client’s 72-hour protection. A returning save with no recorded shield starts with “None.” The information screen changes to “Low” during the final ten minutes. When all three offers are cooling down and the shield is gone, it shows the time to the first available offer. [Pinned prices, strings and timing](../reference/hud/magic-shield.json) · [Save and purchase tests](../tests/magic-shield.test.ts)
+
+The active UI binding is `MagicShieldPopupSchema` in `ui/shield/shield_popup.toml`. It selects `bl_info_popup` in `ui/sc/battle_log.sc`. This scene supplies the three illustrations, the empty and standard status emblems, both action buttons and the 60 Hz entrance and exit. The Shop image from Supercell’s support page uses earlier item names. It supplies a reference for the three-card arrangement, cooldown labels and prices. The local Shop has four implemented section tabs. [Popup schema](https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/ui/shield/shield_popup.toml) · [Extraction](../scripts/import-native-shield-ui.py) · [Supercell Shop image](https://sc-clashofclans.zendesk.com/hc/article_attachments/49530550546075)
+
+![Original and web Home shield, shield information, Shop and cooldown](screenshots/classic-home-magic-shield.webp)
+
+The measured empty-shield centers in the primary and secondary references are (568.83, 20.00) and (506.83, 17.83) CSS pixels. Chromium gives (568.80, 19.94) and (507.10, 17.80), respectively. The “None” label has a separate ink-bounds check. These measurements apply to landscape Home. Portrait uses a vertically stacked information layout. [Reference dimensions](../reference/hud/classic-home-frame.json) · [Geometry tests](../tests/browser/native-hud.spec.ts)
+
+**Still to verify on the original device.** Record empty, active, low, exhausted Shop and Legend states on the same version and village. Match the first accepted tap, panel scale and edge alignment, active timer type, close timing, confirmation art and audio. Compare protection on an actual incoming multiplayer attack. The offline village supports local purchases and timers. Server-awarded shields, Legend enrollment and Ranked defense outcomes remain open. [Supercell shield rules](https://support.supercell.com/clash-of-clans/en/articles/multiplayer-attacking-defending-3.html)
+
+### Open ground beside Army
+
+At 956 × 440 the published Home shows the Army button centered at (82.5, 327) with open ground to its right. The second Home reference shows a different Army button face and the same open ground. The previous web view put an army count and an expandable control over this part of the field. The default view now gives the tap at (137, 327) to the village. Tapping Army opens Army Overview. Enabling **Settings → Village shortcuts** restores the count and the expandable roster, together with Map and Awards. Turning it off folds the roster and restores the field. [Original Home frames](../reference/hud/classic-home-frame.json) · [Touch and reload checks](../tests/browser/home-camera-input.spec.ts)
 
 ### Returning Home leaderboard and league views
 
