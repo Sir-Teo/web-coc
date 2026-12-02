@@ -18,7 +18,11 @@ describe('original Mortar artwork', () => {
 
   it('registers original portraits and normal, construction, scaffold and ruin geometry to one footprint', () => {
     expect(MORTAR_ART.originX * MORTAR_ART.width).toBeCloseTo(84 * MORTAR_ART.scale, 12);
-    expect(MORTAR_ART.originY * MORTAR_ART.height).toBeCloseTo(102 * MORTAR_ART.scale, 12);
+    // Portraits start 22 source pixels above zero. Their pivot must put the
+    // mesh and the fallback image at the identical measured ground position.
+    expect(MORTAR_ART.originY * MORTAR_ART.height).toBeCloseTo(
+      (MORTAR_ART.anchorY + 22) * MORTAR_ART.scale, 12,
+    );
     for (const level of MORTAR_ART_LEVELS)
       for (const state of ['setup', 'constructing', 'upgrading', 'ruin'] as const) {
         const bounds = mortarBounds(level, state);
