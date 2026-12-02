@@ -29,26 +29,30 @@ def main():
             pose = spec['states']['menu']
             # The field camera looks down on the roof. Match the April 2026 selector's eye-level
             # three-quarter view and leave room on the card for the held hammer or log.
+            angle = 0 if kind == 'longshot' else -8
             skin = {**cache['logic/skins.csv'][spec['skin']][0], 'PortraitCameraPosition': '0;1900;6200',
-                    'PortraitCameraLookAt': '0;1700;0', 'PortraitCameraDefaultModelRotation': '18'}
+                    'PortraitCameraLookAt': '0;1700;0', 'PortraitCameraDefaultModelRotation': str(angle)}
             camera = camera_record(skin, pose['scale'], 'info', size)
-            info = bake.prepare(src, spec, None, None, work, portrait=camera, portrait_sequence='loop')
+            info = bake.prepare(src, spec, None, None, work, portrait=camera, portrait_sequence='full')
             jobs.append(info['job'])
-            poses[kind] = dict(clip=pose['file'], firstFrame=info['states']['menu']['loopStart'],
+            poses[kind] = dict(clip=pose['file'], modelRotation=angle, loopStart=info['states']['menu']['loopStart'],
                                fps=round(info['states']['menu']['fps'], 3))
         bake.run_renderer(work, jobs, False)
         for kind, timing in poses.items():
             stride = size[0] * size[1] * 4
             raw = (work / f'{kind}-frames.bin').read_bytes()
             frames = [Image.frombytes('RGBA', size, raw[i:i + stride]) for i in range(0, len(raw), stride)]
+            start = timing['loopStart']
+            still = frames[start]
             path = out / f'{kind}.webp'
             if check:
                 with Image.open(path) as im:
-                    bake.require(pixels_match(frames[0], im), f'{kind}: still pose differs')
+                    bake.require(pixels_match(still, im), f'{kind}: still pose differs')
             else:
-                frames[0].save(path, 'WEBP', lossless=True, method=5)
+                still.save(path, 'WEBP', lossless=True, method=5)
             timing['frames'] = len(frames)
-            timing['loopMs'] = animation_part(out / f'{kind}-loop.webp', frames, timing['fps'], 0, check)
+            timing['introMs'] = animation_part(out / f'{kind}-intro.webp', frames[:start], timing['fps'], 1, check)
+            timing['loopMs'] = animation_part(out / f'{kind}-loop.webp', frames[start:], timing['fps'], 0, check)
     content = json.dumps(dict(poses=poses, sources=src.pins), indent=2) + '\n'
     manifest = bake.ROOT / 'reference/hud/guardian-menu-poses.json'
     if check:

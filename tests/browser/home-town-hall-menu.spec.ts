@@ -406,3 +406,19 @@ test('Guardian elixir shortfall returns to the same card review and commits one 
   await menu.getByRole('button',{name:'Select Smasher'}).click();
   await expect(menu.locator('.gd-banner')).toContainText('Smashing speaks louder than words');
 });
+
+
+test('Guardian card entrances settle into their loops and survive a selection', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await guardianVillage(page);
+  const menu = page.getByRole('dialog', { name: 'Guardians', exact: true });
+  const pose = menu.locator('[data-guardian="logger"] .gd-model img');
+  await expect(pose).toHaveAttribute('data-entrance-ms', '2800');
+  await expect(pose).toHaveAttribute('src', /logger-loop\.webp$/, { timeout: 20000 });
+  const playing = await pose.elementHandle();
+  await menu.getByRole('button', { name: 'Select Logger' }).click();
+  await expect(menu.locator('[data-guardian="logger"]')).toHaveAttribute('aria-current', 'true');
+  expect(await pose.evaluate((img, original) => img === original, playing)).toBe(true);
+  await page.evaluate(() => { const m = window.__game.model; m.state.settings.reducedMotion = true; m.changed(); });
+  await expect(pose).toHaveAttribute('src', /\/logger\.webp$/);
+});

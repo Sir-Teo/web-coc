@@ -25,9 +25,9 @@ export class HeroPortraitMotion {
   /** Keep the running image when a stat page changes or an Army roster is redrawn. */
   sync(root: HTMLElement) {
     const next = new Map<string, MountedPortrait>();
-    const images = root.querySelectorAll<HTMLImageElement>('img[data-hero-motion]');
+    const images = root.querySelectorAll<HTMLImageElement>('img[data-hero-motion], img[data-portrait-motion]');
     for (const image of Array.from(images)) {
-      const base = image.dataset.heroMotion!;
+      const base = image.dataset.portraitMotion ?? image.dataset.heroMotion!;
       let portrait = this.visible.get(base);
       if (portrait) {
         if (portrait.image !== image) {

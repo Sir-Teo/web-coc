@@ -1,3 +1,4 @@
+import motion from '../../reference/hud/guardian-menu-poses.json';
 import source from '../../reference/hud/guardians.json';
 import { GUARDIAN_KINDS, guardianStats, type GuardianKind } from '../game/native-guardians';
 import { shieldTime } from '../game/magic-shield';
@@ -20,8 +21,9 @@ function card(m: GameModel, kind: GuardianKind, selected: GuardianKind) {
   const active = selected === kind, working = !!g.upgradeEnd;
   const books = working ? m.booksFor({ guardian: kind }) : [];
   const book = books[0];
-  const body = m.state.settings.reducedMotion ? `<img src="${art}${kind}.webp" alt="">` :
-    `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${art}${kind}.webp"><img src="${art}${kind}-loop.webp" alt=""></picture>`;
+  const base = art + kind;
+  const body = m.reducedMotion ? `<img src="${base}.webp" alt="">` :
+    `<img src="${base}-intro.webp" data-portrait-motion="${base}" data-entrance-ms="${motion.poses[kind].introMs}" alt="" draggable="false">`;
   const upgrade = offer ? `<button class="gd-upgrade ${m.state[offer.resource] < offer.cost ? 'short' : ''}" data-action="guardian-upgrade:${kind}" aria-label="Upgrade ${text.name} to level ${offer.level}"><span>${words.upgrade}</span><b>${amount(offer.cost)}</b></button>` :
     working ? `<div class="gd-running"><span data-guardian-timer="${kind}">${shieldTime(g.upgradeEnd! - m.clock)}</span>
       <button class="gd-cancel" data-action="guardian-cancel:${kind}" aria-label="Cancel ${text.name} upgrade">${words.cancel}</button>

@@ -20,6 +20,15 @@
 .gd-help-open { left: .2%; top: 24.5%; width: 5.5%; height: 8%; }
 .gd-cards { position: absolute; inset: 33.2% 1.15% 4.4%; display: flex; align-items: stretch; justify-content: center; gap: .65%; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .gd-card { position: relative; flex: 1 0 0; min-width: 0; background: url('/assets/hud-native/guardians/card.webp') center / 100% 100%; color: white; font: inherit; text-shadow: inherit; }
+/* The live model window adds a soft light behind the character, visible on both cards in the April capture. */
+.gd-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  clip-path: inset(2% 2.6% 19.7% round 2%);
+  background: radial-gradient(ellipse 80% 39% at 50% 49%, rgb(255 252 234 / .22), transparent);
+}
+.gd-card.selected::before {
+  background: radial-gradient(ellipse 73% 38% at 51% 49%, rgb(255 252 234 / .71), transparent);
+}
 .gd-card.upgrading { background-image: url('/assets/hud-native/guardians/upgrading.webp'); }
 .gd-card.selected { background-image: url('/assets/hud-native/guardians/selected.webp'); }
 .gd-card h3 { position: absolute; top: 4.2%; left: 13%; right: 13%; text-align: center; font-size: 1.18em; pointer-events: none; }

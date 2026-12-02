@@ -2,23 +2,29 @@
   "poses": {
     "longshot": {
       "clip": "sc3d/guardianranged_default_ui1.glb",
-      "firstFrame": 89,
+      "modelRotation": 0,
+      "loopStart": 89,
       "fps": 30.0,
-      "frames": 35,
+      "frames": 124,
+      "introMs": 2967,
       "loopMs": 1167
     },
     "smasher": {
       "clip": "sc3d/guardianmelee_default_ui1.glb",
-      "firstFrame": 84,
+      "modelRotation": -8,
+      "loopStart": 84,
       "fps": 30.0,
-      "frames": 35,
+      "frames": 119,
+      "introMs": 2800,
       "loopMs": 1167
     },
     "logger": {
       "clip": "sc3d/guardianlogger_default_ui1.glb",
-      "firstFrame": 84,
+      "modelRotation": -8,
+      "loopStart": 84,
       "fps": 30.0,
-      "frames": 34,
+      "frames": 118,
+      "introMs": 2800,
       "loopMs": 1133
     }
   },
