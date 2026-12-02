@@ -1,0 +1,44 @@
+{
+  "coordinateSystem": "Physical pixels in the published JPEG, origin at top left. Bounds include both ends.",
+  "captures": [
+    {
+      "source": "https://gamingonphone.com/guides/clash-of-clans-queen-walk-guide-with-tips-and-tricks/",
+      "image": "https://i0.wp.com/gamingonphone.com/wp-content/uploads/2021/08/Clash-of-Clans-Queen-Walk-1.jpg",
+      "jpegSha256": "3fdb0cee552a55f10adb7d4a7d32edb793c291b37b6a8530c8c076ffb7498f79",
+      "size": [960, 540],
+      "build": null,
+      "entryButton": "War Map",
+      "damage": 17,
+      "remainingSeconds": 86,
+      "speed": 2,
+      "armyRows": 1,
+      "searchCenters": [[855, 495], [919, 496]],
+      "greenInteriorBounds": [[826, 466, 882, 523], [890, 467, 946, 523]]
+    },
+    {
+      "source": "https://pbs.twimg.com/ext_tw_video_thumb/2038062371436969984/pu/img/d-NuXt95nOpr4vqt.jpg",
+      "jpegSha256": "bae069987aaa15781f975d3a12d257d57a6b9bf14c560122e1932413ed0fa1ae",
+      "size": [848, 624],
+      "build": null,
+      "entryButton": "Return Home",
+      "damage": 13,
+      "remainingSeconds": 116,
+      "speed": 0.5,
+      "armyRows": 2,
+      "searchCenters": [[745, 570], [808, 571]],
+      "greenInteriorBounds": [[717, 544, 772, 598], [780, 544, 835, 597]]
+    }
+  ],
+  "measurement": "Around each center search 30 pixels left and right and 33 up and down. Select pixels with G > 130, G - R > 12, R > 64, R - B > 25 and G - B > 48. Keep columns with more than 24 selected pixels and rows with more than 28. The outermost retained column and row on each side bound the painted green interior.",
+  "client": {
+    "build": "18.400.21",
+    "exports": ["button_replay_pause", "button_replay_speed"],
+    "sharedBaseShape": 5326,
+    "playIcon": 20553,
+    "pauseIcon": 22706,
+    "speedTextField": 5623,
+    "speedTextFont": "Supercell-Magic",
+    "speedTextSize": 23
+  },
+  "unmeasured": ["target-build control travel while pressed", "native speed cycle order", "same-army camera and deployment bar settings"]
+}

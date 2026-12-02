@@ -146,6 +146,7 @@ try {
     await fieldTap(17.5, 21.5);
     const before = await read();
     await tap('upgrade:2');
+    if (!(await read()).busy) await tap('producer-upgrade-commit:2,1');
     const booked = await read();
     expect(booked).toMatchObject({ level: 1, busy: 1, elixir: before.elixir - 300 });
     expect(booked.end).toBeGreaterThan(Date.now());
@@ -214,17 +215,21 @@ try {
     expect(result.gold).toBeGreaterThan(0);
     if (rotate) {
       await shot('landscape-result');
-      const cdp = await page.context().newCDPSession(page);
-      const swipe = (type, y) =>
-        cdp.send('Input.dispatchTouchEvent', {
-          type,
-          touchPoints: y === undefined ? [] : [{ x: 284, y }],
-        });
-      await swipe('touchStart', 266);
-      for (let y = 246; y >= 86; y -= 20) await swipe('touchMove', y);
-      await swipe('touchEnd');
       const modal = page.locator('.result-modal');
-      await expect.poll(() => modal.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      if (await modal.evaluate(el => el.scrollHeight > el.clientHeight)) {
+        const cdp = await page.context().newCDPSession(page);
+        const swipe = (type, y) =>
+          cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: y === undefined ? [] : [{ x: 284, y }],
+          });
+        await swipe('touchStart', 266);
+        for (let y = 246; y >= 86; y -= 20) await swipe('touchMove', y);
+        await swipe('touchEnd');
+        await expect.poll(() => modal.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      } else {
+        await expect(modal.locator('[data-action="home"]')).toBeInViewport({ ratio: 1 });
+      }
       await resize(320, 568);
     }
     await page.locator('.result-modal [data-action="home"]').tap();
