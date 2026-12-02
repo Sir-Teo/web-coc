@@ -1,0 +1,85 @@
+{
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "faces": {
+    "cancel": {
+      "export": "buildingbutton_cancel",
+      "clip": 23050,
+      "origin": [
+        -50,
+        -51
+      ],
+      "size": [
+        102,
+        102
+      ]
+    },
+    "finish": {
+      "export": "buildingbutton_speed_up",
+      "clip": 23027,
+      "origin": [
+        -50,
+        -51
+      ],
+      "size": [
+        102,
+        102
+      ]
+    },
+    "book": {
+      "export": "booster_button_speed_up",
+      "clip": 23053,
+      "origin": [
+        -50,
+        -51
+      ],
+      "size": [
+        102,
+        102
+      ]
+    },
+    "stop": {
+      "export": "pop_up_window_small",
+      "clip": 17192,
+      "origin": [
+        -226,
+        -142
+      ],
+      "size": [
+        450,
+        280
+      ]
+    },
+    "book-dialog": {
+      "export": "pop_up_booster_purchase",
+      "clip": 17559,
+      "origin": [
+        -223,
+        -136
+      ],
+      "size": [
+        446,
+        271
+      ]
+    },
+    "progress": {
+      "export": "building_progress_bar",
+      "clip": 7588,
+      "frames": 194,
+      "width": 108,
+      "height": 18
+    }
+  },
+  "labels": {
+    "cancel": "Cancel",
+    "finish": "Finish Now",
+    "okay": "Okay",
+    "title": "Stop upgrade?",
+    "upgrade": "Do you really want to stop upgrading <item>? Only <number>% of the cost will be refunded.",
+    "charge": "Do you really want to stop Supercharging <item>? Only <number>% of the cost will be refunded.",
+    "bookUpgrade": "Do you want to finish the upgrade of <item> with <booster>?",
+    "bookConstruct": "Do you want to finish the construction of <item> with <booster>?"
+  }
+}
