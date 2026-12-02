@@ -1,5 +1,6 @@
 import board from '../../reference/hud/starting-home.json' with { type: 'json' };
 import obstacleCatalog from '../../reference/obstacles/catalog.json' with { type: 'json' };
+import { MAGIC_SHIELD, SHIELD_HOUR } from './magic-shield';
 import { emptyArmy } from './army';
 import { collectorProduction, isCollector, produceCollector } from './collector-production';
 import type { BuildingKind } from './data';
@@ -36,6 +37,7 @@ export function openingHome(now = Date.now()): Save {
   });
   state.nextId = state.buildings.length + 1;
   state.army = emptyArmy();
+  state.magicShield = { until: now + MAGIC_SHIELD.newVillageHours * SHIELD_HOUR };
   state.xp = 0;
   state.trophies = 0;
   state.openingMission = 'cannon';

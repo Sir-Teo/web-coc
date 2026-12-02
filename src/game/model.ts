@@ -1,3 +1,4 @@
+import { MAGIC_SHIELD, SHIELD_HOUR, shieldOffer, type MagicShield } from './magic-shield';
 import { chiefNameIssue, openingBuilds, type OpeningMission } from './opening-builds';
 import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
 import {
@@ -707,6 +708,7 @@ export interface Save {
   ores?: Ores;
   /** Stars banked toward the daily Star Bonus, and when it may next be taken. */
   starBonus?: StarBonus;
+  magicShield?: MagicShield;
   /** The Clan Castle's Treasury: Star Bonus loot waiting to be collected. */
   treasury?: Treasury;
   gold: number;
@@ -4923,6 +4925,38 @@ export class GameModel {
   get oreCapacity() {
     return oreCapacity(this.blacksmith?.level ?? 1);
   }
+  buyMagicShield(hours: number): boolean {
+    const offer = shieldOffer(hours);
+    if (!offer || this.battle) return false;
+    const current = this.state.magicShield;
+    if ((current?.cooldowns?.[hours] ?? 0) > this.clock) {
+      this.notify(MAGIC_SHIELD.labels.cooling);
+      return false;
+    }
+    if (this.state.gems < offer.gems) {
+      this.notify(GEM_TEXTS.notEnoughGems);
+      return false;
+    }
+    const until = Math.max(current?.until ?? 0, this.clock) + hours * SHIELD_HOUR;
+    if (!Number.isSafeInteger(until)) return false;
+    this.state.gems -= offer.gems;
+    this.state.magicShield = {
+      until,
+      cooldowns: { ...current?.cooldowns, [hours]: this.clock + offer.cooldown * 1000 },
+    };
+    this.notify(MAGIC_SHIELD.labels.bought);
+    this.changed();
+    return true;
+  }
+
+  removeMagicShield() {
+    const shield = this.state.magicShield;
+    if (this.battle || !shield || shield.until <= this.clock) return false;
+    shield.until = 0;
+    this.changed();
+    return true;
+  }
+
   get starBonus() {
     return this.state.starBonus ?? emptyStarBonus();
   }

@@ -40,6 +40,7 @@ import {
 import { REPLAY_LIMIT, type ReplayData, validateReplay } from './replay';
 import { HERO_MAX_LEVEL } from './heroes';
 import { validEquipment, validOres, EQUIPMENT_KEYS } from './equipment';
+import { validMagicShield } from './magic-shield';
 import { validStarBonus, validTreasury } from './leagues';
 import { BUILDINGS, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
 import { emptySpells, expandArmyRoster, validCastleRequest } from './army';
@@ -228,6 +229,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.campaignLoot !== undefined && !validCampaignLoot(s.campaignLoot)) return false;
   if (s.dark !== undefined && !finite(s.dark)) return false;
   if (s.ores !== undefined && !validOres(s.ores)) return false;
+  if (s.magicShield !== undefined && !validMagicShield(s.magicShield)) return false;
   if (s.starBonus !== undefined && !validStarBonus(s.starBonus)) return false;
   if (s.treasury !== undefined && !validTreasury(s.treasury)) return false;
   if (s.heroes !== undefined) {
