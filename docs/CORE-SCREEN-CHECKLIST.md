@@ -2,6 +2,24 @@
 
 Use this alongside the [implementation order](CORE-GAMEPLAY-FIDELITY-PLAN.md). Every row names a player state and a comparison to perform. The backticked route names match the current HUD. Native export names identify candidates to inspect. Several generations of a screen can coexist in one client bundle, and the runtime chooses among them. Verify which one is visible on the target device before adopting its dimensions. [Web routes](../src/ui/hud.ts) · [Pinned screen geometry](../reference/hud/screen-layouts.jsonl)
 
+## Town Hall field controls and Chief’s Journey
+
+| Player state | What works in the playable build | Comparison still needed |
+| --- | --- | --- |
+| Select a completed Town Hall 2 on Home | The field name and level sit above the roof. Info, Upgrade, Magic Items, Change Scenery and Chief’s Journey form a single row. The price turns red at 2,400 gold. | Capture 18.400.21 at the same zoom, language, resolution and aspect ratio to measure text baselines, roof-label clearance and pressed frames. |
+| Review the next Town Hall | Read the next-level portrait, changed hitpoints and storage, duration, newly available buildings and price. Back from a gold shortfall returns to the review. The Hero Hall prerequisite links to the required building on a 568 × 320 screen. | Record the unlock strip and successive frame times for a low-storage village, a busy village and the Town Hall 17 merge. |
+| View Magic Items or a running Hall job | The button opens the village inventory. Closing it returns focus to the field button. Finish and available Books review the current job before consumption. | Match the inventory’s interior, the ordinary job row, the weapon review and the Guardian controls against playable same-level captures. |
+| Change Home scenery | Classic is available from the start. Jungle unlocks at Town Hall 14 and Magic at 15. Preview temporarily changes terrain and music. Select persists the eligible choice. An outgoing attack uses its own field and music, and Return Home restores the village. | Match the card layout, preview entry and exit, field camera behavior and animated scenery layers. Capture the randomizer and paid inventory on an account that owns them. |
+| Open Chief’s Journey | The active Town Hall opens at the start of its horizontal card group. The lower strip has 18 level buttons. Header arrows step one tier. Scrolling the cards updates the heading and selected marker. Future cards carry a lock. | Record level-to-level swipes and release velocities, card taps, the “New” state and the exact order of all later-tier cards. |
+
+At 1200 × 675, the approximate horizontal button centers in the published Town Hall 2 capture are 383, 492, 600, 709 and 817 pixels. The shipped rectangles measure 100 × 120 with centers at 383, 491.5, 600, 708.5 and 817. They end at y = 614. The comparison uses two different villages and a matched viewport. The published Home frame dates from April 2023, and the Town Hall 9 Journey crop dates from July 2024. The current game uses the English 18.400.21 assets and unlock tables. [Home reference](https://progameguides.com/clash-of-clans/how-to-change-scenery-in-clash-of-clans/) · [Journey reference](https://www.vulta.blog/clash-of-clans-troops-th9/) · [Scenery source data](../reference/scenery/home-choices.json) · [Journey source data](../reference/hud/chiefs-journey.json)
+
+![Original Home frame, former web menu, current five actions, upgrade review and scenery picker](screenshots/town-hall-home-menu.webp)
+
+![Published and playable Chief’s Journey cards at Town Hall 9 and the first group at Town Hall 2](screenshots/chiefs-journey-home.webp)
+
+The production recording starts on Home and uses touch to select the Hall, review the upgrade, open the inventory, preview Jungle and browse Chief’s Journey. The browser tests also exercise locked and earned sceneries, a cold reload, battle entry and return, focus recovery, chapter navigation and rotation. [Watch the production recording](screenshots/town-hall-home-menu.mp4) · [Browser checks](../tests/browser/home-town-hall-menu.spec.ts)
+
 ## Home, Army and Single Player measurements
 
 These measurements use touch in Chromium after choosing the Town Hall 2 quick start. Dimensions are CSS pixels. The Home row includes the updated HUD and its earlier baseline. The Army and Single Player measurements are from the returning-player route through Shop, Army and Payback scouting.
