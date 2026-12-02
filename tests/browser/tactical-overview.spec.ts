@@ -141,4 +141,5 @@ test('the scouting labels follow the field when the player pans, zooms and rotat
   await page.setViewportSize({width:390,height:844});
   await expect.poll(alignment).toBeLessThan(1);
   await expect(page.locator('.tactical-field-target')).toHaveCount(4);
+  await expect(page.locator('.prep-banner')).toHaveCSS('clip-path','inset(50%)');
 });

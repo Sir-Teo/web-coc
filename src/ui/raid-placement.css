@@ -48,3 +48,6 @@
 }
 .tactical-field-target span { display: block; white-space: nowrap; }
 .tactical-field-target span:nth-child(2) { color: #bde87a; }
+#hud:has(.tactical-summary:not(:empty)) .prep-banner:not(.loading-art) {
+  width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+}
