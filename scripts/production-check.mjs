@@ -524,6 +524,9 @@ for (const [name, engine] of Object.entries(engines)) {
     const shellAssets = [
       '/index.html',
       ...Object.values(report[name].nativeHud).map(asset => asset.path),
+      ...['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress'].map(face => '/assets/hud-native/job-' + face + '.webp'),
+      ...['gold', 'elixir', 'dark', 'gems', 'plus'].map(face => '/assets/hud-native/wallet-' + face + '.webp'),
+      ...['book-of-building', 'book-of-everything'].map(book => '/assets/magic-items-native/' + book + '.webp'),
       ...nativeFonts.map(font => '/' + font.path),
     ];
     await expect

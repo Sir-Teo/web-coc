@@ -104,9 +104,11 @@ for (const url of starterArt) {
 if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
-// A first offline purchase or running boost still needs faces that Home has never displayed.
+// A payment can redraw Home before its first runtime cache warm-up finishes. Keep the wallet
+// and the unopened job and boost controls available together when the shell becomes ready.
 const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog',
-  'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress']
+  'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress',
+  'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
   .map(name => '/assets/hud-native/' + name + '.webp')
   .concat(['book-of-building', 'book-of-everything'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
