@@ -695,6 +695,8 @@ export const uniso = (x: number, y: number) => ({
  */
 const WALK_FRAMES = { frameWidth: 128, frameHeight: 128 };
 
+// The ordinary Home Village overlay warms the ground on the restricted side of its outline.
+const HOME_BOUNDARY_BANDS = [[5, 0xca643b, 0.28], [2, 0xa44c35, 0.65]] as const;
 const BATTLE_BOUNDARY_BANDS = [[8, 0xff362e, 0.24], [2.5, 0xff5247, 0.96]] as const;
 // Broad, warm shoulder and a darker center measured across the published NPC1 border.
 const PAYBACK_BOUNDARY_BANDS = [
@@ -764,6 +766,8 @@ export class VillageScene extends Phaser.Scene {
   private lastDeploy = { x: -99, y: -99 };
   /** Press-and-hold deployment: when the next troop of the held stream drops. */
   private holdNext = 0;
+  private boundaryBattle: Battle | null = null;
+  private boundaryShownAt = -Infinity;
   private boundary: { signature: number; edges: number[][] } = { signature: -1, edges: [] };
   /** Half-tile raster of the no-deploy zone, rebuilt with `boundary`. */
   private blockedGrid = new Uint8Array((FULL_MAP_SIZE * DEPLOY_CELLS_PER_TILE) ** 2);
@@ -808,6 +812,7 @@ export class VillageScene extends Phaser.Scene {
   };
   /** An explicit tray selection starts a new deployment gesture, including from a shortcut. */
   interruptDeploymentInput() {
+    this.boundaryShownAt = performance.now();
     this.cancelMapGesture();
   }
   ready = false;
@@ -3191,6 +3196,7 @@ export class VillageScene extends Phaser.Scene {
     const blocked = this.model.deployBlocked(x, y);
     const down = this.down;
     if (blocked && down && !down.rejectedDeployment) {
+      this.boundaryShownAt = performance.now();
       this.model.notify(DEPLOYMENT_BOUNDARY_WARNING);
       this.invalidDrop = { x, y, at: performance.now() };
       this.audio.playInvalid();
@@ -3246,6 +3252,7 @@ export class VillageScene extends Phaser.Scene {
         this.model.notify(this.battleArtWaitMessage());
         return;
       }
+      this.boundaryShownAt = performance.now();
       const reviveHero =
         !this.model.replay && this.reviveTargets.pick(world.x, world.y, this.cameras.main.zoom);
       if (reviveHero) {
@@ -3461,7 +3468,7 @@ export class VillageScene extends Phaser.Scene {
     return false;
   }
   /**
-   * The outline of the structure exclusion zone. Cached until a structure falls or reveals.
+   * Cache the exclusion outline for each layout. Earlier battle rules can change its footprint during combat.
    */
   private battleBoundary() {
     const b = this.model.battle;
@@ -6241,11 +6248,11 @@ export class VillageScene extends Phaser.Scene {
     if (!this.gridLayer.visible) this.gridLayer.setVisible(true);
   }
   /** Shade the same half-tile union as the outline, above the dirt pads and below the actors. */
-  private fillPaybackBoundary(g: Phaser.GameObjects.Graphics, mapSize: number) {
+  private fillDeploymentArea(g: Phaser.GameObjects.Graphics, mapSize: number, color: number, alpha: number) {
     const cells = DEPLOY_CELLS_PER_TILE;
     const stride = mapSize * cells;
     const limit = stride - cells;
-    g.fillStyle(0xff4328, 0.14);
+    g.fillStyle(color, alpha);
     for (let row = cells; row < limit; row++) {
       let col = cells;
       while (col < limit) {
@@ -6265,11 +6272,20 @@ export class VillageScene extends Phaser.Scene {
   private boundarySignature = NaN;
   /**
    * The red deploy boundary, painted on the grass under the base. It is re-recorded only when
-   * its outline changes (a structure falls or a Tesla is revealed). Collinear edges are merged.
+   * its geometry changes. Fading the artwork does not recalculate the exclusion grid.
    * Spell rings share the frame's aura pass.
    */
   private drawGroundMarks(battle: GameModel['battle']) {
+    const now = performance.now();
+    const changedBattle = battle !== this.boundaryBattle;
+    if (changedBattle) {
+      this.boundaryBattle = battle;
+      this.boundaryShownAt = now;
+      this.boundary.signature = NaN;
+      this.invalidDrop = undefined;
+    }
     const active = battle && !battle.finished && !this.model.openingDefense;
+    const homeZone = active && battle.fixedHomeDeployment;
     const scoutEdit = !battle && this.model.editing && this.model.editScoutView;
     const edges = active ? this.battleBoundary() : scoutEdit ? this.homeScoutBoundary() : undefined;
     const signature = active
@@ -6277,7 +6293,7 @@ export class VillageScene extends Phaser.Scene {
       : scoutEdit
         ? this.scoutBoundary.signature
         : NaN;
-    if (!Object.is(signature, this.boundarySignature)) {
+    if (changedBattle || !Object.is(signature, this.boundarySignature)) {
       this.boundarySignature = signature;
       const g = this.groundMarks.clear();
       if (edges) {
@@ -6285,7 +6301,8 @@ export class VillageScene extends Phaser.Scene {
         const payback = this.model.paybackField;
         g.setDepth(payback ? -797 : -850);
         const mapSize = battle ? battleMapSize(battle) : MAP_SIZE;
-        if (payback) this.fillPaybackBoundary(g, mapSize);
+        if (payback) this.fillDeploymentArea(g, mapSize, 0xff4328, 0.14);
+        else if (homeZone) this.fillDeploymentArea(g, mapSize, 0xff8843, 0.23);
         const segments = edges.map(([x0, y0, x1, y1]) => {
           const a = iso(x0, y0), b = iso(x1, y1);
           if (payback) {
@@ -6302,20 +6319,21 @@ export class VillageScene extends Phaser.Scene {
           }
           return [a, b] as const;
         });
-        for (const [width, color, alpha] of payback ? PAYBACK_BOUNDARY_BANDS : BATTLE_BOUNDARY_BANDS) {
+        const bands = payback ? PAYBACK_BOUNDARY_BANDS : homeZone ? HOME_BOUNDARY_BANDS : BATTLE_BOUNDARY_BANDS;
+        for (const [width, color, alpha] of bands) {
           g.lineStyle(width, color, alpha);
           for (const [a, b] of segments) g.lineBetween(a.x, a.y, b.x, b.y);
         }
       }
     }
-    if (active && this.invalidDrop) {
-      const age = performance.now() - this.invalidDrop.at;
-      const flash =
-        age < 420 && !this.model.reducedMotion ? 1 + Math.sin((age / 420) * Math.PI) * 0.4 : 1;
-      this.groundMarks.setAlpha(Math.min(1, 0.85 * flash + 0.15));
-    } else if (this.groundMarks.alpha !== 1) {
-      this.groundMarks.setAlpha(1);
+    // A field tap restores the visual guide. Eligibility always uses the same footprint.
+    const age = now - this.boundaryShownAt;
+    let alpha = 1;
+    if (homeZone) {
+      if (this.model.replay) alpha = 0;
+      else if (age > 3200) alpha = this.model.reducedMotion ? 0 : Math.max(0, 1 - (age - 3200) / 400);
     }
+    if (this.groundMarks.alpha !== alpha) this.groundMarks.setAlpha(alpha);
     this.drawAuras(active ? battle : null);
   }
   /** Fallback spell rings keep the gameplay radius fixed and pulse only in opacity. */
@@ -8348,6 +8366,7 @@ export class VillageScene extends Phaser.Scene {
     this.onGhostScreen(next);
   }
   private recordDeployRipple(x: number, y: number) {
+    this.boundaryShownAt = performance.now();
     this.invalidDrop = undefined;
     if (this.model.reducedMotion) return;
     const isHero = !!this.model.activeHero || !!this.model.activeHeroKind;

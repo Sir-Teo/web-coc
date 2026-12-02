@@ -25,6 +25,7 @@ test('adjacent raid touches reject, stack feedback and spend one Barbarian per t
   await barb.tap();
   const points = await page.evaluate(() => {
     const { model, scene, game } = window.__game;
+    const edges = scene.battleBoundary();
     const free = (p: { x: number; y: number }) =>
       p.x > 90 &&
       p.x < innerWidth - 100 &&
@@ -34,6 +35,13 @@ test('adjacent raid touches reject, stack feedback and spend one Barbarian per t
     for (let y = 2.5; y < 46; y++)
       for (let x = 2; x < 46; x++) {
         // Sample on opposite sides of the same painted edge, half a tile apart.
+        if (
+          !edges.some(
+            ([x0, y0, x1, y1]: number[]) =>
+              x0 === x && x1 === x && y > Math.min(y0, y1) && y < Math.max(y0, y1),
+          )
+        )
+          continue;
         if (model.deployBlocked(x - 0.25, y) || !model.deployBlocked(x + 0.25, y)) continue;
         const legal = scene.screenFor(x - 0.25, y),
           blocked = scene.screenFor(x + 0.25, y);
@@ -68,10 +76,24 @@ test('adjacent raid touches reject, stack feedback and spend one Barbarian per t
   await expect(barb).toHaveAccessibleName('Barbarian, 9 available');
   expect((await before()).units).toBe(3);
   await page.screenshot({ path: info.outputPath('first-deployments.png') });
+  await expect
+    .poll(() => page.evaluate(() => window.__game.scene.groundMarks.alpha), { timeout: 10_000 })
+    .toBe(0);
+  await page.touchscreen.tap(points.blocked.x, points.blocked.y);
+  await expect(rejected).toHaveText(labels.invalid);
+  await expect.poll(() => page.evaluate(() => window.__game.scene.groundMarks.alpha)).toBe(1);
+  await expect(barb).toHaveAccessibleName('Barbarian, 9 available');
   // A red troop exclusion still accepts a spell after the army has engaged.
   await page.locator('.battle-bottom [data-action="spell:lightning"]').tap();
   await page.touchscreen.tap(points.blocked.x, points.blocked.y);
   await expect(page.locator('.battle-bottom [data-action="spell:lightning"]')).toHaveAccessibleName(
     'Lightning Spell, 0 available',
   );
+  await page.locator('[data-action="surrender"]').tap();
+  await page.locator('[data-action="end"]').tap();
+  await page.locator('.result-modal [data-action="home"]').tap();
+  await expect(page.locator('.attack-btn')).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.__game.scene.groundMarks.commandBuffer.length))
+    .toBe(0);
 });
