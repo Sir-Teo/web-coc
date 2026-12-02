@@ -531,6 +531,24 @@ The white range rim comes from the client’s 2 × 32 pixel range texture. Sampl
 
 The web preview uses the client’s platforms, resident clips, projectile faces and deployment schedule. Its camera projection, level-one opponent assumption, impact positions and pause before repeating are reconstructions. Capture the original Info scene at normal speed to measure each. For the field, record the tower at the same zoom through both switches, then record a practice attack through the first hit on a Balloon. [Client weapon rows](../reference/archer-tower/native.json) · [Info scenarios](../reference/archer-tower/demonstrations.json) · [Fast Attack portraits](../reference/archer-tower/fast-portraits.json)
 
+### Mortar field, dead zone and Burst
+
+The historical level-three field crop puts the ring center at **(432, 324)**. Aligning the web outer radius to the original 414 pixels exposed two differences the level-eight field check missed. The barrel and wheels sat about 20 pixels too high, and the word “Mortar” was about 50 pixels wide against 85 in the original. The heading now occupies x = 392–471 and y = 246–260, against x = 390–473 and y = 246–260 in the original. The bottom of the dark wheel pixels moved from y = 331 to 351, against 350 in the original. Both measurements use the same color thresholds on the two 857 × 646 crops. The original has a darker square of grass underneath the building. Its source and the current client's treatment remain open. [Historical field](https://clashofclanstactics.blogspot.com/2013/04/basic-defense-tactics.html) · [Measurements](../reference/hud/mortar-modes.json)
+
+![Historical and web level-three fields at the same outer radius, followed by both level-eight Info pages](screenshots/mortar-modes.webp)
+
+[Play the Mortar field and Info walkthrough](screenshots/mortar-mode-switch.mp4)
+
+| Player action | Comparison and remaining evidence |
+| --- | --- |
+| Select the Mortar and move around the field | The inner red rim marks a four-tile blind spot. The outer white rim marks eleven tiles. Both feather inward and move with the building. At the registered zoom the modern inner ring has a radius of 151 pixels. The historical crop measures 166. Repeat on 18.400.21 at matching zoom before changing the tint, range or hit boundary. |
+| Gear Up and switch | Check the level-eight review, 6,000,000 gold, 14 days, one payment and the Master Builder job. Normal keeps the installed mechanism around the single barrel. Burst uses the alternate barrel. Change the mode, reload, swap layouts, undo and redo. The web currently waives the original level-eight Builder Base Multi Mortar prerequisite. |
+| Open Info and Details | Both field selections show the 24-wall enclosure and the four original Barbarians. They deploy on (31,31), (32,33), (31,33) and (31,34) at 100, 150, 200 and 250 ms. Compare the five Normal and seven Burst cards, 4–11 range, ground target, area splash, current and next tier. Capture the original preview camera, path, impacts, repeat delay and displayed fractional damage. |
+| Practice against one target | At level eight Normal deals 100 per shell approximately every five seconds. Burst releases three smaller shells 0.5 seconds apart. The web resolves the pinned alternate attack interval to a 4.52-second release-to-release cycle between bursts. Compare the first and fourth release on the original. Also measure the displacement of a surviving light troop at the edge of an impact. |
+| Cross the targeting boundary and replay | Test ground targets at 3.9, 4, 11 and 11.1 tiles and an air target at six. After release, move the aimed-at troop four tiles and leave another at the landing site. Only the bystander takes the Burst splash in new recordings. Version 306 retains its recorded primary-target behavior. |
+
+The client supplies the barrels, gear, walls, projectile sprites and deployments. The web reconstructs the preview projection and motion between those events. Chromium and WebKit exercise both modes and reloads at 568 × 320, 852 × 393, 956 × 440 and 390 × 844. The 852 × 393 run opens Info for the first time during an origin outage and checks the equipped and next-tier artwork. [Client scene](../reference/mortar/demonstration.json) · [Mortar stats and source discrepancies](../reference/official-wiki/defenses/mortar.md) · [Touch checks](../tests/browser/mortar-modes.spec.ts) · [Production playtest](../scripts/defense-mode-playtest.mjs)
+
 ### News beside Shop
 
 Both original landscape captures show the pinned papers beside Shop. The two visible layers of the native button are its plate and newspaper. A numbered badge and a live banner are independent layers. The web renders the unbadged face and links to the English fullscreen News feed configured by the original client. Supercell serves the feed with same-origin framing, so the web opens a new tab. Closing it leaves the village and its selection in place. [Client artwork and destination](../reference/hud/home-news.json) · [Source extraction](../scripts/import-native-home-news.py) · [Official English feed](https://clash-static.inbox.supercell.com/en/index.html)
@@ -585,6 +603,14 @@ Both views use the client’s horizontal scrolling progression. Overview include
 **Remaining verification.** Record the exact client opening and closing both tabs at Town Halls 6, 7 and 8. Measure the outer frame, tab faces, initial scroll offset, typography, pressed states, swipe inertia and transition timing. Capture the enrolled badge, unread notification, Legend trophy counter and live ranking lists with matching account data. The present league screen covers the two locally available views. The crest on the original Home screenshot belongs to that account.
 
 **Space beside Battle Log.** In the original image, both points (137, 102) and (193, 102) show the village. The old Map and Awards buttons intercepted those taps. Classic Home now leaves both points available to the game canvas. Attack opens the same Single Player map. The chief badge opens achievements and Starter Pass. Players can bring back both shortcuts with Settings → Village shortcuts. That preference survives reload and village backup. [Village field and navigation tests](../tests/browser/home-camera-input.spec.ts)
+
+### Town Hall idle and scouting
+
+A level-14 Town Hall disappeared and then exploded in the background of a Home walkthrough. Its original 182-frame clip contains several actions. At 30 fps, frames 1–55 are dormant, 56 starts activation, 81 begins the armed idle, and 143–181 contain destruction. Playing the whole export on repeat made a healthy building appear destroyed about every six seconds.
+
+![A healthy Town Hall previously disappeared during Home playback and now stays standing](screenshots/home-townhall-idle.webp)
+
+The Home and scouting renderers now loop the dormant segment until the defense has a battle state. The regression checks every source frame for levels 12–17 twice, including the longer idle on level 12. The live field check samples a healthy level 14 at seven clock positions, including the previous blast and final frames. In a battle that activates the weapon, its recorded activation and attack still determine the displayed segment. [Original village art](../public/assets/village-native/townhall/graph.json) · [Source frame checks](../tests/native-battle-art.test.ts) · [Live Home regression](../tests/browser/townhall-tiers.spec.ts)
 
 ### Returning Home field taps
 
