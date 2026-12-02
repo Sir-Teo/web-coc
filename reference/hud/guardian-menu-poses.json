@@ -1,0 +1,48 @@
+{
+  "poses": {
+    "longshot": {
+      "clip": "sc3d/guardianranged_default_ui1.glb",
+      "firstFrame": 89,
+      "fps": 30.0,
+      "frames": 35,
+      "loopMs": 1167
+    },
+    "smasher": {
+      "clip": "sc3d/guardianmelee_default_ui1.glb",
+      "firstFrame": 84,
+      "fps": 30.0,
+      "frames": 35,
+      "loopMs": 1167
+    },
+    "logger": {
+      "clip": "sc3d/guardianlogger_default_ui1.glb",
+      "firstFrame": 84,
+      "fps": 30.0,
+      "frames": 34,
+      "loopMs": 1133
+    }
+  },
+  "sources": {
+    "logic/guardians.csv": "6965d323cc1d8e5b393f031c83503880c503c13c682d763d5896797daf5da4d7",
+    "logic/skins.csv": "709da5743c729dedff1d1b9b02946452fc346dfaf09e385fda637c00eb812ad4",
+    "csv/animations.csv": "b0be152c98d06ccd0689320acfa19b07e04dd2a07fc6a1253558592f67bf29d8",
+    "sc3d/guardianranged_default_geo.glb": "a5f637e8bc9c36a54feaa913e379cd94c16fef3ce8a41a11b99ab2b297eff36c",
+    "sc3d/guardianranged_default_ui1.glb": "2e6d6f12bbd62f4f272a30dedae6477b69442f7d83fbf8351a605b0e3397aeed",
+    "sc3d/guardianranged_default_a.sctx": "8198c2c04cbd3b8cfe9cb55b60c2d4dfb2db655a4a5b7ce5aa003ba90eb4ee4e",
+    "sc3d/guardianranged_default_n.sctx": "953f99c43e24ec64d950d1e78dd315db69cc9882f840d89a1d8314ee7928bf99",
+    "sc3d/guardianranged_default_e.sctx": "6d16ee18b57906d5ddd701614aa66db869b82fb285aa64242e795967e0d236f0",
+    "sc3d/guardianranged_default_m.sctx": "dc804f1ceca3a7b069719b022a8d6b658a28ceaea3f42e32890d9ac02d9dc56c",
+    "sc3d/guardianmelee_default_geo.glb": "854a4eec98c3870f4847749e943594ea2d6647eb6ea6bf9f9f295682cdf8a04b",
+    "sc3d/guardianmelee_default_ui1.glb": "a247ed8473af2fcf88ccb7b3227c84606432078ebfc1646f71d0548bfe7428d5",
+    "sc3d/guardianmelee_default_a.sctx": "9efb58e75e0083074af2b0ae2c0e1d9a9f6b6094b03703090aa6a04921a0ef9e",
+    "sc3d/guardianmelee_default_n.sctx": "830d2f3b3435667d66eb9ec208b543ea35123ea7a45571138c107b2ac6fd102c",
+    "sc3d/guardianmelee_default_e.sctx": "00aaaa527988386608abf0fe25d54e44fcaec1a5c860a330239bf8e2de6ad1ba",
+    "sc3d/guardianmelee_default_m.sctx": "62a4ca483361eb10b1c5e20bc2a977d5ccf6b5770938cf4937a2417435f74686",
+    "sc3d/guardianlogger_default_geo.glb": "7a8ae1dc6f147fadb5d6e6626801818c571673738c15a7dcfce870ade222a8a9",
+    "sc3d/guardianlogger_default_ui1.glb": "7c0c8841f6862ec861821c8d874a603ac99453a8367be6974bd6c1fedde88190",
+    "sc3d/guardianlogger_default_a.sctx": "87badbd7c616ea94da7e1a0d38dbabc113aaa3334778c6a41bfee4286621a9c5",
+    "sc3d/guardianlogger_default_n.sctx": "6bd386d6045807e7f5e251ddad9c6558ce14589f85b21921d4942718005e3767",
+    "sc3d/guardianlogger_default_e.sctx": "b38337a3aff26461901c150406382b8a02af08b41b77cdddb8a3d436d10a1c5c",
+    "sc3d/guardianlogger_default_m.sctx": "713f0243c98a538dbab0cf3a6433e6e8f8fde59518daa39f888a1f087b6921b8"
+  }
+}

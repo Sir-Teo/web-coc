@@ -1,0 +1,42 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "logic/guardians.csv": "6965d323cc1d8e5b393f031c83503880c503c13c682d763d5896797daf5da4d7",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0",
+    "ui/sc/guardians_ui.sc": "4386d41dea1a5b3801ee39789af78aaca8b075f0272b0a328420dd04bf87bf05"
+  },
+  "text": {
+    "title": "Guardians",
+    "active": "On Guard!",
+    "select": "Select",
+    "busy": "Busy!",
+    "upgrading": "Upgrading \u2013 Cannot defend!",
+    "upgrade": "Upgrade",
+    "cancel": "Cancel",
+    "finish": "Finish Now",
+    "help": [
+      "<cffcc33>Guardians defend your Village</c> when attacked, each in their own unique way.",
+      "Select and upgrade Guardians. You can <cffcc33>switch between them anytime</c>.",
+      "Guardians <cffcc33>cannot defend while upgrading</c>. Choose a free Guardian to defend!",
+      "Guardians always spawn from the Town Hall, <cffcc33>so place it wisely</c>."
+    ]
+  },
+  "guardians": {
+    "longshot": {
+      "name": "Longshot",
+      "subtitle": "Head full of explosive thoughts",
+      "description": "Use your head! Longshot fires explosive bolts from her cranium at long range, peppering attackers with delightful dollops of splash damage."
+    },
+    "smasher": {
+      "name": "Smasher",
+      "subtitle": "Smashing speaks louder than words",
+      "description": "This tanky Guardian deals splash damage to ground and air troops. Smasher is a seriously sore loser, raging when the Town Hall is destroyed and leaving rage in his wake when defeated."
+    },
+    "logger": {
+      "name": "Logger",
+      "subtitle": "Loves lobbing logs",
+      "description": "A hardened meteorite hunk with a fascination for forestry. When Logger isn\u2019t petting his mustache woodpeckers, he\u2019s lobbing bouncing logs that push and crush all troop types.\n\nThe timber may be slow, but it strikes with the full force of nature!"
+    }
+  }
+}

@@ -21,8 +21,8 @@ from native_art.source_csv import decoded_rows, records
 DIMENSIONS = {'army': (166, 644), 'info': (528, 642)}
 
 
-def camera_record(skin, model_scale, screen):
-    width, height = DIMENSIONS[screen]
+def camera_record(skin, model_scale, screen, size=None):
+    width, height = size or DIMENSIONS[screen]
     camera = 'PortraitCamera' + screen.capitalize() + 'Screen'
     def vector(key):
         return np.array([int(v) for v in skin[key].split(';')], dtype=float) / 100
