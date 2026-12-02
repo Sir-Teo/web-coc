@@ -154,7 +154,7 @@ test('a returning Town Hall 2 village completes its first raid and rearms on a c
   await page.screenshot({ path: info.outputPath('compact-first-raid-result.png') });
   expect(await result.evaluate((el) => el.scrollTop)).toBe(0);
   await page.keyboard.press('Shift+Tab');
-  const home = result.getByRole('button', { name: 'Return to village' });
+  const home = result.getByRole('button', { name: 'Return Home' });
   await expect(home).toBeFocused();
   await home.tap();
   await expect.poll(homeCamera).toEqual(villageView);

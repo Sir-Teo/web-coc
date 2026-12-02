@@ -166,11 +166,14 @@ for (const cursorOn of [false, true])
     const dialog = page.getByRole('dialog');
     await expect(page.locator('#result-title')).toBeVisible();
     await page.setViewportSize({ width: 568, height: 320 });
-    await expect(dialog.getByRole('button', { name: 'Return to village' })).toBeInViewport({
+    await expect(dialog.getByRole('button', { name: 'Return Home' })).toBeInViewport({
       ratio: 1,
     });
-    await expect(dialog.getByText('Gold received')).toBeInViewport({ ratio: 1 });
-    await expect(dialog.getByText('Elixir received')).toBeInViewport({ ratio: 1 });
+    for (const currency of ['Gold', 'Elixir']) {
+      const row = dialog.locator(`[aria-label^="${currency} received:"]`);
+      await expect(row.locator('b')).toBeInViewport({ ratio: 1 });
+      await expect(row.locator('img')).toBeInViewport({ ratio: 1 });
+    }
     const snapshot = () =>
       page.evaluate(() => {
         const { scene } = window.__game;
@@ -186,7 +189,7 @@ for (const cursorOn of [false, true])
     await controls.last().focus();
     await page.keyboard.press('Tab');
     await expect(controls.first()).toBeFocused();
-    const home = dialog.getByRole('button', { name: 'Return to village', exact: true });
+    const home = dialog.getByRole('button', { name: 'Return Home', exact: true });
     await home.focus();
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);

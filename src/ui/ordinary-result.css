@@ -1,0 +1,195 @@
+/* The 1024 × 768 victory and the 960 × 640 defeat have the same center-relative
+   landmarks. Shrink the whole stage when the landscape viewport is shorter. */
+#modal-root .ordinary-end {
+  --ru: min(.132vw, .15625dvh, max(1px, min(.09765625vw, .130208dvh)));
+  overflow: hidden;
+  background-color: transparent;
+}
+#modal-root .ordinary-end::before {
+  inset: calc(50% + 245 * var(--ru)) 0 0;
+  background-color: transparent;
+  background-image: url('/assets/hud-native/result-grass.webp'), linear-gradient(transparent calc(26 * var(--ru)), black calc(26 * var(--ru)));
+  background-size: max(100%, calc(1796 * var(--ru))) auto, 100% 100%;
+}
+#modal-root .ordinary-result {
+  width: min(100vw, calc(696 * var(--ru)));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  display: block;
+}
+.ordinary-result::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 50%; top: calc(215 * var(--ru));
+  transform: translateX(-50%);
+  width: calc(1024 * var(--ru)); height: calc(379 * var(--ru));
+  background: url('/assets/hud-native/result-figures.webp') center / contain no-repeat;
+  opacity: .85;
+}
+.ordinary-result:has(.win)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: 50%; top: calc(130 * var(--ru));
+  width: calc(1180 * var(--ru)); height: calc(1190 * var(--ru));
+  transform: translate(-50%, -50%);
+  background: url('/assets/hud-native/result-glow.webp') center / contain no-repeat;
+  opacity: .55;
+}
+#modal-root .ordinary-result .raid-result-ribbon { top: calc(129 * var(--ru)); }
+#modal-root .ordinary-result .result-stars {
+  inset: calc(4 * var(--ru)) 0 auto;
+  height: calc(190 * var(--ru));
+  margin: 0;
+}
+.ordinary-result .raid-result-star.star-1 { top: calc(126 * var(--ru)); }
+.ordinary-result .raid-result-star.star-2 { top: calc(84 * var(--ru)); }
+.ordinary-result .raid-result-star.star-3 { top: calc(127 * var(--ru)); }
+.ordinary-result .result-stars .earned { filter: none; animation: none; }
+.ordinary-result .raid-result-damage {
+  inset-block-start: calc(62 * var(--ru));
+  gap: calc(5 * var(--ru));
+  font-size: max(9px, calc(15 * var(--ru)));
+}
+.ordinary-result .raid-result-damage b { font-size: max(13px, calc(24 * var(--ru))); }
+#modal-root .ordinary-result #result-title {
+  top: calc(173 * var(--ru));
+  font-size: max(17px, calc(35 * var(--ru)));
+  text-shadow: var(--coc-outline);
+}
+#modal-root .ordinary-result .raid-result-got {
+  top: calc(242 * var(--ru));
+  font-size: max(10px, calc(15 * var(--ru)));
+}
+#modal-root .ordinary-result .raid-result-rows {
+  inset: calc(261 * var(--ru)) auto auto 50%;
+  transform: translateX(-50%);
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  width: min(100vw, calc(864 * var(--ru)));
+  gap: 0; margin: 0; padding: 0;
+  background: none; border: none;
+}
+#modal-root .ordinary-result .raid-result-rows > .raid-result-loot {
+  position: relative; inset: auto;
+  display: grid;
+  grid-template-columns: 1fr calc(42 * var(--ru)) 1fr;
+  align-items: start;
+  height: calc(46 * var(--ru));
+  width: 100%; min-width: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none;
+  gap: calc(8 * var(--ru));
+  background: url('/assets/hud-native/result-rule.webp') center bottom / 100% max(1px, calc(2 * var(--ru))) no-repeat;
+}
+#modal-root .ordinary-result .raid-result-loot > b {
+  grid-column: 1; justify-self: end; align-self: start;
+  transform: translate(calc(40 * var(--ru)), calc(3 * var(--ru)));
+  color: white; font: 400 max(15px, calc(29 * var(--ru)))/1.1 var(--heading);
+  text-shadow: var(--coc-outline);
+}
+.ordinary-result .raid-result-loot > img {
+  grid-column: 2; width: 100%; height: calc(41 * var(--ru));
+  transform: translateX(calc(40 * var(--ru)));
+}
+.ordinary-result .raid-result-rows.ladder-result { color: white; }
+.ordinary-result .ladder-result > small {
+  font: 700 max(10px, calc(15 * var(--ru)))/1.2 'Clash Text', sans-serif;
+  margin-top: calc(4 * var(--ru));
+}
+#modal-root .ordinary-result .raid-result-used {
+  top: calc(443 * var(--ru)); left: calc(32 * var(--ru));
+  font-size: max(9px, calc(13 * var(--ru)));
+}
+.ordinary-result .raid-result-army {
+  top: calc(467 * var(--ru)); left: calc(50% + 22 * var(--ru));
+  width: min(92vw, calc(507 * var(--ru)));
+  gap: calc(4 * var(--ru));
+  max-width: none; margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none;
+}
+.ordinary-result .raid-result-army::-webkit-scrollbar { display: none; }
+.ordinary-result .raid-result-army > * {
+  flex: 0 0 calc(47 * var(--ru));
+  width: calc(47 * var(--ru)); height: calc(63 * var(--ru));
+  border-radius: calc(6 * var(--ru));
+}
+.ordinary-result .raid-result-slot { background: #e3e0d339; }
+.ordinary-result .raid-result-unit {
+  overflow: hidden; box-shadow: none; border: 0;
+  background: linear-gradient(#241b1a 0 26%, #53422b);
+}
+.ordinary-result .raid-result-unit img { width: 100%; height: 78%; left: 0; bottom: 0; object-fit: cover; }
+.ordinary-result .raid-result-unit b {
+  inset: 1% auto auto 5%; background: none; padding: 0;
+  color: #ff9696; font: 400 max(9px, calc(14 * var(--ru)))/1.1 var(--heading);
+}
+.ordinary-result .raid-result-unit small { color: white; border-radius: 2px; }
+#modal-root .ordinary-result .raid-result-home {
+  top: calc(536 * var(--ru)); left: calc(50% + 17 * var(--ru));
+  width: max(85px, calc(174 * var(--ru))); height: max(44px, calc(80 * var(--ru)));
+  padding: 0 0 calc(3 * var(--ru));
+  font-size: max(12px, calc(21 * var(--ru)));
+}
+.ordinary-result .raid-result-home span { display: inline-block; max-width: 4.7em; line-height: 1; }
+.ordinary-result .result-wallet, .ordinary-result .result-chief {
+  position: fixed; z-index: 0; opacity: .72;
+}
+.ordinary-result .result-wallet {
+  --meter-unit: var(--ru);
+  right: max(env(safe-area-inset-right), calc(15 * var(--ru)));
+  top: max(env(safe-area-inset-top), calc(24 * var(--ru)));
+  display: grid; justify-items: end; gap: calc(30 * var(--ru));
+}
+.ordinary-result .payback-bank { width: calc(227 * var(--ru)); height: calc(30 * var(--ru)); }
+.ordinary-result .payback-bank small {
+  position: absolute; bottom: 100%; left: 1%;
+  color: white; font: 700 max(8px, calc(13 * var(--ru)))/1 'Clash Text', sans-serif;
+}
+.ordinary-result .payback-bank.dark { width: calc(146 * var(--ru)); }
+.ordinary-result .payback-bank.dark i { background-image: url('/assets/hud-native/wallet-dark.webp'); }
+.ordinary-result .payback-bank.gems { width: calc(142 * var(--ru)); }
+.ordinary-result .payback-bank.gems i { background: url('/assets/hud-native/wallet-gems.webp') center / 100% 100% no-repeat; }
+.ordinary-result .payback-bank b { right: calc(46 * var(--ru)); font-size: max(9px, calc(18 * var(--ru))); }
+.ordinary-result .payback-bank img { width: calc(47 * var(--ru)); height: calc(47 * var(--ru)); }
+.ordinary-result .result-chief {
+  display: flex; align-items: center;
+  left: max(env(safe-area-inset-left), calc(18 * var(--ru))); top: max(env(safe-area-inset-top), calc(12 * var(--ru)));
+  font-size: max(10px, calc(19 * var(--ru)));
+}
+.result-chief > span {
+  display: grid; place-items: center; width: calc(47 * var(--ru)); aspect-ratio: 1;
+  position: relative; isolation: isolate;
+}
+.result-chief .xp-star-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+}
+.ordinary-result .raid-result-shortcuts {
+  position: fixed; bottom: max(4px, env(safe-area-inset-bottom)); right: max(6px, env(safe-area-inset-right));
+  display: flex; gap: 4px;
+}
+#modal-root .raid-result-shortcuts button {
+  position: relative; min-width: 44px; width: 44px; height: 44px; min-height: 44px;
+  padding: 0; justify-content: center;
+}
+.raid-result-shortcuts button > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.raid-result-shortcuts button:is(:focus-visible, :hover) > span {
+  clip-path: none; width: max-content; max-width: 150px; height: auto; bottom: calc(100% + 4px); right: 0;
+  padding: 4px 6px; border-radius: 3px; background: #19140f; color: white;
+  font: 700 12px/1.1 'Clash Text', sans-serif; white-space: normal;
+}
+#modal-root .ordinary-result .loot-overflow-note {
+  position: fixed; left: max(6px, env(safe-area-inset-left)); bottom: max(4px, env(safe-area-inset-bottom)); right: auto;
+  max-width: min(34vw, 300px); padding: 3px 6px; background: #100e0dd9; border-radius: 3px;
+  text-align: start; font: 700 max(10px, calc(14 * var(--ru)))/1.15 'Clash Text', sans-serif;
+}
+@media (orientation: portrait) {
+  #modal-root .ordinary-end { --ru: min(.145vw, .139dvh); }
+  .ordinary-result .result-wallet { top: max(13px, env(safe-area-inset-top)); }
+  .ordinary-result .raid-result-army { width: min(90vw, calc(507 * var(--ru))); }
+  .ordinary-result .raid-result-shortcuts { inset-inline: 0; justify-content: center; }
+  #modal-root .ordinary-result .loot-overflow-note { bottom: max(54px, calc(env(safe-area-inset-bottom) + 50px)); max-width: calc(100vw - 12px); }
+}

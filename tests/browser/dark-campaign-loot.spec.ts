@@ -60,7 +60,7 @@ for (const [width, height] of [
     const overflow = page.locator('.loot-overflow-note');
     await expect(overflow).toContainText('863 Dark Elixir');
     await expect(overflow).toBeInViewport({ ratio: 1 });
-    const home = page.getByRole('button', { name: 'Return to village', exact: true });
+    const home = page.getByRole('button', { name: 'Return Home', exact: true });
     await expect(home).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `output/playtest/dark-loot-result-${width}-${browserName}.png` });
     await page.waitForTimeout(1100);

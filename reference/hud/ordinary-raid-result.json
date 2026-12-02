@@ -1,0 +1,26 @@
+{
+  "captures": {
+    "victory": {
+      "publication": "Nick Fortugno, Design and Monetization, GDC 2014, slide 21",
+      "url": "https://media.gdcvault.com/GDC2014/Presentations/Fortugno_Nick_Design_And_Monetization.pdf#page=21",
+      "sha256": "7f8b193764a7457af69d98823e4872dc18a611276b4d0ad09360af2a0438efd6",
+      "width": 1024, "height": 768, "stars": 3, "destruction": 100,
+      "centerStarVisibleBounds": [425, 63, 174, 168],
+      "ribbonVisibleBounds": [197, 190, 631, 132],
+      "homeVisibleBounds": [441, 596, 176, 77],
+      "firstTroopVisibleBounds": [280, 526, 48, 63]
+    },
+    "defeat": {
+      "publication": "Arthur Lassance, Concept art VR Quidditch, figures 3.97 and 3.98, PDF page 81",
+      "url": "https://upcommons.upc.edu/server/api/core/bitstreams/b8f2e7f9-5251-46a8-b5af-0c3479e64cef/content#page=81",
+      "sha256": "54c4b2c94721220d7a21e8ae0996a7bf43015bf538dbf0cd5df0dc931a778e2d",
+      "width": 960, "height": 640, "stars": 0, "destruction": 41,
+      "centerStarVisibleBounds": [392, 0, 176, 165],
+      "ribbonVisibleBounds": [165, 126, 631, 132],
+      "homeVisibleBounds": [409, 532, 176, 77]
+    }
+  },
+  "client": "18.400.21",
+  "layout": "end_of_battle_screen",
+  "comparison": "Bounding boxes describe photographed visible art in pixels from the top left. The web regression compares CSS boxes with tolerance for transparent texels, antialiasing and edge clipping. The village and reward amounts vary by encounter."
+}

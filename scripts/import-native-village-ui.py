@@ -438,6 +438,14 @@ def main():
         sprite = ui.sprite(ui.scene.draw_list(id_, 0))
         sprite.thumbnail((1024, 768), Image.Resampling.LANCZOS)
         asset(name, sprite)
+    for name, shape in [('glow', 5174), ('rule', 5185), ('gold', 5186),
+                        ('elixir', 5187), ('dark', 5188), ('trophy', 5189)]:
+        draws = list(ui.scene.draw_list(shape, 0))
+        # Dark Elixir and trophies share a shape with the horizontal separator.
+        if name in ('dark', 'trophy'):
+            require(len(draws) == 2, 'Unexpected result row artwork')
+            draws = draws[1:]
+        asset(f'result-{name}', ui.sprite(draws))
     save('public/assets/hud-native/result-star-frames.svg', result_star_strip(ui))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
     save('reference/hud/raid-result.json', (json.dumps({name: english[key] for name, key in {

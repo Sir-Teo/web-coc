@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { leagueLabel } from '../../src/ui/rea-helpers';
 
 for (const viewport of [
   { width: 1440, height: 960 },
@@ -135,7 +136,7 @@ test.describe('phone Ladder results', () => {
       );
       expect(expected.league).not.toBe(expected.oldLeague);
       expect(expected.next.match.opponent).not.toBe(expected.stale.match.opponent);
-      await expect(page.locator('.ladder-result')).toContainText(expected.league);
+      await expect(page.locator('.ladder-result')).toContainText(leagueLabel(expected.league));
       await page.getByRole('button', { name: 'Next ladder match' }).tap();
       await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
       await expect(page.locator('.ladder-stake')).toContainText(`Win +${expected.next.match.win}`);
