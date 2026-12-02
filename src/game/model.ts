@@ -1,3 +1,4 @@
+import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
 import { MAGIC_SHIELD, SHIELD_HOUR, shieldOffer, type MagicShield } from './magic-shield';
 import { chiefNameIssue, openingBuilds, type OpeningMission } from './opening-builds';
 import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
@@ -407,6 +408,7 @@ import {
   defenseDamage,
   isResourceBuilding,
   isTrap,
+  blocksHomeDeployment,
   needsBuilder,
   gemCost,
   maxCountFor,
@@ -1495,6 +1497,8 @@ export interface Battle {
   nativeLessonGearedDefenses?: true;
   /** Version 307. Burst Mortar shells land on the tile targeted at release. */
   nativeMortarBurstFlight?: true;
+  /** Version 308 Home Village attacks keep the starting deployment area throughout the fight. */
+  fixedHomeDeployment?: true;
   nativeCampaignInfernoProtection?: true;
   /** Original Drill destruction presentation, enabled by replay version 40. */
   drillDestructions?: Record<number, { at: number; x: number; y: number; level: number }>;
@@ -1626,9 +1630,14 @@ export type FX = {
   /** A landmark loss — the Town Hall — worth shaking the screen for. */
   major?: boolean;
 };
+export function blocksBattleDeployment(battle: Battle, building: Building) {
+  if (battle.fixedHomeDeployment) return blocksHomeDeployment(building.kind);
+  return building.hp > 0 && building.kind !== 'wall' && !isTrap(building.kind) && !concealedTesla(battle, building);
+}
+
 export const PREP_SECONDS = 30;
 export const BATTLE_SECONDS = 180;
-export const DEPLOYMENT_BOUNDARY_WARNING = 'Deploy on the grass outside the red boundary.';
+export const DEPLOYMENT_BOUNDARY_WARNING = raidPlacement.invalid;
 export const SPELL_BOUNDARY_WARNING = 'Tap inside the battlefield to cast.';
 /** The opening Goblin raid: how many goblins, and the step its recording advances by. */
 export const GOBLIN_RAID_SIZE = openingGameplay.goblins;
@@ -1655,7 +1664,7 @@ export class GameModel {
     return this.replay ? this.replayData?.initial.paybackPatrolSeconds ?? 0 : this.scoutingPatrolSeconds;
   }
   get deploymentMargin() {
-    return this.paybackField ? 1 : DEPLOY_MARGIN;
+    return this.paybackField || this.battle?.fixedHomeDeployment ? 1 : DEPLOY_MARGIN;
   }
   private guidedOpeningRaid: Battle | null = null;
   get openingCampaignRaid() {
@@ -6433,7 +6442,7 @@ export class GameModel {
     const spot = this.guidePlacement({ hero: kind }, x, y);
     if (!spot) return false;
     ({ x, y } = spot);
-    if (this.deployBlocked(x, y)) return false;
+    if (!this.acceptsTroopPlacement(x, y)) return false;
     this.recordAction({ type: 'hero', hero: kind, x, y });
     const starting = !b.started;
     this.beginFight();
@@ -6592,7 +6601,7 @@ export class GameModel {
     const b = this.battle,
       h = b?.hero;
     if (b?.nativeHeroes) return this.deployNativeHero(this.activeHeroKind ?? 'king', x, y);
-    if (!b || b.finished || !h || h.unitId !== null || this.deployBlocked(x, y)) return false;
+    if (!b || b.finished || !h || h.unitId !== null || !this.acceptsTroopPlacement(x, y)) return false;
     this.recordAction({ type: 'hero', x, y });
     const starting = !b.started;
     this.beginFight();
@@ -7103,6 +7112,11 @@ export class GameModel {
     this.activeHeroKind = null;
     this.changed();
   }
+  private acceptsTroopPlacement(x: number, y: number) {
+    if (!this.deployBlocked(x, y)) return true;
+    this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+    return false;
+  }
   /** True where a troop may not be dropped: the red boundary the scene draws. */
   deployBlocked(x: number, y: number) {
     const b = this.battle;
@@ -7119,10 +7133,7 @@ export class GameModel {
     const margin = this.deploymentMargin;
     return b.buildings.some(
       (v) =>
-        v.hp > 0 &&
-        v.kind !== 'wall' &&
-        !isTrap(v.kind) &&
-        !concealedTesla(b, v) &&
+        blocksBattleDeployment(b, v) &&
         x > v.x - margin &&
         x < v.x + BUILDINGS[v.kind].size + margin &&
         y > v.y - margin &&
@@ -7154,10 +7165,7 @@ export class GameModel {
     const spot = this.guidePlacement({ troop: k }, x, y);
     if (!spot) return false;
     ({ x, y } = spot);
-    if (this.deployBlocked(x, y)) {
-      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
-      return false;
-    }
+    if (!this.acceptsTroopPlacement(x, y)) return false;
     this.recordAction({ type: 'troop', kind: k, x, y });
     const starting = !b.started;
     this.beginFight();
@@ -7234,10 +7242,7 @@ export class GameModel {
       !Number.isFinite(y)
     )
       return false;
-    if (this.deployBlocked(x, y)) {
-      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
-      return false;
-    }
+    if (!this.acceptsTroopPlacement(x, y)) return false;
     this.recordAction({ type: 'recalled-troop', kind, x, y });
     const starting = !battle.started;
     this.beginFight();

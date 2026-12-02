@@ -185,17 +185,16 @@ test('a raid scouts first, then deploys by drag and casts a spell', async ({ pag
   await expect(page.locator('#result-title')).toBeVisible();
 });
 
-test('a double tap commits a squad of five', async ({ page }) => {
+test('two rapid taps deploy exactly two troops', async ({ page }) => {
   await useDevelopedVillage(page);
   await page.locator('.attack-btn').click();
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:swordsman"]').click();
   await showTile(page, 3, 12);
   const p = await page.evaluate(() => window.__game.scene.screenFor(3, 12));
-  // Two taps within the 380 ms window: one troop, then four more around it. Sent as one
-  // action, so tracing between actions cannot stretch the gap.
+  // Send both taps together so tracing cannot stretch the interval between releases.
   await page.mouse.click(p.x, p.y, { clickCount: 2 });
-  await expect.poll(() => page.evaluate(() => window.__game.model.battle.units.length)).toBe(5);
+  await expect.poll(() => page.evaluate(() => window.__game.model.battle.units.length)).toBe(2);
 });
 
 test('the town hall gate holds buildings back until it is upgraded', async ({ page }) => {

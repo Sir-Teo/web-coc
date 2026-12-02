@@ -12,6 +12,7 @@ import openingGameplay from '../../reference/hud/opening-gameplay.json';
 import openingForms from '../../reference/hud/opening-forms.json';
 import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
 import { chiefNameIssue } from '../game/opening-builds';
+import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
 import deploymentText from '../../reference/hud/deployment-settings.json';
 import { deploymentKeys, deploymentSize, readDeploymentBar, storeDeploymentChoice } from './deployment-bar';
 import raidResultText from '../../reference/hud/raid-result.json';
@@ -1106,7 +1107,7 @@ export class HUD {
         field.replaceWith(field.cloneNode(true));
     });
     this.root.innerHTML =
-      `<div id="hud"></div><div id="star-callout" class="star-callout" aria-hidden="true" hidden></div><div id="canvas-place-actions" class="canvas-place-actions" hidden><button class="canvas-place-btn confirm" data-action="confirm-place" aria-label="Place here">${icon('Check', 20)}</button><button class="canvas-place-btn cancel" data-action="cancel" aria-label="Discard placement">${icon('X', 20)}</button></div><div id="coach-ring" aria-hidden="true" hidden></div><div id="context"></div><div id="drawer"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div id="save-state" aria-live="polite"></div><div id="map-announcer" class="visually-hidden" aria-live="polite"></div><button class="skip-link" data-action="buildings">Building list (B) · Map cursor (M)</button><div id="safe-probe" aria-hidden="true"></div><input id="import-file" type="file" accept="application/json,.json" hidden><input id="import-replay-file" type="file" accept="application/json,.json" hidden>`;
+      `<div id="hud"></div><div id="star-callout" class="star-callout" aria-hidden="true" hidden></div><div id="canvas-place-actions" class="canvas-place-actions" hidden><button class="canvas-place-btn confirm" data-action="confirm-place" aria-label="Place here">${icon('Check', 20)}</button><button class="canvas-place-btn cancel" data-action="cancel" aria-label="Discard placement">${icon('X', 20)}</button></div><div id="coach-ring" aria-hidden="true" hidden></div><div id="context"></div><div id="drawer"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div class="raid-placement-hint" aria-hidden="true">${raidPlacement.hint}</div><div id="save-state" aria-live="polite"></div><div id="map-announcer" class="visually-hidden" aria-live="polite"></div><button class="skip-link" data-action="buildings">Building list (B) · Map cursor (M)</button><div id="safe-probe" aria-hidden="true"></div><input id="import-file" type="file" accept="application/json,.json" hidden><input id="import-replay-file" type="file" accept="application/json,.json" hidden>`;
     this.hudEl = this.root.querySelector<HTMLElement>('#hud')!;
     this.contextEl = this.root.querySelector<HTMLElement>('#context')!;
     this.drawerEl = this.root.querySelector<HTMLElement>('#drawer')!;
@@ -1464,9 +1465,10 @@ export class HUD {
     model.onToast = (message, presentation) =>
       presentation === 'announce' ? this.announce(message) : this.toast(message);
     model.onBattlePlacement = (spell) => {
-      const warning = this.root.querySelector('#toast.show')?.textContent;
+      const shown = this.root.querySelector('#toast.show');
+      const warning = shown?.textContent;
       if (
-        warning === DEPLOYMENT_BOUNDARY_WARNING ||
+        shown?.classList.contains('raid-placement-warning') ||
         warning === SPELL_BOUNDARY_WARNING ||
         warning === BATTLE_READY_RETRY
       )
@@ -1667,10 +1669,26 @@ export class HUD {
       return;
     }
     const el = document.querySelector<HTMLElement>('#toast')!;
-    el.textContent = message;
-    el.classList.toggle('show', !!message);
     clearTimeout(this.toastTimer);
-    if (message) this.toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    const placement = message === DEPLOYMENT_BOUNDARY_WARNING && !!this.model.battle && !this.model.replay;
+    if (placement) {
+      if (!el.classList.contains('raid-placement-warning')) el.replaceChildren();
+      const line = document.createElement('span');
+      line.textContent = message;
+      el.append(line);
+      if (el.childElementCount > 4) el.firstElementChild!.remove();
+      // Each rejected tap ages separately. A legal deployment can clear all four at once.
+      window.setTimeout(() => {
+        if (line.parentElement !== el) return;
+        line.remove();
+        if (!el.childElementCount) el.classList.remove('show', 'raid-placement-warning');
+      }, 3200);
+    } else {
+      el.textContent = message;
+      if (message) this.toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+    el.classList.toggle('raid-placement-warning', placement);
+    el.classList.toggle('show', !!message);
     this.scheduleToastPosition();
   }
   private scheduleToastPosition() {
@@ -8962,7 +8980,7 @@ export class HUD {
     return `<h3 class="achievement-heading">Achievements${ready ? ` <small>${ready} ready</small>` : ''}</h3><div class="quest-list">${cards.join('')}</div><p class="achievement-note">${UNAVAILABLE_ACHIEVEMENTS.length} more of the original's achievements need clans, wars, Clan Games, Season Challenges, ranked leagues, defenses or a Supercell ID, which this offline village does not have.</p>`;
   }
   private help() {
-    return `<div class="modal-body help-body"><div class="guide-hero"><img src="${hudAsset('swordsman')}" alt="Your Barbarian guide"><div><h2>Good to see you, Chief!</h2><p>The builders are ready, the gold is flowing, and your troops are itching for an adventure. Let's make this village a kingdom.</p></div></div><div class="help-steps"><article><b>1</b><div><h3>Build and rearrange</h3><p>Open the Shop and drag a building straight onto the village. Use Edit mode to drag anything already built — with undo, redo and three saved layouts.</p></div></article><article><b>2</b><div><h3>Grow past the Town Hall</h3><p>Buildings have distinct Town Hall requirements. Open Progression from the Army drawer to see the level caps and unlocks for each tier. Collectors keep working while you're away, up to 8 hours.</p></div></article><article><b>3</b><div><h3>Raise an army. Raid the valley.</h3><p>Prepare troops and spells instantly for free, save Quick armies, then attack. Practice against your own village from Army or the campaign map, and review your attacks in the Battle log. Campaign attacks have no time limit or trophy changes. Ladder matches, this game's own stand-in for multiplayer, pit you against a native layout for trophies: 30 seconds to scout, three minutes to attack, no loot. Each village has a finite supply of loot; any loot beyond your storage capacity is lost. Practice gives you 30 seconds to scout and three minutes to attack. Balloons fly over walls; Archer Towers and Air Defenses can hit them. Send Giants first, Wall Breakers to open a breach, then Goblins to steal resources. Mortars cannot fire within 4 tiles; moving troops can dodge their shells. Wizard Towers splash one troop layer at a time. Buy hidden traps from the Shop, place them in likely approaches, and test them in Practice. Traps are armed again for each new attack.</p></div></article></div><div class="help-controls"><span>Drag <b>Move camera</b></span><span>Hold <b>Stream troops</b></span><span>Hold &amp; drag <b>Spread troops</b></span><span>Double-tap <b>Deploy five</b></span><span>Esc <b>Close / cancel</b></span><span>M <b>Map cursor · Enter acts</b></span><span>B <b>Building list</b></span></div>${button('tutorial', `Let's build ${icon('ArrowRight', 19)}`, 'game-btn green start-btn')}</div>`;
+    return `<div class="modal-body help-body"><div class="guide-hero"><img src="${hudAsset('swordsman')}" alt="Your Barbarian guide"><div><h2>Good to see you, Chief!</h2><p>The builders are ready, the gold is flowing, and your troops are itching for an adventure. Let's make this village a kingdom.</p></div></div><div class="help-steps"><article><b>1</b><div><h3>Build and rearrange</h3><p>Open the Shop and drag a building straight onto the village. Use Edit mode to drag anything already built — with undo, redo and three saved layouts.</p></div></article><article><b>2</b><div><h3>Grow past the Town Hall</h3><p>Buildings have distinct Town Hall requirements. Open Progression from the Army drawer to see the level caps and unlocks for each tier. Collectors keep working while you're away, up to 8 hours.</p></div></article><article><b>3</b><div><h3>Raise an army. Raid the valley.</h3><p>Prepare troops and spells instantly for free, save Quick armies, then attack. Practice against your own village from Army or the campaign map, and review your attacks in the Battle log. Campaign attacks have no time limit or trophy changes. Ladder matches, this game's own stand-in for multiplayer, pit you against a native layout for trophies: 30 seconds to scout, three minutes to attack, no loot. Each village has a finite supply of loot; any loot beyond your storage capacity is lost. Practice gives you 30 seconds to scout and three minutes to attack. Balloons fly over walls; Archer Towers and Air Defenses can hit them. Send Giants first, Wall Breakers to open a breach, then Goblins to steal resources. Mortars cannot fire within 4 tiles; moving troops can dodge their shells. Wizard Towers splash one troop layer at a time. Buy hidden traps from the Shop, place them in likely approaches, and test them in Practice. Traps are armed again for each new attack.</p></div></article></div><div class="help-controls"><span>Drag <b>Move camera</b></span><span>Hold <b>Stream troops</b></span><span>Hold &amp; drag <b>Spread troops</b></span><span>Tap once <b>Deploy one troop</b></span><span>Esc <b>Close / cancel</b></span><span>M <b>Map cursor · Enter acts</b></span><span>B <b>Building list</b></span></div>${button('tutorial', `Let's build ${icon('ArrowRight', 19)}`, 'game-btn green start-btn')}</div>`;
   }
   private nextGoblinScout() {
     const b = this.model.battle;

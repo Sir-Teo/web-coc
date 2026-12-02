@@ -483,6 +483,9 @@ def main():
     setting_parts = {p['name']: p['id'] for p in ui.scene.instances(setting_item, 0)}
     asset('advanced-setting-row', ui.sprite(ui.scene.draw_list(setting_parts['GameCenterBg'], 0)))
     asset('advanced-setting-button', ui.sprite(ui.layers(setting_parts['button0'], {17741})))
+    save('reference/hud/raid-placement.json', (json.dumps({
+        'invalid': english['TID_INVALID_PLACEMENT'], 'hint': english['TID_PLACEMENT_HINT'],
+    }, indent=2) + '\n').encode())
     save('reference/hud/deployment-settings.json', (json.dumps({name: english[key] for name, key in {
         'more': 'TID_ADVANCED_SETTINGS', 'size': 'TID_SETTING_DEPLOYMENT_BAR_SIZE',
         'on': 'TID_SETTINGS_ON', 'off': 'TID_SETTINGS_OFF', 'reset': 'TID_BUTTONS_SETTINGS_RESET',

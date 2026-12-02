@@ -69,7 +69,7 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 307;
+export const REPLAY_VERSION = 308;
 // The three Payback patrols repeat together every 24 seconds.
 export const PAYBACK_PATROL_PERIOD = 24;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
@@ -503,6 +503,7 @@ export const compatibleReplayVersion = (version: unknown) =>
   version === 304 ||
   version === 305 ||
   version === 306 ||
+  version === 307 ||
   version === REPLAY_VERSION;
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -705,6 +706,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
+    ...(version >= 308 && (s.ladder || s.practice) ? { fixedHomeDeployment: true as const } : {}),
     ...(version >= 307 && s.buildings.some(b => b.kind === 'mortar' && b.geared)
       ? { nativeMortarBurstFlight: true as const } : {}),
     ...(version >= 306 && s.catalog === 'goblin-v1' && s.buildings.some(b => b.npc === 'tutorial-cannon')

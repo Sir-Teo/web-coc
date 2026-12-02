@@ -204,7 +204,6 @@ import { TESLA_ART } from './tesla-art';
 import { preloadTeslas, TeslaPresentation } from './tesla-scene';
 import { loadTeslaArt, teslaArtLoaded, teslaBodyBounds } from './tesla-poses';
 import { teslaRevealShake } from './tesla-shake';
-import { concealedTesla } from './hidden-tesla';
 import { CameraShakeLayer, combineShakes } from './camera-shake-layer';
 import { SWEEPER_ART } from './air-control-art';
 import { preloadSweepers, SweeperPresentation } from './air-sweeper-scene';
@@ -241,6 +240,7 @@ import {
   producedResource,
   hasFieldCommands,
   isTrap,
+  blocksHomeDeployment,
   SPELLS,
   TROOPS,
   PRE_EXPANSION_TROOP_KEYS,
@@ -251,7 +251,7 @@ import {
   walkAsset,
   type BuildingKind,
 } from './data';
-import { GameModel, formatTime, makeBuilding, type Battle, type Building, type FX } from './model';
+import { GameModel, DEPLOYMENT_BOUNDARY_WARNING, blocksBattleDeployment, formatTime, makeBuilding, type Battle, type Building, type FX } from './model';
 import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio';
 import { ShapeAtlas, ShapePool, applyShape, type BakedShape } from './shape-atlas';
 import { RenderInterpolation } from './render-interpolation';
@@ -747,6 +747,7 @@ export class VillageScene extends Phaser.Scene {
     building?: { id: number; offsetX: number; offsetY: number };
     previewOffset?: { x: number; y: number };
     artBlocked: boolean;
+    rejectedDeployment?: boolean;
     guideStep: GameModel['guideStep'];
     touchId?: number;
   };
@@ -761,7 +762,6 @@ export class VillageScene extends Phaser.Scene {
   private fling = new PanFling();
   private flingCamera?: { x: number; y: number; zoom: number; t: number };
   private lastDeploy = { x: -99, y: -99 };
-  private lastTap?: { kind: GameModel['activeTroop']; x: number; y: number; t: number };
   /** Press-and-hold deployment: when the next troop of the held stream drops. */
   private holdNext = 0;
   private boundary: { signature: number; edges: number[][] } = { signature: -1, edges: [] };
@@ -802,8 +802,6 @@ export class VillageScene extends Phaser.Scene {
     this.fling.stop();
     this.model.endDrag(true);
     this.down = undefined;
-    // A cancelled press breaks the sequence of consecutive deployment taps.
-    this.lastTap = undefined;
     this.gesture = 'none';
     this.dragged = false;
     this.pinchDistance = 0;
@@ -1608,14 +1606,7 @@ export class VillageScene extends Phaser.Scene {
       }
       if (cancelled || !droppedOnMap) return;
       // A new Practice objective can select a different unit while this pointer is down.
-      if (down.guideStep !== this.model.guideStep) {
-        this.lastTap = undefined;
-        return;
-      }
-      if (this.dragged || gesture !== 'none') {
-        if (gesture === 'pan') this.lastTap = undefined;
-        return;
-      }
+      if (down.guideStep !== this.model.guideStep || this.dragged || gesture !== 'none') return;
       // The art gate opening must not turn an earlier press into a deployment.
       if (down.artBlocked) {
         if (this.battleArtPending()) this.model.notify(this.battleArtWaitMessage());
@@ -3188,7 +3179,7 @@ export class VillageScene extends Phaser.Scene {
       now + Math.max(HOLD_DEPLOY_FASTEST_MS, HOLD_DEPLOY_FIRST_MS - held * HOLD_DEPLOY_RAMP);
     if (!this.pointerOverCanvas(pointer)) return;
     const grid = this.gridAtPointer(pointer);
-    if (this.model.deployBlocked(grid.x, grid.y)) return;
+    if (this.holdBlocked(grid.x, grid.y)) return;
     if (this.model.deploy(grid.x, grid.y)) {
       this.lastDeploy = { x: grid.x, y: grid.y };
       this.model.selected = null;
@@ -3196,11 +3187,22 @@ export class VillageScene extends Phaser.Scene {
       this.deployFeedback();
     }
   }
+  private holdBlocked(x: number, y: number) {
+    const blocked = this.model.deployBlocked(x, y);
+    const down = this.down;
+    if (blocked && down && !down.rejectedDeployment) {
+      this.model.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      this.invalidDrop = { x, y, at: performance.now() };
+      this.audio.playInvalid();
+    }
+    if (down) down.rejectedDeployment = blocked;
+    return blocked;
+  }
   private dragDeploy(p: Phaser.Input.Pointer) {
     if (this.down?.guideStep !== this.model.guideStep || !this.pointerOverCanvas(p)) return;
     const grid = this.gridAtPointer(p);
     if (Math.hypot(grid.x - this.lastDeploy.x, grid.y - this.lastDeploy.y) < 0.75) return;
-    if (this.model.deployBlocked(grid.x, grid.y)) return;
+    if (this.holdBlocked(grid.x, grid.y)) return;
     if (this.model.deploy(grid.x, grid.y)) {
       this.lastDeploy = { x: grid.x, y: grid.y };
       this.recordDeployRipple(grid.x, grid.y);
@@ -3276,25 +3278,12 @@ export class VillageScene extends Phaser.Scene {
         return;
       }
       if (!this.model.deploymentSelected) return;
-      // The guided Payback exercise counts each ground tap separately.
-      const now = performance.now();
-      const kind =
-        this.model.activeHero || this.model.activeHeroKind ? null : this.model.activeTroop;
-      const lastTap = this.lastTap;
-      const repeat =
-        !this.model.openingPayback && lastTap?.kind === kind &&
-        now - lastTap.t < 380 &&
-        Math.hypot(grid.x - lastTap.x, grid.y - lastTap.y) < 1.4;
-      const placed = repeat
-        ? this.model.deployMany(grid.x, grid.y, 4)
-        : Number(this.model.deploy(grid.x, grid.y));
-      if (placed) {
+      if (this.model.deploy(grid.x, grid.y)) {
         this.model.selected = null;
-        this.lastTap = kind ? { kind, x: grid.x, y: grid.y, t: now } : undefined;
         this.recordDeployRipple(grid.x, grid.y);
         this.deployFeedback();
       } else if (this.model.deployBlocked(grid.x, grid.y)) {
-        this.invalidDrop = { x: grid.x, y: grid.y, at: now };
+        this.invalidDrop = { x: grid.x, y: grid.y, at: performance.now() };
         this.audio.playInvalid();
       }
       return;
@@ -3478,21 +3467,15 @@ export class VillageScene extends Phaser.Scene {
     const b = this.model.battle;
     if (!b) return [];
     const mapSize = battleMapSize(b);
-    // Numeric revision instead of joining every building id into a string per frame.
-    // Stage index included: two stages can share building ids and building counts.
-    let signature = ((b.index * 2654435761) ^ mapSize) | 0;
+    let signature = ((b.index * 2654435761) ^ mapSize ^ (this.model.deploymentMargin * 2)) | 0;
     for (const v of b.buildings) {
-      if (v.hp <= 0 || v.kind === 'wall' || isTrap(v.kind)) continue;
-      if (!this.model.visibleBuilding(v)) continue;
-      // HP magnitude never changes the outline (only aliveness matters, covered
-      // by the skip above); keying on it rebuilt the outline on every hit.
-      // Concealment matters instead: deployBlocked excludes buried Teslas, and a
-      // reveal changes the outline without any HP change.
-      signature = ((signature * 31 + v.id) | 0) ^ (concealedTesla(b, v) ? 1 : 0);
+      if (!blocksBattleDeployment(b, v)) continue;
+      // Two practice layouts can have the same IDs with different positions or sizes.
+      signature = (signature * 31 + v.id * 17 + v.x * 7 + v.y * 3 + BUILDINGS[v.kind].size) | 0;
     }
     if (signature === this.boundary.signature) return this.boundary.edges;
     const footprints = b.buildings
-      .filter((v) => v.hp > 0 && v.kind !== 'wall' && !isTrap(v.kind) && !concealedTesla(b, v))
+      .filter((v) => blocksBattleDeployment(b, v))
       .map((v) => ({ x: v.x, y: v.y, size: BUILDINGS[v.kind].size }));
     const edges = deploymentBoundary(footprints, mapSize, this.blockedGrid, this.model.deploymentMargin);
     this.boundary = { signature, edges };
@@ -3859,7 +3842,6 @@ export class VillageScene extends Phaser.Scene {
           zoom: this.viewZoom,
         };
       }
-      this.lastTap = undefined;
       // A retry starts on the same guide step, but its camera has been framed afresh.
       this.guideFocus = '';
       this.combatEffects.clear();
@@ -8366,6 +8348,7 @@ export class VillageScene extends Phaser.Scene {
     this.onGhostScreen(next);
   }
   private recordDeployRipple(x: number, y: number) {
+    this.invalidDrop = undefined;
     if (this.model.reducedMotion) return;
     const isHero = !!this.model.activeHero || !!this.model.activeHeroKind;
     this.deployRipples.push({
@@ -8381,12 +8364,12 @@ export class VillageScene extends Phaser.Scene {
     let signature = 0x5c07 ^ MAP_SIZE;
     const footprints: { x: number; y: number; size: number }[] = [];
     for (const v of this.model.buildings) {
-      if (v.hp <= 0 || v.kind === 'wall' || isTrap(v.kind) || v.kind === 'tesla') continue;
+      if (!blocksHomeDeployment(v.kind)) continue;
       signature = ((signature * 31 + v.id * 17 + v.x * 3 + v.y) | 0) ^ (v.level << 2);
       footprints.push({ x: v.x, y: v.y, size: BUILDINGS[v.kind].size });
     }
     if (signature === this.scoutBoundary.signature) return this.scoutBoundary.edges;
-    const edges = deploymentBoundary(footprints, MAP_SIZE, this.blockedGrid);
+    const edges = deploymentBoundary(footprints, MAP_SIZE, this.blockedGrid, 1);
     this.scoutBoundary = { signature, edges };
     return edges;
   }

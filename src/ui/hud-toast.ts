@@ -13,6 +13,17 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   if (!toast) return;
   toast.removeAttribute('data-toast-anchor');
   if (!toast.classList.contains('show')) return;
+  if (toast.classList.contains('raid-placement-warning')) {
+    const tray = root.querySelector('.battle-bottom .army-tray,.payback-tray .army-tray');
+    if (!tray) {
+      toast.replaceChildren();
+      toast.classList.remove('show', 'raid-placement-warning');
+      return;
+    }
+    const field = root.getBoundingClientRect();
+    root.style.setProperty('--raid-tray-bottom-inset', `${field.bottom - tray.getBoundingClientRect().top}px`);
+    return;
+  }
   const battle = root.querySelector('.battle-clock,.live-replay-field');
   const obstacle = root.querySelector('.obstacle-context:not(.decoration-context)');
   if (!battle && !obstacle) return;

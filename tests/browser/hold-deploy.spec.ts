@@ -55,7 +55,6 @@ test('holding a finger still streams troops, a tap drops one', async ({ page }) 
   expect(await remaining()).toBe(start - 1);
 
   // Hold still for about a second and a half: the stream drops several troops.
-  await page.waitForTimeout(500); // Clear the double-tap window.
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
   await page.waitForTimeout(1500);

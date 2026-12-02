@@ -1460,6 +1460,7 @@ export const isDefense = (kind: BuildingKind) =>
   // An empty Crafting Station already counts as a defense for defense-targeting troops.
   kind === 'craftingstation';
 export const isTrap = (kind: BuildingKind) => !!BUILDINGS[kind].trap;
+export const blocksHomeDeployment = (kind: BuildingKind) => kind !== 'tesla' && !isTrap(kind);
 /**
  * Traps, Builder's Huts (sold for gems, built instantly), the free, instant Crafting Station and
  * the instant Helper Hut are placed without a free builder. Rebuilding the Clan Castle also
