@@ -1757,6 +1757,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       !validSpellTowerMode(b.spellMode, b.kind, b.level) ||
       !validGearMode(b.gearMode, b.kind) ||
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
+      b.cannonMode !== undefined ||
       (b.geared !== undefined &&
         (b.geared !== true || !['cannon', 'archertower', 'mortar'].includes(b.kind))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&

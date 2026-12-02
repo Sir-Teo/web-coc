@@ -10,6 +10,7 @@ import {
   isNativeDefenseKind,
   monolithProjectile,
   nativeGearedWeapon,
+  usesGearedWeapon,
   nativeWeapon,
   revengeTier,
   spellTowerSpell,
@@ -106,19 +107,19 @@ const liveTarget = (u: Unit, at: number) => liveAttacker(u, at) && !unitHidden(u
 export const nativeDefense = (battle: Battle, tower: Building): boolean =>
   !!battle.nativeRoster &&
   !tower.npc &&
-  (battle.catalog !== 'goblin-v1' || (!!battle.nativeLessonGearedDefenses && !!tower.geared)) &&
+  (battle.catalog !== 'goblin-v1' || (!!battle.nativeLessonGearedDefenses && usesGearedWeapon(tower))) &&
   // The Builder's Hut turret and its Defending Builder stay with the late family wherever that
   // family is running, so one hut is never armed and repaired by both engines.
   !(tower.kind === 'builder' && !!battle.late) &&
   (isNativeDefenseKind(tower.kind) ||
     (tower.kind === 'craftingstation' && !!tower.crafted) ||
-    (!!tower.geared &&
+    (usesGearedWeapon(tower) &&
       (tower.kind === 'cannon' || tower.kind === 'archertower' || tower.kind === 'mortar')));
 
 export function weaponFor(tower: Building): NativeWeapon | null {
   if (tower.kind === 'craftingstation') return craftedWeapon(tower);
   if (
-    tower.geared &&
+    usesGearedWeapon(tower) &&
     (tower.kind === 'cannon' || tower.kind === 'archertower' || tower.kind === 'mortar')
   )
     return nativeGearedWeapon(tower.kind, tower.level, tower.supercharge);

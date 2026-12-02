@@ -7,6 +7,7 @@ import type { CannonShot, CannonTrailPoint } from './cannon-attack';
 import { TROOPS } from './data';
 import { battleDefenseTarget } from './battle-index';
 import { nativeDefense } from './native-defenses';
+import { usesGearedWeapon } from './native-defense-stats';
 
 export const CANNON_GRAPH = raw as unknown as NativeMeshGraph;
 export type CannonVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
@@ -56,7 +57,7 @@ export function cannonPose(
 }
 /** Older campaign recordings keep their original normal Cannon presentation. */
 export function showsDoubleCannon(tower: Building, battle: Battle | null) {
-  return !!tower.geared && !tower.npc && (!battle || nativeDefense(battle, tower)) && !!cannonStats(tower.level)?.gearedBody;
+  return usesGearedWeapon(tower) && !tower.npc && (!battle || nativeDefense(battle, tower)) && !!cannonStats(tower.level)?.gearedBody;
 }
 
 export function cannonPoses(level: number, pose: CannonPose, tutorial = false, geared = false) {

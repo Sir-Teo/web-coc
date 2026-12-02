@@ -436,6 +436,26 @@ describe('native defense combat', () => {
     expect(lost(front)).toBe(0);
   });
 
+  it.each(['normal', 'burst'] as const)('fires the selected Cannon weapon in %s mode', mode => {
+    const m = arena([['cannon', 20, 20, 12, { geared: true, cannonMode: mode }]], { golem: 1 });
+    const target = deploy(m, 'golem', 21.5, 15)[0];
+    target.springUntil = 100;
+    const launches = new Set<number>();
+    for (let step = 0; step < 150; step++) {
+      m.step(.02);
+      for (const shot of m.battle!.projectiles ?? []) if (shot.sourceId === 10) launches.add(shot.launched);
+    }
+    const times = [...launches].sort((a, b) => a - b);
+    expect(times.length).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < 4; i++)
+      expect(times[i] - times[i - 1]).toBeCloseTo(mode === 'normal' ? .8 : .192, 2);
+    if (mode === 'burst') expect(times[4] - times[3]).toBeCloseTo(1.6, 2);
+    const atEight = arena([['cannon', 20, 20, 12, { geared: true, cannonMode: mode }]], { golem: 1 });
+    deploy(atEight, 'golem', 21.5, 13.5)[0].springUntil = 100;
+    run(atEight, 0.1);
+    expect((atEight.battle!.projectiles ?? []).some(p => p.sourceId === 10)).toBe(mode === 'normal');
+  });
+
   it('fires Multi-Gear Fast Attack bursts of four balls 0.192 s apart', () => {
     const m = arena(
       [['multigeartower', 20, 20, 1, { gearMode: 'fast' }]],

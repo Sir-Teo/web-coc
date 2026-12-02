@@ -1,6 +1,6 @@
 import { BUILDINGS } from './data';
 import type { Building } from './model';
-import { nativeGearedWeapon, nativeWeapon } from './native-defense-stats';
+import { nativeGearedWeapon, nativeWeapon, usesGearedWeapon } from './native-defense-stats';
 import { spellTowerRange } from './spell-tower-stats';
 import { xbowRange } from './xbow-stats';
 import { builderHutWeapon } from './builder-hut-stats';
@@ -15,6 +15,7 @@ type RangeBuilding = Pick<
   | 'spellTowerWeapon'
   | 'gearMode'
   | 'geared'
+  | 'cannonMode'
   | 'supercharge'
 >;
 
@@ -25,7 +26,7 @@ export function buildingRange(tower: RangeBuilding): number | undefined {
   if (tower.kind === 'xbow') return xbowRange(tower.xbowMode);
   if (tower.kind === 'spelltower') return spellTowerRange(tower);
   if (
-    tower.geared &&
+    usesGearedWeapon(tower) &&
     (tower.kind === 'cannon' || tower.kind === 'archertower' || tower.kind === 'mortar')
   )
     return nativeGearedWeapon(tower.kind, tower.level, tower.supercharge).range;

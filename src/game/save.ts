@@ -12,6 +12,7 @@ import { superLicence } from './special-troops';
 import type { TroopKind } from './data';
 import {
   SPELL_TOWER_MODES,
+  isCannonMode,
   validGearMode,
   validSpellTowerMode,
   validWeaponLevel,
@@ -457,6 +458,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
           b.supercharge < 1 ||
           b.supercharge > superchargeCount(b.kind) ||
           b.level !== BUILDINGS[b.kind].maxLevel)) ||
+      (b.cannonMode !== undefined && (!isCannonMode(b.cannonMode) || b.kind !== 'cannon' || !b.geared || b.level < 7)) ||
       (b.geared !== undefined && (b.geared !== true || !isGearable(b.kind))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
         (b.kind !== 'townhall' ||
@@ -559,6 +561,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
               !validInfernoMode(v.infernoMode) ||
               !validSpellTowerWeapon(v.spellTowerWeapon) ||
               (v.spellMode !== undefined && !SPELL_TOWER_MODES.includes(v.spellMode)) ||
+              (v.cannonMode !== undefined && !isCannonMode(v.cannonMode)) ||
               (v.gearMode !== undefined && v.gearMode !== 'long' && v.gearMode !== 'fast') ||
               !Number.isInteger(v.id) ||
               !Number.isInteger(v.x) ||

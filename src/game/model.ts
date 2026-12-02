@@ -491,6 +491,8 @@ import {
 import {
   spellTowerModes,
   townHallWeaponUpgrade,
+  isCannonMode,
+  type CannonMode,
   type GearMode,
   type SpellTowerMode,
 } from './native-defense-stats';
@@ -630,8 +632,10 @@ export interface Building {
   /** Town Hall 18 Guardian selection and its level. */
   guardian?: GuardianKind;
   guardianLevel?: number;
-  /** Geared-up Cannon, Archer Tower or Mortar: permanently uses the client Alt* attack. */
+  /** The permanent Gear Up, independent of the selected firing mode. */
   geared?: true;
+  /** A geared Cannon defaults to Burst, including in older villages. */
+  cannonMode?: CannonMode;
 }
 export interface QueueItem {
   kind: TroopKind;
@@ -655,6 +659,7 @@ export interface Layout {
     /** Active Spell Tower spell and Multi-Gear Tower mode (absent in older layouts). */
     spellMode?: SpellTowerMode;
     gearMode?: GearMode;
+    cannonMode?: CannonMode;
   }[];
 }
 export type Army = Record<TroopKind, number>;
@@ -3980,6 +3985,7 @@ export class GameModel {
         ? { spellTowerWeapon: b.spellTowerWeapon ?? 'rage', spellMode: b.spellMode ?? 'rage' }
         : {}),
       ...(b.kind === 'multigeartower' ? { gearMode: b.gearMode ?? 'long' } : {}),
+      ...(b.kind === 'cannon' && b.geared ? { cannonMode: b.cannonMode ?? 'burst' } : {}),
     }));
   }
   toggleSkeletonMode() {
@@ -4024,6 +4030,16 @@ export class GameModel {
     if (modes.length < 2) return false;
     if (this.editing) this.recordPositions();
     b.spellMode = modes[(modes.indexOf(b.spellMode ?? 'rage') + 1) % modes.length];
+    this.changed();
+    return true;
+  }
+  setCannonMode(id: number, mode: CannonMode) {
+    if (!isCannonMode(mode) || this.battle || this.placement || this.wallMove || this.moving !== null || this.selected !== id) return false;
+    const b = this.state.buildings.find(building => building.id === id);
+    if (!b || b.kind !== 'cannon' || !b.geared || b.level < 7 || b.constructing || b.upgradeEnd ||
+        (b.cannonMode ?? 'burst') === mode) return false;
+    if (this.editing) this.recordPositions();
+    b.cannonMode = mode;
     this.changed();
     return true;
   }
@@ -4117,6 +4133,10 @@ export class GameModel {
         // Older layouts carry no spell; a spell the tower's level has not opened is ignored.
         const spell = moved.get(b.id)?.spellMode;
         if (spell && spellTowerModes(b.level).includes(spell)) b.spellMode = spell;
+      }
+      if (b.kind === 'cannon' && b.geared) {
+        const mode = moved.get(b.id)?.cannonMode;
+        if (mode) b.cannonMode = mode;
       }
       if (b.kind === 'multigeartower') {
         const gear = moved.get(b.id)?.gearMode;
@@ -6934,7 +6954,13 @@ export class GameModel {
     this.practiceGuide = null;
     const heroes = drill ? structuredClone(drill.heroes) : this.heroSetups();
     const buildings = practice
-      ? this.state.buildings.filter(b => !b.locked).map((building) => ({ ...building, hp: building.maxHp, cooldown: 0 }))
+      ? this.state.buildings.filter(b => !b.locked).map(building => {
+          const tower = { ...building, hp: building.maxHp, cooldown: 0 };
+          // Battle snapshots describe the armed weapon. Ownership stays with the Home building.
+          if (tower.cannonMode === 'normal') delete tower.geared;
+          delete tower.cannonMode;
+          return tower;
+        })
       : catalog === 'goblin-v1'
         ? nativeBuildings(index)
         : enemyBase(index);

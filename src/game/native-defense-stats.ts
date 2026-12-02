@@ -53,6 +53,12 @@ const SPELL_TOWER_WEAPON: Record<SpellTowerMode, string> = {
   earthquake: 'SpellTowerEarthquake',
 };
 export type GearMode = 'long' | 'fast';
+export type CannonMode = 'normal' | 'burst';
+export const isCannonMode = (value: unknown): value is CannonMode => value === 'normal' || value === 'burst';
+
+/** Historical villages and the replay wire format use geared alone for the alternate weapon. */
+export const usesGearedWeapon = (building: { geared?: true; cannonMode?: CannonMode }) =>
+  !!building.geared && building.cannonMode !== 'normal';
 
 /**
  * Burst weapons start a new burst only on whole 64 ms combat steps. The official wiki's frame

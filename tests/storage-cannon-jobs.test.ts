@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, storageResource, type StorageKind } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
+import { buildingRange } from '../src/game/building-range';
+import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
+import { validateReplay } from '../src/game/replay';
 import { validateSave } from '../src/game/save';
 
 function village(kind: StorageKind | 'cannon', level = 5) {
@@ -53,6 +56,52 @@ describe('Home storage and Cannon jobs', () => {
     expect(m.gearUp(second.id)).toBe(true);
     expect(m.buyShortfall()).toBe(false);
     expect([m.state.gems, m.state.gold, m.busy, b.improving]).toEqual([100, 0, 1, undefined]);
+  });
+  it('keeps Gear Up ownership while switching modes, reloading and restoring a saved layout', () => {
+    const { m, b } = village('cannon', 12);
+    m.selected = b.id;
+    expect(m.setCannonMode(b.id, 'normal')).toBe(false);
+    b.cannonMode = 'normal'; expect(validateSave(m.state)).toBe(false); delete b.cannonMode;
+    b.geared = true;
+    expect(buildingRange(b)).toBe(7);
+    const wallet = [m.state.gold, m.state.gems, m.busy];
+    expect(m.setCannonMode(b.id, 'normal')).toBe(true);
+    expect(m.setCannonMode(b.id, 'normal')).toBe(false);
+    expect([b.geared, buildingRange(b), m.state.gold, m.state.gems, m.busy]).toEqual([true, 9, ...wallet]);
+    expect(validateSave(m.state)).toBe(true);
+    const saved = new GameModel(structuredClone(m.state), m.clock);
+    expect(buildingRange(saved.buildings.find(v => v.id === b.id)!)).toBe(9);
+    m.beginEdit(); m.selected = b.id; m.saveLayout(0);
+    expect(m.setCannonMode(b.id, 'burst')).toBe(true);
+    m.undo(); expect(buildingRange(b)).toBe(9);
+    m.redo(); expect(buildingRange(b)).toBe(7);
+    m.loadLayout(0); expect(buildingRange(b)).toBe(9);
+    delete m.state.layouts![0].slots.find(slot => slot.id === b.id)!.cannonMode;
+    m.loadLayout(0); expect(buildingRange(b)).toBe(9);
+    m.endEdit();
+    const other = makeBuilding(4, 'cannon', 30, 30, 12);
+    m.state.buildings.push(other);
+    expect(m.gearUpIssue(other)).toMatch(/Only 1 Cannon/);
+    b.upgradeEnd = m.clock + 10000; m.selected = b.id;
+    expect(m.setCannonMode(b.id, 'burst')).toBe(false);
+  });
+
+  it.each(['normal', 'burst'] as const)('records the selected %s weapon for practice and replay', mode => {
+    const { m, b } = village('cannon', 12);
+    b.geared = true; m.selected = b.id;
+    if (mode === 'normal') m.setCannonMode(b.id, mode);
+    m.state.army.golem = 1; m.startBattle(0, true);
+    const defending = m.battle!.buildings.find(v => v.id === b.id)!;
+    expect(buildingRange(defending)).toBe(mode === 'normal' ? 9 : 7);
+    expect(m.setCannonMode(b.id, mode)).toBe(false);
+    m.activeTroop = 'golem'; expect(m.deploy(1, 1)).toBe(true); m.step(.05); m.finishBattle();
+    const record = m.state.raidLog![0].replay!;
+    expect(validateReplay(record)).toBe(true);
+    const file = parseReplayFile(JSON.stringify(makeReplayFile(record)));
+    const snapshot = file.initial.buildings.find(v => v.id === b.id)!;
+    expect(snapshot.cannonMode).toBeUndefined();
+    expect(buildingRange(snapshot)).toBe(mode === 'normal' ? 9 : 7);
+    expect(b.geared).toBe(true);
   });
   it('distinguishes a level upgrade from a Cannon Gear Up, including after a reload', () => {
     const { m, b } = village('cannon', 12);
