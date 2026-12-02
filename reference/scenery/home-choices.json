@@ -1,0 +1,43 @@
+[
+  {
+    "id": "classic",
+    "name": "Classic Scenery",
+    "townHall": 1,
+    "terrain": "/assets/environment/classic-home.webp",
+    "thumbnail": "/assets/hud-native/scenery-classic.webp",
+    "music": null,
+    "sources": {
+      "sc/background_gamearea.sc": "33b0f40359a7309c451ed62eb55db5c0cf353d28e11012c0d16143ba5e3138a8",
+      "sc/background_player.sc": "36cbdffa29a6bfdf1799c428b79473a7982568cb4541c734262b2c5300de00e4",
+      "image/background_icons/village_bgr_image.sctx": "7b1d75425532a85f98c5962a1a62cabd8002511d751d38a3da6ad01b497f2808"
+    }
+  },
+  {
+    "id": "jungle",
+    "name": "Jungle Scenery",
+    "townHall": 14,
+    "terrain": "/assets/environment/home-jungle.webp",
+    "thumbnail": "/assets/hud-native/scenery-jungle.webp",
+    "music": "assets/audio/music/regular_jungle_dl_opt.ogg",
+    "sources": {
+      "sc/background_gamearea.sc": "33b0f40359a7309c451ed62eb55db5c0cf353d28e11012c0d16143ba5e3138a8",
+      "sc/scenery_th14_dl_opt.sc": "cb7cc277e726799a262fa886a7f8034f12711980f911961c7bf22a47d4b25e77",
+      "image/background_icons/jungle_bgr_image_dl_opt.sctx": "c595fe8e5f47f7cefc468408de10ccf45e6deed347f5f24aff25a4eabcd8ad19",
+      "music/regular_jungle_dl_opt.ogg": "798c80b4fb6bdfde4aa5201056b93e520035d2f670a835a6d101b1f9bf546f41"
+    }
+  },
+  {
+    "id": "magic",
+    "name": "Magic Scenery",
+    "townHall": 15,
+    "terrain": "/assets/environment/home-magic.webp",
+    "thumbnail": "/assets/hud-native/scenery-magic.webp",
+    "music": "assets/audio/music/magical_scenery_amb_music_dl_opt.ogg",
+    "sources": {
+      "sc/scenery_gamearea_clashfest_dl_opt.sc": "8233dde4b82da8f4a54c909f681c74a8d797d0f699f01d16e76f40355c4572e6",
+      "sc/scenery_th15_dl_opt.sc": "fba9b6c2df57bfb21752926aabb4fd9ec4628ab3e9336211e494fae99ad4841b",
+      "image/background_icons/th15_bgr_image_dl_opt.sctx": "3b705db32d964eb025735b24d635e676e965230f2bd6aa995a948fc30c8aa96c",
+      "music/magical_scenery_amb_music_dl_opt.ogg": "4a41a4689bd895cdbaa3fc3086402879ae5b7575360b5545894f70d07b8a3fbc"
+    }
+  }
+]

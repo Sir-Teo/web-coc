@@ -1,0 +1,98 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "labels": {
+    "items": "Magic Items",
+    "scenery": "Change Scenery",
+    "journey": "Chief's Journey",
+    "weapon": "Upgrade Weapon",
+    "title": "Sceneries",
+    "home": "Home Village",
+    "active": "Active",
+    "select": "Select",
+    "done": "Done"
+  },
+  "exports": {
+    "items": {
+      "name": "buildingbutton_treasury2",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "scenery": {
+      "name": "buildingbutton_scenery",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "journey": {
+      "name": "buildingbutton_chiefs_journey",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "weapon": {
+      "name": "buildingbutton_upgrade_weapon",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": [
+        "gold",
+        "elixir",
+        "dark_elixir"
+      ]
+    },
+    "window": {
+      "name": "swap_scenery_element",
+      "size": [
+        790,
+        600
+      ],
+      "omitted": [
+        "tab1",
+        "tab2",
+        "tab3",
+        "done_button",
+        "select_button",
+        "buy_button",
+        "button_random",
+        "button_preview",
+        "bought_animation"
+      ]
+    },
+    "home-tab": {
+      "name": "swap_scenery_element.tab1",
+      "size": [
+        219,
+        43
+      ],
+      "omitted": []
+    },
+    "select": {
+      "name": "swap_scenery_element.select_button",
+      "size": [
+        174,
+        80
+      ],
+      "omitted": []
+    },
+    "eye": {
+      "name": "swap_scenery_element.button_preview",
+      "size": [
+        72,
+        75
+      ],
+      "omitted": []
+    }
+  }
+}
