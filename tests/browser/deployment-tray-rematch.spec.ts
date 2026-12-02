@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test';
 import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  // Firefox uses the resized touch viewport directly. Its mobile viewport
+  // emulation can stall a resize before the game has started.
+  isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); },
+});
 
 test('a selected spell stays visible after rotation and a Practice rematch resets the tray', async ({
   page,
