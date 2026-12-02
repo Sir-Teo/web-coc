@@ -1,0 +1,24 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "logic/weapons.csv": "38f6891fd14c5287ede72f7a2e873e0648231bf63e29463a9b63f1b8142ec540",
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/building_bases.sc": "964584a104a31088dfa6bef53f6c2df7bc9e59e0b05d4354bbe8ac4431c49d9f",
+    "sc/buildings.sc": "f73ec949fc070bc03175d6bb3af8b62d8f607094bf2b343c9846a499a35be0ed",
+    "sc/building_bases_0.sctx": "6bc35b86398b457643446ed8d86e24a1fe68d1daadf9155cfe94e13c4840d9fd",
+    "sc/buildings_25.sctx": "c290a82b3940513f16b55dba2305e875d923d4120c5997b6b6908c680ec8ca3d"
+  },
+  "labels": {
+    "name": "Inferno Artillery",
+    "description": "Bring the heat! The Inferno Artillery launches 4 enemy-seeking explosives and leaves burning pools of fire where it strikes. If there are less than 4 enemies in range, it can strike the same target multiple times. Ouch!",
+    "dps": "Damage per second",
+    "upgradeDps": "<old> damage per second (+<num>)"
+  },
+  "portraits": [
+    "assets/catalog-native/town-hall/level-17.png",
+    "assets/hud-native/town-hall-weapon/level-2.webp",
+    "assets/hud-native/town-hall-weapon/level-3.webp",
+    "assets/hud-native/town-hall-weapon/level-4.webp",
+    "assets/hud-native/town-hall-weapon/level-5.webp"
+  ]
+}
