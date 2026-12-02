@@ -37,10 +37,11 @@ def build():
     strings = dict(decoded_rows(source('localization/texts.csv', pins))[2:])
     buildings = records(decoded_rows(source('logic/buildings.csv', pins)))
     descriptions = {kind: strings[buildings[name][0]['InfoTID']] for kind, name in
-                    [('goldmine', 'Gold Mine'), ('collector', 'Elixir Collector'), ('darkdrill', 'Dark Elixir Drill')]}
+                    [('goldmine', 'Gold Mine'), ('collector', 'Elixir Collector'), ('darkdrill', 'Dark Elixir Drill'),
+                     ('goldstorage', 'Gold Storage'), ('elixirstorage', 'Elixir Storage'), ('darkstorage', 'Dark Elixir Storage')]}
     keys = dict(info='TID_INFO_SCREEN_TITLE', upgrade='TID_INFO_SCREEN_TITLE_UPGRADE',
                 upgrading='TID_INFO_SCREEN_TITLE_UPGRADING', confirm='TID_CONFIRM', finish='TID_BUTTON_SPEEDUP',
-                hp='TID_HITPOINTS', rate='TID_PRODUCTION_RATE', capacity='TID_PRODUCTION_CAPACITY')
+                hp='TID_HITPOINTS', rate='TID_PRODUCTION_RATE', capacity='TID_PRODUCTION_CAPACITY', storage='TID_RESOURCE_STORAGE_CAPACITY')
     record = dict(screen='info_screen_new', sources=pins, faces=faces,
                   labels={k: strings[v] for k, v in keys.items()}, descriptions=descriptions)
     files[ROOT / 'reference/hud/producer-info.json'] = (json.dumps(record, indent=2) + '\n').encode()

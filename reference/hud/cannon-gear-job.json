@@ -1,0 +1,11 @@
+{
+  "source": "https://i.redd.it/1tnnh6enzp4a1.jpg",
+  "published": "https://www.reddit.com/r/ClashOfClans/comments/zfzew8/",
+  "sha256": "17a0dc892fae779f76ddcb0b712941d120c43a44c2130122f96dd8c445bd780b",
+  "viewport": [2778, 1284],
+  "state": "December 2022, a selected level 12 Home Village Cannon during Gear Up. A Book of Building and a Builder Potion are available.",
+  "commands": ["Finish Now", "Finish Now", "Boost Builders"],
+  "centers": [[1180, 1049], [1389.5, 1049], [1599, 1049]],
+  "faceSize": [192, 194],
+  "method": "Read the centers and outside plate edges along the flat sides of the three commands. Compare at the same landscape aspect ratio, scaling with screen height and preserving horizontal centering."
+}

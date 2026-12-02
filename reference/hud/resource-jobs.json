@@ -1,6 +1,8 @@
 {
   "sources": {
     "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/chr_master_builder.sc": "06a318d8b665f8c333856cc7eac183297b67ecfbe9c58b4badbd3d5a34c1677d",
+    "sc/chr_master_builder_0.sctx": "e88078fa3713d7769d7aff979da38d6323e8f8ab6a2c7a8ed11500327405e7a0",
     "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
   },
   "faces": {
@@ -64,12 +66,29 @@
         271
       ]
     },
+    "potion": {
+      "export": "booster_button_boost_builders",
+      "clip": 23055,
+      "sharedFace": "book"
+    },
     "progress": {
       "export": "building_progress_bar",
       "clip": 7588,
       "frames": 194,
       "width": 108,
       "height": 18
+    },
+    "masterBuilder": {
+      "export": "master_builder_build1_1",
+      "clip": 104,
+      "width": 54,
+      "height": 54,
+      "frames": 26,
+      "fps": 24,
+      "origin": [
+        -23,
+        -43
+      ]
     }
   },
   "labels": {
@@ -80,6 +99,9 @@
     "upgrade": "Do you really want to stop upgrading <item>? Only <number>% of the cost will be refunded.",
     "charge": "Do you really want to stop Supercharging <item>? Only <number>% of the cost will be refunded.",
     "bookUpgrade": "Do you want to finish the upgrade of <item> with <booster>?",
-    "bookConstruct": "Do you want to finish the construction of <item> with <booster>?"
+    "bookConstruct": "Do you want to finish the construction of <item> with <booster>?",
+    "boostBuilders": "Boost Builders",
+    "potionTitle": "Speed Up Builders?",
+    "potionText": "Speed up all Builders by <multiplier>x for <time>?"
   }
 }

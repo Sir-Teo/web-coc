@@ -39,11 +39,15 @@
     "finish": "Finish Now",
     "hp": "Hitpoints: <number>",
     "rate": "Production Rate: <number> per hour",
-    "capacity": "Capacity: <number>"
+    "capacity": "Capacity: <number>",
+    "storage": "Storage Capacity: <number>"
   },
   "descriptions": {
     "goldmine": "The Gold Mine produces Gold. Upgrade it to boost its production and Gold Storage capacity.",
     "collector": "Elixir is pumped from Ley Lines coursing underneath your village. Upgrade your Elixir Collectors to maximize Elixir production.",
-    "darkdrill": "Our Builders have finally figured a way to extract pure Dark Elixir, the rarest form of the magical substance."
+    "darkdrill": "Our Builders have finally figured a way to extract pure Dark Elixir, the rarest form of the magical substance.",
+    "goldstorage": "All your precious Gold is stored here. Don't let sneaky Goblins anywhere near! Upgrade the storage to increase its capacity and durability against attacks.",
+    "elixirstorage": "These storages contain the Elixir pumped from underground. Upgrade them to increase the maximum amount of Elixir you can store.",
+    "darkstorage": "The power of Dark Elixir could not be contained in a regularly shaped Elixir vat. As it's three times as powerful, we had to invent a cubical form of storage!"
   }
 }
