@@ -5552,12 +5552,12 @@ export class HUD {
     const credited = record?.result ?? result;
     const village = campaignStage(b.index, b.catalog);
     const defender = b.practice ? (local ? 'Your village' : 'Shared village') : village.name;
-    const attacker = local ? (m.state.chiefName || 'Your army') : 'Shared army';
+    const attacker = local ? (record?.attackerName ?? 'Your army') : 'Shared army';
     const available = b.availableLoot ?? village;
     const keys = b.practice || b.ladder ? [] : campaignResourceKeys(available);
     const receiptRow = (key: CampaignResource, amount: number) => {
       const label = key === 'dark' ? 'Dark Elixir' : key === 'elixir' ? 'Elixir' : 'Gold';
-      return `<div class="replay-loot-row" role="group" aria-label="${label}: ${n(amount)}"><img src="/assets/hud-native/result-${key}.webp" alt=""><b>${n(amount)}</b></div>`;
+      return `<div class="replay-loot-row" role="group" aria-label="${label}: ${n(amount)}"><img src="/assets/hud-native/replay-${key}.webp" alt=""><b>${n(amount)}</b></div>`;
     };
     const remaining = keys.map(key => receiptRow(key,
       Math.max(0, campaignAmount(available, key) - campaignAmount(b.lootTaken ?? b.loot, key)))).join('');
@@ -5571,12 +5571,12 @@ export class HUD {
         ${loot ? `<div class="replay-side-loot"><h3>${html(isAttacker ? raidResultText.gained : raidResultText.available)}</h3>${loot}</div>` : ''}${trophies}</section>`;
     };
     const stars = Array.from({ length: 3 }, (_, index) =>
-      `<img src="/assets/hud-native/${index < result.stars ? 'victory-star' : 'empty-star'}.webp" alt="">`).join('');
+      `<i class="replay-score-star${index < result.stars ? ' earned' : ''}" aria-hidden="true"></i>`).join('');
     return `<section class="replay-result" aria-label="Replay results"><div class="replay-score-stage">
       ${side(false, defender, remaining, b.ladder ? trophy('Opponent trophies', b.ladder.opponent) : '')}
       ${side(true, attacker, gained, b.ladder ? trophy(record ? 'Trophy change' : 'Trophy stake', credited.trophies, true) : '')}
       <div class="replay-score-total"><span>${html(raidResultText.total)}</span><b id="destruction-value">${result.destruction}%</b></div>
-      <div class="replay-score-stars" role="img" aria-label="${starCountLabel(result.stars)}">${stars}</div>
+      <div class="replay-score-stars${m.reducedMotion ? '' : ' reveal'}" role="img" aria-label="${starCountLabel(result.stars)}">${stars}</div>
       <div class="replay-expended"><h3>${html(raidResultText.used)}</h3>${this.resultArmyStrip('replay')}</div>
     </div></section>`;
   }
@@ -5612,7 +5612,7 @@ export class HUD {
         )
       : '';
     return `<section class="replay-controls replay-transport" aria-label="Replay playback">
-      <div class="replay-status"><strong aria-live="polite">${this.replayStatusText()}</strong>${r.complete && this.model.battle?.finished ? `<small class="battle-clock replay-final-clock"><span>${battleClockLabel(this.model.battle)}</span> <b id="battle-timer">${battleClockValue(this.model.battle)}</b></small>` : ''}<span id="replay-time">${clock(r.time)} / ${clock(r.duration)}</span></div>
+      <div class="replay-status"><strong aria-live="polite">${this.replayStatusText()}</strong>${r.complete && this.model.battle?.finished ? `<small class="visually-hidden"><span class="battle-clock">${battleClockLabel(this.model.battle)} <b id="battle-timer">${battleClockValue(this.model.battle)}</b></span></small>` : ''}<span id="replay-time">${clock(r.time)} / ${clock(r.duration)}</span></div>
       <div class="replay-track-wrap">${markerMarkup}<input id="replay-progress" data-action="replay-position" type="range" aria-label="Replay position" aria-valuetext="${clock(r.time)}" min="0" max="${r.duration || 1}" step="any" value="${r.seeking ? r.seekTarget : r.time}" ${!r.duration ? 'disabled' : ''}></div><div class="replay-shortcuts">${button('replay-jump:-10', '−10s', 'replay-link', r.seeking ? 'disabled' : '')}${button('replay-jump:10', '+10s', 'replay-link', r.seeking ? 'disabled' : '')}${nextEventBtn}${button('replay-skip', `${icon('SkipForward', 17)}<span class="replay-control-label">First deployment</span>`, 'replay-link', `${r.seeking ? 'disabled ' : ''}aria-label="First deployment" title="Jump to first deployment"`)}${button('replay-export', `${icon('Download', 17)}<span class="replay-control-label">Export replay</span>`, 'replay-link', 'aria-label="Export replay" title="Export replay"')}</div>
       <div class="replay-buttons">${button('replay-pause', `${icon(playbackAction, 17)}<span class="replay-control-label">${playbackAction}</span>`, 'game-btn blue', `${r.complete ? 'disabled ' : ''}aria-label="${playbackAction}" title="${playbackAction}"`)}${button('replay-restart', `${icon('RotateCcw', 17)}<span class="replay-control-label">Restart</span>`, 'game-btn stone', 'aria-label="Restart" title="Restart replay"')}<div class="replay-speeds" role="group" aria-label="Playback speed">${[1, 2, 4].map((speed) => button(`replay-speed:${speed}`, `${speed}×`, `game-btn ${r.speed === speed ? 'green' : 'stone'}`, `aria-pressed="${r.speed === speed}"`)).join('')}</div>${button('replay-exit', `${icon('ArrowLeft', 17)}<span class="replay-control-label">Back to log</span>`, 'game-btn stone', 'aria-label="Back to log" title="Back to log"')}</div>
     </section>`;

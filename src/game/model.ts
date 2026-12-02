@@ -679,6 +679,8 @@ export interface BattleResult {
   destruction: number;
 }
 export interface RaidRecord {
+  /** Local log identity at settlement. Shared replay files contain only the battle. */
+  attackerName?: string;
   catalog?: CampaignCatalog;
   id: number;
   at: number;
@@ -8884,6 +8886,7 @@ export class GameModel {
     if (!b.practice) this.starterBattle(b, deployed, spells);
     this.state.raidLog = [
       {
+        ...(this.state.chiefName ? { attackerName: this.state.chiefName } : {}),
         id: this.state.nextId++,
         at: this.clock,
         ...(b.catalog ? { catalog: b.catalog } : {}),

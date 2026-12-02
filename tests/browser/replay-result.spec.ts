@@ -50,6 +50,7 @@ test('campaign replay separates storage overflow from loot left and returns to i
     }
     for (let i = 0; i < 320 && !m.battle!.finished; i++) m.step(.05);
     m.finishBattle();
+    m.state.chiefName = 'Ironleaf';
     return m.state.raidLog![0].id;
   });
   const ledger = await villageLedger(page);
@@ -68,7 +69,10 @@ test('campaign replay separates storage overflow from loot left and returns to i
   await expect(attacker.getByRole('group', { name: 'Elixir: 123' })).toBeVisible();
   await expect(defender.getByRole('group', { name: 'Gold: 8,000' })).toBeVisible();
   await expect(attacker.getByRole('group', { name: 'Gold: 0' })).toBeVisible();
-  await expect(board.getByRole('img', { name: '1 of 3 stars' })).toBeVisible();
+  const stars = board.getByRole('img', { name: '1 of 3 stars' });
+  await expect(stars).toBeVisible();
+  await expect(stars.locator('.earned')).toHaveCount(1);
+  await expect(stars.locator('i')).toHaveCount(3);
   await expect(board.locator('.replay-score-total')).toContainText('50%');
   const troops = board.getByRole('group', { name: 'Troops expended' });
   await expect(troops.getByRole('img', { name: 'Wizard, level 1, 3 deployed' })).toBeVisible();
@@ -78,6 +82,11 @@ test('campaign replay separates storage overflow from loot left and returns to i
     await page.setViewportSize({ width, height });
     for (const item of [defender.locator('h2'), attacker.locator('h2'), troops, controls]) {
       await expect(item).toBeInViewport({ ratio: .99 });
+    }
+    if (width === 320) {
+      const status = (await controls.locator('.replay-status').boundingBox())!;
+      const track = (await controls.getByRole('slider').boundingBox())!;
+      expect(status.y + status.height + 5).toBeLessThanOrEqual(track.y);
     }
     const army = (await troops.boundingBox())!, transport = (await controls.boundingBox())!;
     expect(army.y + army.height).toBeLessThanOrEqual(transport.y + 1);
@@ -122,6 +131,7 @@ test('Ladder replay shows the local settled loss and the exported match stake', 
     const r = m.state.raidLog![0];
     return { id: r.id, change: r.result.trophies, ...r.ladder!, file: replayFileText(r.replay!) };
   });
+  expect(match.file).not.toContain('Oakheart');
   expect(match.change).toBe(-2);
   expect(match.loss).toBeGreaterThan(2);
   const ledger = await villageLedger(page);
@@ -141,8 +151,32 @@ test('Ladder replay shows the local settled loss and the exported match stake', 
   await expect(board.getByRole('heading', { name: 'Shared army' })).toBeVisible();
   await expect(board.locator('.replay-attacker .replay-trophy small')).toHaveText('Trophy stake');
   await expect(board.locator('.replay-attacker .replay-trophy b')).toHaveText(String(-match.loss));
-  await expect(board.getByRole('img', { name: '0 of 3 stars' })).toBeVisible();
+  const stars = board.getByRole('img', { name: '0 of 3 stars' });
+  await expect(stars).toBeVisible();
+  await expect(stars).not.toHaveClass(/reveal/);
   await page.getByRole('button', { name: 'Back to log' }).click();
   await expect(imported).toBeFocused();
   expect(await villageLedger(page)).toEqual(ledger);
+});
+
+test('an empty practice replay shows the village and the unused army without a reward', async ({ page }) => {
+  await page.evaluate(() => {
+    const { model } = window.__game;
+    model.startBattle(0, true);
+    for (let i = 0; i < 40; i++) model.step(.05);
+    model.finishBattle();
+    model.returnHome();
+  });
+  await page.locator('[data-action="battle-log"]').click();
+  const watch = page.getByRole('button', { name: 'Watch replay', exact: true });
+  await watch.click();
+  await watchToEnd(page);
+  const board = page.getByRole('region', { name: 'Replay results' });
+  await expect(board.getByRole('heading', { name: 'Your village' })).toBeVisible();
+  await expect(board.getByRole('heading', { name: 'Your army' })).toBeVisible();
+  await expect(board.getByRole('group', { name: 'Troops expended' })).toHaveText('None');
+  await expect(board.locator('.replay-trophy, .replay-side-loot')).toHaveCount(0);
+  await expect(board.locator('.replay-score-total')).toContainText('0%');
+  await page.getByRole('button', { name: 'Back to log' }).click();
+  await expect(watch).toBeFocused();
 });

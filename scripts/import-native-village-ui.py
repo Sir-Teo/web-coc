@@ -63,6 +63,24 @@ def result_star_strip(ui):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{14 * size}" height="{size}"><defs>'
             + ''.join(defs) + '</defs>' + ''.join(frames) + '</svg>').encode()
 
+def replay_star_strip(ui):
+    """Keep the inactive tint and all seven award poses of the replay's smaller star."""
+    clip = ui.scene.clip(5765)
+    require(clip['children'] == [5178] and len(clip['frames']) == 8 and clip['fps'] == 24,
+            'Replay star timeline changed')
+    tile = 80  # 40 source units at twice the resolution for tablets.
+    strip = Image.new('RGBA', (8 * tile, tile))
+    for i in range(8):
+        frame = Image.new('RGBA', (tile, tile))
+        draws = []
+        for texture, vertices, matrix, color in ui.scene.draw_list(5765, i):
+            transform = matrix.copy()
+            transform[:2] *= 2
+            draws.append((texture, vertices, transform, color))
+        ui.paint(frame, draws, (-tile // 2, -tile // 2))
+        strip.paste(frame, (i * tile, 0))
+    return strip
+
 def preview_mesh(graph):
     """Render the same packed mesh and texture coordinates the game loads."""
     sampler = runpy.run_path(str(ROOT / 'scripts/import-native-cannon.py'))['poses']
@@ -447,6 +465,10 @@ def main():
             draws = draws[1:]
         asset(f'result-{name}', ui.sprite(draws))
     save('public/assets/hud-native/result-star-frames.svg', result_star_strip(ui))
+    # end_of_replay_screen uses small resource icons with different artwork from an ordinary result.
+    for name, shape in [('gold', 517), ('elixir', 516), ('dark', 515)]:
+        asset(f'replay-{name}', ui.sprite(ui.scene.draw_list(shape, 0)))
+    asset('replay-star-frames', replay_star_strip(ui))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
     save('reference/hud/raid-result.json', (json.dumps({name: english[key] for name, key in {
         'home': 'TID_BUTTON_HOME', 'victory': 'TID_VICTORY', 'defeat': 'TID_DEFEAT',

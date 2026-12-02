@@ -8,7 +8,7 @@
 }
 .completed-replay .replay-result { position: relative; container-type: size; min-height: 0; overflow: hidden; }
 .replay-score-stage {
-  --su: min(calc(100cqw / 760), calc(100cqh / 445));
+  --su: min(calc(100cqw / 660), calc(100cqh / 445));
   --ru: var(--su);
   position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   width: 100%; height: calc(445 * var(--su));
@@ -45,8 +45,15 @@
 .replay-score-total { top: calc(116 * var(--su)); white-space: nowrap; }
 .replay-score-total span { display: block; font-size: max(10px, calc(15 * var(--su))); }
 #hud .replay-score-total b { display: block; margin-top: calc(7 * var(--su)); color: #88c859; font: 400 max(16px, calc(20 * var(--su)))/1 var(--heading); }
-.replay-score-stars { top: calc(184 * var(--su)); display: flex; gap: calc(5 * var(--su)); }
-.replay-score-stars img { width: calc(26 * var(--su)); height: calc(26 * var(--su)); object-fit: contain; }
+.replay-score-stars { top: calc(177 * var(--su)); display: flex; }
+.replay-score-star { position: relative; width: calc(31 * var(--su)); height: calc(40 * var(--su)); }
+.replay-score-star::before {
+  content: ''; position: absolute; inset: 0 auto 0 50%; transform: translateX(-50%);
+  width: calc(40 * var(--su)); background: url('/assets/hud-native/replay-star-frames.webp') 0 0 / 800% 100% no-repeat;
+}
+.replay-score-star.earned::before { background-position-x: 100%; }
+.replay-score-stars.reveal .earned::before { animation: replay-star-award 333.333ms steps(8, jump-none); }
+@keyframes replay-star-award { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 .replay-expended { top: calc(349 * var(--su)); width: min(96%, calc(946 * var(--su))); }
 .replay-expended h3 { margin-bottom: calc(7 * var(--su)); color: #ffb571; }
 #hud .replay-used-strip {
@@ -63,15 +70,11 @@
 .replay-used-strip .raid-result-unit small { font-size: max(8px, calc(10 * var(--su))); }
 .replay-army-empty { align-self: center; }
 #hud .completed-replay .replay-transport { position: relative; inset: auto; justify-self: center; transform: none; margin: 0; }
-#hud .replay-status .replay-final-clock { position: static; transform: none; width: auto; padding: 0; margin: 0; background: none; box-shadow: none; border: 0; }
-#hud .replay-final-clock :is(span,b) { display: inline; font: 700 10px/1.1 'Clash Text', sans-serif; color: white; }
 @media (orientation: portrait) {
   .replay-score-stage { --su: min(calc(100cqw / 590), calc(100cqh / 445)); }
+  .completed-replay .replay-transport .replay-status { margin-bottom: 7px; }
   .replay-defender > header { padding-right: 0; }
   .replay-attacker > header { padding-left: 0; }
-}
-@media (max-height: 450px) {
-  #hud .replay-status .replay-final-clock { display: none; }
 }
 
 /* A single transport row on landscape phones and tablets leaves the field and
@@ -88,5 +91,4 @@
   .completed-replay .replay-transport .replay-control-label { display: none; }
   .completed-replay .replay-transport :is(.replay-shortcuts, .replay-buttons, .replay-speeds) { display: flex; gap: 3px; }
   .completed-replay .replay-transport .replay-buttons button { width: 44px; min-height: 44px; padding: 0; }
-  #hud .completed-replay .replay-status .replay-final-clock { display: none; }
 }

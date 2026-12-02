@@ -39,6 +39,18 @@ function recordedVillage() {
   return model.state;
 }
 
+it('accepts historical and named raid records and checks stored chief names', () => {
+  const state = recordedVillage();
+  const raid = state.raidLog![0];
+  expect(validateSave(state)).toBe(true);
+  raid.attackerName = 'Oakheart';
+  expect(validateSave(state)).toBe(true);
+  for (const name of ['a', ' Oakheart', 'a\nb', 'A'.repeat(16)]) {
+    raid.attackerName = name;
+    expect(validateSave(state)).toBe(false);
+  }
+});
+
 it('backs up a fresh recording before yielding and removes its inline copy after durable commit', async () => {
   const { backup } = await replayStorage(),
     state = recordedVillage();

@@ -138,6 +138,9 @@ export function migrateSave(input: unknown): unknown {
 export function validateSave(input: unknown): input is Save {
   return validateVersion(input);
 }
+function validStoredChiefName(name: unknown) {
+  return typeof name === 'string' && !chiefNameIssue(name) && name === name.normalize('NFC').trim();
+}
 function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): input is Save {
   if (!input || typeof input !== 'object') return false;
   const s = input as Save;
@@ -327,6 +330,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
           r.id < 1 ||
           r.id >= s.nextId ||
           !finite(r.at) ||
+          (r.attackerName !== undefined && !validStoredChiefName(r.attackerName)) ||
           !Number.isInteger(r.index) ||
           r.index < 0 ||
           !validCampaignCatalog(r.catalog) ||
@@ -493,8 +497,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   }
   if (!validArrangement(s.buildings, [], version)) return false;
   // Starting Home ships 51 placed obstacles. Wild regrowth still caps at 45.
-  if (s.chiefName !== undefined && (typeof s.chiefName !== 'string' || chiefNameIssue(s.chiefName) ||
-      s.chiefName !== s.chiefName.normalize('NFC').trim())) return false;
+  if (s.chiefName !== undefined && !validStoredChiefName(s.chiefName)) return false;
   if (s.openingMission !== undefined && !openingMissionNames.includes(s.openingMission)) return false;
   if (s.obstacles !== undefined && !validObstacles(s.obstacles, s.buildings, version, s.openingMission ? 51 : undefined)) return false;
   if (
