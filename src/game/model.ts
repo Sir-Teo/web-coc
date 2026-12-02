@@ -594,6 +594,10 @@ export interface Building {
   upgradeStart?: number;
   resourceBoostCanceledUntil?: number;
   productionBoost?: ProductionBoost;
+  /** Distinguishes replacement builder jobs even when a potion moves both ends of a timer. */
+  producerJobRevision?: number;
+  /** Resource actually charged for the running producer upgrade. Older saves use the level price. */
+  producerUpgradePaid?: number;
   constructing?: boolean;
   stored: number;
   cooldown: number;
@@ -2977,6 +2981,7 @@ export class GameModel {
           }
         }
         delete b.improving;
+        delete b.producerUpgradePaid;
         delete b.moduleUpgrade;
         b.constructing = false;
         b.upgradeEnd = undefined;
@@ -3668,6 +3673,8 @@ export class GameModel {
     b.upgradeStart = this.clock;
     const produced = producedResource(b.kind);
     if (produced) {
+      b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
+      b.producerUpgradePaid = this.itemCoversCost ? 0 : cost;
       delete b.productionBoost;
       // A confirmed upgrade empties this producer, even when its storage has no more room.
       this.recordCollection(produced, this.transferProduce(b, produced));
@@ -3810,6 +3817,10 @@ export class GameModel {
       return false;
     }
     this.state[quote.resource] -= quote.cost;
+    if (isCollector(b.kind)) {
+      b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
+      b.producerUpgradePaid = quote.cost;
+    }
     b.improving = 'supercharge';
     b.upgradeStart = this.clock;
     b.upgradeEnd = this.clock + quote.seconds * 1000;
@@ -3847,6 +3858,33 @@ export class GameModel {
     this.changed();
     return true;
   }
+  producerCancellation(b: Building) {
+    if (this.battle || !isCollector(b.kind) || b.constructing || !b.upgradeEnd || b.upgradeEnd <= this.clock ||
+        (b.improving && b.improving !== 'supercharge')) return;
+    const charge = b.improving === 'supercharge' ? superchargeQuote(b.kind, b.supercharge ?? 0) : undefined;
+    if (b.improving && !charge) return;
+    const resource = charge?.resource ?? BUILDINGS[b.kind].resource;
+    const paid = b.producerUpgradePaid ?? charge?.cost ?? this.upgradeCost(b);
+    const percent = nativeGlobal('BUILD_CANCEL_MULTIPLIER');
+    const refund = Math.floor(paid * percent / 100);
+    const credit = Math.min(refund, Math.max(0, this.resourceCap(resource) - this.state[resource]));
+    return { revision: b.producerJobRevision ?? 0, resource, percent, refund, credit };
+  }
+  cancelProducerUpgrade(id: number, revision: number) {
+    const b = this.state.buildings.find(building => building.id === id);
+    const quote = b && this.producerCancellation(b);
+    if (!b || !quote || quote.revision !== revision) return false;
+    delete b.upgradeEnd;
+    delete b.upgradeStart;
+    delete b.improving;
+    delete b.producerUpgradePaid;
+    this.state[quote.resource] += quote.credit;
+    // Let an assigned Builder's Apprentice rest before another job can take this site.
+    this.tick(this.clock);
+    this.changed();
+    return true;
+  }
+
   finish(id: number) {
     if (this.battle) return;
     const b = this.state.buildings.find((b) => b.id === id);

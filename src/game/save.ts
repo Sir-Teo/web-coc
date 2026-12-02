@@ -474,6 +474,9 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !finite(b.hp) ||
       !finite(b.maxHp) ||
       !finite(b.stored) ||
+      (b.producerJobRevision !== undefined && (!isCollector(b.kind) || !Number.isSafeInteger(b.producerJobRevision) || b.producerJobRevision < 1)) ||
+      (b.producerUpgradePaid !== undefined && (!isCollector(b.kind) || !b.upgradeEnd || b.constructing ||
+        !Number.isSafeInteger(b.producerUpgradePaid) || b.producerUpgradePaid < 0)) ||
       (b.productionBoost !== undefined && (!isCollector(b.kind) || !b.productionBoost ||
         !finite(b.productionBoost.start) || !finite(b.productionBoost.end) ||
         b.productionBoost.end - b.productionBoost.start !== producerBoost.minutes * 60_000)) ||
