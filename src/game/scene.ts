@@ -3,6 +3,7 @@ import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
 import collectionBubbles from '../../reference/hud/collection-bubbles.json';
+import { superchargeCount } from './native-supercharge';
 import { collectorBubbleFrame, isCollector } from './collector-production';
 import { nativeDefense } from './native-defenses';
 import { isRecoverableBootImage, markRecoverableBootImage } from './image-decode';
@@ -819,6 +820,8 @@ export class VillageScene extends Phaser.Scene {
   /** Pooled world-space nameplate centered above the selected building. */
   private nameplate?: Phaser.GameObjects.Text;
   private nameplateText = '';
+  private producerLevelLabel?: Phaser.GameObjects.Text;
+  private producerChargeMarks: Phaser.GameObjects.Image[] = [];
   /** Pooled world-space upgrade countdown labels keyed by building id. */
   private upgradeTimers = new Map<number, Phaser.GameObjects.Text>();
   /** Recent invalid-deploy world tap marker + timestamp for red X & border flash. */
@@ -980,6 +983,8 @@ export class VillageScene extends Phaser.Scene {
   preload() {
     preloadCollectionEffects(this);
     this.load.json('payback-guide', '/assets/payback/tap-guide.json');
+    for (const state of ['on', 'off'])
+      this.load.image('producer-charge-' + state, '/assets/hud-native/producer-charge-' + state + '.webp');
     this.load.spritesheet('opening-builder', '/assets/hud-native/build-worker.webp', { frameWidth: 64, frameHeight: 64 });
     for (const face of ['up_left', 'up_right', 'down_left', 'down_right'])
       this.load.image('place-' + face, '/assets/hud-native/place-move_arrow_' + face + '.webp');
@@ -6000,7 +6005,7 @@ export class VillageScene extends Phaser.Scene {
     const b = construction
       ? this.model.state.buildings.find(building => building.kind === 'cannon')
       : this.model.selected === null ? undefined : this.buildingMap(this.model.buildings).get(this.model.selected);
-    const selectedHomeCannon = b?.kind === 'cannon' && this.model.selected === b.id &&
+    const selectedHomeCommands = b && (b.kind === 'cannon' || isCollector(b.kind)) && this.model.selected === b.id &&
       !b.upgradeEnd && !this.model.battle && !this.model.editing && !this.model.placement;
     for (const wall of this.model.selectedWalls)
       if (wall.id !== b?.id) this.diamond(g, wall.x, wall.y, 1, 0xffe8a0);
@@ -6016,7 +6021,7 @@ export class VillageScene extends Phaser.Scene {
         this.selectAt = this.model.reducedMotion ? 0 : now;
       }
       const d = BUILDINGS[b.kind];
-      if (!selectedHomeCannon) {
+      if (!selectedHomeCommands) {
         const pulse = this.model.reducedMotion ? 0.18 : 0.14 + Math.sin(now / 220) * 0.06;
         this.diamond(g, b.x, b.y, d.size, 0xffe8a0, pulse);
         g.lineStyle(4, 0xffd654, 0.28);
@@ -6129,8 +6134,8 @@ export class VillageScene extends Phaser.Scene {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
-    if (selectedHomeCannon) {
-      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS.cannon.size });
+    if (selectedHomeCommands) {
+      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size });
     } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
       this.nativeMoveArrows.forEach(sprite => sprite.destroy());
       this.nativeMoveArrows = [];
@@ -8428,28 +8433,27 @@ export class VillageScene extends Phaser.Scene {
     g.lineBetween(p.x, p.y - 4, p.x, p.y + 4);
   }
   private syncSelectedNameplate(b: Building | undefined) {
-    const hide =
-      !b ||
-      b.hp <= 0 ||
-      !this.model.visibleBuilding(b) ||
-      this.model.wallMove ||
-      this.model.hasBuildingDrag ||
-      this.model.editPhotoMode;
-    if (hide) {
-      if (this.nameplate?.visible) this.nameplate.setVisible(false);
-      return;
+    const producer = b && isCollector(b.kind) && !b.upgradeEnd && !this.model.battle && !this.model.editing;
+    const im = b && this.sprites.get(b.id);
+    const roof = producer && b ? this.villageNativePresentation.producerRoof(b) : undefined;
+    // The renderer hides a building's fallback image once its native geometry is ready.
+    const hide = !b || b.hp <= 0 || !this.model.visibleBuilding(b) || this.model.wallMove ||
+      this.model.hasBuildingDrag || this.model.editPhotoMode || !im || (!im.visible && roof === undefined);
+    if (hide || !producer) {
+      this.producerLevelLabel?.setVisible(false);
+      this.producerChargeMarks.forEach(mark => mark.setVisible(false));
     }
-    const im = this.sprites.get(b.id);
-    if (!im || !im.visible) {
-      if (this.nameplate?.visible) this.nameplate.setVisible(false);
+    if (hide) {
+      this.nameplate?.setVisible(false);
       return;
     }
     const def = BUILDINGS[b.kind];
-    const text = b.kind === 'cannon' && !this.model.battle
-      ? `Cannon\nLevel ${b.level}` : `${def.name} (Level ${b.level})`;
+    const text = (b.kind === 'cannon' || producer) && !this.model.battle
+      ? `${def.name}\nLevel ${b.level}` : `${def.name} (Level ${b.level})`;
+    const heading = producer ? def.name : text;
     if (!this.nameplate) {
       this.nameplate = this.add
-        .text(0, 0, text, {
+        .text(0, 0, heading, {
           fontFamily: HEADING_FONT,
           fontSize: '15px',
           fontStyle: 'bold',
@@ -8463,11 +8467,11 @@ export class VillageScene extends Phaser.Scene {
         .setDepth(9100);
       this.nameplateText = text;
     } else if (this.nameplateText !== text) {
-      this.nameplate.setText(text);
+      this.nameplate.setText(heading);
       this.nameplateText = text;
     }
     const nativeBounds = this.nativeBuildingBounds(b);
-    const topY = nativeBounds
+    const topY = roof !== undefined ? im.y + roof - 5 : nativeBounds
       ? im.y + nativeBounds[1] - 10
       : im.y -
         im.displayHeight * (['camp', 'xbow', 'darkstorage'].includes(b.kind) ? im.originY : 0.88) -
@@ -8476,7 +8480,25 @@ export class VillageScene extends Phaser.Scene {
       this.selectAt > 0 && !this.model.reducedMotion
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
-    this.nameplate.setPosition(im.x, topY - bounce - (b.upgradeEnd ? 18 : 0)).setVisible(true);
+    let y = topY - bounce - (b.upgradeEnd ? 18 : 0);
+    if (producer) {
+      const total = b.supercharge ? superchargeCount(b.kind) : 0;
+      for (let i = 0; i < Math.max(total, this.producerChargeMarks.length); i++) {
+        if (i >= total) { this.producerChargeMarks[i].setVisible(false); continue; }
+        const key = i < (b.supercharge ?? 0) ? 'producer-charge-on' : 'producer-charge-off';
+        const mark = this.producerChargeMarks[i] ??= this.add.image(0, 0, key).setOrigin(.5, 1).setDepth(9100);
+        mark.setTexture(key).setDisplaySize(10, 14).setPosition(im.x + (i - (total - 1) / 2) * 12, y).setVisible(true);
+      }
+      if (total) y -= 14;
+      const level = this.producerLevelLabel ??= this.add.text(0, 0, '', {
+        fontFamily: HEADING_FONT, fontSize: '15px', fontStyle: 'bold',
+        color: '#e2ff89', stroke: '#241406', strokeThickness: 4,
+        shadow: { offsetX: 0, offsetY: 2, color: '#000000', fill: true },
+      }).setOrigin(.5, 1).setDepth(9100);
+      level.setText(`Level ${b.level}`).setPosition(im.x, y).setVisible(true);
+      y -= level.height - 3;
+    }
+    this.nameplate.setPosition(im.x, y).setVisible(true);
   }
   private syncUpgradeTimer(id: number, x: number, y: number, label: string) {
     let text = this.upgradeTimers.get(id);

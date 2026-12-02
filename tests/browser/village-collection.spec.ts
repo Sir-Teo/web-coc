@@ -38,7 +38,7 @@ test('the building card collects only from the selected mine', async ({ page }, 
     .locator('.building-context')
     .getByRole('button', { name: 'Collect', exact: true });
   await expect(collect).toBeVisible();
-  await expect(collect.locator('.resource-icon')).toHaveClass(/coin/);
+  await expect(collect).toHaveCSS('background-image', /producer-gold\.webp/);
   await expect(page.locator('.building-context .context-art')).toHaveAttribute(
     'src', '/assets/catalog-native/gold-mine/level-1.png',
   );
@@ -58,7 +58,7 @@ test('the building card collects only from the selected mine', async ({ page }, 
   const context = page.locator('.building-context');
   const collectorArt = '/assets/catalog-native/elixir-collector/level-1.png';
   await expect(context.locator('.context-art')).toHaveAttribute('src', collectorArt);
-  await expect(context.getByRole('button', { name: 'Collect', exact: true }).locator('.resource-icon')).toHaveClass(/elixir/);
+  await expect(context.getByRole('button', { name: 'Collect', exact: true })).toHaveCSS('background-image', /producer-elixir\.webp/);
   await context.locator('[data-action="info"]').tap();
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', collectorArt);
 

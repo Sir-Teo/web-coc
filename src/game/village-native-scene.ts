@@ -254,6 +254,17 @@ export class VillageNativePresentation {
   }
   /** Scene views per building id, then per pack scene. */
   private views = new Map<number, Map<string, ViewEntry>>();
+
+  /** Offset from a producer's ground pivot to the roof drawn by its idle export. */
+  producerRoof(b: Building) {
+    if (!this.views.has(b.id) || this.hidden.has(b.id)) return;
+    const pack = this.packs.get(packKey(b.kind));
+    const ref = pack && levelRow(pack, b.level)?.refs.ExportName;
+    if (!ref) return;
+    const bounds = nativeExportBounds(pack.scenes[ref.scene], ref.export);
+    if (bounds) return bounds[1] * 1.2 - 32 * BUILDINGS[b.kind].size;
+  }
+
   /**
    * Inputs of the last render of a still building (every field export static, no trap, no
    * defense body, no resource fill): while they hold, nothing in its views can change, so the

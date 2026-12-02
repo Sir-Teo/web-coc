@@ -30,16 +30,37 @@ def build():
                 labels={k: strings[v] for k, v in tids.items()}, exports={})
     renderer = FrameRenderer('sc/ui.sc', pins)
     outputs = {}
+
+    def save_image(filename, image):
+        out = BytesIO()
+        image.save(out, 'WEBP', lossless=True, method=6)
+        outputs[ROOT / f'public/assets/hud-native/producer-{filename}.webp'] = out.getvalue()
+
+    scene = renderer.scene
+    menu = scene.exports['building_menu_mini_level']
+    row, = [p for p in scene.instances(menu, 0) if p['name'] == 'mini_levels']
+    three, = [p for p in scene.instances(row['id'], 0) if p['name'] == 'mini_levels_3']
+    bolt = next(scene.instances(three['id'], 0))['id']
+    require(scene.clip(bolt)['labels'] == ['mini_level', 'no_mini_level'], 'Unexpected charge states')
+    for frame, state in enumerate(['on', 'off']):
+        image = renderer.frame(bolt, (64, 64), (-32, -32), frame=frame)
+        save_image('charge-' + state, image.crop(image.getbbox()))
+    data['chargeMarks'] = dict(menu='building_menu_mini_level', clip=bolt, states=scene.clip(bolt)['labels'])
+
     for filename, export in [('gold', 'iphone_buildingbutton_collect_gold'),
                              ('elixir', 'iphone_buildingbutton_collect_elixir'),
                              ('dark', 'iphone_buildingbutton_collect_dark_elixir'),
                              ('boost', 'iphone_button_boost'), ('boost-all', 'iphone_button_boost_all'),
-                             ('boost-left', 'iphone_button_inactive_boost'), ('purchase', 'pop_up_boost')]:
-        scene = renderer.scene
+                             ('boost-left', 'iphone_button_inactive_boost'),
+                             ('supercharge', 'iphone_buildingbutton_upgrade_mini_level'),
+                             ('purchase', 'pop_up_boost')]:
         root = scene.exports[export]
         clip = scene.clip(root)
         omit = {child for name, child in zip(clip['names'], clip['children'])
                 if name in ('boost_free', 'resume_button')}
+        if filename == 'supercharge':
+            omit.update(child for name, child in zip(clip['names'], clip['children'])
+                        if name in ('elixir', 'gold', 'dark_elixir'))
         # gold and gold2 are identical resource slots at the same transform.
         if filename == 'gold':
             plate, coin, duplicate, _ = scene.instances(root, 0)
@@ -54,9 +75,7 @@ def build():
             frame = renderer.frame(root, size, origin, omit=omit)
             box = frame.getbbox()
             image = frame.crop(box)
-        out = BytesIO()
-        image.save(out, 'WEBP', lossless=True, method=6)
-        outputs[ROOT / f'public/assets/hud-native/producer-{filename}.webp'] = out.getvalue()
+        save_image(filename, image)
         data['exports'][filename] = dict(name=export, size=list(image.size))
     outputs[ROOT / 'reference/hud/producer-commands.json'] = (json.dumps(data, indent=2) + '\n').encode()
     return outputs

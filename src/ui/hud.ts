@@ -46,7 +46,7 @@ import { visibleInterval } from './visible-interval';
 import { infernoStats } from '../game/inferno-weapon';
 import { cannonIconAsset } from '../game/cannon-art';
 import { darkStorageCapacity } from '../game/dark-storage-stats';
-import { collectorProduction, isCollector } from '../game/collector-production';
+import { collectorProduction, isCollector, producerBoost, type ProducerBoostQuote } from '../game/collector-production';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys, type CampaignResource } from '../game/campaign-loot';
 import {
@@ -292,7 +292,7 @@ import {
   townHallMergeInputs,
   type MergedKind,
 } from '../game/native-merges';
-import { superchargeQuote } from '../game/native-supercharge';
+import { superchargeCount, superchargeQuote } from '../game/native-supercharge';
 import { GUARDIAN_KINDS, GUARDIAN_NAMES, guardianUpgrade } from '../game/native-guardians';
 
 const SPELL_TOWER_LABEL: Record<SpellTowerMode, string> = {
@@ -335,6 +335,8 @@ type Panel =
   | 'chief-name'
   | 'opening-hall-upgrade'
   | 'cannon-upgrade'
+  | 'producer-upgrade'
+  | 'producer-boost'
   | 'magic-items'
   | 'trader'
   | 'trader-equipment'
@@ -911,6 +913,7 @@ export class HUD {
   /** The decoration whose Stash the context card is asking to confirm. */
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
+  private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
@@ -990,7 +993,7 @@ export class HUD {
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
-  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade'; building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade' | 'producer-upgrade'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1647,12 +1650,13 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
+    if (panel !== 'producer-boost') this.producerOffer = undefined;
     this.cannonHammerReview = undefined;
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade' || this.panel === 'producer-upgrade') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1665,7 +1669,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'producer-boost' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1722,6 +1726,7 @@ export class HUD {
       this.returnToRecipe();
       return;
     }
+    this.producerOffer = undefined;
     this.superCancelConfirm = null;
     this.heroCancelConfirm = null;
     this.rememberCampaign();
@@ -3339,6 +3344,25 @@ export class HUD {
         this.tab = arg;
         this.render();
         break;
+      case 'producer-boost':
+      case 'producer-boost-all': {
+        if (m.selected !== Number(arg) || this.panel) break;
+        const offer = m.producerBoostQuote(Number(arg), verb === 'producer-boost-all');
+        if (offer) {
+          this.producerOffer = offer;
+          this.show('producer-boost');
+        }
+        break;
+      }
+      case 'producer-boost-commit': {
+        const offer = this.producerOffer;
+        if (this.panel !== 'producer-boost' || !offer || m.selected !== offer.id) break;
+        const bought = m.buyProducerBoost(offer);
+        this.closePanel();
+        if (bought) this.contextEl.querySelector<HTMLElement>('[data-action="info"]')?.focus({ preventScroll: true });
+        else this.toast('The boost offer has changed.');
+        break;
+      }
       case 'collect-building':
         m.collect(Number(arg));
         break;
@@ -3403,6 +3427,11 @@ export class HUD {
           this.show('opening-hall-upgrade');
           break;
         }
+        if (this.panel !== 'producer-upgrade' && m.selected === Number(arg) &&
+            m.state.buildings.some(b => b.id === m.selected && isCollector(b.kind) && !b.upgradeEnd)) {
+          this.show('producer-upgrade');
+          break;
+        }
         if (!this.panel && m.selected === Number(arg) && m.state.buildings.some(b => b.id === m.selected && b.kind === 'cannon' && !b.upgradeEnd)) {
           this.show('cannon-upgrade');
           break;
@@ -3410,12 +3439,14 @@ export class HUD {
         m.upgrade(Number(arg));
         this.audio.play('build');
         break;
+      case 'producer-upgrade-commit':
       case 'cannon-upgrade-commit': {
         const [id, level] = arg.split(',').map(Number);
-        const cannon = m.state.buildings.find(b => b.id === id && b.kind === 'cannon');
-        if (this.panel !== 'cannon-upgrade' || m.selected !== id || !cannon || cannon.level !== level || cannon.upgradeEnd) break;
+        const producer = verb === 'producer-upgrade-commit';
+        const b = m.state.buildings.find(b => b.id === id && (producer ? isCollector(b.kind) : b.kind === 'cannon'));
+        if (this.panel !== (producer ? 'producer-upgrade' : 'cannon-upgrade') || m.selected !== id || !b || b.level !== level || b.upgradeEnd) break;
         m.upgrade(id);
-        if (cannon.upgradeEnd) {
+        if (b.upgradeEnd) {
           this.closePanel();
           this.audio.play('build');
         }
@@ -4785,7 +4816,7 @@ export class HUD {
     }
     const charge = superchargeQuote(b.kind, b.supercharge ?? 0);
     if (charge && b.level >= BUILDINGS[b.kind].maxLevel && m.townhallLevel >= charge.townhall)
-      html += button(
+      html += isCollector(b.kind) ? this.buildingCostCommand(b, 'supercharge', 'Upgrade', charge.resource, charge.cost) : button(
         `supercharge:${b.id}`,
         `<span>${icon('Zap', 19)} Supercharge ${charge.charge}</span><small>${resource(charge.resource)} ${n(charge.cost)}</small>`,
         'game-btn blue',
@@ -4796,7 +4827,7 @@ export class HUD {
         (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
       ).length;
       if (quote && b.level >= quote.level && geared < quote.limit)
-        html += b.kind === 'cannon' ? this.cannonCostCommand(b.id, 'gear-up', 'Gear Up', quote.resource, quote.cost) : button(
+        html += b.kind === 'cannon' ? this.buildingCostCommand(b, 'gear-up', 'Gear Up', quote.resource, quote.cost) : button(
           `gear-up:${b.id}`,
           `<span>${icon('Gauge', 19)} Gear Up</span><small>${resource(quote.resource)} ${n(quote.cost)}</small>`,
           'game-btn blue',
@@ -4926,7 +4957,7 @@ export class HUD {
     const production = producedResource(b.kind);
     const capped = b.level >= d.maxLevel;
     const gated = !capped && b.level >= m.maxLevel(b.kind);
-    if (b.kind === 'cannon' && !b.upgradeEnd && !b.constructing) return this.cannonContext(b, capped, gated);
+    if ((b.kind === 'cannon' || production) && !b.upgradeEnd && !b.constructing) return this.selectedBuildingCommands(b, capped, gated);
     return `<div class="building-context" data-anchor="${b.id}"><img class="context-art" src="${hudAsset(b.kind, b.level, b.skeletonMode, b.xbowMode, b.infernoMode, b.spellMode ?? b.spellTowerWeapon, b.gearMode)}" alt=""><div class="context-info"><small>${d.category.toUpperCase()}</small><h2>${d.name}</h2><span>Level ${b.level} <i>·</i> ${d.trap ? `${icon('ShieldCheck', 13)} ${b.upgradeEnd ? 'Inactive' : 'Armed'}` : `${icon('Heart', 13)} ${n(b.maxHp)} HP`}</span></div><div class="context-actions">${button('info', `${icon('Info', 21)}<span>Info</span>`, 'game-btn stone')}${button(`move:${b.id}`, `${icon('Move', 21)}<span>Move</span>`, 'game-btn stone')}${rotate}${
       b.upgradeEnd
         ? button(
@@ -4941,19 +4972,39 @@ export class HUD {
     }${this.itemButtons(b, capped || gated)}${b.kind === 'blacksmith' ? button('blacksmith', `${icon('Anvil', 20)} Equipment`, 'game-btn blue') : ''}${b.kind === 'clancastle' && !b.constructing && !b.npc ? button('treasury', `${icon('Landmark', 20)} Treasury${TREASURY_RESOURCES.some((k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k]) ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'herohall' ? button('heroes', `${icon('ShieldCheck', 20)} Heroes`, 'game-btn blue', 'id="hero-hall-heroes"') : ''}${b.kind === 'herohall' && m.journeyOpen ? button('journey', `${icon('Map', 20)} Journey${m.journeyClaimable.length ? '<span class="notification">!</span>' : ''}`, 'game-btn orange') : ''}${b.kind === 'pethouse' ? button('pets', `${icon('PawPrint', 20)} Pets`, 'game-btn blue') : ''}${b.kind === 'helperhut' ? button('helpers', `${icon('Users', 20)} Helpers${m.helpersIdle ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'townhall' ? button('progression', `${icon('Layers', 20)} Progression`, 'game-btn blue') : ''}${this.mergeButtons(b)}${this.guardianButtons(b)}${this.craftingButton(b)}${b.kind === 'townhall' && !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) ? button(`th-weapon:${b.id}`, `<span>${icon('Zap', 19)} Weapon ${(b.weaponLevel ?? 1) + 1}</span><small>${resource(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.resource)} ${n(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.cost)}</small>`, 'game-btn green') : ''}${b.kind === 'laboratory' ? button('research', `${icon('FlaskConical', 20)} Research`, 'game-btn blue') : ''}${b.kind === 'barracks' || b.kind === 'camp' || b.kind === 'spellfactory' ? button('army', `${icon('Swords', 20)} Train`, 'game-btn blue') : ''}${production ? button(`collect-building:${b.id}`, `${resource(production)} Collect`, 'game-btn gold') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close building">${icon('X', 18)}</button></div>`;
   }
 
-  private cannonCostCommand(id: number, action: 'upgrade' | 'gear-up', label: string, currency: Resource, cost: number) {
+  private buildingCostCommand(b: Building, action: 'upgrade' | 'gear-up' | 'supercharge', label: string, currency: Resource, cost: number) {
     const short = this.model.state[currency] < cost;
-    return button(`${action}:${id}`,
+    return button(`${action}:${b.id}`,
       `<small class="cannon-price${short ? ' short' : ''}">${homeAmount(cost)}<img src="/assets/hud-native/shop-${currency}.webp" alt=""></small><span>${label}</span>`,
-      `cannon-command cannon-command-${action}`, `aria-label="${label} Cannon, ${n(cost)} ${currency}"`);
+      `cannon-command cannon-command-${action}`, `aria-label="${action === 'supercharge' ? 'Supercharge' : label} ${BUILDINGS[b.kind].name}, ${n(cost)} ${currency}"`);
   }
-  private cannonContext(b: Building, capped: boolean, gated: boolean) {
+  private selectedBuildingCommands(b: Building, capped: boolean, gated: boolean) {
+    const m = this.model, d = BUILDINGS[b.kind];
     const gate = requiredTownHall(b.kind, b.level + 1);
-    const upgrade = capped || gated ? '' : this.cannonCostCommand(b.id, 'upgrade', 'Upgrade', 'gold', this.model.upgradeCost(b));
-    return `<section class="building-context cannon-context" aria-label="Selected Cannon">
-      <div class="cannon-title"><h2>Cannon</h2> <span>(Level ${b.level})</span></div>
-      <div class="cannon-commands">${button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${upgrade}${this.itemButtons(b, capped || gated)}${this.mergeButtons(b)}</div>
-      <details class="cannon-utilities"><summary aria-label="More Cannon actions">•••</summary><div>
+    const upgrade = capped || gated ? '' : this.buildingCostCommand(b, 'upgrade', 'Upgrade', d.resource, m.upgradeCost(b));
+    const currency = producedResource(b.kind);
+    let boosts = '', collect = '';
+    if (currency && isCollector(b.kind)) {
+      const labels = producerBoost.labels;
+      const end = m.producerBoostEnd(b);
+      if (end > m.clock)
+        boosts += `<div class="cannon-command producer-time-left"><small>${html(labels.left)}</small><b data-boost-end="${end}"></b></div>`;
+      for (const all of [false, true]) {
+        const offer = m.producerBoostQuote(b.id, all);
+        if (!offer || (all && offer.targets.length < 2)) continue;
+        const label = all ? labels.all : labels.single;
+        const action = all ? 'producer-boost-all' : 'producer-boost';
+        boosts += button(`${action}:${b.id}`, `<small class="producer-boost-price${m.state.gems < offer.cost ? ' short' : ''}">${offer.cost}</small><b class="producer-duration">${producerBoost.minutes / 1440}d</b><span>${html(label)}</span>`,
+          `cannon-command ${action}`, `aria-label="${label}, ${offer.cost} gems"`);
+      }
+      collect = button(`collect-building:${b.id}`, `<span>${html(labels.collect)}</span>`, `cannon-command producer-collect-${currency}`);
+    }
+    const marks = b.supercharge && currency ? `<div class="producer-charge-marks" aria-label="Supercharge ${b.supercharge} of ${superchargeCount(b.kind)}">${Array.from({ length: superchargeCount(b.kind) }, (_, i) =>
+      `<img src="/assets/hud-native/producer-charge-${i < b.supercharge! ? 'on' : 'off'}.webp" alt="">`).join('')}</div>` : '';
+    return `<section class="building-context ${currency ? 'producer-context' : 'cannon-context'} command-menu" aria-label="Selected ${d.name}">
+      <div class="cannon-title"><h2>${d.name}</h2> <span>(Level ${b.level})</span></div>${marks}
+      <div class="cannon-commands">${button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${boosts}${upgrade}${this.itemButtons(b, capped || gated)}${this.mergeButtons(b)}${collect}</div>
+      <details class="cannon-utilities"><summary aria-label="More ${d.name} actions">•••</summary><div>
         <img class="context-art" src="${hudAsset(b.kind, b.level)}" alt="">
         ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
         ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
@@ -6702,26 +6753,45 @@ export class HUD {
       const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
       if (selected?.kind === 'cannon') return this.cannonInfo(selected);
     }
-    if (this.panel === 'cannon-upgrade') {
+    if (this.panel === 'producer-boost' && this.producerOffer) {
+      const offer = this.producerOffer;
+      const b = this.model.state.buildings.find(b => b.id === offer.id);
+      if (!b || !isCollector(b.kind)) return '';
+      const labels = producerBoost.labels, label = offer.all ? labels.all : labels.single;
+      const text = (offer.all ? labels.bulk : labels[b.kind]).replace('<number>', String(offer.targets.length))
+        .replace('<time>', `${producerBoost.minutes / 1440}d`);
+      const short = this.model.state.gems < offer.cost;
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="producer-purchase" role="dialog" aria-modal="true" aria-labelledby="producer-title">
+        <h2 id="producer-title">${html(labels.title)}</h2><button class="producer-close" data-action="close" aria-label="Close"></button>
+        <p>${html(text)}</p>${short ? '<small role="status">Not enough gems.</small>' : ''}
+        <button class="producer-buy" data-action="producer-boost-commit" aria-label="${label} for ${offer.cost} gems"${short ? ' disabled' : ''}>${offer.cost}</button>
+      </section></div>`;
+    }
+    if (this.panel === 'producer-upgrade' || this.panel === 'cannon-upgrade') {
       const m = this.model;
-      const b = m.state.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
+      const b = m.state.buildings.find(b => b.id === m.selected && (b.kind === 'cannon' || isCollector(b.kind)));
       if (!b) return '';
       const next = b.level + 1;
-      const stats = [
+      const producer = isCollector(b.kind);
+      const def = BUILDINGS[b.kind];
+      const stats: [string, number, number][] = [
         ['Hitpoints', buildingHp(b.kind, b.level), buildingHp(b.kind, next)],
-        ['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)],
-      ] as const;
+      ];
+      if (isCollector(b.kind)) {
+        const current = collectorProduction(b.kind, b.level), after = collectorProduction(b.kind, next);
+        stats.push(['Production per hour', current.perHour, after.perHour], ['Capacity', current.capacity, after.capacity]);
+      } else stats.push(['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)]);
       const rows = stats.map(([label, before, after]) => `<div><span>${label}</span><div class="hall-stat"><i style="width:${100 * before / after}%"></i><b>${damageNumber(before)} + ${damageNumber(after - before)}</b></div></div>`).join('');
       const cost = m.upgradeCost(b);
       const busy = m.busy >= m.builders;
-      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window${producer ? ' producer-upgrade-window' : ''}" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
         <h2 id="cannon-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(next)))}</h2>
         <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
-        <div class="hall-preview"><strong>Cannon</strong><img src="${hudAsset(b.kind, next)}" alt=""></div>
+        <div class="hall-preview"><strong>${def.name}</strong><img src="${hudAsset(b.kind, next)}" alt=""></div>
         <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(b))}</b></p>
-        <p class="cannon-upgrade-description">${html(BUILDINGS.cannon.description)}</p>
+        <p class="cannon-upgrade-description">${html(producer && m.producerBoostEnd(b) > m.clock ? producerBoost.labels.endText : def.description)}</p>
         ${busy ? '<p class="cannon-builder-note" role="status">All builders are busy.</p>' : ''}
-        <button class="opening-cost-button" data-action="cannon-upgrade-commit:${b.id},${b.level}" aria-label="Upgrade Cannon for ${n(cost)} gold"${busy ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-gold.webp" alt=""></button>
+        <button class="opening-cost-button" data-action="${producer ? 'producer' : 'cannon'}-upgrade-commit:${b.id},${b.level}" aria-label="Upgrade ${def.name} for ${n(cost)} ${def.resource}"${busy ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-${def.resource}.webp" alt=""></button>
       </section></div>`;
     }
     if (this.panel === 'chief-name') {

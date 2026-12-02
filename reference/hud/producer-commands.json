@@ -117,6 +117,13 @@
         109
       ]
     },
+    "supercharge": {
+      "name": "iphone_buildingbutton_upgrade_mini_level",
+      "size": [
+        116,
+        116
+      ]
+    },
     "purchase": {
       "name": "pop_up_boost",
       "size": [
@@ -124,5 +131,13 @@
         322
       ]
     }
+  },
+  "chargeMarks": {
+    "menu": "building_menu_mini_level",
+    "clip": 9847,
+    "states": [
+      "mini_level",
+      "no_mini_level"
+    ]
   }
 }

@@ -6387,7 +6387,7 @@ h3 {
 }
 
 /* Keep reload out of battles and panels; the waiting update returns in the village. */
-body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready {
+body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop, #context .building-context) #update-ready {
   display: none;
 }
 
