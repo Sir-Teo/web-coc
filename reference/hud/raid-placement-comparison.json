@@ -82,7 +82,19 @@
       "one legal tap",
       "two more taps at the shared legal spot"
     ],
-    "firstLegal": "The earlier build uses the shared legal spot for the first troop. The updated build uses the adjacent outside point."
+    "firstLegal": "The earlier build uses the shared legal spot for the first troop. The updated build uses the adjacent outside point.",
+    "recording": {
+      "viewport": [
+        642,
+        389
+      ],
+      "encodedFrame": [
+        642,
+        388
+      ],
+      "durationSeconds": 19.64,
+      "endsAt": "Home, after surrender confirmation and the result"
+    }
   },
   "publishedTablet": {
     "source": "https://www.reddit.com/r/ClashOfClans/comments/14jbsbf",
@@ -134,20 +146,20 @@
     },
     "updatedHeroTopLeft": {
       "king": [
-        209.58,
-        610.45
+        208.22,
+        629
       ],
       "queen": [
-        209.58,
-        713.44
+        208.22,
+        731.98
       ],
       "warden": [
-        284.02,
-        610.45
+        282.66,
+        629
       ],
       "champion": [
-        284.02,
-        713.44
+        282.66,
+        731.98
       ]
     },
     "warningRedPixelRowsInclusive": [
@@ -168,7 +180,72 @@
         246
       ]
     ],
-    "warningMethod": "Screen rows with more than 20 fully red (#ff342e) pixels between x=250 and 946."
+    "warningMethod": "Screen rows with more than 20 fully red (#ff342e) pixels between x=250 and 946.",
+    "hudRevision": "a8250587",
+    "previousHudXYWH": {
+      "raid-wallet": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "battle-clock": [
+        535.29,
+        28,
+        123.42,
+        69
+      ],
+      "destruction": [
+        947.75,
+        28,
+        218.25,
+        77
+      ],
+      "end-battle": [
+        16.28,
+        537.08,
+        139.5,
+        47
+      ],
+      "army-tray": [
+        16.28,
+        604.08,
+        1161.44,
+        215.81
+      ]
+    },
+    "updatedHudXYWH": {
+      "raid-wallet": [
+        1003.97,
+        18.34,
+        170.94,
+        99.58
+      ],
+      "battle-clock": [
+        532.2,
+        13.34,
+        129.61,
+        53.27
+      ],
+      "destruction": [
+        1013.72,
+        548.92,
+        161.19,
+        63.38
+      ],
+      "end-battle": [
+        15.52,
+        558.55,
+        145.66,
+        46.7
+      ],
+      "army-tray": [
+        0,
+        623.59,
+        1194,
+        210.41
+      ]
+    }
   },
   "limits": "Published frames come from different interface generations. Full-device 18.400.21 footage is still needed to verify native release timing, warning lifetime, ground fade duration, camera zoom, tablet left gutter and donated stack layout."
 }
