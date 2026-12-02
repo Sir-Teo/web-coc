@@ -978,6 +978,7 @@ export class HUD {
   private repeatAttack?: RepeatAttack;
   private regularReview = false;
   private matchHelp?: MatchHelp;
+  private matchHelpPage = 0;
   private matchDetail?: { panel: 'leaderboards' | 'battle-log'; launcher: string };
   private replayLogReturn?: BattleLogReturn;
   private replayToolsOpen = false;
@@ -3237,13 +3238,22 @@ export class HUD {
         this.focusModalAction('regular-review');
         break;
       case 'match-help':
-        if (this.panel !== 'campaign' || this.battleMenuMode !== 'multiplayer' || (arg !== 'battle' && arg !== 'bonus')) break;
+        if (this.panel !== 'campaign' || this.battleMenuMode !== 'multiplayer' || (arg !== 'battle' && arg !== 'ranked' && arg !== 'bonus')) break;
         this.matchHelp = arg;
+        this.matchHelpPage = 0;
         this.render();
         this.focusModalAction('close');
         break;
+      case 'match-page': {
+        if (this.panel !== 'campaign' || !this.matchHelp || this.matchHelp === 'bonus') break;
+        const index = Number(arg);
+        if (!Number.isInteger(index) || index < 0 || index >= this.modalEl.querySelectorAll('.battle-info-tab').length) break;
+        this.matchHelpPage = index;
+        this.render();
+        this.focusModalAction(`match-page:${index}`);
+        break;
+      }
       case 'match-log':
-      case 'match-ranking':
       case 'match-league':
         if (this.panel !== 'campaign' || this.battleMenuMode !== 'multiplayer') break;
         this.matchDetail = { panel: verb === 'match-log' ? 'battle-log' : 'leaderboards', launcher: verb };
@@ -4508,6 +4518,16 @@ export class HUD {
         e.target.matches('.league-scroll, .raid-result-army[tabindex], .replay-roster, .log-troops, .log-heroes [tabindex]')) {
       e.preventDefault();
       e.target.scrollLeft = e.key === 'Home' ? 0 : e.target.scrollWidth;
+      return;
+    }
+    if (this.matchHelp && e.target instanceof HTMLElement && e.target.matches('.battle-info-tab') &&
+        ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      const tabs = Array.from(this.modalEl.querySelectorAll<HTMLButtonElement>('.battle-info-tab'));
+      const index = tabs.indexOf(e.target as HTMLButtonElement);
+      const step = e.key === 'ArrowLeft' ? -1 : 1;
+      const target = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (index + step + tabs.length) % tabs.length;
+      tabs[target]?.click();
       return;
     }
     if (this.panel === 'leaderboards' && e.key === 'Escape') {
@@ -7832,7 +7852,7 @@ export class HUD {
       return `<div class="modal-backdrop army-book-backdrop"><section class="modal army-sheet army-book" role="dialog" aria-modal="true" aria-labelledby="preset-tab-${this.panel}">${this.armyNavigation(this.panel, close)}${content}</section></div>`;
     }
     if (this.panel === 'campaign') {
-      if (this.matchHelp) return matchInformation(this.matchHelp, this.starBonusCard());
+      if (this.matchHelp) return matchInformation(this.matchHelp, this.matchHelpPage, this.matchHelp === 'bonus' ? this.starBonusCard() : '');
       const modes = [['multiplayer', 'Multiplayer'], ['single', 'Single Player'], ['practice', 'Practice']] as const;
       const practiceComplete = PRACTICE_LEVELS.filter(level =>
         level.stage !== null && this.model.state.nativeCampaign?.stars[level.stage - 1] === 3,

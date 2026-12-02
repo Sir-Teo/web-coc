@@ -67,3 +67,32 @@
   .mode-multiplayer .battle-menu-head .close-btn { left: auto; right: 0; }
   .mode-multiplayer .battle-menu-head nav { right: 44px; }
 }
+
+#modal-root .battle-info-backdrop { display: grid; place-items: center; padding: 4px; }
+.battle-info-window {
+  position: relative; width: min(calc(100dvw - 8px), calc((100dvh - 8px) * 968 / 580), 968px); aspect-ratio: 968 / 580;
+  container-type: inline-size; background: url('/assets/hud-native/multiplayer/info-window.webp') center / 100% 100%;
+}
+.battle-info-window h1 { position: absolute; inset: 1.8% 8% auto; margin: 0; text-align: center; color: white; font: 2.85cqw/1.15 var(--heading); text-shadow: var(--coc-outline-sm); }
+.battle-info-art, .battle-info-row, .battle-info-close, .battle-info-tab, .battle-info-guide { position: absolute; }
+.battle-info-tab, .battle-info-close, .battle-info-guide { border: 0; padding: 0; cursor: pointer; background: transparent; }
+.battle-info-tab {
+  color: white; font: 2.28cqw/1.1 var(--heading); text-shadow: var(--coc-outline-sm);
+  background: url('/assets/hud-native/multiplayer/info-tab-deselected.webp') center / 100% 100%;
+}
+.battle-info-tab[aria-selected='true'] { background-image: url('/assets/hud-native/multiplayer/info-tab-selected.webp'); }
+.battle-info-art { background-size: 100% 100%; }
+.battle-info-row { margin: 0; display: flex; align-items: center; font: 2.07cqw/1.16 'Clash Text',sans-serif; color: #3e3f47; }
+.battle-info-guide { display: grid; place-items: center; color: white; text-decoration: none; font: 2.1cqw/1 var(--heading); text-shadow: var(--coc-outline-sm); background: url('/assets/hud-native/multiplayer/info-guide.webp') center / 100% 100%; }
+.battle-info-window :is(a,button):focus-visible { outline: 2px solid #73d1ff; outline-offset: -2px; }
+@media (orientation: portrait) {
+  .battle-info-window { width: min(96dvw, 540px); aspect-ratio: auto; max-height: 92dvh; overflow: auto; border: 3px solid #504640; border-radius: 9px; background: #e8e7df; }
+  .battle-info-window h1 { position: static; padding: 14px 40px 12px; font-size: 19px; background: #756b67; }
+  .battle-info-window .battle-info-close { inset: 3px 3px auto auto !important; width: 39px !important; height: 39px !important; background: url('/assets/hud-native/army-close.webp') center / 86% no-repeat; }
+  .battle-info-window [role='tablist'] { display: flex; padding: 6px 4px 0; gap: 2px; }
+  .battle-info-window .battle-info-tab { position: static; flex: 1; width: auto !important; height: 44px !important; font-size: clamp(10px,3cqw,15px); }
+  #battle-info-content { display: grid; gap: 6px; padding: 10px; background: #d2cdc0; }
+  .battle-info-window .battle-info-art { position: static; width: 96px !important; height: 154px !important; justify-self: center; background-size: auto 100%; background-position: left; border-radius: 4px; }
+  .battle-info-window .battle-info-row { position: static; width: auto !important; height: auto !important; padding: 10px; border-radius: 6px; background: #bcb3a4; font-size: 16px; }
+  .battle-info-window .battle-info-guide { position: static; justify-self: center; width: 124px !important; height: 40px !important; font-size: 15px; }
+}

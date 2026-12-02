@@ -88,5 +88,372 @@
     "lock": "Unlocks at Town Hall level <num>",
     "nextHint": "Use the \u2018Next\u2019 button to find the right opponent for you. Some villages will have more resources than others.",
     "trophyHint": "You can\u2019t lose Trophies in regular battles, so have fun!"
+  },
+  "info": {
+    "guideLabel": "Guide",
+    "close": [
+      94.4215,
+      1.0345,
+      4.7521,
+      7.7586
+    ],
+    "battle": {
+      "title": "Battle Info",
+      "pages": [
+        {
+          "key": "overview",
+          "label": "Overview",
+          "tab": [
+            14.6746,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Take part in unlimited battles to earn resources, practice strategies, and get revenge on attackers!",
+              "rect": [
+                31.6581,
+                25.2845,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "Use the \u2018Next\u2019 button to find the right opponent for you. Some villages will have more resources than others.",
+              "rect": [
+                31.6581,
+                48.8103,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "You can\u2019t lose Trophies in regular battles, so have fun!",
+              "rect": [
+                31.6581,
+                72.4741,
+                63.1198,
+                20.5172
+              ]
+            }
+          ]
+        },
+        {
+          "key": "shield",
+          "label": "Shield",
+          "tab": [
+            38.3988,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Use Magic Shield to protect your resources from attackers.",
+              "rect": [
+                31.6581,
+                25.2845,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "You get an 8h Magic Shield after your village is attacked.",
+              "rect": [
+                31.6581,
+                48.8103,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "Attacking doesn't affect your Magic Shield's duration, so get out there and battle!",
+              "rect": [
+                31.6581,
+                72.4741,
+                63.1198,
+                20.5172
+              ]
+            }
+          ]
+        },
+        {
+          "key": "revenge",
+          "label": "Revenge",
+          "tab": [
+            62.1849,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Want payback on an opponent who took your resources? Get revenge on attackers by selecting them from your Defense Log.",
+              "rect": [
+                31.6581,
+                25.2845,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "Even Magic Shields can\u2019t stop Revenge attacks.",
+              "rect": [
+                31.6581,
+                48.8103,
+                63.1198,
+                20.5172
+              ]
+            },
+            {
+              "text": "The village you attack will hold at least the same amount of resources that were taken from you.",
+              "rect": [
+                31.6581,
+                72.4741,
+                63.1198,
+                20.5172
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ranked": {
+      "title": "Ranked Battle Info",
+      "pages": [
+        {
+          "key": "overview",
+          "label": "Overview",
+          "tab": [
+            3.0527,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Take part in Ranked Battles to compete in weekly Tournaments against other players.",
+              "rect": [
+                31.6581,
+                24.7672,
+                63.1198,
+                21.5517
+              ]
+            },
+            {
+              "text": "Win battles to climb the leaderboard and achieve a higher League for better rewards and bigger bragging rights!",
+              "rect": [
+                31.6581,
+                48.6121,
+                63.1198,
+                21.2069
+              ]
+            },
+            {
+              "text": "Tournaments are divided into three phases: Sign-up, Battle, and Results.",
+              "rect": [
+                31.6581,
+                72.2155,
+                63.1198,
+                21.0345
+              ]
+            }
+          ],
+          "guide": [
+            9.2872,
+            81.1983,
+            13.4298,
+            7.931
+          ]
+        },
+        {
+          "key": "prep",
+          "label": "Sign-up",
+          "tab": [
+            26.5806,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Sign up for a Tournament to be placed in a group and start competing.",
+              "rect": [
+                31.6581,
+                25.2845,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "You can enable auto sign-up to never miss a Tournament.",
+              "rect": [
+                31.6581,
+                42.819,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "After signing up, you can prepare your defense Layout and Clan Castle Troops.",
+              "rect": [
+                31.6581,
+                60.6293,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "Your defense Layout for Ranked Battles can differ from your regular village.",
+              "rect": [
+                31.6581,
+                78.0259,
+                63.1198,
+                15.0
+              ]
+            }
+          ]
+        },
+        {
+          "key": "battle",
+          "label": "Battle",
+          "tab": [
+            50.0981,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "Once the battle begins, you can start performing a set number of attacks based on your League.",
+              "rect": [
+                31.6581,
+                25.2845,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "You will be attacked by other players in your group.",
+              "rect": [
+                31.6581,
+                42.819,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "You earn Trophies based on your performance, and you keep the resources that you raid!",
+              "rect": [
+                31.6581,
+                60.6293,
+                63.1198,
+                15.0
+              ]
+            },
+            {
+              "text": "Trophies determine your place on the leaderboard.",
+              "rect": [
+                31.6581,
+                78.0259,
+                63.1198,
+                15.0
+              ]
+            }
+          ]
+        },
+        {
+          "key": "results",
+          "label": "Results",
+          "tab": [
+            73.657,
+            11.6724,
+            22.7273,
+            12.2414
+          ],
+          "art": [
+            3.4349,
+            24.5431,
+            92.7686,
+            69.3103
+          ],
+          "rows": [
+            {
+              "text": "When the battle phase ends, the results are in!",
+              "rect": [
+                31.6581,
+                25.25,
+                63.1198,
+                15.3448
+              ]
+            },
+            {
+              "text": "The top-performing players will be promoted and the lowest-performing players demoted, while all remaining players will stay in the same League.",
+              "rect": [
+                31.6581,
+                42.6724,
+                63.1198,
+                15.5172
+              ]
+            },
+            {
+              "text": "When the Tournament ends, you can sign up for the next Tournament.",
+              "rect": [
+                31.6581,
+                60.2328,
+                63.1198,
+                15.5172
+              ]
+            },
+            {
+              "text": "You can take a four-week break and still keep your rank, but be sure to sign up for the following Tournament to avoid demotion.",
+              "rect": [
+                31.6581,
+                77.7155,
+                63.1198,
+                15.5172
+              ]
+            }
+          ]
+        }
+      ]
+    }
   }
 }

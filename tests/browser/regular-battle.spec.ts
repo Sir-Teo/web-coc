@@ -14,7 +14,13 @@ test('Battle in My Army reviews the army before charging for a regular opponent'
   await expect(find).toBeInViewport({ratio: .99});
   await expect(modes.locator('.mm-locked')).toContainText('Unlocks at Town Hall level 7');
   await modes.getByRole('button', {name:'About regular Battles'}).tap();
-  await expect(page.getByRole('dialog', { name:'Battle', exact:true })).toContainText('Next');
+  const info = page.getByRole('dialog', { name:'Battle Info', exact:true });
+  await expect(info).toContainText('Next');
+  await info.getByRole('tab', {name:'Shield'}).tap();
+  await expect(info.getByRole('tabpanel')).toContainText('8h Magic Shield');
+  await page.keyboard.press('ArrowRight');
+  await expect(info.getByRole('tab', {name:'Revenge'})).toBeFocused();
+  await expect(info.getByRole('tabpanel')).toContainText('Defense Log');
   await page.keyboard.press('Escape');
   const bank = () => page.evaluate(() => {
     const m = window.__game.model;
@@ -54,6 +60,17 @@ test('returning from league information and Battle Log preserves the battle choi
   await page.getByRole('button',{name:'Battle',exact:true}).tap();
   const modes=page.getByRole('dialog',{name:'Multiplayer'});
   await expect(modes.getByRole('button',{name:'Find a Match for 900 gold'})).toBeVisible();
+  const rankedInfo = modes.getByRole('button',{name:'About Ranked Battles'});
+  await rankedInfo.tap();
+  const ranked = page.getByRole('dialog',{name:'Ranked Battle Info'});
+  await expect(ranked.getByRole('tab',{name:'Overview'})).toHaveAttribute('aria-selected','true');
+  for (const [tab, text] of [['Sign-up','auto sign-up'],['Battle','set number of attacks'],['Results','four-week break']]) {
+    await ranked.getByRole('tab',{name:tab,exact:true}).tap();
+    await expect(ranked.getByRole('tabpanel')).toContainText(text);
+    await expect(ranked.getByRole('tabpanel').locator('p').last()).toBeInViewport({ratio: .98});
+  }
+  await ranked.getByRole('button',{name:'Close'}).tap();
+  await expect(rankedInfo).toBeFocused();
   await modes.getByRole('button',{name:'League Ranking',exact:true}).tap();
   await expect(page.getByRole('dialog',{name:'Leagues'})).toBeVisible();
   await page.getByRole('button',{name:'Close leagues'}).tap();
@@ -81,22 +98,20 @@ test('the regular battle cards line up with the published panel and show earned 
   await page.locator('.train-add').tap();
   await page.getByRole('button',{name:'Battle',exact:true}).tap();
   const pane = page.getByRole('dialog',{name:'Multiplayer'});
-  const bounds = await pane.boundingBox();
-  expect(bounds).not.toBeNull();
-  // Supercell's published pane scaled to 466 by 465 pixels. The web photo uses
-  // an unranked account, so the contents of the right-hand card differ.
-  const regions = [
-    [pane.locator('.mm-card').first(), [18,80,200,312]],
-    [pane.locator('.mm-card').last(), [245,80,200,312]],
-    [pane.getByRole('button',{name:'Find a Match for 900 gold'}), [31,305,172,57]],
-    [pane.getByRole('button',{name:'Star Bonus, 2 of 5 stars'}), [21,414,422,33]],
-  ] as const;
-  for (const [label, reference] of regions) {
-    const rect = (await label.boundingBox())!;
-    const scaled = [(rect.x - bounds!.x) * 466 / bounds!.width, (rect.y - bounds!.y) * 465 / bounds!.height,
-      rect.width * 466 / bounds!.width, rect.height * 465 / bounds!.height];
-    scaled.forEach((n,i) => expect(Math.abs(n - reference[i])).toBeLessThan(4));
-  }
+  // Sample the panel and its children in the same frame. Opening the dialog
+  // scales the entire pane, and the raster reference measures the settled crop.
+  const regions = await pane.evaluate(el => {
+    const pane = el.getBoundingClientRect();
+    return ['.mm-card:first-child','.mm-card:last-child','.mm-find','.mm-bonus'].map(selector => {
+      const r = el.querySelector(selector)!.getBoundingClientRect();
+      return [(r.x-pane.x)*466/pane.width, (r.y-pane.y)*465/pane.height, r.width*466/pane.width, r.height*465/pane.height];
+    });
+  });
+  // The published account is enrolled. The right card's bounds are comparable.
+  const reference = [[18,80,200,312], [245,80,200,312], [31,305,172,57], [21,414,422,33]];
+  regions.forEach((rect,region) => rect.forEach((n,axis) => {
+    expect(Math.abs(n-reference[region][axis]), `region ${region}, axis ${axis}`).toBeLessThan(4);
+  }));
   const stars = pane.locator('.mm-bonus span img');
   await expect(stars).toHaveCount(5);
   const rendered = await stars.evaluateAll(async elements => Promise.all(elements.map(async el => {
