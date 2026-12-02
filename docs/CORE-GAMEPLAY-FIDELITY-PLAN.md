@@ -32,6 +32,8 @@ Use footage from the same interface generation. On 8 October 2026 Supercell move
 
 **Selecting a working Gold Mine, Elixir Collector or Dark Elixir Drill now opens its bottom command row.** Supercell’s level 16 mine shows Info, Boost, Boost All and Collect. A village with seven eligible level 16 mines reproduces its 11- and 77-gem offers. Tapping a price opens the native confirmation. Closing it preserves the balance and selection. The next comparison for this route is the producer Info page, the construction and finish controls after an upgrade, and the first field effect after confirming a boost. [Original frame, measurements and remaining checks](CORE-SCREEN-CHECKLIST.md#selected-resource-buildings)
 
+**Supercharging a producer now requires confirmation.** The Drill review shows the affected stats before committing a builder or spending elixir. The current first charge has the same 5,100,000-elixir price and three-day duration as Supercell’s published frame. The pinned edition changes the stat gains. [Original and web Supercharge reviews](CORE-SCREEN-CHECKLIST.md#supercharging-a-producer)
+
 ## Priorities for the next playable comparison
 
 | Order | What still feels different | Work and acceptance |

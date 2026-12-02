@@ -403,7 +403,19 @@ The client has two sets of command faces. Normalizing both to the same plate wid
 
 ![Supercell’s selected Gold Mine compared with the web commands, earlier card and gem purchase screen](screenshots/selected-resource-buildings.webp)
 
-**Still to match on this route.** Capture producer Info, the upgrade review, an upgrading building, Finish, a purchased boost counting down, and the Supercharge field effect in the target build. Record one steady camera position before, during and after the taps. The published crop has a different camera, village and level cap. It establishes the visible command row and field labels. It cannot establish full-screen pixel identity or the timing of these transitions.
+**Still to match on this route.** Capture ordinary producer Info, the standard upgrade review, an upgrading building, Finish, a purchased boost counting down, and the Supercharge field effect in the target build. Record one steady camera position before, during and after the taps. The published crop has a different camera, village and level cap. It establishes the visible command row and field labels. It cannot establish full-screen pixel identity or the timing of these transitions.
+
+### Supercharging a producer
+
+Supercell’s second capture shows the confirmation reached from a maxed Dark Elixir Drill. The grass preview fills the left column. The right column holds the current stats and their changes, two page controls, the blue Supercharge explanation, a green Confirm button and the upgrade time. Closing the review returns to the selected Drill. [Original review](https://ingame.support.supercell.com/images/CC_Supercharge_InfoScreen.png?v=1725004615)
+
+The packaged game uses the current village’s building portrait, the client’s stat icons and changed-stat background, and its authored explanation, price and time panels. The grass repeats a clean 133 × 100 sample from above the Drill in Supercell’s image. The first Drill charge costs **5,100,000 elixir** and takes **3 days** in both sources. The older screenshot adds 400 capacity. The pinned client adds 207 capacity and 9 dark elixir per hour. The preview and purchase follow those pinned values. [Client review exports](../reference/hud/producer-supercharge.json) · [Reference capture and recorded differences](../reference/hud/selected-producer.json)
+
+Reviewing stats, switching pages, reading help or closing the window preserves the balance. Confirm starts one builder job. A missing-resource offer returns to the same review when declined and rechecks eligibility before charging gems. A busy builder leaves Confirm disabled. Portrait stacks the preview above the stat panel so all actions remain reachable.
+
+![Original Supercharge review and the packaged Dark Elixir Drill review with their respective values](screenshots/producer-supercharge-review.webp)
+
+The official comparison is a still image. The exact preview animation, transition timing, help presentation and position on the full phone viewport remain open.
 
 ### News beside Shop
 
