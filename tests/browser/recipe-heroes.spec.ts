@@ -84,6 +84,7 @@ test('a recipe hero, pet and equipment survive Save and enter Payback only after
   await row.getByRole('button', { name: 'Use', exact: true }).tap();
   await page.getByRole('button', { name: 'My Army' }).tap();
   await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await page.getByRole('button', { name: 'Single Player', exact: true }).tap();
   await page.locator('[data-action="attack:0"]').tap();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
   const raid = await page.evaluate(() => window.__game.model.battle!.nativeHeroes!);

@@ -1,0 +1,92 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "logic/league_tiers.csv": "bda4d037c7c416184d84408f1562011e37d7c09c116a7bbde34c25590a2938a0",
+    "sc/map.sc": "af632dd7b21fec37763ce3d9700c4df65babcdbd8f67804311ff79694daaec02",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "cards": {
+    "battle": {
+      "size": [
+        309,
+        475
+      ],
+      "info": [
+        84.466,
+        3.5789,
+        9.0615,
+        5.8947
+      ],
+      "log": [
+        5.178,
+        3.3684,
+        23.301,
+        12.2105
+      ],
+      "search": [
+        7.1197,
+        71.3684,
+        84.7896,
+        18.5263
+      ]
+    },
+    "wide": {
+      "size": [
+        436,
+        475
+      ],
+      "info": [
+        89.2202,
+        3.5789,
+        6.422,
+        5.8947
+      ],
+      "log": [
+        3.211,
+        3.1579,
+        16.5138,
+        12.2105
+      ],
+      "search": [
+        20.1835,
+        71.1579,
+        59.8624,
+        18.5263
+      ]
+    },
+    "ranked": {
+      "size": [
+        308,
+        475
+      ],
+      "info": [
+        85.0649,
+        3.5789,
+        9.0909,
+        5.8947
+      ]
+    },
+    "locked": {
+      "size": [
+        184,
+        475
+      ],
+      "info": [
+        76.087,
+        3.5789,
+        15.2174,
+        5.8947
+      ]
+    }
+  },
+  "text": {
+    "battle": "Battle",
+    "ranked": "Ranked Battle",
+    "find": "Find a Match",
+    "bonus": "Star Bonus",
+    "lock": "Unlocks at Town Hall level <num>",
+    "nextHint": "Use the \u2018Next\u2019 button to find the right opponent for you. Some villages will have more resources than others.",
+    "trophyHint": "You can\u2019t lose Trophies in regular battles, so have fun!"
+  }
+}

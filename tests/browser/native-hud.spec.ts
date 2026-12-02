@@ -110,7 +110,7 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole('dialog', { name: 'Practice' })).toBeVisible();
     await expect(page.locator('.campaign-card')).toHaveCount(17);
     await page.getByRole('button', { name: 'Multiplayer', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Ladder match/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /Find a Match for/ })).toBeEnabled();
     await page.getByRole('button', { name: 'Single Player', exact: true }).click();
     expect(await map.evaluate(el => el.scrollTop)).toBe(lastOffset);
     await expect(locked).toHaveAttribute('aria-pressed', 'true');

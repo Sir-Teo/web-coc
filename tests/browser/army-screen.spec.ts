@@ -33,6 +33,7 @@ for (const [width, height] of [[568, 320], [844, 390], [390, 844]]) {
     await expect(troops).toBeFocused();
     await expect(troops).toContainText('22/30');
     await overview.getByRole('button', { name: 'Battle', exact: true }).tap();
+    await page.getByRole('button', { name: 'Single Player', exact: true }).tap();
     const campaign = page.getByRole('dialog', { name: 'Single Player' });
     await expect(campaign).toBeVisible();
     await campaign.locator('[data-action="attack:0"]').tap();

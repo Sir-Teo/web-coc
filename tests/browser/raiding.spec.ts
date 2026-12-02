@@ -80,6 +80,7 @@ test('mobile army and battle trays scroll to every specialist without overflowin
   await page.locator('[data-action="close"]').click();
   await page.getByRole('button', { name: 'Back to Army overview' }).click();
   await page.getByRole('dialog', { name: 'Army', exact: true }).getByRole('button', { name: 'Battle', exact: true }).click();
+  await page.getByRole('button', { name: 'Single Player', exact: true }).click();
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:wallbreaker"]').click();
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);
