@@ -32,6 +32,8 @@ The inventory uses the pinned treasury window and tray, red cushions, item portr
 | Finish an upgrade with a Book | Choose the eligible job when two are running, read the review, and spend the selected Book on that job. A finished job cannot be confirmed again. | Compare the target chooser and a disappearing job against an original village with two builders occupied. |
 | Return to the launching screen | A reviewed sale or use updates the pouch, scroll position and focus. Boost Heroes opens its own item directly from My Army. A running boost can be inspected again. Weekly Deals returns to the inventory and the Hall field button. | Compare the Army shortcut, touch-scroll deceleration and dismissal timing on the target device. |
 
+In the published sale capture, the bright letters of “Sell Magic Item” cover about 41.8% of the front dialog width. The playable 1200 × 675 capture measures 42.0%. Both measurements exclude the outline and shadow. The opening animation and sound still need a recording from 18.400.21.
+
 [Original sale frame](https://staticg.sportskeeda.com/editor/2022/10/1decf-16656517265327-1920.jpg) · [Earlier potion detail](https://clashfordummies.com/2017/12/26/every-magic-item-how-to-get-magic-items-coc/) · [Original and playable screens](screenshots/magic-items-inventory.webp) · [Touch walkthrough](screenshots/magic-items-inventory.mp4)
 
 
