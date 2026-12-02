@@ -335,6 +335,74 @@
         "clip": "docs/screenshots/brute-force-balloon.mp4",
         "durationSeconds": 6.67,
         "audio": false
+      },
+      "exteriorGrass": {
+        "method": "Median sRGB of a 9 × 9 window on bare grass outside the outer wall. Translate the web samples by (+365, −1) pixels from the historical image using the palisade corner. These three nearby samples characterize this part of the field, not the entire map.",
+        "samples": [
+          {
+            "originalCenter": [
+              42,
+              320
+            ],
+            "published": [
+              128,
+              119,
+              63
+            ],
+            "previousWeb": [
+              165,
+              198,
+              41
+            ],
+            "updatedWeb": [
+              118,
+              118,
+              64
+            ]
+          },
+          {
+            "originalCenter": [
+              57,
+              311
+            ],
+            "published": [
+              136,
+              128,
+              64
+            ],
+            "previousWeb": [
+              167,
+              205,
+              46
+            ],
+            "updatedWeb": [
+              121,
+              124,
+              66
+            ]
+          },
+          {
+            "originalCenter": [
+              28,
+              337
+            ],
+            "published": [
+              123,
+              119,
+              64
+            ],
+            "previousWeb": [
+              168,
+              201,
+              42
+            ],
+            "updatedWeb": [
+              125,
+              119,
+              69
+            ]
+          }
+        ]
       }
     }
   }
