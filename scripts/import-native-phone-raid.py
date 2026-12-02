@@ -3,6 +3,8 @@
 import argparse
 from io import BytesIO
 
+from PIL import Image
+
 from native_art.bundle import ROOT
 from native_art.sc6 import require
 from native_art.ui_artwork import Artwork
@@ -28,15 +30,46 @@ def main():
              'siege': child(slot, 'attack_button_4'), 'selected': child(child(slot, 'highlight'), 'white')}
     fast_forward = child(scene.exports['fast_forward_item'], 'fast_forward_button')
     faces['fast-forward'] = next(node['id'] for node in scene.instances(fast_forward, 0) if node['id'] in scene.shapes)
-    for name, clip in faces.items():
-        image = art.sprite(scene.draw_list(clip, 0))
+
+    def save(name, image):
         encoded = BytesIO()
         image.save(encoded, format='WEBP', lossless=True, method=6)
-        target = ROOT / 'public/assets/hud-native' / f'raid-{name}.webp'
+        target = ROOT / 'public/assets/hud-native' / f'{name}.webp'
         if check:
             require(target.read_bytes() == encoded.getvalue(), f'Phone raid face differs: {name}')
         else:
             target.write_bytes(encoded.getvalue())
+
+    for name, clip in faces.items():
+        save(f'raid-{name}', art.sprite(scene.draw_list(clip, 0)))
+
+    # Mirrored end caps and the stretchable center are separate instances.
+    end = child(scene.exports['end_battle_item'], 'end_battle')
+    pieces = [node['id'] for node in scene.instances(end, 0) if node['id'] in scene.shapes]
+    save('raid-end', art.sprite(art.layers(end, pieces)))
+
+    # The same black hero badge underlies the Army book and deployment card.
+    # Each has a different authored purple overlay clock and alpha timeline.
+    book = child(scene.exports['army_training_troop_2025'], 'lvlbadge')
+    raid = child(slot, 'lvlbadge')
+    labels = scene.clip(raid)['labels']
+    normal, = scene.instances(raid, labels.index('hero'))
+    save('hero-level', art.sprite(scene.draw_list(normal['id'], 0)))
+    for name, clip, fps in [('army', book, 60), ('raid', raid, 24)]:
+        frame = scene.clip(clip)['labels'].index('hero_boost')
+        layers = list(scene.instances(clip, frame))
+        require(all(layer['blend'] == 0 for layer in layers), 'Unexpected hero badge blend')
+        pulse = scene.clip(layers[-1]['id'])
+        require(pulse['fps'] == fps and len(pulse['frames']) == 30, 'Hero badge clock changed')
+        strip = None
+        for tick in range(30):
+            draws = [draw for layer in layers for draw in scene.draw_list(
+                layer['id'], tick, layer['matrix'], layer['color'])]
+            badge = art.sprite(draws)
+            if strip is None:
+                strip = Image.new('RGBA', (badge.width * 30, badge.height))
+            strip.paste(badge, (tick * badge.width, 0))
+        save(f'{name}-hero-level-boost', strip)
 
 
 if __name__ == '__main__':

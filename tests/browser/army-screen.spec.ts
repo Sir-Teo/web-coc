@@ -152,6 +152,7 @@ test('My Army shows the equipped hero, previews a boost, and saves only to the c
   await expect(page.getByRole('dialog').locator('[data-boost-end]')).toBeVisible();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(heroes).toBeFocused();
+  await expect(king.locator('.hero-level-boost')).toHaveCSS('background-image', /army-hero-level-boost/);
   await expect(king.locator('.army-hero-level')).toHaveText(String(await page.evaluate(() => window.__game.model.battleHeroLevel('king'))));
   await army.getByRole('button', { name: 'Save current army to a recipe slot' }).tap();
   const saved = page.getByRole('dialog', { name: 'Saved Recipes' });

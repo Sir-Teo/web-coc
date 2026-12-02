@@ -24,7 +24,9 @@ beforeAll(async () => {
   for (const face of ['info-cannons', 'info-barbarian', 'info-tombstone', 'info-grass', 'info-shell', 'info-header', 'info-field',
     'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
     'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'archer-tower-mode-long', 'archer-tower-mode-fast', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
-  for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed', 'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward',
+  await fs.mkdir(path.join(hud, 'magic-inventory'));
+  for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed', 'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward', 'raid-end',
+    'hero-level', 'army-hero-level-boost', 'raid-hero-level-boost', 'magic-inventory/use-review',
     'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
     'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset'])
     await fs.writeFile(path.join(hud, face + '.webp'), face);
@@ -37,7 +39,7 @@ beforeAll(async () => {
   for (const face of ['card', 'badge']) await fs.writeFile(path.join(cardArt, face + '.webp'), face);
   const books = path.join(directory, 'assets/magic-items-native');
   await fs.mkdir(books);
-  for (const book of ['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building'])
+  for (const book of ['book-of-building', 'book-of-everything', 'builder-potion', 'hammer-of-building', 'hero-potion'])
     await fs.writeFile(path.join(books, book + '.webp'), book);
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
   await fs.writeFile(path.join(goblinArt, 'texture-37.webp'), 'second atlas page');

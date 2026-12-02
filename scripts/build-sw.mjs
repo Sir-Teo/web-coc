@@ -117,11 +117,12 @@ for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
 // The deployment settings and replay controls can first open after the village goes offline.
 const battleControls = ['battle-log', 'replay-play', 'replay-pause', 'replay-speed',
-  'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward',
+  'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward', 'raid-end',
+  'hero-level', 'army-hero-level-boost', 'raid-hero-level-boost', 'magic-inventory/use-review',
   'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
   'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset']
   .map(name => '/assets/hud-native/' + name + '.webp')
-  .concat(['/assets/payback/card.webp', '/assets/payback/badge.webp']);
+  .concat(['/assets/payback/card.webp', '/assets/payback/badge.webp', '/assets/magic-items-native/hero-potion.webp']);
 for (const url of battleControls)
   if (!hashes[url]) throw new Error(`Battle control ${url} is missing from ${dist}.`);
 const required = [...new Set([...shell, ...starterArt, ...purchaseArt, ...battleControls])];

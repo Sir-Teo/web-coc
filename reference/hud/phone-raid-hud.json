@@ -51,6 +51,15 @@
         33,
         10
       ]
+    },
+    "heroBoostAt844x390": {
+      "face": [
+        126,
+        291,
+        108,
+        28
+      ],
+      "measurement": "Resize the original JPEG to 844 × 390. Measure the purple control including its dark rim. The white two-line legend is left of the Hero Potion."
     }
   },
   "otherAspect": {
@@ -100,7 +109,36 @@
       "selection": 5252,
       "siegeCard": 5281,
       "rail": 5287,
-      "next": 5288
+      "next": 5288,
+      "endBattle": {
+        "export": "end_battle_item",
+        "button": 6033,
+        "center": 5303,
+        "mirroredCap": 254,
+        "size": [
+          135,
+          50
+        ]
+      },
+      "heroLevel": {
+        "shape": 5205,
+        "size": [
+          46,
+          41
+        ],
+        "army": {
+          "badge": 11304,
+          "pulse": 11303,
+          "fps": 60
+        },
+        "deployment": {
+          "badge": 5755,
+          "pulse": 5753,
+          "fps": 24
+        },
+        "frameLabel": "hero_boost",
+        "pulseFrames": 30
+      }
     },
     "fastForward": {
       "export": "fast_forward_item",

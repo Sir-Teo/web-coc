@@ -63,7 +63,13 @@ export function useOffers(m: GameModel, kind: string): InventoryReview[] {
       .replace('<res>', { gold: 'Gold', dark: 'Dark Elixir', elixir: 'Elixir' }[e.fill]);
     return [{ key: `fill-${amount}`, title: words.fillTitle, text }];
   }
-  if (!('boost' in e)) return [];
+  const review = boostReview(m, kind);
+  return review ? [review] : [];
+}
+
+function boostReview(m: GameModel, kind: string): InventoryReview | undefined {
+  const item = MAGIC_ITEMS[kind], e = item.effect;
+  if (!('boost' in e)) return;
   const prompts = {
     builders: [words.buildersTitle, words.builders], laboratory: [words.researchTitle, words.research],
     pets: [words.petsTitle, words.pets], heroes: [words.heroTitle, words.hero],
@@ -73,7 +79,21 @@ export function useOffers(m: GameModel, kind: string): InventoryReview[] {
   const text = prompt.replace('<booster>', item.name).replace('<time>', formatTime(e.seconds))
     .replace('<multiplier>', String(e.multiplier ?? 1))
     .replace('<number>', String(m.buildings.filter(b => isCollector(b.kind) && b.level > 0).length));
-  return [{ key: 'boost', title, text }];
+  return { key: 'boost', title, text };
+}
+
+function reviewWindow(review: InventoryReview, body: string, action: string, allowed: boolean) {
+  const sale = review.key === 'sell', choose = review.key === 'choose';
+  return `<section class="mi-review${sale ? ' mi-sale' : ''}${choose ? ' mi-choose' : ''}" ${frame(sale ? 'sale-review' : choose ? 'job-choice' : 'use-review')} role="dialog" aria-modal="true" aria-labelledby="mi-review-title">
+      <h2 id="mi-review-title">${html(review.title)}</h2>${close}${body}
+      <button class="mi-cancel" data-action="close">${words.cancel}</button>
+      <button class="mi-confirm" data-action="${action}" ${allowed ? '' : 'disabled'}>${words.okay}</button></section>`;
+}
+
+export function scoutingHeroBoostDialog(m: GameModel) {
+  const review = boostReview(m, 'hero-potion')!;
+  const body = `<p class="mi-question">${html(review.text)}</p>`;
+  return `<div class="modal-backdrop mi-backdrop">${reviewWindow(review, body, 'scout-hero-confirm', true)}</div>`;
 }
 
 function useLocation(kind: string) {
@@ -116,10 +136,7 @@ export function magicInventory(m: GameModel, selected?: string, review?: Invento
     const body = sale ? `<div class="mi-sale-item">${itemImage(selected)}</div><b class="mi-gems" aria-label="${d.gemValue} gems">${d.gemValue}</b>`
       : choose ? `<div class="mi-choices">${offers.map(o => `<button data-action="mi-job:${o.key}">${html(o.title)}</button>`).join('')}</div>`
       : `<p class="mi-question">${html(review.text)}</p>`;
-    front = `<section class="mi-review${sale ? ' mi-sale' : ''}${choose ? ' mi-choose' : ''}" ${frame(sale ? 'sale-review' : choose ? 'job-choice' : 'use-review')} role="dialog" aria-modal="true" aria-labelledby="mi-review-title">
-      <h2 id="mi-review-title">${html(review.title)}</h2>${close}${body}
-      <button class="mi-cancel" data-action="close">${words.cancel}</button>
-      <button class="mi-confirm" data-action="mi-confirm:${selected}" ${allowed ? '' : 'disabled'}>${words.okay}</button></section>`;
+    front = reviewWindow(review, body, `mi-confirm:${selected}`, allowed);
   }
   return `<div class="modal-backdrop mi-backdrop">${base}<div class="mi-shade">${front}</div></div>`;
 }

@@ -35,11 +35,11 @@
   .battle-bottom .end-battle :is(svg, .raid-exit-label) { display: none; }
   .battle-bottom .raid-exit-phone {
     display: grid; place-items: center;
-    width: 98%; height: calc(28 * var(--raid-u));
-    border: 1px solid #291314; border-radius: calc(6 * var(--raid-u));
-    background: linear-gradient(#ff7067 3%, #ff4e46 45%, #dc1717 48%, #ac0809);
-    box-shadow: inset 0 1px 1px #ffc6a6, 0 1px 2px #180b09; color: white;
-    font: 400 max(9px, calc(10 * var(--raid-u)))/1 var(--heading);
+    width: 98%; height: calc(31 * var(--raid-u));
+    box-sizing: border-box; padding-bottom: calc(2 * var(--raid-u));
+    transform: translateY(calc(-.5 * var(--raid-u)));
+    background: url('/assets/hud-native/raid-end.webp') center / 100% 100% no-repeat;
+    color: white; font: 400 max(9px, calc(10.6 * var(--raid-u)))/1 var(--heading);
     text-shadow: var(--coc-outline-sm);
   }
   .battle-bottom > .battle-speed {
@@ -240,4 +240,83 @@
 }
 @media (orientation: landscape) and (min-height: 600px) {
   .regular-battle { --fast-bottom: calc(var(--tablet-rail-height) + 13.7dvh); }
+}
+
+/* Regular scouting, measured against the two-line action beside End Battle. */
+.battle-bottom > .scout-hero-boost {
+  --boost-u: clamp(.82px, .25641dvh, 1.75px);
+  grid-row: 1; grid-column: 2; align-self: end; justify-self: start;
+  display: grid; place-items: center; flex-shrink: 0;
+  width: calc(108 * var(--boost-u)); min-height: 44px;
+  margin: 0; border: 0; padding: 0; border-radius: 8px;
+  background: transparent; color: white; cursor: pointer; touch-action: manipulation;
+}
+.raid-boost-face {
+  position: relative; isolation: isolate; display: flex; align-items: center;
+  box-sizing: border-box; width: 100%; height: calc(28 * var(--boost-u));
+  border: max(1px, var(--boost-u)) solid #21182b; border-radius: calc(8 * var(--boost-u));
+  background: linear-gradient(#fff 1%, #947ef3 13%, #876ff4 22% 88%, #6050cc 97%);
+  box-shadow: 0 var(--boost-u) var(--boost-u) #15101cc2;
+}
+.raid-boost-face::before {
+  content: ''; position: absolute; z-index: -1; inset: 11% 2.5% 35%;
+  border-radius: calc(4 * var(--boost-u)); background: #c3c2fe;
+}
+.raid-boost-face b {
+  width: 71%; text-align: center; transform: translateY(calc(.7 * var(--boost-u))); font: 400 calc(10.8 * var(--boost-u))/.89 var(--heading);
+  paint-order: stroke fill; -webkit-text-stroke: calc(1.6 * var(--boost-u)) #181222;
+  text-shadow: 0 calc(1.2 * var(--boost-u)) #16101c;
+}
+.raid-boost-face img { position: absolute; left: 74.4%; top: -10%; width: 20%; height: 109%; object-fit: contain; }
+.scout-hero-boost:active .raid-boost-face { transform: scale(.97); }
+@media (orientation: landscape) and (max-height: 599px) {
+  .battle-bottom > .scout-hero-boost {
+    --boost-u: var(--raid-u); grid-column: 3; margin-left: calc(5 * var(--raid-u));
+    padding-bottom: calc(4 * var(--raid-u));
+  }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  .battle-bottom > .scout-hero-boost { margin: 0 0 2.2dvh .6vw; }
+}
+@media (orientation: portrait) {
+  .regular-battle:has(.scout-hero-boost) {
+    display: grid; grid-template-columns: auto auto 1fr; gap: 4px;
+  }
+  .regular-battle > .scout-hero-boost { --boost-u: .88px; }
+  .regular-battle:has(.scout-hero-boost) > .next-match-btn {
+    grid-row: 1; grid-column: 3; justify-self: end; position: static;
+  }
+  .regular-battle:has(.scout-hero-boost) > .deploy-tray { grid-row: 2; grid-column: 1 / -1; }
+}
+
+:is(.army-hero-inspect, .army-tray .hero-card, .replay-roster .replay-stock) .hero-level-badge {
+  display: grid; place-items: center;
+  background: transparent url('/assets/hud-native/hero-level.webp') center / 100% 100% no-repeat;
+  padding: 0; border: 0; border-radius: 0;
+  min-width: 1.55em; aspect-ratio: 46 / 41; white-space: nowrap;
+}
+.hero-level-badge .level-star { display: none; }
+:is(.army-hero-inspect, .army-tray .hero-card, .replay-roster .replay-stock) .hero-level-boost {
+  background-image: url('/assets/hud-native/raid-hero-level-boost.webp');
+  background-size: 3000% 100%; background-position-x: 0%;
+  animation: hero-level-pulse 1.25s steps(30, jump-none) infinite;
+}
+.army-hero-inspect .army-hero-level.hero-level-boost {
+  background-image: url('/assets/hud-native/army-hero-level-boost.webp');
+  animation-duration: .5s;
+}
+@keyframes hero-level-pulse { to { background-position-x: 100%; } }
+.reduce-motion .hero-level-boost { animation: none !important; }
+
+@media (orientation: portrait), (orientation: landscape) and (min-height: 600px) {
+  .battle-bottom.regular-battle > .end-battle {
+    border: 0; border-radius: 0; box-shadow: none; padding: 0 4px 3px;
+    background: transparent url('/assets/hud-native/raid-end.webp') center / 100% auto no-repeat;
+    text-shadow: var(--coc-outline-sm);
+  }
+  .regular-battle .end-battle :is(svg, .raid-exit-label) { display: none; }
+  .regular-battle .raid-exit-phone { display: inline; }
+}
+@media (orientation: portrait) {
+  .battle-bottom.regular-battle > .end-battle { width: clamp(76px, 22vw, 125px); font-size: clamp(10px, 2.8vw, 15px); }
 }

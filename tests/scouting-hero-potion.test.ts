@@ -33,7 +33,7 @@ describe('Hero Potion during regular scouting', () => {
     expect(b.prep).toBe(28);
     expect(m.state.gold).toBe(gold);
     expect(b.remaining).toEqual(b.carriedArmy);
-    expect(king).toMatchObject({level: kingCap, pet: {level: petCap}, items: gear});
+    expect(king).toMatchObject({level: kingCap, levelBoosted: true, pet: {level: petCap}, items: gear});
     expect(m.state.king!.level).toBe(5);
     expect(m.petProgress.levels.lassi).toBe(1);
     expect(m.deployNativeHero('king', 1, 1)).toBe(true);
@@ -43,7 +43,7 @@ describe('Hero Potion during regular scouting', () => {
     expect(live.map(([level]) => level)).toEqual([kingCap, petCap]);
     m.finishBattle();
     const record = m.state.raidLog![0];
-    expect(record.replay!.initial.heroes![0]).toMatchObject({ level: kingCap, pet: { level: petCap } });
+    expect(record.replay!.initial.heroes![0]).toMatchObject({ level: kingCap, levelBoosted: true, pet: { level: petCap } });
     expect(record.replay!.actions.map(a => a.type)).toEqual(['hero', 'end']);
     m.returnHome();
     m.tick(m.clock + 3_601_000);
@@ -64,6 +64,7 @@ describe('Hero Potion during regular scouting', () => {
     expect(m.canBoostScoutingHeroes).toBe(true);
     expect(m.usePotion('hero-potion')).toBe(true);
     expect(m.findRegularMatch(true)).toBe(true);
+    expect(m.battle!.nativeHeroes![0].levelBoosted).toBeUndefined();
     expect(m.battle!.nativeHeroes![0].pet!.level).toBe(m.townHallPetLevel('lassi'));
     expect(m.canBoostScoutingHeroes).toBe(false);
     expect(m.magicItemCount('hero-potion')).toBe(1);

@@ -1,5 +1,5 @@
 import { multiplayerMenu, matchInformation, type MatchHelp } from './multiplayer-menu';
-import { magicInventory, useOffers, type InventoryReview } from './magic-inventory';
+import { magicInventory, scoutingHeroBoostDialog, useOffers, type InventoryReview } from './magic-inventory';
 import inventorySource from '../../reference/hud/magic-inventory.json';
 import { chiefsJourney, mountChiefsJourney } from './chiefs-journey';
 import { html } from './html';
@@ -382,6 +382,7 @@ type Panel =
   | 'producer-finish'
   | 'producer-upgrade'
   | 'producer-boost'
+  | 'scout-hero-boost'
   | 'magic-items'
   | 'trader'
   | 'trader-equipment'
@@ -998,6 +999,7 @@ export class HUD {
   private inventoryItem?: string;
   private inventoryReview?: InventoryReview;
   private inventoryFromArmy = false;
+  private scoutBoostReview?: Battle;
   private inventoryParent?: 'trader' | 'magic-items';
   private inventoryScroll = 0;
   private unmountChiefsJourney?: () => void;
@@ -1855,7 +1857,7 @@ export class HUD {
     if (panel) {
       // The purchase card stays visible and inert under its confirmation or description.
       if (panel !== 'shield-buy' && panel !== 'shield-detail') this.drawerPanel = null;
-      this.model.cancel();
+      if (panel !== 'scout-hero-boost') this.model.cancel();
       if (preserveSelection) this.model.selected = selected;
     }
     this.render();
@@ -2039,6 +2041,7 @@ export class HUD {
       }
     }
     this.cannonGear = undefined;
+    this.scoutBoostReview = undefined;
     this.hallWeaponReview = undefined;
     if (this.panel === 'army-presets') this.choosingRecipeSlot = null;
     if (this.panel === 'treasure') this.treasureConfirm = null;
@@ -3895,6 +3898,21 @@ export class HUD {
           this.render();
         }
         break;
+      case 'scout-hero-boost':
+        if (!this.panel && m.battle && m.canBoostScoutingHeroes) {
+          this.scoutBoostReview = m.battle;
+          this.show('scout-hero-boost');
+        }
+        break;
+      case 'scout-hero-confirm':
+        if (this.panel === 'scout-hero-boost' && this.scoutBoostReview === m.battle &&
+            m.usePotion('hero-potion')) {
+          this.closePanel();
+          const card = this.hudEl.querySelector<HTMLElement>('.deploy-tray .hero-card.selected') ??
+            this.hudEl.querySelector<HTMLElement>('.deploy-tray .hero-card');
+          card?.focus({ preventScroll: true });
+        } else this.render();
+        break;
       case 'next-regular':
       case 'next-ladder':
         if (verb === 'next-regular' ? m.findRegularMatch(true) : m.nextLadderMatch()) {
@@ -4680,6 +4698,12 @@ export class HUD {
     this.renderPending = false;
     const m = this.model,
       b = m.battle;
+    const expiredScoutReview = this.panel === 'scout-hero-boost' &&
+      (this.scoutBoostReview !== b || !m.canBoostScoutingHeroes);
+    if (expiredScoutReview) {
+      this.panel = null;
+      this.scoutBoostReview = undefined;
+    }
     if (this.trainingOpeningArmy && this.drawerPanel === 'army' && m.openingTask === 'goblinForest') {
       this.closeDrawer();
       return;
@@ -4883,6 +4907,7 @@ export class HUD {
       // The focused control (or text field, with its caret) was rebuilt: focus its replacement.
       restoreFocusMark(focused);
     }
+    if (expiredScoutReview && b && !result && !m.replay) this.hudEl.querySelector<HTMLElement>('#battle-exit')?.focus({ preventScroll: true });
     if (result && !this.resultShown) {
       this.resultShown = true;
       // Keep home notifications out of the outcome and show the latest one on return.
@@ -6023,12 +6048,16 @@ export class HUD {
                   b.regularMatch ? `aria-label="Next opponent for ${m.matchSearchCost} gold"` : 'aria-label="Next ladder opponent"',
                 )
               : '';
+          const heroBoost = m.canBoostScoutingHeroes
+            ? button('scout-hero-boost', `<span class="raid-boost-face"><b>Boost<br>Heroes</b><img src="/${MAGIC_ITEMS['hero-potion'].icon!.path}" alt=""></span>`,
+                'scout-hero-boost', 'aria-label="Boost Heroes" aria-haspopup="dialog"')
+            : '';
           const speed = button('battle-speed', b.regularMatch ? `<b>${m.battleSpeed}x</b>` : `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`,
             `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`,
             b.regularMatch
               ? `aria-label="Fast Forward" aria-pressed="${m.battleSpeed === 4}"${m.canFastForwardRegularBattle ? '' : ' hidden'}`
               : `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`);
-          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${nextLadderBtn}${speed}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${heroBoost}${nextLadderBtn}${speed}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
             SPELL_ORDER.some(k => b.carried[k])
               ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
                   .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
@@ -6054,16 +6083,16 @@ export class HUD {
 
   private replayArmy() {
     const m = this.model, b = m.battle!;
-    const card = (category: 'troop' | 'spell' | 'hero', kind: string, name: string, image: string, level: number) =>
+    const card = (category: 'troop' | 'spell' | 'hero', kind: string, name: string, image: string, level: number, boosted = false) =>
       `<span class="replay-stock" role="img" data-replay-stock="${category}" data-kind="${kind}" data-name="${html(name)}">
-        <img src="${image}" alt="" draggable="false"><b></b><small>${level}</small></span>`;
+        <img src="${image}" alt="" draggable="false"><b></b><small${category === 'hero' ? ` class="hero-level-badge${boosted ? ' hero-level-boost' : ''}"` : ''}>${level}</small></span>`;
     const troops = TROOP_ORDER.filter(k => b.carriedArmy[k] > 0)
       .map(k => card('troop', k, TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k)));
     if (b.carriedArmy.superhogrider)
       for (const k of SPLIT_HOG_KINDS)
         troops.push(card('troop', k, TROOPS[k].name, RECALL_CARD_ART[k], m.troopDisplayLevel(k)));
-    const heroes = b.nativeHeroes?.length ? b.nativeHeroes : b.hero ? [{ kind: 'king' as const, level: b.hero.level }] : [];
-    const roster = heroes.map(h => card('hero', h.kind, HERO_SOURCE[h.kind], heroRosterIcon(h.kind), h.level));
+    const heroes = b.nativeHeroes?.length ? b.nativeHeroes : b.hero ? [{ kind: 'king' as const, level: b.hero.level, levelBoosted: undefined }] : [];
+    const roster = heroes.map(h => card('hero', h.kind, HERO_SOURCE[h.kind], heroRosterIcon(h.kind), h.level, h.levelBoosted));
     const spells = SPELL_ORDER.filter(k => b.carried[k] > 0)
       .map(k => card('spell', k, SPELLS[k].name, hudAsset(k), m.spellLevel(k)));
     const line = (cards: string[]) => cards.length ? `<div class="replay-stock-line">${cards.join('')}</div>` : '';
@@ -6380,7 +6409,7 @@ export class HUD {
         : !ready && !defeated && hero.abilityUsed
           ? '<span class="hero-ability-pill spent" aria-hidden="true">USED</span>'
           : '';
-    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt=""><span class="troop-level"><span class="level-star">★ </span>${hero.level}</span><span class="hero-health"><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
+    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" aria-description="Level ${hero.level}${hero.levelBoosted ? ' with Hero Potion' : ''}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt=""><span class="troop-level hero-level-badge${hero.levelBoosted ? ' hero-level-boost' : ''}"><span class="level-star">★ </span>${hero.level}</span><span class="hero-health"><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
   }
   /** Home village tray: the saved lineup with levels; opens the Hero Hall. */
   private rosterCards() {
@@ -7295,7 +7324,7 @@ export class HUD {
       const items = loadout.map(slug => button(`native-slot:${slug}`, nativeItemImage(slug),
         `army-equipped rarity-${itemRarity(slug).toLowerCase()}`, `aria-label="Edit ${html(nativeItemName(slug))}, level ${gear.levels[slug]}"`)).join('');
       const portrait = button(`heroes:${kind}`,
-        `${heroPortraitMarkup('army', kind, m.reducedMotion, true)}<b class="army-hero-level">${level}</b>`,
+        `${heroPortraitMarkup('army', kind, m.reducedMotion, true)}<b class="army-hero-level hero-level-badge${level > (m.heroProgress(kind)?.level ?? level) ? ' hero-level-boost' : ''}">${level}</b>`,
         'army-hero-inspect', `aria-label="Edit ${HERO_SOURCE[kind]}, level ${level}"`);
       const companion = pet ? button(`pets:${pet}`, `<img class="army-hero-pet" src="/assets/hud-native/army-pet-${pet}.webp" alt="${PET_DISPLAY[pet]}">`,
         'army-pet-open', `aria-label="Edit ${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}"`) : '';
@@ -7588,6 +7617,7 @@ export class HUD {
   private modal() {
     if (this.panel === 'guardians') return guardianMenu(this.model, this.guardianReview);
     if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
+    if (this.panel === 'scout-hero-boost') return scoutingHeroBoostDialog(this.model);
     if (this.panel === 'magic-items') return magicInventory(this.model, this.inventoryItem, this.inventoryReview);
     if (this.panel === 'chiefs-journey') return chiefsJourney(this.model.townhallLevel);
     if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();

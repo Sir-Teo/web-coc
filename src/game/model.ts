@@ -5865,7 +5865,11 @@ export class GameModel {
       // has no deployed units and spending an inventory item is a Home event.
       for (const roster of [scouting.nativeHeroes, this.recording?.initial.heroes]) {
         for (const h of roster ?? []) {
-          h.level = Math.max(h.level, this.townHallHeroLevel(h.kind));
+          const cap = this.townHallHeroLevel(h.kind);
+          if (h.level < cap) {
+            h.level = cap;
+            h.levelBoosted = true;
+          }
           if (h.pet) h.pet.level = Math.max(h.pet.level, this.townHallPetLevel(h.pet.kind));
         }
       }
@@ -6634,11 +6638,13 @@ export class GameModel {
           .filter((slug) => gear.levels[slug] !== undefined)
           .slice(0, 2)
           .map((slug) => ({ slug, level: gear.levels[slug] }));
+        const heroLevel = this.battleHeroLevel(kind);
         const pet = pets.assigned[kind];
         const level = pet && pets.research?.kind !== pet ? this.battlePetLevel(pet) : undefined;
         return {
           kind,
-          level: this.battleHeroLevel(kind),
+          level: heroLevel,
+          ...(heroLevel > this.heroProgress(kind)!.level ? { levelBoosted: true as const } : {}),
           ...(kind === 'warden' && this.wardenMode === 'air' ? { wardenAir: true as const } : {}),
           items,
           ...(pet && level ? { pet: { kind: pet, level } } : {}),

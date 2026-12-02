@@ -26,6 +26,8 @@ export interface HeroItemSetup {
 export interface HeroSetup {
   kind: HeroKind;
   level: number;
+  /** Cosmetic badge recorded only for a hero raised by a Hero Potion. */
+  levelBoosted?: true;
   items: HeroItemSetup[];
   pet?: { kind: PetKind; level: number };
   /** Only the alternate mode needs a battle snapshot field. */

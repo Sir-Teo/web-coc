@@ -1664,6 +1664,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         !object(hero) ||
         !validHero(hero.kind) ||
         kinds.has(hero.kind) ||
+        (hero.levelBoosted !== undefined && hero.levelBoosted !== true) ||
         (hero.wardenAir !== undefined &&
           (value.version < 249 || hero.kind !== 'warden' || hero.wardenAir !== true)) ||
         !integer(hero.level, 1, heroMaxLevel(hero.kind as HeroKind)) ||
