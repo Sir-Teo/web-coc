@@ -448,17 +448,4 @@
     left: calc(50% - 4 * var(--counter-u)); transform: translateX(-50%);
   }
   #hud .village-status .status-chips { position: relative; display: block; margin: 0; }
-  #hud .status-chips [data-action="help"] {
-    position: absolute; left: calc(100% + 14 * var(--counter-u)); top: 50%; transform: translateY(-50%);
-  }
-}
-
-@media (min-aspect-ratio: 4/3) and (max-height: 360px) {
-  /* The village shield sits between the builder counter and wallet. */
-  #hud .status-chips [data-action="help"] {
-    left: calc(100% + 4 * var(--counter-u)); min-width: 44px; padding-inline: 5px; justify-content: center;
-  }
-  #hud .status-chips [data-action="help"] b {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
 }

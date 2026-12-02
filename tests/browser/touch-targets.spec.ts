@@ -181,7 +181,8 @@ for (const [label, width, height] of [
     test.skip(!(await coarsePointer(page)), 'This engine does not emulate a coarse pointer.');
     for (const [selector, action] of [
       ['.status-chips [data-action="builders"]', 'builders'],
-      ['.status-chips [data-action="help"]', 'help'],
+      ['.home-shield-art [data-action="shield-info"]', 'shield-info'],
+      ['.home-shield-art [data-action="shield-shop"]', 'shield-shop'],
     ]) {
       const probesOnScreen = await probes(page, selector, { x: 0, y: 8 });
       const { center, down, up } = probesOnScreen;

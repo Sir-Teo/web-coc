@@ -104,12 +104,12 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await boot(page);
     await page.locator('.shop-btn').tap();
-    for (const tab of ['All', 'Decorations', 'Treasure']) {
+    for (const tab of ['All', 'Decorations', 'Treasure', 'Shield']) {
       await page.locator(`[data-action="tab:${tab}"]`).tap();
       const shown = await page.evaluate(() => {
         const strip = document.querySelector('.drawer-body')!;
         const box = strip.getBoundingClientRect();
-        const prices = [...strip.querySelectorAll('.shop-tile .shop-buy')].map((b) =>
+        const prices = [...strip.querySelectorAll('.shop-tile .shop-buy, .shield-price')].map((b) =>
           b.getBoundingClientRect(),
         );
         return {

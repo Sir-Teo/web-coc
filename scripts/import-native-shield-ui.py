@@ -2,6 +2,7 @@
 """Extract Classic Magic Shield UI, scene entry timing, and gem offers from the pinned client."""
 import argparse
 import json
+import tomllib
 from io import BytesIO
 
 import numpy as np
@@ -44,31 +45,35 @@ def main():
         ui.paint(im, info['id'], np.array([-101,-32]), info['matrix'], info['color'], ())
         image('hud-'+key, im)
 
-    # Hold each panel at its resting registration point. Live text and actions are HTML.
-    image('heading', ui.frame(18284, (976, 240), (0, -150), omit={18278, 18283}))
-    for i, node in enumerate([18289,18290,18291], 1):
-        image('item-'+str(i), ui.frame(node, (296, 374), (-148, -208)))
-    image('continue', ui.frame(10311, (202, 86), (-101, -42)))
-    image('status', ui.frame(18283, (202, 108), (-1, -1), omit={18276,18281}))
-    image('buy', ui.frame(18282, (160, 46), (-68, -34)))
-    # The Remove root has a scaling grid over multiple layers. Its parent places it
-    # at native size, so its own grid does not stretch any internal artwork.
-    f, t = sc.clips[18281]
-    require(f.scalar(t, 3, 'H') == 1, 'Unexpected Remove timeline')
-    children = f.values(t, 5, 'H')
-    face = Image.new('RGBA', (210, 96))
-    start = f.scalar(t, 9)
-    for j in range(f.read(f.vector(t, 8, 8)[0])):
-        i, mat, tint = [sc.ds.read(sc.elements[start + j * 3 + k], 'H') for k in range(3)]
-        ui.paint(face, children[i], np.array([-105,-48]), sc.matrix(f.scalar(t,10),mat), sc.color(f.scalar(t,10),tint), ())
-    image('remove', face.crop(face.getbbox()))
-    backdrop = ui.art.sprite(sc.draw_list(10301, 0))
+    # Follow the popup schema: the monolithic ui.sc also contains a legacy
+    # shield_popup_2025 export that uses three identical placeholder illustrations.
+    schema = tomllib.loads(source('ui/shield/shield_popup.toml', pins).decode())['root']
+    canvas = schema['comps'][0]
+    require(canvas['code_class'] == 'MagicShieldPopupSchema', 'Unexpected shield controller')
+    path, export = schema['children'][0]['comps'][0]['resource_mc'].split(' | ')[0].rsplit('/', 1)
+    popup = FrameRenderer(path+'.sc', pins)
+    sc = popup.scene
+    timeline = sc.clip(sc.exports[export])
+    image('heading', popup.frame(314, (976, 300), (0, -210), omit={313}))
+    for i, node in enumerate([317,318,319], 1):
+        image('item-'+str(i), popup.frame(node, (304, 360), (-149, -208)))
+    image('continue', popup.frame(321, (246, 86), (-122, -41)))
+    for key, frame in [('empty',2), ('standard',0)]:
+        im = popup.frame(313, (202, 127), (-101,-64), omit={308,310,311,312})
+        status = sc.clip(313)
+        i, mat, tint = next(part for part in status['frames'][0] if status['names'][part[0]] == 'shield_icon')
+        popup.paint(im,status['children'][i],np.array([-101,-64]),sc.matrix(status['bank'],mat),
+                    sc.color(status['bank'],tint),(),frame)
+        image('status-'+key,im)
+    for node, name in [(310,'remove'),(311,'buy')]:
+        image(name,popup.frame(node,(106,41),(-53,-21)))
+    image('cooldown',popup.frame(312,(189,54),(-94,-28)))
+    backdrop = popup.art.sprite(sc.draw_list(302, 0))
     image('backdrop', backdrop.resize((1115,322), Image.Resampling.LANCZOS))
     # Reproduce the source 60 Hz arrivals without shipping dozens of duplicate pictures.
-    timeline = sc.clip(sc.exports['shield_popup_2025'])
     end = timeline['labels'].index('anim_stop')
     require(end == 59 and timeline['fps'] == 60, 'Unexpected shield entry timeline')
-    css = ['/* Generated from shield_popup_2025. Distances use source scene units. */']
+    css = ['/* Generated from MagicShieldPopupSchema / bl_info_popup. Distances use source scene units. */']
     for layer, selector in [('title','heading'),('info_item1','item-1'),('info_item2','item-2'),
                             ('info_item3','item-3'),('button_continue','continue')]:
         poses = []
@@ -108,11 +113,19 @@ def main():
     glob = records(decoded_rows(source('logic/globals.csv',pins)))
     labels = {k:strings['TID_'+tid] for k,tid in {
         'none':'SHIELD_NONE','title':'MAGIC_SHIELD_TITLE','inactive':'NO_SHIELD_TEXT','active':'SHIELD_ACTIVE_TEXT',
-        'buy':'BUY_SHIELD','remove':'SHIELD_POPUP_REMOVE_BUTTON','next':'CONTINUE','section':'SHOP_CATEGORY_SHIELD',
+        'buy':'SHOP_TITLE','remove':'REMOVE','low':'SHIELD_LOW','cooldown':'COOLDOWN_TIME','next':'CONTINUE','section':'SHOP_CATEGORY_SHIELD',
         'confirmBuy':'BUY_SHIELD_HEADER','buyText':'BUY_SHIELD_TEXT','bought':'SHIELD_BUY_CONFIRMATION',
         'confirmRemove':'POPUP_BREAK_SHIELD','removeText':'POPUP_BREAK_SHIELD_TEXT','cooling':'SHIELD_ON_COOLDOWN',
     }.items()}
-    data = dict(newVillageHours=int(glob['NEWBIE_SHIELD_HOURS'][0]['NumberValue']),labels=labels,
+    close_frame = timeline['labels'].index('anim_close')
+    exit_alpha = {}
+    for layer in ['title','info_item1','info_item2','info_item3','button_continue','bg']:
+        idx = timeline['names'].index(layer)
+        exit_alpha[layer] = [
+            next((round(float(sc.color(timeline['bank'],tint)[0][3]),4)
+                  for i,_,tint in frame if i==idx),0)
+            for frame in timeline['frames'][close_frame:]]
+    data = dict(fps=timeline['fps'],exitAlpha=exit_alpha,lowSeconds=canvas['properties']['low_threshold_seconds'],newVillageHours=int(glob['NEWBIE_SHIELD_HOURS'][0]['NumberValue']),labels=labels,
                 instructions=[strings['TID_SHIELD_INFO_ITEM'+str(i)] for i in range(1,4)], offers=offers)
     output('reference/hud/magic-shield.json', (json.dumps(data, indent=2, ensure_ascii=False)+'\n').encode())
     print('Verified both Classic shield faces, shield information, and all three Magic Shield offers.')

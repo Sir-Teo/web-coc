@@ -176,7 +176,7 @@ test('Classic Home artwork matches the two published phone frames', async ({ pag
     attack: '.attack-btn', shop: '.shop-btn', settings: '.native-settings-art',
     edit: '.native-edit-btn img', train: '.train-add img', log: '.left-tools [data-action="battle-log"] img',
     builder: '.status-chips [data-action="builders"]', chief: '.xp-star-svg',
-    xp: '.player-xp-track', leaderboard: '.home-leaderboard img',
+    xp: '.player-xp-track', leaderboard: '.home-leaderboard img', shield: '.home-shield-art',
   };
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();
@@ -217,10 +217,15 @@ async function checkLabelInk(page: Page, name: string, expected: number[], style
   expected.forEach((value, i) => expect(Math.abs(value - actual[i]), name).toBeLessThanOrEqual(3));
 }
 
-test('Attack and Shop text has the printed footprint of the Classic phone frames', async ({ page }) => {
+test('Attack, Shop and the empty shield have the printed footprint of the Classic phone frames', async ({ page }) => {
   const { frames } = JSON.parse(readFileSync('reference/hud/classic-home-frame.json', 'utf8'));
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();
+  await page.evaluate(() => {
+    delete window.__game.model.state.magicShield;
+    window.__game.model.changed();
+  });
+  await expect(page.locator('.home-shield-art')).toHaveText('None');
   await page.evaluate(() => document.fonts.ready);
   for (const frame of frames) {
     const [width, height] = frame.viewport;

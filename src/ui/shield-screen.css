@@ -1,0 +1,169 @@
+/* Classic Home positions the shield in the same coordinate system as the builder counter. */
+#hud .home-shield-art {
+  --shield-u: .66px;
+  position: relative;
+  flex: none;
+  width: calc(152 * var(--shield-u));
+  height: calc(63 * var(--shield-u));
+  background: url('/assets/shields/hud-empty.webp') center / 100% 100% no-repeat;
+  pointer-events: auto;
+}
+#hud .home-shield-art[data-active=true] { background-image: url('/assets/shields/hud-standard.webp'); }
+#hud .home-shield-art button {
+  position: absolute;
+  inset: 0 23% 0 0;
+  width: auto; height: auto; min-width: 0; min-height: 0;
+  padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; transform: none;
+}
+#hud .home-shield-art [data-action=shield-shop] { inset: 0 0 0 77%; }
+#hud .home-shield-art b {
+  position: absolute;
+  inset: 37.8% 0 auto 43%;
+  font: 400 calc(20 * var(--shield-u))/1.2 var(--heading);
+  color: white; text-align: center; white-space: nowrap;
+  -webkit-text-stroke: calc(2.4 * var(--shield-u)) #181516; paint-order: stroke fill;
+  text-shadow: 0 calc(2 * var(--shield-u)) #151315;
+}
+#hud .home-shield-art[data-active=true] b { inset-inline: 37% -1%; top: 36%; font-size: calc(15 * var(--shield-u)); }
+@media (min-aspect-ratio: 4/3) {
+  #hud .home-shield-art {
+    --shield-u: var(--counter-u);
+    position: absolute; left: calc(146 * var(--shield-u));
+    top: calc(-6.7 * var(--shield-u));
+  }
+}
+@media (max-width: 360px) and (max-aspect-ratio: 1/1) {
+  #hud .village-status { left: max(4px, env(safe-area-inset-left)); transform: none; }
+  #hud .home-shield-art { --shield-u: clamp(.48px, calc((100vw - 237px) / 152), .66px); }
+}
+@media (pointer: coarse) {
+  #hud .home-shield-art button::after { content: ''; position: absolute; inset: -9px 0; }
+  #hud .home-shield-art [data-action=shield-shop]::after { right: -6px; }
+}
+
+.shield-backdrop {
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  background: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.shield-shade { position: absolute; inset: 0; background: url('/assets/shields/backdrop.webp') center / cover; }
+.shield-screen {
+  --su: min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) / 1344), calc((95dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 939), 1.45px);
+  position: relative;
+  width: calc(1344 * var(--su)); height: calc(939 * var(--su));
+  color: white; text-align: center;
+  font-family: var(--heading);
+  -webkit-text-stroke: calc(2.6 * var(--su)) #14161e;
+  paint-order: stroke fill; text-shadow: 0 calc(2 * var(--su)) #111626;
+}
+.shield-screen :is(h2, ol, li, p) { margin: 0; padding: 0; list-style: none; }
+.shield-screen button {
+  padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  color: inherit; font: inherit; -webkit-text-stroke: inherit; paint-order: stroke fill;
+  text-shadow: inherit; background: transparent center / 100% 100% no-repeat;
+}
+.shield-heading {
+  position: absolute; left: calc(184 * var(--su)); top: calc(85.55 * var(--su));
+  width: calc(976 * var(--su)); height: calc(300 * var(--su));
+  background: url('/assets/shields/heading.webp') center / contain no-repeat;
+}
+.shield-heading h2 {
+  position: absolute; inset: 74.5% 24% auto;
+  font: 400 calc(28 * var(--su))/1.2 var(--heading);
+}
+.shield-status {
+  position: absolute; left: 4%; top: 57%; width: calc(202 * var(--su)); height: calc(127 * var(--su));
+  background: url('/assets/shields/status-empty.webp') center / contain no-repeat;
+  font: 400 calc(20 * var(--su))/1.15 'Clash Text', sans-serif;
+}
+.shield-status[data-active=true] { background-image: url('/assets/shields/status-standard.webp'); }
+.shield-status > span { position: absolute; inset: 17% 4% auto 35%; }
+.shield-status .shield-active { top: 8%; }
+.shield-status .shield-active b { display: block; font: inherit; }
+.shield-status button {
+  position: absolute; left: 19%; top: 55%; width: 62%; height: 39%;
+  font: 400 calc(15.6 * var(--su))/1.1 var(--heading);
+}
+.shield-status .shield-shop-wait {
+  inset: 52% 3% auto; height: 44%; background: url('/assets/shields/cooldown.webp') center / contain no-repeat;
+  font-size: calc(15 * var(--su));
+}
+.shield-shop-wait b { display: block; font: inherit; }
+.shield-status:not([data-cooling=true]) .shield-shop-wait, .shield-status[data-cooling=true] .shield-buy { display: none; }
+.shield-status .shield-buy { background-image: url('/assets/shields/buy.webp'); }
+.shield-status .shield-remove { background-image: url('/assets/shields/remove.webp'); }
+.shield-status[data-active=true] :is(.shield-inactive,.shield-buy),
+.shield-status:not([data-active=true]) :is(.shield-active,.shield-remove) { display: none; }
+.shield-item {
+  position: absolute; top: calc(402.4 * var(--su));
+  width: calc(304 * var(--su)); height: calc(360 * var(--su));
+  background: center / contain no-repeat;
+}
+.shield-item-1 { left: calc(217.3 * var(--su)); background-image: url('/assets/shields/item-1.webp'); }
+.shield-item-2 { left: calc(517.6 * var(--su)); background-image: url('/assets/shields/item-2.webp'); }
+.shield-item-3 { left: calc(821.9 * var(--su)); background-image: url('/assets/shields/item-3.webp'); }
+.shield-item p {
+  position: absolute; inset: 63% 7% 4%; display: grid; align-content: center;
+  font: 400 calc(20 * var(--su))/1.13 'Clash Text', sans-serif;
+}
+.shield-screen .shield-continue {
+  position: absolute; left: calc(549.9 * var(--su)); top: calc(793.65 * var(--su));
+  width: calc(246 * var(--su)); height: calc(86 * var(--su));
+  background-image: url('/assets/shields/continue.webp'); font-size: calc(20 * var(--su));
+}
+.shield-prompt .game-btn img { height: 1.3em; width: auto; vertical-align: middle; }
+.shop-ribbon[data-section=shield] { background-image: url('/assets/shields/shop-heading.webp'); }
+#drawer .shop-sheet:has(.shield-shop-strip) { grid-template-rows: 32.7% minmax(0,1fr) 10%; }
+.shop-sheet:has(.shield-shop-strip) .shop-head { grid-template-rows: 48% 52%; }
+.shop-sheet .shield-shop-strip {
+  --card-height: min(52.5dvh, 51vw);
+  --card-width: calc(.747 * var(--card-height));
+  align-items: center; justify-content: safe center; gap: 1.1vw;
+  padding: 0 1vw; margin-inline: 3.9vw;
+}
+.shield-shop-card {
+  position: relative; flex: 0 0 var(--card-width); width: var(--card-width); height: var(--card-height);
+  background: url('/assets/shields/shop-card.webp') center / 100% 100%;
+  color: #fff; font: 400 calc(.082 * var(--card-width))/1.12 var(--heading);
+  text-shadow: 0 .085em #222; -webkit-text-stroke: .14em #262b30; paint-order: stroke fill;
+}
+.shield-shop-card h3 { position: absolute; inset: 4% 19% auto 6%; margin: 0; color: inherit; font: inherit; }
+.shield-shop-card button { background: transparent; border: 0; border-radius: 0; box-shadow: none; color: inherit; }
+.shield-shop-card .shield-shop-info {
+  position: absolute; inset: 1% 0 auto auto; width: 20%; height: 16%; padding: 0;
+  background: url('/assets/shields/shop-info.webp') center / contain no-repeat;
+}
+.shield-shop-icon { position: absolute; inset: 20% 11% auto; width: 78%; height: 50%; object-fit: contain; }
+.shield-duration { position: absolute; top: 62%; left: 57%; width: 20%; text-align: center; font: inherit; }
+.shield-cooldown { position: absolute; left: 5%; bottom: 22%; font-size: .85em; }
+.shield-cooldown b { display: block; color: #ffdb48; font-size: 1.48em; }
+.shield-price {
+  position: absolute; inset: 79% 3% 2%; padding: 0;
+  font: 400 1.48em/1 var(--heading); text-shadow: inherit; -webkit-text-stroke: inherit; paint-order: stroke fill;
+}
+.shield-price img { height: 1.2em; width: auto; vertical-align: middle; }
+.shield-price b, .shield-price:disabled span { display: none; }
+.shield-price:disabled b { display: inline; font: inherit; }
+.shield-price:disabled { background: #1527329c; }
+@media (max-aspect-ratio: 1/1) {
+  .shield-backdrop { overflow-y: auto; }
+  .shield-screen { --su: min(.15vw, .12dvh); width: 100%; height: auto; padding: 8px 12px; box-sizing: border-box; }
+  .shield-heading { position: relative; left: auto; top: auto; width: 100%; height: 114px; background-size: contain; }
+  .shield-heading h2 { inset: auto 10% 12%; font-size: 17px; }
+  .shield-status { top: 15%; left: 0; right: auto; width: 96px; height: 60px; font-size: 12px; }
+  .shield-status button { font-size: 11px; }
+  .shield-screen ol { display: grid; gap: 6px; }
+  .shield-screen .shield-item { position: relative; inset: auto; width: 100%; height: min(16dvh,105px); background: #223044; border: 2px solid #546788; border-radius: 8px; }
+  .shield-item-1 { --card-picture: url('/assets/shields/item-1.webp'); }
+  .shield-item-2 { --card-picture: url('/assets/shields/item-2.webp'); }
+  .shield-item-3 { --card-picture: url('/assets/shields/item-3.webp'); }
+  .shield-item::before { content: ''; position: absolute; left: 2%; top: 10%; width: 24%; height: 80%; background: var(--card-picture) center 12% / 120% auto no-repeat; }
+  .shield-item p { inset: 5% 4% 5% 29%; font-size: clamp(12px,3.3vw,17px); }
+  .shield-screen .shield-continue { position: relative; inset: auto; margin-top: 7px; width: 115px; height: 49px; font-size: 15px; }
+  .shop-sheet .shield-shop-strip { --card-width: max(145px,42vw); --card-height: calc(var(--card-width) / .747); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shield-screen :is(.shield-heading,.shield-item,.shield-continue) { animation: none; }
+}
+.reduce-motion .shield-screen :is(.shield-heading,.shield-item,.shield-continue) { animation: none; }

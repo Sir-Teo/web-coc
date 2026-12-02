@@ -1,3 +1,5 @@
+import { MAGIC_SHIELD, shieldOffer, type ShieldOffer } from '../game/magic-shield';
+import { homeShield, shieldScreen, shieldShopCards, shieldPrompt, playShieldExit, updateShieldStatus, updateShieldOffer } from './shield-screen';
 import paybackArt from '../../reference/hud/payback.json';
 import openingDialogue from '../../reference/hud/opening.json';
 import openingGameplay from '../../reference/hud/opening-gameplay.json';
@@ -11,7 +13,6 @@ import { buildingPortrait } from './building-portrait-art';
 import {
   clashStarsMarkup,
   xpStarSvg,
-  shieldBadgeSvg,
 } from './clash-emblems';
 import { CloudTransition } from './cloud-transition';
 import {
@@ -326,6 +327,10 @@ import {
   type StarterTier,
 } from '../game/starter-challenges';
 type Panel =
+  | 'shield-info'
+  | 'shield-remove'
+  | 'shield-buy'
+  | 'shield-detail'
   | 'chief-name'
   | 'opening-hall-upgrade'
   | 'cannon-upgrade'
@@ -790,6 +795,8 @@ const troopFamily = (kind: TroopKind): Exclude<ArmyFamily, 'all' | 'spells'> =>
         ? 'dark'
         : 'elixir';
 type LiveRefs = {
+  shieldStatuses: HTMLElement[];
+  shieldOffers: HTMLElement[];
   heroTimers: HTMLElement[];
   helperTimers: HTMLElement[];
   helperJobTimes: HTMLElement[];
@@ -978,6 +985,8 @@ export class HUD {
   private armyPicker: ArmySection | null = null;
   private infoPage: 'stats' | 'details' = 'stats';
   private cannonHammerReview?: string;
+  private shieldShopReturn?: { launcher: FocusMark | null };
+  private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
   private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade'; building: number; scroll: number; focus: FocusMark | null };
@@ -1667,7 +1676,8 @@ export class HUD {
     }
     this.panel = panel;
     if (panel) {
-      this.drawerPanel = null;
+      // The purchase card stays visible and inert under its confirmation or description.
+      if (panel !== 'shield-buy' && panel !== 'shield-detail') this.drawerPanel = null;
       this.model.cancel();
       if (preserveSelection) this.model.selected = selected;
     }
@@ -1677,7 +1687,30 @@ export class HUD {
       if (panel === 'army-presets') this.onSharedPreviewShown('army');
     }
   }
-  private closePanel() {
+  private focusShieldStatus() {
+    const status = this.modalEl.querySelector<HTMLElement>('.shield-status');
+    const selector = status?.dataset.active === 'true' ? '.shield-remove'
+      : status?.dataset.cooling === 'true' ? '.shield-continue' : '.shield-buy';
+    this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }
+  private closePanel(afterShieldExit = false) {
+    if (this.panel === 'shield-info' && !afterShieldExit && !this.model.reducedMotion) {
+      const view = this.modalEl.querySelector<HTMLElement>('.shield-backdrop');
+      if (view) {
+        if (!view.inert) {
+          view.inert = true;
+          void playShieldExit(view).then(() => {
+            if (view.isConnected && this.panel === 'shield-info') this.closePanel(true);
+          });
+        }
+        return;
+      }
+    }
+    if (this.panel === 'shield-remove') {
+      this.show('shield-info');
+      this.focusShieldStatus();
+      return;
+    }
     if (this.pendingRecipeDelete) { this.finishRecipeDelete(false); return; }
     if (this.panel === 'merge-confirm' && this.pendingMerge) {
       this.cancelMergePreview();
@@ -1753,6 +1786,8 @@ export class HUD {
       : drawer === 'army' && this.panel === 'battle-log'
         ? { panel: 'battle-log', ...this.captureBattleLogReturn() }
         : undefined;
+    this.shieldShopReturn = drawer === 'shop' && this.panel === 'shield-info'
+      ? { launcher: this.focusBefore } : undefined;
     this.repeatAttack = repeatAttack;
     this.armyPage = armyPage;
     this.armyPicker = null;
@@ -1775,7 +1810,15 @@ export class HUD {
     const previous = this.drawerPanel === 'army' ? this.armyReturn : undefined;
     this.armyReturn = undefined;
     this.repeatAttack = undefined;
+    const shieldReturn = this.drawerPanel === 'shop' && this.shieldShopReturn;
+    this.shieldShopReturn = undefined;
     this.drawerPanel = null;
+    if (shieldReturn && !this.model.battle) {
+      this.show('shield-info');
+      this.focusBefore = shieldReturn.launcher;
+      this.focusShieldStatus();
+      return;
+    }
     if (!previous || this.model.battle) this.render();
     else if (previous.panel === 'battle-log') this.returnToBattleLog(previous);
     else {
@@ -2480,6 +2523,41 @@ export class HUD {
       case 'shop':
         this.tab = m.openingShopKind ? this.openingShopCategory(m.openingShopKind) : arg === 'Army' ? 'Army' : 'All';
         this.showDrawer('shop');
+        break;
+      case 'shield-info':
+        if (!m.battle) this.show('shield-info');
+        break;
+      case 'shield-shop':
+        if (!m.battle && !m.openingShopKind) {
+          this.tab = MAGIC_SHIELD.labels.section;
+          this.showDrawer('shop');
+        }
+        break;
+      case 'shield-buy':
+      case 'shield-detail': {
+        const offer = shieldOffer(Number(arg));
+        if (offer && this.drawerPanel === 'shop') {
+          this.inspectedShield = offer;
+          this.show(verb);
+        }
+        break;
+      }
+      case 'shield-buy-confirm':
+        if (this.panel === 'shield-buy' && this.inspectedShield) {
+          m.buyMagicShield(this.inspectedShield.hours);
+          this.closePanel();
+          const card = this.drawerEl.querySelector<HTMLElement>(`[data-shield-hours="${this.inspectedShield.hours}"]`);
+          if (card?.querySelector('.shield-price:disabled')) card.querySelector<HTMLElement>('.shield-shop-info')?.focus({ preventScroll: true });
+        }
+        break;
+      case 'shield-remove':
+        if (this.panel === 'shield-info' && (m.state.magicShield?.until ?? 0) > m.clock) this.show('shield-remove');
+        break;
+      case 'shield-remove-confirm':
+        if (this.panel === 'shield-remove') {
+          m.removeMagicShield();
+          this.closePanel();
+        }
         break;
       case 'resource-shop':
         if (m.battle) break;
@@ -4016,6 +4094,8 @@ export class HUD {
     this.hudEl.inert = dialogOpen || fullScreenDrawer || !!m.openingPlacementPreview;
     this.contextEl.inert = this.scene.uiBlocked;
     this.drawerEl.inert = blockingOverlay;
+    if (blockingOverlay && this.drawerPanel) this.drawerEl.setAttribute('aria-hidden', 'true');
+    else this.drawerEl.removeAttribute('aria-hidden');
     const modalMarkup = result ? this.result() : this.panel ? this.modal() : '';
     const modalChanged = modalMarkup !== this.modalMarkup;
     if (modalChanged) {
@@ -4361,7 +4441,7 @@ export class HUD {
     const xpWidth = xpNeeded ? ((xpInto / xpNeeded) * 100).toFixed(1) : '100';
     return `
  <header class="player-hud">${this.levelShield()}<div class="player-info"><div class="player-name">${html(s.chiefName ?? (s.openingMission && !s.tutorial ? '' : 'Oakheart'))}</div><span class="player-xp-track" style="--chief-xp:${xpWidth}%" aria-hidden="true"><i></i></span></div>${homeLeaderboard(m.townhallLevel)}</header>
- <div class="village-status"><div class="status-chips"><button data-action="builders"${m.openingTask === 'builderAdvice' && m.townhallLevel < 3 && !this.panel && !this.drawerPanel ? ' class="opening-builder-target"' : ''} aria-label="Builders: ${free} of ${m.builders} free"><img class="builder-counter-info" src="/assets/hud-native/builder-counter-info.webp" alt=""><b>${free}/${m.builders}</b></button><button data-action="help">${shieldBadgeSvg(22)} <b>Village safe</b></button></div></div>
+ <div class="village-status"><div class="status-chips"><button data-action="builders"${m.openingTask === 'builderAdvice' && m.townhallLevel < 3 && !this.panel && !this.drawerPanel ? ' class="opening-builder-target"' : ''} aria-label="Builders: ${free} of ${m.builders} free"><img class="builder-counter-info" src="/assets/hud-native/builder-counter-info.webp" alt=""><b>${free}/${m.builders}</b></button>${homeShield()}</div></div>
  <div class="resources classic-wallet" role="group" aria-label="Village resources">${(
    [
      'gold',
@@ -6087,10 +6167,11 @@ export class HUD {
       ['All', 'Buildings &amp; Traps', 'buildings'],
       [DECORATION_TEXTS.shopTab, DECORATION_TEXTS.shopTab, 'deco'],
       [GEM_TEXTS.treasureTab, GEM_TEXTS.treasureTab, 'treasure'],
+      [MAGIC_SHIELD.labels.section, MAGIC_SHIELD.labels.section, 'shield'],
     ];
     const group = groups.find(([key]) => key === this.tab) ?? groups[0];
     const primary = (opening ? groups.slice(0, 1) : groups).map(([key, name, art]) =>
-      button(`tab:${key}`, `<img src="/assets/hud-native/shop-${art}.webp" alt="">`, 'shop-group',
+      button(`tab:${key}`, `<img src="${art === 'shield' ? '/assets/shields/shop-tab.webp' : `/assets/hud-native/shop-${art}.webp`}" alt="">`, 'shop-group',
         `role="tab" aria-label="${name}" title="${name}" aria-selected="${key === group[0]}" ${opening ? 'aria-disabled="true"' : ''}`)).join('');
     const categories = group[0] === 'All' ? ['Army', 'Resources', 'Defenses', 'Traps'].map(label =>
       button(`tab:${label}`, label, `tab ${label === this.tab ? 'active' : ''}`,
@@ -6144,6 +6225,8 @@ export class HUD {
   }
   private shop() {
     const m = this.model;
+    if (this.tab === MAGIC_SHIELD.labels.section)
+      return { body: '<div class="drawer-body shop-strip shield-shop-strip">', items: shieldShopCards(), foot: this.shopBalances() };
     if (this.tab === DECORATION_TEXTS.shopTab) return this.decorationShop();
     if (this.tab === GEM_TEXTS.treasureTab) return this.treasureShop();
     const opening = m.openingShopKind;
@@ -6590,6 +6673,10 @@ export class HUD {
   }
   // ----------------------------------------------------------------- modals
   private modal() {
+    if (this.panel === 'shield-info') return shieldScreen();
+    if (this.panel === 'shield-remove') return shieldPrompt('remove');
+    if ((this.panel === 'shield-buy' || this.panel === 'shield-detail') && this.inspectedShield)
+      return shieldPrompt(this.panel === 'shield-buy' ? 'buy' : 'detail', this.inspectedShield);
     if (this.panel === 'leaderboards') return leagueScreen(this.model.townhallLevel, this.leagueView);
     if (this.panel === 'recipe-choice-info' && this.recipeDraft?.picker && this.inspectedRecipeChoice)
       return recipeChoiceDetail(this.model, this.recipeDraft.recipe, this.recipeDraft.picker.field, this.inspectedRecipeChoice, this.infoPage);
@@ -8022,7 +8109,7 @@ export class HUD {
             'game-btn stone',
           )
         : '';
-    })()}</div></div><div class="settings-note">${this.offlineNote()}<br>Version 0.2 · Independent fan project · Clash of Clans assets and trademarks belong to Supercell</div></div>`;
+    })()}</div></div>${button('help', 'Game guide', 'game-btn stone')}<div class="settings-note">${this.offlineNote()}<br>Version 0.2 · Independent fan project · Clash of Clans assets and trademarks belong to Supercell</div></div>`;
   }
   /** What offline play covers right now, from the service worker's own report. */
   private offlineNote() {
@@ -8296,6 +8383,8 @@ export class HUD {
     for (const el of all('[data-lootbar]')) lootBars.set(el.dataset.lootbar!, el);
     const tray = this.hudEl.querySelector('.deploy-tray .army-tray');
     return {
+      shieldStatuses: all('[data-shield-status]'),
+      shieldOffers: all('[data-shield-hours]'),
       heroTimers: all('[data-hero-timer]'),
       helperTimers: all('[data-helper-timer]'),
       helperJobTimes: all('[data-helper-job]'),
@@ -8348,6 +8437,8 @@ export class HUD {
   private updateLive() {
     const m = this.model;
     let refs = (this.liveRefs ??= this.collectLiveRefs());
+    for (const el of refs.shieldStatuses) updateShieldStatus(el, m.state.magicShield, m.clock);
+    for (const el of refs.shieldOffers) updateShieldOffer(el, m.state.magicShield, m.clock);
     const task = m.openingTask;
     const dialogue = this.panel === 'builders' && task === 'builderAdvice' ? openingGameplay.prompts.builderAdvice
       : !this.panel && !this.drawerPanel && m.openingPlacementPreview && task

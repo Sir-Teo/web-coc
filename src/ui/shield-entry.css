@@ -1,4 +1,4 @@
-/* Generated from shield_popup_2025. Distances use source scene units. */
+/* Generated from MagicShieldPopupSchema / bl_info_popup. Distances use source scene units. */
 .shield-screen .shield-heading { animation: shield-in-heading 0.116667s linear 0.000000s backwards; }
 @keyframes shield-in-heading {
   0.000% { opacity: 0.0000; transform: translateY(calc(47.950 * var(--su))) scale(1.0000, 1.0000); }

@@ -48,6 +48,14 @@ it('leaves the save alone when an offer is unaffordable or unknown', () => {
   expect(m.state.gems).toBe(99);
 });
 
+it('writes integer timestamps after a sub-millisecond simulation tick', () => {
+  const m = new GameModel(initialSave(now), now);
+  m.state.gems = 100;
+  m.tick(now + 0.5);
+  expect(m.buyMagicShield(24)).toBe(true);
+  expect(m.state.magicShield).toEqual({until: now + 1 + 24 * HOUR, cooldowns: {24: now + 1 + 96 * HOUR}});
+});
+
 it('rejects corrupt shield timers on import', () => {
   for (const magicShield of [null, [], {until: -1}, {until: Infinity}, {until: 0, cooldowns: []},
     {until: now, cooldowns: {24: 3.5}}, {until: 0, cooldowns: {2: now}}])

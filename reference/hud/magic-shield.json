@@ -1,12 +1,60 @@
 {
+  "fps": 60,
+  "exitAlpha": {
+    "title": [
+      1.0,
+      0.7529,
+      0.4902,
+      0.2392,
+      0.0
+    ],
+    "info_item1": [
+      1.0,
+      0.7529,
+      0.4902,
+      0.2392,
+      0.0
+    ],
+    "info_item2": [
+      1.0,
+      0.7529,
+      0.4902,
+      0.2392,
+      0.0
+    ],
+    "info_item3": [
+      1.0,
+      0.7529,
+      0.502,
+      0.251,
+      0.0
+    ],
+    "button_continue": [
+      1.0,
+      0.4902,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bg": [
+      1.0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "lowSeconds": 600,
   "newVillageHours": 72,
   "labels": {
     "none": "None",
     "title": "Magic Shield",
     "inactive": "No Shield",
     "active": "Active",
-    "buy": "Buy Shield",
+    "buy": "Shop",
     "remove": "Remove",
+    "low": "Low",
+    "cooldown": "Cooldown time:",
     "next": "Continue",
     "section": "Shield",
     "confirmBuy": "Buy Shield?",

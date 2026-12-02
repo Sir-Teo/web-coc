@@ -4937,12 +4937,14 @@ export class GameModel {
       this.notify(GEM_TEXTS.notEnoughGems);
       return false;
     }
-    const until = Math.max(current?.until ?? 0, this.clock) + hours * SHIELD_HOUR;
-    if (!Number.isSafeInteger(until)) return false;
+    const now = Math.ceil(this.clock);
+    const until = Math.max(current?.until ?? 0, now) + hours * SHIELD_HOUR;
+    const readyAt = now + offer.cooldown * 1000;
+    if (!Number.isSafeInteger(until) || !Number.isSafeInteger(readyAt)) return false;
     this.state.gems -= offer.gems;
     this.state.magicShield = {
       until,
-      cooldowns: { ...current?.cooldowns, [hours]: this.clock + offer.cooldown * 1000 },
+      cooldowns: { ...current?.cooldowns, [hours]: readyAt },
     };
     this.notify(MAGIC_SHIELD.labels.bought);
     this.changed();
