@@ -21,34 +21,104 @@ test('the Town Hall keeps magic items to use or sell at phone size', async ({ pa
     m.changed();
   });
   await page.locator('.building-context [data-action="magic-items"]').click();
-  const panel = page.locator('.magic-items-body');
-  await expect(panel.locator('[data-item="rune-of-elixir"] h3')).toContainText('1/1');
-  await expect(panel.locator('[data-item="wall-ring"] h3')).toContainText('3/25');
-  // Held items come first, each with the client's own icon.
-  await expect(panel.locator('.magic-item').first()).not.toHaveClass(/empty/);
-  await expect
-    .poll(() =>
-      panel
-        .locator('[data-item="wall-ring"] img')
-        .evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0),
-    )
-    .toBe(true);
-  await panel.locator('[data-action="item-rune:rune-of-elixir"]').click();
-  const cap = await page.evaluate(() => window.__game.model.resourceCap('elixir'));
-  expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(cap);
-  await panel.locator('[data-action="item-sell:wall-ring"]').click();
-  expect(
-    await page.evaluate(() => [
-      window.__game.model.magicItemCount('wall-ring'),
-      window.__game.model.state.gems,
-    ]),
-  ).toEqual([2, 5]);
-  const potion = panel.locator('[data-action="item-potion:builder-potion"]');
-  await expect(potion).toBeInViewport();
-  const box = (await potion.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  await potion.click();
-  await expect(panel.locator('[data-item="builder-potion"]')).toContainText('1h left');
+  const dialog = page.getByRole('dialog');
+  const tile = (kind: string) => dialog.locator(`[data-item="${kind}"]`);
+  const balance = () => page.evaluate(() => [window.__game.model.magicItemCount('wall-ring'), window.__game.model.state.gems]);
+  await expect(dialog).toHaveAccessibleName('Magic Items');
+  await expect(dialog.locator('.mi-slot')).toHaveCount(21);
+  await expect(tile('rune-of-elixir')).toHaveAccessibleName('Rune of Elixir, 1 of 1');
+  await expect(tile('wall-ring')).toHaveAccessibleName('Wall Ring, 3 of 25');
+  const rows = await dialog.locator('.mi-slot').evaluateAll(tiles => tiles.slice(0, 6).map(el => Math.round(el.getBoundingClientRect().y)));
+  expect(new Set(rows.slice(0, 5)).size).toBe(1);
+  expect(rows[5]).toBeGreaterThan(rows[0]);
+  await expect.poll(() => tile('wall-ring').locator('img').evaluate((im: HTMLImageElement) => im.naturalWidth)).toBeGreaterThan(0);
+  await tile('rune-of-elixir').click();
+  await dialog.getByRole('button', { name: 'Use', exact: true }).click();
+  await expect(dialog).toHaveAccessibleName('Fill Storage?');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(100);
+  await expect(dialog.getByRole('button', { name: 'Use', exact: true })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Use', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Okay' }).click();
+  expect(await page.evaluate(() => window.__game.model.state.elixir === window.__game.model.resourceCap('elixir'))).toBe(true);
+  await tile('wall-ring').click();
+  const sell = dialog.getByRole('button', { name: 'Sell', exact: true });
+  await sell.click();
+  await expect(dialog).toHaveAccessibleName('Sell Magic Item');
+  await expect(dialog.locator('.mi-gems')).toHaveAccessibleName('5 gems');
+  expect(await balance()).toEqual([3, 0]);
+  await page.keyboard.press('Escape');
+  await expect(sell).toBeFocused();
+  await sell.click();
+  await dialog.getByRole('button', { name: 'Okay' }).click();
+  expect(await balance()).toEqual([2, 5]);
+  await tile('builder-potion').click();
+  const use = dialog.getByRole('button', { name: 'Use', exact: true });
+  expect((await use.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await use.click();
+  await expect(dialog).toHaveAccessibleName('Speed Up Builders?');
+  await dialog.getByRole('button', { name: 'Okay' }).click();
+  await tile('builder-potion').click();
+  await expect(dialog).toContainText(/(1h|59m).*left/);
+  await expect(use).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close dialog' }).click();
+  await expect(tile('builder-potion')).toBeFocused();
+  await tile('hammer-of-heroes').click();
+  await expect(dialog).toContainText("You don't have any of this Magic Item!");
+  await expect(sell).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(tile('hammer-of-heroes')).toBeFocused();
+  await expect(tile('hammer-of-heroes')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.building-context [data-action="magic-items"]')).toBeFocused();
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  expect(await balance()).toEqual([2, 5]);
+});
+
+test('legacy surplus, changed Rune quotes and the selected Book job survive inventory navigation', async ({ page }) => {
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.elixir = 100;
+    m.addMagicItem('rune-of-elixir');
+    m.addMagicItem('book-of-building');
+    m.state.magicItems!['wall-ring'] = 28;
+    const mine = m.state.buildings.find(b => b.kind === 'goldmine')!;
+    mine.upgradeStart = m.clock;
+    mine.upgradeEnd = m.clock + 600_000;
+    m.selected = m.townhall!.id;
+    m.changed();
+  });
+  await page.locator('.building-context [data-action="magic-items"]').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[data-item="wall-ring"]')).toHaveAccessibleName('Wall Ring, 28 of 25');
+  await dialog.locator('[data-item="rune-of-elixir"]').click();
+  await dialog.getByRole('button', { name: 'Use', exact: true }).click();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.elixir = m.resourceCap('elixir');
+    m.changed();
+  });
+  await expect(dialog.getByRole('button', { name: 'Okay' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog.getByRole('button', { name: 'Use', exact: true })).toBeDisabled();
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('rune-of-elixir'))).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.upgradeEnd = m.clock + 600_000;
+    m.changed();
+  });
+  await dialog.locator('[data-item="book-of-building"]').click();
+  await dialog.getByRole('button', { name: 'Use', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Gold Mine', exact: true }).click();
+  await expect(dialog).toContainText('finish the upgrade of Gold Mine');
+  await dialog.getByRole('button', { name: 'Okay' }).click();
+  expect(await page.evaluate(() => {
+    const m = window.__game.model;
+    return [m.magicItemCount('book-of-building'), !!m.townhall!.upgradeEnd,
+      !!m.state.buildings.find(b => b.kind === 'goldmine')!.upgradeEnd];
+  })).toEqual([0, true, false]);
 });
 
 test('a building card finishes with a Book and upgrades with a Hammer', async ({ page }) => {
@@ -143,6 +213,11 @@ test('the Trader’s Weekly Deals open from the items and give the free Glowy Or
   await free.click();
   expect(await page.evaluate(() => window.__game.model.ores.glowy)).toBe(glowy + 10);
   await expect(page.locator('[data-deal="free-glowy-ore"]')).toContainText('Out of stock');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Magic Items');
+  await expect(page.getByRole('button', { name: 'Weekly Deals' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.building-context [data-action="magic-items"]')).toBeFocused();
 });
 
 test('a Super Potion boosts the army card without dark elixir and survives reload', async ({

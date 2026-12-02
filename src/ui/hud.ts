@@ -1,3 +1,5 @@
+import { magicInventory, useOffers, type InventoryReview } from './magic-inventory';
+import inventorySource from '../../reference/hud/magic-inventory.json';
 import { chiefsJourney, mountChiefsJourney } from './chiefs-journey';
 import { html } from './html';
 import { archerTowerDemonstration } from './archer-tower-demonstration';
@@ -975,6 +977,11 @@ export class HUD {
   private chargeHelp = false;
   private cannonGear?: { kind: GearableKind; id: number; revision: number; level: number };
   private sceneryChoice = HOME_SCENERIES[0];
+  private inventoryItem?: string;
+  private inventoryReview?: InventoryReview;
+  private inventoryFromArmy = false;
+  private inventoryParent?: 'trader' | 'magic-items';
+  private inventoryScroll = 0;
   private unmountChiefsJourney?: () => void;
   private fieldJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
@@ -1773,6 +1780,7 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
+    if (panel !== 'magic-items' && panel !== 'trader' && panel !== 'trader-equipment') this.inventoryParent = undefined;
     if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge' || panel === 'producer-finish' || panel === 'producer-book') && this.model.selected !== null) {
       this.producerInfoReturn = { id: this.model.selected, page: this.infoPage, scroll: this.modalEl.querySelector('.ci-content')?.scrollTop ?? 0 };
       this.infoPage = 'stats';
@@ -1800,7 +1808,8 @@ export class HUD {
     if (panel !== 'shortfall') this.model.shortfall = null;
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
-    const hallPanel = ['magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') &&
+    const hallPanel = (['magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
+      (this.inventoryParent === 'magic-items' && (panel === 'trader' || panel === 'trader-equipment'))) &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
     const preserveSelection = hallPanel ||
       panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
@@ -1833,7 +1842,43 @@ export class HUD {
       : status?.dataset.cooling === 'true' ? '.shield-continue' : '.shield-buy';
     this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
+  private inventoryFocus(action: string, scroll = false) {
+    const control = this.modalEl.querySelector<HTMLButtonElement>(`[data-action="${action}"]:not(:disabled):not([inert] *)`);
+    control?.focus({ preventScroll: true });
+    if (scroll) control?.scrollIntoView({ block: 'nearest' });
+  }
+  private returnFromInventoryItem() {
+    const item = this.inventoryItem;
+    this.inventoryItem = undefined;
+    this.inventoryReview = undefined;
+    if (this.inventoryFromArmy) {
+      this.inventoryFromArmy = false;
+      this.closePanel();
+    } else {
+      this.render();
+      this.inventoryFocus(`mi-select:${item}`, true);
+    }
+  }
   private closePanel(afterShieldExit = false) {
+    if (this.panel === 'magic-items' && this.inventoryItem) {
+      if (this.inventoryReview) {
+        const action = this.inventoryReview.key === 'sell' ? 'sell' : 'use';
+        this.inventoryReview = undefined;
+        this.render();
+        this.inventoryFocus(`mi-${action}:${this.inventoryItem}`);
+        if (!this.modalEl.contains(document.activeElement)) this.inventoryFocus('close');
+      } else this.returnFromInventoryItem();
+      return;
+    }
+    if (this.panel === 'trader' && this.inventoryParent === 'magic-items') {
+      this.action('magic-items');
+      return;
+    }
+    if (this.panel === 'magic-items' && this.inventoryParent === 'trader') {
+      this.action('trader');
+      return;
+    }
+    this.inventoryParent = undefined;
     if (this.panel === 'scenery-preview') {
       this.show('scenery');
       this.modalEl.querySelector<HTMLButtonElement>('[data-action="scenery-preview"]')?.focus({ preventScroll: true });
@@ -2468,9 +2513,17 @@ export class HUD {
         if (this.panel === 'scenery' && arg === this.sceneryChoice.id && m.selectHomeScenery(arg))
           this.closePanel();
         break;
-      case 'magic-items':
+      case 'magic-items': {
+        const returning = this.panel === 'trader' && this.inventoryParent === 'magic-items';
+        this.inventoryParent = this.panel === 'trader' && !returning ? 'trader' : undefined;
+        this.inventoryItem = undefined;
+        this.inventoryReview = undefined;
+        if (!returning) this.inventoryScroll = 0;
+        this.inventoryFromArmy = false;
         this.show('magic-items');
+        if (returning) this.inventoryFocus('trader', true);
         break;
+      }
       case 'treasury':
         this.show('treasury');
         break;
@@ -2480,9 +2533,16 @@ export class HUD {
       case 'treasury-collect':
         this.model.collectTreasury();
         break;
-      case 'trader':
+      case 'trader': {
+        const returning = this.panel === 'magic-items' && this.inventoryParent === 'trader';
+        if (this.panel === 'magic-items') {
+          this.inventoryScroll = this.modalEl.querySelector('.mi-scroll')?.scrollTop ?? 0;
+          this.inventoryParent = returning ? undefined : 'magic-items';
+        } else if (this.panel !== 'trader-equipment') this.inventoryParent = undefined;
         this.show('trader');
+        if (returning) this.inventoryFocus('magic-items');
         break;
+      }
       case 'trader-equipment':
         this.show('trader-equipment');
         break;
@@ -2494,28 +2554,59 @@ export class HUD {
         m.claimStarterTier(Number(arg));
         this.render();
         break;
-      case 'item-sell':
-        m.sellMagicItem(arg);
-        this.render();
-        break;
-      case 'item-rune':
-        m.useRune(arg);
-        this.render();
-        break;
+      case 'mi-select':
       case 'army-boost': {
-        if (this.drawerPanel !== 'army' || (arg !== 'hero-potion' && arg !== 'power-potion')) break;
-        this.show('magic-items');
-        const use = this.modalEl.querySelector<HTMLButtonElement>(`[data-action="item-potion:${arg}"]`);
-        if (use) {
-          use.scrollIntoView({ block: 'center' });
-          use.focus({ preventScroll: true });
+        if (!Object.hasOwn(MAGIC_ITEMS, arg)) break;
+        const army = verb === 'army-boost';
+        if (army) {
+          if (this.drawerPanel !== 'army' || (arg !== 'hero-potion' && arg !== 'power-potion')) break;
+          if (!m.magicItemCount(arg) && !m.boostLeft(arg === 'hero-potion' ? 'heroes' : 'army')) break;
+        }
+        if (!army && (this.panel !== 'magic-items' || this.inventoryItem)) break;
+        this.inventoryItem = arg;
+        this.inventoryReview = undefined;
+        this.inventoryFromArmy = army;
+        if (army) {
+          this.inventoryScroll = 0;
+          this.show('magic-items');
+        } else this.render();
+        this.inventoryFocus(army && m.magicItemCount(arg) ? `mi-use:${arg}` : 'close');
+        break;
+      }
+      case 'mi-sell':
+      case 'mi-use':
+      case 'mi-job': {
+        const kind = this.inventoryItem;
+        if (this.panel !== 'magic-items' || !kind || !m.magicItemCount(kind)) break;
+        const sale = verb === 'mi-sell', job = verb === 'mi-job';
+        if ((job && this.inventoryReview?.key !== 'choose') || (!job && (kind !== arg || this.inventoryReview))) break;
+        const offers = useOffers(m, kind);
+        if (sale && MAGIC_ITEMS[kind].gemValue) {
+          this.inventoryReview = { key: 'sell', title: inventorySource.text.sale, text: '' };
+        } else if (job) this.inventoryReview = offers.find(o => o.key === arg);
+        else if (offers.length === 1) this.inventoryReview = offers[0];
+        else if (offers.length) this.inventoryReview = { key: 'choose', title: MAGIC_ITEMS[kind].name, text: '' };
+        this.render();
+        this.inventoryFocus(this.inventoryReview?.key === 'choose' ? `mi-job:${offers[0].key}` : 'close');
+        break;
+      }
+      case 'mi-confirm': {
+        const review = this.inventoryReview;
+        if (this.panel !== 'magic-items' || this.inventoryItem !== arg || !review) break;
+        const offer = useOffers(m, arg).find(o => o.key === review.key && o.researchJob === review.researchJob);
+        this.inventoryReview = undefined;
+        let committed = false;
+        if (review.key === 'sell') committed = m.sellMagicItem(arg);
+        else if (offer?.target) committed = m.useBook(arg, offer.target);
+        else if (offer?.key === 'boost') committed = m.usePotion(arg);
+        else if (offer?.key.startsWith('fill-')) committed = m.useRune(arg);
+        if (committed) this.returnFromInventoryItem();
+        else {
+          this.render();
+          this.inventoryFocus('close');
         }
         break;
       }
-      case 'item-potion':
-        m.usePotion(arg);
-        this.render();
-        break;
       case 'book-building':
       case 'book-research':
       case 'book-hero':
@@ -4477,6 +4568,9 @@ export class HUD {
       this.unmountChiefsJourney?.();
       this.unmountChiefsJourney = undefined;
       const root = this.modalEl;
+      if (this.panel === 'magic-items' && this.lastPanel === 'magic-items') {
+        this.inventoryScroll = root.querySelector('.mi-scroll')?.scrollTop ?? this.inventoryScroll;
+      }
       const updatingOpenDialog =
         !!this.modalMarkup &&
         (result ? this.resultShown : this.panel !== null && this.panel === this.lastPanel);
@@ -4487,6 +4581,7 @@ export class HUD {
         !this.patchCampaign(modalMarkup)
       )
         root.innerHTML = modalMarkup;
+      if (this.panel === 'magic-items') root.querySelector('.mi-scroll')?.scrollTo(0, this.inventoryScroll);
       if (this.panel === 'chiefs-journey') this.unmountChiefsJourney = mountChiefsJourney(root, m.townhallLevel);
       if (this.panel === 'deployment-bar') this.applyDeploymentBar();
       this.observeCampaignMaps();
@@ -4551,7 +4646,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -6226,73 +6321,6 @@ export class HUD {
     });
     return `${heroes.length ? this.smithTabs('trader-equipment-hero') : ''}<div class="modal-body trader-equipment-body">${cards.length ? `<div class="magic-item-grid">${cards.join('')}</div>` : `<p class="army-empty">${heroes.length ? 'This hero has no Epic equipment.' : 'Recruit a hero at the Hero Hall to see its Epic equipment.'}</p>`}</div><footer class="modal-footer trader-footer"><div class="trader-wallet">${gem} ${n(m.state.gems)} gems</div>${button('trader', `${icon('ShoppingBasket', 16)} Weekly Deals`, 'game-btn stone')}<span>Buy once. Equip at the Blacksmith.</span></footer>`;
   }
-  /** The Town Hall's magic items: what each does, how many are held, and its use or sale. */
-  private magicItems() {
-    const m = this.model;
-    const held = (k: string) => m.magicItemCount(k);
-    const kinds = [...MAGIC_ITEM_KINDS].sort((a, b) => Number(!held(a)) - Number(!held(b)));
-    const use = (k: string) => {
-      const effect = MAGIC_ITEMS[k].effect;
-      // A running potion shows its time even when none is left to drink.
-      const left = 'boost' in effect ? m.boostLeft(effect.boost) : 0;
-      const running = left
-        ? `<small class="item-note">${icon('Clock3', 12)} ${time(left)} left</small>`
-        : '';
-      if (!held(k)) return running;
-      if ('fill' in effect)
-        return button(
-          `item-rune:${k}`,
-          'Use',
-          'game-btn green',
-          m.state[effect.fill] >= m.resourceCap(effect.fill) ? 'disabled' : '',
-        );
-      if ('boost' in effect) {
-        return `${running}${button(`item-potion:${k}`, left ? 'Extend' : 'Use', 'game-btn green')}`;
-      }
-      if ('finish' in effect) {
-        const targets = [
-          ...m.state.buildings
-            .filter((b) => b.upgradeEnd)
-            .map(
-              (b) => [`book-building:${b.id}`, BUILDINGS[b.kind].name, { building: b.id }] as const,
-            ),
-          ...(m.state.research ? [['book-research', 'Research', { research: true }] as const] : []),
-          ...HERO_KINDS.filter((h) => m.heroProgress(h)?.upgradeEnd).map(
-            (h) => [`book-hero:${h}`, HERO_SOURCE[h], { hero: h }] as const,
-          ),
-          ...(m.state.pets?.research ? [['book-pet', 'Pet', { pet: true }] as const] : []),
-        ].filter(([, , target]) => m.booksFor(target as never)[0] === k);
-        return targets.length
-          ? targets
-              .map(([action, name]) => button(action, `Finish ${name}`, 'game-btn green'))
-              .join('')
-          : '<small class="item-note">Nothing it can finish is upgrading.</small>';
-      }
-      const where =
-        'upgrade' in effect
-          ? effect.upgrade.includes('building')
-            ? 'Use it from a building’s card.'
-            : effect.upgrade.includes('hero')
-              ? 'Use it in the Hero Hall or Pet House.'
-              : 'Use it in the Laboratory.'
-          : 'ring' in effect
-            ? 'Use it from a wall’s card.'
-            : 'super' in effect
-              ? 'Use it on a Super Troop in the army.'
-              : 'shovel' in effect
-                ? 'Use it from an obstacle’s card.'
-                : 'Kept until its use arrives.';
-      return `<small class="item-note">${where}</small>`;
-    };
-    return `<div class="modal-body magic-items-body"><div class="magic-item-grid">${kinds
-      .map((k) => {
-        const d = MAGIC_ITEMS[k];
-        return `<article class="magic-item ${held(k) ? '' : 'empty'}" data-item="${k}">${d.icon ? `<img src="/${d.icon.path}" alt="" width="${d.icon.width / 2}" height="${d.icon.height / 2}" loading="lazy">` : ''}<div><h3>${d.name} <b>${held(k)}/${d.max}</b></h3><p>${html(d.description)}</p><div class="magic-item-actions">${use(k)}${held(k) && d.gemValue ? button(`item-sell:${k}`, `Sell ${gem} ${d.gemValue}`, 'game-btn stone') : ''}</div></div></article>`;
-      })
-      .join(
-        '',
-      )}</div></div><footer class="modal-footer">${gem} ${n(m.state.gems)} gems ${button('trader', `${icon('ShoppingBasket', 16)} Weekly Deals`, 'game-btn orange')}<span>Items that do not fit are sold for their gems</span></footer>`;
-  }
   private heroes() {
     const m = this.model,
       king = m.state.king,
@@ -7063,7 +7091,7 @@ export class HUD {
       const kind = item === 'power-potion' ? 'army' : 'heroes';
       const left = m.boostLeft(kind);
       const timer = left ? `<small data-boost-end="${m.state.boosts![kind]!.end}">${time(left)}</small>` : '';
-      return button(`army-boost:${item}`, `<span>${label}${timer}</span>${def.icon ? `<img src="/${def.icon.path}" alt="">` : ''}`, 'army-boost', `aria-label="${label}" ${m.magicItemCount(item) ? '' : 'disabled'}`);
+      return button(`army-boost:${item}`, `<span>${label}${timer}</span>${def.icon ? `<img src="/${def.icon.path}" alt="">` : ''}`, 'army-boost', `aria-label="${label}" ${m.magicItemCount(item) || left ? '' : 'disabled'}`);
     };
     const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
     const request = draft?.castle;
@@ -7303,6 +7331,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'magic-items') return magicInventory(this.model, this.inventoryItem, this.inventoryReview);
     if (this.panel === 'chiefs-journey') return chiefsJourney(this.model.townhallLevel);
     if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();
     if (this.panel === 'more-settings' || this.panel === 'deployment-bar') return this.deploymentSettings();
@@ -7461,7 +7490,6 @@ export class HUD {
       'battle-log': 'Battle log',
       blacksmith: 'Hero Equipment',
       heroes: 'Hero Hall',
-      'magic-items': 'Magic items',
       trader: 'Weekly Deals',
       'trader-equipment': 'Epic Equipment',
       treasure: this.treasureTitle(),
@@ -7496,7 +7524,6 @@ export class HUD {
       blacksmith: 'Equip your heroes and upgrade their abilities.',
       heroes: 'A champion for every attack.',
       journey: 'Every hero level moves you along the track.',
-      'magic-items': 'Kept in your Town Hall. Use them, or cash them in for gems.',
       trader: `New deals in ${time((traderWeekEnds(this.model.clock) - this.model.clock) / 1000)}!`,
       'trader-equipment': `Permanent level 1 unlocks · ${n(EPIC_ITEM_GEMS)} gems each`,
       treasury: 'Star Bonus loot, kept safe in your Clan Castle.',
@@ -7522,9 +7549,7 @@ export class HUD {
         : 'Your loot so far is kept.',
     };
     const content =
-      this.panel === 'magic-items'
-        ? this.magicItems()
-        : this.panel === 'treasure'
+      this.panel === 'treasure'
             ? this.treasureBody()
             : this.panel === 'trader' || this.panel === 'trader-equipment'
                 ? this.trader()

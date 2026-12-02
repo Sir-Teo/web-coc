@@ -47,7 +47,7 @@ test('a field tap opens the five original Town Hall actions and closing each ret
   await expect(confirm).toBeFocused();
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => [window.__game.model.state.gold, !!window.__game.model.townhall!.upgradeEnd])).toEqual([2400, false]);
-  for (const [name, title] of [['Magic Items', 'Magic items'], ["Chief's Journey", "Chief's Journey"]]) {
+  for (const [name, title] of [['Magic Items', 'Magic Items'], ["Chief's Journey", "Chief's Journey"]]) {
     const button = row.getByRole('button', { name, exact: true });
     await button.click();
     await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible();

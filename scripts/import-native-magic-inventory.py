@@ -41,6 +41,7 @@ def build():
     bake('sell', actions['sell_button'])
     bake('sale-review', scene.exports['pop_up_sell_to_gems'])
     bake('use-review', scene.exports['pop_up_use_magic_item'])
+    bake('job-choice', scene.exports['pop_up_use_magic_item'], ('button',))
     strings = {k: v for k, v, *_ in decoded_rows(source(files[1], pins))[2:]}
     keys = dict(title='TAB_TREASURY_BOOSTERS', description='TREASURY_BOOSTERS_DESCRIPTION',
                 empty='TREASURY_BOOSTERS_EMPTY', sell='BOOSTER_SELL_BUTTON', use='BOOSTER_USE_BUTTON',

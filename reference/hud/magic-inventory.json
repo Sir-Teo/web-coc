@@ -60,6 +60,13 @@
         446,
         299
       ]
+    },
+    "job-choice": {
+      "path": "assets/hud-native/magic-inventory/job-choice.webp",
+      "size": [
+        446,
+        299
+      ]
     }
   },
   "text": {

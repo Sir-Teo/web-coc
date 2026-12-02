@@ -1,0 +1,79 @@
+.modal-backdrop.mi-backdrop, .mi-shade {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #0007;
+}
+.mi-shade { position: absolute; inset: 0; background: #0006; }
+.mi-window, .mi-detail, .mi-review {
+  position: relative;
+  container-type: inline-size;
+  width: min(96vw, 107dvh);
+  aspect-ratio: 689 / 499;
+  color: #191823;
+  text-align: center;
+  font: 700 16px/1.1 'Clash Text', sans-serif;
+}
+.mi-backdrop :is(section, button, .mi-bed, .mi-cushion) {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.mi-backdrop button {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mi-backdrop button:focus-visible { outline: 3px solid #ffda5d; outline-offset: -3px; border-radius: 8px; }
+.mi-backdrop button:disabled { filter: grayscale(1) brightness(.75); cursor: default; }
+.mi-backdrop h2, .mi-slot b, .mi-amount, .mi-gems, .mi-backdrop :is(.mi-sell,.mi-use,.mi-confirm,.mi-cancel) {
+  font: 800 max(14px, 3.7cqw)/1 'Clash Headline', sans-serif;
+  color: white;
+  -webkit-text-stroke: max(1.5px,.45cqw) #1d181d;
+  paint-order: stroke fill;
+  text-shadow: 0 .3cqw #151114;
+}
+.mi-backdrop h2 { position: absolute; margin: 0; top: 0; left: 9%; width: 82%; height: 11%; display: grid; place-items: center; }
+.mi-window h2 { font-size: max(16px,4.15cqw); }
+.mi-backdrop .mi-close { position: absolute; top: .3%; right: .7%; width: max(44px, 9%); height: max(44px, 11.5%); }
+.mi-bed { position: absolute; left: 3.8%; top: 16.2%; width: 92.4%; height: 63%; }
+.mi-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 2cqw; }
+.mi-scroll::-webkit-scrollbar { display: none; }
+.mi-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; padding: 1.4% .8% .5%; }
+.mi-backdrop .mi-slot { position: relative; width: 100%; aspect-ratio: 1.015; touch-action: pan-y; }
+.mi-slot .mi-cushion { position: absolute; width: 86%; height: 63%; bottom: 3%; left: 7%; }
+.mi-slot img { position: absolute; left: 17%; top: 0; width: 66%; height: 77%; object-fit: contain; }
+.mi-slot[data-empty=true] :is(img,.mi-cushion) { filter: grayscale(1) brightness(.86); }
+.mi-slot b { position: absolute; left: 0; bottom: 6.5%; width: 100%; font-size: max(11px,2.8cqw); }
+.mi-slot > span:not(.mi-cushion) { position: relative; color: white; font-size: 2.5cqw; }
+.mi-backdrop .mi-deals { margin: 2% auto; min-height: 44px; color: white; text-decoration: underline; }
+.mi-caption { position: absolute; inset: 80.1% 5.3% 3%; margin: 0; display: grid; align-content: start; font-size: max(10px,2.23cqw); }
+.mi-detail { aspect-ratio: 686 / 557; }
+.mi-detail .mi-feature { position: absolute; left: 39%; width: 22%; top: 13%; height: 29%; }
+.mi-feature img, .mi-sale-item img { width: 100%; height: 100%; object-fit: contain; }
+.mi-amount { position: absolute; right: 4%; top: 43.5%; font-size: max(12px,2.8cqw); }
+.mi-copy { position: absolute; inset: 52% 4% 24%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow: auto; font-size: max(12px,2.7cqw); }
+.mi-copy p { margin: .25em 0; }
+.mi-note { font-size: .87em; }
+.mi-backdrop :is(.mi-sell,.mi-use) { position: absolute; bottom: 5.2%; width: 33%; height: 16.5%; }
+.mi-sell { left: 4%; }
+.mi-use { right: 4%; }
+.mi-review { width: min(94vw,85.6dvh); aspect-ratio: 446 / 299; }
+.mi-review h2 { height: 22%; font-size: max(18px,6.2cqw); }
+.mi-review .mi-close { top: 1%; right: 1%; width: max(44px,14%); height: max(44px,19%); }
+.mi-sale-item { position: absolute; inset: 19% 63% 40% 10%; }
+.mi-gems { position: absolute; inset: 25% 12% 35% 57%; display: grid; place-items: center; font-size: max(17px,5.8cqw); }
+.mi-question, .mi-choices { position: absolute; inset: 25% 4% 36%; display: grid; align-content: safe center; overflow: auto; margin: 0; font-size: max(13px,4.4cqw); }
+.mi-choices button { min-height: 44px; text-decoration: underline; }
+.mi-backdrop :is(.mi-confirm,.mi-cancel) { position: absolute; width: 39%; bottom: 6.3%; height: 26%; font-size: max(16px,5.2cqw); }
+.mi-cancel { left: 8%; }
+.mi-confirm { right: 8%; }
+.mi-choose .mi-confirm { visibility: hidden; }
+@media (orientation: portrait) {
+  .mi-window { width: 98vw; }
+  .mi-detail { width: 98vw; }
+}
