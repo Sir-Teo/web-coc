@@ -1369,7 +1369,8 @@ export class HUD {
     this.fullscreen.watch(() => {
       if (this.panel === 'settings') this.scheduleRender();
     }, signal);
-    model.onToast = (m) => this.toast(m);
+    model.onToast = (message, presentation) =>
+      presentation === 'announce' ? this.announce(message) : this.toast(message);
     model.onBattlePlacement = (spell) => {
       const warning = this.root.querySelector('#toast.show')?.textContent;
       if (
@@ -3819,7 +3820,7 @@ export class HUD {
     }
     return false;
   }
-  /** Polite screen-reader announcement for keyboard map actions. */
+  /** Polite screen-reader announcement for actions on the village field. */
   private announce(text: string) {
     const region = this.root.querySelector<HTMLElement>('#map-announcer');
     if (region) region.textContent = text;

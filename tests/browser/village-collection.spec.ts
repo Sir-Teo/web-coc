@@ -200,6 +200,8 @@ test('one field icon harvests ready producers of its resource type and survives 
   const after = { ...before, balances: [163, 0, 0], stored: [0, 0, 1000, 8, 0, 12],
     frames: [null, null, before.frames[2], before.frames[3], null, null], selected: null };
   await expect.poll(read).toEqual(after);
+  await expect(page.locator('#map-announcer')).toHaveText('Collected 163 gold');
+  await expect(page.locator('#toast')).not.toHaveClass(/show/);
   await page.reload();
   await expect(loading).toBeHidden({ timeout: 45000 });
   expect(await read()).toEqual(after);

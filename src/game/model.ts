@@ -1763,7 +1763,7 @@ export class GameModel {
   }
   onChange = (_passive = false) => {};
   onEffect = (_fx: FX) => {};
-  onToast = (_message: string) => {};
+  onToast = (_message: string, _presentation?: 'announce') => {};
   onBattlePlacement: (spell?: SpellKind) => void = () => {};
   revision = 0;
   clock = Date.now();
@@ -3174,9 +3174,15 @@ export class GameModel {
       this.recordCollection('gold', gold);
       this.recordCollection('elixir', elixir);
       this.recordCollection('dark', dark);
-      this.notify(
-        `Collected ${gold.toLocaleString()} gold · ${elixir.toLocaleString()} elixir${dark ? ` · ${dark.toLocaleString()} dark elixir` : ''}${storageNotice ? `. ${storageNotice}` : ''}`,
-      );
+      if (only && !storageNotice) {
+        const amount = gold + elixir + dark;
+        const name = only === 'dark' ? 'dark elixir' : only;
+        this.onToast(`Collected ${amount.toLocaleString()} ${name}`, 'announce');
+      } else {
+        this.notify(
+          `Collected ${gold.toLocaleString()} gold · ${elixir.toLocaleString()} elixir${dark ? ` · ${dark.toLocaleString()} dark elixir` : ''}${storageNotice ? `. ${storageNotice}` : ''}`,
+        );
+      }
       this.changed();
     } else if (storageNotice) this.notify(storageNotice);
     else if (unfinished) this.notify('That building keeps its resources until it is ready.');
