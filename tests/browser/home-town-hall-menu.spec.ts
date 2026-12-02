@@ -70,6 +70,7 @@ test('scenery preview, Town Hall unlocks and saved terrain follow the village ac
   await expect(picker.getByRole('button', { name: 'Requires Town Hall 14' })).toBeDisabled();
   await picker.getByRole('button', { name: 'Preview Jungle Scenery' }).click();
   await expect.poll(() => terrain(page)).toBe('home-scenery-jungle');
+  await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.current)).toContain('regular_jungle');
   expect(await page.evaluate(() => window.__game.model.activeHomeScenery.id)).toBe('classic');
   await page.getByRole('button', { name: 'Back to Sceneries' }).click();
   await expect.poll(() => terrain(page)).toBe('terrain');
@@ -91,6 +92,44 @@ test('scenery preview, Town Hall unlocks and saved terrain follow the village ac
   await expect.poll(() => terrain(page), { timeout: 20000 }).toBe('home-scenery-magic');
   await page.evaluate(() => { window.__game.model.startBattle(0); window.__game.scene.sync(); });
   await expect.poll(() => terrain(page)).toBe('battle-terrain');
+  await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.current)).not.toContain('magical_scenery');
   await page.evaluate(() => { window.__game.model.returnHome(); window.__game.scene.sync(); });
   await expect.poll(() => terrain(page)).toBe('home-scenery-magic');
+});
+
+test("Chief's Journey opens at the live Town Hall and follows arrows, tier taps and horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await village(page);
+  await selectHall(page);
+  const launcher = commands(page).getByRole('button', { name: "Chief's Journey" });
+  await launcher.click();
+  const dialog = page.getByRole('dialog', { name: "Chief's Journey" });
+  const road = dialog.getByRole('region', { name: 'Town Hall unlocks' });
+  const mark = (level: number) => dialog.locator(`[data-cj-level="${level}"]`);
+  await expect(mark(2)).toHaveAttribute('aria-current', 'step');
+  const early = road.locator('[data-level="2"]');
+  await expect(early.getByRole('heading').first()).toBeInViewport();
+  await expect(early.getByRole('heading')).toHaveText(['Town Hall 2', 'Archer', 'Giant', 'Goblin', 'Wall', 'Archer Tower']);
+  await expect(early).toContainText('Time to learn the fundamentals!');
+  await dialog.getByRole('button', { name: 'Next Town Hall' }).click();
+  await expect(mark(3)).toHaveAttribute('aria-current', 'step');
+  await expect(road.locator('[data-level="3"] .cj-lock').first()).toBeInViewport();
+  await mark(18).click();
+  await expect(dialog.getByRole('button', { name: 'Next Town Hall' })).toBeDisabled();
+  await expect(road.locator('[data-level="18"] h3').first()).toBeInViewport();
+  await road.focus();
+  await page.keyboard.press('Home');
+  await expect(dialog.getByRole('button', { name: 'Previous Town Hall' })).toBeDisabled();
+  await road.evaluate(node => {
+    node.scrollLeft = node.querySelector<HTMLElement>('[data-level="9"]')!.offsetLeft + 32;
+  });
+  await expect(mark(9)).toHaveAttribute('aria-current', 'step');
+  await expect(dialog.locator('.cj-level')).toHaveText('Town Hall 9');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(road.locator('[data-level="9"] h3').first()).toBeInViewport();
+  await expect(mark(9)).toHaveAttribute('aria-current', 'step');
+  await dialog.getByRole('button', { name: "Close Chief's Journey" }).click();
+  await expect(launcher).toBeFocused();
+  await launcher.click();
+  await expect(mark(2)).toHaveAttribute('aria-current', 'step');
 });

@@ -1,3 +1,5 @@
+import { chiefsJourney, mountChiefsJourney } from './chiefs-journey';
+import { html } from './html';
 import { archerTowerDemonstration } from './archer-tower-demonstration';
 import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
@@ -383,6 +385,7 @@ type Panel =
   | 'crafting'
   | 'helpers'
   | 'pets'
+  | 'chiefs-journey'
   | 'progression'
   | 'research'
   | 'campaign'
@@ -558,11 +561,6 @@ const armyAction = (action: string, glyph: string, label: string, tone: string, 
     `${icon(glyph, 17)}<span class="army-action-label">${label}</span>`,
     `game-btn ${tone}`,
     `title="${label}" aria-label="${label}"${disabled ? ' disabled' : ''}`,
-  );
-const html = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   );
 const pct = (v: number) => `${Math.max(0, Math.min(100, Number.isNaN(v) ? 0 : v))}%`;
 /** The one place that says what a building level actually buys you. */
@@ -977,6 +975,7 @@ export class HUD {
   private chargeHelp = false;
   private cannonGear?: { kind: GearableKind; id: number; revision: number; level: number };
   private sceneryChoice = HOME_SCENERIES[0];
+  private unmountChiefsJourney?: () => void;
   private fieldJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
@@ -1801,7 +1800,7 @@ export class HUD {
     if (panel !== 'shortfall') this.model.shortfall = null;
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
-    const hallPanel = ['magic-items', 'progression', 'scenery', 'scenery-preview'].includes(panel ?? '') &&
+    const hallPanel = ['magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
     const preserveSelection = hallPanel ||
       panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
@@ -2648,7 +2647,7 @@ export class HUD {
         if ((HERO_KINDS as string[]).includes(arg)) m.useBookOfHeroes(arg as HeroKind);
         break;
       case 'progression':
-        this.show('progression');
+        this.show(!this.drawerPanel && this.model.selected === this.model.townhall?.id ? 'chiefs-journey' : 'progression');
         break;
       case 'hero-upgrade':
         this.heroCancelConfirm = null;
@@ -4475,6 +4474,8 @@ export class HUD {
     const modalMarkup = result ? this.result() : this.panel ? this.modal() : '';
     const modalChanged = modalMarkup !== this.modalMarkup;
     if (modalChanged) {
+      this.unmountChiefsJourney?.();
+      this.unmountChiefsJourney = undefined;
       const root = this.modalEl;
       const updatingOpenDialog =
         !!this.modalMarkup &&
@@ -4486,6 +4487,7 @@ export class HUD {
         !this.patchCampaign(modalMarkup)
       )
         root.innerHTML = modalMarkup;
+      if (this.panel === 'chiefs-journey') this.unmountChiefsJourney = mountChiefsJourney(root, m.townhallLevel);
       if (this.panel === 'deployment-bar') this.applyDeploymentBar();
       this.observeCampaignMaps();
       // Updating research, settings or results must not fade/shrink an already open dialog.
@@ -7301,6 +7303,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'chiefs-journey') return chiefsJourney(this.model.townhallLevel);
     if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();
     if (this.panel === 'more-settings' || this.panel === 'deployment-bar') return this.deploymentSettings();
     if (this.panel === 'shortfall') {
@@ -7468,7 +7471,7 @@ export class HUD {
       crafting: 'Crafting Station',
       helpers: 'Helper Hut',
       pets: 'Pet House',
-      progression: hallCommands.labels.journey,
+      progression: 'Town Hall progression',
       research: 'The laboratory',
       campaign: 'Single Player',
       'campaign-scout': 'Scout village',

@@ -415,3 +415,44 @@
 .scenery-previewing :is(#hud, #context) { visibility: hidden; }
 .scenery-field-preview { pointer-events: auto; position: absolute; inset: 0; display: flex; align-items: end; justify-content: center; gap: 12px; padding: max(16px, env(safe-area-inset-bottom)); }
 .scenery-field-preview h2 { color: white; font: 400 clamp(17px, 3dvh, 28px) var(--heading); margin: 0 0 12px; text-shadow: var(--coc-outline); }
+
+.chiefs-window {
+  --cj-w: min(96vw, 148dvh, 1080px);
+  position: relative; width: var(--cj-w); aspect-ratio: 900 / 587;
+  color: white; text-shadow: var(--coc-outline-sm); font-family: var(--heading);
+  background: url('/assets/hud-native/chiefs-journey/window.webp') center / 100% 100% no-repeat;
+}
+.chiefs-window h2, .cj-level { position: absolute; margin: 0; text-align: center; left: 17%; right: 17%; }
+.chiefs-window h2 { top: 3.3%; font: 400 max(15px, calc(var(--cj-w) * .035)) / 1.15 var(--heading); }
+.cj-level { top: 13.6%; font: 400 max(13px, calc(var(--cj-w) * .03)) / 1.15 var(--heading); }
+.chiefs-window :is(.cj-close, .cj-next, .cj-prev) { position: absolute; height: 12%; min-height: 40px; border: 0; background: transparent; cursor: pointer; }
+.cj-close { right: 0; top: 0; width: 9%; min-width: 44px; }
+.cj-next, .cj-prev { top: 10.9%; width: 8%; min-width: 44px; }
+.cj-prev { left: 28.6%; }
+.cj-next { right: 28.6%; }
+.cj-road {
+  position: absolute; inset: 20% 1.4% 18%; overflow-x: auto; display: flex; overscroll-behavior-x: contain;
+  scrollbar-width: none; touch-action: pan-x;
+}
+.cj-tier { display: flex; flex-shrink: 0; align-items: end; }
+.cj-card {
+  position: relative; width: max(118px, calc(var(--cj-w) * 262 / 900)); height: 86%;
+  background: url('/assets/hud-native/chiefs-journey/item.webp') center / 100% 100% no-repeat;
+  text-align: left;
+}
+.cj-feature { width: max(205px, calc(var(--cj-w) * 442 / 900)); background-image: url('/assets/hud-native/chiefs-journey/feature.webp'); }
+.cj-hall { height: 96.5%; background-image: url('/assets/hud-native/chiefs-journey/hall.webp'); }
+.cj-portrait { position: absolute; top: 8%; left: 18%; width: 64%; height: 47%; object-fit: contain; }
+.cj-category { position: absolute; top: 6%; left: 8%; width: auto; height: 10%; }
+.cj-lock { position: absolute; top: 5%; right: 8%; height: 10%; width: auto; }
+.cj-card h3, .cj-card p { position: absolute; left: 8%; right: 7%; margin: 0; }
+.cj-card h3 { top: 59%; font: 400 max(10px, calc(var(--cj-w) * .023)) / 1.05 var(--heading); }
+.cj-card p { top: 73%; bottom: 4%; overflow-y: auto; color: #1e1916; text-shadow: none; font: 700 max(9px, calc(var(--cj-w) * .017)) / 1.12 'Clash Text', sans-serif; }
+.cj-milestones {
+  position: absolute; inset: 84% 4% 2%; display: flex; align-items: center; justify-content: safe center;
+  overflow-x: auto; scrollbar-width: none; gap: .4%;
+}
+.cj-milestones button { position: relative; border: 0; background: transparent; padding: 0; flex: 0 0 max(30px, 5%); height: 100%; color: white; font: 400 max(9px, calc(var(--cj-w) * .016)) var(--heading); text-shadow: var(--coc-outline-sm); }
+.cj-milestones button[aria-current]::before { content: ''; position: absolute; top: 0; left: 36%; width: 28%; height: 20%; background: url('/assets/hud-native/chiefs-journey/marker.webp') center / contain no-repeat; transform: rotate(180deg); }
+.cj-milestones img { display: block; width: 100%; height: 57%; object-fit: contain; }
+.cj-milestones b { position: absolute; bottom: 0; left: 0; right: 0; }

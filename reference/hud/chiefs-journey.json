@@ -1,0 +1,1164 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "csv/chiefs_journey_features.csv": "7da399c606beaa648771b257787666e1463ce31f4e68e6b3341bdcd880d15fc3",
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
+    "logic/characters.csv": "5c3acc5b46ff9e7978f406b540264e65c93a846b69d03cd43326a9853703cb89",
+    "logic/heroes.csv": "658c9721fb0fd5488b69ca3555ef5597d521f28dde95af051a2a98ccbdd65197",
+    "logic/pets.csv": "dc210b12a02fea73e47339e62cea0e2d50d462f736d81e7616d782533bec48ad",
+    "logic/spells.csv": "385159e00327e6a1567cd91f1585b4ed0717d3f4475f0823398243482598289d",
+    "logic/traps.csv": "757ca07de02b26b2071b52bb3cb495df2f0ae879731a859d3102ca3552dd528c",
+    "sc/chiefs_journey.sc": "5ce083eafb4e31e506c8619bc6e5c2d2e365e3cae26b458085d81af0b9d9b255"
+  },
+  "title": "Chief's Journey",
+  "art": {
+    "window": {
+      "path": "assets/hud-native/chiefs-journey/window.webp",
+      "size": [
+        900,
+        587
+      ]
+    },
+    "item": {
+      "path": "assets/hud-native/chiefs-journey/item.webp",
+      "size": [
+        262,
+        312
+      ]
+    },
+    "feature": {
+      "path": "assets/hud-native/chiefs-journey/feature.webp",
+      "size": [
+        442,
+        312
+      ]
+    },
+    "hall": {
+      "path": "assets/hud-native/chiefs-journey/hall.webp",
+      "size": [
+        262,
+        350
+      ]
+    },
+    "category-troop": {
+      "path": "assets/hud-native/chiefs-journey/category-troop.webp",
+      "size": [
+        44,
+        46
+      ]
+    },
+    "category-spell": {
+      "path": "assets/hud-native/chiefs-journey/category-spell.webp",
+      "size": [
+        36,
+        49
+      ]
+    },
+    "category-building": {
+      "path": "assets/hud-native/chiefs-journey/category-building.webp",
+      "size": [
+        43,
+        43
+      ]
+    },
+    "category-hero": {
+      "path": "assets/hud-native/chiefs-journey/category-hero.webp",
+      "size": [
+        42,
+        32
+      ]
+    },
+    "category-townhall": {
+      "path": "assets/hud-native/chiefs-journey/category-townhall.webp",
+      "size": [
+        44,
+        40
+      ]
+    },
+    "category-feature": {
+      "path": "assets/hud-native/chiefs-journey/category-feature.webp",
+      "size": [
+        50,
+        52
+      ]
+    },
+    "category-pet": {
+      "path": "assets/hud-native/chiefs-journey/category-pet.webp",
+      "size": [
+        50,
+        48
+      ]
+    },
+    "category-siege_machine": {
+      "path": "assets/hud-native/chiefs-journey/category-siege_machine.webp",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "category-trap": {
+      "path": "assets/hud-native/chiefs-journey/category-trap.webp",
+      "size": [
+        36,
+        52
+      ]
+    },
+    "lock": {
+      "path": "assets/hud-native/chiefs-journey/lock.webp",
+      "size": [
+        69,
+        78
+      ]
+    },
+    "marker": {
+      "path": "assets/hud-native/chiefs-journey/marker.webp",
+      "size": [
+        29,
+        22
+      ]
+    },
+    "icon_cj_clan": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_clan.webp",
+      "size": [
+        356,
+        182
+      ]
+    },
+    "icon_cj_clan_wars": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_clan_wars.webp",
+      "size": [
+        246,
+        180
+      ]
+    },
+    "icon_cj_laboratory": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_laboratory.webp",
+      "size": [
+        224,
+        179
+      ]
+    },
+    "icon_cj_builderbase": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_builderbase.webp",
+      "size": [
+        404,
+        164
+      ]
+    },
+    "icon_cj_spells": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_spells.webp",
+      "size": [
+        305,
+        177
+      ]
+    },
+    "icon_cj_clan_capital": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_clan_capital.webp",
+      "size": [
+        404,
+        164
+      ]
+    },
+    "icon_cj_clan_games": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_clan_games.webp",
+      "size": [
+        213,
+        172
+      ]
+    },
+    "icon_cj_trader": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_trader.webp",
+      "size": [
+        220,
+        174
+      ]
+    },
+    "icon_cj_dark_elixir": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_dark_elixir.webp",
+      "size": [
+        210,
+        186
+      ]
+    },
+    "icon_cj_heroes": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_heroes.webp",
+      "size": [
+        396,
+        159
+      ]
+    },
+    "icon_cj_goldpass": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_goldpass.webp",
+      "size": [
+        211,
+        158
+      ]
+    },
+    "icon_cj_hero_gear": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_hero_gear.webp",
+      "size": [
+        391,
+        181
+      ]
+    },
+    "icon_cj_builder_assistant": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_builder_assistant.webp",
+      "size": [
+        296,
+        185
+      ]
+    },
+    "icon_cj_supertroops": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_supertroops.webp",
+      "size": [
+        152,
+        144
+      ]
+    },
+    "icon_cj_sieges": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_sieges.webp",
+      "size": [
+        391,
+        186
+      ]
+    },
+    "icon_cj_pets": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_pets.webp",
+      "size": [
+        394,
+        185
+      ]
+    },
+    "icon_cj_battle_builders": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_battle_builders.webp",
+      "size": [
+        220,
+        176
+      ]
+    },
+    "icon_cj_lab_assistant": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_lab_assistant.webp",
+      "size": [
+        295,
+        177
+      ]
+    },
+    "icon_cj_alchemist": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_alchemist.webp",
+      "size": [
+        340,
+        178
+      ]
+    },
+    "icon_cj_guardians": {
+      "path": "assets/hud-native/chiefs-journey/icon_cj_guardians.webp",
+      "size": [
+        368,
+        184
+      ]
+    }
+  },
+  "tiers": [
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 1",
+        "description": "The greatest of journeys starts here!",
+        "image": "assets/catalog-native/town-hall/level-1.png"
+      },
+      {
+        "category": "troop",
+        "title": "Barbarian",
+        "description": "An iconic warrior who smashes defenses with his sword.",
+        "image": "assets/catalog-native/roster/troop-barbarian.png"
+      },
+      {
+        "category": "building",
+        "title": "Cannon",
+        "description": "Blasts away pesky ground attackers.",
+        "image": "assets/catalog-native/cannon/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 2",
+        "description": "Time to learn the fundamentals!",
+        "image": "assets/catalog-native/town-hall/level-2.png"
+      },
+      {
+        "category": "troop",
+        "title": "Archer",
+        "description": "Sharpshooters who strike from afar.",
+        "image": "assets/catalog-native/roster/troop-archer.png"
+      },
+      {
+        "category": "troop",
+        "title": "Giant",
+        "description": "These big, tough guys just wanna smash defenses!",
+        "image": "assets/catalog-native/roster/troop-giant.png"
+      },
+      {
+        "category": "troop",
+        "title": "Goblin",
+        "description": "Great at grabbing Gold and Elixir.",
+        "image": "assets/catalog-native/roster/troop-goblin.png"
+      },
+      {
+        "category": "building",
+        "title": "Wall",
+        "description": "Walls are great at keeping your village safe.",
+        "image": "assets/catalog-native/wall/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Archer Tower",
+        "description": "Its Archer shoots down any attacker.",
+        "image": "assets/catalog-native/archer-tower/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 3",
+        "description": "Level up and team up to keep getting stronger.",
+        "image": "assets/catalog-native/town-hall/level-3.png"
+      },
+      {
+        "category": "troop",
+        "title": "Wall Breaker",
+        "description": "Helps your army by blowing holes in walls.",
+        "image": "assets/catalog-native/roster/troop-wall-breaker.png"
+      },
+      {
+        "category": "building",
+        "title": "Mortar",
+        "description": "Takes out annoying hordes with one boom.",
+        "image": "assets/catalog-native/mortar/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Bomb",
+        "description": "An unwelcome gift you can surprise attackers with.",
+        "image": "assets/catalog-native/bomb/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Clans",
+        "description": "Join a Clan to chat with fellow players, send and receive troop donations, and much more!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_clan.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Clan Wars",
+        "description": "Work together with your Clan to beat rivals and show you're the best. The definitive Clash of Clans.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_clan_wars.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Laboratory",
+        "description": "Wizard research inside the Laboratory can make your army stronger!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_laboratory.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 4",
+        "description": "Look up to the sky and dream.",
+        "image": "assets/catalog-native/town-hall/level-4.png"
+      },
+      {
+        "category": "feature",
+        "title": "Heroes",
+        "description": "Heroes lead your army in battle and defend your village against attacks.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_heroes.webp"
+      },
+      {
+        "category": "hero",
+        "title": "Barbarian King",
+        "description": "The biggest, meanest, toughest Barbarian of them all.",
+        "image": "assets/catalog-native/roster/hero-barbarian-king.png"
+      },
+      {
+        "category": "troop",
+        "title": "Balloon",
+        "description": "These fragile fliers destroy defenses from above.",
+        "image": "assets/catalog-native/roster/troop-balloon.png"
+      },
+      {
+        "category": "building",
+        "title": "Air Defense",
+        "description": "Blasts air troops out of the skies with prejudice.",
+        "image": "assets/catalog-native/air-defense/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Spring Trap",
+        "description": "The villagers\u00b4 least favorite job is rewinding the springs.",
+        "image": "assets/catalog-native/spring-trap/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 5",
+        "description": "Time for a little sprinkle of magic!",
+        "image": "assets/catalog-native/town-hall/level-5.png"
+      },
+      {
+        "category": "troop",
+        "title": "Wizard",
+        "description": "No wand needed for fireball after fireball.",
+        "image": "assets/catalog-native/roster/troop-wizard.png"
+      },
+      {
+        "category": "feature",
+        "title": "Spells",
+        "description": "Brew up bottles of powerful magic in the Spell Factory. Use them to lead your army to victory.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_spells.webp"
+      },
+      {
+        "category": "spell",
+        "title": "Lightning Spell",
+        "description": "Feel free to strike twice or however often you need.",
+        "image": "assets/catalog-native/roster/spell-lightning.png"
+      },
+      {
+        "category": "spell",
+        "title": "Earthquake Spell",
+        "description": "Shake the earth to crack open a base.",
+        "image": "assets/catalog-native/roster/spell-debris-explosion-2.png"
+      },
+      {
+        "category": "building",
+        "title": "Wizard Tower",
+        "description": "Any troop melts after a few magical fireballs.",
+        "image": "assets/catalog-native/wizard-tower/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Air Bomb",
+        "description": "Because air units also deserve an exploding surprise.",
+        "image": "assets/catalog-native/air-bomb/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 6",
+        "description": "Time for a health check.",
+        "image": "assets/catalog-native/town-hall/level-6.png"
+      },
+      {
+        "category": "troop",
+        "title": "Healer",
+        "description": "Keeps your army healthy and in the fight longer!",
+        "image": "assets/catalog-native/roster/troop-healer.png"
+      },
+      {
+        "category": "spell",
+        "title": "Healing Spell",
+        "description": "Drop a quick health top-up wherever it's needed.",
+        "image": "assets/catalog-native/roster/spell-healing.png"
+      },
+      {
+        "category": "building",
+        "title": "Air Sweeper",
+        "description": "Rudely blows air attackers away.",
+        "image": "assets/catalog-native/air-sweeper/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Builder Base",
+        "description": "Sail across the stormy sea for a new adventure in a mysterious land.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_builderbase.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Clan Capital",
+        "description": "A mighty mountain fortress for your Clan to build together. Battle together against rivals for loot.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_clan_capital.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Clan Games",
+        "description": "Work together with your Clan to complete the Strongman's challenges and earn magical rewards",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_clan_games.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Trader Shop",
+        "description": "Check out what magical goods Trader has in store each week!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_trader.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 7",
+        "description": "An age of Heroism and Dark Elixir.",
+        "image": "assets/catalog-native/town-hall/level-7.png"
+      },
+      {
+        "category": "troop",
+        "title": "Dragon",
+        "description": "Tough scales and ferocious flames are a deadly combo.",
+        "image": "assets/catalog-native/roster/troop-dragon.png"
+      },
+      {
+        "category": "troop",
+        "title": "Minion",
+        "description": "A relentless ranged nuisance who keeps attacking.",
+        "image": "assets/catalog-native/roster/troop-minion.png"
+      },
+      {
+        "category": "troop",
+        "title": "Hog Rider",
+        "description": "Leaps over walls for up close hammer time with defenses.",
+        "image": "assets/catalog-native/roster/troop-hog-rider.png"
+      },
+      {
+        "category": "spell",
+        "title": "Rage Spell",
+        "description": "Enrages your army, making them faster and stronger!",
+        "image": "assets/catalog-native/roster/spell-rage.png"
+      },
+      {
+        "category": "building",
+        "title": "Hidden Tesla",
+        "description": "Danger, danger, high voltage!",
+        "image": "assets/catalog-native/hidden-tesla/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Seeking Air Mine",
+        "description": "Stalks flying attackers to give them an explosive greeting.",
+        "image": "assets/catalog-native/seeking-air-mine/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Dark Elixir",
+        "description": "A purer, more powerful form of Elixir that helps build an even stronger army!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_dark_elixir.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Season Challenges",
+        "description": "Take on new challenges each month and earn awesome rewards!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_goldpass.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 8",
+        "description": "Getting the ground work ready.",
+        "image": "assets/catalog-native/town-hall/level-8.png"
+      },
+      {
+        "category": "hero",
+        "title": "Archer Queen",
+        "description": "Her X-Bow breaks buildings as easily as she breaks hearts.",
+        "image": "assets/catalog-native/roster/hero-archer-queen.png"
+      },
+      {
+        "category": "troop",
+        "title": "P.E.K.K.A",
+        "description": "Massively armored with a mightily brutal sword.",
+        "image": "assets/catalog-native/roster/troop-pekka.png"
+      },
+      {
+        "category": "troop",
+        "title": "Valkyrie",
+        "description": "This whirling warrior's axe reduces buildings to rubble.",
+        "image": "assets/catalog-native/roster/troop-valkyrie.png"
+      },
+      {
+        "category": "troop",
+        "title": "Golem",
+        "description": "This boisterous boulder can endure massive damage.",
+        "image": "assets/catalog-native/roster/troop-golem.png"
+      },
+      {
+        "category": "spell",
+        "title": "Poison Spell",
+        "description": "Drop a toxic pool to slow and damage defenders.",
+        "image": "assets/catalog-native/roster/spell-poison.png"
+      },
+      {
+        "category": "spell",
+        "title": "Earthquake Spell",
+        "description": "Shake the earth to crack open a base.",
+        "image": "assets/catalog-native/roster/spell-earthquake.png"
+      },
+      {
+        "category": "building",
+        "title": "Bomb Tower",
+        "description": "All about making ground troops go boom, even when destroyed.",
+        "image": "assets/catalog-native/bomb-tower/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Skeleton Trap",
+        "description": "Annoy attackers while your defenses keep firing.",
+        "image": "assets/catalog-native/skeleton-trap/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Equipment",
+        "description": "Make your Heroes truly yours with Equipment! Use the Blacksmith to pick abilities for your Heroes.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_hero_gear.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 9",
+        "description": "More skulls, more skills, more fun!",
+        "image": "assets/catalog-native/town-hall/level-9.png"
+      },
+      {
+        "category": "hero",
+        "title": "Minion Prince",
+        "description": "This unlikely Hero takes to the skies to cause a royal ruckus!",
+        "image": "assets/catalog-native/roster/hero-minion-prince.png"
+      },
+      {
+        "category": "troop",
+        "title": "Baby Dragon",
+        "description": "Bad-tempered and better alone!",
+        "image": "assets/catalog-native/roster/troop-baby-dragon.png"
+      },
+      {
+        "category": "troop",
+        "title": "Witch",
+        "description": "Summon Skeletons with style!",
+        "image": "assets/catalog-native/roster/troop-witch.png"
+      },
+      {
+        "category": "troop",
+        "title": "Lava Hound",
+        "description": "Distract air defenses with this flying tank.",
+        "image": "assets/catalog-native/roster/troop-lava-hound.png"
+      },
+      {
+        "category": "spell",
+        "title": "Haste Spell",
+        "description": "A splash of this spell speeds up even the slowest troops.",
+        "image": "assets/catalog-native/roster/spell-haste.png"
+      },
+      {
+        "category": "spell",
+        "title": "Jump Spell",
+        "description": "Why go through walls when you can go over them?",
+        "image": "assets/catalog-native/roster/spell-jump.png"
+      },
+      {
+        "category": "spell",
+        "title": "Freeze Spell",
+        "description": "Freeze defenses to escape the heat!",
+        "image": "assets/catalog-native/roster/spell-freeze.png"
+      },
+      {
+        "category": "spell",
+        "title": "Skeleton Spell",
+        "description": "Surprise defenses with a sudden Skeleton army.",
+        "image": "assets/catalog-native/roster/spell-skeleton-spell.png"
+      },
+      {
+        "category": "building",
+        "title": "X-Bow",
+        "description": "Devastate attackers with bolt after bolt.",
+        "image": "assets/catalog-native/x-bow/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Lab Assistant",
+        "description": "Lab Assistant helps speed up research. Assign him once a day and level him up to work even faster!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_lab_assistant.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 10",
+        "description": "The hottest Town Hall yet!",
+        "image": "assets/catalog-native/town-hall/level-10.png"
+      },
+      {
+        "category": "troop",
+        "title": "Miner",
+        "description": "Why go through walls when you can go under them?",
+        "image": "assets/catalog-native/roster/troop-miner.png"
+      },
+      {
+        "category": "troop",
+        "title": "Bowler",
+        "description": "A big, blue dude who strikes with boulders.",
+        "image": "assets/catalog-native/roster/troop-bowler.png"
+      },
+      {
+        "category": "spell",
+        "title": "Clone Spell",
+        "description": "Create copies of troops at your convenience.",
+        "image": "assets/catalog-native/roster/spell-clone.png"
+      },
+      {
+        "category": "spell",
+        "title": "Bat Spell",
+        "description": "Summon a swarm of Bats wherever you want.",
+        "image": "assets/catalog-native/roster/spell-bat-spell.png"
+      },
+      {
+        "category": "building",
+        "title": "Inferno Tower",
+        "description": "Melt a single attacker or roast multiple!",
+        "image": "assets/catalog-native/inferno-tower/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Builder's Apprentice",
+        "description": "Builder's Apprentice helps Builders complete upgrades faster. Assign him once a day and level him up to work even faster!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_builder_assistant.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 11",
+        "description": "An elegant Town Hall for a more civilized age.",
+        "image": "assets/catalog-native/town-hall/level-11.png"
+      },
+      {
+        "category": "hero",
+        "title": "Grand Warden",
+        "description": "A master of magic who supports any army.",
+        "image": "assets/catalog-native/roster/hero-grand-warden.png"
+      },
+      {
+        "category": "troop",
+        "title": "Electro Dragon",
+        "description": "Shock and awe from the skies.",
+        "image": "assets/catalog-native/roster/troop-electro-dragon.png"
+      },
+      {
+        "category": "troop",
+        "title": "Ice Golem",
+        "description": "This walking icicle freezes its surroundings when defeated.",
+        "image": "assets/catalog-native/roster/troop-ice-golem.png"
+      },
+      {
+        "category": "spell",
+        "title": "Invisibility Spell",
+        "description": "Now you see it, now you don't!",
+        "image": "assets/catalog-native/roster/spell-invisibility.png"
+      },
+      {
+        "category": "building",
+        "title": "Eagle Artillery",
+        "description": "Destroys armies from the other side of the village.",
+        "image": "assets/catalog-native/eagle-artillery/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Tornado Trap",
+        "description": "Spin them right round baby right round!",
+        "image": "assets/catalog-native/tornado-trap/level-1.png"
+      },
+      {
+        "category": "feature",
+        "title": "Super Troops",
+        "description": "Super Troops arrive to give classic troops new powers and fantastic hair!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_supertroops.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Alchemist",
+        "description": "Alchemist converts resources into different types once a day. Level her up to increase her effectiveness!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_alchemist.webp"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 12",
+        "description": "A Town Hall that will literally shock you!",
+        "image": "assets/catalog-native/town-hall/level-12.png"
+      },
+      {
+        "category": "troop",
+        "title": "Yeti",
+        "description": "A furry fellow with ferocious little friends.",
+        "image": "assets/catalog-native/roster/troop-yeti.png"
+      },
+      {
+        "category": "troop",
+        "title": "Headhunter",
+        "description": "Takes out enemy Heroes with prejudice!",
+        "image": "assets/catalog-native/roster/troop-headhunter.png"
+      },
+      {
+        "category": "spell",
+        "title": "Overgrowth Spell",
+        "description": "Tangle the enemy up to take them down.",
+        "image": "assets/catalog-native/roster/spell-overgrowth.png"
+      },
+      {
+        "category": "feature",
+        "title": "Siege Machines",
+        "description": "Special weapons built in the Workshop that carry your Clan Castle troops into battle.",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_sieges.webp"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Wall Wrecker",
+        "description": "Breaks a path right through to the Town Hall.",
+        "image": "assets/catalog-native/roster/troop-wall-wrecker.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Battle Blimp",
+        "description": "Bombs its way straight to the Town Hall.",
+        "image": "assets/catalog-native/roster/troop-battle-blimp.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Stone Slammer",
+        "description": "Break bases with big boulders from above.",
+        "image": "assets/catalog-native/roster/troop-stone-slammer.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 13",
+        "description": "A song of ice and Giga Inferno fire.",
+        "image": "assets/catalog-native/town-hall/level-13.png"
+      },
+      {
+        "category": "hero",
+        "title": "Royal Champion",
+        "description": "A Hero always found at the heart of the action.",
+        "image": "assets/catalog-native/roster/hero-royal-champion.png"
+      },
+      {
+        "category": "troop",
+        "title": "Dragon Rider",
+        "description": "Just sturdy enough to last three minutes without exploding.",
+        "image": "assets/catalog-native/roster/troop-dragon-rider.png"
+      },
+      {
+        "category": "troop",
+        "title": "Apprentice Warden",
+        "description": "Students of sorcery that help your army when Grand Warden is busy.",
+        "image": "assets/catalog-native/roster/troop-apprentice-warden.png"
+      },
+      {
+        "category": "spell",
+        "title": "Recall Spell",
+        "description": "Withdraw your army for take two if things go sideways.",
+        "image": "assets/catalog-native/roster/spell-recall.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Siege Barracks",
+        "description": "Spawns Wizards and a P.E.K.K.A to do its dirty work.",
+        "image": "assets/catalog-native/roster/troop-siege-barracks.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Log Launcher",
+        "description": "Relentlessly lobs log after log.",
+        "image": "assets/catalog-native/roster/troop-log-launcher.png"
+      },
+      {
+        "category": "building",
+        "title": "Scattershot",
+        "description": "Heavy rocks + squishy attackers = SPLAT",
+        "image": "assets/catalog-native/scattershot/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 14",
+        "description": "Welcome to the jungle, we've got fun and games.",
+        "image": "assets/catalog-native/town-hall/level-14.png"
+      },
+      {
+        "category": "feature",
+        "title": "Hero Pets",
+        "description": "Help your Heroes in attacks by giving them a mighty, magical companion!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_pets.webp"
+      },
+      {
+        "category": "feature",
+        "title": "Battle Builders",
+        "description": "Tired of standing by, Builders arm their huts and perform mid-fight repairs!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_battle_builders.webp"
+      },
+      {
+        "category": "troop",
+        "title": "Electro Titan",
+        "description": "A shockingly powerful warrior.",
+        "image": "assets/catalog-native/roster/troop-electro-titan.png"
+      },
+      {
+        "category": "troop",
+        "title": "Druid",
+        "description": "A helpful healer who turns into a very angry bear.",
+        "image": "assets/catalog-native/roster/troop-druid.png"
+      },
+      {
+        "category": "pet",
+        "title": "L.A.S.S.I",
+        "description": "A faithful hound who helps her Hero.",
+        "image": "assets/catalog-native/roster/pet-lassi.png"
+      },
+      {
+        "category": "pet",
+        "title": "Electro Owl",
+        "description": "Supports his Hero from the sky with zap after zap.",
+        "image": "assets/catalog-native/roster/pet-electro-owl.png"
+      },
+      {
+        "category": "pet",
+        "title": "Mighty Yak",
+        "description": "Stubborn and especially fond of smashing walls!",
+        "image": "assets/catalog-native/roster/pet-mighty-yak.png"
+      },
+      {
+        "category": "pet",
+        "title": "Unicorn",
+        "description": "Helps its Hero stay healthy and fighting fit.",
+        "image": "assets/catalog-native/roster/pet-unicorn.png"
+      },
+      {
+        "category": "spell",
+        "title": "Ice Block Spell",
+        "description": "Give enemy defenses the cold shoulder!",
+        "image": "assets/catalog-native/roster/spell-ice-block.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Flame Flinger",
+        "description": "Burn bases down to the ground from afar.",
+        "image": "assets/catalog-native/roster/troop-flame-flinger.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 15",
+        "description": "More magic, more mayhem!",
+        "image": "assets/catalog-native/town-hall/level-15.png"
+      },
+      {
+        "category": "hero",
+        "title": "Dragon Duke",
+        "description": "A tough and fiery Hero who fights better alone.",
+        "image": "assets/catalog-native/roster/hero-dragon-duke.png"
+      },
+      {
+        "category": "troop",
+        "title": "Root Rider",
+        "description": "Her tough tree root smashes walls and defenses to dust.",
+        "image": "assets/catalog-native/roster/troop-root-rider.png"
+      },
+      {
+        "category": "troop",
+        "title": "Furnace",
+        "description": "Spits out curious Firemites that explore and burn buildings!",
+        "image": "assets/catalog-native/roster/troop-furnace.png"
+      },
+      {
+        "category": "pet",
+        "title": "Frosty",
+        "description": "Chills his enemies with his frosty friends.",
+        "image": "assets/catalog-native/roster/pet-frosty.png"
+      },
+      {
+        "category": "pet",
+        "title": "Diggy",
+        "description": "Pops up from underground to stun and smash defenses.",
+        "image": "assets/catalog-native/roster/pet-diggy.png"
+      },
+      {
+        "category": "pet",
+        "title": "Poison Lizard",
+        "description": "An angry, toxic bodyguard who protects its Hero.",
+        "image": "assets/catalog-native/roster/pet-poison-lizard.png"
+      },
+      {
+        "category": "pet",
+        "title": "Phoenix",
+        "description": "Hatches to keep her Hero going at their time of need!",
+        "image": "assets/catalog-native/roster/pet-phoenix.png"
+      },
+      {
+        "category": "spell",
+        "title": "Revive Spell",
+        "description": "Think your Hero is out of the fight? Think again!",
+        "image": "assets/catalog-native/roster/spell-revive.png"
+      },
+      {
+        "category": "spell",
+        "title": "Angry Spell",
+        "description": "Makes troops grumpy and target defenses temporarily.",
+        "image": "assets/catalog-native/roster/spell-angryspell.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Battle Drill",
+        "description": "Strikes from below, stunning defenses.",
+        "image": "assets/catalog-native/roster/troop-battle-drill.png"
+      },
+      {
+        "category": "building",
+        "title": "Spell Tower",
+        "description": "Turn spells against attackers at last!",
+        "image": "assets/catalog-native/spell-tower/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Monolith",
+        "description": "The stronger its target, the harder it hits.",
+        "image": "assets/catalog-native/monolith/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 16",
+        "description": "Unleash the force of nature!",
+        "image": "assets/catalog-native/town-hall/level-16.png"
+      },
+      {
+        "category": "troop",
+        "title": "Thrower",
+        "description": "The more you throw, the more you know!",
+        "image": "assets/catalog-native/roster/troop-thrower.png"
+      },
+      {
+        "category": "troop",
+        "title": "Ruin Witch",
+        "description": "Crafts loyal allies from the debris of destroyed buildings.",
+        "image": "assets/catalog-native/roster/troop-ruin-witch.png"
+      },
+      {
+        "category": "pet",
+        "title": "Spirit Fox",
+        "description": "So shy that it turns invisible!",
+        "image": "assets/catalog-native/roster/pet-spirit-fox.png"
+      },
+      {
+        "category": "pet",
+        "title": "Angry Jelly",
+        "description": "Brainwashes its Hero into attacking defenses.",
+        "image": "assets/catalog-native/roster/pet-angry-jelly.png"
+      },
+      {
+        "category": "spell",
+        "title": "Totem Spell",
+        "description": "Distract defenses with a sturdy totem.",
+        "image": "assets/catalog-native/roster/spell-totem-spell.png"
+      },
+      {
+        "category": "siege_machine",
+        "title": "Troop Launcher",
+        "description": "Launch barrels of troops to support your army!",
+        "image": "assets/catalog-native/roster/troop-troop-launcher.png"
+      },
+      {
+        "category": "building",
+        "title": "Multi-Archer Tower",
+        "description": "More Archers means more pain for attackers.",
+        "image": "assets/catalog-native/multi-archer-tower/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Ricochet Cannon",
+        "description": "Hit two targets with one cannonball!",
+        "image": "assets/catalog-native/ricochet-cannon/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 17",
+        "description": "Lay down the law!",
+        "image": "assets/catalog-native/town-hall/level-17.png"
+      },
+      {
+        "category": "troop",
+        "title": "Meteor Golem",
+        "description": "What are friends for? Throwing at your enemies.",
+        "image": "assets/catalog-native/roster/troop-meteor-golem.png"
+      },
+      {
+        "category": "pet",
+        "title": "Sneezy",
+        "description": "Sneezes out air troops to soak up damage. ACHOO!",
+        "image": "assets/catalog-native/roster/pet-sneezy.png"
+      },
+      {
+        "category": "building",
+        "title": "Multi-Gear Tower",
+        "description": "Speed? Range? The choice is yours!",
+        "image": "assets/catalog-native/multi-gear-tower/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Firespitter",
+        "description": "Cook the competition with fast and fierce flames!",
+        "image": "assets/catalog-native/firespitter/level-1.png"
+      },
+      {
+        "category": "trap",
+        "title": "Giga Bomb",
+        "description": "The biggest of BOOMS!",
+        "image": "assets/catalog-native/giga-bomb/level-1.png"
+      }
+    ],
+    [
+      {
+        "category": "townhall",
+        "title": "Town Hall 18",
+        "description": "A meteoric Town Hall.",
+        "image": "assets/catalog-native/town-hall/level-18.png"
+      },
+      {
+        "category": "feature",
+        "title": "Guardians",
+        "description": "Rising from a fallen meteorite, these mysterious warriors defend your village like a Hero!",
+        "image": "assets/hud-native/chiefs-journey/icon_cj_guardians.webp"
+      },
+      {
+        "category": "pet",
+        "title": "Greedy Raven",
+        "description": "A pesky Pet who swipes loot from above!",
+        "image": "assets/catalog-native/roster/pet-crow.png"
+      },
+      {
+        "category": "building",
+        "title": "Revenge Tower",
+        "description": "Grows stronger and angrier as other buildings fall.",
+        "image": "assets/catalog-native/revenge-tower/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Super Wizard Tower",
+        "description": "High, mighty, and magical.",
+        "image": "assets/catalog-native/super-wizard-tower/level-1.png"
+      },
+      {
+        "category": "building",
+        "title": "Crafting Station",
+        "description": "Craft a new strategy with temporary Crafted Defenses!",
+        "image": "assets/catalog-native/crafting-station/level-1.png"
+      }
+    ]
+  ]
+}
