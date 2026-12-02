@@ -1,3 +1,4 @@
+import { advanceDeploymentTargets, cloneBattleForReplayFrame, noteDeployment } from './deployment-target';
 import { tacticalOverview, type TacticalTarget } from './tactical-overview';
 import { CLASSIC_SCENERY, homeScenery } from './home-scenery';
 import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
@@ -6742,6 +6743,7 @@ export class GameModel {
       updateJellyAttachment(b, hero, b.units.find((u) => u.id === hero.unitId)!);
     }
     if (b.nativeSpiritFox) stepSpiritFox(b, hero);
+    noteDeployment(b, hero.unitId);
     hero.deployed = true;
     let passiveActivationId: string | undefined;
     if (b.nativeHeroPassives) {
@@ -6845,6 +6847,7 @@ export class GameModel {
       pathAt: 0,
       attacking: false,
     });
+    noteDeployment(b, b.units.at(-1)!.id);
     this.onEffect(
       recalled !== undefined && recordRecallEvent(b, b.units.at(-1)!, 'redeploy')
         ? { type: 'recall-unit', sourceId: h.unitId, text: 'redeploy', x, y }
@@ -7466,6 +7469,7 @@ export class GameModel {
         if (caster.summonAt !== undefined) native.summonAt = Math.max(b.elapsed, caster.summonAt);
       }
     }
+    noteDeployment(b, b.units.at(-1)!.id);
     this.onEffect(
       recalled !== undefined && recordRecallEvent(b, b.units.at(-1)!, 'redeploy')
         ? { type: 'recall-unit', sourceId: b.units.at(-1)!.id, text: 'redeploy', x, y }
@@ -7502,6 +7506,7 @@ export class GameModel {
         battle.elapsed,
         returned.owner,
       );
+    noteDeployment(battle, unit.id);
     unit.hp = Math.min(unit.maxHp, returned.hp);
     this.onEffect(
       recordRecallEvent(battle, unit, 'redeploy')
@@ -8537,6 +8542,7 @@ export class GameModel {
         }
       }
     }
+    advanceDeploymentTargets(b);
     separateUnits(
       b.units,
       solidBuildings,
@@ -9509,7 +9515,7 @@ export class GameModel {
       r.time = frame.time;
       this.replayStep = frame.step;
       this.replayAction = frame.action;
-      this.replayRunner.battle = structuredClone(frame.battle) as Battle;
+      this.replayRunner.battle = cloneBattleForReplayFrame(frame.battle);
       this.replayRunner.state.nextId = frame.nextId;
       this.battle = this.replayRunner.battle;
     } else if (backward) {
@@ -9533,7 +9539,7 @@ export class GameModel {
         time: r.time,
         step: this.replayStep,
         action: this.replayAction,
-        battle: structuredClone(this.replayRunner!.battle) as Battle,
+        battle: cloneBattleForReplayFrame(this.replayRunner!.battle!),
         nextId: this.replayRunner!.state.nextId,
       });
       if (this.replayKeyframes.length > 36) this.replayKeyframes.shift();

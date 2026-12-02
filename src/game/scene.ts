@@ -135,6 +135,7 @@ import { garrisonStats, isGarrisonKind } from './garrison-kinds';
 import { nativeMeshTexture, nativeScenePoses, type NativeMeshGraph } from './native-mesh';
 import { NativeSceneView } from './native-scene-view';
 import { PaybackResidents } from './payback-residents';
+import { DeploymentTargetView } from './deployment-target-view';
 import { PaybackTorches } from './payback-torches';
 import paybackArt from '../../reference/hud/payback.json';
 import { characterBarHeight } from './character-poses';
@@ -936,6 +937,7 @@ export class VillageScene extends Phaser.Scene {
   private villageArcherTowers!: VillageArcherTowers;
   /** Per-level fallback sprites fetched on first use (see deferredTexture). */
   private deferredArt!: LazyTextures;
+  private deploymentTargetView!: DeploymentTargetView;
   private paybackResidents!: PaybackResidents;
   private paybackTorches!: PaybackTorches;
   /** Kinds whose base sprite the boot left for first use: the village owns none of them. */
@@ -1310,6 +1312,7 @@ export class VillageScene extends Phaser.Scene {
     this.castlePresentation = new CastlePresentation(this);
     this.infernoPresentation = new InfernoPresentation(this, this.audio);
     this.deferredArt = new LazyTextures(this);
+    this.deploymentTargetView = new DeploymentTargetView(this, this.deferredArt);
     this.paybackResidents = new PaybackResidents(this, this.deferredArt);
     this.paybackTorches = new PaybackTorches(this, this.deferredArt);
     this.archerTowerProjectiles = new ArcherTowerProjectiles(this, this.deferredArt);
@@ -3888,6 +3891,7 @@ export class VillageScene extends Phaser.Scene {
     if (this.model.reducedMotion) this.collectionEffects.clear();
     const mode = this.model.battle ? 'battle' : 'home';
     if (mode !== this.mode || this.renderedBattle !== this.model.battle) {
+      if (mode === 'battle' && !this.model.goblinRaid) this.deploymentTargetView.prefetch();
       if (this.mode === 'home' && mode === 'battle' && this.cameraFramed && !this.homeCamera) {
         const c = this.cameras.main;
         this.homeCamera = {
@@ -5430,6 +5434,9 @@ export class VillageScene extends Phaser.Scene {
     this.fxDrained = false;
     if (unchanged) this.renderSanta(this.lastCues);
     else this.drawWorld();
+    const subTick = live && !this.model.replay && !this.model.practiceGuide ? Math.min(this.tick, TICK) : 0;
+    this.deploymentTargetView.render(this.model.goblinRaid || this.model.replay?.seeking ? null : battle,
+      (battle?.elapsed ?? 0) + subTick, this.model.reducedMotion, iso, this.project, AIR_LIFT);
     this.drawPaybackGuide();
     this.paybackTorches.render(this.renderClock, this.model.replay ? battle?.elapsed : undefined, this.model.reducedMotion);
     if (battle && this.model.paybackField)
