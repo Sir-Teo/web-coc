@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -57,6 +58,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await page.goto('/?lazyart');
   await boot();
   await page.locator('[data-action="skip-tutorial"]').tap();
+  await enableVillageShortcuts(page);
   await page.locator('.collect-btn').tap();
   await shop();
   await expect(lab).toBeDisabled();

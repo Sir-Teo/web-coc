@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
@@ -56,6 +57,7 @@ test('a second tab waits and receives the latest village after the owner closes'
   await second.goto('/');
   await expect(second.locator('#loading')).toHaveAttribute('data-session', 'waiting');
   expect(await second.evaluate(() => !!window.__game)).toBe(false);
+  await enableVillageShortcuts(page);
   await page.locator('[data-action="collect"]').last().click();
   const gold = await page.evaluate(() => window.__game.model.state.gold);
   await page.close();

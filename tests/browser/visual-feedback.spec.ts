@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -123,6 +124,7 @@ test('reduced motion suppresses collection flights and removed producers leave n
 });
 
 test('real collection flights clean up after finishing and when the viewport changes', async ({ page }) => {
+  await enableVillageShortcuts(page);
   await page.locator('[data-action="collect"]').last().click();
   await expect(page.locator('.resource-flight').first()).toBeAttached();
   await expect(page.locator('.resource-flight')).toHaveCount(0);
@@ -150,6 +152,7 @@ test('collecting animates the currency icon and leaves its touch target fixed', 
   await expect(page.locator('.resource-bar.gold .resource-amount')).toHaveText('0');
   const shortcut = page.locator('.resource-bar.gold .resource-plus');
   const before = (await shortcut.boundingBox())!;
+  await enableVillageShortcuts(page);
   await page.locator('.collect-btn').click();
   const row = page.locator('.resource-bar.gold');
   const credited = await page.evaluate(() => Math.floor(window.__game.model.state.gold));

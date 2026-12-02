@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { expect, test } from '@playwright/test';
 import { initialSave, makeBuilding } from '../../src/game/model';
 
@@ -49,6 +50,7 @@ test('the building card collects only from the selected mine', async ({ page }, 
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await balances()).toEqual(afterTap);
+  await enableVillageShortcuts(page);
   await page.locator('.collect-btn').tap();
   expect(await balances()).toEqual({ gold: 20, elixir: 18, stored: [0, 0, 0] });
   await page.keyboard.press('b');

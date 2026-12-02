@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { enableHomeCameraButtons } from './home-camera-buttons';
 import { playOpeningDialogue, useEarlierCoach } from './opening-dialogue';
@@ -64,6 +65,7 @@ for (const developed of [false, true]) {
     await boot(page);
     if (developed) await useDevelopedVillage(page);
     await enableHomeCameraButtons(page);
+    await enableVillageShortcuts(page);
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await expect

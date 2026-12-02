@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -192,6 +193,7 @@ test('dark elixir collection updates its own HUD counter and survives reload', a
     m.changed();
   });
   await expect(page.locator('.resource-bar.dark')).not.toHaveClass(/full/);
+  await enableVillageShortcuts(page);
   await page.locator('.collect-btn').click();
   // Pinned native Dark Drill level 1 produces 20/hour (the old local 360/hr no longer applies).
   await expect(page.locator('.resource-bar [data-resource="dark"]')).toHaveText('20');

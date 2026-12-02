@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from './enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from './open-home-army-editor.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { createServer } from 'vite';
@@ -338,6 +339,7 @@ for (const [name, engine] of Object.entries(engines)) {
   for (const button of await page.locator('[data-action^="layout-import:"]').all())
     await expect(button).toBeDisabled();
   await page.locator('.modal [data-action="close"]').click();
+  await enableVillageShortcuts(page);
   await page.locator('[data-action="collect"]').last().click();
   await page.locator('.resource-flight').first().waitFor({ state: 'attached' });
   await page.locator('.resource-flight').last().waitFor({ state: 'detached' });

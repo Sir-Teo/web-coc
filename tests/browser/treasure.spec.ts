@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -104,6 +105,7 @@ test('resource shortcuts open Treasure without collecting income or spending gem
     expect(await balances()).toEqual(before);
     await page.locator('[data-action="close-drawer"]').tap();
   }
+  await enableVillageShortcuts(page);
   await page.locator('.collect-btn').tap();
   expect((await balances()).gold).toBeGreaterThan(before.gold);
   expect((await balances()).elixir).toBeGreaterThan(before.elixir);

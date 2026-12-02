@@ -4439,6 +4439,9 @@ export class HUD {
       s = m.state;
     if (m.editing) return this.editHUD();
     const free = m.builders - m.busy;
+    const collectShortcut = s.settings.villageShortcuts || (!s.openingMission && TUTORIAL[this.coachStep]?.target === '.collect-btn')
+      ? button('collect', `${coin}<span>Collect</span>`, 'collect-btn')
+      : '';
     const openRoster = s.settings.villageShortcuts && this.rosterExpanded;
     const rosterToggle = s.settings.villageShortcuts
       ? button('home-roster', `${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}`, 'roster-toggle',
@@ -4476,7 +4479,7 @@ export class HUD {
        ${openRoster ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
      : ''
  }</div>
- <div class="bottom-right"><button class="collect-btn${m.state.buildings.some((b) => isCollector(b.kind) && !b.upgradeEnd && b.stored >= 1) ? ' has-loot' : ''}" data-action="collect">${coin}<span>Collect</span></button><button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
+ <div class="bottom-right">${collectShortcut}<button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
  ${this.coach()}
  `;
   }
@@ -8067,7 +8070,7 @@ export class HUD {
           'Draws 30 frames a second at no more than 2× sharpness, so phones run cooler and last longer.',
           !!s.batterySaver,
         ],
-        ['village-shortcuts', 'Village shortcuts', 'Show Map and Awards beside Battle Log and the roster beside Army on Home.', !!s.villageShortcuts],
+        ['village-shortcuts', 'Village shortcuts', 'Show Map, Awards, the army roster and Collect on Home.', !!s.villageShortcuts],
         ['camera-buttons', 'Village camera buttons', 'Show zoom and center buttons on Home.', !!s.cameraButtons],
         [
           'hero-ability-auto',

@@ -1,3 +1,4 @@
+import { enableVillageShortcuts } from '../../scripts/enable-village-shortcuts.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { enableHomeCameraButtons } from './home-camera-buttons';
 import { useDevelopedVillage } from './developed-village';
@@ -24,6 +25,7 @@ test('boots with a complete village and no browser errors', async ({ page }) => 
 });
 test('collects, upgrades, finishes and persists through reload', async ({ page }) => {
   const before = await page.evaluate(() => window.__game.model.state.gold);
+  await enableVillageShortcuts(page);
   await page.locator('[data-action="collect"]').last().click();
   expect(await page.evaluate(() => window.__game.model.state.gold)).toBeGreaterThan(before);
   const point = await page.evaluate(() => {
