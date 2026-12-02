@@ -2279,7 +2279,7 @@ export class HUD {
   }
   private action(a: string) {
     const [verb, arg] = a.split(':');
-    if (verb !== 'regular-start' && verb !== 'next-regular' && verb !== 'next-ladder') this.clouds.cancelCover();
+    this.clouds.cancelCover(verb);
     const m = this.model;
     switch (verb) {
       case 'blacksmith':
@@ -3289,7 +3289,7 @@ export class HUD {
       case 'regular-start': {
         if (!this.regularReview || this.drawerPanel !== 'army' || m.battle || !m.armyReady) break;
         if (m.state.gold < m.matchSearchCost) { m.findRegularMatch(); break; }
-        this.clouds.cover(m.reducedMotion, this.displayPreferences.darkClouds, () => {
+        this.clouds.cover(verb, m.reducedMotion, this.displayPreferences.darkClouds, () => {
           if (!this.regularReview || this.drawerPanel !== 'army' || m.battle || !m.findRegularMatch()) return;
           this.armyReturn = undefined;
           this.regularReview = false;
@@ -3936,7 +3936,7 @@ export class HUD {
         if (!previous || previous.started || previous.finished || m.replay ||
             !(regular ? previous.regularMatch : previous.ladder)) break;
         if (regular && m.state.gold < m.matchSearchCost) { m.findRegularMatch(true); break; }
-        this.clouds.cover(m.reducedMotion, this.displayPreferences.darkClouds, () => {
+        this.clouds.cover(verb, m.reducedMotion, this.displayPreferences.darkClouds, () => {
           if (m.battle !== previous || !(regular ? m.findRegularMatch(true) : m.nextLadderMatch())) return;
           this.resultShown = false;
           this.lastCountdownSec = -1;
@@ -4217,17 +4217,25 @@ export class HUD {
         this.panel = null;
         m.finishBattle();
         break;
-      case 'home':
-        // A held Return home button can outlive the scouting phase that rendered it.
-        if (m.battle?.started && !m.battle.finished && !m.replay) {
-          this.show('surrender');
-          break;
-        }
-        m.returnHome();
-        this.panel = null;
-        this.resultShown = false;
-        this.render();
+      case 'home': {
+        const previous = m.battle;
+        const leave = () => {
+          if (m.battle !== previous) return;
+          // Scouting can expire between pressing Return Home and the board change.
+          if (previous?.started && !previous.finished && !m.replay) {
+            this.show('surrender');
+            return;
+          }
+          m.returnHome();
+          this.panel = null;
+          this.resultShown = false;
+          this.render();
+        };
+        if (previous && (!previous.started || previous.finished || m.replay))
+          this.clouds.cover(verb, m.reducedMotion, false, leave);
+        else leave();
         break;
+      }
       case 'zoom-in':
         this.scene.zoomBy(1.15);
         break;
@@ -4561,7 +4569,16 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert || this.model.openingDefense) return;
-    if (e.key === 'Escape') this.clouds.cancelCover();
+    if (e.key === 'Escape') {
+      this.clouds.cancelCover();
+      const help = this.modalEl.querySelector<HTMLDetailsElement>('.cloud-help[open]');
+      if (help) {
+        e.preventDefault();
+        help.open = false;
+        help.querySelector('summary')?.focus();
+        return;
+      }
+    }
     if (this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)')) {
       if (e.key === 'Escape' && !this.model.canQuickStart) this.action('skip-tutorial');
       return;
@@ -9210,6 +9227,7 @@ export class HUD {
     const dark = this.displayPreferences.darkClouds;
     content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>
       <div class="deploy-setting-row"><strong id="dark-clouds-label">${html(darkCloudsText.title)}</strong>
+      <details class="cloud-help"><summary aria-label="About dark clouds"></summary><p>${html(darkCloudsText.info)}</p></details>
       <button class="deploy-setting-action cloud-setting" data-action="dark-clouds" role="switch" aria-labelledby="dark-clouds-label" aria-description="${html(darkCloudsText.info)}" title="${html(darkCloudsText.info)}" aria-checked="${dark}">${dark ? deploymentText.on : deploymentText.off}</button></div>`;
     return `<div class="modal-backdrop"><section class="deploy-setting-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">${this.deploymentHeader(title)}${content}</section></div>`;
   }

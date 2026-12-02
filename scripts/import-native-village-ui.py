@@ -482,7 +482,12 @@ def main():
     setting_item = ui.scene.exports['adv_settings_item']
     setting_parts = {p['name']: p['id'] for p in ui.scene.instances(setting_item, 0)}
     asset('advanced-setting-row', ui.sprite(ui.scene.draw_list(setting_parts['GameCenterBg'], 0)))
-    asset('advanced-setting-button', ui.sprite(ui.layers(setting_parts['button0'], {17741})))
+    setting_button = setting_parts['button0']
+    require(ui.scene.clip(setting_button)['labels'] == ['active', 'inactive'], 'Unexpected setting toggle frames')
+    for frame, name in enumerate(['advanced-setting-button', 'advanced-setting-off']):
+        face, = [p for p in ui.scene.instances(setting_button, frame) if not p['name']]
+        asset(name, ui.sprite(ui.scene.draw_list(face['id'], 0, face['matrix'], face['color'])))
+    asset('advanced-setting-info', ui.sprite(ui.layers(setting_parts['info_button'], {5195})))
     save('reference/hud/raid-placement.json', (json.dumps({
         'invalid': english['TID_INVALID_PLACEMENT'], 'hint': english['TID_PLACEMENT_HINT'],
     }, indent=2) + '\n').encode())

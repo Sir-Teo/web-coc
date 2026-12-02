@@ -18,7 +18,7 @@ async function review(page: Page) {
 function observeFrames(page: Page) {
   return page.evaluateHandle(() => {
     const el = document.querySelector<HTMLCanvasElement>('.cloud-veil')!;
-    const samples: { phase: string; theme: string; frame: number; seed: number; center: number[]; edgeAlpha: number }[] = [];
+    const samples: { phase: string; theme: string; frame: number; seed: number; center: number[]; edgeAlpha: number; inBattle: boolean }[] = [];
     new MutationObserver(() => {
       if (el.hidden) return;
       const frame = Number(el.dataset.frame);
@@ -30,7 +30,7 @@ function observeFrames(page: Page) {
           .map(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3]));
       }
       samples.push({ phase: el.dataset.phase!, theme: el.dataset.theme!, frame,
-        seed: window.__game.model.state.regularMatchSeed ?? 0, center, edgeAlpha });
+        seed: window.__game.model.state.regularMatchSeed ?? 0, inBattle: !!window.__game.model.battle, center, edgeAlpha });
     }).observe(el, { attributes: true });
     return samples;
   });
@@ -44,6 +44,12 @@ for (const dark of [false, true]) {
       await page.getByRole('button', { name: 'More Settings', exact: true }).tap();
       const toggle = page.getByRole('switch', { name: 'Show Dark Clouds in Matchmaking' });
       await expect(toggle).not.toBeChecked();
+      const help = page.getByLabel('About dark clouds', { exact: true });
+      await help.tap();
+      await expect(page.locator('.cloud-help p')).toHaveText("If this is 'On' you will see darker clouds when searching for an attack target.");
+      await page.keyboard.press('Escape');
+      await expect(help).toBeFocused();
+      await expect(page.locator('.cloud-help p')).toBeHidden();
       await toggle.tap();
       await expect(toggle).toBeChecked();
       await page.reload();
@@ -71,12 +77,33 @@ for (const dark of [false, true]) {
       const expected = dark ? [78, 82, 105, 255] : [253, 255, 255, 255];
       expected.forEach((v, i) => expect(Math.abs(row.center[i] - v)).toBeLessThanOrEqual(3));
     }
-    await page.locator('#battle-exit').tap();
+    if (dark) {
+      await page.locator('[data-action="troop:swordsman"]').tap();
+      const point = await page.evaluate(() => {
+        const { scene, model, game } = window.__game;
+        for (let x = 2.5; x < 44; x++) for (let y = 2.5; y < 44; y++) {
+          if (model.deployBlocked(x, y)) continue;
+          const pos = scene.screenFor(x, y);
+          if (pos.y > innerHeight * .25 && pos.y < innerHeight * .65 &&
+              document.elementFromPoint(pos.x, pos.y) === game.canvas) return pos;
+        }
+        throw new Error('No visible deployment tile');
+      });
+      await page.touchscreen.tap(point.x, point.y);
+      await page.locator('#battle-exit[data-action="surrender"]').tap();
+      await page.locator('[data-action="end"]').tap();
+    }
+    const settled = await bank();
+    await page.locator(dark ? '.raid-result-home' : '#battle-exit').tap();
     await expect(page.locator('.attack-btn')).toBeVisible();
     await expect(veil).toBeHidden();
     const returned = (await frames.jsonValue()).slice(trace.length);
-    expect(returned.some(row => row.theme === 'light' && row.phase === 'reveal')).toBe(true);
-    expect(await bank()).toBe(before - 2 * price);
+    expect(returned.every(row => row.theme === 'light')).toBe(true);
+    expect(returned.filter(row => row.frame === 49).map(row => [row.phase, row.inBattle])).toEqual([
+      ['cover', true], ['reveal', false],
+    ]);
+    expect(await bank()).toBe(settled);
+    expect(await page.evaluate(() => window.__game.model.state.raidLog?.length ?? 0)).toBe(dark ? 1 : 0);
   });
 }
 

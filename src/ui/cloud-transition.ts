@@ -57,6 +57,7 @@ export class CloudTransition {
   private raf = 0;
   private frame = -1;
   private atPeak: (() => void) | null = null;
+  private intent: string | null = null;
   private swapping = false;
 
   constructor(host: HTMLElement) {
@@ -146,17 +147,21 @@ export class CloudTransition {
     el.dataset.frame = String(frame);
   }
 
-  cover(reduced: boolean, dark: boolean, change: () => void) { this.animate(reduced, dark, change); }
+  cover(intent: string, reduced: boolean, dark: boolean, change: () => void) {
+    this.animate(reduced, dark, change);
+    if (this.atPeak) this.intent = intent;
+  }
 
   reveal(reduced: boolean, dark: boolean) {
     if (!this.swapping) this.animate(reduced, dark);
   }
 
-  cancelCover() { if (this.atPeak) this.clear(); }
+  cancelCover(keeping?: string) { if (this.atPeak && this.intent !== keeping) this.clear(); }
 
   private clear() {
     cancelAnimationFrame(this.raf);
     this.atPeak = null;
+    this.intent = null;
     this.frame = -1;
     this.el.hidden = true;
     delete this.el.dataset.phase;

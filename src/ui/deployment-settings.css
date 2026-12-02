@@ -214,5 +214,17 @@
 }
 
 .deploy-setting-row + .deploy-setting-row { margin-top: 4px; }
-.cloud-setting { background-image: url('/assets/hud-native/deploy-rows-off.webp'); }
-.cloud-setting[aria-checked="true"] { background-image: url('/assets/hud-native/deploy-rows-on.webp'); }
+.deploy-setting-row { display: grid; grid-template-columns: minmax(0, 1fr) 10% 25%; gap: 2%; }
+.deploy-setting-row > .deploy-setting-action { grid-column: 3; min-width: 0; }
+.cloud-setting[aria-checked="false"] { background-image: url('/assets/hud-native/advanced-setting-off.webp'); }
+.cloud-help { position: relative; }
+.cloud-help summary {
+  display: block; width: 100%; min-height: 44px; cursor: pointer;
+  background: url('/assets/hud-native/advanced-setting-info.webp') center / min(100%, 39px) auto no-repeat;
+}
+.cloud-help summary::-webkit-details-marker { display: none; }
+.cloud-help p {
+  position: absolute; z-index: 1; right: 0; bottom: 100%; width: min(225px, 54vw); margin: 0;
+  padding: 9px 12px; border: 2px solid #514437; border-radius: 7px; background: #faf2dc;
+  color: #302620; box-shadow: 0 2px 4px #0005; font: 700 15px/1.25 'Clash Text', sans-serif;
+}

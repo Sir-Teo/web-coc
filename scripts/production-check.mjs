@@ -523,6 +523,8 @@ for (const [name, engine] of Object.entries(engines)) {
     // returned Promise as truthy even when the asynchronous result is false.
     const shellAssets = [
       '/index.html',
+      '/assets/hud-native/match-clouds.json', '/assets/hud-native/match-clouds.webp',
+      '/assets/hud-native/advanced-setting-info.webp', '/assets/hud-native/advanced-setting-off.webp',
       ...Object.values(report[name].nativeHud).map(asset => asset.path),
       '/assets/hud-native/info-burst.webp', '/assets/hud-native/cannon-mode-normal.webp', '/assets/hud-native/cannon-mode-burst.webp',
       ...['info-cannons','info-barbarian','info-tombstone','info-grass','info-shell','info-header','info-field',

@@ -25,7 +25,7 @@ beforeAll(async () => {
     'info-well', 'info-stat', 'info-price', 'info-item', 'info-hp', 'info-damage', 'info-sword', 'info-bars',
     'hall-close', 'shop-turf', 'shop-gems', 'producer-info-gain', 'info-burst', 'cannon-mode-normal', 'cannon-mode-burst', 'archer-tower-mode-long', 'archer-tower-mode-fast', 'shop-gold']) await fs.writeFile(path.join(hud, face + '.webp'), face);
   await fs.mkdir(path.join(hud, 'magic-inventory'));
-  for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed', 'advanced-setting-button', 'advanced-setting-row', 'raid-rail', 'raid-next', 'raid-fast-forward', 'raid-end',
+  for (const face of ['battle-log', 'replay-play', 'replay-pause', 'replay-speed', 'advanced-setting-button', 'advanced-setting-off', 'advanced-setting-info', 'advanced-setting-row', 'match-clouds', 'raid-rail', 'raid-next', 'raid-fast-forward', 'raid-end',
     'deployment-ring', 'raid-hero', 'raid-pet-frame', 'hero-level', 'army-hero-level-boost', 'raid-hero-level-boost', 'magic-inventory/use-review',
     'deploy-popup-phone', 'deploy-popup-tablet', 'deploy-slider-track', 'deploy-slider-fill',
     'deploy-slider-knob', 'deploy-rows-on', 'deploy-rows-off', 'deploy-close', 'deploy-reset'])
@@ -34,6 +34,7 @@ beforeAll(async () => {
     await fs.writeFile(path.join(hud, 'job-' + face + '.webp'), face);
   for (const face of ['gold', 'elixir', 'dark', 'gems', 'plus'])
     await fs.writeFile(path.join(hud, 'wallet-' + face + '.webp'), face);
+  await fs.writeFile(path.join(hud, 'match-clouds.json'), '{}');
   await fs.mkdir(path.join(hud, 'deployment-target'));
   for (const page of [1, 2, 3, 4])
     await fs.writeFile(path.join(hud, 'deployment-target', 'texture-' + page + '.webp'), 'target');
