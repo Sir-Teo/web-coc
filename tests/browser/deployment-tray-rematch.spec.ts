@@ -42,13 +42,16 @@ test('a selected spell stays visible after rotation and a Practice rematch reset
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(rage).toHaveClass(/\bselected\b/);
   await expect(rage).toBeInViewport({ ratio: 1 });
-  const point = await page.evaluate(() => {
-    const { scene, game } = window.__game;
+  const point = await page.evaluate(async () => {
+    const { scene, game, model } = window.__game;
+    const { battleMapSize } = await import('/src/game/grid.ts');
+    const size = battleMapSize(model.battle);
     scene.paused = true;
-    for (let x = 10; x < 25; x++) {
-      for (let y = 10; y < 25; y++) {
+    for (let x = 0; x < size; x++) {
+      for (let y = 0; y < size; y++) {
         const p = scene.screenFor(x + 0.5, y + 0.5);
         if (
+          p.x >= 8 && p.x <= innerWidth - 8 &&
           p.y > innerHeight * 0.3 &&
           p.y < innerHeight * 0.55 &&
           document.elementFromPoint(p.x, p.y) === game.canvas

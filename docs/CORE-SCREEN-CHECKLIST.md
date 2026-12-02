@@ -604,6 +604,14 @@ Both views use the client’s horizontal scrolling progression. Overview include
 
 **Space beside Battle Log.** In the original image, both points (137, 102) and (193, 102) show the village. The old Map and Awards buttons intercepted those taps. Classic Home now leaves both points available to the game canvas. Attack opens the same Single Player map. The chief badge opens achievements and Starter Pass. Players can bring back both shortcuts with Settings → Village shortcuts. That preference survives reload and village backup. [Village field and navigation tests](../tests/browser/home-camera-input.spec.ts)
 
+### Ordinary raid deployment tray on a tablet
+
+A published 1024 × 768 raid frame shows a selected Barbarian, six carried troop stacks and five unused slots. Comparing those same stacks exposed a 284-pixel horizontal shift. The first web card started at x = 324. It now starts at x = 41, against about 40 in the original. The client’s `attack_menu` places the item area near the left edge at x = −508 on its 1024-unit stage. The original capture’s precise build number is unknown. [Published raid frame, page 27](https://portal.ifto.edu.br/porto/campus-porto/ensino/biblioteca/acervo/trabalho-de-conclusao-de-curso-tcc/licenciatura-em-computacao/2021/tcc-de-talles-daniel-tavares-marinho.pdf#page=27) · [Source anchors and measurements](../reference/hud/tablet-raid-tray.json)
+
+![Original six-stack tablet raid tray and the web before and after the left-edge correction](screenshots/tablet-raid-tray.webp)
+
+At this viewport the web card is 82 × 104 pixels and the center spacing is 86 pixels. The underlying battlefield shows through the full-width tray. Selection uses a white edge, depleted units stay in their slots at x0 in grayscale, and open spaces have dashed outlines. An 18-stack army can scroll to the last troop. Test Surrender, speed, next opponent, hero abilities and spell taps above an overflowing tray, as well as a recalled troop returning to it. The web applies this arrangement in landscape at 900 × 600 and larger. The old frame shows different portrait artwork, counter placement and battle controls. Match those independently to 18.400.21. [Tablet and compact layout checks](../tests/browser/battle-deployment-layout.spec.ts)
+
 ### Town Hall idle and scouting
 
 A level-14 Town Hall disappeared and then exploded in the background of a Home walkthrough. Its original 182-frame clip contains several actions. At 30 fps, frames 1–55 are dormant, 56 starts activation, 81 begins the armed idle, and 143–181 contain destruction. Playing the whole export on repeat made a healthy building appear destroyed about every six seconds.

@@ -1,0 +1,104 @@
+{
+  "original": {
+    "source": "https://portal.ifto.edu.br/porto/campus-porto/ensino/biblioteca/acervo/trabalho-de-conclusao-de-curso-tcc/licenciatura-em-computacao/2021/tcc-de-talles-daniel-tavares-marinho.pdf#page=27",
+    "printedPage": 27,
+    "embeddedImageSize": [
+      1024,
+      768
+    ],
+    "jpegSha256": "4b87c80bad53e239f63e31f9dea5120edee7b5068e0df3c4bf766acc82f1e029",
+    "gameVersion": null,
+    "outerApprox": [
+      15,
+      620,
+      1008,
+      755
+    ],
+    "firstFaceApprox": [
+      40,
+      634,
+      124,
+      739
+    ],
+    "centerPitch": 86,
+    "stacks": [
+      9,
+      9,
+      2,
+      2,
+      0,
+      0
+    ],
+    "vacantSlots": 5
+  },
+  "client": {
+    "version": "18.400.21",
+    "file": "sc/ui.sc",
+    "clip": "attack_menu",
+    "namedAnchors": {
+      "item_area_bg": [
+        -512.0,
+        -123.0
+      ],
+      "next_match": [
+        410.0,
+        -136.55
+      ],
+      "item_area": [
+        -508.0,
+        -122.0
+      ],
+      "hero2": [
+        464.5,
+        -58.0
+      ],
+      "hero1": [
+        377.5,
+        -58.0
+      ],
+      "hero0": [
+        290.5,
+        -58.0
+      ],
+      "gradient_right": [
+        512.0,
+        -121.0
+      ],
+      "gradient_left": [
+        -512.0,
+        -121.0
+      ],
+      "scroll_left": [
+        -512.0,
+        -121.0
+      ],
+      "scroll_right": [
+        512.0,
+        -121.0
+      ]
+    },
+    "settings": [
+      "TID_SETTING_DEPLOYMENT_BAR_SIZE",
+      "TID_SETTING_DEPLOYMENT_BAR_SIZE_BUTTON",
+      "TID_SETTINGS_2_ROW_DEPLOYMENT_BAR",
+      "TID_SETTINGS_2_ROW_DEPLOYMENT_BAR_INFO"
+    ],
+    "official": "https://supercell.com/en/games/clashofclans/blog/game-updates/quality-of-life-improvements-june21/"
+  },
+  "web": {
+    "firstBoxBefore": [
+      324.3,
+      625.4,
+      85,
+      102
+    ],
+    "firstBoxAfter": [
+      41,
+      636,
+      82,
+      104
+    ],
+    "state": "Goblin Campaign, six carried troop types, two depleted via deployment, Barbarian selected. Landscape tablet. Coordinates are CSS pixels."
+  },
+  "remaining": "Measure the current full-screen default and adjusted row sizes, card labels, count positions, end-attack placement, short landscape phones and two rows on supported devices."
+}

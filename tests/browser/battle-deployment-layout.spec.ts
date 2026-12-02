@@ -107,3 +107,69 @@ test('deployment hints stay clear of battle actions across compact layout bounda
   expect(failures).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+for (const fullRoster of [false, true]) {
+  test(`a ${fullRoster ? 'long' : 'six-stack'} tablet army starts at the left of the raid tray`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto('/?lazyart');
+    await expect(page.locator('#loading')).toBeHidden({ timeout: 60000 });
+    await page.locator('[data-action="skip-tutorial"]').click();
+    await page.evaluate(async long => {
+      const { makeBuilding } = await import('/src/game/model.ts');
+      const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
+      const { TROOP_KEYS } = await import('/src/game/data.ts');
+      const { model, scene } = window.__game;
+      scene.paused = true;
+      model.state.obstacles = [];
+      model.state.buildings = [makeBuilding(1,'townhall',24,24,14), makeBuilding(2,'barracks',28,24,16),
+        makeBuilding(3,'camp',18,20,11)];
+      const stacks = long ? Object.fromEntries(TROOP_KEYS.slice(0,18).map(k => [k,1]))
+        : { swordsman: 9, archer: 9, goblin: 2, wallbreaker: 2, healer: 1, dragon: 1 };
+      model.state.army = { ...emptyArmy(), ...stacks };
+      model.state.spells = emptySpells();
+      model.state.heroLineup = [];
+      model.state.king = undefined;
+      model.startBattle(1,false,'goblin-v1');
+      model.changed();
+      scene.sync();
+    }, fullRoster);
+    const tray = page.locator('.battle-bottom .army-tray');
+    const cards = tray.locator('.troop-card');
+    await expect(cards).toHaveCount(fullRoster ? 18 : 6);
+    if (!fullRoster) {
+      for (const k of ['healer','dragon']) {
+        const card = tray.locator(`[data-action="troop:${k}"]`);
+        await card.click();
+        expect(await page.evaluate(() => {
+          const m = window.__game.model;
+          for (let y = 2; y < 45; y++) for (let x = 2; x < 45; x++)
+            if (!m.deployBlocked(x+.5,y+.5) && m.deploy(x+.5,y+.5)) return true;
+          return false;
+        })).toBe(true);
+        await expect(card).toBeDisabled();
+        await expect(card).toHaveCSS('filter', 'grayscale(1)');
+        await expect(card.locator('.troop-count')).toHaveText('x0');
+      }
+      await cards.first().click();
+      await expect(cards.first()).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    }
+    const first = await cards.first().boundingBox();
+    expect(Math.abs(first!.x - 41)).toBeLessThan(2);
+    expect(Math.abs(first!.width - 82)).toBeLessThan(2);
+    const visibleSlots = await tray.locator('.raid-open-slots').evaluate(group => {
+      const frame = group.getBoundingClientRect();
+      return [...group.children].filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.top < frame.bottom && r.right <= frame.right + .5 && r.bottom <= frame.bottom + .5;
+      }).length;
+    });
+    expect(visibleSlots).toBe(fullRoster ? 0 : 5);
+    if (fullRoster) {
+      const last = cards.last();
+      await last.scrollIntoViewIfNeeded();
+      await last.click();
+      await expect(last).toHaveClass(/selected/);
+      expect(await tray.evaluate(e => e.scrollLeft)).toBeGreaterThan(0);
+    }
+  });
+}

@@ -391,3 +391,52 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* The 1024-unit raid control has a left-anchored scrolling item area. The
+   historical 4:3 tablet frame shows 11 slots when they fit at default size. */
+.raid-open-slots { display: none; }
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) {
+  .battle-bottom {
+    --raid-unit: min(.09765625vw, .13020833dvh);
+    left: max(env(safe-area-inset-left), calc(15 * var(--raid-unit)));
+    right: max(env(safe-area-inset-right), calc(15 * var(--raid-unit)));
+    bottom: max(env(safe-area-inset-bottom), calc(13 * var(--raid-unit)));
+    display: grid; height: auto; align-items: end;
+    grid-template-columns: max-content 1fr max-content max-content;
+    gap: 4px 6px;
+  }
+  .battle-bottom > :is(.end-battle,.next-match-btn,.battle-speed) {
+    position: static; grid-row: 1; margin: 0;
+  }
+  .battle-bottom > .end-battle { grid-column: 1; }
+  .battle-bottom > .next-match-btn { grid-column: 3; }
+  .battle-bottom > .battle-speed { grid-column: 4; }
+  .battle-bottom > .deploy-tray {
+    position: static; transform: none; grid-column: 1 / -1; grid-row: 2; width: 100%;
+  }
+  .battle-bottom .deploy-label { margin: 0 auto 4px; }
+  .battle-bottom .battle-tip { display: none; }
+  .battle-bottom .army-tray {
+    width: 100%; margin: 0; display: flex; justify-content: flex-start; align-items: center;
+    padding: calc(12 * var(--raid-unit)) calc(24 * var(--raid-unit)) calc(13 * var(--raid-unit));
+    gap: calc(4 * var(--raid-unit)); border: 2px solid #191b0e;
+    border-radius: calc(15 * var(--raid-unit)); background: #26331c6b; box-shadow: none;
+  }
+  .battle-bottom .army-tray .troop-card,
+  .raid-open-slots i {
+    flex: 0 0 calc(82 * var(--raid-unit));
+    width: calc(82 * var(--raid-unit)); height: calc(104 * var(--raid-unit));
+    border-radius: calc(10 * var(--raid-unit));
+  }
+  .battle-bottom .army-tray .troop-card.selected {
+    border-color: white; transform: none;
+    box-shadow: 0 0 0 calc(2 * var(--raid-unit)) white, 0 2px 4px #171a10;
+  }
+  .battle-bottom .army-tray .troop-card.empty { filter: grayscale(1); opacity: 1; }
+  .raid-open-slots {
+    display: flex; flex: 1 1 0; min-width: 0; height: calc(104 * var(--raid-unit));
+    gap: calc(4 * var(--raid-unit)); flex-wrap: wrap; overflow: hidden; align-content: flex-start;
+    pointer-events: none;
+  }
+  .raid-open-slots i { border: 2px dashed #f5f0dca6; }
+}

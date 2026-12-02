@@ -5505,7 +5505,7 @@ export class HUD {
                   .map((k) => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
                   .join('')}`
               : ''
-          }</div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`;
+          }<span class="raid-open-slots" aria-hidden="true">${'<i></i>'.repeat(11)}</span></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`;
         })()
   }`;
   }
@@ -8923,8 +8923,8 @@ export class HUD {
           )
             continue;
           const card = this.troopCard(kind, m.troopRemaining(kind), `troop:${kind}`),
-            divider = tray.querySelector('.tray-divider');
-          if (divider) divider.insertAdjacentHTML('beforebegin', card);
+            next = tray.querySelector('.tray-divider, .raid-open-slots');
+          if (next) next.insertAdjacentHTML('beforebegin', card);
           else tray.insertAdjacentHTML('beforeend', card);
           added = true;
         }
