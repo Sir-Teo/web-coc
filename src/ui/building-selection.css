@@ -173,8 +173,8 @@
 .producer-charge-marks img { width: auto; height: calc(23 * var(--command-u)); }
 @media (orientation: portrait) {
   /* Attack and Shop sit above the selection on portrait phones. Give the commands their full width. */
-  .producer-context .cannon-commands:has(> :nth-child(4)) { max-width: calc(100vw - 16px); }
-  .producer-context:has(.cannon-commands > :nth-child(4)) .cannon-utilities {
+  :is(.producer-context, .field-job-context) .cannon-commands:has(> :nth-child(4)) { max-width: calc(100vw - 16px); }
+  :is(.producer-context, .field-job-context):has(.cannon-commands > :nth-child(4)) .cannon-utilities {
     left: auto; right: 0; bottom: calc(100% - 23px);
   }
 }
@@ -202,15 +202,15 @@
 .gem-dialog-buy span { display: block; margin-right: 29%; }
 .gem-dialog-buy:disabled { color: #ff9990; cursor: default; }
 
-.producer-context .producer-command-cancel { background-image: url('/assets/hud-native/job-cancel.webp'); }
-.producer-context .producer-command-finish { background-image: url('/assets/hud-native/job-finish.webp'); }
-.producer-context .producer-command-book { background-image: url('/assets/hud-native/job-book.webp'); }
+.field-job-context .producer-command-cancel { background-image: url('/assets/hud-native/job-cancel.webp'); }
+.field-job-context .producer-command-finish { background-image: url('/assets/hud-native/job-finish.webp'); }
+.field-job-context .producer-command-book { background-image: url('/assets/hud-native/job-book.webp'); }
 .producer-command-finish > span, .producer-command-book > span {
   inset: 61% 15% auto;
   line-height: .98;
 }
 .job-price { position: absolute; inset: 7% 0 auto; text-align: center; font: 400 max(11px, calc(19.3 * var(--command-u)))/1 var(--heading); }
-.job-item { position: absolute; left: 32%; top: 23%; width: 36%; height: 37%; object-fit: contain; }
+.job-item { position: absolute; left: 17%; top: 13%; width: 68%; height: 68%; object-fit: contain; }
 .job-stop-dialog { width: calc(450 * var(--u)); height: calc(280 * var(--u)); background-image: url('/assets/hud-native/job-stop.webp'); }
 .job-stop-dialog .gem-dialog-status { top: 55%; }
 .job-keep, .job-stop { top: 64%; height: 26%; width: 38%; color: white; font: 400 max(14px, calc(21 * var(--u)))/1 var(--heading); text-shadow: var(--coc-outline-sm); }
@@ -220,4 +220,55 @@
 .job-book-dialog { background-image: url('/assets/hud-native/job-book-dialog.webp'); }
 .job-book-dialog .gem-dialog-buy img { position: absolute; top: 19%; right: 15%; height: 57%; width: 29%; object-fit: contain; }
 /* The two original command centers are 85 pixels apart on faces about 74–75 pixels wide. */
-.producer-context .cannon-commands:has(.producer-command-cancel) { gap: calc(14 * var(--command-u)); }
+.field-job-context .cannon-commands:has(.producer-command-cancel) { gap: calc(14 * var(--command-u)); }
+
+/* Level 12 Cannon Gear Up, 2778 × 1284 gameplay capture. */
+#context .gear-job-context { bottom: max(env(safe-area-inset-bottom, 0px), calc(58.5 * var(--command-u))); gap: calc(5 * var(--command-u)); }
+/* Keep the keyboard utility menu available while matching the three faces on touch. */
+.gear-job-context .cannon-utilities:not([open]) summary:not(:focus-visible):not(:hover) { opacity: 0; }
+.gear-job-context .cannon-title { font-size: max(12px, calc(21.5 * var(--command-u))); }
+.gear-job-context .cannon-commands { gap: calc(7.4 * var(--command-u)); }
+.gear-job-context .cannon-command { width: max(44px, calc(81 * var(--command-u))); height: max(44px, calc(81 * var(--command-u))); }
+.gear-job-context .cannon-command > span { font-size: max(9px, calc(14 * var(--command-u))); }
+.field-job-context .producer-command-book:not(.builder-potion-command) > span { inset: 68% 0 auto; white-space: nowrap; }
+.field-job-context .job-price { z-index: 1; }
+
+/* gear_up_popup, including the light rays outside the left edge of its 603-unit window. */
+.cannon-gear-review {
+  --gear-u: min(1px, .151vw, .23dvh);
+  position: relative;
+  width: calc(649 * var(--gear-u)); height: calc(415 * var(--gear-u));
+  transform: translateX(-3.5%);
+  background: url('/assets/hud-native/job-gear-review.webp') center / 100% 100% no-repeat;
+  color: #312e29; text-align: center;
+}
+.cannon-gear-review h2, .cannon-gear-review h3, .cannon-gear-review p { position: absolute; margin: 0; }
+.cannon-gear-review h2 {
+  inset: 5% 11% auto 17%; font: 400 max(13px, calc(19 * var(--gear-u)))/1.2 var(--heading);
+  color: white; text-shadow: var(--coc-outline-sm);
+}
+.cannon-gear-review h3 {
+  inset: 18% 4% auto 55%; font: 400 max(10px, calc(14 * var(--gear-u)))/1.2 var(--heading);
+}
+.gear-review-copy { inset: 26% 4% auto 55.5%; font: 700 max(11px, calc(17 * var(--gear-u)))/1.15 'Clash Text', sans-serif; }
+.gear-review-builder { inset: 62% 6% auto 64%; font: 400 max(9px, calc(12 * var(--gear-u)))/1.2 var(--heading); }
+.gear-review-status { inset: 68% 4% auto 55%; color: #8c291a; font: 700 max(10px, calc(14 * var(--gear-u)))/1 'Clash Text', sans-serif; }
+.gear-review-cannon {
+  position: absolute; left: 16%; top: 20%; width: 31%; aspect-ratio: 220 / 188;
+  background: url('/assets/hud-native/info-cannons.webp') no-repeat 0 0 / 700% 600%;
+}
+.gear-review-time {
+  position: absolute; inset: 61% auto auto 10.1%; width: 19.5%;
+  font: 700 max(9px, calc(12 * var(--gear-u)))/1.1 'Clash Text', sans-serif;
+}
+.gear-review-time strong { display: block; margin-top: 2%; font: 400 max(11px, calc(16 * var(--gear-u)))/1.2 var(--heading); }
+.cannon-gear-review button { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; min-height: 44px; }
+.gear-review-close { top: 0; right: 0; width: max(44px, 10%); height: 15%; }
+.gear-review-pay {
+  left: 41.5%; top: 75%; width: 27%; height: 19%; display: flex; justify-content: center;
+  align-items: center; gap: 4%; color: white; text-shadow: var(--coc-outline-sm);
+  font: 400 max(12px, calc(18 * var(--gear-u)))/1 var(--heading);
+}
+.gear-review-pay img { height: 55%; max-width: 26%; object-fit: contain; }
+.gear-review-pay .short { color: #ff8c80; }
+.gear-review-pay:disabled { color: #b9b7b3; cursor: default; }

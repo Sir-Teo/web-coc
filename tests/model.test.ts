@@ -115,7 +115,7 @@ describe('village progression', () => {
     expect(wall.level).toBe(2);
     m.placement = 'wall';
     expect(m.place(2, 2)).toBe(false);
-    delete cannons[0].upgradeEnd;
+    expect(m.cancelBuildingUpgrade(cannons[0].id, m.buildingCancellation(cannons[0])!.revision)).toBe(true);
     m.upgrade(wall.id);
     expect(wall.level).toBe(3);
     expect(wall.upgradeEnd).toBeUndefined();

@@ -66,6 +66,18 @@
         271
       ]
     },
+    "gearReview": {
+      "export": "gear_up_popup",
+      "clip": 17134,
+      "size": [
+        649,
+        415
+      ],
+      "origin": [
+        -353,
+        -206
+      ]
+    },
     "potion": {
       "export": "booster_button_boost_builders",
       "clip": 23055,
@@ -102,6 +114,10 @@
     "bookConstruct": "Do you want to finish the construction of <item> with <booster>?",
     "boostBuilders": "Boost Builders",
     "potionTitle": "Speed Up Builders?",
-    "potionText": "Speed up all Builders by <multiplier>x for <time>?"
+    "potionText": "Speed up all Builders by <multiplier>x for <time>?",
+    "gearTitle": "Gear Up Building?",
+    "gearSubtitle": "Special upgrade:",
+    "gearCannon": "Turn this Cannon into a Double Cannon that does much more damage in a smaller range!",
+    "gearTime": "Gear Up time"
   }
 }

@@ -43,6 +43,17 @@ describe('Home storage and Cannon jobs', () => {
     expect(m.buyShortfall()).toBe(false);
     expect([m.state.gems, m.state.elixir, m.busy]).toEqual([1000, elixir, 0]);
   });
+  it('rejects an old Gear Up gem quote after a different Cannon takes the slot', () => {
+    const { m, b } = village('cannon', 12);
+    const second = makeBuilding(4, 'cannon', 20, 25, 12);
+    m.state.buildings.push(second, makeBuilding(5, 'builder', 8, 15));
+    m.state.gold = 999_999; m.state.gems = 100;
+    expect(m.gearUp(b.id)).toBe(false);
+    m.state.gold = 1_000_000;
+    expect(m.gearUp(second.id)).toBe(true);
+    expect(m.buyShortfall()).toBe(false);
+    expect([m.state.gems, m.state.gold, m.busy, b.improving]).toEqual([100, 0, 1, undefined]);
+  });
   it('distinguishes a level upgrade from a Cannon Gear Up, including after a reload', () => {
     const { m, b } = village('cannon', 12);
     m.state.gold = 10_000_000;

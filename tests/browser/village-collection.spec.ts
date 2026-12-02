@@ -125,8 +125,10 @@ test('full Gold Storage leaves legacy mine overflow available after an upgrade',
   await page.locator('.status-chips [data-action="builders"]').tap();
   await page.locator('[data-action="builder-option:goldstorage,1"]').tap();
   await page.locator(`[data-action="upgrade:${fixture.storage}"]`).tap();
+  await page.getByRole('button', { name: /Confirm upgrade of Gold Storage/ }).tap();
   expect(await read()).toEqual(full);
-  await page.locator(`[data-action="book-building:${fixture.storage}"]`).tap();
+  await page.getByRole('button', { name: 'Finish with the Book of Building' }).tap();
+  await page.getByRole('button', { name: 'Use one Book of Building' }).tap();
   const upgraded = await read();
   expect(upgraded).toEqual({ ...full, level: 2, cap: expect.any(Number) });
   expect(upgraded.cap - full.cap).toBeGreaterThanOrEqual(full.stored);

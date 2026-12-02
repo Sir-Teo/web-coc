@@ -1,6 +1,7 @@
 import { labels } from '../../reference/hud/producer-info.json';
-import { producedResource } from '../game/data';
+import { producedResource, storageCapacity, storageResource, type StorageKind } from '../game/data';
 import { collectorProduction, type CollectorKind } from '../game/collector-production';
+import { darkStorageCapacity } from '../game/dark-storage-stats';
 import { buildingMaxHp } from '../game/native-supercharge';
 
 export const producerAmount = (n: number) => n.toLocaleString('en-US').replaceAll(',', '\u00a0');
@@ -20,6 +21,20 @@ export function producerStats(kind: CollectorKind, before: Stats, next: Stats | 
     [labels.rate, 'perHour', 'charge-review-rate-' + suffix],
     [labels.capacity, 'capacity', 'charge-review-capacity-' + suffix],
   ] as const;
+  return statTiles(fields, before, next, max, showGains);
+}
+
+export function storageStats(kind: StorageKind, level: number, next: number | undefined, max: number, showGains: boolean) {
+  const resource = storageResource(kind);
+  const at = (level: number) => ({ hp: buildingMaxHp({ kind, level }),
+    capacity: kind === 'darkstorage' ? darkStorageCapacity(level) : storageCapacity(level) });
+  const fields = [[labels.hp, 'hp', 'info-hp'],
+    [labels.storage, 'capacity', 'charge-review-capacity-' + (resource === 'dark' ? 'dark_elixir' : resource)]] as const;
+  return statTiles(fields, at(level), next === undefined ? undefined : at(next), at(max), showGains);
+}
+
+function statTiles<K extends string>(fields: readonly (readonly [string, K, string])[], before: Record<K, number>,
+  next: Record<K, number> | undefined, max: Record<K, number>, showGains: boolean) {
   const tiles = fields.map(([template, key, icon]) => {
     const value = before[key];
     const after = showGains && next ? next[key] : value;

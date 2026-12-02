@@ -43,6 +43,18 @@ def build():
         save(key, face)
         faces[key] = dict(export=name, clip=clip, origin=[origin[0]+box[0], origin[1]+box[1]], size=list(face.size))
 
+    name = 'gear_up_popup'
+    clip = sc.exports[name]
+    root = sc.clip(clip)
+    disabled = root['children'][root['names'].index('cant_upgrade')]
+    render.art = original
+    popup = render.frame(clip, (820, 620), (-410, -310), omit={disabled})
+    box = popup.getbbox()
+    require(box and min(box[:2]) > 0 and box[2] < 820 and box[3] < 620, 'Gear Up window clipped')
+    face = popup.crop(box)
+    save('gear-review', face)
+    faces['gearReview'] = dict(export=name, clip=clip, size=list(face.size), origin=[box[0]-410, box[1]-310])
+
     # Both blue field commands use the same plate. The inventory supplies the displayed item.
     boost = sc.exports['booster_button_boost_builders']
     require(sc.clip(boost)['children'] == sc.clip(faces['book']['clip'])['children'], 'Builder Potion plate changed')
@@ -87,7 +99,9 @@ def build():
                 charge='TID_POPUP_CANCEL_UPGRADE_MINI_LEVEL', bookUpgrade='TID_POPUP_SPEED_UP_BOOSTER_UPGRADE',
                 bookConstruct='TID_POPUP_SPEED_UP_BOOSTER_CONSTRUCTION',
                 boostBuilders='TID_BUTTON_BOOST_BUILDERS', potionTitle='TID_POPUP_BOOST_BUILDERS_TITLE',
-                potionText='TID_POPUP_BOOST_BUILDERS_TEXT')
+                potionText='TID_POPUP_BOOST_BUILDERS_TEXT', gearTitle='TID_GEAR_UP_BUILDING',
+                gearSubtitle='TID_GEAR_UP_BUILDING_SUBTITLE', gearCannon='TID_GEAR_UP_CANNON',
+                gearTime='TID_GEAR_UP_TIME')
     record = dict(sources=pins, faces=faces, labels={k: strings[v] for k, v in tids.items()})
     files[ROOT / 'reference/hud/resource-jobs.json'] = (json.dumps(record, indent=2) + '\n').encode()
     return files

@@ -255,8 +255,8 @@ export class VillageNativePresentation {
   /** Scene views per building id, then per pack scene. */
   private views = new Map<number, Map<string, ViewEntry>>();
 
-  /** Offset from a producer's ground pivot to the roof drawn by its idle export. */
-  producerRoof(b: Building) {
+  /** Offset from a building's ground pivot to the roof drawn by its idle export. */
+  buildingRoof(b: Building) {
     if (!this.views.has(b.id) || this.hidden.has(b.id)) return;
     const pack = this.packs.get(packKey(b.kind));
     const ref = pack && levelRow(pack, b.level)?.refs.ExportName;

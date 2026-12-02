@@ -2314,34 +2314,31 @@ export class GameModel {
     this.changed();
     return true;
   }
+  gearUpIssue(b: Building) {
+    if (!isGearable(b.kind) || b.geared || b.upgradeEnd || b.constructing) return 'This Gear Up is no longer available.';
+    const quote = gearUpQuote(b.kind);
+    if (!quote || b.level < quote.level) return 'This building is not ready for Gear Up.';
+    if (this.state.buildings.filter(v => v.kind === b.kind && (v.geared || v.improving === 'gearup')).length >= quote.limit)
+      return `Only ${quote.limit} ${BUILDINGS[b.kind].name} can be geared up.`;
+    return this.busy >= this.builders ? 'All builders are busy.' : null;
+  }
   /** Master Builder gear-up. This village has no Builder Base, so its prerequisite is waived. */
   gearUp(id: number) {
     if (this.battle) return false;
-    const b = this.state.buildings.find((v) => v.id === id);
+    const b = this.state.buildings.find(v => v.id === id);
     if (!b || !isGearable(b.kind) || b.geared || b.upgradeEnd || b.constructing) return false;
     const quote = gearUpQuote(b.kind);
     if (!quote || b.level < quote.level) return false;
-    if (
-      this.state.buildings.filter(
-        (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
-      ).length >= quote.limit
-    ) {
-      this.notify(`Only ${quote.limit} ${BUILDINGS[b.kind].name} can be geared up.`);
-      return false;
-    }
-    if (this.busy >= this.builders) {
-      this.notify('All builders are busy.');
-      return false;
-    }
+    const issue = this.gearUpIssue(b);
+    if (issue) { this.notify(issue); return false; }
     if (this.state[quote.resource] < quote.cost) {
-      this.lacking(
-        quote.resource,
-        quote.cost,
-        `You need ${quote.cost.toLocaleString()} ${quote.resource}.`,
-        () => {
-          this.gearUp(id);
-        },
-      );
+      const level = b.level, revision = b.producerJobRevision ?? 0;
+      this.lacking(quote.resource, quote.cost, `You need ${quote.cost.toLocaleString()} ${quote.resource}.`,
+        () => { this.gearUp(id); }, () => {
+          const target = this.state.buildings.find(v => v.id === id);
+          return target && target.kind === b.kind && target.level === level && (target.producerJobRevision ?? 0) === revision
+            ? this.gearUpIssue(target) : 'This Gear Up is no longer available.';
+        });
       return false;
     }
     this.state[quote.resource] -= quote.cost;

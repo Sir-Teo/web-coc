@@ -120,6 +120,7 @@ test('a Gear Up keeps its own job label through reload and frees the builder for
   await counter.tap();
   await menu.locator('[data-action="builder-option:cannon,7"]').tap();
   await page.locator(`[data-action="gear-up:${before.id}"]`).tap();
+  await page.getByRole('button', { name: /Gear Up Cannon for/ }).tap();
   const state = () =>
     page.evaluate((id) => {
       const m = window.__game.model;
@@ -301,6 +302,7 @@ test('a normal offline upgrade frees the sole builder for the next affordable su
   await counter.tap();
   await page.locator('[data-action="builder-option:goldstorage,1"]').tap();
   await upgrade(fixture.storage).tap();
+  await page.getByRole('button', { name: /Confirm upgrade of Gold Storage/ }).tap();
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const next = await read();

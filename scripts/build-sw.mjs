@@ -107,10 +107,10 @@ if (starterArtBytes > 128 * 1024)
 // A payment can redraw Home before its first runtime cache warm-up finishes. Keep the wallet
 // and the unopened job and boost controls available together when the shell becomes ready.
 const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog',
-  'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress',
-  'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
+  'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress', 'job-master-builder', 'job-gear-review',
+  'info-cannons', 'shop-gold', 'wallet-gold', 'wallet-elixir', 'wallet-dark', 'wallet-gems', 'wallet-plus']
   .map(name => '/assets/hud-native/' + name + '.webp')
-  .concat(['book-of-building', 'book-of-everything'].map(name => '/assets/magic-items-native/' + name + '.webp'));
+  .concat(['book-of-building', 'book-of-everything', 'builder-potion'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
 const required = [...shell, ...starterArt, ...purchaseArt];
