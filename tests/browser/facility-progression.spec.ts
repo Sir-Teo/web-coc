@@ -495,7 +495,8 @@ test.describe('first Hero Hall prerequisite', () => {
     await expect(upgrade).toBeDisabled();
     await expect(upgrade).toHaveAccessibleDescription(/Complete Hero Hall level 1.*Barbarian King/);
     await page.getByRole('button', { name: 'Close dialog' }).tap();
-    await page.locator(`[data-action="select-building:${hall}"]`).tap();
+    await page.locator(`.hall-context [data-action="upgrade:${townHall}"]`).tap();
+    await page.locator(`.opening-hall-window [data-action="select-building:${hall}"]`).tap();
     await page.locator(`[data-action="finish:${hall}"]`).tap();
     await expect.poll(() => page.evaluate(() => window.__game.model.heroReady)).toBe(true);
     await select(page, 'townhall');

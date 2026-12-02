@@ -1,6 +1,8 @@
 import { archerTowerDemonstration } from './archer-tower-demonstration';
 import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
+import hallCommands from '../../reference/hud/town-hall-commands.json';
+import { HOME_SCENERIES, homeScenery } from '../game/home-scenery';
 import wallCommands from '../../reference/hud/wall-commands.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
 import gemDialogSource from '../../reference/hud/gem-dialog.json';
@@ -355,6 +357,8 @@ type Panel =
   | 'shield-detail'
   | 'chief-name'
   | 'opening-hall-upgrade'
+  | 'scenery'
+  | 'scenery-preview'
   | 'hall-upgrade'
   | 'cannon-upgrade'
   | 'cannon-gear'
@@ -972,6 +976,7 @@ export class HUD {
   private heroCancelConfirm: HeroKind | null = null;
   private chargeHelp = false;
   private cannonGear?: { kind: GearableKind; id: number; revision: number; level: number };
+  private sceneryChoice = HOME_SCENERIES[0];
   private fieldJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
@@ -1796,7 +1801,9 @@ export class HUD {
     if (panel !== 'shortfall') this.model.shortfall = null;
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
-    const preserveSelection =
+    const hallPanel = ['magic-items', 'progression', 'scenery', 'scenery-preview'].includes(panel ?? '') &&
+      this.model.selected !== null && this.model.selected === this.model.townhall?.id;
+    const preserveSelection = hallPanel ||
       panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
@@ -1828,6 +1835,11 @@ export class HUD {
     this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
   private closePanel(afterShieldExit = false) {
+    if (this.panel === 'scenery-preview') {
+      this.show('scenery');
+      this.modalEl.querySelector<HTMLButtonElement>('[data-action="scenery-preview"]')?.focus({ preventScroll: true });
+      return;
+    }
     if (this.panel === 'more-settings' || this.panel === 'deployment-bar') {
       const closed = this.panel;
       this.show(closed === 'deployment-bar' ? 'more-settings' : 'settings');
@@ -2437,6 +2449,25 @@ export class HUD {
       }
       case 'journey':
         this.show('journey');
+        break;
+      case 'scenery':
+        if (m.battle || m.selected !== m.townhall?.id) break;
+        this.sceneryChoice = m.activeHomeScenery;
+        this.show('scenery');
+        break;
+      case 'scenery-choice': {
+        const choice = homeScenery(arg);
+        if (this.panel !== 'scenery' || !choice) break;
+        this.sceneryChoice = choice;
+        this.render();
+        break;
+      }
+      case 'scenery-preview':
+        if (this.panel === 'scenery') this.show('scenery-preview');
+        break;
+      case 'scenery-apply':
+        if (this.panel === 'scenery' && arg === this.sceneryChoice.id && m.selectHomeScenery(arg))
+          this.closePanel();
         break;
       case 'magic-items':
         this.show('magic-items');
@@ -3723,7 +3754,7 @@ export class HUD {
       case 'producer-book':
       case 'producer-cancel': {
         const b = m.buildings.find(b => b.id === Number(arg) && b.id === m.selected);
-        if (!b || !hasFieldCommands(b.kind) || !b.upgradeEnd || b.upgradeEnd <= m.clock) break;
+        if (!b || (!hasFieldCommands(b.kind) && b.kind !== 'townhall') || !b.upgradeEnd || b.upgradeEnd <= m.clock) break;
         const book = verb === 'producer-book' ? m.booksFor({ building: b.id })[0] : undefined;
         if ((verb === 'producer-book' && !book) || (verb === 'producer-cancel' && !m.buildingCancellation(b)) ||
             (verb === 'field-potion' && !m.magicItemCount('builder-potion'))) break;
@@ -3733,7 +3764,7 @@ export class HUD {
       }
       case 'finish': {
         const b = m.buildings.find(b => b.id === Number(arg));
-        if (b && b.id === m.selected && hasFieldCommands(b.kind) && b.upgradeEnd) {
+        if (b && b.id === m.selected && (hasFieldCommands(b.kind) || (b.kind === 'townhall' && m.state.tutorial)) && b.upgradeEnd) {
           this.fieldJob = { id: b.id, revision: b.producerJobRevision ?? 0 };
           this.show('producer-finish');
         } else m.finish(Number(arg));
@@ -4428,6 +4459,8 @@ export class HUD {
     this.root.classList.toggle('drawer-open', !!this.drawerPanel && !b);
     const result = b?.finished && !m.replay;
     // A vertical Shop drag exposes the village and hands its release to the placement code.
+    this.scene.previewHomeScenery = this.panel === 'scenery-preview' && !b ? this.sceneryChoice : undefined;
+    this.root.classList.toggle('scenery-previewing', !!this.scene.previewHomeScenery);
     const dialogOpen = !!this.panel || !!result;
     const blockingOverlay = dialogOpen || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
     const fullScreenDrawer = !!this.drawerPanel && !this.dragging;
@@ -5263,6 +5296,7 @@ export class HUD {
     const production = producedResource(b.kind);
     const capped = b.level >= d.maxLevel;
     const gated = !capped && b.level >= m.maxLevel(b.kind);
+    if (b.kind === 'townhall' && m.state.tutorial) return this.townHallCommands(b, capped);
     if (hasFieldCommands(b.kind)) return this.selectedBuildingCommands(b, capped, gated);
     return `<div class="building-context" data-anchor="${b.id}"><img class="context-art" src="${hudAsset(b.kind, b.level, b.skeletonMode, b.xbowMode, b.infernoMode, b.spellMode ?? b.spellTowerWeapon, b.gearMode)}" alt=""><div class="context-info"><small>${d.category.toUpperCase()}</small><h2>${d.name}</h2><span>Level ${b.level} <i>·</i> ${d.trap ? `${icon('ShieldCheck', 13)} ${b.upgradeEnd ? 'Inactive' : 'Armed'}` : `${icon('Heart', 13)} ${n(b.maxHp)} HP`}</span></div><div class="context-actions">${button('info', `${icon('Info', 21)}<span>Info</span>`, 'game-btn stone')}${button(`move:${b.id}`, `${icon('Move', 21)}<span>Move</span>`, 'game-btn stone')}${rotate}${
       b.upgradeEnd
@@ -5278,7 +5312,7 @@ export class HUD {
     }${this.itemButtons(b, capped || gated)}${b.kind === 'blacksmith' ? button('blacksmith', `${icon('Anvil', 20)} Equipment`, 'game-btn blue') : ''}${b.kind === 'clancastle' && !b.constructing && !b.npc ? button('treasury', `${icon('Landmark', 20)} Treasury${TREASURY_RESOURCES.some((k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k]) ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'herohall' ? button('heroes', `${icon('ShieldCheck', 20)} Heroes`, 'game-btn blue', 'id="hero-hall-heroes"') : ''}${b.kind === 'herohall' && m.journeyOpen ? button('journey', `${icon('Map', 20)} Journey${m.journeyClaimable.length ? '<span class="notification">!</span>' : ''}`, 'game-btn orange') : ''}${b.kind === 'pethouse' ? button('pets', `${icon('PawPrint', 20)} Pets`, 'game-btn blue') : ''}${b.kind === 'helperhut' ? button('helpers', `${icon('Users', 20)} Helpers${m.helpersIdle ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'townhall' ? button('progression', `${icon('Layers', 20)} Progression`, 'game-btn blue') : ''}${this.mergeButtons(b)}${this.guardianButtons(b)}${this.craftingButton(b)}${b.kind === 'townhall' && !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) ? button(`th-weapon:${b.id}`, `<span>${icon('Zap', 19)} Weapon ${(b.weaponLevel ?? 1) + 1}</span><small>${resource(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.resource)} ${n(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.cost)}</small>`, 'game-btn green') : ''}${b.kind === 'laboratory' ? button('research', `${icon('FlaskConical', 20)} Research`, 'game-btn blue') : ''}${b.kind === 'barracks' || b.kind === 'camp' || b.kind === 'spellfactory' ? button('army', `${icon('Swords', 20)} Train`, 'game-btn blue') : ''}${production ? button(`collect-building:${b.id}`, `${resource(production)} Collect`, 'game-btn gold') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close building">${icon('X', 18)}</button></div>`;
   }
 
-  private buildingCostCommand(b: Building, action: 'upgrade' | 'gear-up' | 'supercharge', label: string, currency: Resource, cost: number) {
+  private buildingCostCommand(b: Building, action: 'upgrade' | 'gear-up' | 'supercharge' | 'th-weapon', label: string, currency: Resource, cost: number) {
     const short = this.model.state[currency] < cost;
     return button(`${action}:${b.id}`,
       `<small class="cannon-price${short ? ' short' : ''}">${homeAmount(cost)}<img src="/assets/hud-native/shop-${currency}.webp" alt=""></small><span>${label}</span>`,
@@ -5294,6 +5328,27 @@ export class HUD {
     const labels = { long: 'Long Range', fast: 'Fast Attack', normal: 'Normal', burst: 'Burst' };
     return button(`${archer ? 'archer-tower' : b.kind}-mode:${b.id},${next}`, '', `cannon-command cannon-command-mode mode-${active}`,
       `aria-label="${labels[active]} mode. Switch to ${labels[next]}"`);
+  }
+  private townHallCommands(b: Building, capped: boolean) {
+    const m = this.model, labels = hallCommands.labels;
+    const weapon = !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1);
+    const upgrade = !capped ? this.buildingCostCommand(b, 'upgrade', 'Upgrade', 'gold', m.upgradeCost(b)) : '';
+    const extra = weapon ? this.buildingCostCommand(b, 'th-weapon', labels.weapon, weapon.resource, weapon.cost) : '';
+    const commands = [
+      button('info', '<span>Info</span>', 'cannon-command cannon-command-info'),
+      b.upgradeEnd ? this.fieldJobCommands(b) : upgrade + extra,
+      button('magic-items', `<span>${html(labels.items)}</span>`, 'cannon-command hall-items'),
+      button('scenery', `<span>${html(labels.scenery)}</span>`, 'cannon-command hall-scenery'),
+      button('progression', `<span>${html(labels.journey)}</span>`, 'cannon-command hall-journey'),
+    ];
+    return `<section class="building-context command-menu hall-context" aria-label="Selected Town Hall">
+      <div class="cannon-title"><h2>Town Hall</h2> <span>(Level ${b.level})</span></div>
+      <div class="cannon-commands">${commands.join('')}</div>
+      <details class="cannon-utilities"><summary aria-label="More Town Hall actions">•••</summary><div>
+        ${capped ? '<small class="max-level">Max level</small>' : ''}
+        ${!b.upgradeEnd ? this.itemButtons(b, capped, false) : ''}${this.guardianButtons(b)}
+        ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
+      </div></details></section>`;
   }
   private selectedBuildingCommands(b: Building, capped: boolean, gated: boolean) {
     const m = this.model, d = BUILDINGS[b.kind];
@@ -5348,12 +5403,12 @@ export class HUD {
    * A building's magic items: a Book for its running upgrade, the Hammer of Building for its next
    * level, and on the Town Hall the inventory itself.
    */
-  private itemButtons(b: Building, blocked: boolean) {
+  private itemButtons(b: Building, blocked: boolean, inventory = true) {
     const m = this.model;
     const book = b.upgradeEnd ? m.booksFor({ building: b.id })[0] : undefined;
     const hammer =
       !b.upgradeEnd && !b.constructing && !blocked && m.magicItemCount('hammer-of-building') > 0;
-    return `${book ? button(`book-building:${b.id}`, `${icon('BookOpen', 20)}<span>${MAGIC_ITEMS[book].name.replace('Book of ', 'Book: ')}</span>`, 'game-btn blue', `aria-label="Finish with the ${MAGIC_ITEMS[book].name}"`) : ''}${hammer ? button(`hammer-building:${b.id}`, `${icon('Hammer', 20)}<span>Hammer</span>`, 'game-btn blue', `aria-label="Upgrade instantly with the Hammer of Building" ${m.busy >= m.builders ? 'disabled' : ''}`) : ''}${b.kind === 'townhall' ? button('magic-items', `${icon('Sparkles', 20)}<span>Items</span>`, 'game-btn stone', 'aria-label="Magic items"') : ''}`;
+    return `${book ? button(`book-building:${b.id}`, `${icon('BookOpen', 20)}<span>${MAGIC_ITEMS[book].name.replace('Book of ', 'Book: ')}</span>`, 'game-btn blue', `aria-label="Finish with the ${MAGIC_ITEMS[book].name}"`) : ''}${hammer ? button(`hammer-building:${b.id}`, `${icon('Hammer', 20)}<span>Hammer</span>`, 'game-btn blue', `aria-label="Upgrade instantly with the Hammer of Building" ${m.busy >= m.builders ? 'disabled' : ''}`) : ''}${inventory && b.kind === 'townhall' ? button('magic-items', `${icon('Sparkles', 20)}<span>Items</span>`, 'game-btn stone', 'aria-label="Magic items"') : ''}`;
   }
   /**
    * Upgrade with everything that decides it in view: cost, duration and free builders, and the
@@ -7230,7 +7285,23 @@ export class HUD {
     </section></div>`;
   }
   // ----------------------------------------------------------------- modals
+  private sceneryWindow() {
+    const labels = hallCommands.labels, m = this.model, choice = this.sceneryChoice;
+    if (this.panel === 'scenery-preview') return `<section class="scenery-field-preview" role="dialog" aria-modal="true" aria-label="${html(choice.name)} preview">
+      ${button('close', 'Back', 'game-btn stone', 'aria-label="Back to Sceneries"')}<h2>${html(choice.name)}</h2></section>`;
+    const active = m.activeHomeScenery, owned = choice.townHall <= m.townhallLevel;
+    const cards = HOME_SCENERIES.map(row => `<button class="scenery-card" data-action="scenery-choice:${row.id}" aria-pressed="${choice === row}" aria-label="${html(row.name)}${row === active ? ', ' + labels.active : row.townHall > m.townhallLevel ? ', Town Hall ' + row.townHall : ''}">
+      <img src="${row.thumbnail}" alt=""><strong>${html(row.name)}</strong>
+      <small>${row === active ? html(labels.active) : row.townHall > m.townhallLevel ? 'Town Hall ' + row.townHall : ''}</small></button>`).join('');
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="home-scenery-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">${html(labels.title)}</h2><button class="scenery-close" data-action="close" aria-label="Close"></button>
+      <h3>${html(labels.home)}</h3><div class="scenery-catalog" role="group" aria-label="${html(labels.home)}">${cards}</div>
+      ${button(`scenery-apply:${choice.id}`, active === choice ? labels.done : labels.select, 'scenery-apply', owned ? '' : `disabled aria-label="Requires Town Hall ${choice.townHall}"`)}
+      ${button('scenery-preview', '', 'scenery-eye', `aria-label="Preview ${html(choice.name)}"`)}
+    </section></div>`;
+  }
   private modal() {
+    if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();
     if (this.panel === 'more-settings' || this.panel === 'deployment-bar') return this.deploymentSettings();
     if (this.panel === 'shortfall') {
       const offer = this.model.shortfallOffer;
@@ -7397,7 +7468,7 @@ export class HUD {
       crafting: 'Crafting Station',
       helpers: 'Helper Hut',
       pets: 'Pet House',
-      progression: 'Town Hall progression',
+      progression: hallCommands.labels.journey,
       research: 'The laboratory',
       campaign: 'Single Player',
       'campaign-scout': 'Scout village',
@@ -9269,7 +9340,7 @@ export class HUD {
       ? openingGameplay.prompts[task]
       : refs.opening ? (task ? openingGameplay.prompts[task] : openingDialogue[m.state.openingLine ?? -1]) : undefined;
     const cueMusic = m.openingDefense ? openingGameplay.prompts.defend.music : dialogue?.music;
-    this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : musicScene(m.battle));
+    this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : musicScene(m.battle, (this.scene.previewHomeScenery ?? m.activeHomeScenery).id));
     this.audio.syncOpeningVoice(dialogue?.sound, dialogue?.text);
     if (refs.scoutingHint) {
       const notice = this.scene.scoutingArtNotice();

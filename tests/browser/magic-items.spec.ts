@@ -66,7 +66,8 @@ test('a building card finishes with a Book and upgrades with a Hammer', async ({
     (id) => window.__game.model.state.buildings.find((b) => b.id === id)!.level,
     id,
   );
-  await page.locator(`[data-action="book-building:${id}"]`).click();
+  await page.locator(`[data-action="producer-book:${id}"]`).click();
+  await page.locator('[data-action^="producer-book-commit:"]').click();
   const after = await page.evaluate((id) => {
     const b = window.__game.model.state.buildings.find((b) => b.id === id)!;
     return { level: b.level, upgrading: b.upgradeEnd !== undefined };

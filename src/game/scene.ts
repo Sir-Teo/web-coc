@@ -1,4 +1,5 @@
 import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
+import { CLASSIC_SCENERY, type HOME_SCENERIES } from './home-scenery';
 import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
@@ -775,6 +776,7 @@ export class VillageScene extends Phaser.Scene {
   private blockedGrid = new Uint8Array((FULL_MAP_SIZE * DEPLOY_CELLS_PER_TILE) ** 2);
   private terrain?: Phaser.GameObjects.Image;
   private fieldChecks?: Phaser.GameObjects.Container;
+  previewHomeScenery?: (typeof HOME_SCENERIES)[number];
   private terrainMapSize = 0;
   private terrainWasHome = false;
   private get onHomeGround() {
@@ -2644,10 +2646,13 @@ export class VillageScene extends Phaser.Scene {
     }
     const sameBoard = this.terrainMapSize === size && this.terrainWasHome === home &&
       this.terrain.texture.key !== 'payback-field';
-    if (sameBoard && (home || this.terrain.texture.key === 'battle-terrain')) return;
+    const choice = !this.model.battle ? this.previewHomeScenery ?? this.model.activeHomeScenery : CLASSIC_SCENERY;
+    const homeKey = choice === CLASSIC_SCENERY ? 'terrain' : 'home-scenery-' + choice.id;
+    if (sameBoard && this.terrain.texture.key === (home ? homeKey : 'battle-terrain')) return;
     const away =
       !home && this.deferredArt.has('battle-terrain', '/assets/environment/terrain-field-v4.webp');
-    const key = away ? 'battle-terrain' : 'terrain';
+    const custom = home && choice !== CLASSIC_SCENERY && this.deferredArt.has(homeKey, choice.terrain);
+    const key = away ? 'battle-terrain' : custom ? homeKey : 'terrain';
     // The outbound battle can decode its scenery while the previous texture covers
     // the viewport. The current board decides whether to adopt the arriving image.
     if (sameBoard && this.terrain.texture.key === key) return;
@@ -6067,7 +6072,7 @@ export class VillageScene extends Phaser.Scene {
       : this.model.selected === null ? undefined : this.buildingMap(this.model.buildings).get(this.model.selected);
     const selectedWall = b?.kind === 'wall' && !this.model.battle && !this.model.wallMove;
     const wallGroup = selectedWall && (this.model.wallBatch || this.model.wallAxis);
-    const selectedHomeCommands = b && (hasFieldCommands(b.kind) || selectedWall) && !construction && this.model.selected === b.id && !this.model.battle && !this.model.editing && !this.model.placement;
+    const selectedHomeCommands = b && (hasFieldCommands(b.kind) || selectedWall || (b.kind === 'townhall' && this.model.state.tutorial)) && !construction && this.model.selected === b.id && !this.model.battle && !this.model.editing && !this.model.placement;
     this.selectedWallTiles?.clear();
     if (wallGroup) {
       const ground = this.selectedWallTiles ??= this.add.graphics().setDepth(-795);
@@ -6210,7 +6215,7 @@ export class VillageScene extends Phaser.Scene {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
-    if (selectedHomeCommands && !wallGroup) {
+    if (selectedHomeCommands && b.kind !== 'townhall' && !wallGroup) {
       this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall);
     } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
       this.nativeMoveArrows.forEach(sprite => sprite.destroy());
@@ -8545,7 +8550,7 @@ export class VillageScene extends Phaser.Scene {
   }
   private syncSelectedNameplate(b: Building | undefined) {
     const wall = b?.kind === 'wall' && !this.model.battle;
-    const fieldLabel = b && (hasFieldCommands(b.kind) || wall) && !this.model.battle && !this.model.editing &&
+    const fieldLabel = b && (hasFieldCommands(b.kind) || wall || (b.kind === 'townhall' && this.model.state.tutorial)) && !this.model.battle && !this.model.editing &&
       !(b.kind === 'cannon' && (!b.upgradeEnd || this.model.openingTask === 'finish'));
     const im = b && this.sprites.get(b.id);
     const roof = fieldLabel && b ? this.villageNativePresentation.buildingRoof(b) ?? this.nativeBuildingBounds(b)?.[1] : undefined;

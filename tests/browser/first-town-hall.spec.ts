@@ -71,7 +71,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await expect(upgrade(before.barracks.id)).toContainText('2,500');
   await closeBuilding();
   await select(before.hall.id);
-  await expect(upgrade(before.hall.id)).toContainText('4,000');
+  await expect(upgrade(before.hall.id)).toHaveAccessibleName('Upgrade Town Hall, 4,000 gold');
   await upgrade(before.hall.id).tap();
   const review = page.getByRole('dialog', { name: /Upgrade to level 3/i });
   await expect(review).toBeVisible();

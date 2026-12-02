@@ -1,3 +1,4 @@
+import { homeScenery } from './home-scenery';
 import { isCollector, producerBoost } from './collector-production';
 import { chiefNameIssue, openingMissionNames } from './opening-builds';
 import { validLadderMatch } from './ladder';
@@ -202,6 +203,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     !['sound', 'music', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof Save['settings']] === 'boolean',
     ) ||
+    (s.settings.homeScenery !== undefined && !homeScenery(s.settings.homeScenery)) ||
     (s.settings.manualHeroAbilities !== undefined &&
       typeof s.settings.manualHeroAbilities !== 'boolean') ||
     (s.wardenMode !== undefined && s.wardenMode !== 'ground' && s.wardenMode !== 'air') ||
@@ -481,7 +483,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !finite(b.hp) ||
       !finite(b.maxHp) ||
       !finite(b.stored) ||
-      (b.producerJobRevision !== undefined && (!hasFieldCommands(b.kind) || !Number.isSafeInteger(b.producerJobRevision) || b.producerJobRevision < 1)) ||
+      (b.producerJobRevision !== undefined && ((b.kind !== 'townhall' && !hasFieldCommands(b.kind)) || !Number.isSafeInteger(b.producerJobRevision) || b.producerJobRevision < 1)) ||
       (b.producerUpgradePaid !== undefined && (!hasFieldCommands(b.kind) || !b.upgradeEnd || b.constructing ||
         !Number.isSafeInteger(b.producerUpgradePaid) || b.producerUpgradePaid < 0)) ||
       (b.productionBoost !== undefined && (!isCollector(b.kind) || !b.productionBoost ||

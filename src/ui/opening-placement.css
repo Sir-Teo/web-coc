@@ -456,3 +456,10 @@
   color: #952f22; font: 700 max(10px, calc(14 * var(--unit)))/1.1 'Clash Text', sans-serif;
 }
 .opening-hall-window .opening-cost-button:disabled { filter: grayscale(.8); }
+.opening-hall-window:has(.hall-requirement button) .hall-unlocks { right: 60%; }
+.hall-requirement:has(button) {
+  inset: 50% 5% 23% 43%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow-y: auto;
+}
+.hall-requirement .replay-link { flex-shrink: 0; min-height: 30px; margin: 0; }

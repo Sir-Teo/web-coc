@@ -1,3 +1,4 @@
+import { CLASSIC_SCENERY, homeScenery } from './home-scenery';
 import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
 import { MAGIC_SHIELD, SHIELD_HOUR, shieldOffer, type MagicShield } from './magic-shield';
 import { chiefNameIssue, openingBuilds, type OpeningMission } from './opening-builds';
@@ -790,6 +791,7 @@ export interface Save {
   armyPresets?: (ArmyPreset | null)[];
   raidLog?: RaidRecord[];
   settings: {
+    homeScenery?: string;
     sound: boolean;
     music: boolean;
     reducedMotion: boolean;
@@ -2250,6 +2252,18 @@ export class GameModel {
   }
   get townhallLevel() {
     return this.townhall?.level ?? 1;
+  }
+  get activeHomeScenery() {
+    const choice = this.state.settings.homeScenery && homeScenery(this.state.settings.homeScenery);
+    return choice && choice.townHall <= this.townhallLevel ? choice : CLASSIC_SCENERY;
+  }
+  selectHomeScenery(id: string) {
+    const choice = homeScenery(id);
+    if (this.battle || !choice || choice.townHall > this.townhallLevel) return false;
+    if (choice === CLASSIC_SCENERY) delete this.state.settings.homeScenery;
+    else this.state.settings.homeScenery = choice.id;
+    this.changed();
+    return true;
   }
   maxLevel(kind: BuildingKind) {
     return maxLevelFor(kind, this.townhallLevel);
@@ -3718,8 +3732,9 @@ export class GameModel {
     }
     b.upgradeStart = this.clock;
     const produced = producedResource(b.kind);
-    if (hasFieldCommands(b.kind)) {
+    if (b.kind === 'townhall' || hasFieldCommands(b.kind))
       b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
+    if (hasFieldCommands(b.kind)) {
       b.producerUpgradePaid = this.itemCoversCost ? 0 : cost;
     }
     if (produced) {
@@ -3826,6 +3841,7 @@ export class GameModel {
       return false;
     }
     this.state[next.resource] -= next.cost;
+    th.producerJobRevision = (th.producerJobRevision ?? 0) + 1;
     th.improving = 'guardian';
     th.upgradeStart = this.clock;
     th.upgradeEnd = this.clock + next.seconds * 1000;
@@ -3899,6 +3915,7 @@ export class GameModel {
       return false;
     }
     this.state[next.resource] -= next.cost;
+    b.producerJobRevision = (b.producerJobRevision ?? 0) + 1;
     b.improving = 'weapon';
     b.upgradeStart = this.clock;
     b.upgradeEnd = this.clock + next.seconds * 1000;

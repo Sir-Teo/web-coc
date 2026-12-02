@@ -1,3 +1,4 @@
+import { homeScenery } from './home-scenery';
 import catalog from '../../reference/music/catalog.json' with { type: 'json' };
 import openingDialogue from '../../reference/hud/opening.json' with { type: 'json' };
 import openingGameplay from '../../reference/hud/opening-gameplay.json' with { type: 'json' };
@@ -8,12 +9,14 @@ import { audioVolume, setAudioGain } from './audio-volume';
  * battle planning and combat loops, and the battle intro, victory and defeat stings.
  */
 type OpeningLoop = 'openingGuide' | 'openingGoblin' | 'openingScared' | 'openingAttack';
-type Loop = 'home' | 'planning' | 'combat' | OpeningLoop;
+type Loop = 'home' | 'jungle' | 'magic' | 'planning' | 'combat' | OpeningLoop;
 export type MusicScene = Loop | 'victory' | 'defeat';
 type Sting = 'intro' | 'victory' | 'defeat';
 const paths = (scene: keyof typeof catalog.tracks) => catalog.tracks[scene].map((t) => t.path);
 const LOOPS: Record<Loop, string[]> = {
   home: paths('home'),
+  jungle: [homeScenery('jungle')!.music!],
+  magic: [homeScenery('magic')!.music!],
   planning: paths('planning'),
   combat: paths('combat'),
   openingGuide: [openingDialogue[0].music],
@@ -39,8 +42,9 @@ export const MUSIC_VOLUME = 0.5;
 /** What should be playing for the battle on screen, or at home without one. */
 export function musicScene(
   battle: { started: boolean; finished?: boolean; stars: number } | null | undefined,
+  scenery = 'classic',
 ): MusicScene {
-  if (!battle) return 'home';
+  if (!battle) return scenery === 'jungle' || scenery === 'magic' ? scenery : 'home';
   if (battle.finished) return battle.stars > 0 ? 'victory' : 'defeat';
   return battle.started ? 'combat' : 'planning';
 }
