@@ -1,3 +1,4 @@
+import resourceJobs from '../../reference/hud/resource-jobs.json';
 import gemDialogSource from '../../reference/hud/gem-dialog.json';
 import { MAGIC_SHIELD, shieldTime, shieldOffer, type ShieldOffer } from '../game/magic-shield';
 import { homeShield, shieldScreen, shieldShopCards, shieldPrompt, playShieldExit, updateShieldStatus, updateShieldOffer } from './shield-screen';
@@ -339,6 +340,8 @@ type Panel =
   | 'opening-hall-upgrade'
   | 'cannon-upgrade'
   | 'producer-charge'
+  | 'producer-cancel'
+  | 'producer-book'
   | 'producer-finish'
   | 'producer-upgrade'
   | 'producer-boost'
@@ -919,7 +922,7 @@ export class HUD {
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
   private chargeHelp = false;
-  private producerFinish?: { id: number; end: number };
+  private producerJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
   private inspectedTroop: TroopKind = 'swordsman';
@@ -1665,7 +1668,7 @@ export class HUD {
       this.producerInfoReturn = undefined;
     } else if (!this.panel) this.producerInfoReturn = undefined;
     this.chargeHelp = false;
-    if (panel !== 'producer-finish') this.producerFinish = undefined;
+    if (panel !== 'producer-finish' && panel !== 'producer-cancel' && panel !== 'producer-book') this.producerJob = undefined;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
     this.buildingHammerReview = undefined;
     this.superCancelConfirm = null;
@@ -1685,7 +1688,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -1761,7 +1764,8 @@ export class HUD {
       return;
     }
     this.producerOffer = undefined;
-    this.producerFinish = undefined;
+    const fieldJob = this.producerJob;
+    this.producerJob = undefined;
     this.superCancelConfirm = null;
     this.heroCancelConfirm = null;
     this.rememberCampaign();
@@ -1804,6 +1808,8 @@ export class HUD {
       }
     }
     this.restoreFocus();
+    if (fieldJob && this.model.selected === fieldJob.id && document.activeElement === document.body)
+      this.contextEl.querySelector<HTMLButtonElement>('.cannon-command-info')?.focus({ preventScroll: true });
   }
   private showDrawer(drawer: Drawer, fromCampaign = false, repeatAttack?: RepeatAttack, armyPage: 'overview' | 'edit' = 'edit') {
     if (this.drawerPanel === drawer) {
@@ -3520,19 +3526,35 @@ export class HUD {
         }
         break;
       }
+      case 'producer-book':
+      case 'producer-cancel': {
+        const b = m.buildings.find(b => b.id === Number(arg) && b.id === m.selected);
+        if (!b || !isCollector(b.kind) || !b.upgradeEnd || b.upgradeEnd <= m.clock) break;
+        const book = verb === 'producer-book' ? m.booksFor({ building: b.id })[0] : undefined;
+        if (verb === 'producer-book' ? !book : !m.producerCancellation(b)) break;
+        this.producerJob = { id: b.id, revision: b.producerJobRevision ?? 0, book };
+        this.show(verb);
+        break;
+      }
       case 'finish': {
         const b = m.buildings.find(b => b.id === Number(arg));
         if (b && b.id === m.selected && isCollector(b.kind) && b.upgradeEnd) {
-          this.producerFinish = { id: b.id, end: b.upgradeEnd };
+          this.producerJob = { id: b.id, revision: b.producerJobRevision ?? 0 };
           this.show('producer-finish');
         } else m.finish(Number(arg));
         break;
       }
+      case 'producer-cancel-commit':
+      case 'producer-book-commit':
       case 'producer-finish-commit': {
-        const quote = this.producerFinish;
-        if (this.panel !== 'producer-finish' || !quote || m.selected !== quote.id || arg !== `${quote.id},${quote.end}`) break;
+        const quote = this.producerJob;
+        if (!quote || verb !== this.panel + '-commit' || m.selected !== quote.id || arg !== `${quote.id},${quote.revision}`) break;
         const b = m.buildings.find(b => b.id === quote.id);
-        if (b && b.upgradeEnd === quote.end && b.upgradeEnd > m.clock && m.state.gems >= m.finishCost(b)) m.finish(b.id);
+        if (b && b.upgradeEnd && b.upgradeEnd > m.clock && (b.producerJobRevision ?? 0) === quote.revision) {
+          if (verb === 'producer-cancel-commit') m.cancelProducerUpgrade(b.id, quote.revision);
+          else if (verb === 'producer-book-commit' && quote.book) m.useBook(quote.book, { building: b.id });
+          else if (verb === 'producer-finish-commit' && m.state.gems >= m.finishCost(b)) m.finish(b.id);
+        }
         this.closePanel();
         break;
       }
@@ -4209,6 +4231,8 @@ export class HUD {
     this.scene.uiBlocked = blockingOverlay || fullScreenDrawer;
     this.hudEl.inert = dialogOpen || fullScreenDrawer || !!m.openingPlacementPreview;
     this.contextEl.inert = this.scene.uiBlocked;
+    if (this.contextEl.inert) this.contextEl.setAttribute('aria-hidden', 'true');
+    else this.contextEl.removeAttribute('aria-hidden');
     this.drawerEl.inert = blockingOverlay;
     if (blockingOverlay && this.drawerPanel) this.drawerEl.setAttribute('aria-hidden', 'true');
     else this.drawerEl.removeAttribute('aria-hidden');
@@ -5038,7 +5062,7 @@ export class HUD {
     const production = producedResource(b.kind);
     const capped = b.level >= d.maxLevel;
     const gated = !capped && b.level >= m.maxLevel(b.kind);
-    if ((b.kind === 'cannon' || production) && !b.upgradeEnd && !b.constructing) return this.selectedBuildingCommands(b, capped, gated);
+    if (production || (b.kind === 'cannon' && !b.upgradeEnd && !b.constructing)) return this.selectedBuildingCommands(b, capped, gated);
     return `<div class="building-context" data-anchor="${b.id}"><img class="context-art" src="${hudAsset(b.kind, b.level, b.skeletonMode, b.xbowMode, b.infernoMode, b.spellMode ?? b.spellTowerWeapon, b.gearMode)}" alt=""><div class="context-info"><small>${d.category.toUpperCase()}</small><h2>${d.name}</h2><span>Level ${b.level} <i>·</i> ${d.trap ? `${icon('ShieldCheck', 13)} ${b.upgradeEnd ? 'Inactive' : 'Armed'}` : `${icon('Heart', 13)} ${n(b.maxHp)} HP`}</span></div><div class="context-actions">${button('info', `${icon('Info', 21)}<span>Info</span>`, 'game-btn stone')}${button(`move:${b.id}`, `${icon('Move', 21)}<span>Move</span>`, 'game-btn stone')}${rotate}${
       b.upgradeEnd
         ? button(
@@ -5065,7 +5089,7 @@ export class HUD {
     const upgrade = capped || gated ? '' : this.buildingCostCommand(b, 'upgrade', 'Upgrade', d.resource, m.upgradeCost(b));
     const currency = producedResource(b.kind);
     let boosts = '', collect = '';
-    if (currency && isCollector(b.kind)) {
+    if (currency && isCollector(b.kind) && !b.upgradeEnd) {
       const labels = producerBoost.labels;
       const end = m.producerBoostEnd(b);
       if (end > m.clock)
@@ -5084,12 +5108,25 @@ export class HUD {
       `<img src="/assets/hud-native/producer-charge-${i < b.supercharge! ? 'on' : 'off'}.webp" alt="">`).join('')}</div>` : '';
     return `<section class="building-context ${currency ? 'producer-context' : 'cannon-context'} command-menu" aria-label="Selected ${d.name}">
       <div class="cannon-title"><h2>${d.name}</h2> <span>(Level ${b.level})</span></div>${marks}
-      <div class="cannon-commands">${button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${boosts}${upgrade}${this.itemButtons(b, capped || gated)}${this.mergeButtons(b)}${collect}</div>
+      <div class="cannon-commands">${button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.producerJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + collect}</div>
       <details class="cannon-utilities"><summary aria-label="More ${d.name} actions">•••</summary><div>
         <img class="context-art" src="${hudAsset(b.kind, b.level)}" alt="">
         ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
         ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
       </div></details></section>`;
+  }
+  private producerJobCommands(b: Building) {
+    const m = this.model, name = BUILDINGS[b.kind].name, labels = resourceJobs.labels;
+    const cancel = m.producerCancellation(b) ? button(`producer-cancel:${b.id}`, `<span>${labels.cancel}</span>`, 'cannon-command producer-command-cancel', `aria-label="Cancel ${name} upgrade"`) : '';
+    const cost = m.finishCost(b);
+    const finish = button(`finish:${b.id}`,
+      `<small class="job-price" data-finish="${b.id}">${cost}</small><span>${labels.finish}</span>`,
+      'cannon-command producer-command-finish', `aria-label="Finish ${name} now with gems"`);
+    const book = m.booksFor({ building: b.id })[0];
+    const item = book ? button(`producer-book:${b.id}`,
+      `<small class="job-price">1</small><img class="job-item" src="/${MAGIC_ITEMS[book].icon!.path}" alt=""><span>${labels.finish}</span>`,
+      'cannon-command producer-command-book', `aria-label="Finish with the ${html(MAGIC_ITEMS[book].name)}"`) : '';
+    return cancel + finish + item;
   }
   /**
    * A building's magic items: a Book for its running upgrade, the Hammer of Building for its next
@@ -6824,14 +6861,34 @@ export class HUD {
         GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name),
         offer.gems, 'shortfall-buy', `Buy ${n(offer.missing)} ${name} for ${n(offer.gems)} gems`);
     }
-    if (this.panel === 'producer-finish' && this.producerFinish) {
-      const { id, end } = this.producerFinish;
+    if (this.producerJob && (this.panel === 'producer-finish' || this.panel === 'producer-cancel' || this.panel === 'producer-book')) {
+      const { id, revision, book } = this.producerJob;
       const b = this.model.buildings.find(b => b.id === id);
-      const current = b && b.upgradeEnd === end && end > this.model.clock;
+      const current = b && b.id === this.model.selected && b.upgradeEnd && b.upgradeEnd > this.model.clock && (b.producerJobRevision ?? 0) === revision;
       const name = b ? BUILDINGS[b.kind].name : '';
-      const copy = gemDialogSource.finish;
-      return this.gemDialog(copy.title, current ? (b.constructing ? copy.construct : copy.upgrade).replace('<item>', name) : 'This building job has ended.',
-        current ? this.model.finishCost(b) : 0, `producer-finish-commit:${id},${end}`, `Confirm Finish Now for ${name}`, current ? id : undefined, !current);
+      const copy = resourceJobs.labels;
+      const action = `${this.panel}-commit:${id},${revision}`;
+      const ended = 'This building job has ended.';
+      if (this.panel === 'producer-cancel') {
+        const quote = current && this.model.producerCancellation(b);
+        const prompt = quote ? (b.improving === 'supercharge' ? copy.charge : copy.upgrade).replace('<item>', name).replace('<number>', String(quote.percent)) : ended;
+        const space = quote && quote.credit < quote.refund ? `<small class="gem-dialog-status">Room in storage for ${n(quote.credit)} ${html(GEM_TEXTS[quote.resource])}.</small>` : '';
+        return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-stop-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <h2 id="modal-title">${html(copy.title)}</h2><p class="gem-dialog-text">${html(prompt)}</p>${space}
+          <button class="job-keep" data-action="close">${copy.cancel}</button><button class="job-stop" data-action="${action}"${quote ? '' : ' disabled'}>${copy.okay}</button></section></div>`;
+      }
+      if (this.panel === 'producer-book' && book) {
+        const item = MAGIC_ITEMS[book];
+        const available = current && this.model.booksFor({ building: id }).includes(book);
+        const prompt = current ? (b.constructing ? copy.bookConstruct : copy.bookUpgrade).replace('<item>', name).replace('<booster>', item.name) : ended;
+        return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-book-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <h2 id="modal-title">${html(gemDialogSource.finish.title)}</h2><button class="gem-dialog-close" data-action="close" aria-label="Cancel"></button>
+          <p class="gem-dialog-text">${html(prompt)}</p>${current && !available ? '<small class="gem-dialog-status">This book is no longer available.</small>' : ''}
+          <button class="gem-dialog-buy" data-action="${action}" aria-label="Use one ${html(item.name)}"${available ? '' : ' disabled'}><span>1</span><img src="/${item.icon!.path}" alt=""></button></section></div>`;
+      }
+      const gemCopy = gemDialogSource.finish;
+      return this.gemDialog(gemCopy.title, current ? (b.constructing ? gemCopy.construct : gemCopy.upgrade).replace('<item>', name) : ended,
+        current ? this.model.finishCost(b) : 0, action, `Confirm Finish Now for ${name}`, current ? id : undefined, !current);
     }
     if (this.panel === 'shield-info') return shieldScreen();
     if (this.panel === 'shield-remove') return shieldPrompt('remove');

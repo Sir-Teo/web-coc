@@ -292,3 +292,89 @@ test('an expired finish quote leaves the next job and gems intact', async ({ pag
     return [b.level, b.upgradeEnd, m.state.gems];
   })).toEqual(state);
 });
+
+test('an upgrading mine offers Cancel directly before Finish Now and refunds only on Okay', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await selectVillageProducer(page, 5);
+  const initial = await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.elixir = 12000;
+    m.upgrade(10);
+    return m.buildings.find(b => b.id === 10)!.upgradeEnd;
+  });
+  const jobArt = () => page.evaluate(() => {
+    const textures = window.__game.scene.children.list.flatMap(object => 'texture' in object && (object as Phaser.GameObjects.Image).visible
+      ? [(object as Phaser.GameObjects.Image).texture.key] : []);
+    return [textures.includes('producer-job-progress'), textures.includes('opening-builder')];
+  });
+  await expect.poll(jobArt).toEqual([true, true]);
+  const row = page.getByRole('region', { name: 'Selected Gold Mine' });
+  await expect(row.locator('.cannon-commands button')).toHaveText(['Info', 'Cancel', /^\d+Finish Now$/]);
+  const cancel = row.getByRole('button', { name: 'Cancel Gold Mine upgrade' });
+  const prompt = page.getByRole('dialog', { name: 'Stop upgrade?' });
+  await cancel.tap();
+  await expect(prompt).toContainText('Do you really want to stop upgrading Gold Mine? Only 50% of the cost will be refunded.');
+  await prompt.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(cancel).toBeFocused();
+  expect(await page.evaluate(() => [window.__game.model.buildings.find(b => b.id === 10)!.upgradeEnd, window.__game.model.state.elixir])).toEqual([initial, 5000]);
+  await cancel.tap();
+  await prompt.getByRole('button', { name: 'Okay' }).tap();
+  await expect(row.getByRole('button', { name: 'Info' })).toBeFocused();
+  await expect.poll(jobArt).toEqual([false, false]);
+  expect(await page.evaluate(() => [window.__game.model.busy, window.__game.model.state.elixir, window.__game.model.state.gems])).toEqual([0, 8500, 100]);
+});
+
+test('a running construction offers gems and reviews exactly the book shown', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await selectVillageProducer(page, 5);
+  await page.evaluate(() => {
+    const m = window.__game.model, b = m.buildings.find(b => b.id === 10)!;
+    b.constructing = true; b.upgradeStart = m.clock; b.upgradeEnd = m.clock + 60_000;
+    m.addMagicItem('book-of-everything'); m.addMagicItem('book-of-building');
+    m.changed();
+  });
+  const row = page.getByRole('region', { name: 'Selected Gold Mine' });
+  await expect(row.getByRole('button', { name: /Cancel.*upgrade/ })).toHaveCount(0);
+  const launcher = row.getByRole('button', { name: 'Finish with the Book of Building' });
+  await launcher.tap();
+  const dialog = page.getByRole('dialog', { name: 'Finish now!' });
+  await expect(dialog).toContainText('Do you want to finish the construction of Gold Mine with Book of Building?');
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused();
+  await launcher.tap();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    delete m.state.magicItems?.['book-of-building'];
+    m.changed();
+  });
+  await expect(dialog.getByRole('button', { name: 'Use one Book of Building' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).tap();
+  await row.getByRole('button', { name: 'Finish with the Book of Everything' }).tap();
+  await dialog.getByRole('button', { name: 'Use one Book of Everything' }).tap();
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => [window.__game.model.busy, window.__game.model.state.gems,
+    window.__game.model.magicItemCount('book-of-everything'), window.__game.model.buildings.find(b => b.id === 10)!.constructing])).toEqual([0, 100, 0, false]);
+});
+
+test('a stopped Supercharge warns about storage space and retains the earned charge', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await selectVillageProducer(page, 17, 1);
+  await page.evaluate(async () => {
+    const m = window.__game.model;
+    const { superchargeQuote } = await import('/src/game/native-supercharge.ts');
+    m.state.elixir = superchargeQuote('goldmine', 1)!.cost;
+    m.supercharge(10);
+    m.state.elixir = m.resourceCap('elixir') - 250;
+    m.changed();
+  });
+  await page.getByRole('button', { name: 'Cancel Gold Mine upgrade' }).tap();
+  const dialog = page.getByRole('dialog', { name: 'Stop upgrade?' });
+  await expect(dialog).toContainText('Do you really want to stop Supercharging Gold Mine?');
+  await expect(dialog).toContainText('Room in storage for 250 Elixir.');
+  await dialog.getByRole('button', { name: 'Okay' }).tap();
+  await expect(page.locator('.producer-charge-marks')).toHaveAccessibleName('Supercharge 1 of 3');
+  expect(await page.evaluate(() => {
+    const m = window.__game.model;
+    return [m.busy, m.state.elixir === m.resourceCap('elixir'), m.buildings.find(b => b.id === 10)!.supercharge];
+  })).toEqual([0, true, 1]);
+});

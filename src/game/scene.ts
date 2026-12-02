@@ -2,6 +2,8 @@ import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './ti
 import classicScenery from '../../reference/scenery/classic.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
+import resourceJobs from '../../reference/hud/resource-jobs.json';
+import { shieldTime } from './magic-shield';
 import collectionBubbles from '../../reference/hud/collection-bubbles.json';
 import { superchargeCount } from './native-supercharge';
 import { collectorBubbleFrame, isCollector } from './collector-production';
@@ -823,6 +825,7 @@ export class VillageScene extends Phaser.Scene {
   private producerLevelLabel?: Phaser.GameObjects.Text;
   private producerChargeMarks: Phaser.GameObjects.Image[] = [];
   /** Pooled world-space upgrade countdown labels keyed by building id. */
+  private producerSites = new Map<number, { meter: Phaser.GameObjects.Image; builder: Phaser.GameObjects.Image }>();
   private upgradeTimers = new Map<number, Phaser.GameObjects.Text>();
   /** Recent invalid-deploy world tap marker + timestamp for red X & border flash. */
   private invalidDrop?: { x: number; y: number; at: number };
@@ -982,6 +985,10 @@ export class VillageScene extends Phaser.Scene {
   }
   preload() {
     preloadCollectionEffects(this);
+    const progress = resourceJobs.faces.progress;
+    this.load.spritesheet('producer-job-progress', '/assets/hud-native/job-progress.webp', {
+      frameWidth: progress.width, frameHeight: progress.height, endFrame: progress.frames - 1,
+    });
     this.load.json('payback-guide', '/assets/payback/tap-guide.json');
     for (const state of ['on', 'off'])
       this.load.image('producer-charge-' + state, '/assets/hud-native/producer-charge-' + state + '.webp');
@@ -6005,8 +6012,7 @@ export class VillageScene extends Phaser.Scene {
     const b = construction
       ? this.model.state.buildings.find(building => building.kind === 'cannon')
       : this.model.selected === null ? undefined : this.buildingMap(this.model.buildings).get(this.model.selected);
-    const selectedHomeCommands = b && (b.kind === 'cannon' || isCollector(b.kind)) && this.model.selected === b.id &&
-      !b.upgradeEnd && !this.model.battle && !this.model.editing && !this.model.placement;
+    const selectedHomeCommands = b && ((b.kind === 'cannon' && !b.upgradeEnd) || isCollector(b.kind)) && this.model.selected === b.id && !this.model.battle && !this.model.editing && !this.model.placement;
     for (const wall of this.model.selectedWalls)
       if (wall.id !== b?.id) this.diamond(g, wall.x, wall.y, 1, 0xffe8a0);
     const obstacle = this.model.selectedObstacle;
@@ -6155,11 +6161,16 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     const ground = iso(cannon.x + 1.5, cannon.y + 1.5);
-    const worker = this.openingBuilder ??= this.add.image(0, 0, 'opening-builder')
-      .setOrigin(.5, 52 / 64).setScale(.7).setFlipX(true);
-    const age = Math.max(0, Date.now() - (cannon.upgradeStart ?? this.model.clock));
+    const worker = this.openingBuilder ??= this.makeWorkingBuilder();
+    this.poseWorkingBuilder(worker, cannon, ground.x + 36, ground.y - 32, ground.y + 1);
+  }
+  private makeWorkingBuilder() {
+    return this.add.image(0, 0, 'opening-builder').setOrigin(.5, 52 / 64).setScale(.7).setFlipX(true);
+  }
+  private poseWorkingBuilder(worker: Phaser.GameObjects.Image, b: Building, x: number, y: number, depth: number) {
+    const age = Math.max(0, Date.now() - (b.upgradeStart ?? this.model.clock));
     const frame = this.model.reducedMotion ? 9 : Math.floor(age * 24 / 1000) % 18;
-    worker.setFrame(frame).setPosition(ground.x + 36, ground.y - 32).setDepth(ground.y + 1).setVisible(true);
+    worker.setFrame(frame).setPosition(x, y).setDepth(depth).setVisible(true);
   }
   private nativeMoveArrows: Phaser.GameObjects.Image[] = [];
   private drawNativeMoveArrows(tile: { x: number; y: number; size: number }) {
@@ -6536,11 +6547,24 @@ export class VillageScene extends Phaser.Scene {
               im.displayHeight *
                 (['camp', 'xbow', 'darkstorage'].includes(v.kind) ? im.originY : 0.87);
         const openingCannon = v.kind === 'cannon' && this.model.openingTask === 'finish';
-        this.bar(im.x, barY, openingCannon ? 105 : 56, progress, openingCannon ? 0x9eea36 : 0x46d8ff);
+        const producer = !battle && isCollector(v.kind);
+        const roof = producer ? this.villageNativePresentation.producerRoof(v) : undefined;
+        const meterY = roof === undefined ? barY : im.y + roof - 5;
+        if (producer && !this.model.editPhotoMode) {
+          let site = this.producerSites.get(v.id);
+          if (!site) {
+            site = { meter: this.add.image(0, 0, 'producer-job-progress').setOrigin(.5, 1).setDepth(8949),
+              builder: this.makeWorkingBuilder() };
+            this.producerSites.set(v.id, site);
+          }
+          this.poseWorkingBuilder(site.builder, v, im.x + 31, im.y + 24, im.y + 25);
+          const frame = Math.round(Phaser.Math.Clamp(progress, 0, 1) * (resourceJobs.faces.progress.frames - 1));
+          site.meter.setFrame(frame).setPosition(im.x, meterY);
+        } else if (!producer) this.bar(im.x, barY, openingCannon ? 105 : 56, progress, openingCannon ? 0x9eea36 : 0x46d8ff);
         if (!battle && !this.model.editPhotoMode) {
           const left = Math.max(0, Math.ceil((v.upgradeEnd - this.model.clock) / 1000));
-          this.syncUpgradeTimer(v.id, im.x, barY - 12, formatTime(left));
-          if (!reduced && this.detailLevel === 0) {
+          this.syncUpgradeTimer(v.id, im.x, producer ? meterY - 12 : barY - 12, producer ? shieldTime(left * 1000) : formatTime(left), producer);
+          if (!producer && !reduced && this.detailLevel === 0) {
             // Subtle warm wooden-gold builder hammer sparks pulsing over active build sites.
             const phase = (((performance.now() * 0.0024 + v.id * 0.37) % 1) + 1) % 1;
             const sparkAlpha = Math.sin(phase * Math.PI) * 0.85;
@@ -8433,9 +8457,9 @@ export class VillageScene extends Phaser.Scene {
     g.lineBetween(p.x, p.y - 4, p.x, p.y + 4);
   }
   private syncSelectedNameplate(b: Building | undefined) {
-    const producer = b && isCollector(b.kind) && !b.upgradeEnd && !this.model.battle && !this.model.editing;
+    const producer = b && isCollector(b.kind) && !this.model.battle && !this.model.editing;
     const im = b && this.sprites.get(b.id);
-    const roof = producer && b ? this.villageNativePresentation.producerRoof(b) : undefined;
+    const roof = producer && b ? this.villageNativePresentation.producerRoof(b) ?? this.nativeBuildingBounds(b)?.[1] : undefined;
     // The renderer hides a building's fallback image once its native geometry is ready.
     const hide = !b || b.hp <= 0 || !this.model.visibleBuilding(b) || this.model.wallMove ||
       this.model.hasBuildingDrag || this.model.editPhotoMode || !im || (!im.visible && roof === undefined);
@@ -8480,7 +8504,7 @@ export class VillageScene extends Phaser.Scene {
       this.selectAt > 0 && !this.model.reducedMotion
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
-    let y = topY - bounce - (b.upgradeEnd ? 18 : 0);
+    let y = topY - bounce - (b.upgradeEnd ? (producer ? 33 : 18) : 0);
     if (producer) {
       const total = b.supercharge ? superchargeCount(b.kind) : 0;
       for (let i = 0; i < Math.max(total, this.producerChargeMarks.length); i++) {
@@ -8500,16 +8524,16 @@ export class VillageScene extends Phaser.Scene {
     }
     this.nameplate.setPosition(im.x, y).setVisible(true);
   }
-  private syncUpgradeTimer(id: number, x: number, y: number, label: string) {
+  private syncUpgradeTimer(id: number, x: number, y: number, label: string, producer: boolean) {
     let text = this.upgradeTimers.get(id);
     if (!text) {
       text = this.add
         .text(x, y, label, {
           fontFamily: HEADING_FONT,
-          fontSize: '13px',
+          fontSize: producer ? '14px' : '13px',
           fontStyle: 'bold',
-          color: '#e6f9ff',
-          stroke: '#0d2638',
+          color: producer ? '#fff' : '#e6f9ff',
+          stroke: producer ? '#261909' : '#0d2638',
           strokeThickness: 4,
         })
         .setOrigin(0.5, 1)
@@ -8570,10 +8594,17 @@ export class VillageScene extends Phaser.Scene {
     });
   }
   private pruneUpgradeTimers(battle: GameModel['battle']) {
-    if (!this.upgradeTimers.size) return;
+    if (!this.upgradeTimers.size && !this.producerSites.size) return;
     const active = new Set<number>();
     if (!battle && !this.model.editPhotoMode) {
-      for (const v of this.model.buildings) if (v.upgradeEnd && v.hp > 0) active.add(v.id);
+      for (const v of this.model.buildings) if (v.upgradeEnd && v.hp > 0 && this.model.visibleBuilding(v)) active.add(v.id);
+    }
+    for (const [id, site] of this.producerSites) {
+      if (!active.has(id)) {
+        site.meter.destroy();
+        site.builder.destroy();
+        this.producerSites.delete(id);
+      }
     }
     for (const [id, text] of this.upgradeTimers) {
       if (!active.has(id)) {

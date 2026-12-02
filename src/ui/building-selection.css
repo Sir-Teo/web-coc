@@ -201,3 +201,21 @@
 .gem-dialog-buy { left: 30.5%; right: 30.5%; top: 60%; height: 31%; color: white; text-shadow: var(--coc-outline-sm); font: 400 max(14px, calc(24 * var(--u)))/1 var(--heading); }
 .gem-dialog-buy span { display: block; margin-right: 29%; }
 .gem-dialog-buy:disabled { color: #ff9990; cursor: default; }
+
+.producer-context .producer-command-cancel { background-image: url('/assets/hud-native/job-cancel.webp'); }
+.producer-context .producer-command-finish { background-image: url('/assets/hud-native/job-finish.webp'); }
+.producer-context .producer-command-book { background-image: url('/assets/hud-native/job-book.webp'); }
+.producer-command-finish > span, .producer-command-book > span {
+  inset: 61% 15% auto;
+  line-height: .98;
+}
+.job-price { position: absolute; inset: 7% 0 auto; text-align: center; font: 400 max(11px, calc(19.3 * var(--command-u)))/1 var(--heading); }
+.job-item { position: absolute; left: 32%; top: 23%; width: 36%; height: 37%; object-fit: contain; }
+.job-stop-dialog { width: calc(450 * var(--u)); height: calc(280 * var(--u)); background-image: url('/assets/hud-native/job-stop.webp'); }
+.job-stop-dialog .gem-dialog-status { top: 55%; }
+.job-keep, .job-stop { top: 64%; height: 26%; width: 38%; color: white; font: 400 max(14px, calc(21 * var(--u)))/1 var(--heading); text-shadow: var(--coc-outline-sm); }
+.job-keep { left: 9%; }
+.job-stop { right: 9%; }
+.job-stop:disabled { color: #aaa; }
+.job-book-dialog { background-image: url('/assets/hud-native/job-book-dialog.webp'); }
+.job-book-dialog .gem-dialog-buy img { position: absolute; top: 19%; right: 15%; height: 57%; width: 29%; object-fit: contain; }

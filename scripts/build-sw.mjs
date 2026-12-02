@@ -105,8 +105,10 @@ if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
 // A first offline purchase or running boost still needs faces that Home has never displayed.
-const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog']
-  .map(name => '/assets/hud-native/' + name + '.webp');
+const purchaseArt = ['producer-purchase', 'producer-boost-left', 'gem-purchase-dialog',
+  'job-cancel', 'job-finish', 'job-book', 'job-stop', 'job-book-dialog', 'job-progress']
+  .map(name => '/assets/hud-native/' + name + '.webp')
+  .concat(['book-of-building', 'book-of-everything'].map(name => '/assets/magic-items-native/' + name + '.webp'));
 for (const url of purchaseArt)
   if (!hashes[url]) throw new Error(`Purchase art ${url} is missing from ${dist}.`);
 const required = [...shell, ...starterArt, ...purchaseArt];

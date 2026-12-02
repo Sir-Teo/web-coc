@@ -21,6 +21,12 @@ beforeAll(async () => {
   await fs.writeFile(path.join(hud, 'producer-purchase.webp'), 'purchase review');
   await fs.writeFile(path.join(hud, 'producer-boost-left.webp'), 'running boost');
   await fs.writeFile(path.join(hud, 'gem-purchase-dialog.webp'), 'gem confirmation');
+  for (const face of ['cancel', 'finish', 'book', 'stop', 'book-dialog', 'progress'])
+    await fs.writeFile(path.join(hud, 'job-' + face + '.webp'), face);
+  const books = path.join(directory, 'assets/magic-items-native');
+  await fs.mkdir(books);
+  for (const book of ['book-of-building', 'book-of-everything'])
+    await fs.writeFile(path.join(books, book + '.webp'), book);
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
   await fs.writeFile(path.join(goblinArt, 'texture-37.webp'), 'second atlas page');
   await fs.writeFile(path.join(directory, 'index.html'), '<html></html>');
