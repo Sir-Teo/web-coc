@@ -192,6 +192,8 @@ runtime = dict(stages=[dict(stage=s['stage'], name=s['name'], family=s['family']
                            dependencies=s['dependencies'],
                            alwaysUnlocked=s['nativeRows'][0].get('AlwaysUnlocked') == 'TRUE',
                            **({'useFullMapSize': True} if s['nativeRows'][0].get('UseFullMapSize') == 'TRUE' else {}),
+                           **({'villageBackground': int(s['nativeRows'][0]['VillageBackground'])}
+                              if s['family'] == 'goblin' and s['nativeRows'][0].get('VillageBackground') else {}),
                            gold=s['gold'], elixir=s['elixir'], darkElixir=s['darkElixir'],
                            recommendedTownHall=s['recommendedTownHall'],
                            allianceDefenders=[r for r in s['nativeRows'] if any(k.startswith('Alliance') for k in r)],

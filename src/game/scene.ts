@@ -167,7 +167,7 @@ import { isGoblinBuilding } from './goblin-building-art';
 import { preloadDarkStorages, DarkStoragePresentation } from './dark-storage-scene';
 import { DARK_STORAGE_ART } from './dark-storage-art';
 import { nativeSceneryArt, sceneryAsset, sceneryArt, type ScenerySprite } from './campaign-scenery';
-import { NATIVE_SCENERY } from './native-campaign';
+import { goblinField, NATIVE_SCENERY } from './native-campaign';
 import { npcArt } from './npc-buildings';
 import { PUMPKIN_ART, pumpkinFrame } from './pumpkin-bomb';
 import { santaTrapFrame } from './santa-art';
@@ -2644,13 +2644,15 @@ export class VillageScene extends Phaser.Scene {
     if (!this.terrain) return;
     const home = this.onHomeGround;
     const size = battleMapSize(this.model.battle);
-    if (this.model.paybackField && this.deferredArt.has('payback-field', '/assets/payback/field.webp')) {
-      if (this.terrain.texture.key !== 'payback-field') {
+    const field = goblinField(this.model.battle);
+    if (field) {
+      if (!this.deferredArt.has(field.key, field.path)) return;
+      if (this.terrain.texture.key !== field.key || this.terrainMapSize !== size) {
         const [left, top, right, bottom] = paybackArt.crop;
         const [cx, cy] = paybackArt.fieldCenter;
         const scale = TILE_WIDTH / paybackArt.sourceTile[0];
         const center = iso(size / 2, size / 2);
-        this.terrain.setTexture('payback-field')
+        this.terrain.setTexture(field.key)
           .setPosition(center.x + ((left + right) / 2 - cx) * scale, center.y + ((top + bottom) / 2 - cy) * scale)
           .setDisplaySize((right - left) * scale, (bottom - top) * scale);
         this.fieldChecks?.setVisible(false);
@@ -2659,8 +2661,7 @@ export class VillageScene extends Phaser.Scene {
       }
       return;
     }
-    const sameBoard = this.terrainMapSize === size && this.terrainWasHome === home &&
-      this.terrain.texture.key !== 'payback-field';
+    const sameBoard = this.terrainMapSize === size && this.terrainWasHome === home;
     const choice = !this.model.battle ? this.previewHomeScenery ?? this.model.activeHomeScenery : CLASSIC_SCENERY;
     const homeKey = choice === CLASSIC_SCENERY ? 'terrain' : 'home-scenery-' + choice.id;
     if (sameBoard && this.terrain.texture.key === (home ? homeKey : 'battle-terrain')) return;
@@ -2698,31 +2699,36 @@ export class VillageScene extends Phaser.Scene {
     }
     this.fieldChecks?.setVisible(away);
   }
-  private paybackBases: Phaser.GameObjects.Image[] = [];
-  private syncPaybackBases() {
-    this.paybackBases.forEach(base => base.destroy());
-    this.paybackBases = [];
-    if (!this.model.paybackField) return;
+  private goblinBases: Phaser.GameObjects.Image[] = [];
+  private syncGoblinBases() {
+    this.goblinBases.forEach(base => base.destroy());
+    this.goblinBases = [];
+    const b = this.model.battle;
+    const field = goblinField(b);
+    if (!b || !field) return;
+    const payback = this.model.paybackField;
     const add = (x: number, y: number, size: number, obstacle = false) => {
       const face = (obstacle ? 'obstacle_base_' : 'base_') + size + 'x' + size;
-      const key = 'payback-' + face;
+      const key = (field.bases === '/assets/payback' ? 'payback-' : 'goblin-field-3-') + face;
       const center = iso(x + size / 2, y + size / 2);
-      const base = this.add.image(center.x, center.y, '__DEFAULT').setDepth(-800).setVisible(false);
-      this.paybackBases.push(base);
+      const base = this.add.image(center.x, center.y, '__DEFAULT').setDepth(payback ? -800 : -881).setVisible(false);
+      this.goblinBases.push(base);
       const show = () => {
         if (base.active && this.textures.exists(key))
           base.setTexture(key).setDisplaySize(size * TILE_WIDTH, size * TILE_HEIGHT).setVisible(true);
       };
-      if (this.deferredArt.has(key, '/assets/payback/' + face + '.webp')) show();
+      if (this.deferredArt.has(key, field.bases + '/' + face + '.webp')) show();
       else void this.deferredArt.whenSettled(key).then(show);
     };
-    const b = this.model.battle!;
     for (const building of b.buildings) {
+      // Concealed Tesla and trap locations must stay hidden during a scout.
+      if (building.kind === 'tesla' || isTrap(building.kind)) continue;
       const size = BUILDINGS[building.kind].size;
-      if (size === 3 || size === 4) add(building.x, building.y, size);
-      if (building.npc === 'goblin-townhall')
+      if (size >= 2 && size <= 5) add(building.x, building.y, size);
+      if (payback && building.npc === 'goblin-townhall')
         this.paybackResidents.enter(iso(building.x + size / 2, building.y + size / 2));
     }
+    if (!payback) return;
     const key = 'payback-scenery-shadows';
     const { width: frameWidth, height: frameHeight, frames } = paybackArt.shadows;
     const ready = this.deferredArt.has(key, '/assets/payback/scenery-shadows.webp', { frameWidth, frameHeight });
@@ -2736,7 +2742,7 @@ export class VillageScene extends Phaser.Scene {
       const p = iso(prop.x + size / 2, prop.y + size / 2);
       const shadow = this.add.image(p.x, p.y, '__DEFAULT').setDepth(-798)
         .setAlpha(!this.model.openingPayback && def.faded ? 0.5 : 1).setVisible(false);
-      this.paybackBases.push(shadow);
+      this.goblinBases.push(shadow);
       const show = () => {
         if (shadow.active && this.textures.exists(key))
           shadow.setTexture(key, frame).setScale(scale).setVisible(true);
@@ -3996,7 +4002,7 @@ export class VillageScene extends Phaser.Scene {
       for (const im of this.campaignScenery) im.destroy();
       this.campaignScenery = [];
       this.game.canvas.parentElement?.classList.toggle('payback-field', this.model.paybackField);
-      this.syncPaybackBases();
+      this.syncGoblinBases();
       this.syncTerrain();
       for (const flag of this.homeDecorations)
         flag.setVisible(!this.onHomeGround && this.model.battle?.catalog !== 'goblin-v1');

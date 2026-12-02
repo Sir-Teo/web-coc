@@ -35,7 +35,7 @@ test('Payback opens with three armed Wizards and counts each ground tap once', a
   await expect(page.locator('#game')).toHaveClass(/payback-field/);
   await page.waitForFunction(() => {
     const { model, scene } = window.__game;
-    const shadows = scene.paybackBases.filter((obj: { visible: boolean; texture: { key: string } }) =>
+    const shadows = scene.goblinBases.filter((obj: { visible: boolean; texture: { key: string } }) =>
       obj.visible && obj.texture.key === 'payback-scenery-shadows');
     return shadows.length === model.battle!.scenery!.length && shadows.length === 14;
   });

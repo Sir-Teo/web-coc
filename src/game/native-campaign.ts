@@ -7,7 +7,7 @@ import { BUILDINGS, defenseDamage, type BuildingKind } from './data';
 import { HERO_KINDS, HERO_SOURCE, heroMaxLevel } from './native-hero-data';
 import { BUILD_MIN, MAP_SIZE, FULL_MAP_SIZE } from './grid';
 import { NPC_BUILDINGS, type NpcBuildingKind } from './npc-buildings';
-import type { Building } from './model';
+import type { Battle, Building } from './model';
 import { XBOW } from './xbow-stats';
 import { resolvedCampaignGarrison } from './garrison-campaign';
 import { lateCampaignIssues, lateKey, lateNativeFields } from './late-campaign';
@@ -25,6 +25,7 @@ export interface NativeStage {
   alwaysUnlocked: boolean;
   /** Source UseFullMapSize: full-map Practice bounds, enabled by replay version. */
   useFullMapSize?: true;
+  villageBackground?: number;
   gold: number;
   elixir: number;
   darkElixir: number;
@@ -217,6 +218,22 @@ export function nativeDefenseModes(stage: NativeStage) {
 /** Never substitute a different weapon, clamp a native level or discard a defender. */
 /** A Goblin map village, as opposed to a client Challenge that uses ordinary Home art. */
 export const goblinMap = (stage: NativeStage) => (stage.family ?? 'goblin') === 'goblin';
+
+const goblinFields = {
+  default: { key: 'payback-field', path: '/assets/payback/field.webp', bases: '/assets/payback' },
+  60000050: { key: 'goblin-field-2', path: '/assets/environment/campaign/new_background_npc_02.webp', bases: '/assets/payback' },
+  60000051: { key: 'goblin-field-3', path: '/assets/environment/campaign/new_background_npc_03.webp', bases: '/assets/environment/campaign/npc3' },
+} as const;
+
+/** A ladder opponent also uses the Goblin catalog for its loot. Only NPC layouts use its fields. */
+export function goblinField(battle: Battle | null) {
+  if (battle?.catalog !== 'goblin-v1' || battle.ladder || battle.regularMatch || battle.practice)
+    return undefined;
+  const stage = NATIVE_CAMPAIGN[battle.index];
+  if (!stage || !goblinMap(stage)) return undefined;
+  const id = stage.villageBackground;
+  return id === 60000050 || id === 60000051 ? goblinFields[id] : goblinFields.default;
+}
 
 export function nativeCampaignIssues(index: number): string[] {
   const stage = NATIVE_CAMPAIGN[index];
