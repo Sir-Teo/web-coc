@@ -30,7 +30,7 @@ interface Reference {
   export: string;
 }
 interface Pack {
-  levels: { level: number; refs: Record<string, Reference> }[];
+  levels: { level: number; refs: Record<string, Reference>; wallCorners?: string[] }[];
   scenes: Record<string, NativeMeshGraph>;
 }
 type Point = { x: number; y: number };
@@ -236,6 +236,9 @@ export class VillageNativePresentation {
   private wantedPacks = new Set<string>();
   private wantedLevels = new Set<string>();
   private revision = 0;
+  get loadedRevision() {
+    return this.revision;
+  }
   /** Art completion or a due retry invalidates an otherwise unchanged scouting/replay frame. */
   get artRevision() {
     const now = performance.now();
@@ -306,6 +309,10 @@ export class VillageNativePresentation {
       this.packs.has(packKey(building.kind)) &&
       this.ready(packKey(building.kind), building.level)
     );
+  }
+  wallJoinsReady(level: number) {
+    const pack = this.packs.get('wall');
+    return !!pack && this.ready('wall', level) && !!levelRow(pack, level)?.refs.WallJoin1;
   }
   private ready(key: string, level: number) {
     return !!this.levelsReady.get(key)?.has(level);
@@ -467,6 +474,7 @@ export class VillageNativePresentation {
     sprites: Map<number, Phaser.GameObjects.Image>,
     projectInto?: (out: Point, x: number, y: number) => void,
     homeBusy = 0,
+    wallNeighbors?: ReadonlyMap<number, number>,
   ) {
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
@@ -594,7 +602,9 @@ export class VillageNativePresentation {
                 ? CONSTRUCTION
                 : b.upgradeEnd
                   ? UPGRADING
-                  : IDLE;
+                  : b.kind === 'wall' && level.refs.WallJoin1
+                    ? wallFields(wallNeighbors?.get(b.id) ?? 0, level.wallCorners)
+                    : IDLE;
       if (
         b.id !== -1 &&
         !trap &&
@@ -627,6 +637,8 @@ export class VillageNativePresentation {
           y: earlyPoint.y,
           constructing: !!b.constructing,
         });
+      } else {
+        this.still.delete(b.id);
       }
       // Battle bodies (turret aim, attack, activation and mode) of the Town Hall 11-18 defenses.
       const source = (field: string, variant?: string) => {
@@ -813,3 +825,17 @@ const TRIGGERED = ['ExportNameTriggered'];
 const CONSTRUCTION = ['ExportNameBase', 'ExportNameConstruction'];
 const UPGRADING = ['ExportNameBase', 'ExportName', 'ExportNameBuildAnim'];
 const IDLE = ['ExportNameBase', 'ExportName'];
+const WALL_JOINS = [IDLE, ['WallJoin1'], ['WallJoin2'], ['WallJoin3']];
+const WALL_CORNERS = [['WallCorner0'], ['WallCorner1'], ['WallCorner2'], ['WallCorner3']];
+// Bits 1 and 2 are the two back neighbors, whose join is painted by this tile.
+// Bits 4 and 8 are their opposite neighbors. A three-way junction uses its level's source rule.
+const WALL_SHAPES = [
+  '', 'Ends', 'Ends', 'Turns', 'Ends', '', 'Turns', 'TJunctions',
+  'Ends', 'Turns', '', 'TJunctions', 'Turns', 'TJunctions', 'TJunctions', '',
+] as const;
+function wallFields(neighbors: number, corners?: string[]) {
+  const shape = WALL_SHAPES[neighbors];
+  return corners && shape && corners.includes(shape)
+    ? WALL_CORNERS[neighbors & 3]
+    : WALL_JOINS[neighbors & 3];
+}

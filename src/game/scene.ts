@@ -866,6 +866,8 @@ export class VillageScene extends Phaser.Scene {
   }
   baseZoom = 1;
   private cameraViewport = { width: 0, height: 0, densityX: 1 };
+  private wallNeighbors = new Map<number, number>();
+  private wallLinkArtRevision = -1;
   wallLinks = new Map<
     string,
     {
@@ -879,6 +881,8 @@ export class VillageScene extends Phaser.Scene {
       py: number;
       qx: number;
       qy: number;
+      /** The nearer wall draws this join when its native page is ready. */
+      nativeLevel?: number;
       /** Baked link art, inside its row's container (see `wallLinkRow`). */
       image?: Phaser.GameObjects.Image;
     }
@@ -4959,19 +4963,26 @@ export class VillageScene extends Phaser.Scene {
     for (const b of this.model.buildings)
       if (b.kind === 'wall' && b.hp > 0 && !moving?.has(b.id)) tiles.set(b.x * 4096 + b.y, b);
     const seen = new Set<string>();
+    this.wallNeighbors.clear();
     for (const b of tiles.values()) {
+      const tile = b.x * 4096 + b.y;
+      const neighbors = Number(tiles.has(tile - 4096)) | (Number(tiles.has(tile - 1)) << 1)
+        | (Number(tiles.has(tile + 4096)) << 2) | (Number(tiles.has(tile + 1)) << 3);
+      this.wallNeighbors.set(b.id, neighbors);
       for (let axis = 0; axis < 2; axis++) {
         const next = tiles.get((b.x + (axis === 0 ? 1 : 0)) * 4096 + b.y + (axis === 1 ? 1 : 0));
         if (!next) continue;
         const key = b.id < next.id ? `${b.id}-${next.id}` : `${next.id}-${b.id}`;
         seen.add(key);
         const existing = this.wallLinks.get(key);
+        const nativeLevel = next.npc || next.constructing || next.upgradeEnd ? undefined : next.level;
         // Moves, undo/redo and preset loads rewrite x/y in place with ids and
         // levels intact, so positions are part of the reuse check too.
         if (
           existing?.image?.scene &&
           existing.a === b.level &&
           existing.b === next.level &&
+          existing.nativeLevel === nativeLevel &&
           existing.ax === b.x &&
           existing.ay === b.y &&
           existing.bx === next.x &&
@@ -4991,7 +5002,8 @@ export class VillageScene extends Phaser.Scene {
           image = new Phaser.GameObjects.Image(this, p.x, p.y, shape.key, shape.frame);
           row.add(image);
         }
-        applyShape(image, shape).setPosition(p.x, p.y);
+        applyShape(image, shape).setPosition(p.x, p.y)
+          .setVisible(!nativeLevel || !this.villageNativePresentation.wallJoinsReady(nativeLevel));
         this.wallLinks.set(key, {
           a: b.level,
           b: next.level,
@@ -5003,6 +5015,7 @@ export class VillageScene extends Phaser.Scene {
           py: p.y,
           qx: q.x,
           qy: q.y,
+          nativeLevel,
           image,
         });
       }
@@ -5935,7 +5948,16 @@ export class VillageScene extends Phaser.Scene {
       this.sprites,
       isoInto,
       this.homeBusyBuilders,
+      this.wallNeighbors,
     );
+    // A wall page can arrive between model changes. Retire its fallback join on the
+    // same render, and restore that fallback if the native texture needs reloading.
+    const wallArtRevision = this.villageNativePresentation.loadedRevision;
+    if (this.wallLinkArtRevision !== wallArtRevision) {
+      this.wallLinkArtRevision = wallArtRevision;
+      for (const link of this.wallLinks.values())
+        link.image?.setVisible(!link.nativeLevel || !this.villageNativePresentation.wallJoinsReady(link.nativeLevel));
+    }
     this.nativeDefenses.render(visible, battle, clock, reduced, iso, AIR_LIFT);
     const drillCues = this.darkDrillPresentation.render(
       visible,

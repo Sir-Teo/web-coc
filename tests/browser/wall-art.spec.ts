@@ -88,7 +88,7 @@ test('an instant upgrade refreshes the post and connector material without movin
     m.changed();
     return { id: b.id, x: b.x, y: b.y };
   });
-  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-4.webp$/);
+  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', '/assets/catalog-native/wall/level-4.png');
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.sprites.get(id)?.texture.key, before.id))
     .toBe('wall-level-4');
@@ -99,7 +99,7 @@ test('an instant upgrade refreshes the post and connector material without movin
       .join(';'),
   );
   await page.locator('[data-action="wall-upgrade:gold"]').click();
-  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-5.webp$/);
+  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', '/assets/catalog-native/wall/level-5.png');
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.sprites.get(id)?.texture.key, before.id))
     .toBe('wall-level-5');

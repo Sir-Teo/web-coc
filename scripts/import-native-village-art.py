@@ -27,6 +27,11 @@ def extra_refs(kind,row,tables):
  33-second inactive idle are not shipped (several megatexels each); tier changes switch bodies directly."""
  if row.get('Weapon'):
   for i,w in enumerate(inherited_levels(tables['weapons'][row['Weapon']])):yield f'Weapon{i+1}',w['ExportName']
+ if kind=='wall':
+  base=row['ExportName']
+  for side in range(1,4):yield f'WallJoin{side}',f'{base}_{side}'
+  if row.get('WallCornerPieces','None')!='None':
+   for side in range(4):yield f'WallCorner{side}',base+'_corner'+(f'_{side}' if side else '')
  if kind=='spelltower':
   level=int(row['BuildingLevel'])
   for mode,weapon in SPELL_TOWER.items():
@@ -88,7 +93,10 @@ def main():
      entry['refs'][field]=ref;entry['groups'].setdefault(path,set()).add(export)
     else:groups.setdefault(path,set()).add(export);refs[field]=ref
    action=int(row['AnimationActionFrame']) if row.get('AnimationActionFrame') else None
-   levels.append(dict(level=level,refs=refs,**({'action':action} if action else {}),**({'skipped':skipped} if skipped else {})))
+   detail={}
+   if kind=='wall' and row.get('WallCornerPieces','None')!='None':
+    detail['wallCorners']=[place for place in ['Ends','Turns','TJunctions'] if row.get('UseCustomCornerPiecesIn'+place)=='TRUE']
+   levels.append(dict(level=level,refs=refs,**detail,**({'action':action} if action else {}),**({'skipped':skipped} if skipped else {})))
   scenes=build(kind,groups,f'assets/village-native/{kind}',args.check)
   sha=emit(dict(kind=kind,levels=levels,scenes=scenes),f'assets/village-native/{kind}/graph.json',args.check)
   index[kind]=dict(path=f'assets/village-native/{kind}/graph.json',sha256=sha,levels=len(levels))

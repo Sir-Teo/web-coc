@@ -1384,6 +1384,39 @@ it.each([false, true])(
   },
 );
 
+it('selects the source side and corner as a neighbor is breached or restored', () => {
+  const pack = JSON.parse(fs.readFileSync('public/assets/village-native/wall/graph.json', 'utf8'));
+  const presentation = new VillageNativePresentation(fakeScene(), () => {}, () => 0);
+  const state = presentation as unknown as {
+    packs: Map<string, typeof pack>;
+    levelsReady: Map<string, Set<number>>;
+    views: Map<number, Map<string, { view: { lastPoses: unknown[] } }>>;
+  };
+  state.packs.set('wall', pack);
+  state.levelsReady.set('wall', new Set([8, 10, 17]));
+  const wall = makeBuilding(1, 'wall', 10, 10, 10);
+  const graph = pack.scenes.buildings;
+  const neighbors = new Map<number, number>();
+  const verify = (mask: number, exportName: string, seconds: number) => {
+    neighbors.set(wall.id, mask);
+    presentation.render([wall], null, seconds, iso, new Map(), undefined, 0, neighbors);
+    const poses = [...state.views.get(wall.id)!.values()][0].view.lastPoses;
+    expect(poses).toEqual(nativeScenePoses(graph, exportName, seconds, {}, [1.2, 0, 0, 0, 1.2, -32]));
+  };
+  verify(3, 'defense_wall_lvl10_corner_3', 0);
+  verify(5, 'defense_wall_lvl10_1', .5);
+  verify(5, 'defense_wall_lvl10_1', 1);
+  verify(3, 'defense_wall_lvl10_corner_3', 1.5);
+  verify(1, 'defense_wall_lvl10_corner_1', 2);
+  verify(0, 'defense_wall_lvl10', 2.5);
+  verify(7, 'defense_wall_lvl10_3', 3);
+  wall.level = 17;
+  verify(7, 'defense_wall_lvl17_corner_3', 3.5);
+  wall.level = 8;
+  verify(1, 'defense_wall_lvl8_1', 4);
+  verify(2, 'defense_wall_lvl8_2', 4.5);
+});
+
 it('keeps resource controls distinct when sharing building samples', () => {
   const pack = JSON.parse(
     fs.readFileSync('public/assets/village-native/goldmine/graph.json', 'utf8'),
