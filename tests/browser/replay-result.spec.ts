@@ -107,6 +107,7 @@ test('campaign replay separates storage overflow from loot left and returns to i
   if (await controls.getByRole('button', { name: 'Play', exact: true }).count())
     await controls.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(board).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#star-callout')).toBeHidden({ timeout: 200 });
   await expect(attacker.getByRole('group', { name: 'Elixir: 123' })).toBeVisible();
   await controls.getByRole('button', { name: 'Back to log' }).click();
   await expect(watch).toBeFocused();

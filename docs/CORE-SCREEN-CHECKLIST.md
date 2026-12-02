@@ -661,7 +661,34 @@ The two ordinary result screens now use the client’s ribbon, star faces, 14-fr
 
 Supercell developer Jonas Collaros showed a completed replay with the defender’s available loot at the left, the attacker’s loot gained at the right, 90% total damage and two earned stars between them. The bottom strip lists the units used. In the 18.400.21 `end_of_replay_screen` export, the defender and attacker panels sit about 377 source units to either side of center. The three stars share y = −77 and their centers are just 31 units apart. This gives replay completion a different scoreboard from the large raised center star on an ordinary victory. [Supercell’s replay demonstration, slide 27](https://media.gdcvault.com/gdc2015/presentations/Collaros_Jonas_Clash%20of%20Clans.pdf#page=27) · [Pinned replay layout](../reference/hud/screen-layouts.jsonl)
 
-For the replay pass, finish a recorded campaign attack and a Ladder match through Battle Log. Capture the last live frame, the first completed frame, rewind across the last destruction event, play to the end again and return to the originating log. Compare attacker and defender naming, remaining and gained resources, trophy signs, damage, earned stars and expended units with the saved record. Verify the wallet and raid count before playback and after returning. Include a shared replay without a local log entry and a reduced-motion run. The current web transport provides the timeline, event jumps and playback controls. Obtain the target-build completion frame before placing those controls around the two score columns.
+![Completed replay in the original game, the previous web build and the updated web build](screenshots/completed-raid-replay.webp)
+
+**What the player sees.** Reaching the end replaces the live enemy panel, clock and damage meter with two named columns over the final battlefield. The resource icons face inward. A row of three small stars sits below total damage, and the expended troops and spells sit below both armies. The dark unearned star and the seven award poses come from the replay clip’s eight frames at 24 fps. Reduced motion goes straight to the final pose. The live star announcement clears on the first completed frame so the damage and score stay visible. On a 1024 × 768 tablet, the web playback controls went from 197 to 56 pixels tall. On an 844 × 390 phone, the timeline, playback speeds and return button share one 56-pixel row. All replay actions keep a 44-pixel touch target. The narrow landscape and portrait layouts use more rows. [Replay artwork importer](../scripts/import-native-village-ui.py) · [Layout and source colors](../src/ui/replay-result.css)
+
+| Recorded state | Defender column | Attacker column | Center and army |
+| --- | --- | --- | --- |
+| Maginot Line with 123 elixir storage free | 8,000 gold and 2,667 elixir remaining | 0 gold and 123 elixir gained | 50% damage, one earned star, three Wizards and eight level-9 Lightning Spells |
+| Local Ladder loss with two trophies in the village | Opponent’s recorded trophy rating | Actual change of −2 | The recorded damage, stars and deployments |
+| Same Ladder battle opened as a shared file | Same opponent rating | Shared army and the recorded trophy stake | Same battlefield and result |
+| Practice battle with no deployments | Your village | Your army for an unnamed chief | 0%, three unearned stars and an empty expended army |
+
+In the campaign example, the defender lost 5,333 elixir. Of that, 123 fit in the attacker’s storage and 5,210 overflowed. The score uses separate recorded values for each column. New local log entries keep the chief name from the attack. Earlier records without a name display “Your army.” Shared replay files omit the chief name. The Ladder opponent has a recorded rating and stake. The web game has no saved defender-side trophy transaction or clan badge for that opponent. [Result display](../src/ui/hud.ts) · [Local battle settlement](../src/game/model.ts) · [Shared file format](../src/game/replay-file.ts)
+
+**Playing through the result.** The production recording opens the saved Maginot Line attack from Battle Log on an 844 × 390 phone viewport, plays through the last hit, rewinds, plays to completion again and returns to the same log entry. The browser tests also check both armies, resource balances, raid history and focus after playback. The four checked viewport sizes are 1024 × 768, 844 × 390, 568 × 320 and 320 × 568. [Watch the replay and return](screenshots/raid-replay-return.mp4) · [Campaign, Ladder, shared file and Practice checks](../tests/browser/replay-result.spec.ts)
+
+**Next comparison.** Collect a continuous 18.400.21 phone recording from the Home Battle Log button through the first attack row, replay, completion, and return. Capture a clan opponent and a three-resource raid. Measure the native control positions, the last-hit-to-score delay, star sequencing and the first actionable log frame. The historical slide shows another army and camera, and the exported star clip provides pose timing only. The target-device capture is still needed for those comparisons. For the Battle Log itself, capture the empty state, a mix of victories and defeats, an unavailable replay and a scrolled return. The pinned `battle_log_2026` has a 59-frame timeline with named appearance, sound and idle states. [Pinned screen layout](../reference/hud/screen-layouts.jsonl)
+
+
+### Battle Log and the return from a replay
+
+The client contains both a tabbed `battle_log` and the paged `battle_log_2026`. The tabbed layout includes a separate tablet bounds rectangle and an Attack Log tab with a new-entry badge. The paged layout supplies Back, Next and page dots. Capture which presentation opens from the shield on the chosen client build and account. The `attack_log_item_2025` export identifies the two player names, score, stars, destruction, troop strip, loot, time, Replay, statistics and sharing controls. [Pinned log and row layouts](../reference/hud/screen-layouts.jsonl)
+
+| Player action | Next comparison |
+| --- | --- |
+| Open the log from Home | Match the opening frame, panel bounds, selected tab or page, first row and close target on a phone and tablet. Measure the tap-to-open and close timings. |
+| Compare a victory and a defeat | Use two saved attacks with known names and receipts. Match the order of name, result, time, damage, stars, loot, expended troops and Replay. Check the empty, unavailable and long-name states. |
+| Scroll to an older attack and watch it | Preserve the selected row and scroll position through replay, completion, rewind, rotation and return. The web already exercises the return path with touch and keyboard. [Navigation checks](../tests/browser/replay-tools.spec.ts) |
+| Open a shared file | Keep import and export accessible around the native list. Check that a shared file returns focus to the import control and that local replays return focus to the original row. [Shared-file checks](../tests/browser/replay-result.spec.ts) |
 
 ### Town Hall idle and scouting
 

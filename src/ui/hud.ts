@@ -4266,6 +4266,8 @@ export class HUD {
     }
     this.hasRendered = true;
     this.hudBattle = b;
+    // The result owns the center of the field as soon as the last hit settles.
+    if (b?.finished && !this.starCalloutEl.hidden) this.clearStarCallout();
     const contextMarkup = this.context();
     if (contextMarkup !== this.contextMarkup) {
       this.contextEl.innerHTML = contextMarkup;
