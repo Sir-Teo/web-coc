@@ -3558,8 +3558,10 @@ export class HUD {
       case 'camera-buttons':
       case 'village-shortcuts': {
         const setting = verb === 'camera-buttons' ? 'cameraButtons' : 'villageShortcuts';
-        if (m.state.settings[setting]) delete m.state.settings[setting];
-        else m.state.settings[setting] = true;
+        if (m.state.settings[setting]) {
+          delete m.state.settings[setting];
+          if (setting === 'villageShortcuts') this.rosterExpanded = false;
+        } else m.state.settings[setting] = true;
         m.changed();
         break;
       }
@@ -4437,6 +4439,11 @@ export class HUD {
       s = m.state;
     if (m.editing) return this.editHUD();
     const free = m.builders - m.busy;
+    const openRoster = s.settings.villageShortcuts && this.rosterExpanded;
+    const rosterToggle = s.settings.villageShortcuts
+      ? button('home-roster', `${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}`, 'roster-toggle',
+          `aria-label="Current army roster" aria-expanded="${this.rosterExpanded}"`)
+      : '';
     const { into: xpInto, needed: xpNeeded } = m.chiefProgress;
     const xpWidth = xpNeeded ? ((xpInto / xpNeeded) * 100).toFixed(1) : '100';
     return `
@@ -4463,10 +4470,10 @@ export class HUD {
  <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="battle-log" aria-label="Battle log"><img src="/assets/hud-native/battle-log.webp" alt="" draggable="false"></button>${this.villageShortcuts()}</nav>
  <div class="right-tools home-tools"><button class="square-btn small native-edit-btn" data-action="edit" aria-label="Edit village layout"><img src="/assets/hud-native/edit.webp" alt="" draggable="false"></button><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button>${s.settings.cameraButtons ? this.cameraButtons() : ''}</div>
  <div class="bottom-left"><button class="attack-btn" data-action="campaign" aria-label="Attack! SINGLE PLAYER"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span></button></div>
- <div class="bottom-center home-army ${this.rosterExpanded ? 'expanded' : 'folded'}">${
+ <div class="bottom-center home-army ${openRoster ? 'expanded' : 'folded'}">${
    !m.selected && !m.placement && !this.drawerPanel
-     ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="${s.tutorial || s.openingMission === 'free' ? 'army-overview' : 'army'}" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div><button class="roster-toggle" data-action="home-roster" aria-label="Current army roster" aria-expanded="${this.rosterExpanded}">${m.armySize}/${m.capacity} ${icon('ChevronRight', 13)}</button></div>
-       ${this.rosterExpanded ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
+     ? `<div class="home-army-controls"><div class="army-label"><button class="train-add" data-action="${s.tutorial || s.openingMission === 'free' ? 'army-overview' : 'army'}" aria-label="Train troops"><img src="/assets/hud-native/train.webp" alt="" draggable="false"></button></div>${rosterToggle}</div>
+       ${openRoster ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
      : ''
  }</div>
  <div class="bottom-right"><button class="collect-btn${m.state.buildings.some((b) => isCollector(b.kind) && !b.upgradeEnd && b.stored >= 1) ? ' has-loot' : ''}" data-action="collect">${coin}<span>Collect</span></button><button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
@@ -8060,7 +8067,7 @@ export class HUD {
           'Draws 30 frames a second at no more than 2× sharpness, so phones run cooler and last longer.',
           !!s.batterySaver,
         ],
-        ['village-shortcuts', 'Village shortcuts', 'Show Map and Awards beside Battle Log on Home.', !!s.villageShortcuts],
+        ['village-shortcuts', 'Village shortcuts', 'Show Map and Awards beside Battle Log and the roster beside Army on Home.', !!s.villageShortcuts],
         ['camera-buttons', 'Village camera buttons', 'Show zoom and center buttons on Home.', !!s.cameraButtons],
         [
           'hero-ability-auto',

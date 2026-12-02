@@ -1,3 +1,4 @@
+import { toggleHomeRoster } from './optional-home-roster';
 import { expect, test } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -67,7 +68,7 @@ test('an empty roster explains how to edit and Close returns to the Home roster'
   await page.getByRole('button', { name: 'Clear troops' }).tap();
   await page.getByRole('button', { name: 'Close picker' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
-  await page.getByRole('button', { name: 'Current army roster' }).tap();
+  await toggleHomeRoster(page);
   const opener = page.locator('.home-overview');
   await opener.tap();
   const overview = page.getByRole('dialog', { name: 'Army', exact: true });

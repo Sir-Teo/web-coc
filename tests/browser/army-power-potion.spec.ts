@@ -1,3 +1,4 @@
+import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -241,7 +242,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await page.setViewportSize(viewport);
     await page.goto('/?lazyart');
     await page.locator('[data-action="skip-tutorial"]').click();
-    await page.locator('[data-action="home-roster"]').click();
+    await toggleHomeRoster(page);
     const home = page.locator('.bottom-center .army-tray');
     const levels = () => home.locator('.troop-level').allTextContents();
     await page.evaluate(() => {

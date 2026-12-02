@@ -1,3 +1,4 @@
+import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('starter trays show prepared units and keep depleted carried cards without selecting absent units', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Current army roster' }).click();
+  await toggleHomeRoster(page);
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
   await page.locator('.attack-btn').click();
   await page.locator('[data-action="attack:0"]').click();
@@ -109,7 +110,7 @@ test('locked catalog portraits stay inspectable and legacy prepared spells remai
     m.state.spells.rage = 1;
     m.changed();
   });
-  await page.getByRole('button', { name: 'Current army roster' }).click();
+  await toggleHomeRoster(page);
   await expect(page.locator('.army-tray .spell-card')).toHaveCount(1);
   await openHomeArmyEditor(page);
   const wizard = page

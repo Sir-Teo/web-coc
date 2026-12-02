@@ -1,3 +1,4 @@
+import { toggleHomeRoster } from './optional-home-roster';
 import { enableHomeCameraButtons } from './home-camera-buttons';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -205,7 +206,7 @@ test('the pending update leaves compact village Army controls tappable', async (
     prompt.textContent = 'Update ready · Reload';
     document.body.append(prompt);
   });
-  await page.locator('[data-action="home-roster"]').click();
+  await toggleHomeRoster(page);
   const army = page.locator('.bottom-center .army-tray');
   const archer = army.getByRole('button', { name: /^Archer,/ });
   const point = (await archer.boundingBox())!;

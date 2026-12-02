@@ -1,3 +1,4 @@
+import { toggleHomeRoster } from './optional-home-roster';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -36,7 +37,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.locator('[data-action="close"]').click();
   // The Laboratory returns to the army sheet it opened from; the tray shows once it closes.
   await page.locator('[data-action="close-drawer"]').click();
-  await page.locator('[data-action="home-roster"]').click();
+  await toggleHomeRoster(page);
   await expect(
     page.locator('.troop-card').filter({ hasText: 'Giant' }).locator('.troop-level'),
   ).toHaveText('★ 2');

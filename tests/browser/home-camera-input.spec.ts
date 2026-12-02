@@ -108,6 +108,11 @@ test('the Classic field beside Battle Log stays playable and village shortcuts s
   const shortcuts = page.getByRole('switch', { name: 'Village shortcuts' });
   const controls = activities.getByRole('button');
   await expect(controls).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Current army roster' })).toHaveCount(0);
+  expect(await page.evaluate(() => document.elementFromPoint(137, 327)?.tagName)).toBe('CANVAS');
+  await page.locator('.train-add').tap();
+  await expect(page.getByRole('dialog', { name: 'Army', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
   for (const x of [137, 193])
     expect(await page.evaluate(x => document.elementFromPoint(x, 102)?.tagName, x)).toBe('CANVAS');
   await page.locator('.attack-btn').tap();
@@ -121,6 +126,8 @@ test('the Classic field beside Battle Log stays playable and village shortcuts s
   await shortcuts.tap();
   await page.keyboard.press('Escape');
   await expect(controls).toHaveCount(3);
+  await page.getByRole('button', { name: 'Current army roster' }).tap();
+  await expect(page.locator('.home-army .army-tray')).toBeVisible();
   await page.reload();
   await expect(page.locator('#loading')).toBeHidden({ timeout: 45000 });
   await expect(controls).toHaveCount(3);
@@ -136,4 +143,5 @@ test('the Classic field beside Battle Log stays playable and village shortcuts s
   await shortcuts.tap();
   await page.keyboard.press('Escape');
   await expect(controls).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Current army roster' })).toHaveCount(0);
 });
