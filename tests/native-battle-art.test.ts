@@ -358,6 +358,27 @@ describe('native defense bodies', () => {
     expect(loading.controls.turret_load).toBeGreaterThan(labels.load_start);
     expect(loading.controls.turret_load).toBeLessThan(labels.load_end);
   });
+  it('loops only the dormant Town Hall frames at Home and while scouting', () => {
+    const resolveLevel = resolverFor('townhall');
+    for (let level = 12; level <= 17; level++) {
+      const tower = makeBuilding(4, 'townhall', 20, 20, level);
+      const resolve = resolveLevel(level);
+      const source = resolve('Weapon1') ?? resolve('ExportName')!;
+      const clip = source.graph.clips[source.graph.exports[source.export]];
+      const labels = nativeLabels(source.graph, source.graph.exports[source.export]);
+      for (const battle of [null, battleWith([tower])]) {
+        const frames = new Set<number>();
+        for (let tick = 0; tick < clip.timeline.length * 2; tick++) {
+          const elapsed = tick / clip.fps;
+          const body = nativeDefenseBody(tower, battle, elapsed, resolve)!;
+          frames.add(Math.floor(body.clock! * clip.fps + 1e-6));
+        }
+        expect(Math.min(...frames)).toBe(labels.deactive_idle);
+        expect(Math.max(...frames)).toBe(labels.deactive_end);
+        expect(frames.size).toBe(labels.deactive_end - labels.deactive_idle + 1);
+      }
+    }
+  });
   it('draws Town Hall weapon levels and their source activation segments', () => {
     const graph = village('townhall').scenes.buildings;
     const labels = nativeLabels(graph, graph.exports.town_hall_lvl17_t1);

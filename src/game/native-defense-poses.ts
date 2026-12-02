@@ -264,6 +264,15 @@ export function nativeDefenseBody(
     const load = find('turret_load');
     if (load !== undefined) controls.turret_load = nativeLabels(graph, load).idle ?? 0;
   }
+  if (kind === 'townhall') {
+    const stages = labels(graph, exportName);
+    // The same root clip contains idle, armed and destruction sequences.
+    // Home and scouting have no weapon state yet, but still need its idle labels.
+    if (stages.deactive_idle !== undefined || (state && weapon)) {
+      const info = clipInfo(graph, graph.exports[exportName]);
+      body.clock = townHallFrame(state, stages, info, elapsed, tower) / info.fps;
+    }
+  }
   if (!battle || battle.finished || !state || !weapon) return body;
   const action = options.actionFrame ?? 0;
   if (turret !== undefined && action > 0) {
@@ -283,10 +292,6 @@ export function nativeDefenseBody(
       elapsed,
       tower,
     );
-  }
-  if (kind === 'townhall') {
-    const info = clipInfo(graph, graph.exports[exportName]);
-    body.clock = townHallFrame(state, labels(graph, exportName), info, elapsed, tower) / info.fps;
   }
   if (kind === 'revengetower') {
     // Tier bodies are one firing animation; it plays from the recorded release and then rests.
@@ -394,14 +399,14 @@ function loadFrame(
 
 /** Town Hall weapon bodies: deactivated idle, activation, combat idle and the TH17 attack. */
 export function townHallFrame(
-  state: NativeDefenseState,
+  state: NativeDefenseState | undefined,
   labels: Readonly<Record<string, number>>,
   info: { frames: number; fps: number },
   elapsed: number,
   tower: Building,
 ) {
   const deactive = segment(labels, 'deactive_idle', 'deactive_end', info.frames);
-  if (state.awakeAt === undefined) return loop(deactive, elapsed, info.fps);
+  if (state?.awakeAt === undefined) return loop(deactive, elapsed, info.fps);
   const delay = townHallActivation(tower.level).delay;
   const activation = segment(
     labels,

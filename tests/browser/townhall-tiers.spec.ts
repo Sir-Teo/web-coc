@@ -1,5 +1,6 @@
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 async function boot(page: Page) {
   await page.goto('/');
@@ -21,6 +22,49 @@ const tierCard = (page: Page, townhall: number) =>
   page
     .locator('.progression-tier')
     .filter({ has: page.getByRole('heading', { name: `Town Hall ${townhall}`, exact: true }) });
+
+test('an idle Town Hall stays visible throughout its level-fourteen source timeline', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await boot(page);
+  await tier(page, 14);
+  await page.waitForFunction(() => {
+    const { scene, model } = window.__game;
+    const field = scene as unknown as { villageNativePresentation: { ready(key: string, level: number): boolean } };
+    return model.townhall?.level === 14 && field.villageNativePresentation.ready('townhall', 14);
+  });
+  await page.evaluate(async () => {
+    const { scene, model } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    const hall = model.townhall!;
+    const p = iso(hall.x + 2, hall.y + 2);
+    model.state.settings.reducedMotion = false;
+    scene.paused = true;
+    scene.setZoom(.9);
+    scene.cameras.main.centerOn(p.x, p.y - 47);
+  });
+  let baseline = 0;
+  // Frame 175 of this 182-frame clip is part of the destruction sequence.
+  for (const frame of [0, 55, 81, 143, 175, 181, 363]) {
+    await page.evaluate(async frame => {
+      const { scene, game } = window.__game;
+      const field = scene as unknown as { renderClock: number; drawWorld(): void };
+      field.renderClock = frame / 30 * 1000;
+      field.drawWorld();
+      await new Promise<void>(resolve => game.events.once('postrender', resolve));
+    }, frame);
+    const crop = await page.screenshot({ path: `output/playtest/idle-town-hall-14-${frame}.png`,
+      clip: { x: 354, y: 116, width: 144, height: 150 }, scale: 'css' });
+    const { data, info } = await sharp(crop).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let roof = 0;
+    for (let i = 0; i < data.length; i += info.channels) {
+      // The black-green shadow and the orange blast both lack the purple wall panels.
+      if (data[i + 2] > 65 && data[i + 2] - data[i + 1] > 24 && data[i] > data[i + 1] + 10) roof++;
+    }
+    if (!frame) baseline = roof;
+    expect(baseline).toBeGreaterThan(80);
+    expect(roof).toBeGreaterThan(baseline * .75);
+  }
+});
 
 test('the progression browser lists every tier and the families each one unlocks', async ({
   page,
