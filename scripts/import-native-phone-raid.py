@@ -28,6 +28,9 @@ def main():
                      if node['id'] in scene.shapes)
     faces = {'rail': child(menu, 'item_area_bg'), 'next': next_face,
              'siege': child(slot, 'attack_button_4'), 'selected': child(child(slot, 'highlight'), 'white')}
+    faces['hero'] = child(scene.exports['hero_slot'], 'attack_button')
+    pet_slot = child(scene.exports['hero_slot_with_pet'], 'pet_icon')
+    faces['pet-frame'] = next(node['id'] for node in scene.instances(pet_slot, 0) if node['id'] in scene.shapes)
     fast_forward = child(scene.exports['fast_forward_item'], 'fast_forward_button')
     faces['fast-forward'] = next(node['id'] for node in scene.instances(fast_forward, 0) if node['id'] in scene.shapes)
 

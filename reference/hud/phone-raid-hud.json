@@ -138,6 +138,22 @@
         },
         "frameLabel": "hero_boost",
         "pulseFrames": 30
+      },
+      "heroSlot": {
+        "export": "hero_slot_with_pet",
+        "heroFace": 5251,
+        "petFrame": 5258,
+        "faceSize": [
+          80,
+          106
+        ],
+        "levelFaceSize": [
+          46,
+          41
+        ],
+        "levelScale": 0.669921875,
+        "levelFont": "CCBackBeat Light",
+        "levelFontSize": 15
       }
     },
     "fastForward": {

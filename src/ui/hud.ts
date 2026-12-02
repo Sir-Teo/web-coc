@@ -533,6 +533,10 @@ const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds + 1e-9));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+function raidPetBadge(pet: { kind: PetKind; level: number }) {
+  return `<span class="raid-pet" title="${html(PET_DISPLAY[pet.kind])}, level ${pet.level}" aria-hidden="true"
+    style="--pet-face:url('/assets/hud-native/army-pet-${pet.kind}.webp')"></span>`;
+}
 const phoneExitLabel = (b: Battle) => b.started && b.stars === 0 ? 'Surrender' : 'End Battle';
 const starCountLabel = (stars: number) => `${stars} of 3 stars`;
 const battleClockLabel = (battle: Battle) =>
@@ -6083,16 +6087,16 @@ export class HUD {
 
   private replayArmy() {
     const m = this.model, b = m.battle!;
-    const card = (category: 'troop' | 'spell' | 'hero', kind: string, name: string, image: string, level: number, boosted = false) =>
-      `<span class="replay-stock" role="img" data-replay-stock="${category}" data-kind="${kind}" data-name="${html(name)}">
-        <img src="${image}" alt="" draggable="false"><b></b><small${category === 'hero' ? ` class="hero-level-badge${boosted ? ' hero-level-boost' : ''}"` : ''}>${level}</small></span>`;
+    const card = (category: 'troop' | 'spell' | 'hero', kind: string, name: string, image: string, level: number, boosted = false, pet?: {kind: PetKind; level: number}) =>
+      `<span class="replay-stock" role="img" data-replay-stock="${category}" data-kind="${kind}" data-name="${html(name)}"${pet ? ` aria-description="${html(PET_DISPLAY[pet.kind])}, level ${pet.level}"` : ''}>
+        <img src="${image}" alt="" draggable="false">${pet ? raidPetBadge(pet) : ''}<b></b><small${category === 'hero' ? ` class="hero-level-badge${boosted ? ' hero-level-boost' : ''}"` : ''}>${level}</small></span>`;
     const troops = TROOP_ORDER.filter(k => b.carriedArmy[k] > 0)
       .map(k => card('troop', k, TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k)));
     if (b.carriedArmy.superhogrider)
       for (const k of SPLIT_HOG_KINDS)
         troops.push(card('troop', k, TROOPS[k].name, RECALL_CARD_ART[k], m.troopDisplayLevel(k)));
-    const heroes = b.nativeHeroes?.length ? b.nativeHeroes : b.hero ? [{ kind: 'king' as const, level: b.hero.level, levelBoosted: undefined }] : [];
-    const roster = heroes.map(h => card('hero', h.kind, HERO_SOURCE[h.kind], heroRosterIcon(h.kind), h.level, h.levelBoosted));
+    const heroes = b.nativeHeroes?.length ? b.nativeHeroes : b.hero ? [{ kind: 'king' as const, level: b.hero.level, levelBoosted: undefined, pet: undefined }] : [];
+    const roster = heroes.map(h => card('hero', h.kind, HERO_SOURCE[h.kind], heroRosterIcon(h.kind), h.level, h.levelBoosted, h.pet));
     const spells = SPELL_ORDER.filter(k => b.carried[k] > 0)
       .map(k => card('spell', k, SPELLS[k].name, hudAsset(k), m.spellLevel(k)));
     const line = (cards: string[]) => cards.length ? `<div class="replay-stock-line">${cards.join('')}</div>` : '';
@@ -6409,7 +6413,7 @@ export class HUD {
         : !ready && !defeated && hero.abilityUsed
           ? '<span class="hero-ability-pill spent" aria-hidden="true">USED</span>'
           : '';
-    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" aria-description="Level ${hero.level}${hero.levelBoosted ? ' with Hero Potion' : ''}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt=""><span class="troop-level hero-level-badge${hero.levelBoosted ? ' hero-level-boost' : ''}"><span class="level-star">★ </span>${hero.level}</span><span class="hero-health"><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
+    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" aria-description="Level ${hero.level}${hero.levelBoosted ? ' with Hero Potion' : ''}${hero.pet ? `. ${html(PET_DISPLAY[hero.pet.kind])}, level ${hero.pet.level}` : ''}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt="">${hero.pet ? raidPetBadge(hero.pet) : ''}<span class="troop-level hero-level-badge${hero.levelBoosted ? ' hero-level-boost' : ''}"><span class="level-star">★ </span>${hero.level}</span><span class="hero-health"${ready && recalledHp === undefined ? ' hidden' : ''}><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
   }
   /** Home village tray: the saved lineup with levels; opens the Hero Hall. */
   private rosterCards() {

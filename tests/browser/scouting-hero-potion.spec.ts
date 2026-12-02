@@ -34,6 +34,8 @@ test('the scouting potion confirms on the field, deploys a boosted King and reta
   const boost = page.getByRole('button', {name: 'Boost Heroes', exact: true});
   const card = page.locator('[data-action="hero-select:king"]');
   await expect(card.locator('.troop-level')).toHaveText('★ 5');
+  await expect(card.locator('.raid-pet')).toHaveAttribute('title', 'L.A.S.S.I, level 1');
+  await expect(card.locator('.hero-health')).toBeHidden();
   const face = await boost.locator('.raid-boost-face').boundingBox();
   const bounds = reference.widePhone.heroBoostAt844x390.face;
   for (const [i, key] of (['x','y','width','height'] as const).entries())
@@ -54,7 +56,7 @@ test('the scouting potion confirms on the field, deploys a boosted King and reta
   await expect(dialog).toHaveCount(0);
   await expect(boost).toHaveCount(0);
   await expect(card).toBeFocused();
-  await expect(card).toHaveAccessibleDescription('Level ' + cap + ' with Hero Potion');
+  await expect(card).toHaveAccessibleDescription('Level ' + cap + ' with Hero Potion. L.A.S.S.I, level 10');
   await expect(card.locator('.hero-level-boost')).toHaveCSS('background-image', /raid-hero-level-boost/);
   await expect(card.locator('.troop-level')).toHaveText('★ ' + cap);
   const point = await page.evaluate(() => {
@@ -67,6 +69,7 @@ test('the scouting potion confirms on the field, deploys a boosted King and reta
   });
   await page.touchscreen.tap(point.x,point.y);
   await expect.poll(() => page.evaluate(() => window.__game.model.battle.units.find(u => u.hero === 'king')?.level)).toBe(cap);
+  await expect(card.locator('.hero-health')).toBeVisible();
   await page.locator('[data-action="surrender"]').tap();
   await page.locator('[data-action="end"]').tap();
   await page.locator('.result-modal [data-action="home"]').tap();
@@ -74,6 +77,7 @@ test('the scouting potion confirms on the field, deploys a boosted King and reta
   await page.locator('.battle-log-body [data-action^="replay:"]').first().tap();
   await expect(page.locator('[data-replay-stock="hero"][data-kind="king"] small')).toHaveText(String(cap));
   await expect(page.locator('[data-replay-stock="hero"][data-kind="king"] .hero-level-boost')).toHaveCSS('background-image', /raid-hero-level-boost/);
+  await expect(page.locator('[data-replay-stock="hero"][data-kind="king"]')).toHaveAccessibleDescription('L.A.S.S.I, level 10');
   await expect(boost).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.model.magicItemCount('hero-potion'))).toBe(1);
 });

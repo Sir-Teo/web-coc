@@ -97,6 +97,7 @@
     inset: auto 3% 5%; width: 94%; height: 71%;
     max-width: none; object-fit: cover; object-position: center; transform: none; filter: none;
   }
+  .battle-bottom .army-tray .hero-card { --face-image: url('/assets/hud-native/raid-hero.webp'); }
   .battle-bottom .army-tray .hero-card img { height: 91%; }
   .battle-bottom .army-tray .troop-count {
     inset: 2% 6% auto auto; margin: 0; padding: 0; background: none;
@@ -319,4 +320,31 @@
 }
 @media (orientation: portrait) {
   .battle-bottom.regular-battle > .end-battle { width: clamp(76px, 22vw, 125px); font-size: clamp(10px, 2.8vw, 15px); }
+}
+
+
+/* hero_slot_with_pet and its child badge are registered on an 80 × 106 card. */
+.raid-pet {
+  position: absolute; z-index: 1; left: 4.4%; top: 6.3%; width: 38.5%; height: 31%;
+  pointer-events: none;
+  background: var(--pet-face) center 55% / 88% auto no-repeat,
+    url('/assets/hud-native/raid-pet-frame.webp') center / 100% 100% no-repeat;
+}
+:is(.army-hero-inspect, .army-tray .hero-card, .replay-roster .replay-stock) .hero-level-badge {
+  font-family: 'Clash Text', sans-serif; font-weight: 700; color: white;
+  text-shadow: 0 .08em .08em black;
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  .battle-bottom .army-tray .hero-card .hero-level-badge {
+    left: 2%; bottom: 6.4%; width: 38.5%; height: 25.9%;
+    font-size: calc(var(--raid-face) * .1875);
+  }
+}
+@media (orientation: portrait), (orientation: landscape) and (min-height: 600px) {
+  .battle-bottom.regular-battle .army-tray .hero-card, #ui.deploy-two-rows .battle-bottom .army-tray .hero-card {
+    background: url('/assets/hud-native/raid-hero.webp') center / 100% 100% no-repeat;
+  }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  .battle-bottom.regular-battle > .end-battle { background-size: 100% 100%; }
 }
