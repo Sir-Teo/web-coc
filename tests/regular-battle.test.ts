@@ -26,6 +26,20 @@ describe('regular Battle matchmaking', () => {
     expect(m.state.raidLog ?? []).toHaveLength(0);
   });
 
+  it('replaces the scouted village when consecutive regular searches roll the same layout', () => {
+    const m = new GameModel();
+    m.townhall!.level = 10;
+    m.state.gold = 1800;
+    m.state.regularMatchSeed = 1;
+    expect(m.findRegularMatch()).toBe(true);
+    const first = m.battle!.index;
+    expect(m.findRegularMatch(true)).toBe(true);
+    expect(m.battle!.index).not.toBe(first);
+    expect(m.battle!.prep).toBe(30);
+    expect(m.state.regularMatchSeed).toBe(3);
+    expect(m.state.gold).toBe(0);
+  });
+
   it('banks regular loot within storage limits without spending Goblin Map loot or changing trophies', () => {
     const m = new GameModel(), trophies = m.state.trophies;
     expect(m.findRegularMatch()).toBe(true);

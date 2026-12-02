@@ -63,14 +63,16 @@ function ladderVillages() {
 }
 
 /** The opponent for match number `seed`: its village index and the offer it carries. */
-export function ladderOpponent(seed: number, townhall: number, trophies: number) {
+export function ladderOpponent(seed: number, townhall: number, trophies: number, currentIndex?: number) {
   const villages = ladderVillages();
   const distance = (index: number) =>
     Math.abs((NATIVE_CAMPAIGN[index].recommendedTownHall ?? 0) - townhall);
   const nearest = Math.min(...villages.map(distance));
   const pool = villages.filter((index) => distance(index) <= nearest + 1);
   const roll = mix(seed);
-  const index = pool[roll % pool.length];
+  const slot = roll % pool.length;
+  // A paid skip should yield a different local layout whenever the pool allows it.
+  const index = pool[slot] === currentIndex ? pool[(slot + 1) % pool.length] : pool[slot];
   const spread = (Math.floor(roll / pool.length) % (2 * LADDER_SPREAD + 1)) - LADDER_SPREAD;
   const opponent = clamp(trophies + spread, 0, LADDER_MAX_TROPHIES);
   return { index, match: ladderOffer(trophies, opponent) };

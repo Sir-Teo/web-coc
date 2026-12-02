@@ -7081,7 +7081,7 @@ export class GameModel {
       this.notify('Not enough Gold to find a match.');
       return false;
     }
-    const { index } = ladderOpponent(this.state.regularMatchSeed ?? 0, this.townhallLevel, this.state.trophies);
+    const { index } = ladderOpponent(this.state.regularMatchSeed ?? 0, this.townhallLevel, this.state.trophies, previous?.index);
     this.battle = null;
     this.startBattle(index, false, 'goblin-v1', 'regular');
     if (!this.battle) this.battle = previous;
