@@ -59,7 +59,20 @@
         108,
         28
       ],
-      "measurement": "Resize the original JPEG to 844 × 390. Measure the purple control including its dark rim. The white two-line legend is left of the Hero Potion."
+      "measurement": "Resize the original JPEG to 844 × 390. Measure the purple control including its dark rim. The white two-line legend is left of the Hero Potion.",
+      "boostLettering": [
+        149,
+        296,
+        32,
+        8
+      ],
+      "heroesLettering": [
+        145,
+        306,
+        40,
+        7
+      ],
+      "glyphMeasurement": "Bright glyph interiors have all RGB channels above 215 and a channel range below 30. Sample x 138–192 at y 295–303 for Boost and y 305–314 for Heroes."
     }
   },
   "otherAspect": {
@@ -323,6 +336,33 @@
         ]
       },
       "measurement": "Chromium packaged build, CSS pixels. Compare the colored shape and the clipped white glyph interiors with widePhone.paidNextAt844x390."
+    },
+    "heroBoostAt844x390": {
+      "face": [
+        126,
+        291.33,
+        108,
+        28
+      ],
+      "touchHeight": 44,
+      "boostLettering": [
+        148,
+        296,
+        33,
+        8
+      ],
+      "heroesLettering": [
+        145,
+        305,
+        39,
+        8
+      ],
+      "townHall": 18,
+      "kingBefore": 5,
+      "kingAfter": 110,
+      "lassiBefore": 1,
+      "lassiAfter": 15,
+      "opponent": "Monolithic"
     }
   },
   "open": "Verify the native slider curve, endpoints and two-row device eligibility on the same build and display. The web interval of 75–125% and 600 CSS pixel short-side threshold are provisional."
