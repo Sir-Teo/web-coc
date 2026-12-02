@@ -17,7 +17,9 @@ test('renders released original garrison troops and clamps Balloon death to its 
     const { hurtDefender } = await import('/src/game/defenders.ts');
     const { iso } = await import('/src/game/scene.ts');
     scene.model.state.buildings = [makeBuilding(6, 'clancastle', 18, 18, 5)];
+    scene.model.state.army.giant = 1;
     scene.model.startBattle(0, true);
+    scene.model.activeTroop = 'giant';
     if (!scene.model.deploy(12, 18)) throw Error('Unable to begin garrison test battle');
     const battle = scene.model.battle;
     battle.units = [
@@ -66,7 +68,12 @@ test('renders released original garrison troops and clamps Balloon death to its 
     balloon.engaged = true;
     balloon.cooldown = 0.75;
     scene.drawOverlay(2000);
-    const windupObjects = scene.garrisonPresentation.defenders.get(balloon.id).objects.length;
+    const balloonBody = scene.garrisonPresentation.defenders.get(balloon.id);
+    const pointAtBalloon = iso(balloon.x, balloon.y);
+    const registeredBody = balloonBody.objects.some(
+      (o) => o.x === pointAtBalloon.x && o.y === pointAtBalloon.y && o.depth >= 7500,
+    );
+    const windupObjects = balloonBody.objects.length;
     balloon.attacks.push({
       at: 2,
       x: balloon.x,
@@ -108,6 +115,7 @@ test('renders released original garrison troops and clamps Balloon death to its 
     return {
       count,
       groundedShadows,
+      registeredBody,
       balloonShadowEnd,
       dragonShadowEnd,
       windupObjects,
@@ -125,6 +133,7 @@ test('renders released original garrison troops and clamps Balloon death to its 
   });
   expect(report.count).toBe(4);
   expect(report.groundedShadows).toBe(true);
+  expect(report.registeredBody).toBe(true);
   expect(report.balloonShadowEnd).toBe(0);
   expect(report.dragonShadowEnd).toBe(0);
   expect(report.windupObjects).toBeGreaterThan(0);
