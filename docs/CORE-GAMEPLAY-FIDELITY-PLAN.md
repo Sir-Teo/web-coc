@@ -36,6 +36,8 @@ Use footage from the same interface generation. On 8 October 2026 Supercell move
 
 **Ordinary producer Info and Upgrade now use the shared building window.** Gold Mine, Elixir Collector and Dark Elixir Drill display their current and destination artwork, source descriptions, production gains, currency and timer. Canceling from Details restores the same page. The next device recording for this route should follow one level 5 mine through Info, upgrade, a resource shortfall, construction, Finish and return to the field. Keep the village, zoom and wallet fixed for the comparison. [Producer comparison and acceptance checks](CORE-SCREEN-CHECKLIST.md#producer-info-regular-upgrades-and-finish-now)
 
+**An upgrading resource building now keeps its controls on the field.** A selected Gold Mine, Elixir Collector or Dark Elixir Drill shows its name, level, remaining time, green meter and working builder. Cancel sits immediately left of gem Finish Now on a paid job. A Book adds a separate blue command. The next comparison should record the moment the builder leaves the hut, the first hammer strike and the frame the village gives control back after Okay. Pair the same building level, remaining time, storage space and zoom on both clients. Active defensive buildings and storages still use the older selection panel. Compare a returning player’s Cannon and Gold Storage next, including their own upgrade, cancellation and Finish paths. [Field comparison and acceptance checks](CORE-SCREEN-CHECKLIST.md#resource-buildings-during-construction-and-upgrades)
+
 ## Priorities for the next playable comparison
 
 | Order | What still feels different | Work and acceptance |
