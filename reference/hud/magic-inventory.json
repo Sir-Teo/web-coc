@@ -1,0 +1,88 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "frames": {
+    "inventory": {
+      "path": "assets/hud-native/magic-inventory/inventory.webp",
+      "size": [
+        689,
+        499
+      ]
+    },
+    "tray": {
+      "path": "assets/hud-native/magic-inventory/tray.webp",
+      "size": [
+        634,
+        304
+      ]
+    },
+    "pouch": {
+      "path": "assets/hud-native/magic-inventory/pouch.webp",
+      "size": [
+        102,
+        71
+      ]
+    },
+    "detail": {
+      "path": "assets/hud-native/magic-inventory/detail.webp",
+      "size": [
+        686,
+        557
+      ]
+    },
+    "use": {
+      "path": "assets/hud-native/magic-inventory/use.webp",
+      "size": [
+        225,
+        92
+      ]
+    },
+    "sell": {
+      "path": "assets/hud-native/magic-inventory/sell.webp",
+      "size": [
+        225,
+        92
+      ]
+    },
+    "sale-review": {
+      "path": "assets/hud-native/magic-inventory/sale-review.webp",
+      "size": [
+        446,
+        299
+      ]
+    },
+    "use-review": {
+      "path": "assets/hud-native/magic-inventory/use-review.webp",
+      "size": [
+        446,
+        299
+      ]
+    }
+  },
+  "text": {
+    "title": "Magic Items",
+    "description": "Magic items have wonderful powers ranging from helping you with upgrades to boosting various things in your Village and army. You can only hold a limited number of each item at once.",
+    "empty": "You don't have any of this Magic Item!",
+    "sell": "Sell",
+    "use": "Use",
+    "sale": "Sell Magic Item",
+    "cancel": "Cancel",
+    "okay": "Okay",
+    "fillTitle": "Fill Storage?",
+    "fill": "Use <booster> to add <num> <res>?",
+    "heroTitle": "Boost Heroes?",
+    "hero": "Use <booster> to temporarily boost all Heroes and Pets to maximum level allowed at your Town Hall level for <time>?",
+    "buildersTitle": "Speed Up Builders?",
+    "builders": "Speed up all Builders by <multiplier>x for <time>?",
+    "armyTitle": "Boost Troops and Spells?",
+    "army": "Use <booster> to boost your Troops to the maximum level allowed at your Town Hall level for <time>?",
+    "researchTitle": "Speed Up Research?",
+    "research": "Speed up Laboratory by <multiplier>x for <time>?",
+    "petsTitle": "Speed Up Pet upgrades?",
+    "pets": "Speed up Pet upgrades by <multiplier>x for <time>?",
+    "resources": "Double the production of all <number> collectors for <time>?"
+  }
+}
