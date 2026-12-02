@@ -355,6 +355,7 @@ type Panel =
   | 'shield-detail'
   | 'chief-name'
   | 'opening-hall-upgrade'
+  | 'hall-upgrade'
   | 'cannon-upgrade'
   | 'cannon-gear'
   | 'producer-charge'
@@ -1054,7 +1055,7 @@ export class HUD {
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
-  private upgradeOfferReturn?: { panel: 'info' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1783,7 +1784,7 @@ export class HUD {
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1796,7 +1797,7 @@ export class HUD {
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
     const preserveSelection =
-      panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
+      panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
     // WebKit). Remember the actual launcher before cancellation can redraw it.
@@ -3672,9 +3673,24 @@ export class HUD {
         }
         break;
       }
+      case 'hall-upgrade-commit': {
+        const [id, level] = arg.split(',').map(Number);
+        const hall = m.townhall;
+        if (this.panel !== 'hall-upgrade' || !hall || hall.id !== id || m.selected !== id || hall.level !== level || hall.upgradeEnd) break;
+        m.upgrade(id);
+        if (hall.upgradeEnd) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'upgrade':
         if (m.openingTask === 'upgradeHall' && m.townhall?.id === Number(arg)) {
           this.show('opening-hall-upgrade');
+          break;
+        }
+        if (!this.panel && m.townhall?.id === Number(arg) && m.selected === Number(arg) && !m.townhall.upgradeEnd) {
+          this.show('hall-upgrade');
           break;
         }
         if (this.panel !== 'producer-upgrade' && m.selected === Number(arg) &&
@@ -7183,9 +7199,14 @@ export class HUD {
     };
   }
 
-  private openingHallUpgrade() {
+  private hallUpgrade(guided: boolean) {
     const m = this.model, hall = m.townhall!;
     const level = hall.level + 1;
+    if (hall.upgradeEnd || !TOWNHALL_TIERS[level - 1]) return '';
+    const cost = m.upgradeCost(hall);
+    const issue = guided ? null : m.upgradeIssue(hall);
+    const required = issue?.requiredBuilding && m.state.buildings.find(b => b.kind === issue.requiredBuilding);
+    const canBuyMissing = m.state.gold < cost && cost <= m.resourceCap('gold') && m.busy < m.builders && !issue?.requiredBuilding && !m.townHallMergeIssue();
     const stats = [
       ['Hitpoints', buildingHp('townhall', hall.level), buildingHp('townhall', level)],
       ['Gold storage capacity', townHallCapacity(hall.level, 'gold'), townHallCapacity(level, 'gold')],
@@ -7203,8 +7224,9 @@ export class HUD {
       <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
       <div class="hall-preview"><strong>Town Hall</strong><img src="${hudAsset('townhall', level)}" alt=""></div>
       <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(hall))}</b></p>
-      <div class="hall-unlocks"><strong>${html(openingForms.unlocks)}</strong><ul>${unlocks}</ul></div>
-      <button class="opening-cost-button" data-action="opening-hall-commit" aria-label="Upgrade Town Hall for ${n(m.upgradeCost(hall))} gold">${n(m.upgradeCost(hall))}<img src="/assets/hud-native/shop-gold.webp" alt=""></button>
+      <div class="hall-unlocks"><strong>${html(openingForms.unlocks)}</strong><ul tabindex="0" aria-label="Upgrade unlocks">${unlocks}</ul></div>
+      ${issue ? `<p class="hall-requirement" id="hall-requirement">${html(issue.reason)} ${required ? button(`select-building:${required.id}`, `Show ${BUILDINGS[required.kind].name}`, 'replay-link') : ''}</p>` : ''}
+      <button class="opening-cost-button" data-action="${guided ? 'opening-hall-commit' : `hall-upgrade-commit:${hall.id},${hall.level}`}" aria-label="Upgrade Town Hall for ${n(cost)} gold"${issue ? ' aria-describedby="hall-requirement"' : ''}${issue && !canBuyMissing ? ' disabled' : ''}>${guided ? n(cost) : homeAmount(cost)}<img src="/assets/hud-native/shop-gold.webp" alt=""></button>
     </section></div>`;
   }
   // ----------------------------------------------------------------- modals
@@ -7344,7 +7366,7 @@ export class HUD {
         <button type="submit" class="opening-cost-button">${html(openingForms.done)}</button><p id="chief-hint">${html(hint)}</p>
       </form></div>`;
     }
-    if (this.panel === 'opening-hall-upgrade') return this.openingHallUpgrade();
+    if (this.panel === 'hall-upgrade' || this.panel === 'opening-hall-upgrade') return this.hallUpgrade(this.panel === 'opening-hall-upgrade');
     if (this.panel === 'builders') {
       const cue = openingGameplay.prompts.builderAdvice;
       const guide = this.model.openingTask === 'builderAdvice'

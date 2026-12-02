@@ -3690,11 +3690,15 @@ export class GameModel {
     if (!this.itemCoversCost && this.state[d.resource] < cost) {
       const level = b.level, revision = b.producerJobRevision ?? 0;
       return this.lacking(d.resource, cost, `You need ${cost.toLocaleString()} ${d.resource}.`, () => { this.upgrade(id); },
-        hasFieldCommands(b.kind) ? () => {
+        hasFieldCommands(b.kind) || b.kind === 'townhall' ? () => {
           const target = this.state.buildings.find(v => v.id === id);
           if (!target || target.kind !== b.kind || target.level !== level || target.upgradeEnd || target.constructing ||
               target.locked || (target.producerJobRevision ?? 0) !== revision || target.level >= this.maxLevel(target.kind))
             return 'This upgrade is no longer available.';
+          if (target.kind === 'townhall') {
+            const requirement = this.townHallHeroHallIssue(level) || this.townHallMergeIssue(level);
+            if (requirement) return requirement;
+          }
           return this.busy >= this.builders ? 'All builders are busy.' : null;
         } : undefined);
     }
