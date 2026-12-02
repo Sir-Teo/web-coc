@@ -13,6 +13,7 @@ import openingForms from '../../reference/hud/opening-forms.json';
 import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
 import { chiefNameIssue } from '../game/opening-builds';
 import raidResultText from '../../reference/hud/raid-result.json';
+import attackLogText from '../../reference/hud/attack-log.json';
 import { homeLeaderboard, leagueScreen, type LeagueView } from './league-screen';
 import { goblinMapMarkup, goblinMapScore } from './goblin-map';
 import { buildingPortrait } from './building-portrait-art';
@@ -41,7 +42,7 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { troopLauncherStats } from '../game/native-troop-launcher';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
-import { isSiege, superOriginal, superMinimum, superLicence } from '../game/special-troops';
+import { isSiege, superOriginal, superMinimum, superLicence, superLevelOffset } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
 import { nativeUnitStats } from '../game/native-units';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
@@ -281,6 +282,7 @@ import {
   timedBattle,
   EPIC_ITEM_GEMS,
   raidHeroes,
+  type RaidRecord,
   type Battle,
   type Building,
   type Save,
@@ -493,6 +495,13 @@ const PET_PORTRAIT: Record<PetKind, string> = {
 const nativeItemImage = (slug: string, cls = '') =>
   `<img class="${cls}" src="/assets/catalog-native/roster/equipment-${slug}.png" alt="">`;
 const time = (seconds: number) => formatTime(seconds);
+function raidAge(at: number, now: number) {
+  const minutes = Math.max(0, Math.floor((now - at) / 60_000));
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
 const clock = (seconds: number) => {
   // Keep fractional combat and scouting ticks on the timeline without rounding up elapsed time.
   const s = Math.max(0, Math.floor(seconds + 1e-9));
@@ -825,6 +834,7 @@ const troopFamily = (kind: TroopKind): Exclude<ArmyFamily, 'all' | 'spells'> =>
         ? 'dark'
         : 'elixir';
 type LiveRefs = {
+  raidLogDates: HTMLElement[];
   shieldStatuses: HTMLElement[];
   shieldOffers: HTMLElement[];
   heroTimers: HTMLElement[];
@@ -938,6 +948,7 @@ export class HUD {
     | ({ panel: 'battle-log' } & BattleLogReturn);
   private repeatAttack?: RepeatAttack;
   private replayLogReturn?: BattleLogReturn;
+  private expandedRaid: number | null = null;
   private tab = 'All';
   private shopInfo: BuildingKind | null = null;
   /** The decoration whose Stash the context card is asking to confirm. */
@@ -3187,6 +3198,14 @@ export class HUD {
             ?.focus({ preventScroll: true });
         }
         break;
+      case 'raid-stats': {
+        const id = Number(arg);
+        this.expandedRaid = this.expandedRaid === id ? null : id;
+        this.render();
+        const target = this.expandedRaid ? `#raid-stats-${id}` : `[data-action="raid-stats:${id}"]`;
+        this.modalEl.querySelector(target)?.scrollIntoView({ block: 'nearest' });
+        break;
+      }
       case 'replay-pause':
         m.toggleReplay();
         break;
@@ -4080,7 +4099,7 @@ export class HUD {
       return;
     }
     if ((e.key === 'Home' || e.key === 'End') && e.target instanceof HTMLElement &&
-        e.target.matches('.league-scroll, .raid-result-army[tabindex]')) {
+        e.target.matches('.league-scroll, .raid-result-army[tabindex], .log-troops, .log-heroes [tabindex]')) {
       e.preventDefault();
       e.target.scrollLeft = e.key === 'Home' ? 0 : e.target.scrollWidth;
       return;
@@ -7283,21 +7302,30 @@ export class HUD {
       const title = modes.find(([mode]) => mode === this.battleMenuMode)![1];
       return `<div class="modal-backdrop battle-menu-backdrop"><section class="modal campaign-modal battle-menu mode-${this.battleMenuMode}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header battle-menu-head"><h1 id="modal-title" class="battle-mode-title">${title}</h1><nav aria-label="Battle mode">${tabs}</nav>${button('close', '', 'square-btn small close-btn', 'aria-label="Close dialog"')}</header>${content}</section></div>`;
     }
+    if (this.panel === 'battle-log')
+      return `<div class="modal-backdrop log-backdrop"><section class="modal log-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-header log-header"><h1 id="modal-title">${titles['battle-log']}</h1>
+          ${button('replay-import', `${icon('Upload', 18)}<span>Open shared replay</span>`, 'log-import', 'aria-label="Open shared replay" title="Open shared replay"')}
+          ${button('close', '', 'square-btn small close-btn', 'aria-label="Close dialog"')}</header>${content}</section></div>`;
     return `<div class="modal-backdrop"><section class="modal ${this.panel === 'surrender' ? 'small-modal' : this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small>CROWN & CLAN</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div><button class="square-btn small close-btn" data-action="close" aria-label="Close dialog">${icon('X', 25)}</button></header>${content}</section></div>`;
   }
   private composition(
     army: import('../game/model').Army,
     spells: import('../game/model').SpellBook,
-    levels?: Pick<PracticeLevel, 'troopLevels' | 'spellLevels'>,
+    levels?: Partial<Pick<PracticeLevel, 'troopLevels' | 'spellLevels'>>,
+    recorded = false,
   ) {
     const stack = (kind: TroopKind | SpellKind, name: string, count: number, level?: number) => {
       const label = level ? `${name} · Level ${level}` : name;
       return `<span title="${label}" aria-label="${count} ${label}"><img src="${hudAsset(kind)}" alt=""><b>×${count}</b>${level ? `<small class="composition-level">Lvl ${level}</small>` : ''}</span>`;
     };
     return `<div class="composition">${TROOP_ORDER.filter((k) => army[k])
-      .map((k) => stack(k, TROOPS[k].name, army[k], levels?.troopLevels[k]))
+      .map(k => {
+        const level = levels?.troopLevels?.[k];
+        return stack(k, TROOPS[k].name, army[k], level && recorded && superOriginal(k) ? level + superLevelOffset(k) : level);
+      })
       .join('')}${SPELL_ORDER.filter((k) => spells[k])
-      .map((k) => stack(k, SPELLS[k].name, spells[k], levels?.spellLevels[k]))
+      .map((k) => stack(k, SPELLS[k].name, spells[k], levels?.spellLevels?.[k]))
       .join('')}</div>`;
   }
   private castleStrip(castle: ArmyRecipe['castle']) {
@@ -7531,37 +7559,64 @@ export class HUD {
   }
   private battleLog() {
     const log = this.model.state.raidLog ?? [];
-    return `<div class="modal-body battle-log-body"><div class="replay-import-bar">${button('replay-import', `${icon('Upload', 17)} Open shared replay`, 'game-btn blue')}<small>Watch a replay file without replacing your village.</small></div>${
-      log.length
-        ? log
-            .map((r) => {
-              const campaign = r.catalog === 'goblin-v1' && !r.ladder && !r.practice;
-              const fixedArmy = campaign && !!practiceLevelAt(r.index);
-              const open = campaign && this.model.campaignOpen(r.index) && !campaignPending(r.index);
-              const prepare = open && !fixedArmy && !this.model.armyReady;
-              const retryReady = fixedArmy ? open : this.model.armyReady || prepare;
-              const retryAction = r.practice
-                ? 'practice'
-                : `${prepare || fixedArmy ? 'campaign-scout' : 'attack'}:${r.index}`;
-              const retryLabel = r.practice
-                ? 'Practice again'
-                : fixedArmy
-                  ? 'Scout lesson'
-                  : prepare ? 'Prepare army' : 'Attack village';
-              return `<article class="raid-record"><div class="raid-record-head"><div><small>${r.practice || fixedArmy ? 'PRACTICE' : r.ladder ? 'LADDER' : 'CAMPAIGN'} · ${new Date(r.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</small><h3>${r.practice ? 'Your village' : campaignStage(r.index, r.catalog).name}</h3></div><div class="raid-score"><b>${r.result.destruction}%</b><span aria-label="${r.result.stars} stars">${'★'.repeat(r.result.stars)}<i>${'★'.repeat(3 - r.result.stars)}</i></span></div></div><p class="raid-loot">${r.practice ? 'Practice · no army losses or rewards' : `${coin} ${n(r.result.gold)} ${elixir} ${n(r.result.elixir)}${r.result.dark !== undefined ? ` ${resource('dark')} ${n(r.result.dark)}` : ''} ${r.result.trophies ? `${icon('Trophy', 16)} ${r.result.trophies > 0 ? '+' : ''}${r.result.trophies}` : ''}`}<span>${time(r.duration)}</span></p><small class="deployed-label">TROOPS &amp; SPELLS DEPLOYED</small>${this.composition(r.deployed, r.spells)}${compatibleReplayVersion(r.replay?.version) ? button(`replay:${r.id}`, `${icon('Play', 16)} Watch replay`, 'game-btn blue replay-watch') + button(`replay-export:${r.id}`, `${icon('Download', 16)} Export replay`, 'game-btn stone') : `<p class="replay-unavailable">${r.replay ? 'Replay unavailable · Recorded before a combat update.' : r.replayUnavailable === 'limit' ? 'Replay unavailable · This attack exceeded the recording limit.' : 'Replay unavailable · Recordings kept for the latest five attacks.'}</p>`}${raidHeroes(
-                  r,
-                )
-                  .map(
-                    (h) =>
-                      `<p class="hero-log">${HERO_SOURCE[h.kind]} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</p>`,
-                  )
-                  .join(
-                    '',
-                  )}${r.ladder ? button('ladder', `${icon('Swords', 15)} ${this.model.armyReady ? 'Next ladder match' : 'Prepare army for Ladder'}`, 'game-btn stone') : r.practice || r.catalog === 'goblin-v1' ? button(retryAction, `${icon('Swords', 15)} ${retryLabel}`, 'game-btn stone', retryReady ? '' : 'disabled') : ''}</article>`;
-            })
-            .join('')
-        : `<div class="empty-log">${icon('ScrollText', 48)}<h2>Your story starts here</h2><p>Complete a campaign or practice attack to record its result and the army you deployed.</p>${button('practice', 'Practice your defense', 'game-btn blue', this.model.armyReady ? '' : 'disabled')}</div>`
-    }</div>`;
+    return `<div class="modal-body battle-log-body" role="region" aria-label="${html(attackLogText.attack)}">${log.length
+      ? log.map(r => this.battleLogRow(r)).join('')
+      : `<div class="empty-log"><img src="/assets/hud-native/battle-log.webp" alt=""><h2>No attacks yet</h2><p>Completed attacks appear here.</p>${button('practice', 'Practice your defense', 'game-btn green', this.model.armyReady ? '' : 'disabled')}</div>`}</div>`;
+  }
+
+  private battleLogRow(r: RaidRecord) {
+    const campaign = r.catalog === 'goblin-v1' && !r.ladder && !r.practice;
+    const lesson = campaign && !!practiceLevelAt(r.index);
+    const open = campaign && this.model.campaignOpen(r.index) && !campaignPending(r.index);
+    const prepare = open && !lesson && !this.model.armyReady;
+    const retry = r.ladder ? 'ladder' : r.practice ? 'practice' : `${prepare || lesson ? 'campaign-scout' : 'attack'}:${r.index}`;
+    const retryLabel = r.ladder ? (this.model.armyReady ? 'Next ladder match' : 'Prepare army for Ladder')
+      : r.practice ? 'Practice again' : lesson ? 'Scout lesson' : prepare ? 'Prepare army' : 'Attack village';
+    const ready = r.ladder || (lesson ? open : this.model.armyReady || prepare);
+    const rematch = r.practice || r.ladder || campaign ? button(retry, retryLabel, 'log-retry', ready ? '' : 'disabled') : '';
+    const opponent = r.practice ? 'Your village' : campaignStage(r.index, r.catalog).name;
+    const mode = r.practice || lesson ? 'PRACTICE' : r.ladder ? 'LADDER' : 'CAMPAIGN';
+    const attacker = r.attackerName || 'Your army';
+    const outcome = r.result.stars > 0 ? raidResultText.victory : raidResultText.defeat;
+    const date = new Date(r.at);
+    const watchable = compatibleReplayVersion(r.replay?.version);
+    const unavailable = r.replay ? 'Replay unavailable · Recorded before a combat update.' : r.replayUnavailable === 'limit'
+      ? 'Replay unavailable · This attack exceeded the recording limit.' : 'Replay unavailable · Recordings kept for the latest five attacks.';
+    const watch = watchable ? button(`replay:${r.id}`, html(attackLogText.replay), 'log-face replay-watch', 'aria-label="Watch replay"')
+      : `<button type="button" class="log-face" disabled aria-label="Replay unavailable" title="${html(unavailable)}">${html(attackLogText.replay)}</button>`;
+    const share = watchable ? button(`replay-export:${r.id}`, '<img src="/assets/hud-native/log-share.webp" alt="">', 'log-share', 'aria-label="Export replay" title="Export replay"') : '';
+    const expanded = this.expandedRaid === r.id;
+    const stars = Array.from({ length: 3 }, (_, i) => `<i${i < r.result.stars ? ' class="earned"' : ''}></i>`).join('');
+    const heroes = raidHeroes(r);
+    const setups = r.replay?.initial;
+    const army = this.composition(r.deployed, r.spells, setups, true);
+    const hasArmy = Object.values(r.deployed).some(Boolean) || Object.values(r.spells).some(Boolean);
+    const heroCards = heroes.map(h => {
+      const label = `${HERO_SOURCE[h.kind]} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}`;
+      return `<span role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${heroRosterIcon(h.kind)}" alt=""><small>${h.level}</small></span>`;
+    }).join('');
+    const resources = (r.ladder ? [] : campaignResourceKeys(r.result)).map(key => {
+      const name = key === 'dark' ? 'Dark Elixir' : key === 'gold' ? 'Gold' : 'Elixir';
+      return `<span><img src="/assets/hud-native/replay-${key}.webp" alt="${name}"><b>${n(campaignAmount(r.result, key))}</b></span>`;
+    }).join('');
+    const trophies = r.ladder || r.result.trophies
+      ? `<span><img src="/assets/hud-native/result-trophy.webp" alt="Trophies"><b>${r.result.trophies > 0 ? '+' : ''}${n(r.result.trophies)}</b></span>` : '';
+    const details = expanded ? `<section id="raid-stats-${r.id}" class="log-detail" aria-label="Attack stats">
+      <b>${html(outcome)} · ${r.result.destruction}%</b><span>${mode} · ${html(date.toLocaleString())} · ${time(r.duration)}</span>
+      ${r.practice ? '<span>Practice · no army losses or rewards</span>' : ''}
+      ${r.result.lostLoot ? `<span>Storage overflow · ${campaignResourceKeys(r.result.lostLoot).filter(k => campaignAmount(r.result.lostLoot!, k) > 0).map(k => `${n(campaignAmount(r.result.lostLoot!, k))} ${k === 'dark' ? 'Dark Elixir' : k}`).join(', ')}</span>` : ''}
+      ${heroes.map(h => `<span>${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</span>`).join('')}
+    </section>` : '';
+    return `<article class="raid-record" data-raid-id="${r.id}"><div class="log-entry ${r.result.stars ? 'won' : 'lost'}">
+      <div class="log-outcome-face" aria-hidden="true"></div>
+      <header class="log-players"><b title="${html(attacker)}">${html(attacker)}</b><span>vs</span><h3 title="${html(opponent)}">${html(opponent)}</h3></header>
+      <section class="log-army" aria-label="Deployed army"><small>${mode}</small><div class="log-troops" tabindex="0" role="group" aria-label="Troops and spells deployed">${hasArmy ? army : '<span>None deployed</span>'}</div></section>
+      ${heroes.length ? `<section class="log-heroes" aria-label="Deployed heroes"><small>Heroes</small><div tabindex="0" role="group" aria-label="Hero levels and abilities">${heroCards}</div></section>` : ''}
+      <div class="raid-loot" aria-label="Recorded rewards">${r.practice ? '<small>Practice · no army losses or rewards</small>' : trophies + resources}</div>
+      <div class="raid-score"><b>${r.result.destruction}%</b><span class="log-stars" role="img" aria-label="${starCountLabel(r.result.stars)}">${stars}</span><strong>${html(outcome)}</strong></div>
+      <div class="log-actions">${watch}${button(`raid-stats:${r.id}`, html(attackLogText.stats), 'log-face', `aria-expanded="${expanded}"${expanded ? ` aria-controls="raid-stats-${r.id}"` : ''}`)}${share}${rematch}</div>
+      <time class="log-date" data-raid-at="${r.at}" title="${html(date.toLocaleString())}"></time>
+    </div>${watchable ? '' : `<p class="replay-unavailable">${unavailable}</p>`}${details}</article>`;
   }
   private troopInfo() {
     const kind = this.inspectedTroop,
@@ -8841,6 +8896,7 @@ export class HUD {
     for (const el of all('[data-lootbar]')) lootBars.set(el.dataset.lootbar!, el);
     const tray = this.hudEl.querySelector('.deploy-tray .army-tray');
     return {
+      raidLogDates: all('[data-raid-at]'),
       shieldStatuses: all('[data-shield-status]'),
       shieldOffers: all('[data-shield-hours]'),
       heroTimers: all('[data-hero-timer]'),
@@ -8898,6 +8954,7 @@ export class HUD {
   private updateLive() {
     const m = this.model;
     let refs = (this.liveRefs ??= this.collectLiveRefs());
+    for (const el of refs.raidLogDates) setText(el, raidAge(Number(el.dataset.raidAt), m.clock));
     for (const el of refs.shieldStatuses) updateShieldStatus(el, m.state.magicShield, m.clock);
     for (const el of refs.shieldOffers) updateShieldOffer(el, m.state.magicShield, m.clock);
     const task = m.openingTask;

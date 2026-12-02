@@ -429,7 +429,7 @@ test.describe('phone replay history navigation', () => {
   test('returning from playback restores the record in a scrolled Battle Log', async ({ page }) => {
     await page.evaluate(() => {
       const m = window.__game.model;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         m.startBattle(0, true);
         m.activeTroop = 'giant';
         if (!m.deploy(1.2, 13)) throw Error('Practice fixture deployment refused');
@@ -439,7 +439,7 @@ test.describe('phone replay history navigation', () => {
       }
     });
     const log = page.locator('.battle-log-body');
-    await expect(log.locator('.raid-record')).toHaveCount(4);
+    await expect(log.locator('.raid-record')).toHaveCount(5);
     const watch = log.locator('.raid-record').last().getByRole('button', { name: 'Watch replay' });
     await watch.scrollIntoViewIfNeeded();
     const scroll = await log.evaluate((el) => el.scrollTop);
@@ -450,7 +450,7 @@ test.describe('phone replay history navigation', () => {
     await expect(log).toBeVisible();
     expect(await log.evaluate((el) => el.scrollTop)).toBeCloseTo(scroll, 0);
     await expect(watch).toBeFocused();
-    await expect(log.locator('.raid-record')).toHaveCount(4);
+    await expect(log.locator('.raid-record')).toHaveCount(5);
   });
 
   test('returning after rotation keeps the focused replay control on screen', async ({ page }) => {
@@ -481,6 +481,8 @@ test.describe('phone replay history navigation', () => {
     await page.getByRole('button', { name: 'Back to log' }).tap();
     await expect(watch).toBeFocused();
     await expect(watch).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    await expect(watch.locator('..').getByRole('button', { name: 'Stats' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(watch.locator('..').getByRole('button', { name: 'Export replay' })).toBeFocused();
   });

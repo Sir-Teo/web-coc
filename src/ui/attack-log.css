@@ -1,0 +1,113 @@
+/* The attack_log_item_2025 plate is 871 × 201. The painted result occupies its right third. */
+.log-backdrop .log-dialog {
+  display: flex; flex-direction: column; width: min(94vw, 920px); height: min(88dvh, 750px);
+  max-width: calc(100% - 12px); max-height: calc(100% - 12px); padding: 6px;
+  border: 0; border-radius: 12px; background: #776653;
+  border-image: url('/assets/hud-native/log-shell.webp') 10 fill / 10px;
+  box-shadow: 0 4px 0 #281e18, 0 8px 22px #120d0b99;
+}
+.log-dialog .log-header {
+  display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 50px;
+  padding: 4px 6px 7px 14px; border: 0; background: transparent;
+}
+.log-dialog .log-header h1 { margin: 0 auto 0 0; color: white; font: 400 clamp(18px, 3.2vw, 28px)/1.1 var(--heading); text-shadow: var(--coc-outline-sm); }
+.log-dialog .log-header .close-btn {
+  position: static; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; box-shadow: none;
+  background: url('/assets/hud-native/hall-close.webp') center / 36px auto no-repeat;
+}
+.log-dialog .log-import, .log-entry button { cursor: pointer; color: white; font-family: var(--heading); text-shadow: var(--coc-outline-sm); }
+.log-dialog .log-import { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 12px; background: #534637; border: 1px solid #31271d; border-radius: 7px; font-size: 12px; }
+.log-dialog .battle-log-body {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; container-type: inline-size;
+  padding: 6px; border-radius: 7px; background: #544a40; box-shadow: inset 0 1px 4px #241a13;
+}
+.log-dialog .raid-record { margin: 0 0 5px; padding: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; }
+.log-dialog .log-entry {
+  --lu: calc(100cqw / 871);
+  position: relative; width: 100%; aspect-ratio: 871 / 201; min-height: 146px;
+  background: url('/assets/hud-native/log-row.webp') center / 100% 100% no-repeat;
+  font: 400 max(11px, calc(14 * var(--lu)))/1.15 var(--heading); color: white; text-shadow: var(--coc-outline-sm);
+}
+.log-outcome-face { position: absolute; inset: 0 0 2% auto; width: 33.65%; background: url('/assets/hud-native/log-win.webp') center / 100% 100% no-repeat; }
+.log-entry.lost .log-outcome-face { background-image: url('/assets/hud-native/log-loss.webp'); }
+.log-players, .log-army, .log-heroes, .log-actions, .log-date, .log-entry .raid-score, .log-entry .raid-loot { position: absolute; }
+.log-players { top: 3%; left: 1.4%; width: 63.8%; display: grid; grid-template-columns: 35% 6% minmax(0, 1fr); gap: 2%; align-items: baseline; }
+.log-players b, .log-dialog .log-players h3 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: white; font: inherit; }
+.log-players > span { color: #ffefbb; text-align: center; }
+.log-army, .log-heroes { top: 18%; bottom: max(30%, calc(5% + 48px)); left: 1.4%; width: 63%; display: flex; flex-direction: column; min-height: 0; }
+.log-entry:has(.log-heroes) .log-army { width: 39.1%; }
+.log-heroes { left: 41.5%; width: 22.9%; }
+.log-army > small, .log-heroes > small { margin-bottom: 3px; font: 400 max(10px, calc(13 * var(--lu)))/1.05 var(--heading); color: #fff0d9; }
+.log-troops, .log-heroes > div, .log-entry .raid-loot { border-image: url('/assets/hud-native/log-well.webp') 8 fill / 8px; }
+.log-troops, .log-heroes > div {
+  display: flex; align-items: center; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: 3px;
+  scrollbar-width: thin; overscroll-behavior-inline: contain; gap: 3px;
+}
+.log-entry .composition { display: flex; flex-wrap: nowrap; gap: 3px; margin: 0; height: 100%; align-items: center; }
+.log-entry .composition > span, .log-heroes > div > span {
+  position: relative; flex: none; display: block; height: min(100%, calc(68 * var(--lu)));
+  aspect-ratio: 47 / 61; width: auto; min-width: 0; border: 1px solid #34271d; background: #28221b; border-radius: 4px; overflow: hidden;
+}
+.log-entry .composition img, .log-heroes img { position: absolute; bottom: 0; left: 0; width: 100%; height: 86%; object-fit: cover; }
+.log-entry .composition b, .log-entry .composition .composition-level, .log-heroes small {
+  position: absolute; left: 2px; right: auto; top: 0; bottom: auto; padding: 0; background: none; color: white;
+  font: 400 max(9px, calc(12 * var(--lu)))/1.15 var(--heading); text-shadow: var(--coc-outline-sm);
+}
+.log-entry .composition .composition-level, .log-heroes small { top: auto; bottom: 2px; font-size: max(8px, calc(10 * var(--lu))); }
+.log-entry .raid-loot {
+  inset: 4.4% auto 8% 67.8%; width: 17.2%; margin: 0; padding: 5px; color: white;
+  display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 3px;
+}
+.log-entry .raid-loot > span { display: flex; align-items: center; gap: 4px; margin: 0; color: white; }
+.log-entry .raid-loot img { width: max(14px, calc(24 * var(--lu))); height: max(14px, calc(24 * var(--lu))); object-fit: contain; }
+.log-entry .raid-loot b, .log-entry .raid-loot small { font: inherit; }
+.log-entry .raid-loot small { font-size: max(10px, calc(12 * var(--lu))); }
+.log-entry .raid-score {
+  left: 85.1%; right: 0; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; background: transparent; border: 0; box-shadow: none; text-align: center; line-height: 1.05;
+}
+.log-entry .raid-score b { color: white; font: 400 max(14px, calc(18 * var(--lu)))/1 var(--heading); }
+.log-entry .raid-score strong { color: white; font: 400 max(10px, calc(13 * var(--lu)))/1 var(--heading); }
+.log-entry .log-stars { display: flex; justify-content: center; align-items: center; gap: 0; }
+.log-entry .log-stars i { width: calc(34 * var(--lu)); aspect-ratio: 1; background: url('/assets/hud-native/replay-star-frames.webp') left center / 800% 100% no-repeat; }
+.log-entry .log-stars i.earned { background-position: right center; }
+.log-actions { left: 1.2%; bottom: 5%; max-width: 63.5%; display: flex; align-items: center; gap: max(2px, calc(6 * var(--lu))); }
+.log-entry button { border: 0; box-shadow: none; min-width: 44px; min-height: 44px; padding: 0 5px; font-size: max(10px, calc(13 * var(--lu))); }
+.log-entry .log-face { width: max(44px, calc(104 * var(--lu))); height: max(44px, calc(47 * var(--lu))); background: url('/assets/hud-native/log-button.webp') center / 100% auto no-repeat; }
+.log-entry .replay-watch { margin: 0; }
+.log-entry .log-share { background: transparent; padding: 8px; }
+.log-entry .log-share img { width: max(19px, calc(28 * var(--lu))); height: 24px; object-fit: contain; }
+.log-entry .log-retry { max-width: 150px; background: transparent; line-height: 1.12; }
+.log-entry button:disabled { opacity: .55; cursor: default; }
+.log-entry .log-date { right: 1.7%; bottom: 5%; color: white; font: 700 max(10px, calc(12 * var(--lu)))/1.1 'Clash Text', sans-serif; }
+.log-detail, .log-dialog .replay-unavailable { margin: 0; padding: 8px 12px; background: #e1d8c9; color: #31251c; font: 600 14px/1.3 'Clash Text', sans-serif; border-radius: 0 0 6px 6px; }
+.log-detail { display: grid; gap: 3px; }
+.log-dialog .empty-log { padding: 35px 12px; color: white; }
+.log-dialog .empty-log img { width: 48px; }
+.log-dialog .empty-log h2, .log-dialog .empty-log p { color: white; }
+@media (max-height: 510px), (max-width: 600px) {
+  .log-backdrop .log-dialog { width: min(96vw, 920px); height: 94dvh; }
+  .log-dialog .log-header { padding: 1px 2px 4px 8px; }
+}
+@container (max-width: 455px) {
+  .log-dialog .log-entry { aspect-ratio: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 6px; padding: 8px; }
+  .log-entry .log-outcome-face { inset: 0 0 0 auto; width: 94px; }
+  .log-entry :is(.log-players, .log-army, .log-heroes, .log-actions, .log-date, .raid-score, .raid-loot) { position: relative; inset: auto; width: auto; max-width: none; }
+  .log-entry .log-players { grid-column: 1; display: flex; gap: 3px; flex-wrap: wrap; align-items: baseline; }
+  .log-entry .log-players b, .log-entry .log-players h3 { white-space: normal; overflow-wrap: anywhere; }
+  .log-entry .raid-score { grid-column: 2; grid-row: 1 / 3; align-self: start; }
+  .log-entry .log-stars i { width: 22px; }
+  .log-entry .log-army, .log-entry:has(.log-heroes) .log-army, .log-entry .log-heroes { grid-column: 1; width: 100%; height: 59px; }
+  .log-entry .log-troops, .log-entry .log-heroes > div { min-height: 39px; }
+  .log-entry .composition > span, .log-entry .log-heroes > div > span { height: 39px; }
+  .log-entry .raid-loot { grid-column: 2; grid-row: 2; align-self: end; padding: 3px; gap: 1px; font-size: 10px; margin-top: 36px; }
+  .log-entry .log-actions { grid-column: 1 / -1; flex-wrap: wrap; gap: 3px; }
+  .log-entry .log-retry { max-width: 87px; }
+  .log-entry .log-date { grid-column: 1 / -1; justify-self: end; }
+}
+
+@media (max-width: 450px) {
+  .log-dialog .log-header h1 { white-space: nowrap; }
+  .log-dialog .log-import { width: 44px; padding: 0; }
+  .log-dialog .log-import span { display: none; }
+}
