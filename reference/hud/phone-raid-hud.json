@@ -118,7 +118,58 @@
       105.3,
       34.7
     ],
-    "state": "Six identical carried stacks in both web frames. Healer and Dragon deployed and depleted, Barbarian selected. CSS pixels."
+    "state": "Six identical carried stacks in both web frames. Healer and Dragon deployed and depleted, Barbarian selected. CSS pixels.",
+    "deploymentSettings": {
+      "opponent": "Witch Slap",
+      "measuredIn": "Production browser, CSS pixels. Boxes are x, y, width, height.",
+      "slider": [
+        {
+          "webPercent": 75,
+          "firstCard": [
+            37,
+            347.25,
+            29.25,
+            38.75
+          ],
+          "rail": [
+            0,
+            342.25,
+            844,
+            47.75
+          ]
+        },
+        {
+          "webPercent": 100,
+          "firstCard": [
+            37,
+            334.33,
+            39,
+            51.67
+          ],
+          "rail": [
+            0,
+            329.33,
+            844,
+            60.67
+          ]
+        },
+        {
+          "webPercent": 125,
+          "firstCard": [
+            37,
+            321.41,
+            48.75,
+            64.59
+          ],
+          "rail": [
+            0,
+            316.41,
+            844,
+            73.59
+          ]
+        }
+      ]
+    }
   },
-  "open": "Match the build, display inset, bar-size setting, identical army order, camera, timing and post-raid home state. Identify default, smallest and largest card scales on the same phone and both rows on a supported tablet."
+  "open": "Verify the native slider curve, endpoints and two-row device eligibility on the same build and display. The web interval of 75–125% and 600 CSS pixel short-side threshold are provisional."
 }

@@ -634,6 +634,26 @@ A repeat playtest also exposed a dropped swipe. Chromium sent `pointercancel` wh
 
 **Next comparison.** On the same original phone, record Settings → More Settings → Deployment Bar Size at default and both endpoints. Repeat one fixed army and camera through the first tap, first star, result and Home. Record the phone model, safe area, chosen HUD, exact game build and card sequence. Check hero ability, spell, siege release and last-item visibility at each scale. On a supported tablet, repeat with Use Two Rows enabled. The current web sizes come from two published captures. The player’s selected scale and the full range of native card sizes still need verification. [Supercell’s deployment settings](https://supercell.com/en/games/clashofclans/blog/game-updates/quality-of-life-improvements-june21/)
 
+### Deployment Bar Size and Use Two Rows
+
+From Home, open **Settings → More Settings → Deployment Bar Size → Adjust**. Dragging the slider changes the army preview immediately. With a short display side of at least 600 CSS pixels, the web also offers **Use Two Rows**. It keeps the troops, siege machines and heroes on the first row and puts spells on the second. Rotation to a phone-size viewport gives the player a single scrollable row. Returning to the tablet restores the chosen layout. The preference stays in this browser when the village reloads. [Original setting and tablet option](https://supercell.com/en/games/clashofclans/blog/game-updates/quality-of-life-improvements-june21/) · [18.400.21 English labels](../reference/hud/deployment-settings.json) · [Play the production walkthrough](screenshots/deployment-bar-settings.mp4)
+
+![Original and web tablet cards, both phone sizing endpoints, and the tablet preview and battle](screenshots/deployment-bar-settings.webp)
+
+**One phone and one opponent.** Each capture starts with the same village, army, camera and Witch Slap opponent. The first card stays at x = 37 as the rail grows upward. The settings preview uses the same card dimensions as the live attack. A new village with empty camps gets a sample army to preview. [Phone measurements](../reference/hud/phone-raid-hud.json) · [Preview and field interaction test](../tests/browser/deployment-settings.spec.ts)
+
+| Web size at 844 × 390 | First card width × height | First card top | Rail height |
+| --- | --- | --- | --- |
+| Smallest, 75% | 29.25 × 38.75 px | 347.25 px | 47.75 px |
+| Default, 100% | 39 × 51.67 px | 334.33 px | 60.67 px |
+| Largest, 125% | 48.75 × 64.59 px | 321.41 px | 73.59 px |
+
+**Reading the army on a tablet.** In the published 1024 × 768 frame, x9 sits centered above the Barbarian. The web previously put the count at the left and the keyboard shortcut at the right, with a nameplate covering the base of the portrait. The updated card uses the blue deployment face, centered count, white selection outline and gray depleted state. The white x9 pixels occupy (72, 643) through (94, 655) in the original and (71, 643) through (94, 656) on the web. Today’s portraits and the lower-left level badge remain visible differences. [Published frame and measurement method](../reference/hud/tablet-raid-tray.json)
+
+**Interaction checks.** On a 1024 × 768 tablet at 75%, the Barbarian card measures 61.5 × 78 pixels. Its position and dimensions in Settings agree with the live card within one CSS pixel. The tests close each dialog, recover keyboard focus, reload the village, rotate twice, select Lightning from the second row and cast it on the field. The recording also shows a touch drag to each endpoint, a legal troop placement, surrender and Return Home. [Tablet, WebKit and Firefox test scenario](../tests/browser/deployment-settings.spec.ts) · [Settings through Return Home](screenshots/deployment-bar-settings.mp4)
+
+**What still needs the original device.** Supercell documents the slider and the two-row option. The native text and settings-row artwork come from the pinned client. The web’s 75–125% range, linear scaling and 600-pixel short-side threshold are implementation choices. Record a fixed army on 18.400.21 at both endpoints and the saved default. Measure the first and last visible cards, the slider thumb and track, the first frame after a tap and what happens to the last selected card after rotating. The full More Settings screen and its surrounding controls also need a matched capture. [Original update notes](https://supercell.com/en/games/clashofclans/blog/release-notes/summer-update-21-full-notes/)
+
 ### Ordinary raid victory and defeat
 
 Both original captures place the damage total on the raised middle star, the outcome on the gold ribbon, and credited amounts to the left of their resource icons. The Archer and Wizard silhouettes frame the surviving battlefield. The 1024 × 768 victory shows ten troop slots. The 960 × 640 defeat shows fifteen and adds Dark Elixir above trophies. The web follows the two observed compositions by aspect ratio. The middle star slightly crosses the top edge in the shorter original. [Original victory, GDC 2014, slide 21](https://media.gdcvault.com/GDC2014/Presentations/Fortugno_Nick_Design_And_Monetization.pdf#page=21) · [Original defeat, figure 3.98](https://upcommons.upc.edu/server/api/core/bitstreams/b8f2e7f9-5251-46a8-b5af-0c3479e64cef/content#page=81)

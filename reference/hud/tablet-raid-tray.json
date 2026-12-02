@@ -29,7 +29,13 @@
       0,
       0
     ],
-    "vacantSlots": 5
+    "vacantSlots": 5,
+    "firstCountInkBounds": [
+      72,
+      643,
+      94,
+      655
+    ]
   },
   "client": {
     "version": "18.400.21",
@@ -98,7 +104,14 @@
       82,
       104
     ],
-    "state": "Goblin Campaign, six carried troop types, two depleted via deployment, Barbarian selected. Landscape tablet. Coordinates are CSS pixels."
+    "state": "Goblin Campaign, six carried troop types, two depleted via deployment, Barbarian selected. Landscape tablet. Coordinates are CSS pixels.",
+    "firstCountInkBounds": [
+      71,
+      643,
+      94,
+      656
+    ]
   },
-  "remaining": "Measure the current full-screen default and adjusted row sizes, card labels, count positions, end-attack placement, short landscape phones and two rows on supported devices."
+  "remaining": "Capture the same raid and HUD settings on 18.400.21. Check portrait generation, level badge, deployment range, pressed states, row order, exit and damage placement.",
+  "countMeasurement": "Inclusive pixel bounds of the white x9 ink. Search x = 50–107 and y = 640–658. Keep pixels whose RGB channels all exceed 213 and whose highest and lowest channel values differ by less than 18."
 }
