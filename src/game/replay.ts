@@ -69,7 +69,7 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 309;
+export const REPLAY_VERSION = 310;
 // The three Payback patrols repeat together every 24 seconds.
 export const PAYBACK_PATROL_PERIOD = 24;
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
@@ -505,6 +505,7 @@ export const compatibleReplayVersion = (version: unknown) =>
   version === 306 ||
   version === 307 ||
   version === 308 ||
+  version === 309 ||
   version === REPLAY_VERSION;
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -626,6 +627,8 @@ export interface ReplaySetup {
   practice: boolean;
   /** Version 54+: a ladder match (timed, trophies at stake, no loot). */
   ladder?: LadderMatch;
+  /** Version 310, a timed regular Battle with loot and no trophy stake. */
+  regularMatch?: true;
   /** A Practice Mode level, fought with the army it provides (the setup's army and levels). */
   fixedArmy?: boolean;
   buildings: Building[];
@@ -707,7 +710,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
-    ...(version >= 308 && (s.ladder || s.practice) ? { fixedHomeDeployment: true as const } : {}),
+    ...(version >= 308 && (s.ladder || s.regularMatch || s.practice) ? { fixedHomeDeployment: true as const } : {}),
     ...(version >= 307 && s.buildings.some(b => b.kind === 'mortar' && b.geared)
       ? { nativeMortarBurstFlight: true as const } : {}),
     ...(version >= 306 && s.catalog === 'goblin-v1' && s.buildings.some(b => b.npc === 'tutorial-cannon')
@@ -725,13 +728,13 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
       : {}),
     ...(version >= 302 &&
     s.catalog === 'goblin-v1' &&
-    !s.ladder &&
+    !s.ladder && !s.regularMatch &&
     s.buildings.some((b) => b.kind === 'bomb' && !b.npc)
       ? { nativeCampaignBombPushback: true as const }
       : {}),
     ...(version >= 301 &&
     s.catalog === 'goblin-v1' &&
-    !s.ladder &&
+    !s.ladder && !s.regularMatch &&
     s.buildings.some((b) => b.kind === 'giantbomb' && !b.npc)
       ? { nativeCampaignGiantBombPushback: true as const }
       : {}),
@@ -1435,6 +1438,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     practice: s.practice,
     ...(version >= 305 && s.tutorialGoblins ? { tutorialGoblins: true as const } : {}),
     ...(s.ladder ? { ladder: { ...s.ladder } } : {}),
+    ...(s.regularMatch ? { regularMatch: true as const } : {}),
     ...(s.fixedArmy ? { fixedArmy: true } : {}),
     buildings: structuredClone(s.buildings),
     ...(cargo ? { siegeCargo: { troops: cargo } } : {}),
@@ -1456,7 +1460,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     defenseStuns: {},
     traps: {},
     elapsed: 0,
-    prep: s.practice || s.ladder ? 30 : 0,
+    prep: s.practice || s.ladder || s.regularMatch ? 30 : 0,
     started: false,
     finished: false,
     destruction: 0,
@@ -1502,7 +1506,7 @@ export function validateReplay(value: unknown): value is ReplayData {
   const siegeCargo = prepareSiegeCargo(s.siegeCargo);
   if (
     (s.paybackPatrolSeconds !== undefined &&
-      (s.catalog !== 'goblin-v1' || s.index !== 0 || s.practice || s.ladder ||
+      (s.catalog !== 'goblin-v1' || s.index !== 0 || s.practice || s.ladder || s.regularMatch ||
        !number(s.paybackPatrolSeconds, 0, PAYBACK_PATROL_PERIOD) || s.paybackPatrolSeconds === PAYBACK_PATROL_PERIOD)) ||
     (s.tutorialGoblins !== undefined &&
       (value.version < 305 || s.tutorialGoblins !== true || !s.practice || s.index !== 0 ||
@@ -1616,6 +1620,9 @@ export function validateReplay(value: unknown): value is ReplayData {
     (s.fixedArmy !== true || s.practice || s.ladder !== undefined || s.catalog !== 'goblin-v1')
   )
     return false;
+  if (s.regularMatch !== undefined &&
+      (value.version < 310 || s.regularMatch !== true || s.catalog !== 'goblin-v1' ||
+        s.ladder !== undefined || s.practice || s.fixedArmy || !s.availableLoot || !s.lootRoom)) return false;
   // A ladder match fights a native layout with nothing to loot.
   if (
     s.ladder !== undefined &&

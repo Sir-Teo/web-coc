@@ -10,7 +10,7 @@ import {
 } from './native-angry-jelly';
 import { stepSpiritFox } from './native-spirit-fox';
 import { prepareSiegeCargo, type SiegeCargoEntry } from './siege-cargo';
-import { nativeGlobal, nativeRow, num } from './native-data';
+import { nativeGlobal, nativeRow, nativeTownHall, num } from './native-data';
 import { advanceBoostedHelper } from './helper-potion-timing';
 import { encodeArmy, decodeSharedArmy } from './army-share';
 import { siegeSelfDestructAbility } from './native-siege-release';
@@ -696,6 +696,7 @@ export interface RaidRecord {
   practice: boolean;
   /** A ladder match: the opponent's trophies and the stake (see ladder.ts). */
   ladder?: LadderMatch;
+  regularMatch?: true;
   duration: number;
   result: BattleResult;
   deployed: Army;
@@ -751,6 +752,7 @@ export interface Save {
   stashedDecorations?: StashedDecorations;
   /** Ladder matches played; seeds the next opponent. */
   ladderSeed?: number;
+  regularMatchSeed?: number;
   /** Hero's Journey: tiers taken and the running Hero Quest. */
   journey?: JourneyState;
   /** Magic items held, by kind. */
@@ -1453,6 +1455,7 @@ export interface Battle {
   practice: boolean;
   /** A ladder match against a native layout: timed, trophies at stake, no loot. */
   ladder?: LadderMatch;
+  regularMatch?: true;
   /** A Practice Mode level: fought with the army it provides, not the player's own. */
   fixedArmy?: boolean;
   carriedArmy: Army;
@@ -1654,8 +1657,8 @@ export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
 /** Practice and ladder matches scout for 30 seconds and fight for three minutes. */
 /** The longest a Practice guide waits for a building to fall, in battle seconds. */
 export const GUIDE_WAIT_LIMIT = 60;
-export const timedBattle = (b: { practice: boolean; ladder?: LadderMatch }) =>
-  b.practice || !!b.ladder;
+export const timedBattle = (b: { practice: boolean; ladder?: LadderMatch; regularMatch?: true }) =>
+  b.practice || !!b.ladder || !!b.regularMatch;
 export class GameModel {
   state: Save;
   battle: Battle | null = null;
@@ -1664,7 +1667,7 @@ export class GameModel {
   goblinRaid = false;
   get paybackField() {
     const b = this.battle;
-    return b?.catalog === 'goblin-v1' && b.index === 0 && !b.ladder && !b.practice;
+    return b?.catalog === 'goblin-v1' && b.index === 0 && !b.ladder && !b.regularMatch && !b.practice;
   }
   private scoutingPatrolSeconds = 0;
   get paybackPatrolSeconds() {
@@ -2805,7 +2808,7 @@ export class GameModel {
       const looted = b.lootTaken?.[key] ?? 0;
       this.starterEvent({ type: 'LootResources', amount: looted, subject });
     }
-    if (!b.ladder) return;
+    if (!b.ladder && !b.regularMatch) return;
     const ruins = b.buildings.filter((v) => v.hp <= 0 && v.kind !== 'wall' && !isTrap(v.kind));
     this.starterEvent({ type: 'DestroyHomeBuildings', amount: ruins.length });
     for (const kind of new Set(ruins.map((v) => v.kind)))
@@ -5526,7 +5529,7 @@ export class GameModel {
   /** Stars a ladder match earns toward the running Hero Quest, then its Ore Chests. */
   private advanceJourneyQuest(b: Battle) {
     const quest = this.state.journey?.quest;
-    if (!quest || !b.ladder || !b.stars || this.clock >= quest.ends) return;
+    if (!quest || (!b.ladder && !b.regularMatch) || !b.stars || this.clock >= quest.ends) return;
     const hero = b.nativeHeroes?.find((h) => h.kind === quest.hero && h.deployed);
     // An item quest whose Epic is not owned asks for the hero's starting item instead.
     const item =
@@ -7066,6 +7069,24 @@ export class GameModel {
     if (step.unit && !step.ability && sameUnit(step.unit, unit)) g.placed++;
     this.advanceGuide();
   }
+  get matchSearchCost() {
+    return num(nativeTownHall(this.townhallLevel), 'AttackCost');
+  }
+  /** A regular Battle pays for each search and takes loot from a fresh local opponent. */
+  findRegularMatch(next = false) {
+    const previous = this.battle;
+    if (this.replay || next !== !!previous || (previous && (!previous.regularMatch || previous.started || previous.finished))) return false;
+    if (!this.armyReady) return false;
+    if (this.state.gold < this.matchSearchCost) {
+      this.notify('Not enough Gold to find a match.');
+      return false;
+    }
+    const { index } = ladderOpponent(this.state.regularMatchSeed ?? 0, this.townhallLevel, this.state.trophies);
+    this.battle = null;
+    this.startBattle(index, false, 'goblin-v1', 'regular');
+    if (!this.battle) this.battle = previous;
+    return this.battle !== previous;
+  }
   /** The next ladder opponent: a native layout near your Town Hall and trophies near yours. */
   get ladderPreview() {
     return ladderOpponent(this.state.ladderSeed ?? 0, this.townhallLevel, this.state.trophies);
@@ -7092,17 +7113,18 @@ export class GameModel {
     index: number,
     practice = false,
     catalog: CampaignCatalog = 'valley-v1',
-    ladder?: LadderMatch,
+    opponent?: LadderMatch | 'regular',
     practiceCargo?: readonly SiegeCargoEntry[],
   ) {
     if (this.battle) return;
+    const regular = opponent === 'regular', ladder = regular ? undefined : opponent;
     if (
       !validCampaignCatalog(catalog) ||
       !Number.isInteger(index) ||
       index < 0 ||
       index >= campaignStages(catalog).length ||
       (practice && catalog !== 'valley-v1') ||
-      (ladder && (practice || catalog !== 'goblin-v1'))
+      (opponent && (practice || catalog !== 'goblin-v1'))
     )
       return;
     const siegeCargo =
@@ -7116,13 +7138,13 @@ export class GameModel {
       return;
     // A Practice level brings its own army and opens at its Town Hall.
     const drill =
-      !practice && !ladder && catalog === 'goblin-v1' ? practiceLevelAt(index) : undefined;
+      !practice && !opponent && catalog === 'goblin-v1' ? practiceLevelAt(index) : undefined;
     if (drill && this.townhallLevel < drill.townHall)
       return this.notify(`${drill.name} opens at Town Hall ${drill.townHall}.`);
     if (!practice && catalog === 'goblin-v1') {
       const issues = nativeCampaignIssues(index);
       if (issues.length) return this.notify('This village is still being prepared.');
-      if (!ladder && !nativeUnlocked(index, this.state.nativeCampaign?.stars ?? []))
+      if (!opponent && !nativeUnlocked(index, this.state.nativeCampaign?.stars ?? []))
         return this.notify('Earn a star along the path to unlock this village.');
     }
     if (!practice && catalog === 'valley-v1' && index > 0 && !this.state.stars[index - 1])
@@ -7134,6 +7156,11 @@ export class GameModel {
       !this.heroReady
     )
       return this.notify('Prepare an army or a hero before attacking.');
+    if (regular) {
+      if (this.state.gold < this.matchSearchCost) return this.notify('Not enough Gold to find a match.');
+      this.state.gold -= this.matchSearchCost;
+      this.state.regularMatchSeed = (this.state.regularMatchSeed ?? 0) + 1;
+    }
     this.endDrag(true);
     this.cancel();
     this.editing = false;
@@ -7186,16 +7213,17 @@ export class GameModel {
           inside(home.y + BUILDINGS[home.kind].size / 2 + Math.sin((i * Math.PI) / 2) * 3),
       };
     });
-    // A ladder layout carries no loot: only trophies are at stake.
+    const availableLoot = regular ? campaignResources(campaignStage(index, catalog)) : this.campaignLoot(index, catalog);
     const noLoot = campaignResources(
       { gold: 0, elixir: 0, dark: 0 },
-      this.campaignLoot(index, catalog).dark !== undefined,
+      availableLoot.dark !== undefined,
     );
     const initial = {
       ...(defendingHeroes.length ? { defendingHeroes } : {}),
       ...(garrisons ? { garrisons } : {}),
       ...(catalog === 'goblin-v1' ? { catalog, scenery: nativeScenery(index) } : {}),
       ...(ladder ? { ladder: { ...ladder } } : {}),
+      ...(regular ? { regularMatch: true as const } : {}),
       ...(drill ? { fixedArmy: true } : {}),
       index,
       practice,
@@ -7212,20 +7240,20 @@ export class GameModel {
       ...(ladder ? { availableLoot: noLoot, lootRoom: { ...noLoot } } : {}),
       ...(!practice && !ladder
         ? {
-            availableLoot: this.campaignLoot(index, catalog),
+            availableLoot,
             lootRoom: {
               gold: Math.min(
-                this.campaignLoot(index, catalog).gold,
+                availableLoot.gold,
                 Math.max(0, Math.floor(this.resourceCap('gold') - this.state.gold)),
               ),
               elixir: Math.min(
-                this.campaignLoot(index, catalog).elixir,
+                availableLoot.elixir,
                 Math.max(0, Math.floor(this.resourceCap('elixir') - this.state.elixir)),
               ),
-              ...(this.campaignLoot(index, catalog).dark !== undefined
+              ...(availableLoot.dark !== undefined
                 ? {
                     dark: Math.min(
-                      this.campaignLoot(index, catalog).dark!,
+                      availableLoot.dark!,
                       Math.max(0, Math.floor(this.resourceCap('dark') - this.state.dark)),
                     ),
                   }
@@ -7255,7 +7283,7 @@ export class GameModel {
     const guidedPayback = this.paybackField && this.state.openingMission === 'payback' &&
       initial.army.wizard > 0 && TROOP_KEYS.every(k => k === 'wizard' || !initial.army[k]);
     const guidedForest = this.battle.catalog === 'goblin-v1' && this.battle.index === 1 &&
-      !this.battle.ladder && !this.battle.practice && this.state.openingMission === 'goblinForest';
+      !this.battle.ladder && !this.battle.regularMatch && !this.battle.practice && this.state.openingMission === 'goblinForest';
     this.guidedOpeningRaid = !this.state.tutorial && (guidedPayback || guidedForest) ? this.battle : null;
     this.initialTroop = TROOP_KEYS.find((k) => initial.army[k] > 0) ?? 'swordsman';
     this.troopSelection = practice || drill || this.openingPayback ? this.initialTroop : undefined;
@@ -8767,7 +8795,7 @@ export class GameModel {
     b.stars = Number(b.destruction >= 50) + Number(townHallDead) + Number(b.destruction === 100);
     if (
       this.recordBattles &&
-      b.ladder &&
+      (b.ladder || b.regularMatch) &&
       b.started &&
       b.elapsed < STARTER_TIMED_STARS_SECONDS &&
       b.stars > (b.timedStarterStars ?? 0)
@@ -8980,7 +9008,7 @@ export class GameModel {
     const nextTrophies = Math.max(0, this.state.trophies + trophyStake);
     const trophies = nextTrophies - this.state.trophies;
     if (b.ladder) this.state.trophies = nextTrophies;
-    if (!b.practice && !b.ladder) {
+    if (!b.practice && !b.ladder && !b.regularMatch) {
       if (b.catalog === 'goblin-v1') this.state.nativeCampaign ??= freshNativeCampaign();
       else this.state.campaignLoot ??= freshCampaignLoot();
       const remaining =
@@ -9003,7 +9031,7 @@ export class GameModel {
       if (hall) this.gainXp(hall.level);
       this.countAchievements('loot', (a) => b.lootTaken?.[LOOT_RESOURCES[a.data!]] ?? 0);
       // Ladder matches stand in for the original's multiplayer battles.
-      if (b.ladder) {
+      if (b.ladder || b.regularMatch) {
         if (b.stars > 0) this.countAchievements('win_pvp_attack');
         const ruins = b.buildings.filter((v) => v.hp <= 0 && !isTrap(v.kind));
         this.countAchievements('destroy', (a) => ruins.filter((v) => destroyCounts(a, v)).length);
@@ -9013,7 +9041,7 @@ export class GameModel {
           counts[best.id] = Math.max(counts[best.id] ?? 0, this.state.trophies);
         }
       }
-      if (b.catalog === 'goblin-v1')
+      if (b.catalog === 'goblin-v1' && !b.regularMatch)
         this.countAchievements('slay', (a) =>
           (b.defenders ?? []).some((d) => d.kind === SLAIN_KINDS[a.data!] && d.hp <= 0) &&
           !(this.state.achievements?.counts[a.id] ?? 0)
@@ -9025,7 +9053,7 @@ export class GameModel {
         const bonus = (this.state.starBonus ??= emptyStarBonus());
         bonus.stars += b.stars;
         // A completed ladder bonus pays out with the battle result.
-        if (b.ladder && this.starBonusReady) this.bankStarBonus();
+        if ((b.ladder || b.regularMatch) && this.starBonusReady) this.bankStarBonus();
       }
     }
     b.result = {
@@ -9051,6 +9079,7 @@ export class GameModel {
         index: b.index,
         practice: b.practice,
         ...(b.ladder ? { ladder: { ...b.ladder } } : {}),
+        ...(b.regularMatch ? { regularMatch: true as const } : {}),
         duration: b.elapsed,
         ...(this.recordingLimitReached ? { replayUnavailable: 'limit' as const } : {}),
         result: { ...b.result },
@@ -9084,7 +9113,7 @@ export class GameModel {
       b.nativeHeroes?.some((hero) => hero.unitId != null || hero.deployed);
     // Scouting costs nothing. A Ladder fight can also start when its countdown
     // ends, at which point leaving must settle the same result as surrender.
-    if (!b.finished && (spent || (b.ladder && b.started))) this.finishBattle();
+    if (!b.finished && (spent || ((b.ladder || b.regularMatch) && b.started))) this.finishBattle();
     this.battle = null;
     this.guidedOpeningRaid = null;
     this.recording = null;

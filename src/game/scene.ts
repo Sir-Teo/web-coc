@@ -787,7 +787,7 @@ export class VillageScene extends Phaser.Scene {
   private terrainWasHome = false;
   private get onHomeGround() {
     const battle = this.model.battle;
-    return !battle || this.model.goblinRaid || battle.practice || !!(battle.ladder && battle.fixedHomeDeployment);
+    return !battle || this.model.goblinRaid || battle.practice || !!((battle.ladder || battle.regularMatch) && battle.fixedHomeDeployment);
   }
   private get worldBounds() {
     return battleMapSize(this.model.battle) === FULL_MAP_SIZE ? FULL_MAP_WORLD : WORLD;

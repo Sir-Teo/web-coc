@@ -478,7 +478,7 @@ export class VillageNativePresentation {
     rowPreview?: { buildings: readonly Building[]; valid: boolean },
   ) {
     const goblinBattle =
-      battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
+      battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder && !battle.regularMatch &&
       goblinMap(NATIVE_CAMPAIGN[battle.index])
         ? battle
         : null;

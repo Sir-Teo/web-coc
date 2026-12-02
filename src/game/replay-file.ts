@@ -34,6 +34,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         ...(s.tutorialGoblins ? { tutorialGoblins: true } : {}),
         ...(siegeCargo ? { siegeCargo } : {}),
         ...(s.manualHeroAbilities ? { manualHeroAbilities: s.manualHeroAbilities } : {}),
+        ...(s.regularMatch ? { regularMatch: true } : {}),
         ...(s.ladder
           ? { ladder: { opponent: s.ladder.opponent, win: s.ladder.win, loss: s.ladder.loss } }
           : {}),

@@ -368,9 +368,12 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
             (!validateReplay(r.replay) ||
               r.index !== r.replay.initial.index ||
               r.practice !== r.replay.initial.practice ||
+              r.regularMatch !== r.replay.initial.regularMatch ||
               JSON.stringify(r.ladder) !== JSON.stringify(r.replay.initial.ladder) ||
               (r.catalog ?? 'valley-v1') !== (r.replay.initial.catalog ?? 'valley-v1'))) ||
           !r.result ||
+          (r.regularMatch !== undefined && (r.regularMatch !== true || r.practice || r.ladder !== undefined ||
+            r.catalog !== 'goblin-v1' || r.result.trophies !== 0)) ||
           (r.result.lostLoot !== undefined &&
             !validCampaignResources(r.result.lostLoot, campaignStage(r.index, r.catalog))) ||
           !finite(r.result.gold) ||
@@ -532,6 +535,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     )
       return false;
   }
+  if (s.regularMatchSeed !== undefined && (!Number.isSafeInteger(s.regularMatchSeed) || s.regularMatchSeed < 0)) return false;
   if (s.ladderSeed !== undefined && (!Number.isSafeInteger(s.ladderSeed) || s.ladderSeed < 0))
     return false;
   if (s.journey !== undefined && !validJourney(s.journey)) return false;
