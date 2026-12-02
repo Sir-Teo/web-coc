@@ -1,6 +1,6 @@
 // Generates the offline service worker for a production build.
 //
-// The application shell and the two Payback landmark atlas pages are precached.
+// The application shell, Payback landmark pages and paid producer boost states are precached.
 // The previous complete cache keeps serving if a required download fails.
 // The page sends the art it used during boot (see src/offline.ts) for best-effort
 // caching before activation. Other files are cached the first time they are fetched. Every build file has
@@ -105,7 +105,11 @@ if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
 // A policy-only change must install beside the active cache, even with identical assets.
-const required = [...shell, ...starterArt];
+// A player can confirm a boost offline before the village has ever drawn a running boost.
+const producerBoostArt = ['/assets/hud-native/producer-purchase.webp', '/assets/hud-native/producer-boost-left.webp'];
+for (const url of producerBoostArt)
+  if (!hashes[url]) throw new Error(`Producer boost art ${url} is missing from ${dist}.`);
+const required = [...shell, ...starterArt, ...producerBoostArt];
 const version = crypto
   .createHash('sha256')
   .update(JSON.stringify({ hashes, required }))
