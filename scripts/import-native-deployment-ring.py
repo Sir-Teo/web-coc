@@ -4,6 +4,9 @@ import argparse
 from io import BytesIO
 import json
 
+import numpy as np
+from PIL import Image
+
 from native_art.bundle import ROOT, source
 from native_art.sc6 import SC6, decode_sctx, require
 from native_art.scene_graph import capture_graph, crop_textures
@@ -50,7 +53,13 @@ def main():
     output = 'assets/hud-native/deployment-ring.webp'
     next(iter(runtime['textures'].values()))['path'] = output
     data = BytesIO()
-    next(iter(images.values())).save(data, format='WEBP', lossless=True, method=6, exact=True)
+    # The source stores the white rim multiplied by opacity. WebGL multiplies a decoded
+    # straight-alpha browser image on upload, so keeping the source RGB makes it gray.
+    rgba = np.asarray(next(iter(images.values())), dtype=np.float32)
+    rgb, alpha = rgba[:, :, :3], rgba[:, :, 3:]
+    np.divide(rgb * 255, alpha, out=rgb, where=alpha > 0)
+    image = Image.fromarray(np.clip(np.rint(rgba), 0, 255).astype('uint8'))
+    image.save(data, format='WEBP', lossless=True, method=6, exact=True)
     metadata = dict(kinds=sorted(kinds), emitter=emitter)
     for rel, content in [('public/' + output, data.getvalue()),
                          ('reference/hud/deployment-ring.json', (json.dumps(metadata, indent=2) + '\n').encode()),

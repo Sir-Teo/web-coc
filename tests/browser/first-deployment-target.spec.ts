@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import sharp from 'sharp';
+import { measureDeploymentCrosshair, waitForDeploymentPaint } from './deployment-crosshair-pixels';
 import { GameModel } from '../../src/game/model';
 import { openingHome } from '../../src/game/opening-home';
 
@@ -60,9 +60,7 @@ test('Payback draws the first target over the Cannon on a legal Wizard tap', asy
       while (model.battle.elapsed < t - 1e-8) model.step(0.05);
       scene.drawOverlay(0);
     }, time);
-    await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
+    await waitForDeploymentPaint(page);
   };
   await capture(0.2);
   expect(
@@ -87,9 +85,7 @@ test('Payback draws the first target over the Cannon on a legal Wizard tap', asy
     const { scene } = window.__game;
     for (const o of scene.deploymentFeedbackView.actors[0].objects) o.setVisible(false);
   });
-  await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-  );
+  await waitForDeploymentPaint(page);
   const clear = await page.screenshot({ path: info.outputPath('first-wizard-no-marker.png') });
   const crop = {
     left: Math.round(points.ground.x - 1.3 * points.tileWidth),
@@ -97,29 +93,14 @@ test('Payback draws the first target over the Cannon on a legal Wizard tap', asy
     width: Math.round(2.6 * points.tileWidth),
     height: Math.round(2.2 * points.tileWidth),
   };
-  const [a, b] = await Promise.all(
-    [marked, clear].map((buf) => sharp(buf).extract(crop).removeAlpha().raw().toBuffer()),
-  );
-  const xs: number[] = [],
-    ys: number[] = [];
-  for (let i = 0; i < a.length; i += 3) {
-    const delta =
-      Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
-    if (delta > 60 && a[i] > 145 && a[i] > a[i + 1] && a[i + 1] > 1.6 * a[i + 2]) {
-      xs.push(crop.left + ((i / 3) % crop.width));
-      ys.push(crop.top + Math.floor(i / 3 / crop.width));
-    }
-  }
-  expect(xs.length).toBeGreaterThan(100);
-  const width = Math.max(...xs) - Math.min(...xs) + 1;
-  const centerX = (Math.max(...xs) + Math.min(...xs)) / 2;
-  const centerY = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const { width, centerX, centerY, pixels } = await measureDeploymentCrosshair(marked, clear, crop);
+  expect(pixels).toBeGreaterThan(100);
   expect(Math.abs(centerX - points.ground.x)).toBeLessThan(3);
   expect((points.ground.y - centerY) / points.tileWidth).toBeCloseTo(0.2925, 1);
   expect(width / points.tileWidth).toBeGreaterThan(1.45);
   expect(width / points.tileWidth).toBeLessThan(1.8);
   await info.attach('target-registration', {
-    body: JSON.stringify({ points, width, centerX, centerY, pixels: xs.length }),
+    body: JSON.stringify({ points, width, centerX, centerY, pixels }),
     contentType: 'application/json',
   });
   await capture(0.3);
