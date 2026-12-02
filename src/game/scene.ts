@@ -725,6 +725,7 @@ export class VillageScene extends Phaser.Scene {
   /** Ground-level markings that buildings must sit on top of. */
   private groundMarks!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
+  private selectedWallTiles?: Phaser.GameObjects.Graphics;
   private homeRange?: Phaser.GameObjects.Image;
   private mortarBlindSpot?: Phaser.GameObjects.Image;
   private detail!: Phaser.GameObjects.Graphics;
@@ -1497,8 +1498,15 @@ export class VillageScene extends Phaser.Scene {
         )
       )
         this.wallDragOffset = { x: move.x - Math.floor(grid.x), y: move.y - Math.floor(grid.y) };
+      if (!move && this.model.wallAxis) {
+        const row = this.model.selectedWalls;
+        const grabbed = this.pickBuilding(world.x, world.y, grid);
+        const anchor = row.find(wall => wall.id === this.model.selected);
+        if (anchor && grabbed && row.some(wall => wall.id === grabbed.id))
+          this.wallDragOffset = { x: anchor.x - Math.floor(grid.x), y: anchor.y - Math.floor(grid.y) };
+      }
       const held =
-        this.model.editing && !this.model.placement && !move
+        this.model.editing && !this.model.placement && !move && !this.wallDragOffset
           ? this.pickBuilding(world.x, world.y, grid)
           : undefined;
       const preview = this.model.openingPlacementPreview;
@@ -3149,6 +3157,7 @@ export class VillageScene extends Phaser.Scene {
   private classifyDrag(p: Phaser.Input.Pointer): 'pan' | 'deploy' | 'drag-building' | 'drag-wall' | 'drag-preview' {
     if (this.down?.previewOffset) return 'drag-preview';
     if (this.model.wallMove) return this.wallDragOffset ? 'drag-wall' : 'pan';
+    if (this.wallDragOffset && this.model.wallAxis && this.model.beginWallMove()) return 'drag-wall';
     if (this.model.editing && this.down?.building?.id != null) return 'drag-building';
     if (this.canHoldDeploy()) {
       // A deliberate press then drag paints troops; a quick flick still pans.
@@ -6056,9 +6065,15 @@ export class VillageScene extends Phaser.Scene {
     const b = construction
       ? this.model.state.buildings.find(building => building.kind === 'cannon')
       : this.model.selected === null ? undefined : this.buildingMap(this.model.buildings).get(this.model.selected);
-    const selectedHomeCommands = b && hasFieldCommands(b.kind) && !construction && this.model.selected === b.id && !this.model.battle && !this.model.editing && !this.model.placement;
-    for (const wall of this.model.selectedWalls)
-      if (wall.id !== b?.id) this.diamond(g, wall.x, wall.y, 1, 0xffe8a0);
+    const selectedWall = b?.kind === 'wall' && !this.model.battle && !this.model.wallMove;
+    const wallGroup = selectedWall && (this.model.wallBatch || this.model.wallAxis);
+    const selectedHomeCommands = b && (hasFieldCommands(b.kind) || selectedWall) && !construction && this.model.selected === b.id && !this.model.battle && !this.model.editing && !this.model.placement;
+    this.selectedWallTiles?.clear();
+    if (wallGroup) {
+      const ground = this.selectedWallTiles ??= this.add.graphics().setDepth(-795);
+      for (const wall of this.model.selectedWalls)
+        this.diamond(ground, wall.x, wall.y, 1, 0x32ed0b, 0.78, 0x39ff13);
+    }
     const obstacle = this.model.selectedObstacle;
     if (obstacle) this.diamond(g, obstacle.x, obstacle.y, OBSTACLES[obstacle.kind].size, 0xffe8a0);
     const decoration = this.model.selectedDecoration;
@@ -6071,7 +6086,7 @@ export class VillageScene extends Phaser.Scene {
         this.selectAt = this.model.reducedMotion ? 0 : now;
       }
       const d = BUILDINGS[b.kind];
-      if (!selectedHomeCommands) {
+      if (!selectedHomeCommands && !wallGroup) {
         const pulse = this.model.reducedMotion ? 0.18 : 0.14 + Math.sin(now / 220) * 0.06;
         this.diamond(g, b.x, b.y, d.size, 0xffe8a0, pulse);
         g.lineStyle(4, 0xffd654, 0.28);
@@ -6195,8 +6210,8 @@ export class VillageScene extends Phaser.Scene {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
-    if (selectedHomeCommands) {
-      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size });
+    if (selectedHomeCommands && !wallGroup) {
+      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall);
     } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
       this.nativeMoveArrows.forEach(sprite => sprite.destroy());
       this.nativeMoveArrows = [];
@@ -6232,14 +6247,14 @@ export class VillageScene extends Phaser.Scene {
     worker.setFrame(frame).setPosition(x, y).setDepth(depth).setVisible(true);
   }
   private nativeMoveArrows: Phaser.GameObjects.Image[] = [];
-  private drawNativeMoveArrows(tile: { x: number; y: number; size: number }) {
+  private drawNativeMoveArrows(tile: { x: number; y: number; size: number }, behindNeighbor = false) {
     const mid = tile.size / 2;
     const edges = [[-.48, mid], [mid, -.48], [mid, tile.size + .48], [tile.size + .48, mid]];
     const faces = ['up_left', 'up_right', 'down_left', 'down_right'];
     edges.forEach(([dx, dy], index) => {
       const pt = iso(tile.x + dx, tile.y + dy);
-      const arrow = this.nativeMoveArrows[index] ??= this.add.image(0, 0, 'place-' + faces[index]).setDepth(6599);
-      arrow.setPosition(pt.x, pt.y).setDisplaySize(36, 31);
+      const arrow = this.nativeMoveArrows[index] ??= this.add.image(0, 0, 'place-' + faces[index]);
+      arrow.setPosition(pt.x, pt.y).setDisplaySize(36, 31).setDepth(behindNeighbor ? pt.y : 6599);
     });
   }
   private drawPlacementArrows(
@@ -8529,12 +8544,14 @@ export class VillageScene extends Phaser.Scene {
     g.lineBetween(p.x, p.y - 4, p.x, p.y + 4);
   }
   private syncSelectedNameplate(b: Building | undefined) {
-    const fieldLabel = b && hasFieldCommands(b.kind) && !this.model.battle && !this.model.editing &&
+    const wall = b?.kind === 'wall' && !this.model.battle;
+    const fieldLabel = b && (hasFieldCommands(b.kind) || wall) && !this.model.battle && !this.model.editing &&
       !(b.kind === 'cannon' && (!b.upgradeEnd || this.model.openingTask === 'finish'));
     const im = b && this.sprites.get(b.id);
     const roof = fieldLabel && b ? this.villageNativePresentation.buildingRoof(b) ?? this.nativeBuildingBounds(b)?.[1] : undefined;
     // The renderer hides a building's fallback image once its native geometry is ready.
     const hide = !b || b.hp <= 0 || !this.model.visibleBuilding(b) || this.model.wallMove ||
+      (wall && (this.model.wallBatch || this.model.wallAxis)) ||
       this.model.hasBuildingDrag || this.model.editPhotoMode || !im || (!im.visible && roof === undefined);
     if (hide || !fieldLabel) {
       this.producerLevelLabel?.setVisible(false);

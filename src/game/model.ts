@@ -1697,6 +1697,7 @@ export class GameModel {
   private wallGroup: number[] = [];
   wallMove: WallMove | null = null;
   wallAxis: WallAxis | null = null;
+  wallBatch = false;
   get selected() {
     return this.selection;
   }
@@ -1706,6 +1707,7 @@ export class GameModel {
     this.wallMove = null;
     this.wallGroup = [];
     this.wallAxis = null;
+    this.wallBatch = false;
   }
   placement: BuildingKind | null = null;
   /** Tentative position for the current guided purchase. The village changes on confirmation. */
@@ -3425,7 +3427,15 @@ export class GameModel {
     const row = axis === 'x' ? x : y;
     if (row.length < 2) return false;
     this.wallAxis = axis;
+    this.wallBatch = false;
     this.wallGroup = row.map((b) => b.id);
+    this.changed();
+    return true;
+  }
+  openWallBatch() {
+    const [anchor] = this.selectedWalls;
+    if (!anchor || this.wallAxis || this.editing || anchor.level >= this.maxLevel('wall')) return false;
+    this.wallBatch = true;
     this.changed();
     return true;
   }
@@ -3455,6 +3465,7 @@ export class GameModel {
   adjustWallSelection(delta: number) {
     if (!this.canAdjustWallSelection(delta)) return false;
     const count = this.selectedWalls.length + delta;
+    this.wallBatch = true;
     this.wallGroup = matchingWalls(this.state.buildings, this.selected!)
       .slice(0, count)
       .map((b) => b.id);
@@ -3537,6 +3548,8 @@ export class GameModel {
       b.hp = b.maxHp;
     }
     const anchor = walls.find((b) => b.id === this.selected) ?? walls[0];
+    if (this.wallBatch && anchor.id === this.selected && anchor.level >= this.maxLevel('wall'))
+      this.selected = anchor.id;
     this.onEffect({ type: 'upgrade', x: anchor.x + 0.5, y: anchor.y + 0.5 });
     this.notify(`${walls.length === 1 ? 'Wall' : `${walls.length} walls`} upgraded instantly.`);
     this.changed();

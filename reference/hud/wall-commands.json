@@ -1,0 +1,63 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "labels": {
+    "row": "Select row",
+    "rotate": "Rotate row",
+    "more": "Upgrade More",
+    "add": "Add Wall",
+    "remove": "Remove Wall",
+    "title": "<building>x <number>"
+  },
+  "exports": {
+    "select": {
+      "name": "buildingbutton_select_more",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "rotate": {
+      "name": "buildingbutton_rotaterow",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "more": {
+      "name": "buildingbutton_wallwizard",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": []
+    },
+    "quantity": {
+      "name": "buildingbutton_wallwizard",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": [
+        "plus_icon"
+      ]
+    },
+    "upgrade": {
+      "name": "buildingbutton_upgrade_multi",
+      "size": [
+        102,
+        102
+      ],
+      "omitted": [
+        "elixir",
+        "dark_elixir",
+        "gold"
+      ]
+    }
+  }
+}

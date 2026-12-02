@@ -282,3 +282,40 @@
 .cannon-commands .cannon-command-mode.mode-long { background-image: url('/assets/hud-native/archer-tower-mode-long.webp'); }
 .cannon-commands .cannon-command-mode.mode-fast { background-image: url('/assets/hud-native/archer-tower-mode-fast.webp'); }
 .gear-review-archer { position: absolute; left: 16%; top: 19%; width: 31%; height: 39%; object-fit: contain; }
+
+/* Relative plate spacing in the English Home wall-selection captures. */
+#context .wall-context { gap: 0; }
+#ui:has(.edit-toolbar) #context .wall-context { bottom: max(calc(env(safe-area-inset-bottom, 0px) + 100px), 18dvh); }
+.wall-context .cannon-commands { gap: calc(11 * var(--command-u)); }
+.wall-context .cannon-command { font-size: max(9px, calc(16 * var(--command-u))); }
+.wall-context .cannon-command-info { background-image: url('/assets/hud-native/producer-info.webp'); }
+.wall-context .cannon-command-upgrade { background-image: url('/assets/hud-native/producer-upgrade.webp'); }
+.wall-context .wall-select-command { background-image: url('/assets/hud-native/wall-select.webp'); }
+.wall-context .wall-rotate-command { background-image: url('/assets/hud-native/wall-rotate.webp'); }
+.wall-context .wall-more-command { background-image: url('/assets/hud-native/wall-more.webp'); }
+.wall-context .wall-quantity-command, .wall-context .wall-ring-command { background-image: url('/assets/hud-native/wall-quantity.webp'); }
+.wall-context .wall-group-upgrade { background-image: url('/assets/hud-native/wall-upgrade.webp'); }
+.wall-command-icon, .wall-ring-icon {
+  position: absolute; top: 13%; left: 25%; width: 43%; height: 48%; object-fit: contain;
+}
+.wall-ring-icon { left: 28%; }
+.wall-ring-price { position: absolute; right: 10%; top: 8%; }
+.wall-delta {
+  position: absolute; inset: 32% 16% auto auto;
+  font: 400 max(11px, calc(22 * var(--command-u)))/1 var(--heading);
+}
+.wall-delta.add { color: #9af43b; }
+.wall-delta.remove { color: #ffd242; }
+.wall-context .cannon-command:disabled { opacity: 1; filter: none; }
+.wall-context .cannon-command:disabled span { color: #ff8986; }
+.wall-context .cannon-command:disabled .wall-delta { color: #c8c4c3; }
+.wall-context .wall-select-command span, .wall-context .wall-rotate-command span,
+.wall-context .wall-more-command span, .wall-context [data-action="wall-count:-1"] span {
+  inset: 63% 12% auto;
+}
+.wall-context .wall-note { max-width: 19em; }
+@media (orientation: portrait) {
+  #context .wall-context { --command-u: min(.185185dvh, .147vw); }
+  .wall-context .cannon-commands:has(> :nth-child(4)) { max-width: calc(100vw - 12px); }
+  .wall-context .cannon-utilities { left: auto; right: 0; bottom: calc(100% - 13px); }
+}

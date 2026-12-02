@@ -149,21 +149,23 @@ test('TH5 can select and instantly upgrade level 4 walls using only elixir', asy
     m.changed();
     return walls.map((b) => b.id);
   });
+  await page.getByRole('button', { name: 'Upgrade More', exact: true }).click();
   const add = page.locator('[data-action="wall-count:1"]');
-  await expect(add).toBeDisabled();
+  await expect(add).toBeEnabled();
+  await add.click();
+  const upgrade = page.locator('[data-action="wall-upgrade:elixir"]');
+  await expect(upgrade.locator('.cannon-price')).toHaveClass(/short/);
   await page.evaluate(() => {
     window.__game.model.state.elixir++;
     window.__game.model.changed();
   });
-  await expect(add).toBeEnabled();
-  await add.click();
-  const upgrade = page.locator('[data-action="wall-upgrade:elixir"]');
   await expect(upgrade).toBeEnabled();
-  await expect(upgrade).toContainText('40,000');
-  // No gold: the price greys out but stays tappable, offering the missing gold for gems.
+  await expect(upgrade.locator('.cannon-price')).not.toHaveClass(/short/);
+  await expect(upgrade).toHaveText(/40\s000/);
+  // A red gold price still opens the gem offer when storage can hold the purchase.
   const gold = page.locator('[data-action="wall-upgrade:gold"]');
   await expect(gold).toBeEnabled();
-  await expect(gold).toHaveClass(/stone/);
+  await expect(gold.locator('.cannon-price')).toHaveClass(/short/);
   await page.screenshot({
     path: `output/playtest/th5-elixir-walls-${test.info().project.name || 'chromium'}.png`,
     animations: 'disabled',

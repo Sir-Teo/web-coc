@@ -1,6 +1,7 @@
 import { archerTowerDemonstration } from './archer-tower-demonstration';
 import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
+import wallCommands from '../../reference/hud/wall-commands.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
 import gemDialogSource from '../../reference/hud/gem-dialog.json';
 import { MAGIC_SHIELD, shieldTime, shieldOffer, type ShieldOffer } from '../game/magic-shield';
@@ -1063,6 +1064,7 @@ export class HUD {
   /** The card the last anchor position was written to; a rebuilt card must be placed again. */
   private anchorCard: HTMLElement | null = null;
   private anchorWidth = 470;
+  private placementBannerBounds?: { element: Element; rect: DOMRect };
   private anchorHeight = 120;
   private anchorFloor = 150;
   private replayScrubPointer: number | null = null;
@@ -1317,6 +1319,7 @@ export class HUD {
           this.updateLive();
         }
         this.safeInsets = null;
+        this.placementBannerBounds = undefined;
         if (this.armyPopupOpen) this.positionArmyPicker();
         if (this.panel === 'builders') this.scheduleRender();
         this.centerOpeningShop();
@@ -1546,8 +1549,16 @@ export class HUD {
     this.canvasPlaceEl.classList.toggle('opening-place-actions', opening);
     const pad = opening ? Math.max(54, Math.min(innerWidth / 960, innerHeight / 720) * 73) : 54;
     const x = Math.max(pad, Math.min(window.innerWidth - pad, point.x));
-    const y = opening ? Math.max(66, Math.min(innerHeight - 5, point.y))
+    let y = opening ? Math.max(66, Math.min(innerHeight - 5, point.y))
       : Math.max(76, Math.min(window.innerHeight - 96, point.y + 18));
+    const banner = this.contextEl.firstElementChild;
+    if (!opening && banner?.classList.contains('placement-banner')) {
+      if (this.placementBannerBounds?.element !== banner)
+        this.placementBannerBounds = { element: banner, rect: banner.getBoundingClientRect() };
+      const bounds = this.placementBannerBounds.rect;
+      if (x + pad > bounds.left && x - pad < bounds.right && y < bounds.bottom && y + 48 > bounds.top)
+        y = Math.max(0, bounds.top - 48);
+    }
     this.canvasPlaceEl.style.left = `${Math.round(x)}px`;
     this.canvasPlaceEl.style.top = `${Math.round(y)}px`;
     const confirm = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.confirm')!;
@@ -2357,10 +2368,13 @@ export class HUD {
         this.audio.playModeToggle();
         break;
       case 'wall-rotate':
-        m.rotateWallMove();
+        if (m.wallMove || m.beginWallMove()) m.rotateWallMove();
         break;
       case 'wall-place':
         if (m.confirmWallMove()) this.audio.play('build');
+        break;
+      case 'wall-more':
+        m.openWallBatch();
         break;
       case 'wall-row':
         m.selectWallRow();
@@ -5367,8 +5381,8 @@ export class HUD {
     const { rings } = quote;
     return button(
       walls.length === 1 ? `wall-ring:${walls[0].id}` : 'wall-ring-group',
-      `<span>${icon('Circle', 18)} Ring</span><small>${rings} of ${held} Wall Rings</small>`,
-      'game-btn blue',
+      `<small class="wall-ring-price">${rings}</small><img class="wall-ring-icon" src="/${MAGIC_ITEMS['wall-ring'].icon!.path}" alt=""><span>Upgrade</span>`,
+      'cannon-command wall-ring-command',
       `${held < rings ? 'disabled' : ''} aria-label="Upgrade with ${rings} Wall ${rings === 1 ? 'Ring' : 'Rings'}"`,
     );
   }
@@ -5383,39 +5397,55 @@ export class HUD {
     const rowAvailable = m.wallAxis
       ? m.selectedWallRow(m.wallAxis === 'x' ? 'y' : 'x').length > 1
       : Math.max(m.selectedWallRow('x').length, m.selectedWallRow('y').length) > 1;
-    const adjust = (delta: number) =>
-      button(
-        `wall-count:${delta}`,
-        `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`,
-        'game-btn stone',
-        `${m.canAdjustWallSelection(delta) ? '' : 'disabled'} aria-label="${delta > 0 ? 'Add' : 'Remove'} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'wall' : 'walls'}"`,
-      );
+    const labels = wallCommands.labels;
+    const wallIcon = `<img class="wall-command-icon" src="${hudAsset('wall', anchor.level)}" alt="">`;
+    const adjust = (delta: number) => {
+      const add = delta > 0, count = Math.abs(delta);
+      return button(`wall-count:${delta}`,
+        `${wallIcon}<b class="wall-delta ${add ? 'add' : 'remove'}">${add ? '+' : '-'}${count}</b><span>${add ? labels.add : labels.remove}</span>`,
+        'cannon-command wall-quantity-command',
+        `${m.canAdjustWallSelection(delta) ? '' : 'disabled'} aria-label="${add ? 'Add' : 'Remove'} ${count} ${count === 1 ? 'wall' : 'walls'}"`);
+    };
+    const group = walls.length > 1;
     const purchase = (kind: 'gold' | 'elixir', quote: typeof gold) =>
-      button(
-        `wall-upgrade:${kind}`,
-        `<span>${icon('ArrowBigUp', 18)} Upgrade ${quote.walls.length > 1 ? quote.walls.length : ''}</span><small>${resource(kind)} ${n(quote.cost)}</small>`,
-        // Short of the price: grey like the Shop's unaffordable tiles, still tappable for gems.
-        `game-btn ${quote.short ? 'stone' : 'green'}`,
-        `${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}"${quote.issue ? ` title="${html(quote.issue)}"` : ''}`,
-      );
+      button(`wall-upgrade:${kind}`,
+        `<small class="cannon-price${m.state[kind] < quote.cost ? ' short' : ''}">${homeAmount(quote.cost)}<img src="/assets/hud-native/shop-${kind}.webp" alt=""></small><span>Upgrade</span>`,
+        `cannon-command ${group ? 'wall-group-upgrade' : 'cannon-command-upgrade'}`,
+        `${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}"${quote.issue ? ` title="${html(quote.issue)}"` : ''}`);
     const levelText = low === high ? `Level ${low}` : `Levels ${low}–${high}`;
+    const title = `Wall (${levelText})`;
+    let actions = '';
+    if (m.wallBatch) {
+      actions = adjust(-1) + adjust(10) + adjust(1);
+    } else if (m.wallAxis) {
+      actions = button('wall-rotate', `<span>${labels.rotate}</span>`, 'cannon-command wall-rotate-command', 'aria-label="Rotate selected row"');
+    } else {
+      actions = button('info', '<span>Info</span>', 'cannon-command cannon-command-info') +
+        button('wall-row', `<span>${labels.row}</span>`, 'cannon-command wall-select-command', rowAvailable ? '' : 'disabled');
+      if (!m.editing && gold.walls.length)
+        actions += button('wall-more', `${wallIcon}<span>${labels.more}</span>`, 'cannon-command wall-more-command');
+    }
+    if (!m.editing && gold.walls.length)
+      actions += purchase('gold', gold) + (low >= 4 ? purchase('elixir', pink) : '') + this.ringButton(walls);
     const note = !gold.walls.length
       ? requiredTownHall('wall', low + 1)
         ? `Requires Town Hall ${requiredTownHall('wall', low + 1)} for the next level.`
         : 'Maximum wall level reached.'
-      : m.busy >= m.builders
-        ? 'Gold and Elixir upgrades need a free builder.'
-        : gold.skipped
-          ? `${gold.walls.length} of ${walls.length} walls can upgrade; capped or unfinished walls stay as they are.`
-          : 'Instant upgrade · Requires one free builder';
-    return `<div class="building-context wall-context" data-anchor="${anchor.id}">
-      <img class="context-art" src="${hudAsset('wall', anchor.level)}" alt="">
-      <div class="context-info"><small>${m.wallAxis ? `WALL ROW ${m.wallAxis === 'x' ? '↘' : '↙'}` : 'WALLS'}</small><h2>${walls.length === 1 ? 'Wall' : `${walls.length} Walls`}</h2><span>${levelText} · ${walls.length} selected</span></div>
-      <div class="wall-tools">${button('info', `${icon('Info', 17)} Info`, 'game-btn stone')}${walls.length === 1 ? button(`move:${anchor.id}`, `${icon('Move', 17)} Move`, 'game-btn stone') : button('wall-single', 'Single wall', 'game-btn stone')}${button('wall-row', `${icon('LayoutGrid', 17)} ${m.wallAxis ? 'Other row' : 'Select row'}`, 'game-btn stone', rowAvailable ? '' : 'disabled')}</div>
-      ${m.wallAxis ? `<div class="wall-tools wall-row-move">${button('wall-move', `${icon('Move', 18)} Move row`, 'game-btn blue')}</div>` : ''}
-      ${m.editing ? '' : m.wallAxis ? `<div class="wall-row-note"><span>Connected row · Each eligible wall gains one level</span>${button('wall-single', 'Select by level', 'game-btn stone')}</div>` : `<div class="wall-quantity" aria-label="Select walls of the same level">${adjust(-10)}${adjust(-1)}<span><b>${walls.length}</b><small>selected</small></span>${adjust(1)}${adjust(10)}</div>`}
-      <div class="wall-upgrade-actions">${!m.editing && gold.walls.length ? purchase('gold', gold) + (low >= 4 ? purchase('elixir', pink) : '') : ''}${this.ringButton(walls)}</div>
-      <p class="wall-note">${m.editing ? 'Select a row to move or rotate it together.' : note}</p><button class="context-close" data-action="cancel" aria-label="Close wall selection">${icon('X', 18)}</button></div>`;
+      : m.busy >= m.builders ? 'Gold and Elixir upgrades need a free builder.'
+        : gold.skipped ? `${gold.walls.length} of ${walls.length} walls can upgrade.` : '';
+    const utilities = m.wallAxis
+      ? button('wall-move', 'Move row', 'game-btn blue') +
+        (rowAvailable ? button('wall-row', 'Other row', 'game-btn stone') : '')
+      : m.wallBatch ? (m.canAdjustWallSelection(-10) ? button('wall-count:-10', 'Remove 10 walls', 'game-btn stone') : '')
+        : button(`move:${anchor.id}`, 'Move', 'game-btn stone');
+    return `<section class="building-context wall-context command-menu" aria-label="Selected walls">
+      <div class="cannon-title"><h2>${group ? labels.title.replace('<building>', title + ' ').replace('<number>', String(walls.length)) : title}</h2></div>
+      <div class="cannon-commands">${actions}</div>
+      <details class="cannon-utilities"><summary aria-label="More wall actions">•••</summary><div>
+        ${note ? `<small class="wall-note">${note}</small>` : ''}${utilities}
+        ${m.wallBatch || m.wallAxis ? button('info', 'Info', 'game-btn stone') + button('wall-single', 'Single wall', 'game-btn stone') : ''}
+        ${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close wall selection"')}
+      </div></details></section>`;
   }
 
   /** Hero's Journey: progress, the running quest, magic items and the reward track. */

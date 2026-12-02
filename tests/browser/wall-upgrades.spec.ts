@@ -11,14 +11,8 @@ async function selectWall(page: Page) {
     return scene.screenFor(w.x + 0.5, w.y + 0.5);
   });
   await page.touchscreen.tap(point.x, point.y);
-  await expect(page.locator('.wall-context h2')).toHaveText('Wall');
-  await expect
-    .poll(() =>
-      page
-        .locator('.wall-context .context-art')
-        .evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0),
-    )
-    .toBe(true);
+  await expect(page.locator('.wall-context h2')).toHaveText(/^Wall \(Level \d+\)$/);
+  await expect(page.locator('[data-action="wall-count:1"]')).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -48,7 +42,7 @@ test('a touched wall selects its connected row, upgrades it instantly and surviv
     return { ids, gold: m.state.gold, cost: m.wallUpgradeQuote(ids, 'gold').cost, busy: m.busy };
   });
   expect(before.ids).toHaveLength(5);
-  await expect(page.locator('.wall-context h2')).toHaveText('5 Walls');
+  await expect(page.locator('.wall-context h2')).toHaveText(/ x 5$/);
   await page.screenshot({ path: `output/playtest/wall-row-phone-${test.info().project.name}.png` });
   await page.locator('[data-action="wall-upgrade:gold"]').tap();
   const after = await page.evaluate((ids) => {
@@ -84,11 +78,13 @@ test('same-level controls use storage capacity and wait for a free builder', asy
     m.state.elixir = 0;
     m.changed();
   });
+  await page.getByRole('button', { name: 'Upgrade More' }).tap();
   await page.locator('[data-action="wall-count:10"]').tap();
-  await expect(page.locator('.wall-context h2')).toHaveText('11 Walls');
+  await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 2) x 11');
   await expect(page.locator('[data-action="wall-count:1"]')).toBeEnabled();
+  await page.getByLabel('More wall actions').tap();
   await page.locator('[data-action="wall-count:-10"]').tap();
-  await expect(page.locator('.wall-context h2')).toHaveText('Wall');
+  await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 2)');
   await page.locator('[data-action="wall-count:10"]').tap();
   const ids = await page.evaluate(() => {
     const m = window.__game.model;
@@ -125,6 +121,7 @@ test('selects beyond the wallet and uses the existing gem shortfall for the batc
     m.state.gold = 0;
     m.changed();
   });
+  await page.getByRole('button', { name: 'Upgrade More' }).tap();
   await page.getByRole('button', { name: 'Add 1 wall', exact: true }).tap();
   const before = await page.evaluate(() => {
     const m = window.__game.model;
@@ -205,8 +202,9 @@ test('wall tools keep resource costs and touch controls reachable on narrow and 
     [844, 390],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.waitForFunction((width) => window.__game.scene.cameras.main.width === width, width);
+    await page.waitForFunction((width) => window.__game.game.canvas.clientWidth === width && window.__game.scene.cameras.main.width === window.__game.game.scale.width, width);
     await selectWall(page);
+    await page.getByRole('button', { name: 'Upgrade More' }).tap();
     await page.locator('[data-action="wall-count:10"]').tap();
     const card = page.locator('.wall-context');
     for (const action of [
@@ -214,14 +212,13 @@ test('wall tools keep resource costs and touch controls reachable on narrow and 
       'wall-upgrade:elixir',
       'wall-count:1',
       'wall-count:-1',
-      'cancel',
     ]) {
       const button = card.locator(`[data-action="${action}"]`);
       await expect(button).toBeInViewport({ ratio: 1 });
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     // Read one DOM snapshot so an economy refresh cannot detach a child between measurements.
-    const purchases = await card.locator('.wall-upgrade-actions > button').evaluateAll((buttons) =>
+    const purchases = await card.locator('[data-action^="wall-upgrade:"]').evaluateAll((buttons) =>
       buttons.map((button) => {
         const rect = button.getBoundingClientRect();
         return {
@@ -257,6 +254,7 @@ test('wall tools keep resource costs and touch controls reachable on narrow and 
     await page.screenshot({
       path: `output/playtest/wall-tools-${width}-${test.info().project.name}.png`,
     });
+    await page.getByLabel('More wall actions').tap();
     await card.locator('[data-action="cancel"]').tap();
     await expect(card).toHaveCount(0);
   }
@@ -275,6 +273,7 @@ test('the Info panel upgrades only its displayed wall when a row is selected', a
       walls: m.selectedWalls.map((b) => ({ id: b.id, level: b.level })),
     };
   });
+  await page.getByLabel('More wall actions').tap();
   await page.locator('.wall-context').getByRole('button', { name: 'Info', exact: true }).tap();
   await expect(page.locator('.info-cost')).toContainText('Instant');
   await page.locator(`[data-action="wall-info-upgrade:${before.id}"]`).tap();
@@ -371,8 +370,9 @@ test('Wall Rings fund a multi-wall upgrade on a phone with no free builders', as
     m.changed();
   });
   await selectWall(page);
+  await page.getByRole('button', { name: 'Upgrade More' }).tap();
   await page.getByRole('button', { name: 'Add 1 wall', exact: true }).tap();
-  await expect(page.locator('.wall-context h2')).toHaveText('2 Walls');
+  await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 2) x 2');
   const ids = await page.evaluate(() => window.__game.model.selectedWalls.map((wall) => wall.id));
   await expect(page.locator('[data-action="wall-upgrade:gold"]')).toBeDisabled();
   const rings = page.getByRole('button', { name: 'Upgrade with 2 Wall Rings' });
@@ -412,7 +412,7 @@ test('an open wall offer keeps its quoted pieces when the Town Hall finishes', a
   }, now);
   await selectWall(page);
   await page.locator('[data-action="wall-row"]').tap();
-  await expect(page.locator('.wall-context h2')).toHaveText('5 Walls');
+  await expect(page.locator('.wall-context h2')).toHaveText(/ x 5$/);
   await page.locator('[data-action="wall-upgrade:gold"]').tap();
   const buy = page.locator('[data-action="shortfall-buy"]');
   await expect(buy).toHaveAccessibleName('Buy 4,900 Gold for 12 gems');
@@ -438,4 +438,38 @@ test('an open wall offer keeps its quoted pieces when the Town Hall finishes', a
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await read()).toEqual(after);
+});
+
+test('the single and three-wall menus follow the two original command rows', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 540 });
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    const walls = m.state.buildings.filter(b => b.kind === 'wall' && b.y === 19 && b.x >= 10 && b.x <= 12);
+    m.townhall!.level = 13;
+    for (const store of m.state.buildings.filter(b => b.kind === 'goldstorage' || b.kind === 'elixirstorage')) store.level = 14;
+    for (const w of walls) w.level = 11;
+    m.state.gold = m.state.elixir = 3 * m.upgradeCost(walls[0]);
+    m.changed();
+  });
+  await selectWall(page);
+  const dock = page.locator('.wall-context .cannon-commands');
+  const actions = () => dock.locator('button').evaluateAll(buttons => buttons.map(b => b.dataset.action));
+  await expect.poll(actions).toEqual(['info', 'wall-row', 'wall-more', 'wall-upgrade:gold', 'wall-upgrade:elixir']);
+  await page.getByRole('button', { name: 'Upgrade More' }).tap();
+  await expect.poll(actions).toEqual(['wall-count:-1', 'wall-count:10', 'wall-count:1', 'wall-upgrade:gold', 'wall-upgrade:elixir']);
+  const add = page.getByRole('button', { name: 'Add 1 wall', exact: true });
+  await add.tap();
+  await add.tap();
+  await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 11) x 3');
+  await expect(add).toBeDisabled();
+  await expect(dock.locator('.wall-group-upgrade')).toHaveCount(2);
+  const cost = await page.evaluate(() => window.__game.model.state.gold);
+  for (const price of await dock.locator('.cannon-price').all()) {
+    expect((await price.innerText()).replace(/\s/g, '')).toBe(String(cost));
+  }
+  await page.getByRole('button', { name: 'Remove 1 wall' }).tap();
+  await expect(add).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await selectWall(page);
+  await expect.poll(actions).toEqual(['info', 'wall-row', 'wall-more', 'wall-upgrade:gold', 'wall-upgrade:elixir']);
 });

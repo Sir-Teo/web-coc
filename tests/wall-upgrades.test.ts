@@ -57,6 +57,26 @@ describe('wall selection and instant upgrades', () => {
     expect(m.selectedWalls).toEqual([]);
   });
 
+  it('keeps Upgrade More open across upgrades and returns to a single wall at the Town Hall limit', () => {
+    const m = village();
+    m.townhall!.level = 4;
+    const walls = m.state.buildings.filter(b => b.kind === 'wall');
+    walls.forEach(b => { b.level = 2; });
+    m.selected = walls[0].id;
+    expect(m.wallBatch).toBe(false);
+    expect(m.openWallBatch()).toBe(true);
+    expect(m.selectedWalls).toHaveLength(1);
+    expect(m.adjustWallSelection(1)).toBe(true);
+    const ids = m.selectedWalls.map(b => b.id);
+    expect(m.upgradeWalls(ids, 'gold')).toBe(true);
+    expect(m.wallBatch).toBe(true);
+    expect(m.selectedWalls.map(b => b.id)).toEqual(ids);
+    expect(m.upgradeWalls(ids, 'gold')).toBe(true);
+    expect(m.wallBatch).toBe(false);
+    expect(m.selectedWalls.map(b => b.id)).toEqual([walls[0].id]);
+    expect(m.openWallBatch()).toBe(false);
+  });
+
   it('uses storage capacity for selection and only offers shortfalls that fit', () => {
     const m = village();
     const anchor = m.state.buildings.find((b) => b.kind === 'wall')!;

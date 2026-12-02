@@ -25,7 +25,8 @@ async function begin(page: Page, editing = false) {
   const point = await center(page, 11, 19);
   await page.touchscreen.tap(point.x, point.y);
   await page.locator('[data-action="wall-row"]').tap();
-  await expect(page.locator('.wall-context h2')).toHaveText('5 Walls');
+  await expect(page.locator('.wall-context h2')).toHaveText('Wall (Level 2) x 5');
+  await page.getByLabel('More wall actions').tap();
   await page.locator('[data-action="wall-move"]').tap();
   await expect(page.getByRole('region', { name: 'Move wall row' })).toBeVisible();
   return page.evaluate(() => window.__game.model.wallMove!.source);
@@ -91,6 +92,7 @@ test('moving one static wall on a phone updates its native body at the placed ti
   const start = await center(page, 11, 19);
   await expect.poll(async () => (await nativeWallCounts(page, [id]))[0]).toBeGreaterThan(0);
   await page.touchscreen.tap(start.x, start.y);
+  await page.getByLabel('More wall actions').tap();
   await page.locator(`[data-action="move:${id}"]`).tap();
   const target = await page.evaluate(() => {
     const m = window.__game.model;
@@ -167,6 +169,7 @@ test('touch rotates and places a whole row atomically, with ghost cleanup and sa
   await expect
     .poll(async () => (await nativeWallCounts(page, ids)).every((count) => count > 0))
     .toBe(true);
+  await page.getByLabel('More wall actions').tap();
   await page.getByRole('button', { name: 'Close wall selection', exact: true }).tap();
   await expect(page.locator('.wall-context')).toHaveCount(0);
   await page.screenshot({ path: `output/playtest/wall-row-placed-${browserName}.png` });
@@ -250,6 +253,7 @@ test('edit mode moves a rotated row in one undo step, and Escape cancels only it
   const point = await center(page, 11, 19);
   await page.touchscreen.tap(point.x, point.y);
   await page.locator('[data-action="wall-row"]').tap();
+  await page.getByLabel('More wall actions').tap();
   await page.locator('[data-action="wall-move"]').tap();
   await page.keyboard.press('r');
   const target = await clearGround(page),
@@ -312,4 +316,26 @@ test('dragging ground pans the camera without moving or committing the row previ
   expect(await page.evaluate(() => window.__game.model.wallPreview)).toEqual(preview);
   expect(await positions(page, ids)).toEqual(before);
   await expect(page.locator('.wall-move-toolbar')).toBeVisible();
+});
+
+test('a selected row can be dragged directly, or rotated from its command plate', async ({ page }) => {
+  const point = await center(page, 11, 19);
+  await page.touchscreen.tap(point.x, point.y);
+  await page.locator('[data-action="wall-row"]').tap();
+  const selected = await page.evaluate(() => window.__game.model.selectedWalls.map(w => w.id));
+  const before = await positions(page, selected);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.x + 42, point.y - 30, { steps: 7 });
+  await page.mouse.up();
+  await expect(page.getByRole('region', { name: 'Move wall row' })).toBeVisible();
+  expect(await positions(page, selected)).toEqual(before);
+  expect(await page.evaluate(() => window.__game.model.wallPreview)).not.toEqual(before);
+  await page.keyboard.press('Escape');
+  await page.touchscreen.tap(point.x, point.y);
+  await page.locator('[data-action="wall-row"]').tap();
+  await page.getByRole('button', { name: 'Rotate selected row' }).tap();
+  await expect(page.getByRole('region', { name: 'Move wall row' })).toBeVisible();
+  expect(await page.evaluate(() => new Set(window.__game.model.wallPreview.map(w => w.x)).size)).toBe(1);
+  expect(await positions(page, selected)).toEqual(before);
 });
