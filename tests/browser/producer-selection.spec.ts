@@ -310,6 +310,11 @@ test('an upgrading mine offers Cancel directly before Finish Now and refunds onl
   await expect.poll(jobArt).toEqual([true, true]);
   const row = page.getByRole('region', { name: 'Selected Gold Mine' });
   await expect(row.locator('.cannon-commands button')).toHaveText(['Info', 'Cancel', /^\d+Finish Now$/]);
+  const spacing = await row.locator('.producer-command-cancel').evaluate(button => {
+    const left = button.getBoundingClientRect(), right = button.nextElementSibling!.getBoundingClientRect();
+    return (right.x - left.x + (right.width - left.width) / 2) / ((left.width + right.width) / 2);
+  });
+  expect(Math.abs(spacing - 85 / 74.5)).toBeLessThan(.02);
   const cancel = row.getByRole('button', { name: 'Cancel Gold Mine upgrade' });
   const prompt = page.getByRole('dialog', { name: 'Stop upgrade?' });
   await cancel.tap();

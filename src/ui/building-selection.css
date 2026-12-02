@@ -219,3 +219,5 @@
 .job-stop:disabled { color: #aaa; }
 .job-book-dialog { background-image: url('/assets/hud-native/job-book-dialog.webp'); }
 .job-book-dialog .gem-dialog-buy img { position: absolute; top: 19%; right: 15%; height: 57%; width: 29%; object-fit: contain; }
+/* The two original command centers are 85 pixels apart on faces about 74–75 pixels wide. */
+.producer-context .cannon-commands:has(.producer-command-cancel) { gap: calc(14 * var(--command-u)); }
