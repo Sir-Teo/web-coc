@@ -505,12 +505,31 @@ When the photographed window is scaled to 791 × 512, its four stat rows begin a
 
 Client 18.400.21 deploys a Barbarian at tile (29, 29) after 0.5 seconds and another at (29, 26) after one second. From Cannon level 2, a third enters at (26, 29) after 1.5 seconds. The web uses those entries and the original 24 fps walk and attack frames. Reduced motion on the photographed upgrade shows the angled alternate barrel, purple health bar and three tombstones. The moving demonstration still needs the original target acquisition, impacts, defeats and reset timing. [Original demonstration rows](../reference/hud/cannon-demonstrations.json) · [Artwork and scene extraction](../scripts/import-native-village-ui.py)
 
-The November capture is cropped to the window and comes from an earlier client. Its lower-right blue gear is visible. Record its result on tap, the original full-screen position, field command order, camera movement, sound and switch timing on 18.400.21. Repeat the Home, Info, practice and replay route for a geared Archer Tower and Mortar.
+The November capture is cropped to the window and comes from an earlier client. Its lower-right blue gear is visible. Record its result on tap, the original full-screen position, field command order, camera movement, sound and switch timing on 18.400.21. The Archer Tower comparison follows below. Repeat the Home, Info, practice and replay route for the geared Mortar.
 
 | Next original-game comparison | First playable check |
 | --- | --- |
 | Level 10 geared Archer Tower | Switch Long Range to Fast Attack and back. At nine tiles only Long Range should fire. At seven tiles compare arrows every 0.5 seconds against every 0.25 seconds. Repeat with a flying target. Compare the field ring, platform height, archers, Info and replay after reload. [Archer Tower reference](../reference/official-wiki/defenses/archer-tower.md) |
 | Level 8 geared Mortar | Switch Normal to Burst and back. Check the four-tile dead zone, eleven-tile outer edge, shell count, launch spacing and impact circles against stationary ground targets. Record a moving target as it crosses the dead zone and compare the shots in replay. [Mortar reference](../reference/official-wiki/defenses/mortar.md) |
+
+### Archer Tower firing modes
+
+Supercell’s level 11 demonstration shows a selected, lowered tower with its range ring. Info, Upgrade and Fast Attack appear in that order. The reticle button identifies the active mode. Both English faces are 205 × 205 pixels. The demonstration is an inset from June 2017. A full-screen recording on client 18.400.21 is still needed to measure the Home command positions and the first frame after a switch. [Original Supercell demonstration](https://supercell.com/en/games/clashofclans/blog/news/cheer-up-its-an-archer-tower-gear-up/) · [Source images and checksums](../reference/hud/archer-tower-modes.json)
+
+![The original Archer Tower selection and the web field and Info screens for both weapons](screenshots/archer-tower-modes.webp)
+
+The 17-second recording shows the smaller ring, the Fast Attack demonstration, the tap back to Long Range, its wider ring and the second demonstration on the same village. Chromium and WebKit also opened both modes with the origin offline. [Watch the mode switch and both demonstrations](screenshots/archer-tower-mode-switch.mp4)
+
+| Player action | What to compare |
+| --- | --- |
+| Select a level 10 or higher Archer Tower | Review Gear Up, its lowered destination portrait, 3,000,000 gold and seven days. Dismiss, reopen and start the job. Check the Master Builder, Finish and Boost actions. The mode switch returns when the tower is ready. |
+| Tap the reticle on a ready, geared tower | Long Range raises the platform and resident and reaches ten tiles. Fast Attack lowers both and reaches eight. The field ring and reticle change on the same selection. Close the game, reopen it and check the saved choice. Repeat on a saved village layout, undo and redo. |
+| Inspect a level 11 tower in each mode | Check HP, DPS, range, damage type and targets. Details shows current and next levels and the attack interval. A Barbarian arrives at 0.5 seconds in both modes. Long Range places it and the 4.5-second Balloon on tile (31,31). Fast Attack places it and the 5.5-second Balloon on (29,29). The selected building is on (24,24). At levels 1–10 the normal weapon also uses (29,29). |
+| Start practice using a level 10 tower | Hold one ground target and then one flying target seven tiles away. Compare 31.5 damage per arrow every 0.5 seconds in Long Range and every 0.25 seconds in Fast Attack. Move each target to nine tiles and check that only Long Range fires. Replay the attack and compare the firing pattern. |
+
+The white range rim comes from the client’s 2 × 32 pixel range texture. Sampling the grass on the clear left arc of the official still gives a fade across roughly the outer tenth of the radius. Fast Attack and Long Range use the same profile at their respective map distances. Ordinary circular Home defenses share the treatment. Cones, traps and dead zones need separate comparisons. [Range texture and field measurements](../reference/hud/archer-tower-modes.json)
+
+The web preview uses the client’s platforms, resident clips, projectile faces and deployment schedule. Its camera projection, level-one opponent assumption, impact positions and pause before repeating are reconstructions. Capture the original Info scene at normal speed to measure each. For the field, record the tower at the same zoom through both switches, then record a practice attack through the first hit on a Balloon. [Client weapon rows](../reference/archer-tower/native.json) · [Info scenarios](../reference/archer-tower/demonstrations.json) · [Fast Attack portraits](../reference/archer-tower/fast-portraits.json)
 
 ### News beside Shop
 
