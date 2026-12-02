@@ -1,0 +1,128 @@
+{
+  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "sources": {
+    "localization/texts.csv": "affdf43926df044cb3c09d833b07365aa01ea99985771afa5fa0dd926f36c569",
+    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
+    "logic/globals.csv": "16210fc28bfb86d00ea04d581a99fe98e128172017b2d4f637b8848c0cf20087",
+    "sc/ui.sc": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0"
+  },
+  "costs": {
+    "goldmine": [
+      0,
+      0,
+      0,
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      10,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "collector": [
+      0,
+      0,
+      0,
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      10,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "darkdrill": [
+      7,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55
+    ]
+  },
+  "minutes": 1440,
+  "multiplier": 2,
+  "labels": {
+    "single": "Boost",
+    "all": "Boost All",
+    "left": "Boost left:",
+    "collect": "Collect",
+    "title": "Boost Production!",
+    "goldmine": "Double the Gold production for <time>?",
+    "collector": "Double the elixir production for <time>?",
+    "darkdrill": "Double the dark elixir production for <time>?",
+    "bulk": "Double the production of all <number> collectors of this type for <time>?",
+    "endTitle": "End Boost?",
+    "endText": "Upgrading the building will end the boost. Are you sure?"
+  },
+  "exports": {
+    "gold": {
+      "name": "iphone_buildingbutton_collect_gold",
+      "size": [
+        117,
+        116
+      ]
+    },
+    "elixir": {
+      "name": "iphone_buildingbutton_collect_elixir",
+      "size": [
+        116,
+        116
+      ]
+    },
+    "dark": {
+      "name": "iphone_buildingbutton_collect_dark_elixir",
+      "size": [
+        116,
+        116
+      ]
+    },
+    "boost": {
+      "name": "iphone_button_boost",
+      "size": [
+        116,
+        116
+      ]
+    },
+    "boost-all": {
+      "name": "iphone_button_boost_all",
+      "size": [
+        116,
+        116
+      ]
+    },
+    "boost-left": {
+      "name": "iphone_button_inactive_boost",
+      "size": [
+        109,
+        109
+      ]
+    },
+    "purchase": {
+      "name": "pop_up_boost",
+      "size": [
+        476,
+        322
+      ]
+    }
+  }
+}

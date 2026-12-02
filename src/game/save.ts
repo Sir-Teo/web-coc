@@ -1,3 +1,4 @@
+import { isCollector, producerBoost } from './collector-production';
 import { chiefNameIssue, openingMissionNames } from './opening-builds';
 import { validLadderMatch } from './ladder';
 import { validJourney } from './heroes-journey';
@@ -473,6 +474,9 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !finite(b.hp) ||
       !finite(b.maxHp) ||
       !finite(b.stored) ||
+      (b.productionBoost !== undefined && (!isCollector(b.kind) || !b.productionBoost ||
+        !finite(b.productionBoost.start) || !finite(b.productionBoost.end) ||
+        b.productionBoost.end - b.productionBoost.start !== producerBoost.minutes * 60_000)) ||
       (b.resourceBoostCanceledUntil !== undefined && !finite(b.resourceBoostCanceledUntil)) ||
       !finite(b.cooldown) ||
       (b.upgradeEnd !== undefined && !finite(b.upgradeEnd)) ||

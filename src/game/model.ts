@@ -475,7 +475,7 @@ import {
   type NativePiercingShot,
 } from './native-defenses';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
-import { isCollector, produceCollector } from './collector-production';
+import { boostedProductionSeconds, isCollector, produceCollector, producerBoost, type ProducerBoostQuote, type ProductionBoost } from './collector-production';
 import {
   MERGED_KINDS,
   consumedByMerges,
@@ -593,6 +593,7 @@ export interface Building {
   /** Set alongside upgradeEnd so progress bars are exact for any timer length. */
   upgradeStart?: number;
   resourceBoostCanceledUntil?: number;
+  productionBoost?: ProductionBoost;
   constructing?: boolean;
   stored: number;
   cooldown: number;
@@ -2991,20 +2992,8 @@ export class GameModel {
       }
       if (isCollector(b.kind) && !b.upgradeEnd) {
         const before = b.stored;
-        // A Resource Potion doubles production for the part of this interval it covers.
-        const potion = this.state.boosts?.resources;
-        const boosted = potion
-          ? Math.max(
-              0,
-              Math.min(now, potion.end) / 1000 -
-                Math.max(
-                  now / 1000 - productionSeconds,
-                  potion.start / 1000,
-                  (b.resourceBoostCanceledUntil ?? 0) / 1000,
-                ),
-            ) *
-            ((MAGIC_ITEMS[boostItem('resources')].effect as { multiplier: number }).multiplier - 1)
-          : 0;
+        const boosted = boostedProductionSeconds(now - productionSeconds * 1000, now,
+          b.productionBoost, this.producerPotion(b)) * (producerBoost.multiplier - 1);
         b.stored = produceCollector(
           b.kind,
           b.level,
@@ -3013,6 +3002,10 @@ export class GameModel {
           b.supercharge,
         );
         if (Math.floor(before) !== Math.floor(b.stored) && !inBattle) changed = true;
+      }
+      if (b.productionBoost && b.productionBoost.end <= now) {
+        delete b.productionBoost;
+        structural = changed = true;
       }
     }
     for (const [kind, boost] of Object.entries(this.state.boosts ?? {}))
@@ -3138,6 +3131,41 @@ export class GameModel {
     if (resource !== 'dark')
       this.starterEvent({ type: 'CollectResources', amount, subject: resource === 'gold' ? 'Gold' : 'Elixir' });
   }
+  private producerPotion(b: Building): ProductionBoost | undefined {
+    const potion = this.state.boosts?.resources;
+    if (!potion) return;
+    return { start: Math.max(potion.start, b.resourceBoostCanceledUntil ?? 0), end: potion.end };
+  }
+
+  producerBoostEnd(b: Building) {
+    const potion = this.producerPotion(b);
+    const potionEnd = potion && potion.start <= this.clock ? potion.end : 0;
+    return Math.max(potionEnd, b.productionBoost?.end ?? 0);
+  }
+
+  producerBoostQuote(id: number, all: boolean): ProducerBoostQuote | undefined {
+    const selected = this.state.buildings.find(b => b.id === id);
+    if (this.battle || !selected || !isCollector(selected.kind) || selected.upgradeEnd || selected.constructing) return;
+    const costs = producerBoost.costs[selected.kind];
+    const targets = this.state.buildings.filter(b => b.kind === selected.kind && (all || b.id === id) &&
+      !b.constructing && !b.upgradeEnd && costs[b.level - 1] > 0 && this.producerBoostEnd(b) <= this.clock);
+    if (!targets.length) return;
+    return { id, all, targets: targets.map(b => b.id), cost: targets.reduce((sum, b) => sum + costs[b.level - 1], 0) };
+  }
+
+  buyProducerBoost(quote: ProducerBoostQuote) {
+    const current = this.producerBoostQuote(quote.id, quote.all);
+    if (!current || current.cost !== quote.cost || current.targets.length !== quote.targets.length ||
+        !current.targets.every((id, i) => quote.targets[i] === id) || this.state.gems < current.cost) return false;
+    const targets = new Set(current.targets);
+    this.state.gems -= current.cost;
+    for (const b of this.state.buildings) {
+      if (targets.has(b.id)) b.productionBoost = { start: this.clock, end: this.clock + producerBoost.minutes * 60_000 };
+    }
+    this.changed();
+    return true;
+  }
+
   /** Collects from one building (`id`), one resource (`only`), or every collector. */
   collect(id?: number, only?: Resource) {
     let gold = 0,
@@ -3639,6 +3667,7 @@ export class GameModel {
     b.upgradeStart = this.clock;
     const produced = producedResource(b.kind);
     if (produced) {
+      delete b.productionBoost;
       // A confirmed upgrade empties this producer, even when its storage has no more room.
       this.recordCollection(produced, this.transferProduce(b, produced));
       b.stored = 0;

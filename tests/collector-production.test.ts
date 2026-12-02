@@ -199,3 +199,69 @@ describe('starting a producer upgrade', () => {
       .toEqual([2, 0, model.resourceCap('gold'), stats]);
   });
 });
+
+describe('paid producer boosts', () => {
+  function village() {
+    const m = new GameModel(undefined, START);
+    m.state.buildings = [makeBuilding(1, 'townhall', 15, 15, 16), makeBuilding(2, 'builder', 10, 10),
+      makeBuilding(3, 'goldmine', 22, 22, 16), makeBuilding(4, 'goldmine', 26, 22, 5),
+      makeBuilding(5, 'goldmine', 30, 22, 4), makeBuilding(6, 'collector', 22, 28, 16),
+      makeBuilding(7, 'darkdrill', 28, 28, 1)];
+    m.state.gems = 100;
+    return m;
+  }
+  it('charges only eligible collectors of the selected type, at their own level prices', () => {
+    const m = village();
+    expect(m.producerBoostQuote(5, false)).toBeUndefined();
+    expect(m.producerBoostQuote(7, false)?.cost).toBe(7);
+    const offer = m.producerBoostQuote(3, true)!;
+    expect(offer).toEqual({ id: 3, all: true, targets: [3, 4], cost: 15 });
+    m.state.gems = 14;
+    expect(m.buyProducerBoost(offer)).toBe(false);
+    expect(m.state.buildings.some(b => b.productionBoost)).toBe(false);
+    m.state.gems = 15;
+    expect(m.buyProducerBoost(offer)).toBe(true);
+    expect(m.buyProducerBoost(offer)).toBe(false);
+    expect(m.state.gems).toBe(0);
+    expect(m.buildings.filter(b => b.productionBoost).map(b => b.id)).toEqual([3, 4]);
+    expect(m.buildings[2].productionBoost).toEqual({ start: START, end: START + 24 * HOUR });
+  });
+  it('rejects a stale bulk purchase when a quoted mine starts upgrading, even after a replacement appears', () => {
+    const m = village(), offer = m.producerBoostQuote(3, true)!;
+    m.buildings[3].upgradeEnd = START + HOUR;
+    m.state.buildings.push(makeBuilding(8, 'goldmine', 30, 10, 5));
+    expect(m.producerBoostQuote(3, true)?.cost).toBe(15);
+    expect(m.buyProducerBoost(offer)).toBe(false);
+    expect(m.state.gems).toBe(100);
+  });
+  it('merges paid and potion coverage across save, offline catch-up and expiry', () => {
+    const m = village(), mine = m.buildings[2], rate = collectorProduction('goldmine', 16).perHour;
+    expect(m.buyProducerBoost(m.producerBoostQuote(mine.id, false)!)).toBe(true);
+    m.tick(START + 12 * HOUR);
+    expect(mine.stored).toBe(24 * rate);
+    m.collect(mine.id);
+    expect(mine.stored).toBe(0);
+    m.state.boosts = { resources: { start: m.clock, end: m.clock + 24 * HOUR, applied: m.clock } };
+    expect(m.producerBoostQuote(mine.id, false)).toBeUndefined();
+    const saved = structuredClone(m.state);
+    const loaded = new GameModel(saved, START + 30 * HOUR);
+    expect(loaded.buildings[2].stored).toBe(36 * rate);
+    expect(loaded.buildings[2].productionBoost).toBeUndefined();
+    expect(loaded.producerBoostEnd(loaded.buildings[2])).toBe(START + 36 * HOUR);
+    loaded.tick(START + 37 * HOUR);
+    expect(loaded.buildings[2].stored).toBe(49 * rate);
+    expect(loaded.producerBoostQuote(mine.id, false)?.cost).toBe(11);
+  });
+  it('keeps a boost on a declined upgrade and ends it on the accepted upgrade', () => {
+    const m = village(), mine = m.buildings[3];
+    m.buyProducerBoost(m.producerBoostQuote(mine.id, false)!);
+    m.state.elixir = 0;
+    m.upgrade(mine.id);
+    expect(mine.productionBoost).toBeDefined();
+    m.state.elixir = m.upgradeCost(mine);
+    m.upgrade(mine.id);
+    expect(mine.upgradeEnd).toBeGreaterThan(START);
+    expect(mine.productionBoost).toBeUndefined();
+    expect(m.producerBoostQuote(mine.id, true)).toBeUndefined();
+  });
+});
