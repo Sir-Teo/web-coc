@@ -1,4 +1,4 @@
-import { MAGIC_SHIELD, shieldOffer, type ShieldOffer } from '../game/magic-shield';
+import { MAGIC_SHIELD, shieldTime, shieldOffer, type ShieldOffer } from '../game/magic-shield';
 import { homeShield, shieldScreen, shieldShopCards, shieldPrompt, playShieldExit, updateShieldStatus, updateShieldOffer } from './shield-screen';
 import homeNews from '../../reference/hud/home-news.json';
 import paybackArt from '../../reference/hud/payback.json';
@@ -112,6 +112,7 @@ import Phaser from 'phaser';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { chooseRecipeHeroPart, heroFields, type HeroField, type RecipeHeroPicker } from '../game/recipe-heroes';
 import { HeroPortraitMotion, heroPortraitMarkup } from './hero-portrait-motion';
+import { producerInfo } from './producer-info';
 import { producerChargeReview } from './producer-supercharge';
 import { infoPageButtons, recipeChoiceDetail } from './recipe-choice-detail';
 import { recipeHeroPickerMarkup, recipeHeroRoster, syncRecipeHeroScroll } from './recipe-hero-picker';
@@ -991,7 +992,8 @@ export class HUD {
   private armyPage: 'overview' | 'edit' = 'edit';
   private armyPicker: ArmySection | null = null;
   private infoPage: 'stats' | 'details' = 'stats';
-  private cannonHammerReview?: string;
+  private producerInfoReturn?: { id: number; page: 'stats' | 'details'; scroll: number };
+  private buildingHammerReview?: string;
   private shieldShopReturn?: { launcher: FocusMark | null };
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
@@ -1653,9 +1655,15 @@ export class HUD {
   }
   private show(panel: Panel) {
     if (panel === 'cookbook' && this.cookbookLocked) return;
+    if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge') && this.model.selected !== null) {
+      this.producerInfoReturn = { id: this.model.selected, page: this.infoPage, scroll: this.modalEl.querySelector('.ci-content')?.scrollTop ?? 0 };
+      this.infoPage = 'stats';
+    } else if (panel !== 'shortfall' && panel !== 'producer-upgrade' && panel !== 'producer-charge') {
+      this.producerInfoReturn = undefined;
+    } else if (!this.panel) this.producerInfoReturn = undefined;
     this.chargeHelp = false;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
-    this.cannonHammerReview = undefined;
+    this.buildingHammerReview = undefined;
     this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
@@ -1709,6 +1717,18 @@ export class HUD {
       this.render();
       this.modalEl.querySelector<HTMLButtonElement>('.charge-review-hint')?.focus({ preventScroll: true });
       return;
+    }
+    if (this.producerInfoReturn && (this.panel === 'producer-upgrade' || this.panel === 'producer-charge')) {
+      const { id, page, scroll } = this.producerInfoReturn;
+      const b = this.model.buildings.find(b => b.id === id);
+      this.producerInfoReturn = undefined;
+      if (b && this.model.selected === id && !b.upgradeEnd) {
+        this.infoPage = page;
+        this.show('info');
+        this.modalEl.querySelector('.ci-content')?.scrollTo(0, scroll);
+        this.modalEl.querySelector<HTMLButtonElement>('.ci-upgrade')?.focus({ preventScroll: true });
+        return;
+      }
     }
     if (this.panel === 'shield-info' && !afterShieldExit && !this.model.reducedMotion) {
       const view = this.modalEl.querySelector<HTMLElement>('.shield-backdrop');
@@ -2152,7 +2172,7 @@ export class HUD {
         if (!b) break;
         if (isCollector(b.kind)) {
           if (m.selected !== b.id || b.upgradeEnd || b.level !== BUILDINGS[b.kind].maxLevel) break;
-          this.infoPage = 'stats';
+          if (this.panel !== 'info') this.infoPage = 'stats';
           this.show('producer-charge');
         } else if (m.supercharge(b.id)) this.audio.play('build');
         break;
@@ -2325,17 +2345,20 @@ export class HUD {
         break;
       }
       case 'cannon-info-hammer':
+      case 'producer-info-hammer':
+      case 'producer-info-hammer-confirm':
       case 'cannon-info-hammer-confirm': {
-        const cannon = m.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
-        if (this.panel !== 'info' || !cannon || arg !== `${cannon.id},${cannon.level}` ||
-            cannon.upgradeEnd || !m.magicItemCount('hammer-of-building') || m.busy >= m.builders) break;
-        if (verb === 'cannon-info-hammer') {
-          this.cannonHammerReview = arg;
+        const producer = verb.startsWith('producer');
+        const b = m.buildings.find(b => b.id === m.selected && (producer ? isCollector(b.kind) : b.kind === 'cannon'));
+        if ((this.panel !== 'info' && !(producer && this.panel === 'producer-upgrade')) || !b || arg !== `${b.id},${b.level}` ||
+            b.upgradeEnd || b.level >= m.maxLevel(b.kind) || !m.magicItemCount('hammer-of-building') || m.busy >= m.builders) break;
+        if (!verb.endsWith('-confirm')) {
+          this.buildingHammerReview = arg;
           this.render();
           this.modalEl.querySelector<HTMLButtonElement>('.ci-item')?.focus({ preventScroll: true });
-        } else if (this.cannonHammerReview === arg) {
-          this.cannonHammerReview = undefined;
-          m.useHammer('hammer-of-building', { building: cannon.id });
+        } else if (this.buildingHammerReview === arg) {
+          this.buildingHammerReview = undefined;
+          if (m.useHammer('hammer-of-building', { building: b.id }) && this.panel === 'producer-upgrade') this.closePanel();
         }
         break;
       }
@@ -3302,6 +3325,7 @@ export class HUD {
         this.show('help');
         break;
       case 'recipe-choice-page':
+      case 'producer-info-page':
       case 'cannon-info-page':
         if (arg === 'stats' || arg === 'details') this.turnInfoPage(arg);
         break;
@@ -3467,6 +3491,7 @@ export class HUD {
         }
         if (this.panel !== 'producer-upgrade' && m.selected === Number(arg) &&
             m.state.buildings.some(b => b.id === m.selected && isCollector(b.kind) && !b.upgradeEnd)) {
+          if (this.panel !== 'info') this.infoPage = 'stats';
           this.show('producer-upgrade');
           break;
         }
@@ -6791,6 +6816,13 @@ export class HUD {
       const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
       if (selected?.kind === 'cannon') return this.cannonInfo(selected);
     }
+    if (this.panel === 'producer-upgrade' || this.panel === 'info') {
+      const b = this.model.buildings.find(b => b.id === this.model.selected);
+      if (b && isCollector(b.kind)) {
+        const review = this.panel === 'producer-upgrade';
+        return producerInfo(this.model, b, hudAsset, this.infoPage, review, () => this.buildingInfoPurchase(b, review));
+      }
+    }
     if (this.panel === 'producer-charge') {
       const b = this.model.state.buildings.find(b => b.id === this.model.selected);
       return b ? producerChargeReview(this.model, b, hudAsset(b.kind, b.level), this.infoPage, this.chargeHelp) : '';
@@ -6809,31 +6841,27 @@ export class HUD {
         <button class="producer-buy" data-action="producer-boost-commit" aria-label="${label} for ${offer.cost} gems"${short ? ' disabled' : ''}>${offer.cost}</button>
       </section></div>`;
     }
-    if (this.panel === 'producer-upgrade' || this.panel === 'cannon-upgrade') {
+    if (this.panel === 'cannon-upgrade') {
       const m = this.model;
-      const b = m.state.buildings.find(b => b.id === m.selected && (b.kind === 'cannon' || isCollector(b.kind)));
+      const b = m.state.buildings.find(b => b.id === m.selected && b.kind === 'cannon');
       if (!b) return '';
       const next = b.level + 1;
-      const producer = isCollector(b.kind);
       const def = BUILDINGS[b.kind];
       const stats: [string, number, number][] = [
         ['Hitpoints', buildingHp(b.kind, b.level), buildingHp(b.kind, next)],
+        ['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)],
       ];
-      if (isCollector(b.kind)) {
-        const current = collectorProduction(b.kind, b.level), after = collectorProduction(b.kind, next);
-        stats.push(['Production per hour', current.perHour, after.perHour], ['Capacity', current.capacity, after.capacity]);
-      } else stats.push(['Damage per second', defenseDps(b.kind, b.level), defenseDps(b.kind, next)]);
       const rows = stats.map(([label, before, after]) => `<div><span>${label}</span><div class="hall-stat"><i style="width:${100 * before / after}%"></i><b>${damageNumber(before)} + ${damageNumber(after - before)}</b></div></div>`).join('');
       const cost = m.upgradeCost(b);
       const busy = m.busy >= m.builders;
-      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window${producer ? ' producer-upgrade-window' : ''}" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
         <h2 id="cannon-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(next)))}</h2>
         <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
         <div class="hall-preview"><strong>${def.name}</strong><img src="${hudAsset(b.kind, next)}" alt=""></div>
         <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(b))}</b></p>
-        <p class="cannon-upgrade-description">${html(producer && m.producerBoostEnd(b) > m.clock ? producerBoost.labels.endText : def.description)}</p>
+        <p class="cannon-upgrade-description">${html(def.description)}</p>
         ${busy ? '<p class="cannon-builder-note" role="status">All builders are busy.</p>' : ''}
-        <button class="opening-cost-button" data-action="${producer ? 'producer' : 'cannon'}-upgrade-commit:${b.id},${b.level}" aria-label="Upgrade ${def.name} for ${n(cost)} ${def.resource}"${busy ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-${def.resource}.webp" alt=""></button>
+        <button class="opening-cost-button" data-action="cannon-upgrade-commit:${b.id},${b.level}" aria-label="Upgrade ${def.name} for ${n(cost)} ${def.resource}"${busy ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-${def.resource}.webp" alt=""></button>
       </section></div>`;
     }
     if (this.panel === 'chief-name') {
@@ -7633,10 +7661,21 @@ export class HUD {
   private turnInfoPage(page: 'stats' | 'details') {
     if (this.infoPage === page) return;
     this.infoPage = page;
-    this.cannonHammerReview = undefined;
+    this.buildingHammerReview = undefined;
     this.render();
     this.modalEl.querySelector('.ci-content')?.scrollTo(0, 0);
     this.modalEl.querySelector<HTMLButtonElement>('.ci-pages [aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+
+  private buildingInfoPurchase(b: Building, review: boolean) {
+    const m = this.model, def = BUILDINGS[b.kind];
+    const cost = m.upgradeCost(b), unavailable = m.busy >= m.builders;
+    const target = `${b.id},${b.level}`, hammer = m.magicItemCount('hammer-of-building');
+    const confirming = this.buildingHammerReview === target && hammer > 0 && !unavailable;
+    const prefix = isCollector(b.kind) ? 'producer' : 'cannon';
+    return `<button class="ci-item" data-action="${prefix}-info-hammer${confirming ? '-confirm' : ''}:${target}" aria-label="${confirming ? 'Confirm Hammer of Building' : 'Upgrade instantly with the Hammer of Building'}"${!hammer || unavailable ? ' disabled' : ''}><b>${confirming ? 'Confirm' : 'Upgrade'}</b><span>Hammer of Building</span><img src="/assets/magic-items-native/hammer-of-building.png" alt=""></button>
+      <button class="ci-upgrade" data-action="${review ? 'producer-upgrade-commit:' + target : 'upgrade:' + b.id}" aria-label="${review ? 'Confirm upgrade of' : 'Upgrade'} ${def.name} for ${n(cost)} ${def.resource}"${unavailable ? ' disabled title="All builders are busy"' : ''}><b>${review ? 'Confirm' : 'Upgrade'}</b><span class="${m.state[def.resource] < cost ? 'short' : ''}">${homeAmount(cost)} <img src="/assets/hud-native/shop-${def.resource}.webp" alt=""></span></button>
+      <div class="ci-time">${unavailable ? 'All builders are busy.' : 'Upgrade time'}<strong>${prefix === 'producer' ? shieldTime(m.upgradeSeconds(b) * 1000) : time(m.upgradeSeconds(b))}</strong></div>`;
   }
 
   private cannonInfo(b: Building) {
@@ -7647,8 +7686,6 @@ export class HUD {
     const maxStats = new Map(statRows(b, max).map(([, label, value]) => [label, value]));
     const capped = b.level >= max;
     const gated = !capped && b.level >= m.maxLevel('cannon');
-    const unavailable = m.busy >= m.builders;
-    const cost = m.upgradeCost(b);
     const tile = (label: string, value: string, emblem?: string) => {
       const fraction = Number(value.replaceAll(',', '')) / Number(maxStats.get(label)?.replaceAll(',', ''));
       return `<div class="ci-tile${emblem ? ' ci-meter-tile' : ''}">${emblem ? `<img src="/assets/hud-native/info-${emblem}.webp" alt="">` : ''}<dt>${label}:</dt><dd>${html(value)}</dd>${emblem ? `<i class="ci-meter"><i style="width:${pct(fraction * 100)}"></i></i>` : ''}</div>`;
@@ -7664,14 +7701,9 @@ export class HUD {
     const pages = infoPageButtons('Cannon', this.infoPage, 'cannon-info-page');
     const slot = b.geared && b.level >= 7 ? b.level + 14 : b.level - 1;
     const attackInterval = b.geared ? nativeGearedWeapon('cannon', b.level, b.supercharge ?? 0)?.interval : undefined;
-    const hammer = m.magicItemCount('hammer-of-building');
-    const target = `${b.id},${b.level}`;
-    const confirmingHammer = this.cannonHammerReview === target && hammer > 0 && !unavailable;
     const actions = capped || gated || b.upgradeEnd || b.constructing
       ? this.buildingDetailsAction(b, capped, gated, null)
-      : `<button class="ci-item" data-action="cannon-info-hammer${confirmingHammer ? '-confirm' : ''}:${target}" aria-label="${confirmingHammer ? 'Confirm Hammer of Building' : 'Upgrade instantly with the Hammer of Building'}"${!hammer || unavailable ? ' disabled' : ''}><b>${confirmingHammer ? 'Confirm' : 'Upgrade'}</b><span>Hammer of Building</span><img src="/assets/magic-items-native/hammer-of-building.png" alt=""></button>
-         <button class="ci-upgrade" data-action="upgrade:${b.id}" aria-label="Upgrade Cannon for ${n(cost)} gold"${unavailable ? ' disabled title="All builders are busy"' : ''}><b>Upgrade</b><span class="${m.state.gold < cost ? 'short' : ''}">${homeAmount(cost)} <img src="/assets/hud-native/shop-gold.webp" alt=""></span></button>
-         <div class="ci-time">Upgrade time<strong>${time(m.upgradeSeconds(b))}</strong></div>`;
+      : this.buildingInfoPurchase(b, false);
     return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <header class="ci-head"><h2 id="modal-title">Cannon <span>Level ${b.level}</span></h2>
         <div class="ci-progress" role="progressbar" aria-label="Cannon level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${b.level}"><i style="width:${pct(b.level / max * 100)}"></i></div>
@@ -8831,7 +8863,7 @@ export class HUD {
       const byId = new Map(m.state.buildings.map((v) => [v.id, v]));
       for (const el of refs.upgrades) {
         const b = byId.get(Number(el.dataset.upgrade));
-        if (b?.upgradeEnd) setText(el, time((b.upgradeEnd - m.clock) / 1000));
+        if (b?.upgradeEnd) setText(el, el.hasAttribute('data-long-units') ? shieldTime(b.upgradeEnd - m.clock) : time((b.upgradeEnd - m.clock) / 1000));
       }
       for (const el of refs.finishes) {
         const b = byId.get(Number(el.dataset.finish));

@@ -28,20 +28,21 @@ for (const width of [1440, 390])
       );
       await page.locator('[data-action="info"]').click();
       if (level < 3)
-        await expect(page.locator('.info-cost')).toContainText(
-          catalog.levels[level].cost.toLocaleString('en-US'),
+        await expect(page.locator('.ci-upgrade')).toContainText(
+          catalog.levels[level].cost.toLocaleString('en-US').replaceAll(',', ' '),
         );
-      await expect(page.locator('.info-table')).toContainText(
-        catalog.levels[level - 1].hp.toLocaleString('en-US'),
+      await page.getByRole('button', { name: 'Dark Elixir Drill details' }).click();
+      await expect(page.locator('.ci-content table')).toContainText(
+        catalog.levels[level - 1].hp.toLocaleString('en-US').replaceAll(',', ' '),
       );
       const production = catalog.levels[level - 1].production;
-      await expect(page.locator('.info-table')).toContainText(
+      await expect(page.locator('.ci-content table')).toContainText(
         `${production.per100Hours / 100} / hour`,
       );
-      await expect(page.locator('.info-table')).toContainText(
-        production.capacity.toLocaleString('en-US'),
+      await expect(page.locator('.ci-content table')).toContainText(
+        production.capacity.toLocaleString('en-US').replaceAll(',', ' '),
       );
-      const portrait = page.locator('.info-hero img');
+      const portrait = page.locator('.ci-preview img');
       await expect(portrait).toHaveAttribute(
         'src',
         `/assets/catalog-native/dark-elixir-drill/level-${level}.png`,

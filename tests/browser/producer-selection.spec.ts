@@ -79,8 +79,8 @@ test('a short gem balance leaves a Drill boost unpaid and a reviewed producer up
   await page.keyboard.press('Escape');
   const upgrade = page.locator('[data-action="upgrade:21"]');
   await upgrade.tap();
-  const review = page.getByRole('dialog', { name: 'Upgrade to level 2?' });
-  await expect(review).toContainText('Production per hour');
+  const review = page.getByRole('dialog', { name: 'Upgrade Dark Elixir Drill to Level 2?' });
+  await expect(review).toContainText('Production Rate: per hour');
   await expect(review).toContainText('Capacity');
   await page.keyboard.press('Escape');
   await expect(upgrade).toBeFocused();
@@ -196,4 +196,52 @@ test('a resource shortfall returns to the same charged mine and a busy builder c
   await expect(review.getByRole('status')).toHaveText('All builders are busy.');
   await page.keyboard.press('Escape');
   await expect(charge).toBeFocused();
+});
+
+test('Mine Info restores details through an upgrade and a declined shortfall', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await selectVillageProducer(page, 5);
+  await page.evaluate(() => { const m = window.__game.model; m.state.elixir = 0; m.changed(); });
+  const info = page.getByRole('button', { name: 'Info', exact: true });
+  await info.tap();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveAccessibleName('Gold Mine Level 5');
+  await dialog.getByRole('button', { name: 'Gold Mine details' }).tap();
+  await expect(dialog).toContainText('The Gold Mine produces Gold.');
+  const upgrade = dialog.getByRole('button', { name: 'Upgrade Gold Mine for 7,000 elixir' });
+  await upgrade.tap();
+  await expect(dialog).toHaveAccessibleName('Upgrade Gold Mine to Level 6?');
+  await expect(dialog.getByRole('img', { name: 'Level 6 Gold Mine' })).toBeVisible();
+  await expect(dialog.locator('.ci-tile strong')).toHaveText(['+ 50', '+ 300', '+ 10 000']);
+  const confirm = dialog.getByRole('button', { name: 'Confirm upgrade of Gold Mine for 7,000 elixir' });
+  await confirm.tap();
+  await page.locator('.shortfall-body [data-action="close"]').tap();
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('table')).toBeVisible();
+  await expect(upgrade).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(info).toBeFocused();
+  expect(await page.evaluate(() => [window.__game.model.busy, window.__game.model.state.gems])).toEqual([0, 100]);
+});
+
+test('Collector Hammer review consumes one item and the selected level advances for free', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await selectVillageProducer(page);
+  await select(page, 20);
+  await page.evaluate(() => { const m = window.__game.model; m.state.gold = 0; m.addMagicItem('hammer-of-building'); });
+  await page.getByRole('button', { name: 'Info', exact: true }).tap();
+  const dialog = page.getByRole('dialog');
+  const hammer = dialog.getByRole('button', { name: 'Upgrade instantly with the Hammer of Building' });
+  await hammer.tap();
+  await dialog.getByRole('button', { name: 'Elixir Collector details' }).tap();
+  await expect(hammer).toBeEnabled();
+  await hammer.tap();
+  await dialog.getByRole('button', { name: 'Confirm Hammer of Building' }).tap();
+  await expect(dialog).toHaveAccessibleName('Elixir Collector Level 6');
+  await expect(hammer).toBeDisabled();
+  expect(await page.evaluate(() => {
+    const m = window.__game.model;
+    return [m.magicItemCount('hammer-of-building'), m.busy, m.state.gold];
+  })).toEqual([0, 0, 0]);
 });

@@ -3,12 +3,12 @@
 .charge-review .ci-head h2 span { color: cyan; }
 .charge-review-bolts { position: absolute; left: 74.6%; top: 50%; height: 27%; display: flex; gap: calc(3 * var(--u)); }
 .charge-review-bolts img { height: 100%; }
-.charge-review .ci-field { background: #96a43c url('/assets/hud-native/charge-review-grass.webp') left top / 28.2% auto repeat; }
-.charge-review .ci-field img {
+:is(.charge-review, .producer-info) .ci-field { background: #96a43c url('/assets/hud-native/charge-review-grass.webp') left top / 28.2% auto repeat; }
+:is(.charge-review, .producer-info) .ci-field img {
   position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
   width: 37%; max-height: 29%; object-fit: contain;
 }
-.charge-review .charge-stat dt { font-size: max(9px, calc(12.7 * var(--u))); }
+:is(.charge-review, .producer-info) .charge-stat dt { font-size: max(9px, calc(12.7 * var(--u))); }
 .charge-review .ci-well { bottom: 32.1%; }
 .charge-review .ci-tile { min-height: calc(54 * var(--u)); }
 .charge-review .ci-tile::before { border-width: calc(12 * var(--u)); }
@@ -48,4 +48,32 @@
   .charge-review-bolts { top: 64%; }
   .charge-review-hint { inset: 78.5% 2% 12%; padding-left: 13%; padding-right: 10%; }
   .charge-review-footer { inset: 89% 2% 2%; }
+}
+
+.producer-info .ci-time {
+  background: url('/assets/hud-native/charge-review-time.webp') center / 100% 100%;
+}
+.producer-info .charge-stat.improved::before {
+  border: 0; background: url('/assets/hud-native/producer-info-gain.webp') center / 100% 100%;
+}
+.producer-info .charge-stat.improved strong { color: #adff49; }
+.producer-info .charge-stat .ci-meter > i { background: #c0ff55; }
+.producer-info .ci-footer:not(:has(.ci-item)) { justify-content: flex-end; }
+.producer-info .ci-footer:not(:has(.ci-item)) .ci-upgrade { flex: 0 0 37%; }
+.producer-info .ci-footer:not(:has(.ci-item)) .ci-time { flex: 0 0 27%; }
+.producer-info-sign {
+  width: 100%; display: grid; place-items: center; padding: 0 4%; text-align: center;
+  background: url('/assets/hud-native/producer-info-max.webp') center / 100% 100%;
+}
+.producer-info-sign.locked { background-image: url('/assets/hud-native/producer-info-locked.webp'); }
+.producer-info .ci-content .producer-boost-warning { color: #852b18; margin: .3em .3em .6em; }
+.producer-info .ci-tile { min-height: max(38px, calc(54 * var(--u))); }
+.producer-info .charge-stat dt { font-size: max(8px, calc(12 * var(--u))); }
+@media (orientation: landscape) and (max-height: 360px) {
+  .producer-info .ci-head h2 { font-size: max(13px, calc(23 * var(--u))); }
+  .producer-info .ci-pages { height: 33px; }
+  .producer-info .ci-content { bottom: 34px; }
+}
+@media (orientation: portrait) {
+  .producer-info .ci-head h2 { right: 12%; }
 }

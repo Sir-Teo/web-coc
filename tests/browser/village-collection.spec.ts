@@ -60,7 +60,7 @@ test('the building card collects only from the selected mine', async ({ page }, 
   await expect(context.locator('.context-art')).toHaveAttribute('src', collectorArt);
   await expect(context.getByRole('button', { name: 'Collect', exact: true })).toHaveCSS('background-image', /producer-elixir\.webp/);
   await context.locator('[data-action="info"]').tap();
-  await expect(page.locator('.info-hero img')).toHaveAttribute('src', collectorArt);
+  await expect(page.locator('.producer-info .ci-preview img')).toHaveAttribute('src', collectorArt);
 
 });
 

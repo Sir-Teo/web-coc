@@ -109,11 +109,11 @@
 .ci-pages button { border: 0; padding: 0; width: max(42px, calc(40 * var(--u))); height: max(44px,100%); background: none; }
 .ci-pages img { width: calc(28 * var(--u)); height: calc(28 * var(--u)); object-fit: contain; }
 .ci-pages [aria-pressed=false] img { filter: brightness(.47); }
-.cannon-info .ci-footer {
+:is(.cannon-info, .producer-info) .ci-footer {
   position: absolute; inset: 82.4% 1.4% 4% 46%; display: flex; flex-flow: row nowrap; align-items: stretch; gap: 1.4%;
   margin: 0; padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; color: white;
 }
-.cannon-info .ci-footer:has(> .ci-item) { display: grid; grid-template-columns: 139fr 154fr 113fr; column-gap: 1.32%; }
+:is(.cannon-info, .producer-info) .ci-footer:has(> .ci-item) { display: grid; grid-template-columns: 139fr 154fr 113fr; column-gap: 1.32%; }
 .ci-footer button { font: 400 max(11px, calc(16 * var(--u)))/1.12 var(--heading); color: white; text-shadow: var(--coc-outline-sm); cursor: pointer; }
 .ci-item, .ci-upgrade { position: relative; isolation: isolate; border: 0; padding: 1.3% .7% 1%; background: none; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .ci-item::after, .ci-upgrade::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; min-height: 44px; transform: translateY(-50%); }
@@ -131,7 +131,7 @@
 .ci-upgrade .short { color: #ff8580; }
 .ci-time { flex: 112; display: grid; place-content: center; gap: .28em; padding: 1%; color: white; border-radius: calc(9 * var(--u)); background: #423a36; text-align: center; }
 .ci-time strong { font: 400 max(12px, calc(17 * var(--u)))/1.2 var(--heading); }
-.cannon-info .ci-footer .game-btn { min-width: 0; padding-inline: .65em; }
+:is(.cannon-info, .producer-info) .ci-footer .game-btn { min-width: 0; padding-inline: .65em; }
 .ci-footer .info-cost { flex-wrap: wrap; justify-content: center; gap: .3em; }
 .ci-footer .max-level { align-self: center; margin: auto; }
 .ci-footer > .info-cost { align-self: center; margin-right: auto; }
@@ -146,7 +146,7 @@
   .ci-cannon { width: min(42%, 20dvh); top: 41%; }
   .ci-barb { width: 7%; }
   .ci-well { inset: 47% 2% 14.4%; }
-  .cannon-info .ci-footer { inset: 87% 2% 2%; }
+  :is(.cannon-info, .producer-info) .ci-footer { inset: 87% 2% 2%; }
   .ci-content { bottom: max(42px,15%); }
   .ci-tile { min-height: 48px; }
   .ci-pages { height: max(40px,14%); }

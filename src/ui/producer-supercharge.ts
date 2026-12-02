@@ -1,11 +1,12 @@
 import { labels } from '../../reference/hud/producer-supercharge.json';
-import { BUILDINGS, producedResource } from '../game/data';
-import { collectorProduction, isCollector } from '../game/collector-production';
+import { BUILDINGS } from '../game/data';
+import { isCollector } from '../game/collector-production';
 import { shieldTime } from '../game/magic-shield';
 import type { Building, GameModel } from '../game/model';
-import { buildingMaxHp, superchargeCount, superchargeQuote } from '../game/native-supercharge';
+import { superchargeCount, superchargeQuote } from '../game/native-supercharge';
 
-const amount = (n: number) => n.toLocaleString('en-US').replaceAll(',', '\u00a0');
+import { producerAmount as amount, productionStats, producerStats } from './producer-stats';
+
 const art = '/assets/hud-native/';
 
 export function producerChargeReview(m: GameModel, b: Building, portrait: string, page: 'stats' | 'details', help: boolean) {
@@ -20,25 +21,9 @@ export function producerChargeReview(m: GameModel, b: Building, portrait: string
   </section></div>`;
   const title = labels.title.replace('<object>', name).replace('<number>', String(quote.charge))
     .replace('<c00ffff>', '<span>').replace('</c>', '</span>');
-  const max = superchargeCount(b.kind), resource = producedResource(b.kind)!;
-  const kind = resource === 'dark' ? 'dark_elixir' : resource;
-  const levels = [current, quote.charge, max].map(charge => ({
-    ...collectorProduction(producer, b.level, charge),
-    hp: buildingMaxHp({ ...b, supercharge: charge }),
-  }));
-  const stats = [
-    ['Hitpoints', 'hp', 'info-hp'],
-    ['Production Rate: per hour', 'perHour', 'charge-review-rate-' + kind],
-    ['Capacity', 'capacity', 'charge-review-capacity-' + kind],
-  ] as const;
-  const tiles = stats.map(([label, key, icon]) => {
-    const [before, after, maximum] = levels.map(level => level[key]);
-    const delta = after - before;
-    return `<div class="ci-tile ci-meter-tile charge-stat${delta ? ' improved' : ''}"><dt><img src="${art}${icon}.webp" alt="">${label}</dt>
-      <dd>${amount(before)}${delta ? ` <strong>+ ${amount(delta)}</strong>` : ''}</dd>
-      <i class="ci-meter" aria-hidden="true"><i style="width:${100 * after / maximum}%"><i style="width:${100 * before / after}%"></i></i></i></div>`;
-  }).join('');
-  const details = stats.map(([label, key]) => `<tr><th scope="row">${label}</th><td>${amount(levels[0][key])}</td><td>${amount(levels[1][key])}</td></tr>`).join('');
+  const max = superchargeCount(b.kind);
+  const { tiles, rows } = producerStats(producer, productionStats(producer, b.level, current),
+    productionStats(producer, b.level, quote.charge), productionStats(producer, b.level, max), true);
   const bolts = Array.from({ length: max }, (_, i) => `<img alt="" src="${art}producer-charge-${i < quote.charge ? 'on' : 'off'}.webp">`).join('');
   const busy = m.busy >= m.builders;
   return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window charge-review" role="dialog" aria-modal="true" aria-labelledby="charge-title">
@@ -46,7 +31,7 @@ export function producerChargeReview(m: GameModel, b: Building, portrait: string
       <div class="charge-review-bolts" aria-label="Charge ${quote.charge} of ${max}">${bolts}</div><button class="ci-close" data-action="close" aria-label="Close"></button></header>
     <div class="ci-preview"><div class="ci-field"><img src="${portrait}" alt="Level ${b.level} ${name}"></div></div>
     <div class="ci-well"><div class="ci-content">${page === 'stats' ? `<dl class="ci-tiles">${tiles}</dl>` :
-      `<p>${BUILDINGS[b.kind].description}</p><table><thead><tr><th>Stat</th><th>Current</th><th>Charge ${quote.charge}</th></tr></thead><tbody>${details}</tbody></table>`}</div>
+      `<p>${BUILDINGS[b.kind].description}</p><table><thead><tr><th>Stat</th><th>Current</th><th>Charge ${quote.charge}</th></tr></thead><tbody>${rows}</tbody></table>`}</div>
       <div class="ci-pages" role="group" aria-label="Information pages">
         <button data-action="charge-page:stats" aria-label="Supercharge stats" aria-pressed="${page === 'stats'}"><img src="${art}producer-charge-on.webp" alt=""></button>
         <button data-action="charge-page:details" aria-label="Supercharge details" aria-pressed="${page === 'details'}"><img src="${art}info-bars.webp" alt=""></button>

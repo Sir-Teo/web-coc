@@ -1,4 +1,4 @@
-import { descriptions as producerDescriptions } from '../../reference/hud/producer-info.json' with { type: 'json' };
+import producerInfoSource from '../../reference/hud/producer-info.json' with { type: 'json' };
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
 import { multiGearAsset, multiGearTexture } from './multi-gear-art';
@@ -448,7 +448,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   darkdrill: {
     name: 'Dark Elixir Drill',
-    description: producerDescriptions.darkdrill,
+    description: producerInfoSource.descriptions.darkdrill,
     size: 3,
     width: 110,
     hp: darkDrillStats(1).hp,
@@ -489,7 +489,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   goldmine: {
     name: 'Gold Mine',
-    description: producerDescriptions.goldmine,
+    description: producerInfoSource.descriptions.goldmine,
     size: 3,
     width: 122,
     hp: 650,
@@ -502,7 +502,7 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
   },
   collector: {
     name: 'Elixir Collector',
-    description: producerDescriptions.collector,
+    description: producerInfoSource.descriptions.collector,
     size: 3,
     width: 115,
     hp: 650,
