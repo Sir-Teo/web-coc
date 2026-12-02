@@ -1,11 +1,11 @@
 {
   "category": "body",
   "width": 2400,
-  "height": 6600,
+  "height": 10800,
   "cell": 300,
   "background": "#304135",
   "nativePlaybackVerified": false,
-  "rgbaSha256": "e3e257d67349116565a6d1f296eeb323a4b7c20f17577426be73410f17ebc1eb",
+  "rgbaSha256": "042235a1e75a6250656b561992bff6633da9123592f15a7020475bdff86d159f",
   "cases": [
     {
       "export": "mortar_lvl1",
@@ -888,6 +888,182 @@
       "rgbaSha256": "15fba7ff560283bfb7a784e4db9c93cccddd983d5fbcfdb25f65325f90a8ded0"
     },
     {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        35.177734375
+      ],
+      "empty": false,
+      "rgbaSha256": "f03790561686980c75cbe4fa90221df2889ae2913638fb8d9abc329e7d7b3ac0"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        33.87773513793945
+      ],
+      "empty": false,
+      "rgbaSha256": "30d08480223aa21a82dc51bf357eaad04ffa005ef47026aecde7fd1caa8cde40"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        35.177734375
+      ],
+      "empty": false,
+      "rgbaSha256": "033b3808addc78e560c1588937fbec7b314c703bc220f8e05c8762632ae52ba0"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        37.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "12fee38b29e3c5698417e4aec892f24547e88421bfa98d905743d0d75fcb4619"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        39.12773513793945
+      ],
+      "empty": false,
+      "rgbaSha256": "f5a1d69e1a3a9af2cef7ad8b57bd9055104913df461f2568c638b1ed5d53c9d4"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        38.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "7262c6563434ff593ab543af0075a1d516283298bb44aebc7bfbfdabf9d14271"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        39.12773513793945
+      ],
+      "empty": false,
+      "rgbaSha256": "635a878a87f5811f0d121983638c65138378adbd9aa625e066e91883dbec2bb7"
+    },
+    {
+      "export": "mortar_lvl5_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 1500,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        37.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "555327d62181c964a3ddafd42571cc7c7f7977cf602c5b9fa566c31ae051814b"
+    },
+    {
       "export": "mortar_lvl5",
       "time": 0,
       "controls": {
@@ -896,7 +1072,7 @@
       },
       "category": "gearup-control",
       "x": 0,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -918,7 +1094,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -940,7 +1116,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -962,7 +1138,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -984,7 +1160,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -1006,7 +1182,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -1028,7 +1204,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -1050,7 +1226,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 1500,
+      "y": 1800,
       "root": [
         2.0,
         0.0,
@@ -1072,7 +1248,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 1800,
+      "y": 2100,
       "root": [
         2.0,
         0.0,
@@ -1085,6 +1261,182 @@
       "rgbaSha256": "35de38d464b01e5b8da7ecad16c0e96864bbf28709b005939487b8ee895a9adb"
     },
     {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        36.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "fbdad7d84bb492882347ec9f8a9a0c2c78fd01e2b055a07019afcc7171a7d066"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        34.52773475646973
+      ],
+      "empty": false,
+      "rgbaSha256": "e900052aabe6cde138217626de780f2534e93771e8dfbefda2408e2531211507"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        36.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "93d7541c8bd3954a20d3e77cbbd2e7c2bf2ad7d9864a89c2a47bf0280519b278"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        38.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "f0967182afcb2d9585db57be3986e207bae19746e21c003801fa932b87934d19"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        39.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "e48a7f9586e13be4153dc5701952d4aeaaa9849fa16eb6cedb41708476a709ca"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        39.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "a22eabfd80fda925dc1d9fbe5b5963768a9c41e3de78724b51815b95baf07bbf"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 2100,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        39.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "5559941505a775e41b277e63cea4e2e7786befe17a057d4a3a013161befaca29"
+    },
+    {
+      "export": "mortar_lvl6_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 2400,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        38.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "f0cec700944faacfaa6cda8852ca7e9fcd33a8243c55e1b3e7313568e76822ee"
+    },
+    {
       "export": "mortar_lvl6",
       "time": 0,
       "controls": {
@@ -1093,7 +1445,7 @@
       },
       "category": "gearup-control",
       "x": 300,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1115,7 +1467,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1137,7 +1489,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1159,7 +1511,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1181,7 +1533,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1203,7 +1555,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1225,7 +1577,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 1800,
+      "y": 2400,
       "root": [
         2.0,
         0.0,
@@ -1247,7 +1599,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 2100,
+      "y": 2700,
       "root": [
         2.0,
         0.0,
@@ -1269,7 +1621,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 2100,
+      "y": 2700,
       "root": [
         2.0,
         0.0,
@@ -1282,6 +1634,182 @@
       "rgbaSha256": "1f83744645b01b49cf7977463ba1cc9f96cfe31651684e77520d9507dae4043b"
     },
     {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        38.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "bfa1c83be7c7f6d7318482238aa629397c13fb5fb31e514ec8562f7270b1e0cd"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        36.52773475646973
+      ],
+      "empty": false,
+      "rgbaSha256": "1dc32e46c7e44f4dc90b2956084b8c6e34ead6185d96d54f27514531c4029b6c"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        38.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "84e3b9613d2f34c491ede733031f7ae68e552b0fe87083551855d3940fff228c"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        40.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "0802cb21920467c7fe5bb8ae8774952f88b87f2840c206f0b7c30316a769f778"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        41.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "57939fe0ef719eb6e77ca9686f9da034d8680b0dcecb4811af8a9817e5fd26ed"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 2700,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        41.12773513793945
+      ],
+      "empty": false,
+      "rgbaSha256": "eae7d934c88822238df874277c23a8492cb80afcfb95624bb4a059fbd1c13b3e"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 3000,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        41.777732849121094
+      ],
+      "empty": false,
+      "rgbaSha256": "82fa09e785f14d06f0866957606a097d2b831704f7b5b14c755086ec4a9c53f7"
+    },
+    {
+      "export": "mortar_lvl7_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 3000,
+      "root": [
+        2.0,
+        0.0,
+        154.4183565378189,
+        0.0,
+        2.0,
+        40.47773361206055
+      ],
+      "empty": false,
+      "rgbaSha256": "c16e4490addd08181a884b891c8f09ab455468f3f5a67cf1089341e1c864c832"
+    },
+    {
       "export": "mortar_lvl7",
       "time": 0,
       "controls": {
@@ -1290,7 +1818,7 @@
       },
       "category": "gearup-control",
       "x": 600,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1312,7 +1840,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1334,7 +1862,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1356,7 +1884,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1378,7 +1906,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1400,7 +1928,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 2100,
+      "y": 3000,
       "root": [
         2.0,
         0.0,
@@ -1422,7 +1950,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 2400,
+      "y": 3300,
       "root": [
         2.0,
         0.0,
@@ -1444,7 +1972,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 2400,
+      "y": 3300,
       "root": [
         2.0,
         0.0,
@@ -1466,7 +1994,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 2400,
+      "y": 3300,
       "root": [
         2.0,
         0.0,
@@ -1479,6 +2007,182 @@
       "rgbaSha256": "de621005b45ecab1b53f140600b5f6950463dd3ebd9c943df50156084a2c944b"
     },
     {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 3300,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        32.54999923706055
+      ],
+      "empty": false,
+      "rgbaSha256": "dcdb8017257b478380ca7f55f763332d0d0d894ef21b2194f5f37d6bc469d4bb"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 3300,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        31.25
+      ],
+      "empty": false,
+      "rgbaSha256": "bb8e37c658d9f2cdadc9c9ccb33f2b2bc8b16146125fc7f0554bfc9956ac44cb"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 3300,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        32.54999923706055
+      ],
+      "empty": false,
+      "rgbaSha256": "a0379d98b1b2d4f54c1ae715a07216b191f4ed666da3dc5825f3d04d66cf441a"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 3300,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        35.19999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "c40d4bcd7747a448c8cd4f68a6e34b547b6f6b6b12bb7ef7e3ff4c214058613e"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 3300,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        36.5
+      ],
+      "empty": false,
+      "rgbaSha256": "f243bc8fca3277f414620172ebd8feeecaad2e771cc345c9d87777800fedb6ca"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 3600,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        36.5
+      ],
+      "empty": false,
+      "rgbaSha256": "378787acaa6ef12d6936bf93436ac71fb45f71ad95b59e0476d21fc696e71bef"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 3600,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        36.5
+      ],
+      "empty": false,
+      "rgbaSha256": "02f36760d5e1a08014a7e6847ba3fec019e49c8a33a441709fcfaad0952e9b60"
+    },
+    {
+      "export": "mortar_lvl8_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 3600,
+      "root": [
+        2.0,
+        0.0,
+        148.95000457763672,
+        0.0,
+        2.0,
+        35.19999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "86dab4cf2c0148b0a43da395dec4fdc649f6e8b3456a1d2a1e53522baeb23aa9"
+    },
+    {
       "export": "mortar_lvl8",
       "time": 0,
       "controls": {
@@ -1487,7 +2191,7 @@
       },
       "category": "gearup-control",
       "x": 900,
-      "y": 2400,
+      "y": 3600,
       "root": [
         2.0,
         0.0,
@@ -1509,7 +2213,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 2400,
+      "y": 3600,
       "root": [
         2.0,
         0.0,
@@ -1531,7 +2235,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 2400,
+      "y": 3600,
       "root": [
         2.0,
         0.0,
@@ -1553,7 +2257,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 2400,
+      "y": 3600,
       "root": [
         2.0,
         0.0,
@@ -1575,7 +2279,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 2400,
+      "y": 3600,
       "root": [
         2.0,
         0.0,
@@ -1597,7 +2301,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 2700,
+      "y": 3900,
       "root": [
         2.0,
         0.0,
@@ -1619,7 +2323,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 2700,
+      "y": 3900,
       "root": [
         2.0,
         0.0,
@@ -1641,7 +2345,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 2700,
+      "y": 3900,
       "root": [
         2.0,
         0.0,
@@ -1663,7 +2367,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 2700,
+      "y": 3900,
       "root": [
         2.0,
         0.0,
@@ -1676,6 +2380,182 @@
       "rgbaSha256": "72e5ddfcad8ac994dd025d8827a3a93b3b1a9091538175ef45225af41e896a66"
     },
     {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 3900,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        40.79999923706055
+      ],
+      "empty": false,
+      "rgbaSha256": "5b7b9dba02e13c4c037cb9b6fb941fc5cac891158b6e16648dc53b728d48196f"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 3900,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        39.45000076293945
+      ],
+      "empty": false,
+      "rgbaSha256": "411bec96e25fad865c1e713b037bc108ea780368d2431502ea41e5f52b7ae79b"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 3900,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        40.79999923706055
+      ],
+      "empty": false,
+      "rgbaSha256": "0425546eb3cb8ea02c5fa49ae699c674f00dbb5e5288359b87af4f07c5eb6beb"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 3900,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        42.099998474121094
+      ],
+      "empty": false,
+      "rgbaSha256": "a93c498e831dab5a75559360eb357e28e8d1f7bde4267aa9e585e1bf81e6fe05"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 4200,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        43.400001525878906
+      ],
+      "empty": false,
+      "rgbaSha256": "4669320a56ef7ab21f982497e705710bfc4c26a08c364a6e980c7da97a5f6ef7"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 4200,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        43.400001525878906
+      ],
+      "empty": false,
+      "rgbaSha256": "d46ffb7ed8d14b66c0df4029c2ba55ff46012bd0a06addfeeecffb1cb33fbc7c"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 4200,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        43.400001525878906
+      ],
+      "empty": false,
+      "rgbaSha256": "d4fe13b5f25f7a7e5a996c61f194e4bb4a1ed4d9250cdacd8d9b0ea7870708d5"
+    },
+    {
+      "export": "mortar_lvl9_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 4200,
+      "root": [
+        2.0,
+        0.0,
+        148.81835806369781,
+        0.0,
+        2.0,
+        42.099998474121094
+      ],
+      "empty": false,
+      "rgbaSha256": "391fe92b1a931f1edcb89e02183e675f81123ae13e8c539cb2c880bb07910d8e"
+    },
+    {
       "export": "mortar_lvl9",
       "time": 0,
       "controls": {
@@ -1684,7 +2564,7 @@
       },
       "category": "gearup-control",
       "x": 1200,
-      "y": 2700,
+      "y": 4200,
       "root": [
         2.0,
         0.0,
@@ -1706,7 +2586,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 2700,
+      "y": 4200,
       "root": [
         2.0,
         0.0,
@@ -1728,7 +2608,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 2700,
+      "y": 4200,
       "root": [
         2.0,
         0.0,
@@ -1750,7 +2630,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 2700,
+      "y": 4200,
       "root": [
         2.0,
         0.0,
@@ -1772,7 +2652,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 3000,
+      "y": 4500,
       "root": [
         2.0,
         0.0,
@@ -1794,7 +2674,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 3000,
+      "y": 4500,
       "root": [
         2.0,
         0.0,
@@ -1816,7 +2696,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 3000,
+      "y": 4500,
       "root": [
         2.0,
         0.0,
@@ -1838,7 +2718,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 3000,
+      "y": 4500,
       "root": [
         2.0,
         0.0,
@@ -1860,7 +2740,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 3000,
+      "y": 4500,
       "root": [
         2.0,
         0.0,
@@ -1873,6 +2753,182 @@
       "rgbaSha256": "7fa9a2d45dc43a62e5a9e52a4d4a60e733da3f063b72dce2174fd9c82173426b"
     },
     {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 4500,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        43.499996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "bf6282244d84bd1d87547c3d4c02a0a296a516e640344ddb928273e991dbaee5"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 4500,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        40.19999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "58708217e91ad1815ca650f869fb3f1e3856e79737b8971ef07e5aae033ba057"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 4500,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        43.499996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "2c0cdf524ee79b9b8117eab43813fd248f3cf11fec68bb98586dc308ef44c9d1"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 4800,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        45.44999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "0af86df7107cb28d8cb1530dbe0570c3954a9774088f25c56d12dd43fe295089"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 4800,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        46.09999465942383
+      ],
+      "empty": false,
+      "rgbaSha256": "33a9b7d28c24bea46ab9b5b70e5f160793eec14c15412fd07e5f8893d3318af9"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 4800,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        45.44999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "7d698283e154a05f868eb87522fbf074ac2081065301aa7ab60d67998f2c8f19"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 4800,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        46.09999465942383
+      ],
+      "empty": false,
+      "rgbaSha256": "9c11f21126977e4c929c722ddd6afb46f4026f92a52a2bde2521ff57a1a43a31"
+    },
+    {
+      "export": "mortar_lvl10_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 4800,
+      "root": [
+        2.0,
+        0.0,
+        147.1500015258789,
+        0.0,
+        2.0,
+        45.44999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "616f44eb49649fdeaf44a0910b1d9e4d777b14c3b0b8fcfdc26adaa6d93c2358"
+    },
+    {
       "export": "mortar_lvl10",
       "time": 0,
       "controls": {
@@ -1881,7 +2937,7 @@
       },
       "category": "gearup-control",
       "x": 1500,
-      "y": 3000,
+      "y": 4800,
       "root": [
         2.0,
         0.0,
@@ -1903,7 +2959,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 3000,
+      "y": 4800,
       "root": [
         1.9800516284796745,
         0.0,
@@ -1925,7 +2981,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 3000,
+      "y": 4800,
       "root": [
         1.9800516284796745,
         0.0,
@@ -1947,7 +3003,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -1969,7 +3025,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -1991,7 +3047,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -2013,7 +3069,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -2035,7 +3091,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -2057,7 +3113,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 3300,
+      "y": 5100,
       "root": [
         1.9800516284796745,
         0.0,
@@ -2070,6 +3126,182 @@
       "rgbaSha256": "510e6457d158f7d8312153d16b16573a509545af1566d946d37593193a60aff6"
     },
     {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 5100,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        38.22608406166286
+      ],
+      "empty": false,
+      "rgbaSha256": "0c7a0ec72b7d86d5aef2dc476a89ab8c2a690ddd46c8eb5dd042c55e387b1f91"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 5100,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        37.58256577174747
+      ],
+      "empty": false,
+      "rgbaSha256": "0780a3d2db4f11935117d2dbf79dbce3d11ba2af9d3fb60328fd668cc20448fb"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        38.22608406166286
+      ],
+      "empty": false,
+      "rgbaSha256": "4a37a34ad05e8fcc488f08902ff74f59e3e26eabcc4f9a68cd43b386266c1be3"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        40.15663515476031
+      ],
+      "empty": false,
+      "rgbaSha256": "1f31853094c70432fdc2e8994680ed6ebc8c4d5eb626e8d2b3eb43865316ed4f"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        42.087182471208976
+      ],
+      "empty": false,
+      "rgbaSha256": "1e66282f79cfea2a146c82895c1d2c0cc619b40e326cd12316299de9eb9c8e5a"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        42.087182471208976
+      ],
+      "empty": false,
+      "rgbaSha256": "d9314030bebb2ad84ea8eae5d65c65d1b40d4f8219c41ab11ef7dd44a7f2ad48"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        42.087182471208976
+      ],
+      "empty": false,
+      "rgbaSha256": "26740fc59b05783e15794b072a79fd97dc6d9b691cc0558e0084dfa3a62c5ab8"
+    },
+    {
+      "export": "mortar_lvl11_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 5400,
+      "root": [
+        1.9800516284796745,
+        0.0,
+        145.7923902894807,
+        0.0,
+        1.9800516284796745,
+        40.15663515476031
+      ],
+      "empty": false,
+      "rgbaSha256": "cf3173f5a54d89b64256a24775b9a1ccc64aae5088bb644cb61c9dca8ede3dc0"
+    },
+    {
       "export": "mortar_lvl11",
       "time": 0,
       "controls": {
@@ -2078,7 +3310,7 @@
       },
       "category": "gearup-control",
       "x": 1800,
-      "y": 3300,
+      "y": 5400,
       "root": [
         1.9800516284796745,
         0.0,
@@ -2100,7 +3332,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 3300,
+      "y": 5400,
       "root": [
         2.0,
         0.0,
@@ -2122,7 +3354,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2144,7 +3376,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2166,7 +3398,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2188,7 +3420,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2210,7 +3442,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2232,7 +3464,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2254,7 +3486,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 3600,
+      "y": 5700,
       "root": [
         2.0,
         0.0,
@@ -2267,6 +3499,182 @@
       "rgbaSha256": "c20f3ae9d9a3fb6ea391ebe595387d9de9e5e56783cd36634eac834ec49b2d62"
     },
     {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 5700,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        39.39999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "012fc6dab4e83c4ec7da0308fb7ba7e1ebbae5c53234ec8d8adb2b7063df9391"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        38.749996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "f26839da22d5772a872360f0f909d88e84da1d45184f8324c11242b05cc1a85e"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        39.39999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "6de3583a8e29fe3598a9fbc197af32e649e1d3141d61023546a9a07b01406f38"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        41.999996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "c8c76c695deb77f2e7eba08a4d8e1364b8997dd4018151403f1d3e78c001c563"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        43.94999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "c7b032bf4b2374376ad680e0f87430547db116623782779f8b86820272afbc18"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        43.94999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "13d345162cb66a35b756504a9bd1b6b5b664bf43a374165e9d5de008174badcd"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        43.94999694824219
+      ],
+      "empty": false,
+      "rgbaSha256": "e662f20930f341c452b7e9a78e33589b34b0b5bb6b72eb42d15d69491e495519"
+    },
+    {
+      "export": "mortar_lvl12_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 6000,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        41.999996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "567bfc75117a09ae8677ddd5b7c82d44747867df9c02127eaba432272bde0484"
+    },
+    {
       "export": "mortar_lvl12",
       "time": 0,
       "controls": {
@@ -2275,7 +3683,7 @@
       },
       "category": "gearup-control",
       "x": 2100,
-      "y": 3600,
+      "y": 6000,
       "root": [
         2.0,
         0.0,
@@ -2297,7 +3705,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2319,7 +3727,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2341,7 +3749,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2363,7 +3771,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2385,7 +3793,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2407,7 +3815,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2429,7 +3837,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2451,7 +3859,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 3900,
+      "y": 6300,
       "root": [
         2.0,
         0.0,
@@ -2464,6 +3872,182 @@
       "rgbaSha256": "aead60f095a133b7dc9d4ce6af81b712f8f4ea50416106330c0d30beed75debe"
     },
     {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        39.39999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "b59a37740e406253915c48e0677c07466eb845eefcd385202df8d7a47f5b6bf6"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        38.749996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "83d072b42e95f8f5bec959cc9d67c24bbbc479ea598d7c31a3803d8cf4b7ad4c"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        39.39999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "45d33b0ee784a564d6f69f1cbb0e9c8f95a7d29707211f20d4f3732c23401f2b"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        42.64999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "12af9ee319b3326ff2fcaf215a78a511706ede0ac8cbd488ee4fac0e7662e153"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        44.59999465942383
+      ],
+      "empty": false,
+      "rgbaSha256": "a5440caf39ac1850e17e4fe04704c32087699341e7833981ebff44ff23be3da7"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        44.59999465942383
+      ],
+      "empty": false,
+      "rgbaSha256": "6124c8854da1548152cef273373d251de26164df661637246895fb008981e5b2"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        44.59999465942383
+      ],
+      "empty": false,
+      "rgbaSha256": "57fd7b71d90e140860451faf2778d028461b45b8b491e795ee84bd50163fb4d6"
+    },
+    {
+      "export": "mortar_lvl13_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 6600,
+      "root": [
+        2.0,
+        0.0,
+        146.10000228881836,
+        0.0,
+        2.0,
+        42.64999771118164
+      ],
+      "empty": false,
+      "rgbaSha256": "a39b7626fba6512460f7d5f96e2b47a9dd65bb2b5abf27d2a83c03a5fcca2168"
+    },
+    {
       "export": "mortar_lvl13",
       "time": 0,
       "controls": {
@@ -2472,7 +4056,7 @@
       },
       "category": "gearup-control",
       "x": 0,
-      "y": 4200,
+      "y": 6900,
       "root": [
         2.0,
         0.0,
@@ -2494,7 +4078,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2516,7 +4100,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2538,7 +4122,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2560,7 +4144,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2582,7 +4166,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2604,7 +4188,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2626,7 +4210,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 4200,
+      "y": 6900,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2648,7 +4232,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 4500,
+      "y": 7200,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2661,6 +4245,182 @@
       "rgbaSha256": "207545d1c2965a40e3941c346d8b513d6c5cd451025be7d10f445c52fdf348eb"
     },
     {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        46.81786218670567
+      ],
+      "empty": false,
+      "rgbaSha256": "af4ba5f8e08b5b389c530367a04f508c815de92cdb47afe05d1771352535010c"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        44.595215963214585
+      ],
+      "empty": false,
+      "rgbaSha256": "d859e62ac3942ab909a28c2be7714e6423784ac22fcf3d14f5241436465da29c"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        46.81786218670567
+      ],
+      "empty": false,
+      "rgbaSha256": "de475ea83e0dbe6b7b3f81572f72f460e5bc851e35bf57dbe81fef821a5d7e1a"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        49.04051167124577
+      ],
+      "empty": false,
+      "rgbaSha256": "49646b49eb575bbd63bf7687aea2ecf0da22490bf42f46001e0ac0257b3d4073"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        50.707497969388584
+      ],
+      "empty": false,
+      "rgbaSha256": "1783d763d8f1109dc184f8d96e056a556bf17ad373f12446a471437973622145"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        50.1518347829913
+      ],
+      "empty": false,
+      "rgbaSha256": "d784c8b9df0f2b706299d8bb64d71ca86adc28a60d1e0c97b97a8c4fdf9da910"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 7200,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        50.707497969388584
+      ],
+      "empty": false,
+      "rgbaSha256": "6182efd2917e6174d7534eb280bfa6a25701d158daaabf2ce24f06a93ccffdf8"
+    },
+    {
+      "export": "mortar_lvl14_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 7500,
+      "root": [
+        1.7097288676236044,
+        0.0,
+        145.7684236614708,
+        0.0,
+        1.7097288676236044,
+        49.04051167124577
+      ],
+      "empty": false,
+      "rgbaSha256": "f6c74d89982d404321cc8ace66bedc4840a92cbd6efe596dd1d0ced66886e361"
+    },
+    {
       "export": "mortar_lvl14",
       "time": 0,
       "controls": {
@@ -2669,7 +4429,7 @@
       },
       "category": "gearup-control",
       "x": 300,
-      "y": 4500,
+      "y": 7500,
       "root": [
         1.7097288676236044,
         0.0,
@@ -2691,7 +4451,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2713,7 +4473,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2735,7 +4495,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2757,7 +4517,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2779,7 +4539,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2801,7 +4561,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 4500,
+      "y": 7500,
       "root": [
         2.0,
         0.0,
@@ -2823,7 +4583,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 4800,
+      "y": 7800,
       "root": [
         2.0,
         0.0,
@@ -2845,7 +4605,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 4800,
+      "y": 7800,
       "root": [
         2.0,
         0.0,
@@ -2858,6 +4618,182 @@
       "rgbaSha256": "f7ed0d380e71e63c3bc5d01d7fc9306974c7143d11e9afcd2991c69c890c965d"
     },
     {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.649993896484375
+      ],
+      "empty": false,
+      "rgbaSha256": "f29f3a1fe0b22efdcf93ae861b504c351e48cd42b89c31a966e83c7bf0b4c1aa"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.649993896484375
+      ],
+      "empty": false,
+      "rgbaSha256": "87b80a34abd1f5d2aaae226dac8c525eedd666a709df01ea659ecaca6e9ccd1e"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.649993896484375
+      ],
+      "empty": false,
+      "rgbaSha256": "cf1d9821df966121c2bd3f87591f76b051afb30baf5cd1714a04818b8ff3480f"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        51.899993896484375
+      ],
+      "empty": false,
+      "rgbaSha256": "a4cf7807bbd9ef218a659b389f7a21dc59ca837c7ce79a04f0bfdcd7c0ec060a"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        53.19999313354492
+      ],
+      "empty": false,
+      "rgbaSha256": "6bf1e53a02f2d27aaa0e3d4dab0970da273014bdec28116d120918e36032ac45"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 7800,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        54.499996185302734
+      ],
+      "empty": false,
+      "rgbaSha256": "6df2cf86d41c714440e22ecc9b942b234a7458f03f4cf288de667580d32fd8e8"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 8100,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        53.19999313354492
+      ],
+      "empty": false,
+      "rgbaSha256": "32ca9f961334b33cfb1cc867e0147e940822ec84f7f2aafdf2f245cfbd3cb50f"
+    },
+    {
+      "export": "mortar_lvl15_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 8100,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        51.899993896484375
+      ],
+      "empty": false,
+      "rgbaSha256": "2fe2f64579ec303f6588814b62b2aec3733e2fb03525bd4e5d052353e4e6f37e"
+    },
+    {
       "export": "mortar_lvl15",
       "time": 0,
       "controls": {
@@ -2866,7 +4802,7 @@
       },
       "category": "gearup-control",
       "x": 600,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2887,7 +4823,7 @@
       },
       "category": "last-source-frame",
       "x": 900,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2909,7 +4845,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2931,7 +4867,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2953,7 +4889,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2975,7 +4911,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 4800,
+      "y": 8100,
       "root": [
         2.0,
         0.0,
@@ -2997,7 +4933,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 5100,
+      "y": 8400,
       "root": [
         2.0,
         0.0,
@@ -3019,7 +4955,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 5100,
+      "y": 8400,
       "root": [
         2.0,
         0.0,
@@ -3041,7 +4977,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 5100,
+      "y": 8400,
       "root": [
         2.0,
         0.0,
@@ -3063,7 +4999,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 5100,
+      "y": 8400,
       "root": [
         2.0,
         0.0,
@@ -3076,6 +5012,182 @@
       "rgbaSha256": "0fe8e55f94cb27fd7e5e2d6d66c5ba03734bb27d28cdebe31b91176109052bc1"
     },
     {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 8400,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.89999541640282
+      ],
+      "empty": false,
+      "rgbaSha256": "9a5df6861df921032be012289d852e21a2829678f9c9b746a793cc29b92df6e5"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 8400,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        46.92499542236328
+      ],
+      "empty": false,
+      "rgbaSha256": "d7f5a0d676a5bccb184c38eec07dd8ae43ec1e14dab16381ac788a122b160853"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 8400,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.89999541640282
+      ],
+      "empty": false,
+      "rgbaSha256": "8ff7500dcc2d7fa7a7e99de5964cfc957b91d6069561d6640b27a09e9e1c0667"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 8400,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        52.14999532699585
+      ],
+      "empty": false,
+      "rgbaSha256": "c3e0558ebd369b8f23ddc4e72ec0f91a92123fde866e96d4fabd8567e827b59c"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 8700,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        54.099995613098145
+      ],
+      "empty": false,
+      "rgbaSha256": "7fd483dd9e392e86e13836db601c6e3c6906d8698ff243bdc47219b47e1b914b"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 8700,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        53.44999551773071
+      ],
+      "empty": false,
+      "rgbaSha256": "d5263f5f5d0e18f0b8bdcb935a726a9981dcf2fe526814c01855a0423f5701b4"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 8700,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        54.099995613098145
+      ],
+      "empty": false,
+      "rgbaSha256": "645ba780c02bc5390c5440215c190e7184bf74f1981e4668b1e8f790929a5f80"
+    },
+    {
+      "export": "mortar_lvl16_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 8700,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        52.14999532699585
+      ],
+      "empty": false,
+      "rgbaSha256": "df98d37acd800ef69ec9edd04356b86e423f9300627438d1d6f59a06cf45e41e"
+    },
+    {
       "export": "mortar_lvl16",
       "time": 0,
       "controls": {
@@ -3084,7 +5196,7 @@
       },
       "category": "gearup-control",
       "x": 1200,
-      "y": 5100,
+      "y": 8700,
       "root": [
         2.0,
         0.0,
@@ -3105,7 +5217,7 @@
       },
       "category": "last-source-frame",
       "x": 1500,
-      "y": 5100,
+      "y": 8700,
       "root": [
         2.0,
         0.0,
@@ -3127,7 +5239,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 5100,
+      "y": 8700,
       "root": [
         2.0,
         0.0,
@@ -3149,7 +5261,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 5100,
+      "y": 8700,
       "root": [
         2.0,
         0.0,
@@ -3171,7 +5283,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3193,7 +5305,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3215,7 +5327,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3237,7 +5349,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3259,7 +5371,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3281,7 +5393,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 5400,
+      "y": 9000,
       "root": [
         2.0,
         0.0,
@@ -3294,6 +5406,182 @@
       "rgbaSha256": "552b2b2a823dd839901c322f6b15cddb541e1f7be2fbc0a97d073d1969a58392"
     },
     {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 9000,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        42.6499969959259
+      ],
+      "empty": false,
+      "rgbaSha256": "73e0bc3ae3ce28280a1239884d9c65a076ba8d0c9d461a52265bf827477cbcea"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 9000,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        42.6499969959259
+      ],
+      "empty": false,
+      "rgbaSha256": "e0b841cfc292f8421793fb974b19249cccd07546f1b846b1e44c0d00b85964c1"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        42.6499969959259
+      ],
+      "empty": false,
+      "rgbaSha256": "276bc7a9743de4c6f344c0dae68276b2b10ea61e986f3c00bdc9d9858f41c050"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        45.22499692440033
+      ],
+      "empty": false,
+      "rgbaSha256": "c0d6d2778ab7c638c23705aa707316fdd1aecaae38a9cf8379649ccf9cac73f2"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.49999690055847
+      ],
+      "empty": false,
+      "rgbaSha256": "a0763bd2448265004dcfe6defbd8034df28a2778a55ebc2ee624cb22f4cc8150"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        49.1499969959259
+      ],
+      "empty": false,
+      "rgbaSha256": "ecadca44dbf84fd6c154d3d8734e63274a3031345d0c754147221a5f9f551508"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        48.49999690055847
+      ],
+      "empty": false,
+      "rgbaSha256": "14495b356b87635d7c754ac2049cfd73a0ad2315d386ab4e5351be145ff66abb"
+    },
+    {
+      "export": "mortar_lvl17_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 9300,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        45.22499692440033
+      ],
+      "empty": false,
+      "rgbaSha256": "8a13fc965d6b39c05ed9d06f1cb8010e8a9cecd593d26ff00bdff2104e1a78f6"
+    },
+    {
       "export": "mortar_lvl17",
       "time": 0,
       "controls": {
@@ -3302,7 +5590,7 @@
       },
       "category": "gearup-control",
       "x": 1800,
-      "y": 5400,
+      "y": 9300,
       "root": [
         2.0,
         0.0,
@@ -3323,7 +5611,7 @@
       },
       "category": "last-source-frame",
       "x": 2100,
-      "y": 5400,
+      "y": 9300,
       "root": [
         2.0,
         0.0,
@@ -3345,7 +5633,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 0,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3367,7 +5655,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 300,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3389,7 +5677,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 600,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3411,7 +5699,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 900,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3433,7 +5721,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1200,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3455,7 +5743,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1500,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3477,7 +5765,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 1800,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3499,7 +5787,7 @@
       "category": "direction",
       "base": "mortar_base",
       "x": 2100,
-      "y": 5700,
+      "y": 9600,
       "root": [
         2.0,
         0.0,
@@ -3512,6 +5800,182 @@
       "rgbaSha256": "05ecfbc9be65e60bb1ba0624f41150bc6fc11a18cb45104f31b3ad99248b25aa"
     },
     {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 0,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 0,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        41.35000305250287
+      ],
+      "empty": false,
+      "rgbaSha256": "4ebe848aa9827ca1bf474a9b204dfe711763109f6a9b4316155e4ef6728c5c16"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 45,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 300,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        41.35000305250287
+      ],
+      "empty": false,
+      "rgbaSha256": "2a086fe1488147c01a5ccd0b7bdf6b79fc9d5aebc6134a26dca22d410d55ccba"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 90,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 600,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        41.35000305250287
+      ],
+      "empty": false,
+      "rgbaSha256": "3b8a8e5ef052a0b4d25dbf8dc42f369796480cf6f7906634f827caeccf2dff16"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 135,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 900,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        41.35000305250287
+      ],
+      "empty": false,
+      "rgbaSha256": "afb9514dc1f000216bdb9e6d276a54f7ff0816b24f6576f5b7d18f23b8a26053"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 180,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1200,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        43.6000030040741
+      ],
+      "empty": false,
+      "rgbaSha256": "09c6e274e63e94f77dd12739c3f6a1cc7a5dc7cf5af1f8482f7c9c61271ab69a"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 225,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1500,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        44.90000295639038
+      ],
+      "empty": false,
+      "rgbaSha256": "2fc4f34c70047fde1db3e25603f5a81f3cb7ada990c88f2cd2865a6d3da99555"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 270,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 1800,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        43.6000030040741
+      ],
+      "empty": false,
+      "rgbaSha256": "49f0e637dcd3eb6d02c12f4d4d28e706a94241fa5374df3ccf2e91f1d42b98c3"
+    },
+    {
+      "export": "mortar_lvl18_down",
+      "time": 0,
+      "controls": {
+        "turret": 315,
+        "gearup": 0
+      },
+      "category": "burst-direction",
+      "base": "mortar_base",
+      "x": 2100,
+      "y": 9900,
+      "root": [
+        2.0,
+        0.0,
+        155.22500610351562,
+        0.0,
+        2.0,
+        41.35000305250287
+      ],
+      "empty": false,
+      "rgbaSha256": "0dc8c47983bb8f4f3e244705fdd377571e9070a83e4e7df5e837f940c70f5212"
+    },
+    {
       "export": "mortar_lvl18",
       "time": 0,
       "controls": {
@@ -3520,7 +5984,7 @@
       },
       "category": "gearup-control",
       "x": 0,
-      "y": 6000,
+      "y": 10200,
       "root": [
         2.0,
         0.0,
@@ -3541,7 +6005,7 @@
       },
       "category": "last-source-frame",
       "x": 300,
-      "y": 6000,
+      "y": 10200,
       "root": [
         2.0,
         0.0,
@@ -3562,7 +6026,7 @@
       },
       "category": "disabled-controls",
       "x": 600,
-      "y": 6000,
+      "y": 10200,
       "root": [
         2.0,
         0.0,
@@ -3583,7 +6047,7 @@
       },
       "category": "disabled-controls",
       "x": 900,
-      "y": 6000,
+      "y": 10200,
       "root": [
         2.0,
         0.0,
@@ -3601,7 +6065,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 1200,
-      "y": 6000,
+      "y": 10200,
       "root": [
         1.970531668797234,
         0.0,
@@ -3619,7 +6083,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 1500,
-      "y": 6000,
+      "y": 10200,
       "root": [
         1.970531668797234,
         0.0,
@@ -3637,7 +6101,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 1800,
-      "y": 6000,
+      "y": 10200,
       "root": [
         1.970531668797234,
         0.0,
@@ -3655,7 +6119,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 2100,
-      "y": 6000,
+      "y": 10200,
       "root": [
         1.970531668797234,
         0.0,
@@ -3673,7 +6137,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 0,
-      "y": 6300,
+      "y": 10500,
       "root": [
         1.970531668797234,
         0.0,
@@ -3691,7 +6155,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 300,
-      "y": 6300,
+      "y": 10500,
       "root": [
         1.970531668797234,
         0.0,
@@ -3709,7 +6173,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 600,
-      "y": 6300,
+      "y": 10500,
       "root": [
         2.0,
         0.0,
@@ -3727,7 +6191,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 900,
-      "y": 6300,
+      "y": 10500,
       "root": [
         2.0,
         0.0,
@@ -3745,7 +6209,7 @@
       "controls": {},
       "category": "construction-base-rubble",
       "x": 1200,
-      "y": 6300,
+      "y": 10500,
       "root": [
         2.0,
         0.0,

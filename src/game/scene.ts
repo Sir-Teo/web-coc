@@ -213,7 +213,7 @@ import { SWEEPER, sweeperAngle } from './air-control-stats';
 import { CAMERA_KEYS, isDefense, type SpellKind, type TroopKind } from './data';
 import { campTexture, campArt } from './camp-art';
 import { MAP_SIZE, FULL_MAP_SIZE, battleMapSize, BUILD_MIN, BUILD_MAX } from './grid';
-import { MORTAR_ART, MORTAR_ART_LEVELS, mortarTexture } from './mortar-art';
+import { MORTAR_ART, MORTAR_ART_LEVELS, mortarBodyMode, mortarTexture } from './mortar-art';
 import { preloadMortars, MortarPresentation } from './mortar-scene';
 import { loadMortarArt, mortarArtLoaded, mortarBounds } from './mortar-poses';
 import { mortarShake } from './mortar-shake';
@@ -724,6 +724,7 @@ export class VillageScene extends Phaser.Scene {
   private groundMarks!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
   private homeRange?: Phaser.GameObjects.Image;
+  private mortarBlindSpot?: Phaser.GameObjects.Image;
   private detail!: Phaser.GameObjects.Graphics;
   private defenderMarkers!: Phaser.GameObjects.Graphics;
   private unitBars!: Phaser.GameObjects.Graphics;
@@ -987,6 +988,7 @@ export class VillageScene extends Phaser.Scene {
   }
   preload() {
     preloadCollectionEffects(this);
+    this.load.image('mortar-range', '/assets/hud-native/mortar-range.webp');
     this.load.image('home-defense-range', '/assets/hud-native/defense-range.webp');
     const progress = resourceJobs.faces.progress;
     this.load.spritesheet('producer-job-progress', '/assets/hud-native/job-progress.webp', {
@@ -3269,7 +3271,7 @@ export class VillageScene extends Phaser.Scene {
             : ' · Burst mode'
           : '';
         this.model.notify(
-          `${d.name} · Level ${hit.level}${mode} · Range ${d.minRange ? `${d.minRange}–` : ''}${buildingRange(hit)} tiles${d.minRange ? ' · Orange ring = blind spot' : ''}${hit.kind === 'xbow' ? ` · ${hit.xbowMode === 'both' ? 'Ground & air' : 'Ground only'} · ${(this.model.battle.xbows?.[hit.id]?.ammunition ?? 1500).toLocaleString()} bolts` : ''}`,
+          `${d.name} · Level ${hit.level}${mode} · Range ${d.minRange ? `${d.minRange}–` : ''}${buildingRange(hit)} tiles${d.minRange ? (hit.kind === 'mortar' ? ' · Red ring = blind spot' : ' · Orange ring = blind spot') : ''}${hit.kind === 'xbow' ? ` · ${hit.xbowMode === 'both' ? 'Ground & air' : 'Ground only'} · ${(this.model.battle.xbows?.[hit.id]?.ammunition ?? 1500).toLocaleString()} bolts` : ''}`,
         );
         return;
       }
@@ -4222,7 +4224,7 @@ export class VillageScene extends Phaser.Scene {
     if (b.kind === 'inferno') return span(infernoBounds(b.level, 'setup', 0, b.infernoMode));
     if (b.kind === 'clancastle') return span(castleBounds(b.level, b.locked ? 'ruin' : 'setup'));
     if (usesNativeCannon(b, this.model.battle)) return span(cannonBounds(b.level, 'setup', !!b.npc, showsDoubleCannon(b, this.model.battle)));
-    if (b.kind === 'mortar') return span(mortarBounds(b.level));
+    if (b.kind === 'mortar') return span(mortarBounds(b.level, 'setup', mortarBodyMode(b)));
     if (b.kind === 'airsweeper') return span(sweeperBounds(b.level));
     if (b.kind === 'bombtower') return span(bombTowerBounds(b.level));
     if (b.kind === 'wizardtower') return span(wizardTowerBounds(b.level));
@@ -6012,6 +6014,7 @@ export class VillageScene extends Phaser.Scene {
   /** Selection, ranges, the edit grid and the placement footprint on the overlay layer. */
   private drawSelection() {
     this.homeRange?.setVisible(false);
+    this.mortarBlindSpot?.setVisible(false);
     const g = this.overlay;
     g.clear();
     const task = this.model.openingTask;
@@ -6090,9 +6093,10 @@ export class VillageScene extends Phaser.Scene {
           g.lineStyle(2, 0xe1fbff, 0.8).strokePoints(points, true);
           const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
           g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
-        } else if (!this.model.battle && isDefense(b.kind) && !d.minRange && this.textures.exists('home-defense-range')) {
+        } else if ((b.kind === 'mortar' || (!this.model.battle && isDefense(b.kind) && !d.minRange)) && this.textures.exists('home-defense-range')) {
           const rim = this.homeRange ??= this.add.image(0, 0, 'home-defense-range').setDepth(6598);
-          rim.setPosition(p.x, p.y)
+          rim.setTexture(b.kind === 'mortar' ? 'mortar-range' : 'home-defense-range')
+            .setAlpha(b.kind === 'mortar' ? 0.50 : 1).setPosition(p.x, p.y)
             .setDisplaySize(range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2)
             .setVisible(true);
         } else {
@@ -6101,7 +6105,12 @@ export class VillageScene extends Phaser.Scene {
           g.lineStyle(2, 0xffffff, 0.78);
           g.strokeEllipse(p.x, p.y, range * TILE_WIDTH * Math.SQRT2, range * TILE_HEIGHT * Math.SQRT2);
         }
-        if (d.minRange) {
+        if (b.kind === 'mortar' && d.minRange && this.textures.exists('mortar-range')) {
+          const inner = this.mortarBlindSpot ??= this.add.image(0, 0, 'mortar-range').setDepth(6598).setTint(0xd73402).setAlpha(.65);
+          inner.setPosition(p.x, p.y)
+            .setDisplaySize(d.minRange * TILE_WIDTH * Math.SQRT2, d.minRange * TILE_HEIGHT * Math.SQRT2)
+            .setVisible(true);
+        } else if (d.minRange) {
           g.fillStyle(0xff9f40, 0.1);
           g.fillEllipse(p.x, p.y, d.minRange * TILE_WIDTH * Math.SQRT2, d.minRange * TILE_HEIGHT * Math.SQRT2);
           g.lineStyle(2, 0xffc864, 0.85);

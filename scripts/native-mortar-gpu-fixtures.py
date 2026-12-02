@@ -23,6 +23,7 @@ def build(native, category):
     graph = native['world']['graph']
     rows = native['buildings']['Mortar']
     body_names = {r[k] for r in rows for k in body['BODY_FIELDS'] if r.get(k)}
+    alternates = {r['AlternateExportName'] for r in rows if r.get('AlternateExportName')}
     cases = []
     if category == 'body':
         for level in range(1, 19):
@@ -31,6 +32,9 @@ def build(native, category):
                     controls=dict(turret=direction * 45, gearup=False),
                     category='direction', base='mortar_base'))
             if level >= 5:
+                for direction in range(8):
+                    cases.append(dict(export=f'mortar_lvl{level}_down', time=0,
+                        controls=dict(turret=direction * 45, gearup=0), category='burst-direction', base='mortar_base'))
                 cases.append(dict(export=f'mortar_lvl{level}', time=0,
                     controls=dict(turret=137, gearup=0), category='gearup-control'))
             if level >= 15:
@@ -44,7 +48,7 @@ def build(native, category):
             for frame in range(len(clip['timeline'])):
                 cases.append(dict(export=name, time=frame / clip['fps'], controls={}, category='construction-base-rubble'))
     else:
-        for name in sorted(set(graph['exports']) - body_names):
+        for name in sorted(set(graph['exports']) - body_names - alternates):
             clip = graph['clips'][str(graph['exports'][name])]
             count = len(clip['timeline'])
             frames = sorted({0, count // 2, count - 1})
@@ -90,7 +94,7 @@ def build(native, category):
         sheet.paste(image, (x, y))
         case.update(x=x, y=y, root=root[:2].reshape(-1).tolist(), empty=not points,
                     rgbaSha256=digest(image.tobytes()))
-    expected = body_names if category == 'body' else set(graph['exports']) - body_names
+    expected = body_names | alternates if category == 'body' else set(graph['exports']) - body_names - alternates
     require({c['export'] for c in cases} == expected, 'Incomplete original export coverage')
     return sheet, dict(category=category, width=width, height=height, cell=cell, background='#304135',
         nativePlaybackVerified=False, rgbaSha256=digest(sheet.tobytes()), cases=cases)

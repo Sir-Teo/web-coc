@@ -4,7 +4,7 @@ import {
   type NativeMeshGraph,
   type NativeMatrix,
 } from './native-mesh';
-import { MORTAR_ART } from './mortar-art';
+import { MORTAR_ART, mortarBodyMode, type MortarBodyMode } from './mortar-art';
 import { MORTAR, MORTAR_BUILDING, mortarStats, mortarProjectileRow } from './mortar-stats';
 import type { Battle, Building, MortarShell } from './model';
 import { TROOPS } from './data';
@@ -23,6 +23,7 @@ export type MortarVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
 export interface MortarPose {
   state: MortarVisualState;
   turret: number;
+  mode?: MortarBodyMode;
 }
 /** Center each of the source's eight 45-frame bands on the matching local map direction. */
 export const mortarFacing = (dx: number, dy: number) =>
@@ -55,6 +56,7 @@ export function mortarPose(tower: Building, battle: Battle | null): MortarPose {
   const facing = current ?? shot;
   return {
     state,
+    mode: battle && !battle.nativeRoster ? 'normal' : mortarBodyMode(tower),
     turret: facing ? mortarFacing(facing.x - tower.x - 1.5, facing.y - tower.y - 1.5) : 0,
   };
 }
@@ -64,7 +66,7 @@ export function mortarPoses(level: number, pose: MortarPose) {
   const { scale: s, anchorX: x, anchorY: y } = MORTAR_ART;
   const root: NativeMatrix = [s, 0, -x * s, 0, s, -y * s];
   const sample = (name: string) =>
-    nativeScenePoses(mortarGraph(), name, 0, { turret: pose.turret, gearup: false }, root);
+    nativeScenePoses(mortarGraph(), name, 0, { turret: pose.turret, gearup: pose.mode && pose.mode !== 'normal' ? 0 : false }, root);
   if (pose.state === 'ruin') return sample(MORTAR_BUILDING.ExportNameDamaged);
   if (pose.state === 'constructing')
     return [
@@ -73,14 +75,14 @@ export function mortarPoses(level: number, pose: MortarPose) {
     ];
   return [
     ...sample(MORTAR_BUILDING.ExportNameBase),
-    ...sample(row.body),
+    ...sample(pose.mode === 'burst' ? row.body + '_down' : row.body),
     ...(pose.state === 'upgrading' ? sample(MORTAR_BUILDING.ExportNameBuildAnim) : []),
   ];
 }
 const bounds = new Map<string, [number, number, number, number]>();
-export function mortarBounds(level: number, state: MortarVisualState = 'setup') {
+export function mortarBounds(level: number, state: MortarVisualState = 'setup', mode: MortarBodyMode = 'normal') {
   if (!MORTAR_SOURCE.loaded) return artBoxBounds(MORTAR_ART);
-  const key = `${level}:${state}`;
+  const key = `${level}:${state}:${mode}`;
   if (bounds.has(key)) return bounds.get(key)!;
   let left = Infinity,
     top = Infinity,
@@ -91,7 +93,7 @@ export function mortarBounds(level: number, state: MortarVisualState = 'setup') 
     direction < (state === 'setup' || state === 'upgrading' ? 8 : 1);
     direction++
   )
-    for (const pose of mortarPoses(level, { state, turret: direction * 45 })) {
+    for (const pose of mortarPoses(level, { state, mode, turret: direction * 45 })) {
       if ('group' in pose) throw Error('Unexpected Mortar body blend group');
       const v = nativeVertices(pose);
       for (let i = 0; i < v.length; i += 4) {

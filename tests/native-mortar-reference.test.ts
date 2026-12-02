@@ -76,9 +76,9 @@ it('preserves eighteen original Mortar levels while preserving home limits and u
 
 it('retains every turret degree, late terminal frame, optional gear and source state', () => {
   const graph = packed as unknown as NativeMeshGraph;
-  expect(Object.keys(graph.exports)).toHaveLength(78);
-  expect(Object.keys(graph.clips)).toHaveLength(110);
-  expect(Object.keys(graph.shapes)).toHaveLength(346);
+  expect(Object.keys(graph.exports)).toHaveLength(92);
+  expect(Object.keys(graph.clips)).toHaveLength(140);
+  expect(Object.keys(graph.shapes)).toHaveLength(453);
   expect(new Set(Object.values(graph.clips).flatMap((c) => c.blending))).toEqual(new Set([0, 8]));
   for (let level = 1; level <= 18; level++) {
     const name = `mortar_lvl${level}`;
@@ -109,7 +109,7 @@ it('retains every turret degree, late terminal frame, optional gear and source s
     for (const [key, name] of Object.entries(row))
       if (key.startsWith('ExportName')) expect(graph.exports).toHaveProperty(name);
   const cases = [...bodyWitness.cases, ...effectWitness.cases];
-  expect(bodyWitness.cases).toHaveLength(173);
+  expect(bodyWitness.cases).toHaveLength(285);
   expect(effectWitness.cases).toHaveLength(140);
   expect(new Set(cases.map((c) => c.export))).toEqual(new Set(Object.keys(graph.exports)));
   expect(effectWitness.cases.filter((c) => c.empty)).toHaveLength(2);
@@ -230,13 +230,13 @@ it('preserves original polygons, transforms, timelines and exact texture samplin
   }
 });
 
-it('ships five exact texture crops, eighteen registered source portraits and five original Ogg files', async () => {
-  const references = [...Object.values(native.world.textures), ...Object.values(native.previews)];
+it('ships the registered Mortar portraits, exact texture crops and original sounds', async () => {
+  const references = [...Object.values(native.world.textures), ...Object.values(native.previews), ...Object.values(native.gearPreviews)];
   const expected = references.map(
     (v) => v.path.replace('assets/buildings/mortar-native/', ''),
   );
   expect(Object.keys(native.world.textures)).toEqual(['8', '25', '36', '39', '66']);
-  expect(expected).toHaveLength(23);
+  expect(expected).toHaveLength(45);
   // Duplicate texture pages consolidate into shared files: the directory holds
   // the unique locally-referenced entries.
   const local = [...new Set(
@@ -245,6 +245,13 @@ it('ships five exact texture crops, eighteen registered source portraits and fiv
       .filter((p) => p.startsWith('assets/buildings/mortar-native/'))
       .map((p) => p.replace('assets/buildings/mortar-native/', '')),
   )];
+  for (const [key, preview] of Object.entries(native.gearPreviews)) {
+    const [level, mode] = key.split('-');
+    expect(preview.export).toBe('mortar_lvl' + level + (mode === 'burst' ? '_down' : ''));
+    expect(preview.controls).toEqual({ turret: 0, gearup: 0 });
+    const rgba = await sharp('public/' + preview.path).ensureAlpha().raw().toBuffer();
+    expect(hash(rgba)).toBe(preview.rgbaSha256);
+  }
   const hashes = new Set<string>();
   for (const [key, preview] of Object.entries(native.previews)) {
     expect(preview.export).toBe(`mortar_lvl${key}`);

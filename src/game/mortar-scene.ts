@@ -118,7 +118,7 @@ export class MortarPresentation {
         const pose = mortarPose(tower, battle);
         let view = this.towers.get(tower.id);
         if (!view) this.towers.set(tower.id, (view = new NativeSceneView(this.scene, 'mortar')));
-        const signature = `${tower.level}:${pose.state}:${pose.turret}:${p.x}:${p.y}:${zoom}`;
+        const signature = `${tower.level}:${pose.mode}:${pose.state}:${pose.turret}:${p.x}:${p.y}:${zoom}`;
         if (this.signatures.get(tower.id) !== signature) {
           view.render(
             guardRender(`Mortar level ${tower.level}`, () => mortarPoses(tower.level, pose), []),

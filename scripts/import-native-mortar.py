@@ -105,7 +105,7 @@ def build():
     names = sorted({r['ParticleEmitter'] for rs in [*effects.values(), *projectiles.values()] for r in rs if r.get('ParticleEmitter')})
     particles = {n: all_particles[n] for n in names}
     body_exports = {r[k] for r in rows for k in BODY_FIELDS if r.get(k)}
-    exports = set(body_exports)
+    exports = body_exports | {r['AlternateExportName'] for r in rows if r.get('AlternateExportName')}
     for rs in [*projectiles.values(), *effects.values()]:
         for r in rs:
             for key, swf in [('ExportName', 'SWF'), ('ShadowExportName', 'ShadowSWF')]:
@@ -148,20 +148,29 @@ def build():
     bounds = [int(v) for v in [*np.floor(box.min(axis=0) - 8), *np.ceil(box.max(axis=0) + 8)]]
     width, height = 2 * (bounds[2] - bounds[0]), 2 * (bounds[3] - bounds[1])
     root = np.array([[2, 0, -bounds[0] * 2], [0, 2, -bounds[1] * 2], [0, 0, 1]])
-    previews = {}
+    previews, gear_previews = {}, {}
     for level, row in enumerate(levels, 1):
-        controls = {'turret': 0, 'gearup': False}
-        preview_poses = poses(graph, row['ExportNameBase'], root=root)
-        preview_poses += poses(graph, row['ExportName'], controls=controls, root=root)
-        xy = np.array(points(preview_poses))
-        require((xy >= 0).all() and (xy < [width, height]).all(), 'Clipped source preview')
-        rgba = cpu['compose'](preview_poses, pixels, max(width, height))
-        rgba[:, :, :3] /= np.where(rgba[:, :, 3:4] > 0, rgba[:, :, 3:4], 1)
-        image = Image.fromarray(np.round(np.clip(rgba, 0, 1) * 255).astype(np.uint8), 'RGBA').crop((0, 0, width, height))
-        path = f'{PREFIX}/level-{level}.png'
-        outputs[path] = image
-        previews[str(level)] = dict(path=path, export=row['ExportName'], baseExport=row['ExportNameBase'],
-            controls=controls, bounds=bounds, width=width, height=height, pixelsPerNativeUnit=2, rgbaSha256=digest(image.tobytes()))
+        variants = [('normal', row['ExportName'], False)]
+        if level >= 8:
+            variants.extend([('equipped', row['ExportName'], 0), ('burst', row['AlternateExportName'], 0)])
+        for mode, body, gear in variants:
+            controls = {'turret': 0, 'gearup': gear}
+            preview_poses = poses(graph, row['ExportNameBase'], root=root)
+            preview_poses += poses(graph, body, controls=controls, root=root)
+            xy = np.array(points(preview_poses))
+            require((xy >= 0).all() and (xy < [width, height]).all(), f'Clipped level {level} {mode} preview')
+            rgba = cpu['compose'](preview_poses, pixels, max(width, height))
+            rgba[:, :, :3] /= np.where(rgba[:, :, 3:4] > 0, rgba[:, :, 3:4], 1)
+            image = Image.fromarray(np.round(np.clip(rgba, 0, 1) * 255).astype(np.uint8), 'RGBA').crop((0, 0, width, height))
+            suffix = '' if mode == 'normal' else '-' + mode
+            path = f'{PREFIX}/level-{level}{suffix}.png'
+            outputs[path] = image
+            record = dict(path=path, export=body, baseExport=row['ExportNameBase'], controls=controls,
+                          bounds=bounds, width=width, height=height, pixelsPerNativeUnit=2, rgbaSha256=digest(image.tobytes()))
+            if mode == 'normal':
+                previews[str(level)] = record
+            else:
+                gear_previews[str(level) + suffix] = record
     sounds = {}
     for original in sorted({r['Sound'] for rs in effects.values() for r in rs if r.get('Sound')}):
         path = PREFIX + '/' + original.removeprefix('sfx/')
@@ -169,13 +178,13 @@ def build():
         sounds[original] = dict(path=path, sha256=digest(outputs[path]))
     native = dict(clientVersion='18.400.21', bundle=BUNDLE, baseUrl=BASE, sources=PINS,
         buildings={'Mortar': rows}, projectiles=projectiles, effects=effects, particles=particles,
-        world=dict(source='sc/buildings.sc', graph=graph, textures=textures), previews=previews, sounds=sounds,
+        world=dict(source='sc/buildings.sc', graph=graph, textures=textures), previews=previews, gearPreviews=gear_previews, sounds=sounds,
         reconstruction=dict(liveIntegration=True, nativePlaybackVerified=False,
             scope='Eighteen original bodies, all turret frames and gearup controls, construction/scaffold/base/rubble, thirteen projectile families, seven effect records and five sounds.',
             preview='Normal-mode turret frame zero with gearup disabled. All directional and gearup geometry is retained. Common bounds enclose source bodies, base, construction and rubble with eight native units of padding at 2x; framing is local.',
-            turret='Levels 1-14 retain 360 source frames and levels 15-18 retain 361. Each turret has eight distinct placement patterns at 24 fps. Live normal mode uses eight nearest map-direction sectors; that mapping is local. No source recoil animation is present. Geared-up simulation remains unsupported.',
+            turret='Levels 1-14 retain 360 source frames and levels 15-18 retain 361. Each turret has eight distinct placement patterns at 24 fps. Live normal mode uses eight nearest map-direction sectors; that mapping is local. No source recoil animation is present. Installed gear exposes the gearup child in Normal and selects the alternate body in Burst.',
             projectile='Original speed, start height/offset, ballistic and nontracking flags are retained. New battles use ground distance divided by source speed; version-34 recordings retain fixed 1.15-second flight. Visual arc, height conversion and particle physics remain local and are not native-engine-verified.',
-            availability='All eighteen normal levels render and simulate. Home TH8 limits remain level six and four Mortars; unsupported campaign stages stay gated. Geared-up mode remains unsupported.'))
+            availability='All eighteen normal levels render and simulate. Home TH8 limits remain level six and four Mortars; unsupported campaign stages stay gated. Home gear becomes available at level eight.'))
     first = levels[0]
     combat = dict(levels=[dict(level=int(v['BuildingLevel']), townhall=int(v['TownHallLevel']), hp=int(v['Hitpoints']),
                     dps=int(v['DPS']), cost=int(v['BuildCost']),

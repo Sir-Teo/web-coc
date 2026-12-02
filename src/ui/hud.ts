@@ -45,6 +45,8 @@ import { isSiege, superOriginal, superMinimum, superLicence } from '../game/spec
 import { phoenixLifeFraction } from '../game/native-status';
 import { nativeUnitStats } from '../game/native-units';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
+import { mortarAsset, mortarBodyMode } from '../game/mortar-art';
+import { mortarDemonstration } from './mortar-demonstration';
 import { archerTowerPortrait } from './archer-tower-portrait';
 import { positionHudToast } from './hud-toast';
 import { visibleInterval } from './visible-interval';
@@ -302,6 +304,7 @@ import {
   mergeInputs,
   mergeQuote,
   townHallMergeInputs,
+  type GearableKind,
   type MergedKind,
 } from '../game/native-merges';
 import { superchargeCount, superchargeQuote } from '../game/native-supercharge';
@@ -932,7 +935,7 @@ export class HUD {
   private stashConfirm: number | null = null;
   private heroCancelConfirm: HeroKind | null = null;
   private chargeHelp = false;
-  private cannonGear?: { kind: 'cannon' | 'archertower'; id: number; revision: number; level: number };
+  private cannonGear?: { kind: GearableKind; id: number; revision: number; level: number };
   private fieldJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
@@ -1064,7 +1067,7 @@ export class HUD {
     this.root = document.querySelector('#ui')!;
     this.root.addEventListener('animationend', event => {
       const field = event.target;
-      if (event.animationName === 'at-replay' && field instanceof HTMLElement && field.matches('.at-field'))
+      if (event.animationName === 'at-replay' && field instanceof HTMLElement && field.matches('.at-field, .mo-field'))
         field.replaceWith(field.cloneNode(true));
     });
     this.root.innerHTML =
@@ -2231,7 +2234,7 @@ export class HUD {
       }
       case 'gear-up': {
         const b = m.state.buildings.find(v => v.id === Number(arg));
-        if ((b?.kind === 'cannon' || b?.kind === 'archertower') && m.selected === b.id && !this.panel) {
+        if (b && isGearable(b.kind) && m.selected === b.id && !this.panel) {
           this.cannonGear = { kind: b.kind, id: b.id, level: b.level, revision: b.producerJobRevision ?? 0 };
           this.show('cannon-gear');
         } else if (m.gearUp(Number(arg))) this.audio.play('build');
@@ -2251,12 +2254,14 @@ export class HUD {
         this.model.cycleSpellTowerMode();
         this.audio.playModeToggle();
         break;
+      case 'mortar-mode':
       case 'archer-tower-mode':
       case 'cannon-mode': {
         const [id, mode] = arg.split(',');
         if (this.panel) break;
-        const switched = verb === 'cannon-mode' ? isCannonMode(mode) && m.setCannonMode(Number(id), mode)
-          : isGearMode(mode) && m.setArcherTowerMode(Number(id), mode);
+        const switched = verb === 'archer-tower-mode'
+          ? isGearMode(mode) && m.setArcherTowerMode(Number(id), mode)
+          : isCannonMode(mode) && m.setBurstMode(Number(id), verb === 'mortar-mode' ? 'mortar' : 'cannon', mode);
         if (switched) {
           this.audio.playModeToggle();
           this.render();
@@ -2405,7 +2410,7 @@ export class HUD {
       case 'producer-info-hammer-confirm':
       case 'cannon-info-hammer-confirm': {
         const producer = verb.startsWith('producer');
-        const b = m.buildings.find(b => b.id === m.selected && (producer ? isCollector(b.kind) || isStorage(b.kind) : (b.kind === 'cannon' || b.kind === 'archertower')));
+        const b = m.buildings.find(b => b.id === m.selected && (producer ? isCollector(b.kind) || isStorage(b.kind) : isGearable(b.kind)));
         if ((this.panel !== 'info' && !(producer && this.panel === 'producer-upgrade')) || !b || arg !== `${b.id},${b.level}` ||
             b.upgradeEnd || b.level >= m.maxLevel(b.kind) || !m.magicItemCount('hammer-of-building') || m.busy >= m.builders) break;
         if (!verb.endsWith('-confirm')) {
@@ -3551,7 +3556,7 @@ export class HUD {
           this.show('producer-upgrade');
           break;
         }
-        if (!this.panel && m.selected === Number(arg) && m.state.buildings.some(b => b.id === m.selected && (b.kind === 'cannon' || b.kind === 'archertower') && !b.upgradeEnd)) {
+        if (!this.panel && m.selected === Number(arg) && m.state.buildings.some(b => b.id === m.selected && isGearable(b.kind) && !b.upgradeEnd)) {
           this.show('cannon-upgrade');
           break;
         }
@@ -3562,7 +3567,7 @@ export class HUD {
       case 'cannon-upgrade-commit': {
         const [id, level] = arg.split(',').map(Number);
         const producer = verb === 'producer-upgrade-commit';
-        const b = m.state.buildings.find(b => b.id === id && (producer ? isCollector(b.kind) || isStorage(b.kind) : (b.kind === 'cannon' || b.kind === 'archertower')));
+        const b = m.state.buildings.find(b => b.id === id && (producer ? isCollector(b.kind) || isStorage(b.kind) : isGearable(b.kind)));
         if (this.panel !== (producer ? 'producer-upgrade' : 'cannon-upgrade') || m.selected !== id || !b || b.level !== level || b.upgradeEnd) break;
         m.upgrade(id);
         if (b.upgradeEnd) {
@@ -4981,11 +4986,7 @@ export class HUD {
         (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
       ).length;
       if (quote && b.level >= quote.level && geared < quote.limit)
-        html += b.kind === 'cannon' || b.kind === 'archertower' ? this.buildingCostCommand(b, 'gear-up', 'Gear Up', quote.resource, quote.cost) : button(
-          `gear-up:${b.id}`,
-          `<span>${icon('Gauge', 19)} Gear Up</span><small>${resource(quote.resource)} ${n(quote.cost)}</small>`,
-          'game-btn blue',
-        );
+        html += this.buildingCostCommand(b, 'gear-up', 'Gear Up', quote.resource, quote.cost);
     }
     return html;
   }
@@ -5133,14 +5134,14 @@ export class HUD {
       `cannon-command cannon-command-${action}`, `aria-label="${action === 'supercharge' ? 'Supercharge' : label} ${BUILDINGS[b.kind].name}, ${n(cost)} ${currency}"`);
   }
   private weaponModeCommand(b: Building) {
-    if (!b.geared || b.upgradeEnd || b.constructing || (b.kind !== 'cannon' && b.kind !== 'archertower') ||
+    if (!b.geared || b.upgradeEnd || b.constructing || !isGearable(b.kind) ||
         b.level < gearUpQuote(b.kind)!.level) return '';
     const archer = b.kind === 'archertower';
     const alternate = usesGearedWeapon(b);
     const active = archer ? (alternate ? 'fast' : 'long') : (alternate ? 'burst' : 'normal');
     const next = archer ? (alternate ? 'long' : 'fast') : (alternate ? 'normal' : 'burst');
     const labels = { long: 'Long Range', fast: 'Fast Attack', normal: 'Normal', burst: 'Burst' };
-    return button(`${archer ? 'archer-tower' : 'cannon'}-mode:${b.id},${next}`, '', `cannon-command cannon-command-mode mode-${active}`,
+    return button(`${archer ? 'archer-tower' : b.kind}-mode:${b.id},${next}`, '', `cannon-command cannon-command-mode mode-${active}`,
       `aria-label="${labels[active]} mode. Switch to ${labels[next]}"`);
   }
   private selectedBuildingCommands(b: Building, capped: boolean, gated: boolean) {
@@ -5171,7 +5172,7 @@ export class HUD {
       <div class="cannon-title"><h2>${d.name}</h2> <span>(Level ${b.level})</span></div>${marks}
       <div class="cannon-commands">${b.improving === 'gearup' ? '' : button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.fieldJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + switchMode + collect}</div>
       <details class="cannon-utilities"><summary aria-label="More ${d.name} actions">•••</summary><div>
-        <img class="context-art" src="${b.kind === 'archertower' ? archerTowerPortrait(b.level, usesGearedWeapon(b)) : hudAsset(b.kind, b.level)}" alt="">
+        <img class="context-art" src="${fieldPortrait(b)}" alt="">
         ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
         ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
       </div></details></section>`;
@@ -6969,7 +6970,7 @@ export class HUD {
     }
     if (this.panel === 'info') {
       const selected = this.model.state.buildings.find(b => b.id === this.model.selected);
-      if (selected?.kind === 'cannon' || selected?.kind === 'archertower') return this.defenseInfo(selected, selected.kind);
+      if (selected && isGearable(selected.kind)) return this.defenseInfo(selected, selected.kind);
     }
     if (this.panel === 'producer-upgrade' || this.panel === 'info') {
       const b = this.model.buildings.find(b => b.id === this.model.selected);
@@ -7004,9 +7005,9 @@ export class HUD {
       const slot = q.level + 14;
       return `<div class="modal-backdrop opening-form-backdrop"><section class="cannon-gear-review" role="dialog" aria-modal="true" aria-labelledby="gear-title">
         <h2 id="gear-title">${labels.gearTitle}</h2><button class="gear-review-close" data-action="close" aria-label="Close dialog"></button>
-        ${q.kind === 'archertower' ? `<img class="gear-review-archer" src="${archerTowerPortrait(q.level, true)}" alt="Geared level ${q.level} Archer Tower">` :
+        ${q.kind !== 'cannon' ? `<img class="gear-review-archer" src="${q.kind === 'mortar' ? mortarAsset(q.level, 'burst') : archerTowerPortrait(q.level, true)}" alt="Geared level ${q.level} ${BUILDINGS[q.kind].name}">` :
           `<div class="gear-review-cannon" role="img" aria-label="Geared level ${q.level} Cannon" style="background-position:${slot % 7 / 6 * 100}% ${Math.floor(slot / 7) / 5 * 100}%"></div>`}
-        <h3>${labels.gearSubtitle}</h3><p class="gear-review-copy">${q.kind === 'archertower' ? labels.gearArcherTower : labels.gearCannon}</p>
+        <h3>${labels.gearSubtitle}</h3><p class="gear-review-copy">${q.kind === 'archertower' ? labels.gearArcherTower : q.kind === 'mortar' ? labels.gearMortar : labels.gearCannon}</p>
         <p class="gear-review-builder">Master Builder</p><div class="gear-review-time">${labels.gearTime}<strong>${shieldTime(quote.seconds * 1000)}</strong></div>
         ${issue ? `<p class="gear-review-status" role="status">${html(issue)}</p>` : ''}
         <button class="gear-review-pay" data-action="cannon-gear-commit:${q.id},${q.revision}" aria-label="Gear Up ${BUILDINGS[q.kind].name} for ${n(quote.cost)} ${quote.resource}"${issue ? ' disabled' : ''}>
@@ -7015,14 +7016,15 @@ export class HUD {
     }
     if (this.panel === 'cannon-upgrade') {
       const m = this.model;
-      const b = m.state.buildings.find(b => b.id === m.selected && (b.kind === 'cannon' || b.kind === 'archertower'));
-      if (!b || (b.kind !== 'cannon' && b.kind !== 'archertower')) return '';
+      const b = m.state.buildings.find(b => b.id === m.selected && isGearable(b.kind));
+      if (!b || !isGearable(b.kind)) return '';
       const next = b.level + 1;
       const def = BUILDINGS[b.kind];
       const geared = usesGearedWeapon(b);
+      const kind = b.kind;
       const dps = (level: number) => {
         if (!geared) return defenseDps(b.kind, level);
-        const w = nativeGearedWeapon(b.kind as 'cannon' | 'archertower', level, b.supercharge);
+        const w = nativeGearedWeapon(kind, level, b.supercharge);
         return w.damage * w.burst / w.interval;
       };
       const stats: [string, number, number][] = [
@@ -7035,7 +7037,7 @@ export class HUD {
       return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window cannon-upgrade-window" role="dialog" aria-modal="true" aria-labelledby="cannon-upgrade-title">
         <h2 id="cannon-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(next)))}</h2>
         <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
-        <div class="hall-preview"><strong>${def.name}</strong><img src="${b.kind === 'archertower' ? archerTowerPortrait(next, geared) : hudAsset(b.kind, next)}" alt=""></div>
+        <div class="hall-preview"><strong>${def.name}</strong><img src="${fieldPortrait(b, next)}" alt=""></div>
         <div class="hall-stats">${rows}</div><p class="hall-timer">${html(openingForms.time)}<b>${time(m.upgradeSeconds(b))}</b></p>
         <p class="cannon-upgrade-description">${html(def.description)}</p>
         ${busy ? '<p class="cannon-builder-note" role="status">All builders are busy.</p>' : ''}
@@ -7846,13 +7848,13 @@ export class HUD {
     const cost = m.upgradeCost(b), unavailable = m.busy >= m.builders;
     const target = `${b.id},${b.level}`, hammer = m.magicItemCount('hammer-of-building');
     const confirming = this.buildingHammerReview === target && hammer > 0 && !unavailable;
-    const prefix = b.kind === 'cannon' || b.kind === 'archertower' ? 'cannon' : 'producer';
+    const prefix = isGearable(b.kind) ? 'cannon' : 'producer';
     return `<button class="ci-item" data-action="${prefix}-info-hammer${confirming ? '-confirm' : ''}:${target}" aria-label="${confirming ? 'Confirm Hammer of Building' : 'Upgrade instantly with the Hammer of Building'}"${!hammer || unavailable ? ' disabled' : ''}><b>${confirming ? 'Confirm' : 'Upgrade'}</b><span>Hammer of Building</span><img src="/assets/magic-items-native/hammer-of-building.png" alt=""></button>
       <button class="ci-upgrade" data-action="${review ? 'producer-upgrade-commit:' + target : 'upgrade:' + b.id}" aria-label="${review ? 'Confirm upgrade of' : 'Upgrade'} ${def.name} for ${n(cost)} ${def.resource}"${unavailable ? ' disabled title="All builders are busy"' : ''}><b>${review ? 'Confirm' : 'Upgrade'}</b><span class="${m.state[def.resource] < cost ? 'short' : ''}">${homeAmount(cost)} <img src="/assets/hud-native/shop-${def.resource}.webp" alt=""></span></button>
       <div class="ci-time">${unavailable ? 'All builders are busy.' : 'Upgrade time'}<strong>${prefix === 'producer' ? shieldTime(m.upgradeSeconds(b) * 1000) : time(m.upgradeSeconds(b))}</strong></div>`;
   }
 
-  private defenseInfo(b: Building, kind: 'cannon' | 'archertower') {
+  private defenseInfo(b: Building, kind: GearableKind) {
     const m = this.model;
     const def = BUILDINGS[kind], max = def.maxLevel;
     const archer = kind === 'archertower';
@@ -7879,7 +7881,7 @@ export class HUD {
     const tiles = stat('Hitpoints', 'hp') + stat('Damage per second', 'damage') +
       (weapon && !archer ? stat('Damage per hit', 'damage') + stat('Shots per burst', 'burst', 'Burst fire shots', false) : '') +
       tile('Range', stats.get('Range')!.replace('tiles', 'Tiles')) +
-      tile('Damage type', 'Single Target') + tile('Targets', stats.get('Targets')!.replace(' only', ''));
+      tile('Damage type', kind === 'mortar' ? 'Area Splash' : 'Single Target') + tile('Targets', stats.get('Targets')!.replace(' only', ''));
     const details = this.infoPage === 'details';
     const rows = details ? current.map(([, label, value], i) =>
       `<tr><th scope="row">${label}</th><td>${value}</td>${capped ? '' : `<td>${nextStats[i][2]}</td>`}</tr>`).join('') : '';
@@ -7888,14 +7890,14 @@ export class HUD {
     const title = buildingInfoTitle(upgrading ? buildingLabels.upgrading : buildingLabels.info, def.name, level);
     const preview = archer
       ? archerTowerDemonstration(level, !!weapon)
-      : cannonDemonstration(level, weapon, upgrading);
+      : kind === 'mortar' ? mortarDemonstration(level, mortarBodyMode(b)) : cannonDemonstration(level, weapon, upgrading);
     const book = b.upgradeEnd ? m.booksFor({ building: b.id })[0] : undefined;
     const item = MAGIC_ITEMS[book ?? 'book-of-building'];
     const finishBook = `<button class="ci-item cannon-info-book" data-action="producer-book:${b.id}" aria-label="Finish with the ${html(item.name)}"${book ? '' : ' disabled'}><b>${buildingLabels.finish}</b><span>${html(item.name)}</span><img src="/${item.icon!.path}" alt=""></button>`;
     const actions = b.upgradeEnd ? finishBook + fieldJobFooter(m, b) : capped || gated || b.constructing
       ? this.buildingDetailsAction(b, capped, gated, null)
       : this.buildingInfoPurchase(b, false);
-    return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info${archer ? ' archer-tower-info' : weapon ? ' cannon-burst-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    return `<div class="modal-backdrop ci-backdrop"><section class="native-info-window cannon-info${archer ? ' archer-tower-info' : kind === 'mortar' ? ' mortar-info' : ''}${weapon && !archer ? ' cannon-burst-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <header class="ci-head"><h2 id="modal-title">${title}</h2>
         <div class="ci-progress" role="progressbar" aria-label="${def.name} level" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${b.level}"${upgrading ? ` aria-valuetext="Level ${b.level}, upgrading to level ${level}"` : ''}><i style="width:${pct(b.level / max * 100)}"></i>${upgrading ? `<i class="ci-next-level" style="width:${pct(100 / max)}"></i>` : ''}</div>
         <button class="ci-close" data-action="close" aria-label="Close dialog"></button></header>
@@ -9169,6 +9171,12 @@ export class HUD {
 }
 
 /** UI framing is independent of world registration; Cannon crops retain original pixels. */
+function fieldPortrait(b: Building, level = b.level) {
+  if (b.kind === 'mortar') return mortarAsset(level, mortarBodyMode(b));
+  if (b.kind === 'archertower') return archerTowerPortrait(level, usesGearedWeapon(b));
+  return hudAsset(b.kind, level);
+}
+
 function hudAsset(...args: Parameters<typeof asset>) {
   if (args[0] === 'archertower') return archerTowerPortrait(args[1] ?? 1);
   if (args[0] === 'cannon') return cannonIconAsset(args[1] ?? 1);

@@ -8,6 +8,7 @@ await fs.mkdir('output/playtest', { recursive: true });
 const assets = [
   ...Object.values(native.world.textures),
   ...Object.values(native.previews),
+  ...Object.values(native.gearPreviews),
   ...Object.values(native.sounds),
 ].map((value) => '/' + value.path.replace(/\.png$/, '.webp'));
 const live = true;
@@ -142,7 +143,7 @@ try {
           }
         }, assets);
       const online = await decode();
-      expect(online).toHaveLength(28);
+      expect(online).toHaveLength(50);
       expect(online.filter((v) => v.seconds !== undefined)).toHaveLength(5);
       for (const value of online) {
         if (value.seconds !== undefined) expect(value.seconds).toBeGreaterThan(0.1);

@@ -270,3 +270,20 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.at-field, .at-field .ci-attacker, .at-drawing, .at-arrow) { animation: none; }
 }
+
+.mo-field { container-type: size; animation: at-replay var(--replay) linear; }
+.mo-plane { position: absolute; top: 50%; left: 50%; width: min(100cqw,100cqh); aspect-ratio: 1; transform: translate(-50%,-50%); }
+.mo-plane > img { position: absolute; inset: 0; width: 100%; }
+.mo-plane .mo-barbarian { width: 6%; animation: ci-approach var(--walk) linear var(--deploy) both, at-defeated 1ms step-end var(--down) forwards; }
+.mo-flight { position: absolute; left: var(--x0); top: var(--y0); width: 4.6%; aspect-ratio: 1; visibility: hidden; animation: mo-travel var(--travel) linear var(--launch); }
+.mo-flight i { position: absolute; inset: 0; background: var(--shell) center / contain no-repeat; animation: mo-arc var(--travel) var(--launch); }
+@keyframes mo-travel { from { left: var(--x0); top: var(--y0); visibility: visible; } to { left: var(--x1); top: var(--y1); visibility: visible; } }
+@keyframes mo-arc { 0%,100% { transform: translate(-50%,-50%); } 50% { transform: translate(-50%,-410%); } }
+.mo-hit { position: absolute; width: 12%; aspect-ratio: 1; opacity: 0; background: var(--hit) center / contain no-repeat; animation: mo-impact .38s ease-out var(--at); }
+.mo-crater { position: absolute; width: 7%; aspect-ratio: 1; opacity: 0; transform: translate(-50%,-50%); background: url('/assets/hud-native/mortar-info/bomb_crater.webp') center / contain no-repeat; animation: mo-crater 1.3s linear var(--at); }
+@keyframes mo-crater { 0%,50% { opacity: .7; } 100% { opacity: 0; } }
+@keyframes mo-impact { from { opacity: 1; transform: translate(-50%,-50%) scale(.2); } to { opacity: 0; transform: translate(-50%,-50%) scale(1.1); } }
+.reduce-motion :is(.mo-field,.mo-barbarian,.mo-flight,.mo-flight i,.mo-crater,.mo-hit) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mo-field,.mo-plane .mo-barbarian,.mo-flight,.mo-flight i,.mo-crater,.mo-hit) { animation: none; }
+}

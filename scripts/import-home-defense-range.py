@@ -17,15 +17,18 @@ size = 1024
 y, x = np.ogrid[:size, :size]
 inside = 1 - np.hypot((x + .5) * 2 / size - 1, (y + .5) * 2 / size - 1)
 profile = strip[:, :, 3].mean(axis=1)
-alpha = np.interp(inside / .102 * 32 - .5, np.arange(32), profile, left=0, right=0)
-pixels = np.full((size, size, 4), 255, dtype=np.uint8)
-pixels[:, :, 3] = np.rint(.73 * alpha).astype(np.uint8)
-result = BytesIO()
-Image.fromarray(pixels).save(result, 'WEBP', lossless=True, method=6)
-output = ROOT / 'public/assets/hud-native/defense-range.webp'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
-if parser.parse_args().check:
-    assert result.getvalue() == output.read_bytes(), 'Defense range texture differs'
-else:
-    output.write_bytes(result.getvalue())
+check = parser.parse_args().check
+# The older Mortar reference has a wider rim. Its two colors use the same alpha profile.
+for name, width, opacity in [('defense-range', .102, .73), ('mortar-range', .18, 1)]:
+    alpha = np.interp(inside / width * 32 - .5, np.arange(32), profile, left=0, right=0)
+    pixels = np.full((size, size, 4), 255, dtype=np.uint8)
+    pixels[:, :, 3] = np.rint(opacity * alpha).astype(np.uint8)
+    result = BytesIO()
+    Image.fromarray(pixels).save(result, 'WEBP', lossless=True, method=6)
+    output = ROOT / 'public/assets/hud-native' / (name + '.webp')
+    if check:
+        assert result.getvalue() == output.read_bytes(), f'{name} texture differs'
+    else:
+        output.write_bytes(result.getvalue())
