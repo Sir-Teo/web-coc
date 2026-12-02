@@ -94,7 +94,7 @@ describe('Starter Challenges', () => {
     expect(progress(m, 'TH2_UpgradeAny')).toBe(1);
     // Collection counts what reaches the storages.
     const mine = m.state.buildings.find((b) => b.id === 5)!;
-    mine.upgradeEnd = undefined;
+    m.tick(mine.upgradeEnd!);
     mine.stored = 300;
     m.state.gold = 0;
     m.collect(5);
