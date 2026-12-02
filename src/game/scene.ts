@@ -8167,7 +8167,7 @@ export class VillageScene extends Phaser.Scene {
         this.model.reducedMotion,
       )
     ) {
-      if (fx.nativeDropRing && !this.model.goblinRaid && this.deploymentFeedbackView.ringReady()) return;
+      if (this.usesNativeDeploymentFeedback(fx)) return;
       this.sparks(p.x, p.y - 8, fx.type === 'spawn' ? 0xefffc5 : 0xffe1a0, 5);
       if (fx.type === 'spawn' && !this.model.reducedMotion) {
         const ring = this.add
@@ -8588,10 +8588,17 @@ export class VillageScene extends Phaser.Scene {
     this.lastGhostScreen = next;
     this.onGhostScreen(next);
   }
+  private usesNativeDeploymentFeedback(fx?: FX) {
+    return (
+      !this.model.goblinRaid &&
+      (fx?.nativeDeployment === 'sound-only' ||
+        (fx?.nativeDeployment === 'ring' && this.deploymentFeedbackView.ringReady()))
+    );
+  }
   private recordDeployRipple(x: number, y: number) {
     this.boundaryShownAt = performance.now();
     this.invalidDrop = undefined;
-    if (this.model.reducedMotion) return;
+    if (this.model.reducedMotion || this.usesNativeDeploymentFeedback(this.pendingFx.at(-1))) return;
     const isHero = !!this.model.activeHero || !!this.model.activeHeroKind;
     this.deployRipples.push({
       x,

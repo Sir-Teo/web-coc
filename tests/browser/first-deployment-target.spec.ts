@@ -79,6 +79,7 @@ test('Payback draws the first target over the Cannon on a legal Wizard tap', asy
     return view?.objects.filter((o) => o.visible).map((o) => o.getData('deploymentRing').emitter);
   });
   expect(ring).toEqual(['Deploy']);
+  expect(await page.evaluate(() => window.__game.scene.deployRipples.length)).toBe(0);
   const marked = await page.screenshot({ path: info.outputPath('first-wizard-target.png') });
   // Compare identical simulation frames. Only the five original crosshair parts are hidden.
   await page.evaluate(() => {

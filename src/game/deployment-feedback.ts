@@ -11,6 +11,7 @@ export type DeploymentTarget = {
 type Drop = { id: number; x: number; y: number; at: number };
 type Targets = { pending: Set<number>; visible: DeploymentTarget[]; drops: Drop[] };
 const ringKinds = new Set(ring.kinds);
+const soundOnlyKinds = new Set(ring.soundOnlyKinds);
 const dropLifetime = Number(ring.emitter.MaxLife) / 1000;
 const noDrops: readonly Drop[] = [];
 const byBattle = new WeakMap<Battle, Targets>();
@@ -18,16 +19,22 @@ const empty: readonly DeploymentTarget[] = [];
 const lifetime = art.frames / art.fps;
 
 /** Only accepted player drops enter this list. Pets, summoned units and spells spawn elsewhere. */
-export function noteDeployment(battle: Battle, unitId: number, freshTroop?: Unit) {
+export function noteDeployment(
+  battle: Battle,
+  unitId: number,
+  freshTroop?: Unit,
+): 'ring' | 'sound-only' | undefined {
   let state = byBattle.get(battle);
   if (!state) {
     state = { pending: new Set(), visible: [], drops: [] };
     byBattle.set(battle, state);
   }
   state.pending.add(unitId);
-  if (!freshTroop || !ringKinds.has(freshTroop.kind)) return false;
+  if (!freshTroop) return;
+  if (soundOnlyKinds.has(freshTroop.kind)) return 'sound-only';
+  if (!ringKinds.has(freshTroop.kind)) return;
   state.drops.push({ id: unitId, x: freshTroop.x, y: freshTroop.y, at: battle.elapsed });
-  return true;
+  return 'ring';
 }
 
 /** Observe combat's assigned target once, after the attackers have taken their turn. */

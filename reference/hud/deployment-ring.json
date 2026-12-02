@@ -28,6 +28,23 @@
     "wizard",
     "yeti"
   ],
+  "soundOnlyKinds": [
+    "babydragon",
+    "balloon",
+    "battleblimp",
+    "druid",
+    "electromite",
+    "frostmite",
+    "gwlavaloon",
+    "healer",
+    "infernodragon",
+    "meteormite",
+    "minion",
+    "rocketballoon",
+    "ruinwitch",
+    "stoneslammer",
+    "superminion"
+  ],
   "emitter": {
     "Name": "Deploy",
     "ParticleCount": "1",

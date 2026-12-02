@@ -4,7 +4,7 @@ import {
   deploymentTargetFrame,
   deploymentTargets,
 } from '../src/game/deployment-feedback';
-import { GameModel, makeBuilding } from '../src/game/model';
+import { GameModel, makeBuilding, type FX } from '../src/game/model';
 import { druidBattle } from './fixtures/attacking-druid';
 import { deploymentLifecycleBattle } from './fixtures/deployment-lifecycle';
 import { nativeDirectBattle } from './fixtures/native-direct-attacks';
@@ -139,4 +139,33 @@ it('records each Archer drop in a batch and keeps a sound-only Balloon out of th
   expect(deploymentDrops(air.battle)).toEqual([]);
   air.step();
   expect(deploymentTargets(air.battle)).toHaveLength(1);
+});
+
+it('keeps the spawn event for sound-only drops and leaves camera-shaking troops on their own path', () => {
+  for (const [kind, presentation] of [
+    ['balloon', 'sound-only'],
+    ['babydragon', 'sound-only'],
+    ['archer', 'ring'],
+    ['dragon', undefined],
+  ] as const) {
+    const events: FX[] = [];
+    const r = nativeDirectBattle(
+      kind,
+      1,
+      undefined,
+      11.4,
+      'storage',
+      {},
+      {
+        beforeDeploy({ model }) {
+          model.onEffect = (event) => events.push(event);
+        },
+      },
+    );
+    const spawns = events.filter((event) => event.type === 'spawn' && event.sourceId === r.unit.id);
+    expect(spawns).toHaveLength(1);
+    expect(spawns[0].nativeDeployment).toBe(presentation);
+    r.step();
+    expect(deploymentTargets(r.battle)).toHaveLength(1);
+  }
 });

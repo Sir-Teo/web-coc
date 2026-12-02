@@ -1613,8 +1613,8 @@ export type FX = {
   text?: string;
   spell?: SpellKind;
   radius?: number;
-  /** A manual deployment with a source ground ring. */
-  nativeDropRing?: true;
+  /** Presentation of a newly deployed troop from its original effect rows. */
+  nativeDeployment?: 'ring' | 'sound-only';
   /** Currency credited at this producer. */
   resource?: Resource;
   /** An `upgrade` effect's finished building, or the gems a cleared obstacle paid. */
@@ -7472,11 +7472,11 @@ export class GameModel {
       }
     }
     const deployed = b.units.at(-1)!;
-    const ring = noteDeployment(b, deployed.id, recalled === undefined ? deployed : undefined);
+    const nativeDeployment = noteDeployment(b, deployed.id, recalled === undefined ? deployed : undefined);
     this.onEffect(
       recalled !== undefined && recordRecallEvent(b, deployed, 'redeploy')
         ? { type: 'recall-unit', sourceId: deployed.id, text: 'redeploy', x, y }
-        : { type: 'spawn', sourceId: deployed.id, x, y, ...(ring ? { nativeDropRing: true } : {}) },
+        : { type: 'spawn', sourceId: deployed.id, x, y, ...(nativeDeployment ? { nativeDeployment } : {}) },
     );
     this.guidePlaced({ troop: k });
     this.deployChanged(starting);
