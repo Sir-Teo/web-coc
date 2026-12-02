@@ -172,7 +172,7 @@ test('renders every later garrison family idle, walking, attacking and dying on 
       };
     }, phase);
     await page
-      .locator('canvas')
+      .locator('#game canvas')
       .screenshot({ path: `output/playtest/defending-troops/lineup-${phase}.png` });
     if (phase === 'attack' || phase === 'walk') {
       // Close-ups: each family framed at zoom 2.4 with its target Giant.

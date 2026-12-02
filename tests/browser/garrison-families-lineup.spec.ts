@@ -170,7 +170,7 @@ test('renders every new garrison family in idle, walk, attack and death states o
       };
     }, phase);
     await page
-      .locator('canvas')
+      .locator('#game canvas')
       .screenshot({ path: `output/playtest/garrison/${browserName}/lineup-${phase}.png` });
     return report;
   };

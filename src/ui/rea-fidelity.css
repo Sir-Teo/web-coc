@@ -3315,100 +3315,18 @@ textarea:focus-visible,
   }
 }
 
-/* ============================================================================
-   Clash Cloud-Parting Transition Veil (non-blocking)
-   ============================================================================ */
+/* Original matchmaking clouds cover the outgoing view until the target is ready. */
 .cloud-veil {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 95;
   pointer-events: none;
-  overflow: hidden;
 }
-
-.cloud-bank {
-  position: absolute;
-  top: -12%;
-  width: 68%;
-  height: 124%;
-  pointer-events: none;
-  will-change: transform, opacity;
-  background:
-    radial-gradient(circle at 24% 22%, #ffffff 0%, #f8f5ec 46%, transparent 66%),
-    radial-gradient(circle at 62% 18%, #ffffff 0%, #f2ede0 44%, transparent 64%),
-    radial-gradient(circle at 46% 50%, #ffffff 0%, #f5f0e4 52%, transparent 72%),
-    radial-gradient(circle at 26% 78%, #fffdf8 0%, #ebe5d5 46%, transparent 66%),
-    radial-gradient(circle at 66% 80%, #ffffff 0%, #efe9da 48%, transparent 68%),
-    linear-gradient(180deg, #faf7efee 0%, #ede6d6e6 100%);
-  filter: drop-shadow(0 8px 22px #2a3d5244);
-}
-
-.cloud-bank.left {
-  left: -6%;
-  border-radius: 0 46% 48% 0 / 0 38% 42% 0;
-}
-
-.cloud-bank.right {
-  right: -6%;
-  border-radius: 46% 0 0 48% / 38% 0 0 42%;
-}
-
-.cloud-sunburst {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, #fff9d6aa 0%, #ffe69933 38%, transparent 68%);
-  opacity: 0;
-}
-
-.cloud-veil.parting .cloud-bank.left {
-  animation: coc-cloud-left 0.56s cubic-bezier(0.24, 0.82, 0.32, 1) forwards;
-}
-
-.cloud-veil.parting .cloud-bank.right {
-  animation: coc-cloud-right 0.56s cubic-bezier(0.24, 0.82, 0.32, 1) forwards;
-}
-
-.cloud-veil.parting .cloud-sunburst {
-  animation: coc-cloud-flash 0.48s ease-out forwards;
-}
-
-@keyframes coc-cloud-left {
-  0% {
-    transform: translateX(0) scale(1.06);
-    opacity: 0.96;
-  }
-  30% {
-    opacity: 0.92;
-  }
-  100% {
-    transform: translateX(-112%) scale(1.16);
-    opacity: 0;
-  }
-}
-
-@keyframes coc-cloud-right {
-  0% {
-    transform: translateX(0) scale(1.06);
-    opacity: 0.96;
-  }
-  30% {
-    opacity: 0.92;
-  }
-  100% {
-    transform: translateX(112%) scale(1.16);
-    opacity: 0;
-  }
-}
-
-@keyframes coc-cloud-flash {
-  0% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-  }
-}
+.cloud-veil[data-phase="cover"] { pointer-events: auto; }
+.cloud-veil[hidden], .reduce-motion .cloud-veil { display: none; }
+@media (prefers-reduced-motion: reduce) { .cloud-veil { display: none; } }
 
 /* ============================================================================
    Live Battle Star-Earned Celebration Callout (non-blocking)
@@ -3595,25 +3513,6 @@ textarea:focus-visible,
 .result-stars .clash-star.earned {
   animation: coc-result-star 0.45s cubic-bezier(0.22, 1.45, 0.36, 1) backwards;
   animation-delay: calc(var(--star-i, 0) * 140ms + 80ms);
-}
-
-/* Multi-Layer Volumetric Cloud Banks */
-.cloud-bank.mid {
-  top: -8%;
-  width: 74%;
-  height: 116%;
-  opacity: 0.72;
-  background:
-    radial-gradient(circle at 30% 34%, #ffffffdd 0%, #eae3d2bb 48%, transparent 68%),
-    radial-gradient(circle at 68% 66%, #ffffffdd 0%, #e4dcc9bb 48%, transparent 70%);
-}
-
-.cloud-veil.parting .cloud-bank.mid.left {
-  animation: coc-cloud-left 0.68s cubic-bezier(0.2, 0.78, 0.28, 1) forwards;
-}
-
-.cloud-veil.parting .cloud-bank.mid.right {
-  animation: coc-cloud-right 0.68s cubic-bezier(0.2, 0.78, 0.28, 1) forwards;
 }
 
 /* On-Canvas Floating Placement Confirm/Discard Buttons */
@@ -4394,8 +4293,6 @@ textarea:focus-visible,
   .result-modal.result-victory .result-rays,
   .result-stars .earned,
   .result-stars .clash-star.earned,
-  .cloud-veil.parting .cloud-bank,
-  .cloud-veil.parting .cloud-sunburst,
   .star-callout.show {
     animation: none;
   }
@@ -4442,8 +4339,6 @@ textarea:focus-visible,
 .reduce-motion .result-modal.result-victory .result-rays,
 .reduce-motion .result-stars .earned,
 .reduce-motion .result-stars .clash-star.earned,
-.reduce-motion .cloud-veil.parting .cloud-bank,
-.reduce-motion .cloud-veil.parting .cloud-sunburst,
 .reduce-motion .star-callout.show {
   animation: none;
 }

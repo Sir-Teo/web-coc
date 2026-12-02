@@ -187,7 +187,7 @@ test('edit drag emits one pickup/drop pair, preserves undo and handles pointer c
   await page.mouse.down();
   await page.mouse.move(next.to.x, next.to.y, { steps: 8 });
   await page
-    .locator('canvas')
+    .locator('#game canvas')
     .dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', bubbles: true });
   await page.mouse.up();
   await expect

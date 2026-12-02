@@ -68,7 +68,7 @@ describe('REA Clash 18.400.21 UI/UX fidelity invariants', () => {
     expect(reaCss).toMatch(/\.context-close\s*\{[^}]*border:\s*0;/);
     expect(reaCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(reaCss).toContain('.reduce-motion .resource-bar.resource-bump');
-    expect(reaCss).toContain('.reduce-motion .cloud-veil.parting .cloud-bank');
+    expect(reaCss).toContain('.reduce-motion .cloud-veil');
     expect(reaCss).toContain('.reduce-motion .star-callout.show');
   });
 

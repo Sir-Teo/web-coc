@@ -378,7 +378,7 @@ async function capture(page: Page, village: Village, moment: Moment) {
     },
     { moment },
   );
-  await page.locator('canvas').screenshot({
+  await page.locator('#game canvas').screenshot({
     path: `output/playtest/defending-troops/live-${village.index}-${village.label}-${moment.label}.png`,
   });
   return report;

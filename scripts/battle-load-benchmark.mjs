@@ -616,7 +616,7 @@ if (capture) {
   const { default: sharp } = await import('sharp');
   await fs.mkdir(dirname(capturePath), { recursive: true });
   const png = await page
-    .locator('canvas')
+    .locator('#game canvas')
     .first()
     .screenshot({ path: capturePath, timeout: 30000 });
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

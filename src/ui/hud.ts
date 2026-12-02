@@ -23,8 +23,9 @@ import openingForms from '../../reference/hud/opening-forms.json';
 import { SOURCE_NAME, sourceCount, TOWNHALL_TIERS } from '../game/townhall-catalog';
 import { chiefNameIssue } from '../game/opening-builds';
 import raidPlacement from '../../reference/hud/raid-placement.json' with { type: 'json' };
+import darkCloudsText from '../../reference/hud/dark-clouds-setting.json';
 import deploymentText from '../../reference/hud/deployment-settings.json';
-import { deploymentKeys, deploymentSize, readDeploymentBar, storeDeploymentChoice } from './deployment-bar';
+import { displayKeys, deploymentSize, readDisplayPreferences, storeDisplayChoice } from './display-preferences';
 import raidResultText from '../../reference/hud/raid-result.json';
 import attackLogText from '../../reference/hud/attack-log.json';
 import { homeLeaderboard, leagueScreen, type LeagueView } from './league-screen';
@@ -970,7 +971,7 @@ export class HUD {
   private recallCardImages = new Map<string, HTMLImageElement>();
   private root: HTMLElement;
   private panel: Panel = null;
-  private deploymentBar = readDeploymentBar();
+  private displayPreferences = readDisplayPreferences();
   private leagueView: LeagueView = 'ranking';
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
   private drawerPanel: Drawer = null;
@@ -1401,18 +1402,19 @@ export class HUD {
       { signal },
     );
     window.addEventListener('storage', event => {
-      if (event.key !== null && event.key !== deploymentKeys.size && event.key !== deploymentKeys.rows) return;
-      this.deploymentBar = readDeploymentBar();
+      if (event.key !== null && !Object.values(displayKeys).some(key => key === event.key)) return;
+      this.displayPreferences = readDisplayPreferences();
       this.applyDeploymentBar();
+      if (this.panel === 'more-settings') this.render();
     }, { signal });
     this.root.addEventListener(
       'input',
       (e) => {
         const t = e.target as HTMLInputElement;
         if (t.id === 'deployment-size' && Number.isFinite(t.valueAsNumber)) {
-          this.deploymentBar.size = t.valueAsNumber;
+          this.displayPreferences.size = t.valueAsNumber;
           this.applyDeploymentBar();
-          storeDeploymentChoice('size', this.deploymentBar.size);
+          storeDisplayChoice('size', this.displayPreferences.size);
         }
         if (t.id === 'chief-name') {
           t.removeAttribute('aria-invalid');
@@ -2089,6 +2091,7 @@ export class HUD {
       }
     }
     this.regularReview = regularReview;
+    if (regularReview) this.clouds.prepare();
     this.armyReturn = fromCampaign
       ? {
           panel: this.panel === 'campaign-scout' ? 'campaign-scout' : 'campaign',
@@ -2276,6 +2279,7 @@ export class HUD {
   }
   private action(a: string) {
     const [verb, arg] = a.split(':');
+    if (verb !== 'regular-start' && verb !== 'next-regular' && verb !== 'next-ladder') this.clouds.cancelCover();
     const m = this.model;
     switch (verb) {
       case 'blacksmith':
@@ -3282,19 +3286,22 @@ export class HUD {
         if (m.battle || (this.panel !== 'battle-log' && (this.panel !== 'campaign' || this.battleMenuMode !== 'multiplayer'))) break;
         this.showDrawer('army', this.panel === 'campaign', undefined, 'overview', true);
         break;
-      case 'regular-start':
-        if (!this.regularReview || this.drawerPanel !== 'army' || m.battle || !m.findRegularMatch()) break;
-        this.armyReturn = undefined;
-        this.regularReview = false;
-        this.matchDetail = undefined;
-        this.drawerBefore = null;
-        this.drawerPanel = null;
-        this.panel = null;
-        this.resultShown = false;
-        this.clouds.play(m.reducedMotion);
-        this.audio.playCloudSweep();
-        this.render();
+      case 'regular-start': {
+        if (!this.regularReview || this.drawerPanel !== 'army' || m.battle || !m.armyReady) break;
+        if (m.state.gold < m.matchSearchCost) { m.findRegularMatch(); break; }
+        this.clouds.cover(m.reducedMotion, this.displayPreferences.darkClouds, () => {
+          if (!this.regularReview || this.drawerPanel !== 'army' || m.battle || !m.findRegularMatch()) return;
+          this.armyReturn = undefined;
+          this.regularReview = false;
+          this.matchDetail = undefined;
+          this.drawerBefore = null;
+          this.drawerPanel = null;
+          this.panel = null;
+          this.resultShown = false;
+          this.render();
+        });
         break;
+      }
       case 'campaign-mode': {
         if (this.panel !== 'campaign' || (arg !== 'multiplayer' && arg !== 'single' && arg !== 'practice')) break;
         this.rememberCampaign();
@@ -3814,15 +3821,21 @@ export class HUD {
       case 'deployment-bar':
         this.show(verb);
         break;
+      case 'dark-clouds':
+        if (this.panel !== 'more-settings') break;
+        this.displayPreferences.darkClouds = !this.displayPreferences.darkClouds;
+        storeDisplayChoice('darkClouds', this.displayPreferences.darkClouds);
+        this.render();
+        break;
       case 'deployment-reset':
-        this.deploymentBar.size = deploymentSize.default;
-        storeDeploymentChoice('size', deploymentSize.default);
+        this.displayPreferences.size = deploymentSize.default;
+        storeDisplayChoice('size', deploymentSize.default);
         this.applyDeploymentBar();
         break;
       case 'deployment-rows':
-        this.deploymentBar.rows = !this.deploymentBar.rows;
+        this.displayPreferences.rows = !this.displayPreferences.rows;
         this.applyDeploymentBar();
-        storeDeploymentChoice('rows', this.deploymentBar.rows);
+        storeDisplayChoice('rows', this.displayPreferences.rows);
         break;
       case 'settings':
         this.show('settings');
@@ -3918,15 +3931,19 @@ export class HUD {
         } else this.render();
         break;
       case 'next-regular':
-      case 'next-ladder':
-        if (verb === 'next-regular' ? m.findRegularMatch(true) : m.nextLadderMatch()) {
-          this.clouds.play(m.reducedMotion);
-          this.audio.playCloudSweep();
+      case 'next-ladder': {
+        const previous = m.battle, regular = verb === 'next-regular';
+        if (!previous || previous.started || previous.finished || m.replay ||
+            !(regular ? previous.regularMatch : previous.ladder)) break;
+        if (regular && m.state.gold < m.matchSearchCost) { m.findRegularMatch(true); break; }
+        this.clouds.cover(m.reducedMotion, this.displayPreferences.darkClouds, () => {
+          if (m.battle !== previous || !(regular ? m.findRegularMatch(true) : m.nextLadderMatch())) return;
           this.resultShown = false;
           this.lastCountdownSec = -1;
           this.render();
-        }
+        });
         break;
+      }
       case 'undo':
         m.undo();
         break;
@@ -4544,6 +4561,7 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert || this.model.openingDefense) return;
+    if (e.key === 'Escape') this.clouds.cancelCover();
     if (this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)')) {
       if (e.key === 'Escape' && !this.model.canQuickStart) this.action('skip-tutorial');
       return;
@@ -4750,7 +4768,7 @@ export class HUD {
     }
     if (this.hasRendered && b !== this.hudBattle) {
       this.clearStarCallout();
-      this.clouds.play(m.reducedMotion);
+      this.clouds.reveal(m.reducedMotion, this.displayPreferences.darkClouds && !m.replay && !!(b?.regularMatch || b?.ladder));
       this.audio.playCloudSweep();
     }
     this.hasRendered = true;
@@ -9121,7 +9139,7 @@ export class HUD {
   }
 
   private applyDeploymentBar() {
-    const { size, rows } = this.deploymentBar;
+    const { size, rows } = this.displayPreferences;
     this.root.style.setProperty('--deployment-scale', String(size / 100));
     this.root.classList.toggle('deploy-two-rows', rows);
     const range = this.root.querySelector<HTMLInputElement>('#deployment-size');
@@ -9189,7 +9207,10 @@ export class HUD {
           <button data-action="deployment-rows" role="switch" aria-labelledby="deployment-rows-label" aria-description="${html(deploymentText.rowsInfo)}" title="${html(deploymentText.rowsInfo)}" aria-checked="false">${deploymentText.off}</button></div>
         </section></div>`;
     }
-    content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>`;
+    const dark = this.displayPreferences.darkClouds;
+    content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>
+      <div class="deploy-setting-row"><strong id="dark-clouds-label">${html(darkCloudsText.title)}</strong>
+      <button class="deploy-setting-action cloud-setting" data-action="dark-clouds" role="switch" aria-labelledby="dark-clouds-label" aria-description="${html(darkCloudsText.info)}" title="${html(darkCloudsText.info)}" aria-checked="${dark}">${dark ? deploymentText.on : deploymentText.off}</button></div>`;
     return `<div class="modal-backdrop"><section class="deploy-setting-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">${this.deploymentHeader(title)}${content}</section></div>`;
   }
 

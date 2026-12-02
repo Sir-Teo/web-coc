@@ -15,7 +15,7 @@ test('boots with a complete village and no browser errors', async ({ page }) => 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await expect(page.getByText('Oakheart', { exact: true })).toBeVisible();
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('#game canvas')).toBeVisible();
   await page.waitForTimeout(4000);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/village-desktop.png' });

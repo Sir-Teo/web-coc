@@ -1,41 +1,175 @@
-/** Non-blocking Clash-style cloud-parting transition across village/battle switches. */
+type Theme = 'light' | 'dark';
+type Rect = [number, number, number, number];
+type Layer = [tint: number, x: number, y: number, width: number, height: number, opacity: number];
+type Tint = [shape: number, r: number, g: number, b: number, addR: number, addG: number, addB: number];
+interface CloudClip { fps: number; tints: Tint[]; frames: Layer[][] }
+interface CloudData { shapes: Record<number, Rect>; light: CloudClip; dark: CloudClip }
+
+const asset = '/assets/hud-native/match-clouds';
+
+async function loadClouds() {
+  const image = new Image();
+  image.src = asset + '.webp';
+  const [data] = await Promise.all([
+    fetch(asset + '.json').then(async response => {
+      if (!response.ok) throw new Error('Cloud timeline unavailable');
+      return await response.json() as CloudData;
+    }),
+    image.decode(),
+  ]);
+  const atlas = document.createElement('canvas');
+  atlas.width = image.width;
+  atlas.height = image.height;
+  const ctx = atlas.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(image, 0, 0);
+  const shapes = new Map<number, ImageData>();
+  for (const [key, rect] of Object.entries(data.shapes)) shapes.set(Number(key), ctx.getImageData(...rect));
+  return { data, shapes };
+}
+
+function tintedStamp(source: ImageData, tint: Tint) {
+  const stamp = document.createElement('canvas');
+  stamp.width = source.width;
+  stamp.height = source.height;
+  const ctx = stamp.getContext('2d')!;
+  const result = ctx.createImageData(stamp.width, stamp.height);
+  const dst = result.data, src = source.data;
+  const [, r, g, b, ar, ag, ab] = tint;
+  for (let i = 0; i < src.length; i += 4) {
+    dst[i] = src[i] * r / 255 + ar;
+    dst[i + 1] = src[i + 1] * g / 255 + ag;
+    dst[i + 2] = src[i + 2] * b / 255 + ab;
+    dst[i + 3] = src[i + 3];
+  }
+  ctx.putImageData(result, 0, 0);
+  return stamp;
+}
+
+/** The paid search changes the board while the authored clouds cover the screen. */
 export class CloudTransition {
-  private readonly el: HTMLElement;
-  private timer: number | null = null;
+  private readonly el = document.createElement('canvas');
+  private readonly ctx: CanvasRenderingContext2D | null;
+  private art: Awaited<ReturnType<typeof loadClouds>> | null = null;
+  private loading = false;
+  private destroyed = false;
+  private theme: Theme = 'light';
+  private readonly stamps = new Map<number, HTMLCanvasElement>();
+  private raf = 0;
+  private frame = -1;
+  private atPeak: (() => void) | null = null;
+  private swapping = false;
 
   constructor(host: HTMLElement) {
-    this.el = document.createElement('div');
     this.el.className = 'cloud-veil';
     this.el.setAttribute('aria-hidden', 'true');
     this.el.hidden = true;
-    this.el.innerHTML =
-      '<div class="cloud-bank mid left"></div><div class="cloud-bank mid right"></div><div class="cloud-bank left"></div><div class="cloud-bank right"></div><div class="cloud-sunburst"></div>';
     host.append(this.el);
+    this.ctx = this.el.getContext('2d');
+    this.prepare();
+    document.addEventListener('visibilitychange', this.visibilityChanged);
   }
 
-  play(reducedMotion: boolean) {
+  prepare() {
+    if (!this.ctx || this.destroyed || this.art || this.loading) return;
+    this.loading = true;
+    void loadClouds().then(art => { if (!this.destroyed) this.art = art; })
+      .catch(() => { /* The board can switch immediately if offline art is missing. */ })
+      .finally(() => { this.loading = false; });
+  }
+
+  private visibilityChanged = () => { if (document.hidden) this.clear(); };
+
+  private animate(reduced: boolean, dark: boolean, change?: () => void) {
+    if (change && this.atPeak) return;
+    const theme = dark ? 'dark' : 'light';
+    const previous = this.theme === theme ? this.frame : -1;
     this.clear();
-    if (reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!this.art || !this.ctx || reduced || document.hidden ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      change?.();
+      return;
+    }
+    if (this.theme !== theme) this.stamps.clear();
+    this.theme = theme;
+    this.atPeak = change ?? null;
+    const clip = this.art.data[theme];
+    const last = clip.frames.length - 1;
+    const start = change ? Math.max(0, previous) : last;
+    const end = change ? last : 0;
     this.el.hidden = false;
     this.el.dataset.cloudActive = 'true';
-    // Force reflow so rapid battle-to-battle transitions restart the parting animation cleanly.
-    void this.el.offsetWidth;
-    this.el.classList.add('parting');
-    this.timer = window.setTimeout(() => this.clear(), 580);
+    this.el.dataset.theme = theme;
+    this.el.dataset.phase = change ? 'cover' : 'reveal';
+    this.draw(clip, start);
+    const began = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.floor(Math.max(0, now - began) * clip.fps / 1000);
+      const frame = change ? Math.min(last, start + elapsed) : Math.max(0, start - elapsed);
+      // Leave the terminal frame painted for a refresh before changing the village.
+      if (frame !== end || this.frame !== end) {
+        this.draw(clip, frame);
+        this.raf = requestAnimationFrame(tick);
+      } else if (change) {
+        this.atPeak = null;
+        this.swapping = true;
+        try { change(); } finally {
+          this.swapping = false;
+          this.animate(reduced, dark);
+        }
+      } else this.clear();
+    };
+    this.raf = requestAnimationFrame(tick);
   }
 
-  clear() {
-    if (this.timer !== null) {
-      window.clearTimeout(this.timer);
-      this.timer = null;
+  private draw(clip: CloudClip, frame: number) {
+    const ctx = this.ctx!, el = this.el;
+    const width = Math.max(1, el.clientWidth), height = Math.max(1, el.clientHeight);
+    if (frame === this.frame && el.width === width && el.height === height) return;
+    if (el.width !== width || el.height !== height) { el.width = width; el.height = height; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const scale = Math.max(width / 1024, height / 768);
+    ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+    for (const [tint, x, y, w, h, opacity] of clip.frames[frame]) {
+      if (!opacity || x * scale >= width / 2 || y * scale >= height / 2 ||
+          (x + w) * scale <= -width / 2 || (y + h) * scale <= -height / 2) continue;
+      let stamp = this.stamps.get(tint);
+      if (!stamp) {
+        const color = clip.tints[tint];
+        stamp = tintedStamp(this.art!.shapes.get(color[0])!, color);
+        this.stamps.set(tint, stamp);
+      }
+      ctx.globalAlpha = opacity / 255;
+      ctx.drawImage(stamp, x, y, w, h);
     }
-    this.el.classList.remove('parting');
-    delete this.el.dataset.cloudActive;
+    this.frame = frame;
+    el.dataset.frame = String(frame);
+  }
+
+  cover(reduced: boolean, dark: boolean, change: () => void) { this.animate(reduced, dark, change); }
+
+  reveal(reduced: boolean, dark: boolean) {
+    if (!this.swapping) this.animate(reduced, dark);
+  }
+
+  cancelCover() { if (this.atPeak) this.clear(); }
+
+  private clear() {
+    cancelAnimationFrame(this.raf);
+    this.atPeak = null;
+    this.frame = -1;
     this.el.hidden = true;
+    delete this.el.dataset.phase;
+    delete this.el.dataset.frame;
+    delete this.el.dataset.cloudActive;
   }
 
   destroy() {
+    this.destroyed = true;
     this.clear();
+    this.stamps.clear();
+    this.art = null;
+    document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.el.remove();
   }
 }

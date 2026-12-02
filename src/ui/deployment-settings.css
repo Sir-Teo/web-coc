@@ -212,3 +212,7 @@
     }
   }
 }
+
+.deploy-setting-row + .deploy-setting-row { margin-top: 4px; }
+.cloud-setting { background-image: url('/assets/hud-native/deploy-rows-off.webp'); }
+.cloud-setting[aria-checked="true"] { background-image: url('/assets/hud-native/deploy-rows-on.webp'); }
