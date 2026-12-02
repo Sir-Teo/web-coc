@@ -590,3 +590,19 @@ it('settles a Town Hall 5 timer already paid in an older village without a Hero 
   expect(restored.state.gold).toBe(oldSave.gold);
   expect(restored.heroUnlocked('king')).toBe(false);
 });
+
+it('the Hall directs an unaffordable storage limit to Gold Storage and rechecks it before charging gems', () => {
+  const m = village(3), hall = m.townhall!, cost = m.upgradeCost(hall);
+  m.state.gold = 0;
+  const storage = m.state.buildings.find(building => building.kind === 'goldstorage')!;
+  const originalLevel = storage.level;
+  expect(m.upgradeIssue(hall)).toMatchObject({ requiredBuilding: 'goldstorage' });
+  storage.level = 12;
+  m.state.gold = cost - 100;
+  m.upgrade(hall.id);
+  expect(m.shortfallOffer?.missing).toBe(100);
+  const gems = m.state.gems;
+  storage.level = originalLevel;
+  expect(m.buyShortfall()).toBe(false);
+  expect([m.state.gems, m.state.gold, hall.upgradeEnd]).toEqual([gems, cost - 100, undefined]);
+});

@@ -133,3 +133,16 @@ test("Chief's Journey opens at the live Town Hall and follows arrows, tier taps 
   await launcher.click();
   await expect(mark(2)).toHaveAttribute('aria-current', 'step');
 });
+
+test('a Town Hall upgrade above the village capacity leads to Gold Storage', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await village(page);
+  await page.evaluate(() => { const m = window.__game.model; m.townhall!.level = 3; m.state.gold = 0; m.changed(); });
+  await selectHall(page);
+  await commands(page).getByRole('button', { name: /Upgrade Town Hall/ }).click();
+  const review = page.getByRole('dialog', { name: /Upgrade to level 4/i });
+  await expect(review.getByRole('button', { name: /Upgrade Town Hall for/ })).toBeDisabled();
+  await expect(review.locator('#hall-requirement')).toContainText('Increase Gold Storage');
+  await review.getByRole('button', { name: 'Show Gold Storage' }).click();
+  await expect(page.getByRole('region', { name: 'Selected Gold Storage' })).toBeVisible();
+});

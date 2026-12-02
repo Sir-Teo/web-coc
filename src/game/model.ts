@@ -3642,6 +3642,12 @@ export class GameModel {
   finishCost(b: Building) {
     return b.upgradeEnd ? gemCost((b.upgradeEnd - this.clock) / 1000) : 0;
   }
+  private townHallGoldStorageIssue(cost: number) {
+    const capacity = this.resourceCap('gold');
+    return this.state.gold < cost && capacity < cost
+      ? `Your village can store ${capacity.toLocaleString('en-US')} gold. Increase Gold Storage to hold ${cost.toLocaleString('en-US')}.`
+      : null;
+  }
   /**
    * Why a building cannot start its next level now, in the order `upgrade` checks, or null when
    * it can. A required building gives the card a destination for its shortcut.
@@ -3671,6 +3677,10 @@ export class GameModel {
     }
     const resource = BUILDINGS[b.kind].resource,
       cost = this.upgradeCost(b);
+    if (b.kind === 'townhall') {
+      const storage = this.townHallGoldStorageIssue(cost);
+      if (storage) return { reason: storage, requiredBuilding: 'goldstorage' };
+    }
     if (this.state[resource] < cost)
       return {
         reason: `Need ${(cost - this.state[resource]).toLocaleString()} more ${resource === 'dark' ? 'dark elixir' : resource}.`,
@@ -3710,7 +3720,7 @@ export class GameModel {
               target.locked || (target.producerJobRevision ?? 0) !== revision || target.level >= this.maxLevel(target.kind))
             return 'This upgrade is no longer available.';
           if (target.kind === 'townhall') {
-            const requirement = this.townHallHeroHallIssue(level) || this.townHallMergeIssue(level);
+            const requirement = this.townHallHeroHallIssue(level) || this.townHallMergeIssue(level) || this.townHallGoldStorageIssue(cost);
             if (requirement) return requirement;
           }
           return this.busy >= this.builders ? 'All builders are busy.' : null;
