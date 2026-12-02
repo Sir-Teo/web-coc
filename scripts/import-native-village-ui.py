@@ -15,6 +15,7 @@ from native_art.bundle import ROOT, source
 from native_art.source_csv import decoded_rows, records
 from native_art.sc6 import decode_sctx, require
 from native_art.ui_artwork import Artwork
+from native_art.deployment_dialog import deployment_dialog_art
 
 PINS = {
     'csv/preview_scenarios.csv': '020e38b78843a9a118e56dff3c4383fa3b61928bcb18e382e5f46513911d0dbd',
@@ -477,12 +478,14 @@ def main():
                                ('speed', speed_clip, {5326})]:
         asset(f'replay-{name}', ui.sprite(ui.layers(clip, layers)))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
+    deployment_dialog_art(ui, asset)
     setting_item = ui.scene.exports['adv_settings_item']
     setting_parts = {p['name']: p['id'] for p in ui.scene.instances(setting_item, 0)}
     asset('advanced-setting-row', ui.sprite(ui.scene.draw_list(setting_parts['GameCenterBg'], 0)))
     asset('advanced-setting-button', ui.sprite(ui.layers(setting_parts['button0'], {17741})))
     save('reference/hud/deployment-settings.json', (json.dumps({name: english[key] for name, key in {
         'more': 'TID_ADVANCED_SETTINGS', 'size': 'TID_SETTING_DEPLOYMENT_BAR_SIZE',
+        'on': 'TID_SETTINGS_ON', 'off': 'TID_SETTINGS_OFF', 'reset': 'TID_BUTTONS_SETTINGS_RESET',
         'adjust': 'TID_SETTING_DEPLOYMENT_BAR_SIZE_BUTTON', 'rows': 'TID_SETTINGS_2_ROW_DEPLOYMENT_BAR',
         'rowsInfo': 'TID_SETTINGS_2_ROW_DEPLOYMENT_BAR_INFO',
     }.items()}, indent=2) + '\n').encode())

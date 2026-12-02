@@ -44,6 +44,10 @@ test('the device deployment settings preview the carried army and survive rotati
   await size.press('Home');
   await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(29.25, 1);
   await page.screenshot({ path: info.outputPath('phone-small.png') });
+  const reset = page.getByRole('button', { name: 'Reset', exact: true });
+  await reset.tap();
+  await expect(size).toHaveValue('100');
+  await expect.poll(() => widthOf(first)).toBeCloseTo(39, 1);
   await size.press('End');
   await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(48.75, 1);
   await page.screenshot({ path: info.outputPath('phone-large.png') });
@@ -53,6 +57,9 @@ test('the device deployment settings preview the carried army and survive rotati
   await size.press('Home');
   await expect.poll(() => widthOf(first), { timeout: 30_000 }).toBeCloseTo(61.5, 1);
   const previewBox = await first.evaluate((el) => el.getBoundingClientRect().toJSON());
+  const sliderBox = await size.boundingBox();
+  expect(previewBox.bottom).toBeLessThan(sliderBox!.y);
+  await expect(rows).toHaveText('On');
   await page.screenshot({ path: info.outputPath('tablet-adjust.png') });
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect.poll(() => widthOf(first)).toBeCloseTo(63.75, 1);
@@ -86,7 +93,7 @@ test('the device deployment settings preview the carried army and survive rotati
   await expect(barb.locator('.troop-name')).toBeHidden();
   await expect(async () => {
     const box = await barb.evaluate((el) => el.getBoundingClientRect().toJSON());
-    for (const key of ['left', 'top', 'width', 'height'])
+    for (const key of ['width', 'height'])
       expect(Math.abs(box[key] - previewBox[key]), key).toBeLessThanOrEqual(1);
   }).toPass({ timeout: 15_000 });
   await page.screenshot({ path: info.outputPath('tablet-scout.png') });

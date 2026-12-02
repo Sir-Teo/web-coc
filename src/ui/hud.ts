@@ -3447,6 +3447,11 @@ export class HUD {
       case 'deployment-bar':
         this.show(verb);
         break;
+      case 'deployment-reset':
+        this.deploymentBar.size = deploymentSize.default;
+        storeDeploymentChoice('size', deploymentSize.default);
+        this.applyDeploymentBar();
+        break;
       case 'deployment-rows':
         this.deploymentBar.rows = !this.deploymentBar.rows;
         this.applyDeploymentBar();
@@ -8670,13 +8675,15 @@ export class HUD {
     this.root.classList.toggle('deploy-two-rows', rows);
     const range = this.root.querySelector<HTMLInputElement>('#deployment-size');
     if (range) {
+      const progress = (size - deploymentSize.min) / (deploymentSize.max - deploymentSize.min);
+      range.parentElement?.style.setProperty('--slider-fill', `${100 * progress}%`);
       range.value = String(size);
       range.setAttribute('aria-valuetext', `${size}%`);
     }
     const toggle = this.root.querySelector<HTMLButtonElement>('[data-action="deployment-rows"]');
     if (toggle) {
       toggle.setAttribute('aria-checked', String(rows));
-      toggle.textContent = rows ? 'Yes' : 'No';
+      toggle.textContent = rows ? deploymentText.on : deploymentText.off;
     }
   }
 
@@ -8718,12 +8725,14 @@ export class HUD {
       const { units, spells } = this.deploymentCards();
       const card = ({ category, name, image, count, level }: (typeof units)[number]) =>
         `<span class="deploy-preview-card ${category}" role="img" aria-label="${html(name)}, level ${level}, ${count} available"><img src="${image}" alt=""><b>x${count}</b><small>${level}</small></span>`;
-      content = `<div class="deploy-adjust-body"><input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1">
-        <div class="deploy-rows-choice"><label id="deployment-rows-label">${deploymentText.rows}</label>
-        <button data-action="deployment-rows" class="deploy-setting-action" role="switch" aria-labelledby="deployment-rows-label" aria-description="${html(deploymentText.rowsInfo)}" title="${html(deploymentText.rowsInfo)}" aria-checked="false">No</button></div></div>`;
       return `<div class="modal-backdrop deploy-adjust-backdrop"><section class="deployment-adjust" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="deploy-setting-window">${this.deploymentHeader(title)}${content}</div>
+        ${this.deploymentHeader(title)}
         <div class="deployment-preview" role="group" aria-label="Deployment preview" tabindex="0"><div class="raid-unit-row">${units.map(card).join('')}</div><div class="raid-spell-row">${spells.map(card).join('')}</div></div>
+        <div class="deployment-slider"><span class="deployment-slider-fill"></span><span class="deployment-slider-knob"></span>
+          <input type="range" id="deployment-size" aria-label="${deploymentText.size}" min="${deploymentSize.min}" max="${deploymentSize.max}" value="${deploymentSize.default}" step="1"></div>
+        ${button('deployment-reset', '', 'deployment-reset', `aria-label="${deploymentText.reset}"`)}
+        <div class="deploy-rows-choice"><span id="deployment-rows-label">${deploymentText.rows}</span>
+          <button data-action="deployment-rows" role="switch" aria-labelledby="deployment-rows-label" aria-description="${html(deploymentText.rowsInfo)}" title="${html(deploymentText.rowsInfo)}" aria-checked="false">${deploymentText.off}</button></div>
         </section></div>`;
     }
     content = `<div class="deploy-setting-row"><strong>${deploymentText.size}</strong>${button('deployment-bar', deploymentText.adjust, 'deploy-setting-action')}</div>`;

@@ -113,5 +113,69 @@
     ]
   },
   "remaining": "Capture the same raid and HUD settings on 18.400.21. Check portrait generation, level badge, deployment range, pressed states, row order, exit and damage placement.",
-  "countMeasurement": "Inclusive pixel bounds of the white x9 ink. Search x = 50–107 and y = 640–658. Keep pixels whose RGB channels all exceed 213 and whose highest and lowest channel values differ by less than 18."
+  "countMeasurement": "Inclusive pixel bounds of the white x9 ink. Search x = 50–107 and y = 640–658. Keep pixels whose RGB channels all exceed 213 and whose highest and lowest channel values differ by less than 18.",
+  "deploymentSizePopup": {
+    "client": "18.400.21",
+    "file": "sc/ui.sc",
+    "sha256": "200abb4f7e79b0cc78b829e891b644d21653168ec4892dc864cb6d81c30109b0",
+    "coordinateSystem": "Source units from the top-left of each popup. The preview bounds come from the icon_bounds text field and its authored translation.",
+    "phone": {
+      "export": "attack_ui_size_popup_one_row",
+      "size": [
+        800,
+        505
+      ],
+      "previewBounds": [
+        25.35,
+        95.5,
+        748,
+        262
+      ],
+      "sliderOrigin": [
+        63.2,
+        422.75
+      ],
+      "resetCenter": [
+        734.95,
+        431.1
+      ]
+    },
+    "tablet": {
+      "export": "attack_ui_size_popup",
+      "size": [
+        800,
+        600
+      ],
+      "previewBounds": [
+        24.85,
+        64.55,
+        749,
+        306
+      ],
+      "sliderOrigin": [
+        52.1,
+        422.55
+      ],
+      "resetCenter": [
+        728.95,
+        432.05
+      ],
+      "switchCenter": [
+        678.35,
+        529.45
+      ]
+    },
+    "sourceControls": {
+      "sliderFrames": 60,
+      "toggleFrames": [
+        "active",
+        "inactive"
+      ],
+      "font": "Supercell-Magic",
+      "titleSize": 20,
+      "toggleLabelSize": 17,
+      "toggleValueSize": 18
+    },
+    "implementation": "The browser fits each panel to the viewport and scrolls an overflowing roster in its preview well. Runtime scale endpoints and in-device popup magnification still require a matched capture."
+  }
 }

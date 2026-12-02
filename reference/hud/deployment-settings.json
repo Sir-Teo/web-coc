@@ -1,6 +1,9 @@
 {
   "more": "More Settings",
   "size": "Deployment Bar Size",
+  "on": "On",
+  "off": "Off",
+  "reset": "Reset",
   "adjust": "Adjust",
   "rows": "Use Two Rows",
   "rowsInfo": "If this is 'On' a double height deployment bar will be used in Main Village attacks."

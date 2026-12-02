@@ -42,7 +42,7 @@
 .deploy-setting-header { display: flex; align-items: center; justify-content: center; position: relative; min-height: 49px; }
 .deploy-setting-header h1 { margin: 0 42px; text-align: center; color: white; text-shadow: var(--coc-outline-sm); font: 800 clamp(18px, 4.7dvh, 31px)/1 var(--heading); }
 .deploy-setting-close { position: absolute; right: -2px; width: 44px; height: 44px; padding: 0; border: 0; background: url('/assets/hud-native/hall-close.webp') center / 82% auto no-repeat; }
-.deploy-setting-row, .deploy-rows-choice { padding: 6px 10px; border-radius: 5px; background: #f1efed; }
+.deploy-setting-row { padding: 6px 10px; border-radius: 5px; background: #f1efed; }
 .deploy-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
 .deploy-setting-action {
   padding: 6px 12px; min-width: 100px; min-height: 44px; color: white; border: 0;
@@ -52,17 +52,64 @@
 .deploy-setting-row { background: url('/assets/hud-native/advanced-setting-row.webp') center / 100% 100% no-repeat; }
 #modal-root .deploy-adjust-backdrop { padding: 0; }
 .deployment-adjust {
-  position: relative; width: 100%; height: 100%; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding-bottom: min(17dvh, 98px);
+  --u: min(1.2px, calc((100vw - 12px) / 800), calc((100dvh - 10px) / 505));
+  --panel-height: 505; --preview-y: 95.5; --preview-h: 262; --track-x: 63; --knob-y: 436; --reset-x: 735;
+  position: relative; margin: auto; width: calc(800 * var(--u)); height: calc(var(--panel-height) * var(--u));
+  background: url('/assets/hud-native/deploy-popup-phone.webp') center / 100% 100% no-repeat;
+  color: white; font-family: var(--heading); font-weight: 800; text-shadow: var(--coc-outline-sm);
 }
-.deploy-adjust-body { display: grid; gap: 4px; padding: 6px 10px; }
-#deployment-size { width: 100%; min-height: 44px; margin: 0; accent-color: #78ad28; cursor: pointer; }
+.deployment-adjust .deploy-setting-header { position: static; min-height: 0; }
+.deployment-adjust h1 {
+  position: absolute; inset: calc(17 * var(--u)) 9% auto; line-height: calc(35 * var(--u)); margin: 0; font-size: calc(20 * var(--u));
+}
+.deployment-adjust .deploy-setting-close, .deployment-reset {
+  position: absolute; padding: 0; border: 0; background: transparent center / calc(50 * var(--u)) auto no-repeat; translate: -50% -50%;
+  width: max(44px, calc(58 * var(--u))); height: max(44px, calc(58 * var(--u)));
+}
+.deployment-adjust .deploy-setting-close { left: 95.7%; top: calc(32 * var(--u)); right: auto; background-image: url('/assets/hud-native/deploy-close.webp'); }
+.deployment-reset { left: calc(var(--reset-x) * var(--u)); top: calc(431 * var(--u)); background-image: url('/assets/hud-native/deploy-reset.webp'); }
 .deployment-preview {
-  position: absolute; inset: auto 0 0; display: flex; gap: 3px; align-items: center;
-  min-height: var(--deploy-card-height); padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x;
-  background: url('/assets/hud-native/raid-rail.webp') center / 100% 100% no-repeat;
+  position: absolute; inset: calc(var(--preview-y) * var(--u)) 3.15% auto; height: calc(var(--preview-h) * var(--u));
+  display: flex; align-items: center; justify-content: safe center; gap: 3px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.deployment-slider {
+  position: absolute; top: calc(422 * var(--u)); left: calc(var(--track-x) * var(--u)); width: calc(617 * var(--u)); height: calc(21 * var(--u));
+  background: url('/assets/hud-native/deploy-slider-track.webp') center / 100% 100% no-repeat;
+}
+.deployment-slider-fill {
+  position: absolute; left: 0; top: calc(7 * var(--u)); width: var(--slider-fill, 50%); height: calc(17 * var(--u));
+  background: url('/assets/hud-native/deploy-slider-fill.webp') center / 100% 100% no-repeat;
+}
+.deployment-slider-knob {
+  position: absolute; left: var(--slider-fill, 50%); top: calc((var(--knob-y) - 422) * var(--u));
+  width: calc(48 * var(--u)); height: calc(53 * var(--u)); transform: translate(-50%, -50%);
+  background: url('/assets/hud-native/deploy-slider-knob.webp') center / 100% 100% no-repeat;
+}
+#deployment-size {
+  position: absolute; left: calc(-24 * var(--u)); top: 50%; transform: translateY(-50%);
+  width: calc(100% + 48 * var(--u)); height: max(44px, calc(57 * var(--u))); padding: 0; margin: 0;
+  appearance: none; background: transparent; border: 0; cursor: pointer; touch-action: none;
+}
+#deployment-size::-webkit-slider-runnable-track { background: transparent; }
+#deployment-size::-moz-range-track, #deployment-size::-moz-range-progress { background: transparent; }
+#deployment-size::-webkit-slider-thumb { appearance: none; width: calc(48 * var(--u)); height: 44px; background: transparent; }
+#deployment-size::-moz-range-thumb { width: calc(48 * var(--u)); height: 44px; border: 0; background: transparent; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .deployment-adjust {
+    --u: min(1.2px, calc((100vw - 12px) / 800), calc((100dvh - 10px) / 600));
+    --panel-height: 600; --preview-y: 64.55; --preview-h: 306; --track-x: 52; --knob-y: 434; --reset-x: 729;
+    background-image: url('/assets/hud-native/deploy-popup-tablet.webp');
+  }
+  .deploy-two-rows .deployment-preview { grid-template-columns: max-content; align-content: safe center; justify-content: safe center; }
+  .deploy-rows-choice { position: absolute; left: 6.5%; right: 6%; top: calc(499 * var(--u)); height: calc(61 * var(--u)); }
+  .deploy-rows-choice span { font-size: calc(17 * var(--u)); color: #fff; }
+  .deploy-rows-choice button {
+    width: calc(147 * var(--u)); height: 100%; padding: 0; border: 0; color: white;
+    background: url('/assets/hud-native/deploy-rows-off.webp') center / 100% 100% no-repeat;
+    font: 800 calc(18 * var(--u))/1 var(--heading); text-shadow: var(--coc-outline-sm);
+  }
+  .deploy-rows-choice button[aria-checked="true"] { background-image: url('/assets/hud-native/deploy-rows-on.webp'); }
 }
 .deploy-preview-card {
   position: relative; flex: none; width: var(--deploy-card-width); height: var(--deploy-card-height);
@@ -89,23 +136,3 @@
 .deploy-preview-card.spell::before { filter: hue-rotate(52deg); }
 .deploy-preview-card.siege::before { background-image: url('/assets/hud-native/raid-siege.webp'); }
 .deploy-preview-card.hero img { height: 91%; }
-@media (orientation: landscape) and (max-height: 599px) {
-  .deployment-preview {
-    --preview-unit: calc(100dvh / 390); --preview-gutter: calc(37 * var(--preview-unit));
-    gap: calc(3 * var(--preview-unit)); scrollbar-width: none;
-    padding: calc(5 * var(--preview-unit)) max(env(safe-area-inset-right), var(--preview-gutter)) max(env(safe-area-inset-bottom), calc(4 * var(--preview-unit))) max(env(safe-area-inset-left), var(--preview-gutter));
-  }
-}
-@media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
-  .deployment-preview { --preview-gutter: calc(100dvh * 109 / 720); gap: calc(100dvh * 7 / 720); }
-}
-@media (orientation: landscape) and (min-height: 600px) {
-  .deployment-preview {
-    --preview-unit: min(.09765625vw, .13020833dvh);
-    left: max(env(safe-area-inset-left), calc(15 * var(--preview-unit)));
-    right: max(env(safe-area-inset-right), calc(15 * var(--preview-unit)));
-    bottom: max(env(safe-area-inset-bottom), calc(13 * var(--preview-unit)));
-    gap: calc(4 * var(--preview-unit)); padding: calc(12 * var(--preview-unit)) calc(24 * var(--preview-unit)) calc(13 * var(--preview-unit));
-    border: 2px solid #191b0e; border-radius: calc(15 * var(--preview-unit)); background: #26331c6b; scrollbar-width: thin;
-  }
-}
