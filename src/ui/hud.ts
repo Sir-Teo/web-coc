@@ -1,5 +1,6 @@
 import { MAGIC_SHIELD, shieldOffer, type ShieldOffer } from '../game/magic-shield';
 import { homeShield, shieldScreen, shieldShopCards, shieldPrompt, playShieldExit, updateShieldStatus, updateShieldOffer } from './shield-screen';
+import homeNews from '../../reference/hud/home-news.json';
 import paybackArt from '../../reference/hud/payback.json';
 import openingDialogue from '../../reference/hud/opening.json';
 import openingGameplay from '../../reference/hud/opening-gameplay.json';
@@ -4439,6 +4440,9 @@ export class HUD {
       s = m.state;
     if (m.editing) return this.editHUD();
     const free = m.builders - m.busy;
+    const news = s.tutorial || s.openingMission === 'free'
+      ? `<a class="home-news" href="${homeNews.url}" target="_blank" rel="noopener noreferrer" aria-label="News (opens in a new tab)"><img src="/assets/hud-native/news.webp" alt="" width="63" height="65" draggable="false"></a>`
+      : '';
     const collectShortcut = s.settings.villageShortcuts || (!s.openingMission && TUTORIAL[this.coachStep]?.target === '.collect-btn')
       ? button('collect', `${coin}<span>Collect</span>`, 'collect-btn')
       : '';
@@ -4479,7 +4483,7 @@ export class HUD {
        ${openRoster ? `<div class="army-tray">${button('army-overview', 'Army', 'game-btn stone home-overview')}${this.heroCard()}${TROOP_ORDER.filter(k => s.army[k] > 0).map(k => this.troopCard(k, s.army[k], 'army')).join('')}${SPELL_ORDER.filter(k => s.spells[k]).map(k => this.spellCard(k, s.spells[k], 'army')).join('')}</div>` : ''}`
      : ''
  }</div>
- <div class="bottom-right">${collectShortcut}<button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
+ <div class="bottom-right">${collectShortcut}${news}<button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
  ${this.coach()}
  `;
   }

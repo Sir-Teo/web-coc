@@ -1,0 +1,16 @@
+{
+  "export": "ui_bottom_right",
+  "child": "boombox",
+  "clip": 23275,
+  "origin": [
+    -177.95,
+    -45.45
+  ],
+  "bounds": [
+    -30,
+    -33,
+    33,
+    32
+  ],
+  "url": "https://clash-static.inbox.supercell.com/en/index.html"
+}

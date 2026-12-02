@@ -4,6 +4,22 @@
   display: none;
 }
 
+/* The account-specific unread badge and live banner are separate native layers. */
+.home-news {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.home-news img {
+  width: 38px;
+  height: auto;
+  pointer-events: none;
+}
+.home-news:active img { scale: .95; }
+
 .home-tools .native-edit-btn {
   padding: 0;
   border: 0;
@@ -189,6 +205,23 @@
     font-size: calc(20.5 * var(--home-unit));
     line-height: calc(20 * var(--home-unit));
     text-align: center;
+  }
+  /* ui_bottom_right positions News at (-177.95, -45.45). Shop's right
+     and bottom edges are each 13 units inside the same anchor. */
+  #hud .home-news {
+    --news-touch: max(44px, calc(65 * var(--home-unit)));
+    position: absolute;
+    right: calc(164.95 * var(--home-unit) - var(--news-touch) / 2);
+    bottom: calc(32.45 * var(--home-unit) - var(--news-touch) / 2);
+    width: var(--news-touch);
+    height: var(--news-touch);
+  }
+  #hud .home-news img {
+    width: calc(63 * var(--home-unit));
+    translate: calc(1.5 * var(--home-unit)) calc(-.5 * var(--home-unit));
+  }
+  #hud .bottom-right:has(.home-news) .collect-btn {
+    margin-right: calc(80 * var(--home-unit));
   }
   .bottom-right > .collect-btn {
     position: static;
