@@ -116,6 +116,9 @@
 
 /* Relative spacing in Supercell's four-command Gold Mine crop. */
 .producer-context .cannon-commands { gap: calc(11 * var(--command-u)); }
+.producer-context .cannon-command { font-size: max(9px, calc(15.7 * var(--command-u))); }
+.producer-context .cannon-command-info { background-image: url('/assets/hud-native/producer-info.webp'); }
+.producer-context .cannon-command-upgrade { background-image: url('/assets/hud-native/producer-upgrade.webp'); }
 .producer-context .producer-collect-gold { background-image: url('/assets/hud-native/producer-gold.webp'); }
 .producer-context .producer-collect-elixir { background-image: url('/assets/hud-native/producer-elixir.webp'); }
 .producer-context .producer-collect-dark { background-image: url('/assets/hud-native/producer-dark.webp'); }

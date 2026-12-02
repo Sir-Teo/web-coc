@@ -3147,6 +3147,7 @@ export class GameModel {
     const selected = this.state.buildings.find(b => b.id === id);
     if (this.battle || !selected || !isCollector(selected.kind) || selected.upgradeEnd || selected.constructing) return;
     const costs = producerBoost.costs[selected.kind];
+    if (!costs[selected.level - 1]) return;
     const targets = this.state.buildings.filter(b => b.kind === selected.kind && (all || b.id === id) &&
       !b.constructing && !b.upgradeEnd && costs[b.level - 1] > 0 && this.producerBoostEnd(b) <= this.clock);
     if (!targets.length) return;

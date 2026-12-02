@@ -6,7 +6,7 @@ from io import BytesIO
 from native_art.bundle import BUNDLE, ROOT, source
 from native_art.sc6 import require
 from native_art.source_csv import decoded_rows, inherited_levels, records
-from native_art.ui_frame import FrameRenderer, pixel_bounds
+from native_art.ui_frame import FrameRenderer
 
 
 def build():
@@ -47,34 +47,25 @@ def build():
         save_image('charge-' + state, image.crop(image.getbbox()))
     data['chargeMarks'] = dict(menu='building_menu_mini_level', clip=bolt, states=scene.clip(bolt)['labels'])
 
-    for filename, export in [('gold', 'iphone_buildingbutton_collect_gold'),
-                             ('elixir', 'iphone_buildingbutton_collect_elixir'),
-                             ('dark', 'iphone_buildingbutton_collect_dark_elixir'),
-                             ('boost', 'iphone_button_boost'), ('boost-all', 'iphone_button_boost_all'),
-                             ('boost-left', 'iphone_button_inactive_boost'),
-                             ('supercharge', 'iphone_buildingbutton_upgrade_mini_level'),
-                             ('purchase', 'pop_up_boost')]:
+    original_art = renderer.art
+    # These atlas pages store premultiplied colors. Restore straight alpha before sampling
+    # the command plate, gems and emblems, as for the Home wallet gloss.
+    straight = original_art.with_straight_alpha({0, 2, 3, 5})
+    for filename, export in [('info', 'buildingbutton_info'), ('upgrade', 'buildingbutton_upgrade'),
+                             ('gold', 'buildingbutton_collect_gold'), ('elixir', 'buildingbutton_collect_elixir'),
+                             ('dark', 'buildingbutton_collect_dark_elixir'), ('boost', 'button_boost'),
+                             ('boost-all', 'button_boost_all'), ('boost-left', 'button_inactive_boost'),
+                             ('supercharge', 'buildingbutton_upgrade_mini_level'), ('purchase', 'pop_up_boost')]:
+        renderer.art = original_art if filename == 'purchase' else straight
         root = scene.exports[export]
         clip = scene.clip(root)
-        omit = {child for name, child in zip(clip['names'], clip['children'])
-                if name in ('boost_free', 'resume_button')}
-        if filename == 'supercharge':
-            omit.update(child for name, child in zip(clip['names'], clip['children'])
-                        if name in ('elixir', 'gold', 'dark_elixir'))
-        # gold and gold2 are identical resource slots at the same transform.
-        if filename == 'gold':
-            plate, coin, duplicate, _ = scene.instances(root, 0)
-            require(coin['id'] == duplicate['id'] and (coin['matrix'] == duplicate['matrix']).all(),
-                    'Gold icon variants differ')
-            image = renderer.art.sprite(renderer.art.layers(root, {plate['id']}))
-            draws = list(scene.draw_list(coin['id'], 0, coin['matrix'], coin['color']))
-            origin, _ = pixel_bounds(list(renderer.art.layers(root, {plate['id']})))
-            renderer.art.paint(image, draws, origin)
-        else:
-            size, origin = ((500, 390), (-250, -195)) if filename == 'purchase' else ((160, 160), (-80, -80))
-            frame = renderer.frame(root, size, origin, omit=omit)
-            box = frame.getbbox()
-            image = frame.crop(box)
+        hidden = {'boost_free', 'resume_button'}
+        if filename in ('upgrade', 'supercharge'):
+            hidden.update(['elixir', 'gold', 'dark_elixir', 'discount_icon'])
+        omit = {child for name, child in zip(clip['names'], clip['children']) if name in hidden}
+        size, origin = ((500, 390), (-250, -195)) if filename == 'purchase' else ((160, 160), (-80, -80))
+        frame = renderer.frame(root, size, origin, omit=omit)
+        image = frame.crop(frame.getbbox())
         save_image(filename, image)
         data['exports'][filename] = dict(name=export, size=list(image.size))
     outputs[ROOT / 'reference/hud/producer-commands.json'] = (json.dumps(data, indent=2) + '\n').encode()

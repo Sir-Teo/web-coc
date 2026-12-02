@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectorBubbleFrame, collectorProduction, produceCollector } from '../src/game/collector-production';
+import { validateSave } from '../src/game/save';
 import { GameModel, makeBuilding } from '../src/game/model';
 
 describe('collector production', () => {
@@ -213,6 +214,7 @@ describe('paid producer boosts', () => {
   it('charges only eligible collectors of the selected type, at their own level prices', () => {
     const m = village();
     expect(m.producerBoostQuote(5, false)).toBeUndefined();
+    expect(m.producerBoostQuote(5, true)).toBeUndefined();
     expect(m.producerBoostQuote(7, false)?.cost).toBe(7);
     const offer = m.producerBoostQuote(3, true)!;
     expect(offer).toEqual({ id: 3, all: true, targets: [3, 4], cost: 15 });
@@ -251,6 +253,16 @@ describe('paid producer boosts', () => {
     loaded.tick(START + 37 * HOUR);
     expect(loaded.buildings[2].stored).toBe(49 * rate);
     expect(loaded.producerBoostQuote(mine.id, false)?.cost).toBe(11);
+  });
+  it('loads an existing unboosted save and rejects malformed paid boost timestamps', () => {
+    const m = new GameModel(undefined, START);
+    const mine = m.state.buildings.find(b => b.kind === 'goldmine')!;
+    mine.level = 5;
+    expect(validateSave(m.state)).toBe(true);
+    m.buyProducerBoost(m.producerBoostQuote(mine.id, false)!);
+    expect(validateSave(structuredClone(m.state))).toBe(true);
+    mine.productionBoost!.end++;
+    expect(validateSave(m.state)).toBe(false);
   });
   it('keeps a boost on a declined upgrade and ends it on the accepted upgrade', () => {
     const m = village(), mine = m.buildings[3];

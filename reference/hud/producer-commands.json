@@ -75,53 +75,67 @@
     "endText": "Upgrading the building will end the boost. Are you sure?"
   },
   "exports": {
-    "gold": {
-      "name": "iphone_buildingbutton_collect_gold",
+    "info": {
+      "name": "buildingbutton_info",
       "size": [
-        117,
-        116
+        102,
+        102
+      ]
+    },
+    "upgrade": {
+      "name": "buildingbutton_upgrade",
+      "size": [
+        102,
+        102
+      ]
+    },
+    "gold": {
+      "name": "buildingbutton_collect_gold",
+      "size": [
+        102,
+        102
       ]
     },
     "elixir": {
-      "name": "iphone_buildingbutton_collect_elixir",
+      "name": "buildingbutton_collect_elixir",
       "size": [
-        116,
-        116
+        102,
+        102
       ]
     },
     "dark": {
-      "name": "iphone_buildingbutton_collect_dark_elixir",
+      "name": "buildingbutton_collect_dark_elixir",
       "size": [
-        116,
-        116
+        102,
+        102
       ]
     },
     "boost": {
-      "name": "iphone_button_boost",
+      "name": "button_boost",
       "size": [
-        116,
-        116
+        102,
+        102
       ]
     },
     "boost-all": {
-      "name": "iphone_button_boost_all",
+      "name": "button_boost_all",
       "size": [
-        116,
-        116
+        102,
+        102
       ]
     },
     "boost-left": {
-      "name": "iphone_button_inactive_boost",
+      "name": "button_inactive_boost",
       "size": [
-        109,
-        109
+        96,
+        95
       ]
     },
     "supercharge": {
-      "name": "iphone_buildingbutton_upgrade_mini_level",
+      "name": "buildingbutton_upgrade_mini_level",
       "size": [
-        116,
-        116
+        102,
+        102
       ]
     },
     "purchase": {

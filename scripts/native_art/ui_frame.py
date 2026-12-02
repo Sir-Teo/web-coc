@@ -95,6 +95,8 @@ class FrameRenderer:
         mask = None
         for i, transform, tint in clip['frames'][frame]:
             child = clip['children'][i]
+            if child in omit:
+                continue
             if child in scene.modifiers:
                 command = scene.modifiers[child]
                 if command == 38:
