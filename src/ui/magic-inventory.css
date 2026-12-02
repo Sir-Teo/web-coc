@@ -64,12 +64,15 @@
 .mi-use { right: 4%; }
 .mi-review { width: min(94vw,85.6dvh); aspect-ratio: 446 / 299; }
 .mi-review h2 { height: 22%; font-size: max(18px,6.2cqw); }
+/* The sale title leaves room for the upper-right close face. */
+.mi-sale h2 { left: 3.4%; height: 20.8%; font-size: max(17px,5.55cqw); }
 .mi-review .mi-close { top: 1%; right: 1%; width: max(44px,14%); height: max(44px,19%); }
 .mi-sale-item { position: absolute; inset: 19% 63% 40% 10%; }
 .mi-gems { position: absolute; inset: 25% 12% 35% 57%; display: grid; place-items: center; font-size: max(17px,5.8cqw); }
 .mi-question, .mi-choices { position: absolute; inset: 25% 4% 36%; display: grid; align-content: safe center; overflow: auto; margin: 0; font-size: max(13px,4.4cqw); }
 .mi-choices button { min-height: 44px; text-decoration: underline; }
 .mi-backdrop :is(.mi-confirm,.mi-cancel) { position: absolute; width: 39%; bottom: 6.3%; height: 26%; font-size: max(16px,5.2cqw); }
+.mi-backdrop .mi-sale :is(.mi-confirm,.mi-cancel) { font-size: max(16px,5.55cqw); padding-bottom: 2.2%; }
 .mi-cancel { left: 8%; }
 .mi-confirm { right: 8%; }
 .mi-choose .mi-confirm { visibility: hidden; }

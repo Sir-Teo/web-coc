@@ -46,6 +46,14 @@ test('the Town Hall keeps magic items to use or sell at phone size', async ({ pa
   await sell.click();
   await expect(dialog).toHaveAccessibleName('Sell Magic Item');
   await expect(dialog.locator('.mi-gems')).toHaveAccessibleName('5 gems');
+  // In the original landscape sale capture the review spans about four fifths of the inventory.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const inventoryBox = (await page.locator('.mi-window').boundingBox())!;
+  const saleBox = (await dialog.boundingBox())!;
+  expect(saleBox.width / inventoryBox.width).toBeCloseTo(0.80, 2);
+  expect(Math.abs(saleBox.x + saleBox.width / 2 - 422)).toBeLessThan(1);
+  expect(Math.abs(saleBox.y + saleBox.height / 2 - 195)).toBeLessThan(1);
+  await page.setViewportSize({ width: 390, height: 844 });
   expect(await balance()).toEqual([3, 0]);
   await page.keyboard.press('Escape');
   await expect(sell).toBeFocused();

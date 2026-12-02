@@ -111,7 +111,7 @@ export function magicInventory(m: GameModel, selected?: string, review?: Invento
     const body = sale ? `<div class="mi-sale-item">${itemImage(selected)}</div><b class="mi-gems" aria-label="${d.gemValue} gems">${d.gemValue}</b>`
       : choose ? `<div class="mi-choices">${offers.map(o => `<button data-action="mi-job:${o.key}">${html(o.title)}</button>`).join('')}</div>`
       : `<p class="mi-question">${html(review.text)}</p>`;
-    front = `<section class="mi-review${choose ? ' mi-choose' : ''}" ${frame(sale ? 'sale-review' : choose ? 'job-choice' : 'use-review')} role="dialog" aria-modal="true" aria-labelledby="mi-review-title">
+    front = `<section class="mi-review${sale ? ' mi-sale' : ''}${choose ? ' mi-choose' : ''}" ${frame(sale ? 'sale-review' : choose ? 'job-choice' : 'use-review')} role="dialog" aria-modal="true" aria-labelledby="mi-review-title">
       <h2 id="mi-review-title">${html(review.title)}</h2>${close}${body}
       <button class="mi-cancel" data-action="close">${words.cancel}</button>
       <button class="mi-confirm" data-action="mi-confirm:${selected}" ${allowed ? '' : 'disabled'}>${words.okay}</button></section>`;
