@@ -1,0 +1,179 @@
+{
+  "targetClient": "18.400.21",
+  "historicalScreenshot": {
+    "article": "https://vintagewrath.blogspot.com/2014/07/war-22-observations.html",
+    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjvj0sehAfXn-sAIzyIeYHqlI-LDpDh5Rag-87Kk4HiGWT1CnR1ewSFK3dUgs628Q_1CoI6YGEIeOhGprUbiYf11N4OVBWT-bf8QraTih6qZdVzIeJOMorP-nKeWgzFeSybuSfGiRujScU/s1600/2014-07-30+12.45.08.jpg",
+    "sha256": "187c344e42cca7ec0b653c597a5b7b823e548689fd101f507624b24b1d247b8f",
+    "size": [
+      1600,
+      1200
+    ],
+    "state": "Archers deployed outside the wall target the Wizard Tower. The author added the red arrows.",
+    "crosshairCenterApprox": [
+      887,
+      590
+    ],
+    "rightBoundaryCornerApprox": [
+      1094,
+      607.5
+    ],
+    "wallCapSamples": [
+      {
+        "center": [
+          805,
+          567
+        ],
+        "neighborOffset": [
+          30.5,
+          -22.5
+        ]
+      },
+      {
+        "center": [
+          946,
+          626
+        ],
+        "neighborOffset": [
+          30.3,
+          -22.5
+        ]
+      },
+      {
+        "center": [
+          916,
+          650
+        ],
+        "neighborOffset": [
+          30.4,
+          -22.4
+        ]
+      },
+      {
+        "center": [
+          800,
+          610
+        ],
+        "neighborOffset": [
+          30.5,
+          22.5
+        ]
+      }
+    ],
+    "tilePitchApprox": [
+      60.8,
+      45.0
+    ],
+    "liftInTileHeights": 0.39,
+    "method": "Crosshair center is the intersection of its opposing blades. Correlate 19 by 17 pixel high-pass luminance patches with an adjacent wall cap, allowing a fractional displacement. Double the cap displacement for a full diamond. The right corner of the square enclosure is at the tower center’s ground height. Fit its two red edges using R minus G against samples six pixels above and below. At x=1094 both edges meet at y=607.5 to within about two pixels.",
+    "horizontalBladeColorSpan": {
+      "y": 589,
+      "left": [
+        842,
+        869
+      ],
+      "right": [
+        903,
+        931
+      ],
+      "outerSpanPixels": 90
+    }
+  },
+  "playableCheck": {
+    "viewport": [
+      1126,
+      520
+    ],
+    "scenario": "Payback, one level-one Wizard",
+    "dropTile": [
+      24.5,
+      28.05
+    ],
+    "target": "Tutorial Cannon",
+    "targetAssignedAt": 0.05,
+    "sampleSeconds": 0.2,
+    "clipFrame": 9,
+    "cannonGroundApprox": [
+      538.5,
+      213
+    ],
+    "crosshairColoredBoundsInclusive": [
+      503,
+      173,
+      573,
+      227
+    ],
+    "crosshairCenter": [
+      538,
+      200
+    ],
+    "measurement": "Hold the simulation at 0.20 seconds. Hide only the crosshair and compare the two screenshots. Within the cannon crop, keep changed orange pixels with sum of absolute RGB differences above 60, R above 145, R above G, and G above 1.6 times B.",
+    "ringEndsAt": 0.3,
+    "crosshairDurationPlayed": 0.8333333333333334,
+    "ringTroopCount": 27,
+    "film": "Packaged browser with actual touch input. The clip begins during scouting. The ring and all four crosshair pages decoded offline before the first legal tap. The first Cannon hit reduced its health from 250 to 175. One Wizard won 500 gold and 250 elixir. The clip ends back in the village."
+  },
+  "remaining": "A recording from 18.400.21 at matched zoom is still needed for trigger latency, the hold between the two labeled timeline segments, targets on other building heights, moving actors, and treatment of overlapping deployments.",
+  "recreatedEnclosure": {
+    "viewport": [
+      1600,
+      1200
+    ],
+    "tileWidth": 60.8,
+    "wizardTowerLevel": 2,
+    "wallLevel": 5,
+    "wallCount": 16,
+    "towerGround": [
+      887,
+      607.5
+    ],
+    "releaseScreenXY": [
+      1129,
+      522
+    ],
+    "troop": "One Archer",
+    "sampleSeconds": 0.2,
+    "coloredBoundsInclusive": [
+      840,
+      554,
+      933,
+      628
+    ],
+    "coloredPixels": 1449,
+    "paintedCenter": [
+      886.5,
+      591
+    ],
+    "notes": "Level two is inferred from the purple patches at the base. The local enclosure reproduces the target geometry. The original image has additional Archers, different terrain, defense facings and neighboring buildings.",
+    "groundRing": {
+      "sampleSeconds": 0.2,
+      "cropXYWH": [
+        1091,
+        491,
+        76,
+        62
+      ],
+      "chromium": {
+        "pixels": 666,
+        "medianRGBIncrease": [
+          35,
+          26,
+          73.5
+        ]
+      },
+      "method": "Compare the same frozen Archer deployment over bare grass with only the original ring hidden. Count pixels in the crop where blue increased by at least 24. The median red, green and blue increases check that the rim paints pale on grass. The photograph has different terrain and does not supply absolute color values for the web crop."
+    },
+    "horizontalBladeColorSpan": {
+      "y": 591,
+      "left": [
+        840,
+        871
+      ],
+      "right": [
+        902,
+        933
+      ],
+      "outerSpanPixels": 94,
+      "method": "On the center row, identify the contiguous gold fill of each horizontal blade with R > 160, G > 88, G − B > 55 and R − G > 30. Measure between the two outermost inclusive edges. The published image and frozen web frame have different compression, shading and unknown phase alignment."
+    }
+  }
+}
