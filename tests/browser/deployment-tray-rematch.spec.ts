@@ -16,7 +16,10 @@ test('a selected spell stays visible after rotation and a Practice rematch reset
   await page.setViewportSize({ width: 568, height: 320 });
   const save = wizardTowerVillage();
   save.buildings.push(makeBuilding(7, 'spellfactory', 9, 9, 3));
-  save.nextId = 8;
+  // The compact native row fits eleven stacks on this phone. Carry enough
+  // distinct TH8 units that the last spell actually starts offscreen.
+  save.buildings.push(makeBuilding(8, 'camp', 9, 20, 6), makeBuilding(9, 'darkbarracks', 9, 26, 2));
+  save.nextId = 10;
   Object.assign(save.army, {
     swordsman: 1,
     archer: 1,
@@ -26,7 +29,9 @@ test('a selected spell stays visible after rotation and a Practice rematch reset
     balloon: 1,
     wizard: 1,
     healer: 1,
-    dragon: 0,
+    dragon: 1,
+    minion: 1,
+    hogrider: 1,
   });
   Object.assign(save.spells, { lightning: 1, heal: 1, rage: 1 });
   save.settings.sound = false;

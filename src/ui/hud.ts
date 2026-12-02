@@ -4724,7 +4724,8 @@ export class HUD {
     const isMax = !isSplitHog(k) && level >= maxTroopLevel(k);
     const levelCls = bonus > 0 ? ' boosted' : isMax ? ' maxed' : '';
     const levelHint = bonus > 0 ? `aria-description="Level ${level} with Power Potion"` : '';
-    return `<button class="troop-card ${isSplitHog(k) ? 'recalled-card' : ''} ${selected ? 'selected' : ''} ${readyNext ? 'ready-next' : ''} ${unavailable ? 'empty' : ''}" data-action="${action}" aria-label="${this.troopCardLabel(k, count, siegeBlocked)}" ${levelHint} ${isSplitHog(k) ? 'title="Recalled unit · this attack"' : ''} ${action.startsWith('troop') && unavailable ? 'disabled' : ''}><span class="troop-count">${siegeBlocked && count > 0 ? 'Locked' : `x${count}`}</span>${action.startsWith('troop:') && hotkey ? `<kbd class="troop-key">${hotkey.toUpperCase()}</kbd>` : ''}<img src="${image}" alt="" draggable="false">${flying}<span class="troop-level${levelCls}"${bonus > 0 ? ' title="Power Potion"' : ''}>★ ${level}</span><span class="troop-name">${TROOPS[k].name}</span></button>`;
+    const face = isSiege(k) ? 'siege-card' : !isSplitHog(k) && superOriginal(k) ? 'super-card' : '';
+    return `<button class="troop-card ${face} ${isSplitHog(k) ? 'recalled-card' : ''} ${selected ? 'selected' : ''} ${readyNext ? 'ready-next' : ''} ${unavailable ? 'empty' : ''}" data-action="${action}" aria-label="${this.troopCardLabel(k, count, siegeBlocked)}" ${levelHint} ${isSplitHog(k) ? 'title="Recalled unit · this attack"' : ''} ${action.startsWith('troop') && unavailable ? 'disabled' : ''}><span class="troop-count">${siegeBlocked && count > 0 ? 'Locked' : `x${count}`}</span>${action.startsWith('troop:') && hotkey ? `<kbd class="troop-key">${hotkey.toUpperCase()}</kbd>` : ''}<img src="${image}" alt="" draggable="false">${flying}<span class="troop-level${levelCls}"${bonus > 0 ? ' title="Power Potion"' : ''}><span class="level-star">★ </span>${level}</span><span class="troop-name">${TROOPS[k].name}</span></button>`;
   }
   private spellCard(k: SpellKind, count: number, action: string, selected = false) {
     const recordedLevel = this.model.spellLevel(k);
@@ -4733,7 +4734,7 @@ export class HUD {
     const isMax = level >= SPELL_LEVELS[k].length;
     const levelCls = boosted ? ' boosted' : isMax ? ' maxed' : '';
     const levelHint = boosted ? `aria-description="Level ${level} with Power Potion"` : '';
-    return `<button class="troop-card spell-card ${selected ? 'selected' : ''} ${count === 0 ? 'empty' : ''}" data-action="${action}" aria-label="${SPELLS[k].name}, ${count} available" ${levelHint} ${action.startsWith('spell') && count === 0 ? 'disabled' : ''}><span class="troop-count">x${count}</span>${action.startsWith('spell:') && SPELL_HOTKEYS[SPELL_ORDER.indexOf(k)] ? `<kbd class="troop-key">${SPELL_HOTKEYS[SPELL_ORDER.indexOf(k)]}</kbd>` : ''}<img src="${hudAsset(k)}" alt="" draggable="false"><span class="troop-level${levelCls}"${boosted ? ' title="Power Potion"' : ''}>★ ${level}</span><span class="troop-name">${SPELLS[k].name.replace(' Spell', '')}</span></button>`;
+    return `<button class="troop-card spell-card ${selected ? 'selected' : ''} ${count === 0 ? 'empty' : ''}" data-action="${action}" aria-label="${SPELLS[k].name}, ${count} available" ${levelHint} ${action.startsWith('spell') && count === 0 ? 'disabled' : ''}><span class="troop-count">x${count}</span>${action.startsWith('spell:') && SPELL_HOTKEYS[SPELL_ORDER.indexOf(k)] ? `<kbd class="troop-key">${SPELL_HOTKEYS[SPELL_ORDER.indexOf(k)]}</kbd>` : ''}<img src="${hudAsset(k)}" alt="" draggable="false"><span class="troop-level${levelCls}"${boosted ? ' title="Power Potion"' : ''}><span class="level-star">★ </span>${level}</span><span class="troop-name">${SPELLS[k].name.replace(' Spell', '')}</span></button>`;
   }
 
   private siegeHasCargo(id: number) {
@@ -4748,7 +4749,7 @@ export class HUD {
     const title = loaded
       ? `Destroy ${name} now and deploy its cargo.`
       : `Destroy ${name} now. Already released troops and shots remain active.`;
-    return `<button class="troop-card siege-release-card" data-action="siege-end" data-siege-kind="${unit.kind}" aria-label="End ${name}${loaded ? ' and release cargo' : ''}" title="${title}"><span class="troop-count">${icon('Bomb', 14)}</span><img src="${hudAsset(unit.kind)}" alt="" draggable="false"><span class="troop-level">★ ${level}</span><span class="hero-health"><i style="width:${pct((unit.hp / unit.maxHp) * 100)}"></i></span><span class="troop-name">${label}</span></button>`;
+    return `<button class="troop-card siege-release-card" data-action="siege-end" data-siege-kind="${unit.kind}" aria-label="End ${name}${loaded ? ' and release cargo' : ''}" title="${title}"><span class="troop-count">${icon('Bomb', 14)}</span><img src="${hudAsset(unit.kind)}" alt="" draggable="false"><span class="troop-level"><span class="level-star">★ </span>${level}</span><span class="hero-health"><i style="width:${pct((unit.hp / unit.maxHp) * 100)}"></i></span><span class="troop-name">${label}</span></button>`;
   }
   /** Town Hall 18: Guardian choice and upgrades. */
   /** The Crafting Station card opens its panel. */
@@ -5473,12 +5474,12 @@ export class HUD {
             !b.started && b.ladder
               ? button(
                   'next-ladder',
-                  `<span>Next</span> ${icon('NextIcon', 18)}`,
+                  `<span>Next</span> <small class="raid-search-price">0</small>${icon('NextIcon', 18)}`,
                   'game-btn orange next-match-btn',
                   'aria-label="Next ladder opponent"',
                 )
               : '';
-          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)} ${b.started ? 'Surrender' : 'Return home'}</button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray">${this.battleHeroCards()}${TROOP_ORDER.filter(
+          return `<div class="battle-bottom"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">End Battle</span></button>${nextLadderBtn}${button('battle-speed', `${icon('FastForward', 20)} <b>${m.battleSpeed}×</b>`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`)}<div class="deploy-tray"><div class="deploy-label${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray">${TROOP_ORDER.filter(
             (k) => b.carriedArmy[k] > 0,
           )
             .map((k) =>
@@ -5499,7 +5500,7 @@ export class HUD {
                 m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell && m.activeTroop === kind,
               ),
             )
-            .join('')}${
+            .join('')}${this.battleHeroCards()}${
             SPELL_ORDER.some((k) => b.carried[k])
               ? `<span class="tray-divider"></span>${SPELL_ORDER.filter((k) => b.carried[k])
                   .map((k) => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
@@ -5706,7 +5707,7 @@ export class HUD {
         : !ready && !defeated && hero.abilityUsed
           ? '<span class="hero-ability-pill spent" aria-hidden="true">USED</span>'
           : '';
-    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt=""><span class="troop-level">★ ${hero.level}</span><span class="hero-health"><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
+    return `<button class="troop-card hero-card${tome ? ' tome-active' : vialActive ? ' vial-active' : ''}${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${selected ? 'selected' : ''}" data-hero-state="${hero.kind}:${ready}:${defeated}:${!!hero.abilityUsed}:${selected}${pending ? '|reviving' : ''}${phoenixLife === undefined ? '' : '|phoenix'}|tome:${!!tome}|vial:${!!vial}|revive:${revive}|key:${hotkey}" data-action="hero-select:${hero.kind}" aria-label="${name}, ${accessibleLabel}" ${disabled ? 'disabled' : ''}>${hotkey ? '<kbd class="troop-key">H</kbd>' : ''}${abilityBadge}<img src="${heroRosterIcon(hero.kind)}" alt=""><span class="troop-level"><span class="level-star">★ </span>${hero.level}</span><span class="hero-health"><i style="width:${pct((phoenixLife ?? health) * 100)}${phoenixLife === undefined ? '' : ';background:#fff2bf'}"></i></span><span class="troop-name">${label}</span></button>`;
   }
   /** Home village tray: the saved lineup with levels; opens the Hero Hall. */
   private rosterCards() {
@@ -5749,7 +5750,7 @@ export class HUD {
       : !ready && !defeated && h!.abilityUsed
         ? '<span class="hero-ability-pill spent" aria-hidden="true">USED</span>'
         : '';
-    return `<button class="troop-card hero-card${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${m.activeHero ? 'selected' : ''}" data-hero-state="${ready}:${defeated}:${h!.abilityUsed}:${m.activeHero}" data-action="hero-select" aria-label="Barbarian King, ${label}" ${disabled ? 'disabled' : ''}><kbd class="troop-key">H</kbd>${legacyBadge}<img src="${heroRosterIcon('king')}" alt=""><span class="troop-level">★ ${h!.level}</span><span class="hero-health"><i style="width:${u ? pct((u.hp / u.maxHp) * 100) : '100%'}"></i></span><span class="troop-name">${label}</span></button>`;
+    return `<button class="troop-card hero-card${abilityReady ? ' ability-ready' : ''}${defeated ? ' hero-defeated' : ''} ${m.activeHero ? 'selected' : ''}" data-hero-state="${ready}:${defeated}:${h!.abilityUsed}:${m.activeHero}" data-action="hero-select" aria-label="Barbarian King, ${label}" ${disabled ? 'disabled' : ''}><kbd class="troop-key">H</kbd>${legacyBadge}<img src="${heroRosterIcon('king')}" alt=""><span class="troop-level"><span class="level-star">★ </span>${h!.level}</span><span class="hero-health"><i style="width:${u ? pct((u.hp / u.maxHp) * 100) : '100%'}"></i></span><span class="troop-name">${label}</span></button>`;
   }
   /** The client's builder menu: work under way, then suggested and other upgrades. */
   private builderMenu() {
@@ -8923,7 +8924,7 @@ export class HUD {
           )
             continue;
           const card = this.troopCard(kind, m.troopRemaining(kind), `troop:${kind}`),
-            next = tray.querySelector('.tray-divider, .raid-open-slots');
+            next = tray.querySelector('.hero-card, .tray-divider, .raid-open-slots');
           if (next) next.insertAdjacentHTML('beforebegin', card);
           else tray.insertAdjacentHTML('beforeend', card);
           added = true;

@@ -18,7 +18,7 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   if (!battle && !obstacle) return;
   const protectedHud = battle
     ? '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
-      '.battle-bottom > button,.deploy-tray,.replay-controls'
+      '.battle-bottom > button,.deploy-label,.army-tray,.replay-controls'
     : '.obstacle-context,.player-hud,.home-leaderboard,.village-status,.resources,.left-tools,.right-tools > button,.right-tools .camera-tools,.right-tools .camera-tools button,' +
       '.bottom-left,.bottom-right,.bottom-center';
   const bounds = root.getBoundingClientRect();
