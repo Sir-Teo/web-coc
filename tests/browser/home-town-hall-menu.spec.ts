@@ -301,3 +301,108 @@ test('the weapon Hammer has a separate review and survives a cancelled tap', asy
     return [m.townhall!.level, m.townhall!.weaponLevel, m.magicItemCount('hammer-of-building'), m.state.gold, m.busy];
   })).toEqual([17, 2, 0, 0, 0]);
 });
+
+async function guardianVillage(page: Page, elixir?: number) {
+  await village(page);
+  const valid = await page.evaluate(async balance => {
+    const { model: m } = window.__game;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { validateSave } = await import('/src/game/save.ts');
+    m.townhall!.level = 18;
+    if (balance !== undefined) {
+      m.buildings.find(b => b.kind === 'elixirstorage')!.level = 18;
+      for (let x = 4; x < 36 && m.resourceCap('elixir') < 18_000_000; x++) {
+        for (let y = 4; y < 36 && m.resourceCap('elixir') < 18_000_000; y++) {
+          if (m.canPlace('elixirstorage', x, y)) m.state.buildings.push(makeBuilding(m.state.nextId++, 'elixirstorage', x, y, 18));
+        }
+      }
+      m.state.elixir = balance;
+    }
+    m.changed();
+    return validateSave(m.state);
+  }, elixir);
+  expect(valid).toBe(true);
+  await selectHall(page);
+  await commands(page).getByRole('button', { name: 'Guardians' }).click();
+}
+
+test('Guardian cards upgrade an off-duty defender and keep the selected Guardian after a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await guardianVillage(page, 18_000_000);
+  const menu = page.getByRole('dialog', { name: 'Guardians', exact: true });
+  await expect(menu.getByRole('article')).toHaveCount(3);
+  await expect(menu.locator('[data-guardian="longshot"]')).toHaveAttribute('aria-current', 'true');
+  const upgrade = menu.getByRole('button', { name: 'Upgrade Smasher to level 2' });
+  await upgrade.click();
+  const review = page.getByRole('dialog', { name: 'Upgrade to level 2?' });
+  await expect(review).toContainText('7d');
+  await page.keyboard.press('Escape');
+  await expect(upgrade).toBeFocused();
+  expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(18_000_000);
+  await upgrade.click();
+  await review.getByRole('button', { name: 'Upgrade Smasher for 18,000,000 elixir' }).click();
+  await expect(menu.locator('[data-guardian="smasher"]')).toContainText('Busy!');
+  await menu.getByRole('button', { name: 'Select Logger' }).click();
+  await expect(menu.locator('.gd-banner')).toContainText('Loves lobbing logs');
+  await menu.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(commands(page).getByRole('button', { name: 'Guardians' })).toBeFocused();
+  await expect.poll(() => page.evaluate(() =>
+    window.__game.scene.children.list.find(node => node.visible && node.getData('guardian') === 'logger')?.texture?.key
+  ), {timeout:30000}).toBe('guardian-roof');
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await selectHall(page);
+  await commands(page).getByRole('button', { name: 'Guardians' }).click();
+  await expect(menu.locator('[data-guardian="logger"]')).toHaveAttribute('aria-current','true');
+  const cancel = menu.getByRole('button', { name: 'Cancel Smasher upgrade' });
+  await cancel.click();
+  await page.getByRole('dialog', { name: 'Stop upgrade?' }).getByRole('button', { name:'Cancel', exact:true }).click();
+  await expect(cancel).toBeFocused();
+  await cancel.click();
+  await page.getByRole('button', { name: 'Okay', exact: true }).click();
+  expect(await page.evaluate(() => { const m = window.__game.model; return [m.state.elixir, m.busy, m.townhall!.guardian]; })).toEqual([9_000_000, 0, 'logger']);
+});
+
+test('Guardian selector supports a narrow phone, individual Info, help and maximum levels', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await guardianVillage(page);
+  const menu = page.getByRole('dialog', {name:'Guardians', exact: true});
+  const logger = menu.locator('[data-guardian="logger"]');
+  await logger.scrollIntoViewIfNeeded();
+  const info = logger.getByRole('button', { name: 'Info about Logger' });
+  await info.click();
+  await expect(page.getByRole('dialog', {name:'Logger (Level 1)'})).toContainText('Hitpoints');
+  await page.keyboard.press('Escape');
+  await expect(info).toBeFocused();
+  await expect(info).toBeInViewport();
+  await menu.getByRole('button', {name:'Select Logger'}).click();
+  await page.setViewportSize({width: 568,height: 320});
+  for (const k of ['longshot','smasher','logger']) await expect(menu.locator(`[data-guardian="${k}"]`)).toBeInViewport({ratio:.95});
+  await menu.getByRole('button', {name:'About Guardians'}).click();
+  await expect(page.getByRole('dialog', {name:'About Guardians'})).toContainText('switch between them anytime');
+  await page.getByRole('button', {name:'Okay',exact:true}).click();
+  await expect(menu.getByRole('button', {name:'About Guardians'})).toBeFocused();
+  await page.evaluate(() => { const m=window.__game.model; m.state.guardians={logger:{level:5}}; m.townhall!.guardianLevel=5; m.changed(); });
+  await expect(logger).toContainText('Max Level');
+  await expect(logger.getByRole('button',{name:/Upgrade Logger/})).toHaveCount(0);
+});
+
+test('Guardian elixir shortfall returns to the same card review and commits one job', async ({ page }) => {
+  await page.setViewportSize({width: 844,height:390});
+  await guardianVillage(page,17_999_000);
+  const menu = page.getByRole('dialog',{name:'Guardians',exact:true});
+  await menu.getByRole('button',{name:'Upgrade Longshot to level 2'}).click();
+  const pay = page.getByRole('button',{name:'Upgrade Longshot for 18,000,000 elixir'});
+  await pay.click();
+  await expect(page.locator('.shortfall-body')).toContainText('1,000');
+  await page.keyboard.press('Escape');
+  await expect(pay).toBeFocused();
+  const gems = await page.evaluate(() => window.__game.model.state.gems);
+  await pay.click();
+  const price = await page.evaluate(() => window.__game.model.shortfallOffer!.gems);
+  await page.locator('[data-action="shortfall-buy"]').click();
+  await expect(menu.locator('.gd-banner')).toContainText('Cannot defend!');
+  expect(await page.evaluate(() => {const m=window.__game.model; return [m.busy,m.state.elixir,m.state.gems];})).toEqual([1,0,gems-price]);
+  await menu.getByRole('button',{name:'Select Smasher'}).click();
+  await expect(menu.locator('.gd-banner')).toContainText('Smashing speaks louder than words');
+});

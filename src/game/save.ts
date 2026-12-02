@@ -22,7 +22,7 @@ import { isGearable } from './native-merges';
 import { superchargeCount } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
-import { guardianLevels, validGuardian } from './native-guardians';
+import { guardianLevels, validGuardian, validGuardianRoster } from './native-guardians';
 import { validInfernoMode } from './inferno-weapon';
 import { validSpellTowerWeapon } from './late-campaign';
 import { campaignStage, campaignStages, validCampaignCatalog } from './campaign-catalog';
@@ -239,6 +239,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.magicShield !== undefined && !validMagicShield(s.magicShield)) return false;
   if (s.starBonus !== undefined && !validStarBonus(s.starBonus)) return false;
   if (s.treasury !== undefined && !validTreasury(s.treasury)) return false;
+  if (s.guardians !== undefined && (!validGuardianRoster(s.guardians) || !s.buildings.some(b => b?.kind === 'townhall' && b.level >= 18))) return false;
   if (s.heroes !== undefined) {
     if (!validHeroRoster(s.heroes)) return false;
     if (!s.buildings.some((b) => b?.kind === 'herohall' && !b.constructing)) return false;
@@ -446,6 +447,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !validSpellTowerMode(b.spellMode, b.kind, b.level) ||
       !validSpellTowerWeapon(b.spellTowerWeapon) ||
       !validGearMode(b.gearMode, b.kind, b.geared === true && b.level >= 10) ||
+      b.guardianUnavailable !== undefined ||
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
       !validCraftedFields(b) ||
       (b.improving !== undefined &&

@@ -2,6 +2,7 @@ import catalog from '../../reference/builder-menu/catalog.json' with { type: 'js
 import { craftedModules } from './crafted-defenses';
 import { BUILDINGS, buildPrice, needsBuilder, type BuildingKind } from './data';
 import { isMergedKind } from './native-merges';
+import { GUARDIAN_KINDS, GUARDIAN_NAMES, type GuardianKind } from './native-guardians';
 import { HERO_SOURCE, type HeroKind } from './native-hero-data';
 import type { Building, GameModel } from './model';
 
@@ -16,7 +17,7 @@ export type BuilderJob = {
   /** Construction or the next upgrade level. */
   detail: string;
   end: number;
-} & ({ id: number; hero?: never } | { hero: HeroKind; id?: never });
+} & ({ id: number } | { hero: HeroKind; id?: never } | { guardian: GuardianKind; id?: never });
 export interface BuilderOption {
   kind: BuildingKind;
   /** The level the buildings are at (0 for a new one from the Shop). */
@@ -79,6 +80,10 @@ export function builderMenu(m: GameModel) {
         detail: `Level ${hero.level + 1}`,
         end: hero.upgradeEnd,
       });
+  for (const guardian of GUARDIAN_KINDS) {
+    const g = m.state.guardians?.[guardian];
+    if (g?.upgradeEnd) jobs.push({ guardian, name: GUARDIAN_NAMES[guardian], detail: `Level ${g.level + 1}`, end: g.upgradeEnd });
+  }
   jobs.sort((a, b) => a.end - b.end);
 
   // Upgrades by kind and level, as the original groups them; new buildings from the Shop.

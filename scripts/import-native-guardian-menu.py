@@ -1,7 +1,10 @@
 """Recover the Guardian selector, card states, banners and English labels from client 18.400.21."""
 import argparse
 import json
+import math
 from io import BytesIO
+
+from PIL import Image
 
 from native_art.bundle import ROOT, BUNDLE, source
 from native_art.sc6 import require
@@ -44,11 +47,12 @@ def build():
     state(currency, 'elixir')
     write('window', window.frame(shell, (1046, 656), (-523, -321)))
     # A fixed registration rectangle keeps the inactive portrait and hit targets stationary on selection.
-    for active in [False, True]:
-        state(parts['frame_states'], 'active' if active else 'inactive')
-        state(parts['guardian_bg'], 'selected' if active else 'not_selected')
+    for name, border, bg in [('card', 'empty', 'not_selected'), ('selected', 'active', 'selected'),
+                             ('upgrading', 'inactive', 'not_selected')]:
+        state(parts['frame_states'], border)
+        state(parts['guardian_bg'], bg)
         omit = [parts[k] for k in ['button_states', 'active_button_states', 'side_button_02', 'side_button_03']]
-        write('selected' if active else 'card', window.frame(card, (336, 402), (-168, -202), omit=omit))
+        write(name, window.frame(card, (336, 402), (-168, -202), omit=omit))
     for group, labels in [('active_button_states', ['activate', 'active', 'inactive']),
                           ('button_states', ['upgrade', 'finish', 'max_level'])]:
         node = parts[group]
@@ -80,7 +84,27 @@ def build():
         busy='GUARDIAN_MENU_SELECT_INACTIVE', upgrading='GUARDIAN_MENU_STATUS_UPGRADING',
         upgrade='BUTTON_UPGRADE', cancel='BUTTON_CANCEL', finish='BUTTON_SPEEDUP').items()}
     text['help'] = [strings['TID_GUARDIANS_INFO_SCREEN_ITEM_' + str(i)] for i in range(1, 5)]
-    data = dict(bundle=BUNDLE, sources=pins, text=text, guardians=rows)
+    # Only the forward idle direction is needed on the roof. Keep the complete battle atlases deferred.
+    cells, timers = [], {}
+    for kind in rows:
+        folder = ROOT / 'public/assets/guardians-native' / kind
+        idle = json.loads((folder / 'atlas.json').read_text())['states']['idle']
+        frames = idle['frames'][2]
+        timers[kind] = dict(first=len(cells), count=len(frames), fps=idle['fps'])
+        with Image.open(folder / frames[0]['image']) as sheet:
+            for f in frames:
+                x, y = f['x'], f['y']
+                cells.append((sheet.crop((x, y, x + f['w'], y + f['h'])), f['anchorX'], f['anchorY']))
+    ax, ay = max(x for _, x, _ in cells), max(y for _, _, y in cells)
+    width = ax + max(im.width - x for im, x, _ in cells)
+    height = ay + max(im.height - y for im, _, y in cells)
+    columns = 8
+    idle_sheet = Image.new('RGBA', (columns * width, math.ceil(len(cells) / columns) * height))
+    for i, (im, x, y) in enumerate(cells):
+        idle_sheet.paste(im, (i % columns * width + ax - x, i // columns * height + ay - y))
+    write('roof', idle_sheet)
+    roof = dict(frameWidth=width, frameHeight=height, anchorX=ax, anchorY=ay, poses=timers)
+    data = dict(bundle=BUNDLE, sources=pins, text=text, guardians=rows, roof=roof)
     files[ROOT / 'reference/hud/guardians.json'] = (json.dumps(data, indent=2) + '\n').encode()
     return files
 

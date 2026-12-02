@@ -1,0 +1,85 @@
+import source from '../../reference/hud/guardians.json';
+import { GUARDIAN_KINDS, guardianStats, type GuardianKind } from '../game/native-guardians';
+import { shieldTime } from '../game/magic-shield';
+import { MAGIC_ITEMS } from '../game/magic-items';
+import type { GameModel } from '../game/model';
+import { html } from './html';
+import './guardian-menu.css';
+
+const words = source.text;
+const art = '/assets/hud-native/guardians/';
+const amount = (n: number) => n.toLocaleString('en-US').replaceAll(',', '\u00a0');
+const close = '<button data-action="close" class="gd-close" aria-label="Close"></button>';
+export type GuardianReview = { view: 'help' } | { view: 'info'; kind: GuardianKind } |
+  { view: 'upgrade'; kind: GuardianKind; key: string; level: number; cost: number; seconds: number } |
+  { view: 'cancel' | 'finish' | 'book'; kind: GuardianKind; revision: number; book?: string };
+
+function card(m: GameModel, kind: GuardianKind, selected: GuardianKind) {
+  const text = source.guardians[kind], g = m.guardianProgress(kind), offer = m.guardianOffer(kind);
+  const active = selected === kind, working = !!g.upgradeEnd;
+  const books = working ? m.booksFor({ guardian: kind }) : [];
+  const book = books[0];
+  const body = m.state.settings.reducedMotion ? `<img src="${art}${kind}.webp" alt="">` :
+    `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${art}${kind}.webp"><img src="${art}${kind}-loop.webp" alt=""></picture>`;
+  const upgrade = offer ? `<button class="gd-upgrade ${m.state[offer.resource] < offer.cost ? 'short' : ''}" data-action="guardian-upgrade:${kind}" aria-label="Upgrade ${text.name} to level ${offer.level}"><span>${words.upgrade}</span><b>${amount(offer.cost)}</b></button>` :
+    working ? `<div class="gd-running"><span data-guardian-timer="${kind}">${shieldTime(g.upgradeEnd! - m.clock)}</span>
+      <button class="gd-cancel" data-action="guardian-cancel:${kind}" aria-label="Cancel ${text.name} upgrade">${words.cancel}</button>
+      <button class="gd-finish" data-action="guardian-finish:${kind}" aria-label="Finish ${text.name} now">${words.finish}<b data-guardian-gems="${kind}">${m.finishCost(g)}</b></button></div>` :
+    '<span class="gd-max">Max Level</span>';
+  const status = active && !working ? `<span class="gd-on">${words.active}</span>` : working ?
+    `<span class="gd-busy">${html(words.busy)}</span>` :
+    `<button class="gd-select" data-action="guardian-select:${kind}" aria-label="Select ${text.name}">${words.select}</button>`;
+  return `<article class="gd-card ${working ? 'upgrading' : active ? 'selected' : ''}" data-guardian="${kind}" aria-label="${text.name} level ${g.level}" aria-current="${active}">
+    <div class="gd-model">${body}</div><b class="gd-level">${g.level}</b><h3>${text.name}</h3>
+    <button class="gd-card-info" data-action="guardian-info:${kind}" aria-label="Info about ${text.name}"></button>
+    ${book ? `<button class="gd-book" data-action="guardian-book:${kind}" aria-label="Use ${html(MAGIC_ITEMS[book].name)} for ${text.name}"><img src="/${MAGIC_ITEMS[book].icon!.path}" alt=""></button>` : ''}
+    ${upgrade}${status}</article>`;
+}
+
+function overlay(m: GameModel, review: GuardianReview) {
+  if (review.view === 'help') {
+    const tips = words.help.map(t => html(t).replace(/&lt;cffcc33&gt;(.*?)&lt;\/c&gt;/g, '<strong>$1</strong>'));
+    return `<section class="gd-help" role="dialog" aria-modal="true" aria-label="About Guardians"><h2>${words.title}</h2>
+      <div>${[0,1,2].map(i => `<article><img src="${art}help-${i+1}.webp" alt=""><p>${tips[i]}</p></article>`).join('')}</div>
+      <p>${tips[3]}</p><button data-action="close" class="game-btn green">Okay</button></section>`;
+  }
+  const kind = review.kind, unit = source.guardians[kind], g = m.guardianProgress(kind);
+  if (review.view === 'info' || review.view === 'upgrade') {
+    const stats = guardianStats(kind, review.view === 'upgrade' ? review.level - 1 : g.level);
+    const next = review.view === 'upgrade' ? guardianStats(kind, review.level) : undefined;
+    const row = (label: string, current: number | string, gain?: number) => `<li><small>${label}</small><b>${typeof current === 'number' ? amount(current) : html(current)}${gain ? ` <em>(+${amount(Math.round(gain))})</em>` : ''}</b></li>`;
+    const title = review.view === 'info' ? `${unit.name} (Level ${g.level})` : `Upgrade to level ${review.level}?`;
+    const available = review.view === 'upgrade' && m.guardianOffer(kind)?.key === review.key;
+    const reason = review.view !== 'upgrade' ? '' : !available ? 'This upgrade is no longer available.' : m.busy >= m.builders ? 'All builders are busy.' :
+      m.state.elixir < review.cost && m.resourceCap('elixir') < review.cost ? 'Increase your Elixir Storage capacity first.' : '';
+    return `<section class="opening-hall-window gd-detail ${review.view === 'info' ? 'gd-stats-info' : ''}" role="dialog" aria-modal="true" aria-labelledby="gd-detail-title">
+      <h2 id="gd-detail-title">${html(title)}</h2><button data-action="close" class="opening-hall-close" aria-label="Close"></button>
+      <div class="gd-portrait"><img src="${art}${kind}.webp" alt="${unit.name}"></div>
+      <ul>${row('Damage per second', stats.damage / stats.interval, next && next.damage / next.interval - stats.damage / stats.interval)}${row('Hitpoints', stats.hp, next && next.hp - stats.hp)}${review.view === 'info' ? row('Range', `${stats.range} tiles`) + row('Attack speed', `${stats.interval}s`) + row('Targets', 'Ground & Air') : ''}</ul>
+      <p class="gd-description">${html(unit.description)}</p>
+      ${review.view === 'upgrade' ? `<p class="hall-timer">Upgrade time<b>${shieldTime(review.seconds * 1000)}</b></p>
+        ${reason ? `<p class="gd-warning" role="status">${html(reason)}</p>` : ''}
+        <button class="opening-cost-button ${m.state.elixir < review.cost ? 'short' : ''}" data-action="guardian-commit" aria-label="Upgrade ${unit.name} for ${review.cost.toLocaleString('en-US')} elixir"${reason ? ' disabled' : ''}>${amount(review.cost)}<img src="/assets/hud-native/shop-elixir.webp" alt=""></button>` : ''}
+      </section>`;
+  }
+  const live = !!g.upgradeEnd && g.revision === review.revision;
+  const cancel = review.view === 'cancel', book = review.view === 'book' && review.book;
+  const canUse = book ? live && m.booksFor({ guardian: kind }).includes(book) : live;
+  const name = book && MAGIC_ITEMS[book].name;
+  const prompt = !canUse ? 'This upgrade is no longer available.' : cancel ? `Do you really want to stop upgrading ${unit.name}? Only 50% of the cost will be refunded.` :
+    book ? `Do you want to finish the upgrade of ${unit.name} with ${name}?` : `Do you want to finish the upgrade of ${unit.name} now?`;
+  return `<section class="native-gem-dialog ${cancel ? 'job-stop-dialog' : book ? 'job-book-dialog' : ''}" role="dialog" aria-modal="true" aria-labelledby="gd-question">
+    <h2 id="gd-question">${cancel ? 'Stop upgrade?' : 'Finish now!'}</h2><p class="gem-dialog-text">${html(prompt)}</p>
+    ${cancel ? `<button class="job-keep" data-action="close">Cancel</button><button class="job-stop" data-action="guardian-commit"${!live ? ' disabled' : ''}>Okay</button>` :
+      `<button class="gem-dialog-close" data-action="close" aria-label="Close"></button><button class="gem-dialog-buy" data-action="guardian-commit" ${!canUse || (!book && m.state.gems < m.finishCost(g)) ? 'disabled' : ''} aria-label="Finish ${unit.name} with ${name || 'gems'}"><span ${book ? '' : `data-guardian-gems="${kind}"`}>${book ? 1 : m.finishCost(g)}</span>${book ? `<img src="/${MAGIC_ITEMS[book].icon!.path}" alt="">` : ''}</button>`}</section>`;
+}
+
+export function guardianMenu(m: GameModel, review?: GuardianReview) {
+  const kind = m.townhall?.guardian ?? 'longshot', current = source.guardians[kind];
+  return `<div class="modal-backdrop gd-backdrop"><section class="gd-window" ${review ? 'inert aria-hidden="true"' : 'role="dialog" aria-modal="true" aria-labelledby="gd-title"'}>
+    <h2 id="gd-title">${words.title}</h2>${close}<b class="gd-wallet" aria-label="${m.state.elixir} elixir">${amount(Math.floor(m.state.elixir))}</b>
+    <div class="gd-banner"><img src="${art}banner-${kind}.webp" alt=""><span>${m.guardianProgress(kind).upgradeEnd ? html(words.upgrading) : words.active}</span><h3>${current.name}</h3><p>${html(current.subtitle)}</p></div>
+    <button class="gd-help-open" data-action="guardian-help" aria-label="About Guardians"></button>
+    <div class="gd-cards" role="region" aria-label="Guardian cards">${GUARDIAN_KINDS.map(k => card(m,k,kind)).join('')}</div>
+    </section>${review ? `<div class="gd-shade">${overlay(m, review)}</div>` : ''}</div>`;
+}

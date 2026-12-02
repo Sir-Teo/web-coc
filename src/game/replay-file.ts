@@ -116,6 +116,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
           ...(b.weaponLevel !== undefined ? { weaponLevel: b.weaponLevel } : {}),
           ...(b.geared !== undefined ? { geared: b.geared } : {}),
           ...(b.supercharge !== undefined ? { supercharge: b.supercharge } : {}),
+          ...(b.guardianUnavailable ? { guardianUnavailable: true } : {}),
           ...(b.guardian !== undefined ? { guardian: b.guardian } : {}),
           ...(b.guardianLevel !== undefined ? { guardianLevel: b.guardianLevel } : {}),
           ...(b.crafted !== undefined ? { crafted: b.crafted } : {}),

@@ -149,10 +149,84 @@ describe('Town Hall 18 Guardians', () => {
     expect(m.selectGuardian('logger')).toBe(true);
     expect(m.upgradeGuardian()).toBe(true);
     const th = m.state.buildings[0];
-    expect(th.improving).toBe('guardian');
+    expect(m.busy).toBe(1);
+    expect(th.upgradeEnd).toBeUndefined();
     expect(validateSave(m.state)).toBe(true);
-    m.tick(th.upgradeEnd! + 1);
+    m.tick(m.guardianProgress('logger').upgradeEnd! + 1);
     expect([th.guardian, th.guardianLevel, th.level]).toEqual(['logger', 2, 18]);
     expect(validateSave(m.state)).toBe(true);
   });
+  it('keeps two builders and two levels independent after switching and reloading', () => {
+    const m = new GameModel();
+    m.skipTutorial();
+    m.townhall!.level = 18;
+    m.townhall!.guardianLevel = 3;
+    m.state.elixir = 60_000_000;
+    const original = m.guardianOffer('smasher')!;
+    expect(m.upgradeGuardian('smasher', original.key)).toBe(true);
+    expect(m.guardianProgress('longshot').level).toBe(3);
+    expect(m.upgradeGuardian('longshot')).toBe(true);
+    expect(m.busy).toBe(2);
+    expect(m.selectGuardian('logger')).toBe(true);
+    expect(m.selectGuardian('smasher')).toBe(false);
+    expect(m.guardianProgress('logger').level).toBe(1);
+    expect(validateSave(m.state)).toBe(true);
+    const restored = new GameModel(structuredClone(m.state), m.clock);
+    const job = restored.guardianProgress('smasher');
+    expect(job.paid).toBe(18_000_000);
+    restored.state.elixir = 0;
+    expect(restored.cancelGuardian('smasher', job.revision!)).toBe(true);
+    expect(restored.state.elixir).toBe(Math.min(9_000_000, restored.resourceCap('elixir')));
+    expect(job.paid).toBeUndefined();
+    expect(restored.busy).toBe(1);
+    expect(restored.cancelGuardian('smasher', job.revision!)).toBe(false);
+    expect(restored.upgradeGuardian('smasher', original.key)).toBe(false);
+    restored.addMagicItem('book-of-fighting');
+    expect(restored.useBook('book-of-fighting', { guardian: 'longshot' })).toBe(true);
+    expect(restored.guardianProgress('longshot').level).toBe(4);
+    expect(restored.townhall!.guardianLevel).toBe(1);
+    expect(restored.selectGuardian('longshot')).toBe(true);
+    expect(restored.townhall!.guardianLevel).toBe(4);
+    expect(restored.busy).toBe(0);
+    expect(validateSave(restored.state)).toBe(true);
+  });
+
+  it('preserves the paid timer of a village saved before Guardians had individual jobs', () => {
+    const m = new GameModel();
+    m.skipTutorial();
+    Object.assign(m.townhall!, { level: 18, guardian: 'smasher', guardianLevel: 2,
+      improving: 'guardian', upgradeStart: m.clock, upgradeEnd: m.clock + 600_000, producerJobRevision: 4 });
+    expect(validateSave(m.state)).toBe(true);
+    const restored = new GameModel(structuredClone(m.state), m.clock);
+    expect(restored.busy).toBe(1);
+    expect(restored.selectGuardian('longshot')).toBe(true);
+    restored.tick(m.clock + 600_001);
+    expect(restored.guardianProgress('smasher').level).toBe(3);
+    expect(restored.townhall!.guardianLevel).toBe(1);
+    expect(restored.busy).toBe(0);
+    expect(validateSave(restored.state)).toBe(true);
+  });
+
+  it('saves the selected defender’s availability in a practice replay', () => {
+    const m = new GameModel();
+    m.skipTutorial();
+    m.townhall!.level = 18;
+    m.state.army.golem = 1;
+    m.state.elixir = 18_000_000;
+    expect(m.upgradeGuardian('longshot')).toBe(true);
+    m.startBattle(0, true);
+    m.activeTroop = 'golem';
+    expect(m.deploy(1, 1)).toBe(true);
+    m.step(.1);
+    expect(m.battle!.defenders?.some(d => d.kind === 'guardian') ?? false).toBe(false);
+    m.finishBattle();
+    const record = parseReplayFile(JSON.stringify(makeReplayFile(m.state.raidLog![0].replay!)));
+    expect(record.initial.buildings.find(b => b.kind === 'townhall')?.guardianUnavailable).toBe(true);
+    const viewer = new GameModel();
+    expect(viewer.openReplay(record)).toBe(true);
+    viewer.step(.1);
+    expect(viewer.battle!.defenders?.some(d => d.kind === 'guardian') ?? false).toBe(false);
+    expect(m.townhall!.guardianUnavailable).toBeUndefined();
+  });
+
 });

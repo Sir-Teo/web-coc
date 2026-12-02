@@ -1,0 +1,85 @@
+.gd-backdrop, .gd-shade { display: grid; place-items: center; }
+.gd-window {
+  --gu: min(1.05px, .093vw, .147dvh);
+  position: relative; width: calc(1046 * var(--gu)); height: calc(656 * var(--gu));
+  background: url('/assets/hud-native/guardians/window.webp') center / 100% 100% no-repeat;
+  color: white; text-shadow: var(--coc-outline-sm); font: 400 calc(20 * var(--gu))/1.08 var(--heading);
+}
+.gd-window h2, .gd-window h3, .gd-window p { margin: 0; font: inherit; }
+.gd-window button { position: absolute; border: 0; padding: 0; cursor: pointer; background: transparent; color: inherit; font: inherit; text-shadow: inherit; }
+.gd-window button:active { filter: brightness(.83); }
+.gd-window button:focus-visible { outline: 3px solid white; outline-offset: -3px; border-radius: 7px; }
+.gd-window #gd-title { position: absolute; top: 2.1%; left: 19%; width: 62%; text-align: center; font-size: 1.45em; }
+.gd-close { top: .4%; right: .5%; width: 5.3%; height: 8.3%; }
+.gd-wallet { position: absolute; right: 12.2%; top: 3.2%; text-align: right; font: inherit; }
+.gd-banner { position: absolute; inset: 9.3% 6% 66.4% 4.7%; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 14%; box-sizing: border-box; pointer-events: none; }
+.gd-banner img { position: absolute; height: 95%; width: 17%; left: 0; bottom: -2%; object-fit: contain; object-position: bottom; }
+.gd-banner span { color: #e5fcbd; font-size: .85em; }
+.gd-banner h3 { font-size: 1.5em; margin: .1em 0; }
+.gd-banner p { font: 700 1.02em/1.1 'Clash Text',sans-serif; }
+.gd-help-open { left: .2%; top: 24.5%; width: 5.5%; height: 8%; }
+.gd-cards { position: absolute; inset: 33.2% 1.15% 4.4%; display: flex; align-items: stretch; justify-content: center; gap: .65%; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.gd-card { position: relative; flex: 1 0 0; min-width: 0; background: url('/assets/hud-native/guardians/card.webp') center / 100% 100%; color: white; font: inherit; text-shadow: inherit; }
+.gd-card.upgrading { background-image: url('/assets/hud-native/guardians/upgrading.webp'); }
+.gd-card.selected { background-image: url('/assets/hud-native/guardians/selected.webp'); }
+.gd-card h3 { position: absolute; top: 4.2%; left: 13%; right: 13%; text-align: center; font-size: 1.18em; pointer-events: none; }
+.gd-level { position: absolute; top: 5.1%; left: 4.2%; width: 8.5%; font: inherit; font-size: .77em; text-align: center; }
+.gd-card-info { top: 1.6%; right: 1.5%; width: 14%; height: 10.8%; }
+.gd-model { position: absolute; inset: 1.5% 2.6% 37.8%; overflow: hidden; pointer-events: none; }
+.gd-model img { position: absolute; width: 106%; height: 115%; left: -3%; bottom: -12%; object-fit: contain; transform: translateY(5%) scale(1.19); transform-origin: 50% 84%; }
+.gd-card .gd-upgrade, .gd-card .gd-select, .gd-on, .gd-busy, .gd-max, .gd-running {
+  position: absolute; display: grid; align-content: center; text-align: center;
+  background-position: center; background-repeat: no-repeat;
+}
+.gd-card .gd-upgrade { inset: 62.3% 10.8% auto; height: 16.5%; background-image: url('/assets/hud-native/guardians/upgrade.webp'); background-size: 119% 157%; font-size: 1.01em; }
+.gd-upgrade b { padding-right: 7%; margin-top: .2em; font: inherit; }
+.gd-upgrade.short b, .gd-detail .short { color: #ff807a; }
+.gd-card .gd-select { left: 27.5%; width: 45%; top: 82.2%; height: 13.8%; background-image: url('/assets/hud-native/guardians/activate.webp'); background-size: 211% 185%; }
+.gd-on, .gd-busy { left: 17%; width: 66%; top: 81%; height: 16%; box-sizing: border-box; }
+.gd-on { padding-left: 8%; background-image: url('/assets/hud-native/guardians/active.webp'); background-size: 150% 164%; }
+.gd-busy { color: #ffba98; }
+.gd-max { inset: 62% 3% auto; height: 17%; background-image: url('/assets/hud-native/guardians/max_level.webp'); background-size: 103% 156%; }
+.gd-running { inset: 58% 4% auto; height: 23%; background-image: url('/assets/hud-native/guardians/finish.webp'); background-size: 100% 100%; }
+.gd-running > span { position: absolute; top: 2%; left: 8%; width: 84%; font-size: .7em; }
+.gd-running .gd-cancel, .gd-running .gd-finish { top: 24%; height: 67%; width: 48%; font-size: .82em; }
+.gd-running .gd-cancel { left: 1%; }
+.gd-running .gd-finish { right: 1%; }
+.gd-finish b { display: block; font: inherit; padding-right: 15%; }
+.gd-card .gd-book { top: 37%; right: .7%; width: 16%; height: 14%; background: url('/assets/hud-native/job-book.webp') center / 100% 100%; }
+.gd-book img { width: 73%; height: 80%; object-fit: contain; }
+.gd-shade { position: absolute; inset: 0; background: #0009; }
+.gd-detail .gd-portrait { position: absolute; left: 3%; top: 14%; width: 35%; height: 30%; }
+.gd-portrait img { width: 100%; height: 100%; object-fit: contain; }
+.gd-detail ul { position: absolute; left: 42%; right: 5%; top: 17%; display: grid; gap: .3em; padding: 0; margin: 0; }
+.gd-detail li { display: flex; justify-content: space-between; align-items: center; gap: .3em; padding: .32em .48em; background: #d5d2c8; border-radius: .3em; font: 700 max(11px,calc(19 * var(--unit)))/1.2 'Clash Text',sans-serif; }
+.gd-detail li small { font: inherit; }
+.gd-detail em { color: #457522; font-style: normal; }
+.gd-detail .gd-description { position: absolute; inset: 53% 5% 19%; overflow: auto; margin: 0; font: 700 max(12px,calc(18 * var(--unit)))/1.18 'Clash Text',sans-serif; white-space: pre-line; }
+.gd-stats-info .gd-description { top: 62%; bottom: 6%; }
+.gd-detail .hall-timer { top: 41%; width: 29%; left: 5%; }
+.gd-detail:has(.gd-warning) .gd-description { bottom: 33%; }
+.gd-detail .gd-warning { position: absolute; inset: 67% 5% 20%; margin: 0; align-content: center; color: #812725; font-weight: bold; }
+.gd-detail .opening-cost-button { font-size: calc(18 * var(--unit)); }
+.gd-help { color: white; width: min(96vw,1000px); max-height: 96dvh; overflow: auto; text-align: center; font: 700 clamp(13px,2.8dvh,22px)/1.12 'Clash Text',sans-serif; text-shadow: var(--coc-outline-sm); }
+.gd-help h2 { margin: 0 0 .5em; font: 400 1.5em var(--heading); }
+.gd-help > div { display: flex; gap: 1%; }
+.gd-help article { position: relative; flex: 1 1 0; }
+.gd-help article img { width: 100%; height: 100%; }
+.gd-help article p { position: absolute; inset: 65% 4% 3%; margin: 0; align-content: center; }
+.gd-help strong { color: #ffcc33; }
+@media (orientation: portrait) {
+  .gd-window { --gu: min(.9px,.207vw,.147dvh); width: 97vw; }
+  .gd-window #gd-title { left: 9%; width: 55%; font-size: 1.22em; }
+  .gd-close { width: 8%; }
+  .gd-wallet { right: 10%; font-size: .75em; }
+  .gd-banner { padding-left: 23%; }
+  .gd-banner img { width: 25%; }
+  .gd-cards { justify-content: flex-start; scroll-snap-type: x proximity; gap: 4px; }
+  .gd-card { flex: 0 0 calc(336 * var(--gu)); scroll-snap-align: center; }
+  .gd-help > div { flex-direction: column; align-items: center; }
+  .gd-help article { width: 57%; }
+}
+.hall-context .hall-guardians { background-image: url('/assets/hud-native/guardians/field.webp'); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .hall-context .hall-guardians { background-image: url('/assets/hud-native/guardians/phone-field.webp'); }
+}

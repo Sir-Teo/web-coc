@@ -38,5 +38,28 @@
       "subtitle": "Loves lobbing logs",
       "description": "A hardened meteorite hunk with a fascination for forestry. When Logger isn\u2019t petting his mustache woodpeckers, he\u2019s lobbing bouncing logs that push and crush all troop types.\n\nThe timber may be slow, but it strikes with the full force of nature!"
     }
+  },
+  "roof": {
+    "frameWidth": 129,
+    "frameHeight": 120,
+    "anchorX": 73,
+    "anchorY": 105,
+    "poses": {
+      "longshot": {
+        "first": 0,
+        "count": 17,
+        "fps": 15.0
+      },
+      "smasher": {
+        "first": 17,
+        "count": 17,
+        "fps": 15.0
+      },
+      "logger": {
+        "first": 34,
+        "count": 20,
+        "fps": 15.0
+      }
+    }
   }
 }

@@ -2,6 +2,7 @@ import source from '../../reference/hud/magic-inventory.json';
 import { labels as jobs } from '../../reference/hud/resource-jobs.json';
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../game/magic-items';
 import { isSpellKind, SPELLS, TROOPS } from '../game/data';
+import { GUARDIAN_KINDS, GUARDIAN_NAMES } from '../game/native-guardians';
 import { isCollector } from '../game/collector-production';
 import { HERO_KINDS, HERO_SOURCE, PET_DISPLAY } from '../game/native-hero-data';
 import { buildingJobName, formatTime, type BookTarget, type GameModel } from '../game/model';
@@ -34,6 +35,10 @@ function bookOffers(m: GameModel, kind: string) {
   };
   for (const b of m.buildings) {
     if (b.upgradeEnd) add({ building: b.id }, `b-${b.id}-${b.level}-${b.upgradeStart ?? 0}`, buildingJobName(b), !!b.constructing);
+  }
+  for (const guardian of GUARDIAN_KINDS) {
+    const g = m.state.guardians?.[guardian];
+    if (g?.upgradeEnd) add({ guardian }, `g-${guardian}-${g.revision}`, GUARDIAN_NAMES[guardian]);
   }
   const r = m.state.research;
   if (r) add({ research: true }, `r-${r.kind}-${m.researchLevel(r.kind)}`, isSpellKind(r.kind) ? SPELLS[r.kind].name : TROOPS[r.kind].name);

@@ -1,4 +1,4 @@
-import { TILE_HEIGHT } from './tile-projection';
+import { FIELD_ALTITUDE, TILE_HEIGHT } from './tile-projection';
 import runtime from '../../reference/late-goblin-buildings/runtime.json' with { type: 'json' };
 import characters from '../../reference/late-goblin-buildings/characters-runtime.json' with { type: 'json' };
 import {
@@ -47,7 +47,7 @@ export const LATE_GOBLIN_GRAPH = runtime as unknown as NativeMeshGraph;
 export const LATE_GOBLIN_ARROW_GRAPH = characters as unknown as NativeMeshGraph;
 const SCALE = LATE_GOBLIN_SOURCE.worldScale;
 /** Village altitude projection shared with the Archer Tower projectile presentation. */
-export const LATE_GOBLIN_ALTITUDE = 0.6;
+export const LATE_GOBLIN_ALTITUDE = FIELD_ALTITUDE;
 type Point = { x: number; y: number };
 
 export type LateGoblinVisualState = 'intact' | 'ruin';

@@ -1,3 +1,5 @@
+import guardianUI from '../../reference/hud/guardians.json';
+import { guardianRoofLift } from './native-guardians';
 import { TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import { CLASSIC_SCENERY, type HOME_SCENERIES } from './home-scenery';
 import classicScenery from '../../reference/scenery/classic.json';
@@ -525,6 +527,10 @@ const GARRISON_DRAGON_FAMILY: ArtFamily = {
 };
 const ART_FAMILIES: ArtFamily[] = [
   XBOW_FAMILY,
+  { draws: b => b.kind === 'townhall' && b.level >= 18,
+    preload: scene => scene.load.spritesheet('guardian-roof', '/assets/hud-native/guardians/roof.webp', {
+      frameWidth: guardianUI.roof.frameWidth, frameHeight: guardianUI.roof.frameHeight,
+    }) },
   LEGACY_KING_FAMILY,
   // Shared effects precede the independent bodies, so the family owns their common pages.
   GARRISON_SHARED_FAMILY,
@@ -5927,6 +5933,7 @@ export class VillageScene extends Phaser.Scene {
     this.drawSelection();
     this.drawGroundMarks(battle);
     this.drawBuildingDetail(battle, reduced);
+    this.drawGuardianRoof(visible, clock, reduced);
     const teslaCues = this.teslaPresentation.render(visible, battle, clock, reduced, iso, AIR_LIFT);
     this.goblinBuildingPresentation.render(this.model.buildings, clock, reduced, iso, this.model.paybackField);
     this.darkStoragePresentation.render(
@@ -6228,7 +6235,25 @@ export class VillageScene extends Phaser.Scene {
     this.drawOpeningBuilder(construction ? b : undefined);
     this.syncSelectedNameplate(b);
   }
-  /** Classic Clash 4-edge directional placement arrowheads around a building footprint. */
+  private roofGuardian?: Phaser.GameObjects.Image;
+  private drawGuardianRoof(visible: readonly Building[], clock: number, reduced: boolean) {
+    const battle = this.model.battle;
+    const hall = visible.find(b => b.kind === 'townhall' && b.level >= 18 && !b.npc);
+    const kind = hall?.guardian ?? 'longshot';
+    if (!hall || hall.hp <= 0 || hall.constructing || hall.guardianUnavailable || this.model.hasBuildingDrag ||
+        (battle ? battle.guardiansPlaced || !battle.nativeRoster : this.model.guardianProgress(kind).upgradeEnd) ||
+        !this.textures.exists('guardian-roof')) {
+      this.roofGuardian?.setVisible(false);
+      return;
+    }
+    const roof = guardianUI.roof, pose = roof.poses[kind];
+    const frame = pose.first + (reduced ? 0 : Math.floor(clock * pose.fps) % pose.count);
+    const pos = iso(hall.x + BUILDINGS.townhall.size / 2, hall.y + BUILDINGS.townhall.size / 2);
+    const sprite = this.roofGuardian ??= this.add.image(0, 0, 'guardian-roof')
+      .setOrigin(roof.anchorX / roof.frameWidth, roof.anchorY / roof.frameHeight).setScale(.6);
+    sprite.setFrame(frame).setPosition(pos.x, pos.y - guardianRoofLift())
+      .setDepth(pos.y + 4).setVisible(true).setData('guardian', kind);
+  }
   private openingBuilder?: Phaser.GameObjects.Image;
   private drawOpeningBuilder(cannon?: Building) {
     if (!cannon?.constructing) {

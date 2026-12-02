@@ -8,6 +8,9 @@ export const TILE_HEIGHT = TILE_WIDTH * TILE_ASPECT;
 export const TILE_HALF_WIDTH = TILE_WIDTH / 2;
 export const TILE_HALF_HEIGHT = TILE_HEIGHT / 2;
 
+// Client building sockets use the same vertical projection on the village field and in battle.
+export const FIELD_ALTITUDE = 0.6;
+
 // Flat offsets in client particle tables use hundredths of a tile.
 export const EFFECT_GROUND_X = TILE_HALF_WIDTH / 100;
 export const EFFECT_GROUND_Y = TILE_HALF_HEIGHT / 100;

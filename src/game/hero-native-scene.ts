@@ -1,3 +1,4 @@
+import { guardianRoofLift, guardianStats } from './native-guardians';
 import { TILE_ASPECT } from './tile-projection';
 import type Phaser from 'phaser';
 import { cancelImageDecodes } from './cancel-image-decodes';
@@ -444,9 +445,18 @@ export class HeroNativePresentation {
       // frame into the same collapse used by its portrait fallback while held.
       const angle = gauntletKnockout ? -70 : 0;
       if (sprite.angle !== angle) sprite.setAngle(angle);
+      let altitude = actor.flying ? lift : 0;
+      if (d?.kind === 'guardian') {
+        const roof = guardianRoofLift();
+        if (d.phase === 'waiting') altitude = roof;
+        else if (d.phase === 'leaping' && d.leap) {
+          const duration = guardianStats(d.guardian, d.level).leapTime;
+          altitude = roof * Math.max(0, 1 - (elapsed - d.leap.at) / duration);
+        }
+      }
       sprite
         .setOrigin(frame.anchorX / frame.w, frame.anchorY / frame.h)
-        .setPosition(point.x, point.y - (actor.flying ? lift : 0))
+        .setPosition(point.x, point.y - altitude)
         .setScale((pack.scale ?? 0.6) * scale)
         .setAlpha(body.hp <= 0 ? Math.min(1, Math.max(0, 1 - fadeAge / 1.5)) : livingAlpha);
       // Attackers keep their shared status priority; defenders share the living Poison cue.

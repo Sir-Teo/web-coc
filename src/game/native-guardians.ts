@@ -1,3 +1,4 @@
+import { FIELD_ALTITUDE } from './tile-projection';
 import { battleMapSize } from './grid';
 import { nonWallBuildings } from './building-lists';
 import { defenderHitPoisonScales } from './defender-hit-poison';
@@ -46,6 +47,28 @@ export const validGuardian = (value: unknown) =>
   value === undefined || GUARDIAN_KINDS.includes(value as GuardianKind);
 export const guardianLevels = (kind: GuardianKind) =>
   nativeLevelCount('guardians', GUARDIAN_SOURCE[kind]);
+
+export interface GuardianProgress {
+  level: number;
+  revision?: number;
+  paid?: number;
+  upgradeStart?: number;
+  upgradeEnd?: number;
+}
+export type GuardianRoster = Partial<Record<GuardianKind, GuardianProgress>>;
+
+export function validGuardianRoster(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([key, g]) => {
+    if (!GUARDIAN_KINDS.includes(key as GuardianKind) || !g || typeof g !== 'object') return false;
+    const max = guardianLevels(key as GuardianKind);
+    return Number.isInteger(g.level) && g.level >= 1 && g.level <= max &&
+      (g.revision === undefined || (Number.isSafeInteger(g.revision) && g.revision >= 1)) &&
+      (g.upgradeEnd === undefined ? g.upgradeStart === undefined && g.paid === undefined :
+        g.revision !== undefined && (g.paid === undefined || (Number.isSafeInteger(g.paid) && g.paid >= 0)) &&
+        g.level < max && Number.isFinite(g.upgradeStart) && Number.isFinite(g.upgradeEnd) && g.upgradeEnd >= g.upgradeStart);
+  });
+}
 
 export interface GuardianStats {
   kind: GuardianKind;
@@ -123,6 +146,9 @@ export function guardianStats(kind: GuardianKind, level = 1): GuardianStats {
   }
   return stats;
 }
+/** Project the native Town Hall roof socket onto the stone platform in the village artwork. */
+export const guardianRoofLift = () => num(nativeRow('buildings', 'Town Hall', 18), 'DefenderZ') * FIELD_ALTITUDE;
+
 /** Builder upgrade from `level` to `level + 1` (upgrade_data.csv GuardianGeneral). */
 export function guardianUpgrade(kind: GuardianKind, level: number) {
   if (level >= guardianLevels(kind)) return null;
@@ -160,6 +186,7 @@ export function createGuardian(battle: Battle, th: Building, id: number): Guardi
     battle.catalog === 'goblin-v1' ||
     th.kind !== 'townhall' ||
     th.npc ||
+    th.guardianUnavailable ||
     th.level < 18
   )
     return null;

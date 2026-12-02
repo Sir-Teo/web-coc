@@ -5,6 +5,7 @@ import { html } from './html';
 import { archerTowerDemonstration } from './archer-tower-demonstration';
 import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
+import { guardianMenu, type GuardianReview } from './guardian-menu';
 import weaponSource from '../../reference/hud/town-hall-weapon.json';
 import hallCommands from '../../reference/hud/town-hall-commands.json';
 import { HOME_SCENERIES, homeScenery } from '../game/home-scenery';
@@ -322,7 +323,7 @@ import {
   type MergedKind,
 } from '../game/native-merges';
 import { superchargeCount, superchargeQuote } from '../game/native-supercharge';
-import { GUARDIAN_KINDS, GUARDIAN_NAMES, guardianUpgrade } from '../game/native-guardians';
+import { GUARDIAN_KINDS, type GuardianKind } from '../game/native-guardians';
 
 const SPELL_TOWER_LABEL: Record<SpellTowerMode, string> = {
   rage: 'Rage',
@@ -368,6 +369,7 @@ type Panel =
   | 'hall-upgrade'
   | 'hall-weapon-upgrade'
   | 'hall-weapon-hammer'
+  | 'guardians'
   | 'cannon-upgrade'
   | 'cannon-gear'
   | 'producer-charge'
@@ -857,6 +859,8 @@ type LiveRefs = {
   shieldStatuses: HTMLElement[];
   shieldOffers: HTMLElement[];
   heroTimers: HTMLElement[];
+  guardianTimers: HTMLElement[];
+  guardianGems: HTMLElement[];
   helperTimers: HTMLElement[];
   helperJobTimes: HTMLElement[];
   heroGems: HTMLElement[];
@@ -1070,8 +1074,9 @@ export class HUD {
   private inspectedShield?: ShieldOffer;
   private drawerLauncher: FocusMark | null = null;
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
+  private guardianReview?: GuardianReview;
   private hallWeaponReview?: NonNullable<ReturnType<GameModel['townHallWeaponOffer']>>;
-  private upgradeOfferReturn?: { panel: 'info' | 'hall-weapon-upgrade' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'guardians' | 'hall-weapon-upgrade' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1794,6 +1799,7 @@ export class HUD {
     } else if (!this.panel) this.producerInfoReturn = undefined;
     this.chargeHelp = false;
     if (panel !== 'producer-finish' && panel !== 'producer-cancel' && panel !== 'producer-book' && panel !== 'field-potion') this.fieldJob = undefined;
+    if (panel !== 'guardians' && panel !== 'shortfall') this.guardianReview = undefined;
     if (panel !== 'hall-weapon-upgrade' && panel !== 'hall-weapon-hammer' && panel !== 'shortfall') this.hallWeaponReview = undefined;
     if (panel !== 'cannon-gear' && panel !== 'shortfall') this.cannonGear = undefined;
     if (panel !== 'producer-boost') this.producerOffer = undefined;
@@ -1802,7 +1808,7 @@ export class HUD {
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'guardians' || this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1814,7 +1820,7 @@ export class HUD {
     if (panel !== 'shortfall') this.model.shortfall = null;
     // Keep the selected building behind its Details or Hero Hall panel so the
     // same context and launcher are available when the panel closes.
-    const hallPanel = (['hall-weapon-hammer', 'hall-weapon-upgrade', 'magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
+    const hallPanel = (['guardians', 'hall-weapon-hammer', 'hall-weapon-upgrade', 'magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
       (this.inventoryParent === 'magic-items' && (panel === 'trader' || panel === 'trader-equipment'))) &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
     const preserveSelection = hallPanel ||
@@ -1848,11 +1854,19 @@ export class HUD {
       : status?.dataset.cooling === 'true' ? '.shield-continue' : '.shield-buy';
     this.modalEl.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
-  private inventoryFocus(action: string, scroll = false) {
+  private focusModalAction(action: string, scroll = false) {
     const control = this.modalEl.querySelector<HTMLButtonElement>(`[data-action="${action}"]:not(:disabled):not([inert] *)`);
     control?.focus({ preventScroll: true });
     if (scroll) control?.scrollIntoView({ block: 'nearest' });
   }
+  private focusGuardianCard(review: GuardianReview) {
+    if (review.view === 'help') return this.focusModalAction('guardian-help');
+    const button = this.modalEl.querySelector<HTMLElement>(`[data-action="guardian-${review.view}:${review.kind}"]`)
+      ?? this.modalEl.querySelector<HTMLElement>(`[data-action="guardian-info:${review.kind}"]`);
+    button?.focus({ preventScroll: true });
+    button?.closest('.gd-card')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }
+
   private returnFromInventoryItem() {
     const item = this.inventoryItem;
     this.inventoryItem = undefined;
@@ -1862,17 +1876,24 @@ export class HUD {
       this.closePanel();
     } else {
       this.render();
-      this.inventoryFocus(`mi-select:${item}`, true);
+      this.focusModalAction(`mi-select:${item}`, true);
     }
   }
   private closePanel(afterShieldExit = false) {
+    if (this.panel === 'guardians' && this.guardianReview) {
+      const review = this.guardianReview;
+      this.guardianReview = undefined;
+      this.render();
+      this.focusGuardianCard(review);
+      return;
+    }
     if (this.panel === 'magic-items' && this.inventoryItem) {
       if (this.inventoryReview) {
         const action = this.inventoryReview.key === 'sell' ? 'sell' : 'use';
         this.inventoryReview = undefined;
         this.render();
-        this.inventoryFocus(`mi-${action}:${this.inventoryItem}`);
-        if (!this.modalEl.contains(document.activeElement)) this.inventoryFocus('close');
+        this.focusModalAction(`mi-${action}:${this.inventoryItem}`);
+        if (!this.modalEl.contains(document.activeElement)) this.focusModalAction('close');
       } else this.returnFromInventoryItem();
       return;
     }
@@ -1960,6 +1981,14 @@ export class HUD {
       ) {
         this.model.selected = previous.building;
         const building = this.model.state.buildings.find(b => b.id === previous.building)!;
+        if (previous.panel === 'guardians') {
+          const old = this.guardianReview;
+          if (old?.view === 'upgrade' && this.model.guardianProgress(old.kind).upgradeEnd) this.guardianReview = undefined;
+          this.show('guardians');
+          if (this.guardianReview) this.focusModalAction('guardian-commit');
+          else if (old) this.focusGuardianCard(old);
+          return;
+        }
         if (previous.panel === 'info' || !building.upgradeEnd) {
           this.show(previous.panel);
           this.modalEl.querySelector('.info-body')?.scrollTo(0, previous.scroll);
@@ -2355,16 +2384,63 @@ export class HUD {
         }
         break;
       }
-      case 'guardian-next': {
-        const current = m.townhall?.guardian ?? 'longshot';
-        m.selectGuardian(
-          GUARDIAN_KINDS[(GUARDIAN_KINDS.indexOf(current) + 1) % GUARDIAN_KINDS.length],
-        );
+      case 'guardians':
+      case 'guardian-builder-job': {
+        const th = m.townhall;
+        if (!th || th.level < 18 || m.battle || (verb === 'guardians' && m.selected !== th.id)) break;
+        if (verb === 'guardian-builder-job') m.selected = th.id;
+        this.guardianReview = undefined;
+        this.show('guardians');
+        const kind = verb === 'guardian-builder-job' ? arg : th.guardian ?? 'longshot';
+        const card = this.modalEl.querySelector<HTMLElement>(`.gd-card[data-guardian="${kind}"]`);
+        card?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+        if (verb === 'guardian-builder-job') card?.querySelector<HTMLElement>('.gd-finish')?.focus();
         break;
       }
+      case 'guardian-help':
+      case 'guardian-info':
       case 'guardian-upgrade':
-        if (m.upgradeGuardian()) this.audio.play('build');
+      case 'guardian-cancel':
+      case 'guardian-book':
+      case 'guardian-finish':
+      case 'guardian-select': {
+        if (this.panel !== 'guardians' || this.guardianReview) break;
+        const kind = arg as GuardianKind;
+        if (verb === 'guardian-help') this.guardianReview = { view: 'help' };
+        else if (!GUARDIAN_KINDS.includes(kind)) break;
+        else if (verb === 'guardian-select') {
+          if (m.selectGuardian(kind)) this.focusModalAction(`guardian-info:${kind}`, true);
+          break;
+        } else if (verb === 'guardian-info') this.guardianReview = { view: 'info', kind };
+        else if (verb === 'guardian-upgrade') {
+          const offer = m.guardianOffer(kind);
+          if (!offer) break;
+          this.guardianReview = { view: 'upgrade', kind, ...offer };
+        } else {
+          const g = m.guardianProgress(kind);
+          if (!g.upgradeEnd || !g.revision) break;
+          const view = verb === 'guardian-cancel' ? 'cancel' : verb === 'guardian-finish' ? 'finish' : 'book';
+          this.guardianReview = { view, kind, revision: g.revision, book: m.booksFor({ guardian: kind })[0] };
+        }
+        this.render();
+        this.focusModalAction('close');
         break;
+      }
+      case 'guardian-commit': {
+        const r = this.guardianReview;
+        if (this.panel !== 'guardians' || !r || r.view === 'help' || r.view === 'info') break;
+        const kind = r.kind;
+        let done = false;
+        if (r.view === 'upgrade') done = m.upgradeGuardian(kind, r.key);
+        else if (r.view === 'finish') done = m.finishGuardian(kind, r.revision);
+        else if (r.view === 'cancel') done = m.cancelGuardian(kind, r.revision);
+        else if (r.book && m.guardianProgress(kind).revision === r.revision) done = m.useBook(r.book, { guardian: kind });
+        if (done) {
+          this.closePanel();
+          if (r.view === 'upgrade') this.audio.play('build');
+        }
+        break;
+      }
       case 'supercharge': {
         const b = m.state.buildings.find(b => b.id === Number(arg));
         if (!b) break;
@@ -2553,7 +2629,7 @@ export class HUD {
         if (!returning) this.inventoryScroll = 0;
         this.inventoryFromArmy = false;
         this.show('magic-items');
-        if (returning) this.inventoryFocus('trader', true);
+        if (returning) this.focusModalAction('trader', true);
         break;
       }
       case 'treasury':
@@ -2572,7 +2648,7 @@ export class HUD {
           this.inventoryParent = returning ? undefined : 'magic-items';
         } else if (this.panel !== 'trader-equipment') this.inventoryParent = undefined;
         this.show('trader');
-        if (returning) this.inventoryFocus('magic-items');
+        if (returning) this.focusModalAction('magic-items');
         break;
       }
       case 'trader-equipment':
@@ -2602,7 +2678,7 @@ export class HUD {
           this.inventoryScroll = 0;
           this.show('magic-items');
         } else this.render();
-        this.inventoryFocus(army && m.magicItemCount(arg) ? `mi-use:${arg}` : 'close');
+        this.focusModalAction(army && m.magicItemCount(arg) ? `mi-use:${arg}` : 'close');
         break;
       }
       case 'mi-sell':
@@ -2619,7 +2695,7 @@ export class HUD {
         else if (offers.length === 1) this.inventoryReview = offers[0];
         else if (offers.length) this.inventoryReview = { key: 'choose', title: MAGIC_ITEMS[kind].name, text: '' };
         this.render();
-        this.inventoryFocus(this.inventoryReview?.key === 'choose' ? `mi-job:${offers[0].key}` : 'close');
+        this.focusModalAction(this.inventoryReview?.key === 'choose' ? `mi-job:${offers[0].key}` : 'close');
         break;
       }
       case 'mi-confirm': {
@@ -2635,7 +2711,7 @@ export class HUD {
         if (committed) this.returnFromInventoryItem();
         else {
           this.render();
-          this.inventoryFocus('close');
+          this.focusModalAction('close');
         }
         break;
       }
@@ -4599,6 +4675,7 @@ export class HUD {
     if (modalChanged) {
       this.unmountChiefsJourney?.();
       this.unmountChiefsJourney = undefined;
+      const guardianScroll = this.panel === 'guardians' ? this.modalEl.querySelector('.gd-cards')?.scrollLeft ?? 0 : 0;
       const root = this.modalEl;
       if (this.panel === 'magic-items' && this.lastPanel === 'magic-items') {
         this.inventoryScroll = root.querySelector('.mi-scroll')?.scrollTop ?? this.inventoryScroll;
@@ -4613,6 +4690,7 @@ export class HUD {
         !this.patchCampaign(modalMarkup)
       )
         root.innerHTML = modalMarkup;
+      if (this.panel === 'guardians') root.querySelector('.gd-cards')?.scrollTo(guardianScroll, 0);
       if (this.panel === 'magic-items') root.querySelector('.mi-scroll')?.scrollTo(0, this.inventoryScroll);
       if (this.panel === 'chiefs-journey') this.unmountChiefsJourney = mountChiefsJourney(root, m.townhallLevel);
       if (this.panel === 'deployment-bar') this.applyDeploymentBar();
@@ -4678,7 +4756,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.gd-backdrop [role="dialog"] [data-action="close"], .job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -5225,23 +5303,8 @@ export class HUD {
     return `${n(s.bombDamage!)} bomb damage`;
   }
   private guardianButtons(b: Building) {
-    if (b.kind !== 'townhall' || b.level < 18) return '';
-    const kind = b.guardian ?? 'longshot';
-    const next = b.upgradeEnd ? null : guardianUpgrade(kind, b.guardianLevel ?? 1);
-    return `${button(
-      'guardian-next',
-      `<span>${icon('ShieldCheck', 19)} ${GUARDIAN_NAMES[kind]}</span><small>Level ${b.guardianLevel ?? 1}</small>`,
-      'game-btn blue',
-      `aria-label="Switch Town Hall Guardian (currently ${GUARDIAN_NAMES[kind]})" ${b.improving === 'guardian' ? 'disabled' : ''}`,
-    )}${
-      next
-        ? button(
-            'guardian-upgrade',
-            `<span>${icon('ArrowBigUp', 19)} Guardian ${next.level}</span><small>${resource(next.resource)} ${n(next.cost)}</small>`,
-            'game-btn green',
-          )
-        : ''
-    }`;
+    return b.kind === 'townhall' && b.level >= 18
+      ? button('guardians', '<span>Guardians</span>', 'cannon-command hall-guardians') : '';
   }
   private pendingMerge?: { result: MergedKind; anchor: number; inputs: number[] };
   private cancelMergePreview() {
@@ -5470,6 +5533,7 @@ export class HUD {
     const commands = [
       button('info', '<span>Info</span>', 'cannon-command cannon-command-info'),
       b.upgradeEnd ? this.fieldJobCommands(b) : upgrade + extra + hammer,
+      this.guardianButtons(b),
       button('magic-items', `<span>${html(labels.items)}</span>`, 'cannon-command hall-items'),
       button('scenery', `<span>${html(labels.scenery)}</span>`, 'cannon-command hall-scenery'),
       button('progression', `<span>${html(labels.journey)}</span>`, 'cannon-command hall-journey'),
@@ -5479,7 +5543,7 @@ export class HUD {
       <div class="cannon-commands">${commands.join('')}</div>
       <details class="cannon-utilities"><summary aria-label="More Town Hall actions">•••</summary><div>
         ${capped ? '<small class="max-level">Max level</small>' : ''}
-        ${!b.upgradeEnd ? this.itemButtons(b, capped, false) : ''}${this.guardianButtons(b)}
+        ${!b.upgradeEnd ? this.itemButtons(b, capped, false) : ''}
         ${button(`move:${b.id}`, 'Move', 'game-btn stone')}${button('cancel', 'Close', 'game-btn stone', 'aria-label="Close building"')}
       </div></details></section>`;
   }
@@ -6266,8 +6330,8 @@ export class HUD {
           .map(
             (j) =>
               `<li>${button(
-                j.hero ? `hero-builder-job:${j.hero}` : `select-building:${j.id}`,
-                `${icon('Hammer', 18)}<span><b>${html(j.name)}</b><small>${html(j.detail)}</small></span><em ${j.hero ? `data-hero-timer="${j.hero}"` : `data-upgrade="${j.id}"`}>${time((j.end - m.clock) / 1000)}</em>`,
+                'guardian' in j ? `guardian-builder-job:${j.guardian}` : 'hero' in j ? `hero-builder-job:${j.hero}` : `select-building:${j.id}`,
+                `${icon('Hammer', 18)}<span><b>${html(j.name)}</b><small>${html(j.detail)}</small></span><em ${'guardian' in j ? `data-guardian-timer="${j.guardian}"` : 'hero' in j ? `data-hero-timer="${j.hero}"` : `data-upgrade="${j.id}"`}>${time((j.end - m.clock) / 1000)}</em>`,
                 'builder-option working',
               )}</li>`,
           )
@@ -7407,6 +7471,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'guardians') return guardianMenu(this.model, this.guardianReview);
     if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
     if (this.panel === 'magic-items') return magicInventory(this.model, this.inventoryItem, this.inventoryReview);
     if (this.panel === 'chiefs-journey') return chiefsJourney(this.model.townhallLevel);
@@ -9376,6 +9441,8 @@ export class HUD {
       shieldStatuses: all('[data-shield-status]'),
       shieldOffers: all('[data-shield-hours]'),
       heroTimers: all('[data-hero-timer]'),
+      guardianTimers: all('[data-guardian-timer]'),
+      guardianGems: all('[data-guardian-gems]'),
       helperTimers: all('[data-helper-timer]'),
       helperJobTimes: all('[data-helper-job]'),
       heroGems: all('[data-hero-gems]'),
@@ -9453,6 +9520,14 @@ export class HUD {
       refs.scoutingHint.closest('.prep-banner')?.classList.toggle('loading-art', !!notice);
     }
     // Legacy King and per-hero upgrade timers in the roster panel.
+    for (const el of refs.guardianTimers) {
+      const end = m.state.guardians?.[el.dataset.guardianTimer as GuardianKind]?.upgradeEnd;
+      if (end) setText(el, shieldTime(end - m.clock));
+    }
+    for (const el of refs.guardianGems) {
+      const g = m.state.guardians?.[el.dataset.guardianGems as GuardianKind];
+      if (g?.upgradeEnd) setText(el, String(m.finishCost(g)));
+    }
     for (const el of refs.heroTimers) {
       const kind = el.dataset.heroTimer;
       const end =

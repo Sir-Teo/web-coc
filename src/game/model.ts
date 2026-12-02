@@ -546,6 +546,8 @@ import {
   guardianUpgrade,
   stepGuardians,
   type GuardianKind,
+  type GuardianRoster,
+  type GuardianProgress,
 } from './native-guardians';
 /** Spells that can still destroy buildings or create attackers keep a version 45 battle open. */
 const FIGHTING_SPELLS: readonly SpellKind[] = ['earthquake', 'skeleton', 'bat'];
@@ -582,7 +584,7 @@ import { revivableHero, pendingHeroRevive, reviveTargetUnit } from './revive-tar
 
 /** What a Book finishes: a building's running upgrade, the research, a hero's or the pets'. */
 export type BookTarget =
-  { building: number } | { research: true } | { hero: HeroKind } | { pet: true };
+  { building: number } | { guardian: GuardianKind } | { research: true } | { hero: HeroKind } | { pet: true };
 /** What a Hammer upgrades. */
 export type HammerTarget =
   { building: number } | { weapon: number; review: string } | { research: ResearchKind } | { hero: HeroKind } | { pet: PetKind };
@@ -638,6 +640,8 @@ export interface Building {
   /** Town Hall 18 Guardian selection and its level. */
   guardian?: GuardianKind;
   guardianLevel?: number;
+  /** A practice snapshot taken while the active Guardian was upgrading. */
+  guardianUnavailable?: true;
   /** The permanent Gear Up, independent of the selected firing mode. */
   geared?: true;
   /** A geared Cannon defaults to Burst, including in older villages. */
@@ -715,6 +719,7 @@ export interface Save {
   mapUpgrade?: { moved: number };
   dark: number;
   king?: HeroProgress;
+  guardians?: GuardianRoster;
   /** Archer Queen, Minion Prince, Grand Warden, Royal Champion and Dragon Duke progress. */
   heroes?: Partial<Record<Exclude<HeroKind, 'king'>, HeroRosterProgress>>;
   /** Every owned hero item and each hero's two-item loadout (replaces `equipment`). */
@@ -1803,6 +1808,18 @@ export class GameModel {
   clock = Date.now();
   constructor(saved?: Save, now = Date.now()) {
     this.state = saved ?? initialSave(now);
+    const hall = this.townhall;
+    // Older villages stored the active Guardian's progress and timer on the Town Hall itself.
+    if (hall && hall.level >= 18 && hall.improving === 'guardian' && hall.upgradeEnd) {
+      const kind = hall.guardian ?? 'longshot';
+      const level = hall.guardianLevel ?? 1;
+      const duration = guardianUpgrade(kind, level)?.seconds ?? 0;
+      (this.state.guardians ??= {})[kind] = { level, revision: hall.producerJobRevision ?? 1,
+        upgradeStart: hall.upgradeStart ?? hall.upgradeEnd - duration * 1000, upgradeEnd: hall.upgradeEnd };
+      delete hall.improving;
+      delete hall.upgradeStart;
+      delete hall.upgradeEnd;
+    }
     // The previous opening ended immediately after Payback. Resume that specific untouched
     // six-building checkpoint, while established villages and explicitly skipped games keep theirs.
     if (this.state.openingMission === 'free' && this.state.tutorial && this.state.openingLine === 3 &&
@@ -2874,6 +2891,7 @@ export class GameModel {
     return (
       this.state.buildings.filter((b) => b.upgradeEnd && b.kind !== 'wall').length +
       Number(!!this.state.king?.upgradeEnd) +
+      Object.values(this.state.guardians ?? {}).filter(g => g.upgradeEnd).length +
       Object.values(this.state.heroes ?? {}).filter((hero) => hero?.upgradeEnd).length
     );
   }
@@ -3109,6 +3127,21 @@ export class GameModel {
         `Barbarian King reached level ${this.state.king.level}!${xp ? ` +${xp} XP` : ''}`,
       );
       this.gainXp(xp);
+    }
+    for (const kind of GUARDIAN_KINDS) {
+      const g = this.state.guardians?.[kind];
+      if (!g?.upgradeEnd || g.upgradeEnd > now) continue;
+      const xp = completionXp(g.upgradeStart, g.upgradeEnd);
+      g.level++;
+      delete g.paid;
+      delete g.upgradeStart;
+      delete g.upgradeEnd;
+      const hall = this.townhall;
+      if (hall && (hall.guardian ?? 'longshot') === kind) hall.guardianLevel = g.level;
+      completed.push(`${GUARDIAN_NAMES[kind]} reached level ${g.level}!`);
+      this.gainXp(xp, completed);
+      this.finishedAt(hall);
+      structural = changed = true;
     }
     if (this.advanceHeroRoster(now)) structural = changed = true;
     const quest = this.state.journey?.quest;
@@ -3639,7 +3672,7 @@ export class GameModel {
     return upgradeSeconds(b.kind, b.level);
   }
   /** Gems to skip whatever is left of this building's timer. */
-  finishCost(b: Building) {
+  finishCost(b: Pick<Building, 'upgradeEnd'>) {
     return b.upgradeEnd ? gemCost((b.upgradeEnd - this.clock) / 1000) : 0;
   }
   private townHallGoldStorageIssue(cost: number) {
@@ -3758,20 +3791,24 @@ export class GameModel {
     this.notify(`Upgrading ${d.name} to level ${b.level + 1}.`);
     this.changed();
   }
-  /** Town Hall 18: choose the Guardian that defends this village. */
-  selectGuardian(kind: GuardianKind) {
-    if (this.battle) return false;
+  guardianProgress(kind: GuardianKind): GuardianProgress {
     const th = this.townhall;
-    if (!th || th.level < 18 || !GUARDIAN_KINDS.includes(kind)) return false;
-    if (th.improving === 'guardian') {
-      this.notify('Finish the Guardian upgrade before switching Guardians.');
-      return false;
-    }
+    return this.state.guardians?.[kind] ?? { level: (th?.guardian ?? 'longshot') === kind ? th?.guardianLevel ?? 1 : 1 };
+  }
+
+  selectGuardian(kind: GuardianKind) {
+    const th = this.townhall;
+    if (this.battle || !th || th.level < 18 || !GUARDIAN_KINDS.includes(kind) || this.guardianProgress(kind).upgradeEnd) return false;
+    const old = th.guardian ?? 'longshot';
+    if (kind === old) return true;
+    const previous = this.guardianProgress(old), next = this.guardianProgress(kind);
+    if (previous.level > 1) (this.state.guardians ??= {})[old] = previous;
     th.guardian = kind;
-    this.notify(`${GUARDIAN_NAMES[kind]} now guards your Town Hall.`);
+    th.guardianLevel = next.level;
     this.changed();
     return true;
   }
+
   /**
    * Crafting Station: put a Crafted Defense on the platform. Switching is free and instant, and
    * each defense keeps its own modules, as in the original.
@@ -3828,34 +3865,57 @@ export class GameModel {
     this.changed();
     return true;
   }
-  /** Town Hall 18: upgrade the selected Guardian with a builder (upgrade_data GuardianGeneral). */
-  upgradeGuardian() {
-    if (this.battle) return false;
-    const th = this.townhall;
-    if (!th || th.level < 18 || th.upgradeEnd || th.constructing) return false;
-    const next = guardianUpgrade(th.guardian ?? 'longshot', th.guardianLevel ?? 1);
-    if (!next) return false;
+  guardianOffer(kind: GuardianKind) {
+    const hall = this.townhall;
+    if (this.battle || !hall || hall.level < 18 || hall.constructing || !GUARDIAN_KINDS.includes(kind)) return null;
+    const g = this.guardianProgress(kind);
+    const quote = !g.upgradeEnd && guardianUpgrade(kind, g.level);
+    return quote ? { ...quote, key: [hall.id, kind, g.level, g.revision ?? 0].join(',') } : null;
+  }
+  upgradeGuardian(kind: GuardianKind = this.townhall?.guardian ?? 'longshot', reviewed?: string) {
+    const next = this.guardianOffer(kind);
+    if (!next || (reviewed !== undefined && next.key !== reviewed)) return false;
     if (this.busy >= this.builders) {
       this.notify('All builders are busy.');
       return false;
     }
     if (this.state[next.resource] < next.cost) {
-      this.lacking(
-        next.resource,
-        next.cost,
-        `You need ${next.cost.toLocaleString()} ${next.resource}.`,
-        () => {
-          this.upgradeGuardian();
-        },
-      );
+      this.lacking(next.resource, next.cost, `You need ${next.cost.toLocaleString()} ${next.resource}.`,
+        () => this.upgradeGuardian(kind, next.key), () => {
+          if (this.guardianOffer(kind)?.key !== next.key) return 'This Guardian upgrade is no longer available.';
+          if (this.busy >= this.builders) return 'All builders are busy.';
+          return this.resourceCap(next.resource) < next.cost ? 'Increase your storage capacity first.' : null;
+        });
       return false;
     }
+    const g = this.guardianProgress(kind);
     this.state[next.resource] -= next.cost;
-    th.producerJobRevision = (th.producerJobRevision ?? 0) + 1;
-    th.improving = 'guardian';
-    th.upgradeStart = this.clock;
-    th.upgradeEnd = this.clock + next.seconds * 1000;
-    this.notify(`Upgrading ${GUARDIAN_NAMES[th.guardian ?? 'longshot']} to level ${next.level}.`);
+    (this.state.guardians ??= {})[kind] = { level: g.level, revision: (g.revision ?? 0) + 1, paid: next.cost,
+      upgradeStart: this.clock, upgradeEnd: this.clock + next.seconds * 1000 };
+    this.changed();
+    return true;
+  }
+  cancelGuardian(kind: GuardianKind, revision: number) {
+    const g = this.state.guardians?.[kind];
+    if (this.battle || !g?.upgradeEnd || g.upgradeEnd <= this.clock || g.revision !== revision) return false;
+    const quote = guardianUpgrade(kind, g.level)!;
+    const refund = Math.floor((g.paid ?? quote.cost) * nativeGlobal('BUILD_CANCEL_MULTIPLIER') / 100);
+    const free = Math.max(0, this.resourceCap(quote.resource) - this.state[quote.resource]);
+    this.state[quote.resource] += Math.min(refund, free);
+    delete g.paid;
+    delete g.upgradeStart;
+    delete g.upgradeEnd;
+    this.changed();
+    return true;
+  }
+  finishGuardian(kind: GuardianKind, revision: number) {
+    const g = this.state.guardians?.[kind];
+    if (this.battle || !g?.upgradeEnd || g.upgradeEnd <= this.clock || g.revision !== revision) return false;
+    const cost = this.finishCost(g);
+    if (this.state.gems < cost) return (this.notify('Not enough gems.'), false);
+    this.state.gems -= cost;
+    finishTimerNow(g, this.clock);
+    this.tick(this.clock);
     this.changed();
     return true;
   }
@@ -5543,6 +5603,7 @@ export class GameModel {
       return this.state.buildings.find((b) => b.id === target.building)?.upgradeEnd !== undefined
         ? 'building'
         : undefined;
+    if ('guardian' in target) return this.state.guardians?.[target.guardian]?.upgradeEnd ? 'troop' : undefined;
     if ('research' in target) {
       const r = this.state.research;
       return r ? (isSpellKind(r.kind) ? 'spell' : 'troop') : undefined;
@@ -5557,7 +5618,7 @@ export class GameModel {
     const books = Object.entries(MAGIC_ITEMS)
       .filter(
         ([item, d]) =>
-          'finish' in d.effect && d.effect.finish.includes(kind) && this.magicItemCount(item),
+          'finish' in d.effect && (d.effect.finish.includes(kind) || ('guardian' in target && item === 'book-of-building')) && this.magicItemCount(item),
       )
       .map(([item]) => item);
     // The Book of Everything only stands in when no other book can.
@@ -5571,6 +5632,9 @@ export class GameModel {
       const b = this.state.buildings.find((v) => v.id === target.building)!;
       finishTimerNow(b, this.clock);
       name = buildingJobName(b);
+    } else if ('guardian' in target) {
+      finishTimerNow(this.state.guardians![target.guardian]!, this.clock);
+      name = GUARDIAN_NAMES[target.guardian];
     } else if ('research' in target) {
       const r = this.state.research!;
       r.end = this.clock;
@@ -5885,6 +5949,7 @@ export class GameModel {
       return this.state.research && !shared ? [ending(this.state.research)] : [];
     if (kind === 'pets') return this.state.pets?.research ? [ending(this.state.pets.research)] : [];
     return [
+      ...Object.values(this.state.guardians ?? {}).filter(g => g.upgradeEnd).map(timer),
       ...this.state.buildings
         .filter(
           (b) =>
@@ -7062,6 +7127,7 @@ export class GameModel {
       ? this.state.buildings.filter(b => !b.locked).map(building => {
           const tower = { ...building, hp: building.maxHp, cooldown: 0 };
           // Battle snapshots describe the armed weapon. Ownership stays with the Home building.
+          if (tower.kind === 'townhall' && this.guardianProgress(tower.guardian ?? 'longshot').upgradeEnd) tower.guardianUnavailable = true;
           if (tower.geared && !usesGearedWeapon(tower)) delete tower.geared;
           if (tower.kind === 'archertower') delete tower.gearMode;
           delete tower.cannonMode;
