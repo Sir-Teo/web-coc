@@ -3,8 +3,8 @@ import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 
 test.use({ viewport: { width: 1194, height: 834 }, deviceScaleFactor: 2, hasTouch: true });
 
-test('a fourth Earthquake breaches the connected wall on Witch Slap', async ({ page }, info) => {
-  test.setTimeout(150_000);
+test('a fourth Earthquake breaches the connected wall on Witch Slap and rewinding restores it', async ({ page }, info) => {
+  test.setTimeout(210_000);
   const village = wizardTowerVillage();
   village.army.swordsman = 12;
   village.spells.earthquake = 4;
@@ -59,4 +59,22 @@ test('a fourth Earthquake breaches the connected wall on Witch Slap', async ({ p
   expect(breached.total).toBeLessThan(initial.total);
   expect(breached.stock).toBe(12);
   await page.screenshot({ path: info.outputPath('wall-breached.png') });
+
+  await page.locator('[data-action="surrender"]').tap();
+  await page.locator('[data-action="end"]').tap();
+  await page.locator('.result-modal [data-action="home"]').tap();
+  await page.locator('[data-action="battle-log"]').tap();
+  const watch = page.locator('.battle-log-body [data-action^="replay:"]').first();
+  await watch.tap();
+  const range = page.getByRole('slider', { name: 'Replay position' });
+  await range.press('End');
+  await expect(page.getByRole('region', { name: 'Replay results' })).toBeVisible({ timeout: 30_000 });
+  await expect.poll(async () => (await sample()).attached).toBe(0);
+  expect((await sample()).total).toBe(breached.total);
+  await range.press('Home');
+  await expect.poll(async () => (await sample()).attached).toBe(initial.attached);
+  await expect.poll(async () => (await sample()).visibleFallbacks).toBe(0);
+  expect((await sample()).total).toBe(initial.total);
+  await page.getByRole('button', { name: 'Back to log' }).tap();
+  await expect(watch).toBeVisible();
 });

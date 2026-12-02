@@ -129,6 +129,13 @@
       ],
       "durationSeconds": 50.0,
       "lastScreen": "Home after surrender confirmation and the result screen"
+    },
+    "replay": {
+      "route": "Return Home → Battle Log → attack replay → seek to end → rewind → Back to log",
+      "endConnections": 239,
+      "rewoundConnections": 264,
+      "rewoundLinksAtTarget": 3,
+      "nativeJoinDrawsWithoutFallback": true
     }
   },
   "open": [
