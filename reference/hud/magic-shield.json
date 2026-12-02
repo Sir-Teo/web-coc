@@ -1,0 +1,47 @@
+{
+  "newVillageHours": 72,
+  "labels": {
+    "none": "None",
+    "title": "Magic Shield",
+    "inactive": "No Shield",
+    "active": "Active",
+    "buy": "Buy Shield",
+    "remove": "Remove",
+    "next": "Continue",
+    "section": "Shield",
+    "confirmBuy": "Buy Shield?",
+    "buyText": "Are you sure you want to buy <name>?",
+    "bought": "Shield activated!",
+    "confirmRemove": "Remove Shield?",
+    "removeText": "Are you sure you want to remove your Shield?",
+    "cooling": "Shield not yet available!"
+  },
+  "instructions": [
+    "Get an 8h Magic Shield after your Village is attacked. It protects resources from further attacks.",
+    "Attacking doesn't affect the Shield's duration, so get out there and battle!",
+    "Magic Shields don't affect Ranked or Legend League Battles. They only protect resources from regular attacks."
+  ],
+  "offers": [
+    {
+      "hours": 24,
+      "gems": 100,
+      "cooldown": 345600,
+      "name": "One Day Magic Shield",
+      "info": "Keep your resources safe for a whole day! A One Day Magic Shield protects your resources from attackers for 24h. Buying more than one Shield combines their durations."
+    },
+    {
+      "hours": 48,
+      "gems": 150,
+      "cooldown": 604800,
+      "name": "Two Day Magic Shield",
+      "info": "Keep your resources safe for two whole days! A Two Day Magic Shield protects your resources from attackers for 48h. Buying more than one Shield combines their durations."
+    },
+    {
+      "hours": 168,
+      "gems": 250,
+      "cooldown": 3024000,
+      "name": "One Week Magic Shield",
+      "info": "Keep your resources safe for a whole week! A One Week Magic Shield protects your resources from attackers for seven days. Buying more than one Shield combines their durations."
+    }
+  ]
+}
