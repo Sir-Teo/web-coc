@@ -4187,7 +4187,10 @@ export class HUD {
         const stage = NATIVE_CAMPAIGN[index];
         if ((panel === 'campaign' || panel === 'campaign-scout') && stage && goblinMap(stage) &&
             m.armyReady && m.campaignOpen(index) && !campaignPending(index))
-          this.clouds.cover(cloudIntent, m.reducedMotion, false, enter, this.scene.prepareCampaignField(index));
+          this.clouds.cover(cloudIntent, m.reducedMotion, false, enter, {
+            terrain: this.scene.prepareCampaignField(index),
+            readyToReveal: () => this.scene.campaignScoutReady,
+          });
         else enter();
         break;
       }

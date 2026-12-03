@@ -127,6 +127,7 @@ test('Escape cancels a doubled campaign attack while the map is covered', async 
 });
 
 test('a cold terrain request starts on the map and finishes behind the clouds', async ({ page }) => {
+  await page.clock.install();
   await page.setViewportSize({ width: 844, height: 390 });
   const save = wizardTowerVillage();
   save.nativeCampaign = freshNativeCampaign();
@@ -135,7 +136,16 @@ test('a cold terrain request starts on the map and finishes behind the clouds', 
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   const field = '**/new_background_npc_02.webp';
+  const shadows = '**/payback/scenery-shadows.webp';
+  let releaseShadows!: () => void;
+  let shadowsRequested = false;
+  const shadowGate = new Promise<void>(resolve => { releaseShadows = resolve; });
   await page.route(field, async route => { await gate; await route.continue(); });
+  await page.route(shadows, async route => {
+    shadowsRequested = true;
+    await shadowGate;
+    await route.continue();
+  });
   try {
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
@@ -143,15 +153,27 @@ test('a cold terrain request starts on the map and finishes behind the clouds', 
     const requested = page.waitForRequest(field);
     await page.locator('[data-action="map-select:26"]').click();
     await requested;
-    await page.locator('[data-action="map-attack:26"]').click();
+    // Control the two-second fallback clock independently of network and browser-driver latency.
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await page.locator('[data-action="map-attack:26"]').evaluate(button => (button as HTMLButtonElement).click());
+    await page.clock.runFor(880);
     const veil = page.locator('.cloud-veil');
     await expect(veil).toHaveAttribute('data-frame', '49');
     expect(await page.evaluate(() => !!window.__game.model.battle)).toBe(false);
     release();
+    await expect.poll(async () => {
+      await page.clock.runFor(50);
+      return shadowsRequested;
+    }).toBe(true);
     await expect(page.locator('.goblin-field h2')).toHaveText('Obsidian Tower');
+    // The map has switched under full cover. The foreground still needs its shadow atlas.
+    expect(await veil.getAttribute('data-phase')).toBe('cover');
+    releaseShadows();
+    await page.clock.resume();
     await expect(veil).toBeHidden();
     expect(await page.evaluate(() => window.__game.scene.terrain.texture.key)).toBe('goblin-field-2');
   } finally {
     release();
+    releaseShadows();
   }
 });

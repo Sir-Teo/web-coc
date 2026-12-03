@@ -1,4 +1,5 @@
 type Theme = 'light' | 'dark';
+type FieldLoad = { terrain?: Promise<void>; readyToReveal: () => boolean };
 type Rect = [number, number, number, number];
 type Layer = [tint: number, x: number, y: number, width: number, height: number, opacity: number];
 type Tint = [shape: number, r: number, g: number, b: number, addR: number, addG: number, addB: number];
@@ -80,7 +81,7 @@ export class CloudTransition {
 
   private visibilityChanged = () => { if (document.hidden) this.clear(); };
 
-  private animate(reduced: boolean, dark: boolean, change?: () => void, terrain?: Promise<void>) {
+  private animate(reduced: boolean, dark: boolean, change?: () => void, field?: FieldLoad) {
     if (change && this.atPeak) return;
     const theme = dark ? 'dark' : 'light';
     const previous = this.theme === theme ? this.frame : -1;
@@ -103,9 +104,9 @@ export class CloudTransition {
     this.el.dataset.phase = change ? 'cover' : 'reveal';
     this.draw(clip, start);
     const began = performance.now();
-    let terrainReady = !terrain;
+    let terrainReady = !field?.terrain;
     const releaseTerrain = () => { terrainReady = true; };
-    void terrain?.then(releaseTerrain, releaseTerrain);
+    void field?.terrain?.then(releaseTerrain, releaseTerrain);
     // A slow or unavailable texture must still allow the scout to open and the player to leave.
     const releaseBy = began + (last - start) * 1000 / clip.fps + 2000;
     const tick = (now: number) => {
@@ -122,8 +123,16 @@ export class CloudTransition {
         this.atPeak = null;
         this.swapping = true;
         try { change(); } finally {
-          this.swapping = false;
-          this.animate(reduced, dark);
+          const reveal = () => {
+            if (field && !field.readyToReveal() && performance.now() < releaseBy) {
+              this.draw(clip, last);
+              this.raf = requestAnimationFrame(reveal);
+            } else {
+              this.swapping = false;
+              this.animate(reduced, dark);
+            }
+          };
+          reveal();
         }
       } else this.clear();
     };
@@ -155,8 +164,8 @@ export class CloudTransition {
     el.dataset.frame = String(frame);
   }
 
-  cover(intent: string, reduced: boolean, dark: boolean, change: () => void, terrain?: Promise<void>) {
-    this.animate(reduced, dark, change, terrain);
+  cover(intent: string, reduced: boolean, dark: boolean, change: () => void, field?: FieldLoad) {
+    this.animate(reduced, dark, change, field);
     if (this.atPeak) this.intent = intent;
   }
 
@@ -170,6 +179,7 @@ export class CloudTransition {
     cancelAnimationFrame(this.raf);
     this.atPeak = null;
     this.intent = null;
+    this.swapping = false;
     this.frame = -1;
     this.el.hidden = true;
     delete this.el.dataset.phase;

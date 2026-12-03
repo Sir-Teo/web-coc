@@ -2645,6 +2645,13 @@ export class VillageScene extends Phaser.Scene {
     const field = goblinStageField(NATIVE_CAMPAIGN[index]);
     if (field) return this.deferredArt.request(field.key, field.path);
   }
+  get campaignScoutReady() {
+    const battle = this.model.battle;
+    const field = goblinField(battle);
+    return !field || (this.renderedBattle === battle && this.terrain?.texture.key === field.key &&
+      !this.battleArtPending() && this.campaignScenery.every(prop => prop.visible) &&
+      this.goblinBases.every(base => base.visible));
+  }
   private syncTerrain() {
     if (!this.terrain) return;
     const home = this.onHomeGround;
