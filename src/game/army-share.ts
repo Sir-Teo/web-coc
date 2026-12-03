@@ -167,8 +167,10 @@ export function decodeSharedArmy(
   const native = decodeNativeArmyCode(code);
   if (!native) return null;
   const notes: string[] = [];
-  if (native.castle.troops.length || native.castle.spells.length)
-    notes.push('Clan Castle troops and spells are not used here');
+  if (native.castle.troops.length || native.castle.spells.length) {
+    native.preset.castle = native.castle;
+    notes.push('Requested reinforcements are limited to your Clan Castle capacity');
+  }
   if (native.modes.length) notes.push("Grand Warden's ground/air mode is not changed by this link");
   return { preset: native.preset, notes, castle: native.castle };
 }

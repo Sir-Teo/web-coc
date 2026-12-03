@@ -54,6 +54,8 @@ import {
 import { heroRosterIcon, rosterIcon } from './roster-art';
 import { eternalTomeRemaining } from './eternal-tome-feedback';
 import { rageVialRemaining } from './rage-vial-feedback';
+import { castleCapacity, castleDonationLevel, castleRoom, castleSpace, changeCastleUnit, fitCastleRequest } from '../game/castle-request';
+import { castleSelectionMarkup } from './castle-selection';
 import { siegeCargoCapacity, type SiegeCargoEntry } from '../game/siege-cargo';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
 import { flameFlingerBurstStats } from '../game/native-flame-flinger';
@@ -254,6 +256,7 @@ import {
   unitsThatFit,
   type ArmyPreset,
   type ArmySection,
+  type CastleRequest,
 } from '../game/army';
 import { ARMY_RECIPE_TEXTS, COOKBOOK_TOWN_HALL, FIRST_RECIPE_TOWN_HALL, type ArmyRecipe } from '../game/army-recipes';
 import { PRACTICE_LEVELS, PRACTICE_TEXTS, practiceLevelAt, type PracticeLevel } from '../game/practice-mode';
@@ -430,6 +433,7 @@ type Panel =
   | 'spell-info'
   | 'army-presets'
   | 'cookbook'
+  | 'castle-selection'
   | 'recipe-choice-info'
   | 'recipe-confirm'
   | 'merge-confirm'
@@ -1065,6 +1069,7 @@ export class HUD {
   private nativeOrePurchase: { slug: string; level: number; gems: number } | null = null;
   private choosingRecipeSlot: 'current' | { cookbookId: string } | null = null;
   private inspectedRecipeChoice?: string;
+  private castleSelection?: CastleRequest;
   private recipeDraft?: { slot: number; original: ArmyPreset | null; recipe: ArmyPreset; scroll: number; picker?: RecipeHeroPicker; launcher?: string };
   private pendingRecipeDelete?: { slot: number; original: ArmyPreset; scroll: number };
   private presetNames = new Map<number, { name: string; preset: ArmyPreset | null }>();
@@ -1947,6 +1952,7 @@ export class HUD {
     }
   }
   private closePanel(afterExit = false) {
+    if (this.panel === 'castle-selection') this.castleSelection = undefined;
     if (this.panel === 'research' && this.researchPrompt) {
       const prompt = this.researchPrompt, choice = this.researchChoice;
       this.researchPrompt = undefined;
@@ -3186,6 +3192,51 @@ export class HUD {
         this.action('army-picker-close');
         break;
       }
+      case 'castle-select-open': {
+        const castle = m.clanCastle;
+        if (!castle || this.panel || this.drawerPanel !== 'army' || this.armyPage !== 'overview' || this.armyPopupOpen || m.battle) break;
+        const request = this.recipeDraft ? this.recipeDraft.recipe.castle : m.state.castleRequest;
+        this.castleSelection = fitCastleRequest(request, castle.level);
+        this.show('castle-selection');
+        this.modalEl.querySelector<HTMLElement>('.castle-selection')?.focus({ preventScroll: true });
+        break;
+      }
+      case 'castle-select-add':
+      case 'castle-select-remove':
+      case 'castle-select-max': {
+        const request = this.castleSelection, castle = m.clanCastle;
+        if (this.panel !== 'castle-selection' || !request || !castle || m.battle) break;
+        if (verb === 'castle-select-max') {
+          if (request.maxLevelOnly) delete request.maxLevelOnly;
+          else request.maxLevelOnly = true;
+        } else {
+          if (!isSpellKind(arg) && !Object.hasOwn(TROOPS, arg)) break;
+          const kind = arg as TroopKind | SpellKind;
+          if (verb === 'castle-select-add' && (!castleDonationLevel(kind, castle.level) ||
+              !castleRoom(kind, castleSpace(request), castleCapacity(castle.level)))) break;
+          changeCastleUnit(request, kind, verb === 'castle-select-add' ? 1 : -1);
+        }
+        const catalogScroll = this.modalEl.querySelector('.castle-catalog')?.scrollLeft ?? 0;
+        const selectedScroll = this.modalEl.querySelector('.castle-selected')?.scrollLeft ?? 0;
+        this.render();
+        this.modalEl.querySelector('.castle-catalog')?.scrollTo(catalogScroll, 0);
+        this.modalEl.querySelector('.castle-selected')?.scrollTo(selectedScroll, 0);
+        const focus = this.modalEl.querySelector<HTMLElement>(`[data-action="${verb}${arg ? ':' + arg : ''}"]:not(:disabled)`)
+          ?? this.modalEl.querySelector<HTMLElement>('.castle-confirm');
+        focus?.focus({ preventScroll: true });
+        break;
+      }
+      case 'castle-select-confirm': {
+        const request = this.castleSelection, castle = m.clanCastle;
+        if (this.panel !== 'castle-selection' || !request || !castle || m.battle) break;
+        if (this.recipeDraft) {
+          const fit = fitCastleRequest(request, castle.level);
+          if (fit.troops.length || fit.spells.length || fit.maxLevelOnly) this.recipeDraft.recipe.castle = fit;
+          else delete this.recipeDraft.recipe.castle;
+        } else m.setCastleRequest(request);
+        this.closePanel();
+        break;
+      }
       case 'army-open-vacancy': {
         const slot = Number(arg);
         if (this.panel || this.armyPopupOpen || this.drawerPanel !== 'army' || this.armyPage !== 'overview' ||
@@ -3285,7 +3336,7 @@ export class HUD {
         if (arg !== 'troops' && arg !== 'spells' && arg !== 'siege' && arg !== 'castle') break;
         this.clearArmyRoster(arg);
         this.render();
-        const focus = arg === 'castle' ? '[data-action="preset-edit-save"]' : `[data-action="army-pick:${arg}"]`;
+        const focus = arg === 'castle' ? '[data-action="castle-select-open"]' : `[data-action="army-pick:${arg}"]`;
         this.drawerEl.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
         break;
       }
@@ -7639,7 +7690,8 @@ export class HUD {
   private clearArmyRoster(section: ArmySection | 'castle') {
     const draft = this.recipeDraft?.recipe;
     if (!draft) {
-      if (section !== 'castle') this.model.clearArmy(section);
+      if (section === 'castle') this.model.setCastleRequest(undefined);
+      else this.model.clearArmy(section);
       return;
     }
     if (section === 'castle') delete draft.castle;
@@ -7665,7 +7717,7 @@ export class HUD {
       const max = spell ? SPELL_LEVELS[kind].length : maxTroopLevel(kind);
       const badge = prepared > trained ? 'boost' : level >= max ? 'max' : 'regular';
       const detail = requested ? `${count} requested` : `level ${level}, ${count} ready`;
-      return `<span class="army-slot${spell ? ' army-spell-slot' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>×${count}</strong></span>`;
+      return `<span class="army-slot${spell ? ' army-spell-slot' : ''}${requested && !draft ? ' castle-missing' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>×${count}</strong></span>`;
     };
     const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
       .map(k => card(k, army[k])).join('');
@@ -7699,28 +7751,24 @@ export class HUD {
       const timer = left ? `<small data-boost-end="${m.state.boosts![kind]!.end}">${time(left)}</small>` : '';
       return button(`army-boost:${item}`, `<span>${label}${timer}</span>${def.icon ? `<img src="/${def.icon.path}" alt="">` : ''}`, 'army-boost', `aria-label="${label}" ${m.magicItemCount(item) || left ? '' : 'disabled'}`);
     };
-    const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
-    const request = draft?.castle;
+    const castle = m.clanCastle;
+    const request = draft ? draft.castle : m.state.castleRequest;
     const requestCards = request ? [
       ...request.troops.map(([kind, count]) => card(kind, count, true)),
       ...request.spells.map(([kind, count]) => card(kind, count, true)),
     ].join('') : '';
-    const requestedSpaces = {
-      troops: request ? castleTroopSpace(request) : 0,
-      spells: request?.spells.reduce((sum, [kind, count]) => sum + SPELLS[kind].space * count, 0) ?? 0,
-      siege: request?.troops.reduce((sum, [kind, count]) => sum + (isSiege(kind) ? count : 0), 0) ?? 0,
-    };
-    const castleCapacity = castle ? ([['troops', 'HousingSpace'], ['spells', 'HousingSpaceAlt'], ['siege', 'HousingSpaceSiege']] as const)
-      .filter(([, field]) => sourceNumber(castle, field) > 0)
-      .map(([kind, field]) => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${sourceNumber(castle, field)}</span>`).join('') : '';
+    const requestedSpaces = castleSpace(request ?? { troops: [], spells: [] });
+    const limits = castleCapacity(m.clanCastle?.level ?? 0);
+    const castleCapacityText = (['troops', 'spells', 'siege'] as const).filter(kind => limits[kind] > 0)
+      .map(kind => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${limits[kind]}</span>`).join('');
     const troopCount = draft ? armySpace(army) : m.armySize;
     const spellCount = draft ? spellSpace(spellBook) : m.spellHousing;
     const siegeCount = draft ? presetSiege(army) : m.siegeCount;
     const group = (kind: string, title: string, amount: string, content: string, action?: string) => {
       const hasSpace = (kind === 'troops' && troopCount < m.capacity) ||
         (kind === 'spells' && spellCount < m.spellCapacity) || (kind === 'siege' && siegeCount < m.siegeCapacity) ||
-        (kind === 'castle' && castle && (requestedSpaces.troops < sourceNumber(castle, 'HousingSpace') ||
-          requestedSpaces.spells < sourceNumber(castle, 'HousingSpaceAlt') || requestedSpaces.siege < sourceNumber(castle, 'HousingSpaceSiege')));
+        (kind === 'castle' && castle && ((!draft && !!requestCards) || requestedSpaces.troops < limits.troops ||
+          requestedSpaces.spells < limits.spells || requestedSpaces.siege < limits.siege));
       const warning = kind === 'heroes' && availableHeroes < m.heroSlotCount ? armyActions.heroes : hasSpace ? armyActions.space : '';
       const marker = warning ? `<img class="army-capacity-warning" src="/assets/hud-native/army-capacity-warning.webp" alt="${html(warning)}" title="${html(warning)}">` : '';
       const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}${marker}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
@@ -7747,7 +7795,7 @@ export class HUD {
         group('troops', 'Troops', `${troopCount}/${m.capacity}`, troops(false) || hint('Tap to edit'), 'army-pick:troops'),
         group('spells', 'Spells', m.spellCapacity ? `${spellCount}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-pick:spells' : undefined),
         group('siege', 'Siege Machines', m.siegeCapacity ? `${siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-pick:siege' : undefined),
-        group('castle', 'Clan Castle', castleCapacity, requestCards || hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
+        group('castle', 'Clan Castle', castleCapacityText, requestCards || hint(castle ? 'Tap to edit' : 'Rebuild the Clan Castle'), castle ? 'castle-select-open' : undefined),
         clear('troops', troopCount > 0 || (!draft && m.state.queue.some(item => !isSiege(item.kind)))),
         ...(m.spellCapacity || spellCount ? [clear('spells', spellCount > 0 || (!draft && m.queuedSpellCount > 0))] : []),
         ...(m.siegeCapacity || siegeCount ? [clear('siege', siegeCount > 0 || (!draft && m.state.queue.some(item => isSiege(item.kind))))] : []),
@@ -8000,6 +8048,8 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'castle-selection' && this.castleSelection)
+      return castleSelectionMarkup(this.castleSelection, this.model.clanCastle?.level ?? 0);
     if (this.panel === 'research' && (this.model.laboratory || this.model.state.research)) {
       const base = this.researchWindow();
       return this.researchPrompt
@@ -8347,7 +8397,7 @@ export class HUD {
   }
   private castleComposition(castle?: ArmyRecipe['castle']) {
     if (!castle || (!castle.troops.length && !castle.spells.length)) return '';
-    return `<details class="recipe-castle"><summary>${icon('ChevronRight', 15)} ${icon('Castle', 15)} Clan Castle · not used here</summary>${this.castleStrip(castle)}</details>`;
+    return `<details class="recipe-castle"><summary>${icon('ChevronRight', 15)} ${icon('Castle', 15)} Requested Clan Castle reinforcements</summary>${this.castleStrip(castle)}</details>`;
   }
   /** A Quick army's heroes, items and pets, and what loading it here would change. */
   private presetHeroes(preset: ArmyPreset, note = 'When used here:') {
@@ -8523,7 +8573,7 @@ export class HUD {
     const m = this.model;
     const issue = m.armyPreparationIssue(recipe.army, recipe.spells);
     const castleUnits = castleTroopSpace(recipe.castle);
-    const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
+    const castle = m.clanCastle;
     const counts = this.recipeCapacityIcon('troops', armySpace(recipe.army), m.capacity) +
       this.recipeCapacityIcon('spells', spellSpace(recipe.spells), m.spellCapacity) +
       this.recipeCapacityIcon('siege', presetSiege(recipe.army), m.siegeCapacity) +

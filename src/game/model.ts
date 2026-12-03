@@ -11,6 +11,7 @@ import {
   updateJellyAttachment,
 } from './native-angry-jelly';
 import { stepSpiritFox } from './native-spirit-fox';
+import { fitCastleRequest } from './castle-request';
 import { prepareSiegeCargo, type SiegeCargoEntry } from './siege-cargo';
 import { nativeGlobal, nativeRow, nativeTownHall, num } from './native-data';
 import { advanceBoostedHelper } from './helper-potion-timing';
@@ -382,6 +383,7 @@ import {
   defaultSpellLevels,
   expandArmyRoster,
   type ArmyPreset,
+  type CastleRequest,
   type PresetHero,
   type ArmySection,
 } from './army';
@@ -799,6 +801,8 @@ export interface Save {
   lastSpells?: SpellBook;
   layouts?: Layout[];
   armyPresets?: (ArmyPreset | null)[];
+  /** Desired reinforcements for this army. Only received units may enter combat. */
+  castleRequest?: CastleRequest;
   raidLog?: RaidRecord[];
   settings: {
     homeScenery?: string;
@@ -5017,7 +5021,17 @@ export class GameModel {
       return this.spellTrainingIssue(spell)!.message;
     return null;
   }
-  private prepareArmy(army: Army, spells: SpellBook) {
+  setCastleRequest(request: CastleRequest | undefined) {
+    if (this.battle) return;
+    this.storeCastleRequest(request);
+    this.changed();
+  }
+  private storeCastleRequest(request: CastleRequest | undefined) {
+    const fit = fitCastleRequest(request, this.clanCastle?.level ?? 0);
+    if (fit.troops.length || fit.spells.length || fit.maxLevelOnly) this.state.castleRequest = fit;
+    else delete this.state.castleRequest;
+  }
+  private prepareArmy(army: Army, spells: SpellBook, request?: { castle?: CastleRequest }) {
     const issue = this.armyPreparationIssue(army, spells);
     if (issue) {
       this.notify(issue);
@@ -5028,6 +5042,7 @@ export class GameModel {
     this.state.spells = { ...spells };
     this.state.queue = [];
     this.state.spellQueue = [];
+    if (request) this.storeCastleRequest(request.castle);
     this.state.stats.trained = (this.state.stats.trained ?? 0) + added;
     this.changed();
     return true;
@@ -5079,6 +5094,7 @@ export class GameModel {
     const heroes = this.heroLineup.map(kind => this.currentPresetHero(kind));
     return {
       name: name.slice(0, 32),
+      ...(this.state.castleRequest ? { castle: structuredClone(this.state.castleRequest) } : {}),
       army: { ...this.state.army },
       spells: { ...this.state.spells },
       ...(heroes.length || this.state.exactHeroLineup ? { heroes } : {}),
@@ -5109,7 +5125,7 @@ export class GameModel {
   /** Decode first, then apply the same atomic preparation and hero rules as Quick armies. */
   useSharedArmy(code: string) {
     const decoded = decodeSharedArmy(code);
-    if (!decoded || !this.prepareArmy(decoded.preset.army, decoded.preset.spells)) return false;
+    if (!decoded || !this.prepareArmy(decoded.preset.army, decoded.preset.spells, decoded.preset)) return false;
     const { preset } = decoded;
     const changes = [...decoded.notes, ...this.applyPresetHeroes(preset)];
     this.notify(`${preset.name} is ready.${changes.length ? ` ${changes.join(' · ')}.` : ''}`);
@@ -5175,7 +5191,7 @@ export class GameModel {
   loadArmyPreset(slot: number) {
     const preset = this.state.armyPresets?.[slot];
     if (!preset) return this.notify('Save an army in this slot first.');
-    if (!this.prepareArmy(preset.army, preset.spells)) return;
+    if (!this.prepareArmy(preset.army, preset.spells, preset)) return;
     const changes = this.applyPresetHeroes(preset, true);
     if (changes.length) return this.notify(`Your army is ready · ${changes.join(' · ')}.`);
     this.notify('Your army is ready.');
@@ -5232,7 +5248,7 @@ export class GameModel {
       this.notify(`${ARMY_RECIPE_TEXTS.cannotTrain}. ${issue}`);
       return false;
     }
-    this.prepareArmy(recipe.army, recipe.spells);
+    this.prepareArmy(recipe.army, recipe.spells, recipe);
     const changes = this.applyPresetHeroes(recipe);
     const loaded = ARMY_RECIPE_TEXTS.loaded.replace('<army>', recipe.name);
     this.notify(changes.length ? `${loaded} ${changes.join(' · ')}.` : loaded);

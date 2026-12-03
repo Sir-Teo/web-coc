@@ -180,3 +180,48 @@ describe('army recipes', () => {
     expect(m.state.armyPresets![0]!.name).toBe('Mine');
   });
 });
+
+it('carries requested reinforcements through Cookbook, Quick armies, shared links and a village reload', () => {
+  const m = village(10);
+  const castle = makeBuilding(m.state.nextId++, 'clancastle', 32, 18, 6);
+  m.state.buildings.push(castle);
+  const recipe = armyRecipe('EV_TH10_HotHogSummer')!;
+  expect(m.useArmyRecipe(recipe.id)).toBe(true);
+  expect(m.state.castleRequest).toEqual(recipe.castle);
+  expect(m.state.army.superbarbarian).toBe(0);
+  expect(m.state.spells.freeze).toBe(recipe.spells.freeze);
+  m.saveArmyPreset(0, 'Hogs');
+  const code = m.armyShareCode()!;
+  m.setCastleRequest(undefined);
+  expect(m.state.castleRequest).toBeUndefined();
+  m.loadArmyPreset(0);
+  expect(m.state.castleRequest).toEqual(recipe.castle);
+  expect(m.state.castleRequest).not.toBe(m.state.armyPresets![0]!.castle);
+  castle.level = 1;
+  expect(m.useSharedArmy(code)).toBe(true);
+  expect(m.state.castleRequest).toBeUndefined();
+  expect(m.state.armyPresets![0]!.castle).toEqual(recipe.castle);
+  expect(validateSave(JSON.parse(JSON.stringify(m.state)))).toBe(true);
+  expect(validateSave({ ...m.state, castleRequest: { troops: [['swordsman', -1]], spells: [] } })).toBe(false);
+});
+
+it('fits troop, spell and siege requests independently and preserves them after an incompatible load', () => {
+  const m = village(10);
+  m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 32, 18, 6));
+  m.setCastleRequest({ troops: [['giant', 8], ['wallwrecker', 2], ['flameflinger', 1]],
+    spells: [['freeze', 4]], maxLevelOnly: true });
+  expect(m.state.castleRequest).toEqual({
+    troops: [['giant', 7], ['wallwrecker', 1]], spells: [['freeze', 1]], maxLevelOnly: true,
+  });
+  const desired = structuredClone(m.state.castleRequest);
+  expect(validateSave(JSON.parse(JSON.stringify(m.state)))).toBe(true);
+  m.train('swordsman');
+  const ready = m.state.army.swordsman;
+  m.saveArmyPreset(0, 'Castle');
+  m.state.armyPresets![0]!.army.swordsman = 999;
+  m.loadArmyPreset(0);
+  expect(m.state.castleRequest).toEqual(desired);
+  expect(m.state.army.swordsman).toBe(ready);
+  m.setCastleRequest({ troops: [], spells: [] });
+  expect(m.state.castleRequest).toBeUndefined();
+});

@@ -17,7 +17,7 @@ export interface ArmyPreset {
   name: string;
   army: Army;
   spells: SpellBook;
-  /** Requested reinforcements are displayed with the recipe, independently of the active army. */
+  /** Desired reinforcements stored with the army recipe. */
   castle?: CastleRequest;
   /** The hero lineup, in slot order (absent in presets saved before heroes were kept). */
   heroes?: PresetHero[];
@@ -25,6 +25,7 @@ export interface ArmyPreset {
   exactHeroLineup?: true;
 }
 export interface CastleRequest {
+  maxLevelOnly?: true;
   troops: [keyof Army, number][];
   spells: [keyof SpellBook, number][];
 }
@@ -35,6 +36,7 @@ export function validCastleRequest(value: unknown): value is CastleRequest {
     entries.length <= keys.length && entries.every(entry => Array.isArray(entry) && entry.length === 2 &&
       keys.includes(entry[0]) && Number.isInteger(entry[1]) && entry[1] > 0 && entry[1] < 1000) &&
     new Set(entries.map(entry => entry[0])).size === entries.length;
+  if ('maxLevelOnly' in value && value.maxLevelOnly !== true) return false;
   return valid(value.troops, TROOP_KEYS) && valid(value.spells, SPELL_KEYS);
 }
 

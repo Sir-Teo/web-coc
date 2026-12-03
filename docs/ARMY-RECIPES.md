@@ -70,7 +70,7 @@ Tap the blue **Info** button on a hero, pet or equipment choice to inspect it. T
 
 - **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook shows every row whose Town Hall range includes the village's.
 - **Starter Armies.** Town Halls 4 to 9 have names in `texts.csv` (`TID_STARTERARMY_*`) but no rows, because their armies come from the server. Below Town Hall 10 the Cookbook says when its recipes begin.
-- **Clan Castle.** Requested reinforcements occupy their own strip and are preserved when a Cookbook recipe is saved or shared. The detailed editor and shared-army preview show them in an expandable section. Receiving actual donations needs a clan service.
+- **Clan Castle.** Using a Cookbook recipe sets the request in My Army, limited by the receiving Castle’s three housing pools. Tap the Castle strip to add or remove a unit, set the donation level preference and confirm. When editing a saved recipe, Save writes the confirmed selection to that slot. Sharing preserves the request. The live donation service and self-reinforcement purchases remain open.
 - **Warden mode.** Some source codes include a numeric mode. The importer records that value. Its mapping to ground or air in these Cookbook records still needs confirmation.
 - **Mass Dragons.** The client's Town Hall 11 row carries the same code as Root Titans (Town Hall 16), so a Town Hall 11 village cannot train it. It stays as the client has it.
 

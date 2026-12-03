@@ -1,0 +1,33 @@
+import labels from '../../reference/hud/castle-selection.json';
+import type { CastleRequest } from '../game/army';
+import { castleCapacity, castleDonationLevel, castleRoom, castleSpace } from '../game/castle-request';
+import { isSpellKind, SPELLS, TROOPS, type SpellKind, type TroopKind } from '../game/data';
+import { isSiege } from '../game/special-troops';
+import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
+import { rosterIcon } from './roster-art';
+
+const catalog = [...TROOP_ORDER.filter(kind => !isSiege(kind)), ...SPELL_ORDER, ...TROOP_ORDER.filter(isSiege)];
+
+export function castleSelectionMarkup(request: CastleRequest, castleLevel: number) {
+  const capacity = castleCapacity(castleLevel), used = castleSpace(request);
+  const tile = (kind: TroopKind | SpellKind, count?: number) => {
+    const level = castleDonationLevel(kind, castleLevel);
+    if (!level) return '';
+    const def = isSpellKind(kind) ? SPELLS[kind] : TROOPS[kind];
+    const selected = count !== undefined;
+    const label = selected ? `Remove one ${def.name}, ${count} selected` : `Add one ${def.name}`;
+    const disabled = !selected && !castleRoom(kind, used, capacity);
+    return `<button class="castle-choice" data-action="castle-select-${selected ? 'remove' : 'add'}:${kind}" aria-label="${label}" ${disabled ? 'disabled' : ''}>
+      <img src="${rosterIcon(kind)}" alt="" draggable="false"><strong>${selected ? count + 'x' : '+1'}</strong>
+      ${selected ? `<b title="Highest level this Castle can receive">${level}</b><i aria-hidden="true"></i>` : ''}</button>`;
+  };
+  const selected = [...request.troops, ...request.spells].map(([kind, count]) => tile(kind, count)).join('');
+  const meters = (['troops', 'spells', 'siege'] as const).filter(section => capacity[section])
+    .map(section => `<span class="castle-meter meter-${section}" aria-label="${used[section]} of ${capacity[section]} ${section} spaces">${used[section]}/${capacity[section]}</span>`).join('');
+  return `<div class="modal-backdrop castle-selection-backdrop"><section class="castle-selection" role="dialog" aria-modal="true" aria-label="Choose reinforcements" tabindex="-1">
+    <div class="castle-capacities">${meters}</div><button class="castle-selection-close" data-action="close" aria-label="Close reinforcement selection"></button>
+    <div class="castle-selected" aria-label="Requested reinforcements">${selected || `<span>${labels.choose}</span>`}</div>
+    <div class="castle-catalog" aria-label="Reinforcements to request">${catalog.map(kind => tile(kind)).join('')}</div>
+    <button class="castle-maximum" data-action="castle-select-max" aria-pressed="${!!request.maxLevelOnly}">${labels.maxLevelOnly}</button>
+    <button class="castle-confirm" data-action="castle-select-confirm">${labels.confirm}</button></section></div>`;
+}

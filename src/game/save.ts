@@ -303,6 +303,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
         (value as Record<string, number>)[k] >= 0 &&
         (value as Record<string, number>)[k] < 1000,
     );
+  if (s.castleRequest !== undefined && !validCastleRequest(s.castleRequest)) return false;
   if (
     s.armyPresets !== undefined &&
     (!Array.isArray(s.armyPresets) ||

@@ -21,7 +21,7 @@ for (const [width, height] of [
   [844, 390],
   [1440, 960],
 ]) {
-  test(`original-game army links preview excluded Castle and Warden settings before use at ${width}`, async ({
+  test(`original-game army links preview requested Castle units and Warden settings before use at ${width}`, async ({
     page,
     browserName,
   }) => {
@@ -46,7 +46,7 @@ for (const [width, height] of [
       .fill(`https://link.clashofclans.com/en?action=CopyArmy&army=${originalCode}`);
     await expect(page.locator('.army-import-preview h4')).toHaveText('Shared Clash army');
     await expect(page.locator('.army-import-notes')).toContainText(
-      'Clan Castle troops and spells are not used here',
+      'Requested reinforcements are limited to your Clan Castle capacity',
     );
     await expect(page.locator('.army-import-notes')).toContainText('ground/air mode');
     const castle = page.locator('.army-import-preview .recipe-castle');
