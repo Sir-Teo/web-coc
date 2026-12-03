@@ -92,3 +92,39 @@ test('reduced motion keeps a stationary award and opens the finished receipt imm
   await expect(page.locator('#star-callout')).toBeHidden();
   expect((await history.jsonValue()).map(e => [e.text, e.flight])).toEqual([['Awesome!', false]]);
 });
+
+test('the regular damage panel keeps each landing slot at its native position on phones and tablets', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.skipTutorial();
+    m.findRegularMatch();
+  });
+  await expect(page.locator('.regular-battle')).toBeVisible();
+  await page.evaluate(() => {
+    const m = window.__game.model, b = m.battle!;
+    b.started = true;
+    b.buildings.find(v => v.kind === 'townhall')!.hp = 0;
+    m.refreshBattleScore();
+    m.changed();
+  });
+  await expect(page.locator('#battle-stars .earned')).toHaveCount(1);
+  for (const viewport of [{ width: 844, height: 390 }, { width: 1142, height: 646 }]) {
+    await page.setViewportSize(viewport);
+    const meter = page.locator('.destruction');
+    await expect(meter.locator(':scope > span')).toHaveCSS('font-family', /Clash Headline/);
+    const { slots, width, height } = await meter.evaluate(el => {
+      const p = el.getBoundingClientRect();
+      const slots = [...el.querySelectorAll('.damage-star')].map(slot => {
+        const r = slot.getBoundingClientRect();
+        return [r.left + r.width / 2 - p.left, r.top + r.height / 2 - p.top];
+      });
+      return { slots, width: p.width, height: p.height };
+    });
+    for (const [index, x] of [.115, .27611, .43722].entries()) {
+      expect(Math.abs(slots[index][0] - width * x)).toBeLessThanOrEqual(.5);
+      expect(Math.abs(slots[index][1] - height * .65)).toBeLessThanOrEqual(.5);
+    }
+  }
+});

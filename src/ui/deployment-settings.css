@@ -194,18 +194,23 @@
     .raid-clock b { display: block; font: 400 max(17px, 3.65dvh)/1.12 var(--heading); }
     .battle-clock.urgent .raid-clock b { color: #ff8c72; }
     .destruction {
+      container-type: size;
       inset: auto var(--tablet-right) calc(var(--tablet-rail-height) + 1.35dvh) auto;
       width: 13.5vw; height: 7.6dvh; display: grid; grid-template-columns: 1fr auto;
       align-content: center; gap: 0 2px; padding: 0 1vw; border: 0; border-radius: 0; box-shadow: none;
       background: url('/assets/payback/damage.webp') center / 100% 100% no-repeat;
     }
     .destruction > span {
+      position: absolute; inset: 11% 0 auto; text-align: center;
       grid-column: 1 / -1; white-space: nowrap; letter-spacing: 0;
-      font: 700 max(11px, 1.9dvh)/1 'Clash Text', sans-serif;
+      font: var(--score-title-font);
     }
-    .destruction .battle-stars { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0; }
-    .destruction .battle-stars { --damage-cell: 3.6dvh; }
-    .destruction > b { align-self: center; font: 400 max(16px, 3.15dvh)/1 var(--heading); }
+    .destruction .battle-stars { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+    .destruction .damage-star {
+      position: absolute; left: var(--slot-x); top: var(--slot-y); translate: -50% -50%;
+      width: var(--star-width); height: var(--star-height);
+    }
+    .destruction > b { position: absolute; right: 4.7%; bottom: 6%; align-self: center; font: var(--score-percent-font); }
     .destruction :is(.destruction-bar, .destruction-milestones), .battle-clock.prep ~ .destruction { display: none; }
     .prep-banner:not(.loading-art, .scouting-target), .deploy-label.waiting {
       width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;

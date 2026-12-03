@@ -155,6 +155,7 @@
   #hud .battle-clock:has(.raid-clock) > :is(span, b, .battle-prep-bar) { display: none; }
   #hud .battle-clock.urgent .raid-clock b { color: #ff8c72; }
   #hud:has(.battle-bottom) .destruction {
+    container-type: size;
     top: auto; right: var(--raid-right);
     bottom: calc(max(4 * var(--raid-u), env(safe-area-inset-bottom)) + 13 * var(--raid-u) + var(--raid-face) * 106 / 80);
     display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0 2px;
@@ -169,11 +170,15 @@
     width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
   }
   #hud:has(.battle-bottom) .destruction > span {
-    grid-column: 1 / -1; font: 700 max(9px, 2.7dvh)/1 'Clash Text', sans-serif;
+    position: absolute; inset: 11% 0 auto; text-align: center;
+    grid-column: 1 / -1; font: var(--score-title-font);
   }
-  #hud:has(.battle-bottom) .destruction .battle-stars { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; }
-  #hud:has(.battle-bottom) .destruction .battle-stars { --damage-cell: max(17px, 4.7dvh); }
-  #hud:has(.battle-bottom) .destruction > b { font: 400 max(13px, 4dvh)/1 var(--heading); align-self: center; }
+  #hud:has(.battle-bottom) .destruction .battle-stars { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+  #hud:has(.battle-bottom) .destruction .damage-star {
+    position: absolute; left: var(--slot-x); top: var(--slot-y); translate: -50% -50%;
+    width: var(--star-width); height: var(--star-height);
+  }
+  #hud:has(.battle-bottom) .destruction > b { position: absolute; right: 4.7%; bottom: 6%; font: var(--score-percent-font); align-self: center; }
   #hud:has(.battle-bottom) .destruction :is(.destruction-bar,.destruction-milestones),
   #hud:has(.battle-bottom) .battle-clock.prep ~ .destruction { display: none; }
 }

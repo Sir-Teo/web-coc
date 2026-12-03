@@ -83,7 +83,14 @@
   z-index: 2;
   pointer-events: auto;
 }
+/* overall_damage has a 180-unit plate and Magic text at 12 and 20 units.
+   Clash Headline's font-face applies a .72 size adjustment. */
+.payback-score summary, .destruction {
+  --score-title-font: 800 calc(100cqw * 12 / 180 / .72) / 1 'Clash Headline', sans-serif;
+  --score-percent-font: 800 calc(100cqw * 20 / 180 / .72) / 1 'Clash Headline', sans-serif;
+}
 .payback-score summary {
+  container-type: size;
   box-sizing: border-box;
   position: relative;
   display: block;
@@ -99,14 +106,13 @@
   position: absolute;
   inset: 11% 0 auto;
   text-align: center;
-  font-size: max(9px, calc(13.4 * var(--unit)));
-  line-height: 1;
+  font: var(--score-title-font);
 }
 .payback-score summary b {
   position: absolute;
   right: 4.7%;
   bottom: 6%;
-  font-size: max(14px, calc(22 * var(--unit)));
+  font: var(--score-percent-font);
   text-shadow: -1px -1px #140f0b, 1px -1px #140f0b, -1px 1px #140f0b, 1px 1px #140f0b, 0 3px #140f0b;
 }
 .payback-score .battle-stars { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }

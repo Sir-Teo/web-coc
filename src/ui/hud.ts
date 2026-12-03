@@ -5949,6 +5949,12 @@ export class HUD {
       return `<i class="damage-star${this.model.openingPayback ? ' payback-star' : ''}${active ? ' earned' : ''}${awarded ? ' reveal' : ''}" style="--slot-x:${x}%;--slot-y:${y}%" aria-hidden="true"></i>`;
     }).join('');
   }
+  private damageMeter(b: Battle, tag: 'div' | 'span' = 'div') {
+    const { width, height, frames, fps } = paybackArt.score;
+    const painted = this.starAward.paintedStars;
+    return `<${tag} id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}"
+      data-stars="${b.stars}" data-painted="${painted}" style="--star-width:${width}%;--star-height:${height}%;--award-time:${(frames - 2) / fps}s">${this.damageStars(painted)}</${tag}>`;
+  }
   private raidWallet(keys: readonly CampaignResource[], mode: 'opening' | 'phone' | 'result' = 'opening') {
     const m = this.model, b = m.battle!;
     return keys.map(key => {
@@ -5964,8 +5970,7 @@ export class HUD {
       <div class="payback-wallet">${this.raidWallet(['gold', 'elixir'])}</div>
       ${b.started ? '' : `<p class="payback-hint" role="status">${html(paybackArt.hint)}</p>`}
       <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
-        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}"
-          style="--star-width:${paybackArt.score.width}%;--star-height:${paybackArt.score.height}%;--award-time:${(paybackArt.score.frames - 2) / paybackArt.score.fps}s">${this.damageStars(this.starAward.paintedStars)}</span>
+        ${this.damageMeter(b, 'span')}
         <b id="destruction-value">${b.destruction}%</b></summary>
         <div>${button(b.started ? 'surrender' : 'home', b.started ? 'Surrender' : 'Return home', 'game-btn red')}</div></details>
       <div class="payback-tray deploy-tray"><div class="army-tray">
@@ -6013,7 +6018,7 @@ export class HUD {
     if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
     return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
- <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}">${this.damageStars(this.starAward.paintedStars)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
+ <div class="destruction"><span>Overall Damage</span>${this.damageMeter(b)}<b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${b.regularMatch && !m.replay ? '<span class="tactical-summary visually-hidden" role="status" aria-atomic="true"></span>' : ''}
  ${
    m.practiceGuide && !m.replay
@@ -6188,7 +6193,7 @@ export class HUD {
       ${side(false)}${side(true)}
       <div class="replay-countdown"><span>${html(raidResultText.replayTime)}</span><b>${replayCountdown(r.duration, r.time)}</b>${this.replayToolsOpen ? '' : this.replayRange()}</div>
       <div class="live-score"><div class="live-damage"><span>${html(paybackArt.damageLabel)}</span><b id="destruction-value">${b.destruction}%</b>
-        <div id="battle-stars" class="battle-stars" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}" role="img" aria-label="${starCountLabel(b.stars)}">${this.damageStars(this.starAward.paintedStars)}</div></div>
+        ${this.damageMeter(b)}</div>
         ${button('replay-tools', `${html(raidResultText.replay)} <i aria-hidden="true"></i>`, 'replay-tools-toggle', `aria-label="${this.replayToolsOpen ? 'Hide replay tools' : 'Replay tools'}" aria-expanded="${this.replayToolsOpen}" title="Replay tools"`)}</div>
       </section>${this.replayToolsOpen ? this.replayControls() : this.compactReplayControls()}</div>`;
   }

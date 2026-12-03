@@ -72,6 +72,11 @@ def damage_panel(ui, image):
     image('damage-stars', sheet)
     xy = np.concatenate([v[:, :2] @ m[:2, :2].T + m[:2, 2] for _, v, m, _ in plate_draws])
     low, high = xy.min(0), xy.max(0)
+    require(np.isclose((high - low)[0], 180), 'Overall Damage plate width changed')
+    for name, size in [('TID_OVERALL_DAMAGE', 12), ('damage_text', 20)]:
+        field = scene.text_field(parts[name]['id'])
+        require(field['font'] == 'Supercell-Magic' and field['fontSize'] == size,
+                'Overall Damage text changed: ' + name)
     anchors = []
     for name in ('star1', 'star2', 'star3'):
         part = parts[name]
