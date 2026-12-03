@@ -1012,6 +1012,22 @@ The packaged recording includes the game’s effects output. The audio engine st
 
 **Remaining measurement.** The archived recording uses an older client and repeats frames during the flights. The web uses a 460 ms center hold, a 420 ms accelerating flight, and an 800 ms view of the completed battlefield before the receipt. Record a regular attack on a physical 18.400.21 device at normal speed with sound. Match the first visible frame, caption and face bounds, each slot center, the time the slot fills, both sound onsets and the first victory-ribbon frame. Repeat for separate awards, a simultaneous pair, time expiry and an early End Battle.
 
+### The Goblin Map battlefield
+
+At 3m 19s in the original Obsidian Tower attack, the map name and available loot appear directly over the upper-left ground. The player’s Gold, Elixir and Dark Elixir sit at upper right. The field has an open center while troops fight, with Overall Damage immediately above the lower-right deployment rail. The previous landscape build put the score at the top, drew bars behind the loot, omitted the village balances and displayed an infinity panel in the center. [Original Obsidian Tower attack](https://archive.org/details/tutti-i-misteri-dei-goblin-giocatore-singolo-clash-of-clans)
+
+![Original, previous and updated loot, wallet and damage areas from Obsidian Tower](screenshots/goblin-field-comparison.webp)
+
+The comparison uses the same campaign stage, a live deployment and 0% damage. The English web opponent is Obsidian Tower, shown as Torre di ossidiana in the Italian recording. The available loot in the two captures differs. The web balance increases only for loot the village can receive. Spendable capacity and army limits still apply.
+
+| At 1142 × 642 | Packaged landscape build | Repeat on the target client |
+| --- | --- | --- |
+| Opponent and loot | The title starts at (60, 14). Loot rows start at (28, 76), with the native currency faces and amounts aligned on their left. | Match two-resource and three-resource stages, depleted storage, a long map name, and zero available loot. |
+| Field center and wallet | The untimed center has no visible clock. The village wallet occupies the top right and includes Dark Elixir once unlocked. Timed multiplayer and Practice keep their clocks. | Match the same resource balances, Town Hall, zoom and safe area. Verify the first number change from an actual resource hit. |
+| Damage and deployment | The one-row score occupies (943, 443), 184 × 64 px. Its bottom sits 14 px above the rail. The original’s straight rail edge is near y = 517 in the normalized capture, compared with y = 521 on the web. | Match the native row count, card count and deployment-size setting. Compare at 0%, one star and 100%, then with a hero ability selected. [Phone and tablet layout checks](../tests/browser/hud-layout.spec.ts) |
+
+The archived player pans to the forest edge. That frame measures screen-anchored controls. The initial camera, world graphics and unit positions still require matching the same tile, zoom and pan in both games. The local battle-speed button is available beside End Battle on the larger landscape layout.
+
 ### Leaving a live battle
 
 The original Goblin Map shows its end-of-battle question at 0% destruction. Two Italian-language attacks show “Terminare battaglia?” with orange “Annulla” on the left and green “OK” on the right at 3m 20.5s and 4m 1.7s. In an English Practice recording, the tutorial-help question uses the same frame and places “Cancel” and “Okay” on the same two controls. The pinned English localization supplies the actual surrender and end-battle wording. [Goblin Map recording](https://archive.org/details/tutti-i-misteri-dei-goblin-giocatore-singolo-clash-of-clans) · [English shared window at 14.3s](https://archive.org/details/clash-of-clans-17-meat-shield) · [Extracted fields, controls and copy](../reference/hud/battle-exit.json)
