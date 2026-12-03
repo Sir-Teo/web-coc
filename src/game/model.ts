@@ -6336,11 +6336,12 @@ export class GameModel {
       for (const kind of ready) if (!chosen.includes(kind)) chosen.push(kind);
     return chosen.slice(0, this.heroSlotCount);
   }
-  setHeroLineup(heroes: HeroKind[]) {
+  setHeroLineup(heroes: HeroKind[], exact = false) {
     if (this.battle || !heroes.every((kind) => this.heroProgress(kind))) return false;
     if (new Set(heroes).size !== heroes.length || heroes.length > this.heroSlotCount) return false;
     this.state.heroLineup = [...heroes];
-    delete this.state.exactHeroLineup;
+    if (exact) this.state.exactHeroLineup = true;
+    else delete this.state.exactHeroLineup;
     this.changed();
     return true;
   }

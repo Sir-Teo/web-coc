@@ -731,3 +731,47 @@
   }
   .army-hero .army-equipped { width: auto; height: 94%; max-width: 46%; }
 }
+
+.army-overview .army-field-action::before {
+  inset: 0; border: 0; background: center / 100% 100% no-repeat;
+}
+.army-overview .army-battle-map::before { background-image: url('/assets/hud-native/army-battle.webp'); }
+.army-overview .army-start-battle::before { background-image: url('/assets/hud-native/army-start-battle.webp'); }
+.army-overview .army-start-battle.animated::before { background-image: url('/assets/hud-native/army-start-battle-loop.webp'); }
+.army-overview .army-overview-foot .army-field-action {
+  padding: 0 2% 2% 18%; justify-content: center;
+}
+.army-overview .army-group-title b:has(.army-capacity-warning) {
+  display: inline-flex; align-items: center; gap: .26em;
+}
+.army-overview .army-group-title .army-capacity-warning { width: 1.16em; height: 1.16em; }
+.army-overview .army-roster-clear {
+  border: 0; padding: 0; cursor: pointer; z-index: 1;
+  background: transparent url('/assets/hud-native/army-recipe-trash.webp') center / auto clamp(11px, 1.8cqw, 22px) no-repeat;
+}
+.army-overview .army-roster-clear:disabled { cursor: default; opacity: .46; }
+@media (orientation: landscape) {
+  .army-overview .army-roster-clear {
+    position: absolute; width: max(23px, 4cqw); height: max(22px, 3.5cqw);
+    translate: -50% -50%;
+  }
+  .army-overview .clear-troops { left: 97.1%; top: 20.7%; }
+  .army-overview .clear-spells { left: 76.8%; top: 47.5%; }
+  .army-overview .clear-siege { left: 97.1%; top: 47.5%; }
+  .army-overview .clear-castle { left: 76.8%; top: 75.7%; }
+}
+@media (orientation: portrait) {
+  .army-overview .army-roster-clear { width: 36px; height: 32px; align-self: start; justify-self: end; }
+  .army-overview .clear-troops { grid-area: troops; }
+  .army-overview .clear-spells { grid-area: spells; }
+  .army-overview .clear-siege { grid-area: siege; }
+  .army-overview .clear-castle { grid-area: castle; }
+  .army-overview .army-group:not(.group-heroes) .army-group-title { padding-right: 29px; }
+}
+.army-overview .army-vacant-hero {
+  padding: 0; border: 0;
+  background: url('/assets/hud-native/army-hero-vacancy.webp') center / 100% 100% no-repeat;
+}
+.army-overview .army-vacant-hero::before, .army-overview .army-vacant-hero::after { content: none; }
+.army-overview .hero-upgrading :is(.army-hero-portrait,.army-equipped,.army-hero-pet) { filter: grayscale(1); }
+.army-upgrade-badge { position: absolute; z-index: 1; top: 1.8%; right: 5%; width: 28%; pointer-events: none; }
