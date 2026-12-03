@@ -166,7 +166,7 @@ for (const blockedLastArmy of [false, true]) {
           swordsman: blocked ? 0 : 5,
           dragon: blocked ? 1 : 0,
         };
-        m.startCampaign(index, false);
+        m.startCampaign(index, !blocked);
         m.discardRecording();
         for (const building of m.battle!.buildings) m.damage(building, building.hp);
         m.finishBattle();
@@ -174,12 +174,35 @@ for (const blockedLastArmy of [false, true]) {
       },
       { index: GIANT_SMASH, blocked: blockedLastArmy },
     );
-    // Battle results take precedence over the campaign window.
-    await expect(page.locator('#result-title')).toBeVisible();
-    await expect(page.locator('.practice-result-note')).toContainText(
-      'Would you like to practice without deployment steps?',
-    );
-    await expect(page.locator('[data-action="raid-again"]')).toHaveText('Attack without guide');
+    const question = page.getByRole('dialog', { name: 'Great job!' });
+    if (!blockedLastArmy) {
+      await expect(question).toContainText('Would you like to practice without deployment steps?');
+      await expect(question.getByRole('heading')).toBeFocused();
+      const fieldInterval = await page.evaluateHandle(() => {
+        const clock = { pressed: 0, shown: 0, blocked: false };
+        const cancel = document.querySelector('[data-action="practice-show-result"]')!;
+        cancel.addEventListener('click', () => { clock.pressed = performance.now(); }, { capture: true });
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector('#practice-repeat-title') && !document.querySelector('#result-title')) {
+            clock.blocked = window.__game.scene.uiBlocked;
+          }
+          if (document.querySelector('#result-title')) {
+            clock.shown = performance.now();
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.querySelector('#modal-root')!, { childList: true, subtree: true });
+        return clock;
+      });
+      await question.getByRole('button', { name: 'Cancel' }).tap();
+      await expect(page.locator('#result-title')).toBeVisible();
+      const interval = await fieldInterval.jsonValue();
+      expect(interval.blocked).toBe(true);
+      expect(interval.shown - interval.pressed).toBeGreaterThanOrEqual(1950);
+    }
+    const receipt = page.getByRole('dialog', { name: 'Victory' });
+    await expect(receipt.getByRole('button', { name: 'Play Again' })).toBeVisible();
+    await expect(receipt.getByRole('button', { name: 'Return Home' })).toBeVisible();
     await expect(page.locator('[data-action="raid-again-guided"]')).toBeVisible();
     await page.screenshot({
       path: `output/playtest/practice-retry-${blockedLastArmy}-${browserName}.png`,
@@ -190,7 +213,7 @@ for (const blockedLastArmy of [false, true]) {
         { width: 1440, height: 960 },
       ]) {
         await page.setViewportSize(viewport);
-        const boxes = await page.locator('.result-actions button').evaluateAll((buttons) =>
+        const boxes = await page.locator('.training-result button').evaluateAll((buttons) =>
           buttons.map((button) => {
             button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
             const { x, y, width, height } = button.getBoundingClientRect();
@@ -231,7 +254,7 @@ for (const blockedLastArmy of [false, true]) {
 
     // An early finish can retry with the guide too, even with no stars on this attempt.
     await page.evaluate(() => window.__game.model.finishBattle());
-    await expect(page.locator('.practice-result-note')).toHaveCount(0);
+    await expect(question).toHaveCount(0);
     await page.locator('[data-action="raid-again-guided"]').tap();
     await expect(page.locator('.practice-guide')).toContainText('Deploy a Giant');
     expect(
@@ -240,6 +263,20 @@ for (const blockedLastArmy of [false, true]) {
         return { army: m.state.army, spells: m.state.spells, lastArmy: m.state.lastArmy };
       }),
     ).toEqual(home);
+    if (blockedLastArmy) {
+      await page.evaluate(() => {
+        const m = window.__game.model;
+        for (const building of m.battle!.buildings) m.damage(building, building.hp);
+        m.finishBattle();
+      });
+      await question.getByRole('button', { name: 'Okay' }).tap();
+      await expect(question).toBeHidden();
+      await expect(page.locator('.practice-guide')).toHaveCount(0);
+      expect(await page.evaluate(() => {
+        const m = window.__game.model;
+        return { fresh: !m.battle!.finished, supplied: m.battle!.remaining.giant, home: m.state.army };
+      })).toEqual({ fresh: true, supplied: 13, home: home.army });
+    }
   });
 }
 
@@ -444,7 +481,7 @@ for (const viewport of [
     await page.locator('[data-action="surrender"]').tap();
     await page.locator('[data-action="end"]').tap();
     if (viewport.width === 568) {
-      const actions = page.locator('.result-actions button');
+      const actions = page.locator('.training-result button');
       await expect(actions).toHaveCount(4);
       for (const button of await actions.all())
         await expect(button).toBeInViewport({ ratio: 1 });

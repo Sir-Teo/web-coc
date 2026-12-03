@@ -259,7 +259,14 @@
   font-family: var(--heading);
   text-shadow: var(--coc-outline-sm);
 }
-.payback-result > * { position: absolute; }
+.payback-result > *, .raid-result-content > * { position: absolute; }
+.raid-result-content { inset: 0; }
+.raid-result-content.entering {
+  animation: raid-result-settle 333ms cubic-bezier(.33333,.66667,.66667,1) calc(0ms - var(--result-age, 0ms)),
+    raid-result-appear 333ms linear calc(0ms - var(--result-age, 0ms));
+}
+@keyframes raid-result-settle { from { transform: scale(2); } to { transform: scale(1); } }
+@keyframes raid-result-appear { from { opacity: 0; } to { opacity: 1; } }
 .payback-result .raid-result-ribbon {
   left: 50%; top: calc(138 * var(--ru));
   transform: translateX(-50%);

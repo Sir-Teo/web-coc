@@ -49,6 +49,7 @@ PROVENANCE = ROOT / 'reference/campaign/provenance.json'
 LEVEL = re.compile(r'CHALLENGE_TH(\d+)_[A-Z0-9]+$')
 TEXTS = dict(title='TID_TRAINING_LEVELS', info='TID_TRAINING_LEVELS_DESCRIPTION',
              unlocks='TID_PRACTICE_MODE_UNLOCKS_LATER',
+             playAgain='TID_BUTTON_TRY_AGAIN', repeatTitle='TID_NPC_CHALLENGE_PROGRESS_WARNING_TITLE',
              repeatQuestion='TID_NPC_CHALLENGE_PROGRESS_WARNING_TEXT')
 
 

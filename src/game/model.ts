@@ -1461,6 +1461,8 @@ export interface Battle {
   regularMatch?: true;
   /** A Practice Mode level: fought with the army it provides, not the player's own. */
   fixedArmy?: boolean;
+  /** Offer a free unguided attempt after completing the lesson with three stars. */
+  offerUnguidedRetry?: true;
   carriedArmy: Army;
   buildings: Building[];
   units: Unit[];
@@ -6971,6 +6973,7 @@ export class GameModel {
       b = this.battle as Battle | null;
     if (!drill?.steps.length || !b?.fixedArmy || b.index !== index || b.started) return;
     if (!(guided ?? !(this.state.nativeCampaign?.stars[index] ?? 0))) return;
+    b.offerUnguidedRetry = true;
     this.practiceGuide = { steps: drill.steps, index: 0, placed: 0, elapsed: 0 };
     this.beginGuideStep();
     this.changed();
@@ -6990,6 +6993,7 @@ export class GameModel {
   /** The original lets the player skip a level's guide and play on freely. */
   skipPracticeGuide() {
     if (!this.practiceGuide) return;
+    if (this.battle) delete this.battle.offerUnguidedRetry;
     this.practiceGuide = null;
     this.changed();
   }

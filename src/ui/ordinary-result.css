@@ -206,3 +206,72 @@
   .ordinary-result .raid-result-shortcuts { inset-inline: 0; justify-content: center; }
   #modal-root .ordinary-result .loot-overflow-note { bottom: max(54px, calc(env(safe-area-inset-bottom) + 50px)); max-width: calc(100vw - 12px); }
 }
+
+/* end_of_battle_screen_training raises the centered, occupied cards by 104 source units. */
+#modal-root .training-result .raid-result-used {
+  left: 0;
+  top: calc(339 * var(--ru));
+  font: 700 max(10px, calc(15 * var(--ru)))/1.15 'Clash Text', sans-serif;
+}
+.training-result .raid-result-army {
+  top: calc(363 * var(--ru));
+  left: 50%;
+  width: max-content;
+  max-width: min(94vw, calc(948 * var(--ru)));
+}
+#modal-root .training-result .raid-result-home {
+  top: calc(458 * var(--ru));
+  left: calc(50% + max(46px, 100 * var(--ru)));
+}
+#modal-root .training-result .training-play-again {
+  left: calc(50% - max(46px, 100 * var(--ru)));
+  background-image: url('/assets/hud-native/result-play-again.webp');
+}
+.training-result-name {
+  position: fixed;
+  top: max(env(safe-area-inset-top), calc(15 * var(--ru)));
+  left: max(env(safe-area-inset-left), calc(60 * var(--ru)));
+  color: #fff;
+  opacity: .72;
+  font: 400 max(11px, calc(19 * var(--ru)))/1.15 var(--heading);
+}
+.training-result .result-wallet {
+  top: max(env(safe-area-inset-top), calc(24 * var(--ru)));
+  right: max(env(safe-area-inset-right), calc(13 * var(--ru)));
+  gap: calc(16 * var(--ru));
+}
+.training-result .payback-bank { width: calc(170 * var(--ru)); height: calc(24 * var(--ru)); }
+.training-result .payback-bank img { width: calc(38 * var(--ru)); height: calc(38 * var(--ru)); }
+.training-result .payback-bank b { right: calc(36 * var(--ru)); font-size: max(9px, calc(17 * var(--ru))); }
+.training-result::before {
+  position: fixed;
+  top: calc(50% - 137 * var(--ru));
+  left: 0;
+  transform: none;
+  width: 100vw;
+  height: calc(417 * var(--ru));
+  background: url('/assets/hud-native/training-result-archer.webp') left top / auto 100% no-repeat,
+    url('/assets/hud-native/training-result-wizard.webp') right top / auto 100% no-repeat;
+  opacity: .82;
+}
+.training-result .raid-result-damage {
+  top: calc(63 * var(--ru));
+  font: 700 max(9px, calc(16 * var(--ru)))/1.12 'Clash Text', sans-serif;
+  gap: calc(5 * var(--ru));
+}
+.training-result .raid-result-damage b {
+  font: 400 max(13px, calc(28 * var(--ru)))/1.1 var(--heading);
+}
+.training-result .raid-result-unit small {
+  display: grid;
+  place-items: center;
+  left: calc(3 * var(--ru));
+  bottom: calc(2 * var(--ru));
+  width: calc(17 * var(--ru));
+  height: calc(17 * var(--ru));
+  padding: 0;
+  border: max(1px, calc(1.5 * var(--ru))) solid #89796d;
+  border-radius: calc(4 * var(--ru));
+  font: 400 max(8px, calc(11 * var(--ru)))/1 var(--heading);
+}
+#modal-root .training-result .training-play-again { font-size: max(12px, calc(22 * var(--ru))); }

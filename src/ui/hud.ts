@@ -1042,6 +1042,7 @@ export class HUD {
   private toastFrame = 0;
   private resultShown = false;
   private resultEnteredAt = 0;
+  private practiceResultHold?: { battle: Battle; timer: number };
   private raf = false;
   private pressedActions = new Set<number>();
   private touchingRaidTray = false;
@@ -1584,6 +1585,7 @@ export class HUD {
     this.portraitMotion.destroy();
     cancelAnimationFrame(this.toastFrame);
     this.starAward.clear();
+    clearTimeout(this.practiceResultHold?.timer);
     this.clouds.destroy();
     this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.positionContext, this);
   }
@@ -3758,6 +3760,20 @@ export class HUD {
         }
         this.render();
         break;
+      case 'practice-show-result':
+        if (m.battle?.finished && m.battle.offerUnguidedRetry) {
+          const battle = m.battle;
+          delete battle.offerUnguidedRetry;
+          if (!m.reducedMotion) {
+            const timer = window.setTimeout(() => {
+              this.practiceResultHold = undefined;
+              if (m.battle === battle) this.render();
+            }, 2000);
+            this.practiceResultHold = { battle, timer };
+          }
+          this.render();
+        }
+        break;
       case 'raid-again-guided':
       case 'raid-again': {
         const battle = m.battle;
@@ -4587,6 +4603,11 @@ export class HUD {
   private keydown(e: KeyboardEvent) {
     if (this.root.inert || this.model.openingDefense) return;
     if (e.key === 'Escape') {
+      if (this.modalEl.querySelector('#practice-repeat-title')) {
+        e.preventDefault();
+        this.action('practice-show-result');
+        return;
+      }
       this.clouds.cancelCover();
       const help = this.modalEl.querySelector<HTMLDetailsElement>('.cloud-help[open]');
       if (help) {
@@ -4810,6 +4831,10 @@ export class HUD {
       this.audio.playCloudSweep();
     }
     this.hasRendered = true;
+    if (this.practiceResultHold && this.practiceResultHold.battle !== b) {
+      clearTimeout(this.practiceResultHold.timer);
+      this.practiceResultHold = undefined;
+    }
     this.hudBattle = b;
     const contextMarkup = this.context();
     if (contextMarkup !== this.contextMarkup) {
@@ -4846,11 +4871,13 @@ export class HUD {
     this.drawerEl.classList.toggle('dragging', this.dragging);
     // An open sheet owns the bottom of the screen, so the bars beneath it step aside.
     this.root.classList.toggle('drawer-open', !!this.drawerPanel && !b);
-    const result = b?.finished && !m.replay && !this.starAward.holdingResult;
+    const finished = b?.finished && !m.replay && !this.starAward.holdingResult;
+    const practicePrompt = finished && b.offerUnguidedRetry && b.result?.stars === 3;
+    const result = finished && !practicePrompt && !this.practiceResultHold;
     // A vertical Shop drag exposes the village and hands its release to the placement code.
     this.scene.previewHomeScenery = this.panel === 'scenery-preview' && !b ? this.sceneryChoice : undefined;
     this.root.classList.toggle('scenery-previewing', !!this.scene.previewHomeScenery);
-    const dialogOpen = !!this.panel || !!result || this.starAward.holdingResult;
+    const dialogOpen = !!this.panel || !!finished || this.starAward.holdingResult;
     const blockingOverlay = dialogOpen || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
     const fullScreenDrawer = !!this.drawerPanel && !this.dragging;
     this.scene.uiBlocked = blockingOverlay || fullScreenDrawer;
@@ -4861,7 +4888,7 @@ export class HUD {
     this.drawerEl.inert = blockingOverlay;
     if (blockingOverlay && this.drawerPanel) this.drawerEl.setAttribute('aria-hidden', 'true');
     else this.drawerEl.removeAttribute('aria-hidden');
-    const modalMarkup = result ? this.result() : this.panel ? this.modal() : '';
+    const modalMarkup = practicePrompt ? this.practiceRepeatQuestion() : result ? this.result() : this.panel && !this.practiceResultHold ? this.modal() : '';
     const modalChanged = modalMarkup !== this.modalMarkup;
     if (modalChanged) {
       this.unmountChiefsJourney?.();
@@ -4965,7 +4992,8 @@ export class HUD {
       // The focused control (or text field, with its caret) was rebuilt: focus its replacement.
       restoreFocusMark(focused);
     }
-    if (expiredScoutReview && b && !result && !m.replay) this.hudEl.querySelector<HTMLElement>('#battle-exit')?.focus({ preventScroll: true });
+    if (practicePrompt && modalChanged) this.modalEl.querySelector<HTMLElement>('#practice-repeat-title')?.focus({ preventScroll: true });
+    if (expiredScoutReview && b && !finished && !m.replay) this.hudEl.querySelector<HTMLElement>('#battle-exit')?.focus({ preventScroll: true });
     if (result && !this.resultShown) {
       this.resultShown = true;
       // Keep home notifications out of the outcome and show the latest one on return.
@@ -8622,6 +8650,17 @@ export class HUD {
     };
     return `<div class="modal-body troop-info-body spell-info-body"><div class="troop-info-hero"><img src="${hudAsset(kind)}" alt="${d.name}"><div><span class="eyebrow">${d.role} · LEVEL ${level}</span><h2>${d.name}</h2><p>${d.description}</p></div></div>${boostNote}<dl class="troop-stats">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}${spellBar(label, value)}</dd></div>`).join('')}</dl><p class="troop-tactic">${icon('Info', 20)}<span>${tactic}</span></p>${button(`research-view:${kind}`, `${icon('FlaskConical', 18)} Research spell`, 'game-btn green')}</div>`;
   }
+  private practiceRepeatQuestion() {
+    const { fields, buttons, labels } = battleExit;
+    return `<div class="modal-backdrop battle-exit-backdrop">
+      <section class="battle-exit-dialog" role="dialog" aria-modal="true" aria-labelledby="practice-repeat-title" aria-describedby="practice-repeat-copy">
+        <h1 id="practice-repeat-title" tabindex="-1" style="${battleExitBox(fields.title)}">${html(PRACTICE_TEXTS.repeatTitle)}</h1>
+        <p id="practice-repeat-copy" style="${battleExitBox(fields.text)}">${html(PRACTICE_TEXTS.repeatQuestion)}</p>
+        <button type="button" class="battle-exit-cancel" data-action="practice-show-result" style="${battleExitBox(buttons.cancel)}">${labels.cancel}</button>
+        <button type="button" class="battle-exit-okay" data-action="raid-again" style="${battleExitBox(buttons.okay)}">${labels.okay}</button>
+      </section></div>`;
+  }
+
   private surrender() {
     const { fields, buttons, labels } = battleExit;
     return `<div class="modal-backdrop battle-exit-backdrop">
@@ -9562,20 +9601,20 @@ export class HUD {
         `aria-label="${html(label)}" title="${html(label)}"`);
     return [
       replay?.replay ? action(`replay:${replay.id}`, 'Play', 'Watch replay', 'stone') : '',
-      action('raid-again', 'RotateCcw', b.fixedArmy ? 'Attack without guide' : b.practice ? 'Practice again' : b.ladder ? 'Next ladder match' : 'Prepare & attack again', 'blue'),
+      b.fixedArmy ? '' : action('raid-again', 'RotateCcw', b.practice ? 'Practice again' : b.ladder ? 'Next ladder match' : 'Prepare & attack again', 'blue'),
       b.fixedArmy ? action('raid-again-guided', 'Info', 'Guided attack', 'stone') : '',
       next === undefined ? '' : action('campaign-next', 'Map', `Scout ${NATIVE_CAMPAIGN[next].name}`, 'blue'),
     ].join('');
   }
 
-  private resultArmyStrip(layout: 'opening' | 'ordinary' | 'replay') {
+  private resultArmyStrip(layout: 'opening' | 'ordinary' | 'replay' | 'training') {
     const opening = layout === 'opening';
     const entries = this.expendedArmy();
     const used = entries.map(entry => {
       const { name, level } = entry;
       const image = opening && entry.kind === 'wizard' ? '/assets/payback/wizard.webp' : entry.image;
       const label = opening ? `${entry.count} ${name}${entry.count === 1 ? '' : 's'} expended` : `${name}, level ${level}, ${entry.count} deployed`;
-      return `<div class="raid-result-unit${opening ? '' : ' result-unit'} ${entry.category} raid-result-${entry.kind}" role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${image}" alt=""><b>x${entry.count}</b><small>${level}</small></div>`;
+      return `<div class="raid-result-unit${opening ? '' : ' result-unit'} ${entry.category} raid-result-${entry.kind}" role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${image}" alt="">${layout === 'training' && entry.category === 'hero' ? '' : `<b>x${entry.count}</b>`}<small>${level}</small></div>`;
     }).join('');
     const blanks = layout !== 'ordinary' ? '' : '<i class="raid-result-slot" aria-hidden="true"></i>'.repeat(Math.max(0, 15 - entries.length));
     const extra = layout === 'replay' ? ' replay-used-strip' : opening ? '' : ' result-army';
@@ -9585,6 +9624,7 @@ export class HUD {
 
   private nativeRaidResult() {
     const m = this.model, b = m.battle!, r = b.result!, opening = m.openingCampaignRaid;
+    const training = !!b.fixedArmy;
     const stars = Array.from({ length: 3 }, (_, index) =>
       `<i class="raid-result-star star-${index + 1}${index < r.stars ? ' earned' : ''}${index < r.stars && !this.model.reducedMotion ? ' reveal' : ''}"><img src="/assets/hud-native/${index < r.stars ? 'victory-star' : 'empty-star'}.webp" alt=""></i>`).join('');
     const rows = campaignResourceKeys(r).map(key => {
@@ -9595,28 +9635,41 @@ export class HUD {
     const trophy = `<div class="raid-result-loot trophies"><b data-count="${r.trophies}" data-signed>0</b><span class="visually-hidden"> trophies</span><img src="/assets/hud-native/result-trophy.webp" alt=""></div>`;
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0 || r.dark !== undefined) bank.push('dark');
-    const wallet = opening ? '' : `<div class="result-wallet" role="group" aria-label="Village resources">${this.raidWallet(bank, 'result')}<div class="payback-bank gems"><i></i><b data-resource="gems">${n(m.state.gems)}</b><img src="/assets/hud-native/gems.webp" alt="Gems"></div></div>`;
-    const chief = opening ? '' : `<div class="result-chief"><span aria-label="Chief level ${m.chiefLevel}">${xpStarSvg(47)}${m.chiefLevel}</span>${html(m.state.chiefName ?? 'Oakheart')}</div>`;
+    const gems = `<div class="payback-bank gems"><i></i><b data-resource="gems">${n(m.state.gems)}</b><img src="/assets/hud-native/gems.webp" alt="Gems"></div>`;
+    const wallet = opening ? '' : `<div class="result-wallet" role="group" aria-label="Village resources">${this.raidWallet(bank, training ? 'phone' : 'result')}${training ? '' : gems}</div>`;
+    const chief = opening || training ? '' : `<div class="result-chief"><span aria-label="Chief level ${m.chiefLevel}">${xpStarSvg(47)}${m.chiefLevel}</span>${html(m.state.chiefName ?? 'Oakheart')}</div>`;
     const stage = campaignStage(b.index, b.catalog).name;
     const milestones = battleStarMilestones(b);
     const conditions = `${stage} · 50%: ${milestones.half ? 'earned' : 'unearned'} · Town Hall: ${milestones.townHall ? 'earned' : 'unearned'} · 100%: ${milestones.full ? 'earned' : 'unearned'}`;
-    return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}" role="dialog" aria-modal="true" aria-labelledby="result-title">
-      ${chief}${wallet}<div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" aria-description="${html(conditions)}" title="${html(conditions)}">${stars}</div>
-      <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b data-count="${r.destruction}" data-percent>0%</b></div>
-      <h1 id="result-title" class="${r.stars ? 'win' : 'loss'}" tabindex="-1">${html(r.stars ? raidResultText.victory : raidResultText.defeat)}</h1>
-      <p class="raid-result-got">${html(raidResultText.loot)}</p>
-      ${opening ? rows : b.ladder ? `<div class="raid-result-rows ladder-result">${trophy} <small>now ${n(m.state.trophies)} · ${leagueLabel(m.league.name)}</small></div>` : `<div class="raid-result-rows result-loot">${rows}</div>`}
-      <p class="raid-result-used">${html(raidResultText.used)}</p>
-      ${this.resultArmyStrip(opening ? 'opening' : 'ordinary')}
+    const layout = opening ? 'opening' : training ? 'training' : 'ordinary';
+    let credits = rows;
+    if (training) {
+      const amounts = campaignResourceKeys(r).map(key => `${n(campaignAmount(r, key))} ${key === 'dark' ? 'Dark Elixir' : key}`);
+      credits = `<span class="visually-hidden">Credited to village: ${amounts.join(', ')}.</span>`;
+    } else if (!opening) {
+      credits = b.ladder
+        ? `<div class="raid-result-rows ladder-result">${trophy} <small>now ${n(m.state.trophies)} · ${leagueLabel(m.league.name)}</small></div>`
+        : `<div class="raid-result-rows result-loot">${rows}</div>`;
+    }
+    return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}${training ? ' training-result' : ''}" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      ${chief}${wallet}${training ? `<div class="training-result-name">${html(stage)}</div>` : ''}
+      <div class="raid-result-content${m.reducedMotion ? '' : ' entering'}">
+        <div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" aria-description="${html(conditions)}" title="${html(conditions)}">${stars}</div>
+        <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b data-count="${r.destruction}" data-percent>0%</b></div>
+        <h1 id="result-title" class="${r.stars ? 'win' : 'loss'}" tabindex="-1">${html(r.stars ? raidResultText.victory : raidResultText.defeat)}</h1>
+        ${training ? '' : `<p class="raid-result-got">${html(raidResultText.loot)}</p>`}${credits}
+        <p class="raid-result-used">${html(raidResultText.used)}</p>
+        ${this.resultArmyStrip(layout)}
+        ${training ? `<button class="raid-result-home training-play-again" data-action="raid-again">${html(PRACTICE_TEXTS.playAgain)}</button>` : ''}
+        <button class="raid-result-home" data-action="home"><span>${html(raidResultText.home)}</span></button>
+      </div>
       ${opening ? '' : `${this.overflowNote()}<div class="raid-result-shortcuts" role="group" aria-label="Battle options">${this.resultShortcuts()}</div>`}
-      <button class="raid-result-home" data-action="home"><span>${html(raidResultText.home)}</span></button>
     </section></div>`;
   }
 
   private result() {
     const b = this.model.battle!, r = b.result!;
-    if (this.model.openingCampaignRaid || (!b.practice && !b.fixedArmy)) return this.nativeRaidResult();
-    const outcomeClass = b.practice ? 'result-practice' : r.stars ? 'result-victory' : 'result-defeat';
+    if (!b.practice) return this.nativeRaidResult();
     const deployedEntries = this.expendedArmy();
     const deployedStrip = deployedEntries.length
       ? `<div class="result-army" aria-label="Troops deployed"><small>TROOPS DEPLOYED</small><div class="result-army-list">${deployedEntries
@@ -9627,11 +9680,7 @@ export class HUD {
           .join('')}</div></div>`
       : '';
     const milestones = battleStarMilestones(b);
-    return `<div class="modal-backdrop result-backdrop"><section class="result-modal ${outcomeClass}" role="dialog" aria-modal="true" aria-labelledby="result-title"><div class="result-summary"><div class="result-rays"></div><div class="result-stars" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}">${clashStarsMarkup(r.stars, 3, 42)}</div><h1 id="result-title" tabindex="-1">${b.practice ? 'Practice complete' : r.stars ? 'Victory' : 'Defeat'}</h1><p>${r.destruction}% destruction <span>·</span> ${b.practice ? 'Your village' : campaignStage(b.index, b.catalog).name}</p><div class="result-milestones" aria-label="Star conditions"><span class="result-milestone${milestones.half ? ' earned' : ''}">★ 50%</span><span class="result-milestone${milestones.townHall ? ' earned' : ''}">★ Town Hall</span><span class="result-milestone${milestones.full ? ' earned' : ''}">★ 100%</span></div>${
-      b.practice
-        ? '<p class="practice-result-note">Your village, troops and spells are unchanged.<br>Rearrange your defenses and try a different approach.</p>'
-        : `<div class="result-loot"><div>${coin}<b data-count="${r.gold}">0</b><small>Gold received</small></div><div>${elixir}<b data-count="${r.elixir}">0</b><small>Elixir received</small></div>${r.dark !== undefined ? `<div>${resource('dark')}<b data-count="${r.dark}">0</b><small>Dark Elixir received</small></div>` : ''}</div>${this.overflowNote()}`
-    }${b.fixedArmy && r.stars === 3 ? `<p class="practice-result-note">${html(PRACTICE_TEXTS.repeatQuestion)}</p>` : ''}${deployedStrip}</div><div class="result-actions">${this.resultShortcuts()}${button('home', `${icon('House', 22)} Return to village`, 'game-btn green')}</div><small class="result-note">${b.fixedArmy ? 'The level provides your army. Your troops and spells stay home. Loot does not replenish.' : b.practice ? 'Practice never consumes your army.' : 'Undeployed troops return home. Loot does not replenish.'}</small></section></div>`;
+    return `<div class="modal-backdrop result-backdrop"><section class="result-modal result-practice" role="dialog" aria-modal="true" aria-labelledby="result-title"><div class="result-summary"><div class="result-rays"></div><div class="result-stars" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}">${clashStarsMarkup(r.stars, 3, 42)}</div><h1 id="result-title" tabindex="-1">Practice complete</h1><p>${r.destruction}% destruction <span>·</span> Your village</p><div class="result-milestones" aria-label="Star conditions"><span class="result-milestone${milestones.half ? ' earned' : ''}">★ 50%</span><span class="result-milestone${milestones.townHall ? ' earned' : ''}">★ Town Hall</span><span class="result-milestone${milestones.full ? ' earned' : ''}">★ 100%</span></div><p class="practice-result-note">Your village, troops and spells are unchanged.<br>Rearrange your defenses and try a different approach.</p>${deployedStrip}</div><div class="result-actions">${this.resultShortcuts()}${button('home', `${icon('House', 22)} Return to village`, 'game-btn green')}</div><small class="result-note">Practice never consumes your army.</small></section></div>`;
   }
   /** Damage and credited rewards share one count as the three star faces reveal in order. */
   private countUp() {
@@ -9713,7 +9762,7 @@ export class HUD {
       battlePhase: one('.battle-clock > span'),
       desktopExit: one('.raid-exit-label'),
       phoneExit: one('.raid-exit-phone'),
-      exitTitle: one('.battle-exit-dialog h1'),
+      exitTitle: one('.battle-exit-dialog #modal-title'),
       exitMessage: one('#battle-exit-copy'),
       phonePhase: one('.raid-clock > span'),
       phoneTimer: one('.raid-clock > b'),

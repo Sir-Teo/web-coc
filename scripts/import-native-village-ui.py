@@ -478,6 +478,7 @@ def main():
                                ('speed', speed_clip, {5326})]:
         asset(f'replay-{name}', ui.sprite(ui.layers(clip, layers)))
     asset('result-home', ui.sprite(ui.layers(5741, {98, 99})))
+    asset('result-play-again', ui.sprite(ui.layers(5782, {5213, 5214})))
     deployment_dialog_art(ui, asset)
     setting_item = ui.scene.exports['adv_settings_item']
     setting_parts = {p['name']: p['id'] for p in ui.scene.instances(setting_item, 0)}
