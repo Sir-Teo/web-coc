@@ -40,6 +40,11 @@ def main(check):
     for name, track in [('confirm', 'yes_button'), ('close', 'close_button'),
                         ('troops', 'troop_capacity'), ('spells', 'spell_capacity'), ('siege', 'siege_capacity')]:
         export(name, nodes[track])
+    army = children(scene.exports['content_army_2025'])
+    export('request', army['button_request'])
+    title = children(children(army['scroll_areas_default'])['title_cc'])
+    for section in ('troops', 'spells', 'siege'):
+        export(f'summary-{section}', title[f'icon_cc_{section}'])
     checkbox = nodes['max_donation_checkbox']
     checkmark = children(children(checkbox)['toggle_max_level'])['wl_checkmark']
     export('maximum-on', checkbox)
@@ -51,7 +56,8 @@ def main(check):
     strings = {r[0]: r[1] for r in decoded_rows(source('localization/texts.csv', pins)) if len(r) > 1}
     labels = {name: strings[key] for name, key in {
         'confirm': 'TID_BUTTON_SET', 'maxLevelOnly': 'TID_DONATION_REQUEST_ONLY_ALLOW_MAX_LEVEL',
-        'choose': 'TID_DONATION_REQUEST_REQUIRED_TROOPS'}.items()}
+        'choose': 'TID_DONATION_REQUEST_REQUIRED_TROOPS',
+        'noClan': 'TID_REQUEST_NOT_IN_ALLIANCE'}.items()}
     write(ROOT / 'reference/hud/castle-selection.json', (json.dumps(labels, indent=2) + '\n').encode())
 
 

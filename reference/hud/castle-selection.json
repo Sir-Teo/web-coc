@@ -1,5 +1,6 @@
 {
   "confirm": "Confirm",
   "maxLevelOnly": "Only allow highest level donations you can receive",
-  "choose": "Choose requested reinforcements below"
+  "choose": "Choose requested reinforcements below",
+  "noClan": "You need to join a Clan to get reinforcements"
 }

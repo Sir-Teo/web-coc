@@ -18,6 +18,10 @@ test('choose, cancel and confirm Castle requests in the regular army review with
   await page.getByRole('button', { name: 'Battle', exact: true }).tap();
   await page.getByRole('button', { name: /Find a Match for/ }).tap();
   const castle = page.getByRole('button', { name: 'Edit Clan Castle' });
+  const ask = page.getByRole('button', { name: 'Request Clan Castle reinforcements' });
+  await ask.tap();
+  await expect(page.locator('#toast')).toContainText('You need to join a Clan to get reinforcements');
+  await expect(castle).toContainText('0/45');
   await castle.tap();
   const dialog = page.getByRole('dialog', { name: 'Choose reinforcements' });
   await expect(dialog).toBeFocused();
@@ -42,6 +46,9 @@ test('choose, cancel and confirm Castle requests in the regular army review with
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await dialog.getByRole('button', { name: 'Confirm' }).tap();
   await expect(castle).toBeFocused();
+  await expect(castle.locator('.castle-missing')).toHaveCount(4);
+  await ask.tap();
+  await expect(page.locator('#toast')).toContainText('You need to join a Clan to get reinforcements');
   await expect(castle.locator('.castle-missing')).toHaveCount(4);
   await expect(castle).toContainText('9/45');
   await castle.tap();

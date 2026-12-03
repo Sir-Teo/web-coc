@@ -56,6 +56,7 @@ import { eternalTomeRemaining } from './eternal-tome-feedback';
 import { rageVialRemaining } from './rage-vial-feedback';
 import { castleCapacity, castleDonationLevel, castleRoom, castleSpace, changeCastleUnit, fitCastleRequest } from '../game/castle-request';
 import { castleSelectionMarkup } from './castle-selection';
+import castleLabels from '../../reference/hud/castle-selection.json';
 import { siegeCargoCapacity, type SiegeCargoEntry } from '../game/siege-cargo';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
 import { flameFlingerBurstStats } from '../game/native-flame-flinger';
@@ -3192,6 +3193,12 @@ export class HUD {
         this.action('army-picker-close');
         break;
       }
+      case 'castle-request':
+        if (m.clanCastle && !m.battle && !this.panel && this.drawerPanel === 'army' &&
+            this.armyPage === 'overview' && !this.armyPopupOpen && !this.recipeDraft) {
+          m.notify(castleLabels.noClan);
+        }
+        break;
       case 'castle-select-open': {
         const castle = m.clanCastle;
         if (!castle || this.panel || this.drawerPanel !== 'army' || this.armyPage !== 'overview' || this.armyPopupOpen || m.battle) break;
@@ -7758,9 +7765,9 @@ export class HUD {
       ...request.spells.map(([kind, count]) => card(kind, count, true)),
     ].join('') : '';
     const requestedSpaces = castleSpace(request ?? { troops: [], spells: [] });
-    const limits = castleCapacity(m.clanCastle?.level ?? 0);
+    const limits = castleCapacity(castle?.level ?? 0);
     const castleCapacityText = (['troops', 'spells', 'siege'] as const).filter(kind => limits[kind] > 0)
-      .map(kind => `<span class="army-castle-capacity"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${limits[kind]}</span>`).join('');
+      .map(kind => `<span class="army-castle-capacity"><img src="/assets/hud-native/castle-select-summary-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${limits[kind]}</span>`).join('');
     const troopCount = draft ? armySpace(army) : m.armySize;
     const spellCount = draft ? spellSpace(spellBook) : m.spellHousing;
     const siegeCount = draft ? presetSiege(army) : m.siegeCount;
@@ -7800,6 +7807,7 @@ export class HUD {
         ...(m.spellCapacity || spellCount ? [clear('spells', spellCount > 0 || (!draft && m.queuedSpellCount > 0))] : []),
         ...(m.siegeCapacity || siegeCount ? [clear('siege', siegeCount > 0 || (!draft && m.state.queue.some(item => isSiege(item.kind))))] : []),
         ...(castle || request ? [clear('castle', !!requestCards)] : []),
+        ...(castle && !draft ? [button('castle-request', '', 'army-castle-request', 'aria-label="Request Clan Castle reinforcements"')] : []),
         ...(this.armyPicker ? [this.armyPickerMarkup(this.armyPicker)] : []),
         ...(this.quickArmyOpen ? [this.quickArmyMenu()] : []),
         ...(this.vacantArmySlot !== null ? [recipeHeroPickerMarkup(m, this.liveHeroChoices(), { slot: lineup.length, field: 'hero' })] : []),
@@ -8577,7 +8585,7 @@ export class HUD {
     const counts = this.recipeCapacityIcon('troops', armySpace(recipe.army), m.capacity) +
       this.recipeCapacityIcon('spells', spellSpace(recipe.spells), m.spellCapacity) +
       this.recipeCapacityIcon('siege', presetSiege(recipe.army), m.siegeCapacity) +
-      this.recipeCapacityIcon('castle', castleUnits, castle ? sourceNumber(castle, 'HousingSpace') : 0);
+      this.recipeCapacityIcon('castle', castleUnits, castleCapacity(castle?.level ?? 0).troops);
     const by = recipe.creator ? `<small>${html(ARMY_RECIPE_TEXTS.creator.replace('<creator>', recipe.creator))}</small>` : '';
     const problem = issue ? button(`recipe-requirement:${recipe.id}`, '!', 'recipe-fit-warning',
       `aria-label="Why this army is unavailable" title="${html(issue)}"`) : '';

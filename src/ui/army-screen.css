@@ -870,9 +870,10 @@
 .castle-choice img { position: absolute; inset: 19% 0 1%; width: 100%; height: 80%; object-fit: contain; }
 .castle-choice strong { position: absolute; inset: 2% 0 auto; text-align: center; font: 800 2.8cqw/1 var(--heading); }
 .castle-choice b {
-  position: absolute; left: 6%; bottom: 5%; padding: .1em .23em; border-radius: .25em; font: 800 2.25cqw/1 'Clash Text', sans-serif;
+  position: absolute; left: 4%; bottom: 3%; min-width: 32%; height: 26%; display: grid; place-items: center; font: 800 2.7cqw/1 'Clash Text', sans-serif;
   background: url('/assets/hud-native/army-unit-level-regular.webp') center / 100% 100%;
 }
+.castle-choice .unit-level-max { background-image: url('/assets/hud-native/army-unit-level-max.webp'); }
 .castle-choice i { position: absolute; bottom: 2%; right: 0; width: 30%; height: 25%; background: url('/assets/hud-native/castle-select-remove.webp') center / contain no-repeat; }
 .castle-selection .castle-maximum {
   left: 4.35%; top: 78.47%; width: 62.46%; height: 16.47%; padding: 0 13% 0 2%;
@@ -881,6 +882,20 @@
 }
 .castle-selection .castle-maximum[aria-pressed="true"] { background-image: url('/assets/hud-native/castle-select-maximum-on.webp'); }
 .castle-confirm {
-  left: 69.92%; top: 79.21%; width: 26.92%; height: 15.69%; background-image: url('/assets/hud-native/castle-select-confirm.webp');
+  left: 69.92%; top: 78.82%; width: 26.92%; height: 15.69%; background-image: url('/assets/hud-native/castle-select-confirm.webp');
   color: white; font: 800 3.85cqw/1 var(--heading); text-shadow: 0 2px #392f22, 0 -1px #392f22, 1px 0 #392f22, -1px 0 #392f22;
+}
+.castle-confirm span { display: inline-block; transform: translateY(.3cqw) scaleY(.84); }
+
+.army-overview .army-castle-request {
+  border: 0; padding: 0; cursor: pointer;
+  background: transparent url('/assets/hud-native/castle-select-request.webp') center / contain no-repeat;
+}
+@media (orientation: landscape) {
+  .army-overview .army-castle-request { left: 89.35%; top: 77.65%; width: 9.25%; height: 9.05%; }
+}
+@media (orientation: portrait) {
+  .army-overview-body:has(.army-castle-request) .group-castle,
+  .army-overview-body:has(.army-castle-request) .clear-castle { margin-inline-end: 68px; }
+  .army-overview .army-castle-request { grid-area: castle; justify-self: end; align-self: center; width: 64px; height: 44px; }
 }

@@ -1,8 +1,9 @@
 import labels from '../../reference/hud/castle-selection.json';
 import type { CastleRequest } from '../game/army';
 import { castleCapacity, castleDonationLevel, castleRoom, castleSpace } from '../game/castle-request';
-import { isSpellKind, SPELLS, TROOPS, type SpellKind, type TroopKind } from '../game/data';
-import { isSiege } from '../game/special-troops';
+import { isSpellKind, maxTroopLevel, SPELLS, TROOPS, type SpellKind, type TroopKind } from '../game/data';
+import { isSiege, superLevelOffset } from '../game/special-troops';
+import { SPELL_LEVELS } from '../game/troop-progression';
 import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { rosterIcon } from './roster-art';
 
@@ -15,11 +16,12 @@ export function castleSelectionMarkup(request: CastleRequest, castleLevel: numbe
     if (!level) return '';
     const def = isSpellKind(kind) ? SPELLS[kind] : TROOPS[kind];
     const selected = count !== undefined;
+    const maximum = isSpellKind(kind) ? SPELL_LEVELS[kind].length : maxTroopLevel(kind) + superLevelOffset(kind);
     const label = selected ? `Remove one ${def.name}, ${count} selected` : `Add one ${def.name}`;
     const disabled = !selected && !castleRoom(kind, used, capacity);
     return `<button class="castle-choice" data-action="castle-select-${selected ? 'remove' : 'add'}:${kind}" aria-label="${label}" ${disabled ? 'disabled' : ''}>
       <img src="${rosterIcon(kind)}" alt="" draggable="false"><strong>${selected ? count + 'x' : '+1'}</strong>
-      ${selected ? `<b title="Highest level this Castle can receive">${level}</b><i aria-hidden="true"></i>` : ''}</button>`;
+      ${selected ? `<b class="${level >= maximum ? 'unit-level-max' : ''}" title="Highest level this Castle can receive">${level}</b><i aria-hidden="true"></i>` : ''}</button>`;
   };
   const selected = [...request.troops, ...request.spells].map(([kind, count]) => tile(kind, count)).join('');
   const meters = (['troops', 'spells', 'siege'] as const).filter(section => capacity[section])
@@ -29,5 +31,5 @@ export function castleSelectionMarkup(request: CastleRequest, castleLevel: numbe
     <div class="castle-selected" aria-label="Requested reinforcements">${selected || `<span>${labels.choose}</span>`}</div>
     <div class="castle-catalog" aria-label="Reinforcements to request">${catalog.map(kind => tile(kind)).join('')}</div>
     <button class="castle-maximum" data-action="castle-select-max" aria-pressed="${!!request.maxLevelOnly}">${labels.maxLevelOnly}</button>
-    <button class="castle-confirm" data-action="castle-select-confirm">${labels.confirm}</button></section></div>`;
+    <button class="castle-confirm" data-action="castle-select-confirm"><span>${labels.confirm}</span></button></section></div>`;
 }
