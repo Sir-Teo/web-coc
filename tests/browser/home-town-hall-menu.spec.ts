@@ -520,3 +520,71 @@ test.describe('Home Guardian touch inspection', () => {
     await expect(commands(page)).toHaveCount(0);
   });
 });
+
+test('a working Home Hall keeps its green meter above the roof and clears the selection on a grass tap', async ({ page }) => {
+  await page.setViewportSize({ width: 1142, height: 644 });
+  await village(page);
+  await page.evaluate(() => {
+    const { model } = window.__game, hall = model.townhall!;
+    hall.level = 3;
+    hall.upgradeStart = model.clock - 37 * 60000;
+    hall.upgradeEnd = model.clock + 143 * 60000;
+    model.state.settings.reducedMotion = true;
+    model.changed();
+  });
+  await selectHall(page);
+  const field = () => page.evaluate(() => {
+    const { scene, model } = window.__game, id = model.townhall!.id;
+    const nodes = scene.children.list.filter(o => o.visible);
+    const meter = nodes.find(o => o.texture?.key === 'producer-job-progress');
+    const title = nodes.find(o => o.text === 'Town Hall'), level = nodes.find(o => o.text === 'Level 3');
+    const timer = nodes.find(o => o.text?.match?.(/^2h 2[23]m$/));
+    const arrows = nodes.filter(o => /^place-(up|down)_(left|right)$/.test(o.texture?.key));
+    const hall = nodes.filter(o => o.getData?.('nativeVillage') === id);
+    return {
+      selected: model.selected === id,
+      meterWidth: Math.round(meter?.displayWidth ?? 0),
+      stacked: !!(title && level && timer && meter && title.y < level.y && level.y < timer.y && timer.y < meter.y),
+      arrows: arrows.length, fieldDepth: arrows.every(o => o.depth === o.y),
+      brightest: Math.max(...hall.map(o => o.tint & 255)),
+    };
+  });
+  await expect.poll(field).toEqual({
+    selected: true, meterWidth: 123, stacked: true, arrows: 4, fieldDepth: true, brightest: 191,
+  });
+  await page.mouse.click(218, 319);
+  await expect(commands(page)).toHaveCount(0);
+  await expect.poll(field).toEqual({
+    selected: false, meterWidth: 123, stacked: false, arrows: 0, fieldDepth: true, brightest: 255,
+  });
+});
+
+test('the Home camera can reach the recorded Hall 8 close-up and its roof receives the tap', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await village(page);
+  const center = await page.evaluate(() => {
+    const { model, scene } = window.__game, hall = model.townhall!;
+    hall.level = 8;
+    model.state.settings.fullMotion = true;
+    model.state.settings.reducedMotion = false;
+    model.changed();
+    return scene.screenFor(hall.x + 2, hall.y + 2);
+  });
+  await page.mouse.move(center.x, center.y);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -550);
+  await expect.poll(() => page.evaluate(() => window.__game.scene.viewZoom * 64)).toBeGreaterThanOrEqual(136);
+  await page.mouse.click(center.x, center.y - 185);
+  await expect(commands(page)).toBeVisible();
+  const range = await page.evaluate(async () => {
+    const { scene, model } = window.__game, id = model.townhall!.id;
+    const end = performance.now() + 1800, samples: number[] = [];
+    while (performance.now() < end) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const hall = scene.children.list.filter(o => o.visible && o.getData?.('nativeVillage') === id);
+      samples.push(Math.max(...hall.map(o => o.tint & 255)));
+    }
+    return [Math.min(...samples), Math.max(...samples)];
+  });
+  expect(range[0]).toBeLessThan(170);
+  expect(range[1]).toBeGreaterThan(213);
+});

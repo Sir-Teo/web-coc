@@ -1,0 +1,24 @@
+{
+  "level2": {
+    "source": "https://progameguides.com/clash-of-clans/how-to-change-scenery-in-clash-of-clans/",
+    "viewport": [1200, 675],
+    "state": "Idle selected Hall. Two roof text lines, five commands and no visible movement arrows in this frame."
+  },
+  "working": {
+    "source": "https://archive.org/details/clash-of-clans-7-upgrading-to-town-hall-4",
+    "seconds": 4.35,
+    "crop": [53, 31, 1142, 644],
+    "level": 3,
+    "tileWidth": 56.4,
+    "upperRightArrowGreenBounds": [604, 180, 27, 20],
+    "state": "Upgrade under way. The roof, fence, timer and green meter stay in place while the selected Hall changes brightness."
+  },
+  "close": {
+    "source": "https://archive.org/details/clash-of-clans-22-i-reached-town-hall-8",
+    "seconds": 16.7,
+    "viewport": [1280, 720],
+    "level": 8,
+    "tileWidth": 138,
+    "state": "Reachable close-up measured from the upper movement arrows. The player's maximum zoom is unknown."
+  }
+}

@@ -63,9 +63,11 @@ describe('REA Milestone 3 — Clash emblems, native audio routing & flow models'
     });
     expect(buildingAudioCue('cannon', 'pickup').pitch).toBeLessThan(1);
     expect(buildingAudioCue('laboratory', 'pickup').pitch).toBeGreaterThan(1);
-    expect(buildingAudioCue('townhall', 'place')).toMatchObject({
-      key: 'village-building_construct_07.ogg',
-      pitch: 0.72,
+    expect(buildingAudioCue('townhall', 'pickup')).toEqual({
+      key: 'village-build_pickup_05.ogg', volume: 0.8, pitch: 1,
+    });
+    expect(buildingAudioCue('townhall', 'place')).toEqual({
+      key: 'village-town_hall_placing_04.ogg', volume: 0.8, pitch: 1,
     });
 
     // Every extra packaged native OGG sample exists under public/.

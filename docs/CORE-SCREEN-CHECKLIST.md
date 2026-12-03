@@ -14,6 +14,21 @@ Use this alongside the [implementation order](CORE-GAMEPLAY-FIDELITY-PLAN.md). E
 
 At 1200 × 675, the approximate horizontal button centers in the published Town Hall 2 capture are 383, 492, 600, 709 and 817 pixels. The shipped rectangles measure 100 × 120 with centers at 383, 491.5, 600, 708.5 and 817. They end at y = 614. The comparison uses two different villages and a matched viewport. The published Home frame dates from April 2023, and the Town Hall 9 Journey crop dates from July 2024. The current game uses the English 18.400.21 assets and unlock tables. [Home reference](https://progameguides.com/clash-of-clans/how-to-change-scenery-in-clash-of-clans/) · [Journey reference](https://www.vulta.blog/clash-of-clans-troops-th9/) · [Scenery source data](../reference/scenery/home-choices.json) · [Journey source data](../reference/hud/chiefs-journey.json)
 
+### Selecting the Hall on the village field
+
+A level 3 upgrade in the May 2022 recording gives both a camera scale and a ground anchor. The green arrows stay fixed against the neighboring buildings while the shingles, doorway and fence posts give independent points on the Hall. A second recording shows an idle level 8 Hall at a much closer zoom. The web captures request the same camera for both builds. The median below measures the displacement between matching image features on the Hall and its fence, in pixels of the original game area. The villages have different surrounding buildings. [Level 3 recording at 4.35 seconds](https://archive.org/details/clash-of-clans-7-upgrading-to-town-hall-4) · [Level 8 recording at 16.7 seconds](https://archive.org/details/clash-of-clans-22-i-reached-town-hall-8) · [Capture coordinates](../reference/hud/town-hall-field.json)
+
+| Original state | Previous median displacement | Updated median displacement | Visible gameplay change |
+| --- | ---: | ---: | --- |
+| Level 3 upgrading, 1142 × 644 | 23.63 px across 88 matches | 0.94 px across 93 matches | The fence sits on the footprint. The green progress bar and two-unit countdown sit below the Hall’s name and level. |
+| Level 8 selected, 1280 × 720 | 47.77 px across 200 matches | 2.35 px across 256 matches | The Home camera can reach the observed close-up. The roof accepts a tap at this magnification. |
+
+The upper-right arrow in the level 3 recording spans roughly 27 × 20 pixels. The web draws the four directions at field depth so nearby buildings can cover them. The recording also shows the selected wood moving between about half and full brightness. Reduced motion uses a steady intermediate shade. Pickup and placement use the Hall’s two original sound files at the volume and pitch listed in the client. [Original effects](../reference/village-sounds/sounds.json)
+
+The April 2023 level 2 photograph shows the two-line label and no movement arrows. The visible arrows are based on the working Hall and higher-level recordings. The exact native condition for showing them, the selection animation timing at full frame rate, and the maximum possible zoom still need a same-version recording. Large-screen and compact layouts also need matching captures from the same village. [Level 2 photograph](https://progameguides.com/clash-of-clans/how-to-change-scenery-in-clash-of-clans/)
+
+![Original, previous and updated field crops for the working level 3 and selected level 8 Town Halls](screenshots/town-hall-field-selection.webp)
+
 ### Town Hall 17 weapon upgrades
 
 Select the Town Hall and tap Upgrade Weapon. In the earlier build this first tap spent the full price and assigned a builder. In the revised build it opens a review. The player sees the next Inferno Artillery portrait, damage increase, duration and price. Closing restores the field selection. The next tap on the green gold button starts the job. [Production walkthrough](screenshots/town-hall-weapon-review.mp4)

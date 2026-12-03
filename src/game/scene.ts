@@ -6,6 +6,7 @@ import classicScenery from '../../reference/scenery/classic.json';
 import campaignFrames from '../../reference/campaign/entry-camera.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
+import hallField from '../../reference/hud/town-hall-field.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
 import { shieldTime } from './magic-shield';
 import collectionBubbles from '../../reference/hud/collection-bubbles.json';
@@ -3081,6 +3082,7 @@ export class VillageScene extends Phaser.Scene {
     else this.model.selected = building?.id ?? (obstacle ? -obstacle.id : null);
     this.model.changed();
     this.onSelect();
+    if (building && !decoration) this.audio.playBuilding(building.kind, 'pickup');
   }
   /** Centres the camera on a building (keyboard and card navigation). */
   focusBuilding(id: number) {
@@ -3169,7 +3171,11 @@ export class VillageScene extends Phaser.Scene {
   }
   setZoom(value: number) {
     this.resizeIntent = undefined;
-    const zoom = Phaser.Math.Clamp(value, this.minZoom, this.baseZoom * 2);
+    const { width, height } = this.scale.canvasBounds;
+    const [referenceWidth, referenceHeight] = hallField.close.viewport;
+    const close = this.model.state.tutorial && !this.model.battle
+      ? Math.min(width / referenceWidth, height / referenceHeight) * hallField.close.tileWidth / TILE_WIDTH : 0;
+    const zoom = Phaser.Math.Clamp(value, this.minZoom, Math.max(close, this.baseZoom * 2));
     this.cameras.main.setZoom(zoom * this.scale.displayScale.x, zoom * this.scale.displayScale.y);
     this.clampCamera();
   }
@@ -3653,7 +3659,7 @@ export class VillageScene extends Phaser.Scene {
       .sort((a, b) => b.x + b.y - (a.x + a.y));
     for (const b of sorted) {
       const im = this.sprites.get(b.id);
-      const bounds = this.nativeBuildingBounds(b);
+      const bounds = this.nativeBuildingBounds(b) ?? this.villageNativePresentation.homeHallHitBounds(b);
       if (im && bounds) {
         if (
           wx > im.x + bounds[0] &&
@@ -6043,6 +6049,9 @@ export class VillageScene extends Phaser.Scene {
       if (this.model.wallMove?.source.some((wall) => wall.id === b.id)) continue;
       villageBodies.push(b);
     }
+    const hallSelected = this.lastSelectedId !== null && this.lastSelectedId === this.model.townhall?.id &&
+      !this.model.editing && !this.model.placement;
+    const elapsed = Math.max(0, performance.now() - this.selectAt);
     this.villageNativePresentation.render(
       villageBodies,
       battle,
@@ -6053,6 +6062,10 @@ export class VillageScene extends Phaser.Scene {
       this.homeBusyBuilders,
       this.wallNeighbors,
       this.wallRowPreview,
+      this.model.state.tutorial && !battle ? {
+        selectedHall: hallSelected ? this.lastSelectedId : null,
+        shade: reduced ? .75 : .5 + Math.abs((elapsed % 1000) / 1000 - .5),
+      } : undefined,
     );
     // A wall page can arrive between model changes. Retire its fallback join on the
     // same render, and restore that fallback if the native texture needs reloading.
@@ -6261,8 +6274,9 @@ export class VillageScene extends Phaser.Scene {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
-    if (selectedHomeCommands && b.kind !== 'townhall' && !wallGroup) {
-      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall);
+    const hallArrows = b?.kind === 'townhall' && (b.level > 2 || !!b.upgradeEnd);
+    if (selectedHomeCommands && (b.kind !== 'townhall' || hallArrows) && !wallGroup) {
+      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall || hallArrows);
     } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
       this.nativeMoveArrows.forEach(sprite => sprite.destroy());
       this.nativeMoveArrows = [];
@@ -6841,15 +6855,17 @@ export class VillageScene extends Phaser.Scene {
               im.displayHeight *
                 (['camp', 'xbow', 'darkstorage'].includes(v.kind) ? im.originY : 0.87);
         const openingCannon = v.kind === 'cannon' && this.model.openingTask === 'finish';
-        const fieldJob = !battle && !openingCannon && hasFieldCommands(v.kind);
+        const hallJob = !battle && this.model.state.tutorial && v.kind === 'townhall';
+        const fieldJob = !battle && !openingCannon && (hasFieldCommands(v.kind) || hallJob);
         const roof = fieldJob ? this.villageNativePresentation.buildingRoof(v) : undefined;
-        const meterY = roof === undefined ? barY : im.y + roof - 5;
+        const meterY = roof === undefined ? barY : im.y + roof + (hallJob ? 10 : -5);
         if (fieldJob && !this.model.editPhotoMode) {
           let site = this.buildingSites.get(v.id);
           if (!site) {
             site = { meter: this.add.image(0, 0, 'producer-job-progress').setOrigin(.5, 1).setDepth(8949),
               builder: this.makeWorkingBuilder() };
             this.buildingSites.set(v.id, site);
+            if (hallJob) site.meter.setScale(FIELD_ART_SCALE);
           }
           this.poseWorkingBuilder(site.builder, v, im.x + 31, im.y + 24, im.y + 25);
           const frame = Math.round(Phaser.Math.Clamp(progress, 0, 1) * (resourceJobs.faces.progress.frames - 1));
@@ -6857,7 +6873,7 @@ export class VillageScene extends Phaser.Scene {
         } else if (!fieldJob) this.bar(im.x, barY, openingCannon ? 105 : 56, progress, openingCannon ? 0x9eea36 : 0x46d8ff);
         if (!battle && !this.model.editPhotoMode) {
           const left = Math.max(0, Math.ceil((v.upgradeEnd - this.model.clock) / 1000));
-          this.syncUpgradeTimer(v.id, im.x, fieldJob ? meterY - 12 : barY - 12, fieldJob ? shieldTime(left * 1000) : formatTime(left), fieldJob);
+          this.syncUpgradeTimer(v.id, im.x, fieldJob ? meterY - (hallJob ? 17 : 12) : barY - 12, fieldJob ? shieldTime(left * 1000) : formatTime(left), fieldJob, hallJob);
           if (!fieldJob && !reduced && this.detailLevel === 0) {
             // Subtle warm wooden-gold builder hammer sparks pulsing over active build sites.
             const phase = (((performance.now() * 0.0024 + v.id * 0.37) % 1) + 1) % 1;
@@ -6873,7 +6889,7 @@ export class VillageScene extends Phaser.Scene {
             }
           }
         }
-        if (!nativeBounds) {
+        if (!nativeBounds && !(hallJob && roof !== undefined)) {
           const s = BUILDINGS[v.kind].size;
           this.diamond(this.detail, v.x, v.y, s, 0xe8b54f, 0.12);
           const p = iso(v.x, v.y);
@@ -8816,7 +8832,8 @@ export class VillageScene extends Phaser.Scene {
       this.nameplateText = text;
     }
     const mortarField = fieldLabel && b.kind === 'mortar';
-    const headingSize = mortarField ? '25px' : '15px';
+    const selectedHall = fieldLabel && b.kind === 'townhall';
+    const headingSize = selectedHall ? '24px' : mortarField ? '25px' : '15px';
     if (this.nameplate.style.fontSize !== headingSize) this.nameplate.setFontSize(headingSize);
     const nativeBounds = this.nativeBuildingBounds(b);
     const topY = roof !== undefined ? im.y + roof - 5 : nativeBounds
@@ -8828,8 +8845,9 @@ export class VillageScene extends Phaser.Scene {
       this.selectAt > 0 && !this.model.reducedMotion
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
-    let y = topY - bounce - (b.upgradeEnd ? (fieldLabel ? 33 : 18) : 0);
+    let y = topY - bounce - (b.upgradeEnd ? (selectedHall ? 69 : fieldLabel ? 33 : 18) : 0);
     if (fieldLabel) {
+      if (selectedHall) y += 10;
       // The Mortar's visible barrel sits below its full rotating mesh bounds.
       if (mortarField) y += 23;
       const total = b.supercharge ? superchargeCount(b.kind) : 0;
@@ -8845,20 +8863,20 @@ export class VillageScene extends Phaser.Scene {
         color: '#e2ff89', stroke: '#241406', strokeThickness: 4,
         shadow: { offsetX: 0, offsetY: 2, color: '#000000', fill: true },
       }).setOrigin(.5, 1).setDepth(9100);
-      const levelSize = mortarField ? '23px' : '15px';
+      const levelSize = selectedHall ? '20px' : mortarField ? '23px' : '15px';
       if (level.style.fontSize !== levelSize) level.setFontSize(levelSize);
       level.setText(`Level ${b.level}`).setPosition(im.x, y).setVisible(true);
-      y -= level.height + (mortarField ? 4 : -3);
+      y -= level.height + (selectedHall ? 0 : mortarField ? 4 : -3);
     }
     this.nameplate.setPosition(im.x, y).setVisible(true);
   }
-  private syncUpgradeTimer(id: number, x: number, y: number, label: string, producer: boolean) {
+  private syncUpgradeTimer(id: number, x: number, y: number, label: string, producer: boolean, hall = false) {
     let text = this.upgradeTimers.get(id);
     if (!text) {
       text = this.add
         .text(x, y, label, {
           fontFamily: HEADING_FONT,
-          fontSize: producer ? '14px' : '13px',
+          fontSize: hall ? '21px' : producer ? '14px' : '13px',
           fontStyle: 'bold',
           color: producer ? '#fff' : '#e6f9ff',
           stroke: producer ? '#261909' : '#0d2638',

@@ -7,7 +7,7 @@ import { GameModel, makeBuilding, type FX } from '../src/game/model';
 
 describe('village sounds', () => {
   it('pins each client effect and ships its sound unchanged', () => {
-    expect(Object.keys(catalog.effects)).toHaveLength(13);
+    expect(Object.keys(catalog.effects)).toHaveLength(15);
     expect(catalog.effects['Collect Gold']).toEqual({
       sound: 'sfx/coins_collect_01.ogg',
       volume: 0.7,

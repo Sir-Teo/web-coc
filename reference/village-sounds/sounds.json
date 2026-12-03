@@ -4,6 +4,7 @@
   "baseUrl": "https://game-assets.clashofclans.com/7f04bdfdc4124b1f49308423bb8f4aa8b137aae3/",
   "sources": {
     "logic/effects.csv": "5c6d5b67d6407345123b8d55872ed77ee6697b466d20d1fa21e25a723c511e9f",
+    "sfx/build_pickup_05.ogg": "153c725cd3f19e7c98cf302ca267fa2a94683196c3f9a4de70dda703dd11600f",
     "sfx/building_construct_07.ogg": "db079f995171649540aa8d51522da8b14520029ca8507cd61b1b0afb880503df",
     "sfx/building_finished_01.ogg": "13b4b781737d8ef02e04cd8b36d29ba61257a54f648a9e1e00d66e7363429ef7",
     "sfx/button_click.ogg": "7d8d459d3ec9ae82a111439d2ff86cc47de09d7d0b56a358ce6e59bf6e208e30",
@@ -14,6 +15,7 @@
     "sfx/gem_boost_01.ogg": "40e958790312f9eefbb1efdc214e4d53002663db28700c005bd126d8010bf999",
     "sfx/hero_upgrade_02.ogg": "ebda88d7a5c19f1f4a90cd9c234da8b52e39d42b680baeda7eb249a72d8e7473",
     "sfx/start_troop_upgrade_01.ogg": "4b82a2c1e7bd7221f69251aec7db43922d1d0ef1f25dbbbf064bcbaf97baa6ba",
+    "sfx/town_hall_placing_04.ogg": "e461377105e506dd7e0407402abf8bc809204148564e8d88aab3b47774b8c03f",
     "sfx/town_hall_upgrade_jingle_01.ogg": "27231926fbf3db903784898c20832a17944888897c34fa3bb58e803d054cd385",
     "sfx/troop_upgrade_finished_01.ogg": "818e71c2354dda37d5d9028de37eba0dc105afcd1b2e30ef73fd873ff4acdc29",
     "sfx/wall_pickup_01.ogg": "de5a84c06e812bf78a05984f84d0eaa85a226854f3473d77458458e6aa8f1fec"
@@ -96,10 +98,27 @@
       "volume": 0.7,
       "minPitch": 1.0,
       "maxPitch": 1.0
+    },
+    "Town Hall Pickup": {
+      "sound": "sfx/build_pickup_05.ogg",
+      "volume": 0.8,
+      "minPitch": 1.0,
+      "maxPitch": 1.0
+    },
+    "Town Hall Placing": {
+      "sound": "sfx/town_hall_placing_04.ogg",
+      "volume": 0.8,
+      "minPitch": 1.0,
+      "maxPitch": 1.0
     }
   },
   "click": "sfx/button_click.ogg",
   "sounds": {
+    "sfx/build_pickup_05.ogg": {
+      "path": "assets/audio/village-native/build_pickup_05.ogg",
+      "bytes": 6202,
+      "sha256": "153c725cd3f19e7c98cf302ca267fa2a94683196c3f9a4de70dda703dd11600f"
+    },
     "sfx/building_construct_07.ogg": {
       "path": "assets/audio/village-native/building_construct_07.ogg",
       "bytes": 22213,
@@ -149,6 +168,11 @@
       "path": "assets/audio/village-native/start_troop_upgrade_01.ogg",
       "bytes": 12733,
       "sha256": "4b82a2c1e7bd7221f69251aec7db43922d1d0ef1f25dbbbf064bcbaf97baa6ba"
+    },
+    "sfx/town_hall_placing_04.ogg": {
+      "path": "assets/audio/village-native/town_hall_placing_04.ogg",
+      "bytes": 6863,
+      "sha256": "e461377105e506dd7e0407402abf8bc809204148564e8d88aab3b47774b8c03f"
     },
     "sfx/town_hall_upgrade_jingle_01.ogg": {
       "path": "assets/audio/village-native/town_hall_upgrade_jingle_01.ogg",

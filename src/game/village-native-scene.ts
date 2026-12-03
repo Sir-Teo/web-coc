@@ -19,6 +19,8 @@ import { DecodedImageCache } from './decoded-image-cache';
 import { goblinMap, NATIVE_CAMPAIGN } from './native-campaign';
 import { campaignStorageFill } from './campaign-storage-fill';
 import { runtimeBudget } from './runtime-budget';
+import { FIELD_ART_SCALE, TILE_HALF_HEIGHT } from './tile-projection';
+import { combineTint } from './unit-status-tint';
 import progressionSource from '../../reference/full-client/progression.json' with { type: 'json' };
 const progression = progressionSource as unknown as {
   buildings: Record<string, (typeof progressionSource.buildings)['townhall']>;
@@ -34,6 +36,11 @@ interface Pack {
   scenes: Record<string, NativeMeshGraph>;
 }
 type Point = { x: number; y: number };
+// Mesh2D uses the same Phaser tint component as Image at runtime.
+type TintedPart = Pick<Phaser.GameObjects.Image, 'tint' | 'setTint'>;
+const villageMeshFrame = { scale: 1.2, rear: 32 };
+// The Home Hall's source origin is the rear corner of the ground diamond.
+const homeHallFrame = { scale: FIELD_ART_SCALE, rear: TILE_HALF_HEIGHT };
 const packs = index.buildings as unknown as Record<
   string,
   { path: string; variants?: Record<string, { path: string }> }
@@ -223,6 +230,11 @@ interface ViewEntry {
 
 /** Source timelines are fetched only for families actually visible in the village or battle. */
 export class VillageNativePresentation {
+  private homeVillage = false;
+  private selectionTints = new Map<TintedPart, number>();
+  private meshFrame(b: Building) {
+    return this.homeVillage && b.kind === 'townhall' ? homeHallFrame : villageMeshFrame;
+  }
   private packs = new Map<string, Pack>();
   private pending = new Set<string>();
   /** Failed graph downloads back off from five seconds to five minutes. */
@@ -258,14 +270,25 @@ export class VillageNativePresentation {
   /** Scene views per building id, then per pack scene. */
   private views = new Map<number, Map<string, ViewEntry>>();
 
-  /** Offset from a building's ground pivot to the roof drawn by its idle export. */
-  buildingRoof(b: Building) {
+  private idleBounds(b: Building) {
     if (!this.views.has(b.id) || this.hidden.has(b.id)) return;
     const pack = this.packs.get(packKey(b.kind));
     const ref = pack && levelRow(pack, b.level)?.refs.ExportName;
-    if (!ref) return;
-    const bounds = nativeExportBounds(pack.scenes[ref.scene], ref.export);
-    if (bounds) return bounds[1] * 1.2 - 32 * BUILDINGS[b.kind].size;
+    if (ref) return nativeExportBounds(pack.scenes[ref.scene], ref.export);
+  }
+  /** Offset from a building's ground pivot to the roof drawn by its idle export. */
+  buildingRoof(b: Building) {
+    const bounds = this.idleBounds(b);
+    const { scale, rear } = this.meshFrame(b);
+    if (bounds) return bounds[1] * scale - rear * BUILDINGS[b.kind].size;
+  }
+  homeHallHitBounds(b: Building) {
+    if (!this.homeVillage || b.kind !== 'townhall') return;
+    const bounds = this.idleBounds(b);
+    if (!bounds) return;
+    const { scale, rear } = homeHallFrame;
+    const offset = rear * BUILDINGS.townhall.size;
+    return [bounds[0] * scale, bounds[1] * scale - offset, bounds[2] * scale, bounds[3] * scale - offset] as const;
   }
 
   /**
@@ -403,6 +426,7 @@ export class VillageNativePresentation {
     this.still.delete(id);
   }
   clear() {
+    this.selectionTints.clear();
     for (const id of [...this.views.keys()]) this.drop(id);
     this.frameSamples.clear();
     this.aims.clear();
@@ -476,7 +500,16 @@ export class VillageNativePresentation {
     homeBusy = 0,
     wallNeighbors?: ReadonlyMap<number, number>,
     rowPreview?: { buildings: readonly Building[]; valid: boolean },
+    home?: { selectedHall: number | null; shade: number },
   ) {
+    if (this.homeVillage !== !!home) {
+      this.homeVillage = !!home;
+      this.still.clear();
+      this.invalidate();
+    }
+    // Restore the underlying mesh colors before reusing or updating a retained view.
+    for (const [object, tint] of this.selectionTints) object.setTint(tint);
+    this.selectionTints.clear();
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder && !battle.regularMatch &&
       goblinMap(NATIVE_CAMPAIGN[battle.index])
@@ -529,6 +562,8 @@ export class VillageNativePresentation {
       const builderOut = homeHut && b.id !== -1 && !b.constructing && remainingBusyHuts > 0;
       if (builderOut) remainingBusyHuts--;
       const size = BUILDINGS[b.kind].size;
+      const frame = this.meshFrame(b);
+      const rearY = frame.rear * size;
       const pack = this.packs.get(packKey(b.kind));
       const level = pack ? levelRow(pack, b.level) : undefined;
       // Viewport cull before pose sampling; retain hidden views so scrolling
@@ -547,10 +582,10 @@ export class VillageNativePresentation {
             : undefined;
         const margin = 450;
         const outside = bounds
-          ? earlyPoint.x + bounds[2] * 1.2 < cx - hw - padding ||
-            earlyPoint.x + bounds[0] * 1.2 > cx + hw + padding ||
-            earlyPoint.y + bounds[3] * 1.2 - 32 * size < cy - hh - padding ||
-            earlyPoint.y + bounds[1] * 1.2 - 32 * size > cy + hh + padding
+          ? earlyPoint.x + bounds[2] * frame.scale < cx - hw - padding ||
+            earlyPoint.x + bounds[0] * frame.scale > cx + hw + padding ||
+            earlyPoint.y + bounds[3] * frame.scale - rearY < cy - hh - padding ||
+            earlyPoint.y + bounds[1] * frame.scale - rearY > cy + hh + padding
           : Math.abs(earlyPoint.x - cx) > hw + margin || Math.abs(earlyPoint.y - cy) > hh + margin;
         if (outside) {
           const entries = this.views.get(b.id);
@@ -774,7 +809,7 @@ export class VillageNativePresentation {
         const sampleKey = `${group.prefix}|${group.signature}|${size}`;
         let poses = tintedPreview ? undefined : this.frameSamples.get(sampleKey);
         if (!poses) {
-          const root: NativeMatrix = [1.2, 0, 0, 0, 1.2, -32 * size];
+          const root: NativeMatrix = [frame.scale, 0, 0, 0, frame.scale, -rearY];
           const sampledPoses: NativeScenePose[] = [];
           for (const part of group.parts) {
             const sampled = nativeScenePoses(
@@ -822,6 +857,19 @@ export class VillageNativePresentation {
         }
     }
     for (const id of this.views.keys()) if (!seen.has(id)) this.drop(id);
+    if (home && home.selectedHall !== null && !this.hidden.has(home.selectedHall)) {
+      const entries = this.views.get(home.selectedHall);
+      if (entries) {
+        const tint = Math.round(home.shade * 255) * 0x010101;
+        for (const entry of entries.values()) {
+          for (const object of entry.view.objects) {
+            const part = object as TintedPart;
+            this.selectionTints.set(part, part.tint);
+            part.setTint(combineTint(part.tint, tint));
+          }
+        }
+      }
+    }
   }
 }
 

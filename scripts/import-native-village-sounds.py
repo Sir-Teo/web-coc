@@ -30,7 +30,7 @@ EFFECTS = [
     'Collect Gold', 'Collect Elixir', 'Collect Dark Elixir', 'Collect Diamonds',
     'Start Building', 'Building Ready', 'Start Hero Upgrade', 'Hero Upgrade Finished',
     'Troop Upgrade Start', 'Troop Upgrade Finished', 'Generic Pick Up', 'Boost Start',
-    'TH Upgrade Jingle',
+    'TH Upgrade Jingle', 'Town Hall Pickup', 'Town Hall Placing',
 ]
 CLICK = 'sfx/button_click.ogg'
 

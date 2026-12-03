@@ -34,12 +34,15 @@ export function buildingAudioCue(
   kind: string,
   action: 'pickup' | 'place',
 ): { key: string; volume: number; pitch: number } {
+  if (kind === 'townhall') {
+    const effect = villageSounds.effects[action === 'pickup' ? 'Town Hall Pickup' : 'Town Hall Placing'];
+    return { key: villageSample(effect.sound), volume: effect.volume, pitch: effect.minPitch };
+  }
   if (action === 'pickup') {
     if (kind === 'archertower') return { key: 'native-at-pick', volume: 0.58, pitch: 1 };
     if (kind === 'darkdrill') return { key: 'native-drill-pick', volume: 0.58, pitch: 1 };
     if (kind === 'inferno') return { key: 'native-inferno-pick', volume: 0.58, pitch: 1 };
     const heavy =
-      kind === 'townhall' ||
       kind === 'cannon' ||
       kind === 'mortar' ||
       kind === 'bombtower' ||
@@ -60,7 +63,7 @@ export function buildingAudioCue(
   if (kind === 'inferno') return { key: 'native-inferno-place', volume: 0.62, pitch: 1 };
   if (kind === 'xbow' || kind === 'scattershot' || kind === 'monolith')
     return { key: 'native-bow-place', volume: 0.62, pitch: 1 };
-  const pitch = kind === 'wall' ? 0.92 : kind === 'townhall' ? 0.72 : 0.8;
+  const pitch = kind === 'wall' ? 0.92 : 0.8;
   return { key: villageSample('sfx/building_construct_07.ogg'), volume: 0.68, pitch };
 }
 
