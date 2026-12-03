@@ -3351,15 +3351,16 @@ textarea:focus-visible,
 }
 .star-callout b {
   left: calc((var(--caption-left) - var(--left)) * var(--award-unit));
-  /* The CSS headline baseline sits three source units below the client text field. */
-  top: calc((var(--caption-top) - var(--top) - 3) * var(--award-unit));
+  /* Align the CSS headline baseline and hard black shadow to the captured field text. */
+  top: calc((var(--caption-top) - var(--top) - 2.5) * var(--award-unit));
   width: calc(var(--caption-width) * var(--award-unit));
   font: 800 calc(var(--font) / .72 * var(--award-unit))/1 'Clash Headline', sans-serif;
   text-align: center;
   color: white;
-  -webkit-text-stroke: calc(2.5 * var(--award-unit)) #171410;
+  -webkit-text-stroke: calc(4 * var(--award-unit)) #000;
   paint-order: stroke fill;
-  text-shadow: 0 calc(3 * var(--award-unit)) #171410;
+  text-shadow: none;
+  filter: drop-shadow(0 calc(4 * var(--award-unit)) 0 #000);
 }
 .star-callout.flying {
   transform: translate(var(--fly-x), var(--fly-y)) scale(var(--fly-scale));

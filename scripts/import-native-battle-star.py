@@ -26,6 +26,7 @@ def main():
     field = scene.text_field(caption['id'])
     origin = caption['matrix'][:2, 2]
     require(field['font'] == 'Supercell-Magic' and field['align'] == 2 and
+            field['fontColor'] == 0xffffffff and field['outlineColor'] == 0 and
             np.allclose(caption['matrix'][:2, :2], np.eye(2)), 'Unexpected award caption layout')
     texts = {r[0]: r[1] for r in decoded_rows(source('localization/texts.csv', pins)) if len(r) > 1}
     cues = ['clash_get_first_star_01', 'clash_get_second_star_01', 'clash_get_third_star_01', 'clash_get_star_fly_ui_01']
