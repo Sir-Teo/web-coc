@@ -15,13 +15,13 @@ const decorationPortraits = new Map(
 );
 
 /** Matched retained exports. Registration follows the corresponding Home Village prop. */
-export function nativeSceneryArt(data: number, payback = false) {
+export function nativeSceneryArt(data: number, npcField = false) {
   const source = NATIVE_SCENERY[data];
   if (!source) return undefined;
   const key = portraitKey(source);
   const decoration = decorationPortraits.get(key);
   const obstacle = obstaclePortraits.get(key);
-  if (payback) {
+  if (npcField) {
     const prop = decoration ? DECORATIONS[decoration] : obstacle ? OBSTACLES[obstacle] : undefined;
     if (prop) {
       const { art, texture } = prop;

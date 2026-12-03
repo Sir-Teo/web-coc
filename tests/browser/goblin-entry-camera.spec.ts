@@ -48,6 +48,14 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 
         await expect(page.locator('.destruction')).toBeVisible();
         await expect(page.locator('#destruction-value')).toHaveText('0%');
 
+        const scenery = () => page.evaluate(() => {
+          const { scene } = window.__game;
+          const pine = scene.campaignScenery.find(tree => tree.getData('nativeScenery') === 8000000);
+          const shadow = scene.goblinBases.find(image => image.visible && image.texture.key === 'payback-scenery-shadows');
+          return { pine: pine?.alpha, shadow: shadow?.alpha, boundary: scene.groundMarks.alpha };
+        });
+        await expect.poll(scenery).toEqual({ pine: 1, shadow: 1, boundary: 0 });
+
         // Scouting and zooming leave the army intact. A real tap ends scouting.
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
         await page.mouse.wheel(0, -140);
@@ -55,6 +63,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 
         const card = page.locator('[data-action="troop:swordsman"]');
         await card.tap();
         await expect(card).toHaveAccessibleName('Barbarian, 4 available');
+        await expect.poll(scenery).toEqual({ pine: 1, shadow: 1, boundary: 1 });
         const aimed = await measure();
         const legal = await page.evaluate(() => {
           const { model, scene } = window.__game;
@@ -71,6 +80,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 
         await expect(prompt).toBeHidden();
         await expect(page.locator('.raid-wallet')).toBeVisible();
         await expect(page.locator('.destruction')).toBeVisible();
+        await expect.poll(scenery).toEqual({ pine: .5, shadow: .5, boundary: 1 });
         const active = await measure();
         expect(active.pitch).toBeCloseTo(aimed.pitch, 2);
         expect(Math.hypot(active.x - aimed.x, active.y - aimed.y)).toBeLessThan(1);

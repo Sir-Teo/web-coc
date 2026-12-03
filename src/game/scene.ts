@@ -2729,21 +2729,21 @@ export class VillageScene extends Phaser.Scene {
       if (payback && building.npc === 'goblin-townhall')
         this.paybackResidents.enter(iso(building.x + size / 2, building.y + size / 2));
     }
-    if (!payback) return;
+    if (!b.scenery?.length) return;
     const key = 'payback-scenery-shadows';
     const { width: frameWidth, height: frameHeight, frames } = paybackArt.shadows;
     const ready = this.deferredArt.has(key, '/assets/payback/scenery-shadows.webp', { frameWidth, frameHeight });
     const scale = TILE_WIDTH / paybackArt.sourceTile[0];
-    for (const prop of b.scenery ?? []) {
+    for (const prop of b.scenery) {
       const def = NATIVE_SCENERY[prop.data];
       const size = def.size;
       if (size === 2 || size === 3) add(prop.x, prop.y, size, true);
       const frame = (frames as Record<number, number>)[prop.data];
       if (frame === undefined) continue;
       const p = iso(prop.x + size / 2, prop.y + size / 2);
-      const shadow = this.add.image(p.x, p.y, '__DEFAULT').setDepth(-798)
-        .setAlpha(!this.model.openingPayback && def.faded ? 0.5 : 1).setVisible(false);
+      const shadow = this.add.image(p.x, p.y, '__DEFAULT').setDepth(payback ? -798 : -880).setVisible(false);
       this.goblinBases.push(shadow);
+      if (def.faded) this.fadingScenery.push(shadow);
       const show = () => {
         if (shadow.active && this.textures.exists(key))
           shadow.setTexture(key, frame).setScale(scale).setVisible(true);
@@ -2779,6 +2779,7 @@ export class VillageScene extends Phaser.Scene {
     this.paybackGuide.render(poses, center.x + 36, center.y + 65, 8500);
   }
   private campaignScenery: Phaser.GameObjects.Image[] = [];
+  private fadingScenery: Phaser.GameObjects.Image[] = [];
   private homeDecorations: Phaser.GameObjects.Image[] = [];
   decorate() {
     const dec: [string, number, number, number][] = [
@@ -4012,6 +4013,7 @@ export class VillageScene extends Phaser.Scene {
       }
       for (const im of this.campaignScenery) im.destroy();
       this.campaignScenery = [];
+      this.fadingScenery = [];
       this.game.canvas.parentElement?.classList.toggle('payback-field', this.model.paybackField);
       this.syncGoblinBases();
       this.syncTerrain();
@@ -4025,9 +4027,9 @@ export class VillageScene extends Phaser.Scene {
           .setOrigin(0.5, 225 / 256)
           .setDepth(p.y)
           .setData('nativeScenery', o.data)
-          .setAlpha(!this.model.openingPayback && NATIVE_SCENERY[o.data].faded ? 0.5 : 1)
           .setVisible(false);
         this.campaignScenery.push(im);
+        if (NATIVE_SCENERY[o.data].faded) this.fadingScenery.push(im);
         if (this.model.paybackField && o.data === paybackArt.torch.data)
           this.paybackTorches.add(im, art.size, this.renderClock);
       }
@@ -4374,9 +4376,10 @@ export class VillageScene extends Phaser.Scene {
   private readonly pendingSceneryFallbacks = new Set<string>();
   /** Use a resident stand-in immediately. Fetch a new one only if the preferred art fails. */
   private showScenery() {
+    const npc = !!goblinField(this.model.battle);
     for (const im of this.campaignScenery) {
       const data = im.getData('nativeScenery');
-      const native = nativeSceneryArt(data, this.model.paybackField);
+      const native = nativeSceneryArt(data, npc);
       if (native && this.deferredArt.has(native.texture, native.path)) {
         if (im.texture.key !== native.texture) {
           im.setTexture(native.texture)
@@ -5456,6 +5459,7 @@ export class VillageScene extends Phaser.Scene {
     this.fxDrained = false;
     if (unchanged) this.renderSanta(this.lastCues);
     else this.drawWorld();
+    this.updateBoundaryOpacity(battle);
     const subTick = live && !this.model.replay && !this.model.practiceGuide ? Math.min(this.tick, TICK) : 0;
     this.deploymentFeedbackView.render(this.model.goblinRaid || this.model.replay?.seeking ? null : battle,
       (battle?.elapsed ?? 0) + subTick, this.model.reducedMotion, iso, this.project, AIR_LIFT);
@@ -6565,15 +6569,19 @@ export class VillageScene extends Phaser.Scene {
         }
       }
     }
-    // A field tap restores the visual guide. Eligibility always uses the same footprint.
-    const age = now - this.boundaryShownAt;
+    this.drawAuras(active ? battle : null);
+  }
+  /** Arming a card or waiting out the guide can change its opacity on a stationary scout. */
+  private updateBoundaryOpacity(battle: GameModel['battle']) {
     let alpha = 1;
-    if (homeZone) {
+    if (battle && !battle.finished && !battle.started && !this.model.deploymentSelected && !this.model.openingCampaignRaid &&
+        !this.model.replay && !battle.fixedArmy && goblinField(battle)) alpha = 0;
+    else if (battle?.fixedHomeDeployment && !battle.finished && !this.model.openingDefense) {
+      const age = performance.now() - this.boundaryShownAt;
       if (this.model.replay) alpha = 0;
       else if (age > 3200) alpha = this.model.reducedMotion ? 0 : Math.max(0, 1 - (age - 3200) / 400);
     }
     if (this.groundMarks.alpha !== alpha) this.groundMarks.setAlpha(alpha);
-    this.drawAuras(active ? battle : null);
   }
   /** Fallback spell rings keep the gameplay radius fixed and pulse only in opacity. */
   private drawAuras(active: GameModel['battle']) {
@@ -8565,6 +8573,13 @@ export class VillageScene extends Phaser.Scene {
       if (this.passiveOnly()) this.passiveSync();
       else if (this.battlePassiveOnly()) this.syncTraps();
       else this.sync();
+    }
+    if (this.fadingScenery.length) {
+      // IsFadedAndPassableInCombat applies when the first deployment starts the fight.
+      const fade = !this.model.openingPayback && (battle?.started || !goblinField(battle));
+      const alpha = fade ? .5 : 1;
+      if (this.fadingScenery[0].alpha !== alpha)
+        for (const image of this.fadingScenery) image.setAlpha(alpha);
     }
     this.drainEffects();
     if (

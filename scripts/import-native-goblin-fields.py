@@ -37,8 +37,10 @@ def main():
         # its three- and four-tile building plates; reuse those exact files.
         shared = row['BuildingBasesSWF'] == rows['NPCDefault'][0]['BuildingBasesSWF']
         folder = ROOT / 'public/assets/payback' if shared else campaign / 'npc3'
-        for size in ([2, 5] if shared else [2, 3, 4, 5]):
-            face = f'base_{size}x{size}'
+        faces = [f'base_{size}x{size}' for size in ([2, 5] if shared else [2, 3, 4, 5])]
+        if not shared:
+            faces.extend(['obstacle_base_2x2', 'obstacle_base_3x3'])
+        for face in faces:
             write(folder / (face + '.webp'), bases.sprite(bases.scene.draw_list(bases.scene.exports[face], 0)), True)
         print(f'{name}: {row["Foreground"]} and {row["BuildingBasesSWF"]}', flush=True)
 

@@ -148,30 +148,37 @@ def main():
     frame_reference = json.loads((ROOT / 'reference/hud/payback-frame.json').read_text())
     art_fit = frame_reference['tutorialCannonArt']
 
-    layout = json.loads((ROOT / 'reference/campaign/layouts.jsonl').read_text().splitlines()[0])
-    scenery = json.loads((ROOT / 'reference/campaign/runtime.json').read_text())['scenery']
-    props = sorted({obj['data'] for obj in layout['obstacles'] + layout['decos']})
+    campaign = json.loads((ROOT / 'reference/campaign/runtime.json').read_text())
+    props = sorted({data for stage in campaign['stages'] if stage['family'] == 'goblin'
+                    for data, *_ in stage['obstacles'] + stage['decos']})
     sources = records(decoded_rows(source('logic/obstacles.csv', pins)))
     sources.update(records(decoded_rows(source('logic/decos.csv', pins))))
     source_tile = [56, 42]
     cell_w, cell_h = [3 * value for value in source_tile]
-    shadows = Image.new('RGBA', (cell_w * len(props), cell_h))
-    textures = {}
+    # Seasonal props often share a ground face. Keep one frame per export and footprint.
+    faces = {}
     shadow_frames = {}
-    for frame, data in enumerate(props):
-        prop = scenery[str(data)]
-        row_prop = sources[prop['name']][0]
-        export = 'npc_' + row_prop['ExportNameBase']
+    for data in props:
+        prop = campaign['scenery'][str(data)]
+        base = sources[prop['name']][0].get('ExportNameBase')
+        if not base:
+            continue
+        export = base if base.startswith('npc_') else 'npc_' + base
+        if export in buildings.exports:
+            shadow_frames[data] = faces.setdefault((export, prop['size']), len(faces))
+    columns = 7
+    shadows = Image.new('RGBA', (columns * cell_w, ((len(faces) + columns - 1) // columns) * cell_h))
+    textures = {}
+    for (export, size), frame in faces.items():
         draws = list(buildings.draw_list(buildings.exports[export], 0))
-        y_center = prop['size'] * source_tile[1] / 2
+        y_center = size * source_tile[1] / 2
         box = [-cell_w // 2, int(y_center - cell_h / 2), cell_w // 2, int(y_center + cell_h / 2)]
         for t, v, m, _ in draws:
             xy = v[:, :2] @ m[:2, :2].T + m[:2, 2]
             require((xy.min(0) >= box[:2]).all() and (xy.max(0) <= box[2:]).all(), 'Clipped NPC shadow')
             if t not in textures:
                 textures[t] = np.asarray(decode_sctx(source(f'sc/buildings_{t}.sctx', pins)), dtype=float) / 255
-        shadows.paste(rasterize(draws, textures, box), (cell_w * frame, 0))
-        shadow_frames[data] = frame
+        shadows.paste(rasterize(draws, textures, box), (cell_w * (frame % columns), cell_h * (frame // columns)))
     image('scenery-shadows', shadows)
     torch_row = sources['Torch'][0]
     torch_name = torch_row['ExportName']
