@@ -9622,7 +9622,7 @@ export class HUD {
 
   private resultArmyStrip(layout: 'opening' | 'ordinary' | 'replay' | 'training' | 'no-loot' | 'regular') {
     const opening = layout === 'opening';
-    const firstDeployed = layout === 'no-loot' ? this.model.battle?.practiceTroopOrder : undefined;
+    const firstDeployed = layout === 'no-loot' ? this.model.practiceTroopOrder : undefined;
     const entries = this.expendedArmy(firstDeployed ? [...new Set([...firstDeployed, ...TROOP_ORDER])] : TROOP_ORDER);
     const used = entries.map(entry => {
       const { name, level } = entry;
