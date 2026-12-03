@@ -109,6 +109,81 @@
     "training_screen_2025",
     "content_army_2025"
   ],
+  "regularReview": {
+    "fullDevice": {
+      "page": "https://www.reddit.com/r/ClashOfClans/comments/1ozk4mt/",
+      "image": "https://i.redd.it/ovdagsdubu1g1.jpeg",
+      "published": "2025-11-17",
+      "pixels": [
+        2532,
+        1170
+      ],
+      "sha256": "0f6723e6988afc424ccc64a2cbe01988f0da0d7b26fb7c397b0778f6385b2401",
+      "exactClientVersionVerified": false
+    },
+    "emptyHeroes": {
+      "page": "https://www.reddit.com/r/ClashOfClans/comments/1ozfan6/",
+      "image": "https://i.redd.it/f17t3fifct1g1.jpeg",
+      "published": "2025-11-17",
+      "pixels": [
+        2083,
+        1086
+      ],
+      "sha256": "37fef73d8b78321fdbf771a7c428fb38cc24630dba3f295ce183dc210e7b6a24",
+      "cropped": true,
+      "exactClientVersionVerified": false
+    },
+    "comparisonViewport": [
+      844,
+      390
+    ],
+    "originalApprox": {
+      "sheet": [
+        84,
+        12,
+        676,
+        356
+      ],
+      "heroRowOrigin": [
+        92,
+        95
+      ]
+    },
+    "previousWeb": {
+      "commit": "64956999",
+      "sheet": [
+        91.47,
+        21.13,
+        661.05,
+        347.75
+      ],
+      "heroRowOrigin": [
+        99.39,
+        102.48
+      ]
+    },
+    "updatedWeb": {
+      "sheet": [
+        84.27,
+        12.26,
+        675.47,
+        355.33
+      ],
+      "heroRowOrigin": [
+        92.36,
+        95.4
+      ]
+    },
+    "attackFace": {
+      "originalAndUpdatedInclusiveBounds": [621, 326, 748, 351],
+      "method": "Within x 614..754 and y 322..357 on each 844 by 390 RGB image, select G > 150, G > 1.12R and G > 1.4B. Measure the enclosing bounds of the green face."
+    },
+    "openQuestions": [
+      "Matching Home scenery, skins, pets, equipment and release-specific level caps",
+      "Direct reinforcement filling, requests, full/partial Castle occupancy and battle cargo",
+      "Gesture-to-highlight and sound, menu open and close, the effect of tapping a nonleading empty hero slot and the first interactive scout frame on 18.400.21"
+    ]
+  },
   "openQuestions": [
     "Native safe area and panel origin at this aspect ratio",
     "Default vs. wide Army layout threshold",

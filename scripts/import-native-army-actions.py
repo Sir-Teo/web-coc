@@ -60,6 +60,15 @@ def main(check):
         face = ui.frame(node, (1000, 740), (-500, -370))
         webp(name, face.crop(face.getbbox()))
 
+    spell = scene.clip(scene.exports['previous_army_spell'])
+    omit = {node for name, node in zip(spell['names'], spell['children']) if name}
+    face = ui.frame(scene.exports['previous_army_spell'], (120, 120), (-60, -60), omit=omit)
+    webp('spell-card', face.crop(face.getbbox()))
+    badge = child(scene.exports['previous_army_troop'], 'lvlbadge')
+    labels = scene.clip(badge)['labels']
+    for state, label in [('regular', 'troop'), ('max', 'maxed'), ('boost', 'temp_max')]:
+        face = ui.frame(badge, (96, 96), (-48, -48), frame=labels.index(label))
+        webp('unit-level-' + state, face.crop(face.getbbox()))
     roster = child(army, 'scroll_areas_default')
     notification = child(child(roster, 'title_troops'), 'notification')
     require(notification == child(child(roster, 'title_heroes'), 'notification'), 'Unexpected hero notification')

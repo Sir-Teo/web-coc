@@ -821,3 +821,17 @@
   .army-overview .army-nav-link[data-action="army-presets"] { padding-inline-end: 20%; }
   .army-sheet .quick-army-menu { width: min(63%, 310px); }
 }
+.army-spell-slot { background-image: url('/assets/hud-native/army-spell-card.webp'); }
+.army-slot b {
+  min-width: 1.25em; height: 1.27em; display: grid; place-items: center;
+  padding: 0 1px; border: 0; border-radius: 0;
+  background: transparent url('/assets/hud-native/army-unit-level-regular.webp') center / 100% 100% no-repeat;
+}
+.army-slot b.unit-level-max { background-image: url('/assets/hud-native/army-unit-level-max.webp'); }
+.army-slot b.unit-level-boost { background-image: url('/assets/hud-native/army-unit-level-boost.webp'); }
+@media (orientation: landscape) {
+  .regular-review .army-slot { height: min(99%, 8.05cqw); }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 2/1) {
+  .regular-review .army-overview-foot { width: 19.2%; }
+}

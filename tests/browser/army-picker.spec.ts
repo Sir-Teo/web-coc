@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import armyReference from '../../reference/hud/army-overview-frame.json' with { type: 'json' };
 
 test.use({ viewport: { width: 903, height: 498 }, hasTouch: true,
   isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); } });
@@ -126,6 +127,18 @@ test('army review shows four open hero cards, leaves the other slots empty and c
   expect(await battle.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toContain('army-battle.webp');
   await battle.tap();
   await page.getByRole('button', { name: /Find a Match for/ }).tap();
+  const [width, height] = armyReference.regularReview.comparisonViewport;
+  await page.setViewportSize({ width, height });
+  const expected = armyReference.regularReview.originalApprox;
+  const measured = await army.boundingBox();
+  const row = await army.locator('.group-heroes').boundingBox();
+  expect(measured).not.toBeNull();
+  expect(row).not.toBeNull();
+  for (const [actual, original] of [
+    [measured!.x, expected.sheet[0]], [measured!.y, expected.sheet[1]],
+    [measured!.width, expected.sheet[2]], [measured!.height, expected.sheet[3]],
+    [row!.x, expected.heroRowOrigin[0]], [row!.y, expected.heroRowOrigin[1]],
+  ]) expect(Math.abs(actual - original)).toBeLessThan(1.5);
   const start = army.getByRole('button', { name: 'Attack!', exact: true });
   expect(await start.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toMatch(/army-start-battle/);
   await expect(army.locator('.army-vacant-hero')).toHaveCount(4);

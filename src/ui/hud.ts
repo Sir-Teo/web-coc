@@ -7656,12 +7656,20 @@ export class HUD {
     const m = this.model;
     const draft = this.recipeDraft?.recipe;
     const { army, spells: spellBook } = draft ?? m.state;
-    const card = (name: string, image: string, level?: number, count?: number) =>
-      `<span class="army-slot" role="img" aria-label="${html(name)}${level === undefined ? '' : `, level ${level}`}${count ? `, ${count} ${level === undefined ? 'requested' : 'ready'}` : ''}"><img src="${image}" alt="${html(name)}" draggable="false">${level === undefined ? '' : `<b>${level}</b>`}${count ? `<strong>×${count}</strong>` : ''}</span>`;
+    const card = (kind: TroopKind | SpellKind, count: number, requested = false) => {
+      const spell = isSpellKind(kind);
+      const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
+      const trained = spell ? m.spellLevel(kind) : m.troopLevel(kind);
+      const prepared = spell ? m.armySpellLevel(kind) : m.armyLevel(kind);
+      const level = spell ? prepared : m.troopDisplayLevel(kind) + prepared - trained;
+      const max = spell ? SPELL_LEVELS[kind].length : maxTroopLevel(kind);
+      const badge = prepared > trained ? 'boost' : level >= max ? 'max' : 'regular';
+      const detail = requested ? `${count} requested` : `level ${level}, ${count} ready`;
+      return `<span class="army-slot${spell ? ' army-spell-slot' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>×${count}</strong></span>`;
+    };
     const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
-      .map(k => card(TROOPS[k].name, hudAsset(k), m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k), army[k])).join('');
-    const spells = SPELL_ORDER.filter(k => spellBook[k])
-      .map(k => card(SPELLS[k].name, hudAsset(k), m.armySpellLevel(k), spellBook[k])).join('');
+      .map(k => card(k, army[k])).join('');
+    const spells = SPELL_ORDER.filter(k => spellBook[k]).map(k => card(k, spellBook[k])).join('');
     const gear = m.gear;
     const lineup = draft ? draft.heroes?.map(hero => hero.kind) ?? [] : m.heroLineup;
     const heroes = draft ? recipeHeroRoster(m, draft) : lineup.map(kind => {
@@ -7694,8 +7702,8 @@ export class HUD {
     const castle = m.clanCastle && nativeRow('buildings', 'Clan Castle', m.clanCastle.level);
     const request = draft?.castle;
     const requestCards = request ? [
-      ...request.troops.map(([kind, count]) => card(TROOPS[kind].name, hudAsset(kind), undefined, count)),
-      ...request.spells.map(([kind, count]) => card(SPELLS[kind].name, hudAsset(kind), undefined, count)),
+      ...request.troops.map(([kind, count]) => card(kind, count, true)),
+      ...request.spells.map(([kind, count]) => card(kind, count, true)),
     ].join('') : '';
     const requestedSpaces = {
       troops: request ? castleTroopSpace(request) : 0,
