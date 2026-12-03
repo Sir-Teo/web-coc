@@ -215,7 +215,7 @@ test.describe('first Laboratory research entry', () => {
     await dialog.getByRole('button', { name: 'Open Army Shop' }).tap();
     const buy = page.locator('[data-action="build:laboratory"]');
     await expect(buy).toBeEnabled();
-    await expect(buy).toHaveText('5,000');
+    await expect(buy).toHaveText('5 000');
     await buy.tap();
     const end = await page.evaluate(() => {
       const { model } = window.__game;
