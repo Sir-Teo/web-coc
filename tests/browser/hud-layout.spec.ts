@@ -347,7 +347,9 @@ test.describe('Campaign loot with compact battle controls', () => {
         expect(score.y).toBeGreaterThan(height / 2);
         expect(score.y + score.height).toBeLessThanOrEqual(rail.y + 1);
       }
-      const collisions = await page.evaluate(() => {
+      // Firefox can report adjacent grid edges about 0.000015 CSS px apart.
+      const epsilon = .001;
+      const collisions = await page.evaluate((epsilon) => {
         const obstacles = ['.loot-bars', '.loot-capacity-note', '.army-tray'];
         return ['.end-battle', '.battle-speed'].flatMap((selector) => {
           const button = document.querySelector(selector)!;
@@ -355,20 +357,17 @@ test.describe('Campaign loot with compact battle controls', () => {
           return obstacles
             .filter((obstacle) => {
               const other = document.querySelector(obstacle)!.getBoundingClientRect();
-              return (
-                rect.left < other.right &&
-                rect.right > other.left &&
-                rect.top < other.bottom &&
-                rect.bottom > other.top
-              );
+              const overlapX = Math.min(rect.right, other.right) - Math.max(rect.left, other.left);
+              const overlapY = Math.min(rect.bottom, other.bottom) - Math.max(rect.top, other.top);
+              return overlapX > epsilon && overlapY > epsilon;
             })
             .map((obstacle) => `${selector} overlaps ${obstacle}`);
         });
-      });
+      }, epsilon);
       expect(collisions, `${width}×${height}`).toEqual([]);
       for (const button of [surrender, page.locator('.battle-speed')]) {
         const bounds = (await button.boundingBox())!;
-        expect(bounds.height).toBeGreaterThanOrEqual(44);
+        expect(bounds.height).toBeGreaterThanOrEqual(44 - epsilon);
         await button.tap({ trial: true });
       }
     }
