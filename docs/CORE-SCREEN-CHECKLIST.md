@@ -1066,7 +1066,7 @@ The two archived recordings establish the window geometry and one campaign rule 
 
 ### Ordinary raid victory and defeat
 
-Both original captures place the damage total on the raised middle star, the outcome on the gold ribbon, and credited amounts to the left of their resource icons. The Archer and Wizard silhouettes frame the surviving battlefield. The 1024 × 768 victory shows ten troop slots. The 960 × 640 defeat shows fifteen and adds Dark Elixir above trophies. The web follows the two observed compositions by aspect ratio. The middle star slightly crosses the top edge in the shorter original. [Original victory, GDC 2014, slide 21](https://media.gdcvault.com/GDC2014/Presentations/Fortugno_Nick_Design_And_Monetization.pdf#page=21) · [Original defeat, figure 3.98](https://upcommons.upc.edu/server/api/core/bitstreams/b8f2e7f9-5251-46a8-b5af-0c3479e64cef/content#page=81)
+Both original captures place the damage total on the raised middle star, the outcome on the gold ribbon, and credited amounts to the left of their resource icons. The Archer and Wizard silhouettes frame the surviving battlefield. The 1024 × 768 victory shows ten troop slots. The 960 × 640 defeat shows fifteen and adds Dark Elixir above trophies. The ordinary campaign result follows the two observed compositions by aspect ratio. The middle star slightly crosses the top edge in the shorter original. [Original victory, GDC 2014, slide 21](https://media.gdcvault.com/GDC2014/Presentations/Fortugno_Nick_Design_And_Monetization.pdf#page=21) · [Original defeat, figure 3.98](https://upcommons.upc.edu/server/api/core/bitstreams/b8f2e7f9-5251-46a8-b5af-0c3479e64cef/content#page=81)
 
 ![Original, previous web and updated web result screens for a three-star victory and a 41 percent defeat](screenshots/ordinary-raid-result.webp)
 
@@ -1088,6 +1088,14 @@ The two ordinary result screens now use the client’s ribbon, star faces, 14-fr
 The May 2022 Barbarian raid shows the last hit, the three-star field, the result, light clouds and Home in one take. At 2m 30.17s the result reads 0% and the reward counters have just appeared. The damage and rewards rise together. By 2m 32.10s they read 100%, 1,344 gold, 2,484 elixir and 12 trophies. The emulator repeats intermediate frames. Two smoother Practice recordings supply the timing used on the web. A quadratic ease-in and ease-out brings the counters from zero to the earned amount in about one second. Each earned star starts its own clip roughly 0.6 seconds after the preceding one. Reduced motion shows the final values immediately. [Original multiplayer attack](https://archive.org/details/clash-of-clans-6-attacking-people-online-for-trophies) · [Frame samples and source hashes](../reference/hud/raid-result-motion.json)
 
 **Next comparison.** On client 18.400.21, record a loss, a one-star withdrawal and a three-star victory with the same army. Compare the first audible cue, wallet changes, league bonus, release of the Home button and the first usable Home frame. Repeat with full Dark Elixir storage, a siege deployment and a hero ability. The archived recording includes network wait and dropped frames during the return. The target device's cloud dwell and camera restoration remain open.
+
+### Regular opponent and spent army
+
+Two different opponents appear in the May 2022 multiplayer recording. The upper-left name changes from pippo to mateo088. At 7m 26.5s the second battle shows 89% damage, two earned stars and one centered card for fourteen Giants. The card shows x14 above the portrait. Return Home is centered directly below it. The corner wallet shows Gold and Elixir. The player in this recording also earns 17 trophies and has a Bronze III league bonus panel. [Original regular battles](https://archive.org/details/clash-of-clans-6-attacking-people-online-for-trophies)
+
+![Regular multiplayer result compared with the previous and updated Find a Match result on Arrow Head](screenshots/regular-victory-comparison.webp)
+
+In the matched web example the defender is Arrow Head, the two-star score is 89% and the single card shows fourteen level-one Giants. The web retains the defender’s name, shows the unranked badge and centers the card and Return Home at x = 571 on a 1142-pixel field. The web's regular opponent pays 60,000 each of gold and elixir. Its unranked rules grant zero trophies and no league bonus. The older league economy and the local opponent explain the different reward rows and battlefield. Matching an unranked opponent on the target build remains open. [Regular battle rules](../src/game/model.ts) · [One-star end-to-end check](../tests/browser/regular-battle.spec.ts)
 
 ### Friendly defeat and one-star victory
 

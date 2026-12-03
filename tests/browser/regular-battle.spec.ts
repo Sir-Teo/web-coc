@@ -215,3 +215,60 @@ test('a regular attack exposes Fast Forward at two combat minutes and toggles fr
   await expect(speed).toHaveAttribute('aria-pressed', 'false');
   await expect(speed).toHaveText('1x');
 });
+
+test('one-star withdrawal from a regular opponent keeps the defender, credited loot and spent Giant on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1142, height: 644 });
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 3;
+    m.state.gold = 2000;
+    m.state.elixir = 0;
+    m.state.chiefName = 'Oakheart';
+    m.state.army.giant = 14;
+    if (!m.findRegularMatch()) throw Error('Could not find the first regular opponent');
+  });
+  const opponent = await page.locator('.battle-enemy h2').innerText();
+  expect(opponent).toBe('Brute Force');
+  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.evaluate(async () => {
+    const { isTrap } = await import('/src/game/data.ts');
+    const m = window.__game.model;
+    m.activeTroop = 'giant';
+    for (let i = 0; i < 14; i++) if (!m.deploy(2.5, 2.5)) throw Error('Giant deployment failed');
+    // Keep the Town Hall standing. Eight of thirteen buildings earn 61% and one star.
+    const others = m.battle!.buildings.filter(v => v.kind !== 'townhall' && v.kind !== 'wall' && !isTrap(v.kind));
+    for (const v of others.slice(0, 8)) m.damage(v, v.hp);
+    m.refreshBattleScore();
+    m.changed();
+  });
+  await page.locator('#battle-exit').tap();
+  await page.getByRole('dialog', { name: 'End Battle?' }).getByRole('button', { name: 'Okay' }).tap();
+  const receipt = page.getByRole('dialog', { name: 'Victory' });
+  await expect(receipt.locator('.raid-result-damage b')).toHaveText('61%');
+  await expect(receipt.getByRole('img', { name: '1 of 3 stars' })).toBeVisible();
+  await expect(receipt.locator('.result-opponent-name')).toHaveText(opponent);
+  await expect(receipt.getByRole('img', { name: 'Unranked' })).toBeVisible();
+  await expect(receipt.locator('.raid-result-slot, .result-wallet .gems, .raid-result-loot.trophies')).toHaveCount(0);
+  const giant = receipt.getByRole('img', { name: 'Giant, level 1, 14 deployed' });
+  await expect(giant).toHaveText('x14');
+  const home = receipt.getByRole('button', { name: 'Return Home' });
+  for (const item of [giant, home]) {
+    const box = (await item.boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - 571)).toBeLessThanOrEqual(2);
+  }
+  const settled = await page.evaluate(() => {
+    const m = window.__game.model;
+    return { result: m.battle!.result!, gold: m.state.gold, elixir: m.state.elixir, trophies: m.state.trophies };
+  });
+  for (const key of ['gold', 'elixir'] as const)
+    await expect(receipt.locator(`.raid-result-loot.${key} b`)).toHaveText(settled.result[key].toLocaleString('en-US'));
+  await home.tap();
+  await expect(page.locator('.attack-btn')).toBeVisible();
+  expect(await page.evaluate(() => {
+    const { gold, elixir, trophies, army } = window.__game.model.state;
+    return [gold, elixir, trophies, army.giant];
+  })).toEqual([settled.gold, settled.elixir, settled.trophies, 14]);
+});

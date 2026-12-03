@@ -9620,15 +9620,16 @@ export class HUD {
     ].join('');
   }
 
-  private resultArmyStrip(layout: 'opening' | 'ordinary' | 'replay' | 'training' | 'no-loot') {
+  private resultArmyStrip(layout: 'opening' | 'ordinary' | 'replay' | 'training' | 'no-loot' | 'regular') {
     const opening = layout === 'opening';
     const firstDeployed = layout === 'no-loot' ? this.model.battle?.practiceTroopOrder : undefined;
     const entries = this.expendedArmy(firstDeployed ? [...new Set([...firstDeployed, ...TROOP_ORDER])] : TROOP_ORDER);
     const used = entries.map(entry => {
       const { name, level } = entry;
       const image = opening && entry.kind === 'wizard' ? '/assets/payback/wizard.webp' : entry.image;
+      const showLevel = layout !== 'regular' || level !== 1;
       const label = opening ? `${entry.count} ${name}${entry.count === 1 ? '' : 's'} expended` : `${name}, level ${level}, ${entry.count} deployed`;
-      return `<div class="raid-result-unit${opening ? '' : ' result-unit'} ${entry.category} raid-result-${entry.kind}" role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${image}" alt="">${(layout === 'training' || layout === 'no-loot') && entry.category === 'hero' ? '' : `<b>x${entry.count}</b>`}<small>${level}</small></div>`;
+      return `<div class="raid-result-unit${opening ? '' : ' result-unit'} ${entry.category} raid-result-${entry.kind}" role="img" aria-label="${html(label)}" title="${html(label)}"><img src="${image}" alt="">${(layout === 'training' || layout === 'no-loot') && entry.category === 'hero' ? '' : `<b>x${entry.count}</b>`}${showLevel ? `<small>${level}</small>` : ''}</div>`;
     }).join('');
     const blanks = layout !== 'ordinary' ? '' : '<i class="raid-result-slot" aria-hidden="true"></i>'.repeat(Math.max(0, 15 - entries.length));
     const extra = layout === 'replay' ? ' replay-used-strip' : opening ? '' : ' result-army';
@@ -9641,6 +9642,7 @@ export class HUD {
     const training = !!b.fixedArmy;
     const noLoot = b.practice;
     const compact = training || noLoot;
+    const fieldWallet = training || b.regularMatch;
     const stars = Array.from({ length: 3 }, (_, index) =>
       `<i class="raid-result-star star-${index + 1}${index < r.stars ? ' earned' : ''}${index < r.stars && !this.model.reducedMotion ? ' reveal' : ''}"><img src="/assets/hud-native/${index < r.stars ? 'victory-star' : 'empty-star'}.webp" alt=""></i>`).join('');
     const rows = campaignResourceKeys(r).map(key => {
@@ -9652,12 +9654,12 @@ export class HUD {
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0 || r.dark !== undefined) bank.push('dark');
     const gems = `<div class="payback-bank gems"><i></i><b data-resource="gems">${n(m.state.gems)}</b><img src="/assets/hud-native/gems.webp" alt="Gems"></div>`;
-    const wallet = opening || noLoot ? '' : `<div class="result-wallet" role="group" aria-label="Village resources">${this.raidWallet(bank, training ? 'phone' : 'result')}${training ? '' : gems}</div>`;
-    const chief = opening || compact ? '' : `<div class="result-chief"><span aria-label="Chief level ${m.chiefLevel}">${xpStarSvg(47)}${m.chiefLevel}</span>${html(m.state.chiefName ?? 'Oakheart')}</div>`;
+    const wallet = opening || noLoot ? '' : `<div class="result-wallet" role="group" aria-label="Village resources">${this.raidWallet(bank, fieldWallet ? 'phone' : 'result')}${fieldWallet ? '' : gems}</div>`;
+    const chief = opening || compact || b.regularMatch ? '' : `<div class="result-chief"><span aria-label="Chief level ${m.chiefLevel}">${xpStarSvg(47)}${m.chiefLevel}</span>${html(m.state.chiefName ?? 'Oakheart')}</div>`;
     const stage = noLoot ? 'Your village' : campaignStage(b.index, b.catalog).name;
     const milestones = battleStarMilestones(b);
     const conditions = `${stage} · 50%: ${milestones.half ? 'earned' : 'unearned'} · Town Hall: ${milestones.townHall ? 'earned' : 'unearned'} · 100%: ${milestones.full ? 'earned' : 'unearned'}`;
-    const layout = opening ? 'opening' : training ? 'training' : noLoot ? 'no-loot' : 'ordinary';
+    const layout = opening ? 'opening' : training ? 'training' : noLoot ? 'no-loot' : b.regularMatch ? 'regular' : 'ordinary';
     let credits = rows;
     if (noLoot) {
       credits = '<span id="practice-settlement" class="visually-hidden">Your village, army and resources are unchanged.</span>';
@@ -9669,8 +9671,8 @@ export class HUD {
         ? `<div class="raid-result-rows ladder-result">${trophy} <small>now ${n(m.state.trophies)} · ${leagueLabel(m.league.name)}</small></div>`
         : `<div class="raid-result-rows result-loot">${rows}</div>`;
     }
-    return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}${compact ? ' compact-raid-result' : ''}${training ? ' training-result' : noLoot ? ' no-loot-result' : ''}" role="dialog" aria-modal="true" aria-labelledby="result-title"${noLoot ? ' aria-describedby="practice-settlement"' : ''}>
-      ${chief}${wallet}${noLoot ? this.practiceSides() : ''}${training ? `<div class="training-result-name">${html(stage)}</div>` : ''}
+    return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}${compact ? ' compact-raid-result' : ''}${training ? ' training-result' : noLoot ? ' no-loot-result' : b.regularMatch ? ' regular-result' : ''}" role="dialog" aria-modal="true" aria-labelledby="result-title"${noLoot ? ' aria-describedby="practice-settlement"' : ''}>
+      ${chief}${wallet}${noLoot ? this.practiceSides() : ''}${fieldWallet ? `<div class="result-opponent-name">${b.regularMatch ? '<img src="/assets/hud-native/multiplayer/unranked.webp" alt="Unranked">' : ''}${html(stage)}</div>` : ''}
       <div class="raid-result-content${m.reducedMotion ? '' : ' entering'}">
         <div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" aria-description="${html(conditions)}" title="${html(conditions)}">${stars}</div>
         <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b data-count="${r.destruction}" data-percent>0%</b></div>

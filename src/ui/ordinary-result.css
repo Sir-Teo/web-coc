@@ -213,8 +213,8 @@
   top: calc(339 * var(--ru));
   font: 700 max(10px, calc(15 * var(--ru)))/1.15 'Clash Text', sans-serif;
 }
-.compact-raid-result .raid-result-army {
-  top: calc(363 * var(--ru));
+.compact-raid-result .raid-result-army { top: calc(363 * var(--ru)); }
+:is(.compact-raid-result, .regular-result) .raid-result-army {
   left: 50%;
   width: max-content;
   max-width: min(94vw, calc(948 * var(--ru)));
@@ -230,7 +230,15 @@
   left: calc(50% - max(46px, 100 * var(--ru)));
   background-image: url('/assets/hud-native/result-play-again.webp');
 }
-.training-result-name {
+#modal-root .regular-result .raid-result-used { left: 0; }
+#modal-root .regular-result .raid-result-home { left: 50%; }
+.result-opponent-name img {
+  position: absolute;
+  right: calc(100% + 6 * var(--ru));
+  top: 0;
+  width: calc(35 * var(--ru));
+}
+.result-opponent-name {
   position: fixed;
   top: max(env(safe-area-inset-top), calc(15 * var(--ru)));
   left: max(env(safe-area-inset-left), calc(60 * var(--ru)));
@@ -238,15 +246,15 @@
   opacity: .72;
   font: 400 max(11px, calc(19 * var(--ru)))/1.15 var(--heading);
 }
-.training-result .result-wallet {
+:is(.training-result, .regular-result) .result-wallet {
   top: max(env(safe-area-inset-top), calc(24 * var(--ru)));
   right: max(env(safe-area-inset-right), calc(13 * var(--ru)));
   gap: calc(16 * var(--ru));
 }
-.training-result .payback-bank { width: calc(170 * var(--ru)); height: calc(24 * var(--ru)); }
-.training-result .payback-bank img { width: calc(38 * var(--ru)); height: calc(38 * var(--ru)); }
-.training-result .payback-bank b { right: calc(36 * var(--ru)); font-size: max(9px, calc(17 * var(--ru))); }
-.compact-raid-result::before {
+:is(.training-result, .regular-result) .payback-bank { width: calc(170 * var(--ru)); height: calc(24 * var(--ru)); }
+:is(.training-result, .regular-result) .payback-bank img { width: calc(38 * var(--ru)); height: calc(38 * var(--ru)); }
+:is(.training-result, .regular-result) .payback-bank b { right: calc(36 * var(--ru)); font-size: max(9px, calc(17 * var(--ru))); }
+:is(.compact-raid-result, .regular-result)::before {
   position: fixed;
   top: calc(50% - 137 * var(--ru));
   left: 0;
@@ -257,15 +265,15 @@
     url('/assets/hud-native/training-result-wizard.webp') right top / auto 100% no-repeat;
   opacity: .82;
 }
-.compact-raid-result .raid-result-damage {
+:is(.compact-raid-result, .regular-result) .raid-result-damage {
   top: calc(63 * var(--ru));
   font: 700 max(9px, calc(16 * var(--ru)))/1.12 'Clash Text', sans-serif;
   gap: calc(5 * var(--ru));
 }
-.compact-raid-result .raid-result-damage b {
+:is(.compact-raid-result, .regular-result) .raid-result-damage b {
   font: 400 max(13px, calc(28 * var(--ru)))/1.1 var(--heading);
 }
-.compact-raid-result .raid-result-unit small {
+:is(.compact-raid-result, .regular-result) .raid-result-unit small {
   display: grid;
   place-items: center;
   left: calc(3 * var(--ru));

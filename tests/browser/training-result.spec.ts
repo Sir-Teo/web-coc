@@ -54,7 +54,7 @@ test('Balloon Parade shows the supplied army and both result actions at the reco
   await expect(card.locator('b')).toHaveText('x27');
   await expect(card.locator('small')).toHaveText('2');
   await expect(receipt.locator('.raid-result-slot')).toHaveCount(0);
-  await expect(receipt.locator('.training-result-name')).toHaveText('Balloon Parade');
+  await expect(receipt.locator('.result-opponent-name')).toHaveText('Balloon Parade');
   const again = receipt.getByRole('button', { name: 'Play Again' });
   const home = receipt.getByRole('button', { name: 'Return Home' });
   // Photographed art bounds in the 1142 × 644 game area, excluding emulator controls.
