@@ -1463,8 +1463,6 @@ export interface Battle {
   fixedArmy?: boolean;
   /** Offer a free unguided attempt after completing the lesson with three stars. */
   offerUnguidedRetry?: true;
-  /** Friendly result cards follow the order each troop was first deployed. */
-  practiceTroopOrder?: TroopKind[];
   carriedArmy: Army;
   buildings: Building[];
   units: Unit[];
@@ -1697,6 +1695,8 @@ export class GameModel {
   get openingDefense() {
     return this.goblinRaid && !this.state.tutorial && this.state.openingMission === 'cannon';
   }
+  /** Display order for the live friendly receipt, kept outside portable battle state. */
+  readonly practiceTroopOrder: TroopKind[] = [];
   private recording: ReplayData | null = null;
   private recordingLimitReached = false;
   private recordBattles = true;
@@ -7192,6 +7192,7 @@ export class GameModel {
     practiceCargo?: readonly SiegeCargoEntry[],
   ) {
     if (this.battle) return;
+    this.practiceTroopOrder.length = 0;
     const regular = opponent === 'regular', ladder = regular ? undefined : opponent;
     if (
       !validCampaignCatalog(catalog) ||
@@ -7426,10 +7427,7 @@ export class GameModel {
     const starting = !b.started;
     this.beginFight();
     b.remaining[k]--;
-    if (b.practice) {
-      const order = b.practiceTroopOrder ??= [];
-      if (!order.includes(k)) order.push(k);
-    }
+    if (b.practice && !this.practiceTroopOrder.includes(k)) this.practiceTroopOrder.push(k);
     if (isSiege(k)) {
       b.siegeDeployed = true;
       if (b.siegeCargo) b.siegeCargo.carrierId = this.state.nextId;
