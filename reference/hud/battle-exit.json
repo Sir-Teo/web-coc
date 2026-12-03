@@ -1,0 +1,47 @@
+{
+  "export": "pop_up_window_small",
+  "width": 450,
+  "height": 280,
+  "buttons": {
+    "cancel": {
+      "x": 36,
+      "y": 176,
+      "width": 177,
+      "height": 81
+    },
+    "okay": {
+      "x": 237,
+      "y": 175,
+      "width": 174,
+      "height": 80
+    }
+  },
+  "fields": {
+    "title": {
+      "x": 15,
+      "y": 17,
+      "width": 421,
+      "height": 43,
+      "size": 20,
+      "font": "Supercell-Magic"
+    },
+    "text": {
+      "x": 26,
+      "y": 62,
+      "width": 398,
+      "height": 109,
+      "size": 18,
+      "font": "CCBackBeat Light"
+    }
+  },
+  "labels": {
+    "surrender": "Surrender",
+    "end": "End Battle",
+    "surrenderTitle": "Surrender?",
+    "surrenderBody": "Chief, are you sure you want to give the order to retreat? Our army will be defeated!",
+    "endTitle": "End Battle?",
+    "endBody": "Chief, are you sure you want to end the fight now?",
+    "cancel": "Cancel",
+    "okay": "Okay"
+  }
+}
