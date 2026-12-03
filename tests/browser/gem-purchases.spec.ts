@@ -198,7 +198,10 @@ test.describe('early Laboratory research on a compact phone', () => {
     expect(await read()).toEqual(paid);
     await openResearch();
     await expect(page.locator('[data-research]')).toBeVisible();
-    await expect(page.locator('[data-action="research-start:archer"]')).toBeDisabled();
+    await page.locator('[data-action="research-start:archer"]').tap();
+    await expect(page.locator('[data-action^="research-commit:archer"]')).toBeDisabled();
+    await expect(page.locator('.research-storage-note')).toHaveText('Requires 20,000 Elixir storage capacity.');
+    await page.getByRole('button', { name: 'Back to research choices' }).tap();
     await page.locator('[data-action="research-finish"]').tap();
     await page.locator('[data-action^="research-accept:"]').tap();
     expect(await read()).toMatchObject({ elixir: 0, gems: 78, level: 2 });

@@ -31,6 +31,15 @@ const accept = (page: Page) => page.locator('[data-action^="research-accept:"]')
 test('gem Finish uses its live price, restores the job on Cancel and spends only on confirmation', async ({ page }) => {
   await openWorkingLaboratory(page);
   const before = await state(page);
+  const setRemaining = (seconds: number) => page.evaluate(seconds => {
+    const m = window.__game.model;
+    m.state.research!.end = m.clock + seconds * 1000;
+    m.changed();
+  }, seconds);
+  await setRemaining(76 * 3600 - 1);
+  await expect(page.locator('[data-research]')).toHaveText(/3d 3h 59m \d+s/);
+  await expect(page.locator('[data-research-cost]')).toHaveText('527');
+  await setRemaining(1800);
   const finish = page.getByRole('button', { name: 'Finish research now' });
   await finish.tap();
   await expect(page.getByRole('heading', { name: 'Finish now!' })).toBeVisible();
@@ -86,7 +95,7 @@ test('a Book confirmation keeps its quoted item and cannot spend on a job that e
   await openWorkingLaboratory(page);
   const before = await state(page);
   await page.getByRole('button', { name: 'Finish with Book of Fighting' }).tap();
-  await expect(page.getByRole('dialog')).toContainText('finish the upgrade of Barbarian with Book of Fighting?');
+  await expect(page.getByRole('dialog')).toContainText('Do you want to finish the upgrade of Barbarian?');
   await page.evaluate(() => { const m = window.__game.model; m.state.magicItems!['book-of-fighting'] = 0; m.changed(); });
   await expect(accept(page)).toBeDisabled();
   await page.getByRole('button', { name: 'Cancel' }).tap();
@@ -104,4 +113,38 @@ test('a Book confirmation keeps its quoted item and cannot spend on a job that e
   expect(await page.evaluate(() => window.__game.model.magicItemCount('book-of-spells'))).toBe(1);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Choose what to upgrade' })).toBeVisible();
+});
+
+test('both prices are visible before a shortfall can replace a running job on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openWorkingLaboratory(page);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.buildings.find(b => b.kind === 'elixirstorage')!.level = 6;
+    m.state.elixir = m.researchCost('archer') - 5000;
+    m.state.gems = 21;
+    m.changed();
+  });
+  const before = await state(page);
+  const pay = page.locator('[data-action^="research-commit:archer"]');
+  await page.locator('[data-action="research-start:archer"]').tap();
+  await pay.tap();
+  await accept(page).tap();
+  const buy = page.locator('[data-action="shortfall-buy"]');
+  await expect(page.getByRole('dialog')).toContainText('12 gems for Elixir and 10 to finish research');
+  await expect(buy).toHaveText('22');
+  await expect(buy).toBeDisabled();
+  await page.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(pay).toBeFocused();
+  expect(await state(page)).toEqual(before);
+  await pay.tap();
+  await accept(page).tap();
+  await expect(buy).toBeDisabled();
+  await page.evaluate(() => { const m = window.__game.model; m.state.research!.end = m.clock + 59000; });
+  await expect(buy).toHaveText('13');
+  await expect(buy).toBeEnabled();
+  await expect(buy).toHaveAccessibleName('Buy missing Elixir and finish research for 13 gems');
+  await expect(page.getByRole('dialog')).toContainText('12 gems for Elixir and 1 to finish research');
+  await buy.tap();
+  expect(await state(page)).toEqual({ ...before, gems: 8, elixir: 0, job: 'archer', barbarian: 2 });
 });

@@ -62,6 +62,14 @@ def main(check):
     for name, image in screens.items():
         require(image.getbbox() == bounds, f'Unexpected {name} window bounds')
         webp(name, image.crop(bounds))
+    # Research pays with a single Book on the lavender treasure face. Keep the
+    # popup's native chrome; CSS places the same Book button used by the job.
+    book_popup = scene.exports['pop_up_booster_purchase']
+    popup_origin = (-255, -180)
+    popup_size = (520, 400)
+    popup_bounds = ui.frame(book_popup, popup_size, popup_origin).getbbox()
+    empty_popup = ui.frame(book_popup, popup_size, popup_origin, omit={named(book_popup)['button']})
+    webp('book-dialog', empty_popup.crop(popup_bounds))
     benefit = scene.exports['new_research_item']
     sample = ui.frame(benefit, (430, 190), (-10, -10), omit=set(named(benefit).values()))
     webp('benefit', sample.crop(sample.getbbox()))
@@ -73,7 +81,7 @@ def main(check):
     for name, node, omit in [
         ('back', window['back_button'], ()), ('close', window['close_button'], ()),
         ('pay', detail['button_upgrade'], set(payment.values())),
-        ('finish', active['finish_button'], set(named(active['finish_button']).values())),
+        ('finish', active['finish_button'], {named(active['finish_button'])['Text']}),
         ('finish-book', active['treasure_finish_button'], set(named(active['treasure_finish_button']).values())),
         ('hammer', detail['booster_button'], set(named(detail['booster_button']).values())),
         ('time', detail['timer'], ()),

@@ -89,8 +89,8 @@ for (const viewport of [
     await wallBreaker.click();
     await page.locator('[data-action^="research-commit:"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.kind)).toBe('wallbreaker');
-    // Just below three hours, rounding carries into the hour instead of showing "2h 60m".
-    await expect(page.locator('[data-research]')).toHaveText('3h');
+    // The full job timer counts down seconds under three hours.
+    await expect(page.locator('[data-research]')).toHaveText(/^(3h 0m 0s|2h 59m \d+s)$/);
     // The working banner stays above the two-row tray while browsing later columns.
     await expect(page.locator('[data-action="research-finish"]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#toast')).toHaveCSS('opacity', '0');

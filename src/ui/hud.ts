@@ -530,6 +530,13 @@ const PET_PORTRAIT: Record<PetKind, string> = {
 const nativeItemImage = (slug: string, cls = '') =>
   `<img class="${cls}" src="/assets/catalog-native/roster/equipment-${slug}.png" alt="">`;
 const time = (seconds: number) => formatTime(seconds);
+function researchCountdown(milliseconds: number) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const days = Math.floor(seconds / 86400), hours = Math.floor(seconds / 3600) % 24;
+  const minutes = Math.floor(seconds / 60) % 60;
+  return [days && `${days}d`, (days || hours) && `${hours}h`, (days || hours || minutes) && `${minutes}m`,
+    `${seconds % 60}s`].filter(Boolean).join(' ');
+}
 function raidAge(at: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - at) / 60_000));
   if (minutes < 1) return 'Just now';
@@ -6741,6 +6748,21 @@ export class HUD {
       name = GEM_TEXTS[p.resource];
     return `<div class="modal-body confirm-body shortfall-body"><p class="confirm-line">${resource(p.resource)} ${pack.amount ? html(GEM_TEXTS.packText.replace('<count>', n(pack.amount)).replace('<resource>', name)) : html(GEM_TEXTS.packLocked)}</p><p class="gem-balance">You have ${gem} <b>${n(m.state.gems)}</b> gems</p>${pack.issue ? `<p class="ore-insufficient">${html(pack.issue)}</p>` : ''}<div class="confirm-actions">${button('close', html(GEM_TEXTS.cancel), 'game-btn stone')}${button('treasure-buy', `${gem} ${n(pack.gems)}`, 'game-btn green', `${pack.issue ? 'disabled' : ''} aria-label="Buy ${n(pack.amount)} ${name} for ${n(pack.gems)} gems"`)}</div></div>`;
   }
+  private shortfallQuote() {
+    const offer = this.model.shortfallOffer;
+    if (!offer) return null;
+    const name = GEM_TEXTS[offer.resource];
+    const title = GEM_TEXTS.header.replace('<resource>', name);
+    const total = offer.gems + (offer.finishGems ?? 0);
+    const question = GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name);
+    if (offer.finishGems === undefined) {
+      return { title, text: question, total, label: `Buy ${n(offer.missing)} ${name} for ${n(total)} gems`, expired: false };
+    }
+    const issue = this.model.shortfall?.recheck?.();
+    return { title, total, expired: Boolean(issue),
+      text: issue ?? `${question} ${n(offer.gems)} gems for ${name} and ${n(offer.finishGems)} to finish research.`,
+      label: `Buy missing ${name} and finish research for ${n(total)} gems` };
+  }
   private gemDialog(title: string, text: string, cost: number, action: string, label: string, timerId?: number | 'research', ended = false) {
     const short = this.model.state.gems < cost;
     return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog${action === 'shortfall-buy' ? ' shortfall-body' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -7875,16 +7897,8 @@ export class HUD {
     if (this.panel === 'scenery' || this.panel === 'scenery-preview') return this.sceneryWindow();
     if (this.panel === 'more-settings' || this.panel === 'deployment-bar') return this.deploymentSettings();
     if (this.panel === 'shortfall') {
-      const offer = this.model.shortfallOffer;
-      if (!offer) return '';
-      const name = GEM_TEXTS[offer.resource];
-      const total = offer.gems + (offer.finishGems ?? 0);
-      const question = GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name);
-      const breakdown = offer.finishGems === undefined ? '' :
-        ` ${n(offer.gems)} gems for ${name} and ${n(offer.finishGems)} to finish research.`;
-      return this.gemDialog(GEM_TEXTS.header.replace('<resource>', name), question + breakdown,
-        total, 'shortfall-buy', offer.finishGems === undefined ? `Buy ${n(offer.missing)} ${name} for ${n(total)} gems`
-          : `Buy missing ${name} and finish research for ${n(total)} gems`);
+      const quote = this.shortfallQuote();
+      return quote ? this.gemDialog(quote.title, quote.text, quote.total, 'shortfall-buy', quote.label, undefined, quote.expired) : '';
     }
     if (this.fieldJob && (this.panel === 'producer-finish' || this.panel === 'producer-cancel' || this.panel === 'producer-book' || this.panel === 'field-potion')) {
       const { id, revision, book } = this.fieldJob;
@@ -9129,9 +9143,9 @@ export class HUD {
         available ? m.researchFinishCost : 0, action, label, 'research', !available);
     }
     const item = MAGIC_ITEMS[prompt.item], hammer = prompt.type === 'hammer';
-    const text = (hammer ? copy.hammerText : resourceJobs.labels.bookUpgrade)
+    const text = (hammer ? copy.hammerText : gemDialogSource.finish.upgrade)
       .replace('<item>', name).replace('<booster>', item.name);
-    return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-book-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-book-dialog${hammer ? '' : ' research-book-dialog'}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <h2 id="modal-title">${html(hammer ? copy.hammerTitle : gemDialogSource.finish.title)}</h2>
       <button class="gem-dialog-close" data-action="close" aria-label="Cancel"></button>
       <p class="gem-dialog-text">${html(available ? text : ended)}</p>
@@ -9212,7 +9226,7 @@ export class HUD {
     const label = active ? researchScreen.labels.active : status || `${n(cost)} ${currencyName}`;
     const tile = `<img class="research-portrait" src="${hudAsset(kind)}" alt="" draggable="false">
       <span class="research-level" aria-hidden="true">${level}</span>
-      <span class="research-price${shortage && !active && !status ? ' short' : ''}">${active ? `<span data-research-tile-time>${time((m.state.research!.end - m.clock) / 1000)}</span>` : status ? html(status) : `${homeAmount(cost)} ${this.researchCurrency(currency)}`}</span>`;
+      <span class="research-price${shortage && !active && !status ? ' short' : ''}">${active ? `<span data-research-tile-time>${shieldTime(m.state.research!.end - m.clock)}</span>` : status ? html(status) : `${homeAmount(cost)} ${this.researchCurrency(currency)}`}</span>`;
     return `<article class="research-tile" data-research-kind="${kind}">
       ${original ? `<div class="research-pick locked" role="img" aria-label="${html(status)}">${tile}</div>` : button(`research-start:${kind}`, tile, `research-pick${max ? ' maxed' : gated ? ' locked' : ''}${active ? ' current' : ''}`,
         `aria-label="${html(name)}, level ${level}, ${html(label)}" aria-describedby="research-desc-${kind}" ${disabled ? 'disabled' : ''}`)}
@@ -9236,23 +9250,27 @@ export class HUD {
       const k = review.kind, currency = m.researchResource(k), cost = m.researchCost(k);
       const sourceName = isSpellKind(k) ? SPELL_NAMES[k] : TROOP_SOURCE[k];
       const description = (researchScreen.descriptions as Record<string,string>)[sourceName] ?? (isSpellKind(k) ? SPELLS[k].description : TROOPS[k].description);
-      const next = review.level + 1, disabled = !!m.researchIssue(k);
+      const next = review.level + 1;
+      const short = m.state[currency] < cost;
+      const storage = short && m.resourceCap(currency) < cost;
+      const disabled = storage || !!m.researchIssue(k);
+      const capacity = storage ? `<strong class="research-storage-note" id="research-storage-note">Requires ${n(cost)} ${currency === 'dark' ? 'Dark Elixir' : 'Elixir'} storage capacity.</strong>` : '';
       const hammer = isSpellKind(k) ? 'hammer-of-spells' : 'hammer-of-fighting';
       body = `<img class="research-big" src="${image}" alt="${html(name)}">
         <h3 class="research-benefits">${html(labels.benefits)}</h3>
         <div class="research-benefit-card"><b>${html(name)}</b><div class="research-review-stats research-stats">${this.researchStats(k, review.level, next, true)}</div></div>
-        <p class="research-description">${html(description.replaceAll('\\n', '\n'))}</p>
+        <p class="research-description">${capacity}${html(description.replaceAll('\\n', '\n'))}</p>
         <div class="research-duration${m.magicItemCount(hammer) ? ' with-hammer' : ''}">Upgrade time<b>${shieldTime(m.researchSeconds(k)*1000)}</b></div>
         ${m.magicItemCount(hammer) ? button(`hammer-research:${k}`,
           `<img src="/${MAGIC_ITEMS[hammer].icon!.path}" alt=""><span>${m.magicItemCount(hammer)}</span>`,
           'research-hammer', `aria-label="Upgrade ${html(name)} with ${MAGIC_ITEMS[hammer].name}"`) : ''}
-        ${button(`research-commit:${k},${review.level}`, `${homeAmount(cost)} ${this.researchCurrency(currency)}`, 'research-pay',`aria-label="Upgrade ${html(name)} to level ${next} for ${n(cost)} ${currency === 'dark' ? 'Dark elixir' : 'Elixir'}" ${disabled ? 'disabled' : ''}`)}`;
+        ${button(`research-commit:${k},${review.level}`, `${homeAmount(cost)} ${this.researchCurrency(currency)}`, `research-pay${short ? ' short' : ''}`,`${storage ? 'aria-describedby="research-storage-note" ' : ''}aria-label="Upgrade ${html(name)} to level ${next} for ${n(cost)} ${currency === 'dark' ? 'Dark elixir' : 'Elixir'}" ${disabled ? 'disabled' : ''}`)}`;
     } else {
       const book = job && m.booksFor({ research: true })[0];
       const banner = job ? `<img class="research-working-portrait" src="${image}" alt="">
         <div class="research-working-copy"><small>${html(labels.upgrading)}</small><b>${html(name)} (Level ${m.researchLevel(job.kind)+1})</b>
-        <small>Total time:</small><strong data-research>${time((job.end-m.clock)/1000)}</strong></div>
-        <div class="research-working-finish"><small>${html(labels.finish)}</small>${button('research-finish', `<span data-research-cost>${m.researchFinishCost}</span> ${this.researchCurrency('gems')}`, 'research-pay', 'aria-label="Finish research now"')}
+        <small>Total time:</small><strong data-research>${researchCountdown(job.end - m.clock)}</strong></div>
+        <div class="research-working-finish"><small>${html(labels.finish)}</small>${button('research-finish', `<span class="research-gem-amount" id="research-gem-amount"><span data-research-cost>${m.researchFinishCost}</span><span class="visually-hidden"> gems</span></span>`, 'research-pay', 'aria-label="Finish research now" aria-describedby="research-gem-amount"')}
         ${book ? button('book-research', `<span>1</span><img src="/${MAGIC_ITEMS[book].icon!.path}" alt="">`, 'research-book', `aria-label="Finish with ${MAGIC_ITEMS[book].name}"`) : ''}</div>`
         : `<h2 class="research-hint">${html(labels.hint)}</h2>`;
       body = `<div class="research-banner">${banner}${facility}</div>
@@ -10365,10 +10383,23 @@ export class HUD {
         }
       }
     }
+    if (this.panel === 'shortfall' && m.shortfall?.researchFinish) {
+      const quote = this.shortfallQuote();
+      const buy = this.modalEl.querySelector<HTMLButtonElement>('.gem-dialog-buy');
+      if (quote && buy) {
+        setText(this.modalEl.querySelector('.gem-dialog-text'), quote.text);
+        setText(buy.firstElementChild, n(quote.total));
+        if (buy.getAttribute('aria-label') !== quote.label) buy.setAttribute('aria-label', quote.label);
+        const short = m.state.gems < quote.total;
+        buy.disabled = short || quote.expired;
+        const status = this.modalEl.querySelector<HTMLElement>('.gem-dialog-status');
+        if (status) status.hidden = !short || quote.expired;
+      }
+    }
     if (m.state.research) {
-      const remaining = time((m.state.research.end - m.clock) / 1000);
-      setText(refs.research, remaining);
-      setText(refs.researchTileTime, remaining);
+      const remaining = m.state.research.end - m.clock;
+      setText(refs.research, researchCountdown(remaining));
+      setText(refs.researchTileTime, shieldTime(remaining));
       setText(refs.researchCost, String(m.researchFinishCost));
       const amount = refs.researchConfirmCost, prompt = this.researchPrompt;
       if (amount && prompt && (prompt.type === 'finish' || prompt.type === 'replace') && this.researchPaymentAvailable(prompt)) {
