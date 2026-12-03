@@ -11,7 +11,7 @@ import {
   updateJellyAttachment,
 } from './native-angry-jelly';
 import { stepSpiritFox } from './native-spirit-fox';
-import { fitCastleRequest } from './castle-request';
+import { castleReinforcements, fitCastleRequest, type CastleStack } from './castle-request';
 import { prepareSiegeCargo, type SiegeCargoEntry } from './siege-cargo';
 import { nativeGlobal, nativeRow, nativeTownHall, num } from './native-data';
 import { advanceBoostedHelper } from './helper-potion-timing';
@@ -803,6 +803,8 @@ export interface Save {
   armyPresets?: (ArmyPreset | null)[];
   /** Desired reinforcements for this army. Only received units may enter combat. */
   castleRequest?: CastleRequest;
+  castleStock?: CastleStack[];
+  raidMedals?: number;
   raidLog?: RaidRecord[];
   settings: {
     homeScenery?: string;
@@ -5025,6 +5027,25 @@ export class GameModel {
     if (this.battle) return;
     this.storeCastleRequest(request);
     this.changed();
+  }
+  buyCastleReinforcements(request: CastleRequest, expectedPrice: number): boolean {
+    const castle = this.clanCastle;
+    if (!castle || this.battle || this.replay) return false;
+    const stock = this.state.castleStock ?? [];
+    const { missing, price } = castleReinforcements(castle.level, request, stock);
+    const balance = this.state.raidMedals ?? 0;
+    if (!missing.length || price !== expectedPrice || price > balance) return false;
+    const next = stock.map(entry => ({ ...entry }));
+    for (const incoming of missing) {
+      const existing = next.find(entry => entry.kind === incoming.kind && entry.level === incoming.level);
+      if (existing) existing.count += incoming.count;
+      else next.push(incoming);
+    }
+    this.state.castleStock = next;
+    this.state.raidMedals = balance - price;
+    this.storeCastleRequest(request);
+    this.changed();
+    return true;
   }
   private storeCastleRequest(request: CastleRequest | undefined) {
     const fit = fitCastleRequest(request, this.clanCastle?.level ?? 0);

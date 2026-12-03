@@ -1,7 +1,7 @@
 import castleData from '../../reference/official-wiki/spells-siege-super/clan-castle.json' with { type: 'json' };
 import { SPELLS, TROOPS, isSpellKind, maxTroopLevel, researchLevelForLab, type SpellKind, type TroopKind } from './data';
 import { type CastleRequest, unitsThatFit } from './army';
-import { flag, nativeRow, num } from './native-data';
+import { flag, nativeGlobal, nativeRow, num } from './native-data';
 import { TROOP_SOURCE } from './native-units';
 import { isSiege, superLevelOffset, superMinimum, superOriginal } from './special-troops';
 import { SPELL_LEVELS, SPELL_NAMES } from './troop-progression';
@@ -84,4 +84,56 @@ export function fitCastleRequest(request: CastleRequest | undefined, level: numb
   }
   if (request.maxLevelOnly) fit.maxLevelOnly = true;
   return fit;
+}
+
+/** A received stack carries its donation level independently of Home research. */
+export interface CastleStack { kind: Unit; count: number; level: number }
+
+export function validCastleStock(value: unknown, castleLevel: number): value is CastleStack[] {
+  if (!Array.isArray(value)) return false;
+  const limit = castleCapacity(castleLevel);
+  if (value.length > limit.troops + limit.spells + limit.siege) return false;
+  const seen = new Set<string>();
+  for (const stack of value) {
+    if (!stack || typeof stack !== 'object') return false;
+    const { kind, count, level } = stack;
+    if (typeof kind !== 'string' || (!isSpellKind(kind) && !Object.hasOwn(TROOPS, kind)) ||
+        !Number.isSafeInteger(count) || count < 1 || !Number.isInteger(level)) return false;
+    const unit = kind as Unit;
+    const min = isSpellKind(unit) ? 1 : superOriginal(unit) ? superMinimum(unit) : 1;
+    if (level < min || level > castleDonationLevel(unit, castleLevel)) return false;
+    const key = kind + ':' + level;
+    const [pool, space] = housing(unit);
+    if (seen.has(key) || count > unitsThatFit(limit[pool], space)) return false;
+    seen.add(key);
+    limit[pool] -= count * space;
+  }
+  return true;
+}
+
+/** Only units still missing and able to fit are payable. Existing donations keep their levels. */
+export function castleReinforcements(level: number, request?: CastleRequest, received: readonly CastleStack[] = []) {
+  const capacity = castleCapacity(level);
+  const used: Housing = { troops: 0, spells: 0, siege: 0 };
+  const owned = new Map<Unit, number>();
+  const missing: CastleStack[] = [];
+  let price = 0;
+  for (const { kind, count } of received) {
+    const [pool, space] = housing(kind);
+    used[pool] += count * space;
+    owned.set(kind, count + (owned.get(kind) ?? 0));
+  }
+  if (request) for (const [kind, wanted] of [...request.troops, ...request.spells]) {
+    const [pool, space] = housing(kind);
+    const count = Math.min(wanted - (owned.get(kind) ?? 0), castleRoom(kind, used, capacity));
+    if (count <= 0) continue;
+    const donationLevel = castleDonationLevel(kind, level);
+    if (!donationLevel) continue;
+    missing.push({ kind, level: donationLevel, count });
+    used[pool] += space * count;
+    const each = pool === 'troops' ? Math.ceil(space / 2) : pool === 'spells'
+      ? space * nativeGlobal('SPELL_DONATE_COST_MULTIPLIER', 3) : nativeGlobal('SIEGE_DONATE_COST_MULTIPLIER', 15);
+    price += count * each;
+  }
+  return { missing, used, price };
 }

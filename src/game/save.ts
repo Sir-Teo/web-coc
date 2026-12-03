@@ -1,3 +1,4 @@
+import { validCastleStock } from './castle-request';
 import { homeScenery } from './home-scenery';
 import { isCollector, producerBoost } from './collector-production';
 import { chiefNameIssue, openingMissionNames } from './opening-builds';
@@ -303,6 +304,11 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
         (value as Record<string, number>)[k] >= 0 &&
         (value as Record<string, number>)[k] < 1000,
     );
+  if (s.raidMedals !== undefined && (!Number.isSafeInteger(s.raidMedals) || s.raidMedals < 0 || s.raidMedals > 5000)) return false;
+  if (s.castleStock !== undefined) {
+    const castle = s.buildings.find(b => b?.kind === 'clancastle' && !b.locked && !b.constructing);
+    if (!validCastleStock(s.castleStock, castle?.level ?? 0)) return false;
+  }
   if (s.castleRequest !== undefined && !validCastleRequest(s.castleRequest)) return false;
   if (
     s.armyPresets !== undefined &&

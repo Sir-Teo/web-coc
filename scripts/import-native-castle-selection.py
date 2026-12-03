@@ -42,6 +42,14 @@ def main(check):
         export(name, nodes[track])
     army = children(scene.exports['content_army_2025'])
     export('request', army['button_request'])
+    export('add', army['button_reinforce'])
+    purchase = scene.exports['cc_self_donate']
+    controls = children(purchase)
+    export('purchase', purchase, controls.values())
+    export('edit', controls['button_edit'])
+    footer = children(controls['buttons'])
+    export('cancel', footer['no_button'])
+    export('buy', footer['buy_button'])
     title = children(children(army['scroll_areas_default'])['title_cc'])
     for section in ('troops', 'spells', 'siege'):
         export(f'summary-{section}', title[f'icon_cc_{section}'])
@@ -57,7 +65,11 @@ def main(check):
     labels = {name: strings[key] for name, key in {
         'confirm': 'TID_BUTTON_SET', 'maxLevelOnly': 'TID_DONATION_REQUEST_ONLY_ALLOW_MAX_LEVEL',
         'choose': 'TID_DONATION_REQUEST_REQUIRED_TROOPS',
-        'noClan': 'TID_REQUEST_NOT_IN_ALLIANCE'}.items()}
+        'noClan': 'TID_REQUEST_NOT_IN_ALLIANCE', 'add': 'TID_BUTTON_TRAINING_ADD_CC',
+        'purchase': 'TID_TITLE_SELF_DONATE_TROOPS', 'available': 'TID_AVAILABLE_RAID_MEDALS',
+        'buy': 'TID_BUTTON_BUY', 'cancel': 'TID_BUTTON_CANCEL',
+        'choosePurchase': 'TID_TROOP_SELF_DONATE_NO_REINFORCEMENTS',
+        'purchased': 'TID_TROOP_SELF_DONATE_COMPLETED', 'short': 'TID_NOT_ENOUGH_RAID_MEDALS'}.items()}
     write(ROOT / 'reference/hud/castle-selection.json', (json.dumps(labels, indent=2) + '\n').encode())
 
 

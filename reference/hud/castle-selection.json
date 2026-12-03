@@ -2,5 +2,13 @@
   "confirm": "Confirm",
   "maxLevelOnly": "Only allow highest level donations you can receive",
   "choose": "Choose requested reinforcements below",
-  "noClan": "You need to join a Clan to get reinforcements"
+  "noClan": "You need to join a Clan to get reinforcements",
+  "add": "Add",
+  "purchase": "Add Reinforcements",
+  "available": "Raid Medals Available:",
+  "buy": "Buy",
+  "cancel": "Cancel",
+  "choosePurchase": "Choose reinforcements to add",
+  "purchased": "Reinforcements added",
+  "short": "You don't have enough Raid Medals. Earn more in the next Raid Weekend."
 }

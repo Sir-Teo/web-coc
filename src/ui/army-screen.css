@@ -922,3 +922,59 @@
   .army-overview-body:has(.army-castle-request) .clear-castle { margin-inline-end: 68px; }
   .army-overview .army-castle-request { grid-area: castle; justify-self: end; align-self: center; width: 64px; height: 44px; }
 }
+
+.army-overview .army-castle-add {
+  display: grid; place-items: center; border: 0; padding: 0 0 0 2%; cursor: pointer;
+  background: transparent url('/assets/hud-native/castle-select-add.webp') center / contain no-repeat;
+  color: white; font: 800 clamp(11px, 1.75cqw, 20px)/1 var(--heading); text-shadow: var(--coc-outline-sm);
+}
+@media (orientation: landscape) {
+  .army-overview .army-castle-add { left: 79.23%; top: 77.93%; width: 9.11%; height: 9.05%; }
+}
+@media (orientation: portrait) {
+  .army-overview .army-castle-add, .army-overview .army-castle-request {
+    grid-area: castle; justify-self: end; width: 64px; height: 50%; max-height: 44px;
+  }
+  .army-overview .army-castle-add { align-self: start; padding-inline-start: 13px; }
+  .army-overview .army-castle-request { align-self: end; }
+}
+.castle-purchase {
+  position: relative; container-type: inline-size; width: min(95vw, 110dvh, 675px); aspect-ratio: 500/430;
+  color: white; background: url('/assets/hud-native/castle-select-purchase.webp') center / 100% 100%;
+}
+.castle-purchase button { background-color: transparent; border: 0; cursor: pointer; touch-action: manipulation; }
+.castle-purchase button:focus-visible { outline: 2px solid #ffe680; outline-offset: -2px; }
+.castle-purchase h2 {
+  position: absolute; inset: 4.8% 4% auto; margin: 0; text-align: center; color: #423a30;
+  font: 800 5.1cqw/1.25 var(--heading); text-shadow: 0 1px #fff;
+}
+.castle-purchase .castle-capacities { left: 9.36%; top: 15.4%; height: 7.2%; gap: 1cqw; }
+.castle-purchase .castle-meter { width: 17.4cqw; font-size: 3cqw; }
+.castle-purchase .meter-troops { width: 23cqw; }
+.castle-purchase-edit { position: absolute; left: 84%; top: 15.7%; width: 6.6%; height: 7.7%; background: url('/assets/hud-native/castle-select-edit.webp') center / contain no-repeat; }
+.castle-purchase-roster {
+  position: absolute; display: flex; align-items: center; gap: .5cqw; left: 9%; top: 24.5%; width: 82%; height: 22%;
+  overflow: auto hidden; scrollbar-width: none; padding: 0; color: #5c5448; font: 700 3.6cqw/1.1 'Clash Text', sans-serif;
+}
+.castle-purchase-roster:not(:has(.purchase-choice)) { justify-content: center; }
+.purchase-choice {
+  display: block; position: relative; flex: none; height: 96%; aspect-ratio: 70/92; color: white;
+  background: url('/assets/hud-native/castle-select-card.webp') center / 100% 100%; text-shadow: var(--coc-outline-sm);
+}
+.purchase-choice strong { font-size: 3.6cqw; }
+.purchase-choice b { font-size: 3.4cqw; }
+.castle-purchase-balance, .castle-purchase-amount {
+  position: absolute; top: 54.2%; height: 8.1%; display: grid; align-items: center; font: 700 4.15cqw/1.1 'Clash Text', sans-serif;
+}
+.castle-purchase-balance { left: 8.8%; color: #4a4034; }
+.castle-purchase-amount { right: 16.5%; text-shadow: var(--coc-outline-sm); }
+.castle-purchase-cancel, .castle-purchase-buy {
+  position: absolute; top: 71.2%; width: 35%; height: 18.6%; padding: 0; background: center / 100% 100% no-repeat;
+  color: white; font: 800 5.1cqw/1 var(--heading); text-shadow: var(--coc-outline-sm);
+}
+.castle-purchase-cancel { left: 10.6%; background-image: url('/assets/hud-native/castle-select-cancel.webp'); }
+.castle-purchase-buy { left: 54.3%; background-image: url('/assets/hud-native/castle-select-buy.webp'); }
+.castle-purchase-buy span { position: absolute; inset: 16% 0 auto; }
+.castle-purchase-buy b { position: absolute; top: 56%; right: 47%; font-size: 4.1cqw; }
+.castle-purchase-buy .short { color: #ff7565; }
+.castle-purchase-buy:disabled { filter: grayscale(1); cursor: default; }

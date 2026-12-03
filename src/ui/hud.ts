@@ -54,8 +54,8 @@ import {
 import { heroRosterIcon, rosterIcon } from './roster-art';
 import { eternalTomeRemaining } from './eternal-tome-feedback';
 import { rageVialRemaining } from './rage-vial-feedback';
-import { castleCapacity, castleDonationLevel, castleRoom, castleSpace, changeCastleUnit, fitCastleRequest } from '../game/castle-request';
-import { castleSelectionMarkup } from './castle-selection';
+import { castleCapacity, castleDonationLevel, castleRoom, castleSpace, changeCastleUnit, fitCastleRequest, castleReinforcements } from '../game/castle-request';
+import { castlePurchaseMarkup, castleSelectionMarkup } from './castle-selection';
 import castleLabels from '../../reference/hud/castle-selection.json';
 import { siegeCargoCapacity, type SiegeCargoEntry } from '../game/siege-cargo';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
@@ -434,6 +434,7 @@ type Panel =
   | 'spell-info'
   | 'army-presets'
   | 'cookbook'
+  | 'castle-purchase'
   | 'castle-selection'
   | 'recipe-choice-info'
   | 'recipe-confirm'
@@ -1071,6 +1072,7 @@ export class HUD {
   private choosingRecipeSlot: 'current' | { cookbookId: string } | null = null;
   private inspectedRecipeChoice?: string;
   private castleSelection?: CastleRequest;
+  private castlePurchase?: CastleRequest;
   private recipeDraft?: { slot: number; original: ArmyPreset | null; recipe: ArmyPreset; scroll: number; picker?: RecipeHeroPicker; launcher?: string };
   private pendingRecipeDelete?: { slot: number; original: ArmyPreset; scroll: number };
   private presetNames = new Map<number, { name: string; preset: ArmyPreset | null }>();
@@ -1953,7 +1955,15 @@ export class HUD {
     }
   }
   private closePanel(afterExit = false) {
-    if (this.panel === 'castle-selection') this.castleSelection = undefined;
+    if (this.panel === 'castle-selection') {
+      this.castleSelection = undefined;
+      if (this.castlePurchase) {
+        this.panel = 'castle-purchase';
+        this.render();
+        this.focusModalAction('castle-buy-edit', true);
+        return;
+      }
+    } else if (this.panel === 'castle-purchase') this.castlePurchase = undefined;
     if (this.panel === 'research' && this.researchPrompt) {
       const prompt = this.researchPrompt, choice = this.researchChoice;
       this.researchPrompt = undefined;
@@ -3193,6 +3203,32 @@ export class HUD {
         this.action('army-picker-close');
         break;
       }
+      case 'castle-buy-open':
+        if (m.clanCastle && !m.battle && !this.panel && this.drawerPanel === 'army' &&
+            this.armyPage === 'overview' && !this.armyPopupOpen && !this.recipeDraft) {
+          this.castlePurchase = fitCastleRequest(m.state.castleRequest, m.clanCastle.level);
+          this.show('castle-purchase');
+          this.modalEl.querySelector<HTMLElement>('.castle-purchase')?.focus({ preventScroll: true });
+        }
+        break;
+      case 'castle-buy-edit':
+        if (this.panel === 'castle-purchase' && this.castlePurchase && m.clanCastle) {
+          this.castleSelection = structuredClone(this.castlePurchase);
+          this.panel = 'castle-selection';
+          this.render();
+          this.modalEl.querySelector<HTMLElement>('.castle-selection')?.focus({ preventScroll: true });
+        }
+        break;
+      case 'castle-buy':
+        if (this.panel === 'castle-purchase' && this.castlePurchase && m.clanCastle && !m.battle) {
+          const price = Number(arg);
+          if (m.buyCastleReinforcements(this.castlePurchase, price)) {
+            this.closePanel();
+            m.notify(castleLabels.purchased);
+          } else if (price > (m.state.raidMedals ?? 0)) m.notify(castleLabels.short);
+          else this.render();
+        }
+        break;
       case 'castle-request':
         // Local villages have no clan membership or clan chat to receive a request.
         if (m.clanCastle && !m.battle && !this.panel && this.drawerPanel === 'army' &&
@@ -3237,7 +3273,8 @@ export class HUD {
       case 'castle-select-confirm': {
         const request = this.castleSelection, castle = m.clanCastle;
         if (this.panel !== 'castle-selection' || !request || !castle || m.battle) break;
-        if (this.recipeDraft) {
+        if (this.castlePurchase) this.castlePurchase = structuredClone(request);
+        else if (this.recipeDraft) {
           const fit = fitCastleRequest(request, castle.level);
           if (fit.troops.length || fit.spells.length || fit.maxLevelOnly) this.recipeDraft.recipe.castle = fit;
           else delete this.recipeDraft.recipe.castle;
@@ -7716,15 +7753,15 @@ export class HUD {
     const m = this.model;
     const draft = this.recipeDraft?.recipe;
     const { army, spells: spellBook } = draft ?? m.state;
-    const card = (kind: TroopKind | SpellKind, count: number, requested = false) => {
+    const card = (kind: TroopKind | SpellKind, count: number, requested = false, receivedLevel?: number) => {
       const spell = isSpellKind(kind);
       const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
       const trained = spell ? m.spellLevel(kind) : m.troopLevel(kind);
       const prepared = spell ? m.armySpellLevel(kind) : m.armyLevel(kind);
-      const level = spell ? prepared : m.troopDisplayLevel(kind) + prepared - trained;
-      const max = spell ? SPELL_LEVELS[kind].length : maxTroopLevel(kind);
-      const badge = prepared > trained ? 'boost' : level >= max ? 'max' : 'regular';
-      const detail = requested ? `${count} requested` : `level ${level}, ${count} ready`;
+      const level = receivedLevel ?? (spell ? prepared : m.troopDisplayLevel(kind) + prepared - trained);
+      const max = spell ? SPELL_LEVELS[kind].length : maxTroopLevel(kind) + (receivedLevel === undefined ? 0 : superLevelOffset(kind));
+      const badge = receivedLevel === undefined && prepared > trained ? 'boost' : level >= max ? 'max' : 'regular';
+      const detail = requested ? `${count} requested` : `level ${level}, ${count} ${receivedLevel === undefined ? 'ready' : 'received'}`;
       return `<span class="army-slot${spell ? ' army-spell-slot' : ''}${requested && !draft ? ' castle-missing' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>${requested && !draft ? 'x' : '×'}${count}</strong></span>`;
     };
     const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
@@ -7761,12 +7798,14 @@ export class HUD {
     };
     const castle = m.clanCastle;
     const request = draft ? draft.castle : m.state.castleRequest;
-    const castleCardCount = request ? request.troops.length + request.spells.length : 0;
-    const requestCards = request ? [
-      ...request.troops.map(([kind, count]) => card(kind, count, true)),
-      ...request.spells.map(([kind, count]) => card(kind, count, true)),
-    ].join('') : '';
-    const requestedSpaces = castleSpace(request ?? { troops: [], spells: [] });
+    const stock = draft ? [] : m.state.castleStock ?? [];
+    const offer = castleReinforcements(castle?.level ?? 0, request, stock);
+    const requestedCards = draft && request
+      ? [...request.troops, ...request.spells].map(([kind, count]) => card(kind, count, true))
+      : offer.missing.map(({ kind, count }) => card(kind, count, true));
+    const castleCardCount = stock.length + requestedCards.length;
+    const requestCards = [...stock.map(entry => card(entry.kind, entry.count, false, entry.level)), ...requestedCards].join('');
+    const requestedSpaces = draft && request ? castleSpace(request) : offer.used;
     const limits = castleCapacity(castle?.level ?? 0);
     const castleCapacityText = (['troops', 'spells', 'siege'] as const).filter(kind => limits[kind] > 0)
       .map(kind => `<span class="army-castle-capacity"><img src="/assets/hud-native/castle-select-summary-${kind}.webp" alt="${kind}">${requestedSpaces[kind]}/${limits[kind]}</span>`).join('');
@@ -7776,7 +7815,7 @@ export class HUD {
     const group = (kind: string, title: string, amount: string, content: string, action?: string) => {
       const hasSpace = (kind === 'troops' && troopCount < m.capacity) ||
         (kind === 'spells' && spellCount < m.spellCapacity) || (kind === 'siege' && siegeCount < m.siegeCapacity) ||
-        (kind === 'castle' && castle && ((!draft && !!requestCards) || requestedSpaces.troops < limits.troops ||
+        (kind === 'castle' && castle && ((!draft && offer.missing.length > 0) || requestedSpaces.troops < limits.troops ||
           requestedSpaces.spells < limits.spells || requestedSpaces.siege < limits.siege));
       const warning = kind === 'heroes' && availableHeroes < m.heroSlotCount ? armyActions.heroes : hasSpace ? armyActions.space : '';
       const marker = warning ? `<img class="army-capacity-warning" src="/assets/hud-native/army-capacity-warning.webp" alt="${html(warning)}" title="${html(warning)}">` : '';
@@ -7810,8 +7849,10 @@ export class HUD {
         clear('troops', troopCount > 0 || (!draft && m.state.queue.some(item => !isSiege(item.kind)))),
         ...(m.spellCapacity || spellCount ? [clear('spells', spellCount > 0 || (!draft && m.queuedSpellCount > 0))] : []),
         ...(m.siegeCapacity || siegeCount ? [clear('siege', siegeCount > 0 || (!draft && m.state.queue.some(item => isSiege(item.kind))))] : []),
-        ...(castle || request ? [clear('castle', !!requestCards)] : []),
-        ...(castle && !draft ? [button('castle-request', '', 'army-castle-request', 'aria-label="Request Clan Castle reinforcements"')] : []),
+        ...(castle || request ? [clear('castle', !!(request?.troops.length || request?.spells.length))] : []),
+        ...(castle && !draft ? [button('castle-buy-open', `<span>${offer.price || castleLabels.add}</span>`, 'army-castle-add',
+          `aria-label="Add Clan Castle reinforcements${offer.price ? ' for ' + offer.price + ' Raid Medals' : ''}"`),
+          button('castle-request', '', 'army-castle-request', 'aria-label="Request Clan Castle reinforcements"')] : []),
         ...(this.armyPicker ? [this.armyPickerMarkup(this.armyPicker)] : []),
         ...(this.quickArmyOpen ? [this.quickArmyMenu()] : []),
         ...(this.vacantArmySlot !== null ? [recipeHeroPickerMarkup(m, this.liveHeroChoices(), { slot: lineup.length, field: 'hero' })] : []),
@@ -8060,6 +8101,8 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'castle-purchase' && this.castlePurchase)
+      return castlePurchaseMarkup(this.castlePurchase, this.model.clanCastle?.level ?? 0, this.model.state.castleStock ?? [], this.model.state.raidMedals ?? 0);
     if (this.panel === 'castle-selection' && this.castleSelection)
       return castleSelectionMarkup(this.castleSelection, this.model.clanCastle?.level ?? 0);
     if (this.panel === 'research' && (this.model.laboratory || this.model.state.research)) {
