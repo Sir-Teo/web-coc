@@ -305,19 +305,7 @@
 /* My Army. The landscape positions are relative to the brown sheet in the reference frame. */
 .army-overview, .army-book { container-type: inline-size; }
 .army-overview .army-nav, .army-book .army-nav { position: relative; z-index: 2; }
-.army-nav .army-save {
-  grid-area: army;
-  align-self: center;
-  justify-self: end;
-  z-index: 1;
-  width: clamp(28px, 4.6cqw, 52px);
-  height: clamp(27px, 4.5cqw, 50px);
-  margin-right: 2%;
-  background: none;
-  padding: 0;
-  border: 0;
-}
-.army-save img { width: 100%; height: 100%; object-fit: contain; }
+.army-nav .army-save { grid-area: army; }
 .army-overview .army-nav h2 { padding-inline-end: 12%; }
 .army-group-title { justify-content: start; align-items: center; gap: .3em; }
 .army-group-title img { width: 1.25em; height: 1.25em; object-fit: contain; }
@@ -438,7 +426,6 @@
   .army-boost { flex: 0 1 100px; padding: 2px 7px; }
   .army-boost > span { max-width: 70%; }
   .army-overview .army-nav h2 { padding-inline-end: 20%; }
-  .army-nav .army-save { width: 22px; margin: 0; }
   .army-hero-portrait { object-fit: cover; object-position: center 20%; }
   .army-equipped { max-width: 25px; }
   .army-overview .army-castle-capacity { margin-inline-end: .3em; }
@@ -774,4 +761,63 @@
 }
 .army-overview .army-vacant-hero::before, .army-overview .army-vacant-hero::after { content: none; }
 .army-overview .hero-upgrading :is(.army-hero-portrait,.army-equipped,.army-hero-pet) { filter: grayscale(1); }
+.army-warden-mode { position: absolute; z-index: 1; top: 1.8%; right: 5%; width: 28%; pointer-events: none; }
+.hero-upgrading .army-warden-mode { top: 10.2%; }
 .army-upgrade-badge { position: absolute; z-index: 1; top: 1.8%; right: 5%; width: 28%; pointer-events: none; }
+
+
+/* Full-device regular army review at 2532 × 1170, normalized to 844 × 390. */
+@media (orientation: landscape) and (min-aspect-ratio: 2/1) {
+  #drawer .army-overview.regular-review {
+    width: min(93.5vw, 173.2dvh, 1246px, 100%);
+    translate: 0 -1.3dvh;
+  }
+}
+
+#drawer:has(.regular-review) { background: rgb(0 0 0 / 42%); }
+.army-nav .army-save, .army-nav .army-quick {
+  align-self: center;
+  justify-self: end;
+  z-index: 1;
+  width: clamp(24px, 4.65cqw, 58px);
+  height: 80%;
+  margin-right: 2%;
+  padding: 0;
+  border: 0;
+  background: transparent center / contain no-repeat;
+}
+.army-nav .army-save { background-image: url('/assets/hud-native/army-tab-save.webp'); }
+.army-nav .army-quick { grid-area: recipes; background-image: url('/assets/hud-native/army-tab-quick.webp'); }
+.army-overview .army-nav-link[data-action="army-presets"] { padding-inline-end: 15%; }
+.army-sheet .quick-army-menu {
+  width: min(32%, 394px); height: auto; min-height: 0; aspect-ratio: 394 / 390;
+  padding: 0; color: white; background: transparent url('/assets/hud-native/army-quick-menu.webp') center / 100% 100% no-repeat;
+}
+.army-sheet .quick-army-menu::before, .army-sheet .quick-army-menu::after { content: none; }
+.quick-army-menu h3 {
+  position: absolute; inset: 0 19% auto 4%; height: 14%; display: grid; align-items: center; margin: 0;
+  font: 400 clamp(11px, 1.7cqw, 22px)/1.1 var(--heading); text-shadow: 0 1px 2px #241a15;
+}
+.quick-army-close { position: absolute; inset: 0 1% auto auto; width: 20%; height: 15%; background: none; border: 0; }
+.quick-army-slots { position: absolute; inset: 17% 3% 3%; display: flex; flex-direction: column; gap: 1.3%; overflow-y: auto; }
+.quick-army-row {
+  flex: none; width: 100%; aspect-ratio: 375 / 59; padding: 0 5% 0 15%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 0; color: white; background: transparent url('/assets/hud-native/army-quick-slot.webp') center / 100% 100% no-repeat;
+  text-align: left; font: 400 clamp(10px, 1.6cqw, 20px)/1 var(--heading); text-shadow: 0 1px 2px #261b17;
+}
+.quick-army-row:disabled { opacity: .6; }
+@media (orientation: landscape) {
+  .army-overview:not(.editing-recipe)::before { border: 0; background: transparent url('/assets/hud-native/army-overview-frame.webp') center / 100% 100% no-repeat; }
+  .army-overview:not(.editing-recipe)::after { content: none; }
+  .army-overview .army-nav { top: 2%; grid-template-columns: 32.7% 28.9% 28.9% 1fr; gap: 1.2%; }
+  .army-overview .army-nav h2, .army-overview .army-nav-link[data-action="army-presets"] { padding-inline: 0; }
+  .army-overview .army-nav .close-btn { min-width: 0; translate: -.25cqw -.55cqw; }
+  .regular-review .group-castle { top: 79%; height: 17.1%; }
+  .regular-review .army-group:not(.group-heroes) .army-group-roster { padding-inline-start: .12cqw; }
+  .regular-review .army-group-roster small { color: #b6a193; text-shadow: 0 1px #554438; }
+}
+@media (orientation: portrait) {
+  .army-nav .army-save, .army-nav .army-quick { width: clamp(17px, 5cqw, 26px); }
+  .army-overview .army-nav-link[data-action="army-presets"] { padding-inline-end: 20%; }
+  .army-sheet .quick-army-menu { width: min(63%, 310px); }
+}

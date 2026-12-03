@@ -1134,6 +1134,7 @@ export class HUD {
   private armyPage: 'overview' | 'edit' = 'edit';
   private armyPicker: ArmySection | null = null;
   private vacantArmySlot: number | null = null;
+  private quickArmyOpen = false;
   private infoPage: 'stats' | 'details' = 'stats';
   private producerInfoReturn?: { id: number; page: 'stats' | 'details'; scroll: number };
   private buildingHammerReview?: string;
@@ -1290,7 +1291,7 @@ export class HUD {
         }
         // An army portrait (data-add) adds as its tile's Add button does.
         const origin = e.target as HTMLElement;
-        if (this.armyPopupOpen && this.drawerPanel === 'army' && !origin.closest('.army-picker')) {
+        if (this.armyPopupOpen && !this.panel && this.drawerPanel === 'army' && !origin.closest('.army-picker')) {
           this.action('army-picker-close');
           return;
         }
@@ -2152,6 +2153,7 @@ export class HUD {
       }
     }
     this.vacantArmySlot = null;
+    this.quickArmyOpen = false;
     this.regularReview = regularReview;
     if (regularReview) this.clouds.prepare();
     this.armyReturn = fromCampaign
@@ -2189,6 +2191,7 @@ export class HUD {
     const previous = this.drawerPanel === 'army' ? this.armyReturn : undefined;
     this.armyReturn = undefined;
     this.vacantArmySlot = null;
+    this.quickArmyOpen = false;
     this.regularReview = false;
     this.repeatAttack = undefined;
     const shieldReturn = this.drawerPanel === 'shop' && this.shieldShopReturn;
@@ -3169,6 +3172,20 @@ export class HUD {
           this.drawerEl.querySelector<HTMLElement>('.drawer-head h2')?.focus();
         }
         break;
+      case 'army-quick':
+        if (this.panel || this.armyPopupOpen || this.drawerPanel !== 'army' || this.armyPage !== 'overview' || this.recipeDraft) break;
+        this.quickArmyOpen = true;
+        this.render();
+        this.drawerEl.querySelector<HTMLElement>('#army-picker-title')?.focus({ preventScroll: true });
+        break;
+      case 'army-quick-use': {
+        const slot = Number(arg);
+        const preset = m.state.armyPresets?.[slot];
+        if (!this.quickArmyOpen || this.panel || !preset || m.armyPreparationIssue(preset.army, preset.spells)) break;
+        m.loadArmyPreset(slot);
+        this.action('army-picker-close');
+        break;
+      }
       case 'army-open-vacancy': {
         const slot = Number(arg);
         if (this.panel || this.armyPopupOpen || this.drawerPanel !== 'army' || this.armyPage !== 'overview' ||
@@ -3246,7 +3263,8 @@ export class HUD {
         break;
       case 'army-picker-close': {
         const edit = this.recipeDraft;
-        const returnAction = this.vacantArmySlot !== null ? `army-open-vacancy:${this.vacantArmySlot}` : edit?.picker ? edit.launcher : undefined;
+        const returnAction = this.quickArmyOpen ? 'army-quick' : this.vacantArmySlot !== null ? `army-open-vacancy:${this.vacantArmySlot}` : edit?.picker ? edit.launcher : undefined;
+        this.quickArmyOpen = false;
         this.vacantArmySlot = null;
         if (edit) delete edit.picker;
         const section = this.armyPicker;
@@ -7311,7 +7329,7 @@ export class HUD {
         ? edit ? `<header class="drawer-head recipe-edit-head">${button('preset-edit-cancel', '', 'army-back', 'aria-label="Back to Saved Recipes"')}<h2 class="recipe-edit-title" tabindex="-1">${title}</h2>${close}</header>` : this.armyNavigation('army-overview', close)
         : `<header class="drawer-head army-head">${button('army-overview', '', 'army-back', 'aria-label="Back to Army overview" title="Army overview"')}<h2 tabindex="-1">${title}</h2>${this.armyCategories()}${this.armyFilters()}${this.armyOverviewStrip()}${close}</header>`;
     const open = shop ? `<section class="drawer-sheet shop-sheet${this.model.openingShopKind ? ' opening-shop' : ''}" role="dialog" aria-modal="true" aria-label="Shop">` :
-      `<section class="drawer-sheet army-sheet ${overview ? 'army-overview' : 'army-editor'}${edit ? ' editing-recipe' : ''}" role="dialog" aria-modal="true" aria-label="${title}">`;
+      `<section class="drawer-sheet army-sheet ${overview ? 'army-overview' : 'army-editor'}${edit ? ' editing-recipe' : this.regularReview && overview ? ' regular-review' : ''}" role="dialog" aria-modal="true" aria-label="${title}">`;
     this.drawerParts = {
       open,
       head,
@@ -7468,8 +7486,23 @@ export class HUD {
       ? `<h2 tabindex="-1" id="preset-tab-${page}" aria-current="page">${label}</h2>`
       : page === 'cookbook' ? this.cookbookTab(label, 'army-nav-link') : button(page, label, 'army-nav-link'));
     const save = current === 'army-overview'
-      ? button('army-save-recipe', '<img src="/assets/hud-native/army-save.webp" alt="">', 'army-save', 'aria-label="Save current army to a recipe slot"') : '';
-    return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${save}${close}</nav>`;
+      ? button('army-save-recipe', '', 'army-save', 'aria-label="Save current army to a recipe slot"') : '';
+    const quick = current === 'army-overview'
+      ? button('army-quick', '', 'army-quick', `aria-label="Quick load a saved army" aria-haspopup="dialog" aria-expanded="${this.quickArmyOpen}"`) : '';
+    return `<nav class="drawer-head army-nav" aria-label="Army screens">${links.join('')}${save}${quick}${close}</nav>`;
+  }
+  private quickArmyMenu() {
+    const m = this.model;
+    const rows = [0, 1, 2].map(slot => {
+      const preset = m.state.armyPresets?.[slot];
+      const issue = preset && m.armyPreparationIssue(preset.army, preset.spells);
+      return button(`army-quick-use:${slot}`, html(preset?.name ?? 'Empty slot'), 'quick-army-row',
+        `aria-label="${preset ? 'Use ' + html(preset.name) : 'Empty slot ' + (slot + 1)}"${!preset || issue ? ' disabled' : ''}${issue ? ` title="${html(issue)}"` : ''}`);
+    });
+    return `<div class="army-picker-cover"><section class="army-picker quick-army-menu" role="dialog" aria-modal="true" aria-labelledby="army-picker-title">
+      <h3 id="army-picker-title" tabindex="-1">${html(armyActions.load)}</h3>
+      ${button('army-picker-close', '', 'quick-army-close', 'aria-label="Close quick army menu"')}
+      <div class="quick-army-slots">${rows.join('')}</div></section></div>`;
   }
   private finishRecipeDelete(confirm: boolean) {
     const pending = this.pendingRecipeDelete;
@@ -7535,13 +7568,13 @@ export class HUD {
       </section></div>`;
   }
   private get armyPopupOpen() {
-    return !!(this.armyPicker || this.recipeDraft?.picker || this.vacantArmySlot !== null);
+    return !!(this.quickArmyOpen || this.armyPicker || this.recipeDraft?.picker || this.vacantArmySlot !== null);
   }
   private positionArmyPicker() {
     const cover = this.drawerEl.querySelector<HTMLElement>('.army-picker-cover');
     const popup = cover?.querySelector<HTMLElement>('.army-picker');
     const hero = this.recipeDraft?.picker;
-    const anchor = this.vacantArmySlot !== null ? this.drawerEl.querySelector(`[data-action="army-open-vacancy:${this.vacantArmySlot}"]`) : hero
+    const anchor = this.quickArmyOpen ? this.drawerEl.querySelector('.army-quick') : this.vacantArmySlot !== null ? this.drawerEl.querySelector(`[data-action="army-open-vacancy:${this.vacantArmySlot}"]`) : hero
       ? this.drawerEl.querySelector(`[data-action="draft-hero-open:${hero.slot},${hero.field}"]`)
       : this.drawerEl.querySelector(`.group-${this.armyPicker} .army-group-roster`);
     if (!cover || !popup || !anchor) return;
@@ -7550,6 +7583,12 @@ export class HUD {
     const target = anchor.getBoundingClientRect();
     const scale = bounds.width / cover.clientWidth || 1;
     const x = (target.left + target.width / 2 - bounds.left) / scale;
+    if (this.quickArmyOpen) {
+      // The menu's up arrow replaces the tab's down arrow while the list is open.
+      popup.style.left = `${Math.max(0, Math.min(x - popup.offsetWidth * .90, cover.clientWidth - popup.offsetWidth))}px`;
+      popup.style.top = `${Math.max(0, Math.min((target.top + target.height / 2 - bounds.top) / scale - popup.offsetHeight * .073, cover.clientHeight - popup.offsetHeight))}px`;
+      return;
+    }
     const above = (target.top - bounds.top) / scale;
     const below = (target.bottom - bounds.top) / scale;
     const gap = 7;
@@ -7568,7 +7607,7 @@ export class HUD {
     if (!sheet) return;
     const section = this.armyPicker;
     sheet.querySelectorAll<HTMLElement>('.drawer-head,.drawer-foot,.army-group,.army-boosts,.army-roster-clear').forEach(el => { el.inert = this.armyPopupOpen; });
-    if (this.recipeDraft?.picker || this.vacantArmySlot !== null) { this.positionArmyPicker(); return; }
+    if (this.quickArmyOpen || this.recipeDraft?.picker || this.vacantArmySlot !== null) { this.positionArmyPicker(); return; }
     if (!section) return;
     const popup = sheet.querySelector<HTMLElement>('.army-picker');
     if (!popup) return;
@@ -7635,9 +7674,10 @@ export class HUD {
       const portrait = button(`heroes:${kind}`,
         `${heroPortraitMarkup('army', kind, m.reducedMotion, true)}<b class="army-hero-level hero-level-badge${level > (m.heroProgress(kind)?.level ?? level) ? ' hero-level-boost' : ''}">${level}</b>`,
         'army-hero-inspect', `aria-label="Edit ${HERO_SOURCE[kind]}, level ${level}${upgrading ? ', upgrading' : ''}"`);
+      const mode = kind === 'warden' ? `<img class="army-warden-mode" src="/assets/hud-native/army-warden-${m.wardenMode}.webp" alt="Grand Warden in ${m.wardenMode} mode">` : '';
       const companion = pet ? button(`pets:${pet}`, `<img class="army-hero-pet" src="/assets/hud-native/army-pet-${pet}.webp" alt="${PET_DISPLAY[pet]}">`,
         'army-pet-open', `aria-label="Edit ${PET_DISPLAY[pet]}, level ${m.battlePetLevel(pet)}"`) : '';
-      return `<span class="army-hero${upgrading ? ' hero-upgrading' : ''}" role="group" aria-label="${HERO_SOURCE[kind]}">${portrait}${upgrading ? '<img class="army-upgrade-badge" src="/assets/hud-native/army-hero-upgrading.webp" alt="Upgrading">' : ''}${companion}<span class="army-equipment">${items}</span></span>`;
+      return `<span class="army-hero${upgrading ? ' hero-upgrading' : ''}" role="group" aria-label="${HERO_SOURCE[kind]}">${portrait}${upgrading ? '<img class="army-upgrade-badge" src="/assets/hud-native/army-hero-upgrading.webp" alt="Upgrading">' : ''}${mode}${companion}<span class="army-equipment">${items}</span></span>`;
     }).join('');
     const vacancies = draft ? '' : Array.from({ length: Math.max(0, m.heroSlotCount - lineup.length) }, (_, offset) => {
       const slot = lineup.length + offset;
@@ -7700,11 +7740,12 @@ export class HUD {
         group('spells', 'Spells', m.spellCapacity ? `${spellCount}/${m.spellCapacity}` : '', spells || (m.spellCapacity ? hint('Tap to edit') : facilityHint('spellfactory')), m.spellCapacity || spells ? 'army-pick:spells' : undefined),
         group('siege', 'Siege Machines', m.siegeCapacity ? `${siegeCount}/${m.siegeCapacity}` : '', troops(true) || (m.siegeCapacity ? hint('Tap to edit') : facilityHint('workshop')), m.siegeCapacity || m.siegeCount ? 'army-pick:siege' : undefined),
         group('castle', 'Clan Castle', castleCapacity, requestCards || hint(m.clanCastle ? 'No reinforcements' : 'Rebuild the Clan Castle')),
-        clear('troops', troopCount > 0),
-        ...(m.spellCapacity || spellCount ? [clear('spells', spellCount > 0)] : []),
-        ...(m.siegeCapacity || siegeCount ? [clear('siege', siegeCount > 0)] : []),
+        clear('troops', troopCount > 0 || (!draft && m.state.queue.some(item => !isSiege(item.kind)))),
+        ...(m.spellCapacity || spellCount ? [clear('spells', spellCount > 0 || (!draft && m.queuedSpellCount > 0))] : []),
+        ...(m.siegeCapacity || siegeCount ? [clear('siege', siegeCount > 0 || (!draft && m.state.queue.some(item => isSiege(item.kind))))] : []),
         ...(castle || request ? [clear('castle', !!requestCards)] : []),
         ...(this.armyPicker ? [this.armyPickerMarkup(this.armyPicker)] : []),
+        ...(this.quickArmyOpen ? [this.quickArmyMenu()] : []),
         ...(this.vacantArmySlot !== null ? [recipeHeroPickerMarkup(m, this.liveHeroChoices(), { slot: lineup.length, field: 'hero' })] : []),
         ...(draft && this.recipeDraft?.picker ? [recipeHeroPickerMarkup(m, draft, this.recipeDraft.picker)] : []),
       ],

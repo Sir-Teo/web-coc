@@ -140,6 +140,7 @@ test('army review shows four open hero cards, leaves the other slots empty and c
   await army.getByRole('button', { name: 'Add hero to army slot 2' }).tap();
   await page.getByRole('button', { name: 'Grand Warden', exact: true }).tap();
   await expect(army.locator('.army-upgrade-badge')).toHaveCount(1);
+  await expect(army.getByRole('img', { name: 'Grand Warden in ground mode' })).toBeVisible();
   await expect(army.locator('#army-amount-heroes')).toHaveText('1/4');
   expect(await page.evaluate(() => window.__game.model.state.gold)).toBe(10000);
   await start.tap();
@@ -149,4 +150,33 @@ test('army review shows four open hero cards, leaves the other slots empty and c
   expect(result.lineup).toEqual(['queen', 'warden']);
   expect(result.combat).toEqual(['queen']);
   expect(result.gold).toBe(10000 - result.fee);
+});
+
+test('regular review quick-loads a saved army in place and preserves the search fee', async ({ page }) => {
+  const initialGold = await page.evaluate(() => {
+    const m = window.__game.model;
+    m.saveArmyPreset(0, 'Wall crew');
+    m.removeTroop('swordsman', 4);
+    m.state.gold = 18000;
+    m.changed();
+    return m.state.gold;
+  });
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await page.getByRole('button', { name: /Find a Match for/ }).tap();
+  const quick = page.getByRole('button', { name: 'Quick load a saved army' });
+  const menu = page.getByRole('dialog', { name: 'Use Army', exact: true });
+  await quick.tap();
+  await expect(menu.getByRole('heading')).toBeFocused();
+  await expect(menu.getByRole('button', { name: 'Empty slot 2' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(quick).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Edit Troops' })).toContainText('×8');
+  await quick.tap();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await menu.getByRole('button', { name: 'Use Wall crew' }).tap();
+  await expect(quick).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Edit Troops' })).toContainText('×12');
+  await expect(page.getByRole('button', { name: 'Attack!', exact: true })).toBeEnabled();
+  expect(await page.evaluate(() => window.__game.model.state.gold)).toBe(initialGold);
 });

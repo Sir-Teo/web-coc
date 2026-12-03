@@ -46,19 +46,39 @@ def main(check):
             times = [round(i * 1000 / clip['fps']) for i in range(len(frames) + 1)]
             webp(name + '-loop', frames[0], save_all=True, append_images=frames[1:], loop=0,
                  duration=[end - start for start, end in zip(times, times[1:])])
+    screen = scene.exports['training_screen_2025']
+    screen_clip = scene.clip(screen)
+    # Keep the shared frame and wood layers. The tabs and live areas draw separately.
+    omit = {node for name, node in zip(screen_clip['names'], screen_clip['children'])
+            if name and name != 'gradient'}
+    shell = ui.frame(screen, (1470, 900), (-735, -450), omit=omit)
+    webp('overview-frame', shell.crop(shell.getbbox()))
+    for name, node in [('tab-save', child(child(screen, 'tab_1'), 'button_save')),
+                       ('tab-quick', child(child(screen, 'tab_2'), 'button_dropdown')),
+                       ('quick-menu', scene.exports['dropdown_menu2']),
+                       ('quick-slot', scene.exports['dropdown_army_component2'])]:
+        face = ui.frame(node, (1000, 740), (-500, -370))
+        webp(name, face.crop(face.getbbox()))
+
     roster = child(army, 'scroll_areas_default')
     notification = child(child(roster, 'title_troops'), 'notification')
     require(notification == child(child(roster, 'title_heroes'), 'notification'), 'Unexpected hero notification')
     badge = ui.frame(notification, (64, 64), (-32, -32))
     webp('capacity-warning', badge.crop(badge.getbbox()))
+    status = child(scene.exports['hero_item_small'], 'upgrade_mode')
+    mode = child(status, 'warden_mode')
+    for frame, label in enumerate(scene.clip(mode)['labels']):
+        require(label in ('ground', 'air'), 'Unexpected Warden mode')
+        face = ui.frame(mode, (96, 96), (-48, -48), frame=frame)
+        webp('warden-' + label, face.crop(face.getbbox()))
     for name, node in [('hero-vacancy', scene.exports['hero_item_unlocked_empty_small']),
-                       ('hero-upgrading', child(child(scene.exports['hero_item_small'], 'upgrade_mode'), 'icon_upgrading'))]:
+                       ('hero-upgrading', child(status, 'icon_upgrading'))]:
         face = ui.frame(node, (330, 650), (-165, -325))
         webp(name, face.crop(face.getbbox()))
     strings = {r[0]: r[1] for r in decoded_rows(source('localization/texts.csv', pins)) if len(r) > 1}
     labels = {key: strings[tid] for key, tid in {
         'space': 'TID_ARMY_DISCLAIMER_ARMY_NOT_FULL', 'heroes': 'TID_ATTACK_WARNING_NO_HEROES_ASSIGNED',
-        'attack': 'TID_BUTTON_ATTACK'}.items()}
+        'attack': 'TID_BUTTON_ATTACK', 'load': 'TID_BUTTON_TAB_LOAD_ARMY'}.items()}
     write(ROOT / 'reference/hud/army-actions.json', (json.dumps(labels, indent=2) + '\n').encode())
 
 
