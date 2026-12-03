@@ -3194,6 +3194,7 @@ export class HUD {
         break;
       }
       case 'castle-request':
+        // Local villages have no clan membership or clan chat to receive a request.
         if (m.clanCastle && !m.battle && !this.panel && this.drawerPanel === 'army' &&
             this.armyPage === 'overview' && !this.armyPopupOpen && !this.recipeDraft) {
           m.notify(castleLabels.noClan);

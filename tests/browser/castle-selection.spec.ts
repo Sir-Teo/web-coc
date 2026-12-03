@@ -8,9 +8,10 @@ test('choose, cancel and confirm Castle requests in the regular army review with
   const before = await page.evaluate(async () => {
     const m = window.__game.model;
     const { makeBuilding } = await import('/src/game/model.ts');
+    m.state.obstacles = [];
     const castle = m.state.buildings.find(b => b.kind === 'clancastle');
     if (castle) { delete castle.locked; castle.level = 9; }
-    else m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 30, 15, 9));
+    else m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 32, 18, 9));
     m.state.gold = 18000; m.changed();
     return { gold: m.state.gold, army: { ...m.state.army } };
   });
@@ -61,6 +62,13 @@ test('choose, cancel and confirm Castle requests in the regular army review with
   expect(after.army).toEqual(before.army);
   expect(after.gold).toBe(before.gold);
   expect(after.request?.troops).toEqual([['swordsman', 1], ['goblin', 1], ['wallbreaker', 1], ['giant', 1]]);
+  await page.reload();
+  await page.locator('.train-add').tap();
+  await expect(castle.locator('.castle-missing')).toHaveCount(4);
+  await expect(castle).toContainText('9/45');
+  await castle.tap();
+  await expect(dialog.getByRole('button', { name: /Only allow highest level/ })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Close reinforcement selection' }).tap();
   await page.getByRole('button', { name: 'Clear requested reinforcements from My Army' }).tap();
   await expect(castle.locator('.castle-missing')).toHaveCount(0);
   await expect(castle).toBeFocused();

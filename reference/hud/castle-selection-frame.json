@@ -1,0 +1,51 @@
+{
+  "scene": "Clan Castle reinforcement selection, English",
+  "published": {
+    "page": "https://supercell.com/en/games/clashofclans/blog/news/quality-of-life-changes-more-2/",
+    "image": "https://clashofclans.inbox.supercell.com/lqe2co20rkhw/txNxWDQiK7wxHA_PqhjGA0-ABJLcZ27QTzyX1HtvHwA/46304ab0f4b02445f9f254944f892859/EN_preset_troop-requests.png",
+    "sha256": "00c8a0e5043124c98d92f6f5cead2b52c0c3d57071f1ab3d966ed3c1aa7f808d",
+    "size": [1439, 1061],
+    "exactClientVersionVerified": false
+  },
+  "webClientData": "18.400.21",
+  "art": [
+    "alliance_message_select_reinforcements",
+    "capacity_slot",
+    "content_army_2025/scroll_areas_default/title_cc"
+  ],
+  "state": {
+    "castleLevel": 9,
+    "selected": ["Barbarian", "Goblin", "Wall Breaker", "Giant"],
+    "counts": ["9/45", "0/2", "0/1"],
+    "highestLevelOnly": true
+  },
+  "comparisonSize": [720, 531],
+  "measurement": "Positions in the original image resized with Lanczos and the web screenshot at 1x. Card rectangles are the connected blue face where B > 110, B > 1.16R and B > 0.96G. Close is the connected red face where R > 135, R > 1.8G and R > 1.7B. Rectangles are [left, top, width, height].",
+  "originalCardFaces": [
+    [69, 80, 71, 92],
+    [142, 80, 72, 92],
+    [216, 80, 71, 92],
+    [290, 80, 71, 92]
+  ],
+  "webCardFaces": [
+    [69, 80, 71, 93],
+    [143, 80, 71, 93],
+    [217, 80, 70, 93],
+    [290, 80, 71, 93]
+  ],
+  "originalClose": [630, 35, 35, 33],
+  "webClose": [630, 35, 34, 33],
+  "requestButton": {
+    "comparisonSize": [844, 390],
+    "imageSource": "army-overview-frame.json",
+    "state": "regular army before scouting",
+    "measurement": "Connected green face inside the Request control, G > 130, G > 1.22R, G > 1.6B.",
+    "original": [690, 293, 59, 26],
+    "web": [690, 293, 59, 26]
+  },
+  "confirmOutline": {
+    "measurement": "Dark outer border at x = 510 and y = 443, all RGB components below 83. Inclusive bounds [left, top, right, bottom].",
+    "original": [490, 414, 665, 491],
+    "web": [490, 414, 665, 491]
+  }
+}

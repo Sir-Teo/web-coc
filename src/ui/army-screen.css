@@ -892,7 +892,7 @@
   background: transparent url('/assets/hud-native/castle-select-request.webp') center / contain no-repeat;
 }
 @media (orientation: landscape) {
-  .army-overview .army-castle-request { left: 89.35%; top: 77.65%; width: 9.25%; height: 9.05%; }
+  .army-overview .army-castle-request { left: 89.5%; top: 77.93%; width: 9.11%; height: 9.05%; }
 }
 @media (orientation: portrait) {
   .army-overview-body:has(.army-castle-request) .group-castle,
