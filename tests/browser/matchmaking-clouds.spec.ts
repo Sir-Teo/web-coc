@@ -5,7 +5,9 @@ test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 async function home(page: Page) {
   await page.goto('/?lazyart');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  // Start with the returning Town Hall 2 village used by the paid search checks.
+  await page.evaluate(() => window.__game.model.skipTutorial());
+  await expect(page.locator('.train-add')).toBeVisible();
 }
 
 async function review(page: Page) {
