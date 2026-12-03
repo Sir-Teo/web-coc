@@ -130,13 +130,14 @@ test('six requested unit types fit the Castle row on the regular battle review',
   await expect(castle).toContainText('3/3');
   await expect(castle).toContainText('2/2');
   const row = await castle.locator('.army-group-roster').evaluate(el => {
-    const cards = [...el.children].map(card => card.getBoundingClientRect());
+    const cards = [...el.querySelectorAll('.army-slot')].map(card => card.getBoundingClientRect());
     const last = cards.at(-1)!;
     return { overflow: el.scrollWidth - el.clientWidth,
       lastEdge: last.right - el.getBoundingClientRect().right,
       overlap: cards[0].right - cards[1].left };
   });
   expect(row.overflow).toBeLessThanOrEqual(1);
+  expect(row.lastEdge).toBeGreaterThan(-8);
   expect(row.lastEdge).toBeLessThanOrEqual(1);
   expect(row.overlap).toBeGreaterThan(10);
 });

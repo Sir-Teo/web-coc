@@ -844,13 +844,21 @@
   z-index: 1; left: 2px; font: 800 clamp(9px, 1.5cqw, 17px)/1 var(--heading);
   text-shadow: var(--coc-outline-sm);
 }
+.castle-cards { display: contents; }
 @media (orientation: landscape) {
-  .group-castle .castle-packed {
-    display: grid; grid-template-rows: 100%;
-    grid-template-columns: repeat(var(--castle-prior-cards), minmax(1.5em, max-content)) max-content;
-    justify-content: start;
+  /* When the row fills, earlier portraits overlap. The final card retains its full width. */
+  .group-castle .army-group-roster:has(.castle-cards) { container-type: size; }
+  .group-castle .castle-cards {
+    --card-height: min(99cqh, 22.7cqw);
+    --card-width: calc(var(--card-height) * 64 / 66);
+    --card-gap: .88cqw;
+    display: inline-grid; flex: none; height: 100%; gap: var(--card-gap);
+    width: min(100%, calc(var(--card-width) + var(--castle-prior-cards) * (var(--card-width) + var(--card-gap))));
+    grid-template-rows: 100%; grid-template-columns: repeat(var(--castle-prior-cards), minmax(1.5em, 1fr)) var(--card-width);
   }
-  .group-castle .castle-packed .army-slot { justify-self: start; }
+  .regular-review .castle-cards { --card-height: min(99cqh, 23.7cqw); }
+  .group-castle .castle-cards .army-slot { justify-self: start; width: var(--card-width); height: var(--card-height); }
+  .castle-cards .castle-missing strong { font-size: clamp(9px, 4.35cqw, 17px); }
 }
 
 /* alliance_message_select_reinforcements, 650 × 510 at client scale. */

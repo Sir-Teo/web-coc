@@ -7780,8 +7780,9 @@ export class HUD {
           requestedSpaces.spells < limits.spells || requestedSpaces.siege < limits.siege));
       const warning = kind === 'heroes' && availableHeroes < m.heroSlotCount ? armyActions.heroes : hasSpace ? armyActions.space : '';
       const marker = warning ? `<img class="army-capacity-warning" src="/assets/hud-native/army-capacity-warning.webp" alt="${html(warning)}" title="${html(warning)}">` : '';
-      const packed = kind === 'castle' && castleCardCount > 1;
-      const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}${marker}</b></span><span class="army-group-roster${packed ? ' castle-packed' : ''}" id="army-roster-${kind}"${packed ? ` style="--castle-prior-cards:${castleCardCount - 1}"` : ''}>${content}</span>`;
+      const roster = kind === 'castle' && castleCardCount > 1
+        ? `<span class="castle-cards" style="--castle-prior-cards:${castleCardCount - 1}">${content}</span>` : content;
+      const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}${marker}</b></span><span class="army-group-roster" id="army-roster-${kind}">${roster}</span>`;
       return action ? button(action, body, `army-group group-${kind}`, `aria-label="Edit ${title}" aria-describedby="army-amount-${kind} army-roster-${kind}"`)
         : `<section class="army-group group-${kind}" aria-label="${title}">${body}</section>`;
     };
