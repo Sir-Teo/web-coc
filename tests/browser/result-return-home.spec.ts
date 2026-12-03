@@ -46,7 +46,7 @@ test('a regular result covers once, restores the Home framing and accepts the To
   const trace = await page.evaluateHandle(() => {
     const el = document.querySelector<HTMLCanvasElement>('.cloud-veil')!;
     const { model, scene } = window.__game;
-    const samples: { frame: number; time: number; observed: number; phase: string; hiddenHome: boolean; home: boolean; scale: number }[] = [];
+    const samples: { frame: number; observed: number; phase: string; hiddenHome: boolean; home: boolean; music: string | null; scale: number }[] = [];
     const readView = () => {
       const c = scene.cameras.main;
       return { blocked: scene.uiBlocked, selected: model.selected, x: c.scrollX + c.width / 2, y: c.scrollY + c.height / 2, zoom: scene.viewZoom };
@@ -67,8 +67,8 @@ test('a regular result covers once, restores the Home framing and accepts the To
     };
     const observer = new MutationObserver(() => {
       if (el.hidden) return;
-      samples.push({ frame: Number(el.dataset.frame), time: Number(document.timeline.currentTime), observed: performance.now(), phase: el.dataset.phase!,
-        hiddenHome: el.hasAttribute('data-home-obscured'), home: !model.battle,
+      samples.push({ frame: Number(el.dataset.frame), observed: performance.now(), phase: el.dataset.phase!,
+        hiddenHome: el.hasAttribute('data-home-obscured'), home: !model.battle, music: window.__game.audio.tracks.scene,
         scale: el.getContext('2d')!.getTransform().a });
       if (!tapSent && !model.battle) requestAnimationFrame(probe);
     });
@@ -97,6 +97,8 @@ test('a regular result covers once, restores the Home framing and accepts the To
   const samples = await trace.evaluate(t => { t.end(); return t.samples; });
   const cover = samples.filter(s => s.phase === 'cover'), reveal = samples.filter(s => s.phase === 'reveal');
   expect(cover[0].home).toBe(false);
+  expect(cover.some(s => s.home && s.music === 'defeat')).toBe(true);
+  expect(reveal.some(s => s.music === 'home')).toBe(true);
   expect(reveal[0].home && reveal[0].hiddenHome).toBe(true);
   expect(reveal.at(-1)!.hiddenHome).toBe(false);
   // Registered 1142 × 644 captures place about 1140 authored units across the viewport.
@@ -104,13 +106,45 @@ test('a regular result covers once, restores the Home framing and accepts the To
   expect(1142 / cover.at(-1)!.scale).toBeLessThan(1160);
   const high = cover.find(s => s.frame === 49)!;
   expect(reveal[0].observed - high.observed).toBeGreaterThanOrEqual(475);
-  for (const [samples, expected] of [[cover, 100], [reveal, 50]] as const) {
-    const moving = samples.filter(s => s.frame > 0 && s.frame < 49);
-    expect(moving.length).toBeGreaterThanOrEqual(2);
-    const first = moving[0], last = moving.at(-1)!;
-    const rate = 1000 * Math.abs(last.frame - first.frame) / (last.time - first.time);
-    expect(Math.abs(rate - expected)).toBeLessThan(expected * .18);
-  }
+});
+
+test('result clouds advance at the registered cover and reveal rates', async ({ page }) => {
+  // Isolate the authored clip from the game's render workload. A slow compositor
+  // can skip intermediate paints even when the animation clock is correct.
+  await page.route('**/return-clip.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<!doctype html><style>.cloud-veil{position:fixed;inset:0;width:100%;height:100%}</style>',
+  }));
+  await page.goto('/return-clip.html');
+  const clip = await page.evaluateHandle(async () => {
+    const { CloudTransition } = await import('/src/ui/cloud-transition.ts');
+    const clouds = new CloudTransition(document.body, () => {});
+    const veil = document.querySelector<HTMLCanvasElement>('.cloud-veil')!;
+    const cover = () => clouds.cover('home', false, false, () => {}, { homeResult: true, readyToReveal: () => true });
+    // Unavailable artwork intentionally completes synchronously. Wait for a painted
+    // first frame before taking control of the animation clock.
+    while (veil.hidden) {
+      cover();
+      if (veil.hidden) await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    clouds.cancelCover();
+    return { cover, frame: () => [veil.dataset.phase, Number(veil.dataset.frame)], destroy: () => clouds.destroy() };
+  });
+  await page.clock.install({ time: new Date('2025-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2025-01-01T00:01:00Z'));
+  await clip.evaluate(c => c.cover());
+  await page.clock.runFor(256);
+  expect(await clip.evaluate(c => c.frame())).toEqual(['cover', 25]);
+  await page.clock.runFor(256);
+  expect(await clip.evaluate(c => c.frame())).toEqual(['cover', 49]);
+  await page.clock.runFor(416);
+  expect(await clip.evaluate(c => c.frame())).toEqual(['cover', 49]);
+  await page.clock.runFor(208);
+  const [phase, frame] = await clip.evaluate(c => c.frame());
+  expect(phase).toBe('reveal');
+  expect(frame).toBeGreaterThanOrEqual(43);
+  expect(frame).toBeLessThanOrEqual(45);
+  await clip.evaluate(c => c.destroy());
 });
 
 test('leaving a scout without attacking restores the Home pan', async ({ page }) => {

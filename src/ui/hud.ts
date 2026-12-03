@@ -9809,8 +9809,11 @@ export class HUD {
     const cueMusic = m.openingDefense ? openingGameplay.prompts.defend.music : dialogue?.music;
     // The guided finish question and the field after Cancel still carry the combat loop.
     const holdingLesson = m.battle?.fixedArmy && m.battle.finished && !m.replay && !this.resultShown;
-    this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : holdingLesson ? 'combat'
-      : musicScene(m.battle, (this.scene.previewHomeScenery ?? m.activeHomeScenery).id));
+    // The recorded village theme starts under full cloud cover, ahead of the visible Home field.
+    if (!this.clouds.holdingResultCover) {
+      this.audio.musicScene(cueMusic ? openingMusicScene(cueMusic) : holdingLesson ? 'combat'
+        : musicScene(m.battle, (this.scene.previewHomeScenery ?? m.activeHomeScenery).id));
+    }
     this.audio.syncOpeningVoice(dialogue?.sound, dialogue?.text);
     setText(refs.tacticalSummary, m.tacticalAnnouncement);
     if (refs.scoutingHint) {

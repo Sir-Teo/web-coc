@@ -82,6 +82,8 @@ export class CloudTransition {
       .finally(() => { this.loading = false; });
   }
 
+  get holdingResultCover() { return this.homeResult && this.swapping; }
+
   get homeObscured() { return this.el.hasAttribute('data-home-obscured'); }
 
   private setHomeObscured(value: boolean) {

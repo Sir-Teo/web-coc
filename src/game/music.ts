@@ -94,6 +94,7 @@ export class MusicPlayer {
   private scene: MusicScene | null = null;
   private loop: Loop | null = null;
   private part = 0;
+  private nextHomePart = 0;
   private enabled = false;
   private urls = new Map<string, Promise<string | null>>();
   private stings = new Map<string, Promise<AudioBuffer | null>>();
@@ -206,7 +207,8 @@ export class MusicPlayer {
     if (loop !== this.loop) {
       this.el?.pause();
       this.loop = loop;
-      this.part = 0;
+      const returningFromResult = previous === 'victory' || previous === 'defeat';
+      this.part = loop === 'home' && returningFromResult ? this.nextHomePart : 0;
     }
     if (!this.enabled) return;
     if (!loop) this.sting(scene as Sting);
@@ -256,7 +258,10 @@ export class MusicPlayer {
           param.linearRampToValueAtTime(this.effectiveVolume(), now + 0.35);
         }
       }
-      void el.play().catch(() => {});
+      void el.play().then(() => {
+        if (loop === 'home' && generation === this.generation)
+          this.nextHomePart = (part + 1) % LOOPS.home.length;
+      }).catch(() => {});
     });
   }
   private createElement() {

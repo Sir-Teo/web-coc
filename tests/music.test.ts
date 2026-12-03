@@ -137,13 +137,21 @@ describe('music', () => {
     expect(stings.at(-1)).toBe('assets/audio/music/winwinwin.mp3');
     player.setScene('home');
     await flush();
-    expect(el.src).toBe('blob:assets/audio/music/home_music_part_1.ogg');
+    expect(el.src).toBe('blob:assets/audio/music/home_music_part_2.ogg');
     player.setScene('planning');
     await flush();
     finishStings();
     player.setScene('defeat');
     await flush();
     expect(stings.at(-1)).toBe('assets/audio/music/battle_lost_02.mp3');
+    player.setScene('home');
+    await flush();
+    expect(el.src).toBe('blob:assets/audio/music/home_music_part_3.ogg');
+    player.setScene('combat');
+    player.setScene('victory');
+    player.setScene('home');
+    await flush();
+    expect(el.src).toBe('blob:assets/audio/music/home_music_part_1.ogg');
   });
 
   it('downloads nothing and stays silent while music is off', async () => {

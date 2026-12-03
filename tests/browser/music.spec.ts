@@ -62,7 +62,7 @@ test('the Music switch plays the original Home theme and follows a battle', asyn
   await expect.poll(track).toBe(null);
   // Turning music off pauses it.
   await page.evaluate(() => window.__game.model.returnHome());
-  await expect.poll(track).toBe('assets/audio/music/home_music_part_1.ogg');
+  await expect.poll(track).toBe('assets/audio/music/home_music_part_2.ogg');
   await page.locator('[data-action="settings"]').first().click();
   await page.locator('.toggle[data-action="music"]').click();
   await expect.poll(playing).toBe(false);
@@ -77,6 +77,7 @@ test('Music off and screen changes cancel active stings while sound effects stay
   await page.locator('[data-action="settings"]').first().click();
   await page.locator('.toggle[data-action="music"]').click();
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.audio.tracks.playing);
   await page.evaluate(() => window.__game.model.startBattle(0, true));
   await page.waitForFunction(() => !!window.__game.audio.tracks.activeSting);
   const muted = await page.evaluate(() => {
@@ -108,7 +109,7 @@ test('Music off and screen changes cancel active stings while sound effects stay
   expect(await page.evaluate(() => window.__game.audio.tracks.activeSting)).toBeNull();
   await expect
     .poll(() => page.evaluate(() => window.__game.audio.tracks.current))
-    .toContain('home_music_part_1');
+    .toContain('home_music_part_2');
 });
 
 for (const destination of ['home', 'combat'] as const) {

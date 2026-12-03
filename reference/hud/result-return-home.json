@@ -6,6 +6,7 @@
     "stageWidth": "Composite each light-cloud atlas frame over the last stable result or clear Home image. Choose the centered stage width and source frame minimizing mean absolute RGB error over the inner image. The previous web recording serves as a control at its known 1024-unit width.",
     "rates": "Fit authored frame number to video time for frames 6 through 34 of the cover and reveal. Repeated emulator frames are present. Values are source frames per second, independent of display refresh rate.",
     "covered": "At 30 samples per second, count successive frames with mean absolute RGB difference below one 8-bit level relative to the middle of the covered image.",
+    "music": "Cross-correlate 1.25 and 2.5 second mono samples at 8 kHz with all three packaged Home tracks. Consistent offsets across successive samples identify the track and its time origin in the recording.",
     "camera": "Match interior ground and building features across clear Home images with a similarity transform. Exclude the HUD. Distances are in game-crop pixels."
   },
   "recordings": [
@@ -15,6 +16,7 @@
       "sha256": "670de175b58197e752270c528bb4a40c296bb5268c73ccc9299bde71aa8a9788",
       "coverStartFitSeconds": 446.654, "revealEndFitSeconds": 449.689,
       "coverRate": 92.14, "revealRate": 45.97, "stationaryCoverSeconds": 1.567, "stageWidth": 1120,
+      "music": {"openingPart": 3, "firstReturnPart": 1, "firstReturnTrackOriginSeconds": 157.552, "secondReturnPart": 2, "secondReturnTrackOriginSeconds": 447.717},
       "camera": "Opening Home and both returned villages register at 1.000 scale within 0.25 px. Before the second attack, features are displaced by about (-12, 105) px. The source wall pattern on Home spans approximately 56.4 px per tile."
     },
     {
@@ -22,7 +24,8 @@
       "url": "https://archive.org/details/clash-of-clans-12-friendly-clan-challenges-home-base",
       "sha256": "fb0a57ce9b9ffb1a28da82a90a697d3c62a35c9035dd3af4d7819dc48101dd06",
       "coverStartFitSeconds": 321.949, "revealEndFitSeconds": 324.455,
-      "coverRate": 106.0, "revealRate": 52.65, "stationaryCoverSeconds": 1.133, "stageWidth": 1142
+      "coverRate": 106.0, "revealRate": 52.65, "stationaryCoverSeconds": 1.133, "stageWidth": 1142,
+      "music": {"lastHomePart": 2, "returnPart": 3, "returnTrackOriginSeconds": 323.131}
     },
     {
       "route": "Balloon Parade",
@@ -37,7 +40,8 @@
       "url": "https://archive.org/details/clash-of-clans-17-meat-shield",
       "sha256": "765733bd2ba0375a352b9c210a225c26b72ea4d9d28ff816d89718714b2d65d5",
       "coverStartFitSeconds": 151.222, "revealEndFitSeconds": 154.717,
-      "coverRate": 100.50, "revealRate": 42.42, "stationaryCoverSeconds": 1.933, "stageWidth": 1130
+      "coverRate": 100.50, "revealRate": 42.42, "stationaryCoverSeconds": 1.933, "stageWidth": 1130,
+      "music": {"lastHomePart": 1, "returnPart": 2, "returnTrackOriginSeconds": 152.578}
     }
   ]
 }
