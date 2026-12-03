@@ -194,13 +194,8 @@ test.describe('first Laboratory research entry', () => {
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     await page.locator('[data-action="skip-tutorial"]').tap();
-    const open = async () => {
-      const research = page.locator('[data-action="research"]').last();
-      if (!(await research.isVisible())) await openHomeArmyEditor(page, 'tap');
-      await research.tap();
-    };
-
-    await open();
+    await openHomeArmyEditor(page, 'tap');
+    await page.locator('[data-action="research"]').tap();
     const dialog = page.getByRole('dialog');
     await expect(
       dialog.getByRole('heading', { name: 'Research unlocks at Town Hall 3' }),
@@ -225,7 +220,7 @@ test.describe('first Laboratory research entry', () => {
             return model.state.buildings.find((b) => b.kind === 'laboratory').upgradeEnd;
       throw Error('Laboratory fixture placement failed');
     });
-    await open();
+    await page.locator('.laboratory-context [data-action="research"]').tap();
     await expect(
       dialog.getByRole('heading', { name: 'Laboratory under construction' }),
     ).toBeVisible();
