@@ -41,7 +41,8 @@ for (const mobile of [false, true])
     await page.evaluate(() => window.advanceTime(15000));
     await page.locator('[data-action="surrender"]').click();
     await page.locator('[data-action="end"]').click();
-    await expect(page.locator('#result-title')).toHaveText('Practice complete');
+    const stars = await page.evaluate(() => window.__game.model.battle.result.stars);
+    await expect(page.locator('#result-title')).toHaveText(stars ? 'Victory' : 'Defeat');
     await expect(page.getByRole('button', { name: 'Watch replay' })).toBeVisible();
     await page.locator('[data-action="home"]').click();
     await page.reload();

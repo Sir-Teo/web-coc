@@ -151,7 +151,7 @@
     .loot-row .resource-svg { width: 3.9dvh; height: 3.9dvh; }
     .battle-enemy > small { font: 700 max(11px, 2.1dvh)/1.15 'Clash Text', sans-serif; letter-spacing: 0; }
   }
-  #ui.deploy-two-rows #hud:has(.battle-bottom), #ui #hud:has(.regular-battle, .campaign-field) {
+  #ui.deploy-two-rows #hud:has(.battle-bottom), #ui #hud:has(.regular-battle, .campaign-field, .practice-defender) {
     --tablet-row-gap: max(4px, calc(var(--deploy-card-height) * .14));
     --tablet-rail-inset: max(1.4dvh, env(safe-area-inset-bottom));
     --tablet-rail-height: calc(var(--tablet-stack-height, var(--deploy-card-height)) + .65dvh + var(--tablet-rail-inset));

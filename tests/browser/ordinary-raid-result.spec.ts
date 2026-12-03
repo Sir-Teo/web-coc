@@ -129,3 +129,73 @@ test('a long expended army keeps the hero and the last spent spell reachable', a
   await expect(strip.locator('.raid-result-lightning')).toBeInViewport({ ratio: .99 });
   await expect(dialog.getByRole('button', { name: 'Return Home' })).toBeInViewport({ ratio: 1 });
 });
+
+test('friendly withdrawals keep the spent army, both player labels and one centered Return Home', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1142, height: 644 });
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await page.locator('[data-action="skip-tutorial"]').click();
+  for (const stars of [0, 1]) {
+    const village = await page.evaluate(async (stars) => {
+      const { makeBuilding } = await import('/src/game/model.ts');
+      const { model } = window.__game;
+      const s = model.state;
+      s.chiefName = 'Oakheart';
+      s.buildings = [makeBuilding(1, 'townhall', 20, 20, 6)];
+      const buildings = stars ? 18 : 16;
+      for (let i = 1; i < buildings; i++) {
+        s.buildings.push(makeBuilding(i + 1, 'cannon', 5 + 4 * (i % 5), 25 + 4 * Math.floor(i / 5)));
+      }
+      s.nextId = buildings + 1;
+      Object.assign(s.army, { balloon: 9, wizard: 10, giant: 10 });
+      s.spells.lightning = 2;
+      model.startBattle(0, true);
+      return { gold: s.gold, elixir: s.elixir, trophies: s.trophies, army: s.army, spells: s.spells };
+    }, stars);
+    await expect(page.getByRole('region', { name: 'Defender' })).toContainText('Your village');
+    await expect(page.getByRole('region', { name: 'Attacker' })).toContainText('Oakheart');
+    await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+    await page.evaluate((stars) => {
+      const { model } = window.__game;
+      // A recording can fill up. The visible card order must survive without it.
+      model.discardRecording();
+      const b = model.battle!;
+      model.activeTroop = 'balloon';
+      for (let i = 0; i < 9; i++) if (!model.deploy(2.5, 2.5)) throw Error('Balloon deployment failed');
+      model.activeSpell = 'lightning';
+      for (let i = 0; i < 2; i++) if (!model.castSpell(2.5, 2.5)) throw Error('Lightning cast failed');
+      for (const kind of ['wizard', 'giant'] as const) {
+        model.activeSpell = null;
+        model.activeTroop = kind;
+        for (let i = 0; i < 10; i++) if (!model.deploy(2.5, 2.5)) throw Error('Troop deployment failed');
+      }
+      const targets = b.buildings.filter(v => v.kind === 'cannon').slice(0, stars ? 11 : 1);
+      for (const v of targets) model.damage(v, v.hp);
+      model.refreshBattleScore();
+      model.changed();
+    }, stars);
+    await page.locator('#battle-exit').click();
+    await page.getByRole('dialog', { name: stars ? 'End Battle?' : 'Surrender?' }).getByRole('button', { name: 'Okay' }).click();
+    const receipt = page.getByRole('dialog', { name: stars ? 'Victory' : 'Defeat' });
+    await expect(receipt).toHaveAccessibleDescription(/village, army and resources are unchanged/);
+    await expect(receipt.locator('.raid-result-damage b')).toHaveText(stars ? '61%' : '6%');
+    await expect(receipt.getByRole('img', { name: `${stars} of 3 stars` })).toBeVisible();
+    await expect(receipt.locator('.raid-result-unit b')).toHaveText(['x9', 'x10', 'x10', 'x2']);
+    const cards = receipt.getByRole('group', { name: 'Troops expended' }).getByRole('img');
+    for (const [i, name] of ['Balloon', 'Wizard', 'Giant', 'Lightning'].entries())
+      await expect(cards.nth(i)).toHaveAccessibleName(new RegExp(name));
+    await expect(receipt.locator('.raid-result-slot,.raid-result-got,.result-wallet,.raid-result-loot')).toHaveCount(0);
+    const home = receipt.getByRole('button', { name: 'Return Home' });
+    // Original 1142 × 644 friendly frame. The green button face is inset from its hit box.
+    await expectArtwork(home, [485, 456, 171, 78]);
+    await expectArtwork(receipt.locator('.raid-result-army'), [470, 359, 201, 65]);
+    await home.click();
+    await expect(page.locator('.attack-btn')).toBeVisible();
+    const settled = await page.evaluate(() => {
+      const { gold, elixir, trophies, army, spells } = window.__game.model.state;
+      return { gold, elixir, trophies, army, spells };
+    });
+    expect(settled).toEqual(village);
+  }
+});

@@ -163,7 +163,7 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
 test('keeps Milestone 4 layouts overflow-free on 390x844 mobile portrait and 568x320 compact landscape', async ({
   page,
 }) => {
-  // Compact landscape 568x320: Practice Result hides .result-milestones so all 4 action buttons stay unclipped.
+  // Compact landscape 568x320: the no-loot result keeps Return Home visible below the spent army.
   await page.setViewportSize({ width: 568, height: 320 });
   await page.evaluate(() => {
     const { model } = window.__game;
@@ -180,8 +180,8 @@ test('keeps Milestone 4 layouts overflow-free on 390x844 mobile portrait and 568
     model.finishBattle();
   });
   await expect(page.locator('.result-modal')).toBeVisible();
-  await expect(page.locator('.result-milestones')).toBeHidden();
-  const returnBtn = page.locator('.result-actions button', { hasText: 'Return to village' });
+  await expect(page.locator('.no-loot-result .result-stars')).toHaveAccessibleDescription(/Town Hall: earned/);
+  const returnBtn = page.getByRole('button', { name: 'Return Home', exact: true });
   const box = await returnBtn.boundingBox();
   expect(box).toBeTruthy();
   expect(box!.y + box!.height).toBeLessThanOrEqual(320);

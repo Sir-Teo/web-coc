@@ -198,7 +198,6 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     expect(reaCss).toContain('.deploy-label.spell-armed');
     expect(reaCss).toContain('.shop-new-badge');
     expect(reaCss).toContain('.trail-biome-banner');
-    expect(reaCss).toContain('.result-milestones');
     expect(reaCss).toContain('.reduce-motion .battle-prep-bar > i');
 
     // Guard against the 2-argument clashStarsMarkup bug in hud.ts (must pass total=3 explicitly).

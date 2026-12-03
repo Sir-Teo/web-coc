@@ -1089,9 +1089,26 @@ The May 2022 Barbarian raid shows the last hit, the three-star field, the result
 
 **Next comparison.** On client 18.400.21, record a loss, a one-star withdrawal and a three-star victory with the same army. Compare the first audible cue, wallet changes, league bonus, release of the Home button and the first usable Home frame. Repeat with full Dark Elixir storage, a siege deployment and a hero ability. The archived recording includes network wait and dropped frames during the return. The target device's cloud dwell and camera restoration remain open.
 
+### Friendly defeat and one-star victory
+
+The June 2022 friendly challenge ends with the defender at 6% damage. Three empty star sockets stay above the gold Defeat ribbon. The top corners retain the defender and attacker labels. Four cards sit between the ribbon and a single centered Return Home button. The field tray shows the player spending Balloons first, then Wizards and Giants. Lightning is used before the Giants but appears after all three troop types in the result. The web’s own-village attack uses this no-loot layout. It identifies the local village and army in the two corners. [Original friendly challenge, 5m 19s](https://archive.org/details/clash-of-clans-12-friendly-clan-challenges-home-base) · [Withdrawal and Home checks](../tests/browser/ordinary-raid-result.spec.ts)
+
+![Original friendly defeat and the previous and updated web result at six percent damage](screenshots/friendly-defeat-comparison.webp)
+
+| Landmark | Original game, 1142 × 644 | Web, same size |
+| --- | --- | --- |
+| Troops expended | Nine level-two Balloons, ten level-two Wizards, ten level-two Giants, two level-four Lightning spells | Same types, order, levels and counts |
+| Four-card strip | Approximately x = 470–671, y = 359–424 | x = 471–671, y = 360–424 |
+| Return Home | Green face centered at x ≈ 570, y ≈ 494 | Button centered at x = 571, y = 495 |
+| Return transition | Clouds begin covering the result near 5m 22.0s. More than 95% of the frame is bright near 5m 22.4s. Home emerges near 5m 24.0s. | The test follows a real Return Home tap and checks gold, elixir, trophies, troops and spells after the village reappears. Native first-input timing remains open. |
+
+The three panels use different villages. The original is a clan challenge. The two web panels show the same local own-village battle and the same damage and army. A second archived raid settles at one star and 61% damage, with 44,880 gold, 100,149 elixir, 3 Dark Elixir and 9 trophies. It establishes the settled victory face and reward order for that older regular raid. The release and exact withdrawal gesture are unidentified. The browser check separately ends a live battle at 61% with the Town Hall standing and checks the resulting one-star score. [Original one-star raid, 2m 55s](https://archive.org/details/ClashOfClansAttackPekka)
+
 ### Finishing a guided Practice attack
 
 Balloon Parade's recording shows 27 level-two Balloons, 100% destruction and an intact wall enclosure. A centered **Great job!** window offers another attempt without deployment steps. Cancel closes the question at approximately 2m 5.07s. The completed field remains visible until the result starts at 2m 7.07s. The same interval appears in Giant Smash, Meat Shield and Hog Rush. The web holds the completed field for two seconds after Cancel. Okay starts the same level with a fresh supplied army and the guide turned off. A player who skipped the guide or earned fewer than three stars proceeds directly to the result. [Balloon Parade](https://archive.org/details/clash-of-clans-10-balloon-parade) · [Giant Smash](https://archive.org/details/clash-of-clans-9-giant-smash) · [Meat Shield](https://archive.org/details/clash-of-clans-17-meat-shield) · [Hog Rush](https://archive.org/details/clash-of-clans-20-hog-rush)
+
+In Giant Smash, the packaged combat loop matches the recorded audio through the Great job question and the exposed field after Cancel. The packaged victory music begins near 3m 30.970s as the result appears. Its onset is 3m 20.106s in Hog Rush and 2m 29.079s in Meat Shield. These times come from correlating the opening two seconds of the client track against mono audio sampled at 8 kHz. The web keeps combat music through the question and starts the result track on entry. Finishing still triggers victory haptics. The village’s Town Hall upgrade jingle has been removed from battle results. [Giant Smash](https://archive.org/details/clash-of-clans-9-giant-smash) · [Hog Rush](https://archive.org/details/clash-of-clans-20-hog-rush) · [Meat Shield](https://archive.org/details/clash-of-clans-17-meat-shield) · [Client music](../reference/music/catalog.json)
 
 ![Original and updated guided finish over the completed Balloon Parade battlefield](screenshots/practice-finish-question.webp)
 

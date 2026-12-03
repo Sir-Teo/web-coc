@@ -178,13 +178,15 @@ for (const blockedLastArmy of [false, true]) {
     if (!blockedLastArmy) {
       await expect(question).toContainText('Would you like to practice without deployment steps?');
       await expect(question.getByRole('heading')).toBeFocused();
+      expect(await page.evaluate(() => window.__game.audio.tracks.current)).toContain('combat_music.ogg');
       const fieldInterval = await page.evaluateHandle(() => {
-        const clock = { pressed: 0, shown: 0, blocked: false };
+        const clock = { pressed: 0, shown: 0, blocked: false, fieldMusic: '' };
         const cancel = document.querySelector('[data-action="practice-show-result"]')!;
         cancel.addEventListener('click', () => { clock.pressed = performance.now(); }, { capture: true });
         const observer = new MutationObserver(() => {
           if (!document.querySelector('#practice-repeat-title') && !document.querySelector('#result-title')) {
             clock.blocked = window.__game.scene.uiBlocked;
+            clock.fieldMusic = window.__game.audio.tracks.current;
           }
           if (document.querySelector('#result-title')) {
             clock.shown = performance.now();
@@ -198,10 +200,12 @@ for (const blockedLastArmy of [false, true]) {
       await expect(page.locator('#result-title')).toBeVisible();
       const interval = await fieldInterval.jsonValue();
       expect(interval.blocked).toBe(true);
+      expect(interval.fieldMusic).toContain('combat_music.ogg');
       expect(interval.shown - interval.pressed).toBeGreaterThanOrEqual(1950);
     }
     const receipt = page.getByRole('dialog', { name: 'Victory' });
     await expect(receipt.getByRole('button', { name: 'Play Again' })).toBeVisible();
+    expect(await page.evaluate(() => window.__game.audio.tracks.scene)).toBe('victory');
     await expect(receipt.getByRole('button', { name: 'Return Home' })).toBeVisible();
     await expect(page.locator('[data-action="raid-again-guided"]')).toBeVisible();
     await page.screenshot({

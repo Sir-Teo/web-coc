@@ -1463,6 +1463,8 @@ export interface Battle {
   fixedArmy?: boolean;
   /** Offer a free unguided attempt after completing the lesson with three stars. */
   offerUnguidedRetry?: true;
+  /** Friendly result cards follow the order each troop was first deployed. */
+  practiceTroopOrder?: TroopKind[];
   carriedArmy: Army;
   buildings: Building[];
   units: Unit[];
@@ -7424,6 +7426,10 @@ export class GameModel {
     const starting = !b.started;
     this.beginFight();
     b.remaining[k]--;
+    if (b.practice) {
+      const order = b.practiceTroopOrder ??= [];
+      if (!order.includes(k)) order.push(k);
+    }
     if (isSiege(k)) {
       b.siegeDeployed = true;
       if (b.siegeCargo) b.siegeCargo.carrierId = this.state.nextId;

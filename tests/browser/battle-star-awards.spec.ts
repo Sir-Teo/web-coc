@@ -56,7 +56,7 @@ test('a structural refresh keeps the first award and a simultaneous final pair l
     m.finishBattle();
     m.changed();
   });
-  const receipt = page.getByRole('dialog', { name: 'Practice complete' });
+  const receipt = page.getByRole('dialog', { name: 'Victory' });
   await expect(receipt).toBeVisible();
   const events = await history.jsonValue();
   expect(events.map(e => [e.text, e.flight])).toEqual([
@@ -92,7 +92,7 @@ test('reduced motion keeps a stationary award and opens the finished receipt imm
     m.step(.05);
   });
   await expect(exit).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: 'Practice complete' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Victory' })).toBeVisible();
   expect(await page.evaluate(() => window.__game.model.battle!.result!.stars)).toBe(3);
   await expect(page.locator('#star-callout')).toBeHidden();
   expect((await history.jsonValue()).map(e => [e.text, e.flight])).toEqual([['Awesome!', false]]);

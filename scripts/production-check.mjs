@@ -410,7 +410,7 @@ for (const [name, engine] of Object.entries(engines)) {
   await page.waitForTimeout(2000);
   await page.locator('[data-action="surrender"]').click();
   await page.locator('[data-action="end"]').click();
-  await expect(page.locator('#result-title')).toHaveText('Practice complete');
+  await expect(page.locator('#result-title')).toHaveText('Defeat');
   await page.locator('[data-action="home"]').click();
   const home = await page.evaluate(() => {
     const s = JSON.parse(window.render_game_to_text());

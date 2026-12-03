@@ -29,7 +29,7 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   const obstacle = root.querySelector('.obstacle-context:not(.decoration-context)');
   if (!battle && !obstacle) return;
   const protectedHud = battle
-    ? '.battle-enemy,.raid-wallet,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
+    ? '.battle-enemy,.practice-side,.raid-wallet,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
       '.battle-bottom > button,.deploy-label,.army-tray,.live-side,.live-score,.replay-countdown,.replay-controls'
     : '.obstacle-context,.player-hud,.home-leaderboard,.village-status,.resources,.left-tools,.right-tools > button,.right-tools .camera-tools,.right-tools .camera-tools button,' +
       '.bottom-left,.bottom-right,.bottom-center';

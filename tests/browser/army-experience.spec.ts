@@ -138,7 +138,9 @@ test('practice uses real pointer deployment, preserves the army, and resets on r
   });
   await openHomeArmyEditor(page);
   await page.locator('[data-action="practice"]').click();
-  await expect(page.locator('.battle-enemy')).toContainText('PRACTICE ATTACK');
+  await expect(page.getByRole('region', { name: 'Defender' })).toContainText('Your village');
+  await expect(page.getByRole('region', { name: 'Attacker' })).toBeVisible();
+  await expect(page.locator('.raid-wallet')).toHaveCount(0);
   await page.locator('[data-action="troop:giant"]').click();
   const p = await page.evaluate(() => window.__game.scene.screenFor(1.2, 13));
   await page.mouse.click(p.x, p.y);
@@ -150,7 +152,7 @@ test('practice uses real pointer deployment, preserves the army, and resets on r
   await page.screenshot({ path: 'output/playtest/practice-desktop.png' });
   await page.locator('[data-action="surrender"]').click();
   await page.locator('[data-action="end"]').click();
-  await expect(page.locator('#result-title')).toHaveText('Practice complete');
+  await expect(page.locator('#result-title')).toHaveText('Defeat');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/practice-result-desktop.png' });
   expect(
@@ -203,11 +205,11 @@ test('mobile presets and practice results remain usable without overflow', async
   await page.locator('[data-action="practice"]').click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/practice-mobile.png' });
-  const enemy = await page.locator('.battle-enemy').boundingBox();
+  const enemy = await page.locator('.practice-defender').boundingBox();
   const timer = await page.locator('.battle-clock').boundingBox();
   expect(timer!.y).toBeGreaterThanOrEqual(enemy!.y + enemy!.height);
   await page.evaluate(() => window.__game.model.finishBattle());
-  await expect(page.locator('#result-title')).toHaveText('Practice complete');
+  await expect(page.locator('#result-title')).toHaveText('Defeat');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/practice-result-mobile.png' });
   await expect(page.locator('[data-action="raid-again"]')).toBeInViewport();
