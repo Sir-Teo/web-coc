@@ -1,0 +1,32 @@
+{
+  "viewport": [
+    1280,
+    720
+  ],
+  "source": "https://archive.org/details/tutti-i-misteri-dei-goblin-giocatore-singolo-clash-of-clans",
+  "measurement": "Stationary entry frames after cloud reveal. Register corresponding wall caps with one scale and translation. Tile width is the full projected diamond in pixels. Centers use the live building grid including its two-tile inset.",
+  "entries": [
+    {
+      "stage": 27,
+      "name": "Obsidian Tower",
+      "seconds": 173.2,
+      "tileWidth": 36.491,
+      "centerTile": [
+        22.924,
+        24.192
+      ],
+      "wallMatches": 50
+    },
+    {
+      "stage": 30,
+      "name": "Natural Defense",
+      "seconds": 206.0,
+      "tileWidth": 27.997,
+      "centerTile": [
+        19.021,
+        19.001
+      ],
+      "wallMatches": 86
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { guardianPatrolRadius, guardianRoofLift } from './native-guardians';
 import { FIELD_ART_SCALE, TILE_WIDTH, TILE_HEIGHT, TILE_HALF_WIDTH, TILE_HALF_HEIGHT } from './tile-projection';
 import { CLASSIC_SCENERY, type HOME_SCENERIES } from './home-scenery';
 import classicScenery from '../../reference/scenery/classic.json';
+import campaignFrames from '../../reference/campaign/entry-camera.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
@@ -167,7 +168,7 @@ import { isGoblinBuilding } from './goblin-building-art';
 import { preloadDarkStorages, DarkStoragePresentation } from './dark-storage-scene';
 import { DARK_STORAGE_ART } from './dark-storage-art';
 import { nativeSceneryArt, sceneryAsset, sceneryArt, type ScenerySprite } from './campaign-scenery';
-import { goblinField, NATIVE_SCENERY } from './native-campaign';
+import { goblinField, NATIVE_CAMPAIGN, NATIVE_SCENERY } from './native-campaign';
 import { npcArt } from './npc-buildings';
 import { PUMPKIN_ART, pumpkinFrame } from './pumpkin-bomb';
 import { santaTrapFrame } from './santa-art';
@@ -2850,12 +2851,22 @@ export class VillageScene extends Phaser.Scene {
     const hall = this.onHomeGround && this.model.buildings.find(b => b.kind === 'townhall');
     const cannon = this.model.openingPayback && battle?.buildings.find(b => b.kind === 'cannon');
     const { width, height } = this.scale.canvasBounds;
+    const campaignFrame = battle && width >= height && !battle.fixedArmy && !this.model.replay && goblinField(battle)
+      ? campaignFrames.entries.find(frame => frame.stage === NATIVE_CAMPAIGN[battle.index].stage)
+      : undefined;
     this.welcomeCamera = undefined;
     if (cannon && width >= height) {
       const unit = Math.min(width / 1126, height / 520);
       const ground = iso(cannon.x + 1.5, cannon.y + 1.5);
       this.setZoom(unit * 250 / (11 * TILE_HALF_WIDTH));
       this.cameras.main.centerOn(ground.x + 24.5 * unit / this.viewZoom, ground.y + 47 * unit / this.viewZoom);
+    } else if (campaignFrame) {
+      const [refWidth, refHeight] = campaignFrames.viewport;
+      const scale = Math.max(width / refWidth, height / refHeight);
+      const [x, y] = campaignFrame.centerTile;
+      const center = iso(x, y);
+      this.setZoom(scale * campaignFrame.tileWidth / TILE_WIDTH);
+      this.cameras.main.centerOn(center.x, center.y);
     } else if (battle?.catalog === 'goblin-v1') {
       const points = battle.buildings
         .filter((b) => !isTrap(b.kind))
