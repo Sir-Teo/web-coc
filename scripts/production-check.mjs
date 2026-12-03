@@ -615,6 +615,18 @@ for (const [name, engine] of Object.entries(engines)) {
     await expect(research.getByRole('heading', { name: 'Choose what to upgrade' })).toBeVisible();
     await research.locator('[data-action="research-start:swordsman"]').click();
     await expect(research.getByRole('button', { name: 'Upgrade Barbarian to level 2 for 10,000 Elixir' })).toBeVisible();
+    const portrait = research.locator('.research-big');
+    await portrait.evaluate((image) => image.decode());
+    expect(await portrait.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([303, 450]);
+    const badgeHeight = await research.evaluate(async () => {
+      return Promise.all(['level-troop', 'level-maxed'].map(async (name) => {
+        const image = new Image();
+        image.src = '/assets/hud-native/research/' + name + '.webp';
+        await image.decode();
+        return image.naturalHeight;
+      }));
+    });
+    expect(badgeHeight).toEqual([41, 46]);
     await research.getByRole('button', { name: 'Back to research choices' }).click();
     await research.screenshot({ path: `output/playtest/production-research-${name}.png` });
   } finally {

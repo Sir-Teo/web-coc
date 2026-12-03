@@ -240,7 +240,12 @@ test('the Laboratory picker reviews a troop before payment and keeps the selecte
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();
   await useDevelopedVillage(page);
-  const lab = await page.evaluate(() => window.__game.model.laboratory!.id);
+  const lab = await page.evaluate(() => {
+    const { model } = window.__game;
+    model.laboratory!.level = 4;
+    model.changed();
+    return model.laboratory!.id;
+  });
   await page.keyboard.press('b');
   await page.locator(`[data-action="select-building:${lab}"]`).click();
   await page.locator('.laboratory-context [data-action="research"]').click();
@@ -258,6 +263,19 @@ test('the Laboratory picker reviews a troop before payment and keeps the selecte
   expect(await read()).toEqual(before);
   await page.keyboard.press('Escape');
   await expect(troop).toBeFocused();
+
+  const spell = page.locator('[data-action="research-start:lightning"]');
+  await spell.scrollIntoViewIfNeeded();
+  const trayOffset = () => page.locator('.research-tray').evaluate((el) => el.scrollLeft);
+  const spellOffset = await trayOffset();
+  expect(spellOffset).toBeGreaterThan(0);
+  await spell.click();
+  await expect(page.locator('#research-title')).toContainText('Lightning');
+  await page.getByRole('button', { name: 'Back to research choices' }).click();
+  await expect(spell).toBeFocused();
+  expect(Math.abs(await trayOffset() - spellOffset)).toBeLessThanOrEqual(1);
+  expect(await read()).toEqual(before);
+
   await troop.click();
   await page.getByRole('button', { name: 'Close dialog' }).click();
   await expect(page.locator('.laboratory-context [data-action="research"]')).toBeFocused();
