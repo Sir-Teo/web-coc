@@ -1,4 +1,5 @@
 import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { expect, test } from '@playwright/test';
 import { defaultSpellLevels } from '../../src/game/army';
 import { makeBuilding } from '../../src/game/model';
@@ -9,7 +10,7 @@ for (const practice of [false, true]) {
     test.use({
       viewport: practice ? { width: 568, height: 320 } : { width: 390, height: 844 },
       hasTouch: true,
-      isMobile: true,
+      isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); },
     });
 
     test('surrender reflects battle progress without replacing the confirmation', async ({
@@ -19,19 +20,20 @@ for (const practice of [false, true]) {
       save.buildings[5] = makeBuilding(6, 'goldmine', 13, 13, 1);
       save.buildings.push(makeBuilding(7, 'spellfactory', 9, 9, 3));
       save.nextId = 8;
-      save.spells.lightning = 1;
+      save.spells.lightning = 2;
       save.spellLevels = { ...defaultSpellLevels(), lightning: 5 };
       save.settings.sound = false;
       await page.addInitScript(
         (json) => localStorage.setItem('crown-clan-save-v1', json),
         JSON.stringify(save),
       );
-      await page.goto('/');
-      await expect(page.locator('#loading')).toBeHidden();
+      await page.goto('/?lazyart');
+      await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
       const tap = (action: string) => page.locator(`[data-action="${action}"]`).tap();
       await openSinglePlayer(page, 'tap');
       await tap(practice ? 'practice' : 'attack:0');
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+      await expect(page.locator('.cloud-veil')).toBeHidden();
       await tap('spell:lightning');
       const point = await page.evaluate((practice) => {
         const { model, scene } = window.__game;
@@ -39,6 +41,8 @@ for (const practice of [false, true]) {
         const target = model.battle!.buildings.find((building) =>
           practice ? building.kind === 'goldmine' : building.npc === 'tutorial-cannon',
         )!;
+        scene.focusBuilding(target.id);
+        scene.cameras.main.preRender();
         for (const dx of [0, -0.75, 0.75, -1.5, 1.5]) {
           for (const dy of [0, -0.75, 0.75, -1.5, 1.5]) {
             if (Math.hypot(dx, dy) > 2) continue;
@@ -51,12 +55,16 @@ for (const practice of [false, true]) {
       }, practice);
       await page.touchscreen.tap(point.x, point.y);
       await tap('surrender');
-      const dialog = page.getByRole('dialog', { name: 'End this battle?' });
-      const quote = dialog.locator('.confirm-line');
+      const dialog = page.locator('.battle-exit-dialog');
+      await expect(dialog).toHaveAccessibleName(practice ? 'Surrender?' : 'End Battle?');
+      await expect(dialog.locator('#battle-exit-copy')).toHaveText(practice
+        ? 'Chief, are you sure you want to give the order to retreat? Our army will be defeated!'
+        : 'Chief, are you sure you want to end the fight now?');
+      const quote = dialog.locator('#battle-exit-progress');
       await expect(quote).toContainText('0% destruction');
       await expect(quote).toContainText('0 stars');
-      const keepFighting = dialog.getByRole('button', { name: 'Keep fighting' });
-      await keepFighting.focus();
+      const keepFighting = dialog.getByRole('button', { name: 'Cancel' });
+      await expect(keepFighting).toBeFocused();
       const focused = await keepFighting.elementHandle();
       const current = await page.evaluate(() => {
         const { model } = window.__game;
@@ -71,6 +79,8 @@ for (const practice of [false, true]) {
       );
       expect(await focused!.evaluate((element) => element === document.activeElement)).toBe(true);
       await keepFighting.tap();
+      expect(await page.evaluate(() => window.__game.model.activeSpell)).toBe('lightning');
+      await expect(page.locator('#battle-exit')).toBeFocused();
       await expect(dialog).toHaveCount(0);
       expect(await page.evaluate(() => window.__game.model.battle!.finished)).toBe(false);
       await tap('surrender');
@@ -79,6 +89,7 @@ for (const practice of [false, true]) {
       const result = await page.evaluate(() => window.__game.model.battle!.result);
       expect(result).toMatchObject(current);
       await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
+      await openReplayTools(page);
       await page.getByRole('slider', { name: 'Replay position' }).press('End');
       const replayResult = await page.evaluate(() => {
         const { model } = window.__game;
@@ -95,14 +106,16 @@ for (const viewport of [
   { width: 568, height: 320 },
 ]) {
   test.describe(`battle confirmation at ${viewport.width}×${viewport.height}`, () => {
-    test.use({ viewport, hasTouch: true, isMobile: true });
+    test.use({ viewport, hasTouch: true, isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); } });
 
     test('a viewport resize cancels a held End Battle touch', async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', 'Held touch requires CDP');
-      await page.goto('/');
-      await expect(page.locator('#loading')).toBeHidden();
+      const save = wizardTowerVillage();
+      save.army.swordsman = 4;
+      await page.addInitScript(json => localStorage.setItem('crown-clan-save-v1', json), JSON.stringify(save));
+      await page.goto('/?lazyart');
+      await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
       const action = (name: string) => page.locator(`[data-action="${name}"]`);
-      await action('skip-tutorial').tap();
       await openSinglePlayer(page, 'tap');
       await action('attack:0').tap();
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());

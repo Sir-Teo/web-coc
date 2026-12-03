@@ -171,7 +171,7 @@ try {
     await expect(exit).toBeVisible();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
-    const keep = page.getByRole('button', { name: 'Keep fighting' });
+    const keep = page.getByRole('button', { name: baseline ? 'Keep fighting' : 'Cancel', exact: true });
     if (baseline) {
       const returned = page.locator('.attack-btn');
       await expect(keep.or(returned)).toBeVisible();

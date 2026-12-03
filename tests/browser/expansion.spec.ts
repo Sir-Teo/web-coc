@@ -178,8 +178,8 @@ test('a raid scouts first, then deploys by drag and casts a spell', async ({ pag
   await page.screenshot({ path: 'output/playtest/battle-spells-desktop.png' });
 
   await page.locator('[data-action="surrender"]').click();
-  await expect(page.locator('#modal-title')).toHaveText('End this battle?');
-  await page.getByRole('button', { name: 'Keep fighting' }).click();
+  await expect(page.locator('#modal-title')).toHaveText('End Battle?');
+  await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('#modal-title')).toHaveCount(0);
   await page.locator('[data-action="surrender"]').click();
   await page.locator('[data-action="end"]').click();

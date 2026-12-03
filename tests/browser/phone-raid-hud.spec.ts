@@ -1,5 +1,6 @@
 import { openSinglePlayer } from '../../scripts/open-single-player.mjs';
 import { expect, test } from '@playwright/test';
+import { makeBuilding } from '../../src/game/model';
 import { wizardTowerVillage } from '../fixtures/wizard-tower-battle';
 
 test.use({
@@ -11,6 +12,9 @@ test('phone scouting, changing opponent and a live deployment share the measured
   test.setTimeout(120_000);
   const save = wizardTowerVillage();
   save.army.swordsman = 3;
+  save.king = { level: 1 };
+  save.heroLineup = ['king'];
+  save.buildings.push(makeBuilding(save.nextId++, 'herohall', 5, 9, 1));
   save.settings.sound = false;
   await page.addInitScript(json => localStorage.setItem('crown-clan-save-v1', json), JSON.stringify(save));
   await page.goto('/?lazyart');
@@ -71,7 +75,19 @@ test('phone scouting, changing opponent and a live deployment share the measured
   expect((await score.boundingBox())!.y).toBeGreaterThan(250);
   await expect(page.locator('#battle-stars')).toHaveAccessibleName('0 of 3 stars');
   await expect(bank.locator('[data-resource="gold"]')).toHaveText(gold!);
-  await expect(page.getByRole('button', { name: 'Surrender', exact: true })).toBeVisible();
+  const hero = tray.locator('[data-action="hero-select:king"]');
+  await hero.tap();
+  await page.locator('#battle-exit').tap();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
+  await expect(hero).toHaveClass(/selected/);
+  expect(await page.evaluate(() => window.__game.model.activeHeroKind)).toBe('king');
+  await barbarian.tap();
+  await page.getByRole('button', { name: 'Surrender', exact: true }).tap();
+  const dialog = page.locator('.battle-exit-dialog');
+  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+  await expect(dialog).toHaveAccessibleName('Surrender?');
+  await expect(cancel).toBeFocused();
+  const firstCancel = await cancel.elementHandle();
   // Feed the same live star update emitted when a defense falls without
   // advancing the paused simulation or rebuilding the controls.
   await page.evaluate(() => {
@@ -82,6 +98,11 @@ test('phone scouting, changing opponent and a live deployment share the measured
   });
   await expect(score.locator('#destruction-value')).toHaveText('50%');
   await expect(page.locator('#battle-stars')).toHaveAccessibleName('1 of 3 stars');
+  await expect(dialog).toHaveAccessibleName('End Battle?');
+  await expect(dialog.locator('p')).toHaveText('Chief, are you sure you want to end the fight now?');
+  expect(await firstCancel!.evaluate(node => node === document.activeElement)).toBe(true);
+  await cancel.tap();
+  await expect(barbarian).toHaveClass(/selected/);
   await page.getByRole('button', { name: 'End Battle', exact: true }).tap();
   await page.locator('[data-action="end"]').tap();
   await expect(page.locator('.result-modal')).toBeVisible();

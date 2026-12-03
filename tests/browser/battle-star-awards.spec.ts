@@ -83,12 +83,17 @@ test('reduced motion keeps a stationary award and opens the finished receipt imm
   });
   await expect(page.locator('#star-callout')).toHaveText('Awesome!');
   await expect(page.locator('#battle-stars .earned')).toHaveCount(1);
+  await page.locator('#battle-exit').tap();
+  const exit = page.getByRole('dialog', { name: 'End Battle?' });
+  await expect(exit).toBeVisible();
   await page.evaluate(() => {
     const m = window.__game.model;
     for (const v of m.battle!.buildings) v.hp = 0;
-    m.finishBattle();
+    m.step(.05);
   });
+  await expect(exit).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'Practice complete' })).toBeVisible();
+  expect(await page.evaluate(() => window.__game.model.battle!.result!.stars)).toBe(3);
   await expect(page.locator('#star-callout')).toBeHidden();
   expect((await history.jsonValue()).map(e => [e.text, e.flight])).toEqual([['Awesome!', false]]);
 });
