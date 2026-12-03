@@ -151,7 +151,7 @@
     .loot-row .resource-svg { width: 3.9dvh; height: 3.9dvh; }
     .battle-enemy > small { font: 700 max(11px, 2.1dvh)/1.15 'Clash Text', sans-serif; letter-spacing: 0; }
   }
-  #ui.deploy-two-rows #hud:has(.battle-bottom), #ui #hud:has(.battle-bottom.regular-battle) {
+  #ui.deploy-two-rows #hud:has(.battle-bottom), #ui #hud:has(.regular-battle, .goblin-field) {
     --tablet-row-gap: max(4px, calc(var(--deploy-card-height) * .14));
     --tablet-rail-inset: max(1.4dvh, env(safe-area-inset-bottom));
     --tablet-rail-height: calc(var(--tablet-stack-height, var(--deploy-card-height)) + .65dvh + var(--tablet-rail-inset));
@@ -232,4 +232,54 @@
   position: absolute; z-index: 1; right: 0; bottom: 100%; width: min(225px, 54vw); margin: 0;
   padding: 9px 12px; border: 2px solid #514437; border-radius: 7px; background: #faf2dc;
   color: #302620; box-shadow: 0 2px 4px #0005; font: 700 15px/1.25 'Clash Text', sans-serif;
+}
+
+.goblin-loot-icon { flex: none; width: 1.25em; height: 1.25em; object-fit: contain; }
+
+/* Obsidian Tower, 1280 × 720 original Goblin Map battle. */
+@media (orientation: landscape) {
+  #ui #hud:has(.goblin-field) {
+    --goblin-u: min(calc(100dvh / 642), calc(100vw / 964));
+    .battle-clock { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+    .battle-enemy.goblin-field {
+      top: max(env(safe-area-inset-top), calc(14 * var(--goblin-u)));
+      left: max(env(safe-area-inset-left), calc(28 * var(--goblin-u)));
+      padding: 0; border: 0; background: none; box-shadow: none; color: white;
+    }
+    .battle-enemy .eyebrow, .loot-track { display: none; }
+    .battle-enemy.goblin-field h2, .battle-enemy.goblin-field > small:first-of-type { margin-left: calc(32 * var(--goblin-u)); }
+    .battle-enemy h2 {
+      margin-top: 0; margin-bottom: calc(18 * var(--goblin-u));
+      font: 800 calc(25 * var(--goblin-u)) / 1.1 var(--heading);
+      color: white; text-shadow: var(--coc-outline-sm);
+    }
+    .battle-enemy > small:first-of-type {
+      display: block; margin-bottom: 0; font: 700 calc(15 * var(--goblin-u)) / 1.1 'Clash Text', sans-serif;
+      color: white; letter-spacing: 0;
+    }
+    .loot-bars { display: grid; gap: calc(4 * var(--goblin-u)); margin: 0; }
+    .loot-row { gap: calc(3 * var(--goblin-u)); }
+    .goblin-loot-icon { width: calc(29 * var(--goblin-u)); height: calc(29 * var(--goblin-u)); }
+    .loot-row b { text-align: left; font: 800 calc(20 * var(--goblin-u)) / 1 var(--heading); color: white; }
+    .raid-wallet {
+      --meter-unit: calc(1.25 * var(--goblin-u));
+      top: max(env(safe-area-inset-top), calc(16 * var(--goblin-u)));
+      right: max(env(safe-area-inset-right), calc(15 * var(--goblin-u)));
+      gap: calc(18 * var(--meter-unit));
+    }
+    .raid-wallet .payback-bank.dark { width: calc(104 * var(--meter-unit)); justify-self: end; }
+  }
+}
+
+/* The 16:9 single-row field uses the same 91 / 720 card scale at larger render sizes. */
+@media (orientation: landscape) and (min-height: 600px) and (min-aspect-ratio: 3/2) and (max-aspect-ratio: 19/10) {
+  #ui:not(.deploy-two-rows):has(.goblin-field) {
+    --deploy-base-width: calc(100dvh * 91 / 720);
+    --deploy-base-height: calc(var(--deploy-base-width) * 106 / 80);
+  }
+  #ui:not(.deploy-two-rows) #hud:has(.goblin-field) .destruction {
+    width: calc(184 * var(--goblin-u)); height: calc(64 * var(--goblin-u));
+    right: max(env(safe-area-inset-right), calc(15 * var(--goblin-u)));
+    bottom: calc(var(--tablet-rail-height) + 14 * var(--goblin-u));
+  }
 }

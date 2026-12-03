@@ -326,15 +326,27 @@ test.describe('Campaign loot with compact battle controls', () => {
       throw Error('No visible legal deployment tile');
     });
     await page.touchscreen.tap(point.x, point.y);
-    const surrender = page.getByRole('button', { name: 'Surrender', exact: true });
+    const surrender = page.getByRole('button', { name: 'End Battle', exact: true });
     await expect(surrender).toBeVisible();
 
     for (const [width, height] of [
       [568, 320],
       [667, 375],
+      [1142, 642],
       [390, 844],
     ]) {
       await page.setViewportSize({ width, height });
+      if (width > height) {
+        await expect(page.locator('.goblin-field')).toContainText('Available Loot:');
+        await expect(page.locator('.battle-clock')).toHaveCSS('clip-path', 'inset(50%)');
+        await expect(page.locator('.goblin-field .loot-track').first()).toBeHidden();
+        const wallet = (await page.locator('.raid-wallet').boundingBox())!;
+        const score = (await page.locator('.destruction').boundingBox())!;
+        const rail = (await page.locator('.army-tray').boundingBox())!;
+        expect(wallet.x).toBeGreaterThan(width / 2);
+        expect(score.y).toBeGreaterThan(height / 2);
+        expect(score.y + score.height).toBeLessThanOrEqual(rail.y + 1);
+      }
       const collisions = await page.evaluate(() => {
         const obstacles = ['.loot-bars', '.loot-capacity-note', '.army-tray'];
         return ['.end-battle', '.battle-speed'].flatMap((selector) => {
