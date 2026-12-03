@@ -99,8 +99,12 @@ test('Music off and screen changes cancel active stings while sound effects stay
   await page.evaluate(() => window.__game.audio.music(true));
   await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.playing)).toBe(true);
   await page.evaluate(() => window.__game.model.finishBattle());
-  await page.waitForFunction(() => !!window.__game.audio.tracks.activeSting);
-  await page.evaluate(() => window.__game.model.returnHome());
+  await page.waitForFunction(() => {
+    const tracks = window.__game.audio.tracks;
+    return tracks.scene === 'defeat' && !!tracks.activeSting;
+  });
+  await page.getByRole('dialog', { name: 'Defeat' }).getByRole('button', { name: 'Return Home' }).click();
+  await expect(page.locator('.attack-btn')).toBeVisible();
   expect(await page.evaluate(() => window.__game.audio.tracks.activeSting)).toBeNull();
   await expect
     .poll(() => page.evaluate(() => window.__game.audio.tracks.current))
