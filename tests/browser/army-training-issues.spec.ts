@@ -122,7 +122,7 @@ test('Army and Research agree on the completed dark facility and Super Troop res
     model.selected = id;
     model.changed();
   }, laboratory);
-  await page.locator('.context-actions [data-action="research"]').click();
+  await page.locator('.laboratory-context [data-action="research"]').click();
   const earthquake = page.locator('[data-action="research-start:earthquake"]');
   await expect(earthquake).toBeDisabled();
   await expect(earthquake).toHaveText('Requires Dark Spell Factory 2');

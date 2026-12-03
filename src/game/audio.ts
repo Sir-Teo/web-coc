@@ -34,8 +34,9 @@ export function buildingAudioCue(
   kind: string,
   action: 'pickup' | 'place',
 ): { key: string; volume: number; pitch: number } {
-  if (kind === 'townhall') {
-    const effect = villageSounds.effects[action === 'pickup' ? 'Town Hall Pickup' : 'Town Hall Placing'];
+  if (kind === 'townhall' || kind === 'laboratory') {
+    const name = villageSounds.handling[kind][action] as keyof typeof villageSounds.effects;
+    const effect = villageSounds.effects[name];
     return { key: villageSample(effect.sound), volume: effect.volume, pitch: effect.minPitch };
   }
   if (action === 'pickup') {
@@ -52,7 +53,6 @@ export function buildingAudioCue(
     const arcane =
       kind === 'spellfactory' ||
       kind === 'darkspellfactory' ||
-      kind === 'laboratory' ||
       kind === 'wizardtower' ||
       kind === 'tesla';
     const pitch = heavy ? 0.86 : arcane ? 1.14 : kind === 'wall' ? 0.96 : 1.03;

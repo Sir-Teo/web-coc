@@ -57,9 +57,10 @@ for (const viewport of [
     await expect(page.locator('.info-cost')).toContainText('50,000');
     await expect(page.locator('.info-cost')).toContainText('2h');
     await page.locator(`.info-upgrade [data-action="upgrade:${id}"]`).click();
-    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toContainText('Upgrade to level 3?');
+    await page.getByRole('button', { name: 'Upgrade Laboratory for 50,000 elixir' }).click();
     await select(page, 'laboratory');
-    await page.locator('.context-actions [data-action="research"]').click();
+    await page.locator('.laboratory-context [data-action="research"]').click();
     await expect(page.locator('.facility-research-note')).toContainText(
       'Research remains available',
     );
@@ -94,7 +95,7 @@ for (const viewport of [
       }),
     ).toEqual({ labEnd: paid.labEnd, researchEnd: paid.researchEnd, elixir: 180000, busy: 1 });
     await select(page, 'laboratory');
-    await page.locator('.context-actions [data-action="research"]').click();
+    await page.locator('.laboratory-context [data-action="research"]').click();
     await page.locator('[data-action="research-finish"]').click();
     expect(
       await page.evaluate(() => {
@@ -112,7 +113,8 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await select(page, 'laboratory');
     await page.locator(`[data-action="finish:${id}"]`).click();
-    await page.locator('.context-actions [data-action="research"]').click();
+    await page.getByRole('button', { name: 'Confirm Finish Now for Laboratory' }).click();
+    await page.locator('.laboratory-context [data-action="research"]').click();
     await expect(page.locator('.facility-research-note')).toHaveCount(0);
     await expect(page.locator('[data-action="research-start:wizard"]')).toBeEnabled();
     await expect(page.locator('[data-action="research-start:archer"]')).toBeEnabled();
@@ -503,4 +505,49 @@ test.describe('first Hero Hall prerequisite', () => {
     await page.locator('.building-context [data-action="info"]').tap();
     await expect(upgrade).toBeEnabled();
   });
+});
+
+test('tapping the Laboratory opens the recorded command row and reviews the cost before spending', async ({ page }) => {
+  await page.setViewportSize({ width: 1142, height: 644 });
+  await page.goto('/?lazyart');
+  await page.locator('[data-action="skip-tutorial"]').click();
+  const point = await page.evaluate(async () => {
+    const { model, scene } = window.__game, { makeBuilding } = await import('/src/game/model.ts');
+    model.townhall.level = 4;
+    const lab = makeBuilding(model.state.nextId++, 'laboratory', 12, 22, 1);
+    model.state.buildings.push(lab);
+    model.state.research = { kind: 'goblin', end: model.clock + model.researchSeconds('goblin') * 250 };
+    model.state.settings.reducedMotion = true;
+    model.changed();
+    scene.focusBuilding(lab.id);
+    return scene.screenFor(lab.x + 1.5, lab.y + 1.5);
+  });
+  await page.waitForFunction(() => window.__game.scene.artSettled);
+  await page.mouse.click(point.x, point.y);
+  const row = page.getByRole('region', { name: 'Selected Laboratory' });
+  await expect(row.locator('.cannon-commands button')).toHaveText(['Info', /25\s000Upgrade/, 'Research']);
+  const centers = await row.locator('.cannon-commands button').evaluateAll(buttons => buttons.map(el => {
+    const r = el.getBoundingClientRect(); return Math.round(r.x + r.width / 2);
+  }));
+  for (const [index, center] of [448, 574, 700].entries())
+    expect(Math.abs(centers[index] - center)).toBeLessThanOrEqual(1);
+  await page.waitForFunction(() => {
+    const { scene } = window.__game;
+    return scene.children.list.some(o => o.visible && o.texture?.key === 'research-unit-goblin') &&
+      scene.children.list.some(o => o.visible && o.texture?.key === 'laboratory-research-progress' && Number(o.frame.name) > 0);
+  });
+  const funds = () => page.evaluate(() => window.__game.model.state.elixir);
+  const before = await funds();
+  await row.getByRole('button', { name: 'Upgrade Laboratory, 25,000 elixir' }).click();
+  const review = page.getByRole('dialog');
+  await expect(review).toContainText('Upgrade to level 2?');
+  await expect(review).toContainText('Hitpoints: 500+50');
+  await expect(review).toContainText('30m');
+  expect(await funds()).toBe(before);
+  await review.getByRole('button', { name: 'Close' }).click();
+  await row.getByRole('button', { name: 'Research', exact: true }).click();
+  await expect(page.locator('.research-body')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(row).toBeVisible();
+  expect(await funds()).toBe(before);
 });

@@ -8,6 +8,7 @@ import { cannonDemonstration } from './cannon-demonstration';
 import { labels as buildingLabels } from '../../reference/hud/producer-info.json';
 import { guardianMenu, type GuardianReview } from './guardian-menu';
 import weaponSource from '../../reference/hud/town-hall-weapon.json';
+import laboratoryMenu from '../../reference/hud/laboratory.json';
 import hallCommands from '../../reference/hud/town-hall-commands.json';
 import { HOME_SCENERIES, homeScenery } from '../game/home-scenery';
 import wallCommands from '../../reference/hud/wall-commands.json';
@@ -378,6 +379,7 @@ type Panel =
   | 'hall-weapon-hammer'
   | 'guardians'
   | 'cannon-upgrade'
+  | 'laboratory-upgrade'
   | 'cannon-gear'
   | 'producer-charge'
   | 'producer-cancel'
@@ -1108,7 +1110,7 @@ export class HUD {
   private drawerBefore: { panel: Drawer; left: number; top: number; pickerLeft?: number } | null = null;
   private guardianReview?: GuardianReview;
   private hallWeaponReview?: NonNullable<ReturnType<GameModel['townHallWeaponOffer']>>;
-  private upgradeOfferReturn?: { panel: 'info' | 'guardians' | 'hall-weapon-upgrade' | 'hall-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
+  private upgradeOfferReturn?: { panel: 'info' | 'guardians' | 'hall-weapon-upgrade' | 'hall-upgrade' | 'laboratory-upgrade' | 'cannon-upgrade' | 'cannon-gear' | 'producer-upgrade' | 'producer-charge'; building: number; scroll: number; focus: FocusMark | null };
   private actionSource: HTMLElement | null = null;
   private dragging = false;
   private cancelDrawerDrag: (() => void) | null = null;
@@ -1832,7 +1834,7 @@ export class HUD {
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     this.rememberCampaign();
     this.upgradeOfferReturn =
-      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'guardians' || this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
+      panel === 'shortfall' && (this.panel === 'info' || this.panel === 'guardians' || this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-upgrade' || this.panel === 'cannon-upgrade' || this.panel === 'laboratory-upgrade' || this.panel === 'cannon-gear' || this.panel === 'producer-upgrade' || this.panel === 'producer-charge') && this.model.selected !== null
         ? {
             panel: this.panel,
             building: this.model.selected,
@@ -1847,7 +1849,8 @@ export class HUD {
     const hallPanel = (['guardians', 'hall-weapon-hammer', 'hall-weapon-upgrade', 'magic-items', 'chiefs-journey', 'scenery', 'scenery-preview'].includes(panel ?? '') ||
       (this.inventoryParent === 'magic-items' && (panel === 'trader' || panel === 'trader-equipment'))) &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
-    const preserveSelection = hallPanel ||
+    const preserveSelection = hallPanel || panel === 'laboratory-upgrade' ||
+      (panel === 'research' && this.model.state.buildings.some(b => b.id === this.model.selected && b.kind === 'laboratory')) ||
       panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
@@ -4078,6 +4081,10 @@ export class HUD {
           this.show('hall-upgrade');
           break;
         }
+        if (m.selected === Number(arg) && m.laboratory?.id === Number(arg) && !m.laboratory.upgradeEnd) {
+          this.show('laboratory-upgrade');
+          break;
+        }
         if (this.panel !== 'producer-upgrade' && m.selected === Number(arg) &&
             m.state.buildings.some(b => b.id === m.selected && (isCollector(b.kind) || isStorage(b.kind)) && !b.upgradeEnd)) {
           if (this.panel !== 'info') this.infoPage = 'stats';
@@ -4091,6 +4098,18 @@ export class HUD {
         m.upgrade(Number(arg));
         this.audio.play('build');
         break;
+      case 'laboratory-upgrade-commit': {
+        const [id, level, revision] = arg.split(',').map(Number);
+        const lab = m.laboratory;
+        if (this.panel !== 'laboratory-upgrade' || !lab || m.selected !== id || lab.id !== id ||
+            lab.level !== level || (lab.producerJobRevision ?? 0) !== revision || lab.upgradeEnd) break;
+        m.upgrade(id);
+        if (lab.upgradeEnd) {
+          this.closePanel();
+          this.audio.play('build');
+        }
+        break;
+      }
       case 'producer-upgrade-commit':
       case 'cannon-upgrade-commit': {
         const [id, level] = arg.split(',').map(Number);
@@ -5736,7 +5755,7 @@ export class HUD {
           : gated
             ? `<span class="max-level locked">${icon('LockKeyhole', 14)} ${requiredTownHall(b.kind, b.level + 1) ? `Town Hall ${requiredTownHall(b.kind, b.level + 1)}` : 'Village tier maximum'}</span>`
             : this.upgradeControl(b)
-    }${this.itemButtons(b, capped || gated)}${b.kind === 'blacksmith' ? button('blacksmith', `${icon('Anvil', 20)} Equipment`, 'game-btn blue') : ''}${b.kind === 'clancastle' && !b.constructing && !b.npc ? button('treasury', `${icon('Landmark', 20)} Treasury${TREASURY_RESOURCES.some((k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k]) ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'herohall' ? button('heroes', `${icon('ShieldCheck', 20)} Heroes`, 'game-btn blue', 'id="hero-hall-heroes"') : ''}${b.kind === 'herohall' && m.journeyOpen ? button('journey', `${icon('Map', 20)} Journey${m.journeyClaimable.length ? '<span class="notification">!</span>' : ''}`, 'game-btn orange') : ''}${b.kind === 'pethouse' ? button('pets', `${icon('PawPrint', 20)} Pets`, 'game-btn blue') : ''}${b.kind === 'helperhut' ? button('helpers', `${icon('Users', 20)} Helpers${m.helpersIdle ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'townhall' ? button('progression', `${icon('Layers', 20)} Progression`, 'game-btn blue') : ''}${this.mergeButtons(b)}${this.guardianButtons(b)}${this.craftingButton(b)}${b.kind === 'townhall' && !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) ? button(`th-weapon:${b.id}`, `<span>${icon('Zap', 19)} Weapon ${(b.weaponLevel ?? 1) + 1}</span><small>${resource(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.resource)} ${n(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.cost)}</small>`, 'game-btn green') : ''}${b.kind === 'laboratory' ? button('research', `${icon('FlaskConical', 20)} Research`, 'game-btn blue') : ''}${b.kind === 'barracks' || b.kind === 'camp' || b.kind === 'spellfactory' ? button('army', `${icon('Swords', 20)} Train`, 'game-btn blue') : ''}${production ? button(`collect-building:${b.id}`, `${resource(production)} Collect`, 'game-btn gold') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close building">${icon('X', 18)}</button></div>`;
+    }${this.itemButtons(b, capped || gated)}${b.kind === 'blacksmith' ? button('blacksmith', `${icon('Anvil', 20)} Equipment`, 'game-btn blue') : ''}${b.kind === 'clancastle' && !b.constructing && !b.npc ? button('treasury', `${icon('Landmark', 20)} Treasury${TREASURY_RESOURCES.some((k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k]) ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'herohall' ? button('heroes', `${icon('ShieldCheck', 20)} Heroes`, 'game-btn blue', 'id="hero-hall-heroes"') : ''}${b.kind === 'herohall' && m.journeyOpen ? button('journey', `${icon('Map', 20)} Journey${m.journeyClaimable.length ? '<span class="notification">!</span>' : ''}`, 'game-btn orange') : ''}${b.kind === 'pethouse' ? button('pets', `${icon('PawPrint', 20)} Pets`, 'game-btn blue') : ''}${b.kind === 'helperhut' ? button('helpers', `${icon('Users', 20)} Helpers${m.helpersIdle ? '<span class="notification">!</span>' : ''}`, 'game-btn blue') : ''}${b.kind === 'townhall' ? button('progression', `${icon('Layers', 20)} Progression`, 'game-btn blue') : ''}${this.mergeButtons(b)}${this.guardianButtons(b)}${this.craftingButton(b)}${b.kind === 'townhall' && !b.upgradeEnd && townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1) ? button(`th-weapon:${b.id}`, `<span>${icon('Zap', 19)} Weapon ${(b.weaponLevel ?? 1) + 1}</span><small>${resource(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.resource)} ${n(townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)!.cost)}</small>`, 'game-btn green') : ''}${b.kind === 'barracks' || b.kind === 'camp' || b.kind === 'spellfactory' ? button('army', `${icon('Swords', 20)} Train`, 'game-btn blue') : ''}${production ? button(`collect-building:${b.id}`, `${resource(production)} Collect`, 'game-btn gold') : ''}</div><button class="context-close" data-action="cancel" aria-label="Close building">${icon('X', 18)}</button></div>`;
   }
 
   private buildingCostCommand(b: Building, action: 'upgrade' | 'gear-up' | 'supercharge' | 'th-weapon', label: string, currency: Resource, cost: number) {
@@ -5786,7 +5805,9 @@ export class HUD {
     const m = this.model, d = BUILDINGS[b.kind];
     const switchMode = this.weaponModeCommand(b);
     const gate = requiredTownHall(b.kind, b.level + 1);
-    const upgrade = capped || gated ? '' : this.buildingCostCommand(b, 'upgrade', 'Upgrade', d.resource, m.upgradeCost(b));
+    const laboratory = b.kind === 'laboratory';
+    const research = laboratory ? button('research', `<span>${laboratoryMenu.research}</span>`, 'cannon-command laboratory-research') : '';
+    const upgrade = capped || (gated && !laboratory) ? '' : this.buildingCostCommand(b, 'upgrade', 'Upgrade', d.resource, m.upgradeCost(b));
     const currency = producedResource(b.kind);
     let boosts = '', collect = '';
     if (currency && isCollector(b.kind) && !b.upgradeEnd) {
@@ -5806,9 +5827,9 @@ export class HUD {
     }
     const marks = b.supercharge && currency ? `<div class="producer-charge-marks" aria-label="Supercharge ${b.supercharge} of ${superchargeCount(b.kind)}">${Array.from({ length: superchargeCount(b.kind) }, (_, i) =>
       `<img src="/assets/hud-native/producer-charge-${i < b.supercharge! ? 'on' : 'off'}.webp" alt="">`).join('')}</div>` : '';
-    return `<section class="building-context ${currency ? 'producer-context' : 'cannon-context'}${b.upgradeEnd ? ' field-job-context' : ''}${b.improving === 'gearup' ? ' gear-job-context' : ''} command-menu" aria-label="Selected ${d.name}">
+    return `<section class="building-context ${laboratory ? 'laboratory-context' : currency ? 'producer-context' : 'cannon-context'}${b.upgradeEnd ? ' field-job-context' : ''}${b.improving === 'gearup' ? ' gear-job-context' : ''} command-menu" aria-label="Selected ${d.name}">
       <div class="cannon-title"><h2>${d.name}</h2> <span>(Level ${b.level})</span></div>${marks}
-      <div class="cannon-commands">${b.improving === 'gearup' ? '' : button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.fieldJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + switchMode + collect}</div>
+      <div class="cannon-commands">${b.improving === 'gearup' ? '' : button('info', '<span>Info</span>', 'cannon-command cannon-command-info')}${b.upgradeEnd ? this.fieldJobCommands(b) : boosts + upgrade + this.itemButtons(b, capped || gated) + this.mergeButtons(b) + switchMode + collect}${research}</div>
       <details class="cannon-utilities"><summary aria-label="More ${d.name} actions">•••</summary><div>
         <img class="context-art" src="${fieldPortrait(b)}" alt="">
         ${capped || gated ? `<small class="max-level">${capped ? 'Max level' : gate ? 'Requires Town Hall ' + gate : 'Village tier maximum'}</small>` : ''}
@@ -7843,6 +7864,23 @@ export class HUD {
         <button class="gear-review-pay" data-action="cannon-gear-commit:${q.id},${q.revision}" aria-label="Gear Up ${BUILDINGS[q.kind].name} for ${n(quote.cost)} ${quote.resource}"${issue ? ' disabled' : ''}>
           <span class="${m.state[quote.resource] < quote.cost ? 'short' : ''}">${homeAmount(quote.cost)}</span><img src="/assets/hud-native/shop-${quote.resource}.webp" alt=""></button>
         </section></div>`;
+    }
+    if (this.panel === 'laboratory-upgrade') {
+      const m = this.model, lab = m.laboratory;
+      if (!lab || lab.id !== m.selected || lab.level >= BUILDINGS.laboratory.maxLevel || lab.upgradeEnd) return '';
+      const next = lab.level + 1, cost = m.upgradeCost(lab);
+      const hp = buildingHp('laboratory', lab.level), gain = buildingHp('laboratory', next) - hp;
+      const maximum = buildingHp('laboratory', BUILDINGS.laboratory.maxLevel);
+      const required = requiredTownHall('laboratory', next), gated = next > m.maxLevel('laboratory');
+      return `<div class="modal-backdrop opening-form-backdrop"><section class="opening-hall-window laboratory-upgrade-window" role="dialog" aria-modal="true" aria-labelledby="laboratory-upgrade-title">
+        <h2 id="laboratory-upgrade-title">${html(openingForms.upgrade.replace('<number>', String(next)))}</h2>
+        <button class="opening-hall-close" data-action="close" aria-label="Close"></button>
+        <div class="hall-preview"><strong>Laboratory</strong><img src="${fieldPortrait(lab, next)}" alt=""></div>
+        <p class="hall-timer">${html(openingForms.time)}<b>${shieldTime(m.upgradeSeconds(lab) * 1000)}</b></p>
+        <div class="laboratory-hp"><img src="/assets/hud-native/info-hp.webp" alt=""><div><i style="width:${100 * hp / maximum}%"></i><i style="width:${100 * gain / maximum}%"></i><b>${html(buildingLabels.hp.replace('<number>', n(hp) + '+' + n(gain)))}</b></div></div>
+        ${gated ? `<p class="laboratory-requirement">Requires Town Hall ${required}</p>` : ''}
+        <button class="opening-cost-button" data-action="laboratory-upgrade-commit:${lab.id},${lab.level},${lab.producerJobRevision ?? 0}" aria-label="Upgrade Laboratory for ${n(cost)} elixir"${gated ? ' disabled' : ''}>${homeAmount(cost)}<img src="/assets/hud-native/shop-elixir.webp" alt=""></button>
+      </section></div>`;
     }
     if (this.panel === 'cannon-upgrade') {
       const m = this.model;

@@ -39,8 +39,9 @@ type Point = { x: number; y: number };
 // Mesh2D uses the same Phaser tint component as Image at runtime.
 type TintedPart = Pick<Phaser.GameObjects.Image, 'tint' | 'setTint'>;
 const villageMeshFrame = { scale: 1.2, rear: 32 };
-// The Home Hall's source origin is the rear corner of the ground diamond.
-const homeHallFrame = { scale: FIELD_ART_SCALE, rear: TILE_HALF_HEIGHT };
+// The Hall and Laboratory captures register their source origin to the rear ground corner.
+const homeFieldFrame = { scale: FIELD_ART_SCALE, rear: TILE_HALF_HEIGHT };
+export const usesHomeFieldFrame = (kind: BuildingKind) => kind === 'townhall' || kind === 'laboratory';
 const packs = index.buildings as unknown as Record<
   string,
   { path: string; variants?: Record<string, { path: string }> }
@@ -233,7 +234,7 @@ export class VillageNativePresentation {
   private homeVillage = false;
   private selectionTints = new Map<TintedPart, number>();
   private meshFrame(b: Building) {
-    return this.homeVillage && b.kind === 'townhall' ? homeHallFrame : villageMeshFrame;
+    return this.homeVillage && usesHomeFieldFrame(b.kind) ? homeFieldFrame : villageMeshFrame;
   }
   private packs = new Map<string, Pack>();
   private pending = new Set<string>();
@@ -282,12 +283,12 @@ export class VillageNativePresentation {
     const { scale, rear } = this.meshFrame(b);
     if (bounds) return bounds[1] * scale - rear * BUILDINGS[b.kind].size;
   }
-  homeHallHitBounds(b: Building) {
-    if (!this.homeVillage || b.kind !== 'townhall') return;
+  homeFieldHitBounds(b: Building) {
+    if (!this.homeVillage || !usesHomeFieldFrame(b.kind)) return;
     const bounds = this.idleBounds(b);
     if (!bounds) return;
-    const { scale, rear } = homeHallFrame;
-    const offset = rear * BUILDINGS.townhall.size;
+    const { scale, rear } = homeFieldFrame;
+    const offset = rear * BUILDINGS[b.kind].size;
     return [bounds[0] * scale, bounds[1] * scale - offset, bounds[2] * scale, bounds[3] * scale - offset] as const;
   }
 
@@ -500,7 +501,7 @@ export class VillageNativePresentation {
     homeBusy = 0,
     wallNeighbors?: ReadonlyMap<number, number>,
     rowPreview?: { buildings: readonly Building[]; valid: boolean },
-    home?: { selectedHall: number | null; shade: number },
+    home?: { selectedBuilding: number | null; shade: number; researchingLab?: number },
   ) {
     if (this.homeVillage !== !!home) {
       this.homeVillage = !!home;
@@ -730,6 +731,9 @@ export class VillageNativePresentation {
           field === 'ExportName' && body?.field ? source(body.field, body.variant) : source(field);
         if (!selected) continue;
         const { ref, graph, variant } = selected;
+        const fieldClock = home && b.kind === 'laboratory' && field === 'ExportName'
+          ? (b.id === home.researchingLab ? seconds || .25 : 0)
+          : seconds;
         const clock =
           field === 'ExportNameBase' ||
           field === 'ExportNameDamaged' ||
@@ -740,7 +744,7 @@ export class VillageNativePresentation {
               ? body.clock
               : trap
                 ? Math.max(0, seconds - trap.activatedAt)
-                : seconds;
+                : fieldClock;
         const controls: Record<string, number | false> =
           field === 'ExportName' && body ? { ...body.controls } : {};
         if (field === 'ExportName' && homeHut) controls.builder_out = builderOut ? 0 : false;
@@ -857,8 +861,8 @@ export class VillageNativePresentation {
         }
     }
     for (const id of this.views.keys()) if (!seen.has(id)) this.drop(id);
-    if (home && home.selectedHall !== null && !this.hidden.has(home.selectedHall)) {
-      const entries = this.views.get(home.selectedHall);
+    if (home && home.selectedBuilding !== null && !this.hidden.has(home.selectedBuilding)) {
+      const entries = this.views.get(home.selectedBuilding);
       if (entries) {
         const tint = Math.round(home.shade * 255) * 0x010101;
         for (const entry of entries.values()) {

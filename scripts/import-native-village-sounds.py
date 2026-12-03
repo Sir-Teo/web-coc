@@ -30,8 +30,9 @@ EFFECTS = [
     'Collect Gold', 'Collect Elixir', 'Collect Dark Elixir', 'Collect Diamonds',
     'Start Building', 'Building Ready', 'Start Hero Upgrade', 'Hero Upgrade Finished',
     'Troop Upgrade Start', 'Troop Upgrade Finished', 'Generic Pick Up', 'Boost Start',
-    'TH Upgrade Jingle', 'Town Hall Pickup', 'Town Hall Placing',
+    'TH Upgrade Jingle', 'Town Hall Pickup', 'Town Hall Placing', 'Training Barrack Pickup', 'Training Barrack Placing',
 ]
+HANDLED_BUILDINGS = {'Town Hall': 'townhall', 'Laboratory': 'laboratory'}
 CLICK = 'sfx/button_click.ogg'
 
 
@@ -87,9 +88,23 @@ def build():
         target = f'{AUDIO}/{path.split("/")[-1]}'
         files[ROOT / 'public' / target] = blob
         sounds[path] = dict(path=target, bytes=len(blob), sha256=pins[path])
-    sources = {p: pins[p] for p in ['logic/effects.csv', *sounds]}
+    buildings = rows(source('logic/buildings.csv', pins))
+    handling, kind = {}, None
+    for values in buildings[2:]:
+        if values[0]:
+            kind = HANDLED_BUILDINGS.get(values[0])
+        if not kind:
+            continue
+        row = dict(zip(buildings[0], values))
+        actions = handling.setdefault(kind, {})
+        for action, column in [('pickup', 'PickUpEffect'), ('place', 'PlacingEffect')]:
+            name = row.get(column) or actions.get(action)
+            require(name in found and actions.get(action, name) == name, f'{kind} changes {action} effect')
+            actions[action] = name
+    require(set(handling) == set(HANDLED_BUILDINGS.values()), 'Missing building handling effects')
+    sources = {p: pins[p] for p in ['logic/effects.csv', 'logic/buildings.csv', *sounds]}
     catalog = dict(clientVersion='18.400.21', bundle=BUNDLE, baseUrl=BASE, sources=sources,
-                   effects={n: found[n] for n in EFFECTS}, click=CLICK, sounds=sounds)
+                   effects={n: found[n] for n in EFFECTS}, handling=handling, click=CLICK, sounds=sounds)
     files[TARGET] = (json.dumps(catalog, indent=2) + '\n').encode()
     return files
 

@@ -120,6 +120,20 @@ A separate packaged Chromium run visited all 18 levels at 844 × 390. All 144 ca
 
 The production recording starts on Home and uses touch to select the Hall, review the upgrade, open the inventory, preview Jungle and browse Chief’s Journey. The browser tests also exercise locked and earned sceneries, a cold reload, battle entry and return, focus recovery, chapter navigation and rotation. [Watch the production recording](screenshots/town-hall-home-menu.mp4) · [Browser checks](../tests/browser/home-town-hall-menu.spec.ts)
 
+## Laboratory selection and building upgrade
+
+At 19.4 seconds in episode 7, the player selects the level 1 Laboratory while a Goblin is researching. The field shows a portrait, an orange progress bar and a countdown between the nameplate and roof. Info, Upgrade and Research appear at the bottom. Episode 8 shows the idle Laboratory and its level 2 upgrade review at 22.4 seconds. These recordings establish the layout and action sequence. Costs and durations in the web build come from client 18.400.21. [Selection and active research](https://archive.org/details/clash-of-clans-7-upgrading-to-town-hall-4) · [Idle Laboratory and upgrade review](https://archive.org/details/clash-of-clans-8-i-reached-town-hall-4)
+
+| Player state | Comparison at 1142 × 644 | Remaining work |
+| --- | --- | --- |
+| Select the Laboratory | On the working building, the median distance between corresponding roof and wall details fell from about 19 pixels to 0.49 pixels. The updated fit uses 67 image features. All three action icons register within one pixel of their counterparts in the field crop. | Match the idle and active animation phase at every Laboratory level. Capture the master-builder or item-specific action rows. |
+| Review an upgrade | The red close artwork, the HP icon and meter, duration tile and elixir button sit in the beige window. The green portion of the original payment button starts at (470, 524). In the web frame it starts at (470, 525). Both show 500 + 50 HP and 25,000 elixir. The recording shows a one-hour upgrade. The pinned level 2 row gives 30 minutes. | Compare the portrait grass edges, insufficient-elixir prompt and all-builders-busy response with the same client version. |
+| Research during building work | The research control remains available while a builder upgrades the Laboratory. Research and building timers survive a reload and finish independently. The orange field meter uses the client’s 194-frame training progress export, with the active troop or spell portrait. The roof vents run while research is active. | Compare the complete Research picker, individual troop and spell details, cost confirmation, active research and return to Home with matching footage. |
+
+The crop uses a different surrounding village and research start time. The Laboratory has a steady intermediate selection shade in the reduced-motion capture. [Native command and meter](../reference/hud/laboratory.json) · [Pinned building levels](../reference/full-client/progression.json)
+
+![Original Laboratory selection, former floating menu, updated field controls and matched upgrade review](screenshots/laboratory-field-upgrade.webp)
+
 ## Home, Army and Single Player measurements
 
 These measurements use touch in Chromium after choosing the Town Hall 2 quick start. Dimensions are CSS pixels. The Home row includes the updated HUD and its earlier baseline. The Army and Single Player measurements are from the returning-player route through Shop, Army and Payback scouting.

@@ -6,6 +6,8 @@ import classicScenery from '../../reference/scenery/classic.json';
 import campaignFrames from '../../reference/campaign/entry-camera.json';
 import welcomeFrame from '../../reference/hud/opening-home-camera.json';
 import returningFrame from '../../reference/hud/returning-home-camera.json';
+import laboratoryMenu from '../../reference/hud/laboratory.json';
+import { rosterIcon } from '../ui/roster-art';
 import hallField from '../../reference/hud/town-hall-field.json';
 import resourceJobs from '../../reference/hud/resource-jobs.json';
 import { shieldTime } from './magic-shield';
@@ -57,6 +59,7 @@ import {
 } from './late-building-demand';
 import {
   VillageNativePresentation,
+  usesHomeFieldFrame,
   hasVillageNativeArt,
   prefetchVillageArt,
 } from './village-native-scene';
@@ -3659,7 +3662,7 @@ export class VillageScene extends Phaser.Scene {
       .sort((a, b) => b.x + b.y - (a.x + a.y));
     for (const b of sorted) {
       const im = this.sprites.get(b.id);
-      const bounds = this.nativeBuildingBounds(b) ?? this.villageNativePresentation.homeHallHitBounds(b);
+      const bounds = this.nativeBuildingBounds(b) ?? this.villageNativePresentation.homeFieldHitBounds(b);
       if (im && bounds) {
         if (
           wx > im.x + bounds[0] &&
@@ -6049,8 +6052,8 @@ export class VillageScene extends Phaser.Scene {
       if (this.model.wallMove?.source.some((wall) => wall.id === b.id)) continue;
       villageBodies.push(b);
     }
-    const hallSelected = this.lastSelectedId !== null && this.lastSelectedId === this.model.townhall?.id &&
-      !this.model.editing && !this.model.placement;
+    const fieldSelection = this.lastSelectedId !== null && !this.model.editing && !this.model.placement
+      ? this.buildingMap(this.model.buildings).get(this.lastSelectedId) : undefined;
     const elapsed = Math.max(0, performance.now() - this.selectAt);
     this.villageNativePresentation.render(
       villageBodies,
@@ -6063,8 +6066,9 @@ export class VillageScene extends Phaser.Scene {
       this.wallNeighbors,
       this.wallRowPreview,
       this.model.state.tutorial && !battle ? {
-        selectedHall: hallSelected ? this.lastSelectedId : null,
+        selectedBuilding: fieldSelection && usesHomeFieldFrame(fieldSelection.kind) ? fieldSelection.id : null,
         shade: reduced ? .75 : .5 + Math.abs((elapsed % 1000) / 1000 - .5),
+        researchingLab: this.model.state.research ? this.model.laboratory?.id : undefined,
       } : undefined,
     );
     // A wall page can arrive between model changes. Retire its fallback join on the
@@ -6276,7 +6280,7 @@ export class VillageScene extends Phaser.Scene {
     }
     const hallArrows = b?.kind === 'townhall' && (b.level > 2 || !!b.upgradeEnd);
     if (selectedHomeCommands && (b.kind !== 'townhall' || hallArrows) && !wallGroup) {
-      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall || hallArrows);
+      this.drawNativeMoveArrows({ x: b.x, y: b.y, size: BUILDINGS[b.kind].size }, !!selectedWall || hallArrows || b.kind === 'laboratory');
     } else if (!this.model.openingPlacementPreview && this.nativeMoveArrows.length) {
       this.nativeMoveArrows.forEach(sprite => sprite.destroy());
       this.nativeMoveArrows = [];
@@ -6808,9 +6812,47 @@ export class VillageScene extends Phaser.Scene {
   private auraPoint = { x: 0, y: 0 };
   /** The guide step whose spot the camera last brought into view. */
   private guideFocus = '';
+  private researchSite?: {
+    meter: Phaser.GameObjects.Image; portrait: Phaser.GameObjects.Image; time: Phaser.GameObjects.Text;
+  };
+  private drawLaboratoryResearch(battle: GameModel['battle']) {
+    const job = this.model.state.research;
+    const lab = job && !battle && !this.model.editPhotoMode ? this.model.laboratory : undefined;
+    const sprite = lab && this.sprites.get(lab.id);
+    const roof = lab && this.villageNativePresentation.buildingRoof(lab);
+    if (!job || !lab || !sprite || roof === undefined || !this.model.visibleBuilding(lab)) {
+      if (this.researchSite) {
+        this.researchSite.meter.destroy();
+        this.researchSite.portrait.destroy();
+        this.researchSite.time.destroy();
+        this.researchSite = undefined;
+      }
+      return;
+    }
+    const face = laboratoryMenu.progress;
+    const meter = 'laboratory-research-progress', portrait = 'research-unit-' + job.kind;
+    if (!this.deferredArt.has(meter, '/assets/hud-native/laboratory-progress.webp', {frameWidth: face.width, frameHeight: face.height})) return;
+    const portraitReady = this.deferredArt.has(portrait, rosterIcon(job.kind) ?? asset(job.kind));
+    const site = this.researchSite ??= {
+      meter: this.add.image(0, 0, meter).setOrigin(face.origin[0] / face.width, 1).setScale(FIELD_ART_SCALE).setDepth(8949),
+      portrait: this.add.image(0, 0, '__DEFAULT').setDepth(8950),
+      time: this.add.text(0, 0, '', {fontFamily: HEADING_FONT, fontSize: '21px', fontStyle: 'bold',
+        color: '#fff', stroke: '#21170b', strokeThickness: 4}).setOrigin(.5, 1).setDepth(8950),
+    };
+    const left = Math.max(0, job.end - this.model.clock);
+    const progress = 1 - left / Math.max(1, this.model.researchSeconds(job.kind) * 1000);
+    const frame = Math.round(Phaser.Math.Clamp(progress, 0, 1) * (face.frames - 1));
+    const bottom = sprite.y + roof + (lab.upgradeEnd ? -40 : 10);
+    site.meter.setPosition(sprite.x, bottom).setFrame(frame);
+    site.time.setText(shieldTime(left)).setPosition(sprite.x, bottom - 19 * FIELD_ART_SCALE);
+    site.portrait.setVisible(portraitReady);
+    if (portraitReady) site.portrait.setTexture(portrait).setDisplaySize(26 * FIELD_ART_SCALE, 26 * FIELD_ART_SCALE)
+      .setPosition(sprite.x + (15 - face.origin[0]) * FIELD_ART_SCALE, bottom - 15 * FIELD_ART_SCALE);
+  }
   /** Health and upgrade bars, skeleton coffins, and frozen or rooted footprints. */
   private drawBuildingDetail(battle: GameModel['battle'], reduced: boolean) {
     this.detail.clear();
+    if (this.model.state.research || this.researchSite) this.drawLaboratoryResearch(battle);
     // The source particles start before the first pulse and outlive the open route.
     const jumpPassages =
       battle?.nativeRoster && !battle.finished && battle.nativeSpellArt?.includes('Jump')
@@ -6889,7 +6931,7 @@ export class VillageScene extends Phaser.Scene {
             }
           }
         }
-        if (!nativeBounds && !(hallJob && roof !== undefined)) {
+        if (!nativeBounds && !(usesHomeFieldFrame(v.kind) && roof !== undefined)) {
           const s = BUILDINGS[v.kind].size;
           this.diamond(this.detail, v.x, v.y, s, 0xe8b54f, 0.12);
           const p = iso(v.x, v.y);
@@ -8832,8 +8874,8 @@ export class VillageScene extends Phaser.Scene {
       this.nameplateText = text;
     }
     const mortarField = fieldLabel && b.kind === 'mortar';
-    const selectedHall = fieldLabel && b.kind === 'townhall';
-    const headingSize = selectedHall ? '24px' : mortarField ? '25px' : '15px';
+    const measuredLabel = fieldLabel && usesHomeFieldFrame(b.kind);
+    const headingSize = measuredLabel ? '24px' : mortarField ? '25px' : '15px';
     if (this.nameplate.style.fontSize !== headingSize) this.nameplate.setFontSize(headingSize);
     const nativeBounds = this.nativeBuildingBounds(b);
     const topY = roof !== undefined ? im.y + roof - 5 : nativeBounds
@@ -8845,9 +8887,10 @@ export class VillageScene extends Phaser.Scene {
       this.selectAt > 0 && !this.model.reducedMotion
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
-    let y = topY - bounce - (b.upgradeEnd ? (selectedHall ? 69 : fieldLabel ? 33 : 18) : 0);
+    let y = topY - bounce - (b.upgradeEnd ? (measuredLabel ? 69 : fieldLabel ? 33 : 18) : 0);
     if (fieldLabel) {
-      if (selectedHall) y += 10;
+      if (measuredLabel) y += 10;
+      if (b.kind === 'laboratory' && this.model.state.research) y -= 72;
       // The Mortar's visible barrel sits below its full rotating mesh bounds.
       if (mortarField) y += 23;
       const total = b.supercharge ? superchargeCount(b.kind) : 0;
@@ -8863,10 +8906,10 @@ export class VillageScene extends Phaser.Scene {
         color: '#e2ff89', stroke: '#241406', strokeThickness: 4,
         shadow: { offsetX: 0, offsetY: 2, color: '#000000', fill: true },
       }).setOrigin(.5, 1).setDepth(9100);
-      const levelSize = selectedHall ? '20px' : mortarField ? '23px' : '15px';
+      const levelSize = measuredLabel ? '20px' : mortarField ? '23px' : '15px';
       if (level.style.fontSize !== levelSize) level.setFontSize(levelSize);
       level.setText(`Level ${b.level}`).setPosition(im.x, y).setVisible(true);
-      y -= level.height + (selectedHall ? 0 : mortarField ? 4 : -3);
+      y -= level.height + (measuredLabel ? 0 : mortarField ? 4 : -3);
     }
     this.nameplate.setPosition(im.x, y).setVisible(true);
   }

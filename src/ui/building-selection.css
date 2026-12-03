@@ -480,3 +480,51 @@
   .hall-context:has(.hall-weapon-hammer) .cannon-commands { gap: max(1px, .35vw); }
   .hall-context:has(.hall-weapon-hammer) .cannon-command { width: calc((100vw - 27px) / 7); }
 }
+
+#context .laboratory-context {
+  left: calc(50% + 2.5 * var(--command-u));
+  bottom: max(env(safe-area-inset-bottom, 0px), calc(44.3 * var(--command-u)));
+  gap: calc(6.5 * var(--command-u));
+}
+.laboratory-context .cannon-commands { gap: calc(9 * var(--command-u)); }
+.laboratory-context .cannon-command {
+  width: max(44px, calc(97 * var(--command-u)));
+  height: max(44px, calc(97 * var(--command-u)));
+}
+.laboratory-context .laboratory-research { background-image: url('/assets/hud-native/laboratory-command.webp'); }
+.laboratory-upgrade-window {
+  --unit: min(.142vw, .192dvh);
+  translate: calc(3 * var(--unit)) 0;
+}
+.laboratory-upgrade-window .hall-preview { top: 15%; left: 6.3%; width: 27%; height: 25%; }
+.laboratory-upgrade-window .hall-timer { top: 38.7%; left: 3.4%; width: 19%; }
+.laboratory-upgrade-window .opening-hall-close { top: 1.5%; right: .6%; width: 8.6%; }
+.laboratory-upgrade-window .opening-cost-button { top: 80.9%; width: calc(176.5 * var(--unit)); height: calc(81.5 * var(--unit)); }
+.laboratory-hp {
+  position: absolute; top: 17.2%; left: 41.4%; right: 3.5%;
+  display: flex; align-items: center; gap: 1.5%; text-align: left;
+}
+.laboratory-hp > img { width: 10%; }
+.laboratory-hp > div {
+  position: relative; display: flex; flex: 1; height: calc(23 * var(--unit));
+  background: #574e49; border: calc(2 * var(--unit)) solid #443831; border-radius: calc(6 * var(--unit));
+}
+.laboratory-hp i { background: linear-gradient(#b2ef54 42%, #78c32a 45%); }
+.laboratory-hp i:first-child { border-radius: calc(4 * var(--unit)) 0 0 calc(4 * var(--unit)); }
+.laboratory-hp i + i { background: #d8ee80; }
+.laboratory-hp b {
+  position: absolute; left: 2%; bottom: 30%; white-space: nowrap; color: #fff;
+  font: 400 calc(16 * var(--unit))/1 var(--heading); text-shadow: var(--coc-outline-sm);
+}
+.laboratory-requirement { position: absolute; inset: 61% 4% auto; text-align: center; }
+.opening-form-backdrop:has(.laboratory-upgrade-window) { background: rgb(0 0 0 / 50%); }
+.laboratory-upgrade-window h2 { font-size: calc(26 * var(--unit)); }
+.laboratory-upgrade-window .hall-preview strong {
+  color: #fff; text-shadow: var(--coc-outline-sm);
+}
+.laboratory-upgrade-window .hall-preview::before {
+  content: ''; position: absolute; left: 4%; right: 4%; bottom: 0; height: 75%;
+  background: url('/assets/hud-native/charge-review-grass.webp') center / 50% auto repeat;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.laboratory-upgrade-window .hall-preview > * { position: relative; }
