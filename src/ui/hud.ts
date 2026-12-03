@@ -26,6 +26,7 @@ import raidPlacement from '../../reference/hud/raid-placement.json' with { type:
 import darkCloudsText from '../../reference/hud/dark-clouds-setting.json';
 import deploymentText from '../../reference/hud/deployment-settings.json';
 import { displayKeys, deploymentSize, readDisplayPreferences, storeDisplayChoice } from './display-preferences';
+import battleExit from '../../reference/hud/battle-exit.json';
 import raidResultText from '../../reference/hud/raid-result.json';
 import attackLogText from '../../reference/hud/attack-log.json';
 import { homeLeaderboard, leagueScreen, type LeagueView } from './league-screen';
@@ -539,7 +540,13 @@ function raidPetBadge(pet: { kind: PetKind; level: number }) {
   return `<span class="raid-pet" title="${html(PET_DISPLAY[pet.kind])}, level ${pet.level}" aria-hidden="true"
     style="--pet-face:url('/assets/hud-native/army-pet-${pet.kind}.webp')"></span>`;
 }
-const phoneExitLabel = (b: Battle) => b.started && b.stars === 0 ? 'Surrender' : 'End Battle';
+// Goblin Map uses End Battle even at zero destruction. Timed raids switch after the first star.
+const surrenderWarning = (b: Battle) => b.started && timedBattle(b) && b.stars === 0;
+const battleExitLabel = (b: Battle) => surrenderWarning(b) ? battleExit.labels.surrender : battleExit.labels.end;
+
+function battleExitBox(box: { x: number; y: number; width: number; height: number }) {
+  return `left:${100 * box.x / battleExit.width}%;top:${100 * box.y / battleExit.height}%;width:${100 * box.width / battleExit.width}%;height:${100 * box.height / battleExit.height}%`;
+}
 const starCountLabel = (stars: number) => `${stars} of 3 stars`;
 const battleClockLabel = (battle: Battle) =>
   battle.finished
@@ -903,7 +910,10 @@ type LiveRefs = {
   regularSpeed: HTMLButtonElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
+  desktopExit: HTMLElement | null;
   phoneExit: HTMLElement | null;
+  exitTitle: HTMLElement | null;
+  exitMessage: HTMLElement | null;
   phonePhase: HTMLElement | null;
   phoneTimer: HTMLElement | null;
   battlePrepFill: HTMLElement | null;
@@ -1006,6 +1016,7 @@ export class HUD {
   private inventoryReview?: InventoryReview;
   private inventoryFromArmy = false;
   private scoutBoostReview?: Battle;
+  private exitBattle?: Battle;
   private inventoryParent?: 'trader' | 'magic-items';
   private inventoryScroll = 0;
   private unmountChiefsJourney?: () => void;
@@ -1792,6 +1803,12 @@ export class HUD {
     attack.focus({ preventScroll: true });
   }
   private show(panel: Panel) {
+    if (panel === 'surrender') {
+      const battle = this.model.battle;
+      if (!battle?.started || battle.finished || this.model.replay) return;
+      this.exitBattle = battle;
+      this.scene.interruptDeploymentInput();
+    }
     if (panel === 'cookbook' && this.cookbookLocked) return;
     if (panel !== 'magic-items' && panel !== 'trader' && panel !== 'trader-equipment') this.inventoryParent = undefined;
     if (this.panel === 'info' && (panel === 'producer-upgrade' || panel === 'producer-charge' || panel === 'producer-finish' || panel === 'producer-book') && this.model.selected !== null) {
@@ -1842,7 +1859,7 @@ export class HUD {
     if (panel) {
       // The purchase card stays visible and inert under its confirmation or description.
       if (panel !== 'shield-buy' && panel !== 'shield-detail') this.drawerPanel = null;
-      if (panel !== 'scout-hero-boost') this.model.cancel();
+      if (panel !== 'scout-hero-boost' && panel !== 'surrender') this.model.cancel();
       if (preserveSelection) this.model.selected = selected;
     }
     this.render();
@@ -2027,6 +2044,7 @@ export class HUD {
     }
     this.cannonGear = undefined;
     this.scoutBoostReview = undefined;
+    this.exitBattle = undefined;
     this.hallWeaponReview = undefined;
     if (this.panel === 'army-presets') this.choosingRecipeSlot = null;
     if (this.panel === 'treasure') this.treasureConfirm = null;
@@ -4193,6 +4211,9 @@ export class HUD {
         this.show('surrender');
         break;
       case 'end':
+        if (this.panel !== 'surrender' || !m.battle || m.battle !== this.exitBattle ||
+            m.battle.finished || m.replay) break;
+        this.exitBattle = undefined;
         this.panel = null;
         m.finishBattle();
         break;
@@ -4717,6 +4738,10 @@ export class HUD {
     const m = this.model,
       b = m.battle;
     this.starAward.sync();
+    if (this.panel === 'surrender' && (!b || b.finished || m.replay || b !== this.exitBattle)) {
+      this.panel = null;
+      this.exitBattle = undefined;
+    }
     const expiredScoutReview = this.panel === 'scout-hero-boost' &&
       (this.scoutBoostReview !== b || !m.canBoostScoutingHeroes);
     if (expiredScoutReview) {
@@ -4905,7 +4930,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.gd-backdrop [role="dialog"] [data-action="close"], .job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.battle-exit-dialog [data-action="close"], .gd-backdrop [role="dialog"] [data-action="close"], .job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -5972,7 +5997,7 @@ export class HUD {
       <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
         ${this.damageMeter(b, 'span')}
         <b id="destruction-value">${b.destruction}%</b></summary>
-        <div>${button(b.started ? 'surrender' : 'home', b.started ? 'Surrender' : 'Return home', 'game-btn red')}</div></details>
+        <div>${button(b.started ? 'surrender' : 'home', b.started ? battleExitLabel(b) : 'Return home', 'game-btn red raid-exit-label')}</div></details>
       <div class="payback-tray deploy-tray"><div class="army-tray">
         <button class="troop-card payback-wizard ${b.remaining.wizard ? 'selected' : 'empty'}" data-action="troop:wizard" aria-label="${this.troopCardLabel('wizard', b.remaining.wizard, false)}"${b.remaining.wizard ? '' : ' disabled'}>
         <img src="/assets/payback/wizard.webp" alt="" draggable="false"><span class="troop-count">x${b.remaining.wizard}</span><span class="payback-level">${m.troopDisplayLevel('wizard')}</span></button>${slots}
@@ -6078,7 +6103,7 @@ export class HUD {
             b.regularMatch
               ? `aria-label="Fast Forward" aria-pressed="${m.battleSpeed === 4}"${m.canFastForwardRegularBattle ? '' : ' hidden'}`
               : `aria-label="Battle speed ${m.battleSpeed}×, tap to change"`);
-          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? 'Surrender' : 'Return home'}</span><span class="raid-exit-phone">${phoneExitLabel(b)}</span></button>${heroBoost}${nextLadderBtn}${speed}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
+          return `<div class="battle-bottom${b.regularMatch ? ' regular-battle' : ''}"><button id="battle-exit" class="game-btn red end-battle" data-action="${b.started ? 'surrender' : 'home'}">${icon('Flag', 23)}<span class="raid-exit-label">${b.started ? battleExitLabel(b) : 'Return home'}</span><span class="raid-exit-phone">${battleExitLabel(b)}</span></button>${heroBoost}${nextLadderBtn}${speed}<div class="deploy-tray"><div class="deploy-label${this.showScoutingPlacement() ? ' scouting-placement' : ''}${m.deploymentSelected ? '' : ' waiting'}${m.activeSpell ? ' spell-armed' : ''}">${this.deployHint()}</div><div class="army-tray"><div class="raid-card-group" data-deploy-group="troop">${carried.filter(k => !isSiege(k)).map(carriedCard).join('')}${splitCards.join('')}</div><div class="raid-card-group" data-deploy-group="siege">${carried.filter(isSiege).map(carriedCard).join('')}</div><div class="raid-card-group" data-deploy-group="hero">${this.battleHeroCards()}</div>${
             SPELL_ORDER.some(k => b.carried[k])
               ? `<span class="tray-divider"></span><div class="raid-card-group" data-deploy-group="spell">${SPELL_ORDER.filter(k => b.carried[k])
                   .map(k => this.spellCard(k, b.spells[k], `spell:${k}`, m.activeSpell === k))
@@ -7636,6 +7661,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'surrender') return this.surrender();
     if (this.panel === 'guardians') return guardianMenu(this.model, this.guardianReview);
     if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
     if (this.panel === 'scout-hero-boost') return scoutingHeroBoostDialog(this.model);
@@ -7819,7 +7845,6 @@ export class HUD {
       help: 'Welcome, Chief',
       info: 'Building details',
       layouts: 'Saved layouts',
-      surrender: 'End this battle?',
     };
     const subtitles: Record<string, string> = {
       'troop-info': 'Know your troops. Plan your attack.',
@@ -7852,9 +7877,6 @@ export class HUD {
       help: 'Your village. Your army. Your adventure.',
       info: 'What this level gives you, and what the next one adds.',
       layouts: 'Three slots. Rearrange freely, restore instantly.',
-      surrender: this.model.battle?.practice
-        ? 'Your village and army are safe.'
-        : 'Your loot so far is kept.',
     };
     const content =
       this.panel === 'treasure'
@@ -7907,9 +7929,7 @@ export class HUD {
                                                             ? this.info()
                                                             : this.panel === 'layouts'
                                                               ? this.layoutPanel()
-                                                              : this.panel === 'surrender'
-                                                                ? this.surrender()
-                                                                : this.panel === 'practice-cargo'
+                                                              : this.panel === 'practice-cargo'
                                                                   ? this.practiceCargoPanel()
                                                                   : this.panel === 'recipe-confirm'
                                                                     ? this.confirmRecipe()
@@ -7938,7 +7958,7 @@ export class HUD {
         <header class="modal-header log-header"><h1 id="modal-title">${titles['battle-log']}</h1>
           ${button('replay-import', `${icon('Upload', 18)}<span>Open shared replay</span>`, 'log-import', 'aria-label="Open shared replay" title="Open shared replay"')}
           ${button('close', '', 'square-btn small close-btn', 'aria-label="Close dialog"')}</header>${content}</section></div>`;
-    return `<div class="modal-backdrop"><section class="modal ${this.panel === 'surrender' ? 'small-modal' : this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small>CROWN & CLAN</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div><button class="square-btn small close-btn" data-action="close" aria-label="Close dialog">${icon('X', 25)}</button></header>${content}</section></div>`;
+    return `<div class="modal-backdrop"><section class="modal ${this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small>CROWN & CLAN</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div><button class="square-btn small close-btn" data-action="close" aria-label="Close dialog">${icon('X', 25)}</button></header>${content}</section></div>`;
   }
   private composition(
     army: import('../game/model').Army,
@@ -8573,8 +8593,15 @@ export class HUD {
     return `<div class="modal-body troop-info-body spell-info-body"><div class="troop-info-hero"><img src="${hudAsset(kind)}" alt="${d.name}"><div><span class="eyebrow">${d.role} · LEVEL ${level}</span><h2>${d.name}</h2><p>${d.description}</p></div></div>${boostNote}<dl class="troop-stats">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}${spellBar(label, value)}</dd></div>`).join('')}</dl><p class="troop-tactic">${icon('Info', 20)}<span>${tactic}</span></p>${button(`research-view:${kind}`, `${icon('FlaskConical', 18)} Research spell`, 'game-btn green')}</div>`;
   }
   private surrender() {
-    const b = this.model.battle!;
-    return `<div class="modal-body confirm-body"><p class="confirm-line">${icon('TriangleAlert', 34)}<span>You are at <b data-surrender-destruction></b> with <b data-surrender-stars></b>. ${b.practice ? 'Ending now records this practice result without spending your army.' : 'Ending now keeps that result and any loot already taken.'}</span></p><div class="confirm-actions">${button('close', 'Keep fighting', 'game-btn stone')}${button('end', `${icon('Flag', 18)} End battle`, 'game-btn red')}</div></div>`;
+    const { fields, buttons, labels } = battleExit;
+    return `<div class="modal-backdrop battle-exit-backdrop">
+      <section class="battle-exit-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="battle-exit-copy battle-exit-progress">
+        <h1 id="modal-title" style="${battleExitBox(fields.title)}"></h1>
+        <p id="battle-exit-copy" style="${battleExitBox(fields.text)}"></p>
+        <span id="battle-exit-progress" class="visually-hidden"><span data-surrender-destruction></span>, <span data-surrender-stars></span>.</span>
+        <button type="button" class="battle-exit-cancel" data-action="close" style="${battleExitBox(buttons.cancel)}">${labels.cancel}</button>
+        <button type="button" class="battle-exit-okay" data-action="end" style="${battleExitBox(buttons.okay)}">${labels.okay}</button>
+      </section></div>`;
   }
   private xbowModeOptions(b: Building) {
     return `<div class="xbow-mode-options" role="group" aria-label="X-Bow targeting">${(
@@ -9653,7 +9680,10 @@ export class HUD {
       regularSpeed: one<HTMLButtonElement>('.regular-battle > .battle-speed'),
       battleTimer: one('#battle-timer'),
       battlePhase: one('.battle-clock > span'),
+      desktopExit: one('.raid-exit-label'),
       phoneExit: one('.raid-exit-phone'),
+      exitTitle: one('.battle-exit-dialog h1'),
+      exitMessage: one('#battle-exit-copy'),
       phonePhase: one('.raid-clock > span'),
       phoneTimer: one('.raid-clock > b'),
       battlePrepFill: one('#battle-prep-fill'),
@@ -10012,7 +10042,8 @@ export class HUD {
       if (refs.regularSpeed) refs.regularSpeed.hidden = !m.canFastForwardRegularBattle;
       const finalClock = this.starAward.holdingResult && timedBattle(b);
       setText(refs.battlePhase, finalClock ? 'BATTLE ENDS IN' : battleClockLabel(b));
-      setText(refs.phoneExit, phoneExitLabel(b));
+      setText(refs.desktopExit, b.started ? battleExitLabel(b) : 'Return home');
+      setText(refs.phoneExit, battleExitLabel(b));
       if (refs.phoneTimer) {
         setText(refs.phonePhase, b.finished && !finalClock ? 'Time elapsed' : b.started ? 'Battle ends in:' : 'Battle starts in:');
         setText(refs.phoneTimer, finalClock ? '0s' : b.finished ? clock(b.elapsed) : raidCountdown(b));
@@ -10057,7 +10088,11 @@ export class HUD {
         refs.milestoneTh?.classList.toggle('earned', milestones.townHall);
         refs.milestoneFull?.classList.toggle('earned', milestones.full);
       }
-      if (refs.surrenderDestruction) {
+      if (refs.exitTitle) {
+        const labels = battleExit.labels;
+        const warning = surrenderWarning(b);
+        setText(refs.exitTitle, warning ? labels.surrenderTitle : labels.endTitle);
+        setText(refs.exitMessage, warning ? labels.surrenderBody : labels.endBody);
         setText(refs.surrenderDestruction, `${b.destruction}% destruction`);
         setText(refs.surrenderStars, `${b.stars} ${b.stars === 1 ? 'star' : 'stars'}`);
       }

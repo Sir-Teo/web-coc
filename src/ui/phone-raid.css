@@ -353,3 +353,40 @@
 @media (orientation: landscape) and (min-height: 600px) {
   .battle-bottom.regular-battle > .end-battle { background-size: 100% 100%; }
 }
+
+/* The shared 450 × 280 combat window fills 450 of the original field's 512 height units. */
+#modal-root .battle-exit-backdrop {
+  --exit-u: min(calc(100dvh / 512), calc((100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 450));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: rgb(0 0 0 / 46%);
+  z-index: 43; /* Keep live star awards on the field under the confirmation. */
+}
+.battle-exit-dialog {
+  position: relative;
+  width: calc(450 * var(--exit-u));
+  height: calc(280 * var(--exit-u));
+  color: #333;
+  text-align: center;
+  background: url('/assets/hud-native/battle-exit-window.webp') center / 100% 100% no-repeat;
+}
+.battle-exit-dialog :is(h1, p, button) { position: absolute; margin: 0; padding: 0; }
+.battle-exit-dialog :is(h1, button) {
+  color: #fff;
+  font: 800 calc(27.78 * var(--exit-u)) / 1 var(--heading);
+  -webkit-text-stroke: calc(2 * var(--exit-u)) #211a13;
+  paint-order: stroke fill;
+  text-shadow: 0 calc(2.4 * var(--exit-u)) #211a13;
+}
+.battle-exit-dialog p {
+  font: 700 calc(18 * var(--exit-u)) / 1.1 'Clash Text', sans-serif;
+  text-shadow: none;
+}
+.battle-exit-dialog button {
+  border: 0;
+  font-size: calc(25 * var(--exit-u));
+  background: transparent center / 100% 100% no-repeat;
+  cursor: pointer;
+}
+.battle-exit-dialog button:active { transform: scale(.96); }
+.battle-exit-dialog .battle-exit-cancel { background-image: url('/assets/hud-native/battle-exit-cancel.webp'); }
+.battle-exit-dialog .battle-exit-okay { background-image: url('/assets/hud-native/battle-exit-okay.webp'); }
