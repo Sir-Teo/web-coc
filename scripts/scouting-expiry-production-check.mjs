@@ -1,3 +1,4 @@
+import { openReplayTools } from './open-replay-tools.mjs';
 import { openSinglePlayer } from './open-single-player.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -166,8 +167,8 @@ try {
     // The old button remains mounted while the touch is down.
     await expect(page.locator('#battle-timer')).toHaveText(/3:00|2:59/);
     const heldClock = await page.locator('.battle-clock').innerText();
-    expect(heldClock).toContain(baseline ? 'SCOUTING' : 'BATTLE ENDS IN');
-    expect(heldClock).toMatch(/3:00|2:59/);
+    expect(heldClock).toContain(baseline ? 'SCOUTING' : 'Battle ends in:');
+    expect(heldClock).toMatch(baseline ? /3:00|2:59/ : /3m 0s|2m 59s/);
     await expect(exit).toBeVisible();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
@@ -220,6 +221,7 @@ try {
         log: home.log + 1,
       });
       await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
+      await openReplayTools(page);
       const slider = page.getByRole('slider', { name: 'Replay position' });
       await expect(slider).toBeVisible();
       await slider.press('End');
