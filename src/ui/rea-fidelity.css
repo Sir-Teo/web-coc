@@ -3320,7 +3320,7 @@ textarea:focus-visible,
   z-index: 95;
   pointer-events: none;
 }
-.cloud-veil[data-phase="cover"] { pointer-events: auto; }
+.cloud-veil[data-phase="cover"], .cloud-veil[data-home-obscured] { pointer-events: auto; }
 .cloud-veil[hidden], .reduce-motion .cloud-veil { display: none; }
 @media (prefers-reduced-motion: reduce) { .cloud-veil { display: none; } }
 

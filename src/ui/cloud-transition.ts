@@ -1,5 +1,5 @@
 type Theme = 'light' | 'dark';
-type FieldLoad = { terrain?: Promise<void>; readyToReveal: () => boolean };
+type FieldLoad = { terrain?: Promise<void>; readyToReveal: () => boolean; homeResult?: boolean };
 type Rect = [number, number, number, number];
 type Layer = [tint: number, x: number, y: number, width: number, height: number, opacity: number];
 type Tint = [shape: number, r: number, g: number, b: number, addR: number, addG: number, addB: number];
@@ -7,6 +7,8 @@ interface CloudClip { fps: number; tints: Tint[]; frames: Layer[][] }
 interface CloudData { shapes: Record<number, Rect>; light: CloudClip; dark: CloudClip }
 
 const asset = '/assets/hud-native/match-clouds';
+// Registered frames from four recorded Return Home transitions. See the gameplay screen checklist.
+const homeClouds = { coverFps: 100, revealFps: 50, peakMs: 500, stageHeight: 640, opaqueWidth: 1700 };
 
 async function loadClouds() {
   const image = new Image();
@@ -57,11 +59,12 @@ export class CloudTransition {
   private readonly stamps = new Map<number, HTMLCanvasElement>();
   private raf = 0;
   private frame = -1;
+  private homeResult = false;
   private atPeak: (() => void) | null = null;
   private intent: string | null = null;
   private swapping = false;
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, private readonly onHomeObscuredChange: () => void) {
     this.el.className = 'cloud-veil';
     this.el.setAttribute('aria-hidden', 'true');
     this.el.hidden = true;
@@ -79,6 +82,14 @@ export class CloudTransition {
       .finally(() => { this.loading = false; });
   }
 
+  get homeObscured() { return this.el.hasAttribute('data-home-obscured'); }
+
+  private setHomeObscured(value: boolean) {
+    if (this.homeObscured === value) return;
+    this.el.toggleAttribute('data-home-obscured', value);
+    if (!this.destroyed) this.onHomeObscuredChange();
+  }
+
   private visibilityChanged = () => { if (document.hidden) this.clear(); };
 
   private animate(reduced: boolean, dark: boolean, change?: () => void, field?: FieldLoad) {
@@ -93,8 +104,10 @@ export class CloudTransition {
     }
     if (this.theme !== theme) this.stamps.clear();
     this.theme = theme;
+    this.homeResult = !!field?.homeResult;
     this.atPeak = change ?? null;
     const clip = this.art.data[theme];
+    const fps = this.homeResult ? (change ? homeClouds.coverFps : homeClouds.revealFps) : clip.fps;
     const last = clip.frames.length - 1;
     const start = change ? Math.max(0, previous) : last;
     const end = change ? last : 0;
@@ -108,9 +121,9 @@ export class CloudTransition {
     const releaseTerrain = () => { terrainReady = true; };
     void field?.terrain?.then(releaseTerrain, releaseTerrain);
     // A slow or unavailable texture must still allow the scout to open and the player to leave.
-    const releaseBy = began + (last - start) * 1000 / clip.fps + 2000;
+    const releaseBy = began + (last - start) * 1000 / fps + 2000;
     const tick = (now: number) => {
-      const elapsed = Math.floor(Math.max(0, now - began) * clip.fps / 1000);
+      const elapsed = Math.floor(Math.max(0, now - began) * fps / 1000);
       const frame = change ? Math.min(last, start + elapsed) : Math.max(0, start - elapsed);
       // Leave the terminal frame painted for a refresh before changing the village.
       if (frame !== end || this.frame !== end) {
@@ -122,14 +135,17 @@ export class CloudTransition {
       } else if (change) {
         this.atPeak = null;
         this.swapping = true;
+        if (this.homeResult) this.setHomeObscured(true);
+        const earliestReveal = performance.now() + (this.homeResult ? homeClouds.peakMs : 0);
         try { change(); } finally {
           const reveal = () => {
-            if (field && !field.readyToReveal() && performance.now() < releaseBy) {
+            const time = performance.now();
+            if (time < earliestReveal || (field && !field.readyToReveal() && time < releaseBy)) {
               this.draw(clip, last);
               this.raf = requestAnimationFrame(reveal);
             } else {
               this.swapping = false;
-              this.animate(reduced, dark);
+              this.animate(reduced, dark, undefined, field);
             }
           };
           reveal();
@@ -142,11 +158,19 @@ export class CloudTransition {
   private draw(clip: CloudClip, frame: number) {
     const ctx = this.ctx!, el = this.el;
     const width = Math.max(1, el.clientWidth), height = Math.max(1, el.clientHeight);
+    if (this.homeResult && el.dataset.phase === 'reveal') {
+      // At frame 31 the mean cloud opacity exceeds 96% on the photographed field.
+      this.setHomeObscured(frame >= 31);
+    }
     if (frame === this.frame && el.width === width && el.height === height) return;
     if (el.width !== width || el.height !== height) { el.width = width; el.height = height; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const scale = Math.max(width / 1024, height / 768);
+    // The 1142 × 644 captures fit about 1140 authored units across. At very wide
+    // aspect ratios the solid 1700-unit center still has to cover both corners.
+    const scale = this.homeResult && width >= height
+      ? Math.max(height / homeClouds.stageHeight, width / homeClouds.opaqueWidth)
+      : Math.max(width / 1024, height / 768);
     ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
     for (const [tint, x, y, w, h, opacity] of clip.frames[frame]) {
       if (!opacity || x * scale >= width / 2 || y * scale >= height / 2 ||
@@ -181,6 +205,8 @@ export class CloudTransition {
     this.intent = null;
     this.swapping = false;
     this.frame = -1;
+    this.homeResult = false;
+    this.setHomeObscured(false);
     this.el.hidden = true;
     delete this.el.dataset.phase;
     delete this.el.dataset.frame;

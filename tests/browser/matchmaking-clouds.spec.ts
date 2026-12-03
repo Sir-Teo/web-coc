@@ -101,9 +101,10 @@ for (const dark of [false, true]) {
     await expect(veil).toBeHidden();
     const returned = (await frames.jsonValue()).slice(trace.length);
     expect(returned.every(row => row.theme === 'light')).toBe(true);
-    expect(returned.filter(row => row.frame === 49).map(row => [row.phase, row.inBattle])).toEqual([
-      ['cover', true], ['reveal', false],
-    ]);
+    const peak = returned.filter(row => row.frame === 49);
+    expect(peak[0]).toMatchObject({ phase: 'cover', inBattle: true });
+    expect(peak.at(-1)).toMatchObject({ phase: 'reveal', inBattle: false });
+    expect(returned.filter(row => row.phase === 'reveal').every(row => !row.inBattle)).toBe(true);
     expect(await bank()).toBe(settled);
     expect(await page.evaluate(() => window.__game.model.state.raidLog?.length ?? 0)).toBe(dark ? 1 : 0);
   });

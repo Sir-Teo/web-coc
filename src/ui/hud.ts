@@ -1179,7 +1179,7 @@ export class HUD {
     });
     this.canvasPlaceEl = this.root.querySelector<HTMLElement>('#canvas-place-actions')!;
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
-    this.clouds = new CloudTransition(this.root);
+    this.clouds = new CloudTransition(this.root, () => this.scheduleRender());
     const signal = this.listeners.signal;
     this.modalEl.addEventListener('change', event => {
       const input = event.target;
@@ -4264,9 +4264,12 @@ export class HUD {
           this.resultShown = false;
           this.render();
         };
-        if (previous && (!previous.started || previous.finished || m.replay))
-          this.clouds.cover(verb, m.reducedMotion, false, leave);
-        else leave();
+        if (previous && (!previous.started || previous.finished || m.replay)) {
+          const resultReturn = previous.finished && !m.replay &&
+            (previous.regularMatch || previous.fixedArmy || previous.practice);
+          const field = resultReturn ? { homeResult: true, readyToReveal: () => this.scene.homeViewReady } : undefined;
+          this.clouds.cover(verb, m.reducedMotion, false, leave, field);
+        } else leave();
         break;
       }
       case 'zoom-in':
@@ -4602,6 +4605,10 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert || this.model.openingDefense) return;
+    if (this.clouds.homeObscured && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape') {
       if (this.modalEl.querySelector('#practice-repeat-title')) {
         e.preventDefault();
@@ -4879,10 +4886,11 @@ export class HUD {
     this.scene.previewHomeScenery = this.panel === 'scenery-preview' && !b ? this.sceneryChoice : undefined;
     this.root.classList.toggle('scenery-previewing', !!this.scene.previewHomeScenery);
     const dialogOpen = !!this.panel || !!finished || this.starAward.holdingResult;
-    const blockingOverlay = dialogOpen || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
+    const homeObscured = this.clouds.homeObscured;
+    const blockingOverlay = dialogOpen || homeObscured || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
     const fullScreenDrawer = !!this.drawerPanel && !this.dragging;
     this.scene.uiBlocked = blockingOverlay || fullScreenDrawer;
-    this.hudEl.inert = dialogOpen || fullScreenDrawer || !!m.openingPlacementPreview;
+    this.hudEl.inert = dialogOpen || homeObscured || fullScreenDrawer || !!m.openingPlacementPreview;
     this.contextEl.inert = this.scene.uiBlocked;
     if (this.contextEl.inert) this.contextEl.setAttribute('aria-hidden', 'true');
     else this.contextEl.removeAttribute('aria-hidden');

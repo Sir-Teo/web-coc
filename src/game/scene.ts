@@ -750,7 +750,7 @@ export class VillageScene extends Phaser.Scene {
   private wallRowPreview?: { buildings: Building[]; valid: boolean };
   private wallDragOffset?: { x: number; y: number };
   private mode = '';
-  private homeCamera?: { x: number; y: number; zoom: number };
+  private homeCamera?: { x: number; y: number; zoom: number; recenter?: boolean };
   private renderedBattle: GameModel['battle'] = null;
   private renderedReplay: GameModel['replay'] = null;
   private lastRevision = -1;
@@ -2645,6 +2645,10 @@ export class VillageScene extends Phaser.Scene {
     const field = goblinStageField(NATIVE_CAMPAIGN[index]);
     if (field) return this.deferredArt.request(field.key, field.path);
   }
+  get homeViewReady() {
+    return !this.model.battle && this.mode === 'home' && !this.renderedBattle &&
+      this.cameraFramed && this.terrainWasHome === true;
+  }
   get campaignScoutReady() {
     const battle = this.model.battle;
     const field = goblinField(battle);
@@ -2850,7 +2854,7 @@ export class VillageScene extends Phaser.Scene {
     const { width, height } = this.scale.canvasBounds;
     return !(width > 0 && height > 0);
   }
-  resetCamera() {
+  resetCamera(homeZoom?: number) {
     if (!this.cameras) return;
     // A background tab or collapsed pane can boot with no area; framing it would divide by
     // zero and leave the camera at NaN. The first real resize frames the village instead.
@@ -2858,7 +2862,7 @@ export class VillageScene extends Phaser.Scene {
     this.cameraFramed = true;
     this.updateBaseZoom();
     this.rememberViewport();
-    this.setZoom(this.baseZoom);
+    this.setZoom(homeZoom ?? this.baseZoom);
     const battle = this.model.battle;
     const hall = this.onHomeGround && this.model.buildings.find(b => b.kind === 'townhall');
     const cannon = this.model.openingPayback && battle?.buildings.find(b => b.kind === 'cannon');
@@ -3092,6 +3096,10 @@ export class VillageScene extends Phaser.Scene {
     const view = this.homeCamera;
     if (!view || this.viewportEmpty) return;
     this.homeCamera = undefined;
+    if (view.recenter) {
+      this.resetCamera(view.zoom);
+      return;
+    }
     this.updateBaseZoom();
     this.rememberViewport();
     this.setZoom(view.zoom);
@@ -4006,6 +4014,10 @@ export class VillageScene extends Phaser.Scene {
       this.effectTimeline.clear();
       this.collectionEffects.clear();
       const keepCamera = !!this.model.replay && this.renderedReplay === this.model.replay;
+      if (mode === 'home' && this.homeCamera && !this.renderedReplay && this.renderedBattle?.finished &&
+          (this.renderedBattle.regularMatch || this.renderedBattle.fixedArmy)) {
+        this.homeCamera.recenter = true;
+      }
       this.renderedReplay = this.model.replay;
       this.renderedBattle = this.model.battle;
       // Short-lived combat effects must not survive a jump to an earlier timeline.
