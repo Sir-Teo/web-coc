@@ -31,6 +31,7 @@
     "title": "Practice",
     "info": "Hone your skills with different attack strategies! Practice levels unlock as you upgrade your Town Hall.",
     "unlocks": "Practice mode unlocks at Town Hall 4",
+    "exitTutorial": "Exit Tutorial",
     "playAgain": "Play Again",
     "repeatTitle": "Great job!",
     "repeatQuestion": "You did perfectly! Would you like to practice without deployment steps?"

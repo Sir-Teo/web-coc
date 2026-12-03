@@ -11,6 +11,20 @@ test('Balloon Parade shows the supplied army and both result actions at the reco
     m.startCampaign(91, false);
   });
   await page.waitForFunction(() => window.__game.model.battle && !window.__game.scene.battleArtPending());
+  // The lesson keeps the wallet at the upper right and its score above the tray.
+  const hud = page.locator('#hud');
+  await expect(hud.locator('.training-field h2')).toHaveText('Balloon Parade');
+  expect(await hud.locator('.battle-clock').evaluate(el => getComputedStyle(el).clipPath)).toBe('inset(50%)');
+  const positions = [
+    [hud.locator('.raid-wallet .gold'), 960, 24],
+    [hud.locator('.destruction'), 952, 443],
+    [hud.locator('[data-action="troop:balloon"]'), 142, 527],
+  ] as const;
+  for (const [item, x, y] of positions) {
+    const box = (await item.boundingBox())!;
+    expect(Math.abs(box.x - x)).toBeLessThanOrEqual(5);
+    expect(Math.abs(box.y - y)).toBeLessThanOrEqual(5);
+  }
   const samples = await page.evaluateHandle(() => {
     const readings: number[] = [];
     const observer = new MutationObserver(() => {

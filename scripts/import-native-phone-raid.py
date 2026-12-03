@@ -50,6 +50,10 @@ def main():
     end = child(scene.exports['end_battle_item'], 'end_battle')
     pieces = [node['id'] for node in scene.instances(end, 0) if node['id'] in scene.shapes]
     save('raid-end', art.sprite(art.layers(end, pieces)))
+    tutorial = child(scene.exports['tutorial_item'], 'disable_tutorial')
+    plates = {node['id'] for node in scene.instances(tutorial, 0) if node['id'] in scene.shapes}
+    require(plates == {5222, 5223}, 'Exit Tutorial button layers changed')
+    save('practice-exit', art.sprite(art.layers(tutorial, plates)))
 
     # The same black hero badge underlies the Army book and deployment card.
     # Each has a different authored purple overlay clock and alpha timeline.
