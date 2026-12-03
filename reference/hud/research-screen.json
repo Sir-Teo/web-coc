@@ -53,7 +53,11 @@
     "benefits": "Upgrade benefits:",
     "max": "Max Level",
     "upgrading": "Upgrading:",
-    "finish": "Finish Upgrade:"
+    "finish": "Finish Upgrade:",
+    "busy": "Your Laboratory is busy!",
+    "replace": "Complete the previous upgrade and start this one now?",
+    "hammerTitle": "Upgrade now!",
+    "hammerText": "Use <booster> to instantly upgrade <item>?"
   },
   "window": {
     "origin": [

@@ -1783,6 +1783,7 @@ export class GameModel {
     cost: number;
     retry: () => unknown;
     recheck?: () => string | null;
+    researchFinish?: () => number;
   } | null = null;
   moving: number | null = null;
   /** The obstacle a Shovel made movable that is being moved, if any. */
@@ -1966,9 +1967,10 @@ export class GameModel {
     message: string,
     retry: () => unknown,
     recheck?: () => string | null,
+    researchFinish?: () => number,
   ) {
     if (!this.battle && isGemResource(resource) && cost <= this.resourceCap(resource)) {
-      this.shortfall = { resource, cost, retry, recheck };
+      this.shortfall = { resource, cost, retry, recheck, researchFinish };
       this.changed();
     } else this.notify(message);
   }
@@ -1977,7 +1979,8 @@ export class GameModel {
     const s = this.shortfall;
     if (!s) return null;
     const missing = Math.max(0, s.cost - this.state[s.resource]);
-    return { resource: s.resource, cost: s.cost, missing, gems: resourceGems(s.resource, missing) };
+    return { resource: s.resource, cost: s.cost, missing, gems: resourceGems(s.resource, missing),
+      ...(s.researchFinish && { finishGems: s.researchFinish() }) };
   }
   /** Buys the missing amount with gems and retries what was refused. */
   buyShortfall() {
@@ -1991,7 +1994,7 @@ export class GameModel {
       this.changed();
       return false;
     }
-    if (this.state.gems < offer.gems) {
+    if (this.state.gems < offer.gems + (offer.finishGems ?? 0)) {
       this.notify(`${GEM_TEXTS.notEnoughGems}.`);
       this.changed();
       return false;
@@ -2665,11 +2668,24 @@ export class GameModel {
     ));
     return { name: TROOPS[kind].name, level };
   }
-  research(kind: ResearchKind) {
+  private completeResearch(job: NonNullable<Save['research']>) {
+    const result = this.raiseResearch(job.kind);
+    delete this.state.research;
+    this.finishedAt(this.laboratory, 'research');
+    return result;
+  }
+  get researchFinishCost() {
+    const job = this.state.research;
+    return job ? gemCost((job.end - this.clock) / 1000) : 0;
+  }
+  research(kind: ResearchKind, finish?: { job: NonNullable<Save['research']>; gems: number }): void {
     if (this.battle) return;
     const issue = this.researchIssue(kind);
     if (issue) return this.notify(issue);
-    if (this.state.research) return this.notify('Research is already in progress.');
+    const job = this.state.research;
+    if (finish && (job !== finish.job || job.kind === kind || job.end <= this.clock || this.researchFinishCost > finish.gems))
+      return this.notify('This research offer is no longer available.');
+    if (job && !finish) return this.notify('Research is already in progress.');
     const spell = isSpellKind(kind);
     const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
     const cost = this.researchCost(kind);
@@ -2680,12 +2696,21 @@ export class GameModel {
         researchResource,
         cost,
         `Not enough ${researchResource === 'dark' ? 'dark elixir' : 'elixir'}.`,
+        () => this.research(kind, finish),
         () => {
-          this.research(kind);
+          if (this.state.research !== job || this.researchLevel(kind) !== level ||
+              (finish && (finish.job.end <= this.clock || this.researchFinishCost > finish.gems)))
+            return 'This research upgrade is no longer available.';
+          return this.researchIssue(kind);
         },
-        () => this.researchIssue(kind) || (this.state.research || this.researchLevel(kind) !== level
-          ? 'This research upgrade is no longer available.' : null),
+        finish ? () => this.researchFinishCost : undefined,
       );
+    }
+    if (finish) {
+      const gems = this.researchFinishCost;
+      if (this.state.gems < gems) return this.notify('Not enough gems.');
+      this.state.gems -= gems;
+      this.completeResearch(finish.job);
     }
     this.state[researchResource] -= cost;
     this.state.research = {
@@ -2700,7 +2725,7 @@ export class GameModel {
     if (this.battle) return;
     const r = this.state.research;
     if (!r) return;
-    const cost = gemCost((r.end - this.clock) / 1000);
+    const cost = this.researchFinishCost;
     if (this.state.gems < cost) return this.notify('Not enough gems.');
     this.state.gems -= cost;
     r.end = this.clock;
@@ -3222,10 +3247,8 @@ export class GameModel {
       changed = true;
     }
     if (this.state.research && this.state.research.end <= now) {
-      const { name, level } = this.raiseResearch(this.state.research.kind);
-      delete this.state.research;
+      const { name, level } = this.completeResearch(this.state.research);
       completed.push(`${name} upgraded to level ${level}!`);
-      this.finishedAt(this.laboratory, 'research');
       structural = true;
       changed = true;
     }

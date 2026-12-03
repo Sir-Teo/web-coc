@@ -67,6 +67,7 @@ for (const [width, height] of [
     await page.locator('[data-action^="research-commit:"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.kind)).toBe('healer');
     await page.locator('[data-action="research-finish"]').click();
+    await page.locator('[data-action^="research-accept:"]').click();
     await expect(page.locator('[data-research-kind="healer"] .research-stats')).toHaveText(
       /Healing\/s 48 → 60/,
     );

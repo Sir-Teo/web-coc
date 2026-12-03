@@ -200,6 +200,7 @@ test.describe('early Laboratory research on a compact phone', () => {
     await expect(page.locator('[data-research]')).toBeVisible();
     await expect(page.locator('[data-action="research-start:archer"]')).toBeDisabled();
     await page.locator('[data-action="research-finish"]').tap();
+    await page.locator('[data-action^="research-accept:"]').tap();
     expect(await read()).toMatchObject({ elixir: 0, gems: 78, level: 2 });
     await expect(start.locator('.research-price')).toHaveText('Requires laboratory 3');
   });

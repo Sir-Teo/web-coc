@@ -31,6 +31,60 @@ it('keeps the gems and elixir when a reviewed research shortfall loses its free 
   expect([m.state.gems, m.state.elixir, m.state.research]).toEqual([500, 5000, running]);
 });
 
+describe('finishing the current research to start another', () => {
+  function occupied() {
+    const m = village();
+    m.state.buildings.find(b => b.kind === 'barracks')!.level = 3;
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'laboratory', 17, 20, 4));
+    m.state.buildings.find(b => b.kind === 'elixirstorage')!.level = 4;
+    m.state.elixir = 100000;
+    m.research('swordsman');
+    return { m, quote: { job: m.state.research!, gems: m.researchFinishCost } };
+  }
+
+  it('settles both jobs with the live lower gem price and exactly one elixir charge', () => {
+    const { m, quote } = occupied();
+    const { gems, elixir } = m.state;
+    const price = m.researchCost('archer');
+    quote.job.end = m.clock + 60000;
+    m.research('archer', quote);
+    expect([m.troopLevel('swordsman'), m.state.research?.kind, m.state.gems, m.state.elixir])
+      .toEqual([2, 'archer', gems - 1, elixir - price]);
+    m.research('archer', quote);
+    expect([m.state.gems, m.state.elixir]).toEqual([gems - 1, elixir - price]);
+    expect(save(m)).toBe(true);
+  });
+
+  it('checks both gem prices before buying a shortfall for a busy Laboratory', () => {
+    const { m, quote } = occupied();
+    m.state.elixir = m.researchCost('archer') - 5000;
+    const elixir = m.state.elixir;
+    m.state.gems = quote.gems + 11;
+    m.research('archer', quote);
+    expect(m.shortfallOffer?.gems).toBe(12);
+    expect(m.buyShortfall()).toBe(false);
+    expect([m.state.gems, m.state.elixir, m.state.research]).toEqual([quote.gems + 11, elixir, quote.job]);
+    m.state.gems++;
+    m.research('archer', quote);
+    expect(m.buyShortfall()).toBe(true);
+    expect([m.troopLevel('swordsman'), m.state.research?.kind, m.state.gems, m.state.elixir])
+      .toEqual([2, 'archer', 0, 0]);
+  });
+
+  it('leaves a replacement job and wallet intact when a reviewed shortfall becomes stale', () => {
+    const { m, quote } = occupied();
+    m.state.elixir = m.researchCost('archer') - 5000;
+    m.research('archer', quote);
+    m.tick(quote.job.end);
+    m.state.elixir = m.researchCost('swordsman');
+    m.research('swordsman');
+    expect(m.state.research).toBeDefined();
+    const next = m.state.research, { gems, elixir } = m.state;
+    expect(m.buyShortfall()).toBe(false);
+    expect([m.state.research, m.state.gems, m.state.elixir]).toEqual([next, gems, elixir]);
+  });
+});
+
 describe('gem prices', () => {
   it('price time from the client’s speed-up points, joined by straight lines', () => {
     expect(gemCost).toBe(timeGems);

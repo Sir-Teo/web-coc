@@ -22,7 +22,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.locator('[data-action="research-start:giant"]').click();
   await page.locator('[data-action^="research-commit:"]').click();
   await expect(page.locator('[data-research]')).toBeVisible();
-  await expect(page.locator('[data-action="research-start:archer"]')).toBeDisabled();
+  await expect(page.locator('[data-action="research-start:archer"]')).toBeEnabled();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/research-desktop.png' });
   await page.waitForTimeout(1200);
@@ -36,6 +36,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.screenshot({ path: 'output/playtest/research-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('[data-action="research-finish"]').click();
+  await page.locator('[data-action^="research-accept:"]').click();
   expect(await page.evaluate(() => window.__game.model.troopLevel('giant'))).toBe(2);
   await page.locator('[data-action="close"]').click();
   // The Laboratory returns to the army sheet it opened from; the tray shows once it closes.

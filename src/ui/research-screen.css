@@ -68,19 +68,37 @@
 .research-price.short { color: #f66; }
 .research-price :is(svg,img,.resource-icon) { width: 16%; height: auto; max-height: calc(22 * var(--u)); }
 .research-pick.locked .research-level { bottom: 32%; }
-.research-hammer, .research-book { position: absolute; top: 0; right: 0; background: #7889b0; border: 2px solid #423b38; border-radius: 6px; min-width: 32px; min-height: 32px; }
+/* The Research scene provides separate controls for the gem, Book and Hammer prices. */
+.research-window .research-book, .research-window .research-hammer {
+  position: absolute; display: flex; justify-content: center; align-items: center; gap: 5%;
+  border: 0; padding: 0 3% 2%; min-width: 44px; min-height: 44px;
+  background: transparent center / 100% 100% no-repeat; font-size: max(12px,calc(24 * var(--u)));
+}
+.research-window .research-book { background-image: url('/assets/hud-native/research/finish-book.webp'); }
+.research-book img { width: 32%; height: 65%; object-fit: contain; }
+.research-window .research-hammer {
+  left: 48.2%; top: 81.5%; width: 22.4%; height: 14%; padding: 0 1% 1%;
+  background-image: url('/assets/hud-native/research/hammer.webp');
+}
+.research-hammer img { height: 72%; max-width: 55%; object-fit: contain; }
+.research-window .research-duration.with-hammer { bottom: 20%; min-height: 7%; }
+.research-window.review:has(.research-hammer) .research-description { bottom: 29%; }
 .research-window .research-banner > .research-working-portrait { position: absolute; display: block; left: 0; top: 0; width: 23%; height: 96%; object-fit: contain; }
 .research-window .research-banner > .research-working-copy { position: absolute; left: 27%; top: 3%; width: 46%; display: grid; gap: calc(4 * var(--u)); text-align: left; }
 .research-working-copy small, .research-working-finish small { font: 700 max(10px,calc(16 * var(--u))) / 1.1 'Clash Text',sans-serif; }
 .research-working-copy b, .research-working-copy strong { font-size: max(11px,calc(21 * var(--u))); }
-.research-window .research-banner > .research-working-finish { position: absolute; right: 2%; top: 4%; width: 22%; display: grid; justify-items: center; gap: 3px; }
+.research-window .research-banner > .research-working-finish { position: absolute; right: 2.1%; top: 0; width: 18.7%; height: 100%; text-align: center; }
 .research-window .research-pay {
   display: flex; justify-content: center; align-items: center; gap: 4%; padding: 0 7% 4%; white-space: nowrap;
   background: transparent url('/assets/hud-native/research/pay.webp') center / 100% 100% no-repeat;
   font-size: max(12px,calc(24 * var(--u))); min-height: 44px;
 }
-.research-working-finish .research-pay { width: 97%; aspect-ratio: 174 / 80; }
-.research-working-finish .research-book { position: relative; }
+.research-working-finish > small { position: absolute; left: 0; right: 0; top: 5%; }
+.research-working-finish .research-pay, .research-working-finish .research-book {
+  position: absolute; left: 0; width: 100%; height: 37.3%;
+}
+.research-working-finish .research-pay { top: 20.3%; background-image: url('/assets/hud-native/research/finish.webp'); }
+.research-working-finish .research-book { top: 60.4%; }
 .research-pay :is(img,svg,.resource-icon) { width: 20%; height: auto; max-height: 60%; }
 .research-big { position: absolute; inset: 16% auto auto 1%; width: 44%; height: 69%; object-fit: contain; pointer-events: none; }
 .research-benefits, .research-benefit-card, .research-review-stats { position: absolute; left: 48%; right: 3%; }
@@ -115,10 +133,23 @@
   position: absolute; inset: 50% 3% 21% 48%; overflow: auto; margin: 0;
   font: 700 max(12px,calc(17 * var(--u))) / 1.16 'Clash Text',sans-serif; color: #34302d; text-shadow: none;
 }
-.research-window .research-working-finish { grid-template-columns: minmax(0, 1fr); }
+
 .research-working-finish small { text-align: center; overflow-wrap: anywhere; }
 @media (max-aspect-ratio: 9/10) {
   .research-window .research-banner > .research-working-finish { width: 29%; }
   .research-window .research-banner > .research-working-copy { width: 38%; }
 }
 .research-description { white-space: pre-line; }
+
+.research-underlay + .opening-form-backdrop { background: rgb(0 0 0 / 50%); }
+.research-underlay + .opening-form-backdrop .native-gem-dialog {
+  --u: min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 8px) / 446), max(.74px, .161dvh));
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .research-window .research-banner > .research-working-finish:has(.research-book) { width: 35%; }
+  .research-working-finish:has(.research-book) .research-pay,
+  .research-working-finish:has(.research-book) .research-book {
+    top: 24%; width: 48%; height: 52%;
+  }
+  .research-working-finish:has(.research-book) .research-book { left: 52%; }
+}

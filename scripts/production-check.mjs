@@ -629,6 +629,18 @@ for (const [name, engine] of Object.entries(engines)) {
     expect(badgeHeight).toEqual([41, 46]);
     await research.getByRole('button', { name: 'Back to research choices' }).click();
     await research.screenshot({ path: `output/playtest/production-research-${name}.png` });
+    await research.locator('[data-action="research-start:swordsman"]').click();
+    await research.getByRole('button', { name: 'Upgrade Barbarian to level 2 for 10,000 Elixir' }).click();
+    const finish = research.getByRole('button', { name: 'Finish research now' });
+    await finish.click();
+    await expect(research.getByRole('dialog')).toContainText('Do you want to finish the upgrade of Barbarian?');
+    await research.getByRole('button', { name: 'Cancel' }).click();
+    await expect(finish).toBeFocused();
+    await research.locator('[data-action="research-start:archer"]').click();
+    await research.locator('[data-action^="research-commit:archer"]').click();
+    await expect(research.getByRole('heading', { name: 'Your Laboratory is busy!' })).toBeVisible();
+    await research.getByRole('button', { name: 'Finish current research and start the selected upgrade' }).click();
+    await expect(research.locator('.research-working-copy')).toContainText('Archer (Level 2)');
   } finally {
     await researchContext.close();
   }

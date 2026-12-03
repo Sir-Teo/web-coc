@@ -78,6 +78,7 @@ for (const viewport of [
       await page.locator('[data-action="research"]').click();
       expect(await page.evaluate(() => window.__game.model.state.research.end)).toBe(before.end);
       await page.locator('[data-action="research-finish"]').click();
+      await page.locator('[data-action^="research-accept:"]').click();
       const giant = page.locator('[data-action="research-start:giant"]');
       await expect(giant).toBeDisabled();
       await expect(giant).toContainText('Requires laboratory 4');

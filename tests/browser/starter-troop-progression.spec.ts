@@ -54,6 +54,7 @@ for (const viewport of [
     await page.locator('[data-action="research"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.end)).toBe(before.end);
     await page.locator('[data-action="research-finish"]').click();
+    await page.locator('[data-action^="research-accept:"]').click();
     await expect(barbarian.locator('.research-stats')).toHaveText(/Health 54 → 65.*Damage 12 → 15/);
     await expect(page.locator('[data-action="research-start:swordsman"]')).toBeDisabled();
     await expect(page.locator('[data-action="research-start:swordsman"]')).toContainText(

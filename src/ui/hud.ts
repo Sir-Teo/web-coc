@@ -912,6 +912,7 @@ type LiveRefs = {
   research: HTMLElement | null;
   researchCost: HTMLElement | null;
   researchTileTime: HTMLElement | null;
+  researchConfirmCost: HTMLElement | null;
   starBonusStatus: HTMLElement | null;
   boostTimers: HTMLElement[];
   armyCounts: HTMLElement[];
@@ -991,6 +992,11 @@ function heroRevivalPending(battle: Battle, hero: NativeBattleHero, unit?: Unit)
   return !!hero.phoenix?.pending || (!!unit && unit.hp <= 0 && pendingHeroRevive(battle, unit.id));
 }
 
+type ResearchPrompt =
+  | ({ type: 'finish' } | { type: 'replace' }) & { job: NonNullable<Save['research']>; gems: number }
+  | { type: 'book'; job: NonNullable<Save['research']>; item: string }
+  | { type: 'hammer'; kind: ResearchKind; level: number; item: string };
+
 type BattleLogReturn = { scroll: number; focus: FocusMark | null; launcher: FocusMark | null };
 
 export class HUD {
@@ -1041,6 +1047,8 @@ export class HUD {
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
   private researchChoice?: { kind: ResearchKind; level: number };
   private researchScroll = 0;
+  private researchPrompt?: ResearchPrompt;
+  private researchOfferId = 0;
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
   private inspectedSmithHero: HeroKind = 'king';
@@ -1824,6 +1832,7 @@ export class HUD {
     attack.focus({ preventScroll: true });
   }
   private show(panel: Panel) {
+    this.researchPrompt = undefined;
     if (panel !== 'research' && panel !== 'shortfall') this.researchChoice = undefined;
     if (panel === 'research' && this.panel !== 'shortfall') {
       this.researchChoice = undefined;
@@ -1927,6 +1936,16 @@ export class HUD {
     }
   }
   private closePanel(afterExit = false) {
+    if (this.panel === 'research' && this.researchPrompt) {
+      const prompt = this.researchPrompt, choice = this.researchChoice;
+      this.researchPrompt = undefined;
+      this.render();
+      const launcher = prompt.type === 'book' ? 'book-research'
+        : prompt.type === 'hammer' ? `hammer-research:${prompt.kind}`
+        : choice ? `research-commit:${choice.kind},${choice.level}` : 'research-finish';
+      this.focusResearchControl(launcher);
+      return;
+    }
     if (this.panel === 'campaign' && this.matchHelp) {
       const action = 'match-help:' + this.matchHelp;
       this.matchHelp = undefined;
@@ -2048,7 +2067,7 @@ export class HUD {
       this.model.dismissShortfall();
       if (this.researchChoice && this.model.laboratory && !this.model.battle) {
         const {kind, level} = this.researchChoice;
-        if (this.model.state.research || this.model.researchLevel(kind) !== level) this.researchChoice = undefined;
+        if (this.model.state.research?.kind === kind || this.model.researchLevel(kind) !== level) this.researchChoice = undefined;
         this.show('research');
         this.focusModalAction(this.researchChoice ? `research-commit:${kind},${level}` : 'research-finish');
         return;
@@ -2806,15 +2825,12 @@ export class HUD {
         break;
       }
       case 'book-building':
-      case 'book-research':
       case 'book-hero':
       case 'book-pet': {
         const target =
           verb === 'book-building'
             ? { building: Number(arg) }
-            : verb === 'book-research'
-              ? { research: true as const }
-              : verb === 'book-pet'
+            : verb === 'book-pet'
                 ? { pet: true as const }
                 : { hero: arg as HeroKind };
         const book = m.booksFor(target)[0];
@@ -2843,12 +2859,15 @@ export class HUD {
       case 'hammer-building':
         m.useHammer('hammer-of-building', { building: Number(arg) });
         break;
-      case 'hammer-research':
-        m.useHammer(isSpellKind(arg) ? 'hammer-of-spells' : 'hammer-of-fighting', {
-          research: arg as ResearchKind,
-        });
-        this.render();
+      case 'hammer-research': {
+        const choice = this.researchChoice;
+        if (this.panel !== 'research' || this.researchPrompt || choice?.kind !== arg ||
+            choice.level !== m.researchLevel(choice.kind) || m.researchIssue(choice.kind) ||
+            m.state.research?.kind === choice.kind) break;
+        const item = isSpellKind(choice.kind) ? 'hammer-of-spells' : 'hammer-of-fighting';
+        if (m.magicItemCount(item)) this.reviewResearchPayment({ type: 'hammer', ...choice, item });
         break;
+      }
       case 'hammer-hero':
         m.useHammer('hammer-of-heroes', { hero: arg as HeroKind });
         this.render();
@@ -3455,7 +3474,7 @@ export class HUD {
         break;
       case 'research-start': {
         const kind = arg as ResearchKind;
-        if (this.panel !== 'research' || this.researchChoice || m.state.research ||
+        if (this.panel !== 'research' || this.researchChoice || this.researchPrompt || m.state.research?.kind === kind ||
             (!Object.hasOwn(TROOPS, kind) && !isSpellKind(kind)) || m.researchIssue(kind)) break;
         this.researchChoice = { kind, level: m.researchLevel(kind) };
         this.render();
@@ -3464,7 +3483,7 @@ export class HUD {
       }
       case 'research-back': {
         const choice = this.researchChoice;
-        if (this.panel !== 'research' || !choice) break;
+        if (this.panel !== 'research' || this.researchPrompt || !choice) break;
         this.researchChoice = undefined;
         this.render();
         this.focusModalAction(`research-start:${choice.kind}`);
@@ -3473,7 +3492,12 @@ export class HUD {
       case 'research-commit': {
         const choice = this.researchChoice;
         if (this.panel !== 'research' || !choice || arg !== `${choice.kind},${choice.level}` ||
-            m.researchLevel(choice.kind) !== choice.level || m.state.research || m.researchIssue(choice.kind)) break;
+            m.researchLevel(choice.kind) !== choice.level || this.researchPrompt || m.researchIssue(choice.kind)) break;
+        const job = m.state.research;
+        if (job) {
+          if (job.kind !== choice.kind) this.reviewResearchPayment({ type: 'replace', job, gems: m.researchFinishCost });
+          break;
+        }
         m.research(choice.kind);
         if (m.state.research) {
           this.researchChoice = undefined;
@@ -3484,7 +3508,19 @@ export class HUD {
         break;
       }
       case 'research-finish':
-        m.finishResearch();
+      case 'book-research': {
+        const job = m.state.research;
+        if (this.panel !== 'research' || this.researchChoice || this.researchPrompt || !job || job.end <= m.clock) break;
+        if (verb === 'research-finish') {
+          this.reviewResearchPayment({ type: 'finish', job, gems: m.researchFinishCost });
+        } else {
+          const item = m.booksFor({ research: true })[0];
+          if (item) this.reviewResearchPayment({ type: 'book', job, item });
+        }
+        break;
+      }
+      case 'research-accept':
+        if (this.panel === 'research' && arg === String(this.researchOfferId)) this.acceptResearchPayment();
         break;
       case 'train-five':
         m.train(arg as TroopKind, 5);
@@ -4753,7 +4789,9 @@ export class HUD {
       return;
     }
     if (e.key === 'Escape' && !result) {
-      if (this.panel === 'research' && this.researchChoice) {
+      if (this.panel === 'research' && this.researchPrompt) {
+        this.closePanel();
+      } else if (this.panel === 'research' && this.researchChoice) {
         this.action('research-back');
       } else if (this.panel === 'campaign-scout') {
         this.returnFromScout();
@@ -6703,14 +6741,14 @@ export class HUD {
       name = GEM_TEXTS[p.resource];
     return `<div class="modal-body confirm-body shortfall-body"><p class="confirm-line">${resource(p.resource)} ${pack.amount ? html(GEM_TEXTS.packText.replace('<count>', n(pack.amount)).replace('<resource>', name)) : html(GEM_TEXTS.packLocked)}</p><p class="gem-balance">You have ${gem} <b>${n(m.state.gems)}</b> gems</p>${pack.issue ? `<p class="ore-insufficient">${html(pack.issue)}</p>` : ''}<div class="confirm-actions">${button('close', html(GEM_TEXTS.cancel), 'game-btn stone')}${button('treasure-buy', `${gem} ${n(pack.gems)}`, 'game-btn green', `${pack.issue ? 'disabled' : ''} aria-label="Buy ${n(pack.amount)} ${name} for ${n(pack.gems)} gems"`)}</div></div>`;
   }
-  private gemDialog(title: string, text: string, cost: number, action: string, label: string, timerId?: number, ended = false) {
+  private gemDialog(title: string, text: string, cost: number, action: string, label: string, timerId?: number | 'research', ended = false) {
     const short = this.model.state.gems < cost;
     return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog${action === 'shortfall-buy' ? ' shortfall-body' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <h2 id="modal-title">${html(title)}</h2><button class="gem-dialog-close" data-action="close" aria-label="Cancel"></button>
       <p class="gem-dialog-text">${html(text)}</p>
       <small class="gem-dialog-status" role="status"${short ? '' : ' hidden'}>${html(GEM_TEXTS.notEnoughGems)}</small>
       <button class="gem-dialog-buy" data-action="${action}" aria-label="${html(label)}"${short || ended ? ' disabled' : ''}>
-        <span${timerId === undefined ? '' : ` data-finish="${timerId}"`}>${n(cost)}</span></button></section></div>`;
+        <span${timerId === 'research' ? ' data-research-confirm-cost' : timerId === undefined ? '' : ` data-finish="${timerId}"`}>${n(cost)}</span></button></section></div>`;
   }
   /** The Trader's Weekly Deals: the free one, then this week's Gem offers. */
   /** The Clan Castle's Treasury: what it holds against its Town Hall size, and collection. */
@@ -7822,7 +7860,12 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
-    if (this.panel === 'research' && (this.model.laboratory || this.model.state.research)) return this.researchWindow();
+    if (this.panel === 'research' && (this.model.laboratory || this.model.state.research)) {
+      const base = this.researchWindow();
+      return this.researchPrompt
+        ? `<div class="research-underlay" inert aria-hidden="true">${base}</div>${this.researchPaymentDialog(this.researchPrompt)}`
+        : base;
+    }
     if (this.panel === 'surrender') return this.surrender();
     if (this.panel === 'guardians') return guardianMenu(this.model, this.guardianReview);
     if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
@@ -7835,9 +7878,13 @@ export class HUD {
       const offer = this.model.shortfallOffer;
       if (!offer) return '';
       const name = GEM_TEXTS[offer.resource];
-      return this.gemDialog(GEM_TEXTS.header.replace('<resource>', name),
-        GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name),
-        offer.gems, 'shortfall-buy', `Buy ${n(offer.missing)} ${name} for ${n(offer.gems)} gems`);
+      const total = offer.gems + (offer.finishGems ?? 0);
+      const question = GEM_TEXTS.text.replace('<count>', n(offer.missing)).replace('<resource>', name);
+      const breakdown = offer.finishGems === undefined ? '' :
+        ` ${n(offer.gems)} gems for ${name} and ${n(offer.finishGems)} to finish research.`;
+      return this.gemDialog(GEM_TEXTS.header.replace('<resource>', name), question + breakdown,
+        total, 'shortfall-buy', offer.finishGems === undefined ? `Buy ${n(offer.missing)} ${name} for ${n(total)} gems`
+          : `Buy missing ${name} and finish research for ${n(total)} gems`);
     }
     if (this.fieldJob && (this.panel === 'producer-finish' || this.panel === 'producer-cancel' || this.panel === 'producer-book' || this.panel === 'field-potion')) {
       const { id, revision, book } = this.fieldJob;
@@ -9021,6 +9068,75 @@ export class HUD {
     }
     this.show('layouts');
   }
+  private focusResearchControl(action: string) {
+    const enabled = this.modalEl.querySelector<HTMLButtonElement>(`[data-action="${action}"]:not(:disabled):not([inert] *)`);
+    if (enabled) enabled.focus({ preventScroll: true });
+    else this.focusModalAction('close');
+  }
+  private reviewResearchPayment(prompt: ResearchPrompt) {
+    this.researchPrompt = prompt;
+    this.researchOfferId++;
+    this.render();
+    this.focusModalAction('close');
+  }
+  private researchPaymentAvailable(prompt: ResearchPrompt) {
+    const m = this.model;
+    if (m.battle) return false;
+    if (prompt.type === 'hammer') {
+      return m.researchLevel(prompt.kind) === prompt.level && !m.researchIssue(prompt.kind) &&
+        m.state.research?.kind !== prompt.kind && m.magicItemCount(prompt.item) > 0;
+    }
+    if (m.state.research !== prompt.job || prompt.job.end <= m.clock) return false;
+    if (prompt.type === 'book') return m.booksFor({ research: true }).includes(prompt.item);
+    if (m.researchFinishCost > prompt.gems) return false;
+    const choice = this.researchChoice;
+    return prompt.type === 'finish' || !!choice && choice.kind !== prompt.job.kind &&
+      m.researchLevel(choice.kind) === choice.level && !m.researchIssue(choice.kind);
+  }
+  private acceptResearchPayment() {
+    const m = this.model, prompt = this.researchPrompt;
+    if (!prompt || !this.researchPaymentAvailable(prompt)) return;
+    if ((prompt.type === 'replace' || prompt.type === 'finish') && m.state.gems < m.researchFinishCost) return;
+    this.researchPrompt = undefined;
+    const kind = prompt.type === 'hammer' ? prompt.kind : prompt.job.kind;
+    if (prompt.type === 'replace') {
+      const choice = this.researchChoice!;
+      m.research(choice.kind, prompt);
+      if (m.state.research?.kind === choice.kind) {
+        this.researchChoice = undefined;
+        this.audio.effect('Troop Upgrade Start', 'build');
+      }
+    } else if (prompt.type === 'finish') m.finishResearch();
+    else if (prompt.type === 'book') m.useBook(prompt.item, { research: true });
+    else if (prompt.type === 'hammer' && m.useHammer(prompt.item, { research: kind })) this.researchChoice = undefined;
+    if (this.panel !== 'research') return;
+    this.render();
+    const choice = this.researchChoice;
+    this.focusResearchControl(choice ? `research-commit:${choice.kind},${choice.level}`
+      : m.state.research?.kind === kind || prompt.type === 'replace' ? 'research-finish' : `research-start:${kind}`);
+  }
+  private researchPaymentDialog(prompt: ResearchPrompt) {
+    const m = this.model, available = this.researchPaymentAvailable(prompt);
+    const kind = prompt.type === 'hammer' ? prompt.kind : prompt.job.kind;
+    const name = isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
+    const action = `research-accept:${this.researchOfferId}`, copy = researchScreen.labels;
+    const ended = 'This research offer is no longer available.';
+    if (prompt.type === 'finish' || prompt.type === 'replace') {
+      const busy = prompt.type === 'replace';
+      const text = busy ? copy.replace : gemDialogSource.finish.upgrade.replace('<item>', name);
+      const label = busy ? 'Finish current research and start the selected upgrade' : `Confirm Finish Now for ${name}`;
+      return this.gemDialog(busy ? copy.busy : gemDialogSource.finish.title, available ? text : ended,
+        available ? m.researchFinishCost : 0, action, label, 'research', !available);
+    }
+    const item = MAGIC_ITEMS[prompt.item], hammer = prompt.type === 'hammer';
+    const text = (hammer ? copy.hammerText : resourceJobs.labels.bookUpgrade)
+      .replace('<item>', name).replace('<booster>', item.name);
+    return `<div class="modal-backdrop opening-form-backdrop"><section class="native-gem-dialog job-book-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">${html(hammer ? copy.hammerTitle : gemDialogSource.finish.title)}</h2>
+      <button class="gem-dialog-close" data-action="close" aria-label="Cancel"></button>
+      <p class="gem-dialog-text">${html(available ? text : ended)}</p>
+      <button class="gem-dialog-buy" data-action="${action}" aria-label="Use one ${html(item.name)}"${available ? '' : ' disabled'}><span>1</span><img src="/${item.icon!.path}" alt=""></button></section></div>`;
+  }
   private researchStats(kind: ResearchKind, level: number, nextLevel: number, review = false) {
     const m = this.model;
     let rows: [string, string, string, string][];
@@ -9088,27 +9204,25 @@ export class HUD {
     const currency = m.researchResource(kind), cost = m.researchCost(kind);
     const currencyName = currency === 'dark' ? 'Dark elixir' : 'Elixir';
     const shortage = m.state[currency] < cost;
-    const disabled = !!original || max || gated || !!m.state.research || (shortage && cost > m.resourceCap(currency));
+    const active = m.state.research?.kind === kind;
+    const disabled = !!original || max || gated || active;
     const status = original ? `Research ${TROOPS[original].name} to upgrade this Super Troop.`
       : max ? researchScreen.labels.max : issue ? `Requires ${issue.label}`
       : gated ? `Requires laboratory ${required}` : '';
-    const label = status || `${n(cost)} ${currencyName}`;
-    const active = m.state.research?.kind === kind;
+    const label = active ? researchScreen.labels.active : status || `${n(cost)} ${currencyName}`;
     const tile = `<img class="research-portrait" src="${hudAsset(kind)}" alt="" draggable="false">
       <span class="research-level" aria-hidden="true">${level}</span>
       <span class="research-price${shortage && !active && !status ? ' short' : ''}">${active ? `<span data-research-tile-time>${time((m.state.research!.end - m.clock) / 1000)}</span>` : status ? html(status) : `${homeAmount(cost)} ${this.researchCurrency(currency)}`}</span>`;
-    const hammer = spell ? 'hammer-of-spells' : 'hammer-of-fighting';
     return `<article class="research-tile" data-research-kind="${kind}">
       ${original ? `<div class="research-pick locked" role="img" aria-label="${html(status)}">${tile}</div>` : button(`research-start:${kind}`, tile, `research-pick${max ? ' maxed' : gated ? ' locked' : ''}${active ? ' current' : ''}`,
         `aria-label="${html(name)}, level ${level}, ${html(label)}" aria-describedby="research-desc-${kind}" ${disabled ? 'disabled' : ''}`)}
       <div class="visually-hidden" id="research-desc-${kind}"><span class="role-tag">LEVEL ${level} OF ${maximum}${max ? ' · MAX' : ` → ${level+1}`}</span> ${max || original ? '' : time(m.researchSeconds(kind)) + ' research'} <span class="research-stats">${original ? html(status) : this.researchStats(kind, level, Math.min(maximum,level+1))}</span></div>
-      ${!original && !max && !gated && m.magicItemCount(hammer) && !active ? button(`hammer-research:${kind}`, icon('Hammer', 16), 'research-hammer', `aria-label="Upgrade ${html(name)} with ${MAGIC_ITEMS[hammer].name}"`) : ''}
     </article>`;
   }
   private researchWindow() {
     const m = this.model, job = m.state.research, lab = m.laboratory;
     const choice = this.researchChoice;
-    const review = choice && !job && m.researchLevel(choice.kind) === choice.level ? choice : undefined;
+    const review = choice && job?.kind !== choice.kind && m.researchLevel(choice.kind) === choice.level ? choice : undefined;
     const kind = review?.kind ?? job?.kind;
     const name = kind ? (isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name) : '';
     if (choice && !review) this.researchChoice = undefined;
@@ -9123,18 +9237,23 @@ export class HUD {
       const sourceName = isSpellKind(k) ? SPELL_NAMES[k] : TROOP_SOURCE[k];
       const description = (researchScreen.descriptions as Record<string,string>)[sourceName] ?? (isSpellKind(k) ? SPELLS[k].description : TROOPS[k].description);
       const next = review.level + 1, disabled = !!m.researchIssue(k);
+      const hammer = isSpellKind(k) ? 'hammer-of-spells' : 'hammer-of-fighting';
       body = `<img class="research-big" src="${image}" alt="${html(name)}">
         <h3 class="research-benefits">${html(labels.benefits)}</h3>
         <div class="research-benefit-card"><b>${html(name)}</b><div class="research-review-stats research-stats">${this.researchStats(k, review.level, next, true)}</div></div>
         <p class="research-description">${html(description.replaceAll('\\n', '\n'))}</p>
-        <div class="research-duration">Upgrade time<b>${shieldTime(m.researchSeconds(k)*1000)}</b></div>
+        <div class="research-duration${m.magicItemCount(hammer) ? ' with-hammer' : ''}">Upgrade time<b>${shieldTime(m.researchSeconds(k)*1000)}</b></div>
+        ${m.magicItemCount(hammer) ? button(`hammer-research:${k}`,
+          `<img src="/${MAGIC_ITEMS[hammer].icon!.path}" alt=""><span>${m.magicItemCount(hammer)}</span>`,
+          'research-hammer', `aria-label="Upgrade ${html(name)} with ${MAGIC_ITEMS[hammer].name}"`) : ''}
         ${button(`research-commit:${k},${review.level}`, `${homeAmount(cost)} ${this.researchCurrency(currency)}`, 'research-pay',`aria-label="Upgrade ${html(name)} to level ${next} for ${n(cost)} ${currency === 'dark' ? 'Dark elixir' : 'Elixir'}" ${disabled ? 'disabled' : ''}`)}`;
     } else {
+      const book = job && m.booksFor({ research: true })[0];
       const banner = job ? `<img class="research-working-portrait" src="${image}" alt="">
         <div class="research-working-copy"><small>${html(labels.upgrading)}</small><b>${html(name)} (Level ${m.researchLevel(job.kind)+1})</b>
         <small>Total time:</small><strong data-research>${time((job.end-m.clock)/1000)}</strong></div>
-        <div class="research-working-finish"><small>${html(labels.finish)}</small>${button('research-finish', `<span data-research-cost>${m.finishCost({upgradeEnd:job.end} as Building)}</span> ${this.researchCurrency('gems')}`, 'research-pay', 'aria-label="Finish research now"')}
-        ${m.booksFor({research:true}).length ? button('book-research', icon('BookOpen',18), 'research-book', 'aria-label="Finish with a Book"') : ''}</div>`
+        <div class="research-working-finish"><small>${html(labels.finish)}</small>${button('research-finish', `<span data-research-cost>${m.researchFinishCost}</span> ${this.researchCurrency('gems')}`, 'research-pay', 'aria-label="Finish research now"')}
+        ${book ? button('book-research', `<span>1</span><img src="/${MAGIC_ITEMS[book].icon!.path}" alt="">`, 'research-book', `aria-label="Finish with ${MAGIC_ITEMS[book].name}"`) : ''}</div>`
         : `<h2 class="research-hint">${html(labels.hint)}</h2>`;
       body = `<div class="research-banner">${banner}${facility}</div>
         <div class="research-tray" tabindex="0" role="region" aria-label="Troops and spells"><div class="research-grid">${researchGroups.map(group => `<div class="research-group">${group.map(k => this.researchCard(k)).join('')}</div>`).join('')}</div></div>`;
@@ -9905,6 +10024,7 @@ export class HUD {
       research: one('[data-research]'),
       researchCost: one('[data-research-cost]'),
       researchTileTime: one('[data-research-tile-time]'),
+      researchConfirmCost: one('[data-research-confirm-cost]'),
       starBonusStatus: one('[data-star-bonus-status]'),
       boostTimers: all('[data-boost-end]'),
       armyCounts: all('[data-army-count]'),
@@ -10249,10 +10369,16 @@ export class HUD {
       const remaining = time((m.state.research.end - m.clock) / 1000);
       setText(refs.research, remaining);
       setText(refs.researchTileTime, remaining);
-      setText(
-        refs.researchCost,
-        String(m.finishCost({ upgradeEnd: m.state.research.end } as Building)),
-      );
+      setText(refs.researchCost, String(m.researchFinishCost));
+      const amount = refs.researchConfirmCost, prompt = this.researchPrompt;
+      if (amount && prompt && (prompt.type === 'finish' || prompt.type === 'replace') && this.researchPaymentAvailable(prompt)) {
+        const cost = m.researchFinishCost;
+        setText(amount, String(cost));
+        const button = amount.closest('button')!;
+        button.disabled = m.state.gems < cost;
+        const status = button.parentElement?.querySelector<HTMLElement>('.gem-dialog-status');
+        if (status) status.hidden = !button.disabled;
+      }
     }
     if (refs.queue) {
       let nextEnd = Infinity;

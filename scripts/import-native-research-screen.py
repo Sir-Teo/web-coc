@@ -73,6 +73,9 @@ def main(check):
     for name, node, omit in [
         ('back', window['back_button'], ()), ('close', window['close_button'], ()),
         ('pay', detail['button_upgrade'], set(payment.values())),
+        ('finish', active['finish_button'], set(named(active['finish_button']).values())),
+        ('finish-book', active['treasure_finish_button'], set(named(active['treasure_finish_button']).values())),
+        ('hammer', detail['booster_button'], set(named(detail['booster_button']).values())),
         ('time', detail['timer'], ()),
         ('card', scene.exports['upgrade_item'], {v for k,v in named(scene.exports['upgrade_item']).items() if k != 'bg'}),
     ]:
@@ -113,7 +116,9 @@ def main(check):
         'choose':'TID_POPUP_UPGRADE_TROOP_TITLE','hint':'TID_LABORATORY_HINT',
         'active':'TID_POPUP_UPGRADE_ALREADY_IN_PROGRESS','benefits':'TID_RESEARCH2_TITLE',
         'max':'TID_MAX_TROOP_LEVEL','upgrading':'TID_LABORATORY_UPGRADING',
-        'finish':'TID_UPGRADE_FINISH_NOW'}.items()}
+        'finish':'TID_UPGRADE_FINISH_NOW','busy':'TID_POPUP_NO_UPGRADE_SLOTS_HEADER',
+        'replace':'TID_POPUP_NO_UPGRADE_SLOTS_TEXT','hammerTitle':'TID_POPUP_BOOSTER_INSTANT_UPGRADE_TITLE',
+        'hammerText':'TID_POPUP_BOOSTER_INSTANT_UPGRADE'}.items()}
     data = dict(bundle=BUNDLE, sources={p:pins[p] for p in sorted(source_files)}, labels=labels,
                 window=dict(origin=[rect[0]+bounds[0],rect[1]+bounds[1]],
                             size=[bounds[2]-bounds[0],bounds[3]-bounds[1]]), portraits=portraits, descriptions=descriptions)
