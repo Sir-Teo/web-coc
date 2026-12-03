@@ -77,7 +77,7 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   const deployBarbarian = async () => {
     await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
-    await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+    await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
     const troop = page.locator('[data-action="troop:swordsman"]');
     await troop.tap();
     const spot = await page.evaluate(() => {

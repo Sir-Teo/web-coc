@@ -118,7 +118,7 @@ for (const viewport of [
       const action = (name: string) => page.locator(`[data-action="${name}"]`);
       await openSinglePlayer(page, 'tap');
       await action('attack:0').tap();
-      await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+      await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
       await action('troop:swordsman').tap();
       const drop = await page.evaluate(() => {
         const { model, scene } = window.__game;

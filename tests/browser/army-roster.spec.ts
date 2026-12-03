@@ -88,6 +88,7 @@ test('catalog jumps and unlock ordering stay usable across phone sizes, with mat
   await page.locator('[data-action="close-drawer"]').click();
   await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
+  await expect(page.locator('.cloud-veil')).toBeHidden();
   for (const [index, kind] of troops.entries()) {
     await page.keyboard.press(String(index + 1));
     await expect(page.locator(`[data-action="troop:${kind}"]`)).toHaveClass(/selected/);

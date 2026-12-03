@@ -159,7 +159,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   expect(await state()).toEqual({ ...completed, giant: 1 });
   await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
-  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
   const card = page.locator('[data-action="troop:giant"]');
   await expect(card.locator('.troop-count')).toHaveText('x1');
   await card.tap();

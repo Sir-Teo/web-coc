@@ -2277,7 +2277,9 @@ export class HUD {
   }
   private action(a: string) {
     const [verb, arg] = a.split(':');
-    this.clouds.cancelCover(verb);
+    // The map button and village detail button lead to the same campaign attack.
+    const cloudIntent = verb === 'map-attack' || verb === 'attack' ? `attack:${arg}` : verb;
+    this.clouds.cancelCover(cloudIntent);
     const m = this.model;
     switch (verb) {
       case 'blacksmith':
@@ -4169,14 +4171,23 @@ export class HUD {
           else this.showDrawer('army', true);
           break;
         }
-        m.startCampaign(index);
-        if (m.battle) {
-          this.panel = null;
-          this.drawerPanel = null;
-          this.resultShown = false;
-          this.audio.feedback('deploy');
-        }
-        this.render();
+        const panel = this.panel;
+        const enter = () => {
+          if (this.panel !== panel || m.battle) return;
+          m.startCampaign(index);
+          if (m.battle) {
+            this.panel = null;
+            this.drawerPanel = null;
+            this.resultShown = false;
+            this.audio.feedback('deploy');
+          }
+          this.render();
+        };
+        const stage = NATIVE_CAMPAIGN[index];
+        if ((panel === 'campaign' || panel === 'campaign-scout') && stage && goblinMap(stage) &&
+            m.armyReady && m.campaignOpen(index) && !campaignPending(index))
+          this.clouds.cover(cloudIntent, m.reducedMotion, false, enter);
+        else enter();
         break;
       }
       case 'siege-end':

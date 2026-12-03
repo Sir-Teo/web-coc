@@ -84,6 +84,7 @@ for (const [width, height] of [
     expect(await badgesClearCounts()).toBe(true);
     await openSinglePlayer(page);
     await page.locator('[data-action="attack:0"]').click();
+    await expect(page.locator('.cloud-veil')).toBeHidden();
     for (const [kind, key] of [
       ['healer', 'q'],
       ['dragon', 'e'],

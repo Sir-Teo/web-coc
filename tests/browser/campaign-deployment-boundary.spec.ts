@@ -16,7 +16,7 @@ for (const { index, width, height } of [
     await page.locator('[data-action="skip-tutorial"]').tap();
     await openSinglePlayer(page, 'tap');
     await page.locator(`[data-action="attack:${index}"]`).tap();
-    await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+    await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.scoutingArtNotice());
     await page.locator('[data-action="troop:swordsman"]').tap();
 
     const probe = await page.evaluate(async () => {

@@ -257,7 +257,7 @@ test('a zero-star first raid resumes coaching and points to rearming on reload',
   await expect(coach).toContainText('earn a star in Payback');
   await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
-  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.scoutingArtNotice());
   await page.locator('[data-action="troop:swordsman"]').tap();
   const point = await page.evaluate(() => {
     const { model, scene } = window.__game;

@@ -233,6 +233,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await openSinglePlayer(page, 'tap');
     await expect(action('attack:2')).toBeDisabled();
     await action('attack:1').tap();
+    await expect(page.locator('.cloud-veil')).toBeHidden();
     const before = await page.evaluate(() => {
       const m = window.__game.model;
       m.discardRecording();

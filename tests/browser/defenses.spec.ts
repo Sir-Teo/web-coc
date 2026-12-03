@@ -234,6 +234,7 @@ test('campaign overview hides traps and scouting shows the new Wizard Tower', as
       (await fetch(img.src).then((r) => r.text())).split('<rect ').length - 1,
   );
   await page.locator(`[data-action="attack:${stage}"]`).first().click();
+  await expect(page.locator('.cloud-veil')).toBeHidden();
   const counts = await page.evaluate(() => {
     const m = window.__game.model;
     return {

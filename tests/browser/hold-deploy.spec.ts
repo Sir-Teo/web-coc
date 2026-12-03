@@ -171,7 +171,7 @@ test.describe('unarmed campaign scouting on touch', () => {
     await page.locator('[data-action="skip-tutorial"]').tap();
     await openSinglePlayer(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
-    await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+    await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
     const point = await grassPoint(page);
     const remaining = () => page.evaluate(() => window.__game.model.battle!.remaining.swordsman);
     const initial = await remaining();
@@ -565,7 +565,7 @@ test.describe('phone campaign preparation', () => {
       await expect(prepare).toHaveCount(0);
       await expect(page.locator('.campaign-modal [data-action="close"]')).toBeFocused();
       await page.locator('[data-action="attack:0"]').tap();
-      await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+      await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
       await page.locator('[data-action="troop:swordsman"]').tap();
       const point = await grassPoint(page);
       await page.touchscreen.tap(point.x, point.y);

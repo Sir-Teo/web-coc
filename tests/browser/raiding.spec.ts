@@ -45,6 +45,7 @@ test('seven troop keys and three spell keys select and deploy the right units', 
 }) => {
   await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
+  await expect(page.locator('.cloud-veil')).toBeHidden();
   await page.keyboard.press('5');
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);
   await expect(page.locator('.deploy-label')).toContainText('Walls ×40');

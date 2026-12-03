@@ -233,7 +233,7 @@ test('campaign results prepare the last army and start a fresh repeat attack', a
   }));
   await openSinglePlayer(page);
   await page.locator('[data-action="attack:0"]').click();
-  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:giant"]').click();
   const p = await page.evaluate(() => {
     const { model, scene } = window.__game;

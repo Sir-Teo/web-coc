@@ -228,7 +228,7 @@ test('a pending update waits through battle and the surrender confirmation', asy
   await boot(page);
   await openSinglePlayer(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
-  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:swordsman"]').tap();
   const spot = await page.evaluate(() => {
     const { model, scene, game } = window.__game;

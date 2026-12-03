@@ -145,6 +145,7 @@ test.describe('Campaign scouting audio', () => {
       };
     });
     await page.locator('[data-action="attack:0"]').tap();
+    await expect(page.locator('.cloud-veil')).toBeHidden();
     const state = await page.evaluate(() => ({
       cues: (window as typeof window & { scoutAudio: string[] }).scoutAudio,
       units: window.__game.model.battle?.units.length,

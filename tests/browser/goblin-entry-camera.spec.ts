@@ -24,9 +24,24 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 
         await openSinglePlayer(page, 'tap');
         const index = entry.stage - 1;
         await page.locator(`[data-action="map-select:${index}"]`).tap();
+        const transition = await page.evaluateHandle(() => {
+          const veil = document.querySelector<HTMLElement>('.cloud-veil')!;
+          const covered: { phase: string; stage?: number; theme?: string }[] = [];
+          new MutationObserver(() => {
+            if (veil.dataset.frame === '49') covered.push({
+              phase: veil.dataset.phase!, stage: window.__game.model.battle?.index, theme: veil.dataset.theme,
+            });
+          }).observe(veil, { attributes: true });
+          return covered;
+        });
         await page.locator(`[data-action="map-attack:${index}"]`).tap();
         await page.waitForFunction(() => window.__game.model.battle && !window.__game.scene.battleArtPending());
         await expect(page.locator('.cloud-veil')).toBeHidden();
+        expect(await transition.jsonValue()).toEqual([
+          { phase: 'cover', stage: undefined, theme: 'light' },
+          { phase: 'reveal', stage: index, theme: 'light' },
+        ]);
+        await transition.dispose();
         await waitForDeploymentPaint(page);
         const measure = () => page.evaluate(([x, y]) => {
           const { model, scene } = window.__game;
@@ -88,3 +103,25 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 
     }
   });
 }
+
+test('Escape cancels a doubled campaign attack while the map is covered', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const save = wizardTowerVillage();
+  save.nativeCampaign = freshNativeCampaign();
+  save.nativeCampaign.stars.fill(3);
+  await page.addInitScript(state => localStorage.setItem('crown-clan-save-v1', JSON.stringify(state)), save);
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+  await openSinglePlayer(page, 'click');
+  await page.locator('[data-action="map-select:26"]').click();
+  const result = await page.locator('[data-action="map-attack:26"]').evaluate(button => {
+    const veil = document.querySelector<HTMLElement>('.cloud-veil')!;
+    (button as HTMLButtonElement).click();
+    (button as HTMLButtonElement).click();
+    const phase = veil.dataset.phase;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return { phase, hidden: veil.hidden, entered: !!window.__game.model.battle };
+  });
+  expect(result).toEqual({ phase: 'cover', hidden: true, entered: false });
+  await expect(page.locator('.attack-btn')).toBeVisible();
+});
