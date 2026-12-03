@@ -175,15 +175,16 @@ test.describe('early Laboratory research on a compact phone', () => {
 
     const before = await read();
     await openResearch();
-    await expect(start).toContainText('10,000');
+    await expect(start).toContainText('10 000');
     await start.tap();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await expect(page.locator('.shortfall-body')).toContainText('Buy the missing 5,000 Elixir?');
     await expect(buy).toContainText('12');
     await page.locator('.shortfall-body [data-action="close"]').tap();
     expect(await read()).toEqual(before);
 
-    await openResearch();
-    await start.tap();
+    await expect(page.locator('.research-window.review')).toBeVisible();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await buy.tap();
     const paid = await read();
     expect(paid).toMatchObject({
@@ -200,6 +201,6 @@ test.describe('early Laboratory research on a compact phone', () => {
     await expect(page.locator('[data-action="research-start:archer"]')).toBeDisabled();
     await page.locator('[data-action="research-finish"]').tap();
     expect(await read()).toMatchObject({ elixir: 0, gems: 78, level: 2 });
-    await expect(start).toHaveText('Requires laboratory 3');
+    await expect(start.locator('.research-price')).toHaveText('Requires laboratory 3');
   });
 });

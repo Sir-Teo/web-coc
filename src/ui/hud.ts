@@ -61,7 +61,10 @@ import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
 import { isSiege, superOriginal, superMinimum, superLicence, superLevelOffset } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
-import { nativeUnitStats } from '../game/native-units';
+import { SPELL_NAMES } from '../game/troop-progression';
+import researchScreen from '../../reference/hud/research-screen.json';
+import './research-screen.css';
+import { nativeUnitStats, TROOP_SOURCE } from '../game/native-units';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
 import { mortarAsset, mortarBodyMode } from '../game/mortar-art';
 import { mortarDemonstration } from './mortar-demonstration';
@@ -871,6 +874,15 @@ const troopFamily = (kind: TroopKind): Exclude<ArmyFamily, 'all' | 'spells'> =>
       : troopFacility(kind) === 'darkbarracks'
         ? 'dark'
         : 'elixir';
+const researchGroups: readonly ResearchKind[][] = [
+  TROOP_ORDER.filter(k => troopFamily(k) === 'elixir'),
+  TROOP_ORDER.filter(k => troopFamily(k) === 'dark'),
+  TROOP_ORDER.filter(k => troopFamily(k) === 'siege'),
+  SPELL_ORDER.filter(k => spellFactory(k) === 'spellfactory'),
+  SPELL_ORDER.filter(k => spellFactory(k) === 'darkspellfactory'),
+  TROOP_ORDER.filter(k => !!superOriginal(k)),
+];
+
 type ReplayStockCard = {
   node: HTMLElement; kind: string; name: string; category: string; badge: HTMLElement; level: HTMLElement;
 };
@@ -899,6 +911,7 @@ type LiveRefs = {
   finishes: HTMLElement[];
   research: HTMLElement | null;
   researchCost: HTMLElement | null;
+  researchTileTime: HTMLElement | null;
   starBonusStatus: HTMLElement | null;
   boostTimers: HTMLElement[];
   armyCounts: HTMLElement[];
@@ -1026,6 +1039,8 @@ export class HUD {
   private fieldJob?: { id: number; revision: number; book?: string };
   private producerOffer?: ProducerBoostQuote;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
+  private researchChoice?: { kind: ResearchKind; level: number };
+  private researchScroll = 0;
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
   private inspectedSmithHero: HeroKind = 'king';
@@ -1809,6 +1824,11 @@ export class HUD {
     attack.focus({ preventScroll: true });
   }
   private show(panel: Panel) {
+    if (panel !== 'research' && panel !== 'shortfall') this.researchChoice = undefined;
+    if (panel === 'research' && this.panel !== 'shortfall') {
+      this.researchChoice = undefined;
+      this.researchScroll = 0;
+    }
     if (panel === 'surrender') {
       const battle = this.model.battle;
       if (!battle?.started || battle.finished || this.model.replay) return;
@@ -1850,7 +1870,7 @@ export class HUD {
       (this.inventoryParent === 'magic-items' && (panel === 'trader' || panel === 'trader-equipment'))) &&
       this.model.selected !== null && this.model.selected === this.model.townhall?.id;
     const preserveSelection = hallPanel || panel === 'laboratory-upgrade' ||
-      (panel === 'research' && this.model.state.buildings.some(b => b.id === this.model.selected && b.kind === 'laboratory')) ||
+      ((panel === 'research' || (panel === 'shortfall' && this.researchChoice)) && this.model.state.buildings.some(b => b.id === this.model.selected && b.kind === 'laboratory')) ||
       panel === 'field-potion' || panel === 'producer-cancel' || panel === 'producer-book' || panel === 'producer-finish' || panel === 'producer-boost' || panel === 'producer-charge' || panel === 'producer-upgrade' || panel === 'opening-hall-upgrade' || panel === 'hall-upgrade' || panel === 'cannon-gear' || panel === 'cannon-upgrade' || panel === 'info' || (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
     const selected = this.model.selected;
     // Mouse/touch activation does not necessarily focus a button (notably in
@@ -2026,6 +2046,13 @@ export class HUD {
       const previous = this.upgradeOfferReturn;
       this.upgradeOfferReturn = undefined;
       this.model.dismissShortfall();
+      if (this.researchChoice && this.model.laboratory && !this.model.battle) {
+        const {kind, level} = this.researchChoice;
+        if (this.model.state.research || this.model.researchLevel(kind) !== level) this.researchChoice = undefined;
+        this.show('research');
+        this.focusModalAction(this.researchChoice ? `research-commit:${kind},${level}` : 'research-finish');
+        return;
+      }
       if (
         previous &&
         !this.model.battle &&
@@ -2049,6 +2076,7 @@ export class HUD {
         }
       }
     }
+    this.researchChoice = undefined;
     this.cannonGear = undefined;
     this.scoutBoostReview = undefined;
     this.exitBattle = undefined;
@@ -3415,18 +3443,44 @@ export class HUD {
         this.show('spell-info');
         break;
       case 'research-view':
+        this.researchChoice = undefined;
         this.show('research');
         document
           .querySelector(`[data-research-kind="${arg}"]`)
           ?.scrollIntoView({ block: 'nearest' });
         break;
       case 'research':
+        this.researchChoice = undefined;
         this.show('research');
         break;
       case 'research-start': {
-        const idle = !m.state.research;
-        m.research(arg as ResearchKind);
-        if (idle && m.state.research) this.audio.effect('Troop Upgrade Start', 'build');
+        const kind = arg as ResearchKind;
+        if (this.panel !== 'research' || this.researchChoice || m.state.research ||
+            (!Object.hasOwn(TROOPS, kind) && !isSpellKind(kind)) || m.researchIssue(kind)) break;
+        this.researchChoice = { kind, level: m.researchLevel(kind) };
+        this.render();
+        this.focusModalAction(`research-commit:${kind},${this.researchChoice.level}`);
+        break;
+      }
+      case 'research-back': {
+        const choice = this.researchChoice;
+        if (this.panel !== 'research' || !choice) break;
+        this.researchChoice = undefined;
+        this.render();
+        this.focusModalAction(`research-start:${choice.kind}`);
+        break;
+      }
+      case 'research-commit': {
+        const choice = this.researchChoice;
+        if (this.panel !== 'research' || !choice || arg !== `${choice.kind},${choice.level}` ||
+            m.researchLevel(choice.kind) !== choice.level || m.state.research || m.researchIssue(choice.kind)) break;
+        m.research(choice.kind);
+        if (m.state.research) {
+          this.researchChoice = undefined;
+          this.audio.effect('Troop Upgrade Start', 'build');
+          this.render();
+          this.focusModalAction('research-finish');
+        }
         break;
       }
       case 'research-finish':
@@ -4699,7 +4753,9 @@ export class HUD {
       return;
     }
     if (e.key === 'Escape' && !result) {
-      if (this.panel === 'campaign-scout') {
+      if (this.panel === 'research' && this.researchChoice) {
+        this.action('research-back');
+      } else if (this.panel === 'campaign-scout') {
         this.returnFromScout();
       } else if (this.panel) {
         this.closePanel();
@@ -4923,6 +4979,10 @@ export class HUD {
       this.unmountChiefsJourney = undefined;
       const guardianScroll = this.panel === 'guardians' ? this.modalEl.querySelector('.gd-cards')?.scrollLeft ?? 0 : 0;
       const root = this.modalEl;
+      if (this.panel === 'research' && this.lastPanel === 'research') {
+        const tray = root.querySelector('.research-tray');
+        if (tray) this.researchScroll = tray.scrollLeft;
+      }
       if (this.panel === 'magic-items' && this.lastPanel === 'magic-items') {
         this.inventoryScroll = root.querySelector('.mi-scroll')?.scrollTop ?? this.inventoryScroll;
       }
@@ -4936,6 +4996,7 @@ export class HUD {
         !this.patchCampaign(modalMarkup)
       )
         root.innerHTML = modalMarkup;
+      if (this.panel === 'research') root.querySelector('.research-tray')?.scrollTo(this.researchScroll, 0);
       if (this.panel === 'guardians') root.querySelector('.gd-cards')?.scrollTo(guardianScroll, 0);
       if (this.panel === 'magic-items') root.querySelector('.mi-scroll')?.scrollTo(0, this.inventoryScroll);
       if (this.panel === 'chiefs-journey') this.unmountChiefsJourney = mountChiefsJourney(root, m.townhallLevel);
@@ -5002,7 +5063,7 @@ export class HUD {
     this.lastDrawer = this.drawerPanel;
     if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
     if (this.panel !== this.lastPanel) {
-      this.modalEl.querySelector<HTMLElement>('.battle-exit-dialog [data-action="close"], .gd-backdrop [role="dialog"] [data-action="close"], .job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
+      this.modalEl.querySelector<HTMLElement>('.battle-exit-dialog [data-action="close"], .gd-backdrop [role="dialog"] [data-action="close"], .job-book-dialog .gem-dialog-close, .mi-backdrop [role="dialog"] .mi-close, .research-close, .league-head [aria-selected="true"], #chief-name, .builder-popover-close, .opening-hall-close, .modal [data-action="close"], .army-book .close-btn')?.focus();
       this.lastPanel = this.panel;
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
@@ -7761,6 +7822,7 @@ export class HUD {
     </section></div>`;
   }
   private modal() {
+    if (this.panel === 'research' && (this.model.laboratory || this.model.state.research)) return this.researchWindow();
     if (this.panel === 'surrender') return this.surrender();
     if (this.panel === 'guardians') return guardianMenu(this.model, this.guardianReview);
     if (this.panel === 'hall-weapon-upgrade' || this.panel === 'hall-weapon-hammer') return this.hallWeaponUpgrade();
@@ -8041,7 +8103,7 @@ export class HUD {
                                                       : this.panel === 'achievements'
                                                         ? this.achievements()
                                                         : this.panel === 'research'
-                                                          ? this.research()
+                                                          ? this.researchLocked()
                                                           : this.panel === 'info'
                                                             ? this.info()
                                                             : this.panel === 'layouts'
@@ -8959,34 +9021,11 @@ export class HUD {
     }
     this.show('layouts');
   }
-  private researchCard(kind: ResearchKind) {
-    const m = this.model,
-      spell = isSpellKind(kind);
-    const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
-    const original = spell ? undefined : superOriginal(kind);
-    if (original)
-      return `<article class="training-card" data-research-kind="${kind}"><span class="role-tag">SUPER TROOP</span><div class="training-art"><img src="${hudAsset(kind)}" alt=""></div><h3>${name}</h3><p>Research ${TROOPS[original].name} to upgrade this Super Troop.</p></article>`;
-    const level = m.researchLevel(kind),
-      maximum = isSpellKind(kind) ? maxSpellLevelFor(kind) : maxTroopLevel(kind);
-    const max = level >= maximum,
-      nextLevel = Math.min(level + 1, maximum);
-    const unlockIssue = spell ? m.spellTrainingIssue(kind) : m.troopTrainingIssue(kind);
-    const requiredLab = m.researchLaboratory(kind);
-    const gated = !!unlockIssue || !m.laboratory || m.laboratory.level < requiredLab;
-    const researchResource = m.researchResource(kind);
-    const cost = m.researchCost(kind);
-    const short = m.state[researchResource] < cost;
-    const disabled = max || gated || !!m.state.research || (short && cost > m.resourceCap(researchResource));
-    const label = max
-      ? '★ Fully researched'
-      : unlockIssue
-        ? `Requires ${html(unlockIssue.label)}`
-        : gated
-          ? `Requires laboratory ${requiredLab}`
-          : `Research ${resource(researchResource)} ${n(cost)}`;
+  private researchStats(kind: ResearchKind, level: number, nextLevel: number, review = false) {
+    const m = this.model;
     let rows: [string, string, string, string][];
     if (isSpellKind(kind)) {
-      const d = m.spellStats(kind),
+      const d = m.spellStats(kind, level),
         next = m.spellStats(kind, nextLevel);
       rows =
         kind === 'lightning'
@@ -9006,7 +9045,7 @@ export class HUD {
                 ]
               : [['Sparkles', 'Effect', d.effect, next.effect]];
     } else {
-      const d = m.troopStats(kind),
+      const d = m.troopStats(kind, level),
         next = m.troopStats(kind, nextLevel);
       // Damage scaled by a rate can carry float noise (209.00000000000003): print it rounded,
       // or a narrow phone card overflows.
@@ -9021,40 +9060,111 @@ export class HUD {
             ]
           : ['Swords', 'Damage', damageNumber(d.damage), damageNumber(next.damage)],
       ];
+      if (review && !d.healer) {
+        const now = nativeUnitStats(kind, level).dps, after = nativeUnitStats(kind, nextLevel).dps;
+        if (now || after) {
+          const perSecond: [string, string, string, string] = ['Swords', 'Damage per second', damageNumber(now), damageNumber(after)];
+          if (now === d.damage && after === next.damage) rows.pop();
+          else rows[1][1] = 'Damage per hit';
+          rows.unshift(perSecond);
+        }
+      }
     }
-    return `<article class="training-card" data-research-kind="${kind}"><span class="role-tag">LEVEL ${level} OF ${maximum}${max ? ' · MAX' : ` → ${level + 1}`}</span><div class="training-art"><img src="${hudAsset(kind)}" alt=""></div><h3>${name.replace(' Spell', '')}</h3><div class="research-stats">${rows.map(([glyph, label, value, next]) => `<span>${icon(glyph, 16)} ${label} <b>${value}${max || value === next ? '' : ` <em>→ ${next}</em>`}</b></span>`).join('')}</div>${button(`research-start:${kind}`, label, 'game-btn ' + (disabled || short ? 'stone' : 'green'), disabled ? 'disabled' : '')}${!max && !gated && m.magicItemCount(spell ? 'hammer-of-spells' : 'hammer-of-fighting') && m.state.research?.kind !== kind ? button(`hammer-research:${kind}`, `${icon('Hammer', 15)} Hammer`, 'game-btn blue', `aria-label="Upgrade ${name} instantly with the ${spell ? 'Hammer of Spells' : 'Hammer of Fighting'}"`) : ''}<small>${max ? 'Ready for the toughest battles' : `${time(m.researchSeconds(kind))} research · permanent upgrade`}</small></article>`;
+    return rows.map(([glyph, label, value, next]) => `<span>${icon(glyph, 16)} ${html(label)} <b>${html(value)}${value === next ? '' : ` <em>→ ${html(next)}</em>`}</b></span>`).join(' ');
   }
-  private research() {
-    const m = this.model,
-      lab = m.laboratory,
-      r = m.state.research;
-    if (!lab && !r) {
-      const building = m.state.buildings.find((b) => b.kind === 'laboratory' && b.constructing);
-      const required = unlockTownHall('laboratory');
-      const locked = m.townhallLevel < required;
-      const title = building
-        ? 'Laboratory under construction'
-        : locked
-          ? `Research unlocks at Town Hall ${required}`
-          : 'Build a Laboratory';
-      const detail = building?.upgradeEnd
-        ? `Research opens when construction finishes in <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.`
-        : locked
-          ? 'Upgrade your Town Hall, then build a Laboratory to research troop upgrades.'
-          : 'Find the Laboratory in the Army section of the Shop.';
-      const action = building
-        ? ''
-        : locked
-          ? button('progression', 'View Town Hall progression', 'game-btn blue')
-          : button('shop:Army', 'Open Army Shop', 'game-btn green');
-      return `<div class="modal-body confirm-body"><h2>${title}</h2><p>${detail}</p>${action}</div>`;
+  private researchCurrency(currency: 'elixir' | 'dark' | 'gems') {
+    return `<img class="research-currency" src="/assets/hud-native/shop-${currency}.webp" alt="">`;
+  }
+  private researchCard(kind: ResearchKind) {
+    const m = this.model, spell = isSpellKind(kind);
+    const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
+    const original = spell ? undefined : superOriginal(kind);
+    const level = m.researchLevel(kind);
+    const maximum = spell ? maxSpellLevelFor(kind) : maxTroopLevel(kind);
+    const max = level >= maximum;
+    const issue = spell ? m.spellTrainingIssue(kind) : m.troopTrainingIssue(kind);
+    const required = m.researchLaboratory(kind);
+    const gated = !!issue || !m.laboratory || m.laboratory.level < required;
+    const currency = m.researchResource(kind), cost = m.researchCost(kind);
+    const currencyName = currency === 'dark' ? 'Dark elixir' : 'Elixir';
+    const shortage = m.state[currency] < cost;
+    const disabled = !!original || max || gated || !!m.state.research || (shortage && cost > m.resourceCap(currency));
+    const status = original ? `Research ${TROOPS[original].name} to upgrade this Super Troop.`
+      : max ? researchScreen.labels.max : issue ? `Requires ${issue.label}`
+      : gated ? `Requires laboratory ${required}` : '';
+    const label = status || `${n(cost)} ${currencyName}`;
+    const active = m.state.research?.kind === kind;
+    const tile = `<img class="research-portrait" src="${hudAsset(kind)}" alt="" draggable="false">
+      <span class="research-level" aria-hidden="true">${level}</span>
+      <span class="research-price${shortage && !active && !status ? ' short' : ''}">${active ? `<span data-research-tile-time>${time((m.state.research!.end - m.clock) / 1000)}</span>` : status ? html(status) : `${homeAmount(cost)} ${this.researchCurrency(currency)}`}</span>`;
+    const hammer = spell ? 'hammer-of-spells' : 'hammer-of-fighting';
+    return `<article class="research-tile" data-research-kind="${kind}">
+      ${original ? `<div class="research-pick locked" role="img" aria-label="${html(status)}">${tile}</div>` : button(`research-start:${kind}`, tile, `research-pick${max ? ' maxed' : gated ? ' locked' : ''}${active ? ' current' : ''}`,
+        `aria-label="${html(name)}, level ${level}, ${html(label)}" aria-describedby="research-desc-${kind}" ${disabled ? 'disabled' : ''}`)}
+      <div class="visually-hidden" id="research-desc-${kind}"><span class="role-tag">LEVEL ${level} OF ${maximum}${max ? ' · MAX' : ` → ${level+1}`}</span> ${max || original ? '' : time(m.researchSeconds(kind)) + ' research'} <span class="research-stats">${original ? html(status) : this.researchStats(kind, level, Math.min(maximum,level+1))}</span></div>
+      ${!original && !max && !gated && m.magicItemCount(hammer) && !active ? button(`hammer-research:${kind}`, icon('Hammer', 16), 'research-hammer', `aria-label="Upgrade ${html(name)} with ${MAGIC_ITEMS[hammer].name}"`) : ''}
+    </article>`;
+  }
+  private researchWindow() {
+    const m = this.model, job = m.state.research, lab = m.laboratory;
+    const choice = this.researchChoice;
+    const review = choice && !job && m.researchLevel(choice.kind) === choice.level ? choice : undefined;
+    const kind = review?.kind ?? job?.kind;
+    const name = kind ? (isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name) : '';
+    if (choice && !review) this.researchChoice = undefined;
+    const labels = researchScreen.labels;
+    const title = review ? `${name} (Level ${review.level + 1})` : job ? labels.active : labels.choose;
+    const portrait = kind && !isSpellKind(kind) ? (researchScreen.portraits as Record<string,string>)[TROOP_SOURCE[kind]] : undefined;
+    const image = portrait ? `/assets/hud-native/research/${portrait}.webp` : kind ? hudAsset(kind) : '';
+    const facility = lab?.upgradeEnd ? `<p class="facility-research-note">Upgrading to level ${lab.level+1}. Research remains available at level ${lab.level}.</p>` : '';
+    let body;
+    if (review) {
+      const k = review.kind, currency = m.researchResource(k), cost = m.researchCost(k);
+      const sourceName = isSpellKind(k) ? SPELL_NAMES[k] : TROOP_SOURCE[k];
+      const description = (researchScreen.descriptions as Record<string,string>)[sourceName] ?? (isSpellKind(k) ? SPELLS[k].description : TROOPS[k].description);
+      const next = review.level + 1, disabled = !!m.researchIssue(k);
+      body = `<img class="research-big" src="${image}" alt="${html(name)}">
+        <h3 class="research-benefits">${html(labels.benefits)}</h3>
+        <div class="research-benefit-card"><b>${html(name)}</b><div class="research-review-stats research-stats">${this.researchStats(k, review.level, next, true)}</div></div>
+        <p class="research-description">${html(description.replaceAll('\\n', '\n'))}</p>
+        <div class="research-duration">Upgrade time<b>${shieldTime(m.researchSeconds(k)*1000)}</b></div>
+        ${button(`research-commit:${k},${review.level}`, `${homeAmount(cost)} ${this.researchCurrency(currency)}`, 'research-pay',`aria-label="Upgrade ${html(name)} to level ${next} for ${n(cost)} ${currency === 'dark' ? 'Dark elixir' : 'Elixir'}" ${disabled ? 'disabled' : ''}`)}`;
+    } else {
+      const banner = job ? `<img class="research-working-portrait" src="${image}" alt="">
+        <div class="research-working-copy"><small>${html(labels.upgrading)}</small><b>${html(name)} (Level ${m.researchLevel(job.kind)+1})</b>
+        <small>Total time:</small><strong data-research>${time((job.end-m.clock)/1000)}</strong></div>
+        <div class="research-working-finish"><small>${html(labels.finish)}</small>${button('research-finish', `<span data-research-cost>${m.finishCost({upgradeEnd:job.end} as Building)}</span> ${this.researchCurrency('gems')}`, 'research-pay', 'aria-label="Finish research now"')}
+        ${m.booksFor({research:true}).length ? button('book-research', icon('BookOpen',18), 'research-book', 'aria-label="Finish with a Book"') : ''}</div>`
+        : `<h2 class="research-hint">${html(labels.hint)}</h2>`;
+      body = `<div class="research-banner">${banner}${facility}</div>
+        <div class="research-tray" tabindex="0" role="region" aria-label="Troops and spells"><div class="research-grid">${researchGroups.map(group => `<div class="research-group">${group.map(k => this.researchCard(k)).join('')}</div>`).join('')}</div></div>`;
     }
-    const name = r
-      ? isSpellKind(r.kind)
-        ? SPELLS[r.kind].name.replace(' Spell', '')
-        : TROOPS[r.kind].name
-      : '';
-    return `<div class="modal-body research-body"><div class="research-banner"><img src="${hudAsset('laboratory', lab?.level ?? 1)}" alt=""><div><span class="eyebrow">LABORATORY LEVEL ${lab?.level ?? 0}</span><h2>${r ? `${name} research` : 'Strengthen your army'}</h2><p>${r ? 'Your next upgrade is on its way.' : 'Research permanently improves troops and spells. Upgrade the laboratory to unlock higher levels.'}</p>${lab?.upgradeEnd ? `<p class="facility-research-note">Upgrading to level ${lab.level + 1}. Research remains available at level ${lab.level}.</p>` : ''}${r ? `<div class="research-status"><strong data-research>${time((r.end - m.clock) / 1000)}</strong>${button('research-finish', `Finish ${gem} <span data-research-cost>${m.finishCost({ upgradeEnd: r.end } as Building)}</span>`, 'game-btn green')}${m.booksFor({ research: true }).length ? button('book-research', `${icon('BookOpen', 17)} ${MAGIC_ITEMS[m.booksFor({ research: true })[0]].name}`, 'game-btn blue') : ''}</div>` : ''}</div></div><div class="training-grid research-grid">${[...TROOP_ORDER, ...SPELL_ORDER].map((kind) => this.researchCard(kind)).join('')}</div></div><footer class="modal-footer">${elixir} ${n(m.state.elixir)} elixir available <span>One research project at a time</span></footer>`;
+    return `<div class="modal-backdrop research-backdrop"><section class="research-window research-body ${review ? 'review' : job ? 'working' : 'idle'}" role="dialog" aria-modal="true" aria-labelledby="research-title">
+      <h2 id="research-title">${html(title)}</h2>
+      ${review ? button('research-back', '', 'research-back', 'aria-label="Back to research choices"') : ''}
+      ${button('close', '', 'research-close', 'aria-label="Close dialog"')}${body}</section></div>`;
+  }
+  private researchLocked() {
+    const m = this.model;
+    const building = m.state.buildings.find((b) => b.kind === 'laboratory' && b.constructing);
+    const required = unlockTownHall('laboratory');
+    const locked = m.townhallLevel < required;
+    const title = building
+      ? 'Laboratory under construction'
+      : locked
+        ? `Research unlocks at Town Hall ${required}`
+        : 'Build a Laboratory';
+    const detail = building?.upgradeEnd
+      ? `Research opens when construction finishes in <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.`
+      : locked
+        ? 'Upgrade your Town Hall, then build a Laboratory to research troop upgrades.'
+        : 'Find the Laboratory in the Army section of the Shop.';
+    const action = building
+      ? ''
+      : locked
+        ? button('progression', 'View Town Hall progression', 'game-btn blue')
+        : button('shop:Army', 'Open Army Shop', 'game-btn green');
+    return `<div class="modal-body confirm-body"><h2>${title}</h2><p>${detail}</p>${action}</div>`;
   }
   private campaignMap(index: number) {
     return `<button class="campaign-map-button" data-action="campaign-scout:${index}" aria-label="Scout ${html(NATIVE_CAMPAIGN[index].name)}"><img class="campaign-map" data-campaign-map="${index}" alt="${html(NATIVE_CAMPAIGN[index].name)} base layout" width="94" height="94" decoding="async" draggable="false"></button>`;
@@ -9794,6 +9904,7 @@ export class HUD {
       finishes: all('[data-finish]'),
       research: one('[data-research]'),
       researchCost: one('[data-research-cost]'),
+      researchTileTime: one('[data-research-tile-time]'),
       starBonusStatus: one('[data-star-bonus-status]'),
       boostTimers: all('[data-boost-end]'),
       armyCounts: all('[data-army-count]'),
@@ -10135,7 +10246,9 @@ export class HUD {
       }
     }
     if (m.state.research) {
-      setText(refs.research, time((m.state.research.end - m.clock) / 1000));
+      const remaining = time((m.state.research.end - m.clock) / 1000);
+      setText(refs.research, remaining);
+      setText(refs.researchTileTime, remaining);
       setText(
         refs.researchCost,
         String(m.finishCost({ upgradeEnd: m.state.research.end } as Building)),

@@ -32,11 +32,19 @@ test('phone windows fit the screen and their controls take a finger', async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await boot(page);
-  // The Laboratory's two columns of cards stay on screen.
-  await page.evaluate(() => window.__game.hud.show('research'));
-  const research = await controls(page, '.research-grid .training-card');
-  expect(research.count).toBeGreaterThan(2);
-  expect(research.beyond).toBe(0);
+  // The tray scrolls inside the window; the first two rows and the close button stay reachable.
+  await page.evaluate(async () => {
+    const { model, hud } = window.__game;
+    const { developedSave } = await import('/tests/fixtures/developed-village.ts');
+    model.state = developedSave();
+    model.state.tutorial = true;
+    model.changed();
+    hud.show('research');
+  });
+  const research = page.locator('.research-pick');
+  await expect(research.nth(1)).toBeInViewport({ ratio: 1 });
+  expect((await research.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.locator('.research-tray').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
   // All three backup buttons in Settings can be reached.
   await page.evaluate(() => window.__game.hud.show('settings'));
   const backup = await controls(page, '.save-section .game-btn');

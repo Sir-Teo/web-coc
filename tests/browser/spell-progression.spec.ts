@@ -18,7 +18,7 @@ async function boot(page: Page) {
   });
 }
 async function capture(page: Page, path: string) {
-  await page.locator('.modal').evaluate(async (el) => {
+  await page.getByRole('dialog').evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
   });
   await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
@@ -43,9 +43,10 @@ for (const viewport of [
     await page.locator('[data-action="research-view:heal"]').click();
     const card = page.locator('[data-research-kind="heal"]');
     await expect(card).toContainText('615 → 820');
-    await expect(card).toContainText('75,000');
+    await expect(card).toContainText('75 000');
     await expect(card).toContainText('3h research');
     await page.locator('[data-action="research-start:heal"]').click();
+    await page.locator('[data-action^="research-commit:"]').click();
     const paid = await page.evaluate(async () => {
       const m = window.__game.model;
       m.upgrade(m.laboratory.id);
@@ -76,7 +77,7 @@ for (const viewport of [
     await page.locator('[data-action="research-finish"]').click();
     expect(await page.evaluate(() => window.__game.model.state.spellLevels.heal)).toBe(2);
     expect(await page.evaluate(() => window.__game.model.laboratory.upgradeEnd)).toBe(paid.labEnd);
-    await expect(page.locator('[data-action="research-start:heal"]')).toHaveText(
+    await expect(page.locator('[data-action="research-start:heal"]')).toContainText(
       'Requires laboratory 4',
     );
     await page.evaluate(() => {
@@ -90,7 +91,7 @@ for (const viewport of [
       await page
         .locator('.research-grid')
         .evaluate((grid) =>
-          [...grid.querySelectorAll<HTMLElement>('.training-card')].every(
+          [...grid.querySelectorAll<HTMLElement>('.research-tile')].every(
             (el) => el.scrollWidth <= el.clientWidth,
           ),
         ),
@@ -125,7 +126,7 @@ for (const viewport of [
       await about.click();
       for (const value of expected)
         await expect(page.locator('.spell-info-body')).toContainText(value);
-      await page.locator('.modal').evaluate(async (el) => {
+      await page.getByRole('dialog').evaluate(async (el) => {
         await Promise.all(el.getAnimations().map((a) => a.finished));
       });
       const research = page.locator(`[data-action="research-view:${kind}"]`);
@@ -169,6 +170,7 @@ test.describe('phone Dark Spell research', () => {
     const research = page.locator('[data-action="research-start:poison"]');
     await expect(research).toHaveAccessibleName(/Dark elixir/);
     await research.tap();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await expect(page.locator('.shortfall-body')).toContainText(
       `Buy the missing ${cost.toLocaleString('en-US')} Dark Elixir?`,
     );
@@ -189,6 +191,7 @@ test.describe('phone Dark Spell research', () => {
     }, cost);
     await expect(research).toBeEnabled();
     await research.tap();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await expect
       .poll(() =>
         page.evaluate(() => {

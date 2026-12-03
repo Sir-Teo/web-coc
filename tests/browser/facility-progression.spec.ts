@@ -19,10 +19,10 @@ const select = async (page: Page, kind: string) =>
 const capture = async (page: Page, path: string) => {
   await expect(page.locator('#toast')).not.toHaveClass(/show/);
   await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
-  await page.locator('.modal-body').evaluate((body) => {
+  await page.locator('.modal-body, .research-body').evaluate((body) => {
     body.scrollTop = 0;
   });
-  await page.locator('.modal').evaluate(async (el) => {
+  await page.getByRole('dialog').evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((a) => a.finished));
   });
   await page.screenshot({ path: `output/playtest/${path}.png` });
@@ -65,11 +65,12 @@ for (const viewport of [
       'Research remains available',
     );
     await expect(page.locator('[data-action="research-start:wizard"]')).toBeDisabled();
-    await expect(page.locator('[data-action="research-start:wizard"]')).toHaveText(
+    await expect(page.locator('[data-action="research-start:wizard"]')).toContainText(
       'Requires laboratory 3',
     );
     await expect(page.locator('[data-action="research-start:archer"]')).toBeEnabled();
     await page.locator('[data-action="research-start:archer"]').click();
+    await page.locator('[data-action^="research-commit:"]').click();
     const paid = await page.evaluate(async () => {
       const m = window.__game.model;
       const { saveGame } = await import('/src/game/save.ts');
@@ -335,6 +336,7 @@ test.describe('simultaneous village completions on a compact phone', () => {
     expect(await read()).toEqual(completed);
     await openResearch();
     await archer.tap();
+    await page.locator('[data-action^="research-commit:"]').tap();
     expect(await read()).toMatchObject({ ...completed, research: { kind: 'archer' } });
   });
 });

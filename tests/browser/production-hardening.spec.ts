@@ -18,8 +18,9 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   });
   await openHomeArmyEditor(page);
   await page.locator('[data-action="research"]').click();
-  await expect(page.locator('#modal-title')).toHaveText('The laboratory');
+  await expect(page.getByRole('heading', { name: 'Choose what to upgrade' })).toBeVisible();
   await page.locator('[data-action="research-start:giant"]').click();
+  await page.locator('[data-action^="research-commit:"]').click();
   await expect(page.locator('[data-research]')).toBeVisible();
   await expect(page.locator('[data-action="research-start:archer"]')).toBeDisabled();
   await page.waitForTimeout(300);

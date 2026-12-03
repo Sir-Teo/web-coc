@@ -1,0 +1,124 @@
+.research-backdrop.modal-backdrop {
+  display: grid; place-items: center; background: rgb(0 0 0 / 50%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.research-backdrop .research-window {
+  --u: min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 8px) / 786), .161dvh);
+  position: relative; display: block; width: calc(786 * var(--u)); height: calc(593 * var(--u));
+  overflow: visible; padding: 0; margin: 0; color: white; font-family: var(--heading);
+  text-shadow: var(--coc-outline-sm); background: center / 100% 100% no-repeat;
+}
+.research-window.idle { background-image: url('/assets/hud-native/research/idle.webp'); }
+.research-window.working { background-image: url('/assets/hud-native/research/active.webp'); }
+.research-window.review { background-image: url('/assets/hud-native/research/detail.webp'); }
+.research-window #research-title {
+  position: absolute; inset: 0 12% auto; height: 9.6%; margin: 0; display: grid; place-items: center;
+  font: 400 max(12px, calc(24.7 * var(--u))) / 1.08 var(--heading); text-align: center; translate: calc(-2 * var(--u)) calc(4 * var(--u));
+}
+.research-window button { color: #fff; text-shadow: var(--coc-outline-sm); font-family: var(--heading); }
+.research-window button:focus-visible { outline: 3px solid #1674be; outline-offset: -2px; }
+.research-window .research-close, .research-window .research-back {
+  position: absolute; z-index: 2; top: 0; width: max(44px, 8.7%); height: max(44px, 10.4%); border: 0;
+  background: transparent center / 76% auto no-repeat; padding: 0;
+}
+.research-window .research-close { right: 0; background-position: 63% center; background-size: 72% auto; background-image: url('/assets/hud-native/research/close.webp'); }
+.research-window .research-back { left: 1%; width: max(44px, 12%); background-image: url('/assets/hud-native/research/back.webp'); }
+.research-window .research-banner {
+  position: absolute; inset: 11.5% 2.5% auto; height: 29%; display: block; margin: 0; padding: 0;
+  border: 0; box-shadow: none; background: transparent; overflow: visible;
+}
+.research-window .research-banner .research-hint {
+  position: absolute; inset: 22% 2% auto 19%; margin: 0; text-align: center; color: white;
+  font: 400 max(12px, calc(24.8 * var(--u))) / 1.2 var(--heading);
+}
+.research-window .research-banner .facility-research-note {
+  position: absolute; inset: auto 3% 1% 27%; margin: 0; color: #fff; font: 700 max(11px,calc(12 * var(--u))) / 1.05 'Clash Text', sans-serif;
+}
+.research-window .research-tray {
+  position: absolute; inset: 44.5% 2.45% 3.6%; display: flex; align-items: center;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x;
+  scrollbar-width: thin; scrollbar-color: #8c8376 transparent;
+}
+.research-window .research-grid {
+  display: flex; width: max-content; gap: calc(15 * var(--u)); padding: 4px calc(4 * var(--u)); margin: auto 0;
+}
+.research-group {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto);
+  gap: calc(12 * var(--u)) calc(15 * var(--u));
+}
+.research-tile { position: relative; width: max(55px,calc(112 * var(--u))); aspect-ratio: 112 / 115; }
+.research-window .research-pick {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; padding: 0; isolation: isolate;
+  background: transparent url('/assets/hud-native/research/card.webp') center / 100% 100% no-repeat;
+}
+.research-window .research-pick:disabled { opacity: 1; }
+.research-window.idle .research-pick.maxed, .research-window .research-pick.current { filter: none; }
+.research-pick.locked { filter: grayscale(.98); }
+.research-pick.current { box-shadow: inset 0 0 3px 2px #fcf597; border-radius: 12%; }
+.research-portrait { position: absolute; left: 4%; top: 3%; width: 92%; height: 89%; object-fit: contain; pointer-events: none; }
+.research-level {
+  position: absolute; left: 4%; bottom: 22%; width: 22%; aspect-ratio: 1; display: grid; place-items: center;
+  background: url('/assets/hud-native/research/level-troop.webp') center / contain no-repeat;
+  font-size: max(9px,calc(15 * var(--u)));
+}
+.research-pick.maxed .research-level {
+  bottom: 29%; background-image: url('/assets/hud-native/research/level-maxed.webp');
+}
+.research-price { position: absolute; inset: auto 2% 4%; display: flex; align-items: center; justify-content: center; line-height: 1.04; font-size: max(8px,calc(13 * var(--u))); }
+.research-price.short { color: #f66; }
+.research-price :is(svg,img,.resource-icon) { width: 16%; height: auto; max-height: calc(22 * var(--u)); }
+.research-pick.locked .research-level { bottom: 32%; }
+.research-hammer, .research-book { position: absolute; top: 0; right: 0; background: #7889b0; border: 2px solid #423b38; border-radius: 6px; min-width: 32px; min-height: 32px; }
+.research-window .research-banner > .research-working-portrait { position: absolute; display: block; left: 0; top: 0; width: 23%; height: 96%; object-fit: contain; }
+.research-window .research-banner > .research-working-copy { position: absolute; left: 27%; top: 3%; width: 46%; display: grid; gap: calc(4 * var(--u)); text-align: left; }
+.research-working-copy small, .research-working-finish small { font: 700 max(10px,calc(16 * var(--u))) / 1.1 'Clash Text',sans-serif; }
+.research-working-copy b, .research-working-copy strong { font-size: max(11px,calc(21 * var(--u))); }
+.research-window .research-banner > .research-working-finish { position: absolute; right: 2%; top: 4%; width: 22%; display: grid; justify-items: center; gap: 3px; }
+.research-window .research-pay {
+  display: flex; justify-content: center; align-items: center; gap: 4%; padding: 0 7% 4%; white-space: nowrap;
+  background: transparent url('/assets/hud-native/research/pay.webp') center / 100% 100% no-repeat;
+  font-size: max(12px,calc(24 * var(--u))); min-height: 44px;
+}
+.research-working-finish .research-pay { width: 97%; aspect-ratio: 174 / 80; }
+.research-working-finish .research-book { position: relative; }
+.research-pay :is(img,svg,.resource-icon) { width: 20%; height: auto; max-height: 60%; }
+.research-big { position: absolute; inset: 16% auto auto 1%; width: 44%; height: 69%; object-fit: contain; pointer-events: none; }
+.research-benefits, .research-benefit-card, .research-review-stats { position: absolute; left: 48%; right: 3%; }
+.research-window .research-benefits { top: 12%; margin: 0; font-size: max(12px,calc(20 * var(--u))); }
+.research-benefit-card { top: 18%; height: 25.5%; display: grid; align-content: start; gap: 4%; padding: 2%; overflow: auto; color: #322e2b; text-shadow: none; }
+.research-benefit-card b { font-size: max(13px,calc(23 * var(--u))); }
+.research-benefit-card span { font: 700 max(12px,calc(17 * var(--u))) / 1.12 'Clash Text', sans-serif; }
+.research-window .research-review-stats { top: 50%; bottom: 22%; display: grid; align-content: start; gap: calc(5 * var(--u)); overflow-y: auto; }
+.research-review-stats > span { display: flex; align-items: center; flex-wrap: wrap; gap: .3em; font: 700 max(11px,calc(17 * var(--u))) / 1.16 'Clash Text',sans-serif; color: #302b27; text-shadow: none; }
+.research-review-stats :is(b,em) { font-style: normal; }
+.research-review-stats em { color: #327314; }
+.research-window.review > .research-pay { position: absolute; left: 74%; top: 82.2%; width: 22.2%; height: 13.6%; padding: 0 1% 1%; }
+.research-duration { position: absolute; bottom: 6.3%; left: 45.8%; width: 24%; min-height: 10%; display: grid; align-content: center; padding-left: 6%; font: 700 max(10px,calc(14 * var(--u))) / 1.12 'Clash Text',sans-serif; background: url('/assets/hud-native/research/time.webp') left bottom / 100% 80% no-repeat; }
+.research-duration b { font: 400 max(11px,calc(18 * var(--u))) / 1.1 var(--heading); }
+@media (max-aspect-ratio: 9/10) {
+  .research-backdrop .research-window { height: min(88dvh, max(410px,calc(620 * var(--u)))); }
+  .research-window .research-grid { gap: 8px; }
+  .research-tile { width: max(65px,calc(112 * var(--u))); }
+  .research-window .research-banner .research-hint { top: 21%; left: 28%; }
+}
+.research-window .research-benefit-card {
+  padding: 1.5% 2%; color: #fff; text-shadow: var(--coc-outline-sm);
+  background: url('/assets/hud-native/research/benefit.webp') center / 100% 100% no-repeat;
+}
+.research-window .research-benefit-card .research-review-stats {
+  position: static; display: grid; gap: .12em; overflow: visible; line-height: 1.1;
+}
+.research-window .research-benefit-card .research-review-stats > span {
+  padding: 0; font-size: max(11px,calc(16 * var(--u)));
+}
+.research-description {
+  position: absolute; inset: 50% 3% 21% 48%; overflow: auto; margin: 0;
+  font: 700 max(12px,calc(17 * var(--u))) / 1.16 'Clash Text',sans-serif; color: #34302d; text-shadow: none;
+}
+.research-window .research-working-finish { grid-template-columns: minmax(0, 1fr); }
+.research-working-finish small { text-align: center; overflow-wrap: anywhere; }
+@media (max-aspect-ratio: 9/10) {
+  .research-window .research-banner > .research-working-finish { width: 29%; }
+  .research-window .research-banner > .research-working-copy { width: 38%; }
+}
+.research-description { white-space: pre-line; }

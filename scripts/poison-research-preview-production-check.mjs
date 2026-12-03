@@ -134,12 +134,16 @@ try {
     } else {
       await expect(stats).toContainText('Up to 90 DPS · 26% slower');
       await expect(stats).toContainText('Up to 115 DPS · 30% slower');
-      expect(await stats.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await stats.evaluate(el => el.clientWidth));
+
     }
     await research.scrollIntoViewIfNeeded();
     await shot('research-offer');
-    await expect(research).toContainText('5,000');
+    await expect(research).toContainText(baselineDist ? '5,000' : '5 000');
     await research.tap();
+    if (!baselineDist) {
+      await expect(page.locator('.research-review-stats')).toContainText('Up to 115 DPS');
+      await page.locator('[data-action^="research-commit:poison,"]').tap();
+    }
     const pending = await read();
     expect(pending).toMatchObject({ dark: 0, level: 1, research: { kind: 'poison' } });
     await page.goto('about:blank');

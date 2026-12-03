@@ -125,7 +125,7 @@ test('Army and Research agree on the completed dark facility and Super Troop res
   await page.locator('.laboratory-context [data-action="research"]').click();
   const earthquake = page.locator('[data-action="research-start:earthquake"]');
   await expect(earthquake).toBeDisabled();
-  await expect(earthquake).toHaveText('Requires Dark Spell Factory 2');
+  await expect(earthquake).toContainText('Requires Dark Spell Factory 2');
   const superMinion = page.locator('[data-research-kind="superminion"]');
   await expect(superMinion).toContainText('Research Minion to upgrade this Super Troop.');
   await expect(superMinion.getByRole('button')).toHaveCount(0);

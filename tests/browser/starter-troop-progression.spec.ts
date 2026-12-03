@@ -19,19 +19,20 @@ for (const viewport of [
     await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
     const barbarian = page
-      .locator('.training-card')
+      .locator('.research-tile')
       .filter({ has: page.locator('[data-action="research-start:swordsman"]') });
     const archer = page
-      .locator('.training-card')
+      .locator('.research-tile')
       .filter({ has: page.locator('[data-action="research-start:archer"]') });
     await expect(barbarian.locator('.research-stats')).toHaveText(/Health 45 → 54.*Damage 9 → 12/);
     await expect(archer.locator('.research-stats')).toHaveText(/Health 22 → 26.*Damage 8 → 10/);
     await expect(page.locator('[data-action="research-start:swordsman"]')).toBeEnabled();
-    await expect(page.locator('[data-action="research-start:swordsman"]')).toContainText('10,000');
+    await expect(page.locator('[data-action="research-start:swordsman"]')).toContainText('10 000');
     await expect(page.locator('[data-action="research-start:archer"]')).toBeEnabled();
-    await expect(page.locator('[data-action="research-start:archer"]')).toContainText('20,000');
+    await expect(page.locator('[data-action="research-start:archer"]')).toContainText('20 000');
     await expect(page.locator('[data-action="research-start:giant"]')).toBeDisabled();
     await page.locator('[data-action="research-start:swordsman"]').click();
+    await page.locator('[data-action^="research-commit:"]').click();
     await expect(page.locator('[data-research]')).toBeVisible();
     const before = await page.evaluate(async () => {
       const { model: m } = window.__game;
@@ -55,7 +56,7 @@ for (const viewport of [
     await page.locator('[data-action="research-finish"]').click();
     await expect(barbarian.locator('.research-stats')).toHaveText(/Health 54 → 65.*Damage 12 → 15/);
     await expect(page.locator('[data-action="research-start:swordsman"]')).toBeDisabled();
-    await expect(page.locator('[data-action="research-start:swordsman"]')).toHaveText(
+    await expect(page.locator('[data-action="research-start:swordsman"]')).toContainText(
       'Requires laboratory 3',
     );
     const after = await page.evaluate(() => {
@@ -65,7 +66,7 @@ for (const viewport of [
     // Half an hour at the client's speed-up price: 1 + 1,740 × 19 / 3,540 ≈ 10.
     expect(after).toEqual({ level: 2, gems: before.gems - 10, elixir: before.elixir });
     await expect(page.locator('#toast')).not.toHaveClass(/show/);
-    await page.locator('.modal').evaluate(async (el) => {
+    await page.getByRole('dialog').evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((animation) => animation.finished));
     });
     await page.screenshot({
@@ -83,7 +84,7 @@ for (const viewport of [
     await expect(stat('Damage per second')).toHaveText('12');
     await expect(stat('Attack range')).toHaveText('0.4 tiles');
     await expect(stat('Attack interval')).toHaveText('1s');
-    await page.locator('.modal').evaluate(async (el) => {
+    await page.getByRole('dialog').evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((a) => a.finished));
     });
     await page.screenshot({

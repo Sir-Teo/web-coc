@@ -6,23 +6,23 @@ async function visibleControls(page: Page) {
   const layout = await page.locator('.research-body').evaluate((body) => {
     const bounds = body.getBoundingClientRect();
     const banner = body.querySelector('.research-banner')!.getBoundingClientRect();
-    const grid = body.querySelector('.research-grid')!.getBoundingClientRect();
-    const controls = [...body.querySelectorAll<HTMLElement>('.training-card .game-btn')].slice(
+    const grid = body.querySelector('.research-tray')!.getBoundingClientRect();
+    const controls = [...body.querySelectorAll<HTMLElement>('.research-pick')].slice(
       0,
       2,
     );
     return {
-      sideBySide: banner.right < grid.left,
+      bannerAboveTray: banner.bottom <= grid.top,
       firstActionsVisible: controls.every((el) => {
         const r = el.getBoundingClientRect();
         return r.top >= bounds.top && r.bottom <= bounds.bottom && r.width >= 44 && r.height >= 44;
       }),
-      noOverflow: [...body.querySelectorAll<HTMLElement>('.training-card')].every(
+      noOverflow: [...body.querySelectorAll<HTMLElement>('.research-tile')].every(
         (el) => el.scrollWidth <= el.clientWidth,
       ),
     };
   });
-  expect(layout).toEqual({ sideBySide: true, firstActionsVisible: true, noOverflow: true });
+  expect(layout).toEqual({ bannerAboveTray: true, firstActionsVisible: true, noOverflow: true });
   const close = page.getByRole('button', { name: 'Close dialog', exact: true });
   const size = await close.boundingBox();
   expect(size!.width).toBeGreaterThanOrEqual(44);
@@ -53,11 +53,12 @@ for (const viewport of [
     });
     await openHomeArmyEditor(page);
     await page.locator('[data-action="research"]').click();
-    await page.locator('.modal').evaluate(async (el) => {
+    await page.getByRole('dialog').evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((a) => a.finished));
     });
     await visibleControls(page);
     await page.locator('[data-action="research-start:swordsman"]').click();
+    await page.locator('[data-action^="research-commit:"]').click();
     await expect(page.locator('[data-action="research-finish"]')).toBeInViewport({ ratio: 1 });
     const labEnd = await page.evaluate(() => {
       const m = window.__game.model;
@@ -77,7 +78,7 @@ for (const viewport of [
     });
     await finish.click();
     expect(await page.evaluate(() => window.__game.model.laboratory.upgradeEnd)).toBe(labEnd);
-    await expect(page.locator('[data-action="research-start:swordsman"]')).toHaveText(
+    await expect(page.locator('[data-action="research-start:swordsman"]')).toContainText(
       'Requires laboratory 3',
     );
     await visibleControls(page);
@@ -85,10 +86,11 @@ for (const viewport of [
     await wallBreaker.scrollIntoViewIfNeeded();
     await expect(wallBreaker).toBeInViewport({ ratio: 1 });
     await wallBreaker.click();
+    await page.locator('[data-action^="research-commit:"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.kind)).toBe('wallbreaker');
     // Just below three hours, rounding carries into the hour instead of showing "2h 60m".
     await expect(page.locator('[data-research]')).toHaveText('3h');
-    // The research controls stay beside the catalog while browsing its lower rows.
+    // The working banner stays above the two-row tray while browsing later columns.
     await expect(page.locator('[data-action="research-finish"]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
     await page.screenshot({
@@ -126,10 +128,10 @@ test.describe('compact portrait research', () => {
     await page.addStyleTag({
       content: `
         .research-body .research-banner h2 { font-size: 33px; }
-        .research-body .research-banner p { font-size: 18px; }
-        .research-body .research-stats, .research-body .game-btn,
+        .research-working-copy { font-size: 18px; }
+        .research-window .research-review-stats, .research-window .research-pay,
         .shortfall-body .gem-dialog-buy { font-size: 21px; }
-        .research-body .training-card h3,
+        .research-benefit-card b,
         .shortfall-body .gem-dialog-text { font-size: 22px; }
       `,
     });
@@ -153,7 +155,7 @@ test.describe('compact portrait research', () => {
       await expect
         .poll(() =>
           page
-            .locator('.research-body, .research-banner, .research-grid, .research-grid .training-card')
+            .locator('.research-body, .research-banner, .research-grid, .research-grid .research-tile')
             .evaluateAll((elements) =>
               elements
                 .filter((el) => el.scrollWidth > el.clientWidth)
@@ -167,13 +169,14 @@ test.describe('compact portrait research', () => {
     await open();
     await noHorizontalOverflow();
     const start = page.locator('[data-action="research-start:swordsman"]');
-    await expect(start).toContainText('10,000');
+    await expect(start).toContainText('10 000');
     await start.tap();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await expect(page.locator('.shortfall-body')).toContainText('Buy the missing 5,000 Elixir?');
     await page.locator('.shortfall-body [data-action="close"]').tap();
     expect(await read()).toEqual(before);
-    await open();
-    await start.tap();
+    await expect(page.locator('.research-window.review')).toBeVisible();
+    await page.locator('[data-action^="research-commit:"]').tap();
     await page.locator('[data-action="shortfall-buy"]').tap();
     expect(await read()).toMatchObject({ elixir: 0, gems: 88, research: { kind: 'swordsman' } });
     if (!(await page.locator('.research-body').isVisible())) await open();
@@ -226,8 +229,42 @@ test.describe('first Laboratory research entry', () => {
     ).toBeVisible();
     await expect(dialog.locator('[data-upgrade]')).toBeVisible();
     await page.evaluate((end) => window.__game.model.tick(end), end);
-    const barbarian = dialog.locator('[data-action="research-start:swordsman"]');
+    const barbarian = page.getByRole('dialog').locator('[data-action="research-start:swordsman"]');
     await expect(barbarian).toBeEnabled();
-    await expect(barbarian).toContainText('10,000');
+    await expect(barbarian).toContainText('10 000');
   });
+});
+
+test('the Laboratory picker reviews a troop before payment and keeps the selected Laboratory on close', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 500 });
+  await page.goto('/?lazyart');
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await useDevelopedVillage(page);
+  const lab = await page.evaluate(() => window.__game.model.laboratory!.id);
+  await page.keyboard.press('b');
+  await page.locator(`[data-action="select-building:${lab}"]`).click();
+  await page.locator('.laboratory-context [data-action="research"]').click();
+  const read = () => page.evaluate(() => {
+    const { state } = window.__game.model;
+    return { elixir: state.elixir, gems: state.gems, job: state.research?.kind };
+  });
+  const before = await read();
+  const troop = page.getByRole('button', { name: 'Barbarian, level 1, 10,000 Elixir', exact: true });
+  await troop.click();
+  const pay = page.getByRole('button', { name: 'Upgrade Barbarian to level 2 for 10,000 Elixir' });
+  await expect(pay).toBeFocused();
+  await expect(page.locator('.research-review-stats')).toContainText('Health 45 → 54');
+  await expect(page.locator('.research-duration')).toContainText(/30m/i);
+  expect(await read()).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(troop).toBeFocused();
+  await troop.click();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await expect(page.locator('.laboratory-context [data-action="research"]')).toBeFocused();
+  expect(await read()).toEqual(before);
+  await page.locator('.laboratory-context [data-action="research"]').click();
+  await troop.click();
+  await pay.click();
+  await expect(page.getByRole('heading', { name: 'Upgrade in progress' })).toBeVisible();
+  expect(await read()).toEqual({ ...before, elixir: before.elixir - 10000, job: 'swordsman' });
 });

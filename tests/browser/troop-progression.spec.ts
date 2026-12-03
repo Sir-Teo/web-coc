@@ -40,22 +40,23 @@ for (const viewport of [
         ['wallbreaker', /Health 20 → 24.*Damage 10 → 20/, '80,000'],
       ] as const) {
         const button = page.locator(`[data-action="research-start:${kind}"]`);
-        const card = page.locator('.training-card').filter({ has: button });
+        const card = page.locator('.research-tile').filter({ has: button });
         await expect(card.locator('.research-stats')).toHaveText(stats);
         await expect(button).toBeEnabled();
-        await expect(button).toContainText(cost);
+        await expect(button).toContainText(cost.replaceAll(',', ' '));
       }
       const wizard = page.locator('[data-action="research-start:wizard"]');
       await expect(wizard).toBeDisabled();
-      await expect(wizard).toHaveText('Requires laboratory 3');
+      await expect(wizard).toContainText('Requires laboratory 3');
       await page.evaluate(() => {
         const m = window.__game.model;
         m.state.buildings.find((b) => b.kind === 'laboratory').level = 3;
         m.changed();
       });
       await expect(wizard).toBeEnabled();
-      await expect(wizard).toContainText('120,000');
+      await expect(wizard).toContainText('120 000');
       await page.locator('[data-action="research-start:giant"]').click();
+      await page.locator('[data-action^="research-commit:"]').click();
       const before = await page.evaluate(async () => {
         const m = window.__game.model;
         const { saveGame } = await import('/src/game/save.ts');
@@ -79,9 +80,9 @@ for (const viewport of [
       await page.locator('[data-action="research-finish"]').click();
       const giant = page.locator('[data-action="research-start:giant"]');
       await expect(giant).toBeDisabled();
-      await expect(giant).toHaveText('Requires laboratory 4');
+      await expect(giant).toContainText('Requires laboratory 4');
       await expect(
-        page.locator('.training-card').filter({ has: giant }).locator('.research-stats'),
+        page.locator('.research-tile').filter({ has: giant }).locator('.research-stats'),
       ).toHaveText(/Health 500 → 600.*Damage 30 → 40/);
       expect(
         await page.evaluate(() => {
@@ -90,7 +91,7 @@ for (const viewport of [
         }),
         // Two hours at the client's speed-up price: 20 + 3,595 × 240 / 82,800 ≈ 30.
       ).toEqual({ level: 2, elixir: before.elixir, gems: before.gems - 30 });
-      await page.locator('.modal').evaluate(async (el) => {
+      await page.getByRole('dialog').evaluate(async (el) => {
         await Promise.all(el.getAnimations().map((a) => a.finished));
       });
       if (viewport.width === 1440)
@@ -183,7 +184,7 @@ for (const viewport of [
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
           viewport.width,
         );
-        await page.locator('.modal').evaluate(async (el) => {
+        await page.getByRole('dialog').evaluate(async (el) => {
           await Promise.all(el.getAnimations().map((a) => a.finished));
         });
         if (viewport.height <= 600 && viewport.width > viewport.height) {

@@ -612,7 +612,10 @@ for (const [name, engine] of Object.entries(engines)) {
     await research.locator('#loading').waitFor({ state: 'hidden' });
     await openHomeArmyEditor(research);
     await research.locator('[data-action="research"]').click();
-    await expect(research.locator('.research-banner')).toContainText('LABORATORY LEVEL 1');
+    await expect(research.getByRole('heading', { name: 'Choose what to upgrade' })).toBeVisible();
+    await research.locator('[data-action="research-start:swordsman"]').click();
+    await expect(research.getByRole('button', { name: 'Upgrade Barbarian to level 2 for 10,000 Elixir' })).toBeVisible();
+    await research.getByRole('button', { name: 'Back to research choices' }).click();
     await research.screenshot({ path: `output/playtest/production-research-${name}.png` });
   } finally {
     await researchContext.close();

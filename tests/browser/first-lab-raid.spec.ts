@@ -59,8 +59,9 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   await openHomeArmyEditor(page, 'tap');
   await page.locator('[data-action="research"]').tap();
   const research = page.locator('[data-action="research-start:swordsman"]');
-  await expect(research).toContainText('10,000');
+  await expect(research).toContainText('10 000');
   await research.tap();
+  await page.locator('[data-action^="research-commit:"]').tap();
   const pending = await snapshot();
   expect(
     await page.evaluate(async () => {

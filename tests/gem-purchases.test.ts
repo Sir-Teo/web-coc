@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GameModel } from '../src/game/model';
+import { GameModel, makeBuilding } from '../src/game/model';
 import { BUILDINGS, gemCost } from '../src/game/data';
 import {
   GEM_TEXTS,
@@ -18,6 +18,18 @@ function village() {
   m.state.gems = 500;
   return m;
 }
+
+it('keeps the gems and elixir when a reviewed research shortfall loses its free slot', () => {
+  const m = village();
+  m.state.buildings.push(makeBuilding(m.state.nextId++, 'laboratory', 17, 20, 1));
+  m.state.elixir = 5000;
+  m.research('swordsman');
+  expect(m.shortfallOffer?.missing).toBe(5000);
+  const running = { kind: 'archer' as const, end: m.clock + 60000 };
+  m.state.research = running;
+  expect(m.buyShortfall()).toBe(false);
+  expect([m.state.gems, m.state.elixir, m.state.research]).toEqual([500, 5000, running]);
+});
 
 describe('gem prices', () => {
   it('price time from the client’s speed-up points, joined by straight lines', () => {

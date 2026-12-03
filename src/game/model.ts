@@ -2631,7 +2631,7 @@ export class GameModel {
     this.research(kind);
   }
   /** Why `kind` cannot be researched one level further, apart from the lab being busy. */
-  private researchIssue(kind: ResearchKind): string | null {
+  researchIssue(kind: ResearchKind): string | null {
     const lab = this.laboratory;
     if (!lab) return 'Complete a laboratory before starting research.';
     const spell = isSpellKind(kind);
@@ -2674,7 +2674,8 @@ export class GameModel {
     const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
     const cost = this.researchCost(kind);
     const researchResource = this.researchResource(kind);
-    if (this.state[researchResource] < cost)
+    if (this.state[researchResource] < cost) {
+      const level = this.researchLevel(kind);
       return this.lacking(
         researchResource,
         cost,
@@ -2682,7 +2683,10 @@ export class GameModel {
         () => {
           this.research(kind);
         },
+        () => this.researchIssue(kind) || (this.state.research || this.researchLevel(kind) !== level
+          ? 'This research upgrade is no longer available.' : null),
       );
+    }
     this.state[researchResource] -= cost;
     this.state.research = {
       kind,
