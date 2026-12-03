@@ -3317,6 +3317,7 @@ export class HUD {
         const index = Number(arg);
         if (this.panel !== 'campaign' || NATIVE_CAMPAIGN[index]?.family !== 'goblin') break;
         this.mapSelected = index;
+        if (m.campaignOpen(index)) void this.scene.prepareCampaignField(index);
         this.render();
         const pin = this.modalEl.querySelector<HTMLElement>(`[data-map-stage="${index}"]`);
         pin?.focus({ preventScroll: true });
@@ -4186,7 +4187,7 @@ export class HUD {
         const stage = NATIVE_CAMPAIGN[index];
         if ((panel === 'campaign' || panel === 'campaign-scout') && stage && goblinMap(stage) &&
             m.armyReady && m.campaignOpen(index) && !campaignPending(index))
-          this.clouds.cover(cloudIntent, m.reducedMotion, false, enter);
+          this.clouds.cover(cloudIntent, m.reducedMotion, false, enter, this.scene.prepareCampaignField(index));
         else enter();
         break;
       }

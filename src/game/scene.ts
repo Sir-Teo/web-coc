@@ -168,7 +168,7 @@ import { isGoblinBuilding } from './goblin-building-art';
 import { preloadDarkStorages, DarkStoragePresentation } from './dark-storage-scene';
 import { DARK_STORAGE_ART } from './dark-storage-art';
 import { nativeSceneryArt, sceneryAsset, sceneryArt, type ScenerySprite } from './campaign-scenery';
-import { goblinField, NATIVE_CAMPAIGN, NATIVE_SCENERY } from './native-campaign';
+import { goblinField, goblinStageField, NATIVE_CAMPAIGN, NATIVE_SCENERY } from './native-campaign';
 import { npcArt } from './npc-buildings';
 import { PUMPKIN_ART, pumpkinFrame } from './pumpkin-bomb';
 import { santaTrapFrame } from './santa-art';
@@ -2640,6 +2640,10 @@ export class VillageScene extends Phaser.Scene {
       .setAlpha(0.065);
     configureFieldTiles(turf);
     this.fieldChecks = this.add.container(0, 0, [turf]).setDepth(-900);
+  }
+  prepareCampaignField(index: number) {
+    const field = goblinStageField(NATIVE_CAMPAIGN[index]);
+    if (field) return this.deferredArt.request(field.key, field.path);
   }
   private syncTerrain() {
     if (!this.terrain) return;

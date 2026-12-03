@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true });
 
-for (const { index, width, height } of [
-  { index: 0, width: 390, height: 844 },
-  { index: 1, width: 568, height: 320 },
+for (const { index, width, height, margin } of [
+  { index: 0, width: 390, height: 844, margin: 1 },
+  { index: 1, width: 568, height: 320, margin: 1.5 },
 ]) {
   test(`campaign deployment follows the drawn fractional edge on stage ${index + 1}`, async ({
     page,
@@ -19,13 +19,13 @@ for (const { index, width, height } of [
     await page.waitForFunction(() => !!window.__game.model.battle && !window.__game.scene.scoutingArtNotice());
     await page.locator('[data-action="troop:swordsman"]').tap();
 
-    const probe = await page.evaluate(async () => {
+    const probe = await page.evaluate(async margin => {
       const { iso } = await import('/src/game/scene.ts');
       const { model, scene } = window.__game;
       for (const building of model.battle.buildings) {
         if (building.kind === 'wall') continue;
         const y = building.y + 0.25;
-        const x = building.x - 1.5;
+        const x = building.x - margin;
         if (!model.deployBlocked(x + 0.25, y) || model.deployBlocked(x - 0.25, y)) continue;
         const edges = scene.battleBoundary();
         const line = edges.find(
@@ -43,7 +43,7 @@ for (const { index, width, height } of [
           return { blocked, allowed };
       }
       throw Error('No exposed half-tile edge matches placement legality');
-    });
+    }, margin);
 
     await page.touchscreen.tap(probe.blocked.x, probe.blocked.y);
     expect(await page.evaluate(() => window.__game.model.battle.units.length)).toBe(0);

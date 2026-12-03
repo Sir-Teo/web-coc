@@ -49,7 +49,16 @@ test('seven troop keys and three spell keys select and deploy the right units', 
   await page.keyboard.press('5');
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);
   await expect(page.locator('.deploy-label')).toContainText('Walls ×40');
-  const point = await page.evaluate(() => window.__game.scene.screenFor(4, 12));
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  const point = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    for (let x = 2.5; x < 46; x++) for (let y = 2.5; y < 46; y++) {
+      const p = scene.screenFor(x, y);
+      if (!model.deployBlocked(x, y) && p.y > innerHeight * .3 && p.y < innerHeight * .7 &&
+          document.elementFromPoint(p.x, p.y) === scene.game.canvas) return p;
+    }
+    throw Error('No visible legal deployment tile');
+  });
   await page.mouse.click(point.x, point.y);
   await expect
     .poll(() =>
@@ -58,7 +67,7 @@ test('seven troop keys and three spell keys select and deploy the right units', 
     .toBe(true);
   await page.keyboard.press('4');
   await expect(page.locator('[data-action="troop:goblin"]')).toHaveClass(/selected/);
-  await page.mouse.click(point.x, point.y + 20);
+  await page.mouse.click(point.x, point.y);
   await expect
     .poll(() =>
       page.evaluate(() => window.__game.model.battle.units.some((u) => u.kind === 'goblin')),

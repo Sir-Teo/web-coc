@@ -125,3 +125,33 @@ test('Escape cancels a doubled campaign attack while the map is covered', async 
   expect(result).toEqual({ phase: 'cover', hidden: true, entered: false });
   await expect(page.locator('.attack-btn')).toBeVisible();
 });
+
+test('a cold terrain request starts on the map and finishes behind the clouds', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const save = wizardTowerVillage();
+  save.nativeCampaign = freshNativeCampaign();
+  save.nativeCampaign.stars.fill(3);
+  await page.addInitScript(state => localStorage.setItem('crown-clan-save-v1', JSON.stringify(state)), save);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const field = '**/new_background_npc_02.webp';
+  await page.route(field, async route => { await gate; await route.continue(); });
+  try {
+    await page.goto('/?lazyart');
+    await expect(page.locator('#loading')).toBeHidden({ timeout: 60_000 });
+    await openSinglePlayer(page);
+    const requested = page.waitForRequest(field);
+    await page.locator('[data-action="map-select:26"]').click();
+    await requested;
+    await page.locator('[data-action="map-attack:26"]').click();
+    const veil = page.locator('.cloud-veil');
+    await expect(veil).toHaveAttribute('data-frame', '49');
+    expect(await page.evaluate(() => !!window.__game.model.battle)).toBe(false);
+    release();
+    await expect(page.locator('.goblin-field h2')).toHaveText('Obsidian Tower');
+    await expect(veil).toBeHidden();
+    expect(await page.evaluate(() => window.__game.scene.terrain.texture.key)).toBe('goblin-field-2');
+  } finally {
+    release();
+  }
+});

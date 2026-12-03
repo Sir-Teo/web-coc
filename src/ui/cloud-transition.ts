@@ -45,7 +45,7 @@ function tintedStamp(source: ImageData, tint: Tint) {
   return stamp;
 }
 
-/** The paid search changes the board while the authored clouds cover the screen. */
+/** Switch boards while the authored clouds cover the screen. */
 export class CloudTransition {
   private readonly el = document.createElement('canvas');
   private readonly ctx: CanvasRenderingContext2D | null;
@@ -80,7 +80,7 @@ export class CloudTransition {
 
   private visibilityChanged = () => { if (document.hidden) this.clear(); };
 
-  private animate(reduced: boolean, dark: boolean, change?: () => void) {
+  private animate(reduced: boolean, dark: boolean, change?: () => void, terrain?: Promise<void>) {
     if (change && this.atPeak) return;
     const theme = dark ? 'dark' : 'light';
     const previous = this.theme === theme ? this.frame : -1;
@@ -103,12 +103,20 @@ export class CloudTransition {
     this.el.dataset.phase = change ? 'cover' : 'reveal';
     this.draw(clip, start);
     const began = performance.now();
+    let terrainReady = !terrain;
+    const releaseTerrain = () => { terrainReady = true; };
+    void terrain?.then(releaseTerrain, releaseTerrain);
+    // A slow or unavailable texture must still allow the scout to open and the player to leave.
+    const releaseBy = began + (last - start) * 1000 / clip.fps + 2000;
     const tick = (now: number) => {
       const elapsed = Math.floor(Math.max(0, now - began) * clip.fps / 1000);
       const frame = change ? Math.min(last, start + elapsed) : Math.max(0, start - elapsed);
       // Leave the terminal frame painted for a refresh before changing the village.
       if (frame !== end || this.frame !== end) {
         this.draw(clip, frame);
+        this.raf = requestAnimationFrame(tick);
+      } else if (change && !terrainReady && now < releaseBy) {
+        this.draw(clip, last);
         this.raf = requestAnimationFrame(tick);
       } else if (change) {
         this.atPeak = null;
@@ -147,8 +155,8 @@ export class CloudTransition {
     el.dataset.frame = String(frame);
   }
 
-  cover(intent: string, reduced: boolean, dark: boolean, change: () => void) {
-    this.animate(reduced, dark, change);
+  cover(intent: string, reduced: boolean, dark: boolean, change: () => void, terrain?: Promise<void>) {
+    this.animate(reduced, dark, change, terrain);
     if (this.atPeak) this.intent = intent;
   }
 

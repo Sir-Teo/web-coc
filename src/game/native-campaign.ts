@@ -229,7 +229,10 @@ const goblinFields = {
 export function goblinField(battle: Battle | null) {
   if (battle?.catalog !== 'goblin-v1' || battle.ladder || battle.regularMatch || battle.practice)
     return undefined;
-  const stage = NATIVE_CAMPAIGN[battle.index];
+  return goblinStageField(NATIVE_CAMPAIGN[battle.index]);
+}
+
+export function goblinStageField(stage: NativeStage | undefined) {
   if (!stage || !goblinMap(stage)) return undefined;
   const id = stage.villageBackground;
   return id === 60000050 || id === 60000051 ? goblinFields[id] : goblinFields.default;
