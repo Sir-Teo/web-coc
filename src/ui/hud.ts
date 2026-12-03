@@ -77,6 +77,7 @@ import {
   NATIVE_CAMPAIGN,
   NATIVE_COMBAT,
   goblinMap,
+  goblinField,
   nativeBuildings,
   nativeCampaignPending as campaignPending,
 } from '../game/native-campaign';
@@ -6035,17 +6036,16 @@ export class HUD {
       !b.practice &&
       !m.replay &&
       lootKeys.some((k) => (b.lootRoom?.[k] ?? campaignAmount(v, k)) < campaignAmount(v, k));
-    const goblinField = b.started && !timedBattle(b) && !m.goblinRaid && !m.replay &&
-      b.catalog === 'goblin-v1' && NATIVE_CAMPAIGN[b.index] && goblinMap(NATIVE_CAMPAIGN[b.index]);
+    const campaignField = this.showGoblinFieldHud();
     const lootBar = (k: CampaignResource) => {
-      const emblem = goblinField ? `<img class="goblin-loot-icon" src="/assets/hud-native/${k}.webp" alt="">` : resource(k);
+      const emblem = campaignField ? `<img class="goblin-loot-icon" src="/assets/hud-native/${k}.webp" alt="">` : resource(k);
       return `<div class="loot-row ${k}" aria-label="${k === 'dark' ? 'Dark Elixir' : k} remaining">${emblem}<div class="loot-track"><i data-lootbar="${k}" style="transform:${fillScale((lootLeft(k) / Math.max(1, campaignAmount(v, k))) * 100)}"></i></div><b data-loot="${k}">${n(lootLeft(k))}</b></div>`;
     };
     const milestones = battleStarMilestones(b);
     const prepPct = !b.started && timedBattle(b) ? (b.prep / PREP_SECONDS) * 100 : 0;
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
-    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy${goblinField ? ' goblin-field' : ''}"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch || goblinField ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
+    return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy${campaignField ? ' goblin-field' : ''}"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch || campaignField ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
  <div class="destruction"><span>Overall Damage</span>${this.damageMeter(b)}<b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${b.regularMatch && !m.replay ? '<span class="tactical-summary visually-hidden" role="status" aria-atomic="true"></span>' : ''}
@@ -6294,10 +6294,15 @@ export class HUD {
       <div class="replay-buttons">${button('replay-pause', `${icon(playbackAction, 17)}<span class="replay-control-label">${playbackAction}</span>`, 'game-btn blue', `${r.complete ? 'disabled ' : ''}aria-label="${playbackAction}" title="${playbackAction}"`)}${button('replay-restart', `${icon('RotateCcw', 17)}<span class="replay-control-label">Restart</span>`, 'game-btn stone', 'aria-label="Restart" title="Restart replay"')}<div class="replay-speeds" role="group" aria-label="Playback speed">${REPLAY_SPEEDS.map((speed) => button(`replay-speed:${speed}`, `${speed === 0.5 ? '½' : speed}×`, `game-btn ${r.speed === speed ? 'green' : 'stone'}`, `aria-pressed="${r.speed === speed}"`)).join('')}</div>${button('replay-exit', `${icon('ArrowLeft', 17)}<span class="replay-control-label">Back to log</span>`, 'game-btn stone', 'aria-label="Back to log" title="Back to log"')}</div>
     </section>`;
   }
+  private showGoblinFieldHud() {
+    const m = this.model;
+    return !m.goblinRaid && !m.replay && !m.battle?.fixedArmy && !!goblinField(m.battle);
+  }
   private showScoutingPlacement() {
     const m = this.model, b = m.battle;
-    return !!b?.fixedHomeDeployment && !b.started && !m.replay && !m.practiceGuide &&
-      m.troopSelected && !m.activeHero && !m.activeHeroKind && !m.activeSpell &&
+    if (!b || b.started || m.replay || m.practiceGuide || m.openingCampaignRaid ||
+      m.activeHero || m.activeHeroKind || m.activeSpell) return false;
+    return (this.showGoblinFieldHud() || (!!b.fixedHomeDeployment && m.troopSelected)) &&
       m.troopRemaining(m.activeTroop) > 0 && !this.siegeUnavailable(m.activeTroop);
   }
   private deployHint() {

@@ -35,6 +35,14 @@
   }
 }
 
+/* The untouched Obsidian Tower and Natural Defense fields share the same prompt above the rail. */
+@media (orientation: landscape) {
+  #ui:has(.goblin-field) .raid-placement-hint {
+    left: 50%; bottom: calc(var(--raid-tray-bottom-inset) + 11.8dvh); max-width: 50%;
+    font-size: clamp(12px, 3.86dvh, 34px); line-height: .91;
+  }
+}
+
 /* Keep small world labels at screen density even when the battlefield backbuffer scales down. */
 .tactical-field-labels {
   position: absolute; top: 0; left: 0; transform-origin: 0 0;

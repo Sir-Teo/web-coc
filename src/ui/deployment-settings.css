@@ -211,7 +211,8 @@
       width: var(--star-width); height: var(--star-height);
     }
     .destruction > b { position: absolute; right: 4.7%; bottom: 6%; align-self: center; font: var(--score-percent-font); }
-    .destruction :is(.destruction-bar, .destruction-milestones), .battle-clock.prep ~ .destruction { display: none; }
+    .destruction :is(.destruction-bar, .destruction-milestones),
+    &:not(:has(.goblin-field)) .battle-clock.prep ~ .destruction { display: none; }
     .prep-banner:not(.loading-art, .scouting-target), .deploy-label.waiting {
       width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
     }

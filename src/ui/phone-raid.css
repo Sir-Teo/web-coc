@@ -180,7 +180,7 @@
   }
   #hud:has(.battle-bottom) .destruction > b { position: absolute; right: 4.7%; bottom: 6%; font: var(--score-percent-font); align-self: center; }
   #hud:has(.battle-bottom) .destruction :is(.destruction-bar,.destruction-milestones),
-  #hud:has(.battle-bottom) .battle-clock.prep ~ .destruction { display: none; }
+  #hud:has(.battle-bottom):not(:has(.goblin-field)) .battle-clock.prep ~ .destruction { display: none; }
 }
 @media (orientation: landscape) and (max-height: 599px) and (max-aspect-ratio: 19/10) {
   #hud:has(.battle-bottom) {
