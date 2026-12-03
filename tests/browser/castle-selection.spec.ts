@@ -107,3 +107,36 @@ test('a saved recipe keeps Castle edits only after Save and applies them to My A
   await slot.getByRole('button', { name: 'Use', exact: true }).tap();
   expect(await page.evaluate(() => window.__game.model.state.castleRequest?.troops)).toEqual([['giant', 1]]);
 });
+
+
+test('six requested unit types fit the Castle row on the regular battle review', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(async () => {
+    const m = window.__game.model;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const castle = m.state.buildings.find(b => b.kind === 'clancastle');
+    if (castle) { delete castle.locked; castle.level = 13; }
+    else m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 32, 18, 13));
+    m.setCastleRequest({ troops: [['wallwrecker', 1], ['battleblimp', 1], ['balloon', 7], ['dragon', 1]],
+      spells: [['rage', 1], ['freeze', 1]] });
+  });
+  await page.locator('.train-add').tap();
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await page.getByRole('button', { name: /Find a Match for/ }).tap();
+  const castle = page.getByRole('button', { name: 'Edit Clan Castle' });
+  await expect(castle.locator('.castle-missing')).toHaveCount(6);
+  await expect(castle).toContainText('55/55');
+  await expect(castle).toContainText('3/3');
+  await expect(castle).toContainText('2/2');
+  const row = await castle.locator('.army-group-roster').evaluate(el => {
+    const cards = [...el.children].map(card => card.getBoundingClientRect());
+    const last = cards.at(-1)!;
+    return { overflow: el.scrollWidth - el.clientWidth,
+      lastEdge: last.right - el.getBoundingClientRect().right,
+      overlap: cards[0].right - cards[1].left };
+  });
+  expect(row.overflow).toBeLessThanOrEqual(1);
+  expect(row.lastEdge).toBeLessThanOrEqual(1);
+  expect(row.overlap).toBeGreaterThan(10);
+});

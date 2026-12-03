@@ -47,5 +47,46 @@
     "measurement": "Dark outer border at x = 510 and y = 443, all RGB components below 83. Inclusive bounds [left, top, right, bottom].",
     "original": [490, 414, 665, 491],
     "web": [490, 414, 665, 491]
+  },
+  "partiallyFilledCastle": {
+    "source": "army-overview-frame.json#regularReview.fullDevice",
+    "counts": ["55/55", "3/3", "2/2"],
+    "received": [
+      {
+        "unit": "Wall Wrecker",
+        "count": 1,
+        "level": 5
+      },
+      {
+        "unit": "Battle Blimp",
+        "count": 1,
+        "level": 5
+      },
+      {
+        "unit": "Rage Spell",
+        "count": 1,
+        "level": 6
+      },
+      {
+        "unit": "Freeze Spell",
+        "count": 1,
+        "level": 7
+      }
+    ],
+    "missing": [
+      {
+        "unit": "Balloon",
+        "count": 7,
+        "housingPerUnit": 5
+      },
+      {
+        "unit": "Dragon",
+        "count": 1,
+        "housingPerUnit": 20
+      }
+    ],
+    "shownRaidMedals": 31,
+    "priceCheck": "7 × ceil(5 / 2) + 1 × ceil(20 / 2) = 31",
+    "webCoverage": "Pending card rendering, overlap and distinct requests. Spending and receipt remain unimplemented."
   }
 }

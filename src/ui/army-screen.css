@@ -836,7 +836,22 @@
   .regular-review .army-overview-foot { width: 19.2%; }
 }
 
-.army-slot.castle-missing { opacity: .53; }
+.army-slot.castle-missing::after {
+  content: ''; position: absolute; inset: 0; background: rgb(111 118 128 / 69%);
+  mask: url('/assets/hud-native/army-card.webp') center / 100% 100% no-repeat;
+}
+.army-slot.castle-missing strong {
+  z-index: 1; left: 2px; font: 800 clamp(9px, 1.5cqw, 17px)/1 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+@media (orientation: landscape) {
+  .group-castle .castle-packed {
+    display: grid; grid-template-rows: 100%;
+    grid-template-columns: repeat(var(--castle-prior-cards), minmax(1.5em, max-content)) max-content;
+    justify-content: start;
+  }
+  .group-castle .castle-packed .army-slot { justify-self: start; }
+}
 
 /* alliance_message_select_reinforcements, 650 × 510 at client scale. */
 .castle-selection-backdrop { display: grid; place-items: center; background: #0007; padding: 0; }

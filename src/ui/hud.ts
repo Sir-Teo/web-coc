@@ -7725,7 +7725,7 @@ export class HUD {
       const max = spell ? SPELL_LEVELS[kind].length : maxTroopLevel(kind);
       const badge = prepared > trained ? 'boost' : level >= max ? 'max' : 'regular';
       const detail = requested ? `${count} requested` : `level ${level}, ${count} ready`;
-      return `<span class="army-slot${spell ? ' army-spell-slot' : ''}${requested && !draft ? ' castle-missing' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>×${count}</strong></span>`;
+      return `<span class="army-slot${spell ? ' army-spell-slot' : ''}${requested && !draft ? ' castle-missing' : ''}" role="img" aria-label="${html(name)}, ${detail}"><img src="${hudAsset(kind)}" alt="${html(name)}" draggable="false">${requested ? '' : `<b class="unit-level-${badge}">${level}</b>`}<strong>${requested && !draft ? 'x' : '×'}${count}</strong></span>`;
     };
     const troops = (siege: boolean) => TROOP_ORDER.filter(k => !!army[k] && isSiege(k) === siege)
       .map(k => card(k, army[k])).join('');
@@ -7761,6 +7761,7 @@ export class HUD {
     };
     const castle = m.clanCastle;
     const request = draft ? draft.castle : m.state.castleRequest;
+    const castleCardCount = request ? request.troops.length + request.spells.length : 0;
     const requestCards = request ? [
       ...request.troops.map(([kind, count]) => card(kind, count, true)),
       ...request.spells.map(([kind, count]) => card(kind, count, true)),
@@ -7779,7 +7780,8 @@ export class HUD {
           requestedSpaces.spells < limits.spells || requestedSpaces.siege < limits.siege));
       const warning = kind === 'heroes' && availableHeroes < m.heroSlotCount ? armyActions.heroes : hasSpace ? armyActions.space : '';
       const marker = warning ? `<img class="army-capacity-warning" src="/assets/hud-native/army-capacity-warning.webp" alt="${html(warning)}" title="${html(warning)}">` : '';
-      const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}${marker}</b></span><span class="army-group-roster" id="army-roster-${kind}">${content}</span>`;
+      const packed = kind === 'castle' && castleCardCount > 1;
+      const body = `<span class="army-group-title"><img src="/assets/hud-native/army-capacity-${kind}.webp" alt=""><span class="army-group-name">${title}</span><b id="army-amount-${kind}">${amount}${marker}</b></span><span class="army-group-roster${packed ? ' castle-packed' : ''}" id="army-roster-${kind}"${packed ? ` style="--castle-prior-cards:${castleCardCount - 1}"` : ''}>${content}</span>`;
       return action ? button(action, body, `army-group group-${kind}`, `aria-label="Edit ${title}" aria-describedby="army-amount-${kind} army-roster-${kind}"`)
         : `<section class="army-group group-${kind}" aria-label="${title}">${body}</section>`;
     };
