@@ -130,15 +130,16 @@ test('army review shows four open hero cards, leaves the other slots empty and c
   const [width, height] = armyReference.regularReview.comparisonViewport;
   await page.setViewportSize({ width, height });
   const expected = armyReference.regularReview.originalApprox;
-  const measured = await army.boundingBox();
-  const row = await army.locator('.group-heroes').boundingBox();
-  expect(measured).not.toBeNull();
-  expect(row).not.toBeNull();
-  for (const [actual, original] of [
-    [measured!.x, expected.sheet[0]], [measured!.y, expected.sheet[1]],
-    [measured!.width, expected.sheet[2]], [measured!.height, expected.sheet[3]],
-    [row!.x, expected.heroRowOrigin[0]], [row!.y, expected.heroRowOrigin[1]],
-  ]) expect(Math.abs(actual - original)).toBeLessThan(1.5);
+  // A viewport change can land during the native sheet entrance. Measure its resting position.
+  await expect(async () => {
+    const measured = (await army.boundingBox())!;
+    const row = (await army.locator('.group-heroes').boundingBox())!;
+    const coordinates = [measured.x, measured.y, measured.width, measured.height, row.x, row.y];
+    const reference = [...expected.sheet, ...expected.heroRowOrigin];
+    coordinates.forEach((value, i) => {
+      expect(Math.abs(value - reference[i]), `Army bounds ${coordinates.join(', ')}`).toBeLessThan(1.5);
+    });
+  }).toPass({ timeout: 6000 });
   const start = army.getByRole('button', { name: 'Attack!', exact: true });
   expect(await start.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toMatch(/army-start-battle/);
   await expect(army.locator('.army-vacant-hero')).toHaveCount(4);
