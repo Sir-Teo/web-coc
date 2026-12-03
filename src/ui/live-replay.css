@@ -29,7 +29,7 @@
 .live-damage > span { grid-column: 1 / -1; }
 .live-damage > b { grid-row: 2; grid-column: 2; font: inherit; font-size: 1.3em; }
 .live-damage .battle-stars { grid-row: 2; grid-column: 1; display: flex; margin: 0; }
-.live-damage .battle-stars svg { width: clamp(11px, 2.75dvh, 19px); height: auto; }
+.live-damage .battle-stars { --damage-cell: clamp(15px, 3.8dvh, 26px); }
 #hud .live-replay .replay-transport { position: relative; inset: auto; justify-self: center; transform: none; margin: 0; pointer-events: auto; }
 @media (orientation: portrait) {
   .live-side, .live-score, .replay-countdown { font-size: clamp(10px, 3.3vw, 16px); }

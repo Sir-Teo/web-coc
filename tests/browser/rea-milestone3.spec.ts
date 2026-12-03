@@ -156,7 +156,7 @@ test('shows sticky Army overview bar with 1-tap remove, Blacksmith stat bars, La
     }
   });
   await expect(nextBtn).toBeHidden();
-  await expect(page.locator('.battle-stars .clash-star-svg').first()).toBeVisible();
+  await expect(page.locator('.battle-stars .damage-star').first()).toBeVisible();
 });
 
 test('keeps Milestone 3 HUD and Trail Map clean on mobile portrait (390x844) and landscape (844x390)', async ({

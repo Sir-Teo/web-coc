@@ -1,3 +1,4 @@
+import battleStar from '../../reference/hud/battle-star.json' with { type: 'json' };
 import { SampleAudio } from './sample-audio';
 import { MusicPlayer, type MusicScene } from './music';
 import { audioVolume, setAudioGain } from './audio-volume';
@@ -20,7 +21,10 @@ export const EXTRA_NATIVE_SOUNDS = {
   'native-bow-place': 'assets/audio/troops-native/bow_place.ogg',
   'native-invalid': 'assets/audio/inferno-native/darktower_noammo_02.ogg',
   'native-mode-toggle': 'assets/audio/inferno-native/darktower_reload_01.ogg',
-  'native-star-chime': 'assets/audio/inferno-dragon-native/infdragon_lvl_up_03.ogg',
+  'native-star-1': battleStar.awards[0],
+  'native-star-2': battleStar.awards[1],
+  'native-star-3': battleStar.awards[2],
+  'native-star-flight': battleStar.flight,
   'native-spell-revive': 'assets/audio/troops-native/Spell_Revive_Activate.ogg',
 } as const;
 export type ExtraNativeSound = keyof typeof EXTRA_NATIVE_SOUNDS;
@@ -323,43 +327,10 @@ export class AudioManager {
     if (this.throttled(`star-${clamped}`, 220)) return;
     this.unlock();
     this.duckMusic(clamped === 3 ? 0.3 : 0.42, clamped === 3 ? 1100 : 750, 600);
-    // Subtle native celebratory bell accent layered beneath the ascending star triad.
-    this.samples.shot(
-      villageSample('sfx/building_finished_01.ogg'),
-      clamped === 3 ? 0.42 : 0.28,
-      clamped === 1 ? 0.96 : clamped === 2 ? 1.06 : 1.18,
-    );
-    if (clamped === 3) this.samples.shot('native-star-chime', 0.34, 1.04);
-    const ctx = this.context;
-    if (!ctx || !this.audible || ctx.state !== 'running') return;
-    const notes =
-      clamped === 1
-        ? [523.25, 783.99]
-        : clamped === 2
-          ? [523.25, 659.25, 783.99]
-          : [523.25, 659.25, 783.99, 1046.5];
-    const base = ctx.currentTime;
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const start = base + i * 0.075;
-      const dur = clamped === 3 && i === notes.length - 1 ? 0.48 : 0.24;
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(0.055, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-      osc.connect(gain);
-      gain.connect(this.effectsOutput(ctx));
-      this.tones.set(osc, gain);
-      osc.start(start);
-      osc.stop(start + dur + 0.01);
-      osc.onended = () => {
-        if (!this.tones.delete(osc)) return;
-        osc.disconnect();
-        gain.disconnect();
-      };
-    });
+    this.samples.shot(`native-star-${clamped}`, 0.8, 1);
+  }
+  playStarFlight() {
+    if (this.effectsAudible) this.samples.shot('native-star-flight', 0.65, 1);
   }
   /** Mechanical defense mode toggle / rotation click backed by a packaged native OGG. */
   playModeToggle() {

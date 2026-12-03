@@ -110,20 +110,28 @@
   text-shadow: -1px -1px #140f0b, 1px -1px #140f0b, -1px 1px #140f0b, 1px 1px #140f0b, 0 3px #140f0b;
 }
 .payback-score .battle-stars { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+.damage-star {
+  display: inline-block;
+  flex: none;
+  width: var(--damage-cell, 25px);
+  aspect-ratio: 1;
+  background: url('/assets/payback/damage-stars.webp') 0 0 / 800% 100% no-repeat;
+}
 .payback-star {
   position: absolute;
+  left: var(--slot-x);
+  top: var(--slot-y);
   width: var(--star-width);
   height: var(--star-height);
   transform: translate(-50%, -50%);
-  background: url('/assets/payback/damage-stars.webp') 0 0 / 800% 100% no-repeat;
 }
-.payback-star.earned { background-position-x: 100%; }
-.payback-star.reveal { animation: payback-star-award var(--award-time) steps(6, end); }
+.damage-star.earned { background-position-x: 100%; }
+.damage-star.reveal { animation: payback-star-award var(--award-time, .25s) steps(6, end); }
 @keyframes payback-star-award {
   from { background-position-x: calc(100% / 7); }
   to { background-position-x: 100%; }
 }
-.reduce-motion .payback-star.reveal { animation: none; }
+.reduce-motion .damage-star.reveal { animation: none; }
 .payback-score > div {
   position: absolute;
   bottom: 100%;

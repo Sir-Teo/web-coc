@@ -35,6 +35,7 @@ import {
   clashStarsMarkup,
   xpStarSvg,
 } from './clash-emblems';
+import { BattleStarAward } from './battle-star-award';
 import { CloudTransition } from './cloud-transition';
 import {
   battleStarMilestones,
@@ -1126,9 +1127,8 @@ export class HUD {
   private readonly drawerEl: HTMLElement;
   private readonly modalEl: HTMLElement;
   private readonly clouds: CloudTransition;
-  private readonly starCalloutEl: HTMLElement;
+  private readonly starAward: BattleStarAward;
   private readonly canvasPlaceEl: HTMLElement;
-  private starCalloutTimer: number | null = null;
   private lastCountdownSec = -1;
   private campaignView: 'map' | 'list' | 'trail' = 'map';
   private battleMenuMode: BattleMenuMode = 'single';
@@ -1159,7 +1159,10 @@ export class HUD {
     this.contextEl = this.root.querySelector<HTMLElement>('#context')!;
     this.drawerEl = this.root.querySelector<HTMLElement>('#drawer')!;
     this.modalEl = this.root.querySelector<HTMLElement>('#modal-root')!;
-    this.starCalloutEl = this.root.querySelector<HTMLElement>('#star-callout')!;
+    this.starAward = new BattleStarAward(this.root.querySelector<HTMLElement>('#star-callout')!, model, audio, ordinal => {
+      this.updateLive(ordinal);
+      if (model.battle?.finished && !this.starAward.holdingResult) this.scheduleRender();
+    });
     this.canvasPlaceEl = this.root.querySelector<HTMLElement>('#canvas-place-actions')!;
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
@@ -1567,24 +1570,9 @@ export class HUD {
     this.listeners.abort();
     this.portraitMotion.destroy();
     cancelAnimationFrame(this.toastFrame);
-    this.clearStarCallout();
+    this.starAward.clear();
     this.clouds.destroy();
     this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.positionContext, this);
-  }
-  private showStarCallout(stars: number) {
-    this.clearStarCallout();
-    if (stars < 1 || stars > 3) return;
-    const label = stars === 1 ? 'VICTORY!' : stars === 2 ? '2 STARS!' : '3 STARS!';
-    this.starCalloutEl.dataset.stars = String(stars);
-    this.starCalloutEl.innerHTML = `<div class="star-callout-stars">${clashStarsMarkup(stars, 3, 44)}</div><b>${label}</b>`;
-    this.starCalloutEl.hidden = false;
-    void this.starCalloutEl.offsetWidth;
-    this.starCalloutEl.classList.add('show');
-    this.audio.playStar(stars);
-    this.starCalloutTimer = window.setTimeout(
-      () => this.clearStarCallout(),
-      this.model.reducedMotion ? 900 : 1550,
-    );
   }
   private positionCanvasPlaceActions(point: { x: number; y: number; valid: boolean } | null) {
     if (!point || this.model.battle) {
@@ -1613,15 +1601,6 @@ export class HUD {
     confirm.setAttribute('aria-label', opening ? 'Confirm placement' : 'Place here');
     cancel.setAttribute('aria-label', opening ? 'Cancel placement' : 'Discard placement');
     if (this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = false;
-  }
-  private clearStarCallout() {
-    if (this.starCalloutTimer !== null) {
-      window.clearTimeout(this.starCalloutTimer);
-      this.starCalloutTimer = null;
-    }
-    this.starCalloutEl.classList.remove('show');
-    delete this.starCalloutEl.dataset.stars;
-    this.starCalloutEl.hidden = true;
   }
   private scheduleRender() {
     if (this.raf) return;
@@ -4737,6 +4716,7 @@ export class HUD {
     this.renderPending = false;
     const m = this.model,
       b = m.battle;
+    this.starAward.sync();
     const expiredScoutReview = this.panel === 'scout-hero-boost' &&
       (this.scoutBoostReview !== b || !m.canBoostScoutingHeroes);
     if (expiredScoutReview) {
@@ -4784,14 +4764,11 @@ export class HUD {
       this.syncLoops(this.hudEl);
     }
     if (this.hasRendered && b !== this.hudBattle) {
-      this.clearStarCallout();
       this.clouds.reveal(m.reducedMotion, this.displayPreferences.darkClouds && !m.replay && !!(b?.regularMatch || b?.ladder));
       this.audio.playCloudSweep();
     }
     this.hasRendered = true;
     this.hudBattle = b;
-    // The result owns the center of the field as soon as the last hit settles.
-    if (b?.finished && !this.starCalloutEl.hidden) this.clearStarCallout();
     const contextMarkup = this.context();
     if (contextMarkup !== this.contextMarkup) {
       this.contextEl.innerHTML = contextMarkup;
@@ -4827,11 +4804,11 @@ export class HUD {
     this.drawerEl.classList.toggle('dragging', this.dragging);
     // An open sheet owns the bottom of the screen, so the bars beneath it step aside.
     this.root.classList.toggle('drawer-open', !!this.drawerPanel && !b);
-    const result = b?.finished && !m.replay;
+    const result = b?.finished && !m.replay && !this.starAward.holdingResult;
     // A vertical Shop drag exposes the village and hands its release to the placement code.
     this.scene.previewHomeScenery = this.panel === 'scenery-preview' && !b ? this.sceneryChoice : undefined;
     this.root.classList.toggle('scenery-previewing', !!this.scene.previewHomeScenery);
-    const dialogOpen = !!this.panel || !!result;
+    const dialogOpen = !!this.panel || !!result || this.starAward.holdingResult;
     const blockingOverlay = dialogOpen || !!this.hudEl.querySelector('.opening-intro:not(.opening-hall-hint)');
     const fullScreenDrawer = !!this.drawerPanel && !this.dragging;
     this.scene.uiBlocked = blockingOverlay || fullScreenDrawer;
@@ -5965,11 +5942,11 @@ export class HUD {
     }
   }
   // ----------------------------------------------------------------- battle
-  private paybackDamageStars(earned: number, previous = earned) {
+  private damageStars(earned: number, previous = earned) {
     return paybackArt.score.anchors.map(([x, y], index) => {
       const active = index < earned;
       const awarded = active && index >= previous && !this.model.reducedMotion;
-      return `<i class="payback-star${active ? ' earned' : ''}${awarded ? ' reveal' : ''}" style="left:${x}%;top:${y}%" aria-hidden="true"></i>`;
+      return `<i class="damage-star${this.model.openingPayback ? ' payback-star' : ''}${active ? ' earned' : ''}${awarded ? ' reveal' : ''}" style="--slot-x:${x}%;--slot-y:${y}%" aria-hidden="true"></i>`;
     }).join('');
   }
   private raidWallet(keys: readonly CampaignResource[], mode: 'opening' | 'phone' | 'result' = 'opening') {
@@ -5987,8 +5964,8 @@ export class HUD {
       <div class="payback-wallet">${this.raidWallet(['gold', 'elixir'])}</div>
       ${b.started ? '' : `<p class="payback-hint" role="status">${html(paybackArt.hint)}</p>`}
       <details class="payback-score"><summary aria-label="Overall Damage and battle options"><span>${html(paybackArt.damageLabel)}</span>
-        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}"
-          style="--star-width:${paybackArt.score.width}%;--star-height:${paybackArt.score.height}%;--award-time:${(paybackArt.score.frames - 2) / paybackArt.score.fps}s">${this.paybackDamageStars(b.stars)}</span>
+        <span id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}"
+          style="--star-width:${paybackArt.score.width}%;--star-height:${paybackArt.score.height}%;--award-time:${(paybackArt.score.frames - 2) / paybackArt.score.fps}s">${this.damageStars(this.starAward.paintedStars)}</span>
         <b id="destruction-value">${b.destruction}%</b></summary>
         <div>${button(b.started ? 'surrender' : 'home', b.started ? 'Surrender' : 'Return home', 'game-btn red')}</div></details>
       <div class="payback-tray deploy-tray"><div class="army-tray">
@@ -6036,7 +6013,7 @@ export class HUD {
     if (m.townhallLevel >= 7 || m.state.dark > 0) bank.push('dark');
     return `${m.replay ? '' : `<div class="raid-wallet" aria-label="Village resources">${this.raidWallet(bank, 'phone')}</div>`}<div class="battle-enemy"><span class="eyebrow">${m.goblinRaid ? 'GOBLIN RAID' : b.practice ? 'PRACTICE ATTACK' : b.ladder ? 'LADDER MATCH' : b.regularMatch ? 'BATTLE' : 'ENEMY VILLAGE'}</span><h2>${v.name}</h2>${m.goblinRaid ? '<small class="practice-note">Goblins are raiding your village!<br>Watch your defenses fight back.</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>` : `<small>${b.regularMatch ? 'Available Loot:' : 'AVAILABLE LOOT'}</small><div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${limitedStorage ? '<small class="loot-capacity-note">Loot beyond your storage capacity will be lost.</small>' : ''}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${!m.replay && timedBattle(b) ? `<small class="raid-clock"><span>${b.started ? 'Battle ends in:' : 'Battle starts in:'}</span><b>${raidCountdown(b)}</b></small>` : ''}${!b.started && timedBattle(b) ? `<div id="battle-prep-bar" class="battle-prep-bar" aria-hidden="true"><i id="battle-prep-fill" style="transform:${fillScale(prepPct)}"></i></div>` : ''}</div>
- <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars, 3, 22)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
+ <div class="destruction"><span>Overall Damage</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}">${this.damageStars(this.starAward.paintedStars)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="destruction-milestones"><span class="milestone-chip${milestones.half ? ' earned' : ''}" data-milestone="half">★ 50%</span> <i>·</i> <span class="milestone-chip${milestones.townHall ? ' earned' : ''}" data-milestone="th">★ Town Hall</span> <i>·</i> <span class="milestone-chip${milestones.full ? ' earned' : ''}" data-milestone="full">★ 100%</span></small></div>
  ${b.regularMatch && !m.replay ? '<span class="tactical-summary visually-hidden" role="status" aria-atomic="true"></span>' : ''}
  ${
    m.practiceGuide && !m.replay
@@ -6211,7 +6188,7 @@ export class HUD {
       ${side(false)}${side(true)}
       <div class="replay-countdown"><span>${html(raidResultText.replayTime)}</span><b>${replayCountdown(r.duration, r.time)}</b>${this.replayToolsOpen ? '' : this.replayRange()}</div>
       <div class="live-score"><div class="live-damage"><span>${html(paybackArt.damageLabel)}</span><b id="destruction-value">${b.destruction}%</b>
-        <div id="battle-stars" class="battle-stars" data-stars="${b.stars}" role="img" aria-label="${starCountLabel(b.stars)}">${clashStarsMarkup(b.stars, 3, 18)}</div></div>
+        <div id="battle-stars" class="battle-stars" data-stars="${b.stars}" data-painted="${this.starAward.paintedStars}" role="img" aria-label="${starCountLabel(b.stars)}">${this.damageStars(this.starAward.paintedStars)}</div></div>
         ${button('replay-tools', `${html(raidResultText.replay)} <i aria-hidden="true"></i>`, 'replay-tools-toggle', `aria-label="${this.replayToolsOpen ? 'Hide replay tools' : 'Replay tools'}" aria-expanded="${this.replayToolsOpen}" title="Replay tools"`)}</div>
       </section>${this.replayToolsOpen ? this.replayControls() : this.compactReplayControls()}</div>`;
   }
@@ -9689,8 +9666,9 @@ export class HUD {
   }
   /** Cached resource amounts to detect increases across both live patches and full HUD rebuilds. */
   private prevResources: Partial<Record<'gold' | 'elixir' | 'dark' | 'gems', number>> = {};
-  private updateLive() {
+  private updateLive(landedStar?: number) {
     const m = this.model;
+    this.starAward.sync();
     let refs = (this.liveRefs ??= this.collectLiveRefs());
     for (const el of refs.raidLogDates) setText(el, raidAge(Number(el.dataset.raidAt), m.clock));
     for (const el of refs.shieldStatuses) updateShieldStatus(el, m.state.magicShield, m.clock);
@@ -10027,11 +10005,12 @@ export class HUD {
     const b = m.battle;
     if (b) {
       if (refs.regularSpeed) refs.regularSpeed.hidden = !m.canFastForwardRegularBattle;
-      setText(refs.battlePhase, battleClockLabel(b));
+      const finalClock = this.starAward.holdingResult && timedBattle(b);
+      setText(refs.battlePhase, finalClock ? 'BATTLE ENDS IN' : battleClockLabel(b));
       setText(refs.phoneExit, phoneExitLabel(b));
       if (refs.phoneTimer) {
-        setText(refs.phonePhase, b.finished ? 'Time elapsed' : b.started ? 'Battle ends in:' : 'Battle starts in:');
-        setText(refs.phoneTimer, b.finished ? clock(b.elapsed) : raidCountdown(b));
+        setText(refs.phonePhase, b.finished && !finalClock ? 'Time elapsed' : b.started ? 'Battle ends in:' : 'Battle starts in:');
+        setText(refs.phoneTimer, finalClock ? '0s' : b.finished ? clock(b.elapsed) : raidCountdown(b));
       }
       const clockBox = refs.battlePhase?.parentElement;
       clockBox?.classList.toggle('prep', !b.started);
@@ -10051,7 +10030,7 @@ export class HUD {
       } else {
         this.lastCountdownSec = -1;
       }
-      setText(refs.battleTimer, battleClockValue(b));
+      setText(refs.battleTimer, finalClock ? '0:00' : battleClockValue(b));
       if (refs.battlePrepFill && !b.started && timedBattle(b)) {
         const nextPrep = fillScale((b.prep / PREP_SECONDS) * 100);
         if (refs.battlePrepFill.style.transform !== nextPrep)
@@ -10083,18 +10062,16 @@ export class HUD {
         if (fill.style.transform !== next) fill.style.transform = next;
       }
       const stars = refs.battleStars;
-      if (stars && stars.dataset.stars !== String(b.stars)) {
-        const prev = Number(stars.dataset.stars ?? '0');
-        stars.dataset.stars = String(b.stars);
-        stars.setAttribute('aria-label', starCountLabel(b.stars));
-        stars.innerHTML = m.openingPayback ? this.paybackDamageStars(b.stars, prev) : clashStarsMarkup(b.stars, 3, 22);
-        if (b.stars > prev) {
-          if (!m.reducedMotion && !m.openingPayback) {
-            stars.classList.remove('star-pop');
-            void stars.offsetWidth;
-            stars.classList.add('star-pop');
-          }
-          if (!b.finished && !m.replay?.seeking) this.showStarCallout(b.stars);
+      if (stars) {
+        if (stars.dataset.stars !== String(b.stars)) {
+          stars.dataset.stars = String(b.stars);
+          stars.setAttribute('aria-label', starCountLabel(b.stars));
+        }
+        const painted = this.starAward.paintedStars;
+        if (stars.dataset.painted !== String(painted)) {
+          const previous = landedStar === painted ? painted - 1 : painted;
+          stars.dataset.painted = String(painted);
+          stars.innerHTML = this.damageStars(painted, previous);
         }
       }
       if (refs.loot.size || refs.lootBars.size)

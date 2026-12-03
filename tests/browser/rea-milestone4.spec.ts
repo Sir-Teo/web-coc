@@ -56,7 +56,7 @@ test('renders scouting countdown bar, spell-armed banner, live star milestones, 
 
   // During pre-deploy scouting, the scouting countdown bar is visible and battle star ribbon has 3 stars.
   await expect(page.locator('#battle-prep-bar')).toBeVisible();
-  expect(await page.locator('#battle-stars .clash-star-svg').count()).toBe(3);
+  expect(await page.locator('#battle-stars .damage-star').count()).toBe(3);
 
   // Selecting a spell highlights the deploy banner with .spell-armed.
   await page.locator('[data-action="spell:lightning"]').click();

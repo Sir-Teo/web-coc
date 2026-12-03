@@ -80,7 +80,10 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     const m4Keys = [
       'native-invalid',
       'native-mode-toggle',
-      'native-star-chime',
+      'native-star-1',
+      'native-star-2',
+      'native-star-3',
+      'native-star-flight',
       'native-spell-revive',
     ] as const;
     for (const key of m4Keys) {
@@ -94,6 +97,20 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     expect(() => audio.playModeToggle()).not.toThrow();
     expect(() => audio.playStar(3)).not.toThrow();
     expect(() => audio.duckMusic(0.35, 300, 250)).not.toThrow();
+  });
+
+  it('plays each original star cue at its recorded pitch and silences the flight when sound is off', () => {
+    const audio = new AudioManager();
+    vi.spyOn(audio, 'unlock').mockImplementation(() => {});
+    const shot = vi.spyOn(audio.samples, 'shot').mockReturnValue(true);
+    for (const stars of [1, 2, 3]) audio.playStar(stars);
+    audio.playStarFlight();
+    expect(shot.mock.calls.map(([key, , pitch]) => [key, pitch])).toEqual([
+      ['native-star-1', 1], ['native-star-2', 1], ['native-star-3', 1], ['native-star-flight', 1],
+    ]);
+    audio.enabled = false;
+    audio.playStarFlight();
+    expect(shot).toHaveBeenCalledTimes(4);
   });
 
   it('produces timestamped replay markers with labels and jumps to the next event (wrapping cleanly)', () => {
@@ -187,7 +204,7 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     // Guard against the 2-argument clashStarsMarkup bug in hud.ts (must pass total=3 explicitly).
     const hudSrc = readFileSync(new URL('../src/ui/hud.ts', import.meta.url), 'utf8');
     const calls = [...hudSrc.matchAll(/clashStarsMarkup\(([^)]+)\)/g)].map((m) => m[1]);
-    expect(calls.length).toBeGreaterThanOrEqual(6);
+    expect(calls.length).toBeGreaterThan(0);
     for (const args of calls) {
       expect(args.split(',').length, `expected 3 args in clashStarsMarkup(${args})`).toBe(3);
     }

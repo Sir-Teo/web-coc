@@ -1,3 +1,4 @@
+import { openReplayTools } from '../../scripts/open-replay-tools.mjs';
 import { openHomeArmyEditor } from '../../scripts/open-home-army-editor.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -155,13 +156,13 @@ test('shows live star callout, deployed army summary on results, and replay time
   await page.evaluate(() => {
     const { model } = window.__game;
     const b = model.battle!;
-    b.stars = 1;
-    b.destruction = 54;
-    model.changed(true);
+    b.buildings.find(building => building.kind === 'townhall')!.hp = 0;
+    model.refreshBattleScore();
+    model.changed();
   });
 
   await expect(page.locator('#star-callout')).toBeVisible();
-  await expect(page.locator('#star-callout')).toContainText('VICTORY!');
+  await expect(page.locator('#star-callout')).toContainText('Awesome!');
 
   // Finish battle and verify Deployed Army Summary strip on result modal.
   await page.evaluate(() => {
@@ -172,5 +173,6 @@ test('shows live star callout, deployed army summary on results, and replay time
 
   // Open replay from result screen and verify deployment timeline markers on scrub bar.
   await page.locator('[data-action^="replay:"]').first().click();
+  await openReplayTools(page);
   await expect(page.locator('.replay-track-wrap .replay-markers .replay-marker').first()).toBeAttached();
 });

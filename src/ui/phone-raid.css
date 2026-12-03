@@ -172,7 +172,7 @@
     grid-column: 1 / -1; font: 700 max(9px, 2.7dvh)/1 'Clash Text', sans-serif;
   }
   #hud:has(.battle-bottom) .destruction .battle-stars { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; }
-  #hud:has(.battle-bottom) .destruction .clash-star-svg { display: block; width: max(12px, 3.7dvh); height: auto; }
+  #hud:has(.battle-bottom) .destruction .battle-stars { --damage-cell: max(17px, 4.7dvh); }
   #hud:has(.battle-bottom) .destruction > b { font: 400 max(13px, 4dvh)/1 var(--heading); align-self: center; }
   #hud:has(.battle-bottom) .destruction :is(.destruction-bar,.destruction-milestones),
   #hud:has(.battle-bottom) .battle-clock.prep ~ .destruction { display: none; }
