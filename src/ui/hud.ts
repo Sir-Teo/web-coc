@@ -1041,6 +1041,7 @@ export class HUD {
   private deferredResultToast?: string;
   private toastFrame = 0;
   private resultShown = false;
+  private resultEnteredAt = 0;
   private raf = false;
   private pressedActions = new Set<number>();
   private touchingRaidTray = false;
@@ -4970,10 +4971,15 @@ export class HUD {
       // Keep home notifications out of the outcome and show the latest one on return.
       this.deferredResultToast ??= this.root.querySelector('#toast.show')?.textContent || undefined;
       this.toast('');
-      this.countUp();
+      this.resultEnteredAt = performance.now();
       if ((b.result?.stars ?? 0) > 0) this.audio.play('victory');
       // A short viewport must open on the outcome, even when the actions are below the fold.
       this.modalEl.querySelector<HTMLElement>('#result-title')?.focus({ preventScroll: true });
+    }
+    if (result && modalChanged) {
+      // Keep the same reveal time if a wallet or shortcut changes while the receipt is open.
+      this.modalEl.style.setProperty('--result-age', `${performance.now() - this.resultEnteredAt}ms`);
+      this.countUp();
     }
     this.updateLive();
   }
@@ -9586,7 +9592,7 @@ export class HUD {
       const label = key === 'dark' ? 'Dark Elixir' : key === 'gold' ? 'Gold' : 'Elixir';
       return `<div class="raid-result-loot ${key}" role="group" aria-label="${label} received: ${n(amount)}"><b data-count="${amount}">0</b><img src="/assets/hud-native/result-${key}.webp" alt=""><small class="visually-hidden">${label} received</small></div>`;
     }).join('');
-    const trophy = `<div class="raid-result-loot trophies"><b>${r.trophies > 0 ? '+' : ''}${r.trophies}</b><span class="visually-hidden"> trophies</span><img src="/assets/hud-native/result-trophy.webp" alt=""></div>`;
+    const trophy = `<div class="raid-result-loot trophies"><b data-count="${r.trophies}" data-signed>0</b><span class="visually-hidden"> trophies</span><img src="/assets/hud-native/result-trophy.webp" alt=""></div>`;
     const bank: CampaignResource[] = ['gold', 'elixir'];
     if (m.townhallLevel >= 7 || m.state.dark > 0 || r.dark !== undefined) bank.push('dark');
     const wallet = opening ? '' : `<div class="result-wallet" role="group" aria-label="Village resources">${this.raidWallet(bank, 'result')}<div class="payback-bank gems"><i></i><b data-resource="gems">${n(m.state.gems)}</b><img src="/assets/hud-native/gems.webp" alt="Gems"></div></div>`;
@@ -9596,7 +9602,7 @@ export class HUD {
     const conditions = `${stage} · 50%: ${milestones.half ? 'earned' : 'unearned'} · Town Hall: ${milestones.townHall ? 'earned' : 'unearned'} · 100%: ${milestones.full ? 'earned' : 'unearned'}`;
     return `<div class="modal-backdrop result-backdrop payback-end${opening ? '' : ' ordinary-end'}"><section class="result-modal payback-result${opening ? '' : ' ordinary-result'}" role="dialog" aria-modal="true" aria-labelledby="result-title">
       ${chief}${wallet}<div class="raid-result-ribbon"></div><div class="raid-result-stars${opening ? '' : ' result-stars'}" data-stars="${r.stars}" role="img" aria-label="${starCountLabel(r.stars)}" aria-description="${html(conditions)}" title="${html(conditions)}">${stars}</div>
-      <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b>${r.destruction}%</b></div>
+      <div class="raid-result-damage" title="${html(conditions)}"><span>${html(raidResultText.total)}</span><b data-count="${r.destruction}" data-percent>0%</b></div>
       <h1 id="result-title" class="${r.stars ? 'win' : 'loss'}" tabindex="-1">${html(r.stars ? raidResultText.victory : raidResultText.defeat)}</h1>
       <p class="raid-result-got">${html(raidResultText.loot)}</p>
       ${opening ? rows : b.ladder ? `<div class="raid-result-rows ladder-result">${trophy} <small>now ${n(m.state.trophies)} · ${leagueLabel(m.league.name)}</small></div>` : `<div class="raid-result-rows result-loot">${rows}</div>`}
@@ -9627,23 +9633,24 @@ export class HUD {
         : `<div class="result-loot"><div>${coin}<b data-count="${r.gold}">0</b><small>Gold received</small></div><div>${elixir}<b data-count="${r.elixir}">0</b><small>Elixir received</small></div>${r.dark !== undefined ? `<div>${resource('dark')}<b data-count="${r.dark}">0</b><small>Dark Elixir received</small></div>` : ''}</div>${this.overflowNote()}`
     }${b.fixedArmy && r.stars === 3 ? `<p class="practice-result-note">${html(PRACTICE_TEXTS.repeatQuestion)}</p>` : ''}${deployedStrip}</div><div class="result-actions">${this.resultShortcuts()}${button('home', `${icon('House', 22)} Return to village`, 'game-btn green')}</div><small class="result-note">${b.fixedArmy ? 'The level provides your army. Your troops and spells stay home. Loot does not replenish.' : b.practice ? 'Practice never consumes your army.' : 'Undeployed troops return home. Loot does not replenish.'}</small></section></div>`;
   }
-  /** Runs the result screen's loot numbers up from zero, once. */
+  /** Damage and credited rewards share one count as the three star faces reveal in order. */
   private countUp() {
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-count]'))) {
-      const target = Number(el.dataset.count);
-      if (!Number.isFinite(target) || this.model.reducedMotion) {
-        el.textContent = n(target || 0);
-        continue;
+    const counters = Array.from(this.modalEl.querySelectorAll<HTMLElement>('[data-count]'), el => ({
+      el, value: Number(el.dataset.count), percent: el.hasAttribute('data-percent'), signed: el.hasAttribute('data-signed'),
+    }));
+    if (!counters.length) return;
+    const started = this.resultEnteredAt;
+    const step = () => {
+      if (!counters[0].el.isConnected) return;
+      const t = this.model.reducedMotion ? 1 : Math.max(0, Math.min(1, (performance.now() - started - 300) / 1000));
+      const fraction = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
+      for (const { el, value, percent, signed } of counters) {
+        const amount = Math.trunc(value * fraction) || 0;
+        setText(el, (signed && amount > 0 ? '+' : '') + n(amount) + (percent ? '%' : ''));
       }
-      const started = performance.now();
-      const step = () => {
-        if (!el.isConnected) return;
-        const t = Math.min(1, (performance.now() - started) / 780);
-        el.textContent = n(target * (1 - Math.pow(1 - t, 3)));
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
+      if (t < 1) requestAnimationFrame(step);
+    };
+    step();
   }
   /** Looks up every element updateLive() patches, once per rebuilt region. */
   private collectLiveRefs(): LiveRefs {

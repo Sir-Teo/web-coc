@@ -1,0 +1,27 @@
+{
+  "regularAttack": {
+    "source": "https://archive.org/details/clash-of-clans-6-attacking-people-online-for-trophies",
+    "sha256": "670de175b58197e752270c528bb4a40c296bb5268c73ccc9299bde71aa8a9788",
+    "framesPerSecond": 30,
+    "zeroTotalsSeconds": 150.167,
+    "intermediateTotalsSeconds": 150.600,
+    "finalTotalsSeconds": 152.100,
+    "note": "The emulator repeats frames during this result. Use it to verify shared counter progress and route order. Use the smoother Practice runs for elapsed times."
+  },
+  "balloonParade": {
+    "source": "https://archive.org/details/clash-of-clans-10-balloon-parade",
+    "sha256": "ccdafd54a4ab52fa22a1fd2fee606e97d2fcac8f2b10b93a60e59c44de117b8f",
+    "framesPerSecond": 30,
+    "receiptEntrySeconds": 127.1,
+    "firstVisibleStarSeconds": [127.45, 128.10, 128.65],
+    "damageSamples": [[127.4, 0], [127.7, 17], [127.9, 51], [128.15, 89], [128.4, 100]]
+  },
+  "hogRush": {
+    "source": "https://archive.org/details/clash-of-clans-20-hog-rush",
+    "sha256": "f2ded816b721d4c1a794dcf1f33e36a140452b320c116fdbe10867fad9b1d3d9",
+    "framesPerSecond": 30,
+    "receiptEntrySeconds": 199.87,
+    "firstVisibleStarSeconds": [200.2, 200.8, 201.4],
+    "damageSamples": [[200.1, 0], [200.4, 15], [200.6, 47], [200.9, 92], [201.2, 100]]
+  }
+}

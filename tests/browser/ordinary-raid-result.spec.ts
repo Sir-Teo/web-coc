@@ -55,6 +55,13 @@ test('ordinary results keep the original landmarks and settle each credited amou
     const dialog = page.getByRole('dialog', { name: stars ? 'Victory' : 'Defeat' });
     await expect(dialog.getByRole('img', { name: `${stars} of 3 stars` })).toBeVisible();
     await expect(dialog.locator('.raid-result-star.earned')).toHaveCount(stars);
+    if (stars === 3) {
+      // The center and right sockets wait for their own glint after the left one lights.
+      const delays = await dialog.locator('.raid-result-star img').evaluateAll(images =>
+        images.map(image => Number.parseFloat(getComputedStyle(image).animationDelay)));
+      expect(delays[1] - delays[0]).toBeCloseTo(.60, 2);
+      expect(delays[2] - delays[1]).toBeCloseTo(.60, 2);
+    }
     await expect(dialog.locator('.raid-result-damage b')).toHaveText(`${receipt.destruction}%`);
     await expect(dialog.locator('.raid-result-unit')).toHaveCount(2);
     await expect(dialog.locator('.raid-result-goblin b')).toHaveText('x2');

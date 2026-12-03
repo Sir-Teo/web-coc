@@ -324,12 +324,22 @@
 #modal-root .raid-result-home:active { filter: brightness(.87); }
 .raid-result-star { aspect-ratio: 176 / 169; }
 .raid-result-star img { display: block; width: 100%; height: 100%; }
-.raid-result-star.reveal img { animation: raid-star-face .58333s step-end; }
+/* The empty socket stays visible while each earned face waits its turn. */
+.raid-result-star.reveal {
+  --star-start: 300ms;
+  --star-delay: calc(var(--star-start) - var(--result-age, 0ms));
+  background: url('/assets/hud-native/empty-star.webp') center / contain no-repeat;
+}
+.raid-result-star.star-2.reveal { --star-start: 900ms; }
+.raid-result-star.star-3.reveal { --star-start: 1500ms; }
+.raid-result-star.reveal img { animation: raid-star-face .58333s step-end var(--star-delay) both; }
 .raid-result-star.reveal::after {
   content: ""; position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%); width: 227.2727%; aspect-ratio: 1;
   background: url('/assets/hud-native/result-star-frames.svg') left / 1400% 100% no-repeat;
-  animation: raid-star-frames .541667s steps(13, end) forwards, raid-star-glow .58333s step-end forwards;
+  opacity: 0;
+  animation: raid-star-frames .541667s steps(13, end) var(--star-delay) forwards,
+    raid-star-glow .58333s step-end var(--star-delay) forwards;
 }
 @keyframes raid-star-frames { to { background-position: right; } }
 @keyframes raid-star-face { from { opacity: 0; } to { opacity: 1; } }
