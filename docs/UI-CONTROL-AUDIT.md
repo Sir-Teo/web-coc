@@ -14,7 +14,7 @@ All 35 named dialog destinations, both drawers, every Shop category, the
 first-session coach, the village and edit controls, the 50 supported building
 kinds, scouting, battle, surrender, results, populated Battle Log and replay
 transport were inventoried in a starter or developed test village. The
-390×844 portrait and 568×320 landscape inventories include disabled controls
+320×568 and 390×844 portrait and 480×300 and 568×320 landscape inventories include disabled controls
 and the late-game context states. The inventory also checks native inputs,
 links, tabs and switches; portrait taps and Shop drag handles are checked
 against their corresponding delegated commands.
@@ -27,6 +27,36 @@ against their corresponding delegated commands.
 | Heroes and progress | Hero Hall, Hero Equipment, Pet House, Hero’s Journey, Town Hall progression, Starter Pass, Achievements and inline Star Bonus | [Hero progression](HERO-PROGRESSION.md), [Blacksmith](BLACKSMITH.md), [Hero’s Journey](HEROES-JOURNEY.md), [Treasury](TREASURY.md) |
 | Combat | Campaign, scout village, defense Practice, pre-deployment, live battle, surrender, results, Battle Log and replay | [Campaign rules](CAMPAIGN-RULES.md), [Practice mode](PRACTICE-MODE.md), [replays](REPLAYS.md) |
 | Options | How to play, Settings, import backup review, browser-specific switches, sliders and file actions | [REA interaction coverage](REA-FIDELITY-AUDIT.md#interaction-coverage); browser-specific decisions are local |
+
+## Dialog alignment
+
+The [control inventory](../tests/browser/ui-control-audit.spec.ts) checks
+all 35 dialog destinations at each of the four phone sizes. It measures
+title and close-button insets, title overflow and the bounds of each
+header button. Hit tests near both sides of the buttons catch overlap with
+adjacent navigation controls. The [campaign checks](../tests/browser/campaign-row-layout.spec.ts)
+also verify the first attack button is fully visible and reachable before
+scrolling, including at 480×300.
+
+## What the screenshots establish
+
+See the [original view comparison](ORIGINAL-VIEW-COMPARISON.md) for the official store images, version differences and coverage of the 35 dialogs.
+
+The control inventory captures Crown & Clan in Chromium. Its counts include
+repeated controls across sizes and village states. A passing run establishes
+neither a visual similarity score nor a match to another game's screen.
+
+| View | Evidence available | Crown & Clan design choices |
+| --- | --- | --- |
+| Village | [HUD records](../reference/hud/README.md) identify the campaign map icon, its background, and the normal Shop and Settings artwork. | The Attack button face, Shop label, resource arrangement and portrait layout. |
+| Army and Quick armies | [Army codes](../reference/army-codes/README.md) establish how to read a shared composition. The phone screenshot shows the browser import preview. | The bottom drawer, search fields, prepared-unit strip and import review. |
+| Campaign | [Stage records](../reference/campaign/README.md) describe village layouts and progression. | The List and Trail views, filters and navigation buttons. |
+| Hero Equipment, Crafting Station and other dialogs | [Font records](../reference/fonts/README.md) identify English typefaces. Individual view tests cover displayed game data. | The green header, cream cards, line breaks, close button and tab arrangement. |
+
+For a screen comparison, record the source of each capture, client version,
+viewport in pixels, language, progression and selected state. Keep browser
+regression images separate from original-client captures. No complete
+original-client screen pairs were available for this review.
 
 ## Corrected controls
 

@@ -122,7 +122,7 @@ test('starter army tray takes its content width and attack label describes its d
     return tray.getBoundingClientRect().right - button.right;
   });
   expect(trailing).toBeLessThan(12);
-  await page.getByRole('button', { name: 'Attack! BATTLE MODES', exact: true }).tap();
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
   await expect(page.getByRole('dialog', { name: 'Campaign', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Ladder match/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Practice your defense' })).toBeVisible();

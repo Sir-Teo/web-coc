@@ -202,7 +202,52 @@ async function inventory(page: Page, info: TestInfo, advancedOnly: boolean) {
     const modal = page.locator(`[data-panel="${panel}"]`);
     await expect(modal, `${profile} ${panel}`).toBeVisible();
     await expect(modal.locator('#modal-title')).not.toBeEmpty();
+    const issues = await modal.locator('.modal-header').evaluate((header) => {
+      const bounds = header.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(header).paddingLeft);
+      const title = header.querySelector('#modal-title')!;
+      const box = title.getBoundingClientRect();
+      const close = header.querySelector('.close-btn')!.getBoundingClientRect();
+      const problems: string[] = [];
+      if (Math.abs(box.left - bounds.left - inset) > 1 ||
+          Math.abs(bounds.right - close.right - inset) > 1) problems.push('header edges');
+      if (title.scrollWidth > title.clientWidth + 1) problems.push('title overflow');
+      for (const button of header.querySelectorAll('button')) {
+        const r = button.getBoundingClientRect();
+        if (!r.width) continue;
+        if (r.left < box.right || r.width < 44 || r.height < 44) problems.push('header button bounds');
+        for (const x of [r.left + 2, r.right - 2]) {
+          if (!button.contains(document.elementFromPoint(x, r.top + r.height / 2)))
+            problems.push('header button intercepted');
+        }
+      }
+      return problems;
+    });
+    if (issues.length) findings.push(`${profile} ${panel}: ${issues.join(', ')}`);
     await audit(`${profile} ${panel}`, '.modal');
+    if (profile === 'developed' && panel === 'crafting') {
+      const tiers = modal.locator('.crafted-card header small');
+      await expect(tiers).toHaveCount(3);
+      for (const tier of await tiers.all()) {
+        const lines = await tier.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el.lastChild!);
+          return range.getClientRects().length;
+        });
+        expect(lines, 'Visual tier and its denominator should stay together').toBe(1);
+      }
+    }
+    if (profile === 'developed' && panel === 'blacksmith' && advancedOnly) {
+      const offsets = await modal.locator('.ore-balance').evaluateAll((balances) =>
+        balances.map((el) => {
+          const held = el.querySelector('[data-ore-held]')!.getBoundingClientRect();
+          const cap = el.querySelector('[data-ore-cap]')!.getBoundingClientRect();
+          return Math.abs(held.bottom - cap.bottom);
+        }),
+      );
+      expect(offsets).toHaveLength(3);
+      expect(Math.max(...offsets), 'Landscape ore balances should share a baseline').toBeLessThan(4);
+    }
     opened.add(panel);
     if (profile === 'developed') await capture(panel);
     if (
@@ -354,7 +399,9 @@ async function inventory(page: Page, info: TestInfo, advancedOnly: boolean) {
 }
 
 for (const [width, height] of [
+  [320, 568],
   [390, 844],
+  [480, 300],
   [568, 320],
 ]) {
   test(`all page and control families have named, dispatched controls at ${width}×${height}`, async ({
@@ -362,7 +409,7 @@ for (const [width, height] of [
   }, info) => {
     test.setTimeout(240000);
     await page.setViewportSize({ width, height });
-    await inventory(page, info, width === 568);
+    await inventory(page, info, width > height);
   });
 }
 
@@ -567,4 +614,34 @@ test('village launch buttons and facility context actions lead to their named pa
   await expect(job).toBeFocused();
   visited.push('hero-builder-job:king → Hero Hall → Builders');
   await writeFile(info.outputPath('launcher-routes.json'), JSON.stringify(visited, null, 2));
+});
+
+test('Army summary updates and Campaign retains its filters across layouts', async ({ page }, info) => {
+  await boot(page);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.locator('.train-add').tap();
+  const chip = page.locator('.army-chip').first();
+  const count = Number((await chip.locator('b').innerText()).slice(1));
+  await chip.tap();
+  await expect(chip.locator('b')).toHaveText(`×${count - 1}`);
+  for (const [width, height] of [[320, 568], [568, 320], [1024, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: info.outputPath(`army-${width}.png`) });
+  }
+  await page.locator('[data-action="close-drawer"]').tap();
+  await page.locator('.attack-btn').tap();
+  await page.locator('[data-action="campaign-view:trail"]').tap();
+  await expect(page.locator('.trail-frontier-pill')).toBeVisible();
+  await expect(page.locator('.trail-node').first().locator('.clash-star-svg')).toHaveCount(3);
+  for (const [width, height] of [[1024, 768], [568, 320], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: info.outputPath(`trail-${width}.png`) });
+    expect(await page.locator('.campaign-trail-map').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.locator('#campaign-filter').selectOption('open');
+  const stages = await page.locator('.trail-node').count();
+  expect(stages).toBeGreaterThan(0);
+  await page.locator('[data-action="campaign-view:list"]').tap();
+  await expect(page.locator('#campaign-filter')).toHaveValue('open');
+  await expect(page.locator('.campaign-card')).toHaveCount(stages);
 });

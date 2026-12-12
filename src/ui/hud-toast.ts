@@ -19,12 +19,20 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   const editor = root.querySelector('.editor-header');
   const coach = root.querySelector('.coach-banner:not([inert])');
   const coaching = !!coach && !coach.closest('[inert]');
-  if (!battle && !objectCard && !placement && !editor && !coaching) return;
+  // In short landscape the default village message lands on Manage Army.
+  // Keep the normal position on taller screens and inside dialogs.
+  const compactVillage =
+    root.clientHeight <= 440 &&
+    root.clientWidth > root.clientHeight &&
+    !root.querySelector('.modal, .drawer-sheet') &&
+    !!root.querySelector('.bottom-center .army-label');
+  if (!battle && !objectCard && !placement && !editor && !coaching && !compactVillage) return;
   const protectedHud = battle
     ? '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
       '.battle-bottom > button,.deploy-tray,.replay-controls'
     : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
       '.bottom-left,.bottom-right,.bottom-center' +
+      (compactVillage ? ',.army-label,.collect-btn' : '') +
       (editor
         ? ',.editor-heading,.editor-camera,.edit-toolbar,.wall-move-toolbar,.building-context'
         : '') +

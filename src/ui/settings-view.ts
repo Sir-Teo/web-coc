@@ -2,7 +2,7 @@ import type { GameModel } from '../game/model';
 import type { OfflineStatus } from '../offline';
 import { MUSIC_VOLUME } from '../game/music';
 
-export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'hero-ability-auto' | 'haptics' | 'fullscreen';
+export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'compact-village' | 'hero-ability-auto' | 'haptics' | 'fullscreen';
 export interface SettingRow {
   key: SettingAction;
   title: string;
@@ -26,6 +26,7 @@ export function settingsRows(model: GameModel, platform: SettingPlatform) {
   ];
   const display: SettingRow[] = [
     { key: 'motion', title: 'Reduced motion', description: `Reduce camera shake and decorative movement.${model.systemReducedMotion ? s.fullMotion && !s.reducedMotion ? ' Your device requests reduced motion; you chose full motion.' : ' Your device requests reduced motion.' : ''}`, on: model.reducedMotion },
+    { key: 'compact-village', title: 'Compact village', description: 'Hide troop cards at home. Manage Army stays available, and battles show all troops.', on: !!s.compactVillage },
     { key: 'battery', title: 'Battery saver', description: 'Limits gameplay to 30 frames per second and up to 2× display resolution.', on: !!s.batterySaver },
     ...(platform.fullscreen ? [{ key: 'fullscreen' as const, title: 'Full screen', description: 'Hide browser bars while playing. Use this switch or your browser’s back gesture or Esc to leave. Resets on reload.', on: platform.fullscreenActive, pending: platform.fullscreenPending }] : []),
   ];

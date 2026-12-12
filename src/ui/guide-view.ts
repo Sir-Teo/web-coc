@@ -9,7 +9,7 @@ export const GUIDE_TOPICS = [
   { key:'progress', label:'Save & review' },
 ] as const;
 export const GUIDE_VILLAGE = [
-  { title:'Build and upgrade', detail:'Open Shop, choose an available building, then confirm its placement on a clear tile. Select buildings for upgrades, information and collection. Builders and resources limit development.' },
+  { title:'Build and upgrade', detail:'Open Build, choose an available building, then confirm its placement on a clear tile. Select buildings for upgrades, information and collection. Builders and resources limit development.' },
   { title:'Collect and grow', detail:'Use Collect for resources waiting in your collectors. Each collector keeps producing until its own capacity is full. Upgrade your Town Hall, then check Town Hall progression for new buildings, troop unlocks and level caps.' },
   { title:'Arrange your base', detail:'Open Edit village to move buildings or wall rows. Undo and Redo work on layout changes. Save one of three arrangements or copy a shared layout link into a slot.' },
   { title:'Prepare your army', detail:'Open Army to add unlocked troops and spells instantly, without a training cost, within housing capacity. Save or equip Quick armies. Use the Laboratory for permanent research.' },

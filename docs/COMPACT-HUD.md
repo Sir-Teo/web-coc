@@ -1,16 +1,24 @@
 # Compact village controls
 
+The October navigation update renamed Attack to Battle and Shop to Build.
+The [view comparison](ORIGINAL-VIEW-COMPARISON.md) covers the current
+destinations. The layouts below describe the default expanded army tray.
+Turning on **Settings → Display → Compact village** hides that tray at home.
+On narrow portrait screens, Battle and Build then sit on the same bottom
+row as Manage Army, with Collect above Build. This preference is saved per
+village and leaves battle deployment unchanged.
+
 The previous HUD positioned side tools using a percentage of screen height while independently anchoring Attack, Collect and Shop to the bottom. At 844×390, pressing the center of Zoom out actually hit Collect. Shorter portrait and landscape views also put activity buttons behind Attack or moved controls beyond the viewport. The old landscape breakpoint excluded phones narrower than 701 CSS pixels.
 
 `src/ui/compact-hud.css`, imported after the base stylesheet, gives short views explicit control rows and space for the army tray. Camera, Settings and activity buttons have 44×44 CSS-pixel targets. Their hit areas are checked directly; DOM visibility alone did not catch the old obstruction.
 
 - Up to 700 pixels high, side tools use compact grids and explicit clearance above the bottom actions. Edit mode has a single row of three camera controls.
-- On narrow, short portrait views, Collect sits between Attack and Shop. The decorative village caption is omitted to leave that row clear. The camera/settings grid stays at the right edge and the activity grid at the left.
+- On narrow, short portrait views, Collect sits between Attack and Shop. The camera/settings grid stays at the right edge and the activity grid at the left.
 - Landscape views up to 600 pixels high and at least 4:3 use one bottom row: Attack, army, Collect and Shop. Settings and the camera row sit above the right-hand actions. Explicit button sizes replace the previous blanket scale transforms in this layout.
 - The landscape army tray hugs a short roster instead of stretching an empty panel across the map. Larger rosters keep horizontal scrolling. Its available region reserves 114 pixels after the left inset and 196 before the right inset for the adjacent controls and their gaps.
 - Edge variables include browser safe-area insets. A touch regression reserves 44 pixels on each side and 21 at the bottom in a 568×320 view; this verifies the CSS spacing contract, not a physical notch/home-indicator device.
 
-The new rules preserve the existing game actions, modal/drawer behavior, art, camera coordinates, economy, save format and combat rules. Views taller than 700 CSS pixels retain their previous HUD layouts.
+The new rules preserve the existing game actions, modal/drawer behavior, art, camera coordinates, economy, save format and combat rules. The Town Hall level appears beside the player name at all sizes. The duplicate caption above the army tray was removed because it could cover buildings when panning.
 
 ## Battle deployment controls
 

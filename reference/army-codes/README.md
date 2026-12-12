@@ -45,7 +45,11 @@ landscape and desktop previews, explicit exclusions, intact village progress,
 invalid-link recovery and initial navigation. Existing local sharing scenarios
 exercise the shared preview boundary.
 
-![Original-game army preview on a phone](../../docs/screenshots/army-code-phone.png)
+![Crown & Clan Quick armies displaying an imported army code on a phone](../../docs/screenshots/army-code-phone.png)
+
+This historical browser screenshot illustrates the import workflow. The army
+code comes from the original game. The preview and controls belong to Crown
+& Clan.
 
 ## Warden code mapping evidence
 

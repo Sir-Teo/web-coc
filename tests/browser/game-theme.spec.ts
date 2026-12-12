@@ -92,7 +92,7 @@ for (const [width, height] of [
     await expect(army.locator('.drawer-head')).toHaveCSS('background-image', header);
     const armyShortcuts = army.locator('.army-action-compact');
     await expect(armyShortcuts).toHaveCount(7);
-    if (width === 390) {
+    if (width <= 700) {
       await expect(armyShortcuts.first()).toBeVisible();
       await expect(army.getByRole('button', { name: 'Quick armies', exact: true })).toBeVisible();
     } else {
