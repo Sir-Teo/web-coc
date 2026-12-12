@@ -9,7 +9,10 @@ describe('HUD icons', () => {
   const names = new Set<string>();
   for (const match of hud.matchAll(/icon\('([A-Za-z0-9]+)'/g)) names.add(match[1]);
   // Stat and research rows name their glyph as the first tuple entry.
-  for (const match of hud.matchAll(/\[\s*'([A-Z][A-Za-z0-9]+)',\s*'/g)) names.add(match[1]);
+  // Navigation key lists such as ['Home', 'End', ...] are not icon tuples.
+  const withoutKeyLists = hud.replace(/\[(?:\s*'\w+'\s*,?)+\s*\]\.includes\(e\.key\)/g, '');
+  for (const match of withoutKeyLists.matchAll(/\[\s*'([A-Z][A-Za-z0-9]+)',\s*'/g))
+    names.add(match[1]);
   for (const match of hud.matchAll(/^\s*'([A-Z][a-z]+[A-Z][A-Za-z]+)',$/gm)) names.add(match[1]);
 
   // Tuples that start with a capitalised word but are labels, not glyphs.

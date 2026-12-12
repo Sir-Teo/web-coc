@@ -22,12 +22,20 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   // The host has the drawer's final bounds even while the sheet animates in.
   const drawer = '#drawer:not(.dragging):not([inert]):has(.drawer-sheet)';
   const drawerOpen = !!root.querySelector(drawer);
-  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen) return;
+  // In short landscape the default village message lands on Manage Army.
+  // Keep the normal position on taller screens and inside dialogs.
+  const compactVillage =
+    root.clientHeight <= 440 &&
+    root.clientWidth > root.clientHeight &&
+    !root.querySelector('.modal, .drawer-sheet') &&
+    !!root.querySelector('.bottom-center .army-label');
+  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !compactVillage) return;
   const protectedHud = battle
     ? '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
       '.battle-bottom > button,.deploy-tray,.replay-controls'
     : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
       '.bottom-left,.bottom-right,.bottom-center' +
+      (compactVillage ? ',.army-label,.collect-btn' : '') +
       (editor
         ? ',.editor-heading,.editor-camera,.edit-toolbar,.wall-move-toolbar,.building-context'
         : '') +

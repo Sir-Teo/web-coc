@@ -656,15 +656,7 @@ textarea:focus-visible,
   transform: translateY(2px);
 }
 
-.village-caption {
-  color: #fffce8;
-  text-shadow: var(--coc-outline-sm);
-}
 
-.village-caption small {
-  color: #edf5d8;
-  text-shadow: var(--coc-outline-sm);
-}
 
 .control-hint {
   color: #f3f7e3e6;

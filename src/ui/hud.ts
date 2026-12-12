@@ -20,6 +20,7 @@ import {
   xpStarSvg,
 } from './clash-emblems';
 import { CloudTransition } from './cloud-transition';
+import { campaignBiome } from './rea-helpers';
 import { heroRosterIcon, petRosterIcon, rosterIcon } from './roster-art';
 import { eternalTomeRemaining } from './eternal-tome-feedback';
 import { rageVialRemaining } from './rage-vial-feedback';
@@ -453,6 +454,7 @@ const PANEL_SECTION: Record<NonNullable<Panel>, string> = {
 // Regular detail links have a local Back action. Tabs and confirmation flows
 // already own their return behavior and are not treated as new destinations.
 const PANEL_DETAIL_LINKS: Partial<Record<NonNullable<Panel>, readonly NonNullable<Panel>[]>> = {
+  campaign: ['battle-log'],
   'spell-info': ['research'],
   'troop-info': ['research'],
   research: ['progression'],
@@ -572,6 +574,28 @@ const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds + 1e-9));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+function scoreObjectives(score: { destruction: number; stars: number }, result = false) {
+  // The score includes one independent star for destroying the Town Hall.
+  const half = score.destruction >= 50;
+  const full = score.destruction === 100;
+  const hall = score.stars > Number(half) + Number(full);
+  const item = (key: string, label: string, earned: boolean) =>
+    `<span data-milestone="${key}" class="${result ? 'result-milestone' : 'score-objective'}${earned ? ' earned' : ''}">${earned ? '✓ ' : ''}${label}</span>`;
+  return item('half', '50%', half) + item('th', 'Town Hall', hall) + item('full', '100%', full);
+}
+
+function armyUsageLabel({ troops, siege, spellCount }: {
+  troops: number;
+  siege: number;
+  spellCount: number;
+}) {
+  return [
+    `${n(troops)} ${troops === 1 ? 'troop' : 'troops'}`,
+    `${n(siege)} ${siege === 1 ? 'siege machine' : 'siege machines'}`,
+    `${n(spellCount)} ${spellCount === 1 ? 'spell' : 'spells'}`,
+  ].join(' · ');
+}
+
 const starCountLabel = (stars: number) => `${stars} of 3 stars`;
 const battleClockLabel = (battle: Battle) =>
   battle.finished
@@ -1003,7 +1027,7 @@ const TUTORIAL: {
   },
   {
     title: 'Place a building',
-    body: 'Open Shop, choose a building, then place it on clear ground.',
+    body: 'Open Build, choose a building, then place it on clear ground.',
     target: '.shop-btn',
     done: (m) => (m.state.stats.built ?? 0) > 0,
   },
@@ -1015,7 +1039,7 @@ const TUTORIAL: {
   },
   {
     title: 'Attack a village',
-    body: 'Tap Attack! and earn a star in Payback, the first Goblin village.',
+    body: 'Tap Battle and earn a star in Payback, the first Goblin village.',
     target: '.attack-btn',
     done: (m) => m.goblinStars > 0 || m.state.stars.some((stars) => stars > 0),
   },
@@ -1188,6 +1212,7 @@ type LiveRefs = {
   destructionValue: HTMLElement | null;
   destructionFill: HTMLElement | null;
   battleStars: HTMLElement | null;
+  objectives: HTMLElement | null;
   loot: Map<string, HTMLElement>;
   lootBars: Map<string, HTMLElement>;
 };
@@ -3630,6 +3655,10 @@ export class HUD {
         } else if (view.intent === 'ability') m.activateHeroAbility();
         break;
       }
+      case 'build-menu':
+        if (this.drawerPanel === 'shop' && !m.battle &&
+            (arg === 'layouts' || arg === 'builders' || arg === 'trader')) this.show(arg);
+        break;
       case 'shop':
         this.tab = arg === 'Army' ? 'Army' : 'All';
         this.showDrawer('shop');
@@ -3938,6 +3967,9 @@ export class HUD {
         }
         break;
       }
+      case 'campaign-log':
+        if (this.panel === 'campaign') this.show('battle-log');
+        break;
       case 'battle-log':
         this.show('battle-log');
         break;
@@ -3997,9 +4029,11 @@ export class HUD {
       case 'preset-load':
         m.loadArmyPreset(Number(arg));
         break;
+      case 'chip-remove-troop':
       case 'remove-troop':
         m.removeTroop(arg as TroopKind);
         break;
+      case 'chip-remove-spell':
       case 'remove-spell':
         m.removeSpell(arg as SpellKind);
         break;
@@ -4333,6 +4367,15 @@ export class HUD {
         this.audio.play('click');
         this.render();
         break;
+      case 'campaign-view':
+        if (arg === 'list' || arg === 'trail') {
+          if (this.panel !== 'campaign' || this.campaignView === arg) break;
+          this.campaignView = arg;
+          this.audio.play('click');
+          this.render();
+          this.modalEl.querySelector<HTMLElement>('[data-action^="campaign-view:"]')?.focus({ preventScroll: true });
+        }
+        break;
       case 'next-ladder':
         if (m.nextLadderMatch()) {
           this.clouds.play(m.reducedMotion);
@@ -4645,6 +4688,11 @@ export class HUD {
       case 'motion':
         m.toggleReducedMotion();
         applyMotionPreference(m);
+        break;
+      case 'compact-village':
+        if (m.state.settings.compactVillage) delete m.state.settings.compactVillage;
+        else m.state.settings.compactVillage = true;
+        m.changed();
         break;
       case 'battery':
         m.toggleBatterySaver();
@@ -5546,6 +5594,10 @@ export class HUD {
       if (next) setText(option, next.textContent ?? '');
     }
     if (filter.value !== nextFilter.value) filter.value = nextFilter.value;
+    if (list.matches('.campaign-trail-map') || nextList.matches('.campaign-trail-map')) {
+      if (list.outerHTML !== nextList.outerHTML) list.replaceWith(nextList);
+      return true;
+    }
     // A mounted map image gains its src lazily. Comparing the whole list's HTML would
     // rebuild every card each time, so compare the stage's semantic key instead.
     const existing = new Map(Array.from(list.children).map((el) => [el.id, el as HTMLElement]));
@@ -5737,7 +5789,7 @@ export class HUD {
       }
     } else if (this.drawerPanel && index > 0) {
       target = '.drawer-sheet [data-action="close-drawer"]';
-      body = `Close ${this.drawerPanel === 'shop' ? 'Shop' : 'Army'} to return to your village.`;
+      body = `Close ${this.drawerPanel === 'shop' ? 'Build' : 'Army'} to return to your village.`;
     } else if (index === 2 && m.placement) {
       target = '';
       body = 'Tap a clear green tile to place the building. Cancel to choose again.';
@@ -5870,15 +5922,14 @@ export class HUD {
    .join('')}</div>
  <nav class="left-tools" aria-label="Village activities"><button class="square-btn" data-action="campaign" aria-label="Campaign map" title="Campaign map">${icon('Map', 29)}<span class="tool-label">Map</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<span class="notification">!</span>' : ''}</button><button class="square-btn" data-action="achievements" aria-label="Achievements${this.awardsReady ? `, ${this.awardsReady} ready to claim` : ''}">${icon('Trophy', 27)}<span class="tool-label">Awards</span>${this.awardsReady ? `<span class="notification">${this.awardsReady}</span>` : ''}</button><button class="square-btn" data-action="edit" aria-label="Edit village layout">${icon('Pencil', 25)}<span class="tool-label">Edit</span></button><button class="square-btn" data-action="battle-log" aria-label="Battle log">${icon('ScrollText', 27)}<span class="tool-label">Log</span></button></nav>
  <div class="right-tools"><button class="square-btn small native-settings-btn" data-action="settings" aria-label="Settings" title="Settings"><img class="native-settings-art" src="/assets/hud-native/settings.png" width="67" height="69" alt="" draggable="false"></button><div class="camera-tools"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
- <div class="village-caption"><span class="caption-line"></span> HOME VILLAGE <span class="caption-line"></span><small>Town Hall Level ${m.townhallLevel}</small></div>
- <div class="bottom-left"><button class="attack-btn" data-action="campaign"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Attack!</span><small>BATTLE MODES</small></button></div>
- <div class="bottom-center">${
+ <div class="bottom-left"><button class="attack-btn" data-action="campaign"><img class="campaign-map-icon" src="/assets/hud-native/campaign.png" width="90" height="74" alt="" draggable="false"><span>Battle</span></button></div>
+ <div class="bottom-center${s.settings.compactVillage ? ' compact-village' : ''}">${
    !m.selected &&
    !m.placement &&
    !m.decorationPlacement &&
    m.movingObstacle === null &&
    !this.drawerPanel
-     ? `<div class="army-label"><span>${icon('UsersRound', 16)} ARMY</span><button data-action="army" aria-label="Manage Army: ${m.armySize + m.queuedSize} of ${m.capacity} housing spaces"><span class="army-manage-label">Manage</span> ${m.armySize + m.queuedSize}/${m.capacity} ${icon('ChevronRight', 14)}</button></div><div class="army-tray">${this.heroCard()}${TROOP_ORDER.filter(
+     ? `<div class="army-label"><span>${icon('UsersRound', 16)} ARMY</span><button data-action="army" aria-label="Manage Army: ${m.armySize + m.queuedSize} of ${m.capacity} housing spaces"><span class="army-manage-label">${s.settings.compactVillage ? 'Manage Army' : 'Manage'}</span> ${m.armySize + m.queuedSize}/${m.capacity} ${icon('ChevronRight', 14)}</button></div><div class="army-tray">${this.heroCard()}${TROOP_ORDER.filter(
          (k) => s.army[k] > 0,
        )
          .map((k) => this.troopCard(k, s.army[k], 'army'))
@@ -5891,7 +5942,7 @@ export class HUD {
        }<button class="train-add" data-action="army" aria-label="Train troops">${icon('Plus', 24)}<small>Train</small></button></div>`
      : ''
  }</div>
- <div class="bottom-right"><button class="collect-btn" data-action="collect" data-collect-state="${collection.state}" aria-label="Collect all resources" aria-description="${html(collection.description)}" title="${html(collection.description)}">${coin}<span class="collect-label">Collect</span></button><button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Shop</span></button></div>
+ <div class="bottom-right"><button class="collect-btn" data-action="collect" data-collect-state="${collection.state}" aria-label="Collect all resources" aria-description="${html(collection.description)}" title="${html(collection.description)}">${coin}<span class="collect-label">Collect</span></button><button class="shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop"><img class="native-shop-icon" src="/assets/hud-native/shop.png" width="104" height="83" alt="" draggable="false"><span>Build</span></button></div>
  ${this.coach()}
  <div class="control-hint">Drag to explore <span>·</span> Scroll to zoom <span>·</span> Click a building</div>`;
   }
@@ -6150,7 +6201,7 @@ export class HUD {
     const b = this.activeCraftingStation();
     if (!b || b.constructing) {
       const existing = b ?? m.state.buildings.find((v) => v.kind === 'craftingstation');
-      return `<div class="modal-body crafting-body"><section class="crafting-empty"><span class="helper-glyph">${icon('Hammer', 30)}</span><h2>${b?.constructing ? 'Crafting Station under construction' : existing ? 'Choose the station in your village' : 'Crafting Station is not built'}</h2><p>${b?.constructing ? `Module work opens once the station is complete.${b.upgradeEnd ? ` Time remaining: <b data-upgrade="${b.id}">${time((b.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : existing ? 'Open the available Crafting Station to select a defense.' : m.townhallLevel < CRAFTING_STATION.townHall ? `Available at Town Hall ${CRAFTING_STATION.townHall}. Your Town Hall is level ${m.townhallLevel}.` : 'Place the free Crafting Station from the Shop.'}</p>${existing ? (b ? button(`select-building:${b.id}`, 'Locate station', 'game-btn blue') : button(`crafting:${existing.id}`, 'Open Crafting Station', 'game-btn blue')) : m.townhallLevel < CRAFTING_STATION.townHall ? button('progression', 'Town Hall progression', 'game-btn blue') : button('shop', 'Open Shop', 'game-btn blue')}</section></div>`;
+      return `<div class="modal-body crafting-body"><section class="crafting-empty"><span class="helper-glyph">${icon('Hammer', 30)}</span><h2>${b?.constructing ? 'Crafting Station under construction' : existing ? 'Choose the station in your village' : 'Crafting Station is not built'}</h2><p>${b?.constructing ? `Module work opens once the station is complete.${b.upgradeEnd ? ` Time remaining: <b data-upgrade="${b.id}">${time((b.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : existing ? 'Open the available Crafting Station to select a defense.' : m.townhallLevel < CRAFTING_STATION.townHall ? `Available at Town Hall ${CRAFTING_STATION.townHall}. Your Town Hall is level ${m.townhallLevel}.` : 'Place the free Crafting Station from Build.'}</p>${existing ? (b ? button(`select-building:${b.id}`, 'Locate station', 'game-btn blue') : button(`crafting:${existing.id}`, 'Open Crafting Station', 'game-btn blue')) : m.townhallLevel < CRAFTING_STATION.townHall ? button('progression', 'Town Hall progression', 'game-btn blue') : button('shop', 'Open Build', 'game-btn blue')}</section></div>`;
     }
     const running = craftingRunningJob(b);
     const cards = CRAFTED_KINDS.map((kind) => {
@@ -6186,7 +6237,7 @@ export class HUD {
           return `<li class="crafted-module" data-crafted-module="${id}" data-craft-state="${view.state}"><div class="crafted-module-info"><h4 tabindex="-1">${html(mod.name)} <span>Level ${view.level} / ${MODULE_MAX_LEVEL}</span></h4>${facts}${q && view.nextTier > view.tier ? `<small class="crafted-tier-note">Next module level unlocks visual tier ${view.nextTier} at total level ${view.nextTotal}.</small>` : ''}</div><div class="crafted-module-payment">${cost}<p id="craft-note-${id}" data-craft-note>${html(this.craftingModuleNote(view, b))}</p>${action}</div></li>`;
         })
         .join('');
-      return `<article class="crafted-card ${on ? 'on' : ''}" data-crafted="${kind}"><header><img src="${craftedArt(kind, craftedArtTier(kind, levels))}" alt="" width="72" height="72"><div><h3 id="craft-heading-${kind}" tabindex="-1">${html(title)}</h3><small>Level ${craftedLevel(levels)} / 30 · Visual tier ${craftedArtTier(kind, levels)} / 4</small></div>${on ? `<span class="crafted-state on">${icon('Check', 16)} On the platform</span>` : button(`craft-choose:${kind}`, 'Place', 'game-btn blue', `aria-label="Place ${html(title)} on the platform"`)}</header><div class="crafted-combat"><p>Ground and air · ${summary.range} tile range · ${summary.stats.attackSeconds}s per attack</p><small>${html(summary.detail)}</small></div><ul>${modules}</ul></article>`;
+      return `<article class="crafted-card ${on ? 'on' : ''}" data-crafted="${kind}"><header><img src="${craftedArt(kind, craftedArtTier(kind, levels))}" alt="" width="72" height="72"><div><h3 id="craft-heading-${kind}" tabindex="-1">${html(title)}</h3><small><span>Level ${craftedLevel(levels)} / 30</span> · <span>Visual tier ${craftedArtTier(kind, levels)} / 4</span></small></div>${on ? `<span class="crafted-state on">${icon('Check', 16)} On the platform</span>` : button(`craft-choose:${kind}`, 'Place', 'game-btn blue', `aria-label="Place ${html(title)} on the platform"`)}</header><div class="crafted-combat"><p>Ground and air · ${summary.range} tile range · ${summary.stats.attackSeconds}s per attack</p><small>${html(summary.detail)}</small></div><ul>${modules}</ul></article>`;
     });
     return `<div class="crafting-toolbar"><div><b>${b.crafted ? html(craftedName(b.crafted)) : 'Empty platform'}</b><span>${icon('Hammer', 15)} <b data-craft-builders>${Math.max(0, m.builders - m.busy)} / ${m.builders}</b> builders free</span><span>${gem} <b data-craft-gems>${n(m.state.gems)}</b></span></div><nav aria-label="Jump to crafted defense">${CRAFTED_KINDS.map((kind) => button(`craft-jump:${kind}`, html(craftedName(kind)), 'game-btn stone')).join('')}</nav></div><div class="modal-body crafting-body"><section class="crafting-overview"><p>${b.crafted ? `${html(craftedName(b.crafted))} is defending your village.` : `The empty platform has ${n(CRAFTING_STATION.hp)} hitpoints and does not attack.`} Switching is instant and free; every defense retains its own module levels.</p><p>${running ? `In progress: <b>${html(craftedName(running.kind))} · ${html(craftedModules(running.kind)[running.module].name)}</b>. You may switch the placed defense while this work continues.` : 'One module can be upgraded at a time. Each upgrade needs a free builder.'}</p></section>${cards.join('')}</div>`;
   }
@@ -6308,7 +6359,7 @@ export class HUD {
     if (!m.helperHut) {
       const hut = m.state.buildings.find((b) => b.kind === 'helperhut');
       const canBuild = m.townhallLevel >= 9;
-      return `<div class="modal-body helpers-body"><section class="helper-empty"><span class="helper-glyph">${icon('Users', 30)}</span><h2>${hut ? 'Helper Hut under construction' : 'Helper Hut is not built'}</h2><p>${hut ? `Finish building the Helper Hut to hire helpers.${hut.upgradeEnd ? ` Time remaining: <b data-upgrade="${hut.id}">${time((hut.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : canBuild ? 'Build the Helper Hut to begin hiring and assigning helpers.' : `Available from Town Hall 9. Your Town Hall is level ${m.townhallLevel}.`}</p>${hut ? button(`select-building:${hut.id}`, 'Locate Helper Hut', 'game-btn blue') : canBuild ? button('shop:Army', 'Open Shop', 'game-btn blue') : button('progression', 'Town Hall progression', 'game-btn blue')}</section></div>`;
+      return `<div class="modal-body helpers-body"><section class="helper-empty"><span class="helper-glyph">${icon('Users', 30)}</span><h2>${hut ? 'Helper Hut under construction' : 'Helper Hut is not built'}</h2><p>${hut ? `Finish building the Helper Hut to hire helpers.${hut.upgradeEnd ? ` Time remaining: <b data-upgrade="${hut.id}">${time((hut.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : canBuild ? 'Build the Helper Hut to begin hiring and assigning helpers.' : `Available from Town Hall 9. Your Town Hall is level ${m.townhallLevel}.`}</p>${hut ? button(`select-building:${hut.id}`, 'Locate Helper Hut', 'game-btn blue') : canBuild ? button('shop:Army', 'Open Build', 'game-btn blue') : button('progression', 'Town Hall progression', 'game-btn blue')}</section></div>`;
     }
     const cards = HELPER_KINDS.map((kind) => {
       const h = m.helper(kind);
@@ -7344,7 +7395,7 @@ export class HUD {
       : '<small>AVAILABLE LOOT</small>';
     const header = `<div class="battle-enemy"><span class="eyebrow">${eyebrow}</span><h2>${html(v.name)}</h2>${m.goblinRaid ? '<small class="practice-note">Watch your defenses fight back.<br>No resources or troops are spent.</small>' : m.replay ? '<small class="practice-note">Recorded attack · Watch &amp; learn</small>' : b.practice ? '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>' : b.ladder ? `<small class="ladder-stake">${icon('Trophy', 15)} ${n(b.ladder.opponent)} · Win <b>+${b.ladder.win}</b> · Defeat <b>−${b.ladder.loss}</b></small><small class="practice-note">No loot at stake.</small>${live?.ladderDelta !== undefined ? `<small data-live-ladder>If ended now: ${this.signedTrophies(live.ladderDelta)} trophies</small>` : ''}` : `${lootHeading}<div class="loot-bars">${lootKeys.map(lootBar).join('')}</div>${warning}${scoutNote}`}</div>
  <div class="battle-clock ${b.started ? '' : 'prep'}"${scout ? ` aria-description="${html(scout.clockNote)}" title="${html(scout.clockNote)}"` : ''}><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b>${scout ? `<small data-scout-clock-note>${scout.artNotice && scout.timed ? 'Paused · art pending' : 'Scouting · 1×'}</small>` : live ? `<small data-live-clock-note>${this.liveClockNote(live)}</small>` : ''}</div>
- <div class="destruction"><span>Total destruction</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${'★'.repeat(b.stars)}<span>${'★'.repeat(3 - b.stars)}</span></div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small>★ 50% <i>·</i> ★ Town Hall <i>·</i> ★ 100%</small></div>
+ <div class="destruction"><span>Total destruction</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="score-objectives">${scoreObjectives(b)}</small></div>
  ${m.practiceGuide && !m.replay ? this.practiceGuideBanner(scout?.artNotice) : scout ? this.scoutingBanner(scout) : ''}`;
     const clockedHeader = scout
       ? `<div class="scouting-hud-top" data-scout-mode="${scout.mode}" data-scout-art="${scout.artNotice ? 'waiting' : 'ready'}">${header}</div>`
@@ -7520,7 +7571,7 @@ export class HUD {
       : v.ladder
         ? `<small class="ladder-stake">Opponent ${n(v.ladder.opponent)} · +${n(v.ladder.win)} / −${n(v.ladder.loss)}</small><small data-replay-ladder>${html(this.replayLadderText(v))}</small>`
         : `<small class="practice-note">${v.opening?'Watch your defenses fight back. No resources or troops are spent.':'Practice recording · no raid loot or trophies.'}</small>`;
-    return `<div class="battle-replay-top" data-replay-origin="${v.origin}" data-replay-mode="${v.mode}"><div class="battle-enemy"><span class="eyebrow">${v.originLabel}</span><h2>${html(v.name)}</h2><small class="replay-mode-label">${v.modeLabel}</small>${rewards}${v.opening ? '' : `<small class="replay-safe-note">${v.firstDeployment===null ? 'No deployments recorded.' : 'No home rewards or cost.'}</small>`}</div><div class="battle-clock ${b.started?'':'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b><small data-replay-clock-note>${this.replayClockNote(v)}</small></div><div class="destruction"><span>Total destruction</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${'★'.repeat(b.stars)}<span>${'★'.repeat(3-b.stars)}</span></div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small>★ 50% <i>·</i> ★ Town Hall <i>·</i> ★ 100%</small></div></div>${this.replayControls(v)}`;
+    return `<div class="battle-replay-top" data-replay-origin="${v.origin}" data-replay-mode="${v.mode}"><div class="battle-enemy"><span class="eyebrow">${v.originLabel}</span><h2>${html(v.name)}</h2><small class="replay-mode-label">${v.modeLabel}</small>${rewards}${v.opening ? '' : `<small class="replay-safe-note">${v.firstDeployment===null ? 'No deployments recorded.' : 'No home rewards or cost.'}</small>`}</div><div class="battle-clock ${b.started?'':'prep'}"><span>${battleClockLabel(b)}</span><b id="battle-timer">${battleClockValue(b)}</b><small data-replay-clock-note>${this.replayClockNote(v)}</small></div><div class="destruction"><span>Total destruction</span><div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${clashStarsMarkup(b.stars)}</div><b id="destruction-value">${b.destruction}%</b><div class="destruction-bar" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}"><i id="destruction-fill" style="transform:${fillScale(b.destruction)}"></i><span class="notch half" style="left:50%"></span><span class="notch full" style="left:100%"></span></div><small class="score-objectives">${scoreObjectives(b)}</small></div></div>${this.replayControls(v)}`;
   }
   private replayButtonLabel(glyph: string, full: string, short: string) {
     return `${icon(glyph,17)}<span class="replay-control-label">${full}</span><span class="replay-control-short" aria-hidden="true">${short}</span>`;
@@ -7925,7 +7976,7 @@ export class HUD {
       const level = o.level ? `Level ${o.level} → ${o.level + 1}` : 'New construction';
       const price = `${resource(o.resource)} ${n(o.cost)} ${view.currency}`;
       const duration = o.seconds ? time(o.seconds) : 'Instant';
-      return `<li>${button(`builder-option:${o.kind},${o.level}`, `<img src="${portrait}" alt=""><span class="builder-option-main"><b>${html(d.name)}${o.ids.length > 1 ? ` <i>×${o.ids.length}</i>` : ''}</b><small>${level}</small><small class="builder-option-status">${html(view.state)}</small></span><span class="builder-option-facts"><em class="${o.affordable ? '' : 'short'}">${price}</em><small>${icon('Clock3', 13)} ${duration}</small></span>`, 'builder-option', `data-builder-option data-builder-state="${o.state}" aria-label="${html(d.name)}${o.ids.length > 1 ? `, ${o.ids.length} eligible buildings` : ''}: ${level}, ${n(o.cost)} ${view.currency}, ${duration}, ${html(view.state)}" aria-description="${html(view.description)} ${o.ids.length ? 'Locate the building in your village.' : 'Open this building in the Shop.'}"`)}</li>`;
+      return `<li>${button(`builder-option:${o.kind},${o.level}`, `<img src="${portrait}" alt=""><span class="builder-option-main"><b>${html(d.name)}${o.ids.length > 1 ? ` <i>×${o.ids.length}</i>` : ''}</b><small>${level}</small><small class="builder-option-status">${html(view.state)}</small></span><span class="builder-option-facts"><em class="${o.affordable ? '' : 'short'}">${price}</em><small>${icon('Clock3', 13)} ${duration}</small></span>`, 'builder-option', `data-builder-option data-builder-state="${o.state}" aria-label="${html(d.name)}${o.ids.length > 1 ? `, ${o.ids.length} eligible buildings` : ''}: ${level}, ${n(o.cost)} ${view.currency}, ${duration}, ${html(view.state)}" aria-description="${html(view.description)} ${o.ids.length ? 'Locate the building in your village.' : 'Open this building in Build.'}"`)}</li>`;
     };
     const job = (j: BuilderJob) => {
       const b = j.hero ? undefined : m.state.buildings.find((b) => b.id === j.id);
@@ -7949,7 +8000,7 @@ export class HUD {
     const jobs = menu.jobs.length
       ? `<ul class="builder-list" data-builder-section="jobs">${menu.jobs.map(job).join('')}</ul>`
       : `<p class="builder-idle">${icon('Hammer', 16)} ${m.builders ? 'All builders are free.' : 'No builders are available.'}</p>`;
-    return `<div class="modal-body builder-menu"><div class="builder-overview" data-builder-availability="${free === 0 ? 'busy' : free === m.builders ? 'free' : 'working'}"><span>${icon('Hammer', 22)}<b>${free} / ${m.builders}</b> builders free</span><small>${m.busy ? `${m.busy} ${m.busy === 1 ? 'job' : 'jobs'} in progress` : 'No active jobs'}</small></div><div class="builder-directory-entry">${button('buildings', `${icon('LayoutGrid', 18)} <span>Browse all buildings</span>`, 'game-btn blue')}${button('builder-hut', `${icon('Plus', 18)} <span>${action}<small>${hutNote}</small></span>`, 'game-btn green', `aria-label="Builder huts in the Shop" aria-description="${html(hutNote)}"`)}</div><h3>${html(BUILDER_MENU_TEXTS.inProgress)}</h3>${jobs}<h3>${html(BUILDER_MENU_TEXTS.suggested)}</h3>${menu.suggested.length ? `<ul class="builder-list" data-builder-section="suggested">${menu.suggested.map(option).join('')}</ul>` : `<p class="builder-idle">${menu.other.length ? 'No affordable building upgrades right now.' : 'No available building-level upgrades or construction.'}</p>`}<h3>${html(BUILDER_MENU_TEXTS.other)}</h3>${menu.other.length ? `<ul class="builder-list" data-builder-section="other">${menu.other.map(option).join('')}</ul>` : '<p class="builder-idle">No other building-level options.</p>'}</div>`;
+    return `<div class="modal-body builder-menu"><div class="builder-overview" data-builder-availability="${free === 0 ? 'busy' : free === m.builders ? 'free' : 'working'}"><span>${icon('Hammer', 22)}<b>${free} / ${m.builders}</b> builders free</span><small>${m.busy ? `${m.busy} ${m.busy === 1 ? 'job' : 'jobs'} in progress` : 'No active jobs'}</small></div><div class="builder-directory-entry">${button('buildings', `${icon('LayoutGrid', 18)} <span>Browse all buildings</span>`, 'game-btn blue')}${button('builder-hut', `${icon('Plus', 18)} <span>${action}<small>${hutNote}</small></span>`, 'game-btn green', `aria-label="Builder huts in Build" aria-description="${html(hutNote)}"`)}</div><h3>${html(BUILDER_MENU_TEXTS.inProgress)}</h3>${jobs}<h3>${html(BUILDER_MENU_TEXTS.suggested)}</h3>${menu.suggested.length ? `<ul class="builder-list" data-builder-section="suggested">${menu.suggested.map(option).join('')}</ul>` : `<p class="builder-idle">${menu.other.length ? 'No affordable building upgrades right now.' : 'No available building-level upgrades or construction.'}</p>`}<h3>${html(BUILDER_MENU_TEXTS.other)}</h3>${menu.other.length ? `<ul class="builder-list" data-builder-section="other">${menu.other.map(option).join('')}</ul>` : '<p class="builder-idle">No other building-level options.</p>'}</div>`;
   }
   private builderMenuSignature(menu: ReturnType<typeof builderMenu>) {
     const m = this.model;
@@ -8389,7 +8440,7 @@ export class HUD {
     const bodyAttributes = `data-treasury-gate="${view.gate}" data-treasury-rows="${rows.map((r) => r.kind).join(',')}" data-treasury-any="${view.any}" data-collection-state="${view.state}"`;
     if (view.gate !== 'ready') {
       const building = view.building;
-      return `<div class="modal-body treasury-body" ${bodyAttributes}><section class="treasury-gate"><span class="helper-glyph">${icon('Landmark', 30)}</span><h2 tabindex="-1" data-treasury-summary-heading>${view.gate === 'constructing' ? 'Clan Castle under construction' : 'Treasury unavailable'}</h2><p>${view.gate === 'constructing' ? `Finish the Clan Castle to access the Treasury.${building?.upgradeEnd ? ` Time left: <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : view.gate === 'locked' ? `The Clan Castle becomes available at Town Hall ${view.unlock}. Your Town Hall is level <span data-treasury-townhall>${m.townhallLevel}</span>.` : 'Build the Clan Castle to bank and collect bonus loot.'}</p>${view.gate === 'constructing' && building ? button(`select-building:${building.id}`, 'Locate Clan Castle', 'game-btn blue') : view.gate === 'locked' ? button('progression', 'Town Hall progression', 'game-btn blue') : button('shop:Army', 'Open Shop', 'game-btn blue')}${view.any ? `<div class="treasury-retained"><b>Previously banked resources remain saved until the castle is available.</b>${view.rows.map((row) => `<span>${resource(row.kind)} ${row.name}: <b data-treasury-retained="${row.kind}">${n(row.held)}</b></span>`).join('')}</div>` : ''}</section>${this.treasuryBonus(view)}</div>${actions}`;
+      return `<div class="modal-body treasury-body" ${bodyAttributes}><section class="treasury-gate"><span class="helper-glyph">${icon('Landmark', 30)}</span><h2 tabindex="-1" data-treasury-summary-heading>${view.gate === 'constructing' ? 'Clan Castle under construction' : 'Treasury unavailable'}</h2><p>${view.gate === 'constructing' ? `Finish the Clan Castle to access the Treasury.${building?.upgradeEnd ? ` Time left: <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : view.gate === 'locked' ? `The Clan Castle becomes available at Town Hall ${view.unlock}. Your Town Hall is level <span data-treasury-townhall>${m.townhallLevel}</span>.` : 'Build the Clan Castle to bank and collect bonus loot.'}</p>${view.gate === 'constructing' && building ? button(`select-building:${building.id}`, 'Locate Clan Castle', 'game-btn blue') : view.gate === 'locked' ? button('progression', 'Town Hall progression', 'game-btn blue') : button('shop:Army', 'Open Build', 'game-btn blue')}${view.any ? `<div class="treasury-retained"><b>Previously banked resources remain saved until the castle is available.</b>${view.rows.map((row) => `<span>${resource(row.kind)} ${row.name}: <b data-treasury-retained="${row.kind}">${n(row.held)}</b></span>`).join('')}</div>` : ''}</section>${this.treasuryBonus(view)}</div>${actions}`;
     }
     const cards = rows
       .map(
@@ -8859,7 +8910,7 @@ export class HUD {
       { hall, building, state } = heroHallState(m);
     if (!hall) {
       const constructing = state === 'building' && building;
-      return `<div class="modal-body hero-body hero-hall-empty" data-hall-state="${state}"><div class="hero-portrait"><img src="${hudAsset('king')}" alt="Barbarian King"></div><h2>${constructing ? 'Hero Hall under construction' : 'Meet the Barbarian King'}</h2><p>${constructing ? `Your Hero Hall will unlock its first hero when construction completes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Hero Hall at Town Hall 4 to unlock your first hero. ${state === 'locked' ? 'Your Town Hall is level ' + m.townhallLevel + '.' : 'The Hero Hall is available in the Shop’s Army category.'}`}</p><p>Heroes fight without using army housing and return at full health for each new attack.</p>${constructing ? button(`select-building:${building.id}`, 'Locate Hero Hall', 'game-btn blue') : button('shop', 'Open the shop', 'game-btn green')}</div>`;
+      return `<div class="modal-body hero-body hero-hall-empty" data-hall-state="${state}"><div class="hero-portrait"><img src="${hudAsset('king')}" alt="Barbarian King"></div><h2>${constructing ? 'Hero Hall under construction' : 'Meet the Barbarian King'}</h2><p>${constructing ? `Your Hero Hall will unlock its first hero when construction completes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Hero Hall at Town Hall 4 to unlock your first hero. ${state === 'locked' ? 'Your Town Hall is level ' + m.townhallLevel + '.' : 'The Hero Hall is available in the Army category in Build.'}`}</p><p>Heroes fight without using army housing and return at full health for each new attack.</p>${constructing ? button(`select-building:${building.id}`, 'Locate Hero Hall', 'game-btn blue') : button('shop', 'Open the shop', 'game-btn green')}</div>`;
     }
     const slots = m.heroSlotCount,
       lineup = m.heroLineup;
@@ -9182,7 +9233,7 @@ export class HUD {
     const m = this.model,
       { house, building, state } = petHouseState(m);
     if (!house)
-      return `<div class="modal-body hero-body pet-house-empty" data-pet-house-state="${state}"><div class="hero-portrait"><img src="${PET_PORTRAIT.lassi}" alt="L.A.S.S.I"></div><h2>${state === 'building' ? 'Pet House under construction' : 'Meet your future companions'}</h2><p>${state === 'building' && building ? `Unlock the first pet when construction finishes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Pet House at Town Hall 14 to research pets and assign one to each hero. ${state === 'locked' ? `Your Town Hall is level ${m.townhallLevel}.` : 'Find the Pet House in the Shop’s Army category.'}`}</p><p>A pet deploys with its hero and stays by its side in battle.</p>${state === 'building' && building ? button(`select-building:${building.id}`, 'Locate Pet House', 'game-btn blue') : button('shop', 'Open the shop', 'game-btn green')}</div>`;
+      return `<div class="modal-body hero-body pet-house-empty" data-pet-house-state="${state}"><div class="hero-portrait"><img src="${PET_PORTRAIT.lassi}" alt="L.A.S.S.I"></div><h2>${state === 'building' ? 'Pet House under construction' : 'Meet your future companions'}</h2><p>${state === 'building' && building ? `Unlock the first pet when construction finishes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Pet House at Town Hall 14 to research pets and assign one to each hero. ${state === 'locked' ? `Your Town Hall is level ${m.townhallLevel}.` : 'Find the Pet House in the Army category in Build.'}`}</p><p>A pet deploys with its hero and stays by its side in battle.</p>${state === 'building' && building ? button(`select-building:${building.id}`, 'Locate Pet House', 'game-btn blue') : button('shop', 'Open the shop', 'game-btn green')}</div>`;
     const pets = m.petProgress,
       research = pets.research,
       owned = PET_KINDS.filter((k) => pets.levels[k] !== undefined),
@@ -9372,7 +9423,7 @@ export class HUD {
         : owned
           ? `<p class="max-level" data-equipment-state="maximum">Maximum item level</p>`
           : '';
-    return `<div class="blacksmith-toolbar"><div class="blacksmith-overview"><b>${smith ? `Blacksmith ${smith.level}` : 'Equipment preview'}</b><span>${gem} <b data-smith-gems>${n(m.state.gems)}</b> gems${smith?.upgradeEnd ? ` · Upgrading to ${smith.level + 1}` : ''}</span></div><div class="ore-wallet" aria-label="Ore storage">${ORE_KEYS.map((k) => `<div class="ore-balance ${k}">${gearImage(k)}<span>${ORES[k].name}<b data-ore-held="${k}">${n(m.ores[k])}</b><small> / <span data-ore-cap="${k}">${n(m.oreCapacity[k])}</span></small></span></div>`).join('')}</div>${this.smithTabs()}</div><div class="modal-body blacksmith-body"><div${m.heroProgress(hero) ? ` id="blacksmith-hero-panel" role="tabpanel" aria-labelledby="blacksmith-hero-tab-${hero}"` : ''}>${lock}<div class="king-loadout"><img class="loadout-portrait" src="${heroPortrait(hero)}" alt=""><div class="loadout-label"><span class="eyebrow">${HERO_SOURCE[hero].toUpperCase()}</span><h2>Equipped abilities</h2><p>Active items trigger together when the hero uses their ability. Passive effects work while deployed.</p></div><div class="equipment-slots">${[
+    return `<div class="blacksmith-toolbar"><div class="blacksmith-overview"><b>${smith ? `Blacksmith ${smith.level}` : 'Equipment preview'}</b><span>${gem} <b data-smith-gems>${n(m.state.gems)}</b> gems${smith?.upgradeEnd ? ` · Upgrading to ${smith.level + 1}` : ''}</span></div><div class="ore-wallet" aria-label="Ore storage">${ORE_KEYS.map((k) => `<div class="ore-balance ${k}">${gearImage(k)}<span><span class="ore-name">${ORES[k].name}</span><b data-ore-held="${k}">${n(m.ores[k])}</b><small> / <span data-ore-cap="${k}">${n(m.oreCapacity[k])}</span></small></span></div>`).join('')}</div>${this.smithTabs()}</div><div class="modal-body blacksmith-body"><div${m.heroProgress(hero) ? ` id="blacksmith-hero-panel" role="tabpanel" aria-labelledby="blacksmith-hero-tab-${hero}"` : ''}>${lock}<div class="king-loadout"><img class="loadout-portrait" src="${heroPortrait(hero)}" alt=""><div class="loadout-label"><span class="eyebrow">${HERO_SOURCE[hero].toUpperCase()}</span><h2>Equipped abilities</h2><p>Active items trigger together when the hero uses their ability. Passive effects work while deployed.</p></div><div class="equipment-slots">${[
       0, 1,
     ]
       .map((slot) => {
@@ -9796,9 +9847,17 @@ export class HUD {
       `data-army-capacity="${kind}" aria-label="${label}" aria-description="${description}" title="${description}" data-capacity-state="${meter.state}" style="--capacity-used:${pct(meter.percent)}"`,
     );
   }
+  private buildFooter(status: string, hint: string) {
+    const links = [
+      button('build-menu:builders', `${icon('Hammer', 15)} Upgrades`, 'build-link'),
+      button('build-menu:layouts', `${icon('LayoutGrid', 15)} Layouts`, 'build-link'),
+      button('build-menu:trader', `${icon('ShoppingBasket', 15)} Shop`, 'build-link'),
+    ];
+    return `<footer class="drawer-foot">${status}<nav class="build-links" aria-label="Village tools">${links.join('')}</nav><span>${hint}</span></footer>`;
+  }
   private buildDrawerParts(): DrawerParts | null {
     if (!this.drawerPanel || this.model.battle) return null;
-    const titles = { shop: 'Shop', army: 'Army' };
+    const titles = { shop: 'Build', army: 'Army' };
     const body: Pick<DrawerParts, 'body' | 'items' | 'foot' | 'fills'> & {
       capTroops?: number;
       capSpells?: number;
@@ -9808,7 +9867,7 @@ export class HUD {
         '>',
         ` id="shop-category-panel" role="tabpanel" aria-labelledby="shop-tab-${this.tab.toLowerCase()}">`,
       );
-    const head = `<header class="drawer-head${this.drawerPanel === 'army' ? ' army-head' : ''}"><h2 tabindex="-1">${titles[this.drawerPanel]}</h2>${this.drawerPanel === 'shop' ? `<div class="shop-tabs" role="tablist" aria-label="Building category">${['All', 'Resources', 'Army', 'Defenses', 'Traps', DECORATION_TEXTS.shopTab, GEM_TEXTS.treasureTab].map((t) => button(`tab:${t}`, t, `tab ${this.tab === t ? 'active' : ''}`, `id="shop-tab-${t.toLowerCase()}" role="tab" aria-selected="${this.tab === t}" tabindex="${this.tab === t ? 0 : -1}" aria-controls="shop-category-panel"`)).join('')}</div>` : `<nav class="army-categories" aria-label="Army catalog">${this.armyCapacityButton('troops', body.capTroops)}${this.armyCapacityButton('spells', body.capSpells)}</nav>${this.armyFilters()}`}<button class="square-btn small close-btn" data-action="close-drawer" aria-label="Close">${icon('X', 22)}</button></header>`;
+    const head = `<header class="drawer-head${this.drawerPanel === 'army' ? ' army-head' : ''}"><h2 tabindex="-1">${titles[this.drawerPanel]}</h2>${this.drawerPanel === 'shop' ? `<div class="shop-tabs" role="tablist" aria-label="Building category">${['All', 'Resources', 'Army', 'Defenses', 'Traps', DECORATION_TEXTS.shopTab, GEM_TEXTS.treasureTab].map((t) => button(`tab:${t}`, t, `tab ${this.tab === t ? 'active' : ''}`, `id="shop-tab-${t.toLowerCase()}" role="tab" aria-selected="${this.tab === t}" tabindex="${this.tab === t ? 0 : -1}" aria-controls="shop-category-panel"`)).join('')}</div>` : `<nav class="army-categories" aria-label="Army catalog">${this.armyCapacityButton('troops', body.capTroops)}${this.armyCapacityButton('spells', body.capSpells)}</nav>${this.armyFilters()}${this.armyOverviewStrip()}`}<button class="square-btn small close-btn" data-action="close-drawer" aria-label="Close">${icon('X', 22)}</button></header>`;
     const open = `<section class="drawer-sheet" data-drawer="${this.drawerPanel}" aria-label="${titles[this.drawerPanel]}">`;
     return {
       open,
@@ -9880,7 +9939,7 @@ export class HUD {
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${icon('Sparkles', 16)} Purely ornamental · no builder needed <span>Decorations may also stand on the outer edge</span></footer>`,
+      foot: this.buildFooter(`${icon('Sparkles', 16)} Purely ornamental · no builder needed`, 'Decorations may also stand on the outer edge'),
     };
   }
   /** The client's Treasure: each resource the village stores in three packs, bought with gems. */
@@ -9900,7 +9959,7 @@ export class HUD {
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${gem} ${n(m.state.gems)} gems <span>Packs fill your storages at once</span></footer>`,
+      foot: this.buildFooter(`${gem} ${n(m.state.gems)} gems`, 'Packs fill your storages at once'),
     };
   }
   private shop() {
@@ -9979,8 +10038,27 @@ export class HUD {
     return {
       body: '<div class="drawer-body shop-strip">',
       items: cards,
-      foot: `<footer class="drawer-foot">${icon('Hammer', 16)} ${m.builders - m.busy} of ${m.builders} builders free <span>Drag a building onto the village, or tap to pick it up</span></footer>`,
+      foot: this.buildFooter(`${icon('Hammer', 16)} ${m.builders - m.busy} of ${m.builders} builders free`, 'Drag a building onto the village, or tap to pick it up'),
     };
+  }
+  /** Sticky live summary strip of prepared troops and spells with 1-tap removal. */
+  private armyOverviewStrip() {
+    const m = this.model;
+    const preparedTroops = TROOP_ORDER.filter((k) => m.state.army[k] > 0);
+    const preparedSpells = SPELL_ORDER.filter((k) => m.state.spells[k] > 0);
+    const overviewChips = [
+      ...preparedTroops.map(
+        (k) =>
+          `<button class="army-chip" data-action="chip-remove-troop:${k}" aria-label="Remove one ${TROOPS[k].name} (${m.state.army[k]} ready)" title="Tap to remove 1 ${TROOPS[k].name}"><img src="${hudAsset(k)}" alt="" draggable="false"><b>×${m.state.army[k]}</b><span class="army-chip-minus" aria-hidden="true">−</span></button>`,
+      ),
+      ...preparedSpells.map(
+        (k) =>
+          `<button class="army-chip spell" data-action="chip-remove-spell:${k}" aria-label="Remove one ${SPELLS[k].name} (${m.state.spells[k]} ready)" title="Tap to remove 1 ${SPELLS[k].name}"><img src="${hudAsset(k)}" alt="" draggable="false"><b>×${m.state.spells[k]}</b><span class="army-chip-minus" aria-hidden="true">−</span></button>`,
+      ),
+    ];
+    const spellCapacity = m.spellCapacity;
+    const siegeCapacity = m.siegeCapacity;
+    return `<div class="army-overview-bar" aria-label="Prepared army summary"><div class="army-overview-meta"><span class="army-overview-title">CURRENT ARMY</span><small>${m.armySize}/${m.capacity} troops${spellCapacity ? ` · ${m.spellHousing}/${spellCapacity} spells` : ''}${siegeCapacity ? ` · ${m.siegeCount}/${siegeCapacity} siege` : ''}</small></div><div class="army-overview-chips">${overviewChips.length ? overviewChips.join('') : '<span class="army-overview-empty">No troops or spells prepared yet — tap + Add below</span>'}</div></div>`;
   }
   private army() {
     const m = this.model;
@@ -10424,8 +10502,16 @@ export class HUD {
             `aria-label="Filter research" aria-expanded="${this.researchFilter.open}" title="Filter research"`,
           )
         : '';
+    const log = this.panel === 'campaign'
+      ? button('campaign-log', icon('ScrollText', 21), 'square-btn small', 'aria-label="Battle log" title="Battle log"')
+      : '';
+    const layout = this.panel === 'campaign'
+      ? this.campaignView === 'list'
+        ? button('campaign-view:trail', icon('Map', 20), 'square-btn small', 'aria-label="Show trail map" title="Show trail map"')
+        : button('campaign-view:list', icon('List', 20), 'square-btn small', 'aria-label="Show village list" title="Show village list"')
+      : '';
     const controls =
-      back || filter ? `<div class="modal-header-actions">${back}${filter}${close}</div>` : close;
+      back || filter || layout ? `<div class="modal-header-actions">${back}${filter}${log}${layout}${close}</div>` : close;
     return `<div class="modal-backdrop"><section class="modal ${this.panel === 'campaign' ? 'campaign-modal' : ''} ${this.panel === 'surrender' ? 'small-modal' : this.panel === 'blacksmith' ? 'blacksmith-modal' : ''}" data-panel="${this.panel}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><small class="window-location">${PANEL_SECTION[this.panel!]}</small><h1 id="modal-title">${titles[this.panel!]}</h1><p>${subtitles[this.panel!]}</p></div>${controls}</header>${content}</section></div>`;
   }
   private composition(
@@ -10696,7 +10782,7 @@ export class HUD {
         ] : []),
         ...(view.retry ? [button(view.retry.action, `${icon('Swords',16)} ${html(view.retry.label)}`, 'game-btn stone', `id="log-retry-${r.id}" ${view.retry.enabled ? '' : 'disabled'} aria-description="${html(view.retry.reason)}"`)] : []),
       ];
-      return `<article class="raid-record" data-raid-id="${r.id}" data-log-mode="${view.mode}" aria-labelledby="raid-title-${r.id}"><header class="raid-record-head"><div><span class="raid-mode-label">${view.modeLabel}</span><small class="raid-date">${html(date(r.at))}</small><h3 id="raid-title-${r.id}" tabindex="-1">${html(view.name)}</h3></div><div class="raid-score"><strong>${view.title}</strong><b>${result.destruction}%</b><span role="img" aria-label="${starCountLabel(result.stars)}">${'★'.repeat(result.stars)}<i>${'★'.repeat(3-result.stars)}</i></span></div></header><p class="raid-duration">${icon('Clock3',14)} Elapsed ${clock(r.duration)}</p><div class="raid-loot">${loot}${overflow}${trophies}</div><section class="raid-army"><h4 class="deployed-label">ARMY USED</h4><p>${n(view.troops)} troops · ${n(view.siege)} siege machines · ${n(view.spellCount)} spells</p>${view.troops || view.siege || view.spellCount ? this.composition(r.deployed,r.spells) : ''}${view.heroes.map(h=>`<p class="hero-log">${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</p>`).join('')}</section>${cargo}${view.canReplay?'':`<p class="replay-unavailable">${icon('Info',15)} <span>Replay unavailable · ${html(view.replayReason)}</span></p>`}${view.retry && !view.retry.enabled ? `<p class="raid-retry-note" data-log-retry-note>${html(view.retry.reason)}</p>` : view.mode === 'legacy' ? '<p class="raid-retry-note">Historic valley record. Replay or review this result; legacy maps are not offered in the current campaign.</p>' : ''}${actions.length ? `<div class="raid-actions">${actions.join('')}</div>` : ''}</article>`;
+      return `<article class="raid-record" data-raid-id="${r.id}" data-log-mode="${view.mode}" aria-labelledby="raid-title-${r.id}"><header class="raid-record-head"><div><span class="raid-mode-label">${view.modeLabel}</span><small class="raid-date">${html(date(r.at))}</small><h3 id="raid-title-${r.id}" tabindex="-1">${html(view.name)}</h3></div><div class="raid-score"><strong>${view.title}</strong><b>${result.destruction}%</b><span role="img" aria-label="${starCountLabel(result.stars)}">${clashStarsMarkup(result.stars, 3, 18)}</span></div></header><p class="raid-duration">${icon('Clock3',14)} Elapsed ${clock(r.duration)}</p><div class="raid-loot">${loot}${overflow}${trophies}</div><section class="raid-army"><h4 class="deployed-label">ARMY USED</h4><p>${armyUsageLabel(view)}</p>${view.troops || view.siege || view.spellCount ? this.composition(r.deployed,r.spells) : ''}${view.heroes.map(h=>`<p class="hero-log">${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</p>`).join('')}</section>${cargo}${view.canReplay?'':`<p class="replay-unavailable">${icon('Info',15)} <span>Replay unavailable · ${html(view.replayReason)}</span></p>`}${view.retry && !view.retry.enabled ? `<p class="raid-retry-note" data-log-retry-note>${html(view.retry.reason)}</p>` : view.mode === 'legacy' ? '<p class="raid-retry-note">Historic valley record. Replay or review this result; legacy maps are not offered in the current campaign.</p>' : ''}${actions.length ? `<div class="raid-actions">${actions.join('')}</div>` : ''}</article>`;
     };
     return `<div class="replay-import-bar battle-log-toolbar"><div><h2 id="battle-log-heading" tabindex="-1">${v.rows.length}/20 attacks</h2><small>${v.recordings} compatible ${v.recordings===1?'recording':'recordings'} · new attacks retain up to five recent replays</small></div>${button('replay-import', `${icon('Upload',17)} Open shared replay`, 'game-btn blue', 'id="log-import" aria-description="Watch a replay file without replacing your village"')}</div><div class="modal-body battle-log-body" id="battle-log-details" role="region" aria-label="Recorded attacks" tabindex="0">${v.rows.length ? v.rows.map(row).join('') : `<div class="empty-log">${icon('ScrollText',48)}<h2>Your story starts here</h2><p>Complete a campaign, Ladder or practice attack to record the result and army used.</p>${v.armyReady ? button('practice','Practice your defense','game-btn blue','id="log-empty-action"') : button('log-prepare','Prepare army','game-btn blue','id="log-empty-action" aria-description="Open Army and prepare for a practice attack"')}</div>`}</div>`;
   }
@@ -11574,12 +11660,12 @@ export class HUD {
         ? `Research opens when construction finishes in <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.`
         : locked
           ? 'Upgrade your Town Hall, then build a Laboratory to research troop upgrades.'
-          : 'Find the Laboratory in the Army section of the Shop.';
+          : 'Find the Laboratory in the Army category in Build.';
       const action = building
         ? ''
         : locked
           ? button('progression', 'View Town Hall progression', 'game-btn blue')
-          : button('shop:Army', 'Open Army Shop', 'game-btn green');
+          : button('shop:Army', 'Open Build · Army', 'game-btn green');
       return `<div class="modal-body confirm-body"><h2>${title}</h2><p>${detail}</p>${action}</div>`;
     }
     const name = r
@@ -11781,7 +11867,7 @@ export class HUD {
           'aria-description="Replay this Practice lesson with its guide"',
         )
       : '';
-    return `<div class="campaign-scout"><div class="modal-body campaign-scout-content" data-scout-state="${view.state}" data-scout-score="${row.score}" data-scout-army="${html(this.scoutArmyKey(view))}"><div class="scout-map-wrap">${row.gate.pending ? '<div class="scout-map-unavailable">Layout preview not available</div>' : `<img class="campaign-scout-map" src="${campaignMapSource(i)}" alt="${html(v.name)} base layout" width="320" height="320">`}<small>Layout overview · concealed defenses omitted</small></div><div class="campaign-scout-info"><div class="scout-heading"><span class="eyebrow">STAGE ${v.stage} · ${html(mode)}${v.recommendedTownHall ? ` · SUGGESTED TOWN HALL ${v.recommendedTownHall}` : ''}</span><h2>${html(v.name)}</h2><div class="scout-status-row"><div class="campaign-stars" role="img" aria-label="${starCountLabel(row.score)}">${'★'.repeat(row.score)}<span>${'★'.repeat(3 - row.score)}</span></div><small data-scout-status>${html(this.scoutStatus(view))}</small></div><p class="campaign-loot scout-loot-summary" aria-label="Remaining loot">${view.rewards.map((r) => `<span>${resource(r.kind)} <b data-scout-loot="${r.kind}">${n(r.remaining)}</b></span>`).join('')}</p></div><section class="scout-defenses-section"><h3>Defenses on show</h3>${row.gate.pending ? '<p>Defense details are not available for this layout.</p>' : defenses.length ? `<ul class="campaign-scout-defenses">${defenses.map((d) => `<li><span data-scout-defense-heading><b>${d.count}×</b> ${html(d.name)}</span><small>${d.levels.map((l) => `Level ${l.level}${d.levels.length > 1 ? ` (${l.count})` : ''}`).join(' · ')}</small>${d.modes.length ? `<small>${d.modes.map((m) => `${html(m.mode)}${d.modes.length > 1 ? ` (${m.count})` : ''}`).join(' · ')}</small>` : ''}</li>`).join('')}</ul>` : '<p>No defenses in sight.</p>'}<p class="campaign-scout-note">Traps and hidden defenses are not shown until they trigger.</p>${view.defendingHeroes.length ? `<h3>Declared defending heroes</h3><p>${view.defendingHeroes.map((h) => `${html(HERO_SOURCE[h.kind])} · Level ${h.level}`).join(' · ')}</p>` : ''}</section>${this.scoutLootTable(view)}${drill ? this.practiceArmy(drill, view.automaticGuide) : this.scoutHomeArmy(view)}<p class="campaign-scout-note scout-rules">No time limit · no trophy changes · loot does not replenish${drill ? ' · provided army stays separate from your village' : ''}.</p></div></div><footer class="modal-footer confirm-actions campaign-scout-actions">${back}${guided}${primary}</footer></div>`;
+    return `<div class="campaign-scout"><div class="modal-body campaign-scout-content" data-scout-state="${view.state}" data-scout-score="${row.score}" data-scout-army="${html(this.scoutArmyKey(view))}"><div class="scout-map-wrap">${row.gate.pending ? '<div class="scout-map-unavailable">Layout preview not available</div>' : `<img class="campaign-scout-map" src="${campaignMapSource(i)}" alt="${html(v.name)} base layout" width="320" height="320">`}<small>Layout overview · concealed defenses omitted</small></div><div class="campaign-scout-info"><div class="scout-heading"><span class="eyebrow">STAGE ${v.stage} · ${html(mode)}${v.recommendedTownHall ? ` · SUGGESTED TOWN HALL ${v.recommendedTownHall}` : ''}</span><h2>${html(v.name)}</h2><div class="scout-status-row"><div class="campaign-stars" role="img" aria-label="${starCountLabel(row.score)}">${clashStarsMarkup(row.score, 3, 17)}</div><small data-scout-status>${html(this.scoutStatus(view))}</small></div><p class="campaign-loot scout-loot-summary" aria-label="Remaining loot">${view.rewards.map((r) => `<span>${resource(r.kind)} <b data-scout-loot="${r.kind}">${n(r.remaining)}</b></span>`).join('')}</p></div><section class="scout-defenses-section"><h3>Defenses on show</h3>${row.gate.pending ? '<p>Defense details are not available for this layout.</p>' : defenses.length ? `<ul class="campaign-scout-defenses">${defenses.map((d) => `<li><span data-scout-defense-heading><b>${d.count}×</b> ${html(d.name)}</span><small>${d.levels.map((l) => `Level ${l.level}${d.levels.length > 1 ? ` (${l.count})` : ''}`).join(' · ')}</small>${d.modes.length ? `<small>${d.modes.map((m) => `${html(m.mode)}${d.modes.length > 1 ? ` (${m.count})` : ''}`).join(' · ')}</small>` : ''}</li>`).join('')}</ul>` : '<p>No defenses in sight.</p>'}<p class="campaign-scout-note">Traps and hidden defenses are not shown until they trigger.</p>${view.defendingHeroes.length ? `<h3>Declared defending heroes</h3><p>${view.defendingHeroes.map((h) => `${html(HERO_SOURCE[h.kind])} · Level ${h.level}`).join(' · ')}</p>` : ''}</section>${this.scoutLootTable(view)}${drill ? this.practiceArmy(drill, view.automaticGuide) : this.scoutHomeArmy(view)}<p class="campaign-scout-note scout-rules">No time limit · no trophy changes · loot does not replenish${drill ? ' · provided army stays separate from your village' : ''}.</p></div></div><footer class="modal-footer confirm-actions campaign-scout-actions">${back}${guided}${primary}</footer></div>`;
   }
   private patchScout() {
     const body = this.modalEl.querySelector<HTMLElement>('.campaign-scout-content');
@@ -11931,6 +12017,7 @@ export class HUD {
     return true;
   }
   /** Campaign list filter and position; kept between visits. */
+  private campaignView: 'list' | 'trail' = 'list';
   private campaignFilter: CampaignFilter = 'all';
   private campaignScroll: number | null = null;
   private campaignLadderReview?: ReturnType<typeof campaignView>['ladder'];
@@ -11982,9 +12069,41 @@ export class HUD {
       : score === 3
         ? 'Loot remains after the three-star clear.'
         : '';
-    const markup = `<article class="campaign-card ${gate.open ? '' : 'locked'}" id="campaign-stage-${i}" data-stage="${v.stage}" data-campaign-state="${state}" data-campaign-family="${row.family}" data-campaign-key="${key}"><div class="campaign-number" aria-label="Stage ${v.stage}">${v.stage}</div>${this.campaignMap(i)}<div class="campaign-info"><span class="campaign-kind">${drill ? 'Provided-army Practice' : row.family === 'forged' ? 'Fan-made raid' : 'Single-player raid'}</span><h3>${html(v.name)}</h3><small class="campaign-stage-status">${html(this.campaignCardStatus(row))}</small><p>${html(info)}</p>${row.family === 'forged' ? '<small class="campaign-fan-made">Fan-made · not a client village</small>' : ''}${v.recommendedTownHall ? `<small class="campaign-recommendation">Suggested Town Hall: ${v.recommendedTownHall}</small>` : ''}<span class="campaign-loot-caption">Remaining loot</span><div class="campaign-loot" aria-label="Remaining loot">${lootPart('gold', loot.gold)}${lootPart('elixir', loot.elixir)}${loot.dark !== undefined ? lootPart('dark', loot.dark) : ''}</div>${lootNote ? `<small class="campaign-depleted">${html(lootNote)}</small>` : ''}</div><div class="campaign-action"><div class="campaign-stars" role="img" aria-label="${starCountLabel(score)}">${'★'.repeat(score)}<span>${'★'.repeat(3 - score)}</span></div>${button(`attack:${i}`, label, `game-btn ${gate.open ? 'orange' : 'stone'}`, `${gate.open ? '' : 'disabled'} aria-description="${html(description)}"`)}</div></article>`;
+    const markup = `<article class="campaign-card ${gate.open ? '' : 'locked'}" id="campaign-stage-${i}" data-stage="${v.stage}" data-campaign-state="${state}" data-campaign-family="${row.family}" data-campaign-key="${key}"><div class="campaign-number" aria-label="Stage ${v.stage}">${v.stage}</div>${this.campaignMap(i)}<div class="campaign-info"><span class="campaign-kind">${drill ? 'Provided-army Practice' : row.family === 'forged' ? 'Fan-made raid' : 'Single-player raid'}</span><h3>${html(v.name)}</h3><small class="campaign-stage-status">${html(this.campaignCardStatus(row))}</small><p>${html(info)}</p>${row.family === 'forged' ? '<small class="campaign-fan-made">Fan-made · not a client village</small>' : ''}${v.recommendedTownHall ? `<small class="campaign-recommendation">Suggested Town Hall: ${v.recommendedTownHall}</small>` : ''}<span class="campaign-loot-caption">Remaining loot</span><div class="campaign-loot" aria-label="Remaining loot">${lootPart('gold', loot.gold)}${lootPart('elixir', loot.elixir)}${loot.dark !== undefined ? lootPart('dark', loot.dark) : ''}</div>${lootNote ? `<small class="campaign-depleted">${html(lootNote)}</small>` : ''}</div><div class="campaign-action"><div class="campaign-stars" role="img" aria-label="${starCountLabel(score)}">${clashStarsMarkup(score, 3, 17)}</div>${button(`attack:${i}`, label, `game-btn ${gate.open ? 'orange' : 'stone'}`, `${gate.open ? '' : 'disabled'} aria-description="${html(description)}"`)}</div></article>`;
     this.campaignCards.set(i, { key, markup });
     return markup;
+  }
+  private campaignTrailMap(
+    rows: readonly CampaignStageView[],
+    next: number | null,
+  ) {
+    const biomeStars = new Map<string, { earned: number; total: number }>();
+    rows.forEach(({ stage: v, score }) => {
+      const biome = campaignBiome(v.stage, v.family);
+      const entry = biomeStars.get(biome.id) ?? { earned: 0, total: 0 };
+      entry.earned += score;
+      entry.total += 3;
+      biomeStars.set(biome.id, entry);
+    });
+    let lastBiome = '';
+    const nodes = rows.map(({ stage: v, index: i, gate, score, loot, needsArmy }) => {
+      const biome = campaignBiome(v.stage, v.family);
+      const header =
+        biome.id !== lastBiome
+          ? (() => {
+              lastBiome = biome.id;
+              const tally = biomeStars.get(biome.id)!;
+              return `<div class="trail-biome-banner" data-biome="${biome.id}"><span>${html(biome.name)}</span><b>${tally.earned} / ${tally.total} ★</b></div>`;
+            })()
+          : '';
+      const pending = gate.pending;
+      const locked = !gate.open;
+      const side = i % 2 === 0 ? 'left' : 'right';
+      const stateCls = locked || pending ? 'locked' : i === next ? 'current' : score === 3 ? 'cleared' : 'open';
+      const beacon = i === next ? '<span class="trail-frontier-pill">NEXT FRONTIER</span>' : '';
+      return `${header}<article class="trail-node ${side} ${stateCls}" data-biome="${biome.id}" id="campaign-stage-${i}" data-stage="${v.stage}"><div class="trail-pin" aria-label="Stage ${v.stage}">${locked ? icon('LockKeyhole', 18) : `<span>${v.stage}</span>`}</div><div class="trail-card">${beacon}<header><strong>${html(v.name)}</strong><div class="campaign-stars" role="img" aria-label="${starCountLabel(score)}">${clashStarsMarkup(score, 3, 16)}</div></header>${gate.reason ? `<small>${html(gate.reason)}</small>` : ''}<div class="trail-loot" aria-label="Remaining loot">${coin} ${n(loot.gold)} ${resource('elixir')} ${n(loot.elixir)}${loot.dark !== undefined ? ` ${resource('dark')} ${n(loot.dark)}` : ''}</div>${button(`attack:${i}`, pending ? 'Soon' : locked ? 'Locked' : needsArmy ? 'Scout' : `Attack ${icon('ArrowRight', 15)}`, `game-btn ${locked || pending ? 'stone' : 'orange'} trail-btn`, locked || pending ? 'disabled' : '')}</div></article>`;
+    }).join('');
+    return `<div class="modal-body campaign-list campaign-trail-map" aria-label="Goblin Trail Map"><div class="trail-road" aria-hidden="true"></div>${nodes}</div>`;
   }
   private campaign() {
     const view = campaignView(this.model, this.campaignFilter),
@@ -12038,7 +12157,7 @@ export class HUD {
           : filter === 'stars'
             ? 'No open villages missing stars.'
             : 'No villages to show.';
-    return `<div class="campaign-summary">${modeSummary}<div class="campaign-counts"><span>${view.total} villages · ${view.familyCounts.forged} fan-made</span><b>${n(view.stars)} / ${n(view.maxStars)} ${icon('Star', 15)}</b><small>Showing ${view.visible.length} / ${view.total}</small></div></div><div class="campaign-nav">${next}<select id="campaign-filter" aria-label="Show villages">${filterOptions}</select><select id="campaign-section" aria-label="Jump to">${'<option value="">Jump to village…</option>'}${sections}</select></div><p class="campaign-rules">Campaign villages: no time limit · no trophy changes · loot does not replenish</p><div class="modal-body campaign-list">${view.visible.length ? view.visible.map((row) => this.campaignRow(row)).join('') : `<div class="campaign-empty" id="campaign-empty" data-campaign-key="${filter}"><h2>${empty}</h2><p>Choose another filter or jump to a village above.</p></div>`}</div>`;
+    return `<div class="campaign-summary">${modeSummary}<div class="campaign-counts"><span>${view.total} villages · ${view.familyCounts.forged} fan-made</span><b>${n(view.stars)} / ${n(view.maxStars)} ${icon('Star', 15)}</b><small>Showing ${view.visible.length} / ${view.total}</small></div></div><div class="campaign-nav">${next}<select id="campaign-filter" aria-label="Show villages">${filterOptions}</select><select id="campaign-section" aria-label="Jump to">${'<option value="">Jump to village…</option>'}${sections}</select></div><p class="campaign-rules">Campaign villages: no time limit · no trophy changes · loot does not replenish</p>${this.campaignView === 'trail' && view.visible.length ? this.campaignTrailMap(view.visible, view.next) : `<div class="modal-body campaign-list">${view.visible.length ? view.visible.map((row) => this.campaignRow(row)).join('') : `<div class="campaign-empty" id="campaign-empty" data-campaign-key="${filter}"><h2>${empty}</h2><p>Choose another filter or jump to a village above.</p></div>`}</div>`}`;
   }
 
   private settingsControlRows() {
@@ -12455,7 +12574,7 @@ export class HUD {
     const campaign = v.campaign ? `<section class="result-reward-section result-campaign-record"><h2>Campaign record</h2><p data-result-best>Best stars: ${v.campaign.bestBefore} → ${v.campaign.bestAfter} of 3</p><p class="result-remaining" aria-label="Loot remaining at target">${campaignResourceKeys(v.campaign.remaining).map(k=>`<span>${resource(k)} <b data-result-remaining="${k}">${n(campaignAmount(v.campaign!.remaining,k))}</b> ${name(k)}</span>`).join('')}</p><p>${campaignResourceKeys(v.campaign.remaining).some(k=>campaignAmount(v.campaign!.remaining,k)>0) ? 'Remaining loot stays available for another raid.' : 'No loot remains. The village stays attackable.'} Campaign attacks do not change trophies.</p></section>` : '';
     const bonus = v.bonus ? `<section class="result-reward-section result-bonus" aria-label="Star Bonus receipt"><h2>${icon('Star',17)} Star Bonus${v.bonus.payout ? ' collected' : ''}</h2><p data-result-bonus-stars>${v.bonus.before} + ${v.bonus.earned} stars${v.bonus.payout ? ` − ${v.bonus.required} used` : ''} = <b>${v.bonus.after} banked</b></p>${v.bonus.payout ? `<p>Resources sent to ${v.bonus.payout.destination === 'treasury' ? 'the Treasury' : 'village storages'}; ore credited separately.</p><table class="result-bonus-table"><thead><tr><th scope="col">Reward</th><th scope="col">Received</th><th scope="col">Lost</th></tr></thead><tbody>${v.bonus.rows.map(row=>`<tr data-result-bonus="${row.kind}"><th scope="row">${row.kind === 'gold' || row.kind === 'elixir' || row.kind === 'dark' ? resource(row.kind) : gearImage(row.kind)} ${html(row.name)}</th><td data-result-bonus-received>${n(row.received)}</td><td data-result-bonus-lost>${n(row.lost)}</td></tr>`).join('')}</tbody></table>` : ''}<p>${v.bonus.cooldownAtEnd ? `Cooldown at settlement: ${time(v.bonus.cooldownAtEnd)}.` : v.bonus.after >= v.bonus.required ? 'Ready to collect at home.' : `${Math.max(0,v.bonus.required-v.bonus.after)} more stars for the next bonus.`}</p></section>` : '';
     const u = v.usage;
-    const usage = `<section class="result-reward-section result-army-use"><h2>Army used</h2><p data-result-usage>${n(u.troops)} ${u.troops === 1 ? 'troop' : 'troops'} · ${n(u.siege)} ${u.siege === 1 ? 'siege machine' : 'siege machines'} · ${n(u.spellCount)} ${u.spellCount === 1 ? 'spell' : 'spells'}</p>${u.troops || u.siege || u.spellCount ? this.composition(u.army, u.spells) : ''}${u.heroes.length ? `<ul class="result-hero-use">${u.heroes.map(h=>`<li>${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</li>`).join('')}</ul>` : ''}<p>Net troops and siege machines after recalls, plus spells cast. ${html(u.note)}</p></section>`;
+    const usage = `<section class="result-reward-section result-army-use"><h2>Army used</h2><p data-result-usage>${armyUsageLabel(u)}</p>${u.troops || u.siege || u.spellCount ? this.composition(u.army, u.spells) : ''}${u.heroes.length ? `<ul class="result-hero-use">${u.heroes.map(h=>`<li>${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</li>`).join('')}</ul>` : ''}<p>Net troops and siege machines after recalls, plus spells cast. ${html(u.note)}</p></section>`;
     const actions = [
       ...(v.replay.id === null ? [] : [button(`replay:${v.replay.id}`, `${icon('Play',18)} Watch replay`, 'game-btn stone', 'aria-description="Watch this recorded attack without spending your army"')]),
       button('raid-again', `${icon('RotateCcw',18)} ${v.repeatLabel}`, 'game-btn blue', `aria-description="${html(v.rematchNote)}"`),
@@ -12463,7 +12582,7 @@ export class HUD {
       ...(v.next === undefined ? [] : [button('campaign-next', `${icon('Map',18)} Scout ${html(NATIVE_CAMPAIGN[v.next].name)}`, 'game-btn blue', 'aria-description="Review the next accessible village before attacking"')]),
       button('home', `${icon('House',22)} Return to village`, 'game-btn green', 'aria-description="Return home with the settled result"'),
     ];
-    return `<div class="modal-backdrop result-backdrop"><section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" data-result-mode="${v.mode}" data-result-record="${v.recordId ?? ''}"><div class="result-summary" id="result-details" role="region" aria-label="Battle result details" tabindex="0"><header class="result-heading"><div class="result-rays"></div><span class="result-eyebrow">BATTLE COMPLETE · ${html(v.modeLabel)}</span><h1 id="result-title" tabindex="-1">${v.title}</h1><div class="result-stars" role="img" aria-label="${starCountLabel(r.stars)}">${[0,1,2].map(i=>`<span class="${i < r.stars ? 'earned' : ''}">★</span>`).join('')}</div><p class="result-opponent"><b>${r.destruction}% destruction</b><span> · </span>${html(v.name)}</p><p class="result-time">Elapsed ${clock(v.duration)}</p></header><div class="result-settlement">${loot}${campaign}${v.xp ? `<p class="result-xp" data-result-xp>${icon('Zap',15)} +${n(v.xp)} XP · Town Hall destroyed</p>` : ''}${bonus}${usage}${v.guided && r.stars===3 ? `<p class="practice-result-note">${html(PRACTICE_TEXTS.repeatQuestion)}</p>` : ''}<p class="result-note">${html(v.rematchNote)}${v.loot.length ? ' Loot does not replenish.' : ''}</p>${v.replay.reason ? `<p class="result-replay-unavailable" data-result-replay-reason>${icon('Info',15)} <span>${html(v.replay.reason)}</span></p>` : ''}</div></div><footer class="result-actions" style="--result-action-count:${actions.length}">${actions.join('')}</footer></section></div>`;
+    return `<div class="modal-backdrop result-backdrop"><section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" data-result-mode="${v.mode}" data-result-record="${v.recordId ?? ''}"><div class="result-summary" id="result-details" role="region" aria-label="Battle result details" tabindex="0"><header class="result-heading"><div class="result-rays"></div><span class="result-eyebrow">BATTLE COMPLETE · ${html(v.modeLabel)}</span><h1 id="result-title" tabindex="-1">${v.title}</h1><div class="result-stars" role="img" aria-label="${starCountLabel(r.stars)}">${clashStarsMarkup(r.stars)}</div><p class="result-opponent"><b>${r.destruction}% destruction</b><span> · </span>${html(v.name)}</p><p class="result-time">Elapsed ${clock(v.duration)}</p><div class="result-milestones">${scoreObjectives(r, true)}</div></header><div class="result-settlement">${loot}${campaign}${v.xp ? `<p class="result-xp" data-result-xp>${icon('Zap',15)} +${n(v.xp)} XP · Town Hall destroyed</p>` : ''}${bonus}${usage}${v.guided && r.stars===3 ? `<p class="practice-result-note">${html(PRACTICE_TEXTS.repeatQuestion)}</p>` : ''}<p class="result-note">${html(v.rematchNote)}${v.loot.length ? ' Loot does not replenish.' : ''}</p>${v.replay.reason ? `<p class="result-replay-unavailable" data-result-replay-reason>${icon('Info',15)} <span>${html(v.replay.reason)}</span></p>` : ''}</div></div><footer class="result-actions" style="--result-action-count:${actions.length}">${actions.join('')}</footer></section></div>`;
   }
   /** Runs this result screen's loot numbers up once; exact values survive later renders. */
   private countUp() {
@@ -12596,10 +12715,12 @@ export class HUD {
       destructionValue: inBattle ? one('#destruction-value') : null,
       destructionFill: inBattle ? one('#destruction-fill') : null,
       battleStars: inBattle ? one('#battle-stars') : null,
+      objectives: inBattle ? one('.score-objectives') : null,
       loot,
       lootBars,
     };
   }
+  private prevResources: Partial<Record<'gold' | 'elixir' | 'dark' | 'gems', number>> = {};
   private updateLive() {
     const m = this.model;
     this.audio.musicScene(musicScene(m.battle));
@@ -12895,7 +13016,18 @@ export class HUD {
     }
     if (m.battle && !m.replay) setText(refs.deployLabel, this.deployHint());
     for (const el of refs.resources) {
-      const amount = m.state[el.dataset.resource as 'gold' | 'elixir' | 'dark' | 'gems'];
+      const key = el.dataset.resource as 'gold' | 'elixir' | 'dark' | 'gems';
+      const amount = m.state[key];
+      const bar = el.closest<HTMLElement>('.resource-bar');
+      if (bar) {
+        const value = Math.floor(amount);
+        if (value > (this.prevResources[key] ?? value) && !m.reducedMotion) {
+          bar.classList.remove('resource-bump');
+          void bar.offsetWidth;
+          bar.classList.add('resource-bump');
+        }
+        this.prevResources[key] = value;
+      }
       setText(el, n(amount));
       if (el.classList.contains('resource-amount')) {
         const size = this.walletAmountClass(amount);
@@ -13138,6 +13270,10 @@ export class HUD {
       refs.deployLabel?.classList.toggle('spell-armed', Boolean(m.activeSpell));
       setText(refs.destructionValue, `${b.destruction}%`);
       const fill = refs.destructionFill;
+      if (refs.objectives && (refs.battleStars?.dataset.stars !== String(b.stars) ||
+          fill?.parentElement?.getAttribute('aria-valuenow') !== String(b.destruction))) {
+        refs.objectives.innerHTML = scoreObjectives(b);
+      }
       if (fill) {
         const next = fillScale(b.destruction);
         if (fill.style.transform !== next) fill.style.transform = next;

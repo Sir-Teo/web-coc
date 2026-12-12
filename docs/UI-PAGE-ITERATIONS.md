@@ -2736,3 +2736,30 @@ Blacksmith tab retains its own name). The actual navigation cases cover
 Shop/Army/Epic keyboard selection and return, merge Details, and 28 named
 village/facility launch routes. The final startup update and save-failure
 regressions were rerun after the last visual adjustments, both passing.
+
+## Post-merge compact screen review
+
+The Chromium inventory now exercises 320 × 568 and 480 × 300 alongside
+390 × 844 and 568 × 320. Each size includes all 35 dialog destinations.
+The portrait runs also open starter states. The four runs recorded 476
+surface presentations and 10,020 controls including repeats. The audit
+checks the Crafting Station tier line and the landscape ore balances in
+addition to the catalog and dispatcher checks.
+
+The placement checkmark now calls the scene's placement confirmation.
+A browser test verifies that a gold mine appears at the previewed tile.
+Campaign can switch between List and Trail from the header. Both use the
+same filtered stages, loot, locks and army readiness. The Army summary
+supports one-tap removal above 600 pixels of viewport height. Shorter
+screens keep the per-card removal buttons and reserve space for the catalog.
+
+Reproduce the inventory and interaction checks with these commands.
+
+```sh
+npx playwright test tests/browser/ui-control-audit.spec.ts
+npx playwright test tests/browser/placement-iteration.spec.ts -g 'placement checkmark'
+```
+
+These checks measure the browser interface and its behavior. There is no
+complete set of reference screenshots for pixel comparisons across these
+states.

@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1440]) {
-  test(`retained HUD icons and themed controls keep Attack, Shop and Settings usable at ${width}px`, async ({
+  test(`retained HUD icons and themed controls keep Battle, Build and Settings usable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
     await page.goto('/?lazyart');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').click();
-    const attack = page.getByRole('button', { name: 'Attack! BATTLE MODES', exact: true });
+    const attack = page.getByRole('button', { name: 'Battle', exact: true });
     await expect(attack).toBeVisible();
     for (const [selector, dimensions] of [
       ['.native-shop-icon', [104, 83]],
@@ -68,7 +68,7 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Scout Payback' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Shop', exact: true }).click();
+    await page.getByRole('button', { name: 'Build', exact: true }).click();
     await expect(page.locator('.drawer-sheet')).toBeVisible();
     await page.locator('[data-action="close-drawer"]').click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();

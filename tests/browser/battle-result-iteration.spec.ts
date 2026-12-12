@@ -66,6 +66,11 @@ test('all 154 mounted result receipts show exact score, loot, mode, saved record
       const v = battleResultView(m)!,
         panel = document.querySelector<HTMLElement>('.result-modal')!;
       if (
+        panel.querySelectorAll('.result-stars .clash-star-svg').length !== 3 ||
+        panel.querySelectorAll('.result-stars .clash-star-svg.earned').length !== v.result.stars ||
+        panel.querySelectorAll('.result-milestone.earned').length !== v.result.stars ||
+        !!panel.querySelector('.result-milestone.earned[data-milestone="th"]') !==
+          b.buildings.some((building) => building.kind === 'townhall' && building.hp <= 0) ||
         panel.dataset.resultMode !== v.mode ||
         Number(panel.dataset.resultRecord) !== v.recordId ||
         panel.querySelector('#result-title')?.textContent !== v.title ||

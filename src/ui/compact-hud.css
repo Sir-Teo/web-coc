@@ -87,9 +87,6 @@
     translate: -50% 0;
     min-height: 44px;
   }
-  .village-caption {
-    display: none;
-  }
 }
 
 /* Landscape uses one bottom row for Attack, the army, Collect and Shop. */
@@ -231,7 +228,7 @@
     top: -16px;
   }
   .attack-btn span {
-    font-size: 25px;
+    font-size: 21px;
     margin-top: 12px;
   }
   .attack-btn small {
@@ -319,7 +316,6 @@
     min-width: 40px;
     width: 40px;
   }
-  .village-caption,
   .control-hint {
     display: none;
   }
@@ -355,6 +351,9 @@
 }
 
 @media (max-width: 360px) and (orientation: portrait) {
+  .bottom-center .army-label button svg {
+    display: none;
+  }
   .research-banner {
     flex-wrap: wrap;
   }

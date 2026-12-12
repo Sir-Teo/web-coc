@@ -790,6 +790,8 @@ export interface Save {
     fullMotion?: boolean;
     /** Battery saver: 30 FPS in play and at most 2× canvas density; absent means off. */
     batterySaver?: boolean;
+    /** Collapse the home roster to its Army button. Deployment keeps the full tray. */
+    compactVillage?: boolean;
     /** Vibration on phones that support it; absent means on. */
     haptics?: boolean;
   };

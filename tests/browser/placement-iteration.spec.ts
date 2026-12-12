@@ -667,3 +667,18 @@ test.describe('compact placement gestures', () => {
     await cdp.detach();
   });
 });
+
+test('placement checkmark confirms the previewed tile', async ({ page }) => {
+  await openShopWithClearGround(page);
+  await page.locator('[data-action="build:goldmine"]').click();
+  const point = await mapPoint(page, true);
+  await page.mouse.move(point.x, point.y);
+  const confirm = page.getByRole('button', { name: 'Place here', exact: true });
+  await expect(confirm).toBeEnabled();
+  const tile = await page.evaluate(() => window.__game.scene.lastGhostTile);
+  await confirm.click();
+  await expect(page.locator('.placement-banner')).toBeHidden();
+  expect(await page.evaluate(({x, y}) => window.__game.model.state.buildings.some(
+    b => b.kind === 'goldmine' && b.x === x && b.y === y,
+  ), tile!)).toBe(true);
+});

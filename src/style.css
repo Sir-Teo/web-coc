@@ -545,35 +545,6 @@ h3 {
 .camera-tools button:hover {
   background: #fff2;
 }
-.village-caption {
-  position: absolute;
-  bottom: 216px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-weight: 800;
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  text-align: center;
-  text-shadow: 0 1px 3px #2a3d18;
-  color: #f6f6df;
-  white-space: nowrap;
-}
-.caption-line {
-  display: inline-block;
-  width: 28px;
-  height: 1px;
-  background: #f0f1d58c;
-  vertical-align: middle;
-  margin: 0 9px;
-}
-.village-caption small {
-  display: block;
-  letter-spacing: 0.6px;
-  margin-top: 5px;
-  font-weight: 700;
-  color: #e8f0d2;
-  font-size: 9px;
-}
 .bottom-left {
   position: absolute;
   bottom: 36px;
@@ -2168,9 +2139,6 @@ h3 {
   .troop-card img {
     height: 102px;
   }
-  .village-caption {
-    bottom: 230px;
-  }
 }
 @media (max-width: 1050px) {
   .village-status {
@@ -2266,9 +2234,6 @@ h3 {
   .context-actions .game-btn {
     font-size: 10px;
     padding: 6px 8px;
-  }
-  .village-caption {
-    bottom: 181px;
   }
   .battle-tip {
     display: none;
@@ -2431,7 +2396,7 @@ h3 {
     top: -16px;
   }
   .attack-btn span {
-    font-size: 25px;
+    font-size: 20px;
     margin-top: 12px;
   }
   .attack-btn small {
@@ -2511,18 +2476,6 @@ h3 {
   }
   .control-hint {
     display: none;
-  }
-  .village-caption {
-    bottom: 135px;
-    font-size: 7px;
-    letter-spacing: 1.4px;
-  }
-  .caption-line {
-    width: 12px;
-    margin: 0 3px;
-  }
-  .village-caption small {
-    font-size: 7px;
   }
   .building-context {
     bottom: calc(14px + env(safe-area-inset-bottom));
@@ -2919,7 +2872,6 @@ h3 {
     transform: translateX(-50%) scale(0.8);
     transform-origin: bottom center;
   }
-  .village-caption,
   .control-hint {
     display: none;
   }
@@ -3141,8 +3093,7 @@ h3 {
 }
 #ui.drawer-open .bottom-left,
 #ui.drawer-open .bottom-right,
-#ui.drawer-open .control-hint,
-#ui.drawer-open .village-caption {
+#ui.drawer-open .control-hint {
   display: none;
 }
 #drawer.dragging .drawer-sheet {
@@ -4335,12 +4286,21 @@ h3 {
 }
 @media (max-width: 700px) {
   .bottom-center .army-label {
-    margin-left: 96px;
-    margin-right: 84px;
+    width: max-content;
+    margin-inline: auto;
+    justify-content: center;
     letter-spacing: 0;
   }
   .bottom-center .army-label > span {
-    font-size: 6px;
+    display: none;
+  }
+  .bottom-center .army-label button {
+    padding-inline: 4px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .bottom-center:not(.compact-village) .army-manage-label::after {
+    content: ' Army';
   }
 }
 .troop-info-hero .eyebrow {
@@ -10335,6 +10295,20 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   overflow-wrap: anywhere;
   line-height: 1.25;
 }
+.blacksmith-toolbar .ore-balance .ore-name {
+  font-size: inherit;
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 700px) {
+  .blacksmith-toolbar .ore-balance .ore-name {
+    display: block;
+  }
+  .blacksmith-toolbar .ore-balance b[data-ore-held] {
+    margin-left: 0;
+  }
+  .blacksmith-toolbar .ore-balance > span > small {
+    white-space: nowrap;
+  }
+}
 .blacksmith-toolbar .ore-balance b {
   display: inline;
   font-size: 14px;
@@ -12113,6 +12087,10 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   min-width: 0;
   display: grid;
   gap: 4px;
+}
+.crafting-body .crafted-card header small span {
+  display: inline-block;
+  max-width: 100%;
 }
 .crafting-body .crafted-card header img {
   width: 64px;
@@ -15632,6 +15610,12 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   align-items: start;
   gap: 6px 12px;
   pointer-events: none;
+}
+@media (min-width: 960px) and (min-height: 600px) {
+  :is(.scouting-hud-top, .battle-live-top, .battle-replay-top) {
+    /* Equal outer tracks keep the timer centered as loot and score change. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  }
 }
 :is(.scouting-hud-top, .battle-live-top, .battle-replay-top)
   :is(.battle-enemy, .battle-clock, .destruction, .prep-banner, .practice-guide) {

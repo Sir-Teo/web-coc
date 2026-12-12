@@ -39,6 +39,14 @@ test('village text and management stay readable with a large wallet and a long a
     await page.setViewportSize({ width, height });
     await expect(manage).toBeInViewport({ ratio: 1 });
     await expect(manage.locator('.army-manage-label')).toBeVisible();
+    const inset = await page.locator('.attack-btn span').evaluate((label) => {
+      const button = label.closest('button')!.getBoundingClientRect();
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const bounds = text.getBoundingClientRect();
+      return Math.min(bounds.left - button.left, button.right - bounds.right);
+    });
+    expect(inset, `Attack label inset at ${width}×${height}`).toBeGreaterThanOrEqual(5);
     const issues = await page.locator('.resource-bar').evaluateAll((bars) =>
       bars.flatMap((bar) => {
         const b = bar.getBoundingClientRect();
@@ -119,4 +127,40 @@ test('collection feedback follows actual storage space without replacing a live 
   await collect.tap();
   await expect(collect).toHaveAttribute('data-collect-state', 'waiting');
   expect(await page.evaluate(() => window.__game.model.state.gold)).toBe(200);
+});
+
+test('short landscape notifications leave army and camera controls clear', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await useDevelopedVillage(page);
+  for (const [width, height] of [
+    [568, 320],
+    [480, 300],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.__game.model.notify('Diggy is ready at the Pet House!'));
+    const toast = page.locator('#toast.show');
+    await expect(toast).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(
+        () =>
+          toast.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return [
+              ...document.querySelectorAll(
+                '.army-label button, .left-tools button, .right-tools button, .collect-btn, .army-tray',
+              ),
+            ]
+              .filter((control) => {
+                const b = control.getBoundingClientRect();
+                return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+              })
+              .map((control) => control.className);
+          }),
+        { message: `obstructed controls at ${width}×${height}`, timeout: 2200 },
+      )
+      .toEqual([]);
+  }
 });
