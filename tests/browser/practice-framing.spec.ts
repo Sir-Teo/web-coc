@@ -41,7 +41,7 @@ for (const [width, height] of [
           scene.keepGuideSpotClear({ x, y, radius: step.radius });
           const blockers = [
             ...document.querySelectorAll(
-              '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deployment-shortcut button,.deploy-label,.army-tray',
+              '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deploy-label,.army-tray',
             ),
           ]
             .map((el) => el.getBoundingClientRect())

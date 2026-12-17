@@ -892,7 +892,7 @@ function clearRingPoints(page: Page, name: string, target: { x: number; y: numbe
     const { model, scene } = window.__game;
     if (model.guideStep?.name !== name) return 0;
     const blockers = [...document.querySelectorAll(
-      '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deployment-shortcut button,.deploy-label,.army-tray,#toast.show',
+      '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deploy-label,.army-tray,#toast.show',
     )].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
     return Array.from({ length: 16 }, (_, index) => {
       const radians = index * Math.PI / 8;

@@ -195,9 +195,9 @@ test('Use Two Rows persists, keeps both ranks playable and pages to spells', asy
   expect(await selected()).toBe(initial);
   await tray.locator('.troop-card').nth(1).tap();
   await expect(tray.locator('.troop-card').nth(1)).toHaveClass(/selected/);
-  const jump = page.locator('[data-action="deployment-page"]');
-  await expect(jump).toHaveAttribute('data-page', 'Spells');
-  await jump.tap();
+  const scrollRight = page.getByRole('button', { name: 'Scroll army right' });
+  const scrollLeft = page.getByRole('button', { name: 'Scroll army left' });
+  await scrollRight.tap();
   await expect(tray.locator('.spell-card').first()).toBeInViewport({ ratio: 1 });
   await tap('spell:rage');
   await expect(tray.locator('[data-action="spell:rage"]')).toHaveClass(/selected/);
@@ -220,8 +220,8 @@ test('Use Two Rows persists, keeps both ranks playable and pages to spells', asy
   });
   await page.touchscreen.tap(point.x, point.y);
   await expect(tray.locator('[data-action="spell:rage"]')).toBeDisabled();
-  await expect(jump).toHaveAttribute('data-page', 'First');
-  await jump.tap();
+  await expect(scrollRight).toBeHidden();
+  await scrollLeft.tap();
   await expect(tray.locator('.hero-card')).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
 });

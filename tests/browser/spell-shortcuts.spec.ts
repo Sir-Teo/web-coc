@@ -88,3 +88,38 @@ test('holding H neither cycles heroes nor spends an ability after deploying', as
     false,
   );
 });
+
+test('the live strip reveals every spell with just the edge arrows', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await stage(page);
+  const tray = page.locator('#deployment-cards');
+  const forward = page.getByRole('button', { name: 'Scroll army right' });
+  const back = page.getByRole('button', { name: 'Scroll army left' });
+  const cards = tray.locator('.troop-card');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(10);
+  const covered = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    const visible = await cards.evaluateAll((items) =>
+      items.flatMap((card) => {
+        const { left, right, top, height } = card.getBoundingClientRect();
+        const center = document.elementFromPoint((left + right) / 2, top + height / 2);
+        return left >= 0 && right <= innerWidth && card.contains(center)
+          ? [card.getAttribute('data-action')!]
+          : [];
+      }),
+    );
+    for (const key of visible) covered.add(key);
+    if (!(await forward.isVisible())) break;
+    await forward.click();
+  }
+  await expect(forward).toBeHidden();
+  expect(covered.size).toBe(count);
+  await cards.last().click();
+  const armed = await page.evaluate(() => window.__game.model.activeSpell);
+  expect(armed).toBeTruthy();
+  for (let i = 0; i < count && (await back.isVisible()); i++) await back.click();
+  await expect(back).toBeHidden();
+  await expect(cards.first()).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.__game.model.activeSpell)).toBe(armed);
+});

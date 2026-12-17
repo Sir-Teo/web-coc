@@ -1,21 +1,14 @@
-export function deploymentShortcut() {
-  return `<div class="deployment-shortcut"><button type="button" data-action="deployment-page" aria-controls="deployment-cards" hidden><img alt="" draggable="false"><span></span></button></div>`;
-}
-
 /** Navigate the horizontal roster without activating a card. Scroll offsets belong
  * to the current battle and remain under the same rules as a manual swipe. */
 export class DeploymentPager {
   private tray?: HTMLElement;
-  private button?: HTMLButtonElement;
   private observer?: ResizeObserver;
 
   mount(hud: HTMLElement) {
     this.disconnect();
     const tray = hud.querySelector<HTMLElement>('#deployment-cards');
-    const button = hud.querySelector<HTMLButtonElement>('[data-action="deployment-page"]');
-    if (!tray || !button) return;
+    if (!tray) return;
     this.tray = tray;
-    this.button = button;
     tray.addEventListener('scroll', this.refresh, { passive: true });
     this.observer = new ResizeObserver(this.refresh);
     this.observer.observe(tray);
@@ -25,7 +18,7 @@ export class DeploymentPager {
   disconnect() {
     this.observer?.disconnect();
     this.tray?.removeEventListener('scroll', this.refresh);
-    this.tray = this.button = undefined;
+    this.tray = undefined;
   }
 
   // Move only this scroll container. In particular, revealing a partially clipped
@@ -95,65 +88,24 @@ export class DeploymentPager {
     return true;
   }
 
-  private destination(tray: HTMLElement) {
-    if (!tray.clientWidth || tray.scrollWidth <= tray.clientWidth + 1) return;
-    const start = tray.getBoundingClientRect().left + tray.clientLeft;
-    const end = start + tray.clientWidth;
-    const cards = tray.querySelectorAll<HTMLElement>('.troop-card');
-    const first = cards[0];
-    const finalCard = cards[cards.length - 1];
-    if (!first || !finalCard) return;
-    // WebKit includes trailing padding in scrollWidth even when the cards fit.
-    if (
-      finalCard.getBoundingClientRect().right - first.getBoundingClientRect().left <=
-      tray.clientWidth
-    )
-      return;
-    // At the end, a single tap always returns to the first cards, including heroes.
-    if (tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 1)
-      return { card: first, label: 'First', description: 'Show first army cards', offset: 0 };
-    const spells = tray.querySelector<HTMLElement>('.spell-card');
-    const jump = spells && spells.getBoundingClientRect().right > end + 1;
-    const card = jump
-      ? spells
-      : Array.from(cards).find((c) => c.getBoundingClientRect().right > end + 1);
-    if (!card)
-      return { card: first, label: 'First', description: 'Show first army cards', offset: 0 };
-    const offset = tray.scrollLeft + card.getBoundingClientRect().left - start - 6;
-    return {
-      card,
-      label: jump ? 'Spells' : 'More',
-      description: jump ? 'Show spell cards' : 'Show next army cards',
-      offset,
-    };
-  }
-
+  // The edge indicators depend on scroll position alone. Never scan or
+  // reclassify the army during a swipe.
   refresh = () => {
-    const { tray, button } = this;
-    if (!tray || !button) return;
-    const next = this.destination(tray);
+    const tray = this.tray;
+    if (!tray) return;
     const strip = tray.parentElement!;
-    const left = !!next && tray.scrollLeft > 1;
-    const right = !!next && next.label !== 'First';
-    strip.toggleAttribute('data-overflow-left', left);
-    strip.toggleAttribute('data-overflow-right', right);
-    if (button.hidden === !!next) button.hidden = !next;
-    if (!next) return;
-    const img = button.querySelector('img')!;
-    const src = next.card.querySelector('img')?.src;
-    if (src && img.src !== src) img.src = src;
-    if (img.hidden === !!src) img.hidden = !src;
-    if (button.dataset.page !== next.label) {
-      button.dataset.page = next.label;
-      button.setAttribute('aria-label', next.description);
-      button.querySelector('span')!.textContent = next.label;
-    }
+    const max = tray.scrollWidth - tray.clientWidth;
+    strip.toggleAttribute('data-overflow-left', max > 1 && tray.scrollLeft > 1);
+    strip.toggleAttribute('data-overflow-right', tray.scrollLeft < max - 1);
   };
 
-  advance() {
-    if (!this.tray) return;
-    const next = this.destination(this.tray);
-    if (next) this.tray.scrollLeft = next.offset;
+  page(direction: 'left' | 'right') {
+    const tray = this.tray;
+    if (!tray) return;
+    // Overlap one column so a card split at the edge becomes fully visible.
+    const column = tray.querySelector('.troop-card')?.getBoundingClientRect().width ?? 0;
+    const distance = Math.max(tray.clientWidth / 2, tray.clientWidth - column - 12);
+    tray.scrollLeft += direction === 'left' ? -distance : distance;
     this.refresh();
   }
 }

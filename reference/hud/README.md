@@ -1051,7 +1051,11 @@ covers x = −32 to 5 and y = 42 to 93. Frame 0 is empty.
 The strip spans the safe viewport with a 123-pixel height at normal
 single-row desktop size. The web client puts the action buttons above
 the cards and centers rosters that fit. On narrow phones the hint moves
-to a second line. The separate paging shortcut appears on overflow.
+to a second line. All three clips have a shared item area and left and
+right indicators. None contains a separate Spells action. The web client
+lets players tap the indicators to scroll by one viewport with a column
+of overlap. This interaction is a web choice. Swiping and keyboard
+navigation use the same strip and preserve the selected unit or spell.
 [Browser checks](../../tests/browser/attack-strip.spec.ts) measure the
 tray and hit test visible cards before and after the first deployment.
 

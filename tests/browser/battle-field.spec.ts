@@ -74,13 +74,16 @@ test('the first view fits Fort Knobs between the HUD and tray until the player m
   expect(await page.evaluate(() => window.__game.scene.viewZoom)).toBeCloseTo(zoom, 3);
 });
 
-test('the shortcut moves between troops and spells without deploying or changing selection', async ({
+test('the tray arrows scroll between troops and spells without deploying or changing selection', async ({
   page,
   browserName,
 }) => {
   await openFort(page);
-  const shortcut = action(page, 'deployment-page');
-  await expect(shortcut).toHaveAccessibleName('Show spell cards');
+  const forward = action(page, 'deployment-scroll:right');
+  const back = action(page, 'deployment-scroll:left');
+  await expect(action(page, 'deployment-page')).toHaveCount(0);
+  await expect(forward).toBeVisible();
+  await expect(back).toBeHidden();
   await action(page, 'troop:swordsman').tap();
   const snapshot = () =>
     page.evaluate(() => {
@@ -109,44 +112,49 @@ test('the shortcut moves between troops and spells without deploying or changing
   await wheel(-200);
   await expect.poll(() => tray.evaluate((el) => el.scrollLeft)).toBe(0);
   expect(await snapshot()).toEqual(before);
-  await shortcut.tap();
+  await forward.tap();
   await expect(action(page, 'spell:heal')).toBeInViewport({ ratio: 1 });
-  await expect(shortcut).toHaveAccessibleName('Show first army cards');
+  await expect(back).toBeVisible();
+  await expect(forward).toBeHidden();
   expect(await snapshot()).toEqual(before);
   await action(page, 'spell:heal').tap();
   const armed = await snapshot();
-  await shortcut.tap();
+  await back.tap();
   await expect(action(page, 'troop:swordsman')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.deploy-label.spell-armed')).toBeVisible();
   expect(await snapshot()).toEqual(armed);
   await page.setViewportSize({ width: 956, height: 440 });
-  await expect(shortcut).toBeHidden();
+  await expect(forward).toBeHidden();
+  await expect(back).toBeHidden();
   await expect(action(page, 'spell:heal')).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 320, height: 480 });
   await expect(action(page, 'spell:heal')).toBeInViewport({ ratio: 1 });
-  await expect(shortcut).toBeVisible();
+  await expect(back).toBeVisible();
 });
 
-test('the shortcut pages a troop-only roster and resets on return', async ({ page }) => {
+test('the tray arrows page a troop-only roster and reset on return', async ({ page }) => {
   await page.evaluate(async () => {
     const { emptySpells } = await import('/src/game/army.ts');
     window.__game.model.state.spells = emptySpells();
   });
   await openFort(page);
-  const shortcut = action(page, 'deployment-page');
+  const forward = action(page, 'deployment-scroll:right');
+  const back = action(page, 'deployment-scroll:left');
+  await expect(action(page, 'deployment-page')).toHaveCount(0);
   // Seven troop cards fit across the full landscape strip.
-  await expect(shortcut).toBeHidden();
+  await expect(forward).toBeHidden();
+  await expect(back).toBeHidden();
   await expect(action(page, 'troop:wizard')).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 320, height: 568 });
-  await expect(shortcut).toHaveAccessibleName('Show next army cards');
-  await shortcut.tap();
+  await expect(forward).toHaveAccessibleName('Scroll army right');
+  await forward.tap();
   await expect(action(page, 'troop:wizard')).toBeInViewport({ ratio: 1 });
-  await shortcut.tap();
+  await back.tap();
   await expect
     .poll(() => page.locator('#deployment-cards').evaluate((el) => el.scrollLeft))
     .toBe(0);
   await action(page, 'home').tap();
-  await expect(shortcut).toHaveCount(0);
+  await expect(forward).toHaveCount(0);
   await expect(page.locator('.attack-btn')).toBeVisible();
 });
 

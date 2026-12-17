@@ -24,6 +24,7 @@ test('the attack strip uses the available width without crossing the controls', 
     window.__game.scene.paused = true;
   });
   await expect(page.locator('.cloud-veil')).toBeHidden();
+  await expect(page.locator('.deployment-shortcut,[data-action="deployment-page"]')).toHaveCount(0);
   const cards = page.locator('#deployment-cards');
   const check = async (width: number, height: number, stage: string) => {
     await page.setViewportSize({ width, height });
@@ -39,7 +40,7 @@ test('the attack strip uses the available width without crossing the controls', 
       });
       const controls = [
         ...area.querySelectorAll(
-          ':scope > button,.deployment-shortcut button,.destruction,.deploy-label',
+          ':scope > button,.destruction,.deploy-label',
         ),
       ];
       const overlap = controls.filter(

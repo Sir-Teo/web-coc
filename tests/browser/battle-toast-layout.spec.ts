@@ -21,7 +21,7 @@ async function report(page: Page) {
     });
     const overlap = [
       ...document.querySelectorAll(
-        '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-bottom > button,.deployment-shortcut button,.deployment-message,.deploy-tray,.replay-controls',
+        '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-bottom > button,.deployment-message,.deploy-tray,.replay-controls',
       ),
     ].flatMap((element) => {
       const r = element.getBoundingClientRect();

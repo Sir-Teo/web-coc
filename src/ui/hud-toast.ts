@@ -33,7 +33,7 @@ export function positionHudToast(
   if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award) return;
   const protectedHud = battle
     ? '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-live-top > .tutorial-toggle,' +
-      '.battle-bottom > button,.deployment-shortcut button,.deployment-message,.deploy-tray,.replay-controls'
+      '.battle-bottom > button,.deployment-message,.deploy-tray,.replay-controls'
     : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
       '.bottom-left,.bottom-right,.bottom-center' +
       (award ? ',#achievement-notice,.starter-launch,.collect-btn,.train-add' : '') +

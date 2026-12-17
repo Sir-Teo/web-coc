@@ -16,7 +16,7 @@ import { battleResultWindow, presentResult } from './battle-result-window';
 import { BattleFeedback, battleScore, scoreGoals } from './battle-score';
 import { deploymentCard, deploymentLabel, deploymentLevel, patchDeploymentSelection, patchRecallFace, RECALL_CARD_ART, villageCard } from './deployment-card';
 import { heroCard, heroDeck, patchHeroCard } from './hero-deployment';
-import { DeploymentPager, deploymentShortcut } from './deployment-pager';
+import { DeploymentPager } from './deployment-pager';
 import { armyOverview } from './army-overview';
 import { armyGlyph, armyCapacityButton, lineupBar, updateArmyCapacity, updateLineup } from './army-lineup';
 import { projectTime, remainingTime } from './project-time';
@@ -4520,8 +4520,9 @@ export class HUD {
         this.scene.interruptDeploymentInput();
         this.updateLive();
         break;
-      case 'deployment-page':
-        if (m.battle && !m.battle.finished && !m.replay) this.deploymentPager.advance();
+      case 'deployment-scroll':
+        if (m.battle && !m.battle.finished && !m.replay && (arg === 'left' || arg === 'right'))
+          this.deploymentPager.page(arg);
         break;
       case 'battle-speed':
         if (m.battle && !m.battle.finished && !m.replay) m.cycleBattleSpeed();
@@ -7989,13 +7990,14 @@ export class HUD {
         ${scout ? '' : battleScore(b, fillScale(b.destruction))}
         ${battleControls(b, m.searchCost, scout?.exitNote)}
         ${battleSpeedControl(m, scout?.speedNote)}
-        ${deploymentShortcut()}
         <div class="deployment-message">
           <div class="deploy-label" role="status">${this.deployHint()}</div>
           <div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b> · Drag the base to move the camera</span></div>
         </div>
         <div class="deploy-tray deployment-strip">
+          <button class="tray-scroll" data-action="deployment-scroll:left" aria-label="Scroll army left" aria-controls="deployment-cards"></button>
           <div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div>
+          <button class="tray-scroll" data-action="deployment-scroll:right" aria-label="Scroll army right" aria-controls="deployment-cards"></button>
         </div>
       </div>`;
   }

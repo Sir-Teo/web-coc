@@ -59,8 +59,8 @@
 #ui .battle-bottom {
   position: absolute;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-  grid-template-areas: 'exit jump hint speed status' 'tray tray tray tray tray';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'exit hint speed status' 'tray tray tray tray';
   left: var(--hud-left);
   right: var(--hud-right);
   bottom: env(safe-area-inset-bottom);
@@ -120,43 +120,6 @@
       text-shadow: 0 2px #23180f;
     }
   }
-  .deployment-shortcut {
-    grid-area: jump;
-    justify-self: start;
-  }
-  .deployment-shortcut button:not([hidden]) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 0 0 6px;
-    gap: 3px;
-    border: 0;
-    border-radius: 8px;
-    color: white;
-    font: clamp(10px, 1.25vw, 14px)/1.1 var(--heading);
-    background: #18120da8;
-    text-shadow: 0 1.5px #241717;
-    &::after {
-      content: '';
-      width: 22px;
-      height: 38px;
-      background: url('/assets/hud-native/v19/deployment-scroll.png') center / 28px auto no-repeat;
-    }
-    &[data-page='First'] {
-      flex-direction: row-reverse;
-      padding: 0 6px 0 0;
-      &::after {
-        transform: scaleX(-1);
-      }
-    }
-  }
-  .deployment-shortcut img {
-    width: clamp(22px, 3vw, 32px);
-    height: 32px;
-    object-fit: contain;
-  }
   /* The plate reaches the safe edge. Only the row of buttons keeps the HUD gutter. */
   .deployment-strip {
     grid-area: tray;
@@ -197,11 +160,11 @@
 /* A narrow phone needs its own line for the touch-through placement hint. */
 @media (max-width: 539px), (orientation: portrait) and (max-width: 700px) {
   #ui .battle-bottom {
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'exit jump speed status'
-      'hint hint hint hint'
-      'tray tray tray tray';
+      'exit speed status'
+      'hint hint hint'
+      'tray tray tray';
     gap: 4px;
     .destruction {
       position: absolute;
@@ -213,17 +176,9 @@
     .deploy-label {
       font-size: 11px;
     }
-    .deployment-shortcut button:not([hidden]) {
-      font-size: 10px;
-    }
     &:has(.next-match-btn) {
-      grid-template-columns: minmax(0, 1fr) auto auto minmax(84px, 1.1fr);
+      grid-template-columns: minmax(0, 1fr) auto minmax(84px, 1.1fr);
     }
-  }
-}
-@media (max-width: 380px) {
-  #ui .battle-bottom:has(.next-match-btn) .deployment-shortcut img {
-    display: none;
   }
 }
 @media (orientation: portrait) and (max-width: 700px) {
@@ -267,8 +222,30 @@
 /* The three attack_menu variants share the right edge at local x=0.
    The 37 × 51 arrow spans -32..5 and the 29 × 121 fade spans -28..1.
    Mirror the whole group for the left edge. */
-.deployment-strip[data-overflow-left]::before,
-.deployment-strip[data-overflow-right]::after {
+.tray-scroll {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+.deployment-strip[data-overflow-left] > .tray-scroll:first-child {
+  display: block;
+  left: 0;
+  transform: scaleX(-1);
+}
+.deployment-strip[data-overflow-right] > .tray-scroll:last-child {
+  display: block;
+  right: 0;
+}
+.tray-scroll::before {
   content: '';
   position: absolute;
   top: 0;
@@ -283,9 +260,4 @@
     url('/assets/hud-native/v19/deployment-scroll.png') center calc(100% * 42 / 72) / 100% auto no-repeat,
     url('/assets/hud-native/v19/deployment-fade.png') center bottom /
       calc(100% * 29 / 37) calc(100% * 121 / 123) no-repeat;
-}
-.deployment-strip[data-overflow-left]::before {
-  right: auto;
-  left: 0;
-  transform: scaleX(-1) translateX(calc(100% * 5 / 37));
 }
