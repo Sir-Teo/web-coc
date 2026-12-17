@@ -965,10 +965,18 @@ the single-row default are web choices. Replays use separate controls.
 
 The `attack_ui_size_popup` export places a card preview above a 60-frame
 slider, Reset and Use Two Rows. Its one-row variant omits the switch.
-The web version uses the adjustable variant and a sample roster. The
-package frames do not establish runtime minimum or maximum sizes.
-The web slider uses 85–115% so a 52-pixel card remains at least 44 pixels
-high. Reset restores 100% and leaves the row preference unchanged.
+The web version uses the adjustable variant and a sample roster.
+The Settings importer checks four values in `assets/csv/client_globals.csv`.
+
+| Device | Minimum key | Value | Maximum key | Value |
+| --- | --- | --- | --- | --- |
+| Phone | `ATTACK_BAR_MIN_PHONE` | 80 | `ATTACK_BAR_MAX_PHONE` | 150 |
+| Tablet | `ATTACK_BAR_MIN_TABLET` | 60 | `ATTACK_BAR_MAX_TABLET` | 135 |
+
+These numeric fields have no unit column. The timeline does not establish
+how the client selects a device class or maps the 60 frames to those values.
+The web slider still uses 85–115% so a 52-pixel card remains at least 44
+pixels high. Reset restores 100% and leaves the row preference unchanged.
 
 ## Attack modes and Practice
 

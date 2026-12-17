@@ -8,7 +8,7 @@ from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
-from native_art.source_csv import decoded_rows
+from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import frame_layers, ui_renderer
 
 
@@ -46,6 +46,13 @@ def generate(archive):
     scale = adjust['slider']['id']
     state = adjust['on_off_button']['id']
     require(len(ui.clip(scale)['frames']) == 60, 'Review size track')
+    # These are raw client values. The slider timeline does not encode the
+    # mapping between a frame, a device class and a rendered card size.
+    client = records(decoded_rows(archive.read('assets/csv/client_globals.csv')))
+    for device, limits in [('PHONE', (80, 150)), ('TABLET', (60, 135))]:
+        values = tuple(int(client[f'ATTACK_BAR_{edge}_{device}'][0]['NumberValue'])
+                       for edge in ('MIN', 'MAX'))
+        require(values == limits, f'Review {device} attack bar limits: {values}')
     require(ui.clip(state)['labels'] == ['active', 'inactive'], 'Review two row switch')
     meta.update(popup=popup, adjust=adjust, oneRow=placements(ui, ui.exports['attack_ui_size_popup_one_row']))
     meta['labels'].update(SIZE=labels['TID_SETTING_DEPLOYMENT_BAR_SIZE'],
