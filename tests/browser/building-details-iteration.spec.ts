@@ -43,7 +43,7 @@ test('each building level has coherent stats and every detail control fits five 
   });
   expect(stats.filter((r) => !r.valid || !r.unique || !r.hp)).toEqual([]);
   const families = new Set(stats.map((r) => r.kind));
-  expect(families.size).toBe(51);
+  expect(families.size).toBe(52);
   expect(families.has('guardianshrine')).toBe(true);
   const special = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');

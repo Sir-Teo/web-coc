@@ -7,6 +7,7 @@ import {
   HERO_WAKE_MULTIPLIER,
   SPELL_WAKE_MULTIPLIER,
   firespitterFacing,
+  fragmentProfile,
   isNativeDefenseKind,
   monolithProjectile,
   nativeGearedWeapon,
@@ -667,6 +668,7 @@ function fire(
   const projectile =
     tower.kind === 'monolith' ? monolithProjectile(tower.level, target.maxHp) : weapon.projectile;
   const row = nativeRow('projectiles', projectile);
+  const fragments = tower.kind === 'scattershot' || tower.kind === 'firecrackertower';
   const shot: NativeDefenseShot = {
     hit: [],
     air: weapon.air,
@@ -679,8 +681,8 @@ function fire(
     ...(weapon.layerSplash ? { layerSplash: weapon.layerSplash } : {}),
     ...(weapon.poison ? { poison: { ...weapon.poison } } : {}),
     ...(weapon.bomb ? { bomb: { ...weapon.bomb } } : {}),
-    ...(tower.kind === 'scattershot' ? { scatter: { level: tower.level, angle: 0 } } : {}),
-    ...(text(row, 'HitSpell') && tower.kind !== 'scattershot'
+    ...(fragments ? { scatter: { level: tower.level, angle: 0 } } : {}),
+    ...(text(row, 'HitSpell') && !fragments
       ? { spell: { name: text(row, 'HitSpell'), level: num(row, 'HitSpellLevel', 1) || 1 } }
       : {}),
   };
@@ -1124,15 +1126,8 @@ function scatter(
   at: number,
 ) {
   const level = shot.scatter!.level;
-  const spell = nativeRow(
-    'spells',
-    text(nativeRow('projectiles', p.native!.name), 'HitSpell'),
-    level,
-  );
-  const building = nativeRow('buildings', 'Scattershot', level);
-  const inner = tiles(building, 'DamageRadius');
-  const outer = tiles(spell, 'Radius');
-  const half = ((num(spell, 'ConeAngle', 90) / 2) * Math.PI) / 180;
+  const { inner, outer, angle, near, far } = fragmentProfile(p.native!.name, level);
+  const half = ((angle / 2) * Math.PI) / 180;
   const dx = p.x - p.fromX,
     dy = p.y - p.fromY,
     len = distance2D(dx, dy) || 1;
@@ -1147,10 +1142,8 @@ function scatter(
     if (d > EPS && (ux * dx + uy * dy) / (d * len) < Math.cos(half) - EPS) continue;
     const fragment =
       d <= inner
-        ? p.damage + (num(spell, 'Damage') - p.damage) * (inner ? d / inner : 1)
-        : num(spell, 'Damage') +
-          (num(spell, 'MinDamage') - num(spell, 'Damage')) *
-            ((d - inner) / Math.max(EPS, outer - inner));
+        ? p.damage + (near - p.damage) * (inner ? d / inner : 1)
+        : near + (far - near) * ((d - inner) / Math.max(EPS, outer - inner));
     hurtUnit(battle, u, Math.max(0, fragment), at);
   }
 }

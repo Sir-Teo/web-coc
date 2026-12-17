@@ -454,6 +454,31 @@ describe('native defense combat', () => {
     expect(lost(front)).toBe(0);
   });
 
+  it.each([
+    [1, 300, 365, 190],
+    [2, 310, 385, 200],
+  ])('tracks Firecracker Tower %i rockets and limits fragments to the struck layer and cone', (level, dps, near, far) => {
+    const m = arena([['firecrackertower', 20, 20, level]], { golem: 5, dragon: 1 }, { troopLevel: 10 });
+    const [target, inner, middle, outer, side] = deploy(m, 'golem', 21.5, 16, 5);
+    const dragon = deploy(m, 'dragon', 21.5, 14)[0];
+    for (const [i, u] of [target, inner, middle, outer, side, dragon].entries()) {
+      Object.assign(u, { x: i === 4 ? 24 : 21.5, y: [16, 15, 13, 11, 16, 14][i], springUntil: 1e9 });
+    }
+    run(m, 0.05);
+    const rocket = m.battle!.projectiles!.find(p => p.sourceId === 10)!;
+    expect(rocket.native?.name).toBe('Firecracker Tower Projectile' + (level === 2 ? ' 2' : ''));
+    expect(rocket.defense?.spell).toBeUndefined();
+    expect(rocket.defense?.scatter?.level).toBe(level);
+    expect(rocket.damage).toBeCloseTo(dps * 1.792, 8);
+    run(m, 1);
+    expect(lost(target)).toBeCloseTo(dps * 1.792, 6);
+    expect(lost(inner)).toBeCloseTo(near, 6);
+    expect(lost(middle)).toBeCloseTo((near + far) / 2, 6);
+    expect(lost(outer)).toBeCloseTo(far, 6);
+    expect(lost(side)).toBe(0);
+    expect(lost(dragon)).toBe(0);
+  });
+
   it('uses the level 4 Multi-Gear projectile and independent firing profiles', () => {
     const m = arena([['multigeartower', 20, 20, 4]], { golem: 1 }, { troopLevel: 10 });
     const target = deploy(m, 'golem', 21.5, 12)[0];

@@ -37,7 +37,8 @@
     "multiarchertower": [{"kind":"archertower","level":21,"geared":false},{"kind":"archertower","level":21,"geared":false}],
     "ricochetcannon": [{"kind":"cannon","level":21,"geared":false},{"kind":"cannon","level":21,"geared":false}],
     "multigeartower": [{"kind":"archertower","level":21,"geared":true},{"kind":"cannon","level":21,"geared":true}],
-    "superwizardtower": [{"kind":"wizardtower","level":17,"geared":false},{"kind":"wizardtower","level":17,"geared":false}]
+    "superwizardtower": [{"kind":"wizardtower","level":17,"geared":false},{"kind":"wizardtower","level":17,"geared":false}],
+    "firecrackertower": [{"kind":"archertower","level":21,"geared":false},{"kind":"scattershot","level":7,"geared":false}]
   },
   "townHallMerges": {
     "17": [{"kind":"eagleartillery","level":7,"geared":false}]
@@ -101,6 +102,7 @@
     "eagleartillery": {"resource":"gold","gates":[11,11,12,13,14,15,16],"counts":[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1],"quotes":[[5000000,345600],[6000000,432000],[9000000,518400],[10000000,561600],[12000000,604800],[13000000,691200],[14000000,777600]]},
     "helperhut": {"resource":"elixir","gates":[9],"counts":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],"quotes":[[1000000,0]]},
     "craftingstation": {"resource":"gold","gates":[19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"quotes":[[0,0]]},
-    "guardianshrine": {"resource":"gold","gates":[19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"quotes":[[0,0]]}
+    "guardianshrine": {"resource":"gold","gates":[19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"quotes":[[0,0]]},
+    "firecrackertower": {"resource":"gold","gates":[19,19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],"quotes":[[31000000,1252800],[32000000,1296000]]}
   }
 }

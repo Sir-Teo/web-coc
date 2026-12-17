@@ -77,9 +77,11 @@ const BAT_SWARM_VERSION = 310;
 const HOME_19_VERSION = 311;
 const DEFENSE_19_VERSION = 312;
 const TOWER_19_VERSION = 313;
-export const REPLAY_VERSION = TOWER_19_VERSION;
+const FIRECRACKER_VERSION = 314;
+export const REPLAY_VERSION = FIRECRACKER_VERSION;
 function firstExpandedVersion(kind: string, level: number) {
   if (!expandedLevel(kind, level)) return 0;
+  if (kind === 'firecrackertower') return FIRECRACKER_VERSION;
   switch (kind) {
     case 'townhall':
     case 'guardianshrine':

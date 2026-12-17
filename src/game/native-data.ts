@@ -37,12 +37,12 @@ interface CombatTables {
 // Clone the tables extended by the supplied release. Keep archived data intact.
 const combat = {
   ...source,
-  buildings: { ...source.buildings },
+  buildings: { ...source.buildings, ...homeCombat.families },
   traps: { ...source.traps },
   characters: { ...source.characters, ...wagon.characters },
   projectiles: { ...source.projectiles, ...wagon.projectiles, ...homeCombat.projectiles },
   abilities: { ...source.abilities, ...wagon.abilities },
-  spells: { ...source.spells, ...wagon.spells },
+  spells: { ...source.spells, ...wagon.spells, ...homeCombat.spells },
 } as unknown as CombatTables &
   Record<NativeTable, Record<string, Record<string, string>[]>>;
 

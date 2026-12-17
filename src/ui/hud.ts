@@ -353,6 +353,7 @@ import {
   type Save,
 } from '../game/model';
 import {
+  fragmentProfile,
   spellTowerModes,
   revengeTiers,
   type SpellTowerMode,
@@ -659,7 +660,13 @@ export function statRows(
         ['Layers', 'Shots per burst', String(burst)],
         ['Clock3', 'Burst interval', `${damageNumber(interval)}s`],
       );
-    if (splash) rows.push(['Sparkles', 'Splash radius', `${splash} tiles`]);
+    if (kind === 'firecrackertower' || kind === 'scattershot') {
+      const hit = fragmentProfile(weapon.projectile, level);
+      rows.push(
+        ['Target', 'Fragment cone', `${hit.angle}° · ${hit.outer} tiles`],
+        ['Swords', 'Fragment damage', `${hit.near} → ${hit.far}`],
+      );
+    } else if (splash) rows.push(['Sparkles', 'Splash radius', `${splash} tiles`]);
     if (weapon.targets > 1) rows.push(['Users', 'Simultaneous targets', String(weapon.targets)]);
     if (weapon.hpPermil)
       rows.push(['Heart', 'Extra damage from target max HP', `${weapon.hpPermil / 10}%`]);

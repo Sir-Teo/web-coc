@@ -24,6 +24,7 @@ import {
 export const NATIVE_DEFENSE_SOURCE = {
   eagleartillery: 'Eagle Artillery',
   scattershot: 'Scattershot',
+  firecrackertower: 'Firecracker Tower',
   spelltower: 'Spell Tower',
   monolith: 'Monolith',
   multiarchertower: 'Multi Archer Tower',
@@ -109,6 +110,18 @@ export interface NativeWeapon {
   /** Cake-A-Pult: splash on the target's layer, then a bomb that hits both layers. */
   layerSplash?: number;
   bomb?: { damage: number; radius: number; delay: number };
+}
+
+/** Both towers use a projectile-bound fragment spell, not a circular damage field. */
+export function fragmentProfile(projectile: string, level: number) {
+  const hit = nativeRow('spells', text(nativeRow('projectiles', projectile), 'HitSpell'), level);
+  return {
+    inner: tiles(hit, 'MinRadius'),
+    outer: tiles(hit, 'Radius'),
+    angle: num(hit, 'ConeAngle', 90),
+    near: num(hit, 'Damage'),
+    far: num(hit, 'MinDamage'),
+  };
 }
 
 const cache = new Map<string, NativeWeapon | null>();

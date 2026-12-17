@@ -29,6 +29,7 @@ export function statIcon(kind: BuildingKind, label: string, symbol: string, size
     'Attack speed': 'attack_speed',
     Range: 'range',
     'Blast radius': 'damage_radius',
+    'Fragment cone': 'damage_radius',
     'Push strength': 'wind_power',
     'Spring capacity': 'spring_housing',
     [castle.troops]: 'capacity_housing',

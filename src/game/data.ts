@@ -1,4 +1,4 @@
-import { expandedLevel, expandedPortrait, portraitMode, homeLevels, homeCombat } from './home-expansion';
+import { expandedLevel, expandedPortrait, portraitMode, homeLevels, homeFamilies, homeCombat } from './home-expansion';
 import { currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
@@ -109,6 +109,7 @@ export type LegacyBuildingKind =
   | 'blacksmith'
   | 'helperhut'
   | 'guardianshrine'
+  | 'firecrackertower'
   | 'herohall'
   | 'darkdrill'
   | 'darkstorage'
@@ -236,6 +237,11 @@ export const maxTroopLevel = (kind: TroopKind) =>
   (PRE_EXPANSION_TROOP_KEYS as readonly string[]).includes(kind)
     ? maxTroopLevelFor(kind as LegacyTroopKind)
     : nativeProgression.troops[kind].length;
+const rocketRows = homeCombat.families['Firecracker Tower'];
+const rocketTower = rocketRows[0];
+const firecrackerHit = (level: number) =>
+  Number(rocketRows[level - 1].DPS) * Number(rocketTower.AttackSpeed) / 1000;
+
 const specs: Record<BuildingKind, BuildingSpec> = {
   // These campaign defenses run their own weapon logic outside the ordinary defense loop.
   eagleartillery: {
@@ -344,6 +350,20 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: XBOW.groundRange,
     rate: XBOW.interval,
     targets: 'ground',
+    singleArtwork: true,
+  },
+  firecrackertower: {
+    name: homeFamilies.firecrackertower.title,
+    description: 'Merge an Archer Tower and a Scattershot to fire rockets that scatter fragments behind their target.',
+    size: homeFamilies.firecrackertower.levels[0].size,
+    width: 180,
+    hp: homeFamilies.firecrackertower.levels[0].hp,
+    maxLevel: homeFamilies.firecrackertower.levels.length,
+    category: 'Defenses',
+    damage: firecrackerHit(1),
+    range: Number(rocketTower.AttackRange) / 100,
+    rate: Number(rocketTower.AttackSpeed) / 1000,
+    targets: 'both',
     singleArtwork: true,
   },
   guardianshrine: {
@@ -1502,7 +1522,7 @@ export const storageCapacity = (level: number) =>
 /** The Town Hall's own store, which the original counts toward every resource cap. */
 export const townHallCapacity = (level: number, resource: Resource) => {
   const tier = Math.min(MAX_TOWNHALL, Math.max(1, level));
-  const row = expandedLevel('townhall', tier) ?? sourceLevel('townhall', tier);
+  const row = tier === homeLevels.townhall.level ? homeLevels.townhall : sourceLevel('townhall', tier);
   if (!row) return 0;
   return (
     (resource === 'gold'
@@ -1563,6 +1583,7 @@ export const researchSeconds = (kind: TroopKind, level: number) =>
   troopProgression(kind, level + 1)?.seconds ?? 0;
 /** Audited normal-mode damage per hit; other defenses retain their prototype scaling. */
 export const defenseDamage = (kind: BuildingKind, level: number) => {
+  if (kind === 'firecrackertower') return firecrackerHit(level);
   if (expandedLevel(kind, level) && kind in EXTRA_BUILDINGS) {
     const name = homeLevels[kind as keyof typeof homeLevels].name;
     const row = homeCombat.buildings[name as keyof typeof homeCombat.buildings];

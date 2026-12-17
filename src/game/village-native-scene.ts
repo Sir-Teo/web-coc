@@ -23,7 +23,7 @@ import progressionSource from '../../reference/full-client/progression.json' wit
 const progression = progressionSource as unknown as {
   buildings: Record<string, (typeof progressionSource.buildings)['townhall']>;
 };
-import { homeLevels, expandedLevel } from './home-expansion';
+import { homeLevels, homeFamilies, expandedLevel } from './home-expansion';
 import index from '../../reference/full-client/village-art.json' with { type: 'json' };
 
 interface Reference {
@@ -41,7 +41,7 @@ const packs = { ...index.buildings } as unknown as Record<
 >;
 // Versioned families share the normal pack cache and release policy. An
 // older storage and its upgraded neighbor may need both packs at once.
-for (const [kind, row] of Object.entries(homeLevels)) {
+for (const [kind, row] of Object.entries({ ...homeLevels, ...homeFamilies })) {
   if (!('specialized' in row))
     packs[`home19-${kind}`] = { path: `assets/home-19/${kind}/scene.json` };
 }

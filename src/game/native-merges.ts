@@ -12,6 +12,7 @@ export const MERGED_KINDS = [
   'multiarchertower',
   'multigeartower',
   'superwizardtower',
+  'firecrackertower',
 ] as const;
 export type MergedKind = (typeof MERGED_KINDS)[number];
 export const isMergedKind = (kind: BuildingKind): kind is MergedKind =>

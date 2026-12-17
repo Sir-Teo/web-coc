@@ -250,6 +250,12 @@ export function nativeDefenseBody(
   const { graph, export: exportName } = drawn;
   const find = (clipName: string) => nativeNamedChild(graph, exportName, clipName);
   const turret = find('turret');
+  // AnimateTurretExcludeAmmo keeps the separate 360-frame base fixed. The
+  // direction's firing clip advances only from an actual battle release.
+  if (kind === 'firecrackertower') {
+    controls.ammo = 0;
+    body.clock = 0;
+  }
   if (turret !== undefined)
     controls.turret = nativeTurretFrame(nativeTurretBands(graph, turret), angle);
   for (const sector of ['base_sector', 'turret_sector'] as const) {

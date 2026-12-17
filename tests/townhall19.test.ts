@@ -56,10 +56,38 @@ function upgraded() {
   return restored;
 }
 
+it('merges the exact level 21 Archer Tower and level 7 Scattershot at Town Hall 19', () => {
+  const m = village();
+  const archer = makeBuilding(m.state.nextId++, 'archertower', 30, 14, 21);
+  const scatter = makeBuilding(m.state.nextId++, 'scattershot', 36, 14, 6);
+  m.state.buildings.push(archer, scatter);
+  m.state.gold = 31_000_000;
+  const kind = 'firecrackertower';
+  expect(m.mergeCandidates(kind).issue).toContain('Town Hall 19');
+  m.townhall!.level = 19;
+  expect(m.mergeCandidates(kind).issue).toContain('Scattershot level 7');
+  Object.assign(scatter, makeBuilding(scatter.id, 'scattershot', 36, 14, 7));
+  archer.geared = true;
+  expect(m.mergeCandidates(kind).issue).toContain('Archer Tower level 21');
+  delete archer.geared;
+  expect(m.merge(kind, scatter.id)).toBe(true);
+  expect(m.state.gold).toBe(0);
+  const tower = m.state.buildings.find((b) => b.kind === kind)!;
+  expect(tower).toMatchObject({ x: archer.x, y: archer.y, level: 1, constructing: true,
+    upgradeEnd: m.clock + 14.5 * 86400000 });
+  expect(m.state.buildings.some((b) => b.id === archer.id || b.id === scatter.id)).toBe(false);
+  expect(validateSave(m.state)).toBe(true);
+  const restored = new GameModel(structuredClone(m.state), tower.upgradeEnd!);
+  expect(restored.state.buildings.find((b) => b.id === tower.id)).toMatchObject({ hp: 6500, maxHp: 6500 });
+  expect(restored.maxCount('scattershot')).toBe(maxCountFor('scattershot', 19) - 1);
+  expect(validateSave(restored.state)).toBe(true);
+});
+
 it('opens the new slots and upgrades each storage with the level 19 allowance', () => {
   const changes = BUILDING_KEYS.filter((k) => maxCountFor(k, 18) !== maxCountFor(k, 19));
   expect(Object.fromEntries(changes.map((k) => [k, maxCountFor(k, 19)]))).toEqual({
     airdefense: 5,
+    firecrackertower: 2,
     wall: 350,
     springtrap: 10,
     guardianshrine: 1,
@@ -156,6 +184,7 @@ it.each([
   ['multiarchertower', 5, 29_000_000, 14.5, 5900, 313],
   ['multigeartower', 4, 30_000_000, 14.5, 4700, 313],
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
+  ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
 ] as const)(
   'upgrades %s, reloads it and gates its practice replay at the first compatible version',
   (kind, level, cost, days, hp, version = 312) => {
