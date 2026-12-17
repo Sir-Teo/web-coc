@@ -131,6 +131,7 @@ try {
     makeBuilding(towerSave.nextId++, 'spikytower', 14, 26, 1),
     makeBuilding(towerSave.nextId++, 'squadbarracks', 26, 26, 12),
   );
+  towerSave.squadLevels = { barchersquad: 2 };
   expect(validateSave(towerSave)).toBe(true);
 } finally {
   await modules.close();
@@ -161,6 +162,18 @@ async function checkTowerLoad(browser, save) {
     paths.push('/assets/home-19/multiarchertower/residents/');
     await expect.poll(() => paths.filter((prefix) => ![...loaded].some((url) => url.startsWith(prefix))),
       { timeout: 20000 }).toEqual([]);
+    // The lower-tier research fixture cannot exercise the squad shelf.
+    await page.locator('.train-add').click();
+    await page.locator('#army-family').selectOption('squads');
+    await expect(page.locator('.army-tile')).toHaveCount(12);
+    await page.locator('[data-action="squad-info:barchersquad"]').click();
+    await page.locator('.troop-info-hero img').evaluate(image => image.decode());
+    await expect(page.locator('.troop-stats')).toContainText('6 troops per blast');
+    await page.locator('[data-action="research-view:barchersquad"]').click();
+    await expect(page.locator('[data-research-family="squads"]')).toHaveCount(12);
+    await page.locator('[data-action="research-review:barchersquad"]').click();
+    await expect(page.locator('.lab-benefits')).toContainText('6 per blast → 5 per blast');
+    await expect(page.locator('.lab-controls')).toContainText('32,500,000');
     expect(errors).toEqual([]);
     return families;
   } finally {
