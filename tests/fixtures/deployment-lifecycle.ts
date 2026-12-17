@@ -1,7 +1,7 @@
 import { emptyArmy, emptySpells } from '../../src/game/army';
 import { campaignStage } from '../../src/game/campaign-catalog';
 import { campaignResources } from '../../src/game/campaign-loot';
-import { BUILDINGS, type TroopKind } from '../../src/game/data';
+import type { TroopKind } from '../../src/game/data';
 import { GameModel, makeBuilding, type Battle } from '../../src/game/model';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
 
@@ -19,8 +19,9 @@ export function deploymentLifecycleBattle(
   model.state.nextId = 100;
   model.state.buildings = [
     makeBuilding(1, 'townhall', 36, 36, 18),
+    // Versions 148 and 149 predate Town Hall 19 and its level 20 Gold Storage.
     ...[12, 18, 24, 30].map((x, i) =>
-      makeBuilding(i + 2, 'goldstorage', x, 36, BUILDINGS.goldstorage.maxLevel),
+      makeBuilding(i + 2, 'goldstorage', x, 36, 19),
     ),
   ];
   model.state.army = { ...emptyArmy(), giant: 1, [kind]: 1, archer: 1 };
