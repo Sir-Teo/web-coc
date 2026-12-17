@@ -1,0 +1,228 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "REPAIR_CLAN_CASTLE_TITLE": "Rebuild Clan Castle",
+    "REPAIR_CLAN_CASTLE_STARBONUS_INFO": "Clan Castle unlocks Daily Star Bonus Rewards!",
+    "STARBONUS_LOCKED_TEXT": "Rebuild Clan Castle to unlock Star Bonus",
+    "HINT_STAR_BONUS": "Earn a Star Bonus every day by winning multiplayer battles.",
+    "STAR_BONUS_DESCRIPTION_NO_CC": "Star Bonus loot is delivered to the Treasury. Repair the Clan Castle to unlock the Treasury!"
+  },
+  "slots": {
+    "window": {
+      "TID_JOIN_CLAN_INFO_CHAT": {
+        "id": 16710,
+        "x": -295.1,
+        "y": 170.95,
+        "bounds": [
+          -287.1,
+          168.95,
+          -9.1,
+          209.95
+        ]
+      },
+      "TID_JOIN_CLAN_INFO_DONATE": {
+        "id": 16711,
+        "x": -295.1,
+        "y": 4.5,
+        "bounds": [
+          -287.1,
+          2.5,
+          -4.1,
+          43.5
+        ]
+      },
+      "TID_JOIN_CLAN_INFO_FEATURES": {
+        "id": 16712,
+        "x": -295.1,
+        "y": 59.15,
+        "bounds": [
+          -287.1,
+          57.15,
+          -5.1,
+          98.15
+        ]
+      },
+      "TID_JOIN_CLAN_INFO_CAPITAL": {
+        "id": 16713,
+        "x": -295.1,
+        "y": 116.65,
+        "bounds": [
+          -287.1,
+          114.65,
+          -8.1,
+          155.65
+        ]
+      },
+      "TID_REPAIR_CLAN_CASTLE": {
+        "id": 16716,
+        "x": -390.3,
+        "y": -33.9,
+        "bounds": [
+          -325.3,
+          -35.9,
+          -8.3,
+          -4.9
+        ]
+      },
+      "starbonus_info": {
+        "id": 18160,
+        "x": 166.4,
+        "y": 84.75
+      },
+      "TID_REPAIR_CLAN_CASTLE_TITLE": {
+        "id": 16719,
+        "x": -324.4,
+        "y": -241.4,
+        "bounds": [
+          -287.4,
+          -243.4,
+          286.6,
+          -212.4
+        ]
+      },
+      "repair_button": {
+        "id": 18163,
+        "x": 169.65,
+        "y": 180.0
+      },
+      "close_button": {
+        "id": 17561,
+        "x": 308.0,
+        "y": -229.0
+      }
+    },
+    "info": {
+      "TID_REPAIR_CLAN_CASTLE_STARBONUS_INFO": {
+        "id": 16717,
+        "x": -138.0,
+        "y": -14.7,
+        "bounds": [
+          -125.0,
+          -10.7,
+          124.0,
+          34.3
+        ]
+      }
+    },
+    "button": {
+      "Text": {
+        "id": 16720,
+        "x": -65.0,
+        "y": -12.0,
+        "bounds": [
+          -75.0,
+          -14.0,
+          37.0,
+          19.0
+        ]
+      },
+      "gold": {
+        "id": 17688,
+        "x": 38.0,
+        "y": -21.0
+      },
+      "elixir": {
+        "id": 18161,
+        "x": 37.8,
+        "y": -21.6
+      },
+      "dark_elixir": {
+        "id": 18162,
+        "x": 38.4,
+        "y": -21.0
+      }
+    }
+  },
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "window": {
+      "source": [
+        18164,
+        8677,
+        3831,
+        11974,
+        11974,
+        12209,
+        12209
+      ],
+      "path": "assets/hud-native/v19/castle-repair-window.png",
+      "size": [
+        692,
+        518
+      ],
+      "sha256": "55f11230e6b1f33fe73a26a8c865d3c288167058a7bc3d319d74cb71130c0d23"
+    },
+    "clan": {
+      "source": [
+        18164,
+        17798,
+        15806
+      ],
+      "path": "assets/hud-native/v19/castle-repair-clan.png",
+      "size": [
+        301,
+        220
+      ],
+      "sha256": "6898ca1c06ea1ac3fedc8238b3e669a5aa0dc7a8e3219bfdcd317bb51d0ec874"
+    },
+    "castle": {
+      "source": [
+        18164,
+        532,
+        15810
+      ],
+      "path": "assets/hud-native/v19/castle-repair-castle.png",
+      "size": [
+        262,
+        250
+      ],
+      "sha256": "648e3df48b9b974e02be6ffd7a74967cc4181f6bd15cf8058e23bd13d489f37d"
+    },
+    "bonus": {
+      "source": [
+        18160,
+        17672
+      ],
+      "path": "assets/hud-native/v19/castle-repair-bonus.png",
+      "size": [
+        262,
+        89
+      ],
+      "sha256": "1f2042664dec80eba748a6fc98de79ffffb8b73bec0da2489e424162ce556779"
+    },
+    "stars": {
+      "source": [
+        18160,
+        15811
+      ],
+      "path": "assets/hud-native/v19/castle-repair-stars.png",
+      "size": [
+        130,
+        25
+      ],
+      "sha256": "d6aa353f67cacf3239f691ac0bc7dfd0d8e13faf550676068bf0d8935214e36a"
+    },
+    "price": {
+      "source": [
+        18163,
+        15264,
+        18161
+      ],
+      "path": "assets/hud-native/v19/castle-repair-price.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "ff38602626e265804b2d0166d5e6f91746f99f04d7b09f3f16ca76b77f17a597"
+    }
+  }
+}

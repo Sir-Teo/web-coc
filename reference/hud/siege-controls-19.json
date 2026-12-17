@@ -1,0 +1,721 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "tables": {
+    "special_abilities": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503"
+  },
+  "textures": {
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "assets": {
+    "train-wall-wrecker": {
+      "source": {
+        "export": "icon_unit_siege_machine_ram_train",
+        "clip": 9104,
+        "layers": [
+          8700
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-wall-wrecker.png",
+      "size": [
+        181,
+        144
+      ],
+      "sha256": "4aeaaebd4feb3adbc60e928db1e7bc5a3cafd0f0808eefce05943e0e6eb9b00a"
+    },
+    "release-wall-wrecker": {
+      "source": {
+        "export": "icon_unit_siege_machine_ram_ability",
+        "clip": 9158,
+        "layers": [
+          8745,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-wall-wrecker.png",
+      "size": [
+        167,
+        222
+      ],
+      "sha256": "a5e8653ecd5855b9f87745117d3c8fe3caad141b6230dda366da7909d2c2a590"
+    },
+    "train-battle-blimp": {
+      "source": {
+        "export": "icon_unit_siege_machine_flyer_train",
+        "clip": 9191,
+        "layers": [
+          8774
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-battle-blimp.png",
+      "size": [
+        191,
+        146
+      ],
+      "sha256": "b21c74d02f70738373652130f44cda8692ec5f022e8a760a3876dc00e8c881ee"
+    },
+    "release-battle-blimp": {
+      "source": {
+        "export": "icon_unit_siege_machine_flyer_ability",
+        "clip": 9157,
+        "layers": [
+          8744,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-battle-blimp.png",
+      "size": [
+        181,
+        219
+      ],
+      "sha256": "41b39c2338acf31a94a84d75cd494e082c81421e6c7b5d00d0dad04a4be509ee"
+    },
+    "train-stone-slammer": {
+      "source": {
+        "export": "icon_unit_siege_machine_balloon_train",
+        "clip": 9121,
+        "layers": [
+          8708
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-stone-slammer.png",
+      "size": [
+        122,
+        186
+      ],
+      "sha256": "ada337e9d115a654d5d4c7d839d0bc377b5ad2e1551e20e50ed3b4892ee6740b"
+    },
+    "release-stone-slammer": {
+      "source": {
+        "export": "icon_unit_siege_machine_balloon_ability",
+        "clip": 9160,
+        "layers": [
+          8747,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-stone-slammer.png",
+      "size": [
+        145,
+        217
+      ],
+      "sha256": "ef18d8d780ffab802aaf3070e4d9e857e983d979b83b16ea2c0df0c633437114"
+    },
+    "train-siege-barracks": {
+      "source": {
+        "export": "icon_unit_siege_machine_carrier_train",
+        "clip": 9193,
+        "layers": [
+          8776
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-siege-barracks.png",
+      "size": [
+        185,
+        163
+      ],
+      "sha256": "08db41a9598f161f64acf96e5eb8b2d5b1db9cfc2d2e0e61130b3a6252cc9e42"
+    },
+    "release-siege-barracks": {
+      "source": {
+        "export": "icon_unit_siege_machine_carrier_ability",
+        "clip": 9159,
+        "layers": [
+          8746,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-siege-barracks.png",
+      "size": [
+        170,
+        218
+      ],
+      "sha256": "a80902853ee05bb903f723dfa69f48218d47badc26452907729e071877e73ea0"
+    },
+    "train-log-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_LogLauncher_train",
+        "clip": 9190,
+        "layers": [
+          8773
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-log-launcher.png",
+      "size": [
+        188,
+        144
+      ],
+      "sha256": "eaac157c9a6cd818770061dba8e2c8e0e39fdc6a399507f1ae9d9ffaeb925965"
+    },
+    "release-log-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_loglauncher_ability",
+        "clip": 9156,
+        "layers": [
+          8743,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-log-launcher.png",
+      "size": [
+        162,
+        223
+      ],
+      "sha256": "07f8093f30a0735c27d0108b99b30f97a4165e33be165ad77b596bc51f124c9c"
+    },
+    "train-flame-flinger": {
+      "source": {
+        "export": "icon_unit_siege_machine_catapult_train",
+        "clip": 9117,
+        "layers": [
+          8706
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-flame-flinger.png",
+      "size": [
+        186,
+        163
+      ],
+      "sha256": "b925f857c6a8448e8156408a316a3147ed5c4e90a36bfdb3bf9682dfe02f868a"
+    },
+    "release-flame-flinger": {
+      "source": {
+        "export": "icon_unit_siege_machine_catapult_ability",
+        "clip": 9155,
+        "layers": [
+          8742,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-flame-flinger.png",
+      "size": [
+        153,
+        227
+      ],
+      "sha256": "4a409e8dcabd48f5519d4c89859b2a6e0f4c77b7c6e4576c50f13cddd1fb77b2"
+    },
+    "train-battle-drill": {
+      "source": {
+        "export": "icon_unit_siege_machine_BattleDrill_train",
+        "clip": 9187,
+        "layers": [
+          8770
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-battle-drill.png",
+      "size": [
+        179,
+        155
+      ],
+      "sha256": "c1d4f9c1fb731e96502a921a6fb59231cbf135dd4b1f82ee77222c7a4dd9e051"
+    },
+    "release-battle-drill": {
+      "source": {
+        "export": "icon_unit_siege_machine_BattleDrill_ability",
+        "clip": 9154,
+        "layers": [
+          8741,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-battle-drill.png",
+      "size": [
+        151,
+        221
+      ],
+      "sha256": "d40b6edd2e11c83852142099c1f956f4b478f2d357a4b108a3163d2cadd69fcb"
+    },
+    "train-troop-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_commandtower_train",
+        "clip": 9195,
+        "layers": [
+          8778
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-troop-launcher.png",
+      "size": [
+        139,
+        171
+      ],
+      "sha256": "c6c05e2a8202b7b5976560111ed3416507e76bc164deb6600ede94ddfc8f5a35"
+    },
+    "release-troop-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_commandtower_ability",
+        "clip": 9153,
+        "layers": [
+          8740,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-troop-launcher.png",
+      "size": [
+        149,
+        222
+      ],
+      "sha256": "bd36d1482ef8d5457043a9abdd2de948730f389337c937540bf359c1ae2fa160"
+    },
+    "train-air-troop-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_AirTroopLauncher_train",
+        "clip": 9162,
+        "layers": [
+          8749
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-train-air-troop-launcher.png",
+      "size": [
+        160,
+        172
+      ],
+      "sha256": "75dab0da3cf52fe990999197ad0265825e2672c1a1a9215ca5e75faf6a7c9384"
+    },
+    "release-air-troop-launcher": {
+      "source": {
+        "export": "icon_unit_siege_machine_AirTroopLauncher_ability",
+        "clip": 9152,
+        "layers": [
+          8737,
+          9107
+        ]
+      },
+      "path": "assets/hud-native/v19/siege-release-air-troop-launcher.png",
+      "size": [
+        138,
+        224
+      ],
+      "sha256": "99b24d09cc9d6b43797bbece3a179bf05981b178d6d096a854f6860bc29e4291"
+    },
+    "track": {
+      "source": {
+        "clip": 9151,
+        "layer": 8738,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/siege-track.png",
+      "size": [
+        150,
+        25
+      ],
+      "sha256": "5f53454d95b9669b9468a087ab28a889a1f9424d5672032462e0c0ee0c80df21"
+    },
+    "fill": {
+      "source": {
+        "clip": 9151,
+        "layer": 9150,
+        "frame": 193
+      },
+      "path": "assets/hud-native/v19/siege-fill.png",
+      "size": [
+        143,
+        18
+      ],
+      "sha256": "bce2e3884eb3bb39c8d50052a5acafb1c328883457a9a3f355ac6dd593132f30"
+    }
+  },
+  "machines": {
+    "Wall Wrecker": {
+      "train": {
+        "asset": "train-wall-wrecker",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-wall-wrecker",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 72.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -88.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -115.6,
+            "bounds": [
+              -83.9,
+              -117.6,
+              82.1,
+              134.4
+            ]
+          }
+        }
+      }
+    },
+    "Battle Blimp": {
+      "train": {
+        "asset": "train-battle-blimp",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-battle-blimp",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Stone Slammer": {
+      "train": {
+        "asset": "train-stone-slammer",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-stone-slammer",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Siege Barracks": {
+      "train": {
+        "asset": "train-siege-barracks",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-siege-barracks",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Log Launcher": {
+      "train": {
+        "asset": "train-log-launcher",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-log-launcher",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Flame Flinger": {
+      "train": {
+        "asset": "train-flame-flinger",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-flame-flinger",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Battle Drill": {
+      "train": {
+        "asset": "train-battle-drill",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-battle-drill",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Troop Launcher": {
+      "train": {
+        "asset": "train-troop-launcher",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-troop-launcher",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    },
+    "Air Troop Launcher": {
+      "train": {
+        "asset": "train-air-troop-launcher",
+        "slots": {
+          "bounds": {
+            "id": 8923,
+            "x": -87.0,
+            "y": -96.5,
+            "bounds": [
+              -89.0,
+              -98.5,
+              91.0,
+              81.5
+            ]
+          }
+        }
+      },
+      "release": {
+        "asset": "release-air-troop-launcher",
+        "slots": {
+          "deploy": {
+            "id": 9107,
+            "x": -18.8,
+            "y": 47.65
+          },
+          "siege_health_bar": {
+            "id": 9151,
+            "x": -14.4,
+            "y": -108.05
+          },
+          "bounds": {
+            "id": 8953,
+            "x": -94.9,
+            "y": -135.6,
+            "bounds": [
+              -83.9,
+              -137.6,
+              82.1,
+              114.4
+            ]
+          }
+        }
+      }
+    }
+  }
+}

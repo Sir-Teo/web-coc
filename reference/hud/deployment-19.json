@@ -1,0 +1,975 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "tray": {
+      "source": {
+        "clip": 6257,
+        "frame": 0,
+        "layers": [
+          6256
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-tray.png",
+      "size": [
+        1024,
+        123
+      ],
+      "sha256": "d838304ae4a25f5738b793e26a40b7b4c503bb03af4bde3bbadca178f9d2cc58"
+    },
+    "fade": {
+      "source": {
+        "clip": 6249,
+        "frame": 0,
+        "layers": [
+          5539
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-fade.png",
+      "size": [
+        29,
+        121
+      ],
+      "sha256": "1b6007068c3c6b272b0421b18a6d75445d7b6f3fcafd9c62b129b95537780d84"
+    },
+    "scroll": {
+      "source": {
+        "clip": 6252,
+        "frame": 1,
+        "layers": [
+          507,
+          5442
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-scroll.png",
+      "size": [
+        37,
+        51
+      ],
+      "sha256": "3aedea85062af9fdc033b20133f2141de9b27e20ff824c082c43a4245989e412"
+    },
+    "highlight": {
+      "source": {
+        "clip": 5336,
+        "frame": 0,
+        "layers": [
+          5198
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-highlight.png",
+      "size": [
+        78,
+        100
+      ],
+      "sha256": "e608d791edb103637c208d4dc1ff0adf2cc542abf9a544810e4079d91cf7edf3"
+    },
+    "pet": {
+      "source": {
+        "clip": 5366,
+        "frame": 0,
+        "layers": [
+          5218
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-pet.png",
+      "size": [
+        35,
+        37
+      ],
+      "sha256": "91224da97411a1d7a51c16828e43dcff07aafc8348014e1aa49fc6ad24333484"
+    },
+    "hero-active": {
+      "source": {
+        "clip": 5364,
+        "frame": 0,
+        "layers": [
+          5358
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-hero-active.png",
+      "size": [
+        80,
+        130
+      ],
+      "sha256": "de49aae15c63177062106fda65f1b6477f67edbf4422edd17dd23baf5fe33047"
+    },
+    "siege-active": {
+      "source": {
+        "clip": 5369,
+        "frame": 0,
+        "layers": [
+          5368
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-siege-active.png",
+      "size": [
+        80,
+        117
+      ],
+      "sha256": "ec036df65659061f87b9ef725c08158dc438861110741db0e0ca80b83a3a33c4"
+    },
+    "unit": {
+      "source": {
+        "clip": 5341,
+        "frame": 0,
+        "layers": [
+          5331
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-unit.png",
+      "size": [
+        80,
+        106
+      ],
+      "sha256": "3f54adb9a13ccf2bd0c20a98ba0a2c20a3a5adc0c41b612f745e1c1e380724cc"
+    },
+    "spell": {
+      "source": {
+        "clip": 5373,
+        "frame": 0,
+        "layers": [
+          5370
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-spell.png",
+      "size": [
+        80,
+        106
+      ],
+      "sha256": "6843b6599a34c9721b0233bf4db7a95a666eb520421ca725231282709605a2b6"
+    },
+    "hero": {
+      "source": {
+        "clip": 5364,
+        "frame": 0,
+        "layers": [
+          5322
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-hero.png",
+      "size": [
+        80,
+        106
+      ],
+      "sha256": "ed6ec3dedbaf0682591dea1b416bebcfa6bc84fde17fb6492a7700d6abf860eb"
+    },
+    "siege": {
+      "source": {
+        "clip": 5369,
+        "frame": 0,
+        "layers": [
+          5335
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-siege.png",
+      "size": [
+        80,
+        106
+      ],
+      "sha256": "28d9fa03df935aa91f6b56f6cac28b2069b06bc0a0cc97080c4b79d39467d8b2"
+    },
+    "level-troop": {
+      "source": {
+        "clip": 5299,
+        "frame": 0,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-troop.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "level-maxed": {
+      "source": {
+        "clip": 5299,
+        "frame": 1,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-maxed.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "ac2bbb2ba5e51c53ae18bfa96c16c58d99cac673741cae16f6541ca13369b9db"
+    },
+    "level-hero": {
+      "source": {
+        "clip": 5299,
+        "frame": 2,
+        "layers": [
+          5173
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-hero.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "18757dae3fd909c69bb4adf035952eb4d7b300383b5232059317542e8a324e4c"
+    },
+    "level-hero-max": {
+      "source": {
+        "clip": 5299,
+        "frame": 3,
+        "layers": [
+          5173
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-hero-max.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "2dbd5f507457a689fa500ebe164c33a99174a4b97a52ca99edf351ee3eb27e2a"
+    },
+    "level-temp-max": {
+      "source": {
+        "clip": 5299,
+        "frame": 4,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-temp-max.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "73239f175f54ffd28bd83c436bb1c3cafffa1c99baa7e2eb5bea13a9ced15c2a"
+    }
+  },
+  "clips": {
+    "attack_menu": 6257,
+    "iphone_attack_menu": 6255,
+    "iphone5_attack_menu": 6253,
+    "unit_slot": 5341,
+    "spell_slot": 5373,
+    "hero_slot": 5364,
+    "siege_slot": 5369,
+    "hero_slot_with_pet": 5367
+  },
+  "slots": {
+    "attack_menu": {
+      "item_area_bg": {
+        "id": 6256,
+        "x": -512.0,
+        "y": -123.0
+      },
+      "next_match": {
+        "id": 6247,
+        "x": 410.0,
+        "y": -136.55
+      },
+      "item_area": {
+        "id": 5864,
+        "x": -508.0,
+        "y": -122.0,
+        "bounds": [
+          -510.0,
+          -124.0,
+          510.0,
+          -6.0
+        ]
+      },
+      "gradient_right": {
+        "id": 6249,
+        "x": 512.0,
+        "y": -121.0
+      },
+      "gradient_left": {
+        "id": 6249,
+        "x": -512.0,
+        "y": -121.0
+      },
+      "scroll_left": {
+        "id": 6252,
+        "x": -512.0,
+        "y": -121.0
+      },
+      "scroll_right": {
+        "id": 6252,
+        "x": 512.0,
+        "y": -121.0
+      }
+    },
+    "iphone_attack_menu": {
+      "item_area_bg": {
+        "id": 6242,
+        "x": -480.0,
+        "y": -123.0
+      },
+      "item_area": {
+        "id": 5863,
+        "x": -476.0,
+        "y": -122.0,
+        "bounds": [
+          -478.0,
+          -124.0,
+          478.0,
+          -6.0
+        ]
+      },
+      "next_match": {
+        "id": 6247,
+        "x": 376.0,
+        "y": -135.0
+      },
+      "gradient_right": {
+        "id": 6249,
+        "x": 480.0,
+        "y": -121.0
+      },
+      "gradient_left": {
+        "id": 6249,
+        "x": -480.0,
+        "y": -121.0
+      },
+      "scroll_right": {
+        "id": 6252,
+        "x": 480.0,
+        "y": -121.0
+      },
+      "scroll_left": {
+        "id": 6252,
+        "x": -480.0,
+        "y": -121.0
+      },
+      "divider": {
+        "id": 6254,
+        "x": 207.75,
+        "y": -123.0
+      }
+    },
+    "iphone5_attack_menu": {
+      "item_area_bg": {
+        "id": 6242,
+        "x": -568.0,
+        "y": -123.0
+      },
+      "item_area": {
+        "id": 5859,
+        "x": -558.0,
+        "y": -123.0,
+        "bounds": [
+          -560.0,
+          -125.0,
+          560.0,
+          -8.0
+        ]
+      },
+      "next_match": {
+        "id": 6247,
+        "x": 466.0,
+        "y": -133.25
+      },
+      "gradient_right": {
+        "id": 6249,
+        "x": 568.0,
+        "y": -121.0
+      },
+      "gradient_left": {
+        "id": 6249,
+        "x": -568.0,
+        "y": -121.0
+      },
+      "scroll_right": {
+        "id": 6252,
+        "x": 568.0,
+        "y": -121.0
+      },
+      "scroll_left": {
+        "id": 6252,
+        "x": -568.0,
+        "y": -121.0
+      }
+    },
+    "unit_slot": {
+      "attack_button_5": {
+        "id": 5330,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button": {
+        "id": 5331,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_2": {
+        "id": 5332,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_3": {
+        "id": 5334,
+        "x": -40.7,
+        "y": -52.2
+      },
+      "attack_button_4": {
+        "id": 5335,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "highlight": {
+        "id": 5337,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 5240,
+        "x": -35.0,
+        "y": -37.0,
+        "bounds": [
+          -37.0,
+          -39.0,
+          38.0,
+          58.0
+        ]
+      },
+      "icon_clan_shield": {
+        "id": 5240,
+        "x": -35.0,
+        "y": -51.5,
+        "bounds": [
+          -37.0,
+          -53.5,
+          38.0,
+          43.5
+        ]
+      },
+      "expendable_troop_amount": {
+        "id": 5242,
+        "x": -30.25,
+        "y": -46.0,
+        "bounds": [
+          -11.25,
+          -48.0,
+          33.75,
+          -27.0
+        ]
+      },
+      "text": {
+        "id": 5243,
+        "x": -30.25,
+        "y": -46.0,
+        "bounds": [
+          -32.25,
+          -48.0,
+          33.75,
+          -27.0
+        ]
+      },
+      "icon_ability": {
+        "id": 5240,
+        "x": -35.0,
+        "y": -37.0,
+        "bounds": [
+          -37.0,
+          -39.0,
+          38.0,
+          58.0
+        ]
+      },
+      "icon_storage": {
+        "id": 5338,
+        "x": -21.2,
+        "y": -37.15
+      },
+      "clan_badge": {
+        "id": 5339,
+        "x": -19.5,
+        "y": -33.25
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": -23.0,
+        "y": 33.5
+      },
+      "level": {
+        "id": 5246,
+        "x": -40.4,
+        "y": 25.9,
+        "bounds": [
+          -36.4,
+          23.9,
+          -12.4,
+          47.9
+        ]
+      },
+      "swap_button": {
+        "id": 5340,
+        "x": 13.1,
+        "y": 32.75
+      },
+      "hotkey": {
+        "id": 5248,
+        "x": 25.65,
+        "y": 37.7,
+        "bounds": [
+          23.65,
+          35.7,
+          43.65,
+          56.7
+        ]
+      }
+    },
+    "spell_slot": {
+      "attack_button": {
+        "id": 5370,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_2": {
+        "id": 5332,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "highlight": {
+        "id": 5337,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 5240,
+        "x": -35.0,
+        "y": -37.0,
+        "bounds": [
+          -37.0,
+          -39.0,
+          38.0,
+          58.0
+        ]
+      },
+      "text": {
+        "id": 5265,
+        "x": -34.0,
+        "y": -45.6,
+        "bounds": [
+          -36.0,
+          -47.6,
+          34.0,
+          -26.6
+        ]
+      },
+      "expendable_troop_amount": {
+        "id": 5242,
+        "x": -30.25,
+        "y": -46.0,
+        "bounds": [
+          -11.25,
+          -48.0,
+          33.75,
+          -27.0
+        ]
+      },
+      "clan_badge": {
+        "id": 5372,
+        "x": -39.5,
+        "y": -55.25
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": -23.0,
+        "y": 33.5
+      },
+      "level": {
+        "id": 5246,
+        "x": -40.4,
+        "y": 25.9,
+        "bounds": [
+          -36.4,
+          23.9,
+          -12.4,
+          47.9
+        ]
+      },
+      "hotkey": {
+        "id": 5248,
+        "x": 25.65,
+        "y": 37.7,
+        "bounds": [
+          23.65,
+          35.7,
+          43.65,
+          56.7
+        ]
+      },
+      "icon_storage": {
+        "id": 5338,
+        "x": -21.2,
+        "y": -37.15
+      }
+    },
+    "hero_slot": {
+      "hero_ability_charges": {
+        "id": 5357,
+        "x": -33.0,
+        "y": -92.0
+      },
+      "attack_button": {
+        "id": 5322,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 5240,
+        "x": -35.0,
+        "y": -37.0,
+        "bounds": [
+          -37.0,
+          -39.0,
+          38.0,
+          58.0
+        ]
+      },
+      "text": {
+        "id": 5252,
+        "x": -33.0,
+        "y": -46.0,
+        "bounds": [
+          -35.0,
+          -48.0,
+          34.0,
+          -27.0
+        ]
+      },
+      "highlight": {
+        "id": 5337,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_ability": {
+        "id": 5358,
+        "x": 0.0,
+        "y": -16.5
+      },
+      "icon_ability": {
+        "id": 5253,
+        "x": -37.0,
+        "y": -69.25,
+        "bounds": [
+          -39.0,
+          -71.25,
+          39.0,
+          46.75
+        ]
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": -23.0,
+        "y": 33.5
+      },
+      "level": {
+        "id": 5246,
+        "x": -40.4,
+        "y": 25.9,
+        "bounds": [
+          -36.4,
+          23.9,
+          -12.4,
+          47.9
+        ]
+      },
+      "swap_button": {
+        "id": 5340,
+        "x": 13.5,
+        "y": 32.3
+      },
+      "recall_anim": {
+        "id": 5363,
+        "x": -2.15,
+        "y": -10.2
+      },
+      "hotkey": {
+        "id": 5248,
+        "x": 25.65,
+        "y": 37.7,
+        "bounds": [
+          23.65,
+          35.7,
+          43.65,
+          56.7
+        ]
+      }
+    },
+    "siege_slot": {
+      "attack_button": {
+        "id": 5335,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_ability": {
+        "id": 5368,
+        "x": 0.0,
+        "y": -13.7
+      },
+      "attack_button_2": {
+        "id": 5332,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "attack_button_3": {
+        "id": 5334,
+        "x": -40.7,
+        "y": -52.2
+      },
+      "highlight": {
+        "id": 5337,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 5240,
+        "x": -35.4,
+        "y": -52.6,
+        "bounds": [
+          -37.4,
+          -54.6,
+          37.6,
+          42.4
+        ]
+      },
+      "text": {
+        "id": 5243,
+        "x": -30.25,
+        "y": -45.2,
+        "bounds": [
+          -32.25,
+          -47.2,
+          33.75,
+          -26.2
+        ]
+      },
+      "icon_ability": {
+        "id": 5260,
+        "x": -38.45,
+        "y": -55.5,
+        "bounds": [
+          -49.45,
+          -66.5,
+          48.55,
+          41.5
+        ]
+      },
+      "clan_badge": {
+        "id": 5339,
+        "x": -20.35,
+        "y": 11.2
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": -23.0,
+        "y": 33.5
+      },
+      "level": {
+        "id": 5246,
+        "x": -40.4,
+        "y": 25.9,
+        "bounds": [
+          -36.4,
+          23.9,
+          -12.4,
+          47.9
+        ]
+      },
+      "swap_button": {
+        "id": 5340,
+        "x": 13.1,
+        "y": 32.75
+      },
+      "hotkey": {
+        "id": 5248,
+        "x": 25.65,
+        "y": 37.7,
+        "bounds": [
+          23.65,
+          35.7,
+          43.65,
+          56.7
+        ]
+      }
+    },
+    "hero_slot_with_pet": {
+      "hero": {
+        "id": 5364,
+        "x": -0.3,
+        "y": -0.15
+      },
+      "pet_icon": {
+        "id": 5366,
+        "x": -21.25,
+        "y": -29.15
+      }
+    }
+  },
+  "pet": {
+    "pet_icon_bounds": {
+      "id": 5256,
+      "x": -13.6,
+      "y": -14.85,
+      "bounds": [
+        -15.6,
+        -16.85,
+        15.4,
+        12.15
+      ]
+    }
+  },
+  "fps": 60,
+  "motion": [
+    [
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      1.0596,
+      1.0547,
+      -1.0
+    ],
+    [
+      1.1191,
+      1.1094,
+      -2.0
+    ],
+    [
+      1.1191,
+      1.1084,
+      -2.0
+    ],
+    [
+      1.1172,
+      1.1074,
+      -2.0
+    ],
+    [
+      1.1143,
+      1.1045,
+      -2.0
+    ],
+    [
+      1.1094,
+      1.1016,
+      -2.0
+    ],
+    [
+      1.1025,
+      1.0967,
+      -2.0
+    ],
+    [
+      1.0928,
+      1.0889,
+      -2.0
+    ],
+    [
+      1.0791,
+      1.0791,
+      -2.0
+    ],
+    [
+      1.0791,
+      1.0791,
+      -2.0
+    ],
+    [
+      1.0596,
+      1.0596,
+      -1.5
+    ],
+    [
+      1.0391,
+      1.0391,
+      -1.0
+    ],
+    [
+      1.0195,
+      1.0195,
+      -0.5
+    ],
+    [
+      1.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "badgeStates": [
+    "troop",
+    "maxed",
+    "hero",
+    "hero_max",
+    "temp_max",
+    "hero_boost"
+  ],
+  "fields": {
+    "level": {
+      "id": 5246,
+      "font": "CCBackBeat Light",
+      "bounds": [
+        4,
+        -2,
+        28,
+        22
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 2,
+      "fontSize": 15,
+      "outlineAngle": 0
+    },
+    "hotkey": {
+      "id": 5248,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        18,
+        19
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 16,
+      "fontSize": 16,
+      "outlineAngle": 0
+    },
+    "text": {
+      "id": 5243,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        64,
+        19
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 1,
+      "fontSize": 15,
+      "outlineAngle": 0
+    }
+  }
+}

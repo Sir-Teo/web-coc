@@ -1,0 +1,642 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "scout": "Scout View",
+  "photo": "Photo Mode",
+  "walls": "View Walls",
+  "move": "Move All",
+  "gaps": null,
+  "slots": {
+    "save": {
+      "id": 10537,
+      "x": -90.05,
+      "y": -229.0
+    },
+    "discard": {
+      "id": 10539,
+      "x": -90.05,
+      "y": -166.0
+    },
+    "erase": {
+      "id": 10531,
+      "x": -94.0,
+      "y": -730.15
+    },
+    "remove_all": {
+      "id": 10532,
+      "x": -94.0,
+      "y": -665.1
+    },
+    "walls_only": {
+      "id": 10533,
+      "x": -89.3,
+      "y": -525.05
+    },
+    "move_all": {
+      "id": 10534,
+      "x": -94.0,
+      "y": -604.1
+    },
+    "view_as_enemy": {
+      "id": 10535,
+      "x": -90.0,
+      "y": -382.0
+    },
+    "photo_mode": {
+      "id": 10536,
+      "x": -90.0,
+      "y": -318.9
+    },
+    "check_gaps": {
+      "id": 10582,
+      "x": -94.0,
+      "y": -464.2
+    },
+    "tip1": {
+      "id": 10583,
+      "x": -322.2,
+      "y": -205.65
+    }
+  },
+  "slider": {
+    "area": {
+      "id": 10465,
+      "x": 3.0,
+      "y": -262.0,
+      "bounds": [
+        1.0,
+        -264.0,
+        340.0,
+        225.0
+      ]
+    },
+    "open_button": {
+      "id": 10528,
+      "x": -27.0,
+      "y": -192.0
+    },
+    "erase": {
+      "id": 10531,
+      "x": 95.05,
+      "y": -223.45
+    },
+    "remove_all": {
+      "id": 10532,
+      "x": 95.05,
+      "y": -168.4
+    },
+    "walls_only": {
+      "id": 10533,
+      "x": 99.75,
+      "y": -54.85
+    },
+    "move_all": {
+      "id": 10534,
+      "x": 95.05,
+      "y": -111.4
+    },
+    "view_as_enemy": {
+      "id": 10535,
+      "x": 99.05,
+      "y": 3.15
+    },
+    "photo_mode": {
+      "id": 10536,
+      "x": 99.05,
+      "y": 61.25
+    },
+    "save": {
+      "id": 10537,
+      "x": 98.9,
+      "y": 130.0
+    },
+    "discard": {
+      "id": 10539,
+      "x": 98.9,
+      "y": 188.5
+    },
+    "tip1": {
+      "id": 10543,
+      "x": -416.2,
+      "y": -11.2
+    }
+  },
+  "save": "Save",
+  "discard": "Cancel",
+  "discardTitle": "Cancel editing?",
+  "discardText": "Are you sure you want to discard your changes and exit edit mode?",
+  "confirm": "Okay",
+  "recovered": "Your last Village editing session has been recovered",
+  "eraseOn": "Erase On",
+  "eraseOff": "Erase Off",
+  "removeAll": "Remove All",
+  "remove": "Remove",
+  "collectTitle": "Collect All",
+  "collectText": "Are you sure you want to collect all buildings?",
+  "dragTip": "Drag buildings from the inventory to place them",
+  "unfinished": "You need to finish your Village first",
+  "inventory": {
+    "item_area_bg": {
+      "id": 10585,
+      "x": -537.5,
+      "y": -133.0
+    },
+    "building_store_area": {
+      "id": 10496,
+      "x": -499.5,
+      "y": -124.8,
+      "bounds": [
+        -501.5,
+        -126.8,
+        503.5,
+        -3.8
+      ]
+    },
+    "tip2": {
+      "id": 10586,
+      "x": 18.1,
+      "y": -165.05
+    },
+    "tip3": {
+      "id": 10587,
+      "x": 2.0,
+      "y": -280.5
+    },
+    "gradient_right": {
+      "id": 10589,
+      "x": 512.0,
+      "y": -131.0
+    },
+    "gradient_left": {
+      "id": 10589,
+      "x": -512.0,
+      "y": -131.0
+    },
+    "scroll_left": {
+      "id": 10592,
+      "x": -512.0,
+      "y": -128.0
+    },
+    "scroll_right": {
+      "id": 10592,
+      "x": 512.0,
+      "y": -128.0
+    }
+  },
+  "textures": {
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "erase": {
+      "source": [
+        10531,
+        10424,
+        10423
+      ],
+      "path": "assets/hud-native/v19/editor-erase.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "43542cf7b5de45152a5b97e9c13049b31d5ea7b7edb52ef478a84f6688415604"
+    },
+    "erase-active": {
+      "source": [
+        10531,
+        10422,
+        10423
+      ],
+      "path": "assets/hud-native/v19/editor-erase-active.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "f3a384cc3ed02c706809fe2375c6bbe9b04370de4122b4a63537f5cf4c38deee"
+    },
+    "remove-all": {
+      "source": [
+        10532,
+        10424,
+        10425
+      ],
+      "path": "assets/hud-native/v19/editor-remove-all.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "d7411439013f9b513bd2296d6c7139543e99ce0abf0c45baba5775ed39cc7d81"
+    },
+    "remove": {
+      "source": [
+        24570,
+        23188
+      ],
+      "path": "assets/hud-native/v19/editor-remove.png",
+      "size": [
+        63,
+        60
+      ],
+      "sha256": "deae328ce41735a6266d8992c7b6c16a8f80f003aa50564cd3059bb78e471cba"
+    },
+    "store": {
+      "source": [
+        10593,
+        10585
+      ],
+      "path": "assets/hud-native/v19/editor-store.png",
+      "size": [
+        1076,
+        133
+      ],
+      "sha256": "c5e783dfe123997edbb7a9f7db97ef19dd3b61ef70bf7dd438ab8d24ac939b5f"
+    },
+    "card": {
+      "source": [
+        24337,
+        24218
+      ],
+      "path": "assets/hud-native/v19/editor-card.png",
+      "size": [
+        100,
+        100
+      ],
+      "sha256": "11e5afc3b9bc8e62920dbefa0cd49336bd46baa198fc1b8b7c361e0eeff5f438"
+    },
+    "scroll": {
+      "source": [
+        10592,
+        507,
+        10464
+      ],
+      "path": "assets/hud-native/v19/editor-scroll.png",
+      "size": [
+        37,
+        51
+      ],
+      "sha256": "c30c1cb6c8444dbda8f2a5cc6ad23547b9229068d6ff932f6a1d7657fa44c767"
+    },
+    "save": {
+      "source": [
+        10537,
+        10424,
+        10431
+      ],
+      "path": "assets/hud-native/v19/editor-save.png",
+      "size": [
+        193,
+        50
+      ],
+      "sha256": "a15c0a0df8d97577ca6d1037f03993ca0a0477ce29a4b653d93bd06040f35ff1"
+    },
+    "discard": {
+      "source": [
+        10539,
+        10432,
+        10433
+      ],
+      "path": "assets/hud-native/v19/editor-discard.png",
+      "size": [
+        193,
+        50
+      ],
+      "sha256": "9398cc40cbf95c79eb7112f596ee46ecbd770cdab1eafda71e77c3a09324c90b"
+    },
+    "move": {
+      "source": [
+        10534,
+        10424,
+        10427
+      ],
+      "path": "assets/hud-native/v19/editor-move.png",
+      "size": [
+        192,
+        50
+      ],
+      "sha256": "fe737931ee75514a316ef769ce3d05d826f1385e79255febf66f5c5572428eaa"
+    },
+    "walls": {
+      "source": [
+        10533,
+        10424,
+        10426
+      ],
+      "path": "assets/hud-native/v19/editor-walls.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "806eebf5dacf97fa0d4a065079c7c3c98aa6f0542c93dc41221b6caee8114f41"
+    },
+    "walls-active": {
+      "source": [
+        10533,
+        10422,
+        10426
+      ],
+      "path": "assets/hud-native/v19/editor-walls-active.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "8a8492683b130056c711b94b06c12a44fced9234efa881ea1a69c0e84653ec0d"
+    },
+    "gaps": {
+      "source": [
+        10582,
+        10424,
+        10460
+      ],
+      "path": "assets/hud-native/v19/editor-gaps.png",
+      "size": [
+        192,
+        50
+      ],
+      "sha256": "d01833e88b4d8a2b0a2b2a453c662ea89b7dccbf75bdce9513de4fa284bb3358"
+    },
+    "scout": {
+      "source": [
+        10535,
+        10424,
+        10428
+      ],
+      "path": "assets/hud-native/v19/editor-scout.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "ede7ed8200ce0a96c802f041ede2a2ac8e0562528ec0b275ab604dc4a6761ab9"
+    },
+    "active": {
+      "source": [
+        10535,
+        10422,
+        10428
+      ],
+      "path": "assets/hud-native/v19/editor-active.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "46edc1c4091c0cd318a3f3528c8fdbd1a71cc7f937145b3151f63fd4908f00ab"
+    },
+    "photo": {
+      "source": [
+        10536,
+        10424,
+        10429
+      ],
+      "path": "assets/hud-native/v19/editor-photo.png",
+      "size": [
+        193,
+        50
+      ],
+      "sha256": "ff2a253c305228b65df504c54f8b284711fdb8c6a7bc316fa026902c7efb22db"
+    },
+    "close": {
+      "source": [
+        10562,
+        10449
+      ],
+      "path": "assets/hud-native/v19/editor-close.png",
+      "size": [
+        50,
+        49
+      ],
+      "sha256": "b184fec68ee8e9e5a2a8675fc8656f0c68513aeda3d17c195561cbd649c5b270"
+    },
+    "save-base": {
+      "source": [
+        10537,
+        10424
+      ],
+      "path": "assets/hud-native/v19/editor-save-base.png",
+      "size": [
+        193,
+        50
+      ],
+      "sha256": "961cc638418003feb983cd866336958fbfe048a0ea6f2a388e8201ec9007f6e0"
+    },
+    "save-icon": {
+      "source": [
+        10537,
+        10431
+      ],
+      "path": "assets/hud-native/v19/editor-save-icon.png",
+      "size": [
+        25,
+        29
+      ],
+      "sha256": "dd955048895802e67b3a2d5ff5e4f6e90b33ce684de55b1923c83b45ecd4ecca"
+    },
+    "discard-base": {
+      "source": [
+        10539,
+        10432
+      ],
+      "path": "assets/hud-native/v19/editor-discard-base.png",
+      "size": [
+        193,
+        50
+      ],
+      "sha256": "eb3cb556b87132d576c5b4ac2d33638a0d3a1a27092d9d2712b487f89a0de577"
+    },
+    "discard-icon": {
+      "source": [
+        10539,
+        10433
+      ],
+      "path": "assets/hud-native/v19/editor-discard-icon.png",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "5971d58168da1467ee93127f917ee9af82b07a94a6914b827313d3ce270c4231"
+    },
+    "erase-icon": {
+      "source": [
+        10531,
+        10423
+      ],
+      "path": "assets/hud-native/v19/editor-erase-icon.png",
+      "size": [
+        30,
+        31
+      ],
+      "sha256": "e45615f8b2ffb7c14ebc2d54bcd003a26c5030031cc5192f4f864b0dc9b5af3b"
+    },
+    "remove-all-icon": {
+      "source": [
+        10532,
+        10425
+      ],
+      "path": "assets/hud-native/v19/editor-remove-all-icon.png",
+      "size": [
+        34,
+        32
+      ],
+      "sha256": "78832881302b4395d7c4b6ff21a6822f50fe5eefd92280ccda24268337c4460c"
+    },
+    "move-icon": {
+      "source": [
+        10534,
+        10427
+      ],
+      "path": "assets/hud-native/v19/editor-move-icon.png",
+      "size": [
+        34,
+        27
+      ],
+      "sha256": "19e942b4d39d09a0500f0b6d1d546fddd0803f96dd6af603cbf08931fd756c83"
+    },
+    "walls-icon": {
+      "source": [
+        10533,
+        10426
+      ],
+      "path": "assets/hud-native/v19/editor-walls-icon.png",
+      "size": [
+        35,
+        27
+      ],
+      "sha256": "fe6a75b33afec8786683a4d6361bf44f892661dd610785e0f087b094e2b4d548"
+    },
+    "active-base": {
+      "source": [
+        10531,
+        10422
+      ],
+      "path": "assets/hud-native/v19/editor-active-base.png",
+      "size": [
+        192,
+        49
+      ],
+      "sha256": "c1164432c128f1902b1df0964ee7cb24c28dfd382646a3da616489e1edf2c829"
+    },
+    "slider": {
+      "source": [
+        10544,
+        10418,
+        10418,
+        10419,
+        10419,
+        10418,
+        10418,
+        10419,
+        10419
+      ],
+      "path": "assets/hud-native/v19/editor-slider.png",
+      "size": [
+        340,
+        489
+      ],
+      "sha256": "c45dc70c3ffb5f625d82c0c53452ea5cf2fc2208b855929be2ff2e24e045d904"
+    },
+    "divider": {
+      "source": [
+        10544,
+        10430
+      ],
+      "path": "assets/hud-native/v19/editor-divider.png",
+      "size": [
+        339,
+        4
+      ],
+      "sha256": "b78068622f9ebf4c6ddef365c22dd3f09550561ee76eb6211b31cf8f3bc587df"
+    },
+    "handle": {
+      "source": [
+        10528,
+        10420,
+        10527,
+        10421
+      ],
+      "path": "assets/hud-native/v19/editor-handle.png",
+      "size": [
+        49,
+        144
+      ],
+      "sha256": "40bb2bf1f97db85872b8bab87fb300593abdc87864b6986418e993cac4f16907"
+    },
+    "nw": {
+      "source": [
+        10560,
+        10446,
+        10447
+      ],
+      "path": "assets/hud-native/v19/editor-nw.png",
+      "size": [
+        68,
+        64
+      ],
+      "sha256": "33cb602930f3513b5ffe0868cd0331aaf9273c22c9eb1b223d0a4e5f12e7f791"
+    },
+    "ne": {
+      "source": [
+        10561,
+        10448
+      ],
+      "path": "assets/hud-native/v19/editor-ne.png",
+      "size": [
+        68,
+        64
+      ],
+      "sha256": "6de3235b53eff6cbc8684cba9441adcabd2fe70c03665c376f55f7f88acf3231"
+    },
+    "sw": {
+      "source": [
+        10558,
+        10444
+      ],
+      "path": "assets/hud-native/v19/editor-sw.png",
+      "size": [
+        68,
+        64
+      ],
+      "sha256": "7fefd73823d79060eb330205fba812a6dd617776ea0d52d6986398470ff1e4af"
+    },
+    "se": {
+      "source": [
+        10559,
+        10445
+      ],
+      "path": "assets/hud-native/v19/editor-se.png",
+      "size": [
+        68,
+        64
+      ],
+      "sha256": "cc4fe6b2d2bee85e9350fae57cf80782da3ed4c0410f94985cb733b534747191"
+    },
+    "confirm": {
+      "source": [
+        10556,
+        10442
+      ],
+      "path": "assets/hud-native/v19/editor-confirm.png",
+      "size": [
+        100,
+        74
+      ],
+      "sha256": "70426c9aa4229e31c3629ce77af4f30e7fec1d203f596afee78380bb780dd481"
+    },
+    "cancel": {
+      "source": [
+        10557,
+        10443
+      ],
+      "path": "assets/hud-native/v19/editor-cancel.png",
+      "size": [
+        100,
+        74
+      ],
+      "sha256": "7b924d0fa1feeded6eab2cf97ff59d99cc45548169bf9462d00892555b41a2e7"
+    }
+  }
+}

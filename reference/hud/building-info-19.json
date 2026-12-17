@@ -1,0 +1,743 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "export": "info_screen_new",
+  "texts": {
+    "title": "Supercharge <object> to <c00ffff>Charge <number></c>?",
+    "action": "Supercharge",
+    "time": "Upgrade time",
+    "info": "Supercharges last until a new upgrade level becomes available.",
+    "hint": "Supercharging makes Buildings stronger! Tap the info button to learn more.",
+    "helpTitle": "Supercharge!",
+    "item1": "Supercharge some of your max level Buildings using your Builders.",
+    "item2": "Each Supercharge makes your Buildings stronger.\nPush your Buildings to the limit!",
+    "item3": "Supercharges last until a new upgrade level for the Building becomes available."
+  },
+  "slots": {
+    "character_bg": {
+      "id": 12216,
+      "x": -446.8,
+      "y": -202.4
+    },
+    "th_info_area": {
+      "id": 11797,
+      "x": -418.8,
+      "y": 83.75,
+      "bounds": [
+        -437.8,
+        77.75,
+        -44.8,
+        195.75
+      ]
+    },
+    "ability_unlocked": {
+      "id": 12221,
+      "x": -239.75,
+      "y": 220.25
+    },
+    "sour_elixir_info": {
+      "id": 12222,
+      "x": -301.75,
+      "y": 217.65
+    },
+    "max_level": {
+      "id": 12224,
+      "x": -33.8,
+      "y": 197.2
+    },
+    "maxed_out_villager": {
+      "id": 12226,
+      "x": -33.6,
+      "y": 197.2
+    },
+    "herogear_max_level": {
+      "id": 12227,
+      "x": 305.6,
+      "y": 235.7
+    },
+    "visitor_sign": {
+      "id": 12228,
+      "x": 204.05,
+      "y": 236.7
+    },
+    "no_upgrade_sign": {
+      "id": 12231,
+      "x": 204.05,
+      "y": 236.7
+    },
+    "hero_upgrade_locked_sign": {
+      "id": 12206,
+      "x": -33.45,
+      "y": 195.7
+    },
+    "season_card": {
+      "id": 12235,
+      "x": 204.05,
+      "y": 236.7
+    },
+    "gp_ore_ad": {
+      "id": 12239,
+      "x": 135.0,
+      "y": 235.65
+    },
+    "finish_upgrade_button": {
+      "id": 12243,
+      "x": 219.25,
+      "y": 236.15
+    },
+    "upgrade_mini_level_button": {
+      "id": 12244,
+      "x": 219.25,
+      "y": 236.15
+    },
+    "upgrade_button": {
+      "id": 12245,
+      "x": 219.25,
+      "y": 236.15
+    },
+    "discount_button": {
+      "id": 12248,
+      "x": 219.25,
+      "y": 236.15
+    },
+    "cancel_button": {
+      "id": 12250,
+      "x": 219.25,
+      "y": 236.15
+    },
+    "magic_item_button": {
+      "id": 12252,
+      "x": 37.7,
+      "y": 236.15
+    },
+    "magic_item_button_centered": {
+      "id": 12252,
+      "x": 201.5,
+      "y": 236.15
+    },
+    "herogear_upgrade_button": {
+      "id": 12253,
+      "x": 405.95,
+      "y": 179.9
+    },
+    "herogear_upgrade_button_02": {
+      "id": 12256,
+      "x": 307.25,
+      "y": 235.4
+    },
+    "villager_upgrade_button": {
+      "id": 12257,
+      "x": 136.5,
+      "y": 235.4
+    },
+    "herogear_equip_button": {
+      "id": 12258,
+      "x": 64.5,
+      "y": 236.15
+    },
+    "upgrade_timer": {
+      "id": 12259,
+      "x": 312.9,
+      "y": 197.75
+    },
+    "upgrade_textbox_small": {
+      "id": 12260,
+      "x": 312.9,
+      "y": 197.75
+    },
+    "discount_upgrade_timer": {
+      "id": 12261,
+      "x": 312.9,
+      "y": 197.75
+    },
+    "building_video_frame": {
+      "id": 11857,
+      "x": -431.65,
+      "y": -211.0,
+      "bounds": [
+        -432.65,
+        -199.0,
+        -43.65,
+        274.0
+      ]
+    },
+    "supertroop_icon": {
+      "id": 12266,
+      "x": -262.9,
+      "y": -217.6
+    },
+    "icon_slot": {
+      "id": 12268,
+      "x": -423.2,
+      "y": -187.0
+    },
+    "icon_slot2": {
+      "id": 12268,
+      "x": -367.55,
+      "y": -187.0
+    },
+    "icon_slot3": {
+      "id": 12268,
+      "x": -312.75,
+      "y": -187.0
+    },
+    "icon_slot4": {
+      "id": 12268,
+      "x": -257.2,
+      "y": -187.0
+    },
+    "artwork_button": {
+      "id": 12270,
+      "x": -78.7,
+      "y": -163.35
+    },
+    "unlock_items_1row_buttons": {
+      "id": 12273,
+      "x": -426.7,
+      "y": 63.55
+    },
+    "unlock_items_2row": {
+      "id": 12274,
+      "x": -426.7,
+      "y": 68.45
+    },
+    "unlock_items_1row": {
+      "id": 12275,
+      "x": -426.7,
+      "y": 127.05
+    },
+    "button_info": {
+      "id": 8688,
+      "x": -409.4,
+      "y": -173.05
+    },
+    "close_button": {
+      "id": 6816,
+      "x": 415.9,
+      "y": -254.95
+    },
+    "gear_rarity": {
+      "id": 12279,
+      "x": -100.6,
+      "y": -171.45
+    },
+    "back_button": {
+      "id": 12280,
+      "x": -392.3,
+      "y": -252.05
+    },
+    "info_area_villager": {
+      "id": 12284,
+      "x": -33.1,
+      "y": -202.4
+    },
+    "info_area_villager_convert": {
+      "id": 12298,
+      "x": -33.1,
+      "y": -202.2
+    },
+    "info_area": {
+      "id": 12321,
+      "x": -33.8,
+      "y": -202.95
+    },
+    "info_area_large": {
+      "id": 12323,
+      "x": -33.8,
+      "y": -202.95
+    },
+    "info_area_small": {
+      "id": 12339,
+      "x": -33.8,
+      "y": -202.95
+    },
+    "bounds": {
+      "id": 11929,
+      "x": -615.85,
+      "y": -317.3,
+      "bounds": [
+        -477.85,
+        -301.3,
+        477.15,
+        312.7
+      ]
+    },
+    "villager_state_text": {
+      "id": 12340,
+      "x": -243.6,
+      "y": -167.95
+    },
+    "mini_levels": {
+      "id": 12344,
+      "x": 223.05,
+      "y": -243.75
+    },
+    "title": {
+      "id": 11931,
+      "x": 75.3,
+      "y": -270.45,
+      "bounds": [
+        -316.7,
+        -272.45,
+        315.3,
+        -241.45
+      ]
+    },
+    "villager_select": {
+      "id": 12345,
+      "x": -242.9,
+      "y": 218.7
+    },
+    "seasonal_defence_select": {
+      "id": 12349,
+      "x": -242.9,
+      "y": 218.55
+    },
+    "progress_bar": {
+      "id": 12143,
+      "x": -214.45,
+      "y": -246.9
+    },
+    "event_ribbon": {
+      "id": 12350,
+      "x": -440.4,
+      "y": -203.55
+    },
+    "make_icon": {
+      "id": 12351,
+      "x": -80.1,
+      "y": -112.6
+    }
+  },
+  "purchase": {
+    "text": {
+      "id": 11820,
+      "x": 210.6,
+      "y": -30.9,
+      "bounds": [
+        -80.4,
+        -32.9,
+        72.6,
+        -11.9
+      ]
+    },
+    "cost": {
+      "id": 11749,
+      "x": 210.6,
+      "y": -1.5,
+      "bounds": [
+        -80.4,
+        -3.5,
+        45.6,
+        21.5
+      ]
+    },
+    "mini_level_icon": {
+      "id": 12088,
+      "x": 65.4,
+      "y": -22.7
+    },
+    "currencies": {
+      "id": 6211,
+      "x": 50.15,
+      "y": -7.95
+    }
+  },
+  "timer": {
+    "text": {
+      "id": 11850,
+      "x": 296.8,
+      "y": 9.7,
+      "bounds": [
+        5.8,
+        7.7,
+        121.8,
+        32.7
+      ]
+    },
+    "timer": {
+      "id": 11851,
+      "x": 296.8,
+      "y": 40.5,
+      "bounds": [
+        5.8,
+        38.5,
+        121.8,
+        63.5
+      ]
+    }
+  },
+  "portrait": {
+    "supertroop_bg": {
+      "id": 12210,
+      "x": 85.05,
+      "y": 62.45
+    },
+    "glow": {
+      "id": 12213,
+      "x": -0.75,
+      "y": 15.3
+    },
+    "character_big": {
+      "id": 11793,
+      "x": 25.75,
+      "y": -29.55,
+      "bounds": [
+        23.75,
+        14.45,
+        385.75,
+        431.45
+      ]
+    },
+    "spell_big": {
+      "id": 11794,
+      "x": 102.75,
+      "y": 98.4,
+      "bounds": [
+        100.75,
+        96.4,
+        308.75,
+        321.4
+      ]
+    },
+    "building_big": {
+      "id": 11795,
+      "x": 96.75,
+      "y": 91.95,
+      "bounds": [
+        94.75,
+        89.95,
+        314.75,
+        326.95
+      ]
+    }
+  },
+  "stats": {
+    "stat_bar_area": {
+      "id": 11890,
+      "x": 12.5,
+      "y": -14.0,
+      "bounds": [
+        6.5,
+        1.0,
+        465.5,
+        358.0
+      ]
+    },
+    "gradient": {
+      "id": 12301,
+      "x": 237.4,
+      "y": 329.2
+    },
+    "info_text": {
+      "id": 12302,
+      "x": 28.4,
+      "y": 62.0
+    },
+    "info_text_small": {
+      "id": 12303,
+      "x": 28.4,
+      "y": 39.6
+    },
+    "feature_page": {
+      "id": 12304,
+      "x": 27.95,
+      "y": 26.6
+    },
+    "info_hero_ability": {
+      "id": 12305,
+      "x": 36.4,
+      "y": 51.95
+    },
+    "info_super_troop": {
+      "id": 12309,
+      "x": 47.1,
+      "y": 51.4
+    },
+    "info_video": {
+      "id": 12310,
+      "x": 0.15,
+      "y": -0.75
+    },
+    "video_border": {
+      "id": 12262,
+      "x": 0.0,
+      "y": 0.0
+    },
+    "page_scroller": {
+      "id": 12312,
+      "x": 237.5,
+      "y": 364.85
+    },
+    "secondary_button": {
+      "id": 12318,
+      "x": 444.35,
+      "y": 358.7
+    },
+    "try_button": {
+      "id": 12320,
+      "x": 11.55,
+      "y": 338.0
+    }
+  },
+  "charges": {
+    "mini_levels_3": {
+      "id": 12341,
+      "x": 0.5,
+      "y": 0.0
+    },
+    "mini_levels_2": {
+      "id": 12342,
+      "x": 0.5,
+      "y": 0.0
+    },
+    "mini_levels_1": {
+      "id": 12343,
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "extra": {
+      "source": 12141,
+      "path": "assets/hud-native/v19/info-extra.png",
+      "size": [
+        301,
+        7
+      ],
+      "sha256": "d3e204090fa2a5bc91206e247fc633158fede145aaac17a36bdb46d147c7369b"
+    },
+    "fill": {
+      "source": 12142,
+      "path": "assets/hud-native/v19/info-fill.png",
+      "size": [
+        301,
+        7
+      ],
+      "sha256": "51715349380e260c25817bdecbb604a0e0db7a75d3caf620f2a9a63fe6535dc8"
+    },
+    "stat": {
+      "source": 12177,
+      "path": "assets/hud-native/v19/info-stat.png",
+      "size": [
+        215,
+        58
+      ],
+      "sha256": "f67c434eac39a411605e2a2e088876e8c23f259e9cf47682a1d96fd35d0ce32e"
+    },
+    "charged": {
+      "source": 12176,
+      "path": "assets/hud-native/v19/info-charged.png",
+      "size": [
+        215,
+        58
+      ],
+      "sha256": "39bab0e63e124092766c2a8723f579407e7a25861875006b872f0de97ad111cc"
+    },
+    "track": {
+      "source": 12143,
+      "path": "assets/hud-native/v19/info-track.png",
+      "size": [
+        305,
+        11
+      ],
+      "sha256": "142e9e96da8566c65aeec000d26e6c8094849ec6eda93874707b5111e359e0ba"
+    },
+    "frame": {
+      "source": 12352,
+      "path": "assets/hud-native/v19/info-frame.png",
+      "size": [
+        901,
+        586
+      ],
+      "sha256": "374dd060a3ebb4f3a422486a3a4979a97073721ffd19d18fab4254250e1a7aed"
+    },
+    "portrait": {
+      "source": 12214,
+      "path": "assets/hud-native/v19/info-portrait.png",
+      "size": [
+        395,
+        481
+      ],
+      "sha256": "427fc74d2611c5af1b374340f3a97e9a1586616354429c571de633a178a4e07f"
+    },
+    "stats": {
+      "source": 12321,
+      "path": "assets/hud-native/v19/info-stats.png",
+      "size": [
+        469,
+        386
+      ],
+      "sha256": "01e6bcfbc9e84ff1d69e3b3e8f5355e67d4e7c3408a379eba134d19535510be0"
+    },
+    "buy": {
+      "source": 12244,
+      "path": "assets/hud-native/v19/info-buy.png",
+      "size": [
+        176,
+        80
+      ],
+      "sha256": "e501177020239020817a5a0e5161cf27bf11fdd58668acbe9c601b53aeb80596"
+    },
+    "time": {
+      "source": 12259,
+      "path": "assets/hud-native/v19/info-time.png",
+      "size": [
+        128,
+        80
+      ],
+      "sha256": "c51a0b4331f92c0a503e849bb931665dde688f8c1c16043f34245f495e148467"
+    },
+    "help": {
+      "source": 8688,
+      "path": "assets/hud-native/v19/info-help.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "85fc31cd0939693f2c7c4ac4734f402cf159e659ffa78fb033a0a0602d3922f4"
+    },
+    "close": {
+      "source": 6816,
+      "path": "assets/hud-native/v19/info-close.png",
+      "size": [
+        51,
+        51
+      ],
+      "sha256": "e2600bed1681875713e4add73bf7050ef8932399939276f45a9ee8ccca448785"
+    },
+    "gold": {
+      "source": 6211,
+      "path": "assets/hud-native/v19/info-gold.png",
+      "size": [
+        46,
+        50
+      ],
+      "sha256": "9831b22904a02aed4a8e2d1109a0cb6649e5501c994b935b7ec49355d9eb529b"
+    },
+    "dark_elixir": {
+      "source": 6211,
+      "path": "assets/hud-native/v19/info-dark_elixir.png",
+      "size": [
+        44,
+        50
+      ],
+      "sha256": "42548c390523807ec3f68e2a57226c65e8b67558013246cf8d6e897a0b03619a"
+    },
+    "charges": {
+      "source": 12179,
+      "path": "assets/hud-native/v19/info-charges.png",
+      "size": [
+        64,
+        32
+      ],
+      "sha256": "36862a55935e9daeecb49d85fa904432652de2c6597cfea55768f9b9fd5b8734"
+    }
+  },
+  "stat": {
+    "bar_background": {
+      "id": 12177,
+      "x": -110.0,
+      "y": -29.0
+    },
+    "stat_icon": {
+      "id": 11725,
+      "x": -97.55,
+      "y": -19.25,
+      "bounds": [
+        -99.55,
+        -21.25,
+        -64.55,
+        13.75
+      ]
+    },
+    "mini_level_active_effect": {
+      "id": 12073,
+      "x": -69.4,
+      "y": -14.75
+    },
+    "mini_level": {
+      "id": 12179,
+      "x": -69.95,
+      "y": 7.7
+    },
+    "stat_text_changed": {
+      "id": 11773,
+      "x": 235.9,
+      "y": -3.5,
+      "bounds": [
+        -55.1,
+        -5.5,
+        97.9,
+        15.5
+      ]
+    },
+    "stat_text_mini_level": {
+      "id": 11774,
+      "x": 235.9,
+      "y": -3.5,
+      "bounds": [
+        -55.1,
+        -5.5,
+        97.9,
+        15.5
+      ]
+    },
+    "stat_text": {
+      "id": 11775,
+      "x": 235.9,
+      "y": -3.5,
+      "bounds": [
+        -55.1,
+        -5.5,
+        97.9,
+        15.5
+      ]
+    },
+    "stat_title": {
+      "id": 11776,
+      "x": 235.9,
+      "y": -25.8,
+      "bounds": [
+        -55.1,
+        -27.8,
+        97.9,
+        -6.8
+      ]
+    },
+    "progress_bar": {
+      "id": 12143,
+      "x": -103.45,
+      "y": 15.25
+    },
+    "mini_level_effect": {
+      "id": 12186,
+      "x": -89.7,
+      "y": -27.1
+    },
+    "info": {
+      "id": 12187,
+      "x": 94.85,
+      "y": -29.3
+    }
+  },
+  "progress": {
+    "extra": {
+      "id": 12141,
+      "x": 1.0,
+      "y": 8.0
+    },
+    "fill": {
+      "id": 12142,
+      "x": 1.0,
+      "y": 8.0
+    }
+  }
+}

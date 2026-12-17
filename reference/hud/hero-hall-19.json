@@ -1,0 +1,713 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "5d9bf0a0e03e8b9034605482c42206e5422b354339eb85b98b2067227e3e5389",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "slots": {
+    "hero_tavern": {
+      "bounds_tablet": {
+        "id": 200,
+        "x": -620.55,
+        "y": -411.45,
+        "bounds": [
+          -698.55,
+          -387.45,
+          697.45,
+          386.55
+        ]
+      },
+      "bounds": {
+        "id": 201,
+        "x": -531.5,
+        "y": -354.85,
+        "bounds": [
+          -695.5,
+          -335.85,
+          694.5,
+          334.15
+        ]
+      },
+      "resource_bars": {
+        "id": 296,
+        "x": -551.9,
+        "y": 259.65
+      },
+      "hero_area": {
+        "id": 230,
+        "x": -514.2,
+        "y": -257.45,
+        "bounds": [
+          -655.2,
+          -265.45,
+          653.8,
+          205.55
+        ]
+      },
+      "scroll_left": {
+        "id": 299,
+        "x": -656.95,
+        "y": -92.75
+      },
+      "scroll_right": {
+        "id": 299,
+        "x": 656.35,
+        "y": -92.75
+      },
+      "blackout": {
+        "id": 314,
+        "x": -657.8,
+        "y": -315.0
+      },
+      "button_blacksmith": {
+        "id": 309,
+        "x": 47.3,
+        "y": 257.55
+      },
+      "button_pets": {
+        "id": 310,
+        "x": 143.2,
+        "y": 257.55
+      },
+      "button_attack": {
+        "id": 311,
+        "x": -144.55,
+        "y": 257.55
+      },
+      "button_defence": {
+        "id": 313,
+        "x": -48.65,
+        "y": 257.55
+      },
+      "TID_HERO_TAVERN_LATER_TH_UNLOCKS": {
+        "id": 231,
+        "x": -479.9,
+        "y": 256.05,
+        "bounds": [
+          -465.9,
+          222.05,
+          469.1,
+          295.05
+        ]
+      },
+      "hero_info_bubble": {
+        "id": 321,
+        "x": -1.85,
+        "y": 27.95
+      },
+      "close_button": {
+        "id": 320,
+        "x": 622.8,
+        "y": -285.8
+      },
+      "TID_HERO_TAVERN": {
+        "id": 232,
+        "x": -248.9,
+        "y": -287.8,
+        "bounds": [
+          -198.9,
+          -297.8,
+          197.1,
+          -262.8
+        ]
+      }
+    },
+    "hero_hall_popup": {
+      "bounds_tablet": {
+        "id": 200,
+        "x": -620.55,
+        "y": -411.45,
+        "bounds": [
+          -698.55,
+          -387.45,
+          697.45,
+          386.55
+        ]
+      },
+      "bounds": {
+        "id": 201,
+        "x": -531.5,
+        "y": -354.85,
+        "bounds": [
+          -695.5,
+          -335.85,
+          694.5,
+          334.15
+        ]
+      },
+      "tab_1": {
+        "id": 385,
+        "x": -201.05,
+        "y": -273.65
+      },
+      "tab_2": {
+        "id": 385,
+        "x": 198.15,
+        "y": -273.65
+      },
+      "content_area": {
+        "id": 157,
+        "x": -654.5,
+        "y": -248.3,
+        "bounds": [
+          -656.5,
+          -250.3,
+          656.5,
+          296.7
+        ]
+      },
+      "close_button": {
+        "id": 320,
+        "x": 622.8,
+        "y": -285.8
+      },
+      "blackout": {
+        "id": 314,
+        "x": -657.8,
+        "y": -315.0
+      },
+      "claim_overlay": {
+        "id": 381,
+        "x": -1.35,
+        "y": 0.0
+      }
+    },
+    "content_heroes": {
+      "content_area": {
+        "id": 157,
+        "x": -654.5,
+        "y": -248.3,
+        "bounds": [
+          -656.5,
+          -250.3,
+          656.5,
+          296.7
+        ]
+      },
+      "resource_bars": {
+        "id": 296,
+        "x": -551.9,
+        "y": 259.65
+      },
+      "hero_area": {
+        "id": 161,
+        "x": -514.2,
+        "y": -257.45,
+        "bounds": [
+          -655.2,
+          -252.45,
+          653.8,
+          211.55
+        ]
+      },
+      "scroll_left": {
+        "id": 299,
+        "x": -656.95,
+        "y": -92.75
+      },
+      "scroll_right": {
+        "id": 299,
+        "x": 656.35,
+        "y": -92.75
+      },
+      "button_blacksmith": {
+        "id": 309,
+        "x": 47.3,
+        "y": 257.55
+      },
+      "button_pets": {
+        "id": 310,
+        "x": 143.2,
+        "y": 257.55
+      },
+      "button_attack": {
+        "id": 311,
+        "x": -144.55,
+        "y": 257.55
+      },
+      "button_defence": {
+        "id": 313,
+        "x": -48.65,
+        "y": 257.55
+      },
+      "hero_info_bubble": {
+        "id": 321,
+        "x": -1.85,
+        "y": 27.95
+      }
+    },
+    "hero_card_unlock": {
+      "hero_card": {
+        "id": 421,
+        "x": 0.0,
+        "y": 11.0
+      }
+    },
+    "card": {
+      "bounds": {
+        "id": 208,
+        "x": -102.75,
+        "y": -189.3,
+        "bounds": [
+          -124.75,
+          -238.3,
+          123.25,
+          214.7
+        ]
+      },
+      "animated_pattern": {
+        "id": 396,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "hero_area": {
+        "id": 209,
+        "x": -123.0,
+        "y": -178.05,
+        "bounds": [
+          -113.0,
+          -150.05,
+          112.0,
+          201.95
+        ]
+      },
+      "hero_card_art": {
+        "id": 398,
+        "x": 0.0,
+        "y": -203.5
+      },
+      "button_states": {
+        "id": 413,
+        "x": 0.3,
+        "y": 163.55
+      },
+      "hero_name": {
+        "id": 223,
+        "x": -148.0,
+        "y": -161.45,
+        "bounds": [
+          -102.0,
+          -167.45,
+          101.0,
+          -147.45
+        ]
+      },
+      "hero_level": {
+        "id": 257,
+        "x": -13.75,
+        "y": -148.05
+      },
+      "side_button_01": {
+        "id": 415,
+        "x": -88.9,
+        "y": 88.3
+      },
+      "side_button_02": {
+        "id": 416,
+        "x": 89.0,
+        "y": 88.3
+      },
+      "side_button_03": {
+        "id": 416,
+        "x": 89.0,
+        "y": 34.55
+      },
+      "hero_heart": {
+        "id": 406,
+        "x": -94.55,
+        "y": -179.0
+      },
+      "new_tag": {
+        "id": 243,
+        "x": -120.25,
+        "y": -201.4
+      },
+      "info_button": {
+        "id": 348,
+        "x": 82.4,
+        "y": -190.5
+      },
+      "defending_button": {
+        "id": 419,
+        "x": -85.65,
+        "y": -97.0
+      },
+      "attacking_button": {
+        "id": 419,
+        "x": 86.05,
+        "y": -97.0
+      },
+      "download": {
+        "id": 241,
+        "x": -0.9,
+        "y": -0.65
+      }
+    },
+    "upgrade": {
+      "text": {
+        "id": 210,
+        "x": 180.25,
+        "y": -26.95,
+        "bounds": [
+          -110.75,
+          -28.95,
+          109.25,
+          -7.95
+        ]
+      },
+      "cost": {
+        "id": 211,
+        "x": 180.3,
+        "y": -1.3,
+        "bounds": [
+          -86.7,
+          -3.3,
+          76.3,
+          21.7
+        ]
+      },
+      "currencies": {
+        "id": 289,
+        "x": 78.2,
+        "y": -6.7
+      }
+    },
+    "working": {
+      "TID_BUTTON_SPEEDUP": {
+        "id": 219,
+        "x": 144.3,
+        "y": -26.95,
+        "bounds": [
+          -75.7,
+          -28.95,
+          73.3,
+          -7.95
+        ]
+      },
+      "cost": {
+        "id": 220,
+        "x": 206.95,
+        "y": -0.6,
+        "bounds": [
+          -73.05,
+          -2.6,
+          47.95,
+          22.4
+        ]
+      },
+      "gem": {
+        "id": 288,
+        "x": 50.95,
+        "y": -2.6
+      }
+    }
+  },
+  "labels": {
+    "HERO_TAVERN": "Hero Hall",
+    "HERO_TAVERN_LATER_TH_UNLOCKS": "Reach Town Hall 7 to unlock more Hero Hall features.",
+    "HERO_TAVERN_POP_UP_DEFENCE_TITLE": "Defending Heroes",
+    "HERO_TAVERN_POP_UP_DEFENCE_TEXT": "Heroes defend your Village against attacks. Place Hero Banners in your base and assign Heroes to defend them.",
+    "HERO_TAVERN_POP_UP_ATTACK_BUTTON": "Go to Training",
+    "HERO_TAVERN_POP_UP_BLACKSMITH_BUTTON": "Go to Blacksmith",
+    "HERO_TAVERN_POP_UP_PET_SHOP_BUTTON": "Go to Pet House",
+    "BUTTON_SPEEDUP": "Finish Now",
+    "HERO_HALL_TAB_HEROES": "Heroes",
+    "HERO_HALL_TAB_REWARDS": "Journey"
+  },
+  "textures": {
+    "hero_tavern_0.sctx": "d8bd21d8936990d9442fdcab53e022134a6ca1da57aa142a6ba31b8ebff9803e"
+  },
+  "assets": {
+    "wood": {
+      "source": [
+        430,
+        277,
+        277
+      ],
+      "path": "assets/hud-native/v19/hall-wood.png",
+      "size": [
+        1314,
+        466
+      ],
+      "sha256": "7485f3e38b718fef45042456bc59ec6d0bce0218c09b147026ca61547a5e2147"
+    },
+    "card": {
+      "source": [
+        421,
+        393,
+        394
+      ],
+      "path": "assets/hud-native/v19/hall-card.png",
+      "size": [
+        230,
+        424
+      ],
+      "sha256": "87d34d4f7505ea70ccb01c64ce880b4989ae667367124263396501939d226106"
+    },
+    "close": {
+      "source": [
+        320,
+        318,
+        319,
+        57
+      ],
+      "path": "assets/hud-native/v19/hall-close.png",
+      "size": [
+        51,
+        51
+      ],
+      "sha256": "b42e1b05521b3dd239568a81606f93677bc38a7c2a5d938bf203e06614559181"
+    },
+    "arrow": {
+      "source": [
+        298,
+        41
+      ],
+      "path": "assets/hud-native/v19/hall-arrow.png",
+      "size": [
+        14,
+        23
+      ],
+      "sha256": "8a361d06185476f38543951baeb05b4e471436d63c46449c0825c559b125d25c"
+    },
+    "info": {
+      "source": [
+        348,
+        78
+      ],
+      "path": "assets/hud-native/v19/hall-info.png",
+      "size": [
+        36,
+        36
+      ],
+      "sha256": "af4b1be89987bab3b0b5c8271a8f5d0e2479d07123641ae320bb9c3d992d8341"
+    },
+    "upgrade": {
+      "source": [
+        399,
+        316
+      ],
+      "path": "assets/hud-native/v19/hall-upgrade.png",
+      "size": [
+        226,
+        68
+      ],
+      "sha256": "ba2d94b29ba0d5f84ed29d7c834437cedde0d4b4df8c979032850f003c2714b1"
+    },
+    "locked": {
+      "source": [
+        401,
+        400,
+        116
+      ],
+      "path": "assets/hud-native/v19/hall-locked.png",
+      "size": [
+        238,
+        68
+      ],
+      "sha256": "e8f16842fd0e7e6628ebaa3d8cf053f1808436530523d4ae6cbb031ccb8f3b4a"
+    },
+    "cancel": {
+      "source": [
+        410,
+        300,
+        128
+      ],
+      "path": "assets/hud-native/v19/hall-cancel.png",
+      "size": [
+        67,
+        70
+      ],
+      "sha256": "66d515f7c1ad5403c093fecf98c59eab1a320ef56fd1d9de34d92b7d55ede30c"
+    },
+    "finish": {
+      "source": [
+        411,
+        316,
+        288
+      ],
+      "path": "assets/hud-native/v19/hall-finish.png",
+      "size": [
+        157,
+        68
+      ],
+      "sha256": "b7796f6200b2290d772305493e69926d1ed41fd89a1c38e9d8333b6e572fe275"
+    },
+    "wallet": {
+      "source": [
+        295,
+        279
+      ],
+      "path": "assets/hud-native/v19/hall-wallet.png",
+      "size": [
+        221,
+        45
+      ],
+      "sha256": "40e5b1da1d319a345fdd8fe616fdcfc168b0edd16404b5ec4c198b5d951c5a67"
+    },
+    "shortcut": {
+      "source": [
+        302,
+        300
+      ],
+      "path": "assets/hud-native/v19/hall-shortcut.png",
+      "size": [
+        67,
+        70
+      ],
+      "sha256": "b20b8947881e4b40857ad57acc9cd3c1c0eaa67daab5a4373089a9aa8be96a0e"
+    },
+    "attack": {
+      "source": [
+        311,
+        47
+      ],
+      "path": "assets/hud-native/v19/hall-attack.png",
+      "size": [
+        52,
+        39
+      ],
+      "sha256": "5319d108bf09e77fc9dfc989300f65cd1dd0bb2858155c1d006bb142e5b0a45e"
+    },
+    "defence": {
+      "source": [
+        313,
+        48
+      ],
+      "path": "assets/hud-native/v19/hall-defence.png",
+      "size": [
+        34,
+        49
+      ],
+      "sha256": "71843b3692e6dbcdb896bb35f7167141a991324da434773422e9923f7dd85a37"
+    },
+    "pets": {
+      "source": [
+        310,
+        46
+      ],
+      "path": "assets/hud-native/v19/hall-pets.png",
+      "size": [
+        44,
+        46
+      ],
+      "sha256": "d22788ea7cfa689845017d48bf6718e8c142359b0732014b063dbb809db07a21"
+    },
+    "smith": {
+      "source": [
+        309,
+        43
+      ],
+      "path": "assets/hud-native/v19/hall-smith.png",
+      "size": [
+        49,
+        42
+      ],
+      "sha256": "bc20d609612b6b7cfb6de4ae12948c2820c8e2e287e04ddfe80a3e4cc07e7feb"
+    },
+    "tab-current": {
+      "source": [
+        385,
+        382,
+        98,
+        98
+      ],
+      "path": "assets/hud-native/v19/hall-tab-current.png",
+      "size": [
+        392,
+        77
+      ],
+      "sha256": "75c4e15ce8b7fb39f4786207cb81ddb4ee6b678e13649c6f0fcc4febeee5679b"
+    },
+    "tab": {
+      "source": [
+        385,
+        384,
+        98,
+        98
+      ],
+      "path": "assets/hud-native/v19/hall-tab.png",
+      "size": [
+        390,
+        56
+      ],
+      "sha256": "c92ae82ac71229852fd9bf3a2a7fecec63ee56a19e7b6d0122dbb6ed96e4c0d8"
+    },
+    "king": {
+      "source": [
+        398,
+        108,
+        109
+      ],
+      "path": "assets/hud-native/v19/hall-king.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "853c597131d9398ca385d44faeb9bcb1684b583438b0fa2df6e46bced1367d61"
+    },
+    "queen": {
+      "source": [
+        398,
+        108,
+        110
+      ],
+      "path": "assets/hud-native/v19/hall-queen.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "896c0c0159f4082b32f48f0c94f203607eefc2c303464bb836c9724c585c8d91"
+    },
+    "warden": {
+      "source": [
+        398,
+        108,
+        111
+      ],
+      "path": "assets/hud-native/v19/hall-warden.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "fd37d629892164c080f36c358359e24a049ed52c676ddd2cd92232fc80a9556e"
+    },
+    "champion": {
+      "source": [
+        398,
+        108,
+        112
+      ],
+      "path": "assets/hud-native/v19/hall-champion.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "3e1de4a116ca2002f252a7827fd46d1770596a8f9324ff39790a6a4e12f563f6"
+    },
+    "prince": {
+      "source": [
+        398,
+        108,
+        113
+      ],
+      "path": "assets/hud-native/v19/hall-prince.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "6d1bc4db65c6a0dbca49622eb88f17f33d0d22447659e3dd3a3ec372f4c6c107"
+    },
+    "duke": {
+      "source": [
+        398,
+        108,
+        114
+      ],
+      "path": "assets/hud-native/v19/hall-duke.png",
+      "size": [
+        252,
+        134
+      ],
+      "sha256": "b122a1a4dfa1c1a3cef8f076a036bdeb01d87702b859f8f6c3b4e51fa4537d87"
+    }
+  }
+}

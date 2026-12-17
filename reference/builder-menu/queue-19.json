@@ -1,0 +1,778 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "texts": {
+    "inProgress": "Upgrades in progress:",
+    "suggested": "Suggested upgrades:",
+    "other": "Other upgrades:",
+    "idle": "No upgrades in progress",
+    "hint": "Here you can find suggestions for what to build or upgrade next!"
+  },
+  "slots": {
+    "ui_top": {
+      "worker": {
+        "id": 24666,
+        "x": 4.85,
+        "y": 37.0
+      },
+      "shield": {
+        "id": 24671,
+        "x": 167.05,
+        "y": 35.25
+      },
+      "researcher": {
+        "id": 24673,
+        "x": -139.05,
+        "y": 37.75
+      }
+    },
+    "ui_top_left": {
+      "battle_log": {
+        "id": 24690,
+        "x": 46.0,
+        "y": 181.0
+      },
+      "trophies": {
+        "id": 24695,
+        "x": 0.0,
+        "y": 12.0
+      },
+      "button_leaderboards": {
+        "id": 24697,
+        "x": 48.0,
+        "y": 114.0
+      },
+      "xp": {
+        "id": 24677,
+        "x": 1.0,
+        "y": -1.0
+      },
+      "player_profile_info": {
+        "id": 24701,
+        "x": 46.3,
+        "y": 41.0
+      },
+      "button_report_layout": {
+        "id": 24157,
+        "x": 311.8,
+        "y": 40.9
+      }
+    },
+    "infobubble_builder": {
+      "corner_lb": {
+        "id": 5317,
+        "x": -200.0,
+        "y": 53.0
+      },
+      "corner_rb": {
+        "id": 5317,
+        "x": 200.0,
+        "y": 53.0
+      },
+      "edge_b": {
+        "id": 5316,
+        "x": -191.0,
+        "y": 53.0
+      },
+      "middle": {
+        "id": 5305,
+        "x": -191.0,
+        "y": 21.0
+      },
+      "edge_lt": {
+        "id": 5306,
+        "x": -190.8,
+        "y": 13.0
+      },
+      "edge_rt": {
+        "id": 5306,
+        "x": 14.0,
+        "y": 13.0
+      },
+      "edge_l": {
+        "id": 5303,
+        "x": -200.0,
+        "y": 21.0
+      },
+      "edge_r": {
+        "id": 5303,
+        "x": 200.0,
+        "y": 21.0
+      },
+      "corner_rt": {
+        "id": 5304,
+        "x": 200.0,
+        "y": 13.0
+      },
+      "corner_lt": {
+        "id": 5304,
+        "x": -200.0,
+        "y": 13.0
+      },
+      "tail": {
+        "id": 24291,
+        "x": 0.0,
+        "y": 0.45
+      }
+    },
+    "infobubble_builder_title": {
+      "Text": {
+        "id": 23464,
+        "x": -159.0,
+        "y": 2.0,
+        "bounds": [
+          -161.0,
+          0.0,
+          179.0,
+          19.0
+        ]
+      }
+    },
+    "infobubble_builder_item": {
+      "bounds": {
+        "id": 23465,
+        "x": -78.0,
+        "y": -14.6,
+        "bounds": [
+          -80.0,
+          -16.6,
+          80.0,
+          17.4
+        ]
+      },
+      "bar": {
+        "id": 24316,
+        "x": 73.0,
+        "y": -5.0
+      },
+      "text": {
+        "id": 23477,
+        "x": -154.5,
+        "y": -9.4,
+        "bounds": [
+          -160.5,
+          -11.4,
+          72.5,
+          9.6
+        ]
+      },
+      "time": {
+        "id": 23467,
+        "x": 78.0,
+        "y": -10.0,
+        "bounds": [
+          76.0,
+          -12.0,
+          154.0,
+          5.0
+        ]
+      }
+    },
+    "infobubble_builder_item_free": {
+      "bounds": {
+        "id": 23474,
+        "x": -163.0,
+        "y": -16.0,
+        "bounds": [
+          -165.0,
+          -18.0,
+          165.0,
+          16.0
+        ]
+      },
+      "text": {
+        "id": 23475,
+        "x": -154.5,
+        "y": -9.8,
+        "bounds": [
+          -160.5,
+          -11.8,
+          161.5,
+          9.2
+        ]
+      }
+    },
+    "infobubble_builder_item_available": {
+      "upgrade_cost": {
+        "id": 24327,
+        "x": 73.0,
+        "y": -7.4
+      },
+      "bounds": {
+        "id": 23465,
+        "x": -78.0,
+        "y": -14.6,
+        "bounds": [
+          -80.0,
+          -16.6,
+          80.0,
+          17.4
+        ]
+      },
+      "text": {
+        "id": 23477,
+        "x": -154.5,
+        "y": -9.4,
+        "bounds": [
+          -160.5,
+          -11.4,
+          72.5,
+          9.6
+        ]
+      }
+    },
+    "infobubble_builder_item_mini_level": {
+      "bounds": {
+        "id": 23465,
+        "x": -78.0,
+        "y": -14.6,
+        "bounds": [
+          -80.0,
+          -16.6,
+          80.0,
+          17.4
+        ]
+      },
+      "bar": {
+        "id": 24316,
+        "x": 73.0,
+        "y": -5.0
+      },
+      "text": {
+        "id": 23466,
+        "x": -124.5,
+        "y": -9.4,
+        "bounds": [
+          -130.5,
+          -11.4,
+          74.5,
+          9.6
+        ]
+      },
+      "time": {
+        "id": 23467,
+        "x": 78.0,
+        "y": -10.0,
+        "bounds": [
+          76.0,
+          -12.0,
+          154.0,
+          5.0
+        ]
+      },
+      "icon": {
+        "id": 24752,
+        "x": -140.55,
+        "y": -0.5
+      }
+    },
+    "infobubble_builder_item_mini_level_available": {
+      "upgrade_cost": {
+        "id": 24327,
+        "x": 73.0,
+        "y": -7.4
+      },
+      "bounds": {
+        "id": 23465,
+        "x": -78.0,
+        "y": -14.6,
+        "bounds": [
+          -80.0,
+          -16.6,
+          80.0,
+          17.4
+        ]
+      },
+      "text": {
+        "id": 23477,
+        "x": -154.5,
+        "y": -9.4,
+        "bounds": [
+          -160.5,
+          -11.4,
+          72.5,
+          9.6
+        ]
+      },
+      "icon": {
+        "id": 24752,
+        "x": -170.85,
+        "y": -0.8
+      }
+    },
+    "worker": {
+      "mini_level_effect": {
+        "id": 24662,
+        "x": -55.9,
+        "y": -12.15
+      },
+      "v1": {
+        "id": 8099,
+        "x": -56.8,
+        "y": 0.75
+      },
+      "v2": {
+        "id": 8102,
+        "x": -56.75,
+        "y": 1.5
+      },
+      "v2_arto": {
+        "id": 24239,
+        "x": -56.75,
+        "y": 1.5
+      },
+      "v3": {
+        "id": 8190,
+        "x": -65.6,
+        "y": 2.15
+      },
+      "goblin_worker": {
+        "id": 24665,
+        "x": -5.4,
+        "y": 28.4
+      },
+      "Text": {
+        "id": 23911,
+        "x": -32.5,
+        "y": -7.0,
+        "bounds": [
+          -34.5,
+          -9.0,
+          22.5,
+          12.0
+        ]
+      },
+      "button": {
+        "id": 24237,
+        "x": 37.9,
+        "y": -0.5
+      },
+      "worker_button": {
+        "id": 24240,
+        "x": -77.75,
+        "y": -18.0
+      }
+    },
+    "researcher": {
+      "icon_research": {
+        "id": 24672,
+        "x": -53.9,
+        "y": 0.25
+      },
+      "v3": {
+        "id": 8190,
+        "x": -68.85,
+        "y": 2.15
+      },
+      "Text": {
+        "id": 23914,
+        "x": -32.8,
+        "y": -7.0,
+        "bounds": [
+          -34.8,
+          -9.0,
+          28.2,
+          12.0
+        ]
+      },
+      "goblin_worker": {
+        "id": 24665,
+        "x": -6.5,
+        "y": 28.4
+      },
+      "worker_button": {
+        "id": 24240,
+        "x": -77.75,
+        "y": -18.0
+      }
+    },
+    "research_window": {
+      "bounds_tablet": {
+        "id": 17506,
+        "x": -359.95,
+        "y": -297.95,
+        "bounds": [
+          -361.95,
+          -281.95,
+          451.05,
+          339.05
+        ]
+      },
+      "tab_cover": {
+        "id": 18042,
+        "x": -332.0,
+        "y": 237.0
+      },
+      "close_button": {
+        "id": 17561,
+        "x": 409.0,
+        "y": -239.0
+      },
+      "title": {
+        "id": 16607,
+        "x": -265.0,
+        "y": -245.0,
+        "bounds": [
+          -267.0,
+          -247.0,
+          359.0,
+          -217.0
+        ]
+      },
+      "upgrade_entry": {
+        "id": 18848,
+        "x": 1.8,
+        "y": 1.0
+      },
+      "back_button": {
+        "id": 17983,
+        "x": -282.0,
+        "y": -236.0
+      },
+      "research": {
+        "id": 18837,
+        "x": -2.05,
+        "y": -3.0
+      },
+      "secondary_info_button": {
+        "id": 17692,
+        "x": 402.9,
+        "y": 37.7
+      }
+    },
+    "research_content": {
+      "character_big": {
+        "id": 16567,
+        "x": -370.0,
+        "y": -114.0,
+        "bounds": [
+          -372.0,
+          -116.0,
+          -10.0,
+          224.0
+        ]
+      },
+      "spell_big": {
+        "id": 11794,
+        "x": -263.0,
+        "y": -88.0,
+        "bounds": [
+          -265.0,
+          -90.0,
+          -57.0,
+          135.0
+        ]
+      },
+      "button_upgrade": {
+        "id": 17691,
+        "x": 328.0,
+        "y": 262.0
+      },
+      "bar_area": {
+        "id": 17474,
+        "x": 30.0,
+        "y": 45.0,
+        "bounds": [
+          28.0,
+          43.0,
+          412.0,
+          204.0
+        ]
+      },
+      "button_speedup": {
+        "id": 17819,
+        "x": 327.9,
+        "y": 262.05
+      },
+      "booster_button": {
+        "id": 17695,
+        "x": 127.1,
+        "y": 262.35
+      },
+      "time_box": {
+        "id": 18825,
+        "x": 129.0,
+        "y": 259.0
+      },
+      "timer": {
+        "id": 18826,
+        "x": 147.35,
+        "y": 257.8
+      },
+      "scroll_area": {
+        "id": 17449,
+        "x": 36.0,
+        "y": -254.6,
+        "bounds": [
+          29.0,
+          -163.6,
+          427.0,
+          -1.6
+        ]
+      },
+      "ability_unlocked": {
+        "id": 18828,
+        "x": -232.0,
+        "y": 253.25
+      },
+      "ability_info": {
+        "id": 18829,
+        "x": 129.45,
+        "y": 95.25
+      },
+      "bb2_abilities": {
+        "id": 18834,
+        "x": -232.0,
+        "y": 253.15
+      },
+      "TID_RESEARCH2_TITLE": {
+        "id": 17487,
+        "x": 40.0,
+        "y": -191.6,
+        "bounds": [
+          38.0,
+          -193.6,
+          423.0,
+          -166.6
+        ]
+      },
+      "scroll_left": {
+        "id": 18836,
+        "x": 26.5,
+        "y": -150.0
+      },
+      "scroll_right": {
+        "id": 18836,
+        "x": 426.5,
+        "y": -150.0
+      }
+    },
+    "price": {
+      "cost": {
+        "id": 23471,
+        "x": 18.9,
+        "y": 3.0,
+        "bounds": [
+          16.9,
+          1.0,
+          107.9,
+          18.0
+        ]
+      },
+      "elixir": {
+        "id": 24325,
+        "x": 0.65,
+        "y": 0.7
+      },
+      "gold": {
+        "id": 24326,
+        "x": 0.0,
+        "y": 0.9
+      },
+      "dark_elixir": {
+        "id": 24152,
+        "x": 7.9,
+        "y": 8.95
+      }
+    }
+  },
+  "assets": {
+    "worker": {
+      "source": [
+        23040,
+        23041,
+        23041,
+        8099
+      ],
+      "path": "assets/hud-native/v19/queue-worker.png",
+      "size": [
+        119,
+        56
+      ],
+      "sha256": "fab5a961850fe8f3b9ee7a0bad17a68791a49ecf8ea4512375f0ce03ae195d46"
+    },
+    "plus": {
+      "source": 23042,
+      "path": "assets/hud-native/v19/queue-plus.png",
+      "size": [
+        33,
+        34
+      ],
+      "sha256": "c0c8658cf968c08f0b4838912d7e5b58664231674542075c586a7235ede230c2"
+    },
+    "researcher": {
+      "source": [
+        23040,
+        23041,
+        23041,
+        24672
+      ],
+      "path": "assets/hud-native/v19/queue-researcher.png",
+      "size": [
+        119,
+        60
+      ],
+      "sha256": "bda688f96673ee9694ab4d89fcc208272ff18e8fd68cb973124165797e096065"
+    },
+    "laboratory": {
+      "source": [
+        178,
+        182,
+        183,
+        179,
+        180,
+        178,
+        179,
+        181,
+        181,
+        10418,
+        10419,
+        10419,
+        10418,
+        117,
+        7634
+      ],
+      "path": "assets/hud-native/v19/queue-laboratory.png",
+      "size": [
+        786,
+        593
+      ],
+      "sha256": "9bfbe899dcfa2e14c6da87f9636676b2c7e138bcf82ae06900b6b01c460611fe"
+    },
+    "portrait": {
+      "source": [
+        15684,
+        610,
+        610,
+        610
+      ],
+      "path": "assets/hud-native/v19/queue-portrait.png",
+      "size": [
+        343,
+        462
+      ],
+      "sha256": "bf4f7007f04086c8dcdee5fde953298c285696362f293a09fe597ba483af6417"
+    },
+    "dial": {
+      "source": [
+        15833,
+        15834,
+        15742
+      ],
+      "path": "assets/hud-native/v19/queue-dial.png",
+      "size": [
+        174,
+        45
+      ],
+      "sha256": "bec82d80787aa5108aa5f36bcc8256ae419e5022c2a727ab1de9980f299765e9"
+    },
+    "buy": {
+      "source": [
+        15264
+      ],
+      "path": "assets/hud-native/v19/upgrade-buy.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    },
+    "log": {
+      "source": [
+        23166,
+        24678
+      ],
+      "path": "assets/hud-native/v19/queue-log.png",
+      "size": [
+        64,
+        65
+      ],
+      "sha256": "9aef4d502a3d4033e0ab2284cab99215e3c39f4a92ae45c8bf460642af81a22b"
+    },
+    "frame": {
+      "source": 24760,
+      "path": "assets/hud-native/v19/queue-frame.png",
+      "size": [
+        400,
+        63
+      ],
+      "sha256": "ce5b9eedcba6f441b52f9c1991f8d625e460a8735c744b469bd02b78cdbf6558"
+    },
+    "empty": {
+      "source": [
+        24316,
+        0
+      ],
+      "path": "assets/hud-native/v19/queue-empty.png",
+      "size": [
+        82,
+        14
+      ],
+      "sha256": "9923e16b5fc13812fb353f85482f711fdd0301ceaf5aaca84c09595639b849ae"
+    },
+    "filled": {
+      "source": [
+        24316,
+        99
+      ],
+      "path": "assets/hud-native/v19/queue-filled.png",
+      "size": [
+        82,
+        14
+      ],
+      "sha256": "445cf2eaa2c745c6dd454bff113ee052654db15932712baea112ca6342e203e0"
+    },
+    "gold": {
+      "source": 24326,
+      "path": "assets/hud-native/v19/queue-gold.png",
+      "size": [
+        16,
+        19
+      ],
+      "sha256": "a383a988eaa47119b18c4cbb32a037161fd326120b403a0eba949c8cbd6d32d8"
+    },
+    "elixir": {
+      "source": 24325,
+      "path": "assets/hud-native/v19/queue-elixir.png",
+      "size": [
+        16,
+        19
+      ],
+      "sha256": "1d91db092a56e4fd79bd72f471fa65a3c011a08ad64fc46166785500ba466288"
+    },
+    "dark_elixir": {
+      "source": 24152,
+      "path": "assets/hud-native/v19/queue-dark_elixir.png",
+      "size": [
+        22,
+        26
+      ],
+      "sha256": "86f3a5cfbd6045fa543cf65fa4085264e80cfa54a0fc1ff868a406a527764377"
+    },
+    "bolt": {
+      "source": 24752,
+      "path": "assets/hud-native/v19/queue-bolt.png",
+      "size": [
+        16,
+        22
+      ],
+      "sha256": "ca51ad3367a23a7619cfab30abf335594e8dc315062c6288167251dfd9b27b7a"
+    }
+  },
+  "textures": {
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "research": {
+    "inProgress": "Upgrades in progress:",
+    "complete": "All Upgrades Complete",
+    "suggested": "Suggested upgrades:",
+    "other": "Other upgrades:",
+    "benefits": "Upgrade benefits:"
+  }
+}

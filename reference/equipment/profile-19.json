@@ -1,0 +1,230 @@
+{
+  "version": "19.32.20",
+  "itemTableSha256": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
+  "abilityTableSha256": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+  "items": {
+    "Frozen Arrow": {
+      "DPS": [
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        66,
+        72,
+        78,
+        85,
+        92,
+        99,
+        105,
+        111,
+        117,
+        122,
+        127,
+        132,
+        136,
+        140,
+        145,
+        150,
+        155,
+        160,
+        165,
+        170,
+        175
+      ]
+    },
+    "Frost Charm": {
+      "DPS": [
+        18,
+        20,
+        23,
+        25,
+        28,
+        30,
+        33,
+        36,
+        39,
+        43,
+        46,
+        50,
+        53,
+        56,
+        59,
+        61,
+        64,
+        66,
+        68,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80,
+        82,
+        84
+      ]
+    },
+    "Fire Heart": {
+      "HitPoints": [
+        830,
+        1100,
+        1350,
+        1600,
+        1850,
+        2100,
+        2400,
+        2600,
+        2900,
+        3150,
+        3400,
+        3700,
+        3900,
+        4200,
+        4400,
+        4700,
+        5000,
+        5150
+      ],
+      "DPS": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "abilities": {
+    "ArcherQueenAttackFreeze": {
+      "FrostOnHitPercent": [
+        30,
+        30,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40,
+        42,
+        42,
+        42,
+        45,
+        45,
+        45,
+        50,
+        50,
+        50,
+        55,
+        55,
+        55,
+        60,
+        60,
+        60,
+        65,
+        65,
+        65,
+        70
+      ]
+    },
+    "DragonCrownRegeneration": {
+      "Regeneration": [
+        50,
+        70,
+        90,
+        110,
+        120,
+        130,
+        140
+      ]
+    },
+    "DragonDukeDeadlyDashMapCenter": {
+      "PreActivationDelayTime": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    }
+  },
+  "statBars": {
+    "Monolith Arrow": [
+      "IncreasingAdditionalDamagePerTargetHp",
+      "HitPoints",
+      "ShieldPercent"
+    ],
+    "Heroic Torch": [
+      "HeroAbilityHealthBoost",
+      "HeroAbilityDuration",
+      "DamagePerSecond",
+      "HitPoints",
+      "SpeedBoostFromSpell",
+      "DamageReductionFromSpell"
+    ],
+    "Dark Crown": [
+      "MaxHealthIncrease",
+      "MaxDamageIncrease",
+      "HitPoints",
+      "AttackSpeedPercentage"
+    ],
+    "Meteor Staff": [
+      "DamagePerSecond",
+      "HitPoints",
+      "AbilityCooldown",
+      "AbilitySpellDamage"
+    ],
+    "Fire Heart": [
+      "RepairPerSecond",
+      "HitPoints",
+      "SelfSpellDamage"
+    ],
+    "Rocket Backpack": [
+      "ActAsPenetratingDamage",
+      "HeroAbilityHealthBoost",
+      "DamagePerSecond",
+      "HitPoints"
+    ],
+    "Stun Blaster": [
+      "DamagePerSecond",
+      "DamageRadius",
+      "SelfSpellDamage",
+      "StunTime",
+      "HeroAbilityHealthBoost",
+      "HitPoints"
+    ],
+    "Flame Blower": [
+      "HeroAbilityHealthBoost",
+      "HitPoints",
+      "SelfSpellDamage"
+    ],
+    "ElectroAttack": [
+      "HitPoints",
+      "NumberTargets",
+      "Damage"
+    ],
+    "Draconic Counter": [
+      "HitPoints",
+      "HealOnReflect",
+      "ReflectedDamage"
+    ]
+  }
+}

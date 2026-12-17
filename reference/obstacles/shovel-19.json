@@ -1,0 +1,8 @@
+{
+  "version": "19.32.20",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "growthLimit": 45,
+  "shovelLimit": 500,
+  "full": "Reached the maximum number of shoveled Obstacles. Please clear a previously shoveled obstacle first."
+}

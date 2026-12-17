@@ -1,0 +1,65 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "export": "building_progress_bar",
+  "slots": {
+    "progress_bar": {
+      "id": 8217,
+      "x": -50.0,
+      "y": -15.5
+    },
+    "time": {
+      "id": 8205,
+      "x": -88.0,
+      "y": -27.5,
+      "bounds": [
+        -90.0,
+        -29.5,
+        90.0,
+        -3.5
+      ]
+    },
+    "icon_hammer": {
+      "id": 8219,
+      "x": -68.0,
+      "y": -8.5
+    }
+  },
+  "frames": 194,
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "assets": {
+    "sheet": {
+      "source": 8220,
+      "path": "assets/hud-native/v19/timer-sheet.png",
+      "size": [
+        278,
+        31
+      ],
+      "sha256": "a39131d42febcaad1969294656bd680de1b0cb31b79fcfc85696b1c4e7aa59f5"
+    }
+  },
+  "confirmation": "TRUE",
+  "texts": {
+    "action": "Finish Now",
+    "title": "Finish now!",
+    "construction": "Do you want to finish the construction of <item>?",
+    "upgrade": "Do you want to finish the upgrade of <item>?",
+    "supercharge": "Do you want to finish Supercharging this <item>?"
+  },
+  "origin": [
+    -83,
+    -24
+  ],
+  "frameWidth": 139,
+  "frameHeight": 31,
+  "fillSize": [
+    104,
+    14
+  ],
+  "fontSize": 14
+}

@@ -1,0 +1,31 @@
+{
+  "version": "19.32.20",
+  "tableSha256": "237bcb2a3e4687bb6e800340e6beef3cff09359328f96cb3176193839af4a2eb",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "assets": {
+    "morsel": {
+      "source": [
+        7820,
+        7706
+      ],
+      "path": "assets/hud-native/v19/journey-morsel.png",
+      "size": [
+        101,
+        96
+      ],
+      "sha256": "e1eb3e91effa527a375d149eada0e66eff9313738a840b28d33b94261abe787d"
+    }
+  },
+  "name": "Mighty Morsel",
+  "description": "A mighty meal that boosts Heroes, Pets and Equipment to the maximum level for your Town Hall for the next <battles> battles. Works in the Home Village!",
+  "confirmation": "Use Magic Snack?",
+  "warning": "If you do not use this snack it will activate on expiry.",
+  "overlap": "Your Heroes and Pets are already boosted!",
+  "source": "Hero Honey",
+  "icon": "consumable_hero_boost",
+  "battles": 3,
+  "activationSeconds": 86400
+}

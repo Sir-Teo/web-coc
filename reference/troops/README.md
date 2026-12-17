@@ -11,6 +11,8 @@ Pinned public client 18.400.21, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3
 
 The signed files have a 68-byte signature header followed by the client LZMA payload, as recorded in [KING-COMBAT.md](../../docs/KING-COMBAT.md). Downloads use normal HTTPS certificate verification.
 
+The live web game applies [version 19 research changes](../../docs/RESEARCH-QUEUE.md) to the costs and durations in this base catalog.
+
 ## Reading conventions
 
 - A blank cell inherits from the previous row of the same named record.

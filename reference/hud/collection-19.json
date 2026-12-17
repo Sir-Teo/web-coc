@@ -1,0 +1,63 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+  },
+  "path": "assets/hud-native/v19/collection.png",
+  "frames": {
+    "goldmine": [
+      {
+        "index": 0,
+        "export": "building_resources_gold",
+        "id": 8326,
+        "rgbaSha256": "c831361e03a39d99a24555bef4848cad2e8ec671983ee6c223c6401f066e35f9"
+      },
+      {
+        "index": 1,
+        "export": "building_resources_gold_full",
+        "id": 8325,
+        "rgbaSha256": "2c517d1496dea1211c646a27a82c2dd92361c93a0f9367bd5445ec148705490d"
+      }
+    ],
+    "collector": [
+      {
+        "index": 2,
+        "export": "building_resources_elixir",
+        "id": 8335,
+        "rgbaSha256": "12cf18e7727ae470f96142ea18c73d1ac7ef284ebb730846b68c4b5806b143df"
+      },
+      {
+        "index": 3,
+        "export": "building_resources_elixir_full",
+        "id": 8334,
+        "rgbaSha256": "27be0a53699afeb56fe05d601c278be8e65b8fa78208590756733188d5316bd2"
+      }
+    ],
+    "darkdrill": [
+      {
+        "index": 4,
+        "export": "building_resources_dark_elixir",
+        "id": 8364,
+        "rgbaSha256": "1fa91e863b4131bbf218857afc302a45d48f3313de58809d875a015e2430fe1f"
+      },
+      {
+        "index": 5,
+        "export": "building_resources_dark_elixir_full",
+        "id": 8365,
+        "rgbaSha256": "21aa22c045a02e11a735c11d87a2300bf0a08874b0751e91e8645f042fc0901f"
+      }
+    ]
+  },
+  "bounds": [
+    -30,
+    -43,
+    30,
+    27
+  ],
+  "frameWidth": 60,
+  "frameHeight": 70,
+  "sha256": "b8a8217e025532f98d9ccce2dea663cd7b16e4e792444c58a3f72cf5def7bd8f"
+}

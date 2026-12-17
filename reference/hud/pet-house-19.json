@@ -1,0 +1,572 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "slots": {
+    "pet_shop_02": {
+      "pet_list_bounds": {
+        "id": 16433,
+        "x": -23.05,
+        "y": -67.85,
+        "bounds": [
+          -373.05,
+          13.15,
+          369.95,
+          255.15
+        ]
+      },
+      "close": {
+        "id": 17561,
+        "x": 358.3,
+        "y": -234.05
+      },
+      "title": {
+        "id": 16434,
+        "x": -329.15,
+        "y": -261.05,
+        "bounds": [
+          -168.15,
+          -263.05,
+          166.85,
+          -229.05
+        ]
+      },
+      "box2": {
+        "id": 17822,
+        "x": -50.1,
+        "y": 21.2
+      },
+      "box1": {
+        "id": 17830,
+        "x": -50.1,
+        "y": 21.15
+      },
+      "bounds": {
+        "id": 16446,
+        "x": -407.95,
+        "y": -300.95,
+        "bounds": [
+          -409.95,
+          -287.95,
+          409.05,
+          292.05
+        ]
+      }
+    },
+    "pet_block_02": {
+      "pet_icon_bounds": {
+        "id": 16819,
+        "x": -68.15,
+        "y": -59.4,
+        "bounds": [
+          -79.15,
+          -58.4,
+          77.85,
+          98.6
+        ]
+      },
+      "upgrade_glow": {
+        "id": 18243,
+        "x": -78.0,
+        "y": -42.0
+      },
+      "pet_upgrade_price": {
+        "id": 18244,
+        "x": -46.45,
+        "y": 61.9
+      },
+      "max_level": {
+        "id": 16821,
+        "x": -68.95,
+        "y": 54.4,
+        "bounds": [
+          -70.95,
+          67.4,
+          70.05,
+          87.4
+        ]
+      },
+      "pet_name": {
+        "id": 16822,
+        "x": -66.5,
+        "y": -99.25,
+        "bounds": [
+          -71.5,
+          -101.25,
+          70.5,
+          -70.25
+        ]
+      },
+      "hero": {
+        "id": 18246,
+        "x": -45.75,
+        "y": -29.55
+      },
+      "info": {
+        "id": 8688,
+        "x": 54.65,
+        "y": -39.05
+      },
+      "pet_level": {
+        "id": 18185,
+        "x": -73.2,
+        "y": 65.45
+      }
+    },
+    "pet_block_locked": {
+      "locked_bg": {
+        "id": 18238,
+        "x": -80.0,
+        "y": -103.5
+      },
+      "pet_icon_bounds": {
+        "id": 16814,
+        "x": -68.15,
+        "y": -58.35,
+        "bounds": [
+          -79.15,
+          -57.35,
+          77.85,
+          100.65
+        ]
+      },
+      "pet_name": {
+        "id": 16815,
+        "x": -66.3,
+        "y": -94.75,
+        "bounds": [
+          -68.3,
+          -96.75,
+          66.7,
+          -65.75
+        ]
+      },
+      "info": {
+        "id": 8688,
+        "x": 60.75,
+        "y": -41.35
+      },
+      "locked": {
+        "id": 16817,
+        "x": -28.25,
+        "y": -19.3,
+        "bounds": [
+          -74.25,
+          -21.3,
+          72.75,
+          49.7
+        ]
+      }
+    },
+    "pet_hero_assign_window_03": {
+      "h1": {
+        "id": 17837,
+        "x": -271.75,
+        "y": -5.1
+      },
+      "h2": {
+        "id": 17837,
+        "x": -178.25,
+        "y": -5.1
+      },
+      "h3": {
+        "id": 17837,
+        "x": -80.45,
+        "y": -5.1
+      },
+      "h4": {
+        "id": 17837,
+        "x": 15.8,
+        "y": -5.1
+      },
+      "h5": {
+        "id": 17837,
+        "x": 110.3,
+        "y": -5.1
+      },
+      "h6": {
+        "id": 17837,
+        "x": 204.55,
+        "y": -5.1
+      },
+      "clear_hero": {
+        "id": 17839,
+        "x": 282.6,
+        "y": -7.45
+      }
+    },
+    "idle": {
+      "TID_PET_DESCRIPTION": {
+        "id": 16445,
+        "x": -198.1,
+        "y": -175.6,
+        "bounds": [
+          -120.1,
+          -177.6,
+          270.9,
+          -57.6
+        ]
+      },
+      "boost_box": {
+        "id": 17821,
+        "x": 272.35,
+        "y": -138.0
+      }
+    },
+    "working": {
+      "icon": {
+        "id": 16435,
+        "x": -375.45,
+        "y": -293.3,
+        "bounds": [
+          -339.77,
+          -295.0,
+          -103.58,
+          -40.12
+        ]
+      },
+      "total_time": {
+        "id": 16436,
+        "x": -125.0,
+        "y": -102.0,
+        "bounds": [
+          -127.0,
+          -104.0,
+          167.0,
+          -68.0
+        ]
+      },
+      "TID_TROOP_UPGRADE_TIME": {
+        "id": 16437,
+        "x": -124.0,
+        "y": -128.0,
+        "bounds": [
+          -126.0,
+          -130.0,
+          167.0,
+          -110.0
+        ]
+      },
+      "TID_LABORATORY_UPGRADING": {
+        "id": 16438,
+        "x": -125.0,
+        "y": -191.0,
+        "bounds": [
+          -127.0,
+          -193.0,
+          166.0,
+          -172.0
+        ]
+      },
+      "pet_type": {
+        "id": 16439,
+        "x": -126.0,
+        "y": -164.0,
+        "bounds": [
+          -128.0,
+          -166.0,
+          165.0,
+          -136.0
+        ]
+      },
+      "finish_box": {
+        "id": 17820,
+        "x": 260.1,
+        "y": -198.4
+      },
+      "boost_box": {
+        "id": 17821,
+        "x": 118.35,
+        "y": -136.4
+      }
+    },
+    "assignment": {
+      "selected": {
+        "id": 17832,
+        "x": -32.95,
+        "y": -35.0
+      },
+      "hero_icon_bounds": {
+        "id": 16448,
+        "x": -34.1,
+        "y": -35.8,
+        "bounds": [
+          -32.1,
+          -34.8,
+          30.9,
+          28.2
+        ]
+      },
+      "pet_icon": {
+        "id": 17836,
+        "x": -0.15,
+        "y": 37.35
+      }
+    },
+    "finish": {
+      "box_bg": {
+        "id": 7540,
+        "x": 4.5,
+        "y": -0.1
+      },
+      "boost_button_02": {
+        "id": 17817,
+        "x": 79.75,
+        "y": 128.2
+      },
+      "finish_button": {
+        "id": 17819,
+        "x": 79.5,
+        "y": 62.4
+      },
+      "TID_UPGRADE_FINISH_NOW": {
+        "id": 16443,
+        "x": 20.1,
+        "y": 6.55,
+        "bounds": [
+          5.1,
+          4.55,
+          152.1,
+          25.55
+        ]
+      }
+    },
+    "speedup": {
+      "box_bg": {
+        "id": 7540,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "boost_button_01": {
+        "id": 17817,
+        "x": 71.9,
+        "y": 66.2
+      },
+      "TID_BOOST_PETS": {
+        "id": 16444,
+        "x": 22.1,
+        "y": 12.2,
+        "bounds": [
+          1.1,
+          10.2,
+          140.1,
+          31.2
+        ]
+      }
+    }
+  },
+  "labels": {
+    "PET_SHOP": "Pet House",
+    "PET_DESCRIPTION": "Mighty companions for the mightiest Heroes!",
+    "TROOP_UPGRADE_TIME": "Total time:",
+    "LABORATORY_UPGRADING": "Upgrading:",
+    "PET_SHOP_UPGRADING": "Cannot start Pet upgrade while Pet House is upgrading",
+    "UPGRADE_FINISH_NOW": "Finish Upgrade:",
+    "BOOST_PETS": "Speed up:"
+  },
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "frame": {
+      "source": [
+        12292,
+        15525,
+        7540,
+        17811,
+        4377,
+        17812
+      ],
+      "path": "assets/hud-native/v19/pets-frame.png",
+      "size": [
+        788,
+        558
+      ],
+      "sha256": "bd3ebcfe70d07ebbf956bc5d6cd7f97f6e29b8757673e0da93501f13dbc9afc1"
+    },
+    "banner": {
+      "source": [
+        15443,
+        15444,
+        15443,
+        15444,
+        15445,
+        15446,
+        15447,
+        15448,
+        15447,
+        10418,
+        10418,
+        10419,
+        10419,
+        10419,
+        10419,
+        15449,
+        15450,
+        15450
+      ],
+      "path": "assets/hud-native/v19/pets-banner.png",
+      "size": [
+        746,
+        176
+      ],
+      "sha256": "03e463f72eca5d88e53d3aee489ff949bff8bd538dd8ec6e4e5c3f89b5b91453"
+    },
+    "paw": {
+      "source": [
+        17828
+      ],
+      "path": "assets/hud-native/v19/pets-paw.png",
+      "size": [
+        166,
+        169
+      ],
+      "sha256": "a668614602ce7bea7e7a1dd21f337ed4d33315f378c9a8aa77c997787cd792a0"
+    },
+    "card": {
+      "source": [
+        18242,
+        15858
+      ],
+      "path": "assets/hud-native/v19/pets-card.png",
+      "size": [
+        160,
+        218
+      ],
+      "sha256": "83e99a1084a96e62616b3afda1f2776623b7ee65d5d6b857b83a6482bb56e986"
+    },
+    "locked": {
+      "source": [
+        18238,
+        15858
+      ],
+      "path": "assets/hud-native/v19/pets-locked.png",
+      "size": [
+        160,
+        208
+      ],
+      "sha256": "21e07a4ff48bba10e456a4b51a43ccf9a73965e9f3f8e01cdaca3f3c8a210c25"
+    },
+    "price": {
+      "source": [
+        17852
+      ],
+      "path": "assets/hud-native/v19/pets-price.png",
+      "size": [
+        110,
+        20
+      ],
+      "sha256": "46ccc98e5b7df2d4cba54c650c64c8cac0de5286816092d3bb52c78f2d968019"
+    },
+    "choice": {
+      "source": [
+        15544
+      ],
+      "path": "assets/hud-native/v19/pets-choice.png",
+      "size": [
+        68,
+        70
+      ],
+      "sha256": "5e0c65d1fa3327eb25c402827a0c915302dcdaae475de300cade549e2abe77db"
+    },
+    "companion": {
+      "source": [
+        15545,
+        15546
+      ],
+      "path": "assets/hud-native/v19/pets-companion.png",
+      "size": [
+        36,
+        35
+      ],
+      "sha256": "58917ca7a882be32505fbc724dcaa10197b1c5140949cbbb9d61c83eaecbd774"
+    },
+    "clear": {
+      "source": [
+        17838,
+        15548
+      ],
+      "path": "assets/hud-native/v19/pets-clear.png",
+      "size": [
+        50,
+        54
+      ],
+      "sha256": "028c15fe6285254ca2f74b22fd763bcb904016f97f4f2e92598d25e3d1d2bbf4"
+    },
+    "level": {
+      "source": [
+        562
+      ],
+      "path": "assets/hud-native/v19/pets-level.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "hero": {
+      "source": [
+        15545,
+        15860
+      ],
+      "path": "assets/hud-native/v19/pets-hero.png",
+      "size": [
+        40,
+        43
+      ],
+      "sha256": "ca252b7eefea7a683f03aef9afff2e550988ac32401f69e8058828bf0671025a"
+    },
+    "finish": {
+      "source": [
+        15264,
+        17818
+      ],
+      "path": "assets/hud-native/v19/pets-finish.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "98d5e7e526cd6193671db44cff781226a9e47c44ed19179ae1145074b4d0a466"
+    },
+    "speedup": {
+      "source": [
+        17816
+      ],
+      "path": "assets/hud-native/v19/pets-speedup.png",
+      "size": [
+        175,
+        80
+      ],
+      "sha256": "5cb7ad3938d35640f21792f588ebe974bf9467a6c874d9eadbdedef28a91876a"
+    },
+    "controls": {
+      "source": [
+        7540
+      ],
+      "path": "assets/hud-native/v19/pets-controls.png",
+      "size": [
+        151,
+        165
+      ],
+      "sha256": "35da276f5a471d20ccef8e42ff4a1683a6789aa5d324c1138459b72189a7c31b"
+    },
+    "info": {
+      "source": [
+        8546
+      ],
+      "path": "assets/hud-native/v19/pets-info.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "85fc31cd0939693f2c7c4ac4734f402cf159e659ffa78fb033a0a0602d3922f4"
+    }
+  }
+}

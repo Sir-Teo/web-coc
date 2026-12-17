@@ -1,0 +1,141 @@
+{
+  "Yeti": [
+    "HitPoints",
+    "DamagePerSecond",
+    "UnitsSpawned",
+    "DamageType",
+    "TargetType",
+    "HousingSpace",
+    "MovementSpeed",
+    "Range"
+  ],
+  "Witch": [
+    "HitPoints",
+    "DamagePerSecond",
+    "MaxSummonedUnitsCount",
+    "DamageType",
+    "TargetType",
+    "MovementSpeed",
+    "HousingSpace",
+    "UnitsSpawnedLevel",
+    "Range"
+  ],
+  "Headhunter": [
+    "HitPoints",
+    "DamagePerSecond",
+    "PreferredTargetType",
+    "DamageType",
+    "TargetType",
+    "HousingSpace",
+    "MovementSpeed",
+    "DamagePoison",
+    "SpeedDecrease",
+    "AttackSpeed",
+    "Range"
+  ],
+  "Furnace": [
+    "HitPoints",
+    "HousingSpace",
+    "DegenerationTime",
+    "SummonedUnitsCount",
+    "SummonedUnitsLevel"
+  ],
+  "Super Yeti": [
+    "HitPoints",
+    "DamagePerSecond",
+    "UnitsSpawned",
+    "DamageType",
+    "TargetType",
+    "HousingSpace",
+    "MovementSpeed",
+    "Range"
+  ],
+  "Troop Launcher": [
+    "HitPoints",
+    "HousingSpace",
+    "DegenerationTime",
+    "NumAttacks",
+    "NumUnitSpawnedByProjectileHitSpell1",
+    "NumUnitSpawnedByProjectileHitSpell2",
+    "NumUnitSpawnedByProjectileHitSpell3",
+    "NumUnitSpawnedByProjectileHitSpell4",
+    "UnifiedLevelOfUnitsSpawnedByProjectileHitSpell"
+  ],
+  "Ruin Witch": [
+    "HitPoints",
+    "TargetType",
+    "MovementSpeed",
+    "HousingSpace",
+    "UnitsSpawnedLevel",
+    "Range",
+    "TotalSummonedUnits"
+  ],
+  "Air Troop Launcher": [
+    "HitPoints",
+    "MovementSpeed",
+    "HousingSpace",
+    "NumAttacks",
+    "NumUnitSpawnedByProjectileHitSpell1",
+    "NumUnitSpawnedByProjectileHitSpell2",
+    "NumUnitSpawnedByProjectileHitSpell3",
+    "SplitLevelOfUnitsSpawnedByProjectileHitSpell"
+  ],
+  "Lightning": [
+    "Damage",
+    "DamageType",
+    "HousingSpace",
+    "TargetType",
+    "StunTime"
+  ],
+  "Healing": [
+    "Heal",
+    "HeroHeal",
+    "DamageType",
+    "HousingSpace",
+    "TargetType",
+    "SpellTime"
+  ],
+  "Rage": [
+    "Damage",
+    "MovementSpeed",
+    "DamageType",
+    "HousingSpace",
+    "TargetType",
+    "SpellTimeExtraTick"
+  ],
+  "Clone": [
+    "SpellTime",
+    "DuplicateCapacity",
+    "DuplicateDuration",
+    "DamageType",
+    "TargetType",
+    "HousingSpace"
+  ],
+  "Totem Spell": [
+    "HousingSpace",
+    "StunTime",
+    "UnitsSpawnedByChainSpellHP"
+  ],
+  "Poison": [
+    "DamagePoison",
+    "MovementSpeed",
+    "AttackSpeed",
+    "DamageType",
+    "HousingSpace",
+    "TargetType",
+    "SpellTime"
+  ],
+  "Ice Block": [
+    "GivenAbilityShieldPercent",
+    "DamageType",
+    "HousingSpace",
+    "TargetType",
+    "GivenAbilityDuration"
+  ],
+  "AngrySpell": [
+    "SpellTimeExtraTick",
+    "GivenAbilityDuration",
+    "Radius",
+    "HousingSpace"
+  ]
+}

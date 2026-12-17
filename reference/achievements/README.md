@@ -23,3 +23,23 @@ python3 scripts/import-native-achievements.py --check
 ```
 
 See [achievements](../../docs/ACHIEVEMENTS.md) for what this village counts.
+
+## Supplied Android display records
+
+Run `python3 scripts/import-apk-achievements.py "$APK" --check` with the
+dependencies in `scripts/native_art/requirements.txt`. Omit `--check` to write
+the [19.32.20 display record](ui-19.json) and eleven small PNGs.
+
+The supplied `logic/achievements.csv` matches the pinned table byte for byte.
+`ShowValue` is false for account linking and the two slayer objectives.
+`player_profile_achievement_item` and `iphone_player_profile_achievement_item`
+share the same three stars, two counters, progress bar, claim control and check.
+Their frames span 988 and 914 source units. The separate `achievement_item`
+export belongs to a different layout and is outside this profile import.
+
+The importer reads the empty and full endpoints of the 200-frame progress
+bar. The browser scales the fill with the current count. It also reads the
+84-frame, 60 fps `achievement_slider_3_stars` and samples the horizontal motion.
+The web notice uses the same hold position and timing with simplified star
+motion. The trigger on newly eligible tiers and the narrow two-line row are
+web adaptations. The Android runtime binding has not been verified.

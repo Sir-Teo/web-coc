@@ -1,0 +1,420 @@
+{
+  "utility": {
+    "bounds": [
+      -36,
+      -36,
+      36,
+      36
+    ],
+    "width": 72,
+    "height": 72,
+    "path": "assets/hud-native/v19/utility.png",
+    "bytes": 1796,
+    "sha256": "5766e2de08a2c7fd57f47eb8fe226c185d0047d4822c2931477749153a4f779e",
+    "rgbaSha256": "dc7cab49d334656ecd8efba6fe27080c5b34cc971bcdbeb617d28acc7805cf4c"
+  },
+  "battleStars": {
+    "path": "assets/hud-native/v19/battle-stars.png",
+    "panel": 447,
+    "counter": 446,
+    "offset": [
+      0.0,
+      -73.0
+    ],
+    "frames": [
+      "0_stars",
+      "1_star",
+      "2_star",
+      "3_star",
+      "4_star",
+      "5_star"
+    ],
+    "width": 120,
+    "height": 354,
+    "frameHeight": 59,
+    "rgbaSha256": "218b99b371accb153586b6e02ba339b3f50006b31bada77c968f4b59c358994c",
+    "bytes": 13994,
+    "sha256": "05d7ed92a0f5fa84b5b3bc4356cad03921b34cab426bef063d04a23d941ed36f"
+  },
+  "profile": {
+    "root": 561,
+    "slots": {
+      "padding": {
+        "id": 298,
+        "x": -63.8,
+        "y": -74.8,
+        "bounds": [
+          -55.8,
+          -76.8,
+          69.2,
+          54.2
+        ]
+      },
+      "button_area": {
+        "id": 479,
+        "x": 4.85,
+        "y": -4.9
+      },
+      "TID_HUD_PLAYER_NAME": {
+        "id": 299,
+        "x": 55.6,
+        "y": -22.2,
+        "bounds": [
+          53.6,
+          -24.2,
+          194.6,
+          -4.2
+        ]
+      },
+      "TID_HUD_TOWNHALL_LEVEL": {
+        "id": 300,
+        "x": 55.6,
+        "y": -4.0,
+        "bounds": [
+          53.6,
+          -6.0,
+          193.6,
+          14.0
+        ]
+      },
+      "image": {
+        "id": 301,
+        "x": -28.15,
+        "y": -39.3,
+        "bounds": [
+          -30.15,
+          -41.3,
+          39.85,
+          28.7
+        ]
+      },
+      "cog": {
+        "id": 558,
+        "x": -23.65,
+        "y": -36.4
+      },
+      "xp_badge": {
+        "id": 560,
+        "x": -47.7,
+        "y": -64.3
+      },
+      "notification": {
+        "id": 404,
+        "x": 37.1,
+        "y": -37.25
+      }
+    },
+    "level": {
+      "level": {
+        "id": 302,
+        "x": 6.0,
+        "y": 17.0,
+        "bounds": [
+          4.0,
+          15.0,
+          48.0,
+          39.0
+        ]
+      }
+    },
+    "townHall": "Town Hall <level>",
+    "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "levels": 500,
+    "levelsSha256": "d971c2d305f741db99fdb6512b6ba2be13a16629ca6e6b191b954fae902450f8",
+    "leaderboard": {
+      "padding": {
+        "id": 295,
+        "x": -59.2,
+        "y": -53.9,
+        "bounds": [
+          -50.2,
+          -40.9,
+          48.8,
+          39.1
+        ]
+      },
+      "rank_icon": {
+        "id": 296,
+        "x": -25.5,
+        "y": -25.5,
+        "bounds": [
+          -27.5,
+          -27.5,
+          27.5,
+          27.5
+        ]
+      },
+      "trophy": {
+        "id": 554,
+        "x": 0.8,
+        "y": -1.4
+      },
+      "notification": {
+        "id": 404,
+        "x": 22.2,
+        "y": -22.25
+      }
+    },
+    "leaderboardFrames": [
+      "home_village",
+      "builder_base",
+      "home_village_ranked",
+      "home_village_legends"
+    ],
+    "assets": {
+      "label": {
+        "path": "assets/hud-native/v19/profile-label.png",
+        "clip": 561,
+        "layers": [
+          555
+        ],
+        "width": 112,
+        "height": 81,
+        "bytes": 656,
+        "sha256": "22610bfe6d4927ddf7f4c508000e761107b80a830ea796fd23f388fc691d34b0",
+        "rgbaSha256": "3ebb272f5d28654321f90179678600d4c22c7ffc8fdb470794440c946618364a"
+      },
+      "frame": {
+        "path": "assets/hud-native/v19/profile-frame.png",
+        "clip": 479,
+        "layers": [
+          399
+        ],
+        "width": 90,
+        "height": 90,
+        "bytes": 2154,
+        "sha256": "f57812fb08f4edccceb11301450e2d520ed18c00e3c161a7b260168e92414e66",
+        "rgbaSha256": "6f812d4a397ba3a7cec0b41a1ff5c4f9f62bd2eac1051a542d8e69d0917aa87e"
+      },
+      "level": {
+        "path": "assets/hud-native/v19/profile-level.png",
+        "clip": 560,
+        "layers": [
+          149
+        ],
+        "width": 47,
+        "height": 50,
+        "bytes": 3688,
+        "sha256": "437e365d629ff5c78d05fd7dd4725bd42782ef71ab3b9143704769b7d0ead9c8",
+        "rgbaSha256": "b442a90bb77c45e85e50aa59960d137eefd845e06d724a0ba0eb80c64a673e18"
+      },
+      "notice": {
+        "path": "assets/hud-native/v19/profile-notice.png",
+        "clip": 404,
+        "layers": [
+          403
+        ],
+        "width": 24,
+        "height": 24,
+        "bytes": 708,
+        "sha256": "3273ef9a62925e33ab4e492920d7172b72d1a30bc4e1b3d45ff74b4a6ecbba60",
+        "rgbaSha256": "d234eee7790266b6da9386c04a5ef815ffbf8c7859279bf91f7653d892630ca1"
+      }
+    }
+  },
+  "army": {
+    "root": 683,
+    "train": {
+      "id": 656,
+      "x": 48.2,
+      "y": -170.95
+    },
+    "fight": {
+      "id": 646,
+      "x": 75.0,
+      "y": -72.0
+    },
+    "notice": {
+      "id": 629,
+      "x": 18.5,
+      "y": -25.5
+    },
+    "label": "Edit Army",
+    "assets": {
+      "edit": {
+        "path": "assets/hud-native/v19/army-edit.png",
+        "clip": 656,
+        "layers": [
+          654
+        ],
+        "width": 64,
+        "height": 65,
+        "bytes": 7138,
+        "sha256": "10d87360000735d53a07e3fd58f2bd89045086a043bd64b9f03f2fd26f424b42",
+        "rgbaSha256": "60d7a965ee1edf3544f837baeb12adf837c3d725957cb603f6a41e0cd6d55bc7"
+      },
+      "open": {
+        "path": "assets/hud-native/v19/army-open.png",
+        "clip": 462,
+        "layers": [
+          88
+        ],
+        "width": 24,
+        "height": 38,
+        "bytes": 885,
+        "sha256": "c223bdeb0c180bfad7203017b1f35e577713bd492dfb94034372c924017684d6",
+        "rgbaSha256": "7ed7f7f67d7a331ef687df98452c3654c481c25ee4e7267bb1ff99d42e3e62ed"
+      },
+      "close": {
+        "path": "assets/hud-native/v19/army-close.png",
+        "clip": 464,
+        "layers": [
+          89
+        ],
+        "width": 24,
+        "height": 38,
+        "bytes": 886,
+        "sha256": "5fa847c3084a957c1878f7c32c1a74b47e1ff96fa288d560a400eedc5901c12f",
+        "rgbaSha256": "4d594cba888d39519a5bfcd7d94119845d783a23b4dc7a490dbf21cc23d802b2"
+      }
+    }
+  },
+  "version": "19.32.20",
+  "displaySha256": "71b672a6b386cc570afa34e630f0941b1a07b6e0785df7d36e6d529edc78f158",
+  "textureSha256": "29ae7708e1d3834c55ef648157c061b1d6e01a77ce68c43e5ae58739729ad488",
+  "controls": [
+    {
+      "role": "battle",
+      "export": "hud_button_battle",
+      "layers": [
+        428,
+        34,
+        35
+      ],
+      "bounds": [
+        -63,
+        -62,
+        63,
+        62
+      ],
+      "width": 126,
+      "height": 124,
+      "path": "assets/hud-native/v19/battle.png",
+      "bytes": 13300,
+      "sha256": "544c96b6af287a218af2c437c9807a4c426caffd3f9d3b5f1e985f010c525d8d",
+      "rgbaSha256": "06a92d087979f862d76c0cf7ff79901effc54e12cc062143f581c5611ac302c6"
+    },
+    {
+      "role": "build",
+      "export": "hud_button_build",
+      "layers": [
+        428,
+        34,
+        87
+      ],
+      "bounds": [
+        -63,
+        -62,
+        63,
+        62
+      ],
+      "width": 126,
+      "height": 124,
+      "path": "assets/hud-native/v19/build.png",
+      "bytes": 13312,
+      "sha256": "c9cb51c8a8964383657b75a53e620f9b9c665357430048274e88bd798bb9a1e4",
+      "rgbaSha256": "b2354802842bfdbe3f1039e0a346fc0edf827f07bf1e933ced3a2bf8fd1f9281"
+    },
+    {
+      "role": "shop",
+      "export": "hud_button_shop",
+      "layers": [
+        399,
+        34,
+        97
+      ],
+      "bounds": [
+        -49,
+        -47,
+        48,
+        47
+      ],
+      "width": 97,
+      "height": 94,
+      "path": "assets/hud-native/v19/shop.png",
+      "bytes": 10687,
+      "sha256": "49dd2c01a4e484572dc441a0ddc9fd962b1958c9fcdd520f3dfefc83e02f4bdf",
+      "rgbaSha256": "8a64ea2c54b162142c108dd251cd9ed9644dd5d817497f4d0b5d9ff9ce43dff4"
+    },
+    {
+      "role": "settings",
+      "export": "hud_button_settings",
+      "layers": [
+        399,
+        94
+      ],
+      "bounds": [
+        -37,
+        -37,
+        37,
+        37
+      ],
+      "width": 74,
+      "height": 74,
+      "path": "assets/hud-native/v19/settings.png",
+      "bytes": 5902,
+      "sha256": "21a4f3d3807910489e1690b5b5d4b624b0dd28e709cb4bca23fc0607301d407e",
+      "rgbaSha256": "625a00406265a48382dbc6b8728c8789c95a74a630e25448f34dd59048abbbf5"
+    },
+    {
+      "role": "items",
+      "export": "hud_button_magic_items",
+      "layers": [
+        399,
+        130
+      ],
+      "bounds": [
+        -37,
+        -40,
+        37,
+        35
+      ],
+      "width": 74,
+      "height": 75,
+      "path": "assets/hud-native/v19/items.png",
+      "bytes": 7927,
+      "sha256": "1ab7de44f7ac9d60093af187690c143a11ac6a034f8f73b13190b7baff37b43a",
+      "rgbaSha256": "4132aa0627f206d2a9da7a86d0874b84ad0b38e52b5955d96c6c1e39368e0b33"
+    },
+    {
+      "role": "edit",
+      "export": "button_edit_layout",
+      "layers": [
+        399,
+        129
+      ],
+      "bounds": [
+        -37,
+        -37,
+        37,
+        37
+      ],
+      "width": 74,
+      "height": 74,
+      "path": "assets/hud-native/v19/edit.png",
+      "bytes": 4812,
+      "sha256": "c713f7fd98ddd9dc7d230dfdbbc1dbb6d96498727814affa80480b58d0d5c051",
+      "rgbaSha256": "405c72f789b5f93525b9686036bd2c87d9641a7fbb37243804eb086bc3057cf9"
+    },
+    {
+      "role": "awards",
+      "export": "hud_button_leaderboard",
+      "layers": [
+        399,
+        554
+      ],
+      "bounds": [
+        -37,
+        -37,
+        37,
+        37
+      ],
+      "width": 74,
+      "height": 74,
+      "path": "assets/hud-native/v19/awards.png",
+      "bytes": 6510,
+      "sha256": "862451cca4b2c571cf0b3fdf062d517d7237371d9a760038977eccb94061afd9",
+      "rgbaSha256": "995b956f1d3d38eb178eef02732592dc75e44d2aa6d9ff8f0f815939c9708c17"
+    }
+  ]
+}

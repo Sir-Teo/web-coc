@@ -1,0 +1,465 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "frame": {
+      "source": {
+        "clip": 6817,
+        "frame": 0,
+        "layers": [
+          5965,
+          6764,
+          6808
+        ]
+      },
+      "path": "assets/hud-native/v19/log-frame.png",
+      "size": [
+        900,
+        736
+      ],
+      "sha256": "2120dbe74b60f212f6ab706723f498b9ba661acbdd6cf84244a4bfa1afc9b529"
+    },
+    "close": {
+      "source": {
+        "clip": 6816,
+        "frame": 0,
+        "layers": [
+          4860,
+          6716
+        ]
+      },
+      "path": "assets/hud-native/v19/log-close.png",
+      "size": [
+        51,
+        51
+      ],
+      "sha256": "3a68e4816c5ac3c4284a42bdeb0e57be0bba5657931c9adec02c5688e6578580"
+    },
+    "tab": {
+      "source": {
+        "clip": 6813,
+        "frame": 0,
+        "layers": [
+          6809
+        ]
+      },
+      "path": "assets/hud-native/v19/log-tab.png",
+      "size": [
+        250,
+        59
+      ],
+      "sha256": "07a88c67a3a1f558675d114d45d844026c52d5d9ad8a0cb5890b9f9a4e547885"
+    },
+    "row": {
+      "source": {
+        "clip": 6788,
+        "frame": 0,
+        "layers": [
+          6757,
+          6758
+        ]
+      },
+      "path": "assets/hud-native/v19/log-row.png",
+      "size": [
+        871,
+        201
+      ],
+      "sha256": "c97529430780a5f8138e42495078f598a8badfa64e7416b3195d199b1a205e7d"
+    },
+    "win": {
+      "source": {
+        "clip": 6761,
+        "frame": 0,
+        "layers": [
+          6759
+        ]
+      },
+      "path": "assets/hud-native/v19/log-win.png",
+      "size": [
+        293,
+        197
+      ],
+      "sha256": "1611be5b8d6962bafad72f99420a6c1a5ebd8d551201d1349446773a2e60fdd6"
+    },
+    "loss": {
+      "source": {
+        "clip": 6761,
+        "frame": 1,
+        "layers": [
+          6760
+        ]
+      },
+      "path": "assets/hud-native/v19/log-loss.png",
+      "size": [
+        293,
+        197
+      ],
+      "sha256": "a26b28152eac951300127ecc34cf2a02c8a6be4b8b478d17ff3c4b5c73da0e32"
+    },
+    "button": {
+      "source": {
+        "clip": 6766,
+        "frame": 0,
+        "layers": [
+          6765
+        ]
+      },
+      "path": "assets/hud-native/v19/log-button.png",
+      "size": [
+        104,
+        48
+      ],
+      "sha256": "ef9e6d96eeb838f032c05ba38dab5165c54ebd1dfc5a07e0bb640c55ed9bdf14"
+    },
+    "share": {
+      "source": {
+        "clip": 6770,
+        "frame": 0,
+        "layers": [
+          6769
+        ]
+      },
+      "path": "assets/hud-native/v19/log-share.png",
+      "size": [
+        28,
+        31
+      ],
+      "sha256": "91d500ddcf36f54402b3ff560a5a30b5b1f53ef9a774722ed1259ad6fcd9aaac"
+    },
+    "empty": {
+      "source": {
+        "clip": 6784,
+        "frame": 0,
+        "layers": [
+          445
+        ]
+      },
+      "path": "assets/hud-native/v19/log-empty.png",
+      "size": [
+        28,
+        26
+      ],
+      "sha256": "17f484c517497d20fffa374cdb1f12e57858d510415777db0ca0617183e367d6"
+    },
+    "star": {
+      "source": {
+        "clip": 6784,
+        "frame": 7,
+        "layers": [
+          445
+        ]
+      },
+      "path": "assets/hud-native/v19/log-star.png",
+      "size": [
+        28,
+        27
+      ],
+      "sha256": "12443b9ab19fbe6bbef5ca3b9db4bdcf38f5bb7fd867a6b3e8aa0c597d8597d1"
+    },
+    "trophy": {
+      "source": {
+        "clip": 6779,
+        "frame": 0,
+        "layers": [
+          6685
+        ]
+      },
+      "path": "assets/hud-native/v19/log-trophy.png",
+      "size": [
+        26,
+        28
+      ],
+      "sha256": "247f9204e09bc44a003b0ffd815ad3cd19e57f9be1fba2b33a29d1b1eccebd49"
+    }
+  },
+  "window": 6817,
+  "attack": 6788,
+  "slots": {
+    "bounds_tablet": {
+      "id": 6749,
+      "x": -422.15,
+      "y": -436.45,
+      "bounds": [
+        -500.15,
+        -412.45,
+        499.85,
+        411.55
+      ]
+    },
+    "bounds": {
+      "id": 6750,
+      "x": -359.15,
+      "y": -400.9,
+      "bounds": [
+        -473.15,
+        -377.9,
+        471.85,
+        376.1
+      ]
+    },
+    "area": {
+      "id": 6751,
+      "x": -438.0,
+      "y": -284.1,
+      "bounds": [
+        -441.0,
+        -284.1,
+        439.0,
+        347.9
+      ]
+    },
+    "tab1": {
+      "id": 6812,
+      "x": -315.05,
+      "y": -328.4
+    },
+    "tab2": {
+      "id": 6813,
+      "x": -48.15,
+      "y": -328.4
+    },
+    "tab3": {
+      "id": 6814,
+      "x": 218.75,
+      "y": -328.4
+    },
+    "close_button": {
+      "id": 6816,
+      "x": 416.65,
+      "y": -339.05
+    }
+  },
+  "row": {
+    "win_loss_bg": {
+      "id": 6761,
+      "x": 332.4,
+      "y": -8.65
+    },
+    "player_name": {
+      "id": 2819,
+      "x": -424.1,
+      "y": -91.7,
+      "bounds": [
+        -426.1,
+        -93.7,
+        -226.1,
+        -72.7
+      ]
+    },
+    "enemy_name": {
+      "id": 2819,
+      "x": -175.75,
+      "y": -91.7,
+      "bounds": [
+        -177.75,
+        -93.7,
+        22.25,
+        -72.7
+      ]
+    },
+    "vs": {
+      "id": 6720,
+      "x": -215.15,
+      "y": -91.7,
+      "bounds": [
+        -217.15,
+        -93.7,
+        -187.15,
+        -72.7
+      ]
+    },
+    "score": {
+      "id": 6763,
+      "x": 31.65,
+      "y": -90.5
+    },
+    "army_name": {
+      "id": 6722,
+      "x": -422.65,
+      "y": -65.9,
+      "bounds": [
+        -424.65,
+        -67.9,
+        -187.65,
+        -49.9
+      ]
+    },
+    "featured_name": {
+      "id": 6723,
+      "x": -72.7,
+      "y": -65.9,
+      "bounds": [
+        -74.7,
+        -67.9,
+        95.3,
+        -49.9
+      ]
+    },
+    "alliance_name": {
+      "id": 6724,
+      "x": 27.8,
+      "y": -82.2,
+      "bounds": [
+        25.8,
+        -84.2,
+        137.8,
+        -72.2
+      ]
+    },
+    "troop_area": {
+      "id": 6725,
+      "x": -347.5,
+      "y": -42.7,
+      "bounds": [
+        -424.5,
+        -41.7,
+        -82.5,
+        41.3
+      ]
+    },
+    "featured_area": {
+      "id": 6726,
+      "x": 2.95,
+      "y": -46.4,
+      "bounds": [
+        -74.05,
+        -45.4,
+        132.95,
+        37.6
+      ]
+    },
+    "button_replay": {
+      "id": 6766,
+      "x": -372.4,
+      "y": 68.05
+    },
+    "button_stats": {
+      "id": 6767,
+      "x": -260.5,
+      "y": 68.05
+    },
+    "button_share": {
+      "id": 6770,
+      "x": -178.3,
+      "y": 68.05
+    },
+    "time": {
+      "id": 6730,
+      "x": 14.7,
+      "y": 73.05,
+      "bounds": [
+        -35.3,
+        71.05,
+        133.7,
+        91.05
+      ]
+    },
+    "loot": {
+      "id": 6780,
+      "x": 229.1,
+      "y": 0.0
+    },
+    "stars": {
+      "id": 6785,
+      "x": 365.9,
+      "y": 11.55
+    },
+    "win_percent": {
+      "id": 6733,
+      "x": 326.05,
+      "y": -30.75,
+      "bounds": [
+        324.05,
+        -32.75,
+        407.05,
+        -11.75
+      ]
+    },
+    "revenge_attack": {
+      "id": 6786,
+      "x": 141.95,
+      "y": -96.6
+    },
+    "icon_revenge": {
+      "id": 6787,
+      "x": 158.85,
+      "y": -77.6
+    },
+    "revenge_attack_text": {
+      "id": 6734,
+      "x": 326.65,
+      "y": -72.5,
+      "bounds": [
+        317.65,
+        -79.5,
+        410.65,
+        -45.5
+      ]
+    },
+    "TID_LOOT_MULTIPLIER": {
+      "id": 6735,
+      "x": 138.3,
+      "y": -88.0,
+      "bounds": [
+        129.3,
+        -95.0,
+        189.3,
+        -61.0
+      ]
+    }
+  },
+  "loot": {
+    "gold": {
+      "id": 6778,
+      "x": 0.0,
+      "y": -11.2
+    },
+    "elixir": {
+      "id": 6778,
+      "x": 0.0,
+      "y": 21.4
+    },
+    "dark_elixir": {
+      "id": 6778,
+      "x": 0.0,
+      "y": 54.05
+    },
+    "points": {
+      "id": 6779,
+      "x": -34.75,
+      "y": -49.0
+    }
+  },
+  "stars": {
+    "star1": {
+      "id": 6784,
+      "x": -29.0,
+      "y": 0.0
+    },
+    "star2": {
+      "id": 6784,
+      "x": 0.0,
+      "y": 0.0
+    },
+    "star3": {
+      "id": 6784,
+      "x": 29.0,
+      "y": 0.0
+    }
+  },
+  "labels": {
+    "BATTLE_LOG": "Battle Log",
+    "BATTLE_LOG_OFFENSE": "Attack Log",
+    "BATTLE_LOG_MISSING_ATTACK": "No attack performed.",
+    "BUTTON_REPLAY": "Replay",
+    "BUTTON_STATS": "Stats"
+  }
+}

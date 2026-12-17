@@ -1,0 +1,941 @@
+{
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "overview": 22274,
+  "controls": {
+    "title_troops": 22241,
+    "title_spells": 22242,
+    "trash_troops": 22250
+  },
+  "troop": 22462,
+  "slots": {
+    "icon": {
+      "id": 22459,
+      "x": -34.0,
+      "y": -30.0
+    },
+    "lvlbadge": {
+      "id": 8084,
+      "x": 17.35,
+      "y": -19.75
+    },
+    "level": {
+      "id": 2511,
+      "x": 0.45,
+      "y": -28.75,
+      "bounds": [
+        4.45,
+        -30.75,
+        26.45,
+        -10.75
+      ]
+    },
+    "troop_donate_count": {
+      "id": 21701,
+      "x": -25.0,
+      "y": 11.2,
+      "bounds": [
+        -30.0,
+        12.2,
+        29.0,
+        29.2
+      ]
+    }
+  },
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+  },
+  "assets": {
+    "troops": {
+      "source": {
+        "clip": 22241,
+        "frame": 0,
+        "layer": 617
+      },
+      "path": "assets/hud-native/v19/army-troops.png",
+      "size": [
+        22,
+        28
+      ],
+      "sha256": "f3db034b38f4112cf64f83b1f3852749040092b7fee5ffba7221291e9bc29787"
+    },
+    "spells": {
+      "source": {
+        "clip": 22242,
+        "frame": 1,
+        "layer": 20716
+      },
+      "path": "assets/hud-native/v19/army-spells.png",
+      "size": [
+        33,
+        28
+      ],
+      "sha256": "da73bd42758edf3e41f16b2068cea638e914c89c1b08c7a4db0b5c210fcd6cc0"
+    },
+    "clear": {
+      "source": {
+        "clip": 22250,
+        "frame": 0,
+        "layer": 20917
+      },
+      "path": "assets/hud-native/v19/army-clear.png",
+      "size": [
+        22,
+        26
+      ],
+      "sha256": "003eef04354bfba07c2a56a7d65b1b64ab2c26f69ea900e70bfd8475586398f9"
+    },
+    "info": {
+      "source": {
+        "clip": 22490,
+        "frame": 0,
+        "layer": 21094
+      },
+      "path": "assets/hud-native/v19/army-info.png",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "633cfcd39dad113ee76c5ce01b30f3e69ef5fe941a6b626393779d94b7a3f092"
+    },
+    "minus": {
+      "source": {
+        "clip": 18434,
+        "frame": 0,
+        "layer": 15993
+      },
+      "path": "assets/hud-native/v19/army-minus.png",
+      "size": [
+        34,
+        32
+      ],
+      "sha256": "9072f0b6453849f992703d339ed15b379ecf5f0fbb2b036f940ee4e05acbf0b4"
+    },
+    "troop-card": {
+      "source": {
+        "clip": 22462,
+        "frame": 0,
+        "layer": 15354
+      },
+      "path": "assets/hud-native/v19/army-troop-card.png",
+      "size": [
+        64,
+        66
+      ],
+      "sha256": "dcee3dc64fa127cd63cc45efbfd83fab54c74c7e6e6d63218d4018f0f93d0670"
+    },
+    "spell-card": {
+      "source": {
+        "clip": 22461,
+        "frame": 0,
+        "layer": 15971
+      },
+      "path": "assets/hud-native/v19/army-spell-card.png",
+      "size": [
+        64,
+        66
+      ],
+      "sha256": "ac0baeaf675b3f7fa7de6034c359d02f5021a088f2ee6f525e32b9eaf0165f51"
+    },
+    "level": {
+      "source": {
+        "clip": 8084,
+        "frame": 0,
+        "layer": 562
+      },
+      "path": "assets/hud-native/v19/army-level.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "hero-level": {
+      "source": {
+        "clip": 8084,
+        "frame": 2,
+        "layer": 5173
+      },
+      "path": "assets/hud-native/v19/army-hero-level.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "18757dae3fd909c69bb4adf035952eb4d7b300383b5232059317542e8a324e4c"
+    },
+    "recipe-hero": {
+      "source": {
+        "clip": 22333,
+        "frame": 0,
+        "layers": [
+          15544
+        ]
+      },
+      "path": "assets/hud-native/v19/army-recipe-hero.png",
+      "size": [
+        62,
+        66
+      ],
+      "sha256": "2c7c81c85b0d2448563640d22e1783a94ca32058644cd53cd2ddbb834b81e6af"
+    },
+    "recipe-pet": {
+      "source": {
+        "clip": 22347,
+        "frame": 0,
+        "layers": [
+          5284
+        ]
+      },
+      "path": "assets/hud-native/v19/army-recipe-pet.png",
+      "size": [
+        64,
+        32
+      ],
+      "sha256": "b8abf129702dfd3f91f07bdac07a7bc05072116e4c04f7d903ca1f3ed0535691"
+    },
+    "gear-common": {
+      "source": {
+        "clip": 22341,
+        "frame": 0,
+        "layers": [
+          5284
+        ]
+      },
+      "path": "assets/hud-native/v19/army-gear-common.png",
+      "size": [
+        48,
+        50
+      ],
+      "sha256": "0f5f374359ca1e827d402abc79d53b05e1da02702a98a7dce8141d6843f08a3e"
+    },
+    "gear-epic": {
+      "source": {
+        "clip": 22341,
+        "frame": 1,
+        "layers": [
+          5288
+        ]
+      },
+      "path": "assets/hud-native/v19/army-gear-epic.png",
+      "size": [
+        48,
+        50
+      ],
+      "sha256": "ab9dd69d0b00abbc83fbaf6a17746ae449186f419890d2335c58f8c9b7a87da5"
+    },
+    "gear-empty": {
+      "source": {
+        "clip": 22341,
+        "frame": 3,
+        "layers": [
+          5290
+        ]
+      },
+      "path": "assets/hud-native/v19/army-gear-empty.png",
+      "size": [
+        48,
+        50
+      ],
+      "sha256": "b69715e569ffe477541b2e3324e333a7cf6f95bf9655a1a948a88fba6d6343ca"
+    },
+    "reorder": {
+      "source": {
+        "clip": 22470,
+        "frame": 0,
+        "layers": [
+          21083
+        ]
+      },
+      "path": "assets/hud-native/v19/army-reorder.png",
+      "size": [
+        24,
+        38
+      ],
+      "sha256": "d175e85d06591efaf674799cbe8cdc18404f3f9f72808d69e539438d288bd6d5"
+    },
+    "recipe": {
+      "source": {
+        "clip": 22472,
+        "frame": 0,
+        "layers": [
+          5965
+        ]
+      },
+      "path": "assets/hud-native/v19/army-recipe.png",
+      "size": [
+        1214,
+        220
+      ],
+      "sha256": "bf9f1936eaed2a6213580b79e1d163bae87ca91be936b24741eb8d4d0ca3fa9f"
+    },
+    "empty": {
+      "source": {
+        "clip": 22467,
+        "frame": 0,
+        "layers": [
+          5965
+        ]
+      },
+      "path": "assets/hud-native/v19/army-empty.png",
+      "size": [
+        1214,
+        138
+      ],
+      "sha256": "eac87317e5f0034509ff4267f80db281fa8831d5623d9b80655bbb6edfefb214"
+    },
+    "rename": {
+      "source": {
+        "clip": 22469,
+        "frame": 0,
+        "layers": [
+          5413
+        ]
+      },
+      "path": "assets/hud-native/v19/army-rename.png",
+      "size": [
+        20,
+        22
+      ],
+      "sha256": "2dbd8223c5b61806e0666c9dd856cc18cf2a932d53d35cb73244f9de93f09c06"
+    },
+    "create": {
+      "source": {
+        "clip": 22464,
+        "frame": 0,
+        "layers": [
+          18054,
+          5413
+        ]
+      },
+      "path": "assets/hud-native/v19/army-create.png",
+      "size": [
+        134,
+        119
+      ],
+      "sha256": "5a05c5948edc8af7d6894676a56966edfde3325de179c573dd42f58df20f036d"
+    },
+    "store": {
+      "source": {
+        "clip": 22466,
+        "frame": 0,
+        "layers": [
+          13170,
+          21081
+        ]
+      },
+      "path": "assets/hud-native/v19/army-store.png",
+      "size": [
+        138,
+        119
+      ],
+      "sha256": "c88dee256bf7e977f936190c80ebe76e7e099efbdf29ff50b434fbb3e72868c9"
+    },
+    "replace": {
+      "source": {
+        "clip": 22468,
+        "frame": 0,
+        "layers": [
+          13170,
+          21082
+        ]
+      },
+      "path": "assets/hud-native/v19/army-replace.png",
+      "size": [
+        134,
+        161
+      ],
+      "sha256": "9bd925ea2761b8bd5d4b11e5a364507f6b952aae948ae942a801a2b77ccfa470"
+    },
+    "siege": {
+      "source": {
+        "clip": 22292,
+        "frame": 2,
+        "layers": [
+          20931
+        ]
+      },
+      "path": "assets/hud-native/v19/army-siege.png",
+      "size": [
+        32,
+        27
+      ],
+      "sha256": "8af5fcfba27108ee7b6d456b1c626e29ce10f6f8a9b90fcb8b88b6ff3ba12f4e"
+    },
+    "castle": {
+      "source": {
+        "clip": 22292,
+        "frame": 3,
+        "layers": [
+          15376
+        ]
+      },
+      "path": "assets/hud-native/v19/army-castle.png",
+      "size": [
+        28,
+        28
+      ],
+      "sha256": "12c0947c3f1beb7f151d384b5cbd0a553fa83cd64df30f99b9cf9fce2e3a18a3"
+    },
+    "castle-row": {
+      "source": {
+        "clip": 22472,
+        "frame": 0,
+        "layers": [
+          20946
+        ]
+      },
+      "path": "assets/hud-native/v19/army-castle-row.png",
+      "size": [
+        23,
+        24
+      ],
+      "sha256": "26a91c3c4e2b7fcb5c8f4eaf97fcaa553e14413db4b3e9e72282f434a5a39816"
+    },
+    "roster": {
+      "source": {
+        "clip": 22472,
+        "frame": 0,
+        "layers": [
+          20939
+        ]
+      },
+      "path": "assets/hud-native/v19/army-roster.png",
+      "size": [
+        17,
+        32
+      ],
+      "sha256": "09a27f5d0f25d7fcdd0e8e7df72c42379a7696f8024e28ff439af1c28b7b51ab"
+    },
+    "heroes": {
+      "source": {
+        "clip": 22472,
+        "frame": 0,
+        "layers": [
+          20947
+        ]
+      },
+      "path": "assets/hud-native/v19/army-heroes.png",
+      "size": [
+        24,
+        19
+      ],
+      "sha256": "f45939d910dad72ef18f725e0e27e0c4468753ba19f4482d2cba1fb24f8a2bf2"
+    },
+    "lane": {
+      "source": {
+        "clip": 22472,
+        "frame": 0,
+        "layer": 22222,
+        "instance": 0
+      },
+      "path": "assets/hud-native/v19/army-lane.png",
+      "size": [
+        1055,
+        78
+      ],
+      "sha256": "7883686bb63861ba4f8ed781f82a9a1993d27165090a905ab8f6c669ca1c143e"
+    },
+    "recipe-action": {
+      "source": {
+        "clip": 22303,
+        "frame": 0,
+        "layer": 4073
+      },
+      "path": "assets/hud-native/v19/army-recipe-action.png",
+      "size": [
+        128,
+        45
+      ],
+      "sha256": "6dca0c2ff16b8e1773d27dd3e826df59633b6e138c8ffcb6a07f7dba7c5ed5b9"
+    },
+    "tab-active": {
+      "source": {
+        "clip": 22584,
+        "frame": 0,
+        "layers": [
+          22581,
+          6347,
+          6347
+        ]
+      },
+      "path": "assets/hud-native/v19/army-tab-active.png",
+      "size": [
+        392,
+        77
+      ],
+      "sha256": "45a284be3e755f9f08c35d253da0bcff10ce4a11b86a4f0dfd52c6357cfb39bf"
+    },
+    "recipes-active": {
+      "source": {
+        "clip": 22586,
+        "frame": 0,
+        "layers": [
+          22581,
+          6347,
+          6347
+        ]
+      },
+      "path": "assets/hud-native/v19/army-recipes-active.png",
+      "size": [
+        348,
+        77
+      ],
+      "sha256": "8b51642c428176d3b790083b4bec132300a77986775d4878d3ded6d987b5fdff"
+    },
+    "tab-inactive": {
+      "source": {
+        "clip": 22584,
+        "frame": 1,
+        "layers": [
+          22583,
+          6347,
+          6347
+        ]
+      },
+      "path": "assets/hud-native/v19/army-tab-inactive.png",
+      "size": [
+        390,
+        56
+      ],
+      "sha256": "d7b331d2fc1c19576a81d8c2c37cee3d0f82578a85e1f3399c0a89ec721c6436"
+    },
+    "recipes-inactive": {
+      "source": {
+        "clip": 22586,
+        "frame": 1,
+        "layers": [
+          22583,
+          6347,
+          6347
+        ]
+      },
+      "path": "assets/hud-native/v19/army-recipes-inactive.png",
+      "size": [
+        344,
+        55
+      ],
+      "sha256": "8d29e4578aa91064a5da86ea470755036b509b8f14bfe68321f42f977fea11c7"
+    },
+    "save": {
+      "source": {
+        "clip": 22582,
+        "frame": 0,
+        "layers": [
+          13170,
+          21158
+        ]
+      },
+      "path": "assets/hud-native/v19/army-save.png",
+      "size": [
+        58,
+        45
+      ],
+      "sha256": "5b5f8d822f725f426d73d94704ed14e936ce36e804535b2a0e49633ffeb4f65f"
+    },
+    "header": {
+      "source": {
+        "clip": 22592,
+        "frame": 0,
+        "layers": [
+          7922,
+          7922,
+          7922,
+          7922,
+          7922,
+          7922,
+          7924,
+          7923
+        ],
+        "height": 63
+      },
+      "path": "assets/hud-native/v19/army-header.png",
+      "size": [
+        1242,
+        63
+      ],
+      "sha256": "2e3f711af76995132bbf213976d0e4f0977f4d99c162822c5edde7898de38c25"
+    }
+  },
+  "recipe": {
+    "item": 22472,
+    "empty": 22467,
+    "handle": {
+      "id": 22470,
+      "x": -580.35,
+      "y": -83.35
+    },
+    "hint": "Tap and hold to reorder your Army Recipes",
+    "labels": {
+      "use": "Use",
+      "edit": "Edit",
+      "share": "Share",
+      "create": "Create New",
+      "saveArmy": "Save Army",
+      "cancel": "Cancel",
+      "save": "Save",
+      "editing": "Editing recipe <army>",
+      "rename": "Rename Army Recipe",
+      "remove": "Delete recipe?",
+      "confirm": "Are you sure you want to delete this recipe?",
+      "imported": "Saved shared army to <recipe>",
+      "castleHint": "Join a Clan to receive Clan Castle Troops, Spells and Siege Machines"
+    },
+    "slots": {
+      "bounds": {
+        "id": 21484,
+        "x": -617.3,
+        "y": -130.7,
+        "bounds": [
+          -619.3,
+          -115.7,
+          618.7,
+          122.3
+        ]
+      },
+      "title_edit": {
+        "id": 22469,
+        "x": -432.05,
+        "y": -83.3
+      },
+      "trash_preset": {
+        "id": 22250,
+        "x": 581.8,
+        "y": -86.1
+      },
+      "button_load": {
+        "id": 22303,
+        "x": 531.6,
+        "y": -36.75
+      },
+      "button_edit": {
+        "id": 22303,
+        "x": 531.6,
+        "y": 20.65
+      },
+      "button_share": {
+        "id": 22303,
+        "x": 531.6,
+        "y": 76.4
+      },
+      "button_save_army": {
+        "id": 22468,
+        "x": 533.15,
+        "y": 15.75
+      },
+      "troop_capacity": {
+        "id": 22293,
+        "x": 137.6,
+        "y": -81.25
+      },
+      "spell_capacity": {
+        "id": 22294,
+        "x": 258.9,
+        "y": -81.2
+      },
+      "siege_capacity": {
+        "id": 22294,
+        "x": 346.0,
+        "y": -81.2
+      },
+      "cc_capacity": {
+        "id": 22294,
+        "x": 432.35,
+        "y": -81.2
+      },
+      "scroll_area_army": {
+        "id": 21707,
+        "x": -563.15,
+        "y": -75.85,
+        "bounds": [
+          -565.15,
+          -62.21,
+          450.85,
+          13.25
+        ]
+      },
+      "scroll_area_heroes": {
+        "id": 21612,
+        "x": -564.2,
+        "y": 6.05,
+        "bounds": [
+          -564.2,
+          19.69,
+          20.8,
+          95.15
+        ]
+      },
+      "scroll_area_cc": {
+        "id": 21611,
+        "x": -81.2,
+        "y": 5.3,
+        "bounds": [
+          65.8,
+          18.94,
+          449.8,
+          95.31
+        ]
+      }
+    },
+    "vacant": {
+      "bounds": {
+        "id": 21483,
+        "x": -617.3,
+        "y": -172.55,
+        "bounds": [
+          -619.3,
+          -72.55,
+          618.7,
+          75.45
+        ]
+      },
+      "button_create": {
+        "id": 22464,
+        "x": 533.7,
+        "y": -6.1
+      },
+      "button_save_army": {
+        "id": 22466,
+        "x": 532.0,
+        "y": -9.1
+      }
+    },
+    "heroes": {
+      "plain": {
+        "hero": {
+          "id": 22333,
+          "x": 32.25,
+          "y": 33.2
+        },
+        "gear2": {
+          "id": 22343,
+          "x": 68.4,
+          "y": 34.35
+        },
+        "gear1": {
+          "id": 22343,
+          "x": 68.4,
+          "y": 0.15
+        },
+        "bounds": {
+          "id": 21639,
+          "x": 2.05,
+          "y": 2.05,
+          "bounds": [
+            0.05,
+            0.05,
+            98.05,
+            66.05
+          ]
+        }
+      },
+      "paired": {
+        "bounds": {
+          "id": 21635,
+          "x": 2.05,
+          "y": 2.05,
+          "bounds": [
+            0.05,
+            0.05,
+            131.05,
+            66.05
+          ]
+        },
+        "hero": {
+          "id": 22333,
+          "x": 32.25,
+          "y": 33.2
+        },
+        "gear1": {
+          "id": 22343,
+          "x": 68.4,
+          "y": 0.05
+        },
+        "gear2": {
+          "id": 22343,
+          "x": 101.55,
+          "y": 0.05
+        },
+        "pet": {
+          "id": 22346,
+          "x": 99.95,
+          "y": 49.95
+        }
+      },
+      "gear": 22341
+    }
+  },
+  "navigation": {
+    "root": 22592,
+    "tabs": [
+      {
+        "id": 22584,
+        "x": -376.0,
+        "y": -269.6,
+        "label": "Army",
+        "source": "army_title",
+        "title": {
+          "id": 21832,
+          "x": -198.25,
+          "y": -13.9,
+          "bounds": [
+            -117.25,
+            -23.9,
+            115.75,
+            21.1
+          ]
+        }
+      },
+      {
+        "id": 22586,
+        "x": -0.25,
+        "y": -268.85,
+        "label": "Saved Recipes",
+        "source": "TID_TRAINING_TAB_TITLE_PRESETS",
+        "title": {
+          "id": 21834,
+          "x": -78.65,
+          "y": -18.2,
+          "bounds": [
+            -99.65,
+            -23.2,
+            97.35,
+            21.8
+          ]
+        }
+      },
+      {
+        "id": 22587,
+        "x": 353.9,
+        "y": -268.85,
+        "label": "Cookbook",
+        "source": "TID_TRAINING_TAB_TITLE_COMMUNITY_PRESETS",
+        "title": {
+          "id": 21836,
+          "x": -84.65,
+          "y": -18.2,
+          "bounds": [
+            -122.65,
+            -23.2,
+            121.35,
+            21.8
+          ]
+        }
+      }
+    ],
+    "save": {
+      "id": 22582,
+      "x": 152.75,
+      "y": -1.3
+    },
+    "close": {
+      "id": 8167,
+      "x": 587.5,
+      "y": -280.35
+    },
+    "bounds": [
+      -630.85,
+      -335.85,
+      630.15,
+      354.15
+    ],
+    "content": [
+      -619.55,
+      -250.25,
+      618.45,
+      334.75
+    ],
+    "closePath": "assets/hud-native/v19/upgrade-close.png",
+    "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c"
+  },
+  "castlePlans": {
+    "sources": {
+      "cookbook_armies": "0e3d0ac05ad1fbca165e9c66e02d109d2f64caed9c3c3b8c521ff77e6f4c4b28",
+      "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+      "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+      "buildings": "46f73aabc8d422d067fadc6431c70066d3ec94dafc6789a65a167971d96afaae"
+    },
+    "codes": 37,
+    "capacities": [
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        15,
+        0,
+        0
+      ],
+      [
+        20,
+        0,
+        0
+      ],
+      [
+        25,
+        1,
+        0
+      ],
+      [
+        30,
+        1,
+        0
+      ],
+      [
+        35,
+        1,
+        1
+      ],
+      [
+        35,
+        2,
+        1
+      ],
+      [
+        40,
+        2,
+        1
+      ],
+      [
+        45,
+        2,
+        1
+      ],
+      [
+        45,
+        3,
+        1
+      ],
+      [
+        50,
+        3,
+        1
+      ],
+      [
+        50,
+        3,
+        2
+      ],
+      [
+        55,
+        3,
+        2
+      ],
+      [
+        55,
+        4,
+        2
+      ],
+      [
+        60,
+        4,
+        2
+      ]
+    ]
+  }
+}

@@ -1,0 +1,1381 @@
+{
+  "version": "19.32.20",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "title": "<item> (Level <number>)",
+  "chargeAction": "Supercharge!",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+  },
+  "path": "assets/hud-native/v19/building-menu.png",
+  "cell": 100,
+  "columns": 5,
+  "rows": 7,
+  "menu": {
+    "button_area": {
+      "id": 23969,
+      "x": -398.0,
+      "y": -137.0,
+      "bounds": [
+        -400.0,
+        -139.0,
+        400.0,
+        -22.0
+      ]
+    },
+    "selected_name": {
+      "id": 23972,
+      "x": -398.0,
+      "y": -173.0,
+      "bounds": [
+        -400.0,
+        -175.0,
+        400.0,
+        -130.0
+      ]
+    }
+  },
+  "miniMenu": {
+    "button_area": {
+      "id": 23969,
+      "x": -398.0,
+      "y": -137.0,
+      "bounds": [
+        -400.0,
+        -139.0,
+        400.0,
+        -22.0
+      ]
+    },
+    "selected_name": {
+      "id": 23970,
+      "x": -398.0,
+      "y": -195.45,
+      "bounds": [
+        -400.0,
+        -197.45,
+        400.0,
+        -169.45
+      ]
+    },
+    "mini_levels": {
+      "id": 10570,
+      "x": -0.05,
+      "y": -154.7
+    }
+  },
+  "faces": {
+    "magic_item_upgrade": {
+      "x": 0,
+      "y": 0,
+      "export": "buildingbutton_magic_item_upgrade",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "booster_icon": {
+          "id": 23645,
+          "x": -32.8,
+          "y": -36.85,
+          "bounds": [
+            -34.4,
+            -38.45,
+            37.58,
+            33.53
+          ]
+        },
+        "amount": {
+          "id": 23790,
+          "x": -44.0,
+          "y": -44.0,
+          "bounds": [
+            -46.0,
+            -46.0,
+            48.0,
+            -20.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 21793,
+          "x": -43.0,
+          "y": 14.0,
+          "bounds": [
+            -45.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "efe84af5ccfd09abf3624fea0222763d402258780781203d5103cb9fdb1eae37"
+    },
+    "info": {
+      "x": 1,
+      "y": 0,
+      "export": "buildingbutton_info",
+      "layers": [
+        24218,
+        23154
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 23796,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            47.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "fe5eb28287f4112d6960423daa185bcfc0f3c57f0245869fa01d719ee378b67b"
+    },
+    "upgrade": {
+      "x": 2,
+      "y": 0,
+      "export": "buildingbutton_upgrade",
+      "layers": [
+        24218,
+        23114
+      ],
+      "slots": {
+        "amount": {
+          "id": 23758,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -40.0,
+            -43.0,
+            30.0,
+            -27.0
+          ]
+        },
+        "amountbig": {
+          "id": 23759,
+          "x": -46.0,
+          "y": -39.0,
+          "bounds": [
+            -39.0,
+            -41.0,
+            31.0,
+            -26.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        },
+        "discount_icon": {
+          "id": 24618,
+          "x": -45.3,
+          "y": -45.75
+        }
+      },
+      "rgbaSha256": "16a7001b97cecd4aaffa0ea234597ebd67bc86c43210f4a06650d89b65c3214f"
+    },
+    "speed_up": {
+      "x": 3,
+      "y": 0,
+      "export": "buildingbutton_speed_up",
+      "layers": [
+        24218,
+        23144
+      ],
+      "slots": {
+        "amount": {
+          "id": 23773,
+          "x": -44.0,
+          "y": -44.0,
+          "bounds": [
+            -46.0,
+            -46.0,
+            48.0,
+            -20.0
+          ]
+        },
+        "TID_BUTTON_SPEEDUP": {
+          "id": 21793,
+          "x": -43.0,
+          "y": 14.0,
+          "bounds": [
+            -45.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "e9d673b84e64415766f9b29f12d8d0c508c1816eaffaf2e496ba296eb5b3a21d"
+    },
+    "train": {
+      "x": 4,
+      "y": 0,
+      "export": "buildingbutton_train",
+      "layers": [
+        24218,
+        23115
+      ],
+      "slots": {
+        "TID_BUTTON_TRAIN": {
+          "id": 23768,
+          "x": -46.0,
+          "y": 14.0,
+          "bounds": [
+            -48.0,
+            12.0,
+            50.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "4cc8a376a11898d25aa25965d92c3f1a95e0f6f84682d9c7b1d20c4575c823ce"
+    },
+    "upgrade_troop": {
+      "x": 0,
+      "y": 1,
+      "export": "buildingbutton_upgrade_troop",
+      "layers": [
+        24218,
+        23107,
+        23135
+      ],
+      "slots": {
+        "TID_BUTTON_UPGRADE_TROOPS": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "89f3ef9eeb22748dde19a5169ce783b41c5f613e676f7b605ee5933b4be73c55"
+    },
+    "treasury": {
+      "x": 1,
+      "y": 1,
+      "export": "buildingbutton_treasury",
+      "layers": [
+        24218,
+        16140
+      ],
+      "slots": {
+        "TID_BUTTON_TREASURY": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "3f3db6738898f1a348cc6b37ab794895c6bd04e6438ebd84a9d1fd38b1483a4d"
+    },
+    "rotate": {
+      "x": 2,
+      "y": 1,
+      "export": "buildingbutton_rotate",
+      "layers": [
+        24218,
+        23184
+      ],
+      "slots": {
+        "TID_BUTTON_ROTATE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "b0f15898390a2f08e0e0e86ea2f66692ed25152a64653896115b284611bf960a"
+    },
+    "collect_gold": {
+      "x": 3,
+      "y": 1,
+      "export": "buildingbutton_collect_gold",
+      "layers": [
+        24218,
+        24221
+      ],
+      "slots": {
+        "gold": {
+          "id": 24221,
+          "x": -21.95,
+          "y": -36.05
+        },
+        "TID_BUTTON_COLLECT": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "9bf5e265d3ac5b97c9566b0a8926a536d335919460f7b3d48c94301258d12808"
+    },
+    "collect_elixir": {
+      "x": 4,
+      "y": 1,
+      "export": "buildingbutton_collect_elixir",
+      "layers": [
+        24218,
+        23033
+      ],
+      "slots": {
+        "TID_BUTTON_COLLECT": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "c1b63c5fb8e7dc4990181251beacaef03cc7db08c167ca6e0516cfd91a32e920"
+    },
+    "collect_dark_elixir": {
+      "x": 0,
+      "y": 2,
+      "export": "buildingbutton_collect_dark_elixir",
+      "layers": [
+        24218,
+        23031
+      ],
+      "slots": {
+        "TID_BUTTON_COLLECT": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "5e8041583264549f9146cb819bf52881d93566d32ca7ad6e68790e1d4cabef0a"
+    },
+    "blacksmith": {
+      "x": 1,
+      "y": 2,
+      "export": "buildingbutton_blacksmith",
+      "layers": [
+        24218,
+        7930
+      ],
+      "slots": {
+        "TID_FEATURE_HERO_GEAR": {
+          "id": 23811,
+          "x": -43.05,
+          "y": 11.5,
+          "bounds": [
+            -48.05,
+            14.5,
+            46.95,
+            40.5
+          ]
+        }
+      },
+      "rgbaSha256": "8a1fe3ddd89f094a6c7511d2e6b3f941146b4517410d80c32789ee47028757ae"
+    },
+    "pets": {
+      "x": 2,
+      "y": 2,
+      "export": "buildingbutton_pets",
+      "layers": [
+        24218,
+        23186
+      ],
+      "slots": {
+        "TID_BUTTON_PET_SHOP": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 13.0,
+          "bounds": [
+            -44.0,
+            11.0,
+            46.0,
+            43.0
+          ]
+        }
+      },
+      "rgbaSha256": "9ed522635cc83f88df13905c7250c7a6bbbe77c71db81bb50e6bd100611c49ab"
+    },
+    "villager": {
+      "x": 3,
+      "y": 2,
+      "export": "buildingbutton_villager",
+      "layers": [
+        24218,
+        7971
+      ],
+      "slots": {
+        "text": {
+          "id": 23742,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 39.25,
+          "y": -40.5
+        },
+        "ready": {
+          "id": 12201,
+          "x": 25.9,
+          "y": -53.0
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 39.55,
+          "y": -39.8
+        }
+      },
+      "rgbaSha256": "bf7d8dcb7672d00c81aa901118b049d1be7f57cefcc53dedd88477c5d0c631f2"
+    },
+    "chiefs_journey": {
+      "x": 4,
+      "y": 2,
+      "export": "buildingbutton_chiefs_journey",
+      "layers": [
+        24218,
+        23189
+      ],
+      "slots": {
+        "text": {
+          "id": 23742,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        }
+      },
+      "rgbaSha256": "6e6226aea3656ef1bf9302c01ea053e6bc1d98d9671d0df639c46336735d47d3"
+    },
+    "upgrade_weapon": {
+      "x": 0,
+      "y": 3,
+      "export": "buildingbutton_upgrade_weapon",
+      "layers": [
+        24218,
+        23179
+      ],
+      "slots": {
+        "amount": {
+          "id": 23758,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -40.0,
+            -43.0,
+            30.0,
+            -27.0
+          ]
+        },
+        "amountbig": {
+          "id": 23759,
+          "x": -46.0,
+          "y": -39.0,
+          "bounds": [
+            -39.0,
+            -41.0,
+            31.0,
+            -26.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE_WEAPON": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        }
+      },
+      "rgbaSha256": "e03e42bfa14f5f3554d3fcce7e2856169dd5aaf7b729cc919ab5a56114e7df57"
+    },
+    "upgrade_mini_level": {
+      "x": 1,
+      "y": 3,
+      "export": "buildingbutton_upgrade_mini_level",
+      "layers": [
+        24218,
+        23114,
+        10451
+      ],
+      "slots": {
+        "amount": {
+          "id": 23758,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -40.0,
+            -43.0,
+            30.0,
+            -27.0
+          ]
+        },
+        "amountbig": {
+          "id": 23759,
+          "x": -46.0,
+          "y": -39.0,
+          "bounds": [
+            -39.0,
+            -41.0,
+            31.0,
+            -26.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        }
+      },
+      "rgbaSha256": "f6335dae263686d1476a0fa53b5c644c77bcd2336c61913987a6b3054e635c7e"
+    },
+    "gearup": {
+      "x": 2,
+      "y": 3,
+      "export": "buildingbutton_gearup",
+      "layers": [
+        24218,
+        23187,
+        23076
+      ],
+      "slots": {
+        "amount": {
+          "id": 23800,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -48.0,
+            -43.0,
+            31.0,
+            -27.0
+          ]
+        },
+        "amountbig": {
+          "id": 23801,
+          "x": -46.0,
+          "y": -39.0,
+          "bounds": [
+            -48.0,
+            -41.0,
+            31.0,
+            -26.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_GEAR_UP": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        }
+      },
+      "rgbaSha256": "96714077a8928feb78d8a0e86ab32108c0c4fb052694f2314a950cc0d03c3eb7"
+    },
+    "spelltower": {
+      "x": 3,
+      "y": 3,
+      "export": "buildingbutton_spelltower",
+      "layers": [
+        24218,
+        23143
+      ],
+      "slots": {
+        "text": {
+          "id": 23769,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        }
+      },
+      "rgbaSha256": "ad26589176e2858f4f94b5502d6cbd74c5332f27a7c762f7ed29db091153771e"
+    },
+    "seasonal_defence": {
+      "x": 4,
+      "y": 3,
+      "export": "buildingbutton_seasonal_defence",
+      "layers": [
+        24218,
+        11562
+      ],
+      "slots": {
+        "text": {
+          "id": 23768,
+          "x": -47.0,
+          "y": 14.0,
+          "bounds": [
+            -49.0,
+            12.0,
+            49.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "3b6b6fa09908ddb93ba759d36f32714cef41d8f619f73ee23320a6d87c533d1a"
+    },
+    "cancel": {
+      "x": 0,
+      "y": 4,
+      "export": "buildingbutton_cancel",
+      "layers": [
+        24218,
+        11560
+      ],
+      "slots": {
+        "TID_BUTTON_CANCEL": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "6026d27fdd28e38aa2d365b0cfe1b8c17b000dba4f580f5237d9a9a0e895da7a"
+    },
+    "utility": {
+      "x": 1,
+      "y": 4,
+      "export": "buildingbutton_info",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 23796,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            47.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "824bd7b378f7eb6745b5ce176995ed40e1811fc3852eceb1b7ed630b7ceb9229"
+    },
+    "move": {
+      "x": 2,
+      "y": 4,
+      "export": "buildingbutton_info",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 23796,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            47.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "5321f94cb1189e488ae3d0810efcec388f596a7d08325d4f0984ffa313182f8a",
+      "inserts": [
+        "move_arrow_up_left",
+        "move_arrow_up_right",
+        "move_arrow_down_left",
+        "move_arrow_down_right"
+      ]
+    },
+    "longshot": {
+      "x": 3,
+      "y": 4,
+      "export": "buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23836,
+          "x": -37.1,
+          "y": -49.1,
+          "bounds": [
+            -46.51,
+            -49.1,
+            45.39,
+            42.8
+          ]
+        },
+        "text": {
+          "id": 23837,
+          "x": -44.0,
+          "y": 10.35,
+          "bounds": [
+            -46.0,
+            8.35,
+            47.0,
+            40.35
+          ]
+        }
+      },
+      "rgbaSha256": "216fa75d908a04a74ce7625a4ee94b3e788001ab53ce62b98d3416ab8c3682fd",
+      "inserts": [
+        "icon_unit_guardian_ranged"
+      ]
+    },
+    "smasher": {
+      "x": 4,
+      "y": 4,
+      "export": "buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23836,
+          "x": -37.1,
+          "y": -49.1,
+          "bounds": [
+            -46.51,
+            -49.1,
+            45.39,
+            42.8
+          ]
+        },
+        "text": {
+          "id": 23837,
+          "x": -44.0,
+          "y": 10.35,
+          "bounds": [
+            -46.0,
+            8.35,
+            47.0,
+            40.35
+          ]
+        }
+      },
+      "rgbaSha256": "7061efffb70ad62df31145619b3a0c1005d60ebe48e98a5d59bb9dd8680dd6d9",
+      "inserts": [
+        "icon_unit_guardian_melee"
+      ]
+    },
+    "logger": {
+      "x": 0,
+      "y": 5,
+      "export": "buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23836,
+          "x": -37.1,
+          "y": -49.1,
+          "bounds": [
+            -46.51,
+            -49.1,
+            45.39,
+            42.8
+          ]
+        },
+        "text": {
+          "id": 23837,
+          "x": -44.0,
+          "y": 10.35,
+          "bounds": [
+            -46.0,
+            8.35,
+            47.0,
+            40.35
+          ]
+        }
+      },
+      "rgbaSha256": "d3fbfc686f00855b53ff8d9cf639593ebdef521d74590e94c516795bd756db0d",
+      "inserts": [
+        "icon_unit_guardian_logger"
+      ]
+    },
+    "store": {
+      "x": 1,
+      "y": 5,
+      "export": "buildingbutton_store",
+      "layers": [
+        24218,
+        23142
+      ],
+      "slots": {
+        "TID_BUTTON_STORE_DECO": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "eb0e7ce7f4b1dc0f491f464526e155daf4905f913984629d0ec17aaf6d44371c"
+    },
+    "clear_gold": {
+      "x": 2,
+      "y": 5,
+      "export": "buildingbutton_clear",
+      "layers": [
+        24218,
+        24221
+      ],
+      "slots": {
+        "amount": {
+          "id": 23397,
+          "x": -42.0,
+          "y": -38.0,
+          "bounds": [
+            -44.0,
+            -40.0,
+            46.0,
+            -19.0
+          ]
+        },
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.55
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 23398,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            48.0,
+            44.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -38.0,
+          "bounds": [
+            -47.25,
+            -40.0,
+            48.75,
+            -23.0
+          ]
+        }
+      },
+      "rgbaSha256": "ed9b5b1d8652bba532ace0eee250e291f6922254de90c5b27c02adf3eab9296e"
+    },
+    "clear_elixir": {
+      "x": 3,
+      "y": 5,
+      "export": "buildingbutton_clear",
+      "layers": [
+        24218,
+        24222
+      ],
+      "slots": {
+        "amount": {
+          "id": 23397,
+          "x": -42.0,
+          "y": -38.0,
+          "bounds": [
+            -44.0,
+            -40.0,
+            46.0,
+            -19.0
+          ]
+        },
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.55
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 23398,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            48.0,
+            44.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -38.0,
+          "bounds": [
+            -47.25,
+            -40.0,
+            48.75,
+            -23.0
+          ]
+        }
+      },
+      "rgbaSha256": "09145b612b729d7f8e3d051e7f79728e18f86741257a7b47a6f851c679731d98"
+    },
+    "clear_dark": {
+      "x": 4,
+      "y": 5,
+      "export": "buildingbutton_clear",
+      "layers": [
+        24218,
+        24220
+      ],
+      "slots": {
+        "amount": {
+          "id": 23397,
+          "x": -42.0,
+          "y": -38.0,
+          "bounds": [
+            -44.0,
+            -40.0,
+            46.0,
+            -19.0
+          ]
+        },
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.55
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -19.35
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 23398,
+          "x": -44.0,
+          "y": 14.0,
+          "bounds": [
+            -46.0,
+            12.0,
+            48.0,
+            44.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -38.0,
+          "bounds": [
+            -47.25,
+            -40.0,
+            48.75,
+            -23.0
+          ]
+        }
+      },
+      "rgbaSha256": "b57301ad01904a52a16520d7e25dbeabcb7101ed0c162e38e9c4bda18b15ef39"
+    },
+    "deco_vfx": {
+      "x": 0,
+      "y": 6,
+      "export": "buildingbutton_deco_vfx",
+      "layers": [
+        24218,
+        23198
+      ],
+      "slots": {
+        "amount": {
+          "id": 23758,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -40.0,
+            -43.0,
+            30.0,
+            -27.0
+          ]
+        },
+        "amountbig": {
+          "id": 23759,
+          "x": -46.0,
+          "y": -39.0,
+          "bounds": [
+            -39.0,
+            -41.0,
+            31.0,
+            -26.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        }
+      },
+      "rgbaSha256": "02461d9eeaf7c9f10f5e73f17bac882d6633216ac29f95b7a5753c893728a706"
+    },
+    "deco_vfx_toggle": {
+      "x": 1,
+      "y": 6,
+      "export": "buildingbutton_deco_vfx_toggle",
+      "layers": [
+        24218,
+        23198
+      ],
+      "slots": {
+        "TID_BUTTON_UPGRADE": {
+          "id": 23742,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "e1070342f9d961376fd1b0baabd4cd2f1b2933fcabeff4a098390be1191c02e3"
+    },
+    "castle_guard": {
+      "x": 2,
+      "y": 6,
+      "export": "button_cc_defend",
+      "layers": [
+        24218,
+        24395
+      ],
+      "slots": {
+        "Text": {
+          "id": 23693,
+          "x": -44.0,
+          "y": 20.0,
+          "bounds": [
+            -46.0,
+            18.0,
+            48.0,
+            35.0
+          ]
+        },
+        "icon_patrol": {
+          "id": 24395,
+          "x": 0.0,
+          "y": -9.0
+        },
+        "icon_zzz": {
+          "id": 24396,
+          "x": 1.0,
+          "y": -7.0
+        }
+      },
+      "rgbaSha256": "44f1b5622754d523842a0890378826f418b948fca67e2779d5fe4c8e31cd8c44"
+    },
+    "castle_sleep": {
+      "x": 3,
+      "y": 6,
+      "export": "button_cc_defend",
+      "layers": [
+        24218,
+        24396
+      ],
+      "slots": {
+        "Text": {
+          "id": 23693,
+          "x": -44.0,
+          "y": 20.0,
+          "bounds": [
+            -46.0,
+            18.0,
+            48.0,
+            35.0
+          ]
+        },
+        "icon_patrol": {
+          "id": 24395,
+          "x": 0.0,
+          "y": -9.0
+        },
+        "icon_zzz": {
+          "id": 24396,
+          "x": 1.0,
+          "y": -7.0
+        }
+      },
+      "rgbaSha256": "171afb9ece36c45190c287eefb6f5b28f783380772e82f815fc77b427592c881"
+    }
+  },
+  "castle": {
+    "guard": "Guard",
+    "sleep": "Sleep",
+    "troops": "Troop capacity",
+    "spells": "Spell storage capacity",
+    "siege": "Siege Machine capacity"
+  },
+  "objects": {
+    "stash": "Stash",
+    "stashTitle": "Stash Decoration?",
+    "stashText": "<item> will be moved to the Shop and can be placed again at no cost.",
+    "remove": "Remove",
+    "shovel": "Shovel of Obstacles",
+    "shovelTitle": "Transform Obstacle",
+    "shovelText": "Use <booster> to make <obstacle> permanently movable?",
+    "storeTitle": "Stash Obstacle?",
+    "storeText": "<item> will be stashed and can be placed again from the layout editor.",
+    "removeTitle": "Confirm removal",
+    "removeText": "Are you sure you want to remove movable <obstacle>? Used <booster> won't be refunded."
+  },
+  "sha256": "7b7b439077faf2c29e8a873e7748b127eb7648683230122310b15378988e201e",
+  "charges": {
+    "path": "assets/hud-native/v19/building-charges.png",
+    "rows": {
+      "mini_levels_3": {
+        "id": 10567,
+        "x": -45.0,
+        "y": -14.2
+      },
+      "mini_levels_2": {
+        "id": 10568,
+        "x": -29.5,
+        "y": -14.2
+      },
+      "mini_levels_1": {
+        "id": 10569,
+        "x": -14.0,
+        "y": -14.2
+      }
+    },
+    "clip": 10566,
+    "frames": [
+      "mini_level",
+      "no_mini_level"
+    ],
+    "sha256": "03ed07385bb9d3a9ac91cbf5dbd6460f2974c3b959155c9d799282049fa6d7ba"
+  }
+}

@@ -1,0 +1,905 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "e181fd9feaa9bb0b68531638b452d2315f5e989266437cbe12ec3cdad2a07852",
+  "textures": {
+    "shop_2.sctx": "4ba88d74a2a55c8e9e62aad34ee898493e14f09bb322dfabe8e81aaf7885e166",
+    "shop_0.sctx": "9ecf83a2e233d572abea2a819e191ba236347b4ee7c56c2d0227fd07beb34c95",
+    "shop_1.sctx": "76a1e5d981449e6d9114ff7e121d76c646a683bafb9d238883f0b1b2a7d16996"
+  },
+  "controls": {
+    "shop2_item": {
+      "bounds": {
+        "id": 993,
+        "x": -131.85,
+        "y": -175.95,
+        "bounds": [
+          -119.76,
+          -165.46,
+          131.25,
+          162.83
+        ]
+      },
+      "button_info": {
+        "id": 1150,
+        "x": 94.45,
+        "y": -136.7
+      },
+      "price": {
+        "id": 1061,
+        "x": -102.4,
+        "y": 100.4,
+        "bounds": [
+          -104.4,
+          98.4,
+          101.6,
+          135.4
+        ]
+      },
+      "price_currencyIcon": {
+        "id": 1862,
+        "x": 79.05,
+        "y": 116.35
+      },
+      "title": {
+        "id": 1062,
+        "x": -102.0,
+        "y": -144.6,
+        "bounds": [
+          -104.0,
+          -146.6,
+          77.0,
+          -77.6
+        ]
+      },
+      "icon": {
+        "id": 502,
+        "x": -122.0,
+        "y": -95.55,
+        "bounds": [
+          -122.0,
+          -86.55,
+          120.0,
+          58.45
+        ]
+      },
+      "skin_container": {
+        "id": 687,
+        "x": -102.9,
+        "y": -102.05,
+        "bounds": [
+          -104.5,
+          -151.64,
+          105.05,
+          86.7
+        ]
+      },
+      "scenery_container": {
+        "id": 1065,
+        "x": -102.9,
+        "y": -102.05,
+        "bounds": [
+          -104.5,
+          -114.85,
+          105.05,
+          42.71
+        ]
+      },
+      "cooldown_box": {
+        "id": 1468,
+        "x": -67.0,
+        "y": 63.5
+      },
+      "time_box": {
+        "id": 1247,
+        "x": -79.0,
+        "y": 57.0
+      },
+      "limit": {
+        "id": 1055,
+        "x": -12.75,
+        "y": 61.75,
+        "bounds": [
+          11.25,
+          59.75,
+          109.25,
+          85.75
+        ]
+      },
+      "TID_SHOP_AVAILABLE": {
+        "id": 506,
+        "x": -12.75,
+        "y": 38.15,
+        "bounds": [
+          -14.75,
+          36.15,
+          110.25,
+          57.15
+        ]
+      },
+      "new_item": {
+        "id": 1248,
+        "x": 76.0,
+        "y": 61.3
+      },
+      "purchased": {
+        "id": 510,
+        "x": -84.55,
+        "y": 108.3,
+        "bounds": [
+          -117.55,
+          106.3,
+          114.45,
+          143.3
+        ]
+      },
+      "unlock": {
+        "id": 1069,
+        "x": -114.5,
+        "y": -9.2,
+        "bounds": [
+          -112.5,
+          2.8,
+          109.5,
+          47.8
+        ]
+      },
+      "level": {
+        "id": 1070,
+        "x": -100.1,
+        "y": 13.6,
+        "bounds": [
+          -86.1,
+          14.6,
+          84.9,
+          42.6
+        ]
+      },
+      "preview": {
+        "id": 1502,
+        "x": -90.1,
+        "y": 64.65
+      }
+    },
+    "shop2_item_info": {
+      "bounds": {
+        "id": 983,
+        "x": -138.2,
+        "y": -176.25,
+        "bounds": [
+          -126.16,
+          -165.5,
+          123.8,
+          163.24
+        ]
+      },
+      "title": {
+        "id": 984,
+        "x": -103.0,
+        "y": -142.0,
+        "bounds": [
+          -105.0,
+          -144.0,
+          103.0,
+          -90.0
+        ]
+      },
+      "description": {
+        "id": 985,
+        "x": -111.0,
+        "y": -140.5,
+        "bounds": [
+          -106.0,
+          -105.5,
+          101.0,
+          142.5
+        ]
+      }
+    },
+    "shop2_item_merge": {
+      "bounds": {
+        "id": 1846,
+        "x": 0.05,
+        "y": -2.5
+      },
+      "icon": {
+        "id": 1052,
+        "x": 50.9,
+        "y": -90.05,
+        "bounds": [
+          48.9,
+          -92.05,
+          218.9,
+          77.95
+        ]
+      },
+      "building_01": {
+        "id": 1848,
+        "x": -153.5,
+        "y": -30.15
+      },
+      "building_02": {
+        "id": 1848,
+        "x": -94.5,
+        "y": 30.8
+      },
+      "price": {
+        "id": 1054,
+        "x": -121.55,
+        "y": 100.4,
+        "bounds": [
+          -123.55,
+          98.4,
+          82.45,
+          135.4
+        ]
+      },
+      "currency": {
+        "id": 1855,
+        "x": 102.65,
+        "y": 116.2
+      },
+      "limit": {
+        "id": 1055,
+        "x": 103.5,
+        "y": 118.3,
+        "bounds": [
+          127.5,
+          116.3,
+          225.5,
+          142.3
+        ]
+      },
+      "TID_SHOP_AVAILABLE": {
+        "id": 1056,
+        "x": 103.5,
+        "y": 94.7,
+        "bounds": [
+          130.5,
+          92.7,
+          225.5,
+          113.7
+        ]
+      },
+      "time_box": {
+        "id": 1856,
+        "x": -190.5,
+        "y": 88.55
+      },
+      "title": {
+        "id": 1058,
+        "x": -146.6,
+        "y": -144.6,
+        "bounds": [
+          -191.6,
+          -146.6,
+          190.4,
+          -124.6
+        ]
+      },
+      "button_info": {
+        "id": 1858,
+        "x": 207.95,
+        "y": -136.7
+      }
+    },
+    "iphone5_shop2": {
+      "darkest_background": {
+        "id": 1167,
+        "x": -287.3,
+        "y": -48.6
+      },
+      "Shop_Background": {
+        "id": 1170,
+        "x": -130.55,
+        "y": 128.8
+      },
+      "bg_img_switcher": {
+        "id": 1172,
+        "x": 29.95,
+        "y": 111.0
+      },
+      "Tab6": {
+        "id": 1184,
+        "x": 744.6,
+        "y": 8.35
+      },
+      "Tab5": {
+        "id": 1184,
+        "x": 625.6,
+        "y": 8.35
+      },
+      "Tab4": {
+        "id": 1184,
+        "x": 506.65,
+        "y": 8.35
+      },
+      "Tab3": {
+        "id": 1184,
+        "x": 387.65,
+        "y": 8.35
+      },
+      "Tab2": {
+        "id": 1184,
+        "x": 267.65,
+        "y": 8.35
+      },
+      "Tab1": {
+        "id": 1184,
+        "x": 147.65,
+        "y": 8.35
+      },
+      "Tab0": {
+        "id": 1184,
+        "x": 27.65,
+        "y": 8.35
+      },
+      "Tab7": {
+        "id": 1184,
+        "x": 863.9,
+        "y": 8.35
+      },
+      "offertab_background": {
+        "id": 1187,
+        "x": 12.35,
+        "y": 139.6
+      },
+      "Title_Ribbon_Bg": {
+        "id": 1188,
+        "x": 140.05,
+        "y": 153.95
+      },
+      "dark_background": {
+        "id": 1189,
+        "x": 12.4,
+        "y": 238.7
+      },
+      "scid_content": {
+        "id": 1198,
+        "x": 513.1,
+        "y": 458.35
+      },
+      "SmallTabs": {
+        "id": 1207,
+        "x": 169.4,
+        "y": 212.5
+      },
+      "Resource_Bg": {
+        "id": 1228,
+        "x": -83.0,
+        "y": 662.95
+      },
+      "noOffers": {
+        "id": 1214,
+        "x": 477.5,
+        "y": 429.0
+      },
+      "creator_boost": {
+        "id": 1219,
+        "x": 979.2,
+        "y": 173.75
+      },
+      "button_contact_support": {
+        "id": 1223,
+        "x": 944.35,
+        "y": 172.0
+      },
+      "close_button": {
+        "id": 1226,
+        "x": 976.0,
+        "y": 51.0
+      },
+      "special_offer_bounds": {
+        "id": 490,
+        "x": 14.05,
+        "y": 195.0,
+        "bounds": [
+          12.05,
+          193.97,
+          1014.05,
+          800.68
+        ]
+      }
+    },
+    "shop2_bottom_bar": {
+      "resourceBar": {
+        "id": 1209,
+        "x": 0.0,
+        "y": 1.05
+      },
+      "currency1": {
+        "id": 1212,
+        "x": 81.4,
+        "y": 50.0
+      },
+      "currency2": {
+        "id": 1212,
+        "x": 294.4,
+        "y": 50.0
+      },
+      "currency3": {
+        "id": 1212,
+        "x": 504.4,
+        "y": 50.0
+      },
+      "currency4": {
+        "id": 1212,
+        "x": 717.4,
+        "y": 50.0
+      },
+      "currency5": {
+        "id": 1212,
+        "x": 930.4,
+        "y": 50.0
+      },
+      "text": {
+        "id": 480,
+        "x": 16.05,
+        "y": 1.75,
+        "bounds": [
+          110.05,
+          -0.25,
+          1070.05,
+          20.75
+        ]
+      }
+    },
+    "shop_item_deco_vfx_prestige": {
+      "bounds": {
+        "id": 980,
+        "x": -128.15,
+        "y": -175.95,
+        "bounds": [
+          -246.52,
+          -165.46,
+          258.9,
+          162.83
+        ]
+      },
+      "price": {
+        "id": 1499,
+        "x": -86.65,
+        "y": 96.1
+      },
+      "title": {
+        "id": 987,
+        "x": -231.25,
+        "y": -146.05,
+        "bounds": [
+          -196.25,
+          -148.05,
+          194.75,
+          -127.05
+        ]
+      },
+      "TID_SHOP_ITEM_TYPE_VFX": {
+        "id": 988,
+        "x": -289.95,
+        "y": -123.55,
+        "bounds": [
+          -198.95,
+          -125.55,
+          197.05,
+          -107.55
+        ]
+      },
+      "button_info": {
+        "id": 1150,
+        "x": 219.45,
+        "y": -136.25
+      },
+      "deco_container_1": {
+        "id": 989,
+        "x": -211.6,
+        "y": -72.6,
+        "bounds": [
+          -234.6,
+          -88.6,
+          -75.6,
+          64.4
+        ]
+      },
+      "deco_container_2": {
+        "id": 989,
+        "x": -56.95,
+        "y": -72.6,
+        "bounds": [
+          -79.95,
+          -88.6,
+          79.05,
+          64.4
+        ]
+      },
+      "deco_container_3": {
+        "id": 989,
+        "x": 99.75,
+        "y": -72.6,
+        "bounds": [
+          76.75,
+          -88.6,
+          235.75,
+          64.4
+        ]
+      },
+      "TID_SHOP_SUPERCHARGE_DECO_DESCRIPTION": {
+        "id": 992,
+        "x": -286.1,
+        "y": 62.55,
+        "bounds": [
+          -231.1,
+          39.55,
+          230.9,
+          77.55
+        ]
+      }
+    },
+    "shop_item_deco_vfx_prestige_info": {
+      "bounds": {
+        "id": 980,
+        "x": -128.15,
+        "y": -175.95,
+        "bounds": [
+          -246.52,
+          -165.46,
+          258.9,
+          162.83
+        ]
+      },
+      "title": {
+        "id": 981,
+        "x": -233.8,
+        "y": -142.0,
+        "bounds": [
+          -235.8,
+          -144.0,
+          236.2,
+          -90.0
+        ]
+      },
+      "description": {
+        "id": 982,
+        "x": -241.8,
+        "y": -125.55,
+        "bounds": [
+          -236.8,
+          -90.55,
+          236.2,
+          140.45
+        ]
+      }
+    },
+    "sapphire": {
+      "bounds": {
+        "id": 467,
+        "x": 2.0,
+        "y": 2.0,
+        "bounds": [
+          0.0,
+          0.0,
+          833.0,
+          148.0
+        ]
+      },
+      "TID_SHOP_PRESTIGE_TAB_DESCRIPTION": {
+        "id": 468,
+        "x": 90.15,
+        "y": 83.1,
+        "bounds": [
+          141.15,
+          81.1,
+          692.15,
+          121.1
+        ]
+      }
+    }
+  },
+  "images": {
+    "all": {
+      "path": "assets/shop-native/v19/all.png",
+      "bounds": [
+        -51,
+        -46,
+        51,
+        46
+      ],
+      "bytes": 10568,
+      "sha256": "8b161e613e0cc6c7a0e70d5b57141d98ce515120827f46f9ecc41055c895a8a7"
+    },
+    "sapphire": {
+      "path": "assets/shop-native/v19/sapphire.png",
+      "bounds": [
+        -43,
+        -40,
+        43,
+        38
+      ],
+      "bytes": 10237,
+      "sha256": "9841b33cde4c0459456e0c7ee89b2ad6e3d9ee7f545c4b1e0d2c4a8ebffe022c"
+    },
+    "resources": {
+      "path": "assets/shop-native/v19/resources.png",
+      "bounds": [
+        -114,
+        -155,
+        114,
+        -24
+      ],
+      "bytes": 36305,
+      "sha256": "f5dbf909e310e9f5303351c18cdd295ff039bbcb27879d263024ca11b128a568"
+    },
+    "army": {
+      "path": "assets/shop-native/v19/army.png",
+      "bounds": [
+        -114,
+        -149,
+        114,
+        -16
+      ],
+      "bytes": 41851,
+      "sha256": "320faa3a259cbfd9f87e4c38e98ce7b305050e11d712df324ccc8e5e841f59f9"
+    },
+    "defenses": {
+      "path": "assets/shop-native/v19/defenses.png",
+      "bounds": [
+        -114,
+        -131,
+        114,
+        -17
+      ],
+      "bytes": 39508,
+      "sha256": "716cb4e77dfc1d6c2fef62e0b2ba2411e2233dabf70773cd3d5e0da3e5e5dd18"
+    },
+    "decorations": {
+      "path": "assets/shop-native/v19/decorations.png",
+      "bounds": [
+        -114,
+        -123,
+        115,
+        34
+      ],
+      "bytes": 41166,
+      "sha256": "9568ee7d7b89ff926ae4045d6ce4a81112f1cb81e8b86cb27b655d55e35ecfd7"
+    },
+    "treasure": {
+      "path": "assets/shop-native/v19/treasure.png",
+      "bounds": [
+        -105,
+        -20,
+        100,
+        79
+      ],
+      "bytes": 28606,
+      "sha256": "af78e8180c22982b2e3e2b2cae2a9718b1e1e9d81c0dacd7dc0bfe2cad17eca2"
+    },
+    "clock": {
+      "path": "assets/shop-native/v19/clock.png",
+      "bounds": [
+        -28,
+        -36,
+        31,
+        32
+      ],
+      "bytes": 7313,
+      "sha256": "11f682b55ae384a0b5197d685e1b599eea1a15884191ec4c7f60608c309d2010"
+    },
+    "price-gems": {
+      "path": "assets/shop-native/v19/price-gems.png",
+      "bounds": [
+        -22,
+        -22,
+        22,
+        22
+      ],
+      "bytes": 2756,
+      "sha256": "50afd8068ced5c97c625575e2110f8bedb9f796c86e42322cf3350c5b5e54eec"
+    },
+    "price-gold": {
+      "path": "assets/shop-native/v19/price-gold.png",
+      "bounds": [
+        -22,
+        -22,
+        22,
+        22
+      ],
+      "bytes": 3075,
+      "sha256": "49d94c09e2c0f00f57ad91faf7055084bfe505367d5c624690301658fc0aa559"
+    },
+    "price-elixir": {
+      "path": "assets/shop-native/v19/price-elixir.png",
+      "bounds": [
+        -22,
+        -22,
+        22,
+        22
+      ],
+      "bytes": 2670,
+      "sha256": "4926f2c7777ca6678df13c4b3ba4ab4bcc5f195f7e578729f61ccde6f00a64f5"
+    },
+    "price-dark": {
+      "path": "assets/shop-native/v19/price-dark.png",
+      "bounds": [
+        -22,
+        -22,
+        22,
+        22
+      ],
+      "bytes": 2582,
+      "sha256": "1c900c5c63f2431c4c5112df1d2f7172b7a19e60a77bb938d25c49631bb7c4ea"
+    },
+    "price-sapphire": {
+      "path": "assets/shop-native/v19/price-sapphire.png",
+      "bounds": [
+        -22,
+        -22,
+        22,
+        22
+      ],
+      "bytes": 2537,
+      "sha256": "6e69dc6539e2dd622c3c8902e7f5809b309b1c02835d23b6edebdaec8bde8516"
+    },
+    "heading-buildings": {
+      "path": "assets/shop-native/v19/heading-buildings.png",
+      "bounds": [
+        36,
+        0,
+        516,
+        154
+      ],
+      "bytes": 26603,
+      "sha256": "6259ba17642ec67d693130e37522c8c9bd09b646d6619c049dabe167e8e3f3e6"
+    },
+    "heading-deco": {
+      "path": "assets/shop-native/v19/heading-deco.png",
+      "bounds": [
+        36,
+        0,
+        516,
+        154
+      ],
+      "bytes": 50057,
+      "sha256": "7bffb1bf52d96ec5532ef109ec81db8d03dc061b61cc254f41647575f685f163"
+    },
+    "heading-treasure": {
+      "path": "assets/shop-native/v19/heading-treasure.png",
+      "bounds": [
+        36,
+        0,
+        516,
+        154
+      ],
+      "bytes": 23599,
+      "sha256": "30cfcd478409ba7d93c5c4e5de7e3747975499597547c8d8d42b4db26681fc19"
+    },
+    "heading-sapphire": {
+      "path": "assets/shop-native/v19/heading-sapphire.png",
+      "bounds": [
+        0,
+        0,
+        500,
+        89
+      ],
+      "bytes": 11362,
+      "sha256": "0d6bf4976b6c862f2793c35106d04316584bf402b4242c5b6d42344444248dd3"
+    },
+    "back": {
+      "path": "assets/shop-native/v19/back.png",
+      "bounds": [
+        -120,
+        -164,
+        120,
+        164
+      ],
+      "bytes": 5187,
+      "sha256": "1488a0f6bcba667a0964e6d93fc528795f54ae8d5889eede57663405206261db"
+    },
+    "shortcut": {
+      "path": "assets/shop-native/v19/shortcut.png",
+      "bounds": [
+        6,
+        5,
+        172,
+        45
+      ],
+      "bytes": 962,
+      "sha256": "2b9f9b5523d6abea88d5f49a2f145091b5ec01e81e4530f6480a3107c5fb2eae"
+    },
+    "new": {
+      "path": "assets/shop-native/v19/new.png",
+      "bounds": [
+        -36,
+        -8,
+        37,
+        29
+      ],
+      "bytes": 1889,
+      "sha256": "458304368beb718529e277398692fefa7ee292eddbc63935b7e7ca788cc8a771"
+    },
+    "card": {
+      "path": "assets/shop-native/v19/card.png",
+      "bounds": [
+        -120,
+        -164,
+        120,
+        164
+      ],
+      "bytes": 22073,
+      "sha256": "8d38c99c7084a7b16edcf221ddfab8be917e5cd131058891dd3db489bc2a3bcb"
+    },
+    "effect": {
+      "path": "assets/shop-native/v19/effect.png",
+      "bounds": [
+        -247,
+        -166,
+        259,
+        163
+      ],
+      "bytes": 178440,
+      "sha256": "8ffb112063fbc03bf906bdcbcf08863a6a07bb1e8bf88e57f1017aefb79f3e1a"
+    },
+    "effect-back": {
+      "path": "assets/shop-native/v19/effect-back.png",
+      "bounds": [
+        -247,
+        -166,
+        259,
+        163
+      ],
+      "bytes": 2097,
+      "sha256": "a867959d16f4cde105784f62bff24b67f3f530da7311667e5b795d62cd6ab3e7"
+    },
+    "merge": {
+      "path": "assets/shop-native/v19/merge.png",
+      "bounds": [
+        -240,
+        -166,
+        256,
+        162
+      ],
+      "bytes": 83045,
+      "sha256": "4cb083ca80c0facbf61c22315e46c3b977858e46fa009f50648cd1dd968e4d2b"
+    },
+    "info": {
+      "path": "assets/shop-native/v19/info.png",
+      "bounds": [
+        -16,
+        -16,
+        16,
+        16
+      ],
+      "bytes": 1601,
+      "sha256": "28ae74d390f24983c26cc811ff92656c5465915eabbfd5c4dc9d78b024f923c7"
+    },
+    "close": {
+      "path": "assets/shop-native/v19/close.png",
+      "bounds": [
+        -31,
+        -31,
+        29,
+        28
+      ],
+      "bytes": 4133,
+      "sha256": "c12ed7e3beeaa5db30154c101b35d0dca65b705cfdc7d61d4c1142f4226fdbc3"
+    },
+    "active": {
+      "path": "assets/shop-native/v19/active.png",
+      "bounds": [
+        0,
+        0,
+        119,
+        124
+      ],
+      "bytes": 1217,
+      "sha256": "369861741c32a1d9745e17fabf75687f659337e566b4bd6c3840d6736d1c936e"
+    },
+    "inactive": {
+      "path": "assets/shop-native/v19/inactive.png",
+      "bounds": [
+        0,
+        0,
+        119,
+        124
+      ],
+      "bytes": 1445,
+      "sha256": "ef15124c72daa17c730bfedfe7c837d4bf5c76cb8169b19c42607b194e2f802e"
+    }
+  }
+}

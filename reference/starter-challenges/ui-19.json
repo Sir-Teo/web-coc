@@ -1,0 +1,644 @@
+{
+  "version": "19.32.20",
+  "displays": {
+    "sc/hud.sc": "71b672a6b386cc570afa34e630f0941b1a07b6e0785df7d36e6d529edc78f158",
+    "ui/sc/goldpass_ui.sc": "d31c93d3fa09f94e19cd7f276f80577f41b1cfeb4c9309c702d6d84e444544a8",
+    "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+  },
+  "textures": {
+    "hud_0.sctx": "29ae7708e1d3834c55ef648157c061b1d6e01a77ce68c43e5ae58739729ad488",
+    "goldpass_ui_0.sctx": "0c063a755ca203e86de05cf8fbeb47bd00cbe703fbaa9eea740f05134ebe9abf",
+    "buildings_44.sctx": "de74fa62f9a932b3fbf6d7a16f0f88fd6a7c095c57f1e19f16c386c0a9947d4e",
+    "buildings_15.sctx": "bd0c3b2eece3e9c43b2b3d61463e5b12ff4d274ae6adcc0ce33ceed63df58ffa",
+    "buildings_3.sctx": "5c114b154becfef0c5cf975e20355cd6648be3682b7d3f95b6ec3ef3f77038b7",
+    "buildings_43.sctx": "9786639e32735620fbd7e4e99a8ab32c1afde56913b7a41d775ec220cc91bc85",
+    "buildings_2.sctx": "679e24fb512646dabb7d23f707ad5567db9104b78abb364aa04ec345a996f5eb",
+    "buildings_28.sctx": "e7ab25157d6073485622f519ca20b155a22db5e82008466d96af9a168990b375",
+    "buildings_38.sctx": "9b0798f9eeb63bc6d5994c8424af84262835f7fc968b0130f5f6d1f01a7d7749",
+    "buildings_0.sctx": "a19d0b38447055ff4a527223093bcd5b87b1183ecb7465081303907c51fe7e08",
+    "buildings_77.sctx": "21f5148e468a8a99268c243100a70fd7a7e7ee44eaf6be8de582db9d6b757403",
+    "buildings_7.sctx": "8b2fc386c6d4353ac4ae9354983cae4d88eddf1c745a2a2c0d2fcd26d8f98f85",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "silver": {
+      "source": {
+        "clip": 630,
+        "frame": 1,
+        "layers": [
+          624,
+          176
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-silver.png",
+      "size": [
+        90,
+        90
+      ],
+      "sha256": "52d48239d992a34de3d835478249779cb59a7ffeedd734f4a78a95ab5df39547"
+    },
+    "card": {
+      "source": {
+        "clip": 751,
+        "layers": [
+          726
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-card.png",
+      "size": [
+        240,
+        260
+      ],
+      "sha256": "0d1170e0826c003df4aa41e80dc99c0372827b5d1c03d87e829ec65f3d1821da"
+    },
+    "claim": {
+      "source": {
+        "clip": 748,
+        "layers": [
+          498
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-claim.png",
+      "size": [
+        196,
+        70
+      ],
+      "sha256": "6f30620fc4126bea70ae070b306228752b8b99c016638b9908645e8f21516c0e"
+    },
+    "check": {
+      "source": {
+        "clip": 434,
+        "layers": [
+          36
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-check.png",
+      "size": [
+        62,
+        66
+      ],
+      "sha256": "947328c0c6bcbe22f827e57a264bb5d3a8738a9e45425597f9bd7a6ae42bef78"
+    },
+    "point": {
+      "source": {
+        "clip": 408,
+        "layers": [
+          25
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-point.png",
+      "size": [
+        35,
+        40
+      ],
+      "sha256": "29f8f68795b523fb9e66c16ee001f673b05f4b631a5003e942d51b68b415dd8c"
+    },
+    "lock": {
+      "source": {
+        "clip": 435,
+        "layers": [
+          37
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-lock.png",
+      "size": [
+        52,
+        59
+      ],
+      "sha256": "aed9e91bcf8b4235e12667a477de6f1a5020d5f28772ae960c816731a7efbd08"
+    },
+    "gold": {
+      "source": {
+        "file": "sc/ui.sc",
+        "export": "icon_gold1",
+        "clip": 24221
+      },
+      "path": "assets/hud-native/v19/starter-gold.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "e16fc0fcbfaa770b629f6c763e0bf2a98ec1bf53dba7779ea7958ab871ddc091"
+    },
+    "elixir": {
+      "source": {
+        "file": "sc/ui.sc",
+        "export": "icon_elixir1",
+        "clip": 24222
+      },
+      "path": "assets/hud-native/v19/starter-elixir.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "9727c5a76a389e65ddf7399f4acdef7c720ee54b30ff72c1f25f5669bfbd1255"
+    },
+    "gems": {
+      "source": {
+        "file": "sc/ui.sc",
+        "export": "info_icon_gem",
+        "clip": 18635
+      },
+      "path": "assets/hud-native/v19/starter-gems.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "6f4bc30f1f04b99d565a8a7b83bc111b752d097523017ebe77599a750b4c98a5"
+    },
+    "tasks": {
+      "source": {
+        "cell": 96,
+        "columns": 8
+      },
+      "path": "assets/hud-native/v19/starter-tasks.png",
+      "size": [
+        768,
+        576
+      ],
+      "sha256": "9d302ec20098ba6a3b8bf73da39879ea8e0919dd2c9aad411effe304e8aefe37"
+    }
+  },
+  "tasksSha256": "51d2534321c1de2c082125cf484b844c2cfb4215ec03f131268b257d35e24fcd",
+  "tiersSha256": "9e41cb684a08120ec4dc49a8fd272cc065f46451f913acbcabe4b94a2370b1db",
+  "tierRows": 0,
+  "textSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "icons": {
+    "TH2_Battle_LootGold": 0,
+    "TH2_Home_UpgradeGoldStorage": 1,
+    "TH2_Home_BuildArcherTower": 2,
+    "TH2_Home_BuildCannon": 3,
+    "TH2_Win_Achievement": 4,
+    "TH2_Destroy_HomeBuildings": 5,
+    "TH2_Home_UpgradeArmyCamp": 6,
+    "TH2_Home_UpgradeGoldMine": 7,
+    "TH2_Home_UpgradeElixir": 8,
+    "TH2_Home_BuildWalls": 9,
+    "TH2_Home_UpgradeBarracks": 10,
+    "TH2_UpgradeAny": 11,
+    "TH2_Win_StarsUsingArchers": 12,
+    "Social_Home_BuildClanCastle": 13,
+    "Social_JoinClan": 13,
+    "Social_RequestTroops_TH3": 14,
+    "TH3_Home_BuildLaboratory": 15,
+    "TH3_Home_BuildMortar": 16,
+    "TH3_Win_StarsSinglePlayer": 17,
+    "TH3_Home_CollectGold": 18,
+    "TH3_Battle_LootElixir": 19,
+    "TH3_Home_UpgradeBarracks": 20,
+    "TH3_Home_UpgradeElixirStorage": 21,
+    "TH3_Home_TrainLaboratory": 22,
+    "TH3_Destroy_ArcherTowers": 23,
+    "TH3_Win_StarsUsingWallBreakers": 24,
+    "TH3_Home_UpgradeGoldStorage": 25,
+    "TH4_Home_BuildAirDefense": 26,
+    "TH4_Home_UpgradeAny": 11,
+    "TH4_Win_StarsPractice": 27,
+    "TH4_Home_DonateTroops": 28,
+    "TH4_UpgradeLaboratory": 29,
+    "TH4_Home_TrainLaboratory": 22,
+    "TH4_Destroy_Mortars": 16,
+    "TH4_Win_Stars": 30,
+    "TH4_Win_StarsUnderTimeLimit": 31,
+    "TH4_Home_UpgradeGoldMine": 32,
+    "TH4_Home_UpgradeArcherTower": 33,
+    "TH5_Home_BuildSpellFactory": 34,
+    "TH5_Home_CollectElixir": 35,
+    "TH5_Home_UpgradeBarracks": 36,
+    "TH5_Home_BuildWizardTower": 37,
+    "TH5_Battle_DeployTroops": 38,
+    "TH5_Home_DonateSpells": 39,
+    "TH5_Battle_DeploySpells": 40,
+    "TH5_Destroy_WizardTowers": 41,
+    "TH5_Win_StarsUsingWizards": 42,
+    "TH5_Home_UpgradeArmyCamp": 43,
+    "TH5_Destroy_HomeBuildings": 5,
+    "TH5_Win_GoldTarget": 0,
+    "TH5_Home_UpgradeBuilderHut": 44,
+    "TH4_Home_ClearObstacles": 45,
+    "TH6_Home_UpgradeAny": 11,
+    "TH6_Home_TrainLaboratory": 22,
+    "TH6_Home_UpgradeWall": 9,
+    "TH6_Win_StarsPractice": 27,
+    "TH6_Win_Stars": 30,
+    "TH6_Win_StarsSinglePlayer": 17,
+    "TH6_Home_UpgradeGoldStorage": 46,
+    "TH6_Win_StarsUsingHealers": 47
+  },
+  "sources": [
+    {
+      "index": 1,
+      "file": "sc/buildings.sc",
+      "export": "gold_storage_lvl2",
+      "clip": 14335
+    },
+    {
+      "index": 2,
+      "file": "sc/buildings.sc",
+      "export": "tower_turret_lvl1",
+      "clip": 4480
+    },
+    {
+      "index": 3,
+      "file": "sc/buildings.sc",
+      "export": "basic_turret_lvl1",
+      "clip": 4380
+    },
+    {
+      "index": 6,
+      "file": "sc/buildings.sc",
+      "export": "fireplace_lvl2",
+      "clip": 1480
+    },
+    {
+      "index": 7,
+      "file": "sc/buildings.sc",
+      "export": "goldmine_lvl3",
+      "clip": 14077
+    },
+    {
+      "index": 8,
+      "file": "sc/buildings.sc",
+      "export": "elixir_pump_lvl4",
+      "clip": 14155
+    },
+    {
+      "index": 10,
+      "file": "sc/buildings.sc",
+      "export": "barracks_lvl3",
+      "clip": 1314
+    },
+    {
+      "index": 13,
+      "file": "sc/buildings.sc",
+      "export": "alliance_castle_lvl2",
+      "clip": 1371
+    },
+    {
+      "index": 15,
+      "file": "sc/buildings.sc",
+      "export": "laboratory_lvl1",
+      "clip": 7735
+    },
+    {
+      "index": 16,
+      "file": "sc/buildings.sc",
+      "export": "mortar_lvl2",
+      "clip": 10633
+    },
+    {
+      "index": 20,
+      "file": "sc/buildings.sc",
+      "export": "barracks_lvl5",
+      "clip": 1310
+    },
+    {
+      "index": 21,
+      "file": "sc/buildings.sc",
+      "export": "elixir_storage_level5",
+      "clip": 14392
+    },
+    {
+      "index": 23,
+      "file": "sc/buildings.sc",
+      "export": "tower_turret_lvl2",
+      "clip": 4479
+    },
+    {
+      "index": 25,
+      "file": "sc/buildings.sc",
+      "export": "gold_storage_lvl6",
+      "clip": 14327
+    },
+    {
+      "index": 26,
+      "file": "sc/buildings.sc",
+      "export": "fireworks_tower_lvl2",
+      "clip": 677
+    },
+    {
+      "index": 29,
+      "file": "sc/buildings.sc",
+      "export": "laboratory_lvl2",
+      "clip": 7734
+    },
+    {
+      "index": 32,
+      "file": "sc/buildings.sc",
+      "export": "goldmine_lvl7",
+      "clip": 14073
+    },
+    {
+      "index": 33,
+      "file": "sc/buildings.sc",
+      "export": "tower_turret_lvl4",
+      "clip": 4477
+    },
+    {
+      "index": 34,
+      "file": "sc/buildings.sc",
+      "export": "spell_factory_lvl1",
+      "clip": 1163
+    },
+    {
+      "index": 36,
+      "file": "sc/buildings.sc",
+      "export": "barracks_lvl7",
+      "clip": 1308
+    },
+    {
+      "index": 37,
+      "file": "sc/buildings.sc",
+      "export": "wizard_tower_lvl4",
+      "clip": 22117
+    },
+    {
+      "index": 41,
+      "file": "sc/buildings.sc",
+      "export": "wizard_tower_lvl1",
+      "clip": 22118
+    },
+    {
+      "index": 43,
+      "file": "sc/buildings.sc",
+      "export": "fireplace_lvl4",
+      "clip": 1478
+    },
+    {
+      "index": 44,
+      "file": "sc/buildings.sc",
+      "export": "worker_building",
+      "clip": 2347
+    },
+    {
+      "index": 46,
+      "file": "sc/buildings.sc",
+      "export": "gold_storage_lvl10",
+      "clip": 14319
+    },
+    {
+      "index": 0,
+      "file": "sc/ui.sc",
+      "export": "Home_Get_Goldtarget",
+      "clip": 10335
+    },
+    {
+      "index": 4,
+      "file": "sc/ui.sc",
+      "export": "Claim_Achievement_Icon",
+      "clip": 10367
+    },
+    {
+      "index": 5,
+      "file": "sc/ui.sc",
+      "export": "Home_Destroy_Buidings_Icon",
+      "clip": 10345
+    },
+    {
+      "index": 9,
+      "file": "sc/ui.sc",
+      "export": "Upgrade_Walls_Home_Icon",
+      "clip": 10285
+    },
+    {
+      "index": 11,
+      "file": "sc/ui.sc",
+      "export": "Start_Upgrades_Home_Icon",
+      "clip": 10297
+    },
+    {
+      "index": 12,
+      "file": "sc/ui.sc",
+      "export": "icon_unit_archer",
+      "clip": 9100
+    },
+    {
+      "index": 14,
+      "file": "sc/ui.sc",
+      "export": "Request_Troops_Clan_Icon",
+      "clip": 10300
+    },
+    {
+      "index": 17,
+      "file": "sc/ui.sc",
+      "export": "Win_Stars_Maps_Icon",
+      "clip": 10284
+    },
+    {
+      "index": 18,
+      "file": "sc/ui.sc",
+      "export": "Collect_Gold_Icon",
+      "clip": 10364
+    },
+    {
+      "index": 19,
+      "file": "sc/ui.sc",
+      "export": "Home_Get_Elixirtarget",
+      "clip": 10336
+    },
+    {
+      "index": 22,
+      "file": "sc/ui.sc",
+      "export": "Upgrade_Troops_Icon",
+      "clip": 10288
+    },
+    {
+      "index": 24,
+      "file": "sc/ui.sc",
+      "export": "icon_unit_wallbreaker",
+      "clip": 9321
+    },
+    {
+      "index": 27,
+      "file": "sc/ui.sc",
+      "export": "Win_Stars_Practice_Icon",
+      "clip": 10283
+    },
+    {
+      "index": 28,
+      "file": "sc/ui.sc",
+      "export": "Home_Donate_Troops",
+      "clip": 10340
+    },
+    {
+      "index": 30,
+      "file": "sc/ui.sc",
+      "export": "Get_Daily_Home_Star_Icon",
+      "clip": 10351
+    },
+    {
+      "index": 31,
+      "file": "sc/ui.sc",
+      "export": "Home_Time_Stars_Icon",
+      "clip": 10331
+    },
+    {
+      "index": 35,
+      "file": "sc/ui.sc",
+      "export": "Collect_Elixir_Icon",
+      "clip": 10365
+    },
+    {
+      "index": 38,
+      "file": "sc/ui.sc",
+      "export": "Deploy_Troops_Icon",
+      "clip": 10359
+    },
+    {
+      "index": 39,
+      "file": "sc/ui.sc",
+      "export": "Home_Donate_Spells",
+      "clip": 10341
+    },
+    {
+      "index": 40,
+      "file": "sc/ui.sc",
+      "export": "Deploy_Spells_Icon",
+      "clip": 10361
+    },
+    {
+      "index": 42,
+      "file": "sc/ui.sc",
+      "export": "icon_unit_wizard",
+      "clip": 9318
+    },
+    {
+      "index": 45,
+      "file": "sc/ui.sc",
+      "export": "Home_Clear_Obstacles",
+      "clip": 10348
+    },
+    {
+      "index": 47,
+      "file": "sc/ui.sc",
+      "export": "icon_unit_healer",
+      "clip": 9324
+    }
+  ],
+  "battle": {
+    "id": 646,
+    "x": 75.0,
+    "y": -72.0
+  },
+  "placement": {
+    "id": 630,
+    "x": 191.3,
+    "y": -57.25
+  },
+  "button": {
+    "bottom_info": {
+      "id": 626,
+      "x": 0.05,
+      "y": 27.55
+    },
+    "catchup": {
+      "id": 628,
+      "x": 0.0,
+      "y": -1.0
+    },
+    "number_of_entrys": {
+      "id": 629,
+      "x": 32.5,
+      "y": -33.8
+    },
+    "number_of_entrys_dark": {
+      "id": 535,
+      "x": 29.05,
+      "y": -29.05
+    },
+    "discount_bubble": {
+      "id": 538,
+      "x": -35.4,
+      "y": -131.35
+    },
+    "task_completed_animation": {
+      "id": 537,
+      "x": 0.0,
+      "y": -93.65
+    }
+  },
+  "card": {
+    "padding": {
+      "id": 357,
+      "x": -123.0,
+      "y": -143.1,
+      "bounds": [
+        -125.0,
+        -135.1,
+        125.0,
+        134.9
+      ]
+    },
+    "gp_reward_bg": {
+      "id": 726,
+      "x": -120.0,
+      "y": -130.0
+    },
+    "reward_area": {
+      "id": 414,
+      "x": 0.0,
+      "y": -54.3
+    },
+    "choice_node_reward": {
+      "id": 437,
+      "x": 0.0,
+      "y": -52.25
+    },
+    "reward_claim_button": {
+      "id": 748,
+      "x": 0.0,
+      "y": 74.1
+    },
+    "reward_name": {
+      "id": 358,
+      "x": -92.35,
+      "y": 53.1,
+      "bounds": [
+        -91.35,
+        51.1,
+        89.65,
+        97.1
+      ]
+    },
+    "checkmark": {
+      "id": 434,
+      "x": 0.0,
+      "y": -48.3
+    },
+    "reward_amount": {
+      "id": 750,
+      "x": 0.0,
+      "y": 14.75
+    }
+  },
+  "points": {
+    "icon": {
+      "id": 408,
+      "x": -46.7,
+      "y": -9.85
+    },
+    "amount": {
+      "id": 354,
+      "x": 22.3,
+      "y": -8.45,
+      "bounds": [
+        -29.7,
+        -10.45,
+        42.3,
+        9.55
+      ]
+    }
+  },
+  "resourcesSha256": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",
+  "additionalTasks": [
+    "Daily_Battle",
+    "Daily_Donate",
+    "TH5_Home_UpgradeElixir"
+  ]
+}

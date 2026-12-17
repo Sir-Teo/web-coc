@@ -1,0 +1,331 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "textures": {
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+  },
+  "assets": {
+    "speed": {
+      "source": {
+        "clip": 24213,
+        "frame": 0,
+        "layers": [
+          5586
+        ]
+      },
+      "path": "assets/hud-native/v19/replay-speed.png",
+      "size": [
+        72,
+        79
+      ],
+      "sha256": "35bb33032e78b0d1d6fe355689dddce04c2e862b41e13e048fb06afa085d3c51"
+    },
+    "play": {
+      "source": {
+        "clip": 24216,
+        "frame": 0,
+        "layers": [
+          5586,
+          6129
+        ]
+      },
+      "path": "assets/hud-native/v19/replay-play.png",
+      "size": [
+        73,
+        79
+      ],
+      "sha256": "abe72ba84fe1def2d99561ac854903717f4a239e3cbb86f246a8e3d696a81408"
+    },
+    "pause": {
+      "source": {
+        "clip": 24216,
+        "frame": 0,
+        "layers": [
+          5586,
+          24215
+        ]
+      },
+      "path": "assets/hud-native/v19/replay-pause.png",
+      "size": [
+        73,
+        79
+      ],
+      "sha256": "8ebf4d1ec197d2035229c84ebcb63388811ff31551a398e1fa605a2b225e3db8"
+    },
+    "again": {
+      "source": {
+        "clip": 24173,
+        "frame": 0,
+        "layers": [
+          6119
+        ]
+      },
+      "path": "assets/hud-native/v19/replay-again.png",
+      "size": [
+        98,
+        101
+      ],
+      "sha256": "3a41a85d7aaac4a127daac55c58c98a431097122c992a0247a0f855358ad28df"
+    }
+  },
+  "hud": {
+    "button": {
+      "id": 24213,
+      "x": 3.0,
+      "y": -50.0
+    },
+    "TID_REPLAY_SPEED": {
+      "id": 5868,
+      "x": -524.0,
+      "y": -116.0,
+      "bounds": [
+        -526.0,
+        -118.0,
+        -13.0,
+        -87.0
+      ]
+    },
+    "pause_button": {
+      "id": 24216,
+      "x": -125.0,
+      "y": -50.5
+    }
+  },
+  "speed": {
+    "Text": {
+      "id": 5921,
+      "x": -72.0,
+      "y": -14.0,
+      "bounds": [
+        -86.0,
+        -16.0,
+        -20.0,
+        13.0
+      ]
+    }
+  },
+  "toggle": {
+    "play_icon": {
+      "id": 6129,
+      "x": 0.0,
+      "y": 0.0
+    },
+    "pause_icon": {
+      "id": 24215,
+      "x": 0.1,
+      "y": 0.0
+    }
+  },
+  "again": {
+    "play_button": {
+      "id": 6119,
+      "x": -60.0,
+      "y": -63.0
+    },
+    "TID_REPLAY_PLAY_AGAIN": {
+      "id": 23379,
+      "x": -285.0,
+      "y": -75.0,
+      "bounds": [
+        -287.0,
+        -77.0,
+        -117.0,
+        -27.0
+      ]
+    }
+  },
+  "defender": {
+    "gold_bar_left": {
+      "id": 24281,
+      "x": 200.8,
+      "y": 101.25
+    },
+    "elixir_bar_left": {
+      "id": 24282,
+      "x": 209.8,
+      "y": 138.25
+    },
+    "dark_elixir_bar_left": {
+      "id": 24283,
+      "x": 151.8,
+      "y": 179.25
+    },
+    "badge": {
+      "id": 5637,
+      "x": 54.05,
+      "y": 53.0,
+      "bounds": [
+        52.05,
+        51.0,
+        72.05,
+        71.0
+      ]
+    },
+    "TID_HUD_DEFENDER": {
+      "id": 23357,
+      "x": 61.05,
+      "y": 13.1,
+      "bounds": [
+        59.05,
+        11.1,
+        219.05,
+        34.1
+      ]
+    },
+    "player": {
+      "id": 5636,
+      "x": 61.6,
+      "y": 36.2,
+      "bounds": [
+        59.6,
+        34.2,
+        322.6,
+        60.2
+      ]
+    },
+    "alliance": {
+      "id": 5638,
+      "x": 74.05,
+      "y": 56.2,
+      "bounds": [
+        72.05,
+        54.2,
+        324.05,
+        73.2
+      ]
+    },
+    "TID_AVAILABLE_LOOT": {
+      "id": 23357,
+      "x": 17.0,
+      "y": 79.1,
+      "bounds": [
+        15.0,
+        77.1,
+        175.0,
+        100.1
+      ]
+    },
+    "league_badge": {
+      "id": 5640,
+      "x": 5.5,
+      "y": 13.15,
+      "bounds": [
+        3.5,
+        11.15,
+        58.5,
+        67.15
+      ]
+    },
+    "spectators": {
+      "id": 24155,
+      "x": 31.5,
+      "y": 79.0
+    },
+    "button_report_layout": {
+      "id": 24157,
+      "x": 375.55,
+      "y": 54.1
+    },
+    "emote": {
+      "id": 24293,
+      "x": 80.65,
+      "y": 75.35
+    }
+  },
+  "attacker": {
+    "gold_bar": {
+      "id": 24276,
+      "x": -31.2,
+      "y": 100.25
+    },
+    "elixir_bar": {
+      "id": 24277,
+      "x": -30.95,
+      "y": 141.4
+    },
+    "dark_elixir_bar": {
+      "id": 24278,
+      "x": -31.1,
+      "y": 183.7
+    },
+    "player": {
+      "id": 5643,
+      "x": -321.45,
+      "y": 36.0,
+      "bounds": [
+        -323.45,
+        34.0,
+        -60.45,
+        60.0
+      ]
+    },
+    "badge": {
+      "id": 5637,
+      "x": -71.1,
+      "y": 54.15,
+      "bounds": [
+        -73.1,
+        52.15,
+        -53.1,
+        72.15
+      ]
+    },
+    "alliance": {
+      "id": 5644,
+      "x": -323.0,
+      "y": 56.0,
+      "bounds": [
+        -325.0,
+        54.0,
+        -73.0,
+        73.0
+      ]
+    },
+    "TID_HUD_ATTACKER": {
+      "id": 5666,
+      "x": -217.0,
+      "y": 13.0,
+      "bounds": [
+        -219.0,
+        11.0,
+        -59.0,
+        32.0
+      ]
+    },
+    "TID_LOOT_GAINED": {
+      "id": 5666,
+      "x": -171.0,
+      "y": 79.2,
+      "bounds": [
+        -173.0,
+        77.2,
+        -13.0,
+        98.2
+      ]
+    },
+    "league_badge": {
+      "id": 5640,
+      "x": -56.6,
+      "y": 13.05,
+      "bounds": [
+        -58.6,
+        11.05,
+        -3.6,
+        67.05
+      ]
+    }
+  },
+  "labels": {
+    "REPLAY_SPEED": "Replay Speed:",
+    "REPLAY_PLAY_AGAIN": "Play Again",
+    "HUD_ATTACKER": "Attacker",
+    "HUD_DEFENDER": "Defender",
+    "LOOT_GAINED": "Loot gained:",
+    "AVAILABLE_LOOT": "Available Loot:",
+    "REPLAY_REPLAY": "Replay"
+  }
+}

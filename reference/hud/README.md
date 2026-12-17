@@ -1,25 +1,602 @@
-# Original HUD artwork
+# Village controls from the supplied Android package
+
+The [v19 manifest](v19.json) identifies the seven village button faces, the shared utility frame and the source and pixel hashes for content version 19.32.20. The HUD artwork comes from `sc/hud.sc` and its one texture sheet. The importer also checks the English captions and XP table. Each control uses the first frame, keeping the frame, lighting and pictogram together. Text, badges and counters stay live in the web interface. Battle and Build are square and share the same geometry. Shop opens the resource store.
+
+The seven faces, utility frame, profile layers, Army control, arrows and Battle counter total about 92 KiB. The app loads the resulting images without decoding an APK or running a timeline. The two square frame symbols each reference one untransformed mesh. Their original proportions are preserved. The importer rejects a different grid structure.
+
+Run this check with the Python dependencies in `scripts/native_art/requirements.txt`. Omit `--check` to regenerate the files.
+
+```sh
+python3 scripts/import-apk-hud.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Free pass
+
+The [Starter Pass display records](../starter-challenges/ui-19.json) include
+the silver button, notification position and reward slots. See the
+[import and progression notes](../../docs/STARTER-CHALLENGES.md#supplied-android-package)
+for the package checks and the limits of the available data.
+
+## Village profile
+
+The [profile record](v19.json) preserves the slots of `hud_button_profile`
+(561). The 90 × 90 button frame holds a 70 × 70 image slot. The blue level
+badge (560) extends above its upper left corner. The backing for the name and
+Town Hall level comes from layer 555 with the source opacity. The text slots
+put the player name first. `TID_TOWNHALL_LEVEL` supplies the English caption.
+The notification image is the 24 × 24 face of clip 404.
+
+The browser uses the current Town Hall portrait in the dynamic image slot.
+Tapping the picture or text opens the same profile. The small cog in the
+source overlaps the level badge. Its runtime visibility is unknown, so the
+web view keeps the badge and the separate Settings button. The number of
+experience points toward the next level appears in the accessible name and
+in the profile window. The HUD importer checks every level against
+[the game's XP table](../experience/README.md).
+
+The `home_village` frame of `hud_button_leaderboard` (557) has a trophy and
+notification, with no numeric trophy field. The web game uses the trophy
+to open My Profile, where the league and total appear. Both are also
+available from its tooltip and accessible description. The red badge counts
+claimable achievement and Starter Pass rewards. The web game has no separate
+online leaderboard.
+
+### My Profile
+
+The [profile manifest](player-profile-19.json) records the named slots from
+`player_profile` (5154), `iphone_player_profile_troop_item_2021` (4856)
+and `troop_bgr_profile` (6331) in the supplied 19.32.20 display file.
+The roster uses the variant that includes Guardians. It places the Town Hall,
+heroes, pets and Guardians on the left and troops, spells and siege machines
+on the right. The level clip has separate normal and maximum frames for
+heroes and other units. Portraits reuse the roster catalog where available.
+The importer samples the trophy at double size for the dialog header.
+
+The package gives 23 league names and ten distinct shield images. The
+importer verifies both ends of each trophy band against the simulation
+and records where to overlay the Roman numeral. For example, `Diamond3`
+displays as Crystal League III. The all-time best uses the same high score
+as Sweet Victory, including after a Ladder loss.
+
+The compact layout, section shortcuts and links into unit details are web
+adaptations. On narrow screens the columns stack. The profile uses local
+village statistics in place of online clan and social fields. Guardians
+share the saved Town Hall upgrade level. Opening the roster leaves the
+selected defender in place. Temporary Super Troop boosts are excluded.
+
+```sh
+python3 scripts/import-apk-player-profile.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+### Siege machine controls
+
+The [Workshop manifest](siege-controls-19.json) records two additional
+portraits per machine. The Army catalog uses the `_train` variant.
+The active battle slot follows the self-destruct ability's `IconExportName`
+and its `deploy` emblem. The Log Launcher uses different capitalization in
+these two tables. Battle Drill lists two abilities, so the importer selects
+the one with `SelfDestruct` and `ActiveAfterPlayerInput`.
+
+Clip 9151 contains 194 health frames. The browser loads its empty track
+and full fill and scales the fill to the current hitpoint ratio, leaving
+the progress value accessible. The action label and level badge use the
+web tray's existing placement.
+
+```sh
+python3 scripts/import-apk-siege-controls.py "$APK" --check
+```
+
+### Troop and spell details
+
+The [unit information manifest](unit-info-19.json) records `troop_info`
+(18875) and `troop_info_field` (17981). The left panel measures 343 × 462.
+The right column contains a 384 × 161 bar region, an information region
+and a text block. The green Back arrow, blue Barracks and green upgrade
+controls come from the named button slots. The Back shape has three
+adjoining strips. Its half-pixel placement is snapped to the local sprite
+grid to keep the joins closed. Barracks and upgrade open the Army catalog or the
+Laboratory review for the chosen unit. A Super Troop uses its base troop's
+research project.
+
+For every playable troop, the importer resolves `BigPictureSWF` and
+`BigPicture` from the package's character table. It reads just the needed
+atlas blocks from each embedded texture. The Archer and Wizard reuse
+pixel-identical battle result images. The remaining 56 portraits are
+individual WebP files. All 18 spells use their catalog icon export.
+The manifest is used for auditing and tests. The browser requests only the
+current portrait when the player opens a detail window.
+
+The [StatBars lists](unit-stat-bars-19.json) give a preferred field order
+for eight troops and eight spells. The web view fits up to two pairs of
+short stats in the bar region. It uses available values in that order,
+then fills open slots with other combat stats. The Troop Launcher shows
+the four payload counts in spell order with their matching roster icons,
+then the shared troop level. Sky Wagon uses the three counts and separate
+levels declared by AirTroopSummon. Longer fields wrap below. The
+shortcuts, training status, research quote, hints and portrait-phone
+arrangement are web adaptations. The meter lengths compare the current
+value with the maximum playable level using the simulation's own rules.
+The clip defines the bar graphics but does not establish their runtime
+normalization. The importer follows the local playable roster. Calendar
+troops and the unused prototype are outside that roster.
+
+```sh
+python3 scripts/import-apk-unit-info.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Army controls
+
+The [village HUD](v19.json) places `train_craft` (656) above and left of
+`button_fight` (646) in `ui_bottom_left_02` (683). Layer 654 contains the
+troop and spell. The separate `train_notice` (629) has a number field but
+the display list does not say when to show it. `TID_BUTTON_TRAIN` supplies
+the English label “Edit Army”.
+
+The browser places this action above Battle in landscape and above the
+cards in portrait. The adjacent housing count includes queued units on old
+saves. Selecting a troop or spell opens its catalog entry and preserves a
+matching search. The landscape roster reuses the two event tray arrows. This mapping,
+the caption backing and the spacing around the Star Bonus are browser choices.
+The package also contains other Battle controls, so this export alone
+cannot identify which layout the live client selects.
+
+The [Army panel](army-19.json) records the shared troop, spell and trash
+controls in the default and wide layouts of `content_army_2025`. The
+`army_training_troop_2025` stack uses a 64 × 66 frame, the level in the
+upper right and the count along the bottom. The web drawer uses the blue
+troop frame, the purple frame from `previous_army_spell` and the static
+troop and hero poses of badge 8084. It also uses `minus_button_troops`
+and the information button from `train_item_new`. Search, the single
+scrolling lineup, the housing bars and tap-to-remove behavior are web
+adaptations. The extraction skips animated level effects.
+
+The same file records `training_screen_2025` (22592). Its 1261 × 690
+window contains three tabs in order, Army (22584), Saved Recipes (22586)
+and Cookbook (22587). The Army title field is dynamic. We use the English
+`TID_TRAINING_TAB_TITLE_ARMY` string alongside the two recipe titles.
+The active Army face measures 392 × 77 and carries the save control
+(22582). Each active recipe face measures 348 × 77. Both recipe tabs share
+the same pixels in each state. The wood strip ends at the content boundary,
+and the close button (8167) shares the upgrade window asset.
+
+The left grip on `army_preset_item_2025` (22472) uses clip 22470 and
+layer 21083. The English `TID_INFO_ARMY_PRESET_DRAG` hint specifies a
+long press to reorder. The browser uses a 360 ms hold and offers a tap or
+keyboard alternative. Reordering moves drafts and undo history with each
+recipe. The browser keeps its three slots and opens the first empty slot
+(or slot one when full) for review before saving. Timing, slot count and
+the save shortcut behavior are web choices. The exported frames alone
+cannot establish live client behavior.
+
+The saved recipe (22472) and empty recipe (22467) use different tints and
+heights of grid 5965. The saved card places the editable title and three
+housing values across the top, followed by a fourth Clan Castle value.
+Three instances of grid 22222 separate the roster, heroes and Clan Castle.
+Use, Edit and Share use button 22303 at x = 531.6, with the trash control
+above them. Its background grid 4073 has a combined 46 units of vertical
+corners in a roughly 44-unit target. The importer stretches the middle
+horizontally and scales the full height to fit. This is an approximation
+of the authored transform. The save and create controls use their static
+first frames. The package includes alternate controls in the same location,
+so their runtime visibility cannot be inferred from these coordinates.
+
+The browser shows both Create New and Save Army for an empty slot and
+keeps Save Army available on saved cards. It stacks the action column
+horizontally below 520 pixels. The browser save format stores troops,
+spells, siege machines and optional hero equipment, pets and modes.
+Cookbook and shared recipes keep their Castle requests separately.
+The fourth counter uses the `cc` pose of clip 22292 (layer 15376).
+The lower row uses the Castle icon from layer 20946. The capacity display
+compares troop housing with the village's completed Clan Castle. Spell
+housing and Siege Machine slots appear separately in the row. This mapping
+is a browser choice. The APK has a single amount field next to the icon.
+
+The importer checks every Castle troop and spell ID in all 37 Cookbook
+codes against the supplied APK. It also checks all 14 supported Castle
+levels against the three housing fields in `buildings.csv`. The source
+includes a fifteenth level with capacities 60, 4 and 2. The web building
+catalog currently ends at level 14.
+
+The hero tiles use `hero_item_army_preset` (22348, 98 × 66) and
+`hero_item_army_preset_pet` (22347, 131 × 66). A pet moves the second
+piece of gear to the right of the first and sits below both. Clip 22333
+supplies the portrait frame and layer 5284 supplies the pet backing.
+The web maps common and epic equipment to the first two colored poses of
+22341 and leaves its animated effects out.
+
+The web editor changes names and unit counts in a working
+copy. It preserves existing hero selections. New recipes take the current
+hero selection. Only Use changes the prepared army. The delete prompt uses
+the two `TID_POPUP_CONFIRM_DELETE_RECIPE` strings. Undo is local to the
+current session and slot.
+
+```sh
+python3 scripts/import-apk-army.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Battle Star Bonus
+
+The [Battle counter](../../public/assets/hud-native/v19/battle-stars.png)
+comes from `hud_button_battle_star_bonus` (563). The counter sits 73 source
+pixels above the center of the Battle button and behind its face. Clip 447
+contains six states of clip 446 with distinct sockets for the second and fifth
+stars. The importer uses the settled frame of each filled star. It skips the
+temporary burst and reward tooltips and reads only the needed texture blocks.
+
+The web HUD uses this variant when the Clan Castle unlocks the Star Bonus.
+These milestones correspond to the small pack at two stars and the Treasury
+payout and large pack at five. The display caps at five. Collecting spends
+five stars and updates the counter with any remainder. The regular Battle
+button also has a variant with uniform sockets (398). When each variant
+appears in the Android client remains unconfirmed.
+
+## Village resource meters
+
+The [wallet manifest](wallet-19.json) records the two home layouts of
+`hud_resource_bars_bm` (623) in `sc/hud.sc`. The Gold and Elixir tracks are
+229 × 32 and the Dark Elixir and Gem tracks are 169 × 32. The 200-frame
+storage fills retreat toward the icon on the right. The web HUD scales the
+fill from that edge and keeps the track, shine and icon stationary.
+
+`hud_resource_bubble_item` (376) provides three layouts, one per stored
+resource. Its clock, Treasury symbol, separate Treasury fills and English
+labels identify capacity, hourly production and Treasury balance. The APK
+does not specify which producers count toward the displayed hourly rate.
+The web value uses the current simulation rate, including Supercharges and
+active Resource Potions. Full, upgrading and unfinished producers contribute
+zero. Only an open detail panel computes this sum, on the existing HUD update.
+
+Tap a balance to see its details. The browser places the panel above a
+bottom Shop wallet and below the village wallet. Screen scaling, opening
+behavior and these shortcuts are web choices. The APK gives Gems an add
+button. The web game keeps the achievement shortcut for Gems and uses the
+add button for each resource’s Treasure offers.
+
+Check the exported layers, labels and source hashes with
+
+```sh
+python3 scripts/import-apk-wallet.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+### Star Bonus deposits
+
+The wallet importer also reads `treasury_hud_small` (580) and
+`treasury_hud_large` (578). Both enter from the right with 47 poses at
+60 fps. The first ten poses fade in, and the last three settle after a
+short overshoot. The [manifest](wallet-19.json) stores each translation
+and opacity. The two static stone panels use the source rectangular
+stencil, frame, shadow and highlight. The web export compresses the top
+highlight as one strip because its original end caps overlap at the
+authored width. The chest and text positions come from the counter
+transforms. The asymmetric Dark Elixir track starts farther right.
+
+The web game plays the entrance after returning from a Ladder payout
+or closing the manual receipt. These triggers, the 2.8-second hold and
+tap or Escape dismissal are browser choices. Reduced motion skips the
+entrance. The display shows the resulting Treasury balances and leaves
+Gems available. An ore-only payout, replay, restored village or transfer
+before the popup closes cannot start a new deposit notification. The
+result and profile receipts distinguish losses from actual deposits.
+
+The [browser checks](../../tests/browser/treasury-deposit.spec.ts) cover
+the two variants, rotation, partial and full storage, transfer, dismissal
+and replay. The importer check above verifies both art and timeline.
+
+## Collection indicators
+
+The [collection manifest](collection-19.json) records six static exports from `sc/ui.sc`. Each of the three producers has a normal frame and an orange full frame. The importer reads the required ASTC blocks from the three UI texture sheets and packs all six frames into a single sprite sheet. Verify the source and rendered pixels with
+
+```sh
+python3 scripts/import-apk-collection.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+The [production table](../shop/construction-19.json) supplies each level’s `ResourceIconLimit`. The web game uses that amount to show the indicator and the producer’s capacity to switch to the full frame. Position, motion and timing are web interpretations. The touch test in `tests/browser/village-collection.spec.ts` checks the two frames, partial amounts, reuse of a single sprite and collection from one producer.
+
+## Selected building actions
+
+The [building menu manifest](building-menu-19.json) records the package fingerprint,
+source hashes, named slots and frame-zero layers from `sc/ui.sc`. The standard
+`building_menu` places `selected_name` above a centered 800 × 117 `button_area`.
+Its Upgrade face has the price and currency above the hammer and the caption below.
+The 500 × 700 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
+contains 29 static button faces and five adaptations. A plain frame supports web
+shortcuts, Move combines the four placement arrows, and the three guardian
+portraits use the switch control. Dynamic text, costs and eligibility come from
+the selected building. Magic items reuse the inventory images.
+
+The Clan Castle control selects either `icon_patrol` or `icon_zzz` in
+`button_cc_defend`. The building itself holds frame 35 of its 94-frame
+body clip in Sleep to keep all three marks visible without a running
+animation. The APK includes a Friendly Challenge prompt for setting
+defenders. The web game uses the Castle Info window to choose local
+practice defenders at supported research levels. Replay setup captures
+the resolved levels and Guard or Sleep mode. New practice attacks use
+the current village. Clan donations and online challenges remain outside
+this local mode.
+
+The centered caption uses `TID_ITEM_LEVEL`. The web layout keeps the portrait
+and Close button and moves hitpoints into the portrait description and Info.
+The bottom anchor is inferred from the negative local Y coordinates. The APK
+does not establish the runtime order or spacing. The web layout wraps actions
+when the safe width runs out.
+
+The village uses the same row for obstacles and decorations. The importer
+selects one of three resource layers in `buildingbutton_clear` and preserves
+the different tree positions in `buildingbutton_deco_vfx` and its toggle.
+Stash uses `buildingbutton_store`. The Shovel uses the inventory image over
+the magic item frame. The English prompts come from the package. Reusing
+`pop_up_window_small` for these decisions and retaining Move are web choices.
+See `tests/browser/object-context-iteration.spec.ts` for phone screenshots
+and coverage of confirmation, keyboard focus, shortfalls and refunds.
+The editor keeps its anchored controls. The [obstacle rules](../obstacles/shovel-19.json)
+record the separate growth and Shovel limits. See [obstacle behavior](../../docs/OBSTACLES.md)
+for the editor stash and save validation.
+
+The `building_menu_mini_level` variant places a row of one, two or three
+lightning bolts below the title at 80% scale and 31 source units apart.
+The [two marker frames](../../public/assets/hud-native/v19/building-charges.png)
+come from the `mini_level` and `no_mini_level` frames of the same clip.
+The web game uses this variant at maximum level for buildings with a current
+Supercharge offer, a running Supercharge or retained charges. Only completed
+charges fill a bolt. The seven currently eligible building types each have
+two stages. The Cancel and Finish Now actions still identify the running job.
+
+```sh
+python3 scripts/import-apk-building-menu.py "/path/to/Clash of Clans 19.32.21.apk" --check
+npx playwright test tests/browser/{building-context-iteration,object-context-iteration}.spec.ts --workers=1
+```
+
+The browser test writes screenshots under `output/menu-evidence/building-menu-19`.
+The importer samples the ASTC blocks touched by each face and shares the sampler
+and nine-slice mesh code with other village importers.
+
+## Building upgrade review
+
+The [upgrade window manifest](upgrade-window-19.json) records the named
+`upgrade_window` slots in the supplied `sc/ui.sc` and the hashes of the static
+art. The source frame is 688 × 514. The icon slot is 220 × 160 to the left
+of the 387 × 142 stat area. The price button is centered below both. The
+importer renders only the normal frame, excluding alternative offer artwork,
+text fields and animation. Small tiles bound the working memory needed to
+render the frame.
+
+Regular Building Info uses the `info_screen_new` portrait and stats
+backgrounds from [the information window](building-info-19.json).
+Info and upgrade review share one 4 × 5 icon sheet with 18 entries,
+including the Castle's spell and Siege Machine storage. Narrow views
+stack the portrait over the comparison table.
+
+The web game uses the next building level, the selected defense mode and
+the same stat calculations as Building details. The review checks the
+building identity, level, price, currency, duration and eligibility again
+at confirmation. It preserves the existing gem offer as a separate decision.
+Canceling that offer returns to the review. Closing the review returns to
+the selected building. The existing Building details view already presents
+both levels and the price, so its action remains a direct purchase.
+
+The asset records describe controls and placement. Exact runtime timing,
+row choice, stat bar ratios, unlock ordering and wrapping are web decisions.
+The bars compare the current amount with its next value. Town Hall tiles use
+changes in the village's building allowances. The cost stays reachable while
+the stats scroll, including the permanent merge warning for Town Hall 17.
+
+```sh
+python3 scripts/import-apk-upgrade-window.py "/path/to/Clash of Clans 19.32.21.apk" --check
+npx vitest run tests/upgrade-window.test.ts --maxWorkers=1
+npx playwright test tests/browser/upgrade-window.spec.ts --workers=1
+```
+
+The browser checks write previews to `output/menu-evidence/upgrade-window-19`.
+
+## Supercharge review
+
+The [building information manifest](building-info-19.json) records the
+`info_screen_new` controls from the supplied package. Its
+`upgrade_mini_level_button` has title, amount, bolt and currency slots.
+The painted frame measures 901 × 586. The building portrait sits beside
+the stats, with a 176 × 80 purchase control and 128 × 80 timer below them.
+The `info_stat_bar_half` export names the gray `not_changed` state and the
+blue `changed_mini_level` state. The importer samples only the required
+texture blocks and uses the final fill frames for the progress strips.
+
+The game compares stats at the same building level, applying the next
+Supercharge to a copy. Improved stats appear first. Progress strips show
+the current share of the next value. The amount, duration, resource and
+target charge come from the [seven active recipes](../shop/construction-19.json).
+Opening the review leaves resources and builders untouched. The shared
+upgrade dialog rechecks the selected building and offer on payment. A gem
+shortfall opens a separate offer and dismissal restores the Supercharge review.
+
+The title, help text and upgrade duration label come from the package.
+The web layout uses a scrollable stats area, inline help, a stacked portrait
+layout on narrow screens and static first frames. These choices and the
+assignment of this screen to the village action remain unverified in the
+original running app. The package describes expiry on a future building
+level release. Existing saved Supercharges still follow the web game's
+retention rules.
+
+```sh
+python3 scripts/import-apk-building-info.py "/path/to/Clash of Clans 19.32.21.apk" --check
+npx playwright test tests/browser/supercharge-review.spec.ts --workers=1
+```
+
+The test writes five previews under `output/menu-evidence/building-info-19`.
+
+## Stopping an upgrade
+
+The [cancellation manifest](building-cancellation-19.json) records the package's
+50% refund (`BUILD_CANCEL_MULTIPLIER`), disabled construction cancellation
+(`ALLOW_CANCEL_BUILDING_CONSTRUCTION`) and separate English prompts for upgrades
+and Supercharging. The building menu importer above also verifies these values,
+the Cancel face and the two-button `pop_up_window_small` layout. Its 450 × 280
+frame holds an orange 178 × 81 Cancel button and a green 174 × 80 Okay button.
+The green pixels match the upgrade purchase button, so both use one image.
+
+Using this frame for the prompt is inferred. The web review adds an exact
+refund amount and currency icon. Cancel keeps the job running. Okay releases
+the builder, ends any apprentice assignment and refunds half the paid resource,
+rounded down, even if storage fills. Gems spent on a shortfall stay spent.
+The web game also applies this rule to Gear Up, Town Hall weapon, Guardian
+and crafting module jobs. It excludes the permanent Town Hall 17 merger
+because the Eagle Artillery has already been consumed.
+
+A paid job stores its resource and price in `upgradePayment`. A changed job,
+currency mismatch or amount above the current catalog price prevents a refund.
+For older saves without a receipt the web game uses the catalog only when the
+original timer duration matches. Finish Now and cancellation both check that
+the same job is still running before applying the decision.
+
+```sh
+npx vitest run tests/building-cancellation.test.ts --maxWorkers=1
+npx playwright test tests/browser/building-cancellation.spec.ts --workers=1
+```
+
+The browser checks write previews to `output/menu-evidence/building-cancellation-19`.
+
+## Construction timer and Finish Now
+
+The [building timer manifest](building-timer-19.json) records the static layers,
+named slots and time-field size of `building_progress_bar` in `sc/ui.sc`. Its
+194 frames use the same plate and hammer. Only the green fill changes. The
+importer verifies that its horizontal scale is linear within 0.006 and packs
+the two layers into [one texture](../../public/assets/hud-native/v19/timer-sheet.png).
+The scene reuses the same objects throughout a job. It changes the text on
+second boundaries and scales the strip at most once per progress step.
+Camera scaling, the anchor on each building and time formatting are web choices.
+
+The supplied package sets `SPEED_UP_CONFIRMATION_ENABLED` to true in
+`logic/globals.csv`. Its English text includes separate prompts for construction,
+upgrades and Supercharging. The web game uses those prompts and the same
+[gem purchase frame](../gem-costs/offer-19.json) as the other gem dialogs.
+The frame assignment is inferred. The original app exited before its first
+village screen in the emulator.
+
+Finish Now opens a review from a building, its details, or a running crafting
+module. The web review checks the job, price and wallet again on confirmation.
+A builder boost can move both timer endpoints earlier. A changed price needs
+a new tap, and an elapsed job never costs gems. Cancel returns to the launcher.
+
+```sh
+python3 scripts/import-apk-building-timer.py "/path/to/Clash of Clans 19.32.21.apk" --check
+npx vitest run tests/building-speedup.test.ts --maxWorkers=1
+npx playwright test tests/browser/building-speedup.spec.ts --workers=1
+```
+
+Previews are written to `output/menu-evidence/building-timer-19`.
+
+## Magic Items
+
+The [inventory manifest](inventory-19.json) records the 614 × 305 scroll area
+in `treasury_boosters_content`, the 119 × 119 `booster_item` bounds, the
+Mighty Morsel storage states and both confirmation layouts. The importer
+checks the 21 supported items against `boosters.csv` for display order, limits
+and sale values. The 7 × 3 sheet contains each icon's static base mesh.
+Additive sparkles and looping highlights are omitted. The snack uses its
+[separate symbol](morsel-19.json). The web game retains instant army
+preparation and excludes the Training Potion and Builder Base items.
+
+The web layout uses five columns at full width and fewer on phones, with
+one detail pane and a shortcut to Weekly Deals. The near-full Rune warning
+uses a web threshold of 10% free capacity. The package supplies the two
+prompts but does not specify the threshold. See [Magic Items](../../docs/MAGIC-ITEMS.md).
+
+```sh
+python3 scripts/import-apk-inventory.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Hero Hall
+
+The [Hero Hall manifest](hero-hall-19.json) records the positions, source layers
+and hashes from `sc/hero_tavern.sc`. The `hero_tavern` and `content_heroes`
+layouts share a wooden track and four shortcuts. The two tabs come from
+`hero_hall_popup`. The importer follows the six labeled banner frames in the
+card nested inside `hero_card_unlock`. The web view uses existing roster
+portraits in the dynamic hero areas. It keeps payment and cancellation in
+the detailed review. Defense opens a description of the Practice rules because
+the web village has no editable hero banners. These are browser adaptations.
+The Android app did not reach this screen during emulator startup.
+
+[Hero upgrade changes](../full-client/hero-upgrades-19.json) uses the current
+hero level as the key for each payable step in `heroes.csv`. Of 474 steps
+through Town Hall 18, 40 have new durations and 26 have new prices. The King
+uses this same quote for his panel, payment and refund. The 30 additional
+destination levels are recorded separately with their Town Hall 19 and Hero
+Hall 13 requirements. The web village currently stops at Town Hall 18.
+
+```sh
+python3 scripts/import-apk-hero-hall.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Hero’s Journey
+
+The [Journey manifest](journey-19.json) records the 1311 × 490 scroll area,
+reward slots and twelve labeled platform frames from `sc/hero_tavern.sc`.
+Equipment shares its gold platform with skins. The importer measures the
+lock and check bounds relative to the stone platform and reads both opacity
+values for a claimed reward. One repeat of the gallery supplies the background.
+The browser chooses the number of whole platforms per page. It adds the
+level picker, quest controls and accessible claim buttons. Placement at
+runtime has not been checked against a running Android session.
+
+The importer also matches the internal name `Hero Honey` in `consumables.csv`
+to the [Mighty Morsel](morsel-19.json) through its localization key and
+exports its icon from `sc/ui.sc`. See [the activation rules](../../docs/HEROES-JOURNEY.md#mighty-morsel).
+
+The package tables identify the Shiny, Glowy and Starry Ore Chests. The
+localized text requires a Blacksmith for storage and warns about ore lost
+above capacity. The web game asks before discarding ore, including the
+Starry Ore fallback for owned equipment. It saves uncollected quest chests
+with the original Town Hall and roll inputs when they cannot be deposited
+in full. This preservation rule is a web decision. Milestone values, quest
+targets, chest ranges and Epic order still use the existing
+[Journey catalog](../heroes-journey/catalog.json).
+
+```sh
+python3 scripts/import-apk-journey.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Pet House
+
+[Pet House artwork and slots](pet-house-19.json) records the supplied 19.32.20
+content of the 19.32.21 package. The `pet_shop_02` display list positions the
+idle and active banners above a 743 × 242 scrolling area. The importer reads
+the owned and locked blocks, the gem and potion controls, and the hero and pet
+plates from `pet_hero_assign_window_03`. The browser uses static first frames
+with live prices, levels, assignments and timers. Portraits come from the shared
+roster. Responsive sizing, the quick assignment view and the jump from a gem
+price to the final spending control are browser choices. The evidence here
+comes from the package. Android startup stopped before a live Pet House screen.
+
+[Pet progression](../full-client/pets-19.json) stores changes to inherited rows
+in the existing combat tables. Apply each change after the corresponding base
+row. New rows continue from the previous level. The importer checks existing
+combat fields before exporting. It adds levels 11–15 for Diggy and Angry Jelly
+and their fourth ability levels. The localized Pet House upgrade restriction
+blocks new research, including a pending gem purchase. The web game also applies
+that restriction to instant upgrades and allows existing work to finish.
+
+```sh
+python3 scripts/import-apk-pet-house.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+## Earlier panel icons
 
 `native.json` records the original client bundle, source hash, selected child and
 frame, captured geometry, bounds and encoded/decoded pixel hashes. The PNGs use
 the embedded ASTC textures from `sc/hud.sc` and `sc/ui.sc`, rendered through the existing native
 scene compositor with two transparent pixels around its source bounds.
 
-The Attack button uses `hud_button_fight`'s `icon` child (clip 201), frame zero
+The older campaign panel art uses `hud_button_fight`'s `icon` child (clip 201), frame zero
 (`no_stars`). This is the campaign map, without star-bonus counters. Other named
 children in the parent are alternative modes, not layers to flatten together.
 The DOM keeps the accessible label and the existing responsive touch target.
 The parent's unnamed first child (shape 55) is retained as a 125×123 reference
-capture of the original gold and brown background. Earlier web builds displayed
-it with a local 12-pixel CSS border-image slice. The current shared game theme
-uses its own authored button face; the map icon and source record are retained.
+capture of the original gold and brown background. The current village uses the newer Battle control. The original map icon remains available in the campaign panel.
 See [shared interface](../../docs/UI-ALIGNMENT.md).
 
 `ui_bottom_right` supplies the normal Shop graphic (shape 21791, coins and a
 hammer) and Settings body (clip 22637, its original plate and gears). Each record
-stores the verified parent/child slot path. The Shop label and green button
-styling remain local; its source `Normal` frame's text and notification badges
-are excluded. Settings excludes its parent's `number_of_entrys` badge.
+stores the verified parent/child slot path. The source `Normal` frame's text and notification badges are excluded. Settings excludes its parent's `number_of_entrys` badge.
 Only sheets used by these graphics are decoded during reconstruction. All four
 static images retain the original source geometry and colors; they add no
 per-frame animation work.
@@ -30,3 +607,424 @@ Reproduce with the dependencies in `scripts/native_art/requirements.txt`:
 python scripts/import-native-hud.py
 python scripts/import-native-hud.py --check
 ```
+
+## Treasury and Magic Items
+
+The supplied APK reports content version 19.32.20. The two tab faces come from
+`treasury_window` in `sc/ui.sc`. The Resources view places a chest beside a
+400 × 122 area for bars on a 627px canvas. The description and Collect button
+have their own slots. The web view uses the static chest mesh and omits the
+rotating halo and sparkles. The bar fills, expandable transfer amounts,
+information shortcut and portrait wrap are web adaptations. The tab routes
+are inferred from the shared window and localized labels. No live Android
+capture was available to confirm their runtime visibility.
+
+The importer checks the Treasury capacities and boost hours for every playable
+Town Hall, plus the Star Bonus count, cooldown and multiplier. The APK contains
+a further level 19 row beyond the web construction catalog. Collection still
+uses the web model's whole-unit storage transfer. Clan Perks appear in the
+package description but the web game uses the base capacities.
+
+```sh
+python scripts/import-apk-treasury.py "$APK" --check
+python scripts/import-apk-inventory.py "$APK" --check
+```
+
+## Rebuild Clan Castle
+
+Run `python scripts/import-apk-castle-repair.py "$APK" --check` to verify
+[castle-repair-19.json](castle-repair-19.json) and its six static images.
+The `repair_clan_castle` export contains two columns, a Clan Castle illustration,
+a five-star callout and the cost button. The web interface explains the
+available Treasury and Ladder features in the space used for online clan
+benefits. The lower panel and stars render separately to preserve their
+proportions. The price and unlock level come from the construction catalog.
+
+## Battle results
+
+Run `python scripts/import-apk-battle-result.py "$APK" --check` to verify
+[battle-result-19.json](battle-result-19.json) and the 19 result images.
+The extractor reads `end_of_battle_screen` and `end_of_battle_screen_training`
+in `sc/ui.sc`. Both share the star, damage and banner positions. Training moves
+the troop strip and home button higher and omits the raid rewards. The star
+sheet uses the first 31 frames of clip 6288 at 60 fps. The last eight frames
+hold the final pose. Additive glints are omitted and the rays are static.
+
+For supplied-army Practice, the training export places Play Again (6076),
+Return Home (6028) and Watch Replay (6077) near y = 173. Next Level (6078)
+sits below Home at y = 263.9. The training ground layer is 6025. The web
+layout centers the remaining buttons if replay is unavailable and keeps
+loot in Battle details. The threshold and destination for Next Level are
+[web choices](../../docs/PRACTICE-MODE.md).
+
+The web layout uses the standard raid export for its loot rows. The package
+also contains `end_of_battle_screen_2026`. Live selection between them is
+unverified. The Archer and Wizard slots provide placement guides. We use the
+large portraits from the corresponding `info_*.sc` files and adjust their
+positions on compact screens. Portrait binding and viewport scaling are
+inferred. Battle details opens the local receipt, including any overflow,
+campaign progress and replay availability, without settling the raid again.
+
+## Settings and deployment
+
+Run `python3 scripts/import-apk-settings.py "$APK" --check` to compare
+[the Settings manifest](settings-19.json) and 22 small images with the supplied package.
+`settings_window` provides the 874 × 641 frame and 828 × 548 content area.
+The two audio tracks in `settings_content` use the same 99-frame slider.
+The web controls use its separate track, fill and highlight layers, with
+the 50-unit knobs from the Music and Sound Effects on/off states.
+`adv_settings_item` provides the 740 × 64 row, info button and switch faces.
+
+The web version groups supported controls in one scroll area, keeps its
+own mute switches, local backups and offline status, and stacks the audio
+controls on narrow screens. It omits account and online service actions.
+The package text for `TID_SETTINGS_2_ROW_DEPLOYMENT_BAR_INFO` specifies a
+double-height deployment bar for Main Village attacks. The web game
+uses two rows in live attacks, including practice, when enabled. Card
+order within each column, scaled card heights on short screens and
+the single-row default are web choices. Replays use separate controls.
+
+The `attack_ui_size_popup` export places a card preview above a 60-frame
+slider, Reset and Use Two Rows. Its one-row variant omits the switch.
+The web version uses the adjustable variant and a sample roster. The
+package frames do not establish runtime minimum or maximum sizes.
+The web slider uses 85–115% so a 52-pixel card remains at least 44 pixels
+high. Reset restores 100% and leaves the row preference unchanged.
+
+## Attack modes and Practice
+
+Run `python scripts/import-apk-attack-menu.py "$APK" --check` to verify
+[attack-menu-19.json](attack-menu-19.json) and its 19 PNGs against
+`sc/map.sc`. The `attack_menu_2025_header` clip positions three tabs in
+order. Each has an active and an inactive frame. The package names them
+Multiplayer, Single Player and Practice. The first web tab stays **Campaign**
+because its Ladder opponents are local. **Test defense** uses your own
+army against your village. **Practice** opens the provided-army lessons.
+
+`content_practice_2025` and `attack_menu_2025` reference the same
+659 × 554 content field. The Practice title and cleared counter occupy
+the top band. The 656 × 414 scrolling list sits above the description.
+The counter frame and checkmark come from 1747. Each Town Hall uses
+`am_training_level_divider_02`. On short screens the web layout narrows
+the cards to keep the first Attack button visible.
+
+The lesson panel follows `am_training_level_asset_02`, with its own star
+poses (1435), two-resource row (1678) and three-resource row (1679).
+Select the troop strip to inspect the full army and scout the village.
+A plus count shows additional unit types beyond the compact preview.
+The [Practice catalog](../practice/catalog.json) supplies the lesson order
+and fixed army rows. The web game counts a lesson as cleared at one star.
+Choosing these exports, scaling them and using NPC order for selectable
+cards remain inferred until a live comparison is available.
+
+## Single Player map
+
+Run `python scripts/import-apk-goblin-map.py "$APK" --check` to compare
+[goblin-map-19.json](goblin-map-19.json), the controls and the terrain strips
+with the supplied package. The importer links `logic/npcs.csv` to `sc/map.sc`
+by `MapInstanceName` and checks every translated village name against the
+playable catalog. The first two villages have tutorial identifiers in the CSV.
+Both `map` and `map_02` expose the same 90 locations. Sorting them by height
+would change their order at several forks.
+
+The terrain includes 838 path stones. Sixteen WebP strips cover the original
+512 by 7750 area. The web map requests nearby strips as they approach the
+scroll viewport. The region counters divide the route at gaps between groups
+of pins. These headings, the next-village marker and the filters are web
+navigation aids. The map omits the decorative place names from clip 1984.
+
+Choose **Attack** and **Single Player**. Selecting an open pin shows
+the `active_hotspot` art and the remaining loot in the two- or three-resource
+layout from `am_singleplayer_content`. The stored village state determines
+the amounts. Select **Scout** to inspect the village or use the orange button
+to attack with an available army. Locked villages can still be inspected.
+The source display establishes placement and art. The tap sequence and
+44-pixel minimum targets are web choices.
+
+Single Player counts stars and filters across the 90 Goblin villages.
+Campaign retains the full 156-stage catalog. Jumping from the map to
+a lesson or fan-made stage opens the corresponding tab. All three tabs
+share progression, remaining loot and the scout and attack handlers.
+
+## Attack tray
+
+Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
+[the slot and motion data](deployment-19.json) and 16 small images from
+`sc/ui.sc`. The three attack menu variants share a horizontal item area
+with mirrored edge fades and scroll hints. The standard menu has a
+1020 × 118 item area inside a 1024 × 123 strip. The web strip takes the
+available width between the battle controls.
+
+`unit_slot`, `hero_slot`, `siege_slot` and `spell_slot` share an 80 × 106
+face with a level badge near the lower left and a shortcut at the lower
+right. Hero cards can also carry the `hero_slot_with_pet` companion.
+The importer generates [card motion](../../src/ui/deployment-motion.css)
+from the 10 selection and 5 deselection poses in `unit_slot_anim` at
+60 fps. The pivot sits 52 pixels down the 106-pixel face. The clickable
+rectangle stays fixed. A rebuild preserves the selected pose without
+restarting the bounce. Reduced motion skips both transitions. Temporary, maxed and ordinary level badges use the
+first static layers without additive particles.
+
+The web version keeps the action and health indicators for heroes and
+active siege machines, the AIR marker, and a separate shortcut to the
+spells. The preview uses the same card renderer with example stock.
+The chosen highlight tint, compact sizes, portrait fit and overflow
+thresholds are inferred. Swiping, scrolling with a mouse and moving
+keyboard focus within the tray leave the current selection untouched.
+
+## Scouting and ending an attack
+
+Run `python3 scripts/import-apk-battle-controls.py "$APK" --check` to verify
+the [attack controls](battle-controls-19.json) against the supplied package.
+The `attack_menu` timeline places `next_match` (6247) at (410, −136.55)
+above the right edge of the tray. Its two fields hold Next and the cost.
+The browser keeps the button in the same corner on phones, moving it into
+the row above the cards in portrait to keep the village tappable.
+The importer records `AttackCost` by Town Hall level. The table alone
+doesn't establish which matchmaking modes charge it. Local Ladder still
+charges zero gold for a skip.
+
+In `sc/ui.sc`, `tutorial_item` places purple `enable_tutorial` (6104)
+and gold `disable_tutorial` (6107) in the same slot. Each face measures
+135 × 50 pixels. The English labels are **Play Tutorial** and **Exit Tutorial**.
+The separate `hud_hint` export has a centered 560 × 131 text area using
+22-unit Supercell Magic. The web version uses that text treatment for the
+Practice prompt. Placing the button alongside it and stacking it below
+the prompt on short phones are web adaptations.
+
+The same export file contains `tutorial_arrow` (22744). The importer
+keeps the arrow bitmap, its vertical motion, both highlight tracks and
+the bounds of the stationary `Text` and `Count` fields. The [Practice guide](../../docs/PRACTICE-MODE.md#the-guide)
+uses `Count` for remaining deployments. The numeric field has a minimum
+size of 11 CSS pixels for legibility on small screens. The binding to a
+map spot is inferred.
+
+The English `TID_NPC_DEPLOY_STEPS_ON_*` and `TID_NPC_DEPLOY_STEPS_OFF_*`
+entries both ask to restart the level. `USE_DEPLOY_STEP_3STARS_WARNING_POPUP`
+is true in `logic/globals.csv`. The web game shows the associated
+`TID_NPC_CHALLENGE_PROGRESS_WARNING_*` question on Play Again after three
+stars. The precise trigger and dialog placement need live verification.
+
+Timed Main Village attacks use `ATTACK_PREPARATION_LENGTH_SEC` (30)
+and `ATTACK_LENGTH_SEC` (180) from `logic/globals.csv`. The importer
+flags timing changes for replay review. The separate Village 2 values
+are outside this mode.
+
+The green `go_home_button` (6028) matches the existing result button
+byte for byte. The red `end_button` (6340) has one dynamic text field.
+The English labels and both confirmation prompts come from the package.
+Using Surrender until the first star and End Battle afterwards follows
+the local victory rule. The binding to `pop_up_window_small` is inferred.
+Its frame and two actions reuse the construction decision artwork. The
+web game retains descriptive action labels, a close control and expandable
+settlement details because combat continues during review.
+
+## Available loot and storage during an attack
+
+Run `python3 scripts/import-apk-battle-loot.py "$APK" --check` to verify
+[the loot and meter records](battle-loot-19.json) and ten small images.
+The default frame of `ui_top_left_visit` references `available_loot`
+(24709) and `available_loot2` (24708). Both use a column of symbols
+beside the amounts. The second includes Dark Elixir. The text fields
+supply the three number colors. The trophy next to the defeat stake
+comes from `if_lost` (24704).
+
+The right-hand anchors in `ui_top_right_attack` and
+`ui_top_right2_attack` use the same Gold and Elixir meters. Dark Elixir
+has a shorter track. The moving edge advances from left to right as
+the colored area shrinks. The web game clips the full face over the empty
+one using those endpoints, omitting the intermediate blend highlight.
+
+The data identifies the resource types and the meter artwork. The web game
+shows current home balances while scouting and projects balances after
+settlement during combat. The projection adds only the amount the player
+would keep. The left column tracks how much is still on the map. For
+example, with room for 137 Dark Elixir, taking 1,000 removes 1,000
+from the target but only adds 137 to the preview. The village balance
+changes when combat ends. Local Ladder stakes use the same trophy art.
+Practice and replays keep their own reward rules.
+
+`TID_PLACEMENT_HINT` and `TID_INVALID_PLACEMENT` come from the
+[attack controls import](battle-controls-19.json). Inspect is a web
+control using the Settings info symbol. Scouting shows range details in
+the header and announces them through the status region. The live credit column, capacity
+warning and compact portrait arrangement are web choices.
+
+## Attack history
+
+Run `python3 scripts/import-apk-battle-log.py "$APK" --check` to verify
+[the history manifest](battle-log-19.json) and its 11 small images.
+The package contains several log exports. The web view pairs
+`battle_log_2025` with `attack_log_item_2025` because those clips
+define an attack tab and rows with explicit placement for the army,
+outcome, loot, stars, Replay, Stats and Share. The separate
+`battle_log_2026` shell defines an area with paging controls.
+Live selection among these variants remains unverified.
+
+Local history includes attacks only. The web view combines the troop
+and featured slots into a scrollable lineup, uses neutral colors for
+practice, maps Share to downloading a replay and retains retry and
+file import. Stats expands the deployed units, hero abilities and
+practice cargo. The web game keeps unit levels for the last 20 attacks
+even after their replay expires. Older entries can recover levels from
+a recording. Unknown historical levels stay blank.
+
+## Live battle and replay
+
+Run `python scripts/import-apk-battle-score.py "$APK" --check` to compare
+[battle-score-19.json](battle-score-19.json) and the eight score PNGs with the
+supplied package. The reader uses selected atlas blocks from `sc/ui.sc`.
+Scouting uses the plain plate next to the clock to keep buildings tappable.
+The live panel uses the milestone frame of `overall_damage_progress`. Replay
+uses `overall_damage_replay`. Their three star centers are 29 source units
+apart. The replay group is 16 units higher than `overall_damage`. Web placement
+follows the height of the deployment or playback controls. The three condition
+labels under the live meter are local aids. The event, treasure, additive flare
+and progress highlight layers are omitted.
+
+The large star follows `attack_feedback_star_anim` for 120 frames at 60 fps.
+One texture rotates about its pivot using the exported angles. The web game
+supplies the entrance and travel to the earned star. The small flash uses frames
+2 to 23 of clip 6052. Reduced motion shows a stationary award. Seeking silently
+updates the earned star count, including seeks completed between two UI ticks.
+
+`attack_time` and `attack_time_replay` use the same centered fields and a
+24-unit gap between their text origins. Both sit at the top on the web to
+keep the short side of the screen available for the timeline. The replay
+countdown uses the recording length, including for untimed maps. Completion
+shows battle elapsed time. The two replay flags in `csv/client_globals.csv`
+enable selection and area display. The web implementation lets viewers inspect
+visible defenses by tap or map cursor and clears selection on seek. The flags
+alone cannot establish the original client's full selection rules.
+
+### Playback controls and recorded loot
+
+Run `python scripts/import-apk-replay-hud.py "$APK" --check` to verify
+[replay-hud-19.json](replay-hud-19.json) and the four control images.
+`replay_hud` places the play/pause and speed buttons on a common baseline.
+The speed clip contains one text field. The web button cycles through the
+existing 1×, 2× and 4× rates and accepts 1, 2 or 4 when focused. The display
+file establishes the layout. The cycle order and keyboard shortcuts are web
+choices. Restart keeps the replay speed independent of the live battle setting.
+The green triangle comes from `replay_again`. Seeking, event jumps, export
+and the destination labels on the return button are web controls.
+
+`ui_top_left_replay` and `ui_top_right_replay` put the defender and attacker
+headings above the names. The loot headings start at y = 79.1 and 79.2.
+The web layout keeps the headings aligned when a name wraps, uses the map
+and mode for identity, and reuses the resource symbols verified against both
+clips. Remaining loot reflects what was taken from the map. Gains and storage
+losses reflect the recorded attack, independent of the viewer's current
+balances. Practice, Ladder and the opening defense omit campaign loot.
+
+## Editor previews
+
+Run `python scripts/import-apk-editor-views.py "$APK" --check` to validate
+[editor-views-19.json](editor-views-19.json) and all 35 editor images.
+The web editor uses nine controls from `ui_bottom_right_edit_mode` in source
+order. Erase and Remove All lead the stack, 65.05 and 61 units above the
+actions that follow them. Move All, View Walls, Check Gaps, Scout View and Photo Mode have
+successive vertical offsets of 79.05, 60.85, 82.2 and 63.1 source units.
+Save and Cancel follow at 89.9 and 63 units. Their button surfaces have a
+different local origin, 3.9 units farther left than Move All.
+The desktop layout uses the measured offsets on both axes. Smaller screens
+scale and compress the stack to keep touch targets at least 44 pixels high.
+The stack hides during selection and placement. The history toolbar and
+camera controls retain their web placement.
+
+The compact panel, divider and wrench come from `edit_mode_slider`.
+This clip reuses the Save and Cancel buttons. It has no `check_gaps`
+child, so the web panel keeps that control from the full stack. On short
+screens the first four controls share two rows and the two exit actions share
+one row. The icons scale independently from the button surfaces. The wrench
+collapses and reopens the panel.
+
+The Erase button has two frames and uses the bundled Erase On and Erase Off
+labels. Remove All opens the package’s Collect All prompt. Single selections
+use the icon from `buildingbutton_edit_remove`. The inventory uses the
+`edit_building_store_area` background and scroll controls, plus the
+`unplaced_building_button` card face. Counts, levels and grouping are web
+choices. Swipe the strip horizontally, drag a card onto the map, or tap it
+and place with the usual map controls. Selecting a card uses the building’s
+existing ID and its live timer. Canceling a pickup leaves the card in place.
+
+During editing, `editorStored` lists the IDs currently in inventory.
+Those buildings still belong to the village. Only placed buildings occupy
+tiles or participate in wall rows, Move All and scouting. The original
+arrangement and the placed subset are validated separately on reload.
+History records the held IDs along with positions, so Remove All is one
+reversible step. A partial layout can recover after reload. Save, exporting
+the active layout and entering a battle require an empty building tray.
+
+The bundled strings include `TID_POPUP_EDIT_MODE_DISCARD` and
+`TID_EDIT_MODE_NEED_TO_FINISH`. They establish a confirmation and a recovery
+message. In the web save, `editorOrigin` holds the starting building slots
+and defense settings while an editing session is open. Autosave preserves
+the draft, including across reloads. Save or Escape outside a preview keeps
+the draft. Cancel asks for confirmation and then restores the original
+slots. Both exits persist immediately. Undo history is session-local.
+Resource changes, decoration actions and construction progress survive
+cancellation. Regrowth avoids the original building sites. If another object
+occupies a required spot, cancellation leaves the whole draft in place.
+
+View Walls and Scout View use their active and inactive frames. Photo Mode
+hides the controls, placement grid and scouting boundary while the camera
+can still pan and zoom. The close icon comes from `edit_mode_ui_top_right`.
+Closing restores the previous view.
+
+The package has a `check_gaps` slot and a `TID_EDIT_MODE_CHECK_GAPS` field.
+Its English string is absent from the bundled table. “Check Gaps” and the
+highlight behavior are web choices. The editor marks enclosed deployment
+areas using the same half-tile exclusion grid as Practice. A flood fill from
+the edge visits orthogonally adjacent free cells. Walls, traps and concealed
+Teslas leave those cells open. The boundary and pockets are cached together
+until a building footprint changes.
+
+Move All uses the six `button_move_all_*` exports. The lower arrows are
+assigned by their visible direction because the sw and se clips point
+down-right and down-left respectively. The web preview moves buildings and
+walls together, leaves scenery fixed and blocks confirmation on obstacles or
+decorations. Confirmation writes one undo entry. Cancel and Escape leave
+the saved layout untouched. The controls and offsets come from the package.
+These interaction rules still need verification against a running client.
+
+## Saved layouts
+
+[The manifest](layouts-19.json) records the supplied package's 19.32.20
+fingerprint, source hashes, named controls and English strings. Regenerate
+with `python scripts/import-apk-layouts.py "$APK"` or append `--check` to
+compare every generated file. The script reads one standalone scenery texture
+and samples the atlas blocks used by the controls.
+
+The `layout_selector` shell contains the tab, close button, preview area
+and `layouts_content` actions. The `layout_item` frame measures 272 × 197.
+The building and obstacle indicators have separate positions. The three
+`layout_selected` frames tint the same outline white, green and blue for
+selected, active and copy states. The Edit, Copy and Set as active buttons
+are about 207 source pixels apart. The app scales these controls down for
+short screens and stacks slots on narrow portrait screens.
+
+The package provides the Home Village scenery icon. The browser uses it
+for empty slots. Saved previews project the stored coordinates over the
+village terrain using the same tile transform as the game. Each preview
+batches its walls into one path. The home-only tab, preview crop, share
+glyph, local overwrite history and recovery rules are web choices. The
+package's strings describe blocked buildings going into inventory and an
+active layout that cannot be replaced by copying. The timing and exact
+client transitions still need a running-client comparison.
+
+### Named edits and unfinished layouts
+
+The [layout manifest](layouts-19.json) includes the Save Changes prompt,
+Finish later label, active-layout warning and incomplete-layout messages
+from the package. Both `ui_bottom_right_edit_mode` and `edit_mode_slider`
+point to one save clip, 10537. The web editor changes that control's label
+when an inactive slot has unplaced buildings. It uses the small two-button
+dialog for confirmation. Those transitions and the destination after saving
+are inferred from the controls and strings.
+
+[Saved slot review](../../docs/LAYOUT-SHARING.md#saved-slot-review) explains
+the player flow. Local saves record the slot being edited, the home grid
+and the held building IDs. The simulation reserves home tiles against
+regrowth until the player leaves the draft. This lets an inactive layout
+keep an entirely empty field while the home village remains playable.

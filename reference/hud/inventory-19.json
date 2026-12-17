@@ -1,0 +1,761 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "boostersSha256": "afa50681f165f5b9f652ba2fdfd9bbc990726eea23e4c7909e9f244cc4ccd947",
+  "labels": {
+    "TAB_TREASURY_BOOSTERS": "Magic Items",
+    "TREASURY_BOOSTERS_EMPTY": "You don't have any of this Magic Item!",
+    "POPUP_SELL_BOOSTER_TITLE": "Sell Magic Item",
+    "BUTTON_CANCEL": "Cancel",
+    "BOOSTER_SELL_BUTTON": "Sell",
+    "BOOSTER_USE_BUTTON": "Use",
+    "POPUP_BOOSTER_FILL_STORAGE_TITLE": "Fill Storage?",
+    "POPUP_BOOSTER_FILL_STORAGE": "Use <booster> to add <num> <res>?",
+    "POPUP_BOOSTER_FILL_STORAGE_ALMOST_FULL": "Your <res> storage is almost full. Are you sure you want to use <booster> to add <num> <res>?",
+    "BUTTON_USE_FILL_STORAGE_BOOSTER": "Fill",
+    "BOOSTER_USE_HERO_POTION_QUESTION": "Use <booster> to temporarily boost all Heroes and Pets to maximum level allowed at your Town Hall level for <time>?",
+    "BOOSTER_USE_HERO_POTION_QUESTION_TITLE": "Boost Heroes?",
+    "POPUP_MAX_OUT_ARMY": "Use <booster> to boost your Troops to the maximum level allowed at your Town Hall level for <time>?",
+    "POPUP_MAX_OUT_ARMY_TITLE": "Boost Troops and Spells?",
+    "POPUP_BOOST_RESOURCES": "Boosting resource buildings doubles their resource production for <time>.",
+    "POPUP_SPEED_UP_BOOSTER_UPGRADE": "Do you want to finish the upgrade of <item> with <booster>?",
+    "POPUP_SPEED_UP_BOOSTER_CONSTRUCTION": "Do you want to finish the construction of <item> with <booster>?"
+  },
+  "slots": {
+    "treasury_window": {
+      "close_button": {
+        "id": 8167,
+        "x": 311.5,
+        "y": -172.0
+      },
+      "title": {
+        "id": 16376,
+        "x": -329.5,
+        "y": -181.0,
+        "bounds": [
+          -331.5,
+          -183.0,
+          342.5,
+          -137.0
+        ]
+      },
+      "tab0": {
+        "id": 17723,
+        "x": -161.0,
+        "y": -112.45
+      },
+      "tab1": {
+        "id": 17723,
+        "x": 173.0,
+        "y": -112.45
+      },
+      "Content": {
+        "id": 16380,
+        "x": -311.45,
+        "y": -134.45,
+        "bounds": [
+          -311.45,
+          -126.45,
+          315.55,
+          191.55
+        ]
+      }
+    },
+    "treasury_boosters_content": {
+      "Text": {
+        "id": 16527,
+        "x": -46.55,
+        "y": 340.95,
+        "bounds": [
+          15.45,
+          318.95,
+          610.45,
+          398.95
+        ]
+      },
+      "empty_inventory": {
+        "id": 16528,
+        "x": 150.0,
+        "y": 145.5,
+        "bounds": [
+          14.0,
+          143.5,
+          609.0,
+          215.5
+        ]
+      },
+      "scroll_area": {
+        "id": 16529,
+        "x": 0.0,
+        "y": 4.55,
+        "bounds": [
+          6.0,
+          6.55,
+          620.0,
+          311.55
+        ]
+      },
+      "bounds": {
+        "id": 16530,
+        "x": -0.5,
+        "y": -8.45,
+        "bounds": [
+          -0.5,
+          -0.45,
+          626.5,
+          393.55
+        ]
+      }
+    },
+    "booster_item": {
+      "Icon": {
+        "id": 9980,
+        "x": -60.25,
+        "y": -68.45,
+        "bounds": [
+          -54.0,
+          -40.97,
+          48.42,
+          56.45
+        ]
+      },
+      "amount": {
+        "id": 17248,
+        "x": 94.0,
+        "y": 40.5,
+        "bounds": [
+          -42.0,
+          38.5,
+          41.0,
+          72.5
+        ]
+      },
+      "bounds": {
+        "id": 17249,
+        "x": -68.05,
+        "y": -35.7,
+        "bounds": [
+          -62.05,
+          -48.7,
+          56.95,
+          70.3
+        ]
+      }
+    },
+    "booster_item_empty": {
+      "Reward_Button": {
+        "id": 18653,
+        "x": 0.05,
+        "y": -0.2
+      },
+      "bounds": {
+        "id": 17246,
+        "x": -68.05,
+        "y": -47.7,
+        "bounds": [
+          -56.05,
+          -53.7,
+          51.95,
+          55.3
+        ]
+      }
+    },
+    "storage_item": {
+      "bounds": {
+        "id": 23485,
+        "x": -58.4,
+        "y": -70.5,
+        "bounds": [
+          -57.4,
+          -58.5,
+          58.6,
+          57.5
+        ]
+      },
+      "icon": {
+        "id": 23486,
+        "x": -38.65,
+        "y": -44.85,
+        "bounds": [
+          -40.65,
+          -46.85,
+          41.35,
+          31.15
+        ]
+      },
+      "TID_BOOSTER_USE_BUTTON": {
+        "id": 10776,
+        "x": -60.2,
+        "y": -72.95,
+        "bounds": [
+          -56.2,
+          -59.95,
+          8.8,
+          -40.95
+        ]
+      },
+      "time": {
+        "id": 23488,
+        "x": -51.35,
+        "y": 7.65,
+        "bounds": [
+          -51.35,
+          29.65,
+          51.65,
+          48.65
+        ]
+      },
+      "clock": {
+        "id": 24351,
+        "x": -37.4,
+        "y": -40.3
+      },
+      "STORAGE_ITEM_USES_EXPIRES": {
+        "id": 23489,
+        "x": -51.35,
+        "y": -12.0,
+        "bounds": [
+          -51.35,
+          10.0,
+          51.65,
+          29.0
+        ]
+      },
+      "info": {
+        "id": 24352,
+        "x": 34.7,
+        "y": -35.6
+      }
+    },
+    "pop_up_sell_to_gems": {
+      "icon": {
+        "id": 17339,
+        "x": -161.0,
+        "y": -61.2,
+        "bounds": [
+          -163.0,
+          -63.2,
+          -43.0,
+          56.8
+        ]
+      },
+      "title": {
+        "id": 17340,
+        "x": -208.0,
+        "y": -124.0,
+        "bounds": [
+          -192.0,
+          -126.0,
+          160.0,
+          -81.0
+        ]
+      },
+      "button": {
+        "id": 18180,
+        "x": 100.0,
+        "y": 99.0
+      },
+      "no_button": {
+        "id": 17635,
+        "x": -99.0,
+        "y": 99.0
+      },
+      "amount": {
+        "id": 17341,
+        "x": 66.0,
+        "y": -2.0,
+        "bounds": [
+          64.0,
+          -11.0,
+          139.0,
+          21.0
+        ]
+      },
+      "close_button": {
+        "id": 17561,
+        "x": 187.0,
+        "y": -104.0
+      }
+    },
+    "pop_up_use_magic_item": {
+      "title": {
+        "id": 16730,
+        "x": -208.0,
+        "y": -124.0,
+        "bounds": [
+          -210.0,
+          -126.0,
+          161.0,
+          -81.0
+        ]
+      },
+      "button": {
+        "id": 18180,
+        "x": 100.0,
+        "y": 99.0
+      },
+      "no_button": {
+        "id": 17635,
+        "x": -99.0,
+        "y": 99.0
+      },
+      "Text": {
+        "id": 16505,
+        "x": -219.0,
+        "y": -13.8,
+        "bounds": [
+          -181.0,
+          -46.8,
+          176.0,
+          44.2
+        ]
+      },
+      "close_button": {
+        "id": 17561,
+        "x": 187.0,
+        "y": -104.0
+      }
+    }
+  },
+  "items": {
+    "book-of-fighting": {
+      "export": "book_of_troops",
+      "max": 1,
+      "gems": 50,
+      "order": 2,
+      "clip": 7884,
+      "mesh": 7740,
+      "column": 0,
+      "row": 0
+    },
+    "book-of-building": {
+      "export": "book_of_buildings",
+      "max": 1,
+      "gems": 50,
+      "order": 2,
+      "clip": 7892,
+      "mesh": 7744,
+      "column": 1,
+      "row": 0
+    },
+    "book-of-spells": {
+      "export": "book_of_spells",
+      "max": 1,
+      "gems": 50,
+      "order": 2,
+      "clip": 7886,
+      "mesh": 7741,
+      "column": 2,
+      "row": 0
+    },
+    "book-of-heroes": {
+      "export": "book_of_heroes",
+      "max": 1,
+      "gems": 50,
+      "order": 2,
+      "clip": 7888,
+      "mesh": 7742,
+      "column": 3,
+      "row": 0
+    },
+    "book-of-everything": {
+      "export": "book_of_everything",
+      "max": 1,
+      "gems": 50,
+      "order": 2,
+      "clip": 7890,
+      "mesh": 7743,
+      "column": 4,
+      "row": 0
+    },
+    "power-potion": {
+      "export": "potion_of_strenght",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7876,
+      "mesh": 5495,
+      "column": 5,
+      "row": 0
+    },
+    "resource-potion": {
+      "export": "potion_of_resources",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7878,
+      "mesh": 7737,
+      "column": 6,
+      "row": 0
+    },
+    "rune-of-gold": {
+      "export": "rune_of_gold",
+      "max": 1,
+      "gems": 50,
+      "order": 3,
+      "clip": 7872,
+      "mesh": 7734,
+      "column": 0,
+      "row": 1
+    },
+    "rune-of-elixir": {
+      "export": "rune_of_elixir",
+      "max": 1,
+      "gems": 50,
+      "order": 3,
+      "clip": 7865,
+      "mesh": 7730,
+      "column": 1,
+      "row": 1
+    },
+    "rune-of-dark-elixir": {
+      "export": "rune_of_dark_elixir",
+      "max": 1,
+      "gems": 50,
+      "order": 3,
+      "clip": 7863,
+      "mesh": 7728,
+      "column": 2,
+      "row": 1
+    },
+    "wall-ring": {
+      "export": "ring_of_walls",
+      "max": 25,
+      "gems": 5,
+      "order": 5,
+      "clip": 7852,
+      "mesh": 7722,
+      "column": 3,
+      "row": 1
+    },
+    "builder-potion": {
+      "export": "potion_of_speed",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7854,
+      "mesh": 7724,
+      "column": 4,
+      "row": 1
+    },
+    "hammer-of-fighting": {
+      "export": "hammer_of_troops",
+      "max": 1,
+      "gems": 100,
+      "order": 5,
+      "clip": 7843,
+      "mesh": 7718,
+      "column": 5,
+      "row": 1
+    },
+    "hammer-of-building": {
+      "export": "hammer_of_buildings",
+      "max": 1,
+      "gems": 100,
+      "order": 5,
+      "clip": 7849,
+      "mesh": 7721,
+      "column": 6,
+      "row": 1
+    },
+    "hammer-of-spells": {
+      "export": "hammer_of_spells",
+      "max": 1,
+      "gems": 100,
+      "order": 5,
+      "clip": 7845,
+      "mesh": 7719,
+      "column": 0,
+      "row": 2
+    },
+    "hammer-of-heroes": {
+      "export": "hammer_of_heroes",
+      "max": 1,
+      "gems": 100,
+      "order": 5,
+      "clip": 7847,
+      "mesh": 7720,
+      "column": 1,
+      "row": 2
+    },
+    "shovel-of-obstacles": {
+      "export": "shovel_of_obstacles",
+      "max": 5,
+      "gems": 50,
+      "order": 1,
+      "clip": 7841,
+      "mesh": 7717,
+      "column": 2,
+      "row": 2
+    },
+    "hero-potion": {
+      "export": "potion_of_heroic",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7882,
+      "mesh": 5498,
+      "column": 3,
+      "row": 2
+    },
+    "research-potion": {
+      "export": "potion_of_research",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7839,
+      "mesh": 7716,
+      "column": 4,
+      "row": 2
+    },
+    "super-potion": {
+      "export": "potion_of_super_troops",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7837,
+      "mesh": 7715,
+      "column": 5,
+      "row": 2
+    },
+    "pet-potion": {
+      "export": "potion_of_pet_boost",
+      "max": 5,
+      "gems": 10,
+      "order": 0,
+      "clip": 7835,
+      "mesh": 7714,
+      "column": 6,
+      "row": 2
+    }
+  },
+  "textures": {
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "assets": {
+    "items": {
+      "source": [
+        7740,
+        7744,
+        7741,
+        7742,
+        7743,
+        5495,
+        7737,
+        7734,
+        7730,
+        7728,
+        7722,
+        7724,
+        7718,
+        7721,
+        7719,
+        7720,
+        7717,
+        5498,
+        7716,
+        7715,
+        7714
+      ],
+      "path": "assets/hud-native/v19/inventory-items.png",
+      "size": [
+        924,
+        396
+      ],
+      "sha256": "ca6d97b65316193c197b93434994735fa438a066994792c98c6b551ccaa59258"
+    },
+    "window": {
+      "source": [
+        17725,
+        178,
+        182,
+        183,
+        179,
+        180,
+        178,
+        179,
+        181,
+        181,
+        10418,
+        10419,
+        10419,
+        10418,
+        10419,
+        10419,
+        117,
+        7634,
+        117
+      ],
+      "path": "assets/hud-native/v19/inventory-window.png",
+      "size": [
+        689,
+        499
+      ],
+      "sha256": "dd522cfdebbfb774221f4b8d3cb66131b3f268f2659c32c1bd713aab792c8d8c"
+    },
+    "tile": {
+      "source": [
+        18655,
+        16119
+      ],
+      "path": "assets/hud-native/v19/inventory-tile.png",
+      "size": [
+        102,
+        71
+      ],
+      "sha256": "4d9c26738abcc2e087b14456cd80d810cce04c888fef310708f4bf33c3714cca"
+    },
+    "empty": {
+      "source": [
+        18653,
+        16118
+      ],
+      "path": "assets/hud-native/v19/inventory-empty.png",
+      "size": [
+        88,
+        94
+      ],
+      "sha256": "f6491a003890e3bd4b9783ce946672f39f7d1a9c1ed3ab8452564f7ff2cceb07"
+    },
+    "snack": {
+      "source": [
+        24358,
+        24218,
+        24348,
+        14486,
+        10933
+      ],
+      "path": "assets/hud-native/v19/inventory-snack.png",
+      "size": [
+        117,
+        117
+      ],
+      "sha256": "068152fc97afb01c84dbdb9d7c11c080482ebff4d99c76a26efddda35c4c3bdb"
+    },
+    "active": {
+      "source": [
+        24358,
+        24218,
+        24353,
+        14486
+      ],
+      "path": "assets/hud-native/v19/inventory-active.png",
+      "size": [
+        111,
+        111
+      ],
+      "sha256": "b8cf90b448bb4ef0b064c6c0798acd2686c093d3123c60db3ac7afe705af1ad2"
+    },
+    "clock": {
+      "source": [
+        24351,
+        6350,
+        6351
+      ],
+      "path": "assets/hud-native/v19/inventory-clock.png",
+      "size": [
+        30,
+        34
+      ],
+      "sha256": "29a2295456912277f8d2ed2c4b9caf7ddccd1489e9d5959aff227936b079fa00"
+    },
+    "review": {
+      "source": [
+        18181,
+        178,
+        179,
+        179,
+        180,
+        181,
+        181,
+        182,
+        178,
+        183,
+        10419,
+        10419,
+        10419,
+        10419,
+        10418,
+        10418,
+        10418,
+        117,
+        7634,
+        117
+      ],
+      "path": "assets/hud-native/v19/inventory-review.png",
+      "size": [
+        446,
+        299
+      ],
+      "sha256": "ee89365470c7ba9db98e864adf10b19b15b1b328672896a056e4ae8233a63d3e"
+    },
+    "arrow": {
+      "source": [
+        18729,
+        15641
+      ],
+      "path": "assets/hud-native/v19/inventory-arrow.png",
+      "size": [
+        66,
+        54
+      ],
+      "sha256": "f328091278c72c9dcdb10c3076ed7ae992e002bd75497238f16d3973f0d6585c"
+    },
+    "gems": {
+      "source": [
+        18729,
+        18728
+      ],
+      "path": "assets/hud-native/v19/inventory-gems.png",
+      "size": [
+        93,
+        104
+      ],
+      "sha256": "1bf59caac9d1c845c75046725d98dcf01e04d7242f500ad043a91ce9c9310361"
+    },
+    "confirm": {
+      "source": [
+        18180,
+        15264
+      ],
+      "path": "assets/hud-native/v19/inventory-confirm.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    },
+    "cancel": {
+      "source": [
+        17635,
+        658
+      ],
+      "path": "assets/hud-native/v19/inventory-cancel.png",
+      "size": [
+        178,
+        81
+      ],
+      "sha256": "7a48f3478fb40c2baf360228c1038575842f94ea69b28aa368e923a0f6cd56bd"
+    },
+    "close": {
+      "source": [
+        17561,
+        7963
+      ],
+      "path": "assets/hud-native/v19/inventory-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "4610ccb1158ecf81a541a5d00135a5111e9b0385d3701fe32c4630dc4e06fbf1"
+    }
+  }
+}

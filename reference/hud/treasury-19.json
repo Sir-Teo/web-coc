@@ -1,0 +1,152 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "townHallsSha256": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
+  "verifiedThrough": 18,
+  "labels": {
+    "TAB_TREASURY_RESOURCES": "Resources",
+    "TAB_TREASURY_BOOSTERS": "Magic Items",
+    "TREASURY_DESCRIPTION": "Clan War and Star Bonus loot is greatly protected inside the Treasury. Increase Treasury capacity by upgrading the Town Hall and through Clan Perks.",
+    "BUTTON_COLLECT": "Collect",
+    "NO_TREASURY_LOOT_TO_COLLECT": "Treasury is empty! Nothing to collect."
+  },
+  "slots": {
+    "treasury_window": {
+      "close_button": {
+        "id": 8167,
+        "x": 311.5,
+        "y": -172.0
+      },
+      "title": {
+        "id": 16376,
+        "x": -329.5,
+        "y": -181.0,
+        "bounds": [
+          -331.5,
+          -183.0,
+          342.5,
+          -137.0
+        ]
+      },
+      "tab0": {
+        "id": 17723,
+        "x": -161.0,
+        "y": -112.45
+      },
+      "tab1": {
+        "id": 17723,
+        "x": 173.0,
+        "y": -112.45
+      },
+      "Content": {
+        "id": 16380,
+        "x": -311.45,
+        "y": -134.45,
+        "bounds": [
+          -311.45,
+          -126.45,
+          315.55,
+          191.55
+        ]
+      }
+    },
+    "treasury_resources_content": {
+      "TID_TREASURY_DESCRIPTION_vcenter": {
+        "id": 16523,
+        "x": 8.5,
+        "y": 156.45,
+        "bounds": [
+          0.5,
+          154.45,
+          625.5,
+          262.45
+        ]
+      },
+      "collect_button": {
+        "id": 17939,
+        "x": 313.5,
+        "y": 321.95
+      },
+      "bar_area": {
+        "id": 16525,
+        "x": 236.3,
+        "y": 23.45,
+        "bounds": [
+          225.3,
+          17.45,
+          625.3,
+          139.45
+        ]
+      },
+      "bounds": {
+        "id": 16380,
+        "x": -0.5,
+        "y": -8.45,
+        "bounds": [
+          -0.5,
+          -0.45,
+          626.5,
+          317.55
+        ]
+      }
+    }
+  },
+  "textures": {
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "tab": {
+      "source": [
+        17723,
+        15436
+      ],
+      "path": "assets/hud-native/v19/treasury-tab.png",
+      "size": [
+        320,
+        51
+      ],
+      "sha256": "f0497272d9d9f98c5b0fd129ee49c69f01e44ad9443c279efd2d53ca0a3e8d6f"
+    },
+    "selected": {
+      "source": [
+        17723,
+        15438
+      ],
+      "path": "assets/hud-native/v19/treasury-selected.png",
+      "size": [
+        320,
+        49
+      ],
+      "sha256": "9f5b19ead6730d7a6309fe5754e953a5272738c8f33ce36a107b3dfcca2dc606"
+    },
+    "collect": {
+      "source": [
+        17939,
+        15264
+      ],
+      "path": "assets/hud-native/v19/inventory-confirm.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    },
+    "loot": {
+      "source": [
+        17941,
+        15658
+      ],
+      "path": "assets/hud-native/v19/treasury-loot.png",
+      "size": [
+        231,
+        122
+      ],
+      "sha256": "a9f37d15211a5e0cc48e1e4a69fae42056e938419523339cb84f68a24adc2d46"
+    }
+  }
+}

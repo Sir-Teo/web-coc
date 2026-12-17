@@ -1,0 +1,594 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "assets": {
+    "gold": {
+      "source": {
+        "clip": 24221,
+        "frame": 0,
+        "layers": [
+          23032
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-gold.png",
+      "size": [
+        47,
+        51
+      ],
+      "sha256": "d78782a2b6c81e71bcf1f4b2085c8e3d67b10648df614f941490d41d522081d6"
+    },
+    "gold-full": {
+      "source": {
+        "clip": 24250,
+        "frame": 0,
+        "layers": [
+          23047,
+          23048,
+          23049,
+          23050,
+          23052
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-gold-full.png",
+      "size": [
+        229,
+        32
+      ],
+      "sha256": "3e39116095eef8ab79e94a5b06a33ccac690047a846eebbc610f1aee609d4403"
+    },
+    "gold-empty": {
+      "source": {
+        "clip": 24250,
+        "frame": 199,
+        "layers": [
+          23047,
+          23052
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-gold-empty.png",
+      "size": [
+        229,
+        32
+      ],
+      "sha256": "0041bd2a76d3f2ceba76370df1f76b9858206b93cbff694b41f367be4a1fc57e"
+    },
+    "elixir": {
+      "source": {
+        "clip": 24222,
+        "frame": 0,
+        "layers": [
+          23033
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-elixir.png",
+      "size": [
+        44,
+        51
+      ],
+      "sha256": "3d7a2846f13e42e4b17a573eb0209f2085d761637fd50cd7cbe8329802fc12f2"
+    },
+    "elixir-full": {
+      "source": {
+        "clip": 24257,
+        "frame": 0,
+        "layers": [
+          23047,
+          23048,
+          23049,
+          23050,
+          23054,
+          23055,
+          23055
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-elixir-full.png",
+      "size": [
+        229,
+        32
+      ],
+      "sha256": "93ba941e0b080d434444f5455a47d4ace9f9150654e9df53c4332e50541aef9f"
+    },
+    "elixir-empty": {
+      "source": {
+        "clip": 24257,
+        "frame": 199,
+        "layers": [
+          23047,
+          23054,
+          23055,
+          23055
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-elixir-empty.png",
+      "size": [
+        229,
+        32
+      ],
+      "sha256": "545ccc40a144d8a846e0b8989b79e0a2de88a533ec5970ee941c45061db6bcac"
+    },
+    "dark": {
+      "source": {
+        "clip": 24220,
+        "frame": 0,
+        "layers": [
+          23031
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-dark.png",
+      "size": [
+        44,
+        50
+      ],
+      "sha256": "5c59fc56c74f70d735b7a1927c9820bab8194d7517d6085e56b9c095c44cea37"
+    },
+    "dark-full": {
+      "source": {
+        "clip": 24255,
+        "frame": 0,
+        "layers": [
+          23053,
+          23048,
+          23049,
+          23050,
+          23054,
+          23055,
+          23055
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-dark-full.png",
+      "size": [
+        169,
+        32
+      ],
+      "sha256": "dcf0e98c71bff8b5e2c359c13ac63ff14e84ab51a7798ac19b070f3326e92377"
+    },
+    "dark-empty": {
+      "source": {
+        "clip": 24255,
+        "frame": 199,
+        "layers": [
+          23053,
+          23054,
+          23055,
+          23055
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-dark-empty.png",
+      "size": [
+        169,
+        32
+      ],
+      "sha256": "ba55adc8ea16e49793dca34cf56f73cb138e74d429c8eeb689b455afd95b5f5a"
+    },
+    "trophy": {
+      "source": {
+        "clip": 24704,
+        "frame": 0,
+        "layers": [
+          654
+        ]
+      },
+      "path": "assets/hud-native/v19/raid-trophy.png",
+      "size": [
+        33,
+        35
+      ],
+      "sha256": "407b59e37f5b6c92f69b7f9d9ac0072ca3ad5d5074b851d2bd3d6c8290bb2e2a"
+    }
+  },
+  "visit": {
+    "available_loot2": {
+      "id": 24708,
+      "x": 109.5,
+      "y": 101.0
+    },
+    "available_loot": {
+      "id": 24709,
+      "x": 110.0,
+      "y": 100.0
+    },
+    "visit_score": {
+      "id": 24695,
+      "x": -1.0,
+      "y": -6.0
+    },
+    "button_leaderboards": {
+      "id": 24697,
+      "x": 48.0,
+      "y": 102.0
+    },
+    "spectators": {
+      "id": 24155,
+      "x": 31.5,
+      "y": 64.0
+    },
+    "player_name": {
+      "id": 24711,
+      "x": 5.0,
+      "y": 11.0
+    },
+    "player_profile_info": {
+      "id": 24154,
+      "x": 389.5,
+      "y": 30.0
+    },
+    "button_report_layout": {
+      "id": 24157,
+      "x": 473.9,
+      "y": 31.65
+    }
+  },
+  "player": {
+    "league_badge": {
+      "id": 23942,
+      "x": 5.0,
+      "y": 2.0,
+      "bounds": [
+        3.0,
+        0.0,
+        53.0,
+        50.0
+      ]
+    },
+    "name": {
+      "id": 23943,
+      "x": 57.0,
+      "y": 8.0,
+      "bounds": [
+        55.0,
+        6.0,
+        450.0,
+        27.0
+      ]
+    },
+    "level_icon": {
+      "id": 24710,
+      "x": 8.4,
+      "y": 3.5
+    },
+    "level": {
+      "id": 23944,
+      "x": 10.0,
+      "y": 17.55,
+      "bounds": [
+        8.0,
+        15.55,
+        52.0,
+        39.55
+      ]
+    },
+    "clan_badge": {
+      "id": 23942,
+      "x": 5.0,
+      "y": 2.0,
+      "bounds": [
+        3.0,
+        0.0,
+        53.0,
+        50.0
+      ]
+    },
+    "alliance": {
+      "id": 23946,
+      "x": 57.0,
+      "y": 29.0,
+      "bounds": [
+        55.0,
+        27.0,
+        450.0,
+        48.0
+      ]
+    },
+    "emote": {
+      "id": 24293,
+      "x": 72.25,
+      "y": 50.7
+    }
+  },
+  "available": {
+    "if_lost": {
+      "id": 24704,
+      "x": -51.7,
+      "y": 86.05
+    },
+    "gold": {
+      "id": 24221,
+      "x": -82.8,
+      "y": -21.65
+    },
+    "elixir": {
+      "id": 24222,
+      "x": -82.8,
+      "y": 13.05
+    },
+    "TID_AVAILABLE_LOOT": {
+      "id": 23922,
+      "x": -49.0,
+      "y": -40.0,
+      "bounds": [
+        -51.0,
+        -42.0,
+        125.0,
+        -19.0
+      ]
+    },
+    "loot_gold": {
+      "id": 23924,
+      "x": -48.0,
+      "y": -16.2,
+      "bounds": [
+        -50.0,
+        -18.2,
+        113.0,
+        2.8
+      ]
+    },
+    "loot_elixir": {
+      "id": 23925,
+      "x": -49.0,
+      "y": 19.8,
+      "bounds": [
+        -51.0,
+        17.8,
+        112.0,
+        39.8
+      ]
+    },
+    "score": {
+      "id": 24705,
+      "x": -51.0,
+      "y": 31.2
+    },
+    "resource": {
+      "id": 24706,
+      "x": -84.35,
+      "y": 68.1
+    }
+  },
+  "availableDark": {
+    "if_lost": {
+      "id": 24704,
+      "x": -51.7,
+      "y": 129.85
+    },
+    "dark_elixir": {
+      "id": 24220,
+      "x": -83.7,
+      "y": 47.1
+    },
+    "gold": {
+      "id": 24221,
+      "x": -82.8,
+      "y": -21.65
+    },
+    "elixir": {
+      "id": 24222,
+      "x": -82.8,
+      "y": 13.05
+    },
+    "TID_AVAILABLE_LOOT": {
+      "id": 23922,
+      "x": -49.0,
+      "y": -40.0,
+      "bounds": [
+        -51.0,
+        -42.0,
+        125.0,
+        -19.0
+      ]
+    },
+    "loot_gold": {
+      "id": 23924,
+      "x": -48.0,
+      "y": -16.2,
+      "bounds": [
+        -50.0,
+        -18.2,
+        113.0,
+        2.8
+      ]
+    },
+    "loot_elixir": {
+      "id": 23925,
+      "x": -49.0,
+      "y": 19.8,
+      "bounds": [
+        -51.0,
+        17.8,
+        112.0,
+        39.8
+      ]
+    },
+    "loot_dark_elixir": {
+      "id": 23926,
+      "x": -49.0,
+      "y": 54.8,
+      "bounds": [
+        -51.0,
+        52.8,
+        112.0,
+        74.8
+      ]
+    },
+    "score": {
+      "id": 24705,
+      "x": -51.0,
+      "y": 75.0
+    },
+    "resource": {
+      "id": 24706,
+      "x": -84.35,
+      "y": 104.85
+    }
+  },
+  "storage": {
+    "elixir_bar": {
+      "id": 24587,
+      "x": -19.0,
+      "y": 54.0
+    },
+    "gold_bar": {
+      "id": 24588,
+      "x": -19.0,
+      "y": 15.0
+    },
+    "gold2_bar": {
+      "id": 24589,
+      "x": -19.0,
+      "y": 15.0
+    },
+    "elixir2_bar": {
+      "id": 24590,
+      "x": -19.0,
+      "y": 54.0
+    }
+  },
+  "storageDark": {
+    "dark_elixir_bar": {
+      "id": 24586,
+      "x": -21.5,
+      "y": 88.0
+    },
+    "elixir_bar": {
+      "id": 24587,
+      "x": -21.5,
+      "y": 51.0
+    },
+    "gold_bar": {
+      "id": 24588,
+      "x": -21.5,
+      "y": 13.0
+    },
+    "gold2_bar": {
+      "id": 24589,
+      "x": -22.0,
+      "y": 13.0
+    },
+    "elixir2_bar": {
+      "id": 24590,
+      "x": -22.0,
+      "y": 51.0
+    }
+  },
+  "meters": {
+    "gold": {
+      "bar": {
+        "id": 24250,
+        "x": -77.0,
+        "y": 21.0
+      },
+      "text": {
+        "id": 23828,
+        "x": -140.0,
+        "y": 17.0,
+        "bounds": [
+          -142.0,
+          15.0,
+          -30.0,
+          34.0
+        ]
+      },
+      "icon": {
+        "id": 24221,
+        "x": -28.35,
+        "y": 2.8
+      }
+    },
+    "elixir": {
+      "bar": {
+        "id": 24257,
+        "x": -77.0,
+        "y": 21.0
+      },
+      "text": {
+        "id": 23828,
+        "x": -140.0,
+        "y": 17.0,
+        "bounds": [
+          -142.0,
+          15.0,
+          -30.0,
+          34.0
+        ]
+      },
+      "icon": {
+        "id": 24222,
+        "x": -27.15,
+        "y": 2.6
+      }
+    },
+    "dark": {
+      "bar": {
+        "id": 24255,
+        "x": -78.0,
+        "y": 21.0
+      },
+      "text": {
+        "id": 23827,
+        "x": -118.0,
+        "y": 17.0,
+        "bounds": [
+          -120.0,
+          15.0,
+          -30.0,
+          32.0
+        ]
+      }
+    }
+  },
+  "colors": {
+    "gold": "#fffbcc",
+    "elixir": "#ffe8fd",
+    "dark": "#f3f3f3"
+  },
+  "labels": {
+    "available": "Available Loot:",
+    "defeat": "Defeat:"
+  },
+  "loss": {
+    "points": {
+      "id": 23921,
+      "x": 2.0,
+      "y": 28.0,
+      "bounds": [
+        0.0,
+        26.0,
+        117.0,
+        48.0
+      ]
+    },
+    "TID_IF_LOST": {
+      "id": 23922,
+      "x": 2.75,
+      "y": 4.1,
+      "bounds": [
+        0.75,
+        2.1,
+        176.75,
+        25.1
+      ]
+    }
+  },
+  "win": {
+    "points": {
+      "id": 23927,
+      "x": 2.0,
+      "y": 28.0,
+      "bounds": [
+        0.0,
+        26.0,
+        117.0,
+        48.0
+      ]
+    }
+  }
+}

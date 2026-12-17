@@ -1,0 +1,333 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "window": {
+    "layout_buttons_captital": {
+      "id": 12477,
+      "x": -38.2,
+      "y": 304.5
+    },
+    "layout_buttons": {
+      "id": 12471,
+      "x": -68.2,
+      "y": 306.1
+    },
+    "area": {
+      "id": 12414,
+      "x": -439.85,
+      "y": -174.85,
+      "bounds": [
+        -441.85,
+        -149.85,
+        441.15,
+        106.15
+      ]
+    },
+    "text": {
+      "id": 12415,
+      "x": -435.35,
+      "y": 115.0,
+      "bounds": [
+        -437.35,
+        128.0,
+        436.65,
+        180.0
+      ]
+    },
+    "title": {
+      "id": 12416,
+      "x": -462.75,
+      "y": -217.45,
+      "bounds": [
+        -434.75,
+        -219.45,
+        432.25,
+        -178.45
+      ]
+    },
+    "tab_01": {
+      "id": 12480,
+      "x": -290.25,
+      "y": -271.15
+    },
+    "tab_02": {
+      "id": 12480,
+      "x": -23.95,
+      "y": -271.35
+    },
+    "tab_03": {
+      "id": 12480,
+      "x": 242.35,
+      "y": -271.65
+    },
+    "close_button": {
+      "id": 12482,
+      "x": 421.6,
+      "y": -283.6
+    }
+  },
+  "buttons": {
+    "button_edit": {
+      "id": 12465,
+      "x": -206.6,
+      "y": -71.25
+    },
+    "button_copy": {
+      "id": 12466,
+      "x": 0.2,
+      "y": -70.4
+    },
+    "button_use": {
+      "id": 12467,
+      "x": 207.0,
+      "y": -70.4
+    },
+    "share_android": {
+      "id": 12469,
+      "x": 387.5,
+      "y": -90.55
+    },
+    "share_ios": {
+      "id": 12469,
+      "x": 387.5,
+      "y": -90.3
+    },
+    "cancel": {
+      "id": 12470,
+      "x": 0.0,
+      "y": -72.0
+    }
+  },
+  "item": {
+    "area": {
+      "id": 12399,
+      "x": -126.3,
+      "y": -73.1,
+      "bounds": [
+        -128.9,
+        -75.7,
+        128.46,
+        101.07
+      ]
+    },
+    "scenery_icon_loader": {
+      "id": 12444,
+      "x": -117.0,
+      "y": -66.0
+    },
+    "building_icon": {
+      "id": 12445,
+      "x": 106.0,
+      "y": 75.0
+    },
+    "obstacle_icon": {
+      "id": 12446,
+      "x": 58.0,
+      "y": 75.0
+    },
+    "active": {
+      "id": 12453,
+      "x": 5.0,
+      "y": -2.0
+    },
+    "unlock": {
+      "id": 12420,
+      "x": -124.0,
+      "y": 25.0,
+      "bounds": [
+        -126.0,
+        23.0,
+        123.0,
+        93.0
+      ]
+    }
+  },
+  "labels": {
+    "TID_POPUP_EDIT_MODE_SAVE_TITLE": "Save Changes",
+    "TID_POPUP_EDIT_MODE_SAVE": "Are you sure you want to save your changes?",
+    "TID_EDIT_MODE_FINISH_LATER": "Finish later",
+    "TID_EDIT_MODE_CANNOT_SAVE": "This is an active layout and can\u00b4t be finished later",
+    "TID_LAYOUTS_UNPLACED_BUILDINGS_OR_TRAPS": "Place unplaced buildings and traps first",
+    "TID_LAYOUTS_INCOMPLETE": "Layout must be finished first",
+    "TID_LAYOUTS_EDIT_BUTTON": "Edit layout",
+    "TID_LAYOUTS_COPY_BUTTON": "Copy layout",
+    "TID_LAYOUTS_USE_BUTTON": "Set as active",
+    "TID_LAYOUTS_COPY_EXPLANATION_V2": "Select a slot to copy selected layout.",
+    "TID_LAYOUTS_ACTIVE_LAYOUT": "Active layout",
+    "TID_LAYOUTS_CANT_REPLACE_ACTIVE": "Can't replace active layout",
+    "TID_LAYOUTS_ALREADY_ACTIVE": "Layout already in use",
+    "TID_EDIT_MODE_BLOCKED": "Buildings blocked by obstacles have been moved to your inventory",
+    "TID_EDIT_MODE_BLOCKED_COPY": "Buildings not found from copied layout or blocked by obstacles have been moved to your inventory",
+    "TID_POPUP_REPLACE_LAYOUT": "Replace layout?",
+    "TID_POPUP_TEXT_REPLACE_LAYOUT": "Are you sure you want to replace an existing layout?"
+  },
+  "textures": {
+    "image/background_icons/scenery_homevillage.sctx": "5e5f8d2d60eb40dfdd336d0ceafd0f8fe544dea05eee17faedb4644f0db0077a",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "home": {
+      "source": [
+        "image/background_icons/scenery_homevillage.sctx"
+      ],
+      "path": "assets/hud-native/v19/layout-home.png",
+      "size": [
+        400,
+        400
+      ],
+      "sha256": "d56a003d242cd11c7583c517cd56cdc9151dac0d2b1553661a08088e5610fb59"
+    },
+    "slot": {
+      "source": [
+        12486,
+        12438
+      ],
+      "path": "assets/hud-native/v19/layout-slot.png",
+      "size": [
+        272,
+        197
+      ],
+      "sha256": "c647d5cdf80b3f9b0976a0d9d1d3bc85764cc0a50278fb71c872e906439055b9"
+    },
+    "inner": {
+      "source": [
+        12486,
+        12427
+      ],
+      "path": "assets/hud-native/v19/layout-inner.png",
+      "size": [
+        265,
+        183
+      ],
+      "sha256": "1355e871afe021c815ebbab24873c95efeda607c5d2a03ef5f1608dc32969788"
+    },
+    "buildings": {
+      "source": [
+        12486,
+        12445
+      ],
+      "path": "assets/hud-native/v19/layout-buildings.png",
+      "size": [
+        38,
+        38
+      ],
+      "sha256": "248e21548bb1d35f54f4d69c97798fd866031764cec408f09057054402edde49"
+    },
+    "obstacle": {
+      "source": [
+        12486,
+        12446
+      ],
+      "path": "assets/hud-native/v19/layout-obstacle.png",
+      "size": [
+        38,
+        38
+      ],
+      "sha256": "918ea672093f788f6b786eee5ccf9b1cc4bc740f8ebf2c236e0e02cbff436f6d"
+    },
+    "frame": {
+      "source": [
+        12483,
+        4857
+      ],
+      "path": "assets/hud-native/v19/layout-frame.png",
+      "size": [
+        904,
+        631
+      ],
+      "sha256": "7e84d03d66375b8b7e61caee547f30886a0923b5c66787b47dfbd400246a649b"
+    },
+    "tab": {
+      "source": [
+        12480,
+        6809
+      ],
+      "path": "assets/hud-native/v19/layout-tab.png",
+      "size": [
+        250,
+        71
+      ],
+      "sha256": "5bf7f66d12dd06dc73b222615c39714ec8c967941460a16897e478eb140b3cde"
+    },
+    "close": {
+      "source": [
+        12482,
+        4860,
+        649
+      ],
+      "path": "assets/hud-native/v19/layout-close.png",
+      "size": [
+        46,
+        46
+      ],
+      "sha256": "a1705e58e3e013adbddc4491a3817b4981c5f458ab25a131c8b1a5ce67da1c05"
+    },
+    "well": {
+      "source": [
+        12483,
+        12473
+      ],
+      "path": "assets/hud-native/v19/layout-well.png",
+      "size": [
+        882,
+        531
+      ],
+      "sha256": "eaf758357fa4660cef1d14006279cd148a9d4dd2e68f59225101ffb5bb36b272"
+    },
+    "action": {
+      "source": [
+        12465,
+        96,
+        97,
+        96
+      ],
+      "path": "assets/hud-native/v19/layout-action.png",
+      "size": [
+        176,
+        80
+      ],
+      "sha256": "6561b018193a54d5f2a0e0aa74b92d724b244226922f85608dd54187cfbb8c96"
+    },
+    "selected": {
+      "source": [
+        12485,
+        12393
+      ],
+      "path": "assets/hud-native/v19/layout-selected.png",
+      "size": [
+        272,
+        187
+      ],
+      "sha256": "36bbcaf99b0f62de4f2f21def2dd693ac0c83cac25884439e768b37e17ae0fa9"
+    },
+    "active": {
+      "source": [
+        12485,
+        12393
+      ],
+      "path": "assets/hud-native/v19/layout-active.png",
+      "size": [
+        272,
+        187
+      ],
+      "sha256": "4d1b67a3b617d8f146941b30eff3cafbd128486a5adb549e606357e1cc89bce7"
+    },
+    "copy": {
+      "source": [
+        12485,
+        12393
+      ],
+      "path": "assets/hud-native/v19/layout-copy.png",
+      "size": [
+        272,
+        187
+      ],
+      "sha256": "b21df47470d965324faa8c7e6fdb74b88fb28df45eae1725847aaa47859db614"
+    }
+  }
+}

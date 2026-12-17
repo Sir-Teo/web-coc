@@ -1,0 +1,567 @@
+{
+  "version": "19.32.20",
+  "base": "18.400.21",
+  "heroesSha256": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+  "changes": {
+    "Barbarian King": {
+      "95": {
+        "cost": 340000,
+        "seconds": 604800
+      },
+      "96": {
+        "cost": 350000,
+        "seconds": 604800
+      },
+      "97": {
+        "cost": 360000,
+        "seconds": 604800
+      },
+      "98": {
+        "cost": 370000,
+        "seconds": 604800
+      },
+      "99": {
+        "cost": 380000,
+        "seconds": 604800
+      },
+      "104": {
+        "cost": 440000,
+        "seconds": 691200
+      },
+      "105": {
+        "cost": 445000,
+        "seconds": 691200
+      },
+      "106": {
+        "cost": 450000,
+        "seconds": 691200
+      },
+      "107": {
+        "cost": 455000,
+        "seconds": 691200
+      },
+      "108": {
+        "cost": 460000,
+        "seconds": 691200
+      },
+      "109": {
+        "cost": 465000,
+        "seconds": 691200
+      }
+    },
+    "Archer Queen": {
+      "95": {
+        "cost": 340000,
+        "seconds": 604800
+      },
+      "96": {
+        "cost": 350000,
+        "seconds": 604800
+      },
+      "97": {
+        "cost": 360000,
+        "seconds": 604800
+      },
+      "98": {
+        "cost": 370000,
+        "seconds": 604800
+      },
+      "99": {
+        "cost": 380000,
+        "seconds": 604800
+      },
+      "104": {
+        "cost": 440000,
+        "seconds": 691200
+      },
+      "105": {
+        "cost": 445000,
+        "seconds": 691200
+      },
+      "106": {
+        "cost": 450000,
+        "seconds": 691200
+      },
+      "107": {
+        "cost": 455000,
+        "seconds": 691200
+      },
+      "108": {
+        "cost": 460000,
+        "seconds": 691200
+      },
+      "109": {
+        "cost": 465000,
+        "seconds": 691200
+      }
+    },
+    "Grand Warden": {
+      "69": {
+        "cost": 20000000,
+        "seconds": 604800
+      },
+      "70": {
+        "cost": 20500000,
+        "seconds": 604800
+      },
+      "71": {
+        "cost": 21000000,
+        "seconds": 604800
+      },
+      "72": {
+        "cost": 21500000,
+        "seconds": 604800
+      },
+      "73": {
+        "cost": 22000000,
+        "seconds": 604800
+      },
+      "74": {
+        "cost": 22500000,
+        "seconds": 604800
+      },
+      "75": {
+        "cost": 23000000,
+        "seconds": 691200
+      },
+      "76": {
+        "cost": 23500000,
+        "seconds": 691200
+      },
+      "77": {
+        "cost": 24000000,
+        "seconds": 691200
+      },
+      "78": {
+        "cost": 24500000,
+        "seconds": 691200
+      },
+      "79": {
+        "cost": 25500000,
+        "seconds": 691200
+      },
+      "80": {
+        "cost": 26500000,
+        "seconds": 691200
+      },
+      "81": {
+        "cost": 27500000,
+        "seconds": 691200
+      },
+      "82": {
+        "cost": 28500000,
+        "seconds": 691200
+      },
+      "83": {
+        "cost": 29000000,
+        "seconds": 691200
+      },
+      "84": {
+        "cost": 29500000,
+        "seconds": 691200
+      }
+    },
+    "Royal Champion": {
+      "44": {
+        "cost": 320000,
+        "seconds": 604800
+      },
+      "45": {
+        "cost": 340000,
+        "seconds": 604800
+      },
+      "46": {
+        "cost": 350000,
+        "seconds": 604800
+      },
+      "47": {
+        "cost": 360000,
+        "seconds": 604800
+      },
+      "48": {
+        "cost": 370000,
+        "seconds": 604800
+      },
+      "49": {
+        "cost": 380000,
+        "seconds": 604800
+      }
+    },
+    "Minion Prince": {
+      "75": {
+        "cost": 240000,
+        "seconds": 604800
+      },
+      "76": {
+        "cost": 250000,
+        "seconds": 604800
+      },
+      "77": {
+        "cost": 260000,
+        "seconds": 604800
+      },
+      "78": {
+        "cost": 270000,
+        "seconds": 604800
+      },
+      "79": {
+        "cost": 280000,
+        "seconds": 604800
+      },
+      "80": {
+        "cost": 290000,
+        "seconds": 604800
+      },
+      "81": {
+        "cost": 300000,
+        "seconds": 604800
+      },
+      "82": {
+        "cost": 310000,
+        "seconds": 604800
+      },
+      "83": {
+        "cost": 320000,
+        "seconds": 604800
+      },
+      "84": {
+        "cost": 330000,
+        "seconds": 604800
+      },
+      "85": {
+        "cost": 340000,
+        "seconds": 604800
+      },
+      "86": {
+        "cost": 350000,
+        "seconds": 604800
+      },
+      "87": {
+        "cost": 360000,
+        "seconds": 604800
+      },
+      "88": {
+        "cost": 370000,
+        "seconds": 604800
+      },
+      "89": {
+        "cost": 380000,
+        "seconds": 604800
+      }
+    },
+    "Dragon Duke": {
+      "17": {
+        "cost": 325000,
+        "seconds": 604800
+      },
+      "18": {
+        "cost": 350000,
+        "seconds": 604800
+      },
+      "19": {
+        "cost": 375000,
+        "seconds": 604800
+      },
+      "21": {
+        "cost": 415000,
+        "seconds": 691200
+      },
+      "22": {
+        "cost": 430000,
+        "seconds": 691200
+      },
+      "23": {
+        "cost": 445000,
+        "seconds": 691200
+      },
+      "24": {
+        "cost": 460000,
+        "seconds": 691200
+      }
+    }
+  },
+  "laterLevels": {
+    "Barbarian King": [
+      {
+        "level": 111,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 13475,
+        "dps": 720,
+        "cost": 500000,
+        "seconds": 691200
+      },
+      {
+        "level": 112,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 13600,
+        "dps": 727,
+        "cost": 505000,
+        "seconds": 691200
+      },
+      {
+        "level": 113,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 13725,
+        "dps": 734,
+        "cost": 510000,
+        "seconds": 691200
+      },
+      {
+        "level": 114,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 13850,
+        "dps": 741,
+        "cost": 515000,
+        "seconds": 691200
+      },
+      {
+        "level": 115,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 13975,
+        "dps": 748,
+        "cost": 520000,
+        "seconds": 691200
+      }
+    ],
+    "Archer Queen": [
+      {
+        "level": 111,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 3600,
+        "dps": 813,
+        "cost": 500000,
+        "seconds": 691200
+      },
+      {
+        "level": 112,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 3624,
+        "dps": 816,
+        "cost": 505000,
+        "seconds": 691200
+      },
+      {
+        "level": 113,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 3648,
+        "dps": 819,
+        "cost": 510000,
+        "seconds": 691200
+      },
+      {
+        "level": 114,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 3672,
+        "dps": 822,
+        "cost": 515000,
+        "seconds": 691200
+      },
+      {
+        "level": 115,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 3696,
+        "dps": 825,
+        "cost": 520000,
+        "seconds": 691200
+      }
+    ],
+    "Grand Warden": [
+      {
+        "level": 86,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 2686,
+        "dps": 357,
+        "cost": 31000000,
+        "seconds": 691200
+      },
+      {
+        "level": 87,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 2703,
+        "dps": 360,
+        "cost": 31250000,
+        "seconds": 691200
+      },
+      {
+        "level": 88,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 2720,
+        "dps": 363,
+        "cost": 31500000,
+        "seconds": 691200
+      },
+      {
+        "level": 89,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 2737,
+        "dps": 366,
+        "cost": 31750000,
+        "seconds": 691200
+      },
+      {
+        "level": 90,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 2754,
+        "dps": 369,
+        "cost": 32000000,
+        "seconds": 691200
+      }
+    ],
+    "Royal Champion": [
+      {
+        "level": 56,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4324,
+        "dps": 578,
+        "cost": 500000,
+        "seconds": 691200
+      },
+      {
+        "level": 57,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4350,
+        "dps": 581,
+        "cost": 505000,
+        "seconds": 691200
+      },
+      {
+        "level": 58,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4376,
+        "dps": 584,
+        "cost": 510000,
+        "seconds": 691200
+      },
+      {
+        "level": 59,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4402,
+        "dps": 587,
+        "cost": 515000,
+        "seconds": 691200
+      },
+      {
+        "level": 60,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4428,
+        "dps": 590,
+        "cost": 520000,
+        "seconds": 691200
+      }
+    ],
+    "Minion Prince": [
+      {
+        "level": 96,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4540,
+        "dps": 768,
+        "cost": 500000,
+        "seconds": 691200
+      },
+      {
+        "level": 97,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4570,
+        "dps": 771,
+        "cost": 505000,
+        "seconds": 691200
+      },
+      {
+        "level": 98,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4600,
+        "dps": 774,
+        "cost": 510000,
+        "seconds": 691200
+      },
+      {
+        "level": 99,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4630,
+        "dps": 777,
+        "cost": 515000,
+        "seconds": 691200
+      },
+      {
+        "level": 100,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 4660,
+        "dps": 780,
+        "cost": 520000,
+        "seconds": 691200
+      }
+    ],
+    "Dragon Duke": [
+      {
+        "level": 26,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 10975,
+        "dps": 404,
+        "cost": 500000,
+        "seconds": 691200
+      },
+      {
+        "level": 27,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 11050,
+        "dps": 408,
+        "cost": 505000,
+        "seconds": 691200
+      },
+      {
+        "level": 28,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 11125,
+        "dps": 412,
+        "cost": 510000,
+        "seconds": 691200
+      },
+      {
+        "level": 29,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 11200,
+        "dps": 416,
+        "cost": 515000,
+        "seconds": 691200
+      },
+      {
+        "level": 30,
+        "townhall": 19,
+        "hall": 13,
+        "hp": 11275,
+        "dps": 420,
+        "cost": 520000,
+        "seconds": 691200
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "refundPercent": 50,
+  "allowCancelConstruction": false,
+  "texts": {
+    "title": "Stop upgrade?",
+    "prompt": "Do you really want to stop upgrading <item>? Only <number>% of the cost will be refunded.",
+    "supercharge": "Do you really want to stop Supercharging <item>? Only <number>% of the cost will be refunded.",
+    "cancel": "Cancel",
+    "okay": "Okay"
+  },
+  "export": "pop_up_window_small",
+  "slots": {
+    "no_button": {
+      "id": 17635,
+      "x": -101.0,
+      "y": 72.0
+    },
+    "yes_button": {
+      "id": 17790,
+      "x": 98.0,
+      "y": 73.0
+    },
+    "text": {
+      "id": 16928,
+      "x": -198.0,
+      "y": -78.0,
+      "bounds": [
+        -200.0,
+        -80.0,
+        198.0,
+        29.0
+      ]
+    },
+    "title": {
+      "id": 16929,
+      "x": -209.0,
+      "y": -123.0,
+      "bounds": [
+        -211.0,
+        -125.0,
+        210.0,
+        -82.0
+      ]
+    }
+  },
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "frame": {
+      "source": 18365,
+      "path": "assets/hud-native/v19/decision-frame.png",
+      "size": [
+        450,
+        280
+      ],
+      "sha256": "1baeae96dee34a66c6ea0b3b674312d64af136d1b9a5dfa1e42a420a86e25551"
+    },
+    "cancel": {
+      "source": 17635,
+      "path": "assets/hud-native/v19/decision-cancel.png",
+      "size": [
+        178,
+        81
+      ],
+      "sha256": "7a48f3478fb40c2baf360228c1038575842f94ea69b28aa368e923a0f6cd56bd"
+    },
+    "okay": {
+      "source": 17790,
+      "path": "assets/hud-native/v19/upgrade-buy.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    }
+  }
+}

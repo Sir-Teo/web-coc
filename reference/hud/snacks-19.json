@@ -1,0 +1,753 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "tables": {
+    "random_reward_boxes": "479e393e217a2acfb4afdf9ca222be33b917382d6e207fa21dc374afe4ad805f",
+    "random_rewards": "0c4ce049978775d19967dde8794edf407c3b1f71f3e8cf7f85e927255bf5930a",
+    "consumables": "237bcb2a3e4687bb6e800340e6beef3cff09359328f96cb3176193839af4a2eb",
+    "league_tiers": "7c8856c55389e0859264dfba94efc191b0b97617356ca38677f9f2bd912fc49c",
+    "globals": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d"
+  },
+  "textures": {
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "pack-2": {
+      "source": [
+        17799,
+        15521
+      ],
+      "path": "assets/hud-native/v19/snack-pack-2.png",
+      "size": [
+        85,
+        81
+      ],
+      "sha256": "9632da4e2b904ed4a78e14b3c5f3b051ce51d4cb677cd770f97adaad830f1c8d"
+    },
+    "pack-5": {
+      "source": [
+        17764,
+        15482
+      ],
+      "path": "assets/hud-native/v19/snack-pack-5.png",
+      "size": [
+        85,
+        81
+      ],
+      "sha256": "5d064c87dae1bbbf9866c694f35afe58cfe99fff2b6a2fb6e75d0d5cf4fb2bf1"
+    },
+    "battle-bake-2": {
+      "source": [
+        7811,
+        7701
+      ],
+      "path": "assets/hud-native/v19/snack-battle-bake-2.png",
+      "size": [
+        84,
+        86
+      ],
+      "sha256": "31351cd9e4eb9079e6cbf26d17b04c960e897a14bed572d865bf3cba38d2a0a0"
+    },
+    "battle-bake-3": {
+      "source": [
+        7809,
+        7699
+      ],
+      "path": "assets/hud-native/v19/snack-battle-bake-3.png",
+      "size": [
+        84,
+        100
+      ],
+      "sha256": "04ad7f30a6c070e2563b17333b258af9f5efc484a7c0a1d106fb29cd26be9f8f"
+    },
+    "battle-bake-4": {
+      "source": [
+        7808,
+        7700
+      ],
+      "path": "assets/hud-native/v19/snack-battle-bake-4.png",
+      "size": [
+        85,
+        98
+      ],
+      "sha256": "cbc482e62e27b58e19d7d077d91112060385067ebfd8b77d3aa181d2cbdac3f3"
+    },
+    "builder-bite": {
+      "source": [
+        7816,
+        7704
+      ],
+      "path": "assets/hud-native/v19/snack-builder-bite.png",
+      "size": [
+        98,
+        95
+      ],
+      "sha256": "70796b3e96e77450e089c595929dbaf444e95106a67761c1f0f0d3e3fc6702f5"
+    },
+    "study-soup": {
+      "source": [
+        7824,
+        7708
+      ],
+      "path": "assets/hud-native/v19/snack-study-soup.png",
+      "size": [
+        100,
+        80
+      ],
+      "sha256": "3e099bcf4335787b1bc5ff98cc19ed3fe6cbd44faa99eb6ce2b8bc91b8646a36"
+    },
+    "power-pancakes": {
+      "source": [
+        7814,
+        7703
+      ],
+      "path": "assets/hud-native/v19/snack-power-pancakes.png",
+      "size": [
+        99,
+        103
+      ],
+      "sha256": "ea802b5c96ca96e9071065dd1deca234c1c89516521a0a486d61f03219cb4729"
+    },
+    "castle-slice": {
+      "source": [
+        7812,
+        7702
+      ],
+      "path": "assets/hud-native/v19/snack-castle-slice.png",
+      "size": [
+        87,
+        93
+      ],
+      "sha256": "4f98425fd8abcb8a5f4b6ddde827de5d7858fbbd5f0e8852aa0eafbf0929f441"
+    },
+    "loot-cart-lolly": {
+      "source": [
+        7828,
+        7710
+      ],
+      "path": "assets/hud-native/v19/snack-loot-cart-lolly.png",
+      "size": [
+        86,
+        99
+      ],
+      "sha256": "c3acaf3dee70569869aa8366dfc81ed7a1876cc41676fcb359e6756a64d39f25"
+    },
+    "star-snack": {
+      "source": [
+        7822,
+        7707
+      ],
+      "path": "assets/hud-native/v19/snack-star-snack.png",
+      "size": [
+        99,
+        95
+      ],
+      "sha256": "9b60365d78bfafa32a79b131798d86feccda31efd28626f38be0e7ed0556bd79"
+    },
+    "rewards": {
+      "source": [
+        17802,
+        0,
+        17750,
+        13041,
+        17794,
+        12630,
+        17799,
+        17800
+      ],
+      "path": "assets/hud-native/v19/snack-rewards.png",
+      "size": [
+        689,
+        550
+      ],
+      "sha256": "381006ce85e687d62337f9404319aa6333d42d89cf9b164d67f100afe52a9451"
+    },
+    "rewards-ore": {
+      "source": [
+        17802,
+        1,
+        17750,
+        13041,
+        17794,
+        12630,
+        17799,
+        17800
+      ],
+      "path": "assets/hud-native/v19/snack-rewards-ore.png",
+      "size": [
+        687,
+        640
+      ],
+      "sha256": "05300f96cf8a73407c159db8fc5a299593b9200244357386ab4396902bb5cd41"
+    },
+    "resource": {
+      "source": [
+        4912,
+        4070
+      ],
+      "path": "assets/hud-native/v19/snack-resource.png",
+      "size": [
+        188,
+        49
+      ],
+      "sha256": "5e4261fcd55df368cac60690314604462ae0597e20ec30504e3f905496df4f8e"
+    },
+    "ore": {
+      "source": [
+        17785,
+        4070
+      ],
+      "path": "assets/hud-native/v19/snack-ore.png",
+      "size": [
+        130,
+        49
+      ],
+      "sha256": "64c29af66935f6ddded7c06ece85257843d1906a57e17508f76e5e6d90e248df"
+    }
+  },
+  "packs": {
+    "pack-2": {
+      "name": "2-Star Snack Pack",
+      "choices": [
+        {
+          "id": "battle-bake-2",
+          "weight": 86,
+          "th": 1
+        },
+        {
+          "id": "battle-bake-3",
+          "weight": 10,
+          "th": 1
+        },
+        {
+          "id": "battle-bake-4",
+          "weight": 4,
+          "th": 1
+        }
+      ]
+    },
+    "pack-5": {
+      "name": "5-Star Snack Pack",
+      "choices": [
+        {
+          "id": "builder-bite",
+          "weight": 11,
+          "th": 1
+        },
+        {
+          "id": "study-soup",
+          "weight": 10,
+          "th": 3
+        },
+        {
+          "id": "mighty-morsel",
+          "weight": 12,
+          "th": 7
+        },
+        {
+          "id": "power-pancakes",
+          "weight": 18,
+          "th": 1
+        },
+        {
+          "id": "star-snack",
+          "weight": 6,
+          "th": 1
+        },
+        {
+          "id": "battle-bake-3",
+          "weight": 2,
+          "th": 1
+        },
+        {
+          "id": "castle-slice",
+          "weight": 31,
+          "th": 4
+        },
+        {
+          "id": "loot-cart-lolly",
+          "weight": 10,
+          "th": 1
+        }
+      ]
+    }
+  },
+  "items": {
+    "battle-bake-2": {
+      "name": "2x Battle Bake",
+      "description": "Every Chief deserves a sweet treat! These frosting-tipped delights boost the amount of Gold, Elixir, and Dark Elixir earned in the next battle. Works in Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 100,
+      "battles": 1,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "battle-bake-3": {
+      "name": "3x Battle Bake",
+      "description": "Every Chief deserves a sweet treat! These frosting-tipped delights boost the amount of Gold, Elixir, and Dark Elixir earned in the next battle. Works in Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 200,
+      "battles": 1,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "battle-bake-4": {
+      "name": "4x Battle Bake",
+      "description": "Every Chief deserves a sweet treat! These frosting-tipped delights boost the amount of Gold, Elixir, and Dark Elixir earned in the next battle. Works in Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 300,
+      "battles": 1,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "builder-bite": {
+      "name": "Builder Bite",
+      "description": "A hearty bite that makes your Builders work <num>x as fast for <time>. Works in the Home Village! Sadly, the Builder\u2019s Apprentice is a vegetarian and won't be boosted!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 3600,
+      "rate": 2,
+      "loot": 0,
+      "battles": 0,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "study-soup": {
+      "name": "Study Soup",
+      "description": "This bubbling broth makes your Laboratory research and Pet House upgrades <num>x as fast for <time>. Works in the Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 3600,
+      "rate": 4,
+      "loot": 0,
+      "battles": 0,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "mighty-morsel": {
+      "name": "Mighty Morsel",
+      "description": "A mighty meal that boosts Heroes, Pets and Equipment to the maximum level for your Town Hall for the next <battles> battles. Works in the Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 0,
+      "battles": 3,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "power-pancakes": {
+      "name": "Power Pancakes",
+      "description": "A hearty meal that boosts Troops, Spells and Siege Machines to the maximum level for your Town Hall for the next <battles> battles. Works in the Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 0,
+      "battles": 3,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "castle-slice": {
+      "name": "Clan Castle Slice",
+      "description": "A hefty slice! Your Clan Castle is automatically filled with Reinforcements for the next <battles> battles.",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 0,
+      "battles": 3,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 0
+    },
+    "loot-cart-lolly": {
+      "name": "Loot Cart Lolly",
+      "description": "One lick lines your pockets! Boost the amount of resources saved for the next <defenses> Loot Carts. Works in the Home Village!",
+      "activation": 86400,
+      "unique": false,
+      "duration": 0,
+      "rate": 0,
+      "loot": 0,
+      "battles": 0,
+      "defenses": 3,
+      "defenseLoot": 200,
+      "extra": 0
+    },
+    "star-snack": {
+      "name": "Star Bonus Snack",
+      "description": "A crumbly snack that makes the Star Bonus available again in Home Village. Once activated, it will work right away, or when an ongoing Star Bonus ends. Works in Home Village only!",
+      "activation": 86400,
+      "unique": true,
+      "duration": 0,
+      "rate": 0,
+      "loot": 0,
+      "battles": 0,
+      "defenses": 0,
+      "defenseLoot": 0,
+      "extra": 1
+    }
+  },
+  "unranked": [
+    {
+      "gold": 100,
+      "elixir": 100,
+      "dark": 0
+    },
+    {
+      "gold": 300,
+      "elixir": 300,
+      "dark": 0
+    },
+    {
+      "gold": 400,
+      "elixir": 400,
+      "dark": 0
+    },
+    {
+      "gold": 500,
+      "elixir": 500,
+      "dark": 0
+    },
+    {
+      "gold": 600,
+      "elixir": 600,
+      "dark": 0
+    },
+    {
+      "gold": 700,
+      "elixir": 700,
+      "dark": 0
+    },
+    {
+      "gold": 900,
+      "elixir": 900,
+      "dark": 90
+    },
+    {
+      "gold": 1800,
+      "elixir": 1800,
+      "dark": 140
+    },
+    {
+      "gold": 2700,
+      "elixir": 2700,
+      "dark": 180
+    },
+    {
+      "gold": 12000,
+      "elixir": 12000,
+      "dark": 270
+    },
+    {
+      "gold": 14000,
+      "elixir": 14000,
+      "dark": 360
+    },
+    {
+      "gold": 30000,
+      "elixir": 30000,
+      "dark": 600
+    },
+    {
+      "gold": 80000,
+      "elixir": 80000,
+      "dark": 900
+    },
+    {
+      "gold": 170000,
+      "elixir": 170000,
+      "dark": 1200
+    },
+    {
+      "gold": 230000,
+      "elixir": 230000,
+      "dark": 1500
+    },
+    {
+      "gold": 270000,
+      "elixir": 270000,
+      "dark": 1800
+    },
+    {
+      "gold": 300000,
+      "elixir": 300000,
+      "dark": 2100
+    },
+    {
+      "gold": 320000,
+      "elixir": 320000,
+      "dark": 2400
+    },
+    {
+      "gold": 320000,
+      "elixir": 320000,
+      "dark": 2400
+    }
+  ],
+  "curve": [
+    [
+      50,
+      80
+    ],
+    [
+      70,
+      100
+    ]
+  ],
+  "label": "League Bonus",
+  "slots": {
+    "rewards": {
+      "TID_STAR_BONUS_WINDOW_TITLE": {
+        "id": 16412,
+        "x": -194.3,
+        "y": -207.1,
+        "bounds": [
+          -225.3,
+          -209.1,
+          251.7,
+          -172.1
+        ]
+      },
+      "text_townhall": {
+        "id": 16413,
+        "x": -194.3,
+        "y": -242.1,
+        "bounds": [
+          -225.3,
+          -244.1,
+          251.7,
+          -218.1
+        ]
+      },
+      "TID_ALLIANCE_WAR_STAT_NUM_2STARS": {
+        "id": 16414,
+        "x": -274.55,
+        "y": -111.2,
+        "bounds": [
+          -305.55,
+          -113.2,
+          115.45,
+          -87.2
+        ]
+      },
+      "TID_STARBONUS_INFO_TITLE_FIVE_STARS": {
+        "id": 16415,
+        "x": -274.2,
+        "y": 23.8,
+        "bounds": [
+          -305.2,
+          21.8,
+          19.8,
+          52.8
+        ]
+      },
+      "close": {
+        "id": 17561,
+        "x": 297.8,
+        "y": -216.3
+      },
+      "resources_3": {
+        "id": 17780,
+        "x": -16.25,
+        "y": 163.05
+      },
+      "resources_2": {
+        "id": 17781,
+        "x": -109.85,
+        "y": 163.3
+      },
+      "resources_1": {
+        "id": 4915,
+        "x": -210.2,
+        "y": 163.35
+      },
+      "TID_STARBONUS_WINDOW_TREASURY": {
+        "id": 16416,
+        "x": -305.45,
+        "y": 101.85,
+        "bounds": [
+          -304.45,
+          99.85,
+          223.55,
+          122.85
+        ]
+      },
+      "snackbox_2star": {
+        "id": 17799,
+        "x": 225.15,
+        "y": -114.0
+      },
+      "snackbox_5star": {
+        "id": 17800,
+        "x": 235.55,
+        "y": 9.5
+      },
+      "bonus_multiplier": {
+        "id": 17784,
+        "x": -277.75,
+        "y": -211.2
+      },
+      "info_townhall": {
+        "id": 17801,
+        "x": -138.85,
+        "y": 251.25
+      }
+    },
+    "rewards-ore": {
+      "TID_STAR_BONUS_WINDOW_TITLE": {
+        "id": 16412,
+        "x": -194.3,
+        "y": -247.05,
+        "bounds": [
+          -225.3,
+          -249.05,
+          251.7,
+          -212.05
+        ]
+      },
+      "text_townhall": {
+        "id": 16413,
+        "x": -194.3,
+        "y": -281.2,
+        "bounds": [
+          -225.3,
+          -283.2,
+          251.7,
+          -257.2
+        ]
+      },
+      "TID_ALLIANCE_WAR_STAT_NUM_2STARS": {
+        "id": 16414,
+        "x": -274.55,
+        "y": -152.85,
+        "bounds": [
+          -305.55,
+          -154.85,
+          115.45,
+          -128.85
+        ]
+      },
+      "TID_STARBONUS_INFO_TITLE_FIVE_STARS": {
+        "id": 16415,
+        "x": -274.2,
+        "y": -17.85,
+        "bounds": [
+          -305.2,
+          -19.85,
+          19.8,
+          11.15
+        ]
+      },
+      "close": {
+        "id": 17561,
+        "x": 297.8,
+        "y": -257.95
+      },
+      "resources_gear_3": {
+        "id": 17786,
+        "x": -78.25,
+        "y": 249.7
+      },
+      "resources_gear_2": {
+        "id": 17787,
+        "x": -78.65,
+        "y": 257.7
+      },
+      "resources_gear_1": {
+        "id": 17788,
+        "x": -77.1,
+        "y": 259.4
+      },
+      "resources_3": {
+        "id": 17780,
+        "x": -16.25,
+        "y": 123.05
+      },
+      "resources_2": {
+        "id": 17781,
+        "x": -109.85,
+        "y": 121.65
+      },
+      "resources_1": {
+        "id": 4915,
+        "x": -210.2,
+        "y": 123.35
+      },
+      "TID_STARBONUS_WINDOW_TREASURY": {
+        "id": 16416,
+        "x": -305.45,
+        "y": 60.2,
+        "bounds": [
+          -304.45,
+          58.2,
+          223.55,
+          81.2
+        ]
+      },
+      "TID_STAR_BONUS_DESCRIPTION_BLACKSMITH": {
+        "id": 16416,
+        "x": -299.6,
+        "y": 162.95,
+        "bounds": [
+          -298.6,
+          160.95,
+          229.4,
+          183.95
+        ]
+      },
+      "snackbox_2star": {
+        "id": 17799,
+        "x": 225.15,
+        "y": -156.0
+      },
+      "snackbox_5star": {
+        "id": 17800,
+        "x": 235.55,
+        "y": -29.5
+      },
+      "bonus_multiplier": {
+        "id": 17784,
+        "x": -278.95,
+        "y": -254.25
+      },
+      "info_townhall": {
+        "id": 17801,
+        "x": -138.85,
+        "y": 293.35
+      }
+    }
+  },
+  "labels": {
+    "STAR_BONUS_WINDOW_TITLE": "Star Bonus",
+    "ALLIANCE_WAR_STAT_NUM_2STARS": "2 Stars",
+    "STARBONUS_INFO_TITLE_FIVE_STARS": "5 Stars",
+    "STARBONUS_WINDOW_TREASURY": "Bonus resources are delivered to the Treasury",
+    "STAR_BONUS_DESCRIPTION_BLACKSMITH": "Ores are delivered to the Blacksmith",
+    "STORAGE_ITEM_USES_EXPIRES": "Expires in:",
+    "STORAGE_ITEM_USES_LEFT": "Uses Left:",
+    "STORAGE_ITEM_USES_ACTIVE": "Active",
+    "WAITING": "Waiting"
+  }
+}

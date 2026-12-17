@@ -1,0 +1,441 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "tasksSha256": "491aba6ac0995d8c42ff826feff9a56df648a4b6cf28e24526e0e48140bef240",
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "row": {
+      "source": {
+        "clip": 18512,
+        "frame": 0,
+        "layers": [
+          16039
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-row.png",
+      "size": [
+        988,
+        73
+      ],
+      "sha256": "01049d3697f09623132a19e3d5f88f1708addd486691bb364d31890c79dd0ded"
+    },
+    "phone": {
+      "source": {
+        "clip": 18514,
+        "frame": 0,
+        "layers": [
+          16049
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-phone.png",
+      "size": [
+        914,
+        73
+      ],
+      "sha256": "48ff0d5dcb9b4471e8de9124f61f7e9f024b57413c5082d5f94fa83b17b4df20"
+    },
+    "wells": {
+      "source": {
+        "clip": 18512,
+        "frame": 0,
+        "layers": [
+          16042
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-wells.png",
+      "size": [
+        93,
+        34
+      ],
+      "sha256": "5d9a7e75b08e3188c8a708186abd738762280d1deadc83f769c9e901a275ac0a"
+    },
+    "outer": {
+      "source": {
+        "clip": 18506,
+        "frame": 0,
+        "layers": [
+          16043
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-outer.png",
+      "size": [
+        49,
+        50
+      ],
+      "sha256": "bb25ec869631f43c9d79630f506cb46948e36a1501751aa2b5ce3b2e8dd8d7b7"
+    },
+    "center": {
+      "source": {
+        "clip": 18508,
+        "frame": 0,
+        "layers": [
+          16044
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-center.png",
+      "size": [
+        54,
+        56
+      ],
+      "sha256": "b30514d5d9a6c98a075cc29d8aa36198f721c86ed6213c52b32bfc340d4f6ec2"
+    },
+    "reward": {
+      "source": {
+        "clip": 18509,
+        "frame": 0,
+        "layers": [
+          15833,
+          15834,
+          15834,
+          16045,
+          15833,
+          15834,
+          16046,
+          15834
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-reward.png",
+      "size": [
+        177,
+        34
+      ],
+      "sha256": "9be624d578cf2b53ebd49b702004af4670932c090341fb68b2ed9655a4ae1cad"
+    },
+    "check": {
+      "source": {
+        "clip": 18274,
+        "frame": 0,
+        "layers": [
+          9445
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-check.png",
+      "size": [
+        31,
+        34
+      ],
+      "sha256": "dcd347469d8c7ac9193ae4e33eefac0452c38d26206ac980e7c17a95fec78e00"
+    },
+    "claim": {
+      "source": {
+        "clip": 18510,
+        "frame": 0,
+        "layers": [
+          15827
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-claim.png",
+      "size": [
+        167,
+        49
+      ],
+      "sha256": "7b520bf612c5b0f2ddce14bab3b5fa39e54bce861c648650f946b284a9118111"
+    },
+    "track": {
+      "source": {
+        "clip": 18505,
+        "frame": 0,
+        "layers": [
+          16040
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-track.png",
+      "size": [
+        178,
+        25
+      ],
+      "sha256": "9ca892a712c3684f596773e71fef1b00407fcf7f041016715294cf99914c8d43"
+    },
+    "fill": {
+      "source": {
+        "clip": 18505,
+        "frame": 199,
+        "layers": [
+          16041
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-fill.png",
+      "size": [
+        174,
+        20
+      ],
+      "sha256": "f8eee7227f797454dbbd35d3c46a861e2c2d878af90ae437f8721c802a7e658e"
+    },
+    "slider": {
+      "source": {
+        "clip": 18518,
+        "frame": 0,
+        "layers": [
+          16038,
+          16038,
+          16052,
+          16053
+        ]
+      },
+      "path": "assets/hud-native/v19/achievement-slider.png",
+      "size": [
+        362,
+        104
+      ],
+      "sha256": "9c1720f961c61d92af02a153a6932029f4a740046fe83662c32a505a8eebd763"
+    }
+  },
+  "row": {
+    "bar": {
+      "id": 18505,
+      "x": 794.45,
+      "y": 25.0
+    },
+    "achievement_progress": {
+      "id": 17097,
+      "x": 748.9,
+      "y": 31.5,
+      "bounds": [
+        789.9,
+        29.5,
+        969.9,
+        47.5
+      ]
+    },
+    "star_1": {
+      "id": 18506,
+      "x": 14.6,
+      "y": 18.8
+    },
+    "star_3": {
+      "id": 18506,
+      "x": 112.9,
+      "y": 18.75
+    },
+    "star_2": {
+      "id": 18508,
+      "x": 45.3,
+      "y": 13.9
+    },
+    "achievement_description": {
+      "id": 17098,
+      "x": 124.5,
+      "y": 38.5,
+      "bounds": [
+        122.5,
+        36.5,
+        528.5,
+        55.5
+      ]
+    },
+    "achievement_name": {
+      "id": 17099,
+      "x": 124.0,
+      "y": 15.0,
+      "bounds": [
+        122.0,
+        13.0,
+        527.0,
+        37.0
+      ]
+    },
+    "reward": {
+      "id": 18509,
+      "x": 668.65,
+      "y": 29.55
+    },
+    "achievement_completed": {
+      "id": 18274,
+      "x": 941.75,
+      "y": 37.55
+    },
+    "completed_description": {
+      "id": 17103,
+      "x": 564.05,
+      "y": 8.8,
+      "bounds": [
+        530.05,
+        16.8,
+        915.05,
+        51.8
+      ]
+    },
+    "button_claim": {
+      "id": 18511,
+      "x": 888.1,
+      "y": 36.0
+    }
+  },
+  "phone": {
+    "bar": {
+      "id": 18505,
+      "x": 727.45,
+      "y": 25.0
+    },
+    "achievement_progress": {
+      "id": 17097,
+      "x": 682.9,
+      "y": 31.0,
+      "bounds": [
+        723.9,
+        29.0,
+        903.9,
+        47.0
+      ]
+    },
+    "star_1": {
+      "id": 18506,
+      "x": 10.6,
+      "y": 18.8
+    },
+    "star_3": {
+      "id": 18506,
+      "x": 108.9,
+      "y": 18.75
+    },
+    "star_2": {
+      "id": 18508,
+      "x": 41.3,
+      "y": 13.9
+    },
+    "achievement_description": {
+      "id": 17111,
+      "x": 117.5,
+      "y": 35.5,
+      "bounds": [
+        115.5,
+        33.5,
+        534.5,
+        54.5
+      ]
+    },
+    "achievement_name": {
+      "id": 17112,
+      "x": 117.0,
+      "y": 13.0,
+      "bounds": [
+        115.0,
+        11.0,
+        533.0,
+        35.0
+      ]
+    },
+    "reward": {
+      "id": 18509,
+      "x": 660.65,
+      "y": 29.55
+    },
+    "achievement_completed": {
+      "id": 18274,
+      "x": 874.75,
+      "y": 37.55
+    },
+    "completed_description": {
+      "id": 17113,
+      "x": 501.0,
+      "y": 8.75,
+      "bounds": [
+        531.0,
+        16.75,
+        851.0,
+        51.75
+      ]
+    },
+    "button_claim": {
+      "id": 18511,
+      "x": 816.1,
+      "y": 36.0
+    }
+  },
+  "reward": {
+    "TID_ACHIEVEMENTS_REWARD": {
+      "id": 17100,
+      "x": 0.0,
+      "y": -16.5,
+      "bounds": [
+        -120.0,
+        -18.5,
+        55.0,
+        5.5
+      ]
+    },
+    "xp": {
+      "id": 17101,
+      "x": -91.3,
+      "y": 8.25,
+      "bounds": [
+        -93.3,
+        6.25,
+        -34.3,
+        30.25
+      ]
+    },
+    "gems": {
+      "id": 17102,
+      "x": -0.9,
+      "y": 9.0,
+      "bounds": [
+        -2.9,
+        7.0,
+        52.1,
+        31.0
+      ]
+    }
+  },
+  "hideValues": [
+    "account_bound",
+    "scid_bound",
+    "slay"
+  ],
+  "title": "Achievements",
+  "rewards": "Rewards:",
+  "claim": "Claim Reward",
+  "slider": {
+    "clip": 18521,
+    "frames": 84,
+    "fps": 60,
+    "hold": {
+      "slider": {
+        "id": 18518,
+        "x": -306.6,
+        "y": -278.0
+      },
+      "star_1": {
+        "id": 18506,
+        "x": -239.3,
+        "y": -240.45
+      },
+      "star_3": {
+        "id": 18520,
+        "x": -172.8,
+        "y": -242.35
+      },
+      "star_2": {
+        "id": 18508,
+        "x": -209.0,
+        "y": -247.55
+      }
+    },
+    "title": {
+      "id": 17119,
+      "x": 8.8,
+      "y": 2.75,
+      "bounds": [
+        6.8,
+        0.75,
+        237.8,
+        41.75
+      ]
+    },
+    "offsets": {
+      "0": 0.15,
+      "4": -178.3,
+      "8": -297.95,
+      "14": -322.6,
+      "20": -306.6,
+      "74": -306.6,
+      "83": 0.15
+    }
+  }
+}

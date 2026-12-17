@@ -1,0 +1,97 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/globals": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "csv/resource_packs": "841b2d17a49619ad717619c9d340beefbbdaafa1637ff3e285f29046948fd531"
+  },
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "export": "pop_up_gem_purchase_new",
+  "slots": {
+    "close_button": {
+      "id": 17561,
+      "x": 187.0,
+      "y": -104.0
+    },
+    "text": {
+      "id": 14889,
+      "x": -193.25,
+      "y": -53.2,
+      "bounds": [
+        -195.25,
+        -55.2,
+        194.75,
+        16.8
+      ]
+    },
+    "button": {
+      "id": 18735,
+      "x": 26.5,
+      "y": 67.0
+    },
+    "title": {
+      "id": 17356,
+      "x": -139.85,
+      "y": -111.65,
+      "bounds": [
+        -149.85,
+        -123.65,
+        148.15,
+        -74.65
+      ]
+    }
+  },
+  "purchase": {
+    "Text_small": {
+      "id": 16442,
+      "x": -154.15,
+      "y": -12.0,
+      "bounds": [
+        -83.15,
+        -14.0,
+        -18.15,
+        25.0
+      ]
+    },
+    "currency_switcher": {
+      "id": 17818,
+      "x": 7.4,
+      "y": 1.95
+    }
+  },
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "frame": {
+      "source": 18736,
+      "path": "assets/hud-native/v19/offer-frame.png",
+      "size": [
+        446,
+        271
+      ],
+      "sha256": "8595521dd303c7c8b27ac8aad973ca725928bbac3ceb276af5f924ebec93509f"
+    },
+    "buy": {
+      "source": 18735,
+      "path": "assets/hud-native/v19/offer-buy.png",
+      "size": [
+        175,
+        83
+      ],
+      "sha256": "1a4b12e9d482804c8fecb4ba833dfb827f2daa4aa2b6cee5ee4906a7992c7e59"
+    },
+    "gem": {
+      "source": 17818,
+      "path": "assets/hud-native/v19/offer-gem.png",
+      "size": [
+        50,
+        62
+      ],
+      "sha256": "2df6f0ca145e1489067ba8e42dab37a7aa598a3ef10c513a9c1487196ca6bdf6"
+    }
+  }
+}

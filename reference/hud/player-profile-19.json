@@ -1,0 +1,936 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  },
+  "assets": {
+    "panel": {
+      "source": {
+        "clip": 5154,
+        "frame": 0,
+        "layers": [
+          4508,
+          4509,
+          4510
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-panel.png",
+      "size": [
+        989,
+        313
+      ],
+      "sha256": "55ca7ff13337f44b2dbb37b6b0393383f6ce5fd60bbd37071d59f4f4ae83f4c2"
+    },
+    "army": {
+      "source": {
+        "clip": 4856,
+        "frame": 0,
+        "layers": [
+          4508,
+          4510,
+          191
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-army.png",
+      "size": [
+        920,
+        659
+      ],
+      "sha256": "141817d6eb02a10f292167c19c5078fe3e38326781c6f99499395dbb515e8f6d"
+    },
+    "hall": {
+      "source": {
+        "clip": 4216,
+        "frame": 0,
+        "layers": [
+          230
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-hall.png",
+      "size": [
+        197,
+        169
+      ],
+      "sha256": "1664cc6e82149d72fde5067c1c4674d6901bbd405234cfb3a221f6e049fc4665"
+    },
+    "league": {
+      "source": {
+        "clip": 5154,
+        "frame": 0,
+        "layers": [
+          198,
+          197
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-league.png",
+      "size": [
+        252,
+        76
+      ],
+      "sha256": "c93947dd0b00f5032c7f7d1aba3b99a2260784a66e05afc0dd17fd1cbe5c8c3d"
+    },
+    "xp": {
+      "source": {
+        "clip": 4519,
+        "frame": 0,
+        "layers": [
+          451
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-xp.png",
+      "size": [
+        47,
+        49
+      ],
+      "sha256": "4519c96ef1e1505c8dd30fcd5607a01177ad1dbba32edd8330ed0b409fd7202c"
+    },
+    "stat": {
+      "source": {
+        "clip": 4517,
+        "frame": 0,
+        "layers": [
+          446,
+          447
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-stat.png",
+      "size": [
+        207,
+        22
+      ],
+      "sha256": "c647703f1a28e136b73091c04cf213dee3ad1d123074f1d19da2258434fce378"
+    },
+    "trophy": {
+      "source": {
+        "clip": 4867,
+        "frame": 0,
+        "layers": [
+          654
+        ],
+        "scale": 2
+      },
+      "path": "assets/hud-native/v19/chief-trophy.png",
+      "size": [
+        64,
+        67
+      ],
+      "sha256": "17fc9ef0607065ea202d52460ca607fcc13ce18c8a79631a2a8f1471b818050c"
+    },
+    "unit": {
+      "source": {
+        "clip": 6331,
+        "frame": 0,
+        "layers": [
+          6330,
+          5433
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-unit.png",
+      "size": [
+        50,
+        51
+      ],
+      "sha256": "bc619a39ee07d9ddcc0e2baa88833abb802c1f350e8034c73d5d1749588a73c8"
+    },
+    "level": {
+      "source": {
+        "clip": 5299,
+        "frame": 0,
+        "layers": [
+          562
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-level.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "max": {
+      "source": {
+        "clip": 5299,
+        "frame": 1,
+        "layers": [
+          562,
+          5294
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-max.png",
+      "size": [
+        42,
+        47
+      ],
+      "sha256": "d8098cab21333d65f1baeef2b95d1b0b44dfd48f326c0fc4692b94480c63a171"
+    },
+    "hero": {
+      "source": {
+        "clip": 5299,
+        "frame": 2,
+        "layers": [
+          5173
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-hero.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "18757dae3fd909c69bb4adf035952eb4d7b300383b5232059317542e8a324e4c"
+    },
+    "hero-max": {
+      "source": {
+        "clip": 5299,
+        "frame": 3,
+        "layers": [
+          5173,
+          5294
+        ],
+        "scale": 1
+      },
+      "path": "assets/hud-native/v19/chief-hero-max.png",
+      "size": [
+        46,
+        47
+      ],
+      "sha256": "f777757492c9c9b249ebfc95c1ffb1e0608efcf9c69778cf1c9ac6b604af7936"
+    },
+    "inset": {
+      "source": {
+        "clip": 4856,
+        "layer": 3834,
+        "instance": 0
+      },
+      "path": "assets/hud-native/v19/chief-inset.png",
+      "size": [
+        344,
+        97
+      ],
+      "sha256": "11f6d84dc635641bd0a51d7df0034f674492b363cdbe3f4ec4b4a7a6139bfcbb"
+    },
+    "league-0": {
+      "source": {
+        "clip": 13814,
+        "export": "icon_league_none_big"
+      },
+      "path": "assets/hud-native/v19/chief-league-0.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "b8118846c8382ca82d2c421a00e2ff26c9784d92abe8c3acdae89d229fed546a"
+    },
+    "league-1": {
+      "source": {
+        "clip": 13808,
+        "export": "icon_league_bronze_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-1.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "99c1b3c6aadb34c5ff13c5a0ae001c68075126ebf9dbc171d8df4a49ef69bef6"
+    },
+    "league-2": {
+      "source": {
+        "clip": 13807,
+        "export": "icon_league_silver_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-2.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "8e8b288303fb14346e781150246f1c20caa919d2a541c68899ac015bbdf84d0b"
+    },
+    "league-3": {
+      "source": {
+        "clip": 13806,
+        "export": "icon_league_gold_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-3.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "8c483fcf557592457e35d2131005407426de1db68a595a54a8fabf229221f326"
+    },
+    "league-4": {
+      "source": {
+        "clip": 13798,
+        "export": "icon_league_gold_big2"
+      },
+      "path": "assets/hud-native/v19/chief-league-4.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "41ae3b026b48da1989d4a5d0797cec985dde81185c6745bd07dfc9a197c380c2"
+    },
+    "league-5": {
+      "source": {
+        "clip": 13805,
+        "export": "icon_league_crystal_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-5.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "efff7a158c74a0b46abd1a989aacb991472cc7ff1d2d32cff75e9ecd240b020d"
+    },
+    "league-6": {
+      "source": {
+        "clip": 13804,
+        "export": "icon_league_master_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-6.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "ac9f65cc21eb1b392916c47e943c55f93cf3feba2dc93ace0674e548106c2a2a"
+    },
+    "league-7": {
+      "source": {
+        "clip": 13803,
+        "export": "icon_league_champion_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-7.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "edb2937889fc67bf1f50aad43baeeb4e4302fd2fa3d4319f8f787e1c273d78c4"
+    },
+    "league-8": {
+      "source": {
+        "clip": 13802,
+        "export": "icon_league_legend_big3"
+      },
+      "path": "assets/hud-native/v19/chief-league-8.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "7bf02185929db8ddd634cc28df4d59a227f0d2560fcf2374c1c08df9eb098d40"
+    },
+    "league-9": {
+      "source": {
+        "clip": 13764,
+        "export": "icon_league_immortal_big"
+      },
+      "path": "assets/hud-native/v19/chief-league-9.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "32c99cc65b03c7c68e33657b1934eb697ee99033fdcce1e9022d48ad40281a90"
+    },
+    "king": {
+      "source": {
+        "clip": 9311,
+        "export": "icon_hero_barbarianKing_profile"
+      },
+      "path": "assets/hud-native/v19/chief-king.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "71fb932a37848a661fdaca8590836a2244abd5c52b9933883351e1024b8f5867"
+    },
+    "queen": {
+      "source": {
+        "clip": 9312,
+        "export": "icon_hero_archerQueen_profile"
+      },
+      "path": "assets/hud-native/v19/chief-queen.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "d6bcd7ff16a966c947b7cde7169019ad6235fe371efb1c3a182397c41ef8d22f"
+    },
+    "prince": {
+      "source": {
+        "clip": 9198,
+        "export": "icon_hero_minionprince_profile"
+      },
+      "path": "assets/hud-native/v19/chief-prince.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2e1efc216a6802e4517ee1aa2ba0aea831058589de58301114780af5448899c2"
+    },
+    "warden": {
+      "source": {
+        "clip": 9310,
+        "export": "icon_hero_grandwarden_profile"
+      },
+      "path": "assets/hud-native/v19/chief-warden.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "97751cbf05b03adede0b59f725faf9b15fe9dbd5f80fe9bb5528b51a3d8b82b7"
+    },
+    "champion": {
+      "source": {
+        "clip": 9197,
+        "export": "icon_hero_warriorPrincess_profile"
+      },
+      "path": "assets/hud-native/v19/chief-champion.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "1e6c3da66833262abb7d94f59cc5bcb20b4e156135a929b39dafa3b60927210c"
+    },
+    "duke": {
+      "source": {
+        "clip": 9168,
+        "export": "icon_hero_dragonDuke_profile"
+      },
+      "path": "assets/hud-native/v19/chief-duke.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "0b3d7fe2eaaa030d6ae1aecffaeba087b73a0100cab4008f80615d49faad95a4"
+    },
+    "longshot": {
+      "source": {
+        "clip": 9175,
+        "export": "icon_unit_guardian_ranged"
+      },
+      "path": "assets/hud-native/v19/chief-longshot.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "cf5ab5d50d53591e02ba4b18cd34ebcc01b249bd4ae41b0a70e1613f2937dd18"
+    },
+    "smasher": {
+      "source": {
+        "clip": 9176,
+        "export": "icon_unit_guardian_melee"
+      },
+      "path": "assets/hud-native/v19/chief-smasher.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "f01b787ac0ab25becf916a3da423474c313c5c0166de5f1d3ee163dffef46298"
+    },
+    "logger": {
+      "source": {
+        "clip": 9149,
+        "export": "icon_unit_guardian_logger"
+      },
+      "path": "assets/hud-native/v19/chief-logger.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "c7986cd239ddc5ec25adf7ad7fc2e5729b01741ee18147b823e13ce61cc84ffc"
+    },
+    "trooplauncher": {
+      "source": {
+        "clip": 9115,
+        "export": "icon_unit_siege_machine_commandtower_profile"
+      },
+      "path": "assets/hud-native/v19/chief-trooplauncher.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "d8e67475211c290162c242308a4eb87c4e312857b3682cc589f9686233c4364d"
+    }
+  },
+  "tables": {
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/leagues": "21cb511bbfd9dd59feca484a9900332c3999670dc2de6deb8f742a12baefb9ba",
+    "logic/heroes": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+    "logic/guardians": "79dc7248fa4d6baf5b588f41aef4c2b597ffaee433cee2ca35f4dd73597bed69",
+    "logic/characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503"
+  },
+  "leagues": {
+    "Unranked": {
+      "label": "Unranked",
+      "asset": "league-0",
+      "export": "icon_league_none_big"
+    },
+    "Bronze3": {
+      "label": "Bronze League III",
+      "asset": "league-1",
+      "export": "icon_league_bronze_big3",
+      "number": "III",
+      "x": 76.77,
+      "y": 80.52
+    },
+    "Bronze2": {
+      "label": "Bronze League II",
+      "asset": "league-1",
+      "export": "icon_league_bronze_big2",
+      "number": "II",
+      "x": 76.77,
+      "y": 80.52
+    },
+    "Bronze1": {
+      "label": "Bronze League I",
+      "asset": "league-1",
+      "export": "icon_league_bronze_big1",
+      "number": "I",
+      "x": 76.77,
+      "y": 80.52
+    },
+    "Silver3": {
+      "label": "Silver League III",
+      "asset": "league-2",
+      "export": "icon_league_silver_big3",
+      "number": "III",
+      "x": 78.44,
+      "y": 78.46
+    },
+    "Silver2": {
+      "label": "Silver League II",
+      "asset": "league-2",
+      "export": "icon_league_silver_big2",
+      "number": "II",
+      "x": 78.44,
+      "y": 78.46
+    },
+    "Silver1": {
+      "label": "Silver League I",
+      "asset": "league-2",
+      "export": "icon_league_silver_big1",
+      "number": "I",
+      "x": 78.44,
+      "y": 78.46
+    },
+    "Gold3": {
+      "label": "Gold League III",
+      "asset": "league-3",
+      "export": "icon_league_gold_big3",
+      "number": "III",
+      "x": 74.66,
+      "y": 81.89
+    },
+    "Gold2": {
+      "label": "Gold League II",
+      "asset": "league-4",
+      "export": "icon_league_gold_big2",
+      "number": "II",
+      "x": 74.71,
+      "y": 81.89
+    },
+    "Gold1": {
+      "label": "Gold League I",
+      "asset": "league-4",
+      "export": "icon_league_gold_big1",
+      "number": "I",
+      "x": 74.71,
+      "y": 81.89
+    },
+    "Diamond3": {
+      "label": "Crystal League III",
+      "asset": "league-5",
+      "export": "icon_league_crystal_big3",
+      "number": "III",
+      "x": 77.89,
+      "y": 73.85
+    },
+    "Diamond2": {
+      "label": "Crystal League II",
+      "asset": "league-5",
+      "export": "icon_league_crystal_big2",
+      "number": "II",
+      "x": 77.89,
+      "y": 73.85
+    },
+    "Diamond1": {
+      "label": "Crystal League I",
+      "asset": "league-5",
+      "export": "icon_league_crystal_big1",
+      "number": "I",
+      "x": 77.89,
+      "y": 73.85
+    },
+    "Masters3": {
+      "label": "Master League III",
+      "asset": "league-6",
+      "export": "icon_league_master_big3",
+      "number": "III",
+      "x": 76.12,
+      "y": 80.41
+    },
+    "Masters2": {
+      "label": "Master League II",
+      "asset": "league-6",
+      "export": "icon_league_master_big2",
+      "number": "II",
+      "x": 76.12,
+      "y": 80.41
+    },
+    "Masters1": {
+      "label": "Master League I",
+      "asset": "league-6",
+      "export": "icon_league_master_big1",
+      "number": "I",
+      "x": 76.12,
+      "y": 80.41
+    },
+    "Champion3": {
+      "label": "Champion League III",
+      "asset": "league-7",
+      "export": "icon_league_champion_big3",
+      "number": "III",
+      "x": 78.56,
+      "y": 78.45
+    },
+    "Champion2": {
+      "label": "Champion League II",
+      "asset": "league-7",
+      "export": "icon_league_champion_big2",
+      "number": "II",
+      "x": 78.56,
+      "y": 78.45
+    },
+    "Champion1": {
+      "label": "Champion League I",
+      "asset": "league-7",
+      "export": "icon_league_champion_big1",
+      "number": "I",
+      "x": 78.56,
+      "y": 78.45
+    },
+    "Hero3": {
+      "label": "Titan League III",
+      "asset": "league-8",
+      "export": "icon_league_legend_big3",
+      "number": "III",
+      "x": 79.0,
+      "y": 81.66
+    },
+    "Hero2": {
+      "label": "Titan League II",
+      "asset": "league-8",
+      "export": "icon_league_legend_big2",
+      "number": "II",
+      "x": 79.0,
+      "y": 81.66
+    },
+    "Hero1": {
+      "label": "Titan League I",
+      "asset": "league-8",
+      "export": "icon_league_legend_big1",
+      "number": "I",
+      "x": 79.0,
+      "y": 81.66
+    },
+    "Legendary": {
+      "label": "Legend League",
+      "asset": "league-9",
+      "export": "icon_league_immortal_big"
+    }
+  },
+  "header": {
+    "player_name": {
+      "id": 2263,
+      "x": 70.3,
+      "y": 21.95,
+      "bounds": [
+        68.3,
+        19.95,
+        301.3,
+        42.95
+      ]
+    },
+    "level": {
+      "id": 4519,
+      "x": 39.35,
+      "y": 46.3
+    },
+    "player_league_badge": {
+      "id": 2818,
+      "x": 619.75,
+      "y": 8.8,
+      "bounds": [
+        617.45,
+        6.5,
+        719.75,
+        106.5
+      ]
+    },
+    "score": {
+      "id": 3796,
+      "x": 728.2,
+      "y": 56.35,
+      "bounds": [
+        726.2,
+        54.35,
+        924.2,
+        84.35
+      ]
+    },
+    "league_name": {
+      "id": 2819,
+      "x": 727.45,
+      "y": 25.1,
+      "bounds": [
+        725.45,
+        23.1,
+        925.45,
+        44.1
+      ]
+    },
+    "all_time_best": {
+      "id": 4865,
+      "x": 615.15,
+      "y": 108.95
+    },
+    "attack": {
+      "id": 4517,
+      "x": 495.0,
+      "y": 282.3
+    }
+  },
+  "army": {
+    "th": {
+      "id": 2764,
+      "x": 101.55,
+      "y": 77.7,
+      "bounds": [
+        86.35,
+        82.5,
+        199.93,
+        176.88
+      ]
+    },
+    "info_button": {
+      "id": 4554,
+      "x": 274.05,
+      "y": 31.6
+    },
+    "TID_PLAYER_PROFILE_TROOPS": {
+      "id": 2765,
+      "x": 245.35,
+      "y": 18.65,
+      "bounds": [
+        369.26,
+        16.74,
+        909.68,
+        36.76
+      ]
+    },
+    "item_area2": {
+      "id": 2766,
+      "x": 371.2,
+      "y": 374.1,
+      "bounds": [
+        369.29,
+        391.26,
+        905.9,
+        537.08
+      ]
+    },
+    "item_area3": {
+      "id": 2767,
+      "x": 282.15,
+      "y": 44.35,
+      "bounds": [
+        368.88,
+        42.44,
+        904.54,
+        338.87
+      ]
+    },
+    "TID_PLAYER_PROFILE_SPELLS": {
+      "id": 2768,
+      "x": 371.2,
+      "y": 366.8,
+      "bounds": [
+        369.29,
+        364.89,
+        905.9,
+        384.91
+      ]
+    },
+    "item_area4": {
+      "id": 2769,
+      "x": 40.05,
+      "y": 586.7,
+      "bounds": [
+        366.97,
+        590.51,
+        904.53,
+        642.93
+      ]
+    },
+    "TID_PLAYER_PROFILE_SIEGE": {
+      "id": 2770,
+      "x": 390.75,
+      "y": 565.4,
+      "bounds": [
+        367.88,
+        563.49,
+        905.44,
+        584.46
+      ]
+    },
+    "TID_PLAYER_PROFILE_HEROES": {
+      "id": 2771,
+      "x": -110.3,
+      "y": 259.7,
+      "bounds": [
+        13.61,
+        257.79,
+        247.12,
+        276.86
+      ]
+    },
+    "item_area1": {
+      "id": 2772,
+      "x": -73.55,
+      "y": 283.95,
+      "bounds": [
+        13.18,
+        282.04,
+        336.29,
+        332.56
+      ]
+    },
+    "TID_PLAYER_PROFILE_PETS": {
+      "id": 2773,
+      "x": -110.3,
+      "y": 365.7,
+      "bounds": [
+        13.61,
+        363.79,
+        289.06,
+        382.86
+      ]
+    },
+    "item_area5": {
+      "id": 2774,
+      "x": -73.55,
+      "y": 392.45,
+      "bounds": [
+        13.18,
+        390.54,
+        335.34,
+        537.33
+      ]
+    },
+    "TID_PLAYER_PROFILE_GUARDIANS": {
+      "id": 2775,
+      "x": -110.3,
+      "y": 568.35,
+      "bounds": [
+        13.61,
+        566.44,
+        342.43,
+        585.51
+      ]
+    },
+    "item_area6": {
+      "id": 2776,
+      "x": -73.55,
+      "y": 592.8,
+      "bounds": [
+        13.18,
+        590.89,
+        335.34,
+        643.32
+      ]
+    }
+  },
+  "tile": {
+    "squad_bg": {
+      "id": 6329,
+      "x": 25.1,
+      "y": 27.45
+    },
+    "bg": {
+      "id": 6330,
+      "x": 25.1,
+      "y": 27.45
+    },
+    "icon": {
+      "id": 5922,
+      "x": -9.35,
+      "y": -0.05,
+      "bounds": [
+        3.0,
+        -2.11,
+        49.32,
+        57.59
+      ]
+    },
+    "lvlbadge": {
+      "id": 5299,
+      "x": 12.4,
+      "y": 40.8
+    },
+    "level": {
+      "id": 5923,
+      "x": -1.55,
+      "y": 34.6,
+      "bounds": [
+        1.85,
+        32.9,
+        20.54,
+        49.04
+      ]
+    },
+    "bounds": {
+      "id": 5924,
+      "x": 1.2,
+      "y": -0.1,
+      "bounds": [
+        -0.8,
+        -0.1,
+        51.2,
+        50.9
+      ]
+    }
+  },
+  "badgeStates": [
+    "troop",
+    "maxed",
+    "hero",
+    "hero_max",
+    "temp_max",
+    "hero_boost"
+  ],
+  "labels": {
+    "heroes": "Heroes",
+    "troops": "Troops",
+    "pets": "Pets",
+    "spells": "Spells",
+    "guardians": "Guardians",
+    "siege": "Siege Machines"
+  },
+  "title": "My Profile",
+  "armyTitle": "Army",
+  "best": "All-time best:",
+  "hall": "Town Hall <level>"
+}

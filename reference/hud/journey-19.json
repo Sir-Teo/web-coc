@@ -1,0 +1,451 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "5d9bf0a0e03e8b9034605482c42206e5422b354339eb85b98b2067227e3e5389",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "boxesSha256": "479e393e217a2acfb4afdf9ca222be33b917382d6e207fa21dc374afe4ad805f",
+  "rewardsSha256": "0c4ce049978775d19967dde8794edf407c3b1f71f3e8cf7f85e927255bf5930a",
+  "chests": {
+    "shiny": {
+      "title": "Shiny Ore Chest",
+      "description": "Contains Shiny Ore: the amount scales with your Town Hall level.",
+      "open": "ore_chest_open_blue",
+      "instant": true
+    },
+    "glowy": {
+      "title": "Glowy Ore Chest",
+      "description": "Contains Glowy Ore: the amount scales with your Town Hall level.",
+      "open": "ore_chest_open_purple",
+      "instant": true
+    },
+    "starry": {
+      "title": "Starry Ore Chest",
+      "description": "Contains Starry Ore: the amount scales with your Town Hall level.",
+      "open": "ore_chest_open_yellow",
+      "instant": true
+    }
+  },
+  "labels": {
+    "HERO_PROGRESSION_BLACKSMITH_REQUIRED": "Build the Blacksmith to store Ore.",
+    "HERO_PROGRESSION_ORE_OVERFLOW_TITLE": "Ore Storage Full",
+    "HERO_PROGRESSION_ORE_OVERFLOW_BODY": "One or more Ore storages have already overflowed. Be aware that Ore rewards above the storage limit will be lost. Spend Ores on Equipment upgrades first, or claim anyway.",
+    "HERO_PROGRESSION_EQUIPMENT_OWNED_TITLE": "Equipment Already Owned",
+    "HERO_PROGRESSION_EQUIPMENT_OWNED_OVER_CAP": "Storage almost full \u2014 some Starry Ore will be lost!",
+    "HERO_REWARDS_INFO": "Upgrade Heroes to progress and earn rewards!"
+  },
+  "slots": {
+    "content_rewards": {
+      "content_area": {
+        "id": 157,
+        "x": -654.5,
+        "y": -248.3,
+        "bounds": [
+          -656.5,
+          -250.3,
+          656.5,
+          296.7
+        ]
+      },
+      "scroll_area": {
+        "id": 158,
+        "x": 515.2,
+        "y": -257.45,
+        "bounds": [
+          658.2,
+          -252.45,
+          -652.8,
+          237.55
+        ]
+      }
+    },
+    "reward_platforms": {
+      "padding": {
+        "id": 178,
+        "x": -115.5,
+        "y": -143.1,
+        "bounds": [
+          -117.5,
+          -135.1,
+          117.5,
+          108.9
+        ]
+      },
+      "reward_area": {
+        "id": 340,
+        "x": -4.65,
+        "y": -70.5
+      },
+      "ceremony_item": {
+        "id": 346,
+        "x": -80.1,
+        "y": -92.9
+      },
+      "reward_name": {
+        "id": 181,
+        "x": -150.4,
+        "y": 17.8,
+        "bounds": [
+          -187.4,
+          15.8,
+          186.6,
+          80.8
+        ]
+      },
+      "reward_amount": {
+        "id": 182,
+        "x": -38.7,
+        "y": -20.3,
+        "bounds": [
+          -139.7,
+          -22.3,
+          139.3,
+          7.7
+        ]
+      },
+      "tap_area": {
+        "id": 347,
+        "x": 0.0,
+        "y": -39.8
+      },
+      "loading_spinner": {
+        "id": 241,
+        "x": -1.5,
+        "y": -57.55
+      },
+      "info": {
+        "id": 348,
+        "x": -127.65,
+        "y": -104.25
+      }
+    },
+    "hh_top_left": {
+      "hero_area": {
+        "id": 155,
+        "x": 42.5,
+        "y": -30.4,
+        "bounds": [
+          40.5,
+          -32.4,
+          774.5,
+          33.6
+        ]
+      },
+      "level": {
+        "id": 156,
+        "x": -17.6,
+        "y": -7.5,
+        "bounds": [
+          -24.6,
+          -9.5,
+          21.4,
+          14.5
+        ]
+      }
+    },
+    "hh_bar_checkpoint": {
+      "checkpoint_empty": {
+        "id": 359,
+        "x": 0.45,
+        "y": 0.0
+      },
+      "checkpoint_filled": {
+        "id": 292,
+        "x": -0.2,
+        "y": 0.0
+      }
+    },
+    "hh_current_points": {
+      "amount": {
+        "id": 189,
+        "x": 22.75,
+        "y": -7.35,
+        "bounds": [
+          -18.25,
+          -9.35,
+          16.75,
+          13.65
+        ]
+      }
+    },
+    "hh_track_lock": {
+      "bounds": {
+        "id": 151,
+        "x": 2.0,
+        "y": 2.0,
+        "bounds": [
+          0.0,
+          0.0,
+          611.0,
+          485.0
+        ]
+      },
+      "icon": {
+        "id": 152,
+        "x": 67.85,
+        "y": 1.45,
+        "bounds": [
+          65.85,
+          12.45,
+          172.85,
+          111.45
+        ]
+      },
+      "TID_HERO_REWARD_PROGRESSION_LOCK_INFO": {
+        "id": 153,
+        "x": 215.95,
+        "y": -8.7,
+        "bounds": [
+          199.95,
+          37.3,
+          565.95,
+          87.3
+        ]
+      }
+    },
+    "hh_ore_wallet": {
+      "text": {
+        "id": 154,
+        "x": -70.2,
+        "y": -8.05,
+        "bounds": [
+          -39.2,
+          -18.05,
+          124.8,
+          14.95
+        ]
+      },
+      "warning": {
+        "id": 282,
+        "x": 148.6,
+        "y": -16.6
+      },
+      "currencies": {
+        "id": 289,
+        "x": -80.95,
+        "y": -21.9
+      }
+    }
+  },
+  "frames": [
+    "resource",
+    "skin",
+    "quest",
+    "equipment",
+    "resource_claimed",
+    "skin_claimed",
+    "quest_claimed",
+    "equipment_claimed",
+    "resource_locked",
+    "skin_locked",
+    "quest_locked",
+    "equipment_locked"
+  ],
+  "textures": {
+    "hero_tavern_0.sctx": "d8bd21d8936990d9442fdcab53e022134a6ca1da57aa142a6ba31b8ebff9803e"
+  },
+  "assets": {
+    "gallery": {
+      "source": [
+        267,
+        17,
+        18,
+        19,
+        18,
+        19,
+        20
+      ],
+      "path": "assets/hud-native/v19/journey-gallery.png",
+      "size": [
+        1274,
+        491
+      ],
+      "sha256": "fc4d7e4a3cf8d5dd50208d5d6f94c119979c5b334cd685e1a7c3d2cfc4bd90f9"
+    },
+    "ore": {
+      "source": [
+        339,
+        75
+      ],
+      "path": "assets/hud-native/v19/journey-ore.png",
+      "size": [
+        203,
+        161
+      ],
+      "sha256": "172477979168310141e93d47d7cb1991c73e2a0871f6566f5e2c4fb5fee09a17"
+    },
+    "epic": {
+      "source": [
+        338,
+        68,
+        69
+      ],
+      "path": "assets/hud-native/v19/journey-epic.png",
+      "size": [
+        161,
+        160
+      ],
+      "sha256": "9ac609a9a7b45041ee804cd69eddb40a116cb6b64ba9147be9698356d7318905"
+    },
+    "points": {
+      "source": [
+        293,
+        274,
+        39,
+        40
+      ],
+      "path": "assets/hud-native/v19/journey-points.png",
+      "size": [
+        67,
+        69
+      ],
+      "sha256": "7458ad7b8e72f2424d178ab0cf589221d93f7b264f80f1b5c8b95a0f021829a0"
+    },
+    "reached": {
+      "source": [
+        292,
+        40
+      ],
+      "path": "assets/hud-native/v19/journey-reached.png",
+      "size": [
+        47,
+        38
+      ],
+      "sha256": "206d7c2c5b5443d22e1a7d4b5284cab68b0c16537457ef295b69c673e4cece27"
+    },
+    "previous": {
+      "source": [
+        374,
+        91,
+        373
+      ],
+      "path": "assets/hud-native/v19/journey-previous.png",
+      "size": [
+        84,
+        78
+      ],
+      "sha256": "9a28104490503dd2300c1dee9a1cfa2f6c9fea36e40aaa4aa6682255c37e9d38"
+    },
+    "next": {
+      "source": [
+        375,
+        93,
+        373
+      ],
+      "path": "assets/hud-native/v19/journey-next.png",
+      "size": [
+        85,
+        78
+      ],
+      "sha256": "21d38f67c7fe97f29119c295ab795923cd44dcc621156f16a2d4ab1c51e125ac"
+    },
+    "lock": {
+      "source": [
+        353,
+        82
+      ],
+      "path": "assets/hud-native/v19/journey-lock.png",
+      "size": [
+        74,
+        83
+      ],
+      "sha256": "a8fefe8e76575715e1035497e58e8a121b218232e623b8bb5eab1a872b8f010f"
+    },
+    "check": {
+      "source": [
+        353,
+        351
+      ],
+      "path": "assets/hud-native/v19/journey-check.png",
+      "size": [
+        85,
+        70
+      ],
+      "sha256": "941468c318786f99ea9dfa276101b0e8b0ed8ee8cdae8e68cfc6a4f75baa1f41"
+    },
+    "resource": {
+      "source": [
+        353,
+        76
+      ],
+      "path": "assets/hud-native/v19/journey-resource.png",
+      "size": [
+        295,
+        240
+      ],
+      "sha256": "5d306a9bc2dbbe174a14e6039473ecf11615fb82770ea07e19a4ceb0a7e8231f"
+    },
+    "skin": {
+      "source": [
+        353,
+        79
+      ],
+      "path": "assets/hud-native/v19/journey-skin.png",
+      "size": [
+        296,
+        242
+      ],
+      "sha256": "52658b0c946111256cb3a6f0166cbc813395438a3d3ba68e8245ceb9a7388aa5"
+    },
+    "quest": {
+      "source": [
+        353,
+        80
+      ],
+      "path": "assets/hud-native/v19/journey-quest.png",
+      "size": [
+        299,
+        236
+      ],
+      "sha256": "b1b856beaec3a80cec7649fe1fe919476312de8d0b4e9f4d5e30599676f3369c"
+    },
+    "fill": {
+      "source": [
+        357,
+        84
+      ],
+      "path": "assets/hud-native/v19/journey-fill.png",
+      "size": [
+        7,
+        23
+      ],
+      "sha256": "be3e98a894103dd571fc4e3a39ad619955b9d74d60be3bca5644c79eaa882b63"
+    },
+    "bar": {
+      "source": [
+        358,
+        85
+      ],
+      "path": "assets/hud-native/v19/journey-bar.png",
+      "size": [
+        26,
+        26
+      ],
+      "sha256": "2bb8d125ea01e85c93f0f15ad5de45d7a76acf284e608fec7aa7ba129406b155"
+    },
+    "empty": {
+      "source": [
+        359,
+        86
+      ],
+      "path": "assets/hud-native/v19/journey-empty.png",
+      "size": [
+        47,
+        38
+      ],
+      "sha256": "ceb031918b5c09156bd8c8350a6db78173fd326c7eefb1a03b5cb28c2c6d799a"
+    }
+  },
+  "platform": {
+    "lock": {
+      "x": 94.22,
+      "y": 3.5,
+      "width": 24.81
+    },
+    "check": {
+      "x": 49.5,
+      "y": 72.01,
+      "width": 28.44
+    },
+    "claimedAlpha": 0.302,
+    "prizeAlpha": 0.6039
+  }
+}

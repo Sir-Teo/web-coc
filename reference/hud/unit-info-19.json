@@ -1,0 +1,1167 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "assets": {
+    "panel": {
+      "source": {
+        "clip": 18875,
+        "layers": [
+          15684,
+          610,
+          610,
+          610
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-panel.png",
+      "size": [
+        343,
+        462
+      ],
+      "sha256": "bf4f7007f04086c8dcdee5fde953298c285696362f293a09fe597ba483af6417"
+    },
+    "super": {
+      "source": {
+        "clip": 18875,
+        "layers": [
+          12210
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-super.png",
+      "size": [
+        244,
+        218
+      ],
+      "sha256": "1f5a88dcbec35f64d543485d645d6a04fb87db25e8859954b99e706ae38ead96"
+    },
+    "field": {
+      "source": {
+        "clip": 17981,
+        "layers": [
+          15683
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-field.png",
+      "size": [
+        374,
+        3
+      ],
+      "sha256": "02aa9c4f9b220f1d9282529c610049afddd9a81bbf20d6f5454db5b79450a241"
+    },
+    "back": {
+      "source": {
+        "clip": 17983,
+        "layers": [
+          14669
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-back.png",
+      "size": [
+        94,
+        49
+      ],
+      "sha256": "4d5e3d950b1caa9ea6da57ad4a937440a9d6289dea0c4181dc61d075dae29025"
+    },
+    "barracks": {
+      "source": {
+        "clip": 18874,
+        "layers": [
+          18872
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-barracks.png",
+      "size": [
+        148,
+        34
+      ],
+      "sha256": "1cc3f56668be03d939b528c3f1abc129f0e907a0aab23e022e4658aa414e2013"
+    },
+    "upgrade": {
+      "source": {
+        "clip": 17691,
+        "layers": [
+          15264
+        ]
+      },
+      "path": "assets/hud-native/v19/unit-upgrade.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    },
+    "skeleton": {
+      "source": {
+        "clip": 18257,
+        "export": "info_icon_skeleton"
+      },
+      "path": "assets/hud-native/v19/unit-skeleton.png",
+      "size": [
+        42,
+        32
+      ],
+      "sha256": "8874fb09566fefcc9453ede6c71ca36302d1c8335f7d63b5c63f4bc4a1e6d09c"
+    },
+    "poison_damage": {
+      "source": {
+        "clip": 18768,
+        "export": "info_icon_poison_damage"
+      },
+      "path": "assets/hud-native/v19/unit-poison_damage.png",
+      "size": [
+        32,
+        36
+      ],
+      "sha256": "57edda291f5d6c5446300d98284abf5982a67b32feef5d3e4578389cae8dbb78"
+    },
+    "hp_percentage": {
+      "source": {
+        "clip": 18632,
+        "export": "info_icon_hp_percentage"
+      },
+      "path": "assets/hud-native/v19/unit-hp_percentage.png",
+      "size": [
+        37,
+        33
+      ],
+      "sha256": "5dfbcb8dd12bba119e6893609bd6f92471a59d013fd7dd3e5607ca28e2561c34"
+    },
+    "burst_amount": {
+      "source": {
+        "clip": 18681,
+        "export": "info_icon_burst_amount"
+      },
+      "path": "assets/hud-native/v19/unit-burst_amount.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "63689f0dd717888c9feee098004ccec1ea1a44072847dd24c017a0e64571ffe3"
+    },
+    "spawntroops": {
+      "source": {
+        "clip": 18629,
+        "export": "info_icon_spawntroops"
+      },
+      "path": "assets/hud-native/v19/unit-spawntroops.png",
+      "size": [
+        37,
+        34
+      ],
+      "sha256": "7135a6005f92452f9e4751f9a316400b0b69482e1429190083a278c80026a495"
+    },
+    "heal_hero": {
+      "source": {
+        "clip": 18634,
+        "export": "info_icon_heal_hero"
+      },
+      "path": "assets/hud-native/v19/unit-heal_hero.png",
+      "size": [
+        36,
+        33
+      ],
+      "sha256": "2c8d8fface851bc9d4430900016a603db7d640106253746cafde14bae6149431"
+    },
+    "capacity_siege": {
+      "source": {
+        "clip": 18640,
+        "export": "info_icon_capacity_siege"
+      },
+      "path": "assets/hud-native/v19/unit-capacity_siege.png",
+      "size": [
+        47,
+        40
+      ],
+      "sha256": "5d90465f76f4330eb6b936e4a6bb3a32632a2e81498fd686163d169a5ed256c3"
+    },
+    "damage": {
+      "source": {
+        "clip": 18638,
+        "export": "info_icon_damage"
+      },
+      "path": "assets/hud-native/v19/unit-damage.png",
+      "size": [
+        38,
+        36
+      ],
+      "sha256": "0628e37b152c2b9fc96a77338150d01303c2a157376ed9e026fec1abc3c405eb"
+    },
+    "hp": {
+      "source": {
+        "clip": 18622,
+        "export": "info_icon_hp"
+      },
+      "path": "assets/hud-native/v19/unit-hp.png",
+      "size": [
+        36,
+        33
+      ],
+      "sha256": "83ac5189c9b8554cec70da2e4bfcb6275757f7b08d30869dd0825c8368e1b87b"
+    },
+    "heal_troop": {
+      "source": {
+        "clip": 18633,
+        "export": "info_icon_heal_troop"
+      },
+      "path": "assets/hud-native/v19/unit-heal_troop.png",
+      "size": [
+        36,
+        34
+      ],
+      "sha256": "1a2d2fde4158d9bd6b89720f2edc55ecf0732e31f4d2bf1757246f666c56e513"
+    },
+    "capacity_housing": {
+      "source": {
+        "clip": 18641,
+        "export": "info_icon_capacity_housing"
+      },
+      "path": "assets/hud-native/v19/unit-capacity_housing.png",
+      "size": [
+        33,
+        41
+      ],
+      "sha256": "0998acf974680dc3efbf1dc893b04c96b2bca44d6b5ec64426656b351e0be12f"
+    },
+    "range": {
+      "source": {
+        "clip": 18767,
+        "export": "info_icon_range"
+      },
+      "path": "assets/hud-native/v19/unit-range.png",
+      "size": [
+        34,
+        34
+      ],
+      "sha256": "30e001bbc7f07f4ed9b2154533425922d9de7f68561f89e50eacc53a3c825796"
+    },
+    "targets": {
+      "source": {
+        "clip": 18626,
+        "export": "info_icon_targets"
+      },
+      "path": "assets/hud-native/v19/unit-targets.png",
+      "size": [
+        38,
+        34
+      ],
+      "sha256": "901d738a851ba6e8d070b6d24786f640e5696000cf51f29bd84d4e1ded17d7ed"
+    },
+    "damage_radius": {
+      "source": {
+        "clip": 18637,
+        "export": "info_icon_damage_radius"
+      },
+      "path": "assets/hud-native/v19/unit-damage_radius.png",
+      "size": [
+        39,
+        36
+      ],
+      "sha256": "c8428bb48457ad898a2f86729d98f4c4bed4042bc7fab2a5387f7dbdb23577dc"
+    },
+    "attack_speed": {
+      "source": {
+        "clip": 18251,
+        "export": "info_icon_attack_speed"
+      },
+      "path": "assets/hud-native/v19/unit-attack_speed.png",
+      "size": [
+        36,
+        43
+      ],
+      "sha256": "287d96114a1e866f951ba59c45b437183c825b47d8e7f4ebc92feec4a6352b37"
+    },
+    "unitSpeed": {
+      "source": {
+        "clip": 18623,
+        "export": "info_icon_unitSpeed"
+      },
+      "path": "assets/hud-native/v19/unit-unitSpeed.png",
+      "size": [
+        51,
+        35
+      ],
+      "sha256": "d7a4850ab57f34a53ef5b2b5ed91744dd28b1a02ef6efe6da6af7c1860081987"
+    },
+    "stun_duration": {
+      "source": {
+        "clip": 18682,
+        "export": "info_icon_stun_duration"
+      },
+      "path": "assets/hud-native/v19/unit-stun_duration.png",
+      "size": [
+        52,
+        40
+      ],
+      "sha256": "4de16591c3ee9ddc4267724434eabb0422ef8ec7b33f669d8802a9d273146371"
+    },
+    "capacity_spell": {
+      "source": {
+        "clip": 18639,
+        "export": "info_icon_capacity_spell"
+      },
+      "path": "assets/hud-native/v19/unit-capacity_spell.png",
+      "size": [
+        34,
+        34
+      ],
+      "sha256": "a0358e85e28aaf2a7ce8d306b417e82343cfe88d86dc0d57fe6555c943d06ba8"
+    }
+  },
+  "tables": {
+    "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4"
+  },
+  "pictures": {
+    "Barbarian": {
+      "source": "sc/info_barbarian.sc",
+      "sourceSha256": "4c8ee142758620f53fef3e20bb4d51392121440b1712091c42c9dc41849a72c7",
+      "export": "unit_barbarian_big",
+      "path": "assets/hud-native/v19/units/barbarian.webp",
+      "size": [
+        314,
+        467
+      ]
+    },
+    "Archer": {
+      "source": "sc/info_archer.sc",
+      "sourceSha256": "76326ad2261201bd3b8e6ed25e7cea6da3d820c728bc81bc69e68d2657e80bc6",
+      "export": "unit_archer_big",
+      "path": "assets/hud-native/v19/result-archer.png",
+      "size": [
+        314,
+        329
+      ]
+    },
+    "Giant": {
+      "source": "sc/info_giant.sc",
+      "sourceSha256": "4b7f0473d03fa6834fc18ae3e7e397fb783d148d43914148e0eb5ef0f5fdbdd1",
+      "export": "unit_giant_big",
+      "path": "assets/hud-native/v19/units/giant.webp",
+      "size": [
+        348,
+        455
+      ]
+    },
+    "Goblin": {
+      "source": "sc/info_goblin.sc",
+      "sourceSha256": "b2d1011a2318dbc633dd6cad1094e961c5718a50e6bce1a95f028dfd7f4e2fb4",
+      "export": "unit_goblin_big",
+      "path": "assets/hud-native/v19/units/goblin.webp",
+      "size": [
+        313,
+        258
+      ]
+    },
+    "Wall Breaker": {
+      "source": "sc/info_wallbreaker.sc",
+      "sourceSha256": "26de94ce547f679b54208d4876e180c10c48db2949d4cd86d23e56f0d45a857b",
+      "export": "unit_skeleton_big",
+      "path": "assets/hud-native/v19/units/wall-breaker.webp",
+      "size": [
+        313,
+        363
+      ]
+    },
+    "Balloon": {
+      "source": "sc/info_balloon.sc",
+      "sourceSha256": "6fe3da6ee9a48518b8e90fd86761c2ea05610ba9c9859512403d882deed4701f",
+      "export": "unit_balloon_big",
+      "path": "assets/hud-native/v19/units/balloon.webp",
+      "size": [
+        271,
+        432
+      ]
+    },
+    "Wizard": {
+      "source": "sc/info_wizard.sc",
+      "sourceSha256": "070aacdcb4f43d657b72cd371dbce3d17de650840e19c78a64c7fc08f619feae",
+      "export": "unit_wizard_big",
+      "path": "assets/hud-native/v19/result-wizard.png",
+      "size": [
+        314,
+        348
+      ]
+    },
+    "Healer": {
+      "source": "sc/info_healer.sc",
+      "sourceSha256": "f7666e90374529a48eee5f90459b73ad99838ee489197f0b9f69fbe6b66fe281",
+      "export": "unit_healer_big",
+      "path": "assets/hud-native/v19/units/healer.webp",
+      "size": [
+        425,
+        482
+      ]
+    },
+    "Dragon": {
+      "source": "sc/info_dragon.sc",
+      "sourceSha256": "62534b762e30dbf888e9248b0948a7b445f5ebc12e2920fc6df20d170a015320",
+      "export": "unit_dragon_big",
+      "path": "assets/hud-native/v19/units/dragon.webp",
+      "size": [
+        441,
+        506
+      ]
+    },
+    "PEKKA": {
+      "source": "sc/info_pekka.sc",
+      "sourceSha256": "d046097bff4dd9cadac0ae3b20e273f2a04df32c43210d00d08e64627cc9905a",
+      "export": "unit_pekka_big",
+      "path": "assets/hud-native/v19/units/pekka.webp",
+      "size": [
+        392,
+        407
+      ]
+    },
+    "Baby Dragon": {
+      "source": "sc/info_babydragon.sc",
+      "sourceSha256": "48a099c8c4458d682ea7c3402578f9940698579c4df2e4c7c8b886e20c22ebfe",
+      "export": "unit_babydragon_big",
+      "path": "assets/hud-native/v19/units/baby-dragon.webp",
+      "size": [
+        243,
+        267
+      ]
+    },
+    "Miner": {
+      "source": "sc/info_miner.sc",
+      "sourceSha256": "5c9b5e610b3d8d8ffc6db8da344b358cda6a59ecb3fb1722d883123159365109",
+      "export": "unit_miner_big",
+      "path": "assets/hud-native/v19/units/miner.webp",
+      "size": [
+        323,
+        290
+      ]
+    },
+    "Electro Dragon": {
+      "source": "sc/info_electro_dragon.sc",
+      "sourceSha256": "ce962a3ca4237fddbecccc320d6a194cdba9ea8338695c2895f1b212648e2ef2",
+      "export": "unit_electro_dragon_big",
+      "path": "assets/hud-native/v19/units/electro-dragon.webp",
+      "size": [
+        439,
+        480
+      ]
+    },
+    "Yeti": {
+      "source": "sc/info_yeti.sc",
+      "sourceSha256": "4b23f75c116eed4a59ac3425e9f1dcdc14350beadfe8cb68bb1ca03d744e75e0",
+      "export": "unit_yeti_big",
+      "path": "assets/hud-native/v19/units/yeti.webp",
+      "size": [
+        377,
+        434
+      ]
+    },
+    "Dragon Rider": {
+      "source": "sc/info_dragon_rider.sc",
+      "sourceSha256": "79622ef5db59530a51ee19bf46fef2e6dfa7e9001ce83a4c1ed57b759ca203d6",
+      "export": "unit_dragon_rider_big",
+      "path": "assets/hud-native/v19/units/dragon-rider.webp",
+      "size": [
+        624,
+        483
+      ]
+    },
+    "Electro Titan": {
+      "source": "sc/info_electro_titan.sc",
+      "sourceSha256": "35722e1149eb64144d7843a8eaa1d210fba9afbdecd0996516d492cc32d9f559",
+      "export": "unit_electro_titan_big",
+      "path": "assets/hud-native/v19/units/electro-titan.webp",
+      "size": [
+        508,
+        525
+      ]
+    },
+    "Root Rider": {
+      "source": "sc/info_root_rider.sc",
+      "sourceSha256": "0f3e5119a87d4dc96262fb2b7845a9691fc5575f3842621eb08b8505edd59105",
+      "export": "unit_root_rider_big",
+      "path": "assets/hud-native/v19/units/root-rider.webp",
+      "size": [
+        282,
+        417
+      ]
+    },
+    "Thrower": {
+      "source": "sc/info_thrower.sc",
+      "sourceSha256": "031c7f191263cbbda7cddcc763cb6db509bcdcd43f38646bcb93e4c8fa89c1eb",
+      "export": "unit_thrower_big",
+      "path": "assets/hud-native/v19/units/thrower.webp",
+      "size": [
+        325,
+        387
+      ]
+    },
+    "Meteor Golem": {
+      "source": "sc/info_meteor_golem.sc",
+      "sourceSha256": "6750967a66cc7019596dd9e802bcd37cf2a1c6a084168a1526c117c05e0f1f82",
+      "export": "unit_meteorgolem_big",
+      "path": "assets/hud-native/v19/units/meteor-golem.webp",
+      "size": [
+        405,
+        488
+      ]
+    },
+    "Minion": {
+      "source": "sc/info_minion.sc",
+      "sourceSha256": "38d2910865782312f16d935b59100736f42479c9875c30e8b60efff224893af4",
+      "export": "unit_flyingF_big",
+      "path": "assets/hud-native/v19/units/minion.webp",
+      "size": [
+        247,
+        234
+      ]
+    },
+    "Hog Rider": {
+      "source": "sc/info_hogrider.sc",
+      "sourceSha256": "352830b9c11f5703931cd6639c40d96f0004c9d6e2ae9fb6602b3e3bd188b038",
+      "export": "unit_boarRider_big",
+      "path": "assets/hud-native/v19/units/hog-rider.webp",
+      "size": [
+        313,
+        505
+      ]
+    },
+    "Valkyrie": {
+      "source": "sc/info_valkyrie.sc",
+      "sourceSha256": "8cfba3d929712148301fc52c454fc7ab53a4ca5ea90431ac0b7c527152abcb0b",
+      "export": "unit_warriorGirl_big",
+      "path": "assets/hud-native/v19/units/valkyrie.webp",
+      "size": [
+        313,
+        354
+      ]
+    },
+    "Golem": {
+      "source": "sc/info_golem.sc",
+      "sourceSha256": "a018e10c7944a075ab198ec14a1f9a43e27c9ec776d03269f3431c021574ccc1",
+      "export": "unit_golem_big",
+      "path": "assets/hud-native/v19/units/golem.webp",
+      "size": [
+        391,
+        331
+      ]
+    },
+    "Witch": {
+      "source": "sc/info_witch.sc",
+      "sourceSha256": "f056f72c67d7e4309f98ec596b10f4e6ec7641caa99c56c8a9a17bb7ede41ffb",
+      "export": "unit_witch_big",
+      "path": "assets/hud-native/v19/units/witch.webp",
+      "size": [
+        339,
+        407
+      ]
+    },
+    "Lava Hound": {
+      "source": "sc/info_tiny.sc",
+      "sourceSha256": "90ea3c3ef1f6ba1076b99c6d510b736c395f2144039df3aa2326187e6d86b951",
+      "export": "unit_tiny_big",
+      "path": "assets/hud-native/v19/units/lava-hound.webp",
+      "size": [
+        278,
+        326
+      ]
+    },
+    "Bowler": {
+      "source": "sc/info_troll.sc",
+      "sourceSha256": "572df367d29830c1b4aa2c7b5d72b470234ad4219a532743276524fa67ad0a67",
+      "export": "unit_troll_big",
+      "path": "assets/hud-native/v19/units/bowler.webp",
+      "size": [
+        385,
+        377
+      ]
+    },
+    "Ice Golem": {
+      "source": "sc/info_ice_golem.sc",
+      "sourceSha256": "ef606aed177c0cf4f17c777e7fbf7aa077c3bd33c330ce12705e77e3d67bddad",
+      "export": "unit_ice_golem_big",
+      "path": "assets/hud-native/v19/units/ice-golem.webp",
+      "size": [
+        440,
+        354
+      ]
+    },
+    "Headhunter": {
+      "source": "sc/info_headhunter.sc",
+      "sourceSha256": "8d8ccd062e75287568686b58a42b7950f950e345fefea45cf88fe40fc562ffba",
+      "export": "unit_head_hunter_big",
+      "path": "assets/hud-native/v19/units/headhunter.webp",
+      "size": [
+        323,
+        330
+      ]
+    },
+    "Apprentice Warden": {
+      "source": "sc/info_apprentice.sc",
+      "sourceSha256": "3d67c7f17a05ca21f7f431b757b4a8cd65baa0d228d18af8bdc086aea16294a1",
+      "export": "unit_apprentice_big",
+      "path": "assets/hud-native/v19/units/apprentice-warden.webp",
+      "size": [
+        315,
+        410
+      ]
+    },
+    "Druid": {
+      "source": "sc/info_druid_bear.sc",
+      "sourceSha256": "98105decda5bfa79b308b4ffd7147546afe289ec260656556dd25d1e2762aff0",
+      "export": "unit_druid_big",
+      "path": "assets/hud-native/v19/units/druid.webp",
+      "size": [
+        311,
+        344
+      ]
+    },
+    "Furnace": {
+      "source": "sc/info_furnace.sc",
+      "sourceSha256": "1960b0f7ad92919d22b974ede9e313d455cd2038fa90e0f63c51c82cbd0a3ddf",
+      "export": "unit_furnace_big",
+      "path": "assets/hud-native/v19/units/furnace.webp",
+      "size": [
+        283,
+        406
+      ]
+    },
+    "Super Barbarian": {
+      "source": "sc/info_elite_barbarian.sc",
+      "sourceSha256": "b3b893b22dd4da1644beef1bde493ac8bd46f9ab573f9e1a0082ba74c780df13",
+      "export": "unit_elite_barbarian_big",
+      "path": "assets/hud-native/v19/units/super-barbarian.webp",
+      "size": [
+        307,
+        464
+      ]
+    },
+    "Super Archer": {
+      "source": "sc/info_elite_archer.sc",
+      "sourceSha256": "26ebc2fee18a818d908c32350410e88e4b9dff77a2c8b3ff2d6fb6101d0d40a2",
+      "export": "unit_elite_archer_big",
+      "path": "assets/hud-native/v19/units/super-archer.webp",
+      "size": [
+        300,
+        361
+      ]
+    },
+    "Super Giant": {
+      "source": "sc/info_giant_elite.sc",
+      "sourceSha256": "15e3292bc28d0b085e154f376dc567e5029fc710d171e38e679014649e2a8a95",
+      "export": "unit_giant_elite_big",
+      "path": "assets/hud-native/v19/units/super-giant.webp",
+      "size": [
+        365,
+        468
+      ]
+    },
+    "Sneaky Goblin": {
+      "source": "sc/info_goblin_elite.sc",
+      "sourceSha256": "852eaeadbd8fa1b0210f4a5caa8cc2afb1f6bb7731f186f0f15219439ef70237",
+      "export": "unit_goblin_elite_big",
+      "path": "assets/hud-native/v19/units/sneaky-goblin.webp",
+      "size": [
+        338,
+        384
+      ]
+    },
+    "Super Wall Breaker": {
+      "source": "sc/info_wallbreaker_elite.sc",
+      "sourceSha256": "285add86b6c5c5fcc57a12adee9543f72e38f891ae7f02d3b5696dac190e0b4c",
+      "export": "unit_skeleton_elite_big",
+      "path": "assets/hud-native/v19/units/super-wall-breaker.webp",
+      "size": [
+        306,
+        428
+      ]
+    },
+    "Rocket Balloon": {
+      "source": "sc/info_rocket_balloon.sc",
+      "sourceSha256": "ffd227d7fc2b3a6ed50f91c76e2173f0ea489b2bfcda34e759d24d9a4cf73067",
+      "export": "unit_rocketBalloon_big",
+      "path": "assets/hud-native/v19/units/rocket-balloon.webp",
+      "size": [
+        400,
+        371
+      ]
+    },
+    "Super Wizard": {
+      "source": "sc/info_elite_wizard.sc",
+      "sourceSha256": "80d4be9a043ecc2a65c8dd54f9fa3f5edbf3e88eb390c61d68eeaa87cf7deae9",
+      "export": "unit_elite_wizard_big",
+      "path": "assets/hud-native/v19/units/super-wizard.webp",
+      "size": [
+        302,
+        404
+      ]
+    },
+    "Super Dragon": {
+      "source": "sc/info_super_dragon.sc",
+      "sourceSha256": "c0a51e929ac2a3f43525519610c327d4c2fe8cbe5b65acbc051376e1345059ce",
+      "export": "unit_superdragon_big",
+      "path": "assets/hud-native/v19/units/super-dragon.webp",
+      "size": [
+        462,
+        514
+      ]
+    },
+    "Inferno Dragon": {
+      "source": "sc/info_elite_infernodragon.sc",
+      "sourceSha256": "b9457b8c0220b49906309a06650e07d6baae5297f84a3145e30832c01e7c7eeb",
+      "export": "unit_elite_infernodragon_big",
+      "path": "assets/hud-native/v19/units/inferno-dragon.webp",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "Super Miner": {
+      "source": "sc/info_elite_miner.sc",
+      "sourceSha256": "eb8dfc4d542818964b4539f6f58a7fb2db6bbbc3d93cf95bf52bb1efe29bfb2e",
+      "export": "unit_elite_miner_big",
+      "path": "assets/hud-native/v19/units/super-miner.webp",
+      "size": [
+        362,
+        392
+      ]
+    },
+    "Super Yeti": {
+      "source": "sc/info_super_yeti.sc",
+      "sourceSha256": "b1c21e0107fa1c9464293c5748025cb1ad0e96520f4e46d297ab7e80e41d4ddf",
+      "export": "unit_super_yeti_big",
+      "path": "assets/hud-native/v19/units/super-yeti.webp",
+      "size": [
+        420,
+        454
+      ]
+    },
+    "Super Minion": {
+      "source": "sc/info_elite_minion.sc",
+      "sourceSha256": "43bdf0a3d193d5d1aec6fe2a9b8213bc9e3e013152acd8af1540fcc4e09723f4",
+      "export": "unit_elite_minion_big",
+      "path": "assets/hud-native/v19/units/super-minion.webp",
+      "size": [
+        321,
+        293
+      ]
+    },
+    "Super Hog Rider": {
+      "source": "sc/info_elite_hogrider.sc",
+      "sourceSha256": "c0e1bb5a5cc21774cbca4b9bf6d8d4ffdbf2edf7e9c6ed8fa1beca54b8f8f7a3",
+      "export": "unit_elite_hogrider_big",
+      "path": "assets/hud-native/v19/units/super-hog-rider.webp",
+      "size": [
+        374,
+        448
+      ]
+    },
+    "Super Valkyrie": {
+      "source": "sc/info_elite_valkyrie.sc",
+      "sourceSha256": "f7e044601284f290f70e8558b7dd75affe66f0572cdf9a0c6dc60bab22e909bb",
+      "export": "unit_elite_valkyrie_big",
+      "path": "assets/hud-native/v19/units/super-valkyrie.webp",
+      "size": [
+        377,
+        366
+      ]
+    },
+    "Super Witch": {
+      "source": "sc/info_elite_witch.sc",
+      "sourceSha256": "787fffec280ec5677e95a17946867c6771a8516483b3e45ebc26a298961b3094",
+      "export": "unit_elite_witch_big",
+      "path": "assets/hud-native/v19/units/super-witch.webp",
+      "size": [
+        370,
+        424
+      ]
+    },
+    "Ice Hound": {
+      "source": "sc/info_elite_icehound.sc",
+      "sourceSha256": "b2e718a3766d978a208d73594fce2e391c97dd7316ed2d1c65d1cc85b5c917f0",
+      "export": "unit_elite_icehound_big",
+      "path": "assets/hud-native/v19/units/ice-hound.webp",
+      "size": [
+        337,
+        383
+      ]
+    },
+    "Super Bowler": {
+      "source": "sc/info_elite_bowler.sc",
+      "sourceSha256": "1122a5eb3e957280245f1448afe43e1c291aa27ae2ad61e039a5410eff74f12f",
+      "export": "unit_elite_bowler_big",
+      "path": "assets/hud-native/v19/units/super-bowler.webp",
+      "size": [
+        338,
+        525
+      ]
+    },
+    "Wall Wrecker": {
+      "source": "sc/info_siege_machine_ram.sc",
+      "sourceSha256": "b57bf9defd5cef22c00ad119ede829331e819d77d9aa5c11dd97c0cbbbea83e4",
+      "export": "unit_siege_machine_ram_big",
+      "path": "assets/hud-native/v19/units/wall-wrecker.webp",
+      "size": [
+        382,
+        371
+      ]
+    },
+    "Battle Blimp": {
+      "source": "sc/info_siege_machine_flyer.sc",
+      "sourceSha256": "c2a42ad8b9a757049bebbd80a92abf5cb95afa3b4f00d9475c98d31064b6d7af",
+      "export": "unit_siege_machine_flyer_big",
+      "path": "assets/hud-native/v19/units/battle-blimp.webp",
+      "size": [
+        458,
+        481
+      ]
+    },
+    "Stone Slammer": {
+      "source": "sc/info_siege_machine_balloon.sc",
+      "sourceSha256": "0234ca09ade1e93e1772cf6a93357434a98ee6a1be0c4703ce619b7b2dab786f",
+      "export": "unit_siege_machine_balloon_big",
+      "path": "assets/hud-native/v19/units/stone-slammer.webp",
+      "size": [
+        377,
+        408
+      ]
+    },
+    "Siege Barracks": {
+      "source": "sc/info_siege_clan_carrier.sc",
+      "sourceSha256": "9d8ab3acb38d8e8d3609def90e2b895abffa5ccc573b515c79bb08a53d7e79a0",
+      "export": "unit_siege_machine_clan_carrier_big",
+      "path": "assets/hud-native/v19/units/siege-barracks.webp",
+      "size": [
+        458,
+        465
+      ]
+    },
+    "Log Launcher": {
+      "source": "sc/info_siege_machine_loglauncher.sc",
+      "sourceSha256": "9113cbaf69e6ab1680de7bf8da979f26679c2cb997de17357b547f8f6f669159",
+      "export": "unit_siege_machine_loglauncher_big",
+      "path": "assets/hud-native/v19/units/log-launcher.webp",
+      "size": [
+        389,
+        341
+      ]
+    },
+    "Flame Flinger": {
+      "source": "sc/info_siege_machine_catapult.sc",
+      "sourceSha256": "3c16ad3d795a73a99c332a6e5892b606fb32079c294f059100e799baa31fdfc1",
+      "export": "unit_siege_machine_catapult_big",
+      "path": "assets/hud-native/v19/units/flame-flinger.webp",
+      "size": [
+        388,
+        404
+      ]
+    },
+    "Battle Drill": {
+      "source": "sc/info_siege_machine_battledrill.sc",
+      "sourceSha256": "077d386aa8a37a8545a2b1404fdb262876052cb20b2da908fd939d9e57d862a0",
+      "export": "unit_siege_machine_battledrill_big",
+      "path": "assets/hud-native/v19/units/battle-drill.webp",
+      "size": [
+        324,
+        308
+      ]
+    },
+    "Troop Launcher": {
+      "source": "sc/info_siege_machine_commandtower.sc",
+      "sourceSha256": "312e4c47cbe0daa5228968d868105321f42cb33c3e7fca3138d9410e69d621e0",
+      "export": "unit_siege_machine_commandtower_big",
+      "path": "assets/hud-native/v19/units/troop-launcher.webp",
+      "size": [
+        363,
+        483
+      ]
+    },
+    "Ruin Witch": {
+      "source": "sc/info_ruin_witch.sc",
+      "sourceSha256": "00736c9a3f8e8c0a50e7678b24eae9bc853a47af8809f828a4ba8bac690dd590",
+      "export": "unit_ruin_witch_big",
+      "path": "assets/hud-native/v19/units/ruin-witch.webp",
+      "size": [
+        502,
+        433
+      ]
+    },
+    "Air Troop Launcher": {
+      "source": "sc/info_siege_machine_air_troop_launcher.sc",
+      "sourceSha256": "1df13d29eda159a90491e0a6f553316721b06b086cd29be5629d69d6b60f166c",
+      "export": "unit_siege_machine_air_troop_launcher_big",
+      "path": "assets/hud-native/v19/units/air-troop-launcher.webp",
+      "size": [
+        389,
+        374
+      ]
+    },
+    "Lightning": {
+      "export": "icon_spell_lightning",
+      "path": "assets/catalog-native/roster/spell-lightning.png"
+    },
+    "Healing": {
+      "export": "icon_spell_healing",
+      "path": "assets/catalog-native/roster/spell-healing.png"
+    },
+    "Rage": {
+      "export": "icon_spell_rage",
+      "path": "assets/catalog-native/roster/spell-rage.png"
+    },
+    "Jump": {
+      "export": "icon_spell_jump",
+      "path": "assets/catalog-native/roster/spell-jump.png"
+    },
+    "Freeze": {
+      "export": "icon_spell_freeze",
+      "path": "assets/catalog-native/roster/spell-freeze.png"
+    },
+    "Clone": {
+      "export": "icon_spell_clone",
+      "path": "assets/catalog-native/roster/spell-clone.png"
+    },
+    "Invisibility": {
+      "export": "icon_spell_invisibility",
+      "path": "assets/catalog-native/roster/spell-invisibility.png"
+    },
+    "Recall": {
+      "export": "icon_spell_recall",
+      "path": "assets/catalog-native/roster/spell-recall.png"
+    },
+    "Revive": {
+      "export": "icon_spell_hero_revive",
+      "path": "assets/catalog-native/roster/spell-revive.png"
+    },
+    "Totem Spell": {
+      "export": "icon_spell_meteor_tower",
+      "path": "assets/catalog-native/roster/spell-totem-spell.png"
+    },
+    "Poison": {
+      "export": "icon_spell_toxic",
+      "path": "assets/catalog-native/roster/spell-poison.png"
+    },
+    "Earthquake": {
+      "export": "icon_spell_earthquake",
+      "path": "assets/catalog-native/roster/spell-earthquake.png"
+    },
+    "Haste": {
+      "export": "icon_spell_speedup",
+      "path": "assets/catalog-native/roster/spell-haste.png"
+    },
+    "Skeleton Spell": {
+      "export": "icon_spell_skeleton",
+      "path": "assets/catalog-native/roster/spell-skeleton-spell.png"
+    },
+    "Bat Spell": {
+      "export": "icon_spell_bats",
+      "path": "assets/catalog-native/roster/spell-bat-spell.png"
+    },
+    "Overgrowth": {
+      "export": "icon_spell_overgrowth",
+      "path": "assets/catalog-native/roster/spell-overgrowth.png"
+    },
+    "Ice Block": {
+      "export": "icon_spell_ice_block",
+      "path": "assets/catalog-native/roster/spell-ice-block.png"
+    },
+    "AngrySpell": {
+      "export": "icon_spell_brainwash",
+      "path": "assets/catalog-native/roster/spell-angryspell.png"
+    }
+  },
+  "clip": 18875,
+  "slots": {
+    "bb2_hero_charges": {
+      "id": 18863,
+      "x": 225.15,
+      "y": -86.25
+    },
+    "supertroop_bg": {
+      "id": 12210,
+      "x": -271.55,
+      "y": -75.95
+    },
+    "time_box": {
+      "id": 18825,
+      "x": 130.0,
+      "y": 265.0
+    },
+    "super_troop_info_block": {
+      "id": 18869,
+      "x": 33.05,
+      "y": -198.2
+    },
+    "character_big": {
+      "id": 16567,
+      "x": -370.0,
+      "y": -114.0,
+      "bounds": [
+        -372.0,
+        -116.0,
+        -10.0,
+        224.0
+      ]
+    },
+    "spell_info": {
+      "id": 17521,
+      "x": 32.0,
+      "y": 104.45,
+      "bounds": [
+        30.0,
+        155.45,
+        411.0,
+        279.45
+      ]
+    },
+    "cc_spell_info": {
+      "id": 17521,
+      "x": 32.0,
+      "y": 126.8,
+      "bounds": [
+        30.0,
+        177.8,
+        411.0,
+        301.8
+      ]
+    },
+    "hero_info": {
+      "id": 17523,
+      "x": 32.0,
+      "y": 134.15,
+      "bounds": [
+        30.0,
+        132.15,
+        373.0,
+        309.15
+      ]
+    },
+    "info_area": {
+      "id": 17524,
+      "x": 32.2,
+      "y": -28.5,
+      "bounds": [
+        30.2,
+        -29.5,
+        409.2,
+        150.5
+      ]
+    },
+    "cant_upgrade": {
+      "id": 18870,
+      "x": -321.0,
+      "y": 225.0
+    },
+    "back_button": {
+      "id": 17983,
+      "x": -282.0,
+      "y": -235.0
+    },
+    "spell_big": {
+      "id": 11794,
+      "x": -263.0,
+      "y": -88.0,
+      "bounds": [
+        -265.0,
+        -90.0,
+        -57.0,
+        135.0
+      ]
+    },
+    "upgrade_button": {
+      "id": 17691,
+      "x": 335.7,
+      "y": 261.0
+    },
+    "buy_button": {
+      "id": 18871,
+      "x": 335.7,
+      "y": 260.65
+    },
+    "booster_button": {
+      "id": 17695,
+      "x": 132.3,
+      "y": 261.35
+    },
+    "bar_area": {
+      "id": 17474,
+      "x": 30.0,
+      "y": -198.0,
+      "bounds": [
+        28.0,
+        -200.0,
+        412.0,
+        -39.0
+      ]
+    },
+    "troop_info_text": {
+      "id": 17530,
+      "x": 32.0,
+      "y": 184.0,
+      "bounds": [
+        30.0,
+        182.0,
+        396.0,
+        298.0
+      ]
+    },
+    "ability_unlocked": {
+      "id": 18828,
+      "x": -235.5,
+      "y": 246.25
+    },
+    "bb2_abilities": {
+      "id": 18834,
+      "x": -235.0,
+      "y": 245.05
+    },
+    "secondary_info_button": {
+      "id": 17692,
+      "x": 397.0,
+      "y": 158.7
+    },
+    "super_troop_try_button": {
+      "id": 18873,
+      "x": 86.85,
+      "y": 160.05
+    },
+    "button_barracks": {
+      "id": 18874,
+      "x": 104.75,
+      "y": 160.55
+    },
+    "button_cancel": {
+      "id": 17635,
+      "x": 334.7,
+      "y": 259.9
+    }
+  },
+  "field": {
+    "info_title": {
+      "id": 16565,
+      "x": 2.0,
+      "y": 2.0,
+      "bounds": [
+        0.0,
+        0.0,
+        204.0,
+        21.0
+      ]
+    },
+    "info_value": {
+      "id": 16566,
+      "x": 156.0,
+      "y": 4.0,
+      "bounds": [
+        154.0,
+        2.0,
+        374.0,
+        23.0
+      ]
+    }
+  }
+}

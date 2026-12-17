@@ -1,0 +1,307 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "TITLE_STARBONUS_TOWNHALL_INFO": "Town Hall Overview",
+    "BUTTON_STARBONUS_TOWNHALL_INFO": "View the Star Bonus for each Town Hall",
+    "MULTIPLAYER_STAR_BONUS": "Star Bonus",
+    "TITLE_CATEGORY_RESOURCES": "Resources:",
+    "TITLE_CATEGORY_ORES": "Ores:"
+  },
+  "slots": {
+    "window": {
+      "scroll_area": {
+        "id": 16683,
+        "x": -479.15,
+        "y": -191.1,
+        "bounds": [
+          -481.15,
+          -209.03,
+          482.85,
+          262.42
+        ]
+      },
+      "close": {
+        "id": 17561,
+        "x": 460.7,
+        "y": -247.8
+      },
+      "TID_TITLE_STARBONUS_TOWNHALL_INFO": {
+        "id": 16684,
+        "x": -185.75,
+        "y": -239.6,
+        "bounds": [
+          -369.75,
+          -241.6,
+          367.25,
+          -218.6
+        ]
+      },
+      "TID_MULTIPLAYER_STAR_BONUS": {
+        "id": 16685,
+        "x": -185.75,
+        "y": -270.3,
+        "bounds": [
+          -369.75,
+          -272.3,
+          367.25,
+          -244.3
+        ]
+      }
+    },
+    "item": {
+      "icon_townhall": {
+        "id": 17136,
+        "x": 80.55,
+        "y": 6.7,
+        "bounds": [
+          60.55,
+          10.7,
+          205.55,
+          141.7
+        ]
+      },
+      "text_townhall": {
+        "id": 17137,
+        "x": 47.7,
+        "y": 132.95,
+        "bounds": [
+          24.7,
+          148.95,
+          240.7,
+          174.95
+        ]
+      },
+      "resources": {
+        "id": 18539,
+        "x": 139.35,
+        "y": 236.8
+      },
+      "ores": {
+        "id": 18546,
+        "x": 138.4,
+        "y": 374.9
+      }
+    },
+    "resources": {
+      "TID_TITLE_CATEGORY_RESOURCES": {
+        "id": 17138,
+        "x": -88.95,
+        "y": -63.2,
+        "bounds": [
+          -111.95,
+          -47.2,
+          94.05,
+          -24.2
+        ]
+      },
+      "gold_elixir": {
+        "id": 17139,
+        "x": -55.95,
+        "y": -31.1,
+        "bounds": [
+          -65.95,
+          -15.1,
+          104.05,
+          5.9
+        ]
+      },
+      "dark_elixir": {
+        "id": 17140,
+        "x": -55.95,
+        "y": 5.3,
+        "bounds": [
+          -65.95,
+          21.3,
+          103.05,
+          42.3
+        ]
+      },
+      "icon_gold_elixir": {
+        "id": 13030,
+        "x": -86.5,
+        "y": -3.2
+      },
+      "icon_dark_elixir": {
+        "id": 5010,
+        "x": -89.45,
+        "y": 20.85
+      }
+    },
+    "ores": {
+      "TID_TITLE_CATEGORY_ORES": {
+        "id": 17141,
+        "x": -87.85,
+        "y": -85.15,
+        "bounds": [
+          -110.85,
+          -69.15,
+          99.15,
+          -46.15
+        ]
+      },
+      "resource_glowy": {
+        "id": 18541,
+        "x": -55.95,
+        "y": 9.2
+      },
+      "resource_starry": {
+        "id": 18543,
+        "x": -62.1,
+        "y": 45.5
+      },
+      "resource_shiny": {
+        "id": 18545,
+        "x": -50.6,
+        "y": -26.9
+      }
+    }
+  },
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "window": {
+      "source": [
+        18101,
+        5965,
+        4070
+      ],
+      "path": "assets/hud-native/v19/star-bonus-window.png",
+      "size": [
+        994,
+        567
+      ],
+      "sha256": "cabbc38b5381efdf668d3e0112b3bd44fd4631474aa5faaae9d7a61de1e48744"
+    },
+    "tier": {
+      "source": [
+        18549,
+        18390
+      ],
+      "path": "assets/hud-native/v19/star-bonus-tier.png",
+      "size": [
+        246,
+        397
+      ],
+      "sha256": "c489ee8556ed0f5c80077ff09f0466da5cdf1c9dc019c0c39dbd69b2dd392e3a"
+    },
+    "current": {
+      "source": [
+        18549,
+        18390,
+        12193,
+        3817
+      ],
+      "path": "assets/hud-native/v19/star-bonus-current.png",
+      "size": [
+        257,
+        401
+      ],
+      "sha256": "8b3c2e842b7ff9614dd3b1c68c775d1c560a551d325524899c60a3f42c9e6848"
+    },
+    "amount": {
+      "source": [
+        18539,
+        3872,
+        3872
+      ],
+      "path": "assets/hud-native/v19/star-bonus-amount.png",
+      "size": [
+        226,
+        70
+      ],
+      "sha256": "3f87059f1616715c07ac2bb9fb2ae6611ee734703ad5a35f8493dee510432d36"
+    },
+    "ores": {
+      "source": [
+        18546,
+        3872,
+        3872,
+        3872
+      ],
+      "path": "assets/hud-native/v19/star-bonus-ores.png",
+      "size": [
+        226,
+        105
+      ],
+      "sha256": "c9bd53980c0816fdeb65d3bab8d3ea459b63c19407bcaa9eed96fb33c372fad7"
+    },
+    "pair": {
+      "source": [
+        18539,
+        13030
+      ],
+      "path": "assets/hud-native/v19/star-bonus-pair.png",
+      "size": [
+        35,
+        24
+      ],
+      "sha256": "498e945bba82c16f761e546630eb6c502c9184b8053edfb87292bf2c404aa837"
+    },
+    "dark": {
+      "source": [
+        18539,
+        5010
+      ],
+      "path": "assets/hud-native/v19/star-bonus-dark.png",
+      "size": [
+        20,
+        24
+      ],
+      "sha256": "8a0b9e478276fdd1d403afe484af58b737328337569716935f3bcfdd303faea6"
+    },
+    "locked": {
+      "source": [
+        18539,
+        16065
+      ],
+      "path": "assets/hud-native/v19/star-bonus-locked.png",
+      "size": [
+        21,
+        23
+      ],
+      "sha256": "24ab0080d10c198c920d988335d20872bd6b2fcfb61dd32ccc51cd268c218089"
+    },
+    "shiny": {
+      "source": [
+        18545,
+        8058
+      ],
+      "path": "assets/hud-native/v19/star-bonus-shiny.png",
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "590f2225aa51b868b5f35189755c4eff88e124ee4c21147ae4387ec978421f33"
+    },
+    "glowy": {
+      "source": [
+        18541,
+        8059
+      ],
+      "path": "assets/hud-native/v19/star-bonus-glowy.png",
+      "size": [
+        20,
+        22
+      ],
+      "sha256": "a738c56261284e55433e47c3dab70063efb150d2be29e1525e84797571924752"
+    },
+    "starry": {
+      "source": [
+        18543,
+        7906
+      ],
+      "path": "assets/hud-native/v19/star-bonus-starry.png",
+      "size": [
+        22,
+        24
+      ],
+      "sha256": "b6b557a11cb152e82b7d89d77548037bc34957380ebf4631c2e82a4bd66905ca"
+    }
+  }
+}

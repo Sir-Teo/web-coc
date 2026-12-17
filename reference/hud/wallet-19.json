@@ -1,0 +1,926 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "71b672a6b386cc570afa34e630f0941b1a07b6e0785df7d36e6d529edc78f158",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "TID_RESOURCE_MAX": "Max:",
+    "TID_RESOURCE_PRODUCTION": "Production per hour:",
+    "TID_RESOURCE_IN_TREASURY": "In treasury:"
+  },
+  "initial": {
+    "padding": {
+      "id": 314,
+      "x": -156.9,
+      "y": 205.8,
+      "bounds": [
+        -273.9,
+        -10.2,
+        1.1,
+        396.8
+      ]
+    },
+    "villager_counter": {
+      "id": 586,
+      "x": -109.65,
+      "y": 217.6
+    },
+    "magic_item_timer_01": {
+      "id": 587,
+      "x": -109.65,
+      "y": 302.7
+    },
+    "magic_item_timer_02": {
+      "id": 587,
+      "x": -109.65,
+      "y": 345.35
+    },
+    "goblin_builder": {
+      "id": 586,
+      "x": -109.65,
+      "y": 260.15
+    },
+    "gem_counter": {
+      "id": 591,
+      "x": -109.5,
+      "y": 123.1
+    },
+    "shield_counter": {
+      "id": 596,
+      "x": -109.5,
+      "y": 167.9
+    },
+    "elixir_counter": {
+      "id": 598,
+      "x": -139.05,
+      "y": 79.15
+    },
+    "gold_counter": {
+      "id": 599,
+      "x": -138.95,
+      "y": 35.4
+    },
+    "treasury_container_small": {
+      "id": 580,
+      "x": 8.15,
+      "y": 26.25
+    }
+  },
+  "slots": {
+    "padding": {
+      "id": 314,
+      "x": -156.9,
+      "y": 205.8,
+      "bounds": [
+        -273.9,
+        -10.2,
+        1.1,
+        396.8
+      ]
+    },
+    "villager_counter": {
+      "id": 586,
+      "x": -109.95,
+      "y": 267.1
+    },
+    "magic_item_timer_01": {
+      "id": 587,
+      "x": -109.95,
+      "y": 352.2
+    },
+    "magic_item_timer_02": {
+      "id": 587,
+      "x": -109.95,
+      "y": 394.85
+    },
+    "goblin_builder": {
+      "id": 586,
+      "x": -109.95,
+      "y": 309.65
+    },
+    "gem_counter": {
+      "id": 591,
+      "x": -109.6,
+      "y": 168.15
+    },
+    "shield_counter": {
+      "id": 596,
+      "x": -109.6,
+      "y": 212.95
+    },
+    "dark_elixir_counter": {
+      "id": 600,
+      "x": -110.3,
+      "y": 123.2
+    },
+    "elixir_counter": {
+      "id": 598,
+      "x": -139.4,
+      "y": 79.15
+    },
+    "gold_counter": {
+      "id": 599,
+      "x": -139.3,
+      "y": 35.4
+    },
+    "treasury_container_large": {
+      "id": 578,
+      "x": 8.15,
+      "y": 1.6
+    }
+  },
+  "detail": {
+    "tail": {
+      "id": 359,
+      "x": 0.4,
+      "y": 8.5
+    },
+    "progress_gold": {
+      "id": 370,
+      "x": 30.85,
+      "y": 99.3
+    },
+    "amount_treasury": {
+      "id": 203,
+      "x": 33.5,
+      "y": 91.6,
+      "bounds": [
+        -7.5,
+        89.6,
+        113.5,
+        108.6
+      ]
+    },
+    "TID_RESOURCE_IN_TREASURY": {
+      "id": 204,
+      "x": -143.45,
+      "y": 71.65,
+      "bounds": [
+        -145.45,
+        87.65,
+        -36.45,
+        108.65
+      ]
+    },
+    "TID_RESOURCE_PRODUCTION": {
+      "id": 205,
+      "x": -143.45,
+      "y": 37.7,
+      "bounds": [
+        -145.45,
+        53.7,
+        21.55,
+        74.7
+      ]
+    },
+    "TID_RESOURCE_MAX": {
+      "id": 206,
+      "x": -143.45,
+      "y": 3.95,
+      "bounds": [
+        -145.45,
+        19.95,
+        -45.45,
+        40.95
+      ]
+    },
+    "amount_max": {
+      "id": 207,
+      "x": 33.5,
+      "y": 24.3,
+      "bounds": [
+        -23.5,
+        22.3,
+        113.5,
+        41.3
+      ]
+    },
+    "amount_production": {
+      "id": 208,
+      "x": 33.5,
+      "y": 56.65,
+      "bounds": [
+        41.5,
+        54.65,
+        113.5,
+        73.65
+      ]
+    }
+  },
+  "counters": {
+    "gold": {
+      "bar": {
+        "id": 575,
+        "x": 0.5,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 361,
+        "x": 90.8,
+        "y": -19.35
+      },
+      "max_amount": {
+        "id": 323,
+        "x": -103.95,
+        "y": -33.4,
+        "bounds": [
+          -105.95,
+          -35.4,
+          62.05,
+          -16.4
+        ]
+      },
+      "text": {
+        "id": 312,
+        "x": 5.1,
+        "y": -7.7,
+        "bounds": [
+          -108.9,
+          -9.7,
+          85.1,
+          9.3
+        ]
+      }
+    },
+    "elixir": {
+      "bar": {
+        "id": 573,
+        "x": 0.5,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 597,
+        "x": 92.05,
+        "y": -20.15
+      },
+      "text": {
+        "id": 312,
+        "x": 5.1,
+        "y": -7.7,
+        "bounds": [
+          -108.9,
+          -9.7,
+          85.1,
+          9.3
+        ]
+      }
+    },
+    "dark": {
+      "bar": {
+        "id": 570,
+        "x": -28.75,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 374,
+        "x": 62.2,
+        "y": -20.35
+      },
+      "text": {
+        "id": 311,
+        "x": -25.9,
+        "y": -7.7,
+        "bounds": [
+          -49.9,
+          -9.7,
+          55.1,
+          9.3
+        ]
+      }
+    },
+    "gems": {
+      "bar": {
+        "id": 364,
+        "x": -84.75,
+        "y": -16.0
+      },
+      "text": {
+        "id": 318,
+        "x": -30.95,
+        "y": -7.7,
+        "bounds": [
+          -32.95,
+          -9.7,
+          55.05,
+          9.3
+        ]
+      },
+      "icon": {
+        "id": 589,
+        "x": 63.15,
+        "y": -21.3
+      },
+      "add_diamonds_button": {
+        "id": 590,
+        "x": -69.55,
+        "y": -1.3
+      }
+    }
+  },
+  "textures": {
+    "hud_0.sctx": "29ae7708e1d3834c55ef648157c061b1d6e01a77ce68c43e5ae58739729ad488"
+  },
+  "assets": {
+    "gold": {
+      "source": [
+        599,
+        361
+      ],
+      "path": "assets/hud-native/v19/wallet-gold.png",
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "f93f552cf7eb206bd306c625479787ed2aa94365c6025e1036a70d595a551f3f"
+    },
+    "gold-fill": {
+      "source": [
+        575,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-gold-fill.png",
+      "size": [
+        224,
+        28
+      ],
+      "sha256": "7451bb3f863f35b7c02e14584e68be367f2721f92fb149de2fcaf761bea7855d"
+    },
+    "long": {
+      "source": [
+        575,
+        156
+      ],
+      "path": "assets/hud-native/v19/wallet-long.png",
+      "size": [
+        229,
+        32
+      ],
+      "sha256": "51b01694b888142ffb0c7da33d2fab07703a27ea5faa2a29f8c73954558c73b2"
+    },
+    "long-shine": {
+      "source": [
+        575,
+        369
+      ],
+      "path": "assets/hud-native/v19/wallet-long-shine.png",
+      "size": [
+        219,
+        13
+      ],
+      "sha256": "e8a7719bbd5123a0212106de4460c4c27e79dc2b8d733b1043dd03cdbc3f2a7d"
+    },
+    "treasury-gold-fill": {
+      "source": [
+        370,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-treasury-gold-fill.png",
+      "size": [
+        167,
+        29
+      ],
+      "sha256": "85498328a29bfb86e85aabdaa771c3bb03bc12e58586f180fff9f2dce0600d33"
+    },
+    "elixir": {
+      "source": [
+        598,
+        597
+      ],
+      "path": "assets/hud-native/v19/wallet-elixir.png",
+      "size": [
+        35,
+        40
+      ],
+      "sha256": "87dc7a226615caf83d9ee7811685d2775d402457624e633e70ed0a5dbc82aa08"
+    },
+    "elixir-fill": {
+      "source": [
+        573,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-elixir-fill.png",
+      "size": [
+        224,
+        28
+      ],
+      "sha256": "548edffda81156ca7f04c647fefdf5b0de8e77f40c6fa4918039531f8965f8bb"
+    },
+    "treasury-elixir-fill": {
+      "source": [
+        372,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-treasury-elixir-fill.png",
+      "size": [
+        167,
+        29
+      ],
+      "sha256": "b4f7681da7da39a1333fca3be06db9d90e68c5dc6c54cc12f598a302d22f4cc4"
+    },
+    "dark": {
+      "source": [
+        600,
+        374
+      ],
+      "path": "assets/hud-native/v19/wallet-dark.png",
+      "size": [
+        35,
+        40
+      ],
+      "sha256": "b8bf0553566e5e26120ceea586be3d8223acd699e6ad0add499a15ca2e5df37e"
+    },
+    "dark-fill": {
+      "source": [
+        570,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-dark-fill.png",
+      "size": [
+        167,
+        29
+      ],
+      "sha256": "a2a7bec0a8f1bf9e34b687632590511e0563b2bf37c052d0304c91bfbbc74e0d"
+    },
+    "short": {
+      "source": [
+        570,
+        6
+      ],
+      "path": "assets/hud-native/v19/wallet-short.png",
+      "size": [
+        169,
+        32
+      ],
+      "sha256": "c3bb0e48403a639d4701d34c65a9e5a506c8cb6e16962a524b931806e675fd79"
+    },
+    "short-shine": {
+      "source": [
+        570,
+        369
+      ],
+      "path": "assets/hud-native/v19/wallet-short-shine.png",
+      "size": [
+        162,
+        13
+      ],
+      "sha256": "cb59ad5ba266408f2b04045c04094c72544c133ab792366408ae8689e156f76f"
+    },
+    "treasury-dark-fill": {
+      "source": [
+        375,
+        7,
+        8,
+        9
+      ],
+      "path": "assets/hud-native/v19/wallet-treasury-dark-fill.png",
+      "size": [
+        167,
+        29
+      ],
+      "sha256": "6556490effd152bb5eb48b67fb81b8418c63772791b7a9b41ad6a3148bcf5d7a"
+    },
+    "gems": {
+      "source": [
+        591,
+        589
+      ],
+      "path": "assets/hud-native/v19/wallet-gems.png",
+      "size": [
+        34,
+        44
+      ],
+      "sha256": "fff627e39fd6fd9f3e2e13bcf177e4adc2d3cacd7c28ae2b05c5b7771e657ee6"
+    },
+    "add": {
+      "source": [
+        590,
+        474,
+        162
+      ],
+      "path": "assets/hud-native/v19/wallet-add.png",
+      "size": [
+        34,
+        34
+      ],
+      "sha256": "10a409050e65afa9b3b3b143ffd6ef6d709de67cb3b82fe69dde13d7d0e1a906"
+    },
+    "gems-bar": {
+      "source": [
+        591,
+        364,
+        369
+      ],
+      "path": "assets/hud-native/v19/wallet-gems-bar.png",
+      "size": [
+        170,
+        32
+      ],
+      "sha256": "826ee699a98c76507d234bbf1f8ba70651174869eb5d5b492b557506dcf308e6"
+    },
+    "bubble": {
+      "source": [
+        376,
+        358,
+        2
+      ],
+      "path": "assets/hud-native/v19/wallet-bubble.png",
+      "size": [
+        313,
+        112
+      ],
+      "sha256": "6652fd27a1b88b878f9b5b9c9934baf52b7680bd2cc463525974a65bbf0ccb0c"
+    },
+    "tail": {
+      "source": [
+        376,
+        359
+      ],
+      "path": "assets/hud-native/v19/wallet-tail.png",
+      "size": [
+        26,
+        18
+      ],
+      "sha256": "c941e11731f6a84e658ff7d339d3a4d21ad206950be923f0e59cbf2371a2570f"
+    },
+    "production": {
+      "source": [
+        376,
+        3
+      ],
+      "path": "assets/hud-native/v19/wallet-production.png",
+      "size": [
+        21,
+        25
+      ],
+      "sha256": "ce6d5991a45f47b024c438608c19a016e41cd00a9822e0d1061a6b1fc9a5f22a"
+    },
+    "treasury": {
+      "source": [
+        376,
+        363
+      ],
+      "path": "assets/hud-native/v19/wallet-treasury.png",
+      "size": [
+        24,
+        25
+      ],
+      "sha256": "1bdf54c7302946c2f7c522cbb7fada805d602c59ce6d6abfd64ee47fc176b62e"
+    },
+    "tray-small": {
+      "source": [
+        580,
+        579
+      ],
+      "path": "assets/hud-native/v19/wallet-tray-small.png",
+      "size": [
+        432,
+        143
+      ],
+      "sha256": "cae26dad84bbd7877727beb452adaa9e7023e730a736fd53f0051459fcce4aaa"
+    },
+    "tray-large": {
+      "source": [
+        578,
+        577
+      ],
+      "path": "assets/hud-native/v19/wallet-tray-large.png",
+      "size": [
+        433,
+        189
+      ],
+      "sha256": "83138160adefefd67734ca8cf22cb47bc5f216ed46ee37a11019e682cdaabced"
+    },
+    "tray-icon": {
+      "source": [
+        576,
+        363
+      ],
+      "path": "assets/hud-native/v19/wallet-tray-icon.png",
+      "size": [
+        39,
+        39
+      ],
+      "sha256": "cc622a2349529b36a1f074eec3cf0f9eb069745bf8fcd92201bf595e9289a115"
+    }
+  },
+  "tray": {
+    "motion": {
+      "fps": 60,
+      "poses": [
+        [
+          283.7,
+          -1.45,
+          0.0
+        ],
+        [
+          286.7,
+          -1.45,
+          0.1098
+        ],
+        [
+          288.85,
+          -1.45,
+          0.21961
+        ],
+        [
+          290.25,
+          -1.45,
+          0.32941
+        ],
+        [
+          290.75,
+          -1.45,
+          0.44314
+        ],
+        [
+          290.15,
+          -1.45,
+          0.55294
+        ],
+        [
+          288.15,
+          -1.45,
+          0.66275
+        ],
+        [
+          284.05,
+          -1.45,
+          0.77255
+        ],
+        [
+          276.45,
+          -1.45,
+          0.88235
+        ],
+        [
+          259.7,
+          -1.45,
+          1.0
+        ],
+        [
+          231.15,
+          -1.45,
+          1.0
+        ],
+        [
+          207.1,
+          -1.45,
+          1.0
+        ],
+        [
+          186.3,
+          -1.45,
+          1.0
+        ],
+        [
+          167.9,
+          -1.45,
+          1.0
+        ],
+        [
+          151.45,
+          -1.45,
+          1.0
+        ],
+        [
+          136.55,
+          -1.45,
+          1.0
+        ],
+        [
+          123.0,
+          -1.45,
+          1.0
+        ],
+        [
+          110.6,
+          -1.45,
+          1.0
+        ],
+        [
+          99.15,
+          -1.45,
+          1.0
+        ],
+        [
+          88.6,
+          -1.45,
+          1.0
+        ],
+        [
+          78.8,
+          -1.45,
+          1.0
+        ],
+        [
+          69.7,
+          -1.45,
+          1.0
+        ],
+        [
+          61.25,
+          -1.45,
+          1.0
+        ],
+        [
+          53.35,
+          -1.45,
+          1.0
+        ],
+        [
+          46.0,
+          -1.45,
+          1.0
+        ],
+        [
+          39.1,
+          -1.45,
+          1.0
+        ],
+        [
+          32.7,
+          -1.45,
+          1.0
+        ],
+        [
+          26.7,
+          -1.45,
+          1.0
+        ],
+        [
+          21.1,
+          -1.45,
+          1.0
+        ],
+        [
+          15.9,
+          -1.45,
+          1.0
+        ],
+        [
+          11.0,
+          -1.45,
+          1.0
+        ],
+        [
+          6.5,
+          -1.45,
+          1.0
+        ],
+        [
+          2.3,
+          -1.45,
+          1.0
+        ],
+        [
+          -1.6,
+          -1.45,
+          1.0
+        ],
+        [
+          -5.2,
+          -1.45,
+          1.0
+        ],
+        [
+          -8.5,
+          -1.45,
+          1.0
+        ],
+        [
+          -11.5,
+          -1.45,
+          1.0
+        ],
+        [
+          -14.25,
+          -1.45,
+          1.0
+        ],
+        [
+          -16.75,
+          -1.45,
+          1.0
+        ],
+        [
+          -18.95,
+          -1.45,
+          1.0
+        ],
+        [
+          -20.9,
+          -1.45,
+          1.0
+        ],
+        [
+          -22.55,
+          -1.45,
+          1.0
+        ],
+        [
+          -23.95,
+          -1.45,
+          1.0
+        ],
+        [
+          -25.0,
+          -1.45,
+          1.0
+        ],
+        [
+          -25.6,
+          -1.45,
+          1.0
+        ],
+        [
+          -23.45,
+          -1.45,
+          1.0
+        ],
+        [
+          -21.35,
+          -1.45,
+          1.0
+        ]
+      ]
+    },
+    "small": {
+      "export": 580,
+      "container": 579,
+      "bounds": [
+        -286,
+        2,
+        146,
+        145
+      ],
+      "rows": {
+        "gold": {
+          "slot": "war_gold_counter",
+          "counter": 576,
+          "left": 33.05,
+          "centerY": 45.4,
+          "width": 229,
+          "iconLeft": 216.72,
+          "textInset": 29.9
+        },
+        "elixir": {
+          "slot": "war_elixir_counter",
+          "counter": 574,
+          "left": 32.95,
+          "centerY": 89.15,
+          "width": 229,
+          "iconLeft": 216.72,
+          "textInset": 29.9
+        }
+      }
+    },
+    "large": {
+      "export": 578,
+      "container": 577,
+      "bounds": [
+        -284,
+        2,
+        149,
+        191
+      ],
+      "rows": {
+        "gold": {
+          "slot": "war_gold_counter",
+          "counter": 576,
+          "left": 30.7,
+          "centerY": 45.4,
+          "width": 229,
+          "iconLeft": 216.72,
+          "textInset": 29.9
+        },
+        "elixir": {
+          "slot": "war_elixir_counter",
+          "counter": 574,
+          "left": 30.6,
+          "centerY": 89.15,
+          "width": 229,
+          "iconLeft": 216.72,
+          "textInset": 29.9
+        },
+        "dark": {
+          "slot": "war_dark_elixir_counter",
+          "counter": 571,
+          "left": 89.45,
+          "centerY": 133.2,
+          "width": 169,
+          "iconLeft": 157.82,
+          "textInset": 29.65
+        }
+      }
+    }
+  }
+}

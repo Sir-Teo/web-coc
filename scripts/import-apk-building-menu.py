@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Capture the supplied village action faces, keeping live labels and prices separate."""
+import argparse
+from io import BytesIO
+import json
+from zipfile import ZipFile
+
+import numpy as np
+from PIL import Image
+
+from native_art.apk import attachment_source
+from native_art.bundle import ROOT, digest
+from native_art.layout import placements
+from native_art.sc6 import SC6, rasterize, require
+from native_art.source_csv import decoded_rows, records
+from native_art.ui_atlas import Atlas, stretch, ui_renderer
+
+# Only static children. Resource choices, timers, notifications and text stay live.
+FACES = {
+    'magic_item_upgrade': [], 'info': [23154], 'upgrade': [23114], 'speed_up': [23144],
+    'train': [23115], 'upgrade_troop': [23107, 23135], 'treasury': [16140], 'rotate': [23184],
+    'collect_gold': [24221], 'collect_elixir': [23033], 'collect_dark_elixir': [23031],
+    'blacksmith': [7930], 'pets': [23186], 'villager': [7971], 'chiefs_journey': [23189],
+    'upgrade_weapon': [23179], 'upgrade_mini_level': [23114, 10451], 'gearup': [23187, 23076],
+    'spelltower': [23143], 'seasonal_defence': [11562], 'cancel': [11560],
+}
+# The game inserts content in placeholders at runtime. Keep our adaptations
+# separate from the complete published controls above.
+GUARDIANS = {
+    'longshot': ('icon_unit_guardian_ranged', 8758),
+    'smasher': ('icon_unit_guardian_melee', 8759),
+    'logger': ('icon_unit_guardian_logger', 8736),
+}
+ARROWS = ['move_arrow_' + direction for direction in ('up_left', 'up_right', 'down_left', 'down_right')]
+CELL = 100
+COLUMNS = 5
+
+
+def load_textures(archive, sc, manifest, textures, draws):
+    for texture, *_ in draws:
+        if texture not in textures:
+            name = sc.textures[texture]['external']
+            _, data = attachment_source(archive, 'sc/' + name)
+            manifest['textures'][name] = digest(data)
+            textures[texture] = Atlas(data)
+
+
+def charge_markers(archive, sc, manifest, textures):
+    # The mini-level menu chooses one row and one frame per earned or empty slot.
+    group = manifest['miniMenu']['mini_levels']['id']
+    transform = next(p['matrix'] for p in sc.instances(sc.exports['building_menu_mini_level'], 0)
+                     if p['id'] == group)
+    require(np.allclose(transform[:2, :2], np.eye(2) * .8, atol=.001), 'Review charge scale')
+    rows = placements(sc, group)
+    marker = rows['mini_levels_1']['id']
+    clip = placements(sc, marker)['mini_level_01']['id']
+    require(sc.clip(clip)['labels'] == ['mini_level', 'no_mini_level'], 'Review charge frames')
+    for count in (1, 2, 3):
+        slots = placements(sc, rows[f'mini_levels_{count}']['id'])
+        require(len(slots) == count and all(
+            s['id'] == clip and abs(s['x'] - 14 - 31 * i) < .1
+            for i, s in enumerate(slots.values())), 'Review charge spacing')
+    sheet = Image.new('RGBA', (64, 32))
+    for frame in range(2):
+        draws = list(sc.draw_list(clip, frame))
+        load_textures(archive, sc, manifest, textures, draws)
+        sheet.paste(rasterize(draws, textures, [-16, -16, 16, 16]), (frame * 32, 0))
+    encoded = BytesIO()
+    sheet.save(encoded, format='PNG')
+    png = encoded.getvalue()
+    path = 'assets/hud-native/v19/building-charges.png'
+    manifest['charges'] = dict(path=path, rows=rows, clip=clip, frames=sc.clip(clip)['labels'],
+                               sha256=digest(png))
+    return ROOT/'public'/path, png
+
+
+def gameplay_rules(archive, sc, manifest, labels):
+    table = archive.read('assets/logic/globals.csv')
+    rules = records(decoded_rows(table))
+    obstacle_rules = dict(version=manifest['version'], globalsSha256=digest(table),
+                          textsSha256=manifest['textsSha256'],
+                          growthLimit=int(rules['OBSTACLE_COUNT_MAX'][0]['NumberValue']),
+                          shovelLimit=int(rules['SHOVELED_OBSTACLE_MAX_COUNT'][0]['NumberValue']),
+                          full=labels['TID_TOO_MANY_SHOVELED_OBSTACLES'])
+    yield ROOT / 'reference/obstacles/shovel-19.json', (json.dumps(obstacle_rules, indent=2)+'\n').encode()
+    export = 'pop_up_window_small'
+    root = sc.exports[export]
+    slots = placements(sc, root)
+    keys = dict(title='TID_POPUP_CANCEL_UPGRADE_TITLE', prompt='TID_POPUP_CANCEL_UPGRADE',
+                supercharge='TID_POPUP_CANCEL_UPGRADE_MINI_LEVEL',
+                cancel='TID_BUTTON_CANCEL', okay='TID_BUTTON_OKAY')
+    percent = int(rules['BUILD_CANCEL_MULTIPLIER'][0]['NumberValue'])
+    require(0 < percent < 100, 'Review upgrade refund multiplier')
+    require(rules['ALLOW_CANCEL_BUILDING_CONSTRUCTION'][0]['BooleanValue'] == 'FALSE',
+            'Review new construction cancellation')
+    meta = dict(version=manifest['version'], displaySha256=manifest['displaySha256'],
+                globalsSha256=digest(table), textsSha256=manifest['textsSha256'],
+                refundPercent=percent, allowCancelConstruction=False,
+                texts={k: labels[v] for k, v in keys.items()}, export=export, slots=slots,
+                textures={}, assets={})
+    draw, asset = ui_renderer(archive, sc, meta, 'decision')
+    for name, clip_id in [('frame', root), ('cancel', slots['no_button']['id']),
+                          ('okay', slots['yes_button']['id'])]:
+        layers = []
+        for part in sc.instances(clip_id, 0):
+            if part['name']:
+                continue
+            require(part['blend'] == 0, 'Unexpected confirmation blend')
+            layers.extend(sc.draw_list(part['id'], 0, part['matrix'], part['color']))
+        path, png = asset(name, draw(layers), clip_id)
+        if name == 'okay':
+            # Both windows use the same green face. Verify byte identity.
+            existing = path.with_name('upgrade-buy.png')
+            require(existing.read_bytes() == png, 'Review shared confirmation button')
+            meta['assets'][name]['path'] = str(existing.relative_to(ROOT/'public'))
+        else:
+            yield path, png
+    yield ROOT/'reference/hud/building-cancellation-19.json', (json.dumps(meta, indent=2)+'\n').encode()
+
+
+def generate(archive):
+    _, display = attachment_source(archive, 'sc/ui.sc')
+    sc = SC6(display)
+    source = archive.read('assets/localization/texts.csv')
+    labels = {r[0]: r[1] for r in decoded_rows(source)[2:] if len(r) > 1}
+    require(labels['TID_ITEM_LEVEL'].startswith('<item> ') and '<number>' in labels['TID_ITEM_LEVEL'],
+            'Review selected building title')
+    path = 'assets/hud-native/v19/building-menu.png'
+    controls = {key: (key, ids) for key, ids in FACES.items()}
+    controls.update(utility=('info', []), move=('info', []))
+    controls.update({key: ('cycle_guardians', [23199]) for key in GUARDIANS})
+    # Resource and effect variants have their own placement in the same 100px grid.
+    controls.update(store=('store', [23142]), clear_gold=('clear', [24221]),
+                    clear_elixir=('clear', [24222]), clear_dark=('clear', [24220]),
+                    deco_vfx=('deco_vfx', [23198]), deco_vfx_toggle=('deco_vfx_toggle', [23198]))
+    # The client selects one of two named siblings on the same button.
+    defend = placements(sc, sc.exports['button_cc_defend'])
+    for state, layer in [('guard', 'icon_patrol'), ('sleep', 'icon_zzz')]:
+        controls['castle_' + state] = ('button_cc_defend', [defend[layer]['id']])
+    rows = (len(controls) + COLUMNS - 1) // COLUMNS
+    sheet = Image.new('RGBA', (CELL * COLUMNS, CELL * rows))
+    manifest = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
+                    textsSha256=digest(source), title=labels['TID_ITEM_LEVEL'],
+                    chargeAction=labels['TID_BUTTON_UPGRADE_MINI_LEVEL'],
+                    displaySha256=digest(display), textures={}, path=path,
+                    cell=CELL, columns=COLUMNS, rows=rows,
+                    menu=placements(sc, sc.exports['building_menu']),
+                    miniMenu=placements(sc, sc.exports['building_menu_mini_level']), faces={})
+    manifest['castle'] = dict(guard=labels['TID_CLAN_CASTLE_DEFEND'],
+                              sleep=labels['TID_CLAN_CASTLE_SLEEP'],
+                              troops=labels['TID_UNIT_STORAGE_CAPACITY'].split(':')[0],
+                              spells=labels['TID_SPELL_STORAGE_CAPACITY'].split(':')[0],
+                              siege=labels['TID_SIEGE_MACHINE_STORAGE_CAPACITY'].split(':')[0])
+    object_keys = dict(stash='TID_BUTTON_STORE_DECO', stashTitle='TID_POPUP_STORE_DECORATION',
+                       stashText='TID_POPUP_TEXT_STORE_DECORATION', remove='TID_BUTTON_CLEAR',
+                       shovel='TID_BOOSTER_MOVE_OBSTACLE', shovelTitle='TID_SHOVEL_OBSTACLE_CONFIRM_TITLE',
+                       shovelText='TID_SHOVEL_OBSTACLE_CONFIRM',
+                       storeTitle='TID_POPUP_STORE_OBSTACLE',
+                       storeText='TID_POPUP_TEXT_STORE_OBSTACLE',
+                       removeTitle='TID_CLEAR_SHOVELED_OBSTACLE_CONFIRM_TITLE',
+                       removeText='TID_CLEAR_SHOVELED_OBSTACLE_CONFIRM')
+    manifest['objects'] = {k: labels[v] for k, v in object_keys.items()}
+    textures = {}
+    for index, (key, (base, layers)) in enumerate(controls.items()):
+        export = base if base == 'button_cc_defend' else 'buildingbutton_' + base
+        root = sc.exports[export]
+        clip = sc.clip(root)
+        draws, used = [], []
+        background_count = 0
+        for slot, transform, tint in clip['frames'][0]:
+            child = clip['children'][slot]
+            if child != 24218 and child not in layers:
+                continue
+            used.append(child)
+            matrix = sc.matrix(clip['bank'], transform)
+            color = sc.color(clip['bank'], tint)
+            if child == 24218:
+                f, t = sc.clips[child]
+                require(f.field(t, 11) is not None and f.values(t, 5, 'H') == [14696],
+                        'Unexpected building action grid')
+                commands = list(sc.commands(14696))
+                stretch(commands, matrix)
+                draws.extend((i, v, matrix, color) for i, v in commands)
+                background_count = len(draws)
+            else:
+                draws.extend(sc.draw_list(child, 0, matrix, color))
+        require(used == [24218, *layers], 'Check static layers for ' + export)
+        inserts = []
+        if key == 'move':
+            # Reuse the four directional placement arrows as the web Move glyph.
+            for arrow in ARROWS:
+                draws.extend(sc.draw_list(sc.exports[arrow], 0, np.array([[1, 0, 0], [0, 1, -10], [0, 0, 1]])))
+                inserts.append(arrow)
+        if key in GUARDIANS:
+            portrait, shape = GUARDIANS[key]
+            require(sc.clip(sc.exports[portrait])['children'] == [8422, shape], 'Guardian portrait changed')
+            # Exclude the text field. Place the portrait beneath the switch symbol.
+            matrix = np.array([[.4, 0, 0], [0, .4, -12], [0, 0, 1]])
+            draws[background_count:background_count] = list(sc.draw_list(shape, 0, matrix))
+            inserts.append(portrait)
+        load_textures(archive, sc, manifest, textures, draws)
+        face = rasterize(draws, textures, [-50, -50, 50, 50])
+        x, y = index % COLUMNS, index // COLUMNS
+        sheet.paste(face, (x * CELL, y * CELL))
+        manifest['faces'][key] = dict(x=x, y=y, export=export, layers=used,
+                                      slots=placements(sc, root), rgbaSha256=digest(face.tobytes()))
+        if inserts:
+            manifest['faces'][key]['inserts'] = inserts
+    encoded = BytesIO()
+    sheet.save(encoded, format='PNG')
+    png = encoded.getvalue()
+    manifest.update(sha256=digest(png))
+    markers = charge_markers(archive, sc, manifest, textures)
+    yield ROOT / 'public' / path, png
+    yield ROOT / 'reference/hud/building-menu-19.json', (json.dumps(manifest, indent=2)+'\n').encode()
+    yield markers
+    yield from gameplay_rules(archive, sc, manifest, labels)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('apk')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    with ZipFile(args.apk) as archive:
+        outputs = list(generate(archive))
+    for path, data in outputs:
+        if args.check:
+            require(path.read_bytes() == data, f'Building action differs: {path}')
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    print(len(json.loads(outputs[1][1])['faces']), 'actions and upgrade confirmation,',
+          sum(len(data) for path, data in outputs if path.suffix == '.png'), 'PNG bytes')

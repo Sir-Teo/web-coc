@@ -1,0 +1,262 @@
+{
+  "version": "19.32.20",
+  "base": "18.400.21",
+  "sources": {
+    "pets": "1daedbde55c274a21f9d1eb3bfeb264ef7cd502913999dbb97927f403fa784c1",
+    "special_abilities": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac"
+  },
+  "pets": {
+    "Electro Owl": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {},
+      {},
+      {}
+    ],
+    "Unicorn": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {},
+      {},
+      {}
+    ],
+    "Poison Lizard": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {},
+      {}
+    ],
+    "Diggy": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "220000",
+        "UpgradeTimeH": "168"
+      },
+      {
+        "DPS": "155",
+        "Hitpoints": "5150",
+        "LaboratoryLevel": "12",
+        "StrengthWeight": "22000",
+        "TrainingCost": "11",
+        "TroopLevel": "11",
+        "UpgradeCost": "250000",
+        "UpgradeTimeH": "180"
+      },
+      {
+        "DPS": "160",
+        "Hitpoints": "5300",
+        "StrengthWeight": "22500",
+        "TrainingCost": "12",
+        "TroopLevel": "12",
+        "UpgradeCost": "280000",
+        "UpgradeTimeH": "192"
+      },
+      {
+        "DPS": "165",
+        "Hitpoints": "5450",
+        "StrengthWeight": "23000",
+        "TrainingCost": "13",
+        "TroopLevel": "13",
+        "UpgradeCost": "310000"
+      },
+      {
+        "DPS": "170",
+        "Hitpoints": "5600",
+        "StrengthWeight": "23500",
+        "TrainingCost": "14",
+        "TroopLevel": "14",
+        "UpgradeCost": "350000"
+      },
+      {
+        "DPS": "175",
+        "Hitpoints": "5750",
+        "SpecialAbilitiesLevel": "4",
+        "StrengthWeight": "24000",
+        "TrainingCost": "15",
+        "TroopLevel": "15"
+      }
+    ],
+    "Frosty": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {},
+      {},
+      {}
+    ],
+    "Spirit Fox": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {}
+    ],
+    "Angry Jelly": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {
+        "UpgradeCost": "260000"
+      },
+      {
+        "DPS": "202",
+        "Hitpoints": "2200",
+        "LaboratoryLevel": "12",
+        "StrengthWeight": "22000",
+        "TrainingCost": "11",
+        "TroopLevel": "11",
+        "UpgradeCost": "290000",
+        "UpgradeTimeH": "192"
+      },
+      {
+        "DPS": "211",
+        "Hitpoints": "2275",
+        "StrengthWeight": "22500",
+        "TrainingCost": "12",
+        "TroopLevel": "12",
+        "UpgradeCost": "320000"
+      },
+      {
+        "DPS": "220",
+        "Hitpoints": "2350",
+        "StrengthWeight": "23000",
+        "TrainingCost": "13",
+        "TroopLevel": "13",
+        "UpgradeCost": "350000"
+      },
+      {
+        "DPS": "229",
+        "Hitpoints": "2425",
+        "StrengthWeight": "23500",
+        "TrainingCost": "14",
+        "TroopLevel": "14",
+        "UpgradeCost": "380000"
+      },
+      {
+        "DPS": "238",
+        "Hitpoints": "2500",
+        "SpecialAbilitiesLevel": "4",
+        "StrengthWeight": "24000",
+        "TrainingCost": "15",
+        "TroopLevel": "15"
+      }
+    ],
+    "Sneezy": [
+      {
+        "UpgradeTimeH": "180"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "abilities": {
+    "DiggyStunOnSurface": [
+      {},
+      {},
+      {},
+      {
+        "Level": "4",
+        "StunTargetOnActivateTime": "3500"
+      }
+    ],
+    "AngryJellyAbility": [
+      {},
+      {},
+      {},
+      {
+        "DeactivateAfterTime": "40000",
+        "GivenAbilityLevel": "4",
+        "Level": "4"
+      }
+    ],
+    "AngryJellyGivenMaster": [
+      {},
+      {},
+      {},
+      {
+        "DeactivateAfterTime": "40000",
+        "Level": "4"
+      }
+    ]
+  }
+}

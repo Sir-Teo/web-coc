@@ -1,0 +1,121 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/globals.csv": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+    "logic/resources.csv": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/decos_logic.scindex": "c7eaa35bd3403e596c05aa078de1379d4bf3dbb35578c456585bed4619d8f757",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
+    "sc/decos.sc": "73e2052ee08a26de2ef63d0cb24566e0c2b65c8a79d53fcb6ab53fbb065447e3"
+  },
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "buildings_41.sctx": "dd27d9612fe135c3be364840eeabe45b53a229b24192246b56a08fa0606fdb16",
+    "decos_13.sctx": "d7f64aa9816cab4fc8526c7070220b1a09ccae1d9bd25b41fa34f60fd6f41255",
+    "decos_11.sctx": "19b562700018bbb56ac16d06eb64777091990ab6d9a0eac0be56f0bd6fc24123",
+    "decos_9.sctx": "6b8f2f61a5fb37a9ce2a4fa2c6b699e38b24e614c32c4b107f4acc745d17643a"
+  },
+  "assets": {
+    "stone": {
+      "source": "icon_sapphire",
+      "path": "assets/hud-native/v19/fancy-stone.png",
+      "size": [
+        44,
+        40
+      ],
+      "sha256": "f08d1df9950effef02e18ebfa216d591b59a188c2c12f146f71e28422f6a02a5"
+    },
+    "effect": {
+      "source": "minilevel_3x3_idle_max",
+      "path": "assets/hud-native/v19/fancy-effect.png",
+      "size": [
+        504,
+        340
+      ],
+      "sha256": "7356c5a7706aaa973cf64dea28ce1c6613298dcf6e1a47f014679e5d1ca67bb7"
+    },
+    "crafted-statue": {
+      "source": "prestige_crafted_defences_deco_2x2",
+      "path": "assets/hud-native/v19/fancy-crafted-statue.png",
+      "size": [
+        93,
+        109
+      ],
+      "sha256": "b17e9e2aed4fb9453f2b5cbc7cec8c5e52684a3815d34572f0102cae90a5c13b"
+    },
+    "builder-bust": {
+      "source": "builder_head_2x2_deco",
+      "path": "assets/hud-native/v19/fancy-builder-bust.png",
+      "size": [
+        151,
+        151
+      ],
+      "sha256": "56d6451ef63d6d27ac4b09ac34c5ff6b16e6b60f2d7dde13847cbb970d52c12b"
+    }
+  },
+  "decorations": [
+    {
+      "id": "crafted-statue",
+      "name": "Crafted Statue",
+      "description": "Handcrafted by Builder to honor Crafted Defenses. Showcase your dedication with this sweet statement piece.",
+      "art": {
+        "path": "assets/hud-native/v19/fancy-crafted-statue.png",
+        "width": 93,
+        "height": 109,
+        "originX": 0.602151,
+        "originY": 0.348624
+      },
+      "source": "Prestige Crafted Defences",
+      "size": 2,
+      "chiefLevel": 0,
+      "max": 1,
+      "currency": "SparkyStone",
+      "cost": 500
+    },
+    {
+      "id": "builder-bust",
+      "name": "Builder Bust",
+      "description": "Are thoughts forming inside this marvelously mustachioed head of Master Builder? Nope. It\u2019s completely hollow.",
+      "art": {
+        "path": "assets/hud-native/v19/fancy-builder-bust.png",
+        "width": 151,
+        "height": 151,
+        "originX": 0.503311,
+        "originY": 0.331126
+      },
+      "source": "Prestige Builder Head",
+      "size": 2,
+      "chiefLevel": 0,
+      "max": 1,
+      "currency": "SparkyStone",
+      "cost": 500
+    }
+  ],
+  "supercharge": 10,
+  "module": 8,
+  "effectCost": 100,
+  "limit": 5000,
+  "texts": {
+    "name": "Sparky Stones",
+    "tab": "Fancy",
+    "title": "Fancy Shop",
+    "description": "Earn <num1> <resource> for every Crafted Defense upgrade and <num2> <resource> for every Supercharge.",
+    "short": "Cannot afford this item",
+    "effect": "Add Charge Effect",
+    "effectInfo": "Add a visual Charge Effect to any decoration or shoveled obstacle. Select this offer to highlight all possible targets in your village. You can turn the effect on or off at any time.",
+    "effectType": "Visual Effect",
+    "confirmTitle": "Add Charge Effect?",
+    "confirm": "<item> will instantly get a Charge Effect at the cost of <cost> <resource>. You can turn the effect on or off at any time.",
+    "empty": "No viable decoration for Charge Effect!",
+    "stashed": "All viable decorations for Charge Effect are stashed!",
+    "show": "Show Effect",
+    "hide": "Hide Effect"
+  },
+  "animation": {
+    "frameWidth": 84,
+    "frameHeight": 68,
+    "fps": 12,
+    "count": 30
+  }
+}

@@ -1,0 +1,716 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "TOTAL_DAMAGE": "Total damage:",
+    "TROOPS_USED": "Troops expended:",
+    "WHAT_YOU_GOT": "You got:",
+    "VICTORY": "Victory",
+    "DEFEAT": "Defeat",
+    "BUTTON_HOME": "Return Home",
+    "BUTTON_TRY_AGAIN": "Play Again",
+    "BUTTON_WATCH_REPLAY": "Watch Replay",
+    "NEXT_LEVEL": "Next Level"
+  },
+  "slots": {
+    "end_of_battle_screen": {
+      "bg": {
+        "id": 6024,
+        "x": -898.0,
+        "y": -683.0
+      },
+      "grass": {
+        "id": 6276,
+        "x": -898.0,
+        "y": 246.95
+      },
+      "unit_archer": {
+        "id": 5946,
+        "x": -89.5,
+        "y": -88.0
+      },
+      "unit_wizard": {
+        "id": 5947,
+        "x": 105.15,
+        "y": -145.0
+      },
+      "star1": {
+        "id": 6288,
+        "x": -123.0,
+        "y": -194.9
+      },
+      "star2": {
+        "id": 6288,
+        "x": 0.0,
+        "y": -237.0
+      },
+      "star3": {
+        "id": 6288,
+        "x": 123.0,
+        "y": -193.9
+      },
+      "TID_TROOPS_USED": {
+        "id": 5595,
+        "x": -243.0,
+        "y": 119.0,
+        "bounds": [
+          -245.0,
+          117.0,
+          245.0,
+          138.0
+        ]
+      },
+      "TID_DEFEAT": {
+        "id": 5596,
+        "x": -246.0,
+        "y": -144.0,
+        "bounds": [
+          -248.0,
+          -146.0,
+          246.0,
+          -109.0
+        ]
+      },
+      "TID_VICTORY": {
+        "id": 5597,
+        "x": -246.0,
+        "y": -144.0,
+        "bounds": [
+          -248.0,
+          -146.0,
+          246.0,
+          -109.0
+        ]
+      },
+      "TID_WHAT_YOU_GOT": {
+        "id": 5609,
+        "x": -245.0,
+        "y": -81.0,
+        "bounds": [
+          -247.0,
+          -83.0,
+          248.0,
+          -62.0
+        ]
+      },
+      "damage": {
+        "id": 5598,
+        "x": -70.0,
+        "y": -235.0,
+        "bounds": [
+          -72.0,
+          -237.0,
+          73.0,
+          -203.0
+        ]
+      },
+      "TID_TOTAL_DAMAGE": {
+        "id": 5599,
+        "x": -71.0,
+        "y": -261.0,
+        "bounds": [
+          -73.0,
+          -263.0,
+          73.0,
+          -241.0
+        ]
+      },
+      "home_button": {
+        "id": 6028,
+        "x": 0.0,
+        "y": 251.0
+      },
+      "troop_area": {
+        "id": 5600,
+        "x": -473.0,
+        "y": 142.0,
+        "bounds": [
+          -475.0,
+          140.0,
+          475.0,
+          205.0
+        ]
+      },
+      "loot_gold": {
+        "id": 6318,
+        "x": 16.0,
+        "y": -41.0
+      },
+      "loot_elixir": {
+        "id": 6320,
+        "x": 16.0,
+        "y": 5.0
+      },
+      "loot_trophy_position1": {
+        "id": 6321,
+        "x": 16.0,
+        "y": 49.5
+      },
+      "loot_dark_elixir": {
+        "id": 6322,
+        "x": 16.0,
+        "y": 50.0
+      },
+      "loot_trophy_position2": {
+        "id": 6321,
+        "x": 16.0,
+        "y": 93.0
+      },
+      "claim_reward_button": {
+        "id": 6083,
+        "x": 0.1,
+        "y": 250.85
+      },
+      "claim_card_reward_button": {
+        "id": 6304,
+        "x": 0.1,
+        "y": 250.85
+      },
+      "lootBonus": {
+        "id": 6196,
+        "x": 245.0,
+        "y": 32.0
+      },
+      "lootBonus_streak": {
+        "id": 6311,
+        "x": 245.0,
+        "y": 32.0
+      },
+      "loot_sour_elixir": {
+        "id": 6315,
+        "x": -248.9,
+        "y": -3.1
+      },
+      "bounds": {
+        "id": 5675,
+        "x": -553.7,
+        "y": -499.95,
+        "bounds": [
+          -555.7,
+          -373.95,
+          555.3,
+          396.05
+        ]
+      },
+      "hard_mode": {
+        "id": 5971,
+        "x": 0.1,
+        "y": -283.2
+      }
+    },
+    "end_of_battle_screen_training": {
+      "bg": {
+        "id": 6024,
+        "x": -898.0,
+        "y": -683.0
+      },
+      "grass": {
+        "id": 6025,
+        "x": -898.0,
+        "y": 246.95
+      },
+      "unit_archer": {
+        "id": 5946,
+        "x": -89.5,
+        "y": -88.0
+      },
+      "unit_wizard": {
+        "id": 5947,
+        "x": 105.15,
+        "y": -145.0
+      },
+      "star1": {
+        "id": 6072,
+        "x": -123.0,
+        "y": -194.9
+      },
+      "star2": {
+        "id": 6072,
+        "x": 0.0,
+        "y": -237.0
+      },
+      "star3": {
+        "id": 6072,
+        "x": 123.0,
+        "y": -193.9
+      },
+      "TID_TROOPS_USED": {
+        "id": 5595,
+        "x": -243.0,
+        "y": 15.0,
+        "bounds": [
+          -245.0,
+          13.0,
+          245.0,
+          34.0
+        ]
+      },
+      "TID_DEFEAT": {
+        "id": 5596,
+        "x": -246.0,
+        "y": -144.0,
+        "bounds": [
+          -248.0,
+          -146.0,
+          246.0,
+          -109.0
+        ]
+      },
+      "TID_VICTORY": {
+        "id": 5597,
+        "x": -246.0,
+        "y": -144.0,
+        "bounds": [
+          -248.0,
+          -146.0,
+          246.0,
+          -109.0
+        ]
+      },
+      "damage": {
+        "id": 5598,
+        "x": -70.0,
+        "y": -235.0,
+        "bounds": [
+          -72.0,
+          -237.0,
+          73.0,
+          -203.0
+        ]
+      },
+      "TID_TOTAL_DAMAGE": {
+        "id": 5599,
+        "x": -71.0,
+        "y": -261.0,
+        "bounds": [
+          -73.0,
+          -263.0,
+          73.0,
+          -241.0
+        ]
+      },
+      "home_button": {
+        "id": 6028,
+        "x": 7.2,
+        "y": 173.0
+      },
+      "troop_area": {
+        "id": 5600,
+        "x": -473.0,
+        "y": 38.0,
+        "bounds": [
+          -475.0,
+          36.0,
+          475.0,
+          101.0
+        ]
+      },
+      "replay_button": {
+        "id": 6076,
+        "x": -183.6,
+        "y": 173.0
+      },
+      "bounds": {
+        "id": 5675,
+        "x": -553.7,
+        "y": -499.95,
+        "bounds": [
+          -555.7,
+          -373.95,
+          555.3,
+          396.05
+        ]
+      },
+      "button_watch_replay": {
+        "id": 6077,
+        "x": 206.0,
+        "y": 173.35
+      },
+      "button_next_level": {
+        "id": 6078,
+        "x": 9.85,
+        "y": 263.9
+      }
+    },
+    "go_home_button": {
+      "TID_BUTTON_HOME": {
+        "id": 5673,
+        "x": -74.0,
+        "y": -20.0,
+        "bounds": [
+          -76.0,
+          -22.0,
+          75.0,
+          16.0
+        ]
+      }
+    },
+    "troop_bgr": {
+      "icon": {
+        "id": 5686,
+        "x": -10.35,
+        "y": 11.0,
+        "bounds": [
+          1.65,
+          9.0,
+          46.65,
+          70.0
+        ]
+      },
+      "icon_ability": {
+        "id": 5687,
+        "x": 2.75,
+        "y": -1.85,
+        "bounds": [
+          1.58,
+          -3.02,
+          47.36,
+          70.93
+        ]
+      },
+      "count": {
+        "id": 5688,
+        "x": 11.95,
+        "y": 5.0,
+        "bounds": [
+          2.95,
+          3.0,
+          45.95,
+          19.0
+        ]
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": 11.5,
+        "y": 50.85
+      },
+      "level": {
+        "id": 5689,
+        "x": -1.55,
+        "y": 44.45,
+        "bounds": [
+          2.45,
+          42.45,
+          18.45,
+          60.45
+        ]
+      },
+      "button_info": {
+        "id": 6043,
+        "x": 38.0,
+        "y": -2.9
+      }
+    },
+    "retry_button": {
+      "TID_BUTTON_TRY_AGAIN": {
+        "id": 5742,
+        "x": -74.0,
+        "y": -28.9,
+        "bounds": [
+          -76.0,
+          -26.9,
+          75.0,
+          26.1
+        ]
+      }
+    }
+  },
+  "textures": {
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "sc/info_archer.sc": "76326ad2261201bd3b8e6ed25e7cea6da3d820c728bc81bc69e68d2657e80bc6",
+    "sc/info_wizard.sc": "070aacdcb4f43d657b72cd371dbce3d17de650840e19c78a64c7fc08f619feae"
+  },
+  "assets": {
+    "sky": {
+      "source": [
+        6323,
+        6024
+      ],
+      "path": "assets/hud-native/v19/result-sky.png",
+      "size": [
+        72,
+        39
+      ],
+      "sha256": "8ef8f3851cf68d72b28c52f9784679063015c363341e4323f69cb538cd44e3e1"
+    },
+    "ground": {
+      "source": [
+        6323,
+        6276
+      ],
+      "path": "assets/hud-native/v19/result-ground.png",
+      "size": [
+        630,
+        123
+      ],
+      "sha256": "f673af0a5ea073f6fc62490267221b9cce9da9694146a81e1d05141628e8856e"
+    },
+    "training-ground": {
+      "source": [
+        6079,
+        6025
+      ],
+      "path": "assets/hud-native/v19/result-training-ground.png",
+      "size": [
+        630,
+        127
+      ],
+      "sha256": "444cbd4e77fbb6d79b7fed74df461a9711f0924363c6d0e1b533125bc2aa1694"
+    },
+    "rays": {
+      "source": [
+        6323,
+        5945
+      ],
+      "path": "assets/hud-native/v19/result-rays.png",
+      "size": [
+        354,
+        358
+      ],
+      "sha256": "d2cdc4501617a5c46a641ffdb817c7747cde4ea8b9de6daa61fbab8cc9c64b98"
+    },
+    "banner": {
+      "source": [
+        6323,
+        5392,
+        5392
+      ],
+      "path": "assets/hud-native/v19/result-banner.png",
+      "size": [
+        624,
+        134
+      ],
+      "sha256": "b80e658f9885a1d8d8c39d932a4f08e62d1e80522c0d2566c193595702b07ee2"
+    },
+    "home": {
+      "source": [
+        6028,
+        96,
+        97,
+        96
+      ],
+      "path": "assets/hud-native/v19/result-home.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "7087d573aab67dd22689168da57a1694f1ef494e6a16e92ced4e75c52513d386"
+    },
+    "retry": {
+      "source": [
+        6076,
+        5457,
+        5458,
+        5457
+      ],
+      "path": "assets/hud-native/v19/result-retry.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "750a7f5066cfb18965f22676b6684e9ca7297feb6853566607f9ab13909d1e08"
+    },
+    "replay": {
+      "source": [
+        6077,
+        96,
+        97,
+        96,
+        5459
+      ],
+      "path": "assets/hud-native/v19/result-replay.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "01e7ea70f0a62d1055fb8d3bf0b49f7b3dd13b27fcc40fb8a9fe660e1a4714ee"
+    },
+    "next": {
+      "source": [
+        6078,
+        96,
+        97,
+        96,
+        5460
+      ],
+      "path": "assets/hud-native/v19/result-next.png",
+      "size": [
+        174,
+        72
+      ],
+      "sha256": "b58d0180b7f56209f7ac03d49c2b64b3c0e9281ecedc0b809a9b1572b6fcfccb"
+    },
+    "card": {
+      "source": [
+        6217,
+        5521,
+        5433
+      ],
+      "path": "assets/hud-native/v19/result-card.png",
+      "size": [
+        47,
+        65
+      ],
+      "sha256": "502793bc629a20deb7b007b96202bb97358f0a29d0ec5e0a93dd1e647b3184c8"
+    },
+    "empty": {
+      "source": [
+        6288,
+        5393
+      ],
+      "path": "assets/hud-native/v19/result-empty.png",
+      "size": [
+        175,
+        173
+      ],
+      "sha256": "67434334f52febb9682bfdd819fb3e431186c4c0c53f59cb7913d708a448ee40"
+    },
+    "gold": {
+      "source": [
+        6318,
+        6317
+      ],
+      "path": "assets/hud-native/v19/result-gold.png",
+      "size": [
+        40,
+        43
+      ],
+      "sha256": "91c9a67555bbefcb02f9a1a53985bc8f629955ece608eef1aaae6e01eab2dddd"
+    },
+    "elixir": {
+      "source": [
+        6320,
+        5979
+      ],
+      "path": "assets/hud-native/v19/result-elixir.png",
+      "size": [
+        36,
+        41
+      ],
+      "sha256": "4a9506164b631e4a50e2ec093217219a29b922176063b69d81070e4653a7b77e"
+    },
+    "dark": {
+      "source": [
+        6322,
+        5418
+      ],
+      "path": "assets/hud-native/v19/result-dark.png",
+      "size": [
+        34,
+        38
+      ],
+      "sha256": "fb14c9e2e5513e75104660f4ed488e6cfbd2c91343e98bb26c2d50a459e5a197"
+    },
+    "trophy": {
+      "source": [
+        6321,
+        5419
+      ],
+      "path": "assets/hud-native/v19/result-trophy.png",
+      "size": [
+        38,
+        40
+      ],
+      "sha256": "88da62a7f111231188d5b9ef5c836ad07a11f2e6aa70fef07d5e922fedf04535"
+    },
+    "star": {
+      "source": [
+        6288,
+        5393,
+        5393
+      ],
+      "path": "assets/hud-native/v19/result-star.png",
+      "size": [
+        176,
+        174
+      ],
+      "sha256": "d06e8d9ac49869a053fb9879c327f62d63ace346d8581ad1b0afb1bf5593b2de"
+    },
+    "spin": {
+      "source": [
+        6288,
+        6071,
+        5393
+      ],
+      "path": "assets/hud-native/v19/result-spin.png",
+      "size": [
+        3410,
+        150
+      ],
+      "sha256": "37fb2b4eeeeb29214e89efb8264b674c43e3dd966c6813a562433c320fdd0de3"
+    },
+    "archer": {
+      "source": [
+        15,
+        0
+      ],
+      "path": "assets/hud-native/v19/result-archer.png",
+      "size": [
+        314,
+        329
+      ],
+      "sha256": "68539722be3b153b5f907e9cca2f6cd7c3ff1f4efaeee064bd4b1adddb3a97d0"
+    },
+    "wizard": {
+      "source": [
+        7,
+        2
+      ],
+      "path": "assets/hud-native/v19/result-wizard.png",
+      "size": [
+        314,
+        348
+      ],
+      "sha256": "a8ccdf9480f4a79e911ac09a24d79b796bcb8204ce2f1419ce68554122ec3275"
+    }
+  },
+  "spin": {
+    "fps": 60,
+    "frames": 31,
+    "sourceBounds": [
+      -88,
+      -136,
+      88,
+      104
+    ]
+  },
+  "fields": {
+    "TID_TOTAL_DAMAGE": {
+      "size": 15,
+      "font": "CCBackBeat Light",
+      "color": "#ffffff"
+    },
+    "damage": {
+      "size": 20,
+      "font": "Supercell-Magic",
+      "color": "#88c859"
+    },
+    "TID_TROOPS_USED": {
+      "size": 16,
+      "font": "CCBackBeat Light",
+      "color": "#ffb571"
+    },
+    "TID_WHAT_YOU_GOT": {
+      "size": 16,
+      "font": "CCBackBeat Light",
+      "color": "#ffffff"
+    },
+    "TID_VICTORY": {
+      "size": 26,
+      "font": "Supercell-Magic",
+      "color": "#fff871"
+    },
+    "TID_DEFEAT": {
+      "size": 26,
+      "font": "Supercell-Magic",
+      "color": "#ff6133"
+    }
+  }
+}

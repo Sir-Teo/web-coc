@@ -1,0 +1,121 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "export": "pop_up_booster_purchase",
+  "slots": {
+    "close_button": {
+      "id": 17561,
+      "x": 187.0,
+      "y": -104.0
+    },
+    "title": {
+      "id": 17348,
+      "x": -208.0,
+      "y": -124.0,
+      "bounds": [
+        -196.0,
+        -126.0,
+        160.0,
+        -81.0
+      ]
+    },
+    "text": {
+      "id": 17349,
+      "x": -195.0,
+      "y": -52.6,
+      "bounds": [
+        -200.0,
+        -54.6,
+        195.0,
+        20.4
+      ]
+    },
+    "button": {
+      "id": 17695,
+      "x": -1.0,
+      "y": 67.35
+    }
+  },
+  "button": {
+    "booster_count_icon": {
+      "id": 17694,
+      "x": -77.0,
+      "y": -31.6
+    }
+  },
+  "use": "Use",
+  "effects": {
+    "builders": {
+      "item": "builder-potion",
+      "multiplier": 10,
+      "seconds": 3600,
+      "title": "Speed Up Builders?",
+      "prompt": "Speed up all Builders by <multiplier>x for <time>?"
+    },
+    "laboratory": {
+      "item": "research-potion",
+      "multiplier": 24,
+      "seconds": 3600,
+      "title": "Speed Up Research?",
+      "prompt": "Speed up Laboratory by <multiplier>x for <time>?"
+    },
+    "pets": {
+      "item": "pet-potion",
+      "multiplier": 24,
+      "seconds": 3600,
+      "title": "Speed Up Pet upgrades?",
+      "prompt": "Speed up Pet upgrades by <multiplier>x for <time>?"
+    }
+  },
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "frame": {
+      "source": [
+        178,
+        179,
+        179,
+        180,
+        181,
+        181,
+        182,
+        178,
+        183,
+        10419,
+        10419,
+        10419,
+        10419,
+        10418,
+        10418,
+        10418,
+        117,
+        7634,
+        117
+      ],
+      "path": "assets/hud-native/v19/potion-frame.png",
+      "size": [
+        446,
+        271
+      ],
+      "sha256": "8595521dd303c7c8b27ac8aad973ca725928bbac3ceb276af5f924ebec93509f"
+    },
+    "button": {
+      "source": [
+        8671,
+        4377
+      ],
+      "path": "assets/hud-native/v19/potion-button.png",
+      "size": [
+        176,
+        83
+      ],
+      "sha256": "585b3fea37862786b4dcb8a42b12642a075c5873a02515b4a66193209f21e81c"
+    }
+  }
+}

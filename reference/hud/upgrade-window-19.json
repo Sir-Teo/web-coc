@@ -1,0 +1,418 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "slots": {
+    "layer1": {
+      "id": 17678,
+      "x": -347.0,
+      "y": -221.0
+    },
+    "info_area": {
+      "id": 16336,
+      "x": -315.0,
+      "y": 58.0,
+      "bounds": [
+        -317.0,
+        56.0,
+        313.0,
+        267.0
+      ]
+    },
+    "cant_upgrade": {
+      "id": 17680,
+      "x": -328.0,
+      "y": 191.0
+    },
+    "item_icon": {
+      "id": 16258,
+      "x": -307.0,
+      "y": -139.0,
+      "bounds": [
+        -309.0,
+        -141.0,
+        -89.0,
+        19.0
+      ]
+    },
+    "text_area_2": {
+      "id": 16340,
+      "x": -286.0,
+      "y": 173.0,
+      "bounds": [
+        -288.0,
+        171.0,
+        282.0,
+        253.0
+      ]
+    },
+    "text_area_1": {
+      "id": 16341,
+      "x": -286.0,
+      "y": 63.0,
+      "bounds": [
+        -288.0,
+        61.0,
+        282.0,
+        217.0
+      ]
+    },
+    "time_box": {
+      "id": 17682,
+      "x": -258.0,
+      "y": 7.0
+    },
+    "title2": {
+      "id": 16344,
+      "x": -312.0,
+      "y": 31.0,
+      "bounds": [
+        -314.0,
+        29.0,
+        311.0,
+        49.0
+      ]
+    },
+    "townhall_upgrade_note": {
+      "id": 16345,
+      "x": -311.95,
+      "y": 138.95,
+      "bounds": [
+        -313.95,
+        136.95,
+        309.05,
+        175.95
+      ]
+    },
+    "TID_POPUP_REMOVE_TROOP_TITLE": {
+      "id": 16346,
+      "x": -311.95,
+      "y": 158.45,
+      "bounds": [
+        -313.95,
+        156.45,
+        309.05,
+        176.45
+      ]
+    },
+    "close_button": {
+      "id": 8167,
+      "x": 304.0,
+      "y": -188.0
+    },
+    "bar_area": {
+      "id": 16347,
+      "x": -68.0,
+      "y": -135.0,
+      "bounds": [
+        -70.0,
+        -137.0,
+        317.0,
+        5.0
+      ]
+    },
+    "title": {
+      "id": 16348,
+      "x": -333.0,
+      "y": -196.0,
+      "bounds": [
+        -335.0,
+        -198.0,
+        279.0,
+        -152.0
+      ]
+    },
+    "upgrade_button": {
+      "id": 17691,
+      "x": -1.0,
+      "y": 230.0
+    },
+    "item_name": {
+      "id": 16350,
+      "x": -313.0,
+      "y": -141.0,
+      "bounds": [
+        -315.0,
+        -143.0,
+        -83.0,
+        -116.0
+      ]
+    },
+    "secondary_info_button": {
+      "id": 17692,
+      "x": 300.0,
+      "y": 155.0
+    },
+    "booster_button": {
+      "id": 17695,
+      "x": 0.05,
+      "y": 229.85
+    },
+    "okay_remove_button": {
+      "id": 17696,
+      "x": 85.45,
+      "y": 215.8
+    },
+    "cancel_remove_button": {
+      "id": 17697,
+      "x": -82.05,
+      "y": 215.8
+    }
+  },
+  "purchase": {
+    "on_sale_button": {
+      "id": 17687,
+      "x": -86.95,
+      "y": -39.95
+    },
+    "Text": {
+      "id": 16349,
+      "x": -80.3,
+      "y": -9.0,
+      "bounds": [
+        -77.3,
+        -16.0,
+        34.7,
+        14.0
+      ]
+    },
+    "gold": {
+      "id": 17688,
+      "x": 39.0,
+      "y": -22.0
+    },
+    "elixir": {
+      "id": 17689,
+      "x": 41.0,
+      "y": -22.0
+    },
+    "dark_elixir": {
+      "id": 17690,
+      "x": 41.0,
+      "y": -21.0
+    }
+  },
+  "duration": {
+    "time2": {
+      "id": 16342,
+      "x": -62.0,
+      "y": -3.0,
+      "bounds": [
+        -64.0,
+        -5.0,
+        70.0,
+        22.0
+      ]
+    },
+    "time1": {
+      "id": 16343,
+      "x": -62.0,
+      "y": -21.0,
+      "bounds": [
+        -64.0,
+        -23.0,
+        69.0,
+        -7.0
+      ]
+    }
+  },
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "frame": {
+      "source": 17678,
+      "path": "assets/hud-native/v19/upgrade-frame.png",
+      "size": [
+        688,
+        514
+      ],
+      "sha256": "ca512d82c225a9edaeb3156a7cbbcbec58c9a10a8b9026f9b6449e6bff8ef317"
+    },
+    "time": {
+      "source": 17682,
+      "path": "assets/hud-native/v19/upgrade-time.png",
+      "size": [
+        129,
+        57
+      ],
+      "sha256": "7f4d650c8b88c7d4d1032d884d04f13856ad389a613ba6e95d9e3de25112efb7"
+    },
+    "close": {
+      "source": 8167,
+      "path": "assets/hud-native/v19/upgrade-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "3caed8152db9fddfeae561975f7ebcb18613fdf22923dcf588b7712b40f20b5c"
+    },
+    "buy": {
+      "source": 15264,
+      "path": "assets/hud-native/v19/upgrade-buy.png",
+      "size": [
+        174,
+        80
+      ],
+      "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
+    },
+    "gold": {
+      "source": 17688,
+      "path": "assets/hud-native/v19/upgrade-gold.png",
+      "size": [
+        40,
+        40
+      ],
+      "sha256": "2ebee84c2b98b5970faa999a180ae4ee15844c28ba58db2c3a9b0755960c99f2"
+    },
+    "elixir": {
+      "source": 17689,
+      "path": "assets/hud-native/v19/upgrade-elixir.png",
+      "size": [
+        51,
+        59
+      ],
+      "sha256": "56b02dc4c090fa68ec1a301bd5d557d80609d9510a8c351a721817c7db72fb1b"
+    },
+    "dark_elixir": {
+      "source": 17690,
+      "path": "assets/hud-native/v19/upgrade-dark_elixir.png",
+      "size": [
+        67,
+        76
+      ],
+      "sha256": "e3359be0fc6ef0f9c22358c24b715e323294e0ce5fa592ed1415b2add67914a3"
+    },
+    "item": {
+      "source": 15677,
+      "path": "assets/hud-native/v19/upgrade-item.png",
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "042787f55de5455eb849ab5a15ea7af0a2adf799e361992b360da6bde072f9ef"
+    },
+    "stats": {
+      "source": "info_icon_*",
+      "path": "assets/hud-native/v19/upgrade-stats.png",
+      "size": [
+        192,
+        240
+      ],
+      "sha256": "0a3e392d7efafb3cde44cf0ecc6f876f6a51bd520f58e1307549323d926032f8"
+    }
+  },
+  "stats": {
+    "hp": {
+      "id": 18622,
+      "x": 0,
+      "y": 0
+    },
+    "damage": {
+      "id": 18638,
+      "x": 1,
+      "y": 0
+    },
+    "attack_speed": {
+      "id": 18251,
+      "x": 2,
+      "y": 0
+    },
+    "range": {
+      "id": 18767,
+      "x": 3,
+      "y": 0
+    },
+    "capacity_gold": {
+      "id": 18643,
+      "x": 0,
+      "y": 1
+    },
+    "capacity_elixir": {
+      "id": 18646,
+      "x": 1,
+      "y": 1
+    },
+    "capacity_dark_elixir": {
+      "id": 18647,
+      "x": 2,
+      "y": 1
+    },
+    "capacity_housing": {
+      "id": 18641,
+      "x": 3,
+      "y": 1
+    },
+    "rate_gold": {
+      "id": 18021,
+      "x": 0,
+      "y": 2
+    },
+    "rate_elixir": {
+      "id": 18022,
+      "x": 1,
+      "y": 2
+    },
+    "rate_dark_elixir": {
+      "id": 18391,
+      "x": 2,
+      "y": 2
+    },
+    "capacity_spell": {
+      "id": 18639,
+      "x": 3,
+      "y": 2
+    },
+    "damage_radius": {
+      "id": 18637,
+      "x": 0,
+      "y": 3
+    },
+    "targets": {
+      "id": 18626,
+      "x": 1,
+      "y": 3
+    },
+    "wind_power": {
+      "id": 18624,
+      "x": 2,
+      "y": 3
+    },
+    "spring_housing": {
+      "id": 18627,
+      "x": 3,
+      "y": 3
+    },
+    "capacity_siege": {
+      "id": 18640,
+      "x": 0,
+      "y": 4
+    },
+    "spell_storage_capacity": {
+      "id": 18628,
+      "x": 1,
+      "y": 4
+    }
+  },
+  "item": {
+    "icon": {
+      "id": 16554,
+      "x": -51.0,
+      "y": -53.0,
+      "bounds": [
+        -53.0,
+        -55.0,
+        53.0,
+        51.0
+      ]
+    }
+  },
+  "statGrid": {
+    "columns": 4,
+    "rows": 5
+  }
+}

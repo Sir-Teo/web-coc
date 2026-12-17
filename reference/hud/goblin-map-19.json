@@ -1,0 +1,747 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "d39371814d8d40161b60f25487b674efb9e24a89517b3213bddee3b38236adb8",
+  "npcsSha256": "78e53575226808ce0d757a9d4c6b76a603d0f788792feea958a84877501ba678",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "clip": 1992,
+  "width": 512,
+  "height": 7750,
+  "stones": 838,
+  "pins": [
+    [
+      135.0,
+      226.0
+    ],
+    [
+      282.0,
+      257.0
+    ],
+    [
+      411.0,
+      373.0
+    ],
+    [
+      285.0,
+      424.0
+    ],
+    [
+      154.0,
+      459.0
+    ],
+    [
+      135.0,
+      590.0
+    ],
+    [
+      293.0,
+      607.0
+    ],
+    [
+      432.0,
+      678.0
+    ],
+    [
+      400.0,
+      798.0
+    ],
+    [
+      277.0,
+      861.0
+    ],
+    [
+      117.0,
+      807.0
+    ],
+    [
+      120.0,
+      940.0
+    ],
+    [
+      215.0,
+      1050.0
+    ],
+    [
+      336.0,
+      1009.0
+    ],
+    [
+      377.0,
+      1134.0
+    ],
+    [
+      309.0,
+      1245.0
+    ],
+    [
+      130.0,
+      1183.0
+    ],
+    [
+      184.0,
+      1332.0
+    ],
+    [
+      108.0,
+      1430.0
+    ],
+    [
+      255.0,
+      1518.0
+    ],
+    [
+      382.0,
+      1444.0
+    ],
+    [
+      400.0,
+      1606.0
+    ],
+    [
+      205.0,
+      1646.0
+    ],
+    [
+      243.0,
+      1821.0
+    ],
+    [
+      373.0,
+      1834.0
+    ],
+    [
+      121.0,
+      1865.0
+    ],
+    [
+      143.0,
+      2006.0
+    ],
+    [
+      294.0,
+      2043.0
+    ],
+    [
+      421.0,
+      2065.0
+    ],
+    [
+      350.0,
+      2197.0
+    ],
+    [
+      191.0,
+      2236.0
+    ],
+    [
+      342.0,
+      2350.0
+    ],
+    [
+      402.0,
+      2476.0
+    ],
+    [
+      229.0,
+      2556.0
+    ],
+    [
+      157.0,
+      2677.0
+    ],
+    [
+      290.0,
+      2734.0
+    ],
+    [
+      420.75,
+      2787.0
+    ],
+    [
+      155.0,
+      2893.0
+    ],
+    [
+      316.0,
+      3041.0
+    ],
+    [
+      121.0,
+      3084.0
+    ],
+    [
+      167.0,
+      3248.0
+    ],
+    [
+      380.0,
+      3172.0
+    ],
+    [
+      387.0,
+      3333.0
+    ],
+    [
+      276.0,
+      3430.0
+    ],
+    [
+      379.0,
+      3564.0
+    ],
+    [
+      173.0,
+      3548.0
+    ],
+    [
+      288.0,
+      3720.0
+    ],
+    [
+      129.0,
+      3836.0
+    ],
+    [
+      298.0,
+      3876.0
+    ],
+    [
+      399.0,
+      3984.0
+    ],
+    [
+      342.2,
+      4115.2
+    ],
+    [
+      255.6,
+      4220.4
+    ],
+    [
+      138.6,
+      4304.0
+    ],
+    [
+      337.2,
+      4321.6
+    ],
+    [
+      310.6,
+      4445.8
+    ],
+    [
+      321.6,
+      4565.4
+    ],
+    [
+      142.8,
+      4646.0
+    ],
+    [
+      168.8,
+      4767.05
+    ],
+    [
+      295.2,
+      4845.0
+    ],
+    [
+      413.8,
+      4944.8
+    ],
+    [
+      160.6,
+      5033.6
+    ],
+    [
+      332.8,
+      5104.8
+    ],
+    [
+      112.8,
+      5181.0
+    ],
+    [
+      160.0,
+      5318.8
+    ],
+    [
+      335.4,
+      5360.8
+    ],
+    [
+      165.4,
+      5465.6
+    ],
+    [
+      352.0,
+      5576.0
+    ],
+    [
+      213.8,
+      5661.6
+    ],
+    [
+      106.8,
+      5769.6
+    ],
+    [
+      306.2,
+      5776.0
+    ],
+    [
+      392.6,
+      5912.0
+    ],
+    [
+      408.0,
+      6060.8
+    ],
+    [
+      266.0,
+      6112.0
+    ],
+    [
+      128.2,
+      6212.8
+    ],
+    [
+      271.0,
+      6292.8
+    ],
+    [
+      167.9,
+      6373.8
+    ],
+    [
+      324.55,
+      6496.55
+    ],
+    [
+      112.8,
+      6567.05
+    ],
+    [
+      160.0,
+      6704.85
+    ],
+    [
+      335.4,
+      6746.85
+    ],
+    [
+      165.4,
+      6851.65
+    ],
+    [
+      352.0,
+      6962.05
+    ],
+    [
+      213.8,
+      7047.65
+    ],
+    [
+      106.8,
+      7155.65
+    ],
+    [
+      306.2,
+      7162.05
+    ],
+    [
+      414.6,
+      7247.05
+    ],
+    [
+      405.05,
+      7376.85
+    ],
+    [
+      262.0,
+      7406.05
+    ],
+    [
+      123.2,
+      7486.85
+    ],
+    [
+      385.0,
+      7520.1
+    ]
+  ],
+  "labels": {
+    "SINGLEPLAYER": "Single Player",
+    "NPC_ATTACK_BUTTON": "Attack",
+    "STARS_TOTAL": "Stars Total:",
+    "SINGLE_PLAYER_AVAILABLE_LOOT": "Available loot:"
+  },
+  "textures": {
+    "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e",
+    "map_2.sctx": "6b078bf5c7e5a0e39341d36de1dc52947c0df8870576b9db195214e3c37694ff",
+    "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
+    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
+    "map_1.sctx": "97f09db85489e859bb66fbe9f962b9398534bc289376d706fc72eeeb614e19fc",
+    "map_4.sctx": "5aa7daf6335acb8b86b9487c334f6b5edcf0a5cee4b15f7a8054b66a7720d568"
+  },
+  "assets": {
+    "open": {
+      "source": {
+        "clip": 1990,
+        "frame": 0,
+        "layers": [
+          367
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-open.png",
+      "size": [
+        45,
+        45
+      ],
+      "sha256": "eb870296902476ffd813777b7611f7deb240d7f1e858064e0bf1a050de351b95"
+    },
+    "active": {
+      "source": {
+        "clip": 2011,
+        "frame": 0,
+        "layers": [
+          367,
+          370
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-active.png",
+      "size": [
+        54,
+        55
+      ],
+      "sha256": "cdaf59aa0cb16b315270c37d7e6a335d2550e65730af30831b83029fe2d89b73"
+    },
+    "locked": {
+      "source": {
+        "clip": 2012,
+        "frame": 0,
+        "layers": [
+          375,
+          376
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-locked.png",
+      "size": [
+        45,
+        48
+      ],
+      "sha256": "2b5cedf1ea92989957518ab2604a16359019b035aa80ee394cd0b335dee4f342"
+    },
+    "empty": {
+      "source": {
+        "clip": 1987,
+        "frame": 0,
+        "layers": [
+          341,
+          340
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-empty.png",
+      "size": [
+        27,
+        26
+      ],
+      "sha256": "4c68bdb155067687392e15ce72bf4359b54498ab56ca89f4d2699492d69bdf2e"
+    },
+    "star": {
+      "source": {
+        "clip": 1987,
+        "frame": 1,
+        "layers": [
+          341
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-star.png",
+      "size": [
+        25,
+        24
+      ],
+      "sha256": "f1065f489a6a22087b59f8960a61103d2f7a819f9ca95f9a0d95e89df7870aa8"
+    },
+    "attack": {
+      "source": {
+        "clip": 1997,
+        "frame": 0,
+        "layers": [
+          298
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-attack.png",
+      "size": [
+        132,
+        56
+      ],
+      "sha256": "888d85fcafcdd34e562fc45fd32b49c2dec258886ce60a4e1bda60d32b33a76f"
+    },
+    "gold": {
+      "source": {
+        "clip": 1648,
+        "frame": 0,
+        "layers": [
+          46
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-gold.png",
+      "size": [
+        26,
+        25
+      ],
+      "sha256": "c30eb4d7d9615c781d400a5e9b810e2575db916efb707581fb3ff1b7bef41004"
+    },
+    "elixir": {
+      "source": {
+        "clip": 1648,
+        "frame": 0,
+        "layers": [
+          47
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-elixir.png",
+      "size": [
+        23,
+        26
+      ],
+      "sha256": "42a80aac6b9716a11dcf3f6062235a4294ee28eaf086d0dbdf00144407dc62c6"
+    },
+    "dark": {
+      "source": {
+        "clip": 1648,
+        "frame": 0,
+        "layers": [
+          45
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-dark.png",
+      "size": [
+        23,
+        26
+      ],
+      "sha256": "773269e979eef0ab9887c6cc465a41581418d2fbd0f9ba05deec7d3d0747c521"
+    },
+    "loot": {
+      "source": {
+        "clip": 1648,
+        "frame": 0,
+        "layers": [
+          1553
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-loot.png",
+      "size": [
+        655,
+        84
+      ],
+      "sha256": "ac9a63a8ad8bb9b8db04ee3611e5106ffef7007d8b7338094f4520176a1e7b7d"
+    },
+    "tab": {
+      "source": {
+        "clip": 2180,
+        "frame": 0,
+        "layers": [
+          493
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-tab.png",
+      "size": [
+        41,
+        43
+      ],
+      "sha256": "0650966cf171ae07b312d6102f3ad006dd2fd25e649df41d8a7ec3f38b1a6bb5"
+    }
+  },
+  "strips": [
+    {
+      "path": "assets/hud-native/v19/goblin-route-0.webp",
+      "y": 0,
+      "height": 512,
+      "sha256": "d77ea18445e050319c38e9377756b792c9109dbc93fd211a7bbea512136acc68"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-1.webp",
+      "y": 512,
+      "height": 512,
+      "sha256": "f39af16371237cc3bf4bd1cda0a0def99b0070f918ca8006e3bbd8625e8ceab7"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-2.webp",
+      "y": 1024,
+      "height": 512,
+      "sha256": "5154cfe7d154d09c1984a33c30bdf5691f6320a1b5227739541675cecdb64da7"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-3.webp",
+      "y": 1536,
+      "height": 512,
+      "sha256": "7f9738ba15b3a57332d0fff2a89d9128ec199c614096d05a88f3f40cf87d4f70"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-4.webp",
+      "y": 2048,
+      "height": 512,
+      "sha256": "e2896c0a06b2d97b16a4a10210a352f340045f9b04208cc73c1489ad680339a7"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-5.webp",
+      "y": 2560,
+      "height": 512,
+      "sha256": "4ad6ba42244f82bce41179d7b0790260a99f422fe412ceb1ffa7d1ce6fdc1227"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-6.webp",
+      "y": 3072,
+      "height": 512,
+      "sha256": "5c14efa2c762c2bf2d6e008252661fbbb2f9e5f4dd49f881c94ad209b084655f"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-7.webp",
+      "y": 3584,
+      "height": 512,
+      "sha256": "f11a9478de24cc28e5a5706086658c54aad00d99b48c4dddeec0ce85ac3cc32d"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-8.webp",
+      "y": 4096,
+      "height": 512,
+      "sha256": "bd19435889fcb02afadde09777ac1b658a0ee23834957be46ce6d8da724e7c2a"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-9.webp",
+      "y": 4608,
+      "height": 512,
+      "sha256": "9ac8bc2c944935dc61d0933e0084ad1e04cdf053cc0c0d7a69eccef4bd87fb1c"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-10.webp",
+      "y": 5120,
+      "height": 512,
+      "sha256": "cbbef4cc2979110ac6aff475d798fdf4efd2ccc095a17be8d9b490f6d70b35dd"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-11.webp",
+      "y": 5632,
+      "height": 512,
+      "sha256": "fdc8b5f881c93c2af98c8d36d8eef1288ae2b5956431504df698f3cd1f3594fb"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-12.webp",
+      "y": 6144,
+      "height": 512,
+      "sha256": "de048b59f78c3dc4c4fb0b1c261a28ec26fbfdbc6d8aa3104705d7f50ef8274e"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-13.webp",
+      "y": 6656,
+      "height": 512,
+      "sha256": "02154320421d8437c12f4b55c53f8ec575be2d175e6f568afe7ad577278c4ce1"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-14.webp",
+      "y": 7168,
+      "height": 512,
+      "sha256": "7c8baf941a915769e80ea65c281d77aebd4820aeeff8dabf9aa3d5c5f3f7b0cb"
+    },
+    {
+      "path": "assets/hud-native/v19/goblin-route-15.webp",
+      "y": 7680,
+      "height": 70,
+      "sha256": "0aaf25069cf3376079c2b3ef31a4f84b437572d62a84766529e598d24cf72f8c"
+    }
+  ],
+  "available": {
+    "regular": {
+      "single_player_loot_gold": {
+        "id": 705,
+        "x": -201.05,
+        "y": 10.65,
+        "bounds": [
+          -203.05,
+          8.65,
+          -63.05,
+          30.65
+        ]
+      },
+      "single_player_loot_elixir": {
+        "id": 706,
+        "x": -5.05,
+        "y": 10.65,
+        "bounds": [
+          -27.05,
+          8.65,
+          111.95,
+          30.65
+        ]
+      },
+      "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
+        "id": 747,
+        "x": -95.95,
+        "y": -27.8,
+        "bounds": [
+          -234.95,
+          -29.8,
+          233.05,
+          -8.8
+        ]
+      },
+      "level_warning_container": {
+        "id": 1647,
+        "x": 0.0,
+        "y": -78.25
+      }
+    },
+    "dark": {
+      "single_player_loot_gold": {
+        "id": 705,
+        "x": -262.95,
+        "y": 11.0,
+        "bounds": [
+          -264.95,
+          9.0,
+          -124.95,
+          31.0
+        ]
+      },
+      "single_player_loot_elixir": {
+        "id": 706,
+        "x": -66.95,
+        "y": 11.0,
+        "bounds": [
+          -88.95,
+          9.0,
+          50.05,
+          31.0
+        ]
+      },
+      "single_player_loot_dark_elixir": {
+        "id": 707,
+        "x": 107.0,
+        "y": 10.65,
+        "bounds": [
+          87.0,
+          8.65,
+          224.0,
+          30.65
+        ]
+      },
+      "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
+        "id": 747,
+        "x": -95.95,
+        "y": -27.8,
+        "bounds": [
+          -234.95,
+          -29.8,
+          233.05,
+          -8.8
+        ]
+      },
+      "level_warning_container": {
+        "id": 1647,
+        "x": 0.0,
+        "y": -78.25
+      }
+    }
+  }
+}

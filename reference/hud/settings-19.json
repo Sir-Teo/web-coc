@@ -1,0 +1,601 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  },
+  "assets": {
+    "size-frame": {
+      "source": {
+        "clip": 17928,
+        "frame": 0,
+        "layers": [
+          12292,
+          7540,
+          4377,
+          7540,
+          7540,
+          7540
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-frame.png",
+      "size": [
+        800,
+        600
+      ],
+      "sha256": "73485eaeb63709c9c182d31222cb4c762976dc7c3eeb1e67823353464fdc6173"
+    },
+    "size-close": {
+      "source": {
+        "clip": 17561,
+        "frame": 0,
+        "layers": [
+          7963
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "4610ccb1158ecf81a541a5d00135a5111e9b0385d3701fe32c4630dc4e06fbf1"
+    },
+    "size-track": {
+      "source": {
+        "clip": 17922,
+        "frame": 0,
+        "layers": [
+          17920
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-track.png",
+      "size": [
+        650,
+        22
+      ],
+      "sha256": "5f6af4a32e6132525892c424afd5fe0f990e46fb22d980e1e1ba9598ac1ea508"
+    },
+    "size-fill": {
+      "source": {
+        "clip": 17922,
+        "frame": 59,
+        "layers": [
+          17921
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-fill.png",
+      "size": [
+        647,
+        19
+      ],
+      "sha256": "bc8ecea5f18da291fe3e11c9cee31e27eae08e46382773fcbbdf346dfdf05ff9"
+    },
+    "size-knob": {
+      "source": {
+        "clip": 17923,
+        "frame": 0,
+        "layers": [
+          15652
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-knob.png",
+      "size": [
+        60,
+        66
+      ],
+      "sha256": "6ed4f2d51d11c590e4cbf300e6409ba2b13f33d91c3336b2a15e8f4d18df2ab9"
+    },
+    "size-reset": {
+      "source": {
+        "clip": 17924,
+        "frame": 0,
+        "layers": [
+          8671,
+          15653
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-reset.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "00c1791ddb472fb2e842f8e906815076d24b130614069c9c1751075575f81243"
+    },
+    "size-on": {
+      "source": {
+        "clip": 17927,
+        "frame": 0,
+        "layers": [
+          4073
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-on.png",
+      "size": [
+        148,
+        62
+      ],
+      "sha256": "e47c52caed9ede388cac9f0e9e5bea30fc8a38e3afc69e50adae6984efc90a80"
+    },
+    "size-off": {
+      "source": {
+        "clip": 17927,
+        "frame": 1,
+        "layers": [
+          4357
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-size-off.png",
+      "size": [
+        148,
+        62
+      ],
+      "sha256": "a49c49a19bb08a5f7101ade0a9b4107dc86687c88759922a44dd0689641a3671"
+    },
+    "frame": {
+      "source": {
+        "clip": 19424,
+        "frame": 0,
+        "layers": [
+          7537,
+          3831
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-frame.png",
+      "size": [
+        874,
+        641
+      ],
+      "sha256": "af336c4146f2d67d57b01877cad10dce86f4553d59a162a5b8f7d4bbff67b9f4"
+    },
+    "close": {
+      "source": {
+        "clip": 19395,
+        "frame": 0,
+        "layers": [
+          18999
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-close.png",
+      "size": [
+        50,
+        52
+      ],
+      "sha256": "a20344c0e6cc969d40f0fad4d1a6a3a21e9411332b1b6a18d29245927cdf2dc2"
+    },
+    "row": {
+      "source": {
+        "clip": 19380,
+        "frame": 0,
+        "layers": [
+          19377
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-row.png",
+      "size": [
+        740,
+        64
+      ],
+      "sha256": "569dfa7f576138a1cdfe00df599fb5607b12800f4bb54e55d99aba771267226b"
+    },
+    "info": {
+      "source": {
+        "clip": 5997,
+        "frame": 0,
+        "layers": [
+          5425
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-info.png",
+      "size": [
+        31,
+        32
+      ],
+      "sha256": "8a873744c06e1f683ad2bde141b8d0d02601b8cca6c646e572b89a166bd57130"
+    },
+    "divider": {
+      "source": {
+        "clip": 19381,
+        "frame": 0,
+        "layers": [
+          18997
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-divider.png",
+      "size": [
+        745,
+        5
+      ],
+      "sha256": "3fec10272cab05bc93a3c621d56aa36b3c81c30b7116c5fd4fe3305fd1821e60"
+    },
+    "on": {
+      "source": {
+        "clip": 19378,
+        "frame": 0,
+        "layers": [
+          18915
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-on.png",
+      "size": [
+        188,
+        49
+      ],
+      "sha256": "e219646300072583dabaa97344fa737c505edc0c9cd26b870bdb2a1e4c523095"
+    },
+    "off": {
+      "source": {
+        "clip": 19378,
+        "frame": 1,
+        "layers": [
+          18918
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-off.png",
+      "size": [
+        188,
+        49
+      ],
+      "sha256": "aefcf5f6fc1084c65fd6ac34ee0a6d82f8def75f1733e37dec7312fb6643ed30"
+    },
+    "track": {
+      "source": {
+        "clip": 19264,
+        "frame": 0,
+        "layers": [
+          12286
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-track.png",
+      "size": [
+        300,
+        18
+      ],
+      "sha256": "c306009ac10f318844dc5bb8ca7381b3cdf7d76b8a77b71ae43983710feaf95b"
+    },
+    "fill": {
+      "source": {
+        "clip": 19264,
+        "frame": 98,
+        "layers": [
+          12287
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-fill.png",
+      "size": [
+        297,
+        16
+      ],
+      "sha256": "7837e81f2a62995387e76953198babc149b682a2bd12691e55aca0a992025e8c"
+    },
+    "shine": {
+      "source": {
+        "clip": 19264,
+        "frame": 98,
+        "layers": [
+          12288
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-shine.png",
+      "size": [
+        293,
+        6
+      ],
+      "sha256": "60b9eb7a28e3ddc5a304dfbc38a2551adbaac687aa42e7ba6fb64a0b8a65289b"
+    },
+    "music": {
+      "source": {
+        "clip": 19265,
+        "frame": 0,
+        "layers": [
+          18938,
+          18939
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-music.png",
+      "size": [
+        37,
+        37
+      ],
+      "sha256": "26009f70a4b873cfced04b820de9d81bb48498f2d890c3cb08d258d39b73cf51"
+    },
+    "music-muted": {
+      "source": {
+        "clip": 19265,
+        "frame": 1,
+        "layers": [
+          18938,
+          18939,
+          18940
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-music-muted.png",
+      "size": [
+        37,
+        37
+      ],
+      "sha256": "3a9be181e1a63fe0edefdeb583a5d9d0d72102b0a941736e63a9069680424ee0"
+    },
+    "sound": {
+      "source": {
+        "clip": 19266,
+        "frame": 0,
+        "layers": [
+          18938,
+          18941
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-sound.png",
+      "size": [
+        37,
+        37
+      ],
+      "sha256": "93b179cb444bdfc264f89e1642dad2c77ddd967370b19a04ca7bdb61911f60c8"
+    },
+    "sound-muted": {
+      "source": {
+        "clip": 19266,
+        "frame": 1,
+        "layers": [
+          18938,
+          18941,
+          18940
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-sound-muted.png",
+      "size": [
+        37,
+        37
+      ],
+      "sha256": "02a1514f752d12ab51a481b996c6c8e8b46542bd03e455822df6d5b9ee959917"
+    }
+  },
+  "window": 19424,
+  "slots": {
+    "area": {
+      "id": 19207,
+      "x": -412.0,
+      "y": -251.6,
+      "bounds": [
+        -414.0,
+        -253.6,
+        414.0,
+        294.4
+      ]
+    },
+    "back_button": {
+      "id": 19253,
+      "x": -380.0,
+      "y": -290.0
+    },
+    "close_button": {
+      "id": 19395,
+      "x": 400.0,
+      "y": -298.0
+    },
+    "title": {
+      "id": 19067,
+      "x": -17.05,
+      "y": -302.15,
+      "bounds": [
+        -326.05,
+        -304.15,
+        342.95,
+        -278.15
+      ]
+    }
+  },
+  "middle": 19274,
+  "audio": {
+    "TID_SETTINGS_MUSIC": {
+      "id": 19053,
+      "x": -325.15,
+      "y": 121.75,
+      "bounds": [
+        -327.15,
+        119.75,
+        -32.15,
+        139.75
+      ]
+    },
+    "music_slider": {
+      "id": 19264,
+      "x": -330.25,
+      "y": 163.35
+    },
+    "music_knob": {
+      "id": 19265,
+      "x": -303.6,
+      "y": 171.25
+    },
+    "TID_SETTINGS_SFX": {
+      "id": 19053,
+      "x": 32.5,
+      "y": 121.75,
+      "bounds": [
+        30.5,
+        119.75,
+        325.5,
+        139.75
+      ]
+    },
+    "sound_slider": {
+      "id": 19264,
+      "x": 27.95,
+      "y": 163.35
+    },
+    "sound_knob": {
+      "id": 19266,
+      "x": 55.75,
+      "y": 171.9
+    },
+    "button_language": {
+      "id": 19240,
+      "x": 0.0,
+      "y": 296.65
+    },
+    "TID_SETTINGS_LANGUAGE": {
+      "id": 19055,
+      "x": -98.0,
+      "y": 247.65,
+      "bounds": [
+        -100.0,
+        245.65,
+        100.0,
+        265.65
+      ]
+    }
+  },
+  "item": 19380,
+  "row": {
+    "GameCenterBg": {
+      "id": 19377,
+      "x": 202.0,
+      "y": 44.0
+    },
+    "button0": {
+      "id": 19378,
+      "x": 641.0,
+      "y": 40.35
+    },
+    "Text": {
+      "id": 19152,
+      "x": 12.0,
+      "y": 29.5,
+      "bounds": [
+        10.0,
+        27.5,
+        487.0,
+        46.5
+      ]
+    },
+    "info_button": {
+      "id": 5997,
+      "x": 513.45,
+      "y": 38.0
+    }
+  },
+  "labels": {
+    "SCREEN_TITLE": "Settings",
+    "MUSIC": "Music",
+    "SFX": "Sound Effects",
+    "ON": "On",
+    "OFF": "Off",
+    "2_ROW_DEPLOYMENT_BAR": "Use Two Rows",
+    "2_ROW_DEPLOYMENT_BAR_INFO": "If this is 'On' a double height deployment bar will be used in Main Village attacks.",
+    "SIZE": "Deployment Bar Size",
+    "ADJUST": "Adjust",
+    "RESET": "Reset"
+  },
+  "popup": 17928,
+  "adjust": {
+    "close": {
+      "id": 17561,
+      "x": 365.05,
+      "y": -268.85
+    },
+    "title": {
+      "id": 16497,
+      "x": -219.9,
+      "y": -277.9,
+      "bounds": [
+        -277.9,
+        -279.9,
+        276.1,
+        -245.9
+      ]
+    },
+    "use_two_rows_text": {
+      "id": 16501,
+      "x": -347.95,
+      "y": 217.45,
+      "bounds": [
+        -349.95,
+        197.45,
+        177.05,
+        259.45
+      ]
+    },
+    "on_off_button": {
+      "id": 17927,
+      "x": 278.35,
+      "y": 229.45
+    },
+    "slider": {
+      "id": 17922,
+      "x": -347.9,
+      "y": 122.55
+    },
+    "slider_knob": {
+      "id": 17923,
+      "x": -332.95,
+      "y": 134.4
+    },
+    "icon_bounds": {
+      "id": 16503,
+      "x": -373.15,
+      "y": -233.45,
+      "bounds": [
+        -375.15,
+        -235.45,
+        373.85,
+        70.55
+      ]
+    },
+    "reset_button": {
+      "id": 17924,
+      "x": 328.95,
+      "y": 132.05
+    }
+  },
+  "oneRow": {
+    "close": {
+      "id": 17561,
+      "x": 366.65,
+      "y": -221.65
+    },
+    "title": {
+      "id": 16497,
+      "x": -219.9,
+      "y": -229.1,
+      "bounds": [
+        -277.9,
+        -231.1,
+        276.1,
+        -197.1
+      ]
+    },
+    "slider": {
+      "id": 17922,
+      "x": -336.8,
+      "y": 170.25
+    },
+    "slider_knob": {
+      "id": 17923,
+      "x": -337.8,
+      "y": 183.7
+    },
+    "icon_bounds": {
+      "id": 16498,
+      "x": -361.65,
+      "y": -155.0,
+      "bounds": [
+        -374.65,
+        -157.0,
+        373.35,
+        105.0
+      ]
+    },
+    "reset_button": {
+      "id": 17924,
+      "x": 334.95,
+      "y": 178.6
+    }
+  }
+}
