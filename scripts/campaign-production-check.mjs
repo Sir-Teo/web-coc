@@ -23,6 +23,24 @@ async function openCampaign(page) {
     });
     await Promise.all([...sources, ...bar.querySelectorAll('img')].map((img) => img.decode()));
   });
+  for (const mode of ['battle', 'ranked']) {
+    await page.locator(`[data-action="${mode}-info"]`).click();
+    await page.locator('.guide-page').last().click();
+    await page.locator('.guide-sheet').evaluate(async (panel) => {
+      const images = [...panel.querySelectorAll('img')];
+      for (const selector of ['.guide-page', '.guide-content', '.guide-row', '.close-btn']) {
+        const css = getComputedStyle(panel.querySelector(selector)).backgroundImage;
+        const img = new Image();
+        img.src = css.match(/url\(["']?([^"')]+)["']?\)/)?.[1] ?? '';
+        images.push(img);
+      }
+      await Promise.all(images.map(async (img) => {
+        if (!img.src.endsWith('.webp')) throw Error('Missing guide image ' + img.src);
+        await img.decode();
+      }));
+    });
+    await page.locator('[data-action="panel-back"]').click();
+  }
   await page.locator('.attack-bonus').click();
   await expect(page.locator('[data-panel="castle-repair"]')).toBeVisible();
   await page.locator('[data-action="panel-back"]').click();
