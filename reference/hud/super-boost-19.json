@@ -1,0 +1,374 @@
+{
+  "version": "19.32.20",
+  "display": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "language": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "licenses": "3a6997383474321afeb7f53c191efead5cc8c594e50124c2d2b488a6dc5aba09",
+  "texts": {
+    "PURCHASE_TITLE": "Boost?",
+    "PURCHASE_TEXT": "Boost <original> into <name> for <duration>?",
+    "CANCEL_TITLE": "Stop boost?",
+    "CANCEL_TEXT": "Are you sure you want to stop the Super Troop boost now? You will not be refunded for the remaining boost time."
+  },
+  "terms": {
+    "SuperBarbarian": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperGoblin": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperGiant": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperWallbreaker": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperArcher": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperWitch": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "Inferno Dragon": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperValkyrie": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperMinion": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperWizard": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "IceHound": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperBalloon": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperBowler": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperDragon": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperMiner": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "SuperHogRider": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    },
+    "Super Yeti": {
+      "hours": 72,
+      "price": 25000,
+      "resource": "DarkElixir"
+    }
+  },
+  "dialogs": {
+    "dark": {
+      "export": "pop_up_super_troop_purchase",
+      "clip": 18190,
+      "slots": {
+        "close_button": {
+          "id": 17561,
+          "x": 219.65,
+          "y": -189.2
+        },
+        "title": {
+          "id": 16733,
+          "x": -183.5,
+          "y": -202.25,
+          "bounds": [
+            -185.5,
+            -204.25,
+            185.5,
+            -167.25
+          ]
+        },
+        "text": {
+          "id": 16734,
+          "x": -195.0,
+          "y": -15.5,
+          "bounds": [
+            -197.0,
+            -17.5,
+            195.0,
+            50.5
+          ]
+        },
+        "button": {
+          "id": 18188,
+          "x": 0.05,
+          "y": 108.05
+        },
+        "basic_icon_bounds": {
+          "id": 16735,
+          "x": -137.5,
+          "y": -126.45,
+          "bounds": [
+            -139.5,
+            -128.45,
+            -43.5,
+            -32.45
+          ]
+        },
+        "super_troop_icon_bounds": {
+          "id": 16735,
+          "x": 54.75,
+          "y": -126.25,
+          "bounds": [
+            52.75,
+            -128.25,
+            148.75,
+            -32.25
+          ]
+        },
+        "basic_troop_level": {
+          "id": 18185,
+          "x": -136.35,
+          "y": -62.9
+        },
+        "super_troop_level": {
+          "id": 18185,
+          "x": 57.0,
+          "y": -62.9
+        }
+      }
+    },
+    "potion": {
+      "export": "pop_up_super_troop_purchase_booster",
+      "clip": 18187,
+      "slots": {
+        "close_button": {
+          "id": 17561,
+          "x": 219.65,
+          "y": -189.2
+        },
+        "title": {
+          "id": 16733,
+          "x": -183.5,
+          "y": -202.25,
+          "bounds": [
+            -185.5,
+            -204.25,
+            185.5,
+            -167.25
+          ]
+        },
+        "text": {
+          "id": 16734,
+          "x": -195.0,
+          "y": -15.5,
+          "bounds": [
+            -197.0,
+            -17.5,
+            195.0,
+            50.5
+          ]
+        },
+        "button": {
+          "id": 17695,
+          "x": 0.05,
+          "y": 107.8
+        },
+        "basic_icon_bounds": {
+          "id": 16735,
+          "x": -137.5,
+          "y": -126.45,
+          "bounds": [
+            -139.5,
+            -128.45,
+            -43.5,
+            -32.45
+          ]
+        },
+        "super_troop_icon_bounds": {
+          "id": 16735,
+          "x": 54.75,
+          "y": -126.25,
+          "bounds": [
+            52.75,
+            -128.25,
+            148.75,
+            -32.25
+          ]
+        },
+        "basic_troop_level": {
+          "id": 18185,
+          "x": -136.35,
+          "y": -62.9
+        },
+        "super_troop_level": {
+          "id": 18185,
+          "x": 57.0,
+          "y": -62.9
+        }
+      }
+    },
+    "both": {
+      "export": "pop_up_super_troop_purchase_booster_elixir",
+      "clip": 18189,
+      "slots": {
+        "close_button": {
+          "id": 17561,
+          "x": 219.65,
+          "y": -189.2
+        },
+        "title": {
+          "id": 16738,
+          "x": -183.5,
+          "y": -202.25,
+          "bounds": [
+            -185.5,
+            -210.25,
+            185.5,
+            -159.25
+          ]
+        },
+        "text": {
+          "id": 16734,
+          "x": -195.0,
+          "y": -15.5,
+          "bounds": [
+            -197.0,
+            -17.5,
+            195.0,
+            50.5
+          ]
+        },
+        "button_booster": {
+          "id": 17695,
+          "x": -87.6,
+          "y": 105.8
+        },
+        "button": {
+          "id": 18188,
+          "x": 93.2,
+          "y": 105.15
+        },
+        "basic_icon_bounds": {
+          "id": 16735,
+          "x": -137.5,
+          "y": -126.45,
+          "bounds": [
+            -139.5,
+            -128.45,
+            -43.5,
+            -32.45
+          ]
+        },
+        "super_troop_icon_bounds": {
+          "id": 16735,
+          "x": 54.75,
+          "y": -126.25,
+          "bounds": [
+            52.75,
+            -128.25,
+            148.75,
+            -32.25
+          ]
+        },
+        "basic_troop_level": {
+          "id": 18185,
+          "x": -136.35,
+          "y": -62.9
+        },
+        "super_troop_level": {
+          "id": 18185,
+          "x": 57.0,
+          "y": -62.9
+        }
+      }
+    }
+  },
+  "assets": {
+    "panel": {
+      "source": {
+        "clip": 18189,
+        "layers": [
+          12292,
+          7540,
+          4377,
+          8665,
+          8665,
+          12027,
+          12308
+        ]
+      },
+      "path": "assets/hud-native/v19/super-boost-panel.png",
+      "size": [
+        501,
+        401
+      ],
+      "sha256": "749aac473d4b94abbc23216fb7ad1cf00f8637395bc60b4be274f8752c2202e1"
+    },
+    "dark": {
+      "source": {
+        "clip": 18188,
+        "layers": [
+          4376,
+          4377
+        ]
+      },
+      "path": "assets/hud-native/v19/super-boost-dark.png",
+      "size": [
+        176,
+        83
+      ],
+      "sha256": "383636e7b3e4b1d82423cdecd0efd5b825e69056f63361985fcda8159f7bf231"
+    },
+    "potion": {
+      "source": {
+        "clip": 17695,
+        "layers": [
+          8671,
+          4377
+        ]
+      },
+      "path": "assets/hud-native/v19/potion-button.png",
+      "size": [
+        176,
+        83
+      ],
+      "sha256": "585b3fea37862786b4dcb8a42b12642a075c5873a02515b4a66193209f21e81c"
+    }
+  },
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  }
+}
