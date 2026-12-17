@@ -210,6 +210,7 @@ it.each([
   ['multigeartower', 4, 30_000_000, 14.5, 4700, 313],
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
   ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
+  ['squadbarracks', 12, 32_000_000, 16, 1160, 317],
   ['laboratory', 17, 30_500_000, 15, 1550, 315],
   ['herohall', 13, 30_500_000, 15.5, 6200, 315],
   ['clancastle', 15, 31_500_000, 16, 6200, 315],
@@ -219,7 +220,7 @@ it.each([
     const m = village();
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
-    const currency = ['laboratory', 'herohall', 'clancastle'].includes(kind) ? 'elixir' : 'gold';
+    const currency = ['laboratory', 'herohall', 'clancastle', 'squadbarracks'].includes(kind) ? 'elixir' : 'gold';
     m.state[currency] = cost;
     expect(m.upgradeIssue(item)?.kind).toBe('townhall');
     m.townhall!.level = 19;

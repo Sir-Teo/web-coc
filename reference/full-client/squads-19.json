@@ -1,0 +1,354 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/squads.csv": "6feeb6e7e4f05ced6e595f7c1494cf32854b68ed4347b121ca0b590538df9653",
+    "logic/characters.csv": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "title": "Squads",
+  "squads": {
+    "barchersquad": {
+      "name": "Barch Squad",
+      "source": "Barcher Squad",
+      "id": 4000195,
+      "unlock": 1,
+      "icon": "assets/home-19/squadbarracks/barchersquad.png",
+      "groups": [
+        {
+          "member": "Barbarian",
+          "count": 15,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 2.0
+        },
+        {
+          "member": "Archer",
+          "count": 15,
+          "delays": [
+            400
+          ],
+          "pattern": "LineAcross",
+          "distance": 2.0
+        }
+      ],
+      "housing": [
+        15,
+        15,
+        15
+      ]
+    },
+    "giantwizardsquad": {
+      "name": "Giant Wizard Squad",
+      "source": "Giant Wizard Squad",
+      "id": 4000196,
+      "unlock": 2,
+      "icon": "assets/home-19/squadbarracks/giantwizardsquad.png",
+      "groups": [
+        {
+          "member": "Giant",
+          "count": 3,
+          "delays": [
+            0
+          ],
+          "pattern": "ArcInFront",
+          "distance": 10.0
+        },
+        {
+          "member": "Wizard",
+          "count": 5,
+          "delays": [
+            800
+          ],
+          "pattern": "SemiCircleBehind",
+          "distance": 10.0
+        }
+      ],
+      "housing": [
+        25,
+        25,
+        25
+      ]
+    },
+    "wallbreakersquad": {
+      "name": "Wall Breaker Squad",
+      "source": "Wall Breaker Squad",
+      "id": 4000197,
+      "unlock": 3,
+      "icon": "assets/home-19/squadbarracks/wallbreakersquad.png",
+      "groups": [
+        {
+          "member": "Wall Breaker",
+          "count": 5,
+          "delays": [
+            0,
+            2400,
+            2464,
+            2528,
+            2592
+          ],
+          "pattern": "",
+          "distance": 0.0
+        }
+      ],
+      "housing": [
+        8,
+        8,
+        8
+      ]
+    },
+    "minionsquad": {
+      "name": "Minion Squad",
+      "source": "Minion Squad",
+      "id": 4000198,
+      "unlock": 4,
+      "icon": "assets/home-19/squadbarracks/minionsquad.png",
+      "groups": [
+        {
+          "member": "Minion",
+          "count": 8,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 8.0
+        }
+      ],
+      "housing": [
+        12,
+        12,
+        12
+      ]
+    },
+    "balloonsquad": {
+      "name": "Balloon Squad",
+      "source": "Balloon Squad",
+      "id": 4000199,
+      "unlock": 5,
+      "icon": "assets/home-19/squadbarracks/balloonsquad.png",
+      "groups": [
+        {
+          "member": "Balloon",
+          "count": 4,
+          "delays": [
+            0,
+            64,
+            128,
+            192
+          ],
+          "pattern": "",
+          "distance": 1.0
+        }
+      ],
+      "housing": [
+        16,
+        16,
+        16
+      ]
+    },
+    "golemwitchsquad": {
+      "name": "Golem Witch Squad",
+      "source": "Golemwitch Squad",
+      "id": 4000200,
+      "unlock": 6,
+      "icon": "assets/home-19/squadbarracks/golemwitchsquad.png",
+      "groups": [
+        {
+          "member": "Golem",
+          "count": 1,
+          "delays": [
+            0
+          ],
+          "pattern": "ArcInFront",
+          "distance": 3.0
+        },
+        {
+          "member": "Witch",
+          "count": 4,
+          "delays": [
+            800
+          ],
+          "pattern": "ArcBehind",
+          "distance": 8.0
+        }
+      ],
+      "housing": [
+        55,
+        55,
+        55
+      ]
+    },
+    "hogridersquad": {
+      "name": "Hog Rider Squad",
+      "source": "Hog Rider Squad",
+      "id": 4000201,
+      "unlock": 7,
+      "icon": "assets/home-19/squadbarracks/hogridersquad.png",
+      "groups": [
+        {
+          "member": "Hog Rider",
+          "count": 12,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 5.0
+        }
+      ],
+      "housing": [
+        48,
+        48,
+        48
+      ]
+    },
+    "minersquad": {
+      "name": "Miner Squad",
+      "source": "Miner Squad",
+      "id": 4000202,
+      "unlock": 8,
+      "icon": "assets/home-19/squadbarracks/minersquad.png",
+      "groups": [
+        {
+          "member": "Miner",
+          "count": 10,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 6.0
+        }
+      ],
+      "housing": [
+        48,
+        48,
+        48
+      ]
+    },
+    "healersquad": {
+      "name": "Healer Squad",
+      "source": "Healer Squad",
+      "id": 4000203,
+      "unlock": 9,
+      "icon": "assets/home-19/squadbarracks/healersquad.png",
+      "groups": [
+        {
+          "member": "Healer",
+          "count": 5,
+          "delays": [
+            1000,
+            1064,
+            1128,
+            1192,
+            1256
+          ],
+          "pattern": "Behind",
+          "distance": 5.0
+        },
+        {
+          "member": "Balloon",
+          "count": 1,
+          "delays": [
+            0
+          ],
+          "pattern": "InFront",
+          "distance": 5.0
+        }
+      ],
+      "housing": [
+        70,
+        70,
+        70
+      ]
+    },
+    "pekkaetitansquad": {
+      "name": "P.E.K.K.A Titan Squad",
+      "source": "PEKKA Etitan Squad",
+      "id": 4000204,
+      "unlock": 10,
+      "icon": "assets/home-19/squadbarracks/pekkaetitansquad.png",
+      "groups": [
+        {
+          "member": "PEKKA",
+          "count": 1,
+          "delays": [
+            0
+          ],
+          "pattern": "InFront",
+          "distance": 1.0
+        },
+        {
+          "member": "Electro Titan",
+          "count": 1,
+          "delays": [
+            100
+          ],
+          "pattern": "Behind",
+          "distance": 1.0
+        }
+      ],
+      "housing": [
+        46,
+        46,
+        44
+      ]
+    },
+    "dragonsquad": {
+      "name": "Dragons Squad",
+      "source": "Dragon Squad",
+      "id": 4000205,
+      "unlock": 11,
+      "icon": "assets/home-19/squadbarracks/dragonsquad.png",
+      "groups": [
+        {
+          "member": "Dragon",
+          "count": 2,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 10.0
+        },
+        {
+          "member": "Dragon Rider",
+          "count": 2,
+          "delays": [
+            1000
+          ],
+          "pattern": "LineAcross",
+          "distance": 10.0
+        }
+      ],
+      "housing": [
+        85,
+        85,
+        85
+      ]
+    },
+    "babydragonsquad": {
+      "name": "Baby Dragon Squad",
+      "source": "Baby Dragon Squad",
+      "id": 4000206,
+      "unlock": 12,
+      "icon": "assets/home-19/squadbarracks/babydragonsquad.png",
+      "groups": [
+        {
+          "member": "Baby Dragon",
+          "count": 3,
+          "delays": [
+            0
+          ],
+          "pattern": "LineAcross",
+          "distance": 5.0
+        }
+      ],
+      "housing": [
+        26,
+        26,
+        24
+      ]
+    }
+  }
+}

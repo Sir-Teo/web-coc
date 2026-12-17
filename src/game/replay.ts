@@ -80,9 +80,11 @@ const TOWER_19_VERSION = 313;
 const FIRECRACKER_VERSION = 314;
 const ARMY_BUILDINGS_19_VERSION = 315;
 const SPIKY_TOWER_VERSION = 316;
-export const REPLAY_VERSION = SPIKY_TOWER_VERSION;
+const SQUADS_VERSION = 317;
+export const REPLAY_VERSION = SQUADS_VERSION;
 function firstExpandedVersion(kind: string, level: number) {
   if (!expandedLevel(kind, level)) return 0;
+  if (kind === 'squadbarracks') return SQUADS_VERSION;
   if (kind === 'spikytower') return SPIKY_TOWER_VERSION;
   if (kind === 'firecrackertower') return FIRECRACKER_VERSION;
   switch (kind) {

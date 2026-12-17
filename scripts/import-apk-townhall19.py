@@ -281,12 +281,21 @@ def generate(archive):
             entries.append(dict(name=name, level=level, townhall=int(row['TownHallLevel']),
                                 hp=int(row['Hitpoints']), size=int(row['Width']), export=row['ExportName'],
                                 portrait=portrait))
-            shot, = projectiles[row['Projectile']]
-            shots[shot['Name']] = shot
+            if row.get('Projectile'):
+                shot, = projectiles[row['Projectile']]
+                shots[shot['Name']] = shot
         result['families'][kind] = dict(name=name, title=labels[rows[0]['TID']], levels=entries)
         result['combat']['families'][name] = buildings[name]
         result['combat']['projectiles'].update({key: [shot] for key, shot in shots.items()})
         return shots, root+'/flight'
+
+    kind, name = 'squadbarracks', 'Squad Barracks'
+    rows = inherited_levels(buildings[name])
+    require(len(rows) == 12 and all(row['ProducesUnitsOfType'] == '4' for row in rows),
+            'Review Squad Barracks production')
+    yield from family(kind, name, rows)
+    result['families'][kind].update(description=labels[rows[0]['InfoTID']+'_SHORT'],
+                                   production=[int(row['UnitProduction']) for row in rows])
 
     kind, name = 'firecrackertower', 'Firecracker Tower'
     rows = inherited_levels(buildings[name])

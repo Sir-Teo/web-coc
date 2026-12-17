@@ -110,6 +110,7 @@ export type LegacyBuildingKind =
   | 'helperhut'
   | 'guardianshrine'
   | 'firecrackertower'
+  | 'squadbarracks'
   | 'spikytower'
   | 'herohall'
   | 'darkdrill'
@@ -351,6 +352,16 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: XBOW.groundRange,
     rate: XBOW.interval,
     targets: 'ground',
+    singleArtwork: true,
+  },
+  squadbarracks: {
+    name: homeFamilies.squadbarracks.title,
+    description: homeFamilies.squadbarracks.description,
+    size: homeFamilies.squadbarracks.levels[0].size,
+    width: 180,
+    hp: homeFamilies.squadbarracks.levels[0].hp,
+    maxLevel: homeFamilies.squadbarracks.levels.length,
+    category: 'Army',
     singleArtwork: true,
   },
   spikytower: {
