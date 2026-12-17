@@ -161,6 +161,8 @@ test('a compact phone completes and rearms after its first campaign raid', async
   await page.screenshot({ path: info.outputPath('compact-first-raid-result.png') });
   expect(await result.evaluate((el) => el.scrollTop)).toBe(0);
   await page.keyboard.press('Shift+Tab');
+  await expect(result.getByRole('button', { name: 'Watch replay' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   const home = result.getByRole('button', { name: 'Return to village' });
   await expect(home).toBeFocused();
   await home.tap();

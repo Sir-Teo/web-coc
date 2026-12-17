@@ -318,3 +318,19 @@
     order: -1;
   }
 }
+
+/* At 320px high the coach and the two-line header leave only 56px
+   for the highlighted portrait. The coach already explains preparation. */
+@media (max-height: 370px) {
+  #ui:has(.coach-banner) .drawer-sheet[data-drawer='army'] {
+    .drawer-foot:not(:has(button, .army-footer-status)) {
+      display: none;
+    }
+    .army-tile {
+      --card-width: 74px;
+    }
+    .army-prepared-count {
+      font-size: 8px;
+    }
+  }
+}

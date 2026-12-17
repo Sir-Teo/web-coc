@@ -156,7 +156,7 @@ test('coach follows the visible Shop action, placement and Army management state
   await expect(coach).toContainText('Remove a troop');
   await expect(page.locator('.drawer-sheet .coach-target')).toBeVisible();
   await page.locator('[data-action="remove-troop:swordsman"]').tap();
-  await expect(coach).toContainText('Choose an unlocked troop');
+  await expect(coach).toContainText('Tap an unlocked troop portrait');
   const search = page.locator('#army-search');
   // Test both empty results and a matching unit that cannot fit in one space.
   for (const [width, height, query] of [

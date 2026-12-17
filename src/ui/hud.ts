@@ -40,7 +40,7 @@ import {
   type UpgradeReview,
 } from './upgrade-window';
 import { buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
-import { button, html, n, starCountLabel, setText } from './menu-controls';
+import { damageNumber, button, html, n, starCountLabel, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
 import {
   BUILDING_LIST_CATEGORIES,
@@ -462,7 +462,6 @@ const SHORTFALL_RETURN_PANELS = new Set<NonNullable<Panel>>([
 /** Siege machines in a stored army: they use the siege reserve, not troop housing. */
 const presetSiege = (army: Record<string, number>) =>
   Object.entries(army).reduce((sum, [k, count]) => sum + (isSiege(k as TroopKind) ? count : 0), 0);
-const damageNumber = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const time = (seconds: number) => formatTime(seconds);
 /** 1.5M, 10K: an amount short enough for a stat box. */
 /** A helper job's id in actions: `b.<building>`, `h.<hero>` or `r.<research>`. */

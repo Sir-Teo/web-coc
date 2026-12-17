@@ -73,10 +73,7 @@ for (const width of [390, 1440])
     );
     await page.screenshot({ path: `output/playtest/army-training-issue-${width}.png` });
     await page.locator('#army-search').fill('Wizard');
-    const wizard = page
-      .locator('.army-tile')
-      .filter({ has: page.locator('[data-action="troop-info:wizard"]') })
-      .locator('[data-action="train:wizard"]');
+    const wizard = page.locator('[data-action="train:wizard"]');
     await expect(wizard).toBeDisabled();
     await expect(
       page.locator('.army-tile').filter({ has: wizard }).locator('.training-reason'),

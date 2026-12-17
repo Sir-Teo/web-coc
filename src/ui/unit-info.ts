@@ -45,10 +45,8 @@ import {
 import { troopDetailAvailability, troopDetailDescription } from './troop-details';
 import { spellDetailAvailability, spellDetailDescription } from './spell-details';
 import { resource } from './icons';
-import { html, n } from './menu-controls';
+import { damageNumber, html, n } from './menu-controls';
 import { unitWindow } from './unit-window';
-
-const damageNumber = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 function unitInfoResearch(m: GameModel, kind: ResearchKind) {
   const spell = isSpellKind(kind);

@@ -75,6 +75,8 @@ test('Army uses the training slots and keeps portraits, information and bulk act
     expect(Math.abs(metrics.costY - (slots.text.y + 8 - slots.bg.y) / 116)).toBeLessThan(0.04);
     expect(metrics.overlap).toEqual([]);
   }
+  const rider = catalog.locator('.army-tile:has([data-action="train:rootrider"])');
+  await expect(rider.locator('[title="Attack"]')).toHaveText('209');
   const count = () => page.evaluate(() => window.__game.model.state.army.swordsman);
   const initial = await count();
   await about.tap();

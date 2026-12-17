@@ -7,7 +7,7 @@ import { superDragonBurstStats } from '../game/native-super-dragon';
 import { nativeUnitStats } from '../game/native-units';
 import { isSiege } from '../game/special-troops';
 import { icon } from './icons';
-import { button, html } from './menu-controls';
+import { damageNumber, button, html } from './menu-controls';
 import { rosterIcon, siegeIcon } from './roster-art';
 import { boostControls, boostInventory, boostOptions, type BoostReview } from './super-boost';
 import { troopSummonsOnly } from './troop-combat-guide';
@@ -120,8 +120,6 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
   </article>`;
 }
 
-const damageNumber = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
-
 function attackSummary(
   m: GameModel,
   kind: TroopKind,
@@ -138,11 +136,11 @@ function attackSummary(
   if (!direct) return `${icon('Sparkles', 11)} Summons`;
   const hit =
     kind === 'superdragon' && (!m.battle || m.battle.nativeSuperDragonBurst)
-      ? damageNumber(superDragonBurstStats(level).damage)
+      ? superDragonBurstStats(level).damage
       : kind === 'flameflinger' && (!m.battle || m.battle.nativeFlameFlingerBursts)
-        ? damageNumber(flameFlingerBurstStats(level).damage)
+        ? flameFlingerBurstStats(level).damage
         : damage;
-  return `${icon('Swords', 11)} ${hit}`;
+  return `${icon('Swords', 11)} ${damageNumber(hit)}`;
 }
 
 /** A catalog render shares capacity and boost totals. The model rechecks them on input. */

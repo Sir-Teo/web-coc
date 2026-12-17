@@ -215,7 +215,7 @@ for (const viewport of [
       }),
     ).toBe(true);
     await page.getByRole('button', { name: 'Heroes', exact: true }).click();
-    const heroNote = page.locator('.hero-body .potion-level');
+    const heroNote = page.locator('.hero-body .hero-hall-potion');
     await heroNote.evaluate((el) => el.setAttribute('data-countdown-check', 'mounted'));
     const heroBefore = (await heroNote.textContent())!;
     await page.evaluate(() => {
