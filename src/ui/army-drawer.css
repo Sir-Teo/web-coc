@@ -149,10 +149,10 @@
     background-image: url('/assets/hud-native/v19/army-spell-card.png');
   }
   .army-chip.siege {
-    background: linear-gradient(#ffda8c, #bc7c49);
+    background-image: url('/assets/hud-native/v19/deployment-siege.png');
   }
   .army-chip.hero {
-    background: linear-gradient(#ffea98, #f7b62e);
+    background-image: url('/assets/hud-native/v19/deployment-hero.png');
   }
   .army-chip img {
     position: absolute;

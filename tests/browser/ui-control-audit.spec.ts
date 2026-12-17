@@ -80,7 +80,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
   const opened = new Set<string>();
   let completed = false;
   let environment: RenderingEnvironment | undefined;
-  const captureAll = process.env.UI_AUDIT_CAPTURE_ALL === '1';
+  const captureAll =
+    process.env.UI_AUDIT_CAPTURE_ALL === '1' ||
+    (!profile.insets && process.env.UI_AUDIT_CAPTURE_WIDTH === String(profile.width));
   const extended = process.env.UI_AUDIT_EXTENDED === '1';
   const { advancedOnly, input, insets } = profile;
   const activate = (control: Locator) => (input === 'touch' ? control.tap() : control.click());
@@ -130,6 +132,15 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         )
           fixedIssues.push('missing purchase frame or detached title');
       }
+      if (element.id === 'context') {
+        const phone = matchMedia('(max-width: 700px), (max-height: 550px)').matches;
+        const sheet = phone ? 'phone-building-menu.png' : 'building-menu.png';
+        for (const button of element.querySelectorAll<HTMLButtonElement>('button[data-face]')) {
+          const style = getComputedStyle(button, '::before');
+          if (!style.backgroundImage.includes('/' + sheet) || parseFloat(style.height) < 44)
+            fixedIssues.push(`missing or undersized face on ${button.dataset.action}`);
+        }
+      }
       if (element.id === 'ui') {
         const name = element.querySelector('.player-name');
         if (name) {
@@ -151,7 +162,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         for (const label of element.querySelectorAll(
           '.player-name, .resource-topline, .village-status .brand, .coach-banner',
         )) {
-          if (!onScreen(label.getBoundingClientRect(), insets))
+          if (label.getClientRects().length && !onScreen(label.getBoundingClientRect(), insets))
             fixedIssues.push(`unsafe ${label.className}`);
         }
         const replay = element.querySelector('.replay-transport');
@@ -278,8 +289,13 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
             return {
               width: box.width,
               height: box.height,
-              // Drawers are full-bleed; their controls, not their paint, must clear insets.
-              onScreen: onScreen(box, shell.matches('.drawer-sheet') ? undefined : insets),
+              // Results use a full-screen sky with safe padding around their contents.
+              onScreen: shell.matches('.result-modal')
+                ? onScreen(box) &&
+                  [...shell.querySelectorAll('.result-summary, .result-actions')].every((el) =>
+                    onScreen(el.getBoundingClientRect(), insets),
+                  )
+                : onScreen(box, shell.matches('.drawer-sheet') ? undefined : insets),
               closeReachable:
                 !close || (onScreen(closeBox!, insets) && hitAtCenter(close, closeBox!)),
               sections,
@@ -336,11 +352,15 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       const { hud, model } = window.__game;
       hud.panel = null;
       model.shortfall = null;
+      model.state = hud.auditSnapshot;
+      delete hud.auditSnapshot;
+      model.cancel();
       hud.render();
     });
   const visit = async (panel: string, village: string) => {
     await page.evaluate(async (panel) => {
       const { model: m, hud } = window.__game;
+      hud.auditSnapshot = structuredClone(m.state);
       // Seed the same review objects the dispatcher creates before showing a dialog.
       if (panel === 'change-name') {
         const { NameDialog } = await import('/src/ui/chief-name.ts');
@@ -454,16 +474,6 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     )
       await page.screenshot({ path: info.outputPath(`${panel}.png`) });
     await closePanel();
-    if (special.has(panel))
-      await page.evaluate(() => {
-        const { model: m } = window.__game;
-        m.cancel();
-      });
-    if (village === 'developed' && ['recipe-confirm', 'cookbook'].includes(panel))
-      await page.evaluate(() => {
-        window.__game.model.townhall!.level = 18;
-        window.__game.hud.render();
-      });
   };
   const drawers = async (village: string) => {
     await activate(page.locator('.shop-btn'));

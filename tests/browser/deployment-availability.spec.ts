@@ -133,3 +133,64 @@ test('a hero-only army starts with a selection hint instead of an absent troop',
     'Barbarian King · Tap outside the red boundary to deploy',
   );
 });
+
+test('every playable unit, squad and spell has one selectable, illustrated attack card', async ({
+  page,
+}, info) => {
+  await stage(page, { giant: 1 });
+  // Stress the scrollport without spawning the entire roster or loading its combat effects.
+  const roster = await page.evaluate(async () => {
+    const { TROOP_KEYS, SPELL_KEYS } = await import('/src/game/data.ts');
+    const { SQUAD_KEYS } = await import('/src/game/squads.ts');
+    const { model, hud } = window.__game;
+    const b = model.battle!;
+    for (const key of [...TROOP_KEYS, ...SQUAD_KEYS]) b.remaining[key] = b.carriedArmy[key] = 1;
+    for (const key of SPELL_KEYS) b.spells[key] = b.carried[key] = 1;
+    model.state.settings.reducedMotion = true;
+    hud.render();
+    return [
+      ...TROOP_KEYS.map((k) => 'troop:' + k),
+      ...SQUAD_KEYS.map((k) => 'squad:' + k),
+      ...SPELL_KEYS.map((k) => 'spell:' + k),
+    ];
+  });
+  for (const two of [false, true]) {
+    await page.setViewportSize(two ? { width: 568, height: 320 } : { width: 390, height: 844 });
+    await page.evaluate((two) => {
+      const { model, hud } = window.__game;
+      model.state.settings.twoRowDeployment = two;
+      hud.render();
+    }, two);
+    const tray = page.locator('#deployment-cards');
+    await expect(tray).toHaveAttribute('data-rows', two ? '2' : '1');
+    const results = await tray.evaluate(async (el) => {
+      const { rosterIcon } = await import('/src/ui/roster-art.ts');
+      const cards = Array.from(el.querySelectorAll<HTMLButtonElement>('button.troop-card'));
+      await Promise.all(cards.map((c) => c.querySelector('img')!.decode()));
+      const failures = [];
+      for (const card of cards) {
+        const action = card.dataset.action!;
+        const [family, key] = action.split(':');
+        const image = card.querySelector('img')!;
+        card.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+        const r = card.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        if (!card.contains(hit) || r.width < 43.5 || r.height < 43.5)
+          failures.push(action + ' unreachable');
+        if (image.getAttribute('src') !== rosterIcon(key) || !image.naturalWidth)
+          failures.push(action + ' icon');
+        if (card.disabled || !card.getAttribute('aria-label'))
+          failures.push(action + ' unavailable');
+        if (card.getAttribute('aria-pressed') !== 'true') card.click();
+        const selected = el.querySelectorAll('[aria-pressed="true"]');
+        if (selected.length !== 1 || selected[0] !== card) failures.push(action + ' selection');
+        if ((family === 'spell') !== !!card.querySelector('[data-slot="spell"]'))
+          failures.push(action + ' slot');
+      }
+      return { actions: cards.map((c) => c.dataset.action), failures };
+    });
+    expect(results.actions.sort()).toEqual([...roster].sort());
+    expect(results.failures).toEqual([]);
+    await tray.screenshot({ path: info.outputPath(two ? 'two-rows.png' : 'one-row.png') });
+  }
+});

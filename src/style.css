@@ -5896,6 +5896,8 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 .helper-empty {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   justify-items: center;
   gap: 10px;
   text-align: center;
@@ -5904,8 +5906,14 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 .helper-empty :is(h2, p) {
   margin: 0;
 }
-.helper-empty .game-btn {
+.helper-empty .game-btn,
+[data-panel='research'] .confirm-body > .game-btn {
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 @media (max-width: 480px) {
   .helper-toolbar {

@@ -8,7 +8,7 @@ test.use({
   hasTouch: true,
   reducedMotion: 'reduce',
 });
-const families = ['all', 'elixir', 'dark', 'super', 'siege', 'spells'];
+const families = ['all', 'elixir', 'dark', 'super', 'siege', 'squads', 'spells'];
 const sizes = [
   [390, 844],
   [568, 320],
@@ -36,6 +36,7 @@ async function lateVillage(page: Page) {
       'spellfactory',
       'darkspellfactory',
       'workshop',
+      'squadbarracks',
       'laboratory',
       'camp',
       'darkstorage',
@@ -75,6 +76,8 @@ for (const profile of ['starter', 'late'] as const) {
         await page.locator('#army-family').selectOption(family);
         const context = `${profile} ${width}×${height} ${family}`;
         const view = await page.locator('.army-strip').evaluate(async (strip) => {
+          const { SQUADS, SQUAD_KEYS, isSquad, squadSpace } = await import('/src/game/squads.ts');
+          const { unitsThatFit } = await import('/src/game/army.ts');
           const { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS } = await import('/src/game/data.ts');
           const m = window.__game.model;
           const box = strip.getBoundingClientRect();
@@ -85,13 +88,26 @@ for (const profile of ['starter', 'late'] as const) {
             const tileBox = tile.getBoundingClientRect();
             const prepared = tile.querySelector<HTMLElement>('[data-army-count]')!;
             const [type, key] = prepared.dataset.armyCount!.split(':');
-            const troop = type === 'troop';
+            const troop = type !== 'spell';
             const kind = key as TroopKind;
             const spell = key as SpellKind;
-            const def = troop ? TROOPS[kind] : SPELLS[spell];
-            const count = troop ? m.state.army[kind] : m.state.spells[spell];
-            const room = troop ? m.troopRoom(kind) : m.spellRoom(spell);
-            const issue = troop ? m.troopTrainingIssue(kind) : m.spellTrainingIssue(spell);
+            const def = isSquad(key) ? SQUADS[key] : troop ? TROOPS[kind] : SPELLS[spell];
+            const count = troop ? (m.state.army[kind] ?? 0) : m.state.spells[spell];
+            const issue = isSquad(key)
+              ? m.squadTrainingIssue(key)
+              : troop
+                ? m.troopTrainingIssue(kind)
+                : m.spellTrainingIssue(spell);
+            const room = isSquad(key)
+              ? issue
+                ? 0
+                : unitsThatFit(
+                    m.capacity - m.armySize - m.queuedSize,
+                    squadSpace(key, m.squadLevel(key)),
+                  )
+              : troop
+                ? m.troopRoom(kind)
+                : m.spellRoom(spell);
             const add = tile.querySelector<HTMLButtonElement>(
               `[data-action="${troop ? 'train' : 'brew'}:${key}"]`,
             )!;
@@ -175,7 +191,7 @@ for (const profile of ['starter', 'late'] as const) {
             problems,
             headerProblems,
             tools,
-            roster: [...TROOP_KEYS, ...SPELL_KEYS],
+            roster: [...TROOP_KEYS, ...SPELL_KEYS, ...(m.townhallLevel >= 8 ? SQUAD_KEYS : [])],
             stripHeight: strip.clientHeight,
             stripScroll: strip.scrollHeight,
           };

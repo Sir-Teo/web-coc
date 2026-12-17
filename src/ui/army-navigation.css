@@ -38,6 +38,9 @@
 }
 #ui:has(#toast.show):not(:has(.coach-banner)) #drawer:has(> [data-drawer='army']) {
   --top-gap: calc(64px + env(safe-area-inset-top));
+  @media (max-height: 350px) {
+    --top-gap: calc(53px + env(safe-area-inset-top));
+  }
 }
 #drawer .drawer-sheet[data-drawer='army'],
 .modal.training-window {
@@ -58,6 +61,9 @@
   }
   .drawer-foot {
     padding: 5px 12px;
+    @media (max-height: 350px) {
+      padding-block: 1px;
+    }
   }
   .army-categories {
     margin-left: 5px;
