@@ -9,6 +9,7 @@ import { itemRarity, itemStats, itemLevelCap, itemUpgradeCost } from '../src/gam
 import { REPLAY_VERSION, replayBattle, validateReplay, type ReplayData } from '../src/game/replay';
 import { equipmentAttributes } from '../src/ui/equipment-attributes';
 import { blizzardFrame } from '../src/game/blizzard-field';
+import { activationInstructions, repeatItem } from '../src/ui/hero-activation';
 import { battleHeroView } from '../src/ui/battle-live-view';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
 import { stepNativeSpells } from '../src/game/native-spells';
@@ -36,6 +37,18 @@ function raid(level: number, paired = false) {
   const king = battle.units.find((u) => u.id === hero.unitId)!;
   return { model, battle, king, hero, data };
 }
+
+it('distinguishes manual uses from damage-triggered summons in either equipment slot', () => {
+  const { hero } = raid(1, true);
+  hero.items.reverse();
+  expect(activationInstructions(hero)).toContain('Blizzard Axe up to 3 times');
+  expect(activationInstructions(hero)).toContain('4.5s, followed by a 2s cooldown');
+  hero.items[1] = { slug, level: 33 };
+  expect(activationInstructions(hero)).toContain('6s, followed by a 2s cooldown');
+  hero.items[1] = { slug: 'snake-bracelet', level: 27 };
+  expect(repeatItem(hero)).toBeUndefined();
+  expect(activationInstructions(hero)).toContain('once per attack');
+});
 
 it('respects the storm loop delay and restores its phase on seek', () => {
   expect(
@@ -87,6 +100,7 @@ it.each(Array.from({ length: 33 }, (_, i) => i + 1))(
     ]);
     expect(model.activateNativeHeroAbility('king')).toBe(true);
     const duration = [4.5, 5, 5, 5, 5.5, 5.5, 5.5, 6, 6, 6, 6, 6][tier - 1];
+    expect(repeatItem(hero)).toEqual({ slug, level, uses: 3, duration, cooldown: 2 });
     expect(hero.repeat).toMatchObject({ remaining: 2, until: duration, readyAt: duration + 2 });
     expect(battle.nativeSpells?.[0]).toMatchObject({
       name: 'Blizzard Axe Aura',
