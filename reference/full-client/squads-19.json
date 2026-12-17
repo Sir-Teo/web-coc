@@ -21,6 +21,9 @@
     "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
   },
   "title": "Squads",
+  "stats": "Squad Stats",
+  "troops": "Troop Stats",
+  "help": "Squad troops deploy together \u2013 upgrade the individual troops to make the Squad stronger.",
   "squads": {
     "barchersquad": {
       "name": "Barch Squad",

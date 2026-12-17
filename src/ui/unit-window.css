@@ -472,3 +472,65 @@
     margin-top: 6px;
   }
 }
+
+.squad-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  button {
+    background: url('/assets/hud-native/v19/info-stat.png') center / 100% 100% no-repeat;
+    min-height: 44px;
+    font: clamp(10px, 2cqi, 13px) var(--heading);
+    color: #514943;
+    padding: 4px 4px 8px;
+    border-radius: 7px;
+  }
+  [aria-pressed='true'] {
+    background-image: url('/assets/hud-native/v19/unit-barracks.png');
+    color: white;
+    text-shadow: var(--coc-outline-sm);
+  }
+}
+.troop-stats > .squad-member {
+  grid-template-columns: minmax(0, 1fr) auto;
+  dd {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    font-size: clamp(11px, 2cqi, 14px);
+    span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+  }
+}
+.squad-inspect {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  gap: 8px;
+  text-align: left;
+  text-shadow: none;
+  color: #3c342f;
+  font: clamp(10px, 2cqi, 13px) var(--heading);
+  padding: 2px;
+  width: 100%;
+  min-height: 48px;
+  img {
+    width: clamp(35px, 8cqi, 57px);
+  }
+  small {
+    display: block;
+    margin-top: 4px;
+    font: bold 12px 'Clash Text', sans-serif;
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+}

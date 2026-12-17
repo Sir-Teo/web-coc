@@ -973,6 +973,7 @@ export class HUD {
   private boostReview?: BoostReview;
   private stopBoostReview?: StopReview;
   private inspectedRoster: RosterKind = 'king';
+  private showSquadMembers = false;
   private inspectedSquad: SquadKind = 'barchersquad';
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
@@ -3669,8 +3670,16 @@ export class HUD {
         else this.showDrawer('army');
         this.drawerEl.querySelector<HTMLButtonElement>(`[data-action="squad-info:${arg}"]`)?.focus();
         break;
+      case 'squad-stats':
+        if (this.panel === 'squad-info') {
+          this.showSquadMembers = arg === 'troops';
+          this.render();
+          this.modalEl.querySelector<HTMLButtonElement>('.squad-switch [aria-pressed="true"]')?.focus();
+        }
+        break;
       case 'squad-info':
         if (isSquad(arg)) {
+          this.showSquadMembers = false;
           this.inspectedSquad = arg;
           this.show('squad-info');
         }
@@ -9397,7 +9406,7 @@ export class HUD {
     'guardian-guide': guardianGuide,
     'roster-info': () => rosterInfo(this.model, this.inspectedRoster, this.menuPath.backFrom(this.panel)?.panel === 'guardians'),
     'spell-info': () => this.spellInfo(),
-    'squad-info': () => squadInfo(this.model, this.inspectedSquad),
+    'squad-info': () => squadInfo(this.model, this.inspectedSquad, this.showSquadMembers),
     'troop-info': () => this.troopInfo(),
     campaign: () => this.campaignPanel.render(this.model, this.campaignFilter),
     'campaign-scout': () => this.campaignScout(),

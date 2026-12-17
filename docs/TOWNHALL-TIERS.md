@@ -76,7 +76,14 @@ The [squad importer](../scripts/import-apk-squads.py) reads the character
 and squad tables, the training icons and the dedicated detail portraits.
 Town Halls 8–19 allow one Squad Barracks. Each building level unlocks one
 new squad. The [Army drawer](../tests/browser/squads.spec.ts) offers all
-twelve at three levels. Each member uses its own troop level. The play
+twelve at three levels. Each member uses its own troop level.
+
+**Squad Stats** shows housing, formation size, deployment waves and the
+active ability. **Troop Stats** shows individual health and damage or
+healing per second. A portrait opens the member's full details. Back
+restores the selected view and focus. The two labels and the help text
+come from the package. The switch placement and navigation are web
+choices based on the existing troop information panel. The play
 button in squad details runs the package demonstration without spending
 troops. The simulation scales defense levels from the squad's progress,
 applies the package offsets and allows 15 seconds after the last command.

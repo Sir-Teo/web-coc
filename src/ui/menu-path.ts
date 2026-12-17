@@ -13,6 +13,7 @@ const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
   'roster-info': ['heroes', 'pets'],
   'spell-info': ['research'],
   'troop-info': ['research'],
+  'squad-info': ['troop-info', 'research'],
   'research-queue': ['research', 'research-review'],
   research: ['progression', 'research-review'],
   builders: ['heroes', 'buildings'],

@@ -17,6 +17,7 @@ export const statIcons: Record<string, string> = {
   Targets: 'targets',
   'Effect radius': 'damage_radius',
   'Housing space': 'capacity_housing',
+  'Squad members': 'spawntroops',
   'Siege reserve space': 'capacity_siege',
   'Total hero healing': 'heal_hero',
   'Base lifetime': 'stun_duration',

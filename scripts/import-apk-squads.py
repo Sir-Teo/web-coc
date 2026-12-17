@@ -88,7 +88,8 @@ def generate(archive):
             'Review Squad Barracks gates')
     pins.update({'sc/'+name: value for name, value in meta['textures'].items()})
     profile = dict(version=fingerprint['version'], sources=pins, title=labels['TID_ARMY_DRAWER_SECTION_SQUADS'],
-                   squads=entries)
+                   stats=labels['TID_INFO_SQUAD_STATS'], troops=labels['TID_INFO_SQUAD_TROOP_STATS'],
+                   help=labels['TID_INFO_SCREEN_SQUAD_INFO_TEXT'], squads=entries)
     yield 'reference/full-client/squads-19.json', (json.dumps(profile, indent=2)+'\n').encode()
 
 

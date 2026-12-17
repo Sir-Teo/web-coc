@@ -57,6 +57,7 @@ test('train, inspect and deploy a mixed squad from the barracks', async ({ page 
   await page.setViewportSize({ width: 1024, height: 720 });
   await control('squad-info:barchersquad').tap();
   await expect(page.locator('.troop-stats')).toContainText('After 0.4s');
+  await expect(page.locator('.troop-stats .unit-stat dd')).toHaveText(['15', '30']);
   await page.locator('.troop-info-hero img').evaluate((img: HTMLImageElement) => img.decode());
   await page.screenshot({ path: evidence + 'members.png', animations: 'disabled' });
   const play = page.getByRole('button', { name: 'Watch Barch Squad in action' });
@@ -132,6 +133,23 @@ test('research a squad through both ranks and preview the upgraded formation on 
   const action = (key: string) => page.locator(`[data-action="${key}"]`);
   await page.getByRole('button', { name: 'Train squads' }).tap();
   await action('squad-info:barchersquad').tap();
+  await action('squad-stats:troops').tap();
+  await expect(page.locator('.squad-member')).toHaveCount(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(action('troop-info:archer')).toBeInViewport();
+  await expect.poll(() => page.locator('.squad-member').evaluateAll(rows =>
+    rows.every(row => row.scrollWidth <= row.clientWidth + 1))).toBe(true);
+  await page.screenshot({ path: evidence + 'portrait.png', animations: 'disabled' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator('.squad-member').first()).toContainText('DPS');
+  await page.locator('.squad-member img').evaluateAll(images =>
+    Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  await page.screenshot({ path: evidence + 'troops.png', animations: 'disabled' });
+  await action('troop-info:archer').tap();
+  await expect(page.locator('[data-troop-kind="archer"]')).toBeVisible();
+  await action('panel-back').tap();
+  await expect(action('troop-info:archer')).toBeFocused();
+  await action('squad-stats:formation').tap();
   await action('research-view:barchersquad').tap();
   await expect(action('research-review:barchersquad')).toBeInViewport();
   await action('research-filter').tap();
@@ -140,7 +158,7 @@ test('research a squad through both ranks and preview the upgraded formation on 
   await page.screenshot({ path: evidence + 'lab.png', animations: 'disabled' });
   await action('research-review:barchersquad').tap();
   for (const [level, cost, cap] of [[2, '23,500,000', 6], [3, '32,500,000', 5]] as const) {
-    await expect(page.locator('.lab-benefits')).toContainText(`Up to ${cap} troops per blast`);
+    await expect(page.locator('.lab-benefits')).toContainText(`${cap} per blast`);
     await expect(action('research-start:barchersquad')).toContainText(cost);
     await page.locator('.research-review img').evaluateAll(images =>
       Promise.all(images.map(image => (image as HTMLImageElement).decode())));
@@ -158,9 +176,9 @@ test('research a squad through both ranks and preview the upgraded formation on 
   }
   await expect(action('research-start:barchersquad')).toBeDisabled();
   await action('panel-back').tap();
-  await page.keyboard.press('Escape');
-  await action('squad-info:barchersquad').tap();
-  await expect(page.locator('.troop-stats')).toContainText('Up to 5 troops per blast');
+  await action('panel-back').tap();
+  await expect(action('squad-stats:formation')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.troop-stats')).toContainText('5 troops per blast');
   await expect(page.locator('#toast.show')).toHaveCount(0);
   await page.screenshot({ path: evidence + 'level3.png', animations: 'disabled' });
   await action('unit-preview:barchersquad').tap();

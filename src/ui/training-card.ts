@@ -1,4 +1,4 @@
-import { SQUADS, squadGroups, squadSpace, type SquadKind } from '../game/squads';
+import { SQUADS, squadSize, squadSpace, type SquadKind } from '../game/squads';
 import { levelBoost } from './level-boost';
 import { unitsThatFit } from '../game/army';
 import { barrelStats } from '../game/barrel-stats';
@@ -160,7 +160,7 @@ export function trainingCards(
     squad(kind: SquadKind) {
       const { name, icon } = SQUADS[kind];
       const level = m.squadLevel(kind);
-      const total = squadGroups(kind).reduce((n, g) => n + g.count, 0);
+      const total = squadSize(kind);
       return trainingCard({
         type: 'squad', kind, name, level, art: '/' + icon,
         space: squadSpace(kind, level), prepared: m.state.army[kind] ?? 0, available: troopSpace,

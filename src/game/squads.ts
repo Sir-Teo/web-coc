@@ -4,6 +4,7 @@ import type { TroopKind } from './data';
 import { TROOP_SOURCE, unitKindForName } from './native-units';
 
 export const SQUADS = profile.squads;
+export const squadLabels = { stats: profile.stats, troops: profile.troops, help: profile.help };
 export type SquadKind = keyof typeof SQUADS;
 export type SquadStock = Partial<Record<SquadKind, number>>;
 export const SQUAD_KEYS = (Object.keys(SQUADS) as SquadKind[]).sort(
@@ -36,8 +37,10 @@ function members(kind: SquadKind) {
 }
 const formations = new Map(SQUAD_KEYS.map(k => [k, members(k)]));
 export const squadGroups = (kind: SquadKind) => formations.get(kind)!;
+export const squadSize = (kind: SquadKind) =>
+  squadGroups(kind).reduce((sum, group) => sum + group.count, 0);
 export const squadUnits = (army: SquadStock) => SQUAD_KEYS.reduce(
-  (n, k) => n + (army[k] ?? 0) * squadGroups(k).reduce((sum, g) => sum + g.count, 0), 0,
+  (n, k) => n + (army[k] ? army[k] * squadSize(k) : 0), 0,
 );
 
 /** Count actual bodies for camps and combat flags without changing deployable stock. */
