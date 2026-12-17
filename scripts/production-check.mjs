@@ -20,12 +20,51 @@ let researchSave;
 try {
   const { developedSave } = await modules.ssrLoadModule('/tests/fixtures/developed-village.ts');
   const { validateSave } = await modules.ssrLoadModule('/src/game/save.ts');
+  const { TROOP_KEYS, SPELL_KEYS } = await modules.ssrLoadModule('/src/game/data.ts');
+  const { isSiege } = await modules.ssrLoadModule('/src/game/special-troops.ts');
+  const { unitPortrait, rosterIcon, siegeIcon } =
+    await modules.ssrLoadModule('/src/ui/roster-art.ts');
+  const kinds = [...TROOP_KEYS, ...SPELL_KEYS];
+  const pictures = new Set([
+    ...kinds.map(unitPortrait),
+    ...kinds.map(rosterIcon),
+    ...TROOP_KEYS.filter(isSiege).flatMap((kind) => [
+      siegeIcon(kind, 'train'),
+      siegeIcon(kind, 'release'),
+    ]),
+  ]);
+  for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
+  console.log(`Verified ${pictures.size} production images for ${kinds.length} units and spells`);
   const save = developedSave();
   save.tutorial = true;
   expect(validateSave(save)).toBe(true);
   researchSave = JSON.stringify(save);
 } finally {
   await modules.close();
+}
+
+// Exercise the three ways unit pictures are assembled in the shipping bundle.
+// A successful HTTP status alone can be the host's fallback HTML page.
+async function checkUnitPortraits(page) {
+  await page.locator('.village-profile').click();
+  const profile = page.locator('.profile-overview');
+  const portraits = {
+    'troop-info:archer': '/assets/hud-native/v19/result-archer.webp',
+    'troop-info:wizard': '/assets/hud-native/v19/result-wizard.webp',
+    'troop-info:skywagon': '/assets/hud-native/v19/units/air-troop-launcher.webp',
+    'spell-info:lightning': '/assets/catalog-native/roster/spell-lightning.webp',
+  };
+  for (const [action, path] of Object.entries(portraits)) {
+    const opener = profile.locator(`[data-action="${action}"]`);
+    await opener.click();
+    const picture = page.locator('.troop-info-hero img');
+    await expect(picture).toHaveAttribute('src', path);
+    await picture.evaluate((image) => image.decode());
+    await page.locator('[data-action="panel-back"]').click();
+    await expect(opener).toBeFocused();
+  }
+  await page.locator('.modal [data-action="close"]').click();
+  return Object.keys(portraits).length;
 }
 
 async function checkNativeHud(page, cached = false) {
@@ -581,6 +620,7 @@ for (const [name, engine] of Object.entries(engines)) {
     research.on('pageerror', (error) => errors.push(error.message));
     await research.goto(baseURL);
     await research.locator('#loading').waitFor({ state: 'hidden' });
+    report[name].unitPortraits = await checkUnitPortraits(research);
     await research.locator('.train-add').click();
     await research.locator('[data-action="research"]').click();
     await expect(research.locator('.research-banner')).toContainText('LABORATORY LEVEL 1');
