@@ -22,6 +22,16 @@ test('saved village previews select a shared action row and copy only after revi
   await action('layouts').click();
   await expect(page.locator('.layout-primary:visible')).toHaveCount(1);
   await expect(page.locator('.layout-map svg')).toHaveCount(2);
+  // The same wall post appears many times. Check the rendered SVG geometry,
+  // including intrinsic PNG sizing inside references on both browser engines.
+  await expect.poll(() => page.locator('.layout-map svg').evaluateAll((maps) =>
+    maps.every(map => {
+      const wall = map.querySelector<SVGImageElement>('defs image[href*="/wall/level-"]');
+      if (!wall) return false;
+      const copies = map.querySelectorAll<SVGUseElement>(`use[href="#${wall.id}"]`);
+      return copies.length > 1 && Array.from(copies).every(copy => copy.getBBox().width > 0);
+    }),
+  )).toBe(true);
   await expect(page.locator('.layout-thumbnail.active')).toContainText('Active layout');
   await expect(page.getByAltText('Obstacle')).toBeVisible();
   await expect(page.locator('[data-layout-state="empty"] .layout-alerts img')).toHaveCount(0);

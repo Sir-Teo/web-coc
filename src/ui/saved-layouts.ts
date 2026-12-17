@@ -1,9 +1,9 @@
 import { labels, assets } from '../../reference/hud/layouts-19.json';
 import { WORLD, TERRAIN_SCALE, isoInto } from '../game/village-projection';
-import { asset, BUILDINGS } from '../game/data';
+import { BUILDINGS } from '../game/data';
 import type { Building, GameModel, Layout } from '../game/model';
-import { portraitMode } from '../game/home-expansion';
-import { buildingPortrait } from './building-portrait-art';
+import { worldOrigin, worldPortrait, VILLAGE_SCALE, villageOffset } from '../game/world-portraits';
+import { ownedPortrait } from './building-portrait-art';
 import { button, html, n } from './menu-controls';
 import { icon } from './icons';
 import { layoutSlotView, sharedLayoutView } from './layout-slot-view';
@@ -18,9 +18,9 @@ export interface LayoutCopy {
 
 type Slot = ReturnType<typeof layoutSlotView>;
 
-// One SVG per saved slot. Batch walls into a single path even on a maxed village.
+// One SVG per saved slot. Repeated buildings share a single image definition.
 // Fit the occupied area so a starter base is legible at the same size as a full one.
-function villagePreview(layout: Layout, buildings: Map<number, Building>) {
+function villagePreview(slot: number, layout: Layout, buildings: Map<number, Building>) {
   const held = new Set(layout.unplaced);
   const items = layout.slots
     .flatMap((p) => {
@@ -37,31 +37,29 @@ function villagePreview(layout: Layout, buildings: Map<number, Building>) {
   const bottom = Math.max(...items.map((i) => i.y + i.size * 22));
   const w = Math.max(1140, right - left + 144, (bottom - top + 192) * 1.5);
   const h = w / 1.5;
-  let walls = '',
-    art = '';
-  for (const { b, p, x, y, size: s } of items) {
-    if (b.kind === 'wall') {
-      walls += `M${x} ${y - 30}l32 16v16l-32 16-32-16v-16Z`;
-      continue;
+  const symbols = new Map<string, string>();
+  let defs = '', art = '';
+  for (const { b, p, x, y, size } of items) {
+    const origin = worldOrigin(b.kind, b.level);
+    const src = worldPortrait(b.kind, b.level) ?? ownedPortrait(b, p);
+    let id = symbols.get(src);
+    if (!id) {
+      id = `layout-${slot}-art-${symbols.size}`;
+      symbols.set(src, id);
+      // Use the same crop registration as the scene for source-scale images.
+      // Specialist portrait cards retain their fitted box.
+      const geometry = origin
+        ? `transform="translate(0 ${villageOffset(size)}) scale(${VILLAGE_SCALE})" x="${origin[0]}" y="${origin[1]}"`
+        : `x="${-37 * size}" y="${-54 * size}" width="${74 * size}" height="${74 * size}" preserveAspectRatio="xMidYMax meet"`;
+      defs += `<image id="${id}" href="${html(src)}" ${geometry}/>`;
     }
-    const src =
-      buildingPortrait(b.kind, b.level, portraitMode(b.kind, p.skeletonMode, p.xbowMode, p.gearMode)) ??
-      asset(
-        b.kind,
-        b.level,
-        p.skeletonMode,
-        p.xbowMode,
-        p.infernoMode,
-        p.spellTowerWeapon,
-        p.gearMode,
-      );
-    art += `<image href="${html(src)}" x="${x - 37 * s}" y="${y - 54 * s}" width="${74 * s}" height="${74 * s}" preserveAspectRatio="xMidYMax meet"/>`;
+    art += `<use href="#${id}" x="${x}" y="${y}"/>`;
   }
   const width = WORLD.width * TERRAIN_SCALE;
   const height = WORLD.height * TERRAIN_SCALE;
   return `<svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="${(left + right - w) / 2} ${(top + bottom - h) / 2} ${w} ${h}">
     <image href="/assets/environment/terrain-field-v4.webp" x="${WORLD.ox - width / 2}" y="${(WORLD.height - height) / 2}" width="${width}" height="${height}" preserveAspectRatio="none"/>
-    <path fill="#675440" stroke="#c4afa0" stroke-width="3" d="${walls}"/>${art}</svg>`;
+    <defs>${defs}</defs>${art}</svg>`;
 }
 
 function controls(v: Slot, held: number, unfinished: boolean) {
@@ -130,7 +128,7 @@ export function savedLayouts(
       return `<article class="layout-row" data-layout-slot="${i}" data-layout-state="${v.status.toLowerCase().replaceAll(' ', '-')}" data-selected="${i === selected}" data-active="${i === active}" style="--slot:${i + 1}">
     <div class="layout-card">
      <h3>${html(v.name)}</h3>
-     ${button(`${action}:${i}`, `<span class="layout-map">${v.stored ? villagePreview(m.layouts[i], buildings) : `<img src="/${assets.home.path}" alt="">`}</span><strong>${destination ? 'Copy here' : html(status)}</strong><span class="layout-alerts">${warnings}</span>`, `layout-thumbnail ${outline}`, `aria-label="${html(desc)}" ${copy ? (destination && copy.target === undefined ? '' : 'disabled') : `aria-pressed="${i === selected}"`}`)}
+     ${button(`${action}:${i}`, `<span class="layout-map">${v.stored ? villagePreview(i, m.layouts[i], buildings) : `<img src="/${assets.home.path}" alt="">`}</span><strong>${destination ? 'Copy here' : html(status)}</strong><span class="layout-alerts">${warnings}</span>`, `layout-thumbnail ${outline}`, `aria-label="${html(desc)}" ${copy ? (destination && copy.target === undefined ? '' : 'disabled') : `aria-pressed="${i === selected}"`}`)}
      <span>${v.unplaced ? `${n(held)} in inventory` : v.stored ? `${n(v.stored)} buildings stored` : 'Empty slot'}</span>
     </div>
     ${copy ? '' : controls(v, held, !!m.state.editorStored)}

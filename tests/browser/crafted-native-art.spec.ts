@@ -57,6 +57,7 @@ for (const width of [1440, 390])
     for (const [kind, defense] of Object.entries(art.defenses)) {
       for (const portrait of defense.portraits) {
         await showTier(page, id, kind, portrait.tier);
+        await expect(page.locator('.context-art')).toHaveAttribute('src', '/' + portrait.path);
         const names = { candle: 'Hot Candle', hunter: 'Hero Hunter', cake: 'Cake-A-Pult' };
         const card = page.locator('.crafted-card').filter({
           has: page.getByRole('heading', { name: names[kind as keyof typeof names], exact: true }),

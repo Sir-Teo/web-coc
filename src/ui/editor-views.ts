@@ -20,7 +20,8 @@ import {
   assets,
 } from '../../reference/hud/editor-views-19.json';
 import { labels } from '../../reference/hud/layouts-19.json';
-import { BUILDINGS, type BuildingKind } from '../game/data';
+import { ownedPortrait } from './building-portrait-art';
+import { BUILDINGS } from '../game/data';
 import type { GameModel, Building } from '../game/model';
 import { button, html } from './menu-controls';
 
@@ -129,10 +130,10 @@ export function removeBuilding(b: Building) {
   );
 }
 
-export function editorTray(m: GameModel, portrait: (kind: BuildingKind, level: number) => string) {
+export function editorTray(m: GameModel) {
   const groups = new Map<string, { first: Building; count: number }>();
   for (const b of m.editorInventory) {
-    const key = `${b.kind}-${b.level}-${b.constructing ? b.id : ''}`;
+    const key = `${b.kind}-${b.level}-${b.constructing ? b.id : ownedPortrait(b)}`;
     const entry = groups.get(key);
     if (entry) entry.count++;
     else groups.set(key, { first: b, count: 1 });
@@ -142,7 +143,7 @@ export function editorTray(m: GameModel, portrait: (kind: BuildingKind, level: n
     const label = `${name}, level ${b.level}, ${count} in inventory`;
     return button(
       `edit-pick:${b.id}`,
-      `<img src="${portrait(b.kind, b.level)}" draggable="false" alt=""><b>×${count}</b><span>Lv. ${b.level}</span>`,
+      `<img src="${ownedPortrait(b)}" draggable="false" alt=""><b>×${count}</b><span>Lv. ${b.level}</span>`,
       'editor-card',
       `aria-label="${label}" title="${label}" data-stored="${b.id}"`,
     );

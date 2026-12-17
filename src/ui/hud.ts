@@ -70,7 +70,7 @@ import { localBoostEnd, purchaseCollectorBoost, reviewCollectorBoost, type Colle
 import { collectorBoostActions, collectorBoostDialog, updateCollectorBoost } from './collector-boost';
 import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
-import { buildingPortrait } from './building-portrait-art';
+import { buildingPortrait, ownedPortrait } from './building-portrait-art';
 import { clashStarsMarkup } from './clash-emblems';
 import {
   boostedFinish, potionControl, potionCurrent, potionDialog, reviewPotion, updatePotionDialog,
@@ -103,14 +103,12 @@ import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type Boos
 import { isSiege } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
-import { archerTowerPortrait } from './archer-tower-portrait';
 import { guideRingExtent } from '../game/practice-framing';
 import { bindPracticeArrow } from './practice-arrow';
 import { positionHudToast } from './hud-toast';
 import { floatingPlacementPosition, type PlacementBox } from './floating-placement';
 import { visibleInterval } from './visible-interval';
 import { infernoStats } from '../game/inferno-weapon';
-import { cannonIconAsset } from '../game/cannon-art';
 import { darkStorageCapacity } from '../game/dark-storage-stats';
 import { collectorProduction, isCollector } from '../game/collector-production';
 import { campaignStage } from '../game/campaign-catalog';
@@ -5916,15 +5914,7 @@ export class HUD {
         .map((b) => {
           const d = BUILDINGS[b.kind];
           const tile = buildingListTile(b);
-          const art = hudAsset(
-            b.kind,
-            b.level,
-            b.skeletonMode,
-            b.xbowMode,
-            b.infernoMode,
-            b.spellMode ?? b.spellTowerWeapon,
-            b.gearMode,
-          );
+          const art = ownedPortrait(b);
           return `<li data-building-list-search="${html(buildingListSearchText(b))}">${button(`select-building:${b.id}`, `<img class="building-list-art" src="${art}" alt="" width="46" height="46" loading="lazy" decoding="async"><span class="building-list-copy"><b>${html(d.name)}</b><small>Level ${b.level} · ${tile}</small><span class="building-list-status" data-building-list-status></span></span>${icon('ChevronRight', 17)}`, 'building-list-item', `data-building-list-id="${b.id}" aria-label="Locate ${html(d.name)}, level ${b.level}, ${tile}"`)}</li>`;
         })
         .join('');
@@ -6767,7 +6757,7 @@ export class HUD {
       ${button('redo', `${icon('Redo2', 20)}<span>Redo</span>`, 'game-btn stone edit-tool', `${m.canRedo && !pending ? '' : 'disabled'} aria-description="${pending ? 'Finish the current preview first' : facts('redo')}" title="Redo · Ctrl/⌘+Shift+Z"`)}
       ${m.state.editorSlot !== undefined || (m.state.editorStored && views) ? '' : button('layouts', `${icon('LayoutGrid', 20)}<span>Layouts</span>`, 'game-btn blue edit-tool', 'aria-label="Saved layouts"' + (m.state.editorStored ? ' disabled' : ''))}
       ${views || pending ? '' : finishEditor(m)}
-    </nav>${views && m.state.editorStored ? editorTray(m, hudAsset) : ''}`;
+    </nav>${views && m.state.editorStored ? editorTray(m) : ''}`;
   }
   private siegeUnavailable(kind: DeployTroopKind) {
     return !!this.model.battle?.siegeDeployed && isSiege(kind);
@@ -7597,15 +7587,7 @@ export class HUD {
     const status = d.trap
       ? `<span>${icon('ShieldCheck', 13)} ${b.upgradeEnd ? 'Inactive' : 'Armed'}</span>`
       : '';
-    const art = hudAsset(
-      b.kind,
-      b.level,
-      b.skeletonMode,
-      b.xbowMode,
-      b.infernoMode,
-      b.spellMode ?? b.spellTowerWeapon,
-      b.gearMode,
-    );
+    const art = ownedPortrait(b);
     const actions = [
       buildingButton('info', 'info', 'Info'),
       buildingButton('move', `move:${b.id}`, 'Move'),
@@ -10039,8 +10021,7 @@ export class HUD {
       ? { ...b, supercharge: review.charge }
       : { ...b, level: review.level + 1 };
     const hall = this.model.townhallLevel;
-    const portrait = hudAsset(b.kind, next.level, b.skeletonMode, b.xbowMode, b.infernoMode,
-      b.spellMode ?? b.spellTowerWeapon, b.gearMode);
+    const portrait = ownedPortrait(next);
     const body = upgradeBody(
       review, portrait, statRows(b, b.level, hall), statRows(next, next.level, hall),
       review.charge ? [] : this.facilityUnlockNames(b), (kind) => hudAsset(kind, 1),
@@ -10082,17 +10063,7 @@ export class HUD {
       ? statRows(destination.building, destination.building.level, m.townhallLevel)
       : [];
     const compared = compareBuildingStats(now, next, !destination);
-    const portrait = b.crafted
-      ? craftedArt(b.crafted, craftedArtTier(b.crafted, b.craftedModules?.[b.crafted]))
-      : hudAsset(
-          b.kind,
-          b.level,
-          b.skeletonMode,
-          b.xbowMode,
-          b.infernoMode,
-          b.spellMode ?? b.spellTowerWeapon,
-          b.gearMode,
-        );
+    const portrait = ownedPortrait(b);
     const townHallUpgrade = b.kind === 'townhall' && !capped && !b.upgradeEnd;
     const mergeBlocker = townHallUpgrade ? m.townHallMergeIssue(b.level) : null;
     const issue = townHallUpgrade ? m.upgradeIssue(b) : null;
@@ -11397,8 +11368,6 @@ export class HUD {
 
 /** UI framing is independent of world registration; Cannon crops retain original pixels. */
 function hudAsset(...args: Parameters<typeof asset>) {
-  if (args[0] === 'archertower') return archerTowerPortrait(args[1] ?? 1);
-  if (args[0] === 'cannon') return cannonIconAsset(args[1] ?? 1);
   const mode = portraitMode(args[0], args[2], args[3], args[6]);
   return buildingPortrait(args[0], args[1] ?? 1, mode) ?? rosterIcon(args[0]) ?? asset(...args);
 }
