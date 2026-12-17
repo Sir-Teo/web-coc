@@ -149,7 +149,7 @@ def _compact_texture(source, rectangles):
     return image, placements
 
 
-def crop_textures(graph, decoded, prefix, *, compact=False):
+def crop_textures(graph, decoded, prefix, *, compact=False, page_limit=4096):
     """Crop unused texture space while retaining the complete sampling footprint.
 
     UVs remain the source's 16-bit coordinates in the evidence graph. The runtime
@@ -183,7 +183,7 @@ def crop_textures(graph, decoded, prefix, *, compact=False):
         packing = 'source layout'
         packed_image = None
         area = sum((r - l) * (b - t) for l, t, r, b in rectangles)
-        if area * 2 < size[0] * size[1]:
+        if area * 2 < size[0] * size[1] or max(size) > page_limit:
             # Sparse projectile textures can otherwise consume megabytes of GPU
             # memory for a few tiny source regions. Compare bounded shelf layouts.
             choices = []
@@ -199,7 +199,7 @@ def crop_textures(graph, decoded, prefix, *, compact=False):
                     packed[rect] = (x, y)
                     x, row_height = x + w + 2, max(row_height, h)
                 height = y + row_height + 1
-                if height <= 4096:
+                if max(width, height) <= page_limit:
                     choices.append((width * height, width, height, packed))
             require(choices, 'Source regions exceed texture limit')
             _, width, height, placements = min(choices, key=lambda v: (v[0], max(v[1], v[2]), v[1]))

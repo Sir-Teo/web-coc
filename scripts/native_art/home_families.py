@@ -19,4 +19,7 @@ def home_families(pins):
         require(family['name'] == entry['name'] and len(family['levels']) + 1 == entry['level'],
                 'Noncontiguous expansion for ' + kind)
         family['levels'].append(entry)
+    for kind, family in additions['families'].items():
+        require(kind not in families, 'Duplicate family ' + kind)
+        families[kind] = family
     return families

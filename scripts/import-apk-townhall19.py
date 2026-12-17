@@ -16,6 +16,7 @@ from native_art.sc6 import SC6, require
 from native_art.source_csv import animation_blocks, decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
 from native_art.ui_atlas import Atlas
+from native3d.rocket import rocket_pose
 
 LEVELS = {
     'townhall': ('Town Hall', 19),
@@ -79,17 +80,58 @@ def generate(archive):
                   sources=pins, levels={}, treasury={
                       k: int(tier['TreasuryWar'+r]) for k, r in
                       [('gold','Gold'), ('elixir','Elixir'), ('dark','DarkElixir')]})
-    def pack(key, names, root):
+    def pack(key, names, root, levels=()):
         scene = scenes[key]
         if 'teslatower_lvl18' in names:
             scene = RevealMaskScene(scene, 'teslatower_lvl18', IconTextures(archive, scene, dict(textures={})))
         graph = graph_for(scene, names)
         pages = sorted({t for group in graph['shapes'].values() for t, _ in group})
         decoded = {t: Sheet(source('sc/'+scene.textures[t]['external'])) for t in pages}
-        outputs, _, cropped = crop_textures(graph, decoded, root+'/'+key)
+        # Two levels can use different shapes with identical source UVs.
+        # Share their pixels, but defer any new overlays until that level is present.
+        groups = {}
+        if len(levels) > 1:
+            def region(command):
+                page, vertices = command
+                u, v = vertices[2::4], vertices[3::4]
+                return page, min(u), max(u), min(v), max(v)
+            used = {}
+            for entry in levels:
+                roots = [r['export'] for r in entry['refs'].values() if r['scene'] == key]
+                for shape in graph_for(scene, roots)['shapes']:
+                    for command in graph['shapes'][shape]:
+                        used.setdefault(region(command), set()).add(entry['level'])
+            for commands in graph['shapes'].values():
+                for command in commands:
+                    address = (command[0], tuple(sorted(used[region(command)])))
+                    command[0] = groups.setdefault(address, len(groups))
+            decoded = {i: decoded[p] for (p, _), i in groups.items()}
+        outputs, _, cropped = crop_textures(graph, decoded, root+'/'+key,
+                                           page_limit=2048 if groups else 4096)
+        for (_, wanted), i in groups.items():
+            cropped['textures'][str(i)]['levels'] = list(wanted)
         for path, image in outputs.items():
             yield 'public/'+path, png(image)
         return cropped
+
+    def building_pack(rows, fields, root):
+        levels, packs = [], {}
+        for row in rows:
+            refs = {}
+            for field in fields:
+                export = row[field]
+                sheet = next(key for key, scene in scenes.items() if export in scene.exports)
+                refs[field] = dict(scene=sheet, export=export)
+            entry = dict(level=int(row.get('BuildingLevel', row.get('Level'))), refs=refs)
+            if 'AnimationActionFrame' in row:
+                entry['action'] = int(row['AnimationActionFrame'])
+            levels.append(entry)
+        for key in scenes:
+            names = list(dict.fromkeys(ref['export'] for entry in levels
+                                       for ref in entry['refs'].values() if ref['scene'] == key))
+            if names:
+                packs[key] = yield from pack(key, names, root, levels)
+        return dict(levels=levels, scenes=packs)
 
     worker = 'Defending Builder'
     builders = records(decoded_rows(source('logic/characters.csv')))[worker]
@@ -101,7 +143,6 @@ def generate(archive):
         require(int(row['Level' if trap else 'BuildingLevel']) == level and row['SWF'] == 'sc/buildings.sc',
                 'Review ' + name)
         root = 'assets/home-19/' + kind
-        refs, packs = {}, {}
         fields = ['ExportNameBase', 'ExportName', 'ExportNameDamaged']
         if kind == 'builder':
             require(row['DefenceTroopCharacter'] == worker and
@@ -123,22 +164,10 @@ def generate(archive):
                     if suffix:
                         row['ExportName'+suffix] = row['ExportName']+suffix
                         fields.append('ExportName'+suffix)
-        for field in fields:
-            if field not in row:
-                require(kind == 'wall' and field == 'ExportNameBase', 'Missing ' + field)
-                continue
-            export = row[field]
-            sheet = next(key for key, scene in scenes.items() if export in scene.exports)
-            refs[field] = dict(scene=sheet, export=export)
-        for key, scene in scenes.items():
-            names = [ref['export'] for ref in refs.values() if ref['scene'] == key]
-            if not names:
-                continue
-            packs[key] = yield from pack(key, names, root)
-        entry = dict(level=level, refs=refs)
-        if 'AnimationActionFrame' in row:
-            entry['action'] = int(row['AnimationActionFrame'])
-        data = dict(levels=[entry], scenes=packs)
+        if kind == 'wall':
+            fields.remove('ExportNameBase')
+        data = yield from building_pack([row], fields, root)
+        packs = data['scenes']
         # These two renderers keep their own activation and aiming timelines.
         specialized = kind in ('xbow', 'tesla')
         if kind == 'builder':
@@ -225,6 +254,53 @@ def generate(archive):
         if kind == 'guardianshrine':
             stats.update(title=labels[row['TID']], description=labels[row['InfoTID']])
         result['levels'][kind] = stats
+
+    # A new family has no archived levels. Both levels share the same base,
+    # ruin, ammunition and rocket. Do not pack those pages once per level.
+    kind, name = 'firecrackertower', 'Firecracker Tower'
+    rows = inherited_levels(buildings[name])
+    require(len(rows) == 2 and [r['BuildingLevel'] for r in rows] == ['1', '2'], 'Review Firecracker levels')
+    root = 'assets/home-19/' + kind
+    data = yield from building_pack(rows, ['ExportNameBase', 'ExportName', 'ExportNameDamaged',
+                                          'ExportNameConstruction', 'ExportNameBuildAnim'], root)
+    yield 'public/'+root+'/scene.json', json.dumps(data, separators=(',', ':')).encode()
+    textures = IconTextures(archive, scenes['buildings'], dict(textures={}))
+    entries, shots = [], {}
+    for row in rows:
+        level = int(row['BuildingLevel'])
+        pose, _ = static_pose(scenes['buildings'], row['ExportName'], textures, 256, omit_glows=True)
+        portrait = root+f'/portrait-{level}.png'
+        yield 'public/'+portrait, png(pose)
+        entries.append(dict(name=name, level=level, townhall=int(row['TownHallLevel']),
+                            hp=int(row['Hitpoints']), size=int(row['Width']), export=row['ExportName'],
+                            portrait=portrait))
+        shot, = projectiles[row['Projectile']]
+        require(shot['SWF'] == shot['ShadowSWF'] == 'sc/buildings.sc' and
+                int(shot['HitSpellLevel']) == level and shot['UseRotate'] == 'TRUE', 'Review rocket')
+        shots[shot['Name']] = shot
+    result['families'] = {kind: dict(name=name, title=labels[rows[0]['TID']], levels=entries)}
+    result['combat']['families'] = {name: buildings[name]}
+    result['combat']['projectiles'].update({key: [shot] for key, shot in shots.items()})
+    spell, = {shot['HitSpell'] for shot in shots.values()}
+    result['combat']['spells'] = {spell: records(decoded_rows(source('logic/spells.csv')))[spell]}
+    model, = {shot['3D'] for shot in shots.values()}
+    export, = {shot['ExportName'] for shot in shots.values()}
+    shadow, = {shot['ShadowExportName'] for shot in shots.values()}
+    flight = root+'/flight'
+    graph = yield from pack('buildings', [shadow], flight)
+    image, vertices = rocket_pose(source, model)
+    path = flight+'/rocket.png'
+    yield 'public/'+path, png(image)
+    texture = max(map(int, graph['textures'])) + 1
+    node = max(map(int, [*graph['shapes'], *graph['clips']])) + 1
+    graph['textures'][str(texture)] = dict(path=path, width=image.width, height=image.height)
+    graph['shapes'][str(node)] = [[texture, vertices]]
+    graph['exports'][export] = node
+    flight_data = dict(kind=kind, scenes=dict(buildings=graph), effects={}, emitters={},
+                       projectiles={key: dict(shot, exports=[export]) for key, shot in shots.items()})
+    path = flight+'/graph.json'
+    yield 'public/'+path, json.dumps(flight_data, separators=(',', ':')).encode()
+    result['projectiles'].update({key: path for key in shots})
     yield 'reference/full-client/home-19.json', (json.dumps(result, indent=2)+'\n').encode()
 
 
