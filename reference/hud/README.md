@@ -35,9 +35,32 @@ edges, row spacing, square dimensions and tap targets after rotation.
 
 ## Shared buttons
 
-`python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Shared navigation uses the Settings back arrow and the Treasury close control. The latter is byte-identical to the upgrade close image. Windows with dedicated controls retain their own artwork.
+`python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. The fallback navigation uses the Settings back arrow and the Treasury close control. The latter is byte-identical to the upgrade close image. Windows with dedicated controls retain their own artwork.
 
 The shared player reads the 60 fps `Down` and `Clicked` segments from `button_animation`. It uses the source scale and additive color values, omits subpixel translation and skips playback with reduced motion. Color assignments and use of this timeline across the web controls are presentation choices. The package does not establish which controls the native executable binds to this animation.
+
+## Window frames
+
+[The frame manifest](window-frames-19.json) records the named slots in
+`sc/ui.sc` and the layers used to render each image. Check the files with
+`python3 scripts/import-apk-window-frames.py "$APK" --check`.
+
+| Source export | Clip | Web use |
+| --- | ---: | --- |
+| `popup_template_buildingblocks` | 22802 | Shared title strip, Back and Close faces |
+| `window_achievements` | 18490 | Profile frame |
+| `window_faq` | 19230 | Help frame |
+
+The [panel catalog](../../src/ui/panel-catalog.ts) assigns a frame to each
+window. The template places Back and Close on opposite sides of a centered
+title. Equal side columns keep that alignment when Back is absent. The
+profile and guide images already contain their title bars. The dedicated
+frames for the Laboratory, Army, attack tabs and other facilities retain
+their own layout rules.
+
+These are frame-zero exports. Which web windows share a template, how the
+controls resize and when to move the Laboratory filter to the left are web
+layout decisions. The package alone does not establish runtime breakpoints.
 
 ## Free pass
 

@@ -131,7 +131,8 @@
   }
   .boost-review > small {
     position: absolute;
-    bottom: 3.4%;
+    bottom: 4.6%;
+    line-height: 1;
     inset-inline: 0;
     font-size: clamp(10px, 2.8cqi, 14px);
   }

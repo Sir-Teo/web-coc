@@ -1,36 +1,12 @@
-/* pop_up_window_small uses the two footer actions in place of a title-bar X. */
-#modal-root
-  .modal-backdrop:has(
-    :is(
-      [data-panel='surrender'],
-      [data-panel='practice-restart'],
-      [data-panel='super-stop'],
-      [data-panel='stop-upgrade'],
-      [data-panel='edit-save'],
-      [data-panel='edit-discard'],
-      [data-panel='edit-collect'],
-      [data-panel='charge-effect'],
-      [data-panel='object-decision']
-    )
-  ) {
+/* pop_up_window_small shares the paired footer buttons. */
+#modal-root .modal-backdrop:has([data-frame='decision']) {
   --backdrop-pad: 8px;
   /* Keep the warning above notices arriving while the dialog is open. */
   z-index: 31;
   background: #0910049e;
 }
 
-#modal-root
-  :is(
-    [data-panel='surrender'],
-    [data-panel='practice-restart'],
-    [data-panel='super-stop'],
-    [data-panel='stop-upgrade'],
-    [data-panel='edit-save'],
-    [data-panel='edit-discard'],
-    [data-panel='edit-collect'],
-    [data-panel='charge-effect'],
-    [data-panel='object-decision']
-  ) {
+#modal-root [data-frame='decision'] {
   width: 450px;
   height: min(280px, 100%);
   max-height: 100%;
