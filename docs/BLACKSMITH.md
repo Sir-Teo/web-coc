@@ -2,6 +2,12 @@
 
 Numeric audit: September 12, 2026 UTC; native client 18.400.21. This work implements the Blacksmith through its original level 10 and the Barbarian Puppet, Rage Vial and Earthquake Boots through equipment level 18, all read from the pinned [equipment reference](../reference/equipment/README.md) rather than transcribed. Every value it produces for the nine levels and four ability tiers this game already shipped reproduces the previous constants exactly, so nothing existing changed. See [TOWNHALL-TIERS.md](TOWNHALL-TIERS.md).
 
+## Blacksmith level 11
+
+The supplied package adds a level at Town Hall 18. Four level 19 Elixir Storages hold 26 million and the Town Hall holds another 5 million. Together they cover the 31 million Elixir upgrade. Construction takes 15 days and 12 hours. Hitpoints rise from 1,600 to 1,700 and all three ore capacities stay the same. The scene uses `blacksmith_lvl6` from `sc/buildings.sc`. A replay containing level 11 requires version 324 or later.
+
+Run `scripts/import-apk-townhall19.py` before `scripts/import-apk-construction.py` to refresh the building and its quote. Both accept the APK path and `--check`.
+
 ## Equipment menu in the supplied Android package
 
 The 19.32.21 APK reports content version 19.32.20. To repeat the static inspection from the repository root, use Python 3.11 in a virtual environment with the dependencies in [requirements.txt](../scripts/native_art/requirements.txt).

@@ -1,3 +1,4 @@
+import { homeLevels } from './home-expansion';
 import catalog from '../../reference/equipment/catalog.json' with { type: 'json' };
 
 /** Pinned client 18.400.21 Blacksmith and King equipment. See reference/equipment/README.md. */
@@ -10,7 +11,7 @@ export interface KingEquipment {
 export const ORE_KEYS = ['shiny', 'glowy', 'starry'] as const;
 export type OreKind = (typeof ORE_KEYS)[number];
 export type Ores = Record<OreKind, number>;
-export const BLACKSMITH_LEVELS = catalog.blacksmith;
+const BLACKSMITH_LEVELS = [...catalog.blacksmith, homeLevels.blacksmith];
 export const BLACKSMITH_MAX_LEVEL = BLACKSMITH_LEVELS.length;
 /** What a forge of each level stores. A village keeps ore it already holds regardless. */
 export const oreCapacity = (blacksmith: number): Ores => {

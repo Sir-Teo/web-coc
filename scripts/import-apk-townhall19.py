@@ -38,6 +38,7 @@ LEVELS = {
     'clancastle': ('Clan Castle', 15),
     'herohall': ('Hero Hall', 13),
     'laboratory': ('Laboratory', 17),
+    'blacksmith': ('Blacksmith', 11),
 }
 
 
@@ -227,6 +228,10 @@ def generate(archive):
             stats['specialized'] = True
         if kind == 'builder':
             stats.update(base=row['ExportNameBase'], ruin=row['ExportNameDamaged'])
+        if kind == 'blacksmith':
+            require(stats['townhall'] == 18, 'Review Blacksmith unlock')
+            stats.update(shiny=int(row['MaxStoredCommonOre']), glowy=int(row['MaxStoredRareOre']),
+                         starry=int(row['MaxStoredEpicOre']))
         if kind == 'clancastle':
             stats.update(housing=int(row['HousingSpace']), spellHousing=int(row['HousingSpaceAlt']),
                          siegeHousing=int(row['HousingSpaceSiege']))

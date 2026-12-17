@@ -607,7 +607,7 @@ Commit: `Refine building details statistics and upgrade feedback`.
 #### Town Hall 19 follow-up
 
 The [detail sweep](../tests/browser/building-details-iteration.spec.ts) now
-checks 582 building levels and 1,350 sheets across 54 families, five village
+checks 583 building levels and 1,350 sheets across 54 families, five village
 states and five viewport sizes. With no upgrade or special job to compare,
 the table uses only the stat name and current value. On wide screens,
 the maximum-level bar stays below the stats when a mode selector is present.

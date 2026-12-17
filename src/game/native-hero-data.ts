@@ -12,6 +12,7 @@ import {
   type NativeRow,
 } from './native-data';
 import { equipmentItemRow, type EquipmentVersion } from './equipment-profile';
+import { emptyOres, oreCapacity } from './equipment';
 import { addedEquipment } from './equipment-additions';
 import type { Resource } from './data';
 
@@ -200,13 +201,7 @@ export function itemStats(slug: string, level: number, version?: EquipmentVersio
 }
 /** Ore caps from the Blacksmith building row. */
 export function oreCaps(blacksmith: number) {
-  if (blacksmith < 1) return { shiny: 0, glowy: 0, starry: 0 };
-  const row = nativeRow('buildings', 'Blacksmith', blacksmith);
-  return {
-    shiny: num(row, 'MaxStoredCommonOre'),
-    glowy: num(row, 'MaxStoredRareOre'),
-    starry: num(row, 'MaxStoredEpicOre'),
-  };
+  return blacksmith < 1 ? emptyOres() : oreCapacity(blacksmith);
 }
 
 // ------------------------------------------------------------------ pets

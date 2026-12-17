@@ -90,7 +90,8 @@ const SHRINE_LEVELS_VERSION = 320;
 const LABORATORY_17_VERSION = 321;
 const SHIELD_BROOCH_VERSION = 322;
 const PORTAL_PENDANT_VERSION = 323;
-export const REPLAY_VERSION = PORTAL_PENDANT_VERSION;
+const BLACKSMITH_11_VERSION = 324;
+export const REPLAY_VERSION = BLACKSMITH_11_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -106,6 +107,8 @@ function firstExpandedVersion(kind: string, level: number) {
   if (kind === 'spikytower') return SPIKY_TOWER_VERSION;
   if (kind === 'firecrackertower') return FIRECRACKER_VERSION;
   switch (kind) {
+    case 'blacksmith':
+      return BLACKSMITH_11_VERSION;
     case 'laboratory':
     case 'herohall':
     case 'clancastle':

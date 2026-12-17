@@ -211,6 +211,7 @@ it.each([
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
   ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
   ['squadbarracks', 12, 32_000_000, 16, 1160, 317],
+  ['blacksmith', 11, 31_000_000, 15.5, 1700, 324],
   ['laboratory', 17, 30_500_000, 15, 1550, 315],
   ['herohall', 13, 30_500_000, 15.5, 6200, 315],
   ['clancastle', 15, 31_500_000, 16, 6200, 315],
@@ -220,12 +221,19 @@ it.each([
     const m = village();
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
-    const currency = ['laboratory', 'herohall', 'clancastle', 'squadbarracks'].includes(kind) ? 'elixir' : 'gold';
+    const currency = BUILDINGS[kind].resource;
+    const gate = kind === 'blacksmith' ? 18 : 19;
     m.state[currency] = cost;
+    m.townhall!.level = gate - 1;
     expect(m.upgradeIssue(item)?.kind).toBe('townhall');
-    m.townhall!.level = 19;
+    m.townhall!.level = gate;
+    if (kind === 'blacksmith') {
+      expect(m.resourceCap('elixir')).toBe(cost);
+      m.state.ores = { shiny: 50000, glowy: 5000, starry: 1000 };
+    }
     m.upgrade(item.id);
     expect(m.state[currency]).toBe(0);
+    if (kind === 'blacksmith') expect(validateSave(m.state)).toBe(true);
     if (days) expect(item.upgradeEnd).toBe(m.clock + days * 86400000);
     else expect(item.upgradeEnd).toBeUndefined();
     const restored = new GameModel(structuredClone(m.state), item.upgradeEnd ?? m.clock);
@@ -234,6 +242,10 @@ it.each([
       hp,
       maxHp: hp,
     });
+    if (kind === 'blacksmith') {
+      expect(restored.oreCapacity).toEqual(m.state.ores);
+      expect(restored.state.ores).toEqual(m.state.ores);
+    }
     expect(validateSave(restored.state)).toBe(true);
     restored.startBattle(0, true);
     restored.activeTroop = 'swordsman';
