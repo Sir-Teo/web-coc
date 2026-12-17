@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import {
   STARTER_CHALLENGES,
@@ -126,6 +126,19 @@ describe('every challenge and Town Hall reveal', () => {
 });
 
 describe('all 26 reward tiers and exact payout previews', () => {
+  it('reads each challenge and storage cap once per preview and rechecks them on claim', () => {
+    const m = fullyRevealed();
+    const progress = vi.spyOn(m, 'starterProgress');
+    const caps = vi.spyOn(m, 'resourceCap');
+    const view = starterPassView(m);
+    expect(progress).toHaveBeenCalledTimes(view.revealed);
+    expect(caps.mock.calls).toEqual([['gold'], ['elixir']]);
+    expect(view.tiers.map((t) => t.issue)).toEqual(m.starterTierIssues);
+    expect(view.tiers[0].status).toBe('ready');
+    m.state.elixir = m.resourceCap('elixir');
+    expect(m.claimStarterTier(0, view.tiers[0].grant)).toBe(false);
+    expect(starterPassView(m).tiers[0].status).toBe('storage');
+  });
   for (const [index, tier] of STARTER_TIERS.entries())
     it(`tier ${index + 1}: ${tier.score} points and exact grant`, () => {
       const m = fullyRevealed();

@@ -3,7 +3,6 @@ import {
   STARTER_FIRST_TOWN_HALL,
   STARTER_END_TOWN_HALL,
   STARTER_MAX_POINTS,
-  STARTER_TIERS,
   challengeUnavailable,
   type StarterGrant,
   type StarterChallenge,
@@ -17,9 +16,8 @@ export const starterRewardName = (grant: StarterGrant) =>
 /** A single read of the model's revealed challenge progress and exact current reward outcomes. */
 export function starterPassView(model: GameModel) {
   const townhall = model.townhallLevel;
-  const challenges = model.starterChallenges;
-  const points = challenges.reduce((sum, c) => sum + (c.done ? c.def.score : 0), 0);
-  const active = model.starterActive && !model.battle;
+  const { challenges, points, rewards, active: eligible } = model.starterPassPreview;
+  const active = eligible && !model.battle;
   const state = model.state.starter?.ended
     ? 'ended'
     : townhall < STARTER_FIRST_TOWN_HALL
@@ -29,11 +27,8 @@ export function starterPassView(model: GameModel) {
         : model.battle
           ? 'battle'
           : 'active';
-  const issues = model.starterTierIssues;
   const claimed = new Set(model.state.starter?.claimed ?? []);
-  const tiers = STARTER_TIERS.map((tier, index) => {
-    const grant = model.starterRewardGrant(index)!;
-    const issue = issues[index];
+  const tiers = rewards.map(({ tier, index, grant, issue }) => {
     const status = claimed.has(index)
       ? 'claimed'
       : !active
@@ -54,15 +49,18 @@ export function starterPassView(model: GameModel) {
     };
   });
   const groups = new Map<number, typeof challenges>();
-  for (const c of challenges)
-    groups.set(c.def.townhall, [...(groups.get(c.def.townhall) ?? []), c]);
+  for (const c of challenges) {
+    const group = groups.get(c.def.townhall);
+    if (group) group.push(c);
+    else groups.set(c.def.townhall, [c]);
+  }
   const rows = [...groups.entries()]
     .sort(([a], [b]) => b - a)
     .map(([th, list]) => ({
       th,
       done: list.filter((c) => c.done).length,
       total: list.length,
-      rows: [...list].sort(
+      rows: list.sort(
         (a, b) =>
           Number(a.done) - Number(b.done) || Number(!!a.unavailable) - Number(!!b.unavailable),
       ),

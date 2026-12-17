@@ -3056,19 +3056,46 @@ export class GameModel {
       };
     });
   }
+  private countStarterPoints(challenges: GameModel['starterChallenges']) {
+    return challenges.reduce((n, c) => n + (c.done ? c.def.score : 0), 0);
+  }
   get starterPoints() {
-    return this.starterChallenges.reduce((n, c) => n + (c.done ? c.def.score : 0), 0);
+    return this.countStarterPoints(this.starterChallenges);
+  }
+  /** A single panel read shares storage scans. Actual payouts always quote again. */
+  private starterReview() {
+    return {
+      active: this.starterActive,
+      gold: this.resourceCap('gold'),
+      elixir: this.resourceCap('elixir'),
+    };
+  }
+  get starterPassPreview() {
+    const challenges = this.starterChallenges;
+    const points = this.countStarterPoints(challenges);
+    const review = this.starterReview();
+    const rewards = STARTER_TIERS.map((tier, index) => ({
+      tier,
+      index,
+      issue: this.starterTierIssueAt(index, points, review),
+      grant: this.quoteStarterReward(index, review)!,
+    }));
+    return { challenges, points, rewards, active: review.active };
   }
   /** Why a tier cannot be claimed now, or null. */
-  private starterTierIssueAt(index: number, points: number) {
+  private starterTierIssueAt(
+    index: number,
+    points: number,
+    review?: ReturnType<GameModel['starterReview']>,
+  ) {
     const tier = STARTER_TIERS[index];
-    if (!tier || !this.starterActive) return 'Unavailable';
+    if (!tier || !(review?.active ?? this.starterActive)) return 'Unavailable';
     if (this.state.starter?.claimed.includes(index)) return 'Claimed';
     if (points < tier.score) return `${tier.score.toLocaleString()} points`;
     const { kind, amount } = tier.reward;
     if (
       (kind === 'gold' || kind === 'elixir') &&
-      this.resourceCap(kind) - this.state[kind] < amount
+      (review?.[kind] ?? this.resourceCap(kind)) - this.state[kind] < amount
     )
       return 'Storage Full';
     return null;
@@ -3078,19 +3105,26 @@ export class GameModel {
   }
   get starterTierIssues() {
     const points = this.starterPoints;
-    return STARTER_TIERS.map((_, index) => this.starterTierIssueAt(index, points));
+    const review = this.starterReview();
+    return STARTER_TIERS.map((_, index) => this.starterTierIssueAt(index, points, review));
   }
   get starterClaimable() {
     return this.starterTierIssues.filter((issue) => issue === null).length;
   }
   /** The whole-unit resource grant, or items kept/sold, at the current destination. */
   starterRewardGrant(index: number): StarterGrant | null {
+    return this.quoteStarterReward(index);
+  }
+  private quoteStarterReward(
+    index: number,
+    review?: ReturnType<GameModel['starterReview']>,
+  ): StarterGrant | null {
     const reward = STARTER_TIERS[index]?.reward;
     if (!reward) return null;
     const { kind, amount, item } = reward;
     if (kind === 'gold' || kind === 'elixir') {
       const held = this.state[kind],
-        capacity = this.resourceCap(kind);
+        capacity = review?.[kind] ?? this.resourceCap(kind);
       const kept = Math.min(amount, Math.max(0, Math.floor(capacity - held)));
       return { index, reward, kept, lost: amount - kept, sold: 0, gems: 0, held, capacity };
     }
