@@ -141,7 +141,28 @@ def army_parts(sc, textures, label):
                 label=label, assets=assets)
 
 
+def check_village_anchors(archive):
+    # The control faces live in hud.sc. ui.sc also contains the village
+    # corner groups, whose relative ordering is used by the web layout.
+    ui = SC6(attachment_source(archive, 'sc/ui.sc')[1])
+    for group, points in {
+        'ui_top_left': {
+            'player_profile_info': (46.3, 41), 'button_leaderboards': (48, 114),
+            'battle_log': (46, 181),
+        },
+        'ui_bottom_right': {
+            'button_edit': (-47, -246.45), 'button_settings': (-47, -173),
+            'button_shop': (-73, -72),
+        },
+    }.items():
+        slots = placements(ui, ui.exports[group])
+        for name, point in points.items():
+            require((slots[name]['x'], slots[name]['y']) == point,
+                    f'Review village placement for {group}.{name}')
+
+
 def generate(archive):
+    check_village_anchors(archive)
     _, display = attachment_source(archive, 'sc/hud.sc')
     sc = SC6(display)
     require(len(sc.textures) == 1 and sc.textures[0]['external'] == 'hud_0.sctx', 'Unexpected HUD atlas')

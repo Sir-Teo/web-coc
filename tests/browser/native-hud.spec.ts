@@ -26,10 +26,6 @@ for (const width of [390, 1440]) {
           return [el.naturalWidth, el.naturalHeight];
         }),
       ).toEqual([face.width, face.height]);
-      if (width === 390 && face.role === 'shop') {
-        await expect(image).toBeHidden();
-        continue;
-      }
       await expect(image).toBeVisible();
       expect(
         await image.evaluate((el) => {
@@ -123,7 +119,11 @@ test('Battle tracks the unlocked Star Bonus and carries extra stars after payout
     expect(Math.abs(box.y - (face.y - (33 / 126) * face.height))).toBeLessThan(1);
     const edit = (await page.locator('.left-tools [data-action="edit"]').boundingBox())!;
     const manage = (await page.locator('.army-label button').boundingBox())!;
-    expect(edit.x + edit.width <= manage.x || edit.y + edit.height <= manage.y).toBeTruthy();
+    expect(
+      edit.x + edit.width <= manage.x || manage.x + manage.width <= edit.x ||
+      edit.y + edit.height <= manage.y || manage.y + manage.height <= edit.y,
+      `Edit and Edit Army overlap at ${width}×${height}`,
+    ).toBeTruthy();
     const blocked = await counter.evaluate((el) => {
       const c = el.getBoundingClientRect();
       return Array.from(document.querySelectorAll('#hud button:not(.attack-btn)')).flatMap(
@@ -160,7 +160,6 @@ test('Battle, Build, Shop and achievement overlays track the cropped faces throu
       const face = controls.controls.find((c) => c.role === role)!;
       const overlay = controls.overlays[role];
       const image = page.locator(`[data-hud-face="${role}"]`);
-      if (role === 'shop' && !(await image.isVisible())) continue;
       await expect(image).toBeVisible();
       const art = (await image.boundingBox())!;
       const scale = Math.min(art.width / face.width, art.height / face.height);

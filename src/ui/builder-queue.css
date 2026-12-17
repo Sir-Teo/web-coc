@@ -94,7 +94,7 @@
     position: absolute;
     top: var(--hud-top);
     left: max(
-      calc(var(--settings-left) + var(--tool-size) + var(--badge-size) + 12px),
+      calc(var(--camera-left) + var(--tool-size) + var(--badge-size) + 12px),
       calc((100% + var(--edge-l) - var(--edge-r) - var(--worker-size)) / 2)
     );
   }
@@ -102,7 +102,7 @@
   @media (min-width: 670px) {
     .village-view #hud .worker-counter:has(.researcher-count) {
       --research-gap: calc(var(--worker-size) * 0.209);
-      --tools-end: calc(var(--settings-left) + var(--tool-size) + var(--badge-size) + 18px);
+      --tools-end: calc(var(--camera-left) + var(--tool-size) + var(--badge-size) + 18px);
       --wallet-start: calc(100vw - var(--edge-r) - clamp(134px, 29vh, 200px) - 56px);
       --extra: 0px;
       --worker-size: clamp(

@@ -17,6 +17,22 @@ when centering it inside the square button. Small screens keep an 11 CSS pixel
 minimum headline size and a 16 pixel minimum badge diameter. The web model
 decides when a badge is visible.
 
+## Main village positions
+
+The HUD importer checks the first frame of two groups in `sc/ui.sc`
+alongside the button artwork in `sc/hud.sc`. In `ui_top_left`, the profile,
+leaderboard and battle log centers are (46.3, 41), (48, 114) and (46, 181).
+In `ui_bottom_right`, Edit and Settings share x = −47 at y = −246.45 and
+−173, above the large corner action at (−73, −72).
+
+The web layout follows the ordering of those groups in landscape. The large
+corner action uses the newer Build face. The resource Shop, camera controls,
+portrait rows and spacing around safe areas are responsive web choices.
+On portrait screens at least 650 pixels tall, Shop and Collect complete
+the left column. Shorter screens keep the resource shortcuts in the wallet.
+The [HUD tests](../../tests/browser/hud-layout.spec.ts) measure the outside
+edges, row spacing, square dimensions and tap targets after rotation.
+
 ## Shared buttons
 
 `python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Shared navigation uses the Settings back arrow and the Treasury close control. The latter is byte-identical to the upgrade close image. Windows with dedicated controls retain their own artwork.

@@ -174,7 +174,16 @@
     /* Leave room for the status buttons' extended touch targets. */
     --above-action: calc(var(--edge-b) + var(--action-size) + 5px);
     --panel-width: calc(clamp(27vw, max(310px, 56vh), 42vw) + env(safe-area-inset-right));
-    --settings-left: calc(var(--edge-l) + var(--profile) + clamp(104px, 21vh, 158px));
+    --tool-gap: clamp(5px, 1vh, 8px);
+    --tool-step: calc(var(--tool-size) + var(--tool-gap));
+    --right-step: var(--tool-step);
+    @media (max-height: 355px) {
+      /* Three slots between the last resource track and Build. */
+      --right-step: clamp(var(--tool-size), (100dvh - var(--edge-b) - var(--action-size) - 102px) / 3, var(--tool-step));
+    }
+    --awards-top: calc(var(--hud-top) + var(--profile) * 1.15 + var(--tool-gap));
+    --log-top: calc(var(--awards-top) + var(--tool-step));
+    --camera-left: calc(var(--edge-l) + var(--profile) + clamp(104px, 21vh, 158px));
   }
   .village-view #hud {
     --village-action-width: var(--action-size);
@@ -280,8 +289,8 @@
     }
     .status-chips [data-action='help'] {
       position: absolute;
-      top: var(--hud-top);
-      left: calc(var(--settings-left) + var(--tool-size) + 5px);
+      top: calc(var(--hud-top) + (var(--tool-size) - var(--badge-size)) / 2);
+      left: calc(var(--camera-left) + var(--tool-step));
       width: var(--badge-size);
       border-radius: 50%;
     }
@@ -296,15 +305,29 @@
       width: var(--tool-size);
       height: var(--tool-size);
     }
-    .left-tools .square-btn {
+    /* ui_top_left puts the trophy and log under the profile. */
+    .left-tools [data-action='achievements'],
+    .left-tools [data-action='battle-log'] {
       left: var(--edge-l);
-      top: calc(43% - var(--tool-size) / 2);
+      top: var(--awards-top);
     }
-    .left-tools [data-action='achievements'] {
-      margin-top: calc(-1 * var(--tool-size) - 7px);
+    .left-tools [data-action='battle-log'] {
+      top: var(--log-top);
+    }
+    /* ui_bottom_right places Settings above the corner action and Edit
+       one slot above Settings. Keep Shop on the same outside edge. */
+    .right-tools .native-settings-btn,
+    .left-tools [data-action='edit'],
+    .village-store {
+      right: var(--edge-r);
+      top: auto;
+      bottom: calc(var(--edge-b) + var(--action-size) - var(--tool-size) + var(--right-step));
     }
     .left-tools [data-action='edit'] {
-      margin-top: calc(var(--tool-size) + 7px);
+      bottom: calc(var(--edge-b) + var(--action-size) - var(--tool-size) + 2 * var(--right-step));
+    }
+    .village-store {
+      bottom: calc(var(--edge-b) + var(--action-size) - var(--tool-size) + 3 * var(--right-step));
     }
     .left-tools [data-action='inventory'] {
       top: auto;
@@ -319,71 +342,48 @@
       width: 87%;
       height: 87%;
     }
-    .right-tools .native-settings-btn {
-      left: var(--settings-left);
-      top: var(--hud-top);
-    }
-    .village-store {
-      right: var(--edge-r);
-      top: calc(48% - var(--tool-size));
-      width: calc(var(--tool-size) * 1.08);
-      height: calc(var(--tool-size) * 1.08);
-    }
     .camera-toggle.square-btn {
       display: flex;
-      top: calc(48% + 10px);
-      right: var(--edge-r);
-      border-radius: 50%;
-      background: #1c2323ad;
-      color: #fffdf1;
-      border: 2px solid #fffa;
-      box-shadow: 0 1px 3px #0007;
+      top: var(--hud-top);
+      left: var(--camera-left);
+      padding: 0;
+      color: white;
+      background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+      border: 0;
+      box-shadow: none;
+      svg {
+        filter: drop-shadow(0 1px 1px #29190e);
+      }
     }
     .right-tools .camera-tools {
       position: absolute;
-      top: calc(48% + 9px);
-      right: calc(var(--edge-r) + var(--tool-size) + 5px);
+      top: var(--log-top);
+      left: calc(var(--edge-l) + var(--tool-step));
       display: flex;
       flex-direction: row;
-      background: #171f19dc;
-      border: 1px solid #211c13;
+      gap: var(--tool-gap);
+      background: transparent;
+      box-shadow: none;
+      border: none;
       z-index: 2;
     }
     .camera-toggle[aria-expanded='false'] + .camera-tools {
       display: none;
     }
     .camera-tools button {
-      width: 44px;
-      height: 44px;
-      flex: none;
+      width: var(--tool-size);
+      height: var(--tool-size);
       border: none;
-      background: transparent;
-      box-shadow: none;
+      padding: 0;
+      border-radius: 15%;
+      background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+      svg {
+        filter: drop-shadow(0 1px 1px #29190e);
+      }
     }
     .native-settings-btn,
     .camera-toggle {
       z-index: 1;
-    }
-    /* The third row must clear Edit Army even with the Star Bonus unlocked. */
-    @media (max-height: 380px) {
-      .left-tools [data-action='achievements'] {
-        margin: 0;
-        left: calc(var(--edge-l) + 47px);
-      }
-      .left-tools .square-btn:not([data-action='inventory']) {
-        /* Two tool rows and the Army button, with a gap between each. */
-        top: min(
-          28%,
-          calc(100% - var(--edge-b) - var(--army-above-counter) - 3 * var(--tool-size) - 14px)
-        );
-      }
-      .village-store {
-        top: 33%;
-      }
-      .camera-toggle.square-btn,
-      .right-tools .camera-tools {
-        top: calc(33% + 51px);
-      }
     }
     .bottom-left:has(.starter-launch) + .bottom-center {
       --pass-space: calc(var(--pass-size) + var(--pass-gap));
@@ -415,9 +415,9 @@
       width: var(--tool-size);
       height: var(--tool-size);
       padding: 0;
-      background: #191d17b8;
-      border: 1px solid #20170a;
-      border-radius: 10px;
+      background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+      border: none;
+      border-radius: 15%;
     }
     .roster-toggle img {
       height: calc(var(--tool-size) * 0.5);
@@ -476,5 +476,70 @@
     left: 50%;
     transform: translateX(-50%);
     max-width: min(560px, calc(100vw - var(--edge-l) - var(--edge-r)));
+  }
+}
+
+/* In portrait the camera is always open. Align both sides to the same
+   grid between the wallet and the Battle and Build corners. */
+@media (aspect-ratio < 4/3), (max-width: 567px) {
+  #ui.village-view:not(:has(.building-context, .placement-banner, .coach-banner)) #hud {
+    --tool-size: clamp(44px, 5.6vh, 56px);
+    --step: calc(var(--tool-size) + 7px);
+    --tools-base: max(calc(222px + env(safe-area-inset-bottom)), 32dvh);
+
+    .left-tools, .right-tools, .camera-tools {
+      display: contents;
+    }
+    .tool-label {
+      display: none;
+    }
+    :is(.left-tools, .right-tools) button:not(.camera-toggle, .village-store),
+    .collect-btn {
+      position: fixed;
+      width: var(--tool-size);
+      height: var(--tool-size);
+      top: auto;
+      bottom: calc(var(--tools-base) + var(--row, 0) * var(--step));
+      right: calc(var(--hud-right) + var(--col, 0) * var(--step));
+      padding: 0;
+      margin: 0;
+    }
+    .camera-tools button {
+      border: none;
+      box-shadow: none;
+      background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+      svg {
+        filter: drop-shadow(0 1px 1px #29190e);
+      }
+    }
+    .left-tools button:not([data-action='edit']), .collect-btn {
+      right: auto;
+      left: calc(var(--hud-left) + var(--col, 0) * var(--step));
+    }
+    [data-action='zoom-in'], .left-tools [data-action='achievements'] { --row: 4; }
+    [data-action='recenter'], [data-action='battle-log'] { --row: 3; }
+    [data-action='zoom-out'], [data-action='inventory'] { --row: 2; }
+    [data-action='edit'] { --row: 1; }
+
+    @media (min-height: 650px) {
+      .collect-btn { --row: 1; }
+      .village-store {
+        display: flex;
+        position: fixed;
+        left: var(--hud-left);
+        bottom: var(--tools-base);
+        width: var(--tool-size);
+        height: var(--tool-size);
+      }
+    }
+    @media (max-height: 649px) {
+      --tool-size: 44px;
+      --step: 49px;
+      [data-action='zoom-in'], .left-tools [data-action='achievements'] { --row: 1; }
+      [data-action='recenter'], [data-action='battle-log'] { --row: 1; --col: 1; }
+      [data-action='zoom-out'] { --row: 1; --col: 2; }
+      [data-action='edit'], .collect-btn { --row: 0; --col: 1; }
+      [data-action='inventory'] { --row: 0; }
+    }
   }
 }

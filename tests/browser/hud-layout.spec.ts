@@ -69,6 +69,38 @@ for (const developed of [false, true]) {
         .poll(() => obscuredControls(page), { message: `${width}×${height} controls` })
         .toEqual([]);
       await expect(page.locator(controls)).not.toHaveCount(0);
+      // The side tools should read as columns even when every tap target fits.
+      const alignment = await page.evaluate(() => {
+        const box = (query: string) => document.querySelector(query)!.getBoundingClientRect();
+        const action = (key: string) => box(`#hud [data-action="${key}"]`);
+        const awards = box('.left-tools [data-action="achievements"]');
+        const log = action('battle-log');
+        const edit = action('edit');
+        const settings = action('settings');
+        const store = box('.village-store');
+        const groups = [awards, log, edit, settings];
+        const issues: string[] = [];
+        const same = (...values: number[]) => Math.max(...values) - Math.min(...values) <= 1;
+        if (!same(...groups.flatMap((r) => [r.width, r.height]))) issues.push('unequal squares');
+        if (matchMedia('(min-width: 568px) and (min-aspect-ratio: 4/3)').matches) {
+          if (!same(awards.left, log.left, box('.attack-btn').left)) issues.push('left edge');
+          if (!same(store.right, edit.right, settings.right, box('.shop-btn').right))
+            issues.push('right edge');
+          if (!same(edit.top - store.top, settings.top - edit.top)) issues.push('right spacing');
+          if (log.top < awards.bottom || settings.top < edit.bottom || edit.top < store.bottom)
+            issues.push('tool order');
+        } else if (innerHeight >= 650) {
+          const left = [awards, log, action('inventory'), box('.collect-btn'), store];
+          const right = [action('zoom-in'), action('recenter'), action('zoom-out'), edit, settings];
+          if (!same(...left.map((r) => r.left)) || !same(...right.map((r) => r.right)))
+            issues.push('portrait columns');
+          if (left.some((r, i) => !same(r.top, right[i].top))) issues.push('portrait rows');
+        } else if (!same(awards.top, log.top, action('zoom-in').top) ||
+                   !same(action('inventory').top, edit.top, settings.top))
+          issues.push('compact rows');
+        return issues;
+      });
+      expect(alignment, `${width}×${height} village alignment`).toEqual([]);
       // Hit testing the visible button alone misses cards obscured underneath it.
       const collisions = await page.evaluate(() => {
         const bounds = (selector: string) =>

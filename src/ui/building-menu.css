@@ -413,7 +413,8 @@
    phones. Give long selections the full bottom strip until dismissal. */
 @media (min-width: 568px) and (max-height: 360px) and (min-aspect-ratio: 4/3) {
   .village-view:has(.building-menu .context-actions > :nth-child(6)) {
-    #hud :is(.bottom-left, .bottom-right, .collect-btn, [data-action='inventory'], .camera-toggle, .camera-tools) {
+    #hud :is(.bottom-left, .bottom-right, .collect-btn, [data-action='inventory'],
+        .camera-toggle, .camera-tools, [data-action='edit'], .native-settings-btn) {
       visibility: hidden;
     }
     #context .building-menu {
