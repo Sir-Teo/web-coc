@@ -11,9 +11,11 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
+import numpy as np
+
 from native_art.apk import attachment_source
 from native_art.layout import placements
-from native_art.ui_atlas import placed_layer, ui_renderer
+from native_art.ui_atlas import extent, pixel_bounds, placed_layer, ui_renderer
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
 
@@ -144,6 +146,46 @@ def panel_layers(ui, root, omitted, path=()):
                 yield idx, vertices, matrix @ local, rgba
 
 
+def panel_index(variants):
+    """An offline view of each plate and its authored text fields, without runtime mockups."""
+    html = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Blacksmith · APK frames</title>
+<style>
+body{margin:0 auto;padding:2rem 4%;max-width:1320px;background:#151820;color:#f2f3f8;
+font:16px/1.5 system-ui}h1,h2{line-height:1.2;margin:.6em 0}h2{font:600 1.1rem monospace}
+p{max-width:76ch;color:#c6cbd8}a,label{color:#89dee9}label{cursor:pointer}
+nav{display:flex;gap:1rem;flex-wrap:wrap}article{margin:2rem 0 3rem;overflow-wrap:anywhere}
+figure{position:relative;margin:0}img,svg{width:100%;display:block}
+svg{position:absolute;inset:0;height:100%;pointer-events:none}
+rect{fill:#0acafe21;stroke:#39e4ff;stroke-width:2;vector-effect:non-scaling-stroke}
+text{font:600 16px monospace;fill:white;stroke:#132032;stroke-width:4;paint-order:stroke}
+input:not(:checked)~article svg{display:none}small{color:#93c8d2}
+</style>
+<h1>Blacksmith · Frame 0</h1>
+<p>Three exports in the supplied APK’s sc/ui.sc. These are static layers.
+Hero models, item states and live text are absent. Numbered frames show the three-counter
+branch. The active layout and device scale are unknown.</p>
+<nav><a href="#v03">Six positions</a><a href="#v02">Four positions</a>
+<a href="#v01">Unnumbered</a><a href="panels.json">Coordinates, omitted layers and hashes</a></nav>
+<br><input id="fields" type="checkbox"><label for="fields"> Show authored field bounds</label>
+"""
+    for i, (name, row) in reversed(list(enumerate(variants.items(), 1))):
+        x, y, right, bottom = row['staticPanel']['crop']
+        width, height = right-x, bottom-y
+        html += f"""<article id="v{i:02}"><h2>{name}</h2>
+<small>Clip {row['id']} · {width} × {height} · {len(row['counters'])} counters</small>
+<figure style="max-width:{width}px"><img src="{name}.png" alt="{name} static layers">
+<svg aria-hidden="true" viewBox="{x} {y} {width} {height}">"""
+        for field in ('TID_TITLE_HERO_GEAR', 'TID_GEAR_POPUP_DRAG_INFO', 'scroll_area'):
+            if field in row['controls']:
+                l, t, r, b = row['controls'][field]['bounds']
+                html += f"""<rect x="{l}" y="{t}" width="{r-l}" height="{b-t}"/>
+<text x="{l+6}" y="{t+min(22, (b-t)/2+5)}">{field} · {r-l:g} × {b-t:g}</text>"""
+        html += '</svg></figure></article>\n'
+    return html + '</html>\n'
+
+
 def inspect(archive, panels=None):
     key, blob = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(blob, max_decompressed_bytes=512 * 1024 ** 2)
@@ -164,11 +206,14 @@ def inspect(archive, panels=None):
         row['counters'] = placements(ui, resources['id'])
         if panels:
             omitted = {}
-            image = draw(list(panel_layers(ui, row['id'], omitted)))
+            layers = list(panel_layers(ui, row['id'], omitted))
+            crop = list(map(int, pixel_bounds(np.array([extent(layer) for layer in layers]))))
+            image = draw(layers)
             image.save(panels / (name + '.png'))
-            row['staticPanel'] = dict(frame=0, size=image.size, omitted=omitted)
+            row['staticPanel'] = dict(frame=0, size=image.size, crop=crop, omitted=omitted)
         variants[name] = row
     if panels:
+        (panels / 'index.html').write_text(panel_index(variants), encoding='utf-8')
         (panels / 'panels.json').write_text(json.dumps(dict(
             attachment=key, uiSha256=sha256(blob).hexdigest(), textures=sources['textures'],
             variants=variants), indent=2) + '\n')
@@ -202,7 +247,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk')
     parser.add_argument('--panels', type=Path, metavar='DIRECTORY',
-                        help='Render the three static window frames with empty controls')
+                        help='Write a local viewer, static frames and field coordinates')
     parser.add_argument('--profile', action='store_true', help='Emit the web equipment profile only')
     args = parser.parse_args()
     with ZipFile(args.apk) as source:
