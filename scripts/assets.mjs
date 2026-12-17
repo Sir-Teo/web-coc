@@ -34,8 +34,8 @@ for (let i = 0; i < 12; i++) {
     .webp({ quality: 90 })
     .toFile(`public/assets/buildings/${names[i]}.webp`);
 }
-const units = ['swordsman', 'archer', 'giant', 'wizard', 'wall', 'trees', 'rocks', 'flag'];
-for (let i = 0; i < 8; i++) {
+const units = ['swordsman', 'archer', 'giant', 'wizard', 'wall', 'trees', 'rocks'];
+for (let i = 0; i < units.length; i++) {
   const row = Math.floor(i / 4),
     col = i % 4;
   const xs = [0, 425, 749, 1170, 1536],
@@ -58,4 +58,4 @@ for (let i = 0; i < 8; i++) {
 await sharp('art/source/terrain.png')
   .webp({ quality: 88 })
   .toFile('public/assets/environment/terrain.webp');
-console.log('21 production WebP assets prepared.');
+console.log('20 production WebP assets prepared.');

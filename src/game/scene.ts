@@ -1073,7 +1073,6 @@ export class VillageScene extends Phaser.Scene {
     // Loading those 62 portraits here cost 4.4 MB of boot download that nothing drew. Nor does
     // the scene draw the classic troops' portraits, the spell icons or the King's portrait (the
     // HUD shows them as images), so they are not scene textures either.
-    this.load.image('flag', asset('flag'));
     // The client's obstacle portraits for the kinds the village has; regrown kinds load later.
     for (const d of new Set(this.model.obstacles.map((o) => OBSTACLES[o.kind])))
       this.load.image(d.texture, '/' + d.art.path);
@@ -1402,7 +1401,6 @@ export class VillageScene extends Phaser.Scene {
       this.cameraShake.destroy();
     });
     this.drawField();
-    this.decorate();
     this.cameras.main.setBackgroundColor('#50683d');
     this.resetCamera();
     const onResize = () => {
@@ -2589,19 +2587,6 @@ export class VillageScene extends Phaser.Scene {
     this.add.container(0, 0, [turf]).setDepth(-900);
   }
   private campaignScenery: Phaser.GameObjects.Image[] = [];
-  private homeDecorations: Phaser.GameObjects.Image[] = [];
-  decorate() {
-    const dec: [string, number, number, number][] = [
-      ['flag', 9, 24, 34],
-      ['flag', 14, 24, 34],
-    ];
-    for (const [k, x, y, w] of dec) {
-      const p = iso(x, y),
-        im = this.add.image(p.x, p.y, k).setOrigin(0.5, 0.88);
-      im.setDisplaySize(w, (w * im.height) / im.width).setDepth(p.y);
-      this.homeDecorations.push(im);
-    }
-  }
   private updateBaseZoom() {
     const { width, height } = this.scale.canvasBounds;
     this.baseZoom = Math.max(width / 1792, height / 1195) * 1.04;
@@ -3692,8 +3677,6 @@ export class VillageScene extends Phaser.Scene {
     }
     this.reducedCombatMotion = reduced;
     if (this.model.reducedMotion) this.resourceFlights.clear();
-    for (const im of this.homeDecorations)
-      im.setVisible(!this.model.editing && !this.model.replay?.preview && this.model.battle?.catalog !== 'goblin-v1');
     const mode = this.model.battle ? 'battle' : 'home';
     if (mode !== this.mode || this.renderedBattle !== this.model.battle) {
       if (this.mode === 'home' && mode === 'battle' && this.cameraFramed && !this.homeCamera) {

@@ -187,6 +187,17 @@ test('native scenery and Goblin Huts survive large-map and home transitions', as
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   await page.locator('#loading').waitFor({ state: 'detached' });
+  const flag = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const id = model.state.nextId++;
+    model.state.decorations = [{ id, kind: 'white-flag', x: 2, y: 2 }];
+    model.changed();
+    scene.sync();
+    return id;
+  });
+  const flagVisible = () => page.evaluate((id) =>
+    window.__game.scene.decorationSprites.get(id)?.visible === true, flag);
+  await expect.poll(flagVisible).toBe(true);
   await page.evaluate(() => window.__game.model.startCampaign(1));
   await expect(page.locator('.battle-enemy h2')).toHaveText('Goblin Forest');
   await page.waitForFunction(
@@ -199,10 +210,10 @@ test('native scenery and Goblin Huts survive large-map and home transitions', as
       return {
         texture: scene.sprites.get(hut.id).texture.key,
         hp: hut.hp,
-        homeFlags: scene.homeDecorations.some((im) => im.visible),
       };
     }),
-  ).toEqual({ texture: 'goblin-hut-native', hp: 250, homeFlags: false });
+  ).toEqual({ texture: 'goblin-hut-native', hp: 250 });
+  await expect.poll(flagVisible).toBe(false);
   await expect.poll(() => page.evaluate(() => {
     const props = window.__game.scene.campaignScenery;
     return props.filter((im) => im.visible && /^(obstacle|decoration)-/.test(im.texture.key)).length;
@@ -210,9 +221,7 @@ test('native scenery and Goblin Huts survive large-map and home transitions', as
   await page.screenshot({ path: `output/playtest/native-forest-${browserName}.png` });
   await page.locator('[data-action="home"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.scene.campaignScenery.length)).toBe(0);
-  expect(
-    await page.evaluate(() => window.__game.scene.homeDecorations.every((im) => im.visible)),
-  ).toBe(true);
+  await expect.poll(flagVisible).toBe(true);
   await page.evaluate(async () => {
     const { freshNativeCampaign } = await import('/src/game/native-campaign.ts');
     const m = window.__game.model;

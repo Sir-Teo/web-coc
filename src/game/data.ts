@@ -1402,7 +1402,7 @@ export const buildingTexture = (
   if (kind === 'camp') return campTexture(level);
   return level > 1 && worldOrigin(kind, level) ? `${kind}-level-${level}` : kind;
 };
-const ENVIRONMENT = new Set(['wall', 'trees', 'rocks', 'flag']);
+const ENVIRONMENT = new Set(['wall', 'trees', 'rocks']);
 // Keep the persisted swordsman key in armies, research, presets and replay actions.
 const artName = (kind: string) =>
   kind === 'swordsman' ? 'barbarian-v1' : `${kind}${kind === 'balloon' ? '-v2' : ''}`;

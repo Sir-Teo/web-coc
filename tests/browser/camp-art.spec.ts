@@ -32,10 +32,6 @@ test('all fourteen camp levels retain their ground anchors, materials and four-t
     m.state.settings.reducedMotion = true;
     m.changed();
     scene.sync();
-    // The gallery isolates the camp assets from the village's decorative flags.
-    scene.children.list
-      .filter((im) => im.texture?.key === 'flag')
-      .forEach((im) => im.setVisible(false));
     scene.cameras.main.centerOn(896, 752);
     scene.zoomBy(1.25);
     return [...scene.sprites.values()].map((im) => ({
