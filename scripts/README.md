@@ -6,6 +6,7 @@ ordinary development needs only `npm ci` and `npm run dev`.
 | Family                                        | Purpose                                                                |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | `build-sw.mjs`                                | Generate the production service worker and content manifest after Vite |
+| `check-production-pixels.mjs`                 | Compare decoded PNGs in `public/assets` to WebPs after `npm run build` |
 | `release-check.mjs`                           | Own a preview server and run the general production smoke suite        |
 | `*-production-check.mjs`                      | Feature-specific browser checks against a preview or configured origin |
 | `*-assets.mjs`, `*-assets-check.mjs`          | Build or verify authored artwork and shipping assets                   |
