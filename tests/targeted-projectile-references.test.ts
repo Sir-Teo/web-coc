@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import combat from '../reference/full-client/combat.json';
 import effectArt from '../reference/full-client/effect-art.json';
 import type { NativeArtPack } from '../src/game/native-art-pack';
+import { rocketTrailPoses } from '../src/game/rocket-trail';
 import { nativeTrailBirths, nativeTrailPoses } from '../src/game/native-effects';
 import type { NativeScenePose, NativeMeshPose } from '../src/game/native-mesh';
 import {
@@ -52,6 +53,27 @@ describe('retained projectile references', () => {
     // First three 24 fps frames are empty while the balloon releases.
     if (bomb) expect(poses(2.1)).toHaveLength(0);
     expect(poses(bomb ? 2.45 : 2.1).length).toBeGreaterThan(0);
+  });
+
+  it('rebuilds a bounded Firecracker trail after seeking and retires it after impact', () => {
+    const path = nativeProjectilePack('Firecracker Tower Projectile')!;
+    expect(nativeProjectilePack('Firecracker Tower Projectile 2')).toBe(path);
+    const pack = read<NativeProjectilePack>(path);
+    const span = { launched: 2, end: 3 };
+    const flight = (time: number) => ({ x: 100 * time, y: 40 * time, rotation: time });
+    const sample = (time: number) => rocketTrailPoses(
+      pack.scenes.vfx_env, pack.trail!, span, time, flight(time), flight, 17,
+    );
+    expect(sample(1.99)).toEqual([]);
+    const active = sample(2.85);
+    const keys = new Set(active.map(pose => pose.key.split(':')[0]));
+    for (const name of ['smoke', 'flame', 'glow']) expect(keys.has(name)).toBe(true);
+    expect([...keys].filter(key => key.startsWith('ember'))).toHaveLength(13);
+    const after = sample(3.25);
+    expect(leaves(after).length).toBeGreaterThan(0);
+    expect(after.every(pose => pose.key.startsWith('ember'))).toBe(true);
+    expect(sample(3.51)).toEqual([]);
+    expect(sample(2.85)).toEqual(active);
   });
 
   it('closes every projectile reference across all compiled source tables', () => {

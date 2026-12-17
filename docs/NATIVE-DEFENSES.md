@@ -216,3 +216,30 @@ other targeting. This uses the source spell's radius, timing and immunity
 rules and applies to the dormant phase. Version 249 and earlier keep their
 historical launch behavior. [Supercell's Sound of Clash update](https://supercell.com/en/games/clashofclans/blog/release-notes/the-sound-of-clash-update/)
 documents that a frozen Guardian cannot activate.
+
+## Town Hall 19 Firecracker Tower
+
+A level 21 Archer Tower without a gear upgrade and a level 7 Scattershot
+supply one tower. The merge consumes both inputs and their placement slots.
+Town Hall 19 allows two towers. Levels 1 and 2 have 6,500 and 6,700 HP.
+Each fires every 1.792 seconds at a ground or air target within ten tiles.
+
+| Level | Direct hit | Fragments at 1 tile | Fragments at 5 tiles |
+| --- | ---: | ---: | ---: |
+| 1 | 537.6 | 365 | 190 |
+| 2 | 555.52 | 385 | 200 |
+
+Each projectile selects its own level of `Firecracker Tower Hit Spell`.
+The web simulation uses the Scattershot calculation for distance falloff
+in a 90° cone behind the target and limits fragments to the struck layer.
+The [combat tests](../tests/native-defenses.test.ts) check the cone boundary
+cases and both replay levels. The Android client exited before the village
+loaded, so the falloff and visual alignment still need a live comparison.
+
+The [rocket importer](../scripts/native3d/rocket.py) projects the supplied
+rigid mesh and texture once at the package camera scale with local side
+lighting. Both levels share the baked sprite. The [trail renderer](../src/game/rocket-trail.ts)
+projects four emitters onto the screen. It retains every fourth birth from
+the 100 Hz spark emitter and uses deterministic lateral drift to approximate
+3D curl noise. Sparks live for half a second. The [browser check](../tests/browser/firecracker19.spec.ts)
+follows two shots through launch, impact and cleanup in a practice battle.

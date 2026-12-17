@@ -65,7 +65,7 @@ const deploy = (m: GameModel, kind: TroopKind, x: number, y: number, count = 1) 
 };
 const lost = (u: { hp: number; maxHp: number }) => u.maxHp - u.hp;
 
-describe('Town Hall 11-18 defense weapons from the client tables', () => {
+describe('Town Hall 11-19 defense weapons from the client tables', () => {
   it('matches the official per-hit values and timings', () => {
     // Eagle Artillery: 3 shells 0.75 s apart, 10 s cooldown, 7-50 tiles, wakes at 200 housing.
     const eagle = nativeWeapon('eagleartillery', 7)!;
@@ -477,6 +477,25 @@ describe('native defense combat', () => {
     expect(lost(outer)).toBeCloseTo(far, 6);
     expect(lost(side)).toBe(0);
     expect(lost(dragon)).toBe(0);
+  });
+
+  it.each([1, 2])('replays level %i Firecracker attacks from the first supported version', (level) => {
+    const m = arena([['firecrackertower', 20, 20, level]], { golem: 2 }, {
+      townhall: 19, troopLevel: 10,
+    });
+    const targets = deploy(m, 'golem', 21.5, 14, 2);
+    run(m, 1.25);
+    const damage = targets.map(lost);
+    expect(Math.max(...damage)).toBeCloseTo((level === 1 ? 300 : 310) * 1.792, 6);
+    run(m, 2);
+    m.finishBattle();
+    const record = { ...m.state.raidLog![0].replay!, version: 314 };
+    expect(validateReplay(record)).toBe(true);
+    expect(validateReplay({ ...record, version: 313 })).toBe(false);
+    const viewer = new GameModel();
+    viewer.openReplay(structuredClone(record));
+    run(viewer, 1.25);
+    expect(viewer.battle!.units.filter(u => u.kind === 'golem').map(lost)).toEqual(damage);
   });
 
   it('uses the level 4 Multi-Gear projectile and independent firing profiles', () => {
