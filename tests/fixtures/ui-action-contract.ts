@@ -1,5 +1,5 @@
 import { PANELS } from '../../src/ui/panel-catalog';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 
 /** Inventory the actual dispatcher rather than maintaining a second list of commands. */
@@ -22,12 +22,17 @@ export function uiActionContract() {
     }
     if (
       ts.isCallExpression(node) &&
-      ['button', 'armyAction', 'buildingButton', 'replayShortcut'].includes(node.expression.getText())
+      ['button', 'armyAction', 'buildingButton', 'replayShortcut'].includes(
+        node.expression.getText(),
+      )
     ) {
       const action = node.arguments[node.expression.getText() === 'buildingButton' ? 1 : 0];
       if (action && (ts.isStringLiteral(action) || ts.isNoSubstitutionTemplateLiteral(action)))
         add(action.text);
-      else if (action && ts.isTemplateExpression(action)) add(action.head.text);
+      // Only a colon before the first substitution proves the verb is complete.
+      // Dynamic verbs (e.g. remove-${type}) are checked on the rendered controls.
+      else if (action && ts.isTemplateExpression(action) && action.head.text.includes(':'))
+        add(action.head.text);
     }
     if (ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       for (const match of node.getText().matchAll(/data-(?:action|add)="([^"\s]*?)(?:\$\{|"|$)/g))
@@ -35,34 +40,9 @@ export function uiActionContract() {
     }
     ts.forEachChild(node, visit);
   };
-  for (const file of [
-    'hud.ts',
-    'upgrade-window.ts',
-    'battle-log-window.ts',
-    'battle-controls.ts',
-    'replay-hud.ts',
-    'settings-window.ts',
-    'deployment-card.ts',
-    'gem-offer.ts',
-    'building-speedup.ts',
-    'builder-queue.ts',
-    'research-queue.ts',
-    'work-potions.ts',
-    'building-cancellation.ts',
-    'campaign-panel.ts',
-    'attack-menu.ts',
-    'goblin-route.ts',
-    'panel-frame.ts',
-    'army-navigation.ts',
-    'recipe-order.ts',
-    'recipe-card.ts',
-    'recipe-castle.ts',
-    'castle-defense.ts',
-    'recipe-editor.ts',
-    'menu-controls.ts',
-    'village-controls.ts',
-  ]) {
-    const source = readFileSync(new URL(`../../src/ui/${file}`, import.meta.url), 'utf8');
+  const ui = new URL('../../src/ui/', import.meta.url);
+  for (const file of readdirSync(ui).filter((f) => f.endsWith('.ts'))) {
+    const source = readFileSync(new URL(file, ui), 'utf8');
     visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true));
   }
   // Replay position is a native range input with its own input/change listeners,

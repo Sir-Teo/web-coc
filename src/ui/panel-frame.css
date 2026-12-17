@@ -138,10 +138,11 @@
   [data-drawer='shop'] .close-btn::after {
     content: '';
     position: absolute;
-    inset: -7px;
+    /* Grow inward at the right edge so the touch target stays inside the panel. */
+    inset: -7px 0 -7px -7px;
   }
   [data-drawer='shop'] .close-btn::after {
-    left: 0;
+    inset-inline: 0 -7px;
   }
 }
 

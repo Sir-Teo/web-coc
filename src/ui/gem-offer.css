@@ -1,6 +1,6 @@
 /* pop_up_gem_purchase_new. Retain the authored corner and title heights
    when the review grows to show a changed quote or the storage breakdown. */
-#modal-root :is([data-panel='shortfall'], [data-panel='treasure'], [data-panel='speedup']) {
+#modal-root .modal:is([data-panel='shortfall'], [data-panel='treasure'], [data-panel='speedup']) {
   --head: 69px;
   width: 446px;
   max-height: 100%;

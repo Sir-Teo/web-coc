@@ -382,6 +382,24 @@
       height: 16px;
     }
   }
+  /* The troop strip already pans sideways. Keep all six shortcuts in that
+     same scroll direction when a second row would sit beneath the footer. */
+  @media (max-height: 350px) {
+    .modern-army-actions {
+      grid-template-columns: repeat(6, 48px);
+      width: max-content;
+      min-width: max-content;
+      gap: 4px;
+      padding-right: 4px;
+      .army-ready-label {
+        display: none;
+      }
+      .game-btn {
+        min-height: 44px;
+        padding: 2px 0;
+      }
+    }
+  }
 }
 .scout-board {
   position: relative;

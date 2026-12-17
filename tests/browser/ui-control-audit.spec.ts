@@ -5,6 +5,16 @@ import { uiActionContract } from '../fixtures/ui-action-contract';
 
 const contract = uiActionContract();
 const special = new Set([
+  'super-boost',
+  'super-stop',
+  'collector-boost',
+  'building-upgrade',
+  'work-potion',
+  'stop-upgrade',
+  'speedup',
+  'object-decision',
+  'charge-effect',
+  'practice-restart',
   'shortfall',
   'treasure',
   'import-confirm',
@@ -110,15 +120,34 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         return range.getBoundingClientRect();
       };
       const fixedIssues: string[] = [];
+      if (
+        element.matches('[data-panel="shortfall"], [data-panel="speedup"], [data-panel="treasure"]')
+      ) {
+        const style = getComputedStyle(element);
+        if (
+          !style.borderImageSource.includes('offer-frame') ||
+          style.borderTopWidth !== style.getPropertyValue('--head').trim()
+        )
+          fixedIssues.push('missing purchase frame or detached title');
+      }
       if (element.id === 'ui') {
         const name = element.querySelector('.player-name');
-        const side = element.querySelector(
-          matchMedia('(orientation: landscape) and (max-height: 600px)').matches
-            ? '.village-status'
-            : '.resources',
-        );
-        if (name && side && paintBounds(name).right > side.getBoundingClientRect().left)
-          fixedIssues.push('village name overlaps adjacent HUD');
+        if (name) {
+          const bounds = paintBounds(name);
+          for (const side of element.querySelectorAll<HTMLElement>(
+            '.resources button, .status-chips button, .right-tools button',
+          )) {
+            const r = side.getBoundingClientRect();
+            if (
+              visible(side) &&
+              r.top < bounds.bottom &&
+              r.bottom > bounds.top &&
+              r.left < bounds.right &&
+              r.right > bounds.left
+            )
+              fixedIssues.push(`village name overlaps ${side.dataset.action}`);
+          }
+        }
         for (const label of element.querySelectorAll(
           '.player-name, .resource-topline, .village-status .brand, .coach-banner',
         )) {
@@ -168,9 +197,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         .filter((el) => visible(el) && !el.closest('[inert]'))
         .map((el) => ({
           tag: el.tagName,
-          action:
-            el.dataset.action ??
-            (el.dataset.drag ? `build:${el.dataset.drag}` : null),
+          action: el.dataset.action ?? (el.dataset.drag ? `build:${el.dataset.drag}` : null),
           label:
             el.getAttribute('aria-label') ??
             el.textContent?.trim().replace(/\s+/g, ' ').slice(0, 140),
@@ -243,7 +270,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
               horizontalOverflow: Math.max(0, part.scrollWidth - part.clientWidth),
               allowsHorizontalScroll:
                 ['auto', 'scroll'].includes(getComputedStyle(part).overflowX) &&
-                part.classList.contains('drawer-body'),
+                part.matches('.drawer-body, .bonus-track'),
               onScreen: withinShell(part.getBoundingClientRect()),
             }));
             const close = shell.querySelector<HTMLElement>('.close-btn');
@@ -312,8 +339,61 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       hud.render();
     });
   const visit = async (panel: string, village: string) => {
-    await page.evaluate((panel) => {
+    await page.evaluate(async (panel) => {
       const { model: m, hud } = window.__game;
+      // Seed the same review objects the dispatcher creates before showing a dialog.
+      if (panel === 'change-name') {
+        const { NameDialog } = await import('/src/ui/chief-name.ts');
+        hud.nameDialog = NameDialog.open(m);
+      }
+      if (panel === 'super-boost' || panel === 'super-stop') {
+        const { boostOptions, stopReview } = await import('/src/ui/super-boost.ts');
+        m.state.troopLevels = { ...m.state.troopLevels, swordsman: 9 };
+        if (panel === 'super-boost') hud.boostReview = boostOptions(m, 'superbarbarian');
+        else {
+          m.state.superBoosts = { superbarbarian: m.clock + 3600000 };
+          hud.stopBoostReview = stopReview(m, 'superbarbarian');
+        }
+      }
+      if (
+        ['collector-boost', 'building-upgrade', 'work-potion', 'stop-upgrade', 'speedup'].includes(
+          panel,
+        )
+      ) {
+        const mine = m.state.buildings.find((b) => b.kind === 'goldmine')!;
+        mine.level = 6;
+        m.selected = mine.id;
+        if (panel === 'collector-boost') {
+          const { reviewCollectorBoost } = await import('/src/game/collector-boost.ts');
+          hud.collectorBoost = reviewCollectorBoost(m, mine, false);
+        } else if (panel === 'building-upgrade') {
+          const { reviewUpgrade } = await import('/src/ui/upgrade-window.ts');
+          hud.pendingUpgrade = reviewUpgrade(m, mine);
+        } else {
+          const { upgradeSeconds } = await import('/src/game/data.ts');
+          mine.upgradeStart = m.clock;
+          mine.upgradeEnd = m.clock + upgradeSeconds(mine.kind, mine.level) * 1000;
+          if (panel === 'speedup') return hud.openSpeedup(mine);
+          if (panel === 'work-potion') {
+            const { reviewPotion } = await import('/src/ui/work-potions.ts');
+            m.addMagicItem('builder-potion', 1);
+            hud.potion = { review: reviewPotion(m, 'builders') };
+          } else {
+            const { upgradeCancellation } = await import('/src/game/building-job.ts');
+            hud.pendingStop = upgradeCancellation(m, mine);
+          }
+        }
+      }
+      if (panel === 'object-decision' || panel === 'charge-effect') {
+        const id = m.state.nextId++;
+        (m.state.decorations ??= []).push({ id, kind: 'torch', x: 14, y: 10 });
+        m.selectDecoration(id);
+        if (panel === 'charge-effect') m.reviewChargeEffect(id);
+        else {
+          const { reviewObject } = await import('/src/ui/object-decision.ts');
+          hud.objectReview = reviewObject(m, 'stash', id);
+        }
+      }
       if (panel === 'info') m.selected = m.townhall!.id;
       if (panel === 'import-confirm') hud.pendingImport = structuredClone(m.state);
       if (panel === 'treasure') {
@@ -352,6 +432,12 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     await expect(modal.locator('#modal-title')).not.toBeEmpty();
     await audit(`${village} ${panel}`, '.modal');
     opened.add(panel);
+    if (
+      village === 'developed' &&
+      ['shortfall', 'speedup', 'treasure'].includes(panel) &&
+      !captureAll
+    )
+      await page.screenshot({ path: info.outputPath(`${panel}.png`) });
     if (village === 'developed') await capture(panel);
     else if (extended) await capture(`${village}-${panel}`);
     if (
@@ -368,6 +454,11 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     )
       await page.screenshot({ path: info.outputPath(`${panel}.png`) });
     await closePanel();
+    if (special.has(panel))
+      await page.evaluate(() => {
+        const { model: m } = window.__game;
+        m.cancel();
+      });
     if (village === 'developed' && ['recipe-confirm', 'cookbook'].includes(panel))
       await page.evaluate(() => {
         window.__game.model.townhall!.level = 18;
@@ -431,7 +522,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     await audit('developed village', '#ui');
     await capture('village');
     await drawers('developed');
-    for (const panel of [...ordinary, ...special].filter((p) => p !== 'surrender'))
+    for (const panel of [...ordinary, ...special].filter(
+      (p) => p !== 'surrender' && p !== 'practice-restart',
+    ))
       await visit(panel, 'developed');
     // Show the contextual controls for every supported building kind, not only
     // the facilities present in a default village. The temporary selection is
@@ -575,6 +668,21 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     await audit('replay transport', '#ui');
     await capture('replay');
     await activate(page.locator('[data-action="replay-exit"]'));
+    // A restart review is valid only while the supplied Practice army is deployed.
+    await activate(page.locator('[data-panel="battle-log"] .close-btn'));
+    await page.evaluate(() => {
+      window.__game.scene.paused = false;
+    });
+    await activate(page.locator('.attack-btn'));
+    if (!(await page.locator('#campaign-section').count()))
+      await activate(page.locator('[data-action="campaign-view:list"]'));
+    await activate(page.locator('[data-action="attack:90"]'));
+    await expect(page.locator('[data-action="guide-skip"]')).toBeVisible();
+    await activate(page.locator('[data-action="guide-skip"]'));
+    await expect(page.locator('[data-panel="practice-restart"]')).toBeVisible();
+    await audit('practice-restart', '.modal');
+    await capture('practice-restart');
+    opened.add('practice-restart');
     completed = true;
   } finally {
     await writeFile(
@@ -848,7 +956,7 @@ test('village launch buttons and facility context actions lead to their named pa
     const selector =
       panel === 'crafting'
         ? '.context-actions [data-action^="crafting:"]'
-        : `.context-actions [data-action="${action}"]`;
+        : `.context-actions .game-btn[data-action="${action}"]`;
     await open(selector, panel);
     if (await page.locator('.context-close').count()) await page.locator('.context-close').tap();
   }
