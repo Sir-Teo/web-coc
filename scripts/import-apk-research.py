@@ -137,6 +137,15 @@ def laboratory(archive, gaps):
                         all(new[k] == quote[k] for k in ['level', 'laboratory', 'seconds', 'cost']),
                         'Review Laboratory 17 price for ' + name)
             result[group][name] = new
+    # The six new casts reuse the preceding field effects, including BatSpell Summon8.
+    fields = json.loads((ROOT/'reference/field-spells/effects.json').read_bytes())['spells']
+    spells = records(decoded_rows(archive.read('assets/logic/spells.csv')))
+    for name, destination in result['spellRoster'].items():
+        profile = fields[name]['levels'][-1]
+        row = inherited_levels(spells[name])[-1]
+        effects = {k: v for k, v in row.items() if k.endswith('Effect') or k == 'DeployEffect2'}
+        require(profile['level'] + 1 == destination['level'] and effects and
+                all(profile.get(k) == v for k, v in effects.items()), 'Review new field art for ' + name)
     data = archive.read('assets/logic/projectiles.csv')
     result['sources']['projectiles'] = digest(data)
     projectiles = records(decoded_rows(data))

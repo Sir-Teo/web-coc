@@ -35,6 +35,7 @@ import {
 } from './crafted-defenses';
 import { HERO_KINDS, heroPortraitImage, type HeroKind } from './native-hero-data';
 import { heroUnitKind, petUnitKind } from './native-heroes';
+import { troopArtKey, troopArtKeys } from './laboratory-art';
 import { TroopNativePresentation } from './troop-native-scene';
 import { DecorationNativePresentation } from './decoration-native-scene';
 import { invalidateLostFramebuffers } from './native-scene-view';
@@ -3448,9 +3449,6 @@ export class VillageScene extends Phaser.Scene {
       },
     );
   }
-  private wantedTroopArt() {
-    return [...this.wantedTroopArtLevels().keys()].sort();
-  }
   /** Baked character atlases the home lineup or current battle needs. */
   private wantedHeroArt() {
     const wanted = new Set<string>();
@@ -3491,7 +3489,7 @@ export class VillageScene extends Phaser.Scene {
         // Home recipes can change without a mode transition. Drop the previous
         // army's pages before warming the next one, including pending decodes.
         this.troopNativePresentation?.clear();
-        this.troopNativePresentation?.releaseExcept(new Set(kinds));
+        this.troopNativePresentation?.releaseExcept(troopArtKeys(demand));
       }
       if (kinds.length) this.troopNativePresentation?.prefetch(kinds, levels);
       if (kinds.includes('electromite'))
@@ -3690,9 +3688,10 @@ export class VillageScene extends Phaser.Scene {
         // The carried army and hero lineup stay warm too: the prefetch below would
         // otherwise fetch and decode them again right after they were dropped.
         const battle = mode === 'battle' ? this.model.battle : null;
-        const keepTroops = new Set<string>(this.wantedTroopArt());
+        const keepTroops = troopArtKeys(this.wantedTroopArtLevels());
         if (battle) {
-          for (const u of battle.units) keepTroops.add(u.kind);
+          for (const u of battle.units)
+            keepTroops.add(troopArtKey(u.kind, u.level ?? battle.troopLevels?.[u.kind as TroopKind] ?? 1));
         }
         this.troopNativePresentation.releaseExcept(keepTroops);
         this.heroNativePresentation.releaseExcept(this.wantedHeroArt());

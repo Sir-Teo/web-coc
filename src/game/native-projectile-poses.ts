@@ -1,5 +1,6 @@
 import type { RocketTrail } from './rocket-trail';
 import { homeProjectiles } from './home-expansion';
+import lab from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import projectileArt from '../../reference/full-client/projectile-art.json' with { type: 'json' };
 import darkOrbArt from '../../reference/dark-orb/effects.json' with { type: 'json' };
@@ -53,6 +54,7 @@ const index = projectileArt as unknown as {
 export const nativeProjectilePack = (name: string | undefined) => {
   if (!name) return undefined;
   if (Object.hasOwn(homeProjectiles, name)) return homeProjectiles[name];
+  if (Object.hasOwn(lab.combat.projectiles, name)) return 'assets/projectiles-native/lab17/graph.json';
   if (Object.hasOwn(wagon.projectiles, name)) return 'assets/projectiles-native/skywagon/graph.json';
   const own = darkOrbArt as unknown as typeof index;
   if (Object.hasOwn(own.projectiles, name)) return own.packs[own.projectiles[name]].path;

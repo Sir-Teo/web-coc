@@ -1,5 +1,17 @@
 import source from '../../reference/field-spells/effects.json' with { type: 'json' };
-export const FIELD_SPELL_PROFILES = source.spells;
+import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
+
+// The APK declares the preceding tier's effect names on all six additional cast levels.
+// Keep the new cast level for event matching, duration lookups and replay sampling.
+export const FIELD_SPELL_PROFILES = { ...source.spells };
+for (const [name, destination] of Object.entries(laboratory.spellRoster)) {
+  const key = name as keyof typeof laboratory.spellRoster;
+  const config = source.spells[key];
+  const previous = config.levels.at(-1)!;
+  Object.assign(FIELD_SPELL_PROFILES, {
+    [key]: { ...config, levels: [...config.levels, { ...previous, level: destination.level }] },
+  });
+}
 
 type SpellIdentity = { name: string; level: number };
 function fieldSpellLevel(cast: SpellIdentity) {

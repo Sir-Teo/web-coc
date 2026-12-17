@@ -20,6 +20,55 @@ SUMMONS = {
 }
 
 
+def scene_graphs(archive, scenes, folder, save):
+    result = {}
+    for path, (sc, exports) in scenes.items():
+        scene_id = path.split('/')[-1].removesuffix('.sc')
+        graph = graph_for(sc, sorted(exports))
+        used = {idx for commands in graph['shapes'].values() for idx, _ in commands}
+        pages = {}
+        for idx in used:
+            external = sc.textures[idx]['external']
+            pages[idx] = (decode_sctx3d(attachment_source(archive, 'sc/'+external)[1])[0]
+                          if external else sc.embedded_texture(idx))
+        images, _, runtime = crop_textures(graph, pages, folder+'/'+scene_id)
+        for name, image in images.items():
+            buf = BytesIO()
+            image.save(buf, 'WEBP', quality=94, method=3, exact=True)
+            target = name.removesuffix('.png') + '.webp'
+            next(t for t in runtime['textures'].values() if t['path']==name)['path'] = target
+            save(ROOT/'public'/target, buf.getvalue())
+        result[scene_id] = runtime
+    return result
+
+
+def flights(archive, lab, save):
+    source = archive.read('assets/logic/projectiles.csv')
+    require(digest(source) == lab['sources']['projectiles'], 'Regenerate research first')
+    rows = records(decoded_rows(source))
+    scenes, projectiles = {}, {}
+    for name in lab['combat']['projectiles']:
+        row, = rows[name]
+        prefix = row['ExportName']
+        count = int(row['DirectionCount']) // 2
+        exports = [prefix+'_'+str(i+1) for i in range(count)] or [prefix]
+        for path, names in [(row['SWF'], exports), (row.get('ShadowSWF'), [row.get('ShadowExportName')])]:
+            if not path:
+                continue
+            if path not in scenes:
+                scenes[path] = SC6(attachment_source(archive, path)[1]), set()
+            sc, roots = scenes[path]
+            require(all(n in sc.exports for n in names), 'Missing flight for ' + name)
+            roots.update(names)
+        projectiles[name] = dict(row, exports=exports)
+    folder = 'assets/projectiles-native/lab17'
+    result = dict(projectiles=projectiles, effects={}, emitters={},
+                  scenes=scene_graphs(archive, scenes, folder, save))
+    data = (json.dumps(result, separators=(',', ':'))+'\n').encode()
+    save(ROOT/'public'/folder/'graph.json', data)
+    return digest(data)
+
+
 def pack(archive, folder, kind, tier, events, save):
     states, scenes = {}, {}
     for event in events:
@@ -41,24 +90,7 @@ def pack(archive, folder, kind, tier, events, save):
                              actionFrame=int(event.get('ActionFrame') or 0), loop=event['Looping']=='TRUE')
     require('walk' in states or 'idle' in states, 'Review locomotion for ' + kind)
     result = dict(kind=kind, levels=[dict(level=tier['level'], animation=tier['animation'], states=states)],
-                  scenes={})
-    for path, (sc, exports) in scenes.items():
-        scene_id = path.split('/')[-1].removesuffix('.sc')
-        graph = graph_for(sc, sorted(exports))
-        used = {idx for commands in graph['shapes'].values() for idx, _ in commands}
-        pages = {}
-        for idx in used:
-            external = sc.textures[idx]['external']
-            pages[idx] = (decode_sctx3d(attachment_source(archive, 'sc/'+external)[1])[0]
-                          if external else sc.embedded_texture(idx))
-        images, _, runtime = crop_textures(graph, pages, folder+'/'+scene_id)
-        for name, image in images.items():
-            buf = BytesIO()
-            image.save(buf, 'WEBP', quality=94, method=3, exact=True)
-            target = name.removesuffix('.png') + '.webp'
-            next(t for t in runtime['textures'].values() if t['path']==name)['path'] = target
-            save(ROOT/'public'/target, buf.getvalue())
-        result['scenes'][scene_id] = runtime
+                  scenes=scene_graphs(archive, scenes, folder, save))
     data = (json.dumps(result, separators=(',', ':'))+'\n').encode()
     save(ROOT/'public'/folder/'graph.json', data)
     return digest(data)
@@ -96,7 +128,8 @@ def generate(archive, save):
         folder = 'assets/troops-native/'+kind+'/lab17'
         row['sha256'] = pack(archive, folder, kind, row, animations[row['animation']]['rows'], save)
         print(kind, row['level'], row['animation'], flush=True)
-    result = dict(version=lab['version'], animations=digest(source), units=units)
+    result = dict(version=lab['version'], animations=digest(source), units=units,
+                  flights=flights(archive, lab, save))
     save(ROOT/'reference/troops/laboratory-art-17.json', (json.dumps(result, indent=2)+'\n').encode())
 
 

@@ -241,18 +241,18 @@ export class TroopNativePresentation {
    */
   releaseExcept(keep?: ReadonlySet<string>) {
     for (const [kind, request] of this.pending)
-      if (!keep?.has(kind.split('/')[0])) {
+      if (!keep?.has(kind)) {
         this.pending.delete(kind);
         request.abort();
       }
     const retained = new Set<string>();
     for (const [kind, pack] of this.packs)
-      if (keep?.has(kind.split('/')[0]))
+      if (keep?.has(kind))
         for (const [name, graph] of Object.entries(pack.scenes))
           for (const id of Object.keys(graph.textures))
             retained.add(nativeMeshTexture(`troop:${kind}:${name}`, id));
     for (const [kind, pack] of this.packs) {
-      if (keep?.has(kind.split('/')[0])) continue;
+      if (keep?.has(kind)) continue;
       for (const [name, graph] of Object.entries(pack.scenes))
         for (const id of Object.keys(graph.textures)) {
           const key = nativeMeshTexture(`troop:${kind}:${name}`, id);

@@ -6,6 +6,12 @@ export function troopArtKey(kind: string, level: number) {
   const tier = tiers[kind];
   return tier?.level === level && !tier.shared ? kind + '/lab17' : kind;
 }
+export function troopArtKeys(demand: ReadonlyMap<string, readonly number[]>) {
+  const keys = new Set<string>();
+  for (const [kind, levels] of demand)
+    for (const level of levels) keys.add(troopArtKey(kind, level));
+  return keys;
+}
 export function troopArtLevel(kind: string, level: number) {
   const tier = tiers[kind];
   return tier?.level === level && tier.shared ? level - 1 : level;
