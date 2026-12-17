@@ -24,9 +24,8 @@ function collectPresentation(view: Quote) {
 }
 
 // Web-only shortcut. The APK's Loot Cart is a different action.
-export function collectShortcut(m: GameModel) {
-  const collection = collectPresentation(collectionQuote(m));
-  return `<button class="collect-btn" data-action="collect" data-collect-state="${collection.state}" aria-label="Collect all resources" aria-description="${html(collection.description)}" title="${html(collection.description)}">${villageIcon('collect')}<span class="collect-label">${html(controls.label)}</span></button>`;
+export function collectShortcut() {
+  return `<button class="collect-btn" data-action="collect" aria-label="Collect all resources">${villageIcon('collect')}<span class="collect-label">${html(controls.label)}</span></button>`;
 }
 
 function contextCollectionView(b: Building, quote: Quote) {

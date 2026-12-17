@@ -1061,7 +1061,7 @@ export class HUD {
   private renderPending = false;
   private drawerMarkup = '';
   private modalMarkup = '';
-  private hudMarkup = '';
+  private hudMarkup: string | string[] = '';
   private hudBattle: Battle | null = null;
   private shownGuideStep: PracticeStep | null = null;
   private readonly deploymentPager = new DeploymentPager();
@@ -6220,11 +6220,20 @@ export class HUD {
     // Time, status and seek controls are patched in place while a replay is mounted.
     if (!retainReplay) {
       const hudMarkup = b ? this.battleHUD() : this.homeHUD();
-      if (hudMarkup !== this.hudMarkup || m.replay) {
+      const previous = this.hudMarkup;
+      const patchHome = Array.isArray(hudMarkup) && Array.isArray(previous) &&
+        previous.length === hudMarkup.length && this.hudEl.children.length === previous.length;
+      if (m.replay || (patchHome ? hudMarkup.some((part, i) => part !== previous[i]) : hudMarkup !== previous)) {
         const tray=this.hudEl.querySelector<HTMLElement>('.editor-cards');
         if (!m.state.editorStored) this.inventoryScroll=0;
         else if (tray) this.inventoryScroll=tray.scrollLeft;
-        this.hudEl.innerHTML = hudMarkup;
+        // Each village section is a single root. Keep independent targets mounted
+        // through changes to a neighboring counter, timer or activity badge.
+        if (patchHome) {
+          hudMarkup.forEach((part, i) => {
+            if (part !== previous[i]) this.hudEl.children[i].outerHTML = part;
+          });
+        } else this.hudEl.innerHTML = typeof hudMarkup === 'string' ? hudMarkup : hudMarkup.join('');
         if (this.inventoryScroll) {
           const next=this.hudEl.querySelector<HTMLElement>('.editor-cards');
           if (next) next.scrollLeft=this.inventoryScroll;
@@ -6697,17 +6706,18 @@ export class HUD {
       m, awards, this.panel === 'achievements',
       !this.panel && !this.drawerPanel && !m.placement && !m.selected,
     );
-    return `
- ${villageProfile(m, hudAsset('townhall', m.townhallLevel))}
- <div class="village-status"><div class="status-chips">${workerCounter(m)}<button data-action="help" aria-label="How to play" title="How to play">${icon('Info', 20)} <b>Village guide</b></button></div></div>
- ${villageWallet(m)}
- ${villageActivities(m, ready)}
- <div class="right-tools"><button class="hud-art-button square-btn village-store" data-action="resource-shop" aria-label="Shop for resources" title="Open Treasure">${villageFace('shop')}<span class="tool-label">Shop</span></button><button class="hud-art-button square-btn small native-settings-btn" data-action="settings" aria-label="Settings" title="Settings">${villageFace('settings')}</button><button class="square-btn camera-toggle" data-action="toggle-camera" aria-label="Camera controls" title="Camera controls" aria-controls="village-camera" aria-expanded="${this.cameraExpanded}">${icon('LocateFixed', 24)}</button><div class="camera-tools" id="village-camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
- <div class="bottom-left"><button class="hud-art-button attack-btn" data-action="campaign">${m.starBonusUnlocked ? '<i class="battle-bonus-counter" aria-hidden="true"></i>' : ''}${villageFace('battle')}<span>Battle</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<b class="notification" aria-hidden="true">!</b>' : ''}</button>${roster && m.starterActive ? starterLauncher(passReady) : ''}</div>
- <div class="bottom-center">${roster}</div>
- <div class="bottom-right">${collectShortcut(m)}<button class="hud-art-button shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop">${villageFace('build')}<span>Build</span></button></div>
- ${this.coach()}
- <div class="control-hint">Drag to explore <span>·</span> Scroll to zoom <span>·</span> Click a building</div>`;
+    return [
+      villageProfile(m, hudAsset('townhall', m.townhallLevel)),
+      `<div class="village-status"><div class="status-chips">${workerCounter(m)}<button data-action="help" aria-label="How to play" title="How to play">${icon('Info', 20)} <b>Village guide</b></button></div></div>`,
+      villageWallet(m),
+      villageActivities(m, ready),
+      `<div class="right-tools"><button class="hud-art-button square-btn village-store" data-action="resource-shop" aria-label="Shop for resources" title="Open Treasure">${villageFace('shop')}<span class="tool-label">Shop</span></button><button class="hud-art-button square-btn small native-settings-btn" data-action="settings" aria-label="Settings" title="Settings">${villageFace('settings')}</button><button class="square-btn camera-toggle" data-action="toggle-camera" aria-label="Camera controls" title="Camera controls" aria-controls="village-camera" aria-expanded="${this.cameraExpanded}">${icon('LocateFixed', 24)}</button><div class="camera-tools" id="village-camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>`,
+      `<div class="bottom-left"><button class="hud-art-button attack-btn" data-action="campaign">${m.starBonusUnlocked ? '<i class="battle-bonus-counter" aria-hidden="true"></i>' : ''}${villageFace('battle')}<span>Battle</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<b class="notification" aria-hidden="true">!</b>' : ''}</button>${roster && m.starterActive ? starterLauncher(passReady) : ''}</div>`,
+      `<div class="bottom-center">${roster}</div>`,
+      `<div class="bottom-right">${collectShortcut()}<button class="hud-art-button shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop">${villageFace('build')}<span>Build</span></button></div>`,
+      this.coach(),
+      `<div class="control-hint">Drag to explore <span>·</span> Scroll to zoom <span>·</span> Click a building</div>`,
+    ].filter(Boolean);
   }
   private editorHeader(mode: 'edit' | 'preview' | 'row' | 'shift' = 'edit') {
     const slot = this.model.state.editorSlot;
