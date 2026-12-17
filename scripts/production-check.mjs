@@ -14,6 +14,28 @@ const trayImages = [
   '/assets/hud-native/v19/siege-fill.png',
 ].map((url) => url.replace(/\.png$/, '.webp'));
 
+// The new level packs are loaded on demand. Fresh onboarding never requests them.
+const home = JSON.parse(await fs.readFile('reference/full-client/home-19.json', 'utf8'));
+const pages = new Set();
+for (const [kind, row] of Object.entries(home.levels)) {
+  const dir = 'dist/assets/home-19/' + kind;
+  await fs.access(dir + '/portrait.webp');
+  const pack = JSON.parse(await fs.readFile(dir + '/scene.json', 'utf8'));
+  const level = pack.levels.find((entry) => entry.level === row.level);
+  expect(level.refs.ExportName.export).toBe(row.export);
+  for (const ref of Object.values(level.refs)) {
+    expect(pack.scenes[ref.scene].exports[ref.export]).toBeDefined();
+  }
+  for (const scene of Object.values(pack.scenes)) {
+    for (const texture of Object.values(scene.textures)) {
+      expect(texture.path).toMatch(/\.webp$/);
+      pages.add(texture.path);
+    }
+  }
+}
+for (const path of pages) await fs.access('dist/' + path);
+console.log(`Verified ${Object.keys(home.levels).length} Home Village packs and ${pages.size} texture pages`);
+
 // The Battle Log button uses the queue export alongside the seven village controls.
 const queue = JSON.parse(await fs.readFile('reference/builder-menu/queue-19.json', 'utf8'));
 const [width, height] = queue.assets.log.size;

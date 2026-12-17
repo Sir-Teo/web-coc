@@ -63,6 +63,7 @@ test('Town Hall 19 moves the roster to the Shrine and draws mixed storage genera
     const { model: m, hud } = window.__game;
     if (!m.townhall!.upgradeEnd) throw Error('Upgrade did not start');
     m.tick(m.townhall!.upgradeEnd);
+    m.state.obstacles = [];
     for (const b of m.state.buildings.slice(2, 5)) b.level++;
     m.selected = 1;
     m.changed();

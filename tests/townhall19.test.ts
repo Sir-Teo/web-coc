@@ -93,6 +93,8 @@ it('keeps earned levels through the move, a save, training and a practice replay
   preview.startBattle(0, true);
   preview.step(0.05);
   expect(preview.battle!.defenders?.some((d) => d.kind === 'guardian')).toBeFalsy();
+  // The offline upgrade can grow obstacles on the intended site.
+  m.state.obstacles = [];
   m.beginBuild('guardianshrine');
   expect(m.place(30, 24)).toBe(true);
   const shrine = m.guardianHome!;
@@ -104,6 +106,8 @@ it('keeps earned levels through the move, a save, training and a practice replay
     hp: 2000,
   });
   expect(m.townhall!.guardianRoster).toBeUndefined();
+  m.beginBuild('guardianshrine');
+  expect(m.placement).toBeNull();
   expect(m.upgradeGuardian('longshot')).toBe(true);
   expect(m.selectGuardian('smasher')).toBe(true);
   expect(shrine.guardianLevel).toBe(2);

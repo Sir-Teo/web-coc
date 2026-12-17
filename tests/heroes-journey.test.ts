@@ -135,8 +135,8 @@ describe("Hero's Journey track", () => {
     expect(roundTrip(m)).toBe(true);
   });
 
-  it('lets an item quest count the starting item while the Epic is not owned', () => {
-    const m = village(60);
+  it.each([8, 19])('saves the item quest and pending ore at Town Hall %i', (townHall) => {
+    const m = village(60, townHall);
     const tier = JOURNEY_TIERS.findIndex(
       (t) => t.reward.type === 'quest' && t.reward.equipment === 'Giant Gauntlet',
     );
@@ -155,7 +155,7 @@ describe("Hero's Journey track", () => {
     expect(m.battle!.stars).toBeGreaterThanOrEqual(2);
     expect(m.journey.completed).toEqual([tier]);
     m.returnHome();
-    expect(m.journey.pendingChests).toHaveLength(1);
+    expect(m.journey.pendingChests).toMatchObject([{ tier, townHall }]);
     expect(roundTrip(m)).toBe(true);
     const bad = structuredClone(m.state);
     bad.journey!.pendingChests!.push(bad.journey!.pendingChests![0]);
