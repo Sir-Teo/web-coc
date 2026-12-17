@@ -1,5 +1,8 @@
 import { assets } from '../../reference/hud/deployment-19.json';
 import type { GameModel } from '../game/model';
+import { itemName } from '../game/native-hero-data';
+import { nativeItemImage } from './equipment-art';
+import { repeatItem } from './hero-activation';
 import { battleHeroHotkey, battleHeroViews, battleLegacyHeroView } from './battle-live-view';
 import { heroBadges, patchDeploymentSelection } from './deployment-card';
 import { button, html, setText } from './menu-controls';
@@ -27,8 +30,14 @@ export function heroDeck(model: GameModel) {
     const mode: Mode | undefined =
       view.kind !== 'warden' ? undefined : hero?.wardenAir ? 'air' : 'ground';
     const health = Math.round(view.fraction * 100);
+    const item = hero && repeatItem(hero, model.battle?.equipmentVersion);
+    const gear = item && { ...item, remaining: hero?.repeat?.remaining ?? item.uses };
+    const uses = gear
+      ? ` · ${itemName(gear.slug)} level ${gear.level}, ${gear.remaining} of ${gear.uses} uses left`
+      : '';
     return {
       view,
+      gear,
       mode,
       health,
       pet: hero?.pet?.kind,
@@ -36,7 +45,7 @@ export function heroDeck(model: GameModel) {
       action: legacy ? 'hero-select' : 'hero-select:' + view.kind,
       hotkey: legacy ? view.enabled : view.kind === hotkey,
       label: `${view.name}, ${view.accessibleLabel}`,
-      description: `Level ${view.level} · ${mode ? mode + ' mode · ' : ''}${view.reason} · ${view.phoenix ? 'Phoenix revival' : 'Health'} ${health}%`,
+      description: `Level ${view.level} · ${mode ? mode + ' mode · ' : ''}${view.reason} · ${view.phoenix ? 'Phoenix revival' : 'Health'} ${health}%${uses}`,
       meter: `${view.name} ${view.phoenix ? 'Phoenix revival remaining' : 'health'}`,
     };
   });
@@ -49,6 +58,12 @@ function switchLabel(mode: Mode) {
 
 export function heroCard(card: Card) {
   const { view, mode, pet, hotkey, action, health } = card;
+  // The equipment and the hero share one activation and one keyboard stop.
+  const gear = card.gear
+    ? `<span class="deployment-gear" data-charges="${card.gear.remaining}" aria-hidden="true">
+        ${nativeItemImage(card.gear.slug)}<b>${card.gear.level}</b>
+      </span>`
+    : '';
   const content = `<span class="deployment-face" data-slot="hero">
     <span class="tray-identity">${html(view.short)}</span>
     <kbd class="troop-key" ${hotkey ? '' : 'hidden'}>H</kbd>
@@ -59,7 +74,7 @@ export function heroCard(card: Card) {
       <i style="width:${view.fraction * 100}%${view.phoenix ? ';background:#fff2bf' : ''}"></i>
     </span>
     <span class="troop-name">${html(view.label)}</span>
-  </span>`;
+  </span>${gear}`;
   const classes = `troop-card hero-card${view.tome ? ' tome-active' : view.vialActive ? ' vial-active' : ''}${view.selected ? ' selected' : ''}`;
   const attrs = `data-hero-state="${view.state}" data-card-state="${view.state}" data-hero-intent="${view.intent}" aria-pressed="${view.selected}"
     aria-label="${html(card.label)}" aria-description="${html(card.description)}" ${hotkey ? 'aria-keyshortcuts="H"' : ''} ${view.enabled ? '' : 'disabled'}`;
@@ -94,6 +109,8 @@ export function patchHeroCard(el: HTMLButtonElement, card: Card, held: boolean) 
   attr(el, 'aria-pressed', String(view.selected));
   attr(el, 'aria-label', card.label);
   attr(el, 'aria-description', card.description);
+  if (card.gear)
+    attr(el.querySelector('.deployment-gear')!, 'data-charges', String(card.gear.remaining));
   if (hotkey) attr(el, 'aria-keyshortcuts', 'H');
   else el.removeAttribute('aria-keyshortcuts');
   const badge = el.querySelector<HTMLElement>('.troop-key')!;

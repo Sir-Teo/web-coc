@@ -1,4 +1,5 @@
 @import './deployment-motion.css';
+@import './deployment-gear.css';
 
 /* ui.sc unit_slot, spell_slot, hero_slot and siege_slot share the same 80 × 106 hit area.
    Zoom the cards and leave the tray in CSS pixels for scrolling and hit testing. */
@@ -200,6 +201,53 @@
         height: 68%;
         background: url('/assets/hud-native/v19/siege-fill.png') center/100% 100% no-repeat;
       }
+    }
+  }
+  /* Keep the original face and reserve the 42-unit equipment slot beside it. */
+  .hero-card:has(.deployment-gear) {
+    width: calc(var(--slot-width) * 1.6);
+    .deployment-face {
+      width: var(--slot-width);
+    }
+  }
+  .deployment-gear {
+    position: absolute;
+    width: calc(var(--slot-width) * 0.525);
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    &::before {
+      content: '';
+      background: url('/assets/hud-native/v19/deployment-gear-legendary.png') center/100% 100%;
+    }
+    img {
+      object-fit: contain;
+      filter: none;
+      padding: 0;
+      transform: none;
+    }
+    b {
+      background: url('/assets/hud-native/v19/deployment-level-hero.png') center/100% 100%;
+      color: white;
+      text-shadow: 0 1px 1px #180e09;
+      display: grid;
+      place-items: center;
+      padding-bottom: 5%;
+      font: bold max(8px, calc(var(--slot-width) * .12))/1 'Clash Text', sans-serif;
+    }
+    &::after {
+      content: '';
+      background: url('/assets/hud-native/v19/deployment-gear-charges.png') 0 0/100% 400%;
+    }
+    &[data-charges='1']::after {
+      background-position-y: calc(100% / 3);
+    }
+    &[data-charges='2']::after {
+      background-position-y: calc(200% / 3);
+    }
+    &[data-charges='3']::after {
+      background-position-y: 100%;
     }
   }
   .hero-card .deployment-face:has(.slot-pet) .hero-health {

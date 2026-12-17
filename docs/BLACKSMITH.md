@@ -97,6 +97,10 @@ The equipment inspector reports `chargeControls` from `sc/ui.sc` and the two log
 
 Of the abilities linked from the 45 current items, two have explicit `MaxActivations` values above one. Blizzard Axe has a limit of three. Snake Bracelet's damage-triggered ability ranges from 11 to 54 across ability levels. These are activation limits. Neither table specifies which charge indicator the running client displays for each item.
 
+The web tray uses `gear_deployment_slot` for player-triggered equipment with more than one activation. This selects Blizzard Axe and excludes Snake Bracelet. The web layout places the slot beside the King and keeps both inside the same button. This placement and the choice to show remaining uses are web decisions pending a live client comparison. The meter follows the combat counter through the storm and cooldown. It reaches zero on the third use. The Hero Hall describes the duration at the equipped level and the one-time activation of paired gear.
+
+Run `python3 scripts/import-apk-deployment.py "/path/to/Clash of Clans 19.32.21.apk" --check` to verify the [slot geometry](../src/ui/deployment-gear.css), Legendary background and the four-frame meter. Each frame keeps the same base, transformed fill and separators. The importer orders the source frames as 3, 0, 1, 2 to index the sheet by remaining uses. It omits the additive gleam and uses the existing hero level badge. The [touch tests](../tests/browser/hero-deployment.spec.ts) exercise the same hit area in one and two rows.
+
 ## Equipment balance and replay compatibility
 
 The [equipment profile](../reference/equipment/profile-19.json) contains the selected columns of the supplied package’s item and ability tables and their source hashes. Replay version 305 uses the same profile as the shop, Blacksmith and Hero Hall. Recordings through version 304 keep the original 18.400.21 equipment rules.

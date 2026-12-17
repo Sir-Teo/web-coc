@@ -8,7 +8,7 @@ const modules = await createServer({
   appType: 'custom',
   logLevel: 'error',
 });
-let fixture;
+let fixture, axeFixture;
 try {
   const { GameModel, makeBuilding } = await modules.ssrLoadModule('/src/game/model.ts');
   const { emptyArmy, emptySpells } = await modules.ssrLoadModule('/src/game/army.ts');
@@ -31,6 +31,11 @@ try {
   m.state.lastTick = Date.now();
   if (!validateSave(m.state)) throw Error('Invalid Blacksmith production fixture');
   fixture = JSON.stringify(m.state);
+  m.state.gear = m.gear;
+  m.state.gear.levels['blizzard-axe'] = 1;
+  m.state.gear.loadouts.king = ['barbarian-puppet', 'blizzard-axe'];
+  if (!validateSave(m.state)) throw Error('Invalid equipped axe fixture');
+  axeFixture = JSON.stringify(m.state);
 } finally {
   await modules.close();
 }
@@ -62,19 +67,21 @@ try {
       page.on('response', (r) => {
         if (r.status() >= 400) errors.push(r.url());
       });
-      await page.goto(baseURL);
-      await expect(page.locator('.shop-btn')).toBeVisible();
-      expect(await page.evaluate(() => window.__game)).toBeUndefined();
-      await page.locator('#import-file').setInputFiles({
-        name: 'blacksmith-village.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(fixture),
-      });
-      // Imports are reviewed before they replace the village.
-      await page.locator('[data-action="import-confirm"]').click();
-      await expect(page.locator('#toast')).toContainText('Village restored');
-      await page.locator('.train-add').click();
-      await page.locator('[data-action="heroes"]').click();
+      const restore = async (save) => {
+        await page.goto(baseURL);
+        await expect(page.locator('.shop-btn')).toBeVisible();
+        expect(await page.evaluate(() => window.__game)).toBeUndefined();
+        await page.locator('#import-file').setInputFiles({
+          name: 'blacksmith-village.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(save),
+        });
+        await page.locator('[data-action="import-confirm"]').click();
+        await expect(page.locator('#toast')).toContainText('Village restored');
+        await page.locator('.train-add').click();
+        await page.locator('[data-action="heroes"]').click();
+      };
+      await restore(fixture);
       // The King card's items open the King's native gear in the Blacksmith.
       await page.locator('[data-hero="king"] [data-action="native-slot:barbarian-puppet"]').click();
       await page.locator('[data-action="native-upgrade:barbarian-puppet,1"]').click();
@@ -210,6 +217,21 @@ try {
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
       ).toBe(820);
+      await restore(axeFixture);
+      await expect(page.locator('[data-hero="king"] .hero-activation')).toContainText('Blizzard Axe up to 3 times');
+      await page.locator('[data-action="practice"]').click();
+      const gear = page.locator('[data-action="hero-select:king"] .deployment-gear');
+      await expect(gear).toHaveAttribute('data-charges', '3');
+      await gear.evaluate(async (slot) => {
+        await slot.querySelector('img').decode();
+        for (const pseudo of ['::before', '::after']) {
+          const url = getComputedStyle(slot, pseudo).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          if (!url?.endsWith('.webp')) throw Error('Missing deployment artwork for ' + pseudo);
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+        }
+      });
       expect(errors).toEqual([]);
       report[name] = {
         density: 2,
@@ -218,6 +240,7 @@ try {
         gemUpgrade: true,
         equipmentPreview: true,
         blizzardPreview: true,
+        equippedAxe: true,
         savedLoadout: true,
         timedSummons: 16,
         replay: true,

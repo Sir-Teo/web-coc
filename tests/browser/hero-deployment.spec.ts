@@ -275,3 +275,60 @@ test('Portal Pendant pulls nearby troops back and starts Haste on redeployment',
   await expect(hero.locator('.troop-name')).toHaveText('Ability used');
   expect(errors).toEqual([]);
 });
+
+for (const [width, height, twoRows] of [[956, 440, false], [568, 320, true]] as const)
+  test(`Blizzard Axe shows all three charges on the King's deployment card at ${width}px`, async ({
+    page, browserName,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (r) => { if (r.status() >= 400) errors.push(r.url()); });
+    await page.setViewportSize({ width, height });
+    await prepare(page, ['king', 'queen'], twoRows);
+    await page.evaluate(() => {
+      const { model, scene } = window.__game;
+      model.returnHome();
+      model.state.king = { level: 90 };
+      model.state.gear = model.gear;
+      model.state.gear.levels['blizzard-axe'] = 33;
+      model.state.gear.loadouts.king = ['barbarian-puppet', 'blizzard-axe'];
+      model.startBattle(0, true);
+      model.changed();
+      scene.sync();
+    });
+    await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+    const hero = card(page, 'king');
+    const gear = hero.locator('.deployment-gear');
+    const check = async (n: number) => {
+      await expect(gear).toHaveAttribute('data-charges', String(n));
+      await expect(gear).toBeInViewport({ ratio: 1 });
+      await expect(hero).toHaveAccessibleDescription(new RegExp(`Blizzard Axe level 33, ${n} of 3 uses left`));
+    };
+    const advance = async (steps: number) =>
+      page.evaluate((steps) => {
+        const { model, hud } = window.__game;
+        for (let i = 0; i < steps; i++) model.step(0.05);
+        model.changed(true);
+        hud.render();
+      }, steps);
+    await check(3);
+    await expect(card(page, 'queen').locator('.deployment-gear')).toHaveCount(0);
+    await hero.tap();
+    expect(await page.evaluate(() => window.__game.model.deploy(6, 6))).toBe(true);
+    await check(3);
+    await shot(page, `axe-${width}-${browserName}`);
+    for (const n of [2, 1, 0]) {
+      const box = (await gear.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await check(n);
+      await expect(hero).toBeDisabled();
+      await advance(120);
+      await check(n);
+      if (n) await expect(hero.locator('.troop-name')).toHaveText('Cooldown 2s');
+      await advance(40);
+      if (n) await expect(hero).toBeEnabled();
+    }
+    await expect(hero).toBeDisabled();
+    await shot(page, `axe-empty-${width}-${browserName}`);
+    expect(errors).toEqual([]);
+  });

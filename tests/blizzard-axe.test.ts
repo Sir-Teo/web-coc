@@ -10,6 +10,7 @@ import { REPLAY_VERSION, replayBattle, validateReplay, type ReplayData } from '.
 import { equipmentAttributes } from '../src/ui/equipment-attributes';
 import { blizzardFrame } from '../src/game/blizzard-field';
 import { activationInstructions, repeatItem } from '../src/ui/hero-activation';
+import { heroCard, heroDeck } from '../src/ui/hero-deployment';
 import { battleHeroView } from '../src/ui/battle-live-view';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
 import { stepNativeSpells } from '../src/game/native-spells';
@@ -115,8 +116,15 @@ it.each(Array.from({ length: 33 }, (_, i) => i + 1))(
 
 it('allows three swings without retriggering the heal or puppet and gates older recordings', () => {
   const { model, battle, hero, king, data } = raid(1, true);
+  const checkCharges = (remaining: number) => {
+    const [card] = heroDeck(model);
+    expect(card.description).toContain(`Blizzard Axe level 1, ${remaining} of 3 uses left`);
+    expect(heroCard(card)).toContain(`data-charges="${remaining}"`);
+  };
+  checkCharges(3);
   king.hp = 1;
   expect(model.activateNativeHeroAbility('king')).toBe(true);
+  checkCharges(2);
   expect(king.hp).toBeGreaterThan(1);
   expect(battleHeroView(model, 'king')).toMatchObject({ enabled: false, label: 'Blizzard 5s' });
   const advance = (to: number) => {
@@ -129,6 +137,7 @@ it('allows three swings without retriggering the heal or puppet and gates older 
   expect(battleHeroView(model, 'king')).toMatchObject({ enabled: false, label: 'Cooldown 2s' });
   advance(6.45);
   expect(model.activateNativeHeroAbility('king')).toBe(false);
+  checkCharges(2);
   advance(6.5);
   const summons = battle.units.length;
   expect(summons).toBeGreaterThan(1);
@@ -141,8 +150,10 @@ it('allows three swings without retriggering the heal or puppet and gates older 
   expect(model.activateNativeHeroAbility('king')).toBe(true);
   expect(king.hp).toBe(1);
   expect(hero.abilityAt).toBe(0);
+  checkCharges(1);
   advance(13);
   expect(model.activateNativeHeroAbility('king')).toBe(true);
+  checkCharges(0);
   advance(19.5);
   expect(model.activateNativeHeroAbility('king')).toBe(false);
   expect(battle.units.length).toBe(summons);
