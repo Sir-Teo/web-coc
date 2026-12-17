@@ -169,3 +169,58 @@ test('an affordability change preserves the research target and the queue opens 
   await page.locator('[data-action="panel-back"]').tap();
   await expect(page.locator('.research-queue [data-action="research"]')).toBeFocused();
 });
+
+test('Laboratory 17 pays the final Barbarian quote and deploys the new animation', async ({ page }) => {
+  const requests = new Set<string>();
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/lab17/')) requests.add(path);
+  });
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.townhall!.level = 19;
+    m.laboratory!.level = 17;
+    m.state.troopLevels = Object.fromEntries(Object.keys(m.state.army).map(k => [k, 1]));
+    m.state.troopLevels.swordsman = 13;
+    m.state.elixir = 30_000_000;
+    m.state.magicItems = { 'book-of-fighting': 1 };
+    m.changed();
+    hud.render();
+  });
+  await page.locator('.researcher-count').tap();
+  await page.locator('[data-research-option="swordsman"]').tap();
+  const panel = page.locator('[data-panel="research-review"]');
+  const start = panel.locator('[data-action="research-start:swordsman"]');
+  await expect(panel.locator('.lab-stats')).toContainText('→ 330');
+  await expect(start).toContainText('30,000,000');
+  await expect(panel.locator('.lab-dial')).toHaveText('13d 12h 30m');
+  for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await expect(start).toBeInViewport({ ratio: 1 });
+    expect(await start.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: evidence + '/lab17-' + width + '.png' });
+  }
+  expect(requests.size).toBe(0);
+  await start.tap();
+  await expect(panel.locator('[data-research]')).toHaveText('13d 12h 30m');
+  await panel.locator('[data-action="book-research"]').tap();
+  await expect(page.locator('.research-review')).toHaveAttribute('data-research-state', 'max');
+  await panel.locator('[data-action="close"]').tap();
+  const id = await page.evaluate(async () => {
+    const { iso } = await import('/src/game/scene.ts');
+    const { model, scene } = window.__game;
+    if (model.state.elixir !== 0 || model.troopLevel('swordsman') !== 14)
+      throw Error('Final upgrade failed');
+    model.startBattle(0, true);
+    model.activeTroop = 'swordsman';
+    if (!model.deploy(1, 45)) throw Error('Deployment failed');
+    const unit = model.battle!.units[0];
+    scene.sync();
+    const p = iso(unit.x, unit.y);
+    scene.cameras.main.setZoom(2).centerOn(p.x, p.y);
+    return unit.id;
+  });
+  await page.waitForFunction(id => window.__game.scene.troopNativePresentation.drewUnit(id), id);
+  expect(requests.has('/assets/troops-native/swordsman/lab17/graph.json')).toBe(true);
+  expect([...requests].every(path => path.includes('/swordsman/'))).toBe(true);
+});

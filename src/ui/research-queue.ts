@@ -1,12 +1,12 @@
 import queue from '../../reference/builder-menu/queue-19.json';
 import { isSpellKind, type LabKind } from '../game/data';
-import { formatTime, type GameModel } from '../game/model';
+import type { GameModel } from '../game/model';
 import { superOriginal } from '../game/special-troops';
 import { isSquad, SQUAD_KEYS } from '../game/squads';
 import { researchName, researchMaximum } from '../game/laboratory';
 import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { button, html, n } from './menu-controls';
-import { projectTime } from './project-time';
+import { projectTime, remainingTime } from './project-time';
 import { boostedFinish, queuePotion } from './work-potions';
 import { statArt } from './unit-stat-art';
 import { rosterIcon } from './roster-art';
@@ -117,7 +117,7 @@ function researchRow(m: GameModel, kind: LabKind, q: ReturnType<typeof researchQ
       : '';
   const facts =
     q.active && m.state.research
-      ? `<em data-research>${formatTime((m.state.research.end - m.clock) / 1000)}</em>`
+      ? `<em data-research>${remainingTime((m.state.research.end - m.clock) / 1000)}</em>`
       : `<em class="${q.short ? 'short' : ''}">${queueArt(q.researchResource === 'dark' ? 'dark_elixir' : 'elixir')}${n(q.cost)}<span class="visually-hidden"> ${q.currency}</span></em>`;
   return `<li>${button(
     'research-review:' + kind,
@@ -174,7 +174,7 @@ export function researchReview(
   const name = researchName(kind);
   const duration =
     q.active && m.state.research
-      ? `<strong data-research>${formatTime((m.state.research.end - m.clock) / 1000)}</strong>`
+      ? `<strong data-research>${remainingTime((m.state.research.end - m.clock) / 1000)}</strong>`
       : q.max
         ? ''
         : projectTime(m.researchSeconds(kind));

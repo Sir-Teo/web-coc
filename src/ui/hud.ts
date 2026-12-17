@@ -19,7 +19,7 @@ import { heroCard, heroDeck, patchHeroCard } from './hero-deployment';
 import { DeploymentPager, deploymentShortcut } from './deployment-pager';
 import { armyOverview } from './army-overview';
 import { armyGlyph, armyCapacityButton, lineupBar, updateArmyCapacity, updateLineup } from './army-lineup';
-import { projectTime } from './project-time';
+import { projectTime, remainingTime } from './project-time';
 import { priceResource, shopCards } from './shop-cards';
 import { decorationMenu, obstacleMenu, updateObstacleTimer } from './village-object-menu';
 import { currentObject, objectDecision, reviewObject, type ObjectDecision } from './object-decision';
@@ -11277,7 +11277,7 @@ export class HUD {
     if (this.panel === 'treasure') this.patchTreasure();
     if (this.panel === 'shortfall') this.patchShortfall();
     if (m.state.research) {
-      setText(refs.research, time((m.state.research.end - m.clock) / 1000));
+      setText(refs.research, remainingTime((m.state.research.end - m.clock) / 1000));
       const finish = this.researchFinishStatus();
       setText(refs.researchCost, String(finish.cost));
       const action = refs.researchCost?.closest('button');

@@ -2,12 +2,12 @@ import { isSquad, SQUAD_KEYS } from '../game/squads';
 import { researchName } from '../game/laboratory';
 import lab from '../../reference/hud/laboratory-19.json';
 import { isSpellKind, TROOPS, type LabKind } from '../game/data';
-import { formatTime, type GameModel } from '../game/model';
+import type { GameModel } from '../game/model';
 import { superMinimum, superOriginal } from '../game/special-troops';
 import { SPELL_ORDER, TROOP_ORDER, troopFamily } from './army-roster';
 import { resource } from './icons';
 import { button, html, n } from './menu-controls';
-import { projectTime } from './project-time';
+import { projectTime, remainingTime } from './project-time';
 import { researchQuote, researchReview } from './research-queue';
 import { benefitRows, researchBenefits } from './research-benefits';
 import { rosterIcon, unitPortrait } from './roster-art';
@@ -111,7 +111,7 @@ function status(m: GameModel, finish: string) {
     ? `${html(researchName(r.kind))} · Level ${m.researchLevel(r.kind) + 1}`
     : html(lab.labels.LABORATORY_HINT);
   const timer = r
-    ? `<strong><img src="${art('timer')}" alt=""><span data-research>${formatTime((r.end - m.clock) / 1000)}</span></strong>`
+    ? `<strong><img src="${art('timer')}" alt=""><span data-research>${remainingTime((r.end - m.clock) / 1000)}</span></strong>`
     : '';
   return `<div class="research-banner">
     <img class="lab-illustration" src="${image}" alt="">

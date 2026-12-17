@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { projectTime, remainingTime } from '../src/ui/project-time';
 import { formatTime } from '../src/game/model';
 
 describe('countdown formatting', () => {
+  it('keeps long research quotes and active countdowns in sync through partial hours', () => {
+    expect(projectTime(0)).toBe('Instant');
+    expect(remainingTime(0)).toBe('0s');
+    expect(projectTime(1168200)).toBe('13d 12h 30m');
+    expect(remainingTime(1168199)).toBe('13d 12h 30m');
+    expect(remainingTime(86460)).toBe('1d 1m');
+    expect(remainingTime(172799)).toBe('2d');
+    expect(projectTime(86400)).toBe('1d');
+    expect(remainingTime(61)).toBe('1m 1s');
+  });
+
   it('carries rounded minutes into hours without displaying sixty minutes', () => {
     for (const [seconds, label] of [
       [3600, '1h'],

@@ -16,7 +16,7 @@ const by = <T>(rows: Record<string, T>, pick: (value: T) => string) => {
   return counts;
 };
 
-describe('pinned rosters', () => {
+describe('archived rosters with Laboratory 17 destinations', () => {
   it('carries every troop the home village can produce, by production building', () => {
     expect(Object.keys(TROOP_ROSTER)).toHaveLength(90);
     expect(by(TROOP_ROSTER, (t) => t.building)).toEqual({
@@ -26,7 +26,7 @@ describe('pinned rosters', () => {
     });
     // A Super troop is a paid, temporary upgrade rather than a troop of its own.
     expect(Object.values(TROOP_ROSTER).filter((t) => t.superTroop)).toHaveLength(17);
-    expect(Object.values(TROOP_ROSTER).reduce((n, t) => n + t.levels.length, 0)).toBe(931);
+    expect(Object.values(TROOP_ROSTER).reduce((n, t) => n + t.levels.length, 0)).toBe(931 + 30 + 17);
   });
 
   it('carries every spell the home village can produce', () => {
@@ -35,7 +35,7 @@ describe('pinned rosters', () => {
       'Spell Factory': 15,
       'Dark Spell Factory': 8,
     });
-    expect(Object.values(SPELL_ROSTER).reduce((n, s) => n + s.levels.length, 0)).toBe(161);
+    expect(Object.values(SPELL_ROSTER).reduce((n, s) => n + s.levels.length, 0)).toBe(161 + 6);
     for (const name of ['Jump', 'Freeze', 'Clone', 'Poison', 'Earthquake', 'Haste'])
       expect(SPELL_ROSTER[name].levels.length).toBeGreaterThan(0);
   });
