@@ -2796,6 +2796,9 @@ export class HUD {
           const tower = m.state.buildings.find(b => b.id === m.selected);
           if (arg !== 'spikytower' || tower?.kind !== arg) break;
           preview = spikyTowerPreview(tower.level);
+        } else if (this.panel === 'squad-info') {
+          if (arg !== this.inspectedSquad) break;
+          preview = unitPreview(this.inspectedSquad, 1, k => m.armyLevel(k));
         } else {
           const kind = this.panel === 'troop-info' ? this.inspectedTroop
             : this.panel === 'spell-info' ? this.inspectedSpell

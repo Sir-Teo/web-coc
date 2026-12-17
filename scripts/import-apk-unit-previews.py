@@ -34,6 +34,16 @@ def generate(apk):
             links[name] = changes
             used.update(key for _, key in changes)
     require(len(links) == 94, 'Review supported roster')
+    squads = json.loads((ROOT / 'reference/full-client/squads-19.json').read_bytes())
+    for squad in squads['squads'].values():
+        name = squad['source']
+        character = groups['characters'][name][0]
+        require(int(character['GlobalID']) == squad['id'] and character['Squad'] == name,
+                'Review squad scenario ' + name)
+        # The additional links at squad research levels 2 and 3 need ability simulation.
+        scene = character['PreviewScenario']
+        links[name] = [[1, scene]]
+        used.add(scene)
     scenes = {}
     for key in sorted(used):
         buildings, actors, spells, passengers, camera = [], [], [], [], []

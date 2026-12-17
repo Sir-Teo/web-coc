@@ -1,4 +1,5 @@
 import source from '../../reference/hud/unit-previews-19.json' with { type: 'json' };
+import { SQUADS, isSquad, type SquadKind } from './squads';
 import { homeFamilies } from './home-expansion';
 import { emptyArmy, emptySpells } from './army';
 import {
@@ -9,6 +10,7 @@ import {
   SPELL_KEYS,
   isSpellKind,
   maxTroopLevel,
+  type TroopKind,
   type BuildingKind,
   type ResearchKind,
 } from './data';
@@ -33,9 +35,9 @@ import { isGuardianKind, GUARDIAN_NAMES, type GuardianKind } from './native-guar
 import { guardianPreview } from './guardian-preview';
 import type { SiegeCargoSetup } from './siege-cargo';
 
-export type PreviewKind = ResearchKind | HeroKind | PetKind | GuardianKind;
+export type PreviewKind = SquadKind | ResearchKind | HeroKind | PetKind | GuardianKind;
 export interface PreviewContext {
-  family: 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
+  family: 'squad' | 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
   title: string;
   level: number;
   cameraScale?: number;
@@ -51,6 +53,7 @@ interface Scene {
   passengers: [string, string][];
 }
 const structures: Record<string, BuildingKind> = {
+  'Bomb Tower': 'bombtower',
   'Air Defense': 'airdefense',
   'Air Sweeper': 'airsweeper',
   'Archer Tower': 'archertower',
@@ -80,6 +83,8 @@ const structures: Record<string, BuildingKind> = {
 };
 
 function subject(kind: Exclude<PreviewKind, GuardianKind>, level: number) {
+  if (isSquad(kind))
+    return { name: SQUADS[kind].source, title: SQUADS[kind].name, family: 'squad' as const, max: 1, level };
   if (validHero(kind))
     return {
       name: HERO_SOURCE[kind],
@@ -126,6 +131,7 @@ export function previewScene(name: string, level: number): Scene | undefined {
 export function unitPreview(
   kind: PreviewKind,
   level: number,
+  squadMemberLevel?: (troop: TroopKind) => number,
 ): { data: ReplayData; context: PreviewContext } | null {
   if (!Number.isInteger(level) || level < 1) return null;
   if (isGuardianKind(kind)) {
@@ -157,7 +163,8 @@ export function unitPreview(
     troopLevels: emptyArmy(),
     spellLevels: emptySpells(),
   };
-  for (const k of TROOP_KEYS) initial.troopLevels[k] = scale(maxTroopLevel(k));
+  for (const k of TROOP_KEYS)
+    initial.troopLevels[k] = isSquad(kind) && squadMemberLevel ? squadMemberLevel(k) : scale(maxTroopLevel(k));
   for (const k of SPELL_KEYS) initial.spellLevels![k] = scale(maxSpellLevelFor(k));
   for (const [name, x, y, alt, offset] of scene.buildings) {
     if (name === 'EmptyHeroFlag') continue; // The defending hero itself carries this anchor.
@@ -176,6 +183,11 @@ export function unitPreview(
     if (master) {
       if (!validPet(kind) || master !== 'Barbarian King') return null;
       context.petStart = { x, y };
+      continue;
+    }
+    if (isSquad(kind) && raw === '<selected>') {
+      initial.army[kind] = (initial.army[kind] ?? 0) + 1;
+      events.push({ ms, action: { step: 0, type: 'squad', kind, x, y } });
       continue;
     }
     const hero = HERO_KINDS.find((k) => HERO_SOURCE[k] === name);

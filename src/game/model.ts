@@ -10455,7 +10455,7 @@ export class GameModel {
     ) {
       const a = data.actions[this.replayAction++];
       if (a.type === 'squad') {
-        runner.deploySquad(a.kind, a.x, a.y);
+        if (runner.selectSquad(a.kind)) runner.deploy(a.x, a.y);
       } else if (a.type === 'troop' || a.type === 'recalled-troop') {
         runner.activeTroop = a.kind;
         runner.deploy(a.x, a.y);

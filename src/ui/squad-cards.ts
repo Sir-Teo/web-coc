@@ -27,7 +27,7 @@ export function squadInfo(m: GameModel, kind: SquadKind) {
   const name = html(squad.name);
   return detailWindow({
     type: 'squad', kind, name, level: 1, role: squad.name, aria: name + ' details',
-    portrait: '/' + squad.portrait, preview: false,
+    portrait: '/' + squad.portrait, preview: true,
     facts: statRows({ rows, core, meters: {} }, ['Housing space', ...icons.keys()], false, icons),
     description: groups.map(g => `${g.count} × ${TROOPS[g.troop].name}`).join(' + '),
     tactic: 'Deploy the squad with one tap. Each member fights at your current troop level.',

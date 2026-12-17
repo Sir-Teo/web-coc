@@ -3,19 +3,21 @@ import { TROOP_KEYS, SPELL_KEYS, maxTroopLevel } from '../src/game/data';
 import { HERO_KINDS, PET_KINDS, heroMaxLevel, petMaxLevel } from '../src/game/native-hero-data';
 import { maxSpellLevelFor } from '../src/game/troop-progression';
 import { GameModel } from '../src/game/model';
+import { SQUAD_KEYS } from '../src/game/squads';
 import { spikyTowerPreview, unitPreview, previewScene, type PreviewKind } from '../src/game/unit-preview';
 import { validateReplay } from '../src/game/replay';
 import source from '../reference/hud/unit-previews-19.json';
 
 const roster: [PreviewKind, number][] = [
+  ...SQUAD_KEYS.map(k => [k, 1] as [PreviewKind, number]),
   ...TROOP_KEYS.map((k) => [k, maxTroopLevel(k)] as [PreviewKind, number]),
   ...SPELL_KEYS.map((k) => [k, maxSpellLevelFor(k)] as [PreviewKind, number]),
   ...HERO_KINDS.map((k) => [k, heroMaxLevel(k)] as [PreviewKind, number]),
   ...PET_KINDS.map((k) => [k, petMaxLevel(k)] as [PreviewKind, number]),
 ];
 it('resolves all level changes and keeps each selected combat tier', () => {
-  expect(roster.length).toBe(94);
-  expect(Object.keys(source.scenes)).toHaveLength(84);
+  expect(roster.length).toBe(106);
+  expect(Object.keys(source.scenes)).toHaveLength(95);
   for (const [name, changes] of Object.entries(source.levels)) {
     for (const [level, id] of changes)
       expect(previewScene(name, Number(level))).toBe(source.scenes[id]);
