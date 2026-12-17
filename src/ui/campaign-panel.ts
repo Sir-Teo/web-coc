@@ -17,6 +17,7 @@ import {
   type AttackNavigation,
   type AttackPage,
 } from './attack-menu';
+import { attackFooter } from './attack-footer';
 import { goblinAttack, goblinRoute, routeHeading, routeLoot } from './goblin-route';
 import { icon } from './icons';
 import { button, html, n } from './menu-controls';
@@ -249,18 +250,11 @@ export class CampaignPanel {
         `<option value="${value}" ${value === filter ? 'selected' : ''}>${filterNames[value]} · ${view.counts[value]}</option>`,
     ).join('');
     const ladder = view.ladder.match,
-      opponent = NATIVE_CAMPAIGN[view.ladder.index],
-      armyLabel = view.armyReady ? 'Manage army' : 'Prepare army';
+      opponent = NATIVE_CAMPAIGN[view.ladder.index];
     const prepare = 'Prepare a deployable army first.';
     const actions = this.onMap
       ? []
       : [
-          button(
-            'campaign-army',
-            `${villageIcon('army')}<span>${armyLabel}</span>`,
-            'game-btn green',
-            `aria-label="${armyLabel}"`,
-          ),
           button(
             'practice',
             `${villageArt('catalog-native/town-hall/level-1.png')}<span>Test defense<small>Keep army</small></span>`,
@@ -320,7 +314,8 @@ export class CampaignPanel {
     </div>
     <p class="campaign-rules">Campaign villages: no time limit · no trophy changes · loot does not replenish</p>
     <div class="modal-body campaign-list${this.onMap ? ' campaign-trail-map' : ''}${route ? ' goblin-route' : ''}">${rows.join('') || `<div class="campaign-empty" id="campaign-empty" data-campaign-key="${filter}"><h2>${empty}</h2><p>Choose another filter or jump to a village above.</p></div>`}</div>
-    <footer class="goblin-available" aria-live="polite" hidden></footer>`;
+    <footer class="goblin-available" aria-live="polite" hidden></footer>
+    ${this.onMap ? '' : attackFooter(view.armyReady)}`;
   }
   private campaignMap(index: number) {
     return `<button class="campaign-map-button" data-action="campaign-scout:${index}" aria-label="Scout ${html(NATIVE_CAMPAIGN[index].name)}"><img class="campaign-map" data-campaign-map="${index}" alt="${html(NATIVE_CAMPAIGN[index].name)} base layout" width="94" height="94" decoding="async" draggable="false"></button>`;
@@ -405,6 +400,16 @@ export class CampaignPanel {
       return false;
     for (const [old, next] of parts)
       if (old && next && old.outerHTML !== next.outerHTML) old.replaceWith(next);
+    const footer = root.querySelector('.attack-footer');
+    const nextFooter = template.content.querySelector('.attack-footer');
+    if (!nextFooter) footer?.remove();
+    else if (!footer) root.querySelector('#attack-content')!.append(nextFooter);
+    else {
+      // The bonus clock is patched in place. Keep both its button and focus alive.
+      const army = footer.querySelector('.attack-army')!;
+      const label = nextFooter.querySelector('.attack-army')!.getAttribute('aria-label')!;
+      if (army.getAttribute('aria-label') !== label) army.setAttribute('aria-label', label);
+    }
     const currentContinue = nav.querySelector('[data-campaign-next]'),
       nextContinue = nextNav.querySelector('[data-campaign-next]');
     if (currentContinue && nextContinue && currentContinue.outerHTML !== nextContinue.outerHTML)

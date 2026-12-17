@@ -288,6 +288,10 @@ test.describe('phone Ladder results', () => {
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     expect(await paid()).toEqual(payout);
     await page.locator('.attack-btn').tap();
+    const footer = page.locator('.attack-footer');
+    await expect(footer).toHaveAttribute('data-pose', 'pending');
+    await expect(footer.locator('i.earned')).toHaveCount(payout.bonus.stars);
+    await expect(footer.locator('.attack-bonus-time')).toHaveText(/^(23h|24h)/);
     await expect(page.locator('.campaign-summary [data-action="ladder"]')).toContainText(
       `+${outcome.next.match.win} / −${outcome.next.match.loss}`,
     );

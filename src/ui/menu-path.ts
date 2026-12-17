@@ -7,7 +7,7 @@ export type Drawer = 'shop' | 'army' | null;
 export type Panel = PanelId | null;
 
 const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
-  campaign: ['battle-log'],
+  campaign: ['battle-log', 'castle-repair', 'bonus-info', 'achievements', 'magic-items'],
   settings: ['deployment-size'],
   guardians: ['roster-info', 'guardian-guide'],
   'roster-info': ['heroes', 'pets'],

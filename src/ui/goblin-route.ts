@@ -1,3 +1,4 @@
+import { pct, slot } from './map-layout';
 import source from '../../reference/hud/goblin-map-19.json' with { type: 'json' };
 import { button, html, n } from './menu-controls';
 import { GEM_TEXTS } from '../game/gem-costs';
@@ -48,12 +49,6 @@ function routeLayout() {
   return { terrain, positions };
 }
 export const goblinRoute = routeLayout();
-
-// Place live text and icons in the local coordinates of each map.sc plate.
-const pct = (v: number, size: number) => ((v * 100) / size).toFixed(4) + '%';
-function slot([x, y, right, bottom]: number[], [l, t, r, b]: number[]) {
-  return `right:${pct(right - r, right - x)};top:${pct(t - y, bottom - y)};width:${pct(r - l, right - x)};height:${pct(b - t, bottom - y)}`;
-}
 
 export function routeHeading(stars: number) {
   const { heading, layout, labels, stars: total } = source;

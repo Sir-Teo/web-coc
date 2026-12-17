@@ -1,0 +1,186 @@
+/* attack_menu_2026_footer. Keep each touch surface at least 44px tall. */
+.attack-footer {
+  container: attack-footer / inline-size;
+  display: grid;
+  grid-template-columns: max(87px, var(--army-width)) minmax(0, 1fr);
+  flex: none;
+  gap: 3px;
+  align-items: stretch;
+  padding: 4px 8px;
+  background: #50362a;
+  color: white;
+  text-shadow: 0 1px 2px #24150c;
+  button {
+    color: white;
+    font: clamp(11px, 2.2cqw, 17px)/1.04 var(--heading);
+    text-shadow: 0 1px 2px #24150c;
+    min-height: 44px;
+    background: transparent center/100% 100% no-repeat;
+    position: relative;
+    padding: 0;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+    &:active {
+      filter: brightness(1.22);
+    }
+  }
+  .attack-army span,
+  .attack-snack span {
+    display: flex;
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .attack-army {
+    background-image: url('/assets/hud-native/v19/attack-footer-army.png');
+    -webkit-text-stroke: 0.16em #274512;
+    paint-order: stroke fill;
+  }
+  .attack-bonus-strip {
+    display: flex;
+    height: clamp(44px, 9cqw, 68px);
+    min-width: 0;
+  }
+  .attack-bonus {
+    flex: 1;
+    container: bonus / inline-size;
+    min-width: 0;
+    background-image: url('/assets/hud-native/v19/attack-footer-panel.png');
+    color: #e6e3d7;
+    text-align: left;
+    img,
+    i,
+    b,
+    .attack-bonus-label,
+    .attack-bonus-time {
+      position: absolute;
+      object-fit: contain;
+      display: flex;
+      align-items: center;
+    }
+    i,
+    b {
+      background: center/contain no-repeat;
+    }
+    .attack-bonus-packs {
+      background-image: url('/assets/hud-native/v19/attack-footer-highlights.png');
+      background-size: 100% 100%;
+      mix-blend-mode: plus-lighter;
+    }
+    [data-attack-star] {
+      background-image: url('/assets/hud-native/v19/attack-footer-empty.png');
+      &.earned {
+        background-image: url('/assets/hud-native/v19/attack-footer-earned.png');
+        transform: translateY(var(--star-lift));
+      }
+    }
+    .attack-bonus-stack {
+      justify-content: center;
+      background-image: url('/assets/hud-native/v19/attack-footer-stack.png');
+      background-size: 100% 100%;
+    }
+  }
+  .attack-bonus-time {
+    font:
+      bold clamp(11px, 2.6cqw, 18px)/1 'Clash Text',
+      sans-serif;
+  }
+  .attack-snack {
+    flex: 0 0 max(44px, var(--snack-width));
+    max-width: 85px;
+    background-image: url('/assets/hud-native/v19/attack-footer-snack.png');
+    text-align: center;
+    font:
+      bold clamp(12px, 3cqw, 19px)/1 'Clash Text',
+      sans-serif;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  &[data-pose='locked'] .attack-bonus {
+    background-image: url('/assets/hud-native/v19/attack-footer-locked.png');
+    font:
+      bold clamp(10px, 2.3cqw, 17px)/1 'Clash Text',
+      sans-serif;
+    .attack-bonus-label {
+      max-width: 79%;
+      margin-right: 8%;
+    }
+    .attack-bonus-stars {
+      display: none;
+    }
+  }
+  &[data-pose^='multiply'] .attack-bonus-label {
+    color: #66cc00;
+    font-size: clamp(10px, 1.9cqw, 15px);
+  }
+}
+@container attack-footer (max-width: 480px) {
+  .attack-bonus-strip .attack-bonus {
+    font-size: 10px;
+    img {
+      min-width: 15px;
+    }
+    .attack-bonus-time {
+      font-size: 10px;
+    }
+  }
+}
+/* Keep the full boost message available to assistive technology at all widths.
+   Size against the remaining strip after the optional snack button takes its slot. */
+@container bonus (max-width: 314px) {
+  .attack-footer[data-pose^='multiply'] .attack-bonus-label {
+    font-size: 0;
+    &::before {
+      content: attr(data-compact);
+      font:
+        bold 11px/1 'Clash Text',
+        sans-serif;
+      white-space: nowrap;
+    }
+  }
+}
+@container bonus (max-width: 214px) {
+  .attack-footer[data-pose^='multiply'] .attack-bonus-label::before {
+    content: attr(data-factor);
+    font: 12px/1 var(--heading);
+  }
+  .attack-bonus-strip .attack-bonus .attack-bonus-label,
+  .attack-bonus-strip .attack-bonus .attack-bonus-time {
+    padding-left: 3px;
+    font:
+      bold 10px/1 'Clash Text',
+      sans-serif;
+  }
+  .attack-footer[data-pose^='multiply'] .attack-bonus .attack-bonus-label {
+    font-size: 0;
+  }
+}
+@media (max-height: 430px) {
+  .modal-backdrop:has(.attack-footer) {
+    --backdrop-pad: 2px;
+  }
+  .attack-footer .attack-bonus-strip {
+    height: 44px;
+  }
+}
+@media (max-height: 380px) {
+  .campaign-modal:has(.attack-footer) {
+    .campaign-counts,
+    .campaign-rules {
+      display: none;
+    }
+    .attack-footer {
+      padding-block: 2px;
+    }
+    .campaign-nav {
+      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+      padding-bottom: 3px;
+      [data-campaign-next] {
+        grid-column: auto;
+      }
+    }
+  }
+}

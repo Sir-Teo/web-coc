@@ -117,6 +117,7 @@ import {
 } from '../game/native-campaign';
 import { CAMPAIGN_FILTERS, type CampaignFilter } from './campaign-view';
 import { attackPage } from './attack-menu';
+import { patchAttackFooter } from './attack-footer';
 import { CampaignPanel, centerRoutePin } from './campaign-panel';
 import { scoutView } from './scout-view';
 import { campaignMapSource, scoutMap, highlightScoutGroup, scoutDefenders } from './scout-map';
@@ -911,6 +912,7 @@ type LiveRefs = {
   contextJob: HTMLProgressElement | null;
   contextCollect: HTMLButtonElement | null;
   queue: HTMLElement | null;
+  attackFooter: HTMLElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
   battlePrepFill: HTMLElement | null;
@@ -1868,6 +1870,9 @@ export class HUD {
     if (previous.panel === 'blacksmith' && previous.focus?.action?.startsWith('unit-preview:'))
       revealEquipment(this.modalEl, 'detail');
     restoreFocusMark(previous.focus);
+    if (previous.panel === 'campaign' && previous.focus?.action === 'campaign-snack' &&
+        !this.modalEl.querySelector('.attack-snack:not([hidden])'))
+      this.modalEl.querySelector<HTMLButtonElement>('.attack-bonus')?.focus({ preventScroll: true });
     if (
       previous.panel === 'achievements' &&
       previous.focus?.action === 'starter' &&
@@ -3116,8 +3121,19 @@ export class HUD {
           this.patchBuildingListFilter(true);
         }
         break;
+      case 'campaign-snack':
+        if (this.panel === 'campaign' && m.starBonusUnlocked &&
+            m.magicItemCount('star-snack') && !m.snackActive('star-snack')) {
+          this.show('magic-items');
+          this.focusMagicCard('star-snack');
+        }
+        break;
+      case 'campaign-bonus':
       case 'treasury-bonus':
-        if (this.panel === 'treasury') {
+        if (this.panel !== (verb === 'campaign-bonus' ? 'campaign' : 'treasury')) break;
+        if (this.panel === 'campaign' && !m.starBonusReady) {
+          this.show(m.starBonusUnlocked ? 'bonus-info' : 'castle-repair');
+        } else {
           this.show('achievements');
           const card = this.modalEl.querySelector<HTMLElement>('.star-bonus');
           card?.scrollIntoView({ block: 'start' });
@@ -10921,6 +10937,7 @@ export class HUD {
       contextJob: one<HTMLProgressElement>('[data-context-job]'),
       contextCollect: one<HTMLButtonElement>('[data-context-collect]'),
       queue: one('[data-queue]'),
+      attackFooter: this.panel === 'campaign' ? one('.attack-footer') : null,
       battleTimer: one('#battle-timer'),
       battlePhase: one('.battle-clock > span'),
       battlePrepFill: one('#battle-prep-fill'),
@@ -11275,6 +11292,7 @@ export class HUD {
       setText(refs.siegeReserve, `Siege reserve ${m.siegeCount}/${m.siegeCapacity}`);
     for (const el of refs.boostTimers)
       setText(el, time(Math.max(0, Number(el.dataset.boostEnd) - m.clock) / 1000));
+    if (refs.attackFooter) patchAttackFooter(refs.attackFooter, m);
     if (this.panel === 'achievements') this.patchStarBonus();
     if (this.panel === 'campaign-scout') this.patchScout();
     if (this.panel === 'practice-cargo' && !this.patchPracticeCargo() && !this.pressedActions.size)

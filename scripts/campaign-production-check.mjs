@@ -2,6 +2,19 @@ import { chromium, webkit, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import fs from 'node:fs/promises';
 
+async function openCampaign(page) {
+  await page.locator('.attack-btn').click();
+  await expect(page.locator('.attack-footer')).toHaveAttribute('data-pose', 'locked');
+  await expect(page.locator('[data-action="campaign-army"]')).toHaveText('Edit Army');
+  await page.locator('.attack-bonus').click();
+  await expect(page.locator('[data-panel="castle-repair"]')).toBeVisible();
+  await page.locator('[data-action="panel-back"]').click();
+  await expect(page.locator('.attack-bonus')).toBeFocused();
+  await expect(page.locator('.campaign-loot').first()).toContainText(
+    String(expected.loot.remaining[0].gold),
+  );
+}
+
 const selectedBrowser = process.env.PRODUCTION_BROWSER;
 if (selectedBrowser && !['chromium', 'webkit'].includes(selectedBrowser))
   throw Error(`Unknown PRODUCTION_BROWSER: ${selectedBrowser}`);
@@ -126,10 +139,7 @@ try {
       // Imports are reviewed before they replace the village.
       await page.locator('[data-action="import-confirm"]').click();
       await expect(page.locator('#toast')).toContainText('Village restored');
-      await page.locator('.attack-btn').click();
-      await expect(page.locator('.campaign-loot').first()).toContainText(
-        String(expected.loot.remaining[0].gold),
-      );
+      await openCampaign(page);
       await expect(page.locator('.campaign-rules')).toContainText(/loot does not replenish/i);
       await page.getByRole('tab', { name: 'Single Player' }).click();
       await page.locator('[data-action="campaign-scout:0"]').click({ timeout: 5000 });
@@ -202,10 +212,7 @@ try {
       }
       await page.reload();
       await expect(page.locator('.shop-btn')).toBeVisible();
-      await page.locator('.attack-btn').click();
-      await expect(page.locator('.campaign-loot').first()).toContainText(
-        String(expected.loot.remaining[0].gold),
-      );
+      await openCampaign(page);
       await page.locator('[data-action="attack:0"]').click();
       await expect(page.locator('#battle-timer')).toHaveText('∞');
       await expect(page.locator('[data-loot="gold"]')).toHaveText(
