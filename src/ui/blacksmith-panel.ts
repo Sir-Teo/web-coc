@@ -15,7 +15,7 @@ import {
 } from '../game/native-hero-data';
 import type { blacksmithView } from './blacksmith-view';
 import { equipmentAttributes, EQUIPMENT_DESCRIPTIONS } from './equipment-attributes';
-import { gearImage, heroPortrait, nativeItemImage } from './equipment-art';
+import { oreImage, heroPortrait, nativeItemImage } from './equipment-art';
 import { statBarMarkup } from './rea-helpers';
 import { gem, icon } from './icons';
 import { button, html, n, setText } from './menu-controls';
@@ -111,7 +111,7 @@ function wallet(m: GameModel) {
 
   const balances = ORE_KEYS.map(
     (k) => `<div class="ore-balance ${k}">
-    ${gearImage(k)}<span><span class="ore-name">${ORES[k].name}</span>
+    ${oreImage(k)}<span><span class="ore-name">${ORES[k].name}</span>
     <b data-ore-held="${k}">${n(m.ores[k])}</b><small> / <span data-ore-cap="${k}">${n(m.oreCapacity[k])}</span></small></span></div>`,
   ).join('');
   return `<div class="ore-wallet" aria-label="Ore storage">
@@ -277,7 +277,7 @@ function itemActions(view: View) {
   const prices = view.rows
     .map(
       (row) =>
-        `<span title="${ORES[row.kind].name}">${gearImage(row.kind)}${n(row.required)}<span class="visually-hidden"> ${ORES[row.kind].name}</span></span>`,
+        `<span title="${ORES[row.kind].name}">${oreImage(row.kind)}${n(row.required)}<span class="visually-hidden"> ${ORES[row.kind].name}</span></span>`,
     )
     .join('');
   const upgrade = button(
@@ -302,7 +302,7 @@ function inspect(view: View) {
   const costs = view.rows
     .map(
       (row) => `<div data-cost-ore="${row.kind}" class="${row.missing ? 'short' : ''}">
-    ${gearImage(row.kind)}<span><b>${n(row.required)} ${ORES[row.kind].name}</b>
+    ${oreImage(row.kind)}<span><b>${n(row.required)} ${ORES[row.kind].name}</b>
     <small>Available <b data-cost-held>${n(row.held)}</b><span class="ore-shortfall"> · Missing <b data-cost-missing>${n(row.missing)}</b></span></small></span>
   </div>`,
     )
@@ -338,7 +338,7 @@ function oreReview(view: View) {
   const rows = view.reviewRows
     .map(
       (row) => `<div data-review-ore="${row.kind}">
-    ${gearImage(row.kind)}<span><b data-review-missing>${n(row.missing)}</b> ${ORES[row.kind].name}
+    ${oreImage(row.kind)}<span><b data-review-missing>${n(row.missing)}</b> ${ORES[row.kind].name}
     <small>Use <b data-review-used>${n(row.used)}</b> from storage</small></span>
     <strong>${gem}<b data-review-ore-gems>${n(row.gems)}</b></strong>
   </div>`,

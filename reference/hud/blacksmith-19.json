@@ -1,0 +1,378 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "resourcesSha256": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "common": {
+      "source": {
+        "clip": 18775,
+        "frame": 0,
+        "layers": [
+          6163,
+          13038,
+          3867
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-common.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "47491355976c3c367a2cb09078b4a327944a2b936a99869bf9ac747fbdeaea1e"
+    },
+    "epic": {
+      "source": {
+        "clip": 18775,
+        "frame": 1,
+        "layers": [
+          6164,
+          13038,
+          3867
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-epic.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "6f7976234f561a5144fc2f37bb42b7c6952804a8907013ab7e7eb04f564436d3"
+    },
+    "empty": {
+      "source": {
+        "clip": 18775,
+        "frame": 3,
+        "layers": [
+          5290
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-empty.png",
+      "size": [
+        126,
+        138
+      ],
+      "sha256": "e543aeec3aab2e771d010a0803a94cda98d9ffefaddca73e54412eebc70d9532"
+    },
+    "selected": {
+      "source": {
+        "clip": 18776,
+        "frame": 0,
+        "layers": [
+          17887
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-selected.png",
+      "size": [
+        110,
+        110
+      ],
+      "sha256": "66c0ea2ac3424a43abc7fb88cdcb265eab7913f973447487f8fe4b554313161f"
+    },
+    "equipped": {
+      "source": {
+        "clip": 18776,
+        "frame": 0,
+        "layers": [
+          18327
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-equipped.png",
+      "size": [
+        31,
+        31
+      ],
+      "sha256": "8214dcfdf6849cc10557d20fbd72e8d52fd2533a09a171e786c03f99458292e2"
+    },
+    "upgrade": {
+      "source": {
+        "clip": 18776,
+        "frame": 0,
+        "layers": [
+          18326
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-upgrade.png",
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "dfb2a83176e73f8705cd78c99d4387cb6c1286d41add6bbfbfac6fd57066ee8c"
+    },
+    "sockets": {
+      "source": {
+        "clip": 17893,
+        "frame": 0,
+        "layers": [
+          17877
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-sockets.png",
+      "size": [
+        161,
+        83
+      ],
+      "sha256": "d3854f806d010f36b41d27176a5c58bdc7d80859678a4976819bc3d759bde8e3"
+    },
+    "counter": {
+      "source": {
+        "clip": 17899,
+        "frame": 0,
+        "layers": [
+          4070
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-counter.png",
+      "size": [
+        189,
+        45
+      ],
+      "sha256": "3e3f079db13f1daca8c4cf8ea1e2442521c3c5d2438b796cb583db2ca54576d2"
+    },
+    "level-troop": {
+      "source": {
+        "clip": 17862,
+        "frame": 0,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-troop.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "level-maxed": {
+      "source": {
+        "clip": 17862,
+        "frame": 1,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-maxed.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "ac2bbb2ba5e51c53ae18bfa96c16c58d99cac673741cae16f6541ca13369b9db"
+    },
+    "shiny": {
+      "source": {
+        "clip": 11399,
+        "resource": "CommonOre",
+        "export": "herogear_resource_default"
+      },
+      "path": "assets/hud-native/v19/smith-shiny.png",
+      "size": [
+        60,
+        59
+      ],
+      "sha256": "942332384e2455cea16f99db502426efb895ae3cb78f9e120470561683e4e314"
+    },
+    "glowy": {
+      "source": {
+        "clip": 11398,
+        "resource": "RareOre",
+        "export": "herogear_resource_special1"
+      },
+      "path": "assets/hud-native/v19/smith-glowy.png",
+      "size": [
+        58,
+        62
+      ],
+      "sha256": "8d661b2d081879ce7edb94e11e79afcc2bfd40d18b431804d2665d80100eeeba"
+    },
+    "starry": {
+      "source": {
+        "clip": 11397,
+        "resource": "EpicOre",
+        "export": "herogear_resource_special2"
+      },
+      "path": "assets/hud-native/v19/smith-starry.png",
+      "size": [
+        58,
+        63
+      ],
+      "sha256": "0be22c5a072b357cec0fb620e3a7c21b26cc45a5f2dc37b010fd872ca512bc0d"
+    }
+  },
+  "root": 17901,
+  "tile": {
+    "feature_bg": {
+      "id": 18775,
+      "x": 0.0,
+      "y": -3.4
+    },
+    "frame_selected": {
+      "id": 17887,
+      "x": -54.8,
+      "y": -59.4
+    },
+    "icon": {
+      "id": 9489,
+      "x": -51.5,
+      "y": -56.5,
+      "bounds": [
+        -53.5,
+        -58.5,
+        52.5,
+        48.5
+      ]
+    },
+    "lvlbadge": {
+      "id": 17862,
+      "x": -34.7,
+      "y": 29.7
+    },
+    "level": {
+      "id": 16877,
+      "x": -53.9,
+      "y": 18.7,
+      "bounds": [
+        -49.9,
+        16.7,
+        -21.9,
+        42.7
+      ]
+    },
+    "selected": {
+      "id": 12193,
+      "x": -0.7,
+      "y": -4.45
+    },
+    "upgrade": {
+      "id": 18326,
+      "x": 50.6,
+      "y": -51.1
+    },
+    "equipped": {
+      "id": 18327,
+      "x": 40.85,
+      "y": -45.4
+    },
+    "new_label": {
+      "id": 18329,
+      "x": -28.05,
+      "y": -47.75
+    },
+    "progressbar": {
+      "id": 18333,
+      "x": 3.85,
+      "y": 54.25
+    }
+  },
+  "pair": {
+    "bounds": {
+      "id": 16481,
+      "x": -92.35,
+      "y": -143.6,
+      "bounds": [
+        -110.35,
+        -141.6,
+        104.65,
+        95.4
+      ]
+    },
+    "slot_bg": {
+      "id": 17877,
+      "x": -81.3,
+      "y": 57.45
+    },
+    "slot1": {
+      "id": 17892,
+      "x": -27.55,
+      "y": 73.6
+    },
+    "slot2": {
+      "id": 17892,
+      "x": 51.2,
+      "y": 73.6
+    }
+  },
+  "socket": {
+    "feature_bg": {
+      "id": 17884,
+      "x": -11.05,
+      "y": 20.7
+    },
+    "equip_arrow": {
+      "id": 17886,
+      "x": -11.05,
+      "y": -18.75
+    },
+    "icon": {
+      "id": 16483,
+      "x": -41.8,
+      "y": -11.45,
+      "bounds": [
+        -42.94,
+        -12.59,
+        20.83,
+        51.75
+      ]
+    },
+    "equip_frame": {
+      "id": 17889,
+      "x": -44.0,
+      "y": -23.2
+    },
+    "equip_anim": {
+      "id": 17891,
+      "x": -11.1,
+      "y": 20.55
+    }
+  },
+  "counters": {
+    "resource1": {
+      "id": 17899,
+      "x": 198.7,
+      "y": -1.25
+    },
+    "resource2": {
+      "id": 17899,
+      "x": -0.4,
+      "y": -1.25
+    },
+    "resource3": {
+      "id": 17899,
+      "x": -199.2,
+      "y": -1.25
+    }
+  },
+  "counter": {
+    "amount": {
+      "id": 16487,
+      "x": -54.8,
+      "y": -10.2,
+      "bounds": [
+        -48.8,
+        -12.2,
+        87.2,
+        14.8
+      ]
+    },
+    "icon": {
+      "id": 2920,
+      "x": -85.95,
+      "y": -18.05,
+      "bounds": [
+        -87.72,
+        -18.05,
+        -51.44,
+        17.34
+      ]
+    },
+    "warning": {
+      "id": 4306,
+      "x": 86.8,
+      "y": -17.35
+    }
+  }
+}

@@ -1,34 +1,36 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { it, expect } from 'vitest';
 import sharp from 'sharp';
+import art from '../reference/hud/blacksmith-19.json' with { type: 'json' };
 import { asset } from '../src/game/data';
+import { ORE_KEYS } from '../src/game/equipment';
+import { oreImage } from '../src/ui/equipment-art';
 
-it('ships seven complete transparent Blacksmith assets without green matte', async () => {
-  const files = [
-    asset('blacksmith'),
-    ...['puppet', 'vial', 'boots', 'shiny', 'glowy', 'starry'].map(
-      (k) => `/assets/equipment/${k}-v1.webp`,
-    ),
-  ];
-  for (const [i, file] of files.entries()) {
-    const { data, info } = await sharp(`public${file}`).raw().toBuffer({ resolveWithObject: true });
-    expect(info.channels).toBe(4);
-    expect(info.width).toBe(i === 0 ? 512 : 256);
-    expect(info.height).toBe(info.width);
-    let border = 0,
-      visible = 0,
-      matte = 0;
-    for (let y = 0; y < info.height; y++)
-      for (let x = 0; x < info.width; x++) {
-        const p = (y * info.width + x) * 4,
-          a = data[p + 3];
-        if (x < 4 || y < 4 || x >= info.width - 4 || y >= info.height - 4) border += a;
-        if (a > 32) {
-          visible++;
-          if (i && data[p + 1] - Math.max(data[p], data[p + 2]) > 30) matte++;
-        }
-      }
-    expect(border, file).toBe(0);
-    expect(visible, file).toBeGreaterThan(i === 0 ? 70000 : 15000);
-    expect(matte, file).toBe(0);
+it('keeps the full Blacksmith building registered inside a transparent border', async () => {
+  const { data, info } = await sharp(`public${asset('blacksmith')}`)
+    .extractChannel('alpha')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect([info.width, info.height]).toEqual([512, 512]);
+  let border = 0;
+  let visible = 0;
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++) {
+      const alpha = data[y * info.width + x];
+      if (x < 4 || y < 4 || x >= info.width - 4 || y >= info.height - 4) border += alpha;
+      if (alpha > 32) visible++;
+    }
+  expect(border).toBe(0);
+  expect(visible).toBeGreaterThan(70000);
+});
+
+it('ships the inspected tile, socket, shared level badges and ore exports', async () => {
+  for (const { path, size, sha256 } of Object.values(art.assets)) {
+    const png = await readFile('public/' + path);
+    expect(createHash('sha256').update(png).digest('hex'), path).toBe(sha256);
+    const { width, height, hasAlpha } = await sharp(png).metadata();
+    expect([width, height, hasAlpha], path).toEqual([...size, true]);
   }
+  for (const ore of ORE_KEYS) expect(oreImage(ore)).toContain('/' + art.assets[ore].path);
 });

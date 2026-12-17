@@ -4,7 +4,7 @@ import { ORES, ORE_KEYS } from '../game/equipment';
 import { JOURNEY_TIERS, journeyMagicItem, questTarget } from '../game/heroes-journey';
 import { HERO_SOURCE } from '../game/native-hero-data';
 import { MAGIC_ITEMS } from '../game/magic-items';
-import { gearImage, heroPortrait, nativeItemImage } from './equipment-art';
+import { oreImage, heroPortrait, nativeItemImage } from './equipment-art';
 import { button, html, n } from './menu-controls';
 import type { journeyView } from './journey-view';
 
@@ -26,7 +26,7 @@ function prize(row: Row) {
     case 'dark':
       return `<img src="/assets/hud-native/v19/upgrade-${reward.type === 'dark' ? 'dark_elixir' : 'elixir'}.png" alt="">`;
     case 'ore':
-      return gearImage(reward.ore);
+      return oreImage(reward.ore);
     case 'item': {
       const item = MAGIC_ITEMS[journeyMagicItem(reward.item)!];
       return item.icon ? `<img src="/${item.icon.path}" alt="">` : '';
@@ -178,7 +178,7 @@ export function requestJourneyReward(
     const rows = ORE_KEYS.filter((k) => receipt.kept[k] + receipt.lost[k])
       .map(
         (k) =>
-          `<li>${gearImage(k)} ${ORES[k].name}<strong>Keep ${n(receipt.kept[k])}</strong><strong>Lose ${n(receipt.lost[k])}</strong></li>`,
+          `<li>${oreImage(k)} ${ORES[k].name}<strong>Keep ${n(receipt.kept[k])}</strong><strong>Lose ${n(receipt.lost[k])}</strong></li>`,
       )
       .join('');
     body.insertAdjacentHTML(

@@ -5,14 +5,8 @@ Created using the built-in `image_gen` tool. The source provenance and reference
 ## Shipped files
 
 - `public/assets/buildings/blacksmith.webp` — 167046 bytes
-- `public/assets/equipment/boots-v1.webp` — 50386 bytes
-- `public/assets/equipment/glowy-v1.webp` — 50052 bytes
-- `public/assets/equipment/puppet-v1.webp` — 57174 bytes
-- `public/assets/equipment/shiny-v1.webp` — 42432 bytes
-- `public/assets/equipment/starry-v1.webp` — 33178 bytes
-- `public/assets/equipment/vial-v1.webp` — 46634 bytes
 
-Regenerate or verify with `node scripts/blacksmith-assets.mjs` / `node scripts/blacksmith-assets.mjs --check`. All files retain real alpha. The building uses generated alpha; the icon sheet uses the generated green matte, followed by keying, despill and registration.
+Regenerate or verify the building with `node scripts/blacksmith-assets.mjs` or `node scripts/blacksmith-assets.mjs --check`. The archived icon sheet records the earlier design. The game now uses the [equipment and ore exports](../../../docs/BLACKSMITH.md).
 
 ## Building
 
