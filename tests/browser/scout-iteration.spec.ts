@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -184,13 +185,13 @@ test('scout guide replay is stage-specific and uses the supplied army', async ({
 
 test('scout Close dismisses the preview while Back restores the campaign row', async ({ page }) => {
   await boot(page);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   const thumbnail = page.locator('[data-action="campaign-scout:1"]');
   await thumbnail.tap();
   await page.locator('.modal[data-panel="campaign-scout"] [data-action="close"]').tap();
   await expect(page.locator('.modal[data-panel="campaign-scout"]')).toHaveCount(0);
   await expect(page.locator('.modal[data-panel="campaign"]')).toHaveCount(0);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await thumbnail.tap();
   await page.locator('.campaign-scout').getByRole('button', { name: 'Back to campaign' }).tap();
   await expect(thumbnail).toBeFocused();

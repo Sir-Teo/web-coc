@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 import { openVillage } from './open-village';
@@ -47,7 +48,7 @@ test('the prepared lineup stays editable through search and a held Add', async (
 test('scout edits carry into the selected raid with the exact troop and spell counts', async ({
   page,
 }) => {
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await action(page, 'campaign-scout:0').tap();
   const scout = page.locator('.campaign-scout');
   await expect(scout.locator('.scout-marker')).toHaveCount(2);
@@ -83,7 +84,7 @@ test('compact scouting can locate multiple buildings and switch groups', async (
     m.state.nativeCampaign.stars.fill(1, 0, 15);
     m.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await action(page, 'campaign-scout:15').tap();
   const board = page.locator('.scout-board');
   await action(page, 'scout-highlight:0').tap();

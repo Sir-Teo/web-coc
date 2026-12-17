@@ -1,3 +1,4 @@
+import { openCampaignList } from './open-campaign-list.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import { mkdir } from 'node:fs/promises';
@@ -102,7 +103,7 @@ try {
     await expect(tier).toContainText('200 points');
     await tap('close');
 
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await tap('attack:0');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
     await page.waitForFunction(() => !window.qa.scene.battleArtPending());

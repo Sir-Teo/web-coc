@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 import { openVillage } from './open-village';
 import goblinMap from '../../reference/hud/goblin-map-19.json' with { type: 'json' };
@@ -16,7 +17,7 @@ test('Trail and List share one set of villages, star counts, filters and scout d
     m.state.nativeCampaign.stars[0] = 2;
     m.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   const first = page.locator('#campaign-stage-0');
   const map = first.locator('img.campaign-map');
   await expect(map).toHaveAttribute('src', /^(blob:|data:image)/);
@@ -24,7 +25,7 @@ test('Trail and List share one set of villages, star counts, filters and scout d
   const filter = page.locator('#campaign-filter');
   const picker = page.locator('#campaign-section');
   const mapTab = page.getByRole('tab', { name: 'Single Player' });
-  const listTab = page.getByRole('tab', { name: 'Campaign' });
+  const listTab = page.getByRole('button', { name: 'Open campaign list' });
   const heading = page.locator('.trail-biome-banner').first();
   const list = page.locator('.campaign-list');
   await mapTab.tap();
@@ -108,7 +109,7 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
     m.state.army.swordsman = 8;
     m.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await page.screenshot({ path: info.outputPath('campaign-list.png') });
   await page.getByRole('tab', { name: 'Single Player' }).tap();
   const route = page.locator('.goblin-route');
@@ -217,7 +218,8 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
   );
   await page.getByRole('tab', { name: 'Single Player' }).tap();
   await picker.selectOption('103');
-  await expect(page.getByRole('tab', { name: 'Campaign' })).toHaveAttribute(
+  await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Single Player' })).toHaveAttribute(
     'aria-selected',
     'true',
   );

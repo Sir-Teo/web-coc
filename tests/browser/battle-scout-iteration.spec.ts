@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({
@@ -98,7 +99,7 @@ test('Inspect clears spell selection, lets touch and keyboard inspect defenses, 
     spells: window.__game.model.state.spells,
     raids: window.__game.model.state.raidLog?.length ?? 0,
   }));
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await control(page, 'attack:0').tap();
   await expect(scout(page)).toBeVisible();
   await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());

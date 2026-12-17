@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 
@@ -184,7 +185,7 @@ test.describe('tick-zero replay deployment audio', () => {
             trace.push(args[1] ?? 0);
       };
     });
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await tap('attack:0');
     await tap('troop:swordsman');
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

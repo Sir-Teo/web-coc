@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -183,7 +184,7 @@ test.describe('Goblin targets on a phone', () => {
       route.fulfill({ status: 503, body: 'Goblin art unavailable' }),
     );
     await openVillage(page, 'tap');
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

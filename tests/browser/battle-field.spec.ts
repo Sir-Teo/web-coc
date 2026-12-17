@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { openVillage } from './open-village';
 import { useDevelopedVillage } from './developed-village';
@@ -24,7 +25,7 @@ async function openFort(page: Page) {
     m.state.nativeCampaign.stars.fill(1, 0, 15);
     m.changed();
   });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await action(page, 'attack:15').tap();
   await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
 }

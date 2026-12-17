@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -258,7 +259,7 @@ test.describe('shared layouts during a raid', () => {
   test('a shared layout can wait at home without blocking live deployment', async ({ page }) => {
     await openVillage(page, 'tap');
     const code = await page.evaluate(() => window.__game.model.layoutShareCode()!);
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());

@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -82,7 +83,7 @@ for (const [width, height] of [
           ),
         );
     expect(await badgesClearCounts()).toBe(true);
-    await page.locator('.attack-btn').click();
+    await openCampaignList(page);
     await page.locator('[data-action="attack:0"]').click();
     for (const [kind, key] of [
       ['healer', 'q'],

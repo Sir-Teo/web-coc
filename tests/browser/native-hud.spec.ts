@@ -62,6 +62,7 @@ for (const width of [390, 1440]) {
     });
     await page.screenshot({ path: `output/playtest/native-campaign-hud-${width}.png` });
     await attack.click();
+    await page.getByRole('button', { name: 'Open campaign list' }).click();
     await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Scout Payback' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -138,5 +139,5 @@ test('Battle tracks the unlocked Star Bonus and carries extra stars after payout
     await page.screenshot({ path: `output/menu-evidence/wallet/battle-${width}.png` });
   }
   await attack.click();
-  await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Multiplayer' })).toBeVisible();
 });

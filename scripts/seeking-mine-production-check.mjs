@@ -1,3 +1,4 @@
+import { openCampaignList } from './open-campaign-list.mjs';
 import { chromium, webkit, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
 import fs from 'node:fs/promises';
@@ -118,7 +119,7 @@ try {
       // Imports are reviewed before they replace the village.
       await page.locator('[data-action="import-confirm"]').click();
       await expect(page.locator('#toast')).toContainText('Village restored');
-      await page.locator('.attack-btn').click();
+      await openCampaignList(page);
       for (const fixture of fixtures) {
         await expect(page.locator(`[data-stage="${fixture.index + 1}"]`)).toContainText(
           fixture.name,

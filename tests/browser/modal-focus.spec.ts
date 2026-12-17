@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 // A native select on macOS opens a popup on ArrowDown. Type the first
@@ -53,14 +54,20 @@ test('keyboard activation and focus trapping return to the launching control', a
 });
 
 test('an empty campaign filter keeps both pickers in the dialog tab order', async ({ page }) => {
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('#campaign-filter').selectOption('done');
   await expect(page.locator('.campaign-card')).toHaveCount(0);
   const section = page.locator('#campaign-section');
   const close = page.getByRole('button', { name: 'Close dialog', exact: true });
   const history = page.getByRole('dialog').getByRole('button', { name: 'Battle log' });
-  const activeMode = page.getByRole('tab', { name: 'Campaign', selected: true });
+  const activeMode = page.getByRole('tab', { name: 'Single Player', selected: true });
+  const army = page.locator('.attack-army');
+  const bonus = page.locator('.attack-bonus');
   await section.focus();
+  await page.keyboard.press('Tab');
+  await expect(army).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(bonus).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(activeMode).toBeFocused();
   await page.keyboard.press('Tab');
@@ -72,13 +79,17 @@ test('an empty campaign filter keeps both pickers in the dialog tab order', asyn
   await page.keyboard.press('Shift+Tab');
   await expect(activeMode).toBeFocused();
   await page.keyboard.press('Shift+Tab');
+  await expect(bonus).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(army).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(section).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('#campaign-filter')).toBeFocused();
 });
 
 test('campaign pickers stay mounted while filtering and jumping to a section', async ({ page }) => {
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   const filter = page.locator('#campaign-filter');
   const section = page.locator('#campaign-section');
   await page

@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -155,7 +156,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await page.screenshot({ path: info.outputPath('first-town-hall-army.png') });
   await reload();
   expect(await state()).toEqual({ ...completed, giant: 1 });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   const card = page.locator('[data-action="troop:giant"]');

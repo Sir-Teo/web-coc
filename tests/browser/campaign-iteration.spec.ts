@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
 const dialog = (page: Page) => page.locator('[data-panel="campaign"]');
 const row = (page: Page, i: number) => dialog(page).locator(`#campaign-stage-${i}`);
-async function boot(page: Page, th = 18, allOpen = false) {
+async function boot(page: Page, th = 18, allOpen = false, list = true) {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('#loading').waitFor({ state: 'detached' });
@@ -23,6 +23,7 @@ async function boot(page: Page, th = 18, allOpen = false) {
   );
   await page.locator('.attack-btn').tap();
   await expect(dialog(page)).toBeVisible();
+  if (list) await page.getByRole('button', { name: 'Open campaign list' }).tap();
 }
 
 test('all 156 direct village jumps, scout launches, row actions and exact return identities', async ({
@@ -178,7 +179,7 @@ test('filters, locked jumps and live card patching retain picker and unaffected 
 test('mode actions keep the local Ladder offer exact and return from army and cargo preparation', async ({
   page,
 }, info) => {
-  await boot(page, 18);
+  await boot(page, 18, false, false);
   const army = dialog(page).locator('[data-action="campaign-army"]'),
     ladder = dialog(page).locator('[data-action="ladder"]'),
     practice = dialog(page).locator('[data-action="practice"]');
@@ -197,8 +198,10 @@ test('mode actions keep the local Ladder offer exact and return from army and ca
   await expect(army).toHaveAccessibleName('Prepare army');
   await expect(ladder).toBeDisabled();
   await expect(practice).toBeDisabled();
+  await page.getByRole('button', { name: 'Open campaign list' }).tap();
   await expect(row(page, 0).locator('[data-action="attack:0"]')).toHaveText('Scout');
   await expect(row(page, 90).locator('[data-action="attack:90"]')).toBeEnabled();
+  await page.getByRole('tab', { name: 'Multiplayer' }).tap();
   await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');

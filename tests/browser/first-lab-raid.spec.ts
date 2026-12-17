@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -72,7 +73,7 @@ async function checkResearchAndRaid(page: Page, info: TestInfo, duringRaid: bool
   await reload();
   expect(await snapshot()).toEqual(pending);
   const deployBarbarian = async () => {
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const troop = page.locator('[data-action="troop:swordsman"]');

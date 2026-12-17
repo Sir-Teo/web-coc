@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const width of [1440, 390])
@@ -22,7 +23,7 @@ for (const width of [1440, 390])
       scene.sync();
       scene.drawOverlay();
     });
-    await page.locator('.attack-btn').click();
+    await openCampaignList(page);
     const card = page.locator('[data-stage="51"]');
     await expect(card).toContainText('Invaders');
     await expect(card).toContainText('300,000');

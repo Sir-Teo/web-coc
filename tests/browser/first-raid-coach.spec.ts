@@ -193,7 +193,7 @@ test('a compact phone completes and rearms after its first campaign raid', async
   expect(await page.evaluate(() => window.__game.model.battle?.result)).toEqual(record.result);
   await page.getByRole('button', { name: 'Back to log' }).tap();
   await expect(replay).toBeFocused();
-  await page.getByRole('button', { name: 'Back to Campaign' }).tap();
+  await page.getByRole('button', { name: 'Back to Multiplayer' }).tap();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Battle log' })).toBeFocused();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect.poll(homeCamera).toEqual(replayReturnView);
@@ -202,6 +202,7 @@ test('a compact phone completes and rearms after its first campaign raid', async
   await page.getByRole('button', { name: 'Last army' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
   await page.locator('.attack-btn').tap();
+  await page.getByRole('button', { name: 'Open campaign list' }).tap();
   await page.locator('[data-action="attack:1"]').tap();
   await expect(page.locator('.prep-banner')).toBeVisible();
   expect(await page.evaluate(() => window.__game.model.battle?.remaining)).toEqual(original.army);

@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -16,7 +17,7 @@ async function boot(page: Page, townhall: number) {
     m.clearArmy();
     m.changed();
   }, townhall);
-  await page.locator('[data-action="campaign"]').first().tap();
+  await openCampaignList(page, 'tap');
   await expect(page.locator('#modal-title')).toHaveText('Campaign');
 }
 

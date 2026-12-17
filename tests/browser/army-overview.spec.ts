@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { openVillage } from './open-village';
 import { useDevelopedVillage } from './developed-village';
@@ -124,7 +125,7 @@ test('hero management and practice cargo return to the same grouped army', async
 
 test('scout returns to the selected attack with the edited reserves', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await page.locator('[data-action="campaign-scout:0"]').tap();
   const scout = page.locator('.campaign-scout');
   await scout.getByRole('button', { name: 'Manage army' }).tap();

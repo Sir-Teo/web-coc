@@ -4,23 +4,30 @@ import fs from 'node:fs/promises';
 
 async function openCampaign(page) {
   await page.locator('.attack-btn').click();
+  await expect(page.getByRole('tab', { name: 'Multiplayer' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.campaign-card')).toHaveCount(0);
+  await expect(page.locator('[data-mode="ranked"]')).toBeVisible();
   await expect(page.locator('.attack-footer')).toHaveAttribute('data-pose', 'locked');
   await expect(page.locator('[data-action="campaign-army"]')).toHaveText('Edit Army');
-  await page.locator('.attack-footer').evaluate(async (bar) => {
-    const sources = ['.attack-army', '.attack-bonus'].map((selector) => {
+  await page.locator('#attack-content').evaluate(async (bar) => {
+    const sources = [
+      '.attack-army', '.attack-bonus', '[data-mode="casual"]', '[data-mode="ranked"]',
+      '.mode-log', '.mode-find', '.mode-signup',
+    ].map((selector) => {
       const css = getComputedStyle(bar.querySelector(selector)).backgroundImage;
       const url = css.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
-      if (!url?.endsWith('.webp')) throw Error('Missing footer image ' + css);
+      if (!url?.endsWith('.webp')) throw Error('Missing Attack image ' + css);
       const image = new Image();
       image.src = url;
       return image;
     });
-    await Promise.all([...sources, bar.querySelector('.attack-bonus img')].map((img) => img.decode()));
+    await Promise.all([...sources, ...bar.querySelectorAll('img')].map((img) => img.decode()));
   });
   await page.locator('.attack-bonus').click();
   await expect(page.locator('[data-panel="castle-repair"]')).toBeVisible();
   await page.locator('[data-action="panel-back"]').click();
   await expect(page.locator('.attack-bonus')).toBeFocused();
+  await page.getByRole('button', { name: 'Open campaign list' }).click();
   await expect(page.locator('.campaign-loot').first()).toContainText(
     String(expected.loot.remaining[0].gold),
   );
@@ -163,7 +170,7 @@ try {
       await expect(page.locator('.goblin-warning')).toHaveCount(0);
       await page.locator('[data-action="attack:0"]').click({ trial: true, timeout: 5000 });
       await page.screenshot({ path: `output/playtest/campaign-map-production-${name}.png` });
-      await page.getByRole('tab', { name: 'Campaign', exact: true }).click();
+      await page.getByRole('button', { name: 'Open campaign list' }).click();
       await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
       await page.locator('[data-action="battle-log"]').click();
       await page.getByRole('button', { name: 'Watch replay', exact: true }).click();

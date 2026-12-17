@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -11,7 +12,7 @@ test('an empty-army campaign row preserves the opponent through preparation and 
   await page.locator('.train-add').tap();
   await page.locator('[data-action="clear-army"]').tap();
   await page.locator('[data-action="close-drawer"]').tap();
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   const rowAction = page.locator('#campaign-stage-0 [data-action="attack:0"]');
   await rowAction.tap();
   const scout = page.locator('.campaign-scout');
@@ -100,7 +101,7 @@ for (const [width, height] of [
     await expect(search).toHaveValue('Goblin');
     await closeArmy();
 
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await page.locator('#campaign-stage-0 [data-action="attack:0"]').tap();
     const scout = page.locator('.campaign-scout');
     const prepare = scout.getByRole('button', { name: 'Prepare army' });

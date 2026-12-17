@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({
@@ -241,7 +242,7 @@ test('the pending update leaves compact village Army controls tappable', async (
 test('a pending update waits through battle and the surrender confirmation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await boot(page);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   await page.locator('[data-action="troop:swordsman"]').tap();

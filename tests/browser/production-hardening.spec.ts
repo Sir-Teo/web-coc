@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
@@ -38,7 +39,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await expect(
     page.locator('.troop-card').filter({ hasText: 'Giant' }).locator('.troop-level'),
   ).toHaveText('★ 2');
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/campaign-mobile.png' });
 });

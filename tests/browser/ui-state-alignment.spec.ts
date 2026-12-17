@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
@@ -261,7 +262,7 @@ test('the battle scoreboard exposes the same live destruction percentage as the 
   page,
 }) => {
   await boot(page);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await page.locator('[data-action="attack:0"]').tap();
   const meter = page.getByRole('progressbar', { name: 'Village destruction' });
   await expect(meter).toHaveAttribute('aria-valuenow', '0');

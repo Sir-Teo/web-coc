@@ -26,7 +26,7 @@ test('Attack tabs share progress and return to the scouted lesson before startin
   page,
 }, info) => {
   await open(page, 4);
-  const list = mode(page, 'Campaign'),
+  const list = mode(page, 'Multiplayer'),
     map = mode(page, 'Single Player'),
     practice = mode(page, 'Practice');
   await expect(page.getByRole('tab')).toHaveCount(3);
@@ -129,12 +129,15 @@ test('Attack and Practice controls fit short, narrow and large viewports', async
   ]) {
     await page.setViewportSize({ width, height });
     for (const name of ['Campaign', 'Single Player', 'Practice']) {
-      await mode(page, name).tap();
-      await expect(mode(page, name)).toHaveAttribute('aria-selected', 'true');
+      if (name === 'Campaign') {
+        await mode(page, 'Multiplayer').tap();
+        await page.getByRole('button', { name: 'Open campaign list' }).tap();
+      } else await mode(page, name).tap();
+      await expect(mode(page, name === 'Campaign' ? 'Single Player' : name)).toHaveAttribute('aria-selected', 'true');
       const failures = await page.locator('.campaign-modal').evaluate((el) => {
         const errors: string[] = [];
         for (const item of el.querySelectorAll<HTMLElement>(
-          '.attack-tab,.frame-button,.lesson-army,.lesson-attack,.campaign-nav>*,.campaign-mode-actions button',
+          '.attack-tab,.frame-button,.lesson-army,.lesson-attack,.campaign-nav>*',
         )) {
           if (!item.getClientRects().length) continue;
           if (

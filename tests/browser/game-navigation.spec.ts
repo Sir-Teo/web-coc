@@ -125,13 +125,13 @@ test('starter army tray takes its content width and Battle links back from the l
   await expect(page.locator('#toast.show')).toHaveText('Gold Mine is ready!');
   await page.getByRole('button', { name: 'Battle', exact: true }).tap();
   await expect(page.locator('#toast.show')).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: 'Campaign', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Multiplayer', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Ladder match/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Practice your defense' })).toBeVisible();
   const history = page.getByRole('dialog').getByRole('button', { name: 'Battle log' });
   await history.tap();
   await expect(page.locator('[data-panel="battle-log"]')).toBeVisible();
-  await checkBack(page, 'Back to Campaign');
+  await checkBack(page, 'Back to Multiplayer');
   await expect(history).toBeFocused();
 });
 
@@ -159,7 +159,7 @@ test('preparing from Battle history keeps the path through Army and Quick armies
   await page.locator('[data-action="train:swordsman"]').tap();
   await closeDrawer.tap();
   await expect(page.locator('#log-empty-action')).toBeFocused();
-  await checkBack(page, 'Back to Campaign');
+  await checkBack(page, 'Back to Multiplayer');
   await expect(history).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(battle).toBeFocused();

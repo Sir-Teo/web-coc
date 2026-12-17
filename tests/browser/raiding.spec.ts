@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { readFileSync } from 'node:fs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
@@ -41,7 +42,7 @@ test('new troop portraits, tactical details, training and reload persistence', a
 test('seven troop keys and three spell keys select and deploy the right units', async ({
   page,
 }) => {
-  await page.locator('[data-action="campaign"]').first().click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   await page.keyboard.press('5');
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);
@@ -88,7 +89,7 @@ test('mobile army and battle trays scroll to every specialist without overflowin
   await page.screenshot({ path: 'output/playtest/wallbreaker-details-mobile.png' });
   await page.locator('[data-action="close"]').click();
   await page.locator('[data-action="close-drawer"]').click();
-  await page.locator('[data-action="campaign"]').first().click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:wallbreaker"]').click();
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);

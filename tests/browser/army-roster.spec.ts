@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -14,7 +15,7 @@ test('starter trays show prepared units and keep depleted carried cards without 
   page,
 }) => {
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   await expect(page.locator('.army-tray .troop-card')).toHaveCount(2);
   await page.keyboard.press('3');
@@ -82,7 +83,7 @@ test('catalog jumps and unlock ordering stay usable across phone sizes, with mat
     path: `output/playtest/army-roster-phone-${test.info().project.name}.png`,
   });
   await page.locator('[data-action="close-drawer"]').click();
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   for (const [index, kind] of troops.entries()) {
     await page.keyboard.press(String(index + 1));

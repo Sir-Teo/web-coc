@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -78,7 +79,7 @@ test.describe('phone browser gestures', () => {
     await expect(page.locator('#army-search')).toHaveValue('arch');
     await page.locator('[data-action="close-drawer"]').tap();
 
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await expect(page.locator('#campaign-filter')).toBeVisible();
     for (const selector of ['#campaign-filter', '#campaign-section'])
       expect(parseFloat(await style(page, selector, 'font-size'))).toBeGreaterThanOrEqual(16);

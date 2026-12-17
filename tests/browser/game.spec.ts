@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { useDevelopedVillage } from './developed-village';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
@@ -132,7 +133,7 @@ test('trains troops and brews spells through the army drawer', async ({ page }) 
 });
 test('plays an actual battle through results and unlocks the next village', async ({ page }) => {
   await useDevelopedVillage(page);
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/campaign-desktop.png' });
   await page.locator('[data-action="attack:0"]').click();
@@ -167,7 +168,7 @@ test('plays an actual battle through results and unlocks the next village', asyn
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'output/playtest/victory-desktop.png' });
   await page.locator('[data-action="home"]').click();
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await expect(page.locator('[data-action="attack:1"]')).toBeEnabled();
 });
 test('settings switches and modal keyboard focus work', async ({ page }) => {

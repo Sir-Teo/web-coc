@@ -543,6 +543,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     await activate(page.locator('[data-action="edit-done"]'));
     await expect(page.locator('#toast')).not.toHaveClass(/show/);
     await activate(page.locator('.attack-btn'));
+    await activate(page.locator('[data-action="campaign-view:list"]'));
     await activate(page.locator('[data-action="attack:0"]'));
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     await audit('scouting', '#ui');

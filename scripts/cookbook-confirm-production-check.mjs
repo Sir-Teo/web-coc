@@ -1,3 +1,4 @@
+import { openCampaignList } from './open-campaign-list.mjs';
 // Exercise recipe confirmation and the resulting army in packaged phone Chromium.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -144,7 +145,7 @@ try {
     expect(prepared.gear.queen).toEqual(queen);
     await tap('close');
     await tap('close-drawer');
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await tap('attack:0');
     await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
     expect((await read()).battleGear).toEqual([

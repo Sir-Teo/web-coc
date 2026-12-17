@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const viewport of [
@@ -22,7 +23,7 @@ for (const viewport of [
       m.state.gold = m.state.elixir = 0;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openCampaignList(page);
     // The Goblin map, the Challenges the client ships and the forged tail after them.
     await expect(page.locator('.campaign-card')).toHaveCount(156);
     // Only the forged tail is marked as the project's own.
@@ -162,7 +163,7 @@ test('Campaign scenery fetches a fallback only for a failed preferred texture', 
   await page.route('**/assets/decorations-native/windmeter.*', (route) => route.abort());
   await page.goto('/?lazyart');
   await page.locator('[data-action="skip-tutorial"]').click();
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('.campaign-list [data-action="attack:1"]').click();
   await expect.poll(() => page.evaluate(() =>
     window.__game.scene.campaignScenery.filter((image) => image.visible).length,

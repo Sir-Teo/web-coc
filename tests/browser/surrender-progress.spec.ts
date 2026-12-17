@@ -29,6 +29,7 @@ for (const practice of [false, true]) {
       await expect(page.locator('#loading')).toBeHidden();
       const tap = (action: string) => page.locator(`[data-action="${action}"]`).tap();
       await page.locator('.attack-btn').tap();
+      if (!practice) await tap('campaign-view:list');
       await tap(practice ? 'practice' : 'attack:0');
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
       await tap('spell:lightning');
@@ -103,6 +104,7 @@ for (const viewport of [
       const action = (name: string) => page.locator(`[data-action="${name}"]`);
       await action('skip-tutorial').tap();
       await page.locator('.attack-btn').tap();
+      await action('campaign-view:list').tap();
       await action('attack:0').tap();
       await page.waitForFunction(() => !window.__game.scene.battleArtPending());
       await action('troop:swordsman').tap();

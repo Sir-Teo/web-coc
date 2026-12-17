@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -56,7 +57,7 @@ for (const [name, viewport, insets] of CASES)
     await emulateInsets(page, insets);
     await boot(page);
     // The campaign list is taller than any phone, so its dialog fills the allowed height.
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await expect(page.locator('.modal .campaign-list')).toBeVisible();
     await expect
       .poll(() => intrusion(page, ['.modal', '.modal [data-action="close"]'], insets))
@@ -70,7 +71,7 @@ test('without insets, dialogs keep their previous size', async ({ page, browserN
   test.skip(browserName !== 'chromium', 'Safe-area emulation requires CDP.');
   await page.setViewportSize({ width: 390, height: 844 });
   await boot(page);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await expect(page.locator('.modal .campaign-list')).toBeVisible();
   // 12 pixels of backdrop on every side, as before.
   await expect

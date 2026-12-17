@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -260,7 +261,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await expect.poll(levels).toEqual(['★ 5', '★ 3', '★ 5']);
     await expect(home.getByRole('button', { name: 'Goblin, 1 available' }))
       .toHaveAccessibleDescription('Level 5 with Power Potion');
-    await page.locator('.attack-btn').click();
+    await openCampaignList(page);
     await page.locator('[data-action="attack:0"]').click();
     const battle = page.locator('.deploy-tray .army-tray');
     await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveText('★ 5');

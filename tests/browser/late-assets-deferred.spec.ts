@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -41,7 +42,7 @@ test('late campaign art loads on first use and holds deployment until it renders
   });
 
   // Payback needs neither late defenses nor a Clan Castle garrison.
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
   await page.waitForTimeout(300);
@@ -50,7 +51,7 @@ test('late campaign art loads on first use and holds deployment until it renders
   await expect(page.locator('.battle-enemy')).toHaveCount(0);
 
   // Bowling Alley's Eagle Artillery requests the late art; taps wait while it loads.
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:63"]').click();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Bowling Alley');
   await expect.poll(() => requested.length).toBeGreaterThan(0);

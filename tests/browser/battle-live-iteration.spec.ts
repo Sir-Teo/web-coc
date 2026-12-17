@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { expect, test, type Page } from '@playwright/test';
 test.use({
   viewport: { width: 390, height: 844 },
@@ -164,7 +165,7 @@ test('live siege action and disabled reserve share one current gate, and live lo
   page,
 }, info) => {
   await boot(page, false);
-  await page.locator('.attack-btn').tap();
+  await openCampaignList(page, 'tap');
   await action(page, 'attack:0').tap();
   await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
   await action(page, 'troop:battleblimp').tap();

@@ -126,9 +126,11 @@ test('touch cargo controls fill, clear, discard and restore Campaign at compact 
   const launcher = campaign(page).locator('[data-action="practice-cargo"]');
   const list = campaign(page).locator('.campaign-list');
   const filter = campaign(page).locator('#campaign-filter');
+  await page.getByRole('button', { name: 'Open campaign list' }).tap();
   await filter.selectOption('all');
   await list.evaluate((e) => (e.scrollTop = 600));
   const initial = await list.evaluate((e) => e.scrollTop);
+  await page.getByRole('tab', { name: 'Multiplayer' }).tap();
   await open(page);
   const cargo = panel(page),
     capacity = cargo.locator('.practice-cargo-capacity');
@@ -152,7 +154,9 @@ test('touch cargo controls fill, clear, discard and restore Campaign at compact 
   await action(page, 'practice-cargo-add:giant').tap();
   await action(page, 'practice-cargo-back').tap();
   await expect(launcher).toBeFocused();
+  await page.getByRole('button', { name: 'Open campaign list' }).tap();
   expect(await list.evaluate((e) => e.scrollTop)).toBe(initial);
+  await page.getByRole('tab', { name: 'Multiplayer' }).tap();
   await open(page);
   await expect(capacity).toHaveText('0 / 10 troop housing');
   await page.setViewportSize({ width: 568, height: 320 });

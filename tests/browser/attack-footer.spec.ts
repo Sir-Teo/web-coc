@@ -91,7 +91,7 @@ test('Attack footer follows Castle, cooldown, boost, stacked and ready states', 
   await expect(bonus).toBeFocused();
   await page.getByRole('tab', { name: 'Single Player' }).tap();
   await expect(bar).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Campaign', exact: true }).tap();
+  await page.getByRole('tab', { name: 'Multiplayer', exact: true }).tap();
   await expect(bar.locator('i.earned')).toHaveCount(5);
 });
 

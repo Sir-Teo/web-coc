@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -122,7 +123,7 @@ test('shows sticky Army overview bar with 1-tap remove, Blacksmith stat bars, La
   await page.locator('.modal .close-btn').click();
 
   // Campaign defaults to List view and switches smoothly to the winding Goblin Trail Map.
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await expect(page.locator('.campaign-card').first()).toBeVisible();
   await page.locator('[data-action="campaign-view:trail"]').click();
   await expect(page.locator('.campaign-trail-map')).toBeVisible();

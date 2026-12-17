@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -224,7 +225,7 @@ test.describe('phone Hero ability settings', () => {
     await expect(automatic).not.toBeChecked();
     await page.locator('.modal [data-action="close"]').tap();
 
-    await page.locator('.attack-btn').tap();
+    await openCampaignList(page, 'tap');
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();
     const card = page.locator('[data-action="hero-select:king"]');

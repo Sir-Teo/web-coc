@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { GameModel, initialSave, makeBuilding } from '../../src/game/model';
@@ -159,7 +160,7 @@ test('a cold Go to Bat visit downloads shared Ghost coffins through the shipped 
   await page.goto('/');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
   expect(loaded.size).toBe(0);
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   await page.locator('[data-action="attack:75"]').click();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Go to Bat');
   await expect.poll(() => [...loaded].sort(), { timeout: 30000 }).toEqual([...required].sort());

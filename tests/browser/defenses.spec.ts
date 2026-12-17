@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page) {
@@ -223,7 +224,7 @@ test('campaign overview hides traps and scouting shows the new Wizard Tower', as
     );
   });
   expect(stage).toBeGreaterThan(0);
-  await page.locator('.attack-btn').click();
+  await openCampaignList(page);
   const thumbnail = page.locator(`#campaign-stage-${stage} .campaign-map`);
   await thumbnail.scrollIntoViewIfNeeded();
   await expect(thumbnail).toHaveAttribute('src', /^(blob:|data:image)/);

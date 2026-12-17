@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -26,7 +27,7 @@ for (const viewport of [
       m.state.settings.reducedMotion = false;
       m.changed();
     });
-    await page.locator('.attack-btn').click();
+    await openCampaignList(page);
     await expect(page.locator('[data-action="attack:54"]')).toBeEnabled();
     await page.locator('[data-action="attack:54"]').click();
     await expect(page.locator('.battle-enemy h2')).toHaveText('Magic Practice');
