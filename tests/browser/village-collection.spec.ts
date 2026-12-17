@@ -1,4 +1,26 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+import controls from '../../reference/hud/collection-19.json' with { type: 'json' };
+import menu from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+
+async function checkFace(button: Locator, key: 'gold' | 'elixir' | 'dark_elixir', phone = true) {
+  const face = `collect_${key}` as const;
+  await expect(button).toHaveAttribute('data-face', face);
+  await expect(button.locator('span')).toHaveText(controls.label);
+  const { path, source, size } = controls.assets[key];
+  const [left, top, right, bottom] = phone ? source.label : menu.faces[face].slots.TID_BUTTON_COLLECT.bounds;
+  const unit = phone ? size[0] : 100;
+  const { image, box } = await button.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const label = el.querySelector('span')!.getBoundingClientRect();
+    return {
+      image: getComputedStyle(el, '::before').backgroundImage,
+      box: [label.left - rect.left, label.top - rect.top, label.right - rect.left, label.bottom - rect.top]
+        .map((v) => v / rect.width - 0.5),
+    };
+  });
+  expect(image).toContain(phone ? path : 'building-menu.png');
+  [left, top, right, bottom].forEach((v, i) => expect(box[i]).toBeCloseTo(v / unit, 2));
+}
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -38,11 +60,11 @@ test('the building card collects from all ready mines and leaves Elixir for the 
   await expect(collect).toBeVisible();
   await expect(collect).toContainText('20 ready');
   await expect(collect).toHaveAttribute('aria-description', /20 Gold from all ready producers/);
-  await expect(collect.locator('.resource-icon')).toHaveClass(/coin/);
+  await checkFace(collect, 'gold');
   await expect(page.locator('.building-context .context-art')).toHaveAttribute(
     'src', '/assets/catalog-native/gold-mine/level-1.png',
   );
-  await page.screenshot({ path: info.outputPath('mine-context.png'), animations: 'disabled' });
+  await page.screenshot({ path: `output/menu-evidence/collection-19/mine-${info.project.name}.png`, animations: 'disabled' });
   await collect.tap();
   const afterTap = { gold: 20, elixir: 0, stored: [0, 0, 18] };
   await expect(collect).toHaveAttribute('data-collect-state', 'waiting');
@@ -51,6 +73,7 @@ test('the building card collects from all ready mines and leaves Elixir for the 
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await balances()).toEqual(afterTap);
+  await page.screenshot({ path: `output/menu-evidence/collection-19/shortcut-${info.project.name}.png` });
   await page.locator('.collect-btn').tap();
   expect(await balances()).toEqual({ gold: 20, elixir: 18, stored: [0, 0, 0] });
   await page.keyboard.press('b');
@@ -58,10 +81,33 @@ test('the building card collects from all ready mines and leaves Elixir for the 
   const context = page.locator('.building-context');
   const collectorArt = '/assets/catalog-native/elixir-collector/level-1.png';
   await expect(context.locator('.context-art')).toHaveAttribute('src', collectorArt);
-  await expect(context.getByRole('button', { name: 'Collect', exact: true }).locator('.resource-icon')).toHaveClass(/elixir/);
+  await checkFace(collect, 'elixir');
   await context.locator('[data-action="info"]').tap();
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', collectorArt);
 
+});
+
+test('Dark Elixir uses the phone face in landscape and the menu sheet on a tablet', async ({ page }, info) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const m = window.__game.model;
+    m.townhall!.level = 9;
+    const drill = makeBuilding(m.state.nextId++, 'darkdrill', 24, 14);
+    drill.stored = 5;
+    m.state.buildings.push(drill);
+    m.state.dark = 0;
+    m.selected = drill.id;
+    m.changed();
+  });
+  const button = page.locator('[data-context-collect]');
+  await checkFace(button, 'dark_elixir');
+  await page.screenshot({ path: `output/menu-evidence/collection-19/drill-${info.project.name}.png` });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await checkFace(button, 'dark_elixir', false);
 });
 
 test('full Gold Storage leaves legacy mine overflow available after an upgrade', async ({

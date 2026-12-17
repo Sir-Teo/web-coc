@@ -28,7 +28,7 @@ import { SPARKY } from '../game/sparky-stones';
 import { buildCatalog, defaultBuildFilter, isBuildFiltered, type BuildFilter } from './build-catalog';
 import {
   BUILD_LINKS, buildHeader, buildTools, filterPanel,
-  villageActivities, villageArt, villageFace, villageIcon, villageProfile, villageRoster,
+  villageActivities, villageArt, villageFace, villageProfile, villageRoster,
 } from './village-controls';
 import { completedTutorial, stepCount, villageCoach, visibleCoachTarget } from './village-coach';
 import { focusMark, restoreFocusMark, type FocusMark } from './hud-focus';
@@ -64,7 +64,7 @@ import {
 import {
   villageWallet, ResourceDetails, patchStorageMeter, storageMeter, walletAmountClass,
 } from './village-wallet';
-import { collectionQuote } from '../game/collection';
+import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait } from './building-portrait-art';
 import { clashStarsMarkup } from './clash-emblems';
@@ -6569,20 +6569,6 @@ export class HUD {
     ring.style.height = `${Math.round(rect.height)}px`;
     ring.style.borderRadius = radius;
   }
-  private collectPresentation() {
-    const m = this.model;
-    const view = collectionQuote(m);
-    const summary = (['gold', 'elixir', 'dark'] as const)
-      .filter((kind) => view.amounts[kind] > 0)
-      .map((kind) => `${n(view.amounts[kind])} ${GEM_TEXTS[kind]}`)
-      .join(', ');
-    const description = view.state === 'ready'
-      ? `${summary} ready to collect${view.blocked ? '; some resources cannot fit in storage' : ''}`
-      : view.state === 'blocked'
-        ? 'Resources are waiting, but storage is full or missing'
-        : 'No resources ready to collect yet';
-    return { state: view.state, description };
-  }
   private villageArmy() {
     const m = this.model;
     if (m.selected || m.selectedDecoration || m.placement || m.decorationPlacement || m.movingObstacle !== null || this.drawerPanel)
@@ -6610,7 +6596,6 @@ export class HUD {
     const awards = m.achievements;
     const ready = awards.reduce((count, entry) => count + Number(entry.ready), passReady);
     this.achievementNotice.observe(m, awards, this.panel === 'achievements', !this.panel && !this.drawerPanel && !m.placement);
-    const collection = this.collectPresentation();
     return `
  ${villageProfile(m, hudAsset('townhall', m.townhallLevel))}
  <div class="village-status"><div class="status-chips">${workerCounter(m)}<button data-action="help" aria-label="How to play" title="How to play">${icon('Info', 20)} <b>Village guide</b></button></div></div>
@@ -6619,7 +6604,7 @@ export class HUD {
  <div class="right-tools"><button class="hud-art-button square-btn village-store" data-action="resource-shop" aria-label="Shop for resources" title="Open Treasure">${villageFace('shop')}<span class="tool-label">Shop</span></button><button class="hud-art-button square-btn small native-settings-btn" data-action="settings" aria-label="Settings" title="Settings">${villageFace('settings')}</button><button class="square-btn camera-toggle" data-action="toggle-camera" aria-label="Camera controls" title="Camera controls" aria-controls="village-camera" aria-expanded="${this.cameraExpanded}">${icon('LocateFixed', 24)}</button><div class="camera-tools" id="village-camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>
  <div class="bottom-left"><button class="hud-art-button attack-btn" data-action="campaign">${m.starBonusUnlocked ? '<i class="battle-bonus-counter" aria-hidden="true"></i>' : ''}${villageFace('battle')}<span>Battle</span>${NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '<b class="notification" aria-hidden="true">!</b>' : ''}</button>${roster && m.starterActive ? starterLauncher(passReady) : ''}</div>
  <div class="bottom-center">${roster}</div>
- <div class="bottom-right"><button class="collect-btn" data-action="collect" data-collect-state="${collection.state}" aria-label="Collect all resources" aria-description="${html(collection.description)}" title="${html(collection.description)}">${villageIcon('collect')}<span class="collect-label">Collect</span></button><button class="hud-art-button shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop">${villageFace('build')}<span>Build</span></button></div>
+ <div class="bottom-right">${collectShortcut(m)}<button class="hud-art-button shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop">${villageFace('build')}<span>Build</span></button></div>
  ${this.coach()}
  <div class="control-hint">Drag to explore <span>·</span> Scroll to zoom <span>·</span> Click a building</div>`;
   }
@@ -7526,7 +7511,7 @@ export class HUD {
       this.guardianButtons(b),
       this.craftingButton(b),
       this.contextArmyButton(b),
-      production ? this.contextCollectButton(b) : '',
+      production ? contextCollectButton(m, b) : '',
     ];
     return `<section class="building-context selected-building building-menu" data-anchor="${b.id}" data-building-kind="${b.kind}" data-building-state="${state}" aria-label="${html(d.name)} controls">
       <img class="context-art" src="${art}" alt="${n(b.maxHp)} HP" title="${n(b.maxHp)} HP">
@@ -7651,41 +7636,6 @@ export class HUD {
       `<span>${html(finishAction)}</span><span class="finish-price"><i data-finish="${b.id}">${price}</i></span><small class="context-quote-note" data-finish-note>${short ? 'Need gems' : ''}</small>`,
       'game-btn context-finish',
       `data-context-finish="${b.id}" data-quote-state="${short ? 'short' : 'ready'}" ${short ? 'disabled' : ''} aria-label="Finish ${html(BUILDINGS[b.kind].name)} for ${price} gems" aria-description="${reason}" title="${reason}"`,
-    );
-  }
-  private contextCollectionView(b: Building) {
-    const m = this.model,
-      kind = producedResource(b.kind)!;
-    const quote = collectionQuote(m, b);
-    const stored = quote.stored[kind];
-    const amount = quote.amounts[kind];
-    const state = b.upgradeEnd || b.constructing ? 'paused' : !stored ? 'waiting' : !amount ? 'blocked' : 'ready';
-    const label =
-      state === 'paused'
-        ? 'Paused'
-        : state === 'waiting'
-          ? 'Producing'
-          : state === 'blocked'
-            ? 'Storage full'
-            : `${n(amount)} ready`;
-    const description =
-      state === 'paused'
-        ? 'Resources are kept until the building is ready.'
-        : state === 'waiting'
-          ? 'Nothing to collect yet.'
-          : state === 'blocked'
-            ? `Storage cannot hold the ${n(stored)} stored ${GEM_TEXTS[kind]}.`
-            : `Collect ${n(amount)} ${GEM_TEXTS[kind]} from all ready producers${amount < stored ? `; ${n(stored - amount)} will remain stored` : ''}.`;
-    return { kind, state, label, description };
-  }
-  private contextCollectButton(b: Building) {
-    const { kind, state, label, description } = this.contextCollectionView(b);
-    return buildingButton(
-      kind === 'dark' ? 'collect_dark_elixir' : `collect_${kind}`,
-      `collect-building:${b.id}`,
-      `<span>${resource(kind)} Collect</span><small data-context-collect-label>${html(label)}</small>`,
-      'game-btn context-collect',
-      `data-context-collect="${b.id}" data-collect-state="${state}" aria-label="Collect" aria-description="${html(description)}" title="${html(description)}"`,
     );
   }
   private contextQuoteFacts(
@@ -11143,12 +11093,7 @@ export class HUD {
         if (el.dataset.walletSize !== size) el.dataset.walletSize = size;
       }
     }
-    if (refs.collectButton) {
-      const view = this.collectPresentation();
-      if (refs.collectButton.dataset.collectState !== view.state) refs.collectButton.dataset.collectState = view.state;
-      if (refs.collectButton.getAttribute('aria-description') !== view.description) refs.collectButton.setAttribute('aria-description', view.description);
-      if (refs.collectButton.title !== view.description) refs.collectButton.title = view.description;
-    }
+    patchCollection(m, refs.collectButton, refs.contextCollect);
     for (const meter of refs.storageMeters) patchStorageMeter(m, meter);
     this.resourceDetails.update();
     if (refs.bonusCounter) {
@@ -11229,17 +11174,6 @@ export class HUD {
       if (b?.upgradeEnd) {
         const value = this.contextJobProgress(b);
         if (refs.contextJob.value !== value) refs.contextJob.value = value;
-      }
-    }
-    if (refs.contextCollect) {
-      const collect = refs.contextCollect;
-      const b = m.state.buildings.find((v) => v.id === Number(collect.dataset.contextCollect));
-      if (b) {
-        const { state, label, description } = this.contextCollectionView(b);
-        if (collect.dataset.collectState !== state) collect.dataset.collectState = state;
-        setText(collect.querySelector('[data-context-collect-label]'), label);
-        for (const key of ['aria-description', 'title'])
-          if (collect.getAttribute(key) !== description) collect.setAttribute(key, description);
       }
     }
     if (this.panel === 'research-review' || (this.panel === 'research' && this.modalEl.querySelector('.research-grid')))

@@ -281,8 +281,40 @@
   .game-btn > .finish-price {
     font: calc(var(--tile) * 0.15)/1 var(--heading);
   }
-  .context-collect .resource-icon {
-    display: none;
+  /* TID_BUTTON_COLLECT, measured from the top-left of the square face.
+     Keep the live production amount on a separate line below the artwork. */
+  .game-btn.context-collect[data-face] {
+    padding-top: var(--tile);
+    > span:first-child {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      left: 6%;
+      width: 90%;
+      top: calc(var(--tile) * 0.62);
+      min-height: calc(var(--tile) * 0.32);
+    }
+    @media (max-width: 700px), (max-height: 550px) {
+      &[data-face='collect_gold']::before {
+        background-image: url('/assets/hud-native/v19/collect-gold.png');
+      }
+      &[data-face='collect_elixir']::before {
+        background-image: url('/assets/hud-native/v19/collect-elixir.png');
+      }
+      &[data-face='collect_dark_elixir']::before {
+        background-image: url('/assets/hud-native/v19/collect-dark_elixir.png');
+      }
+      &::before {
+        background-position: center;
+        background-size: contain;
+      }
+      > span:first-child {
+        left: calc(100% * 7 / 114);
+        width: calc(100% * 103 / 114);
+        top: calc(var(--tile) * 70 / 114);
+        min-height: calc(var(--tile) * 36 / 114);
+      }
+    }
   }
   .upgrade-blocker {
     order: 1;
