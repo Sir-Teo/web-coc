@@ -15,7 +15,7 @@ export function validGuidePage(panel: string | null, page: number) {
   return Number.isInteger(page) && page >= 0 && page < count;
 }
 
-export function battleGuide(mode: Mode, index: number, m: GameModel) {
+export function battleGuide(mode: Mode, index: number, m: Pick<GameModel, 'searchCost'>) {
   const { pages, slots } = guides[mode];
   const page = pages[index];
   const tabs = pages

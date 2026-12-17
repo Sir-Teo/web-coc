@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { PANELS, type PanelId } from '../src/ui/panel-catalog';
+import { battleGuide, validGuidePage } from '../src/ui/battle-guide';
 import { panelFrame } from '../src/ui/panel-frame';
 
 describe('Shared dialog frame', () => {
@@ -30,9 +31,27 @@ describe('Shared dialog frame', () => {
     }
   });
 
+  it('keeps a single accessible description on every battle guide page', () => {
+    for (const mode of ['battle', 'ranked'] as const) {
+      const id = `${mode}-info` as const;
+      for (let i = 0; validGuidePage(id, i); i++) {
+        const body = battleGuide(mode, i, { searchCost: 150 });
+        const markup = panelFrame(id, body, state, { applying: false });
+        expect(markup.match(/id="modal-description"/g)).toHaveLength(1);
+        expect(markup).toContain(
+          mode === 'battle' ? '150 gold' : 'Online tournaments are unavailable',
+        );
+      }
+    }
+  });
+
   it('every dialog has one title, accessible description, Close control and available badge', () => {
     for (const id of Object.keys(PANELS) as PanelId[]) {
-      const markup = panelFrame(id, 'body', state, { applying: false });
+      // Guide descriptions live in their per-page availability note.
+      const mode = id === 'battle-info' ? 'battle' : id === 'ranked-info' ? 'ranked' : null;
+      const body = mode ? battleGuide(mode, 0, { searchCost: 150 }) : 'body';
+      const markup = panelFrame(id, body, state, { applying: false });
+      expect(markup.match(/id="modal-description"/g), id).toHaveLength(1);
       expect(markup.match(/id="modal-title"/g), id).toHaveLength(1);
       expect(markup, id).toContain('aria-describedby="modal-description"');
       expect(markup, id).toMatch(/id="modal-description">[^<]+</);
