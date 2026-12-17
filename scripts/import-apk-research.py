@@ -9,6 +9,53 @@ from native_art.source_csv import decoded_rows, inherited_levels, records
 
 BASE = ROOT / 'reference/troops/catalog.json'
 OUTPUT = BASE.with_name('research-19.json')
+AUDIT = BASE.with_name('research-gaps-19.json')
+COMBAT = ROOT / 'reference/full-client/combat.json'
+WAGON = COMBAT.with_name('sky-wagon-19.json')
+
+
+def audit(archive, research):
+    # Keep simulation differences out of the runtime price overlay. Old replays
+    # need their original HP, damage and movement even after new rules ship.
+    pinned = json.loads(COMBAT.read_bytes())
+    wagon = json.loads(WAGON.read_bytes())
+    roster = pinned['roster']
+    units = roster['troops'] + roster['super'] + roster['siege'] + [wagon['sourceName']]
+    characters = {**pinned['characters'], **wagon['characters']}
+    buildings = archive.read('assets/logic/buildings.csv')
+    labs = inherited_levels(records(decoded_rows(buildings))['Laboratory'])
+    cols = ['Hitpoints', 'DPS', 'Speed', 'HousingSpace', 'AttackSpeed', 'AttackRange',
+            'DamageRadius', 'CoolDownOverride', 'HeroDamageMultiplier']
+    result = dict(version=research['version'], sources=dict(
+        **research['sources'], buildings=digest(buildings), combat=digest(COMBAT.read_bytes()),
+        wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={}, extraLevels={})
+    for table, names, baseline in [('characters', units, characters),
+                                   ('spells', roster['spells'], pinned['spells'])]:
+        rows = records(decoded_rows(archive.read(f'assets/logic/{table}.csv')))
+        for name in names:
+            old, current = inherited_levels(baseline[name]), inherited_levels(rows[name])
+            require(len(current) >= len(old), 'Removed levels for ' + name)
+            if table == 'characters':
+                for level, (before, after) in enumerate(zip(old, current), 1):
+                    changes = {k: [int(before.get(k, 0)), int(after.get(k, 0))] for k in cols
+                               if int(before.get(k, 0)) != int(after.get(k, 0))}
+                    if changes:
+                        result['changes'].setdefault(name, {})[level] = changes
+            for i in range(len(old), len(current)):
+                row, price = current[i], current[i-1]
+                entry = dict(level=i+1)
+                if name not in roster['super']:
+                    lab = int(row['LaboratoryLevel'])
+                    require(0 < lab <= len(labs), 'Review new gate for ' + name)
+                    entry.update(laboratory=lab, townHall=int(labs[lab-1]['TownHallLevel']),
+                                 currency=price.get('UpgradeResource', 'Elixir'),
+                                 cost=int(price['UpgradeCost']),
+                                 seconds=int(price.get('UpgradeTimeH', 0))*3600 +
+                                 int(price.get('UpgradeTimeM', 0))*60)
+                else:
+                    entry.update(derived=True)
+                result['extraLevels'].setdefault(table, {}).setdefault(name, []).append(entry)
+    return result
 
 
 def generate(archive):
@@ -49,10 +96,13 @@ if __name__ == '__main__':
     args = parser.parse_args()
     with ZipFile(args.apk) as archive:
         result = generate(archive)
-    data = (json.dumps(result, indent=2) + '\n').encode()
-    if args.check:
-        require(OUTPUT.read_bytes() == data, 'Laboratory research differs from the package')
-    else:
-        OUTPUT.write_bytes(data)
+        gaps = audit(archive, result)
+    for path, payload in [(OUTPUT, result), (AUDIT, gaps)]:
+        data = (json.dumps(payload, indent=2) + '\n').encode()
+        if args.check:
+            require(path.read_bytes() == data, f'Laboratory research differs: {path}')
+        else:
+            path.write_bytes(data)
+    print(len(gaps['changes']), 'units with combat differences')
     for group in ('roster', 'spellRoster'):
         print(group, sum(map(len, result[group].values())), 'updated levels')

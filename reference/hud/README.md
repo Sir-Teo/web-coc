@@ -382,6 +382,33 @@ current session and slot.
 python3 scripts/import-apk-army.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+## Laboratory catalog
+
+The [catalog manifest](laboratory-19.json) follows `new_research_screen_2`
+through `upgrade_entry` to `upgrade_troops` (18848). Its `troop_area` is
+748 × 257. Both scroll controls use 6252, with a mirrored left control.
+The web layout fits two rows of six at full size. The item order, number
+of columns, portrait scrolling and short-screen layout are inferred.
+
+The single-project idle and busy panels are 18842 and 18841. The idle
+illustration is separate from the backing so it keeps its proportions
+on phones. The web Laboratory has one project. The second researcher
+placements are recorded for reference. The regular upgrade slot (17980)
+has a 112 × 116 blue frame, a 106 × 24 price strip and two currency
+exports. Locked (17975) and max (17974) use separate caption layers.
+The level badge and arrow match existing Army and deployment images
+byte for byte.
+
+The web catalog keeps the portrait and price as separate touch targets.
+The portrait opens the same review as the research queue. Both use the
+same stat comparison and resource quote. The browser checks cover 59
+researchable entries, 17 derived entries, paging, focus return and
+[completion during a raid](../../tests/browser/first-lab-raid.spec.ts).
+
+```sh
+python3 scripts/import-apk-laboratory.py "$APK" --check
+```
+
 ## Battle Star Bonus
 
 The [Battle counter](../../public/assets/hud-native/v19/battle-stars.png)

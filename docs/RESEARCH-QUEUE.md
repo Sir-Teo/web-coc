@@ -4,17 +4,37 @@ Once a Laboratory finishes construction, the researcher counter sits left of the
 
 Each row opens a single upgrade review. Compare the level, stats, currency, balance and duration before starting research. If storage can hold the price and the balance falls short, the game offers to buy the difference with gems. Back restores the queue. The Open Laboratory button leads to the full searchable catalog, including unlock requirements and derived troops. The catalog and the review use the same quote, stat changes and actions.
 
+## Browsing the Laboratory
+
+Select a portrait to compare levels without spending resources. Back returns to the same filter, position and portrait. Selecting a price starts research or opens the resource offer. The level badge shows the current level. A green project panel tracks the next level. The project timer and the building upgrade timer run independently.
+
+The desktop catalog has two rows. Use the arrows, wheel or a swipe to browse. Short landscape screens move the current project to the side. On portrait phones the list scrolls vertically. Search covers all 76 entries, including Sky Wagon and 17 Super Troops that follow their original troop's research.
+
 ## What the supplied package establishes
 
 The [display manifest](../reference/builder-menu/queue-19.json) records content version 19.32.20, the slot coordinates, asset hashes and English labels. In `ui_top`, the centers of the researcher and worker are 143.9 units apart. The two 119-unit counters compress on small screens to preserve touch targets. The review uses the 786 × 593 frame from `new_research_screen_2`. Its `research_content_2` places a portrait on the left, benefits on the right and time and purchase controls below. The buy button matches the building upgrade button byte for byte.
 
-The APK supplies the menu headings and named controls. The shared builder bubble, availability fraction, five affordable suggestions in roster order, portrait stacking on narrow phones and use of existing roster artwork are web choices. The Android client did not reach the village for a live comparison.
+The [catalog extraction](../reference/hud/README.md#laboratory-catalog) records the idle and busy panels and the separate slot states. The APK supplies the menu headings and named controls. The shared builder bubble, availability fraction, five affordable suggestions in roster order, portrait stacking on narrow phones and use of existing roster artwork are web choices. The Android client did not reach the village for a live comparison.
 
 ## Research costs and deadlines
 
 The [research changes](../reference/troops/research-19.json) overlay the pinned [roster](../reference/troops/README.md) for existing levels. Each source row sells the next level. The importer carries forward blank cells and checks the destination Laboratory requirement and the currency before recording changed prices or times.
 
 The supplied tables revise 140 troop steps and 44 spell steps. The web roster uses all 184 changes, including two for Sky Wagon, called Air Troop Launcher in the source tables. Saved projects retain their existing end times.
+
+### Gaps beyond the price table
+
+The [research comparison](../reference/troops/research-gaps-19.json) checks the
+playable roster against the supplied package. Laboratory 17 requires Town
+Hall 19. It adds 30 troop and siege upgrades and six spell upgrades. Another
+17 Super Troops gain a derived level. The web game stops at Town Hall 18.
+
+For common levels the comparison stores the pinned value first and the APK
+value second. The nine character columns listed in the file differ on 33
+levels across P.E.K.K.A, Miner, Thrower, Meteor Golem, Hog Rider, Super Miner
+and Super Hog Rider. These differences remain outside the runtime price
+table. New combat rules need a replay version boundary. The comparison
+does not cover spell effects or summoned units.
 
 The [Sky Wagon records](../reference/full-client/sky-wagon-19.json) link Workshop level 9 at Town Hall 17 to four character levels, their attack animations, projectiles and the AirTroopSummon spell. The importer checks all three research quotes against the character rows. Sky Wagon uses a siege reserve slot and is playable from replay version 307.
 
@@ -24,8 +44,9 @@ Run these checks against the supplied APK. Omit `--check` to regenerate the expo
 
 ```sh
 python3 scripts/import-apk-builder-queue.py "$APK" --check
+python3 scripts/import-apk-laboratory.py "$APK" --check
 python3 scripts/import-apk-research.py "$APK" --check
 python3 scripts/import-apk-sky-wagon.py "$APK" --art --check
 node_modules/.bin/vitest run --maxWorkers=1 tests/{research-economy,sky-wagon}.test.ts
-node_modules/.bin/playwright test --workers=1 tests/browser/research-queue.spec.ts
+node_modules/.bin/playwright test --workers=1 tests/browser/{laboratory-iteration,research-queue,research-layout,first-lab-raid}.spec.ts
 ```

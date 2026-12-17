@@ -1,0 +1,719 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+    "buildings": "46f73aabc8d422d067fadc6431c70066d3ec94dafc6789a65a167971d96afaae",
+    "combat": "c5aeca91da96603356dcac5d203eb8253d961bd6aad5e3575cb0b9dc72fecbc2",
+    "wagon": "89ba41e5c492e98e7746aa3edd87f370093c1e3728b700cd0defb039eef34333"
+  },
+  "comparedColumns": [
+    "Hitpoints",
+    "DPS",
+    "Speed",
+    "HousingSpace",
+    "AttackSpeed",
+    "AttackRange",
+    "DamageRadius",
+    "CoolDownOverride",
+    "HeroDamageMultiplier"
+  ],
+  "changes": {
+    "PEKKA": {
+      "8": {
+        "DPS": [
+          610,
+          660
+        ]
+      },
+      "9": {
+        "DPS": [
+          680,
+          735
+        ]
+      },
+      "10": {
+        "DPS": [
+          750,
+          810
+        ]
+      },
+      "11": {
+        "DPS": [
+          810,
+          875
+        ]
+      },
+      "12": {
+        "DPS": [
+          870,
+          940
+        ]
+      },
+      "13": {
+        "DPS": [
+          940,
+          1015
+        ]
+      }
+    },
+    "Miner": {
+      "11": {
+        "Hitpoints": [
+          1750,
+          1850
+        ]
+      },
+      "12": {
+        "Hitpoints": [
+          2050,
+          2150
+        ]
+      }
+    },
+    "Thrower": {
+      "1": {
+        "Speed": [
+          220,
+          200
+        ]
+      },
+      "2": {
+        "Speed": [
+          220,
+          200
+        ]
+      },
+      "3": {
+        "Hitpoints": [
+          2600,
+          2500
+        ],
+        "DPS": [
+          230,
+          220
+        ],
+        "Speed": [
+          220,
+          200
+        ]
+      },
+      "4": {
+        "Hitpoints": [
+          2800,
+          2650
+        ],
+        "DPS": [
+          240,
+          230
+        ],
+        "Speed": [
+          220,
+          200
+        ]
+      }
+    },
+    "Meteor Golem": {
+      "1": {
+        "Hitpoints": [
+          14500,
+          15300
+        ]
+      },
+      "2": {
+        "Hitpoints": [
+          16000,
+          16900
+        ]
+      },
+      "3": {
+        "Hitpoints": [
+          17500,
+          18500
+        ]
+      }
+    },
+    "Hog Rider": {
+      "8": {
+        "Hitpoints": [
+          810,
+          870
+        ]
+      },
+      "9": {
+        "Hitpoints": [
+          890,
+          960
+        ]
+      },
+      "10": {
+        "Hitpoints": [
+          970,
+          1050
+        ]
+      },
+      "11": {
+        "Hitpoints": [
+          1080,
+          1150
+        ]
+      },
+      "12": {
+        "Hitpoints": [
+          1230,
+          1350
+        ]
+      },
+      "13": {
+        "Hitpoints": [
+          1380,
+          1500
+        ]
+      },
+      "14": {
+        "Hitpoints": [
+          1500,
+          1600
+        ]
+      },
+      "15": {
+        "Hitpoints": [
+          1750,
+          1950
+        ]
+      }
+    },
+    "Super Miner": {
+      "11": {
+        "Hitpoints": [
+          4400,
+          4650
+        ]
+      },
+      "12": {
+        "Hitpoints": [
+          5000,
+          5150
+        ]
+      }
+    },
+    "Super Hog Rider": {
+      "5": {
+        "Hitpoints": [
+          1300,
+          1400
+        ]
+      },
+      "6": {
+        "Hitpoints": [
+          1400,
+          1500
+        ]
+      },
+      "7": {
+        "Hitpoints": [
+          1500,
+          1600
+        ]
+      },
+      "8": {
+        "Hitpoints": [
+          1600,
+          1700
+        ]
+      },
+      "9": {
+        "Hitpoints": [
+          1750,
+          1900
+        ]
+      },
+      "10": {
+        "Hitpoints": [
+          1900,
+          2050
+        ]
+      },
+      "11": {
+        "Hitpoints": [
+          2100,
+          2250
+        ]
+      },
+      "12": {
+        "Hitpoints": [
+          2350,
+          2500
+        ]
+      }
+    }
+  },
+  "extraLevels": {
+    "characters": {
+      "Barbarian": [
+        {
+          "level": 14,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 30000000,
+          "seconds": 1168200
+        }
+      ],
+      "Archer": [
+        {
+          "level": 15,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 31000000,
+          "seconds": 1209600
+        }
+      ],
+      "Giant": [
+        {
+          "level": 15,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29500000,
+          "seconds": 1123200
+        }
+      ],
+      "Goblin": [
+        {
+          "level": 11,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 22000000,
+          "seconds": 907200
+        }
+      ],
+      "Wall Breaker": [
+        {
+          "level": 15,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29000000,
+          "seconds": 1080000
+        }
+      ],
+      "Balloon": [
+        {
+          "level": 14,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28000000,
+          "seconds": 1036800
+        }
+      ],
+      "Wizard": [
+        {
+          "level": 15,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 32000000,
+          "seconds": 1252800
+        }
+      ],
+      "Healer": [
+        {
+          "level": 12,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29500000,
+          "seconds": 1123200
+        }
+      ],
+      "Dragon": [
+        {
+          "level": 14,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28500000,
+          "seconds": 1080000
+        }
+      ],
+      "PEKKA": [
+        {
+          "level": 14,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28000000,
+          "seconds": 993600
+        }
+      ],
+      "Baby Dragon": [
+        {
+          "level": 13,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29000000,
+          "seconds": 1080000
+        }
+      ],
+      "Miner": [
+        {
+          "level": 13,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28000000,
+          "seconds": 950400
+        }
+      ],
+      "Electro Dragon": [
+        {
+          "level": 10,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29500000,
+          "seconds": 1123200
+        }
+      ],
+      "Yeti": [
+        {
+          "level": 9,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 25000000,
+          "seconds": 993600
+        }
+      ],
+      "Dragon Rider": [
+        {
+          "level": 7,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28500000,
+          "seconds": 1080000
+        }
+      ],
+      "Electro Titan": [
+        {
+          "level": 6,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28000000,
+          "seconds": 1036800
+        }
+      ],
+      "Root Rider": [
+        {
+          "level": 5,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29000000,
+          "seconds": 1123200
+        }
+      ],
+      "Thrower": [
+        {
+          "level": 5,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29500000,
+          "seconds": 1123200
+        }
+      ],
+      "Meteor Golem": [
+        {
+          "level": 4,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 28000000,
+          "seconds": 1080000
+        }
+      ],
+      "Minion": [
+        {
+          "level": 15,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 430000,
+          "seconds": 1080000
+        }
+      ],
+      "Hog Rider": [
+        {
+          "level": 16,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 440000,
+          "seconds": 1166400
+        }
+      ],
+      "Valkyrie": [
+        {
+          "level": 13,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 370000,
+          "seconds": 907200
+        }
+      ],
+      "Golem": [
+        {
+          "level": 16,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 455000,
+          "seconds": 1209600
+        }
+      ],
+      "Witch": [
+        {
+          "level": 9,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 460000,
+          "seconds": 1252800
+        }
+      ],
+      "Lava Hound": [
+        {
+          "level": 9,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 375000,
+          "seconds": 950400
+        }
+      ],
+      "Bowler": [
+        {
+          "level": 11,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 385000,
+          "seconds": 993600
+        }
+      ],
+      "Headhunter": [
+        {
+          "level": 5,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 425000,
+          "seconds": 1080000
+        }
+      ],
+      "Druid": [
+        {
+          "level": 7,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 415000,
+          "seconds": 1123200
+        }
+      ],
+      "Ruin Witch": [
+        {
+          "level": 5,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 435000,
+          "seconds": 1166400
+        }
+      ],
+      "Super Barbarian": [
+        {
+          "level": 10,
+          "derived": true
+        }
+      ],
+      "Super Archer": [
+        {
+          "level": 11,
+          "derived": true
+        }
+      ],
+      "Super Giant": [
+        {
+          "level": 11,
+          "derived": true
+        }
+      ],
+      "Sneaky Goblin": [
+        {
+          "level": 7,
+          "derived": true
+        }
+      ],
+      "Super Wall Breaker": [
+        {
+          "level": 11,
+          "derived": true
+        }
+      ],
+      "Rocket Balloon": [
+        {
+          "level": 10,
+          "derived": true
+        }
+      ],
+      "Super Wizard": [
+        {
+          "level": 11,
+          "derived": true
+        }
+      ],
+      "Super Dragon": [
+        {
+          "level": 12,
+          "derived": true
+        }
+      ],
+      "Inferno Dragon": [
+        {
+          "level": 13,
+          "derived": true
+        }
+      ],
+      "Super Miner": [
+        {
+          "level": 13,
+          "derived": true
+        }
+      ],
+      "Super Yeti": [
+        {
+          "level": 9,
+          "derived": true
+        }
+      ],
+      "Super Minion": [
+        {
+          "level": 12,
+          "derived": true
+        }
+      ],
+      "Super Hog Rider": [
+        {
+          "level": 13,
+          "derived": true
+        }
+      ],
+      "Super Valkyrie": [
+        {
+          "level": 13,
+          "derived": true
+        }
+      ],
+      "Super Witch": [
+        {
+          "level": 9,
+          "derived": true
+        }
+      ],
+      "Ice Hound": [
+        {
+          "level": 9,
+          "derived": true
+        }
+      ],
+      "Super Bowler": [
+        {
+          "level": 11,
+          "derived": true
+        }
+      ],
+      "Flame Flinger": [
+        {
+          "level": 6,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 31000000,
+          "seconds": 1296000
+        }
+      ]
+    },
+    "spells": {
+      "Lightning": [
+        {
+          "level": 14,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 31000000,
+          "seconds": 1296000
+        }
+      ],
+      "Healing": [
+        {
+          "level": 13,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 29500000,
+          "seconds": 1252800
+        }
+      ],
+      "Totem Spell": [
+        {
+          "level": 5,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "Elixir",
+          "cost": 31000000,
+          "seconds": 1296000
+        }
+      ],
+      "Poison": [
+        {
+          "level": 13,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 425000,
+          "seconds": 1166400
+        }
+      ],
+      "Haste": [
+        {
+          "level": 8,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 415000,
+          "seconds": 1123200
+        }
+      ],
+      "Bat Spell": [
+        {
+          "level": 9,
+          "laboratory": 17,
+          "townHall": 19,
+          "currency": "DarkElixir",
+          "cost": 415000,
+          "seconds": 1123200
+        }
+      ]
+    }
+  }
+}
