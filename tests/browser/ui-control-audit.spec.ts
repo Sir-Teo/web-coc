@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import { writeFile } from 'node:fs/promises';
 import { useDevelopedVillage } from './developed-village';
 import { uiActionContract } from '../fixtures/ui-action-contract';
+import { windowControls } from './window-controls';
 
 const contract = uiActionContract();
 const special = new Set([
@@ -342,6 +343,12 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       const verb = control.action.split(':')[0];
       if (!contract.handled.has(verb) && !contract.inputActions.has(verb))
         findings.push(`${surface}: no handler for ${control.action}`);
+    }
+    if (extended && report.geometry && (selector === '.modal' || selector === '.drawer-sheet')) {
+      const targets = await scope.evaluate(windowControls);
+      Object.assign(report.geometry, { targets });
+      for (const issue of targets.issues) findings.push(`${surface}: ${issue}`);
+      for (const action of targets.labels) findings.push(`${surface}: label outside ${action}`);
     }
     records.push({ surface, controls: report.controls, geometry: report.geometry });
   };

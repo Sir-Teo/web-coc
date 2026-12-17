@@ -491,7 +491,12 @@
     .research-grid {
       --cols: 2;
       --rows: 1;
-      align-content: center;
+      /* Narrow cutout screens also match the portrait container query.
+         Reset its wrapping rows before centering the landscape shelf. */
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: calc((100% + 4px) / var(--cols) - 4px);
+      align-content: safe center;
       grid-template-rows: minmax(105px, min(100%, 156px));
     }
     @container laboratory (width >= 605px) {
