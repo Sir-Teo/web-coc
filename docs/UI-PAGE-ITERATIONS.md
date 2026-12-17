@@ -607,7 +607,7 @@ Commit: `Refine building details statistics and upgrade feedback`.
 #### Town Hall 19 follow-up
 
 The [detail sweep](../tests/browser/building-details-iteration.spec.ts) now
-checks 568 building levels and 1,300 sheets across 52 families, five village
+checks 570 building levels and 1,325 sheets across 53 families, five village
 states and five viewport sizes. With no upgrade or special job to compare,
 the table uses only the stat name and current value. On wide screens,
 the maximum-level bar stays below the stats when a mode selector is present.
@@ -615,7 +615,10 @@ The [tower checks](../tests/browser/defenses19.spec.ts) exercise both modes
 of the Multi-Gear Tower and X-Bow and verify that the banner fits without
 scrolling at 1024 × 720. The [Firecracker check](../tests/browser/firecracker19.spec.ts)
 verifies both columns of fragment damage and the full upgrade button at that
-size. Wide panels place the action beside the price and any blocking reason.
+size. Wide panels place the price inside the upgrade button below the stats.
+The timer sits on its right and the builder count and eligibility message
+sit on its left. The [Spiky Tower test](../tests/browser/spiky-tower19.spec.ts)
+checks the size and placement of those controls and both defense previews.
 The [Castle check](../tests/browser/army-buildings19.spec.ts) also checks that
 the empty practice panel fits below the level 15 stats and maximum-level bar.
 The [package notes](../reference/hud/README.md)

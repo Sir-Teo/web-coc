@@ -243,3 +243,24 @@ projects four emitters onto the screen. It retains every fourth birth from
 the 100 Hz spark emitter and uses deterministic lateral drift to approximate
 3D curl noise. Sparks live for half a second. The [browser check](../tests/browser/firecracker19.spec.ts)
 follows two shots through launch, impact and cleanup in a practice battle.
+
+## Spiky Tower
+
+The supplied building rows specify 5,959 and 6,363 HP and a 600 ms cooldown.
+Smart Spikes return 6% or 9% of the attacker's maximum HP. The ability text
+says Freeze and invisibility do not stop this response. The projectile follows
+the attacker, including air targets, at the package speed of 35 tiles per
+second. The web game applies the cooldown separately to each attacker and
+does not launch on a killing blow. Both choices still need a live comparison.
+
+The [importer](../scripts/import-apk-townhall19.py) resolves the battle clip
+through `SpikyTowerBattleClip` and keeps it separate from the home pose.
+The first counter starts the spin. Playback advances through `active_start`
+and loops from `active_idle`. Only the active level's battle textures upload.
+The [browser test](../tests/browser/spiky-tower19.spec.ts) checks the home
+pose, a visible spike, the return to details and texture release.
+
+The level 1 and 2 preview scripts place the defense at (24, 24) and send five
+and seven attackers respectively. They specify deployment times and coordinates.
+The web viewer uses maximum supported troop levels and a 15-second tail after
+the last deployment because these tables omit troop levels and an end time.
