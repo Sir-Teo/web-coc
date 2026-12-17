@@ -34,7 +34,9 @@ class VillageSource:
         fingerprint = self.read('fingerprint.json')
         require(digest(fingerprint) == '0f9168e3ba276b3a0cd4de71d17106037ec4227f970840adb21d124076c34dc8',
                 'Review new client before replacing village graphics')
-        self.version = json.loads(fingerprint)['version']
+        meta = json.loads(fingerprint)
+        self.version = meta['version']
+        self.bundle = meta['sha']
         expansion = json.loads((ROOT/'reference/full-client/home-19.json').read_bytes())
         require(self.version == expansion['version'], 'Refresh the Town Hall expansion first')
         self.additions = {r['name']: r['level'] for r in expansion['levels'].values()}

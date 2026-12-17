@@ -2,7 +2,7 @@
 
 ## Client obstacles and the Gem Box
 
-`python3 scripts/import-native-obstacles.py` (with `scripts/native_art/requirements.txt`) reads the pinned client's `logic/obstacles.csv` and renders each row's `sc/buildings.sc` export, writing `reference/obstacles/catalog.json` and `public/assets/obstacles-native/`. It imports 21 Home Village obstacles:
+`python3 scripts/import-native-obstacles.py "$APK"` (with `scripts/native_art/requirements.txt`) reads the pinned client's `logic/obstacles.csv` and renders each row's `sc/buildings.sc` export, writing `reference/obstacles/catalog.json` and `public/assets/obstacles-native/`. It imports 21 Home Village obstacles:
 
 | Group | Obstacles | Clearing |
 | --- | --- | --- |

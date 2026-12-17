@@ -4,16 +4,17 @@ import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import index from '../reference/decorations/timelines.json';
 import catalog from '../reference/decorations/catalog.json';
-import manifest from '../reference/full-client/manifest.json';
+
 import { nativeScenePoses, type NativeMeshGraph } from '../src/game/native-mesh';
 
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 it('pins decoration animation sources to the same client as their Shop portraits', () => {
+  expect(index.bundle).toBe('0efeb9b9ff26c81b58912044faabbff9f6f66577');
   expect(index.bundle).toBe(catalog.bundle);
   expect(index.clientVersion).toBe(catalog.clientVersion);
   for (const [path, sha256] of Object.entries(index.sources))
-    expect(manifest.files.find((file) => file.path === path)?.sha256).toBe(sha256);
+    expect(catalog.sources[path as keyof typeof catalog.sources], path).toBe(sha256);
   expect(Object.keys(index.decorations)).toEqual([
     'torch',
     'white-flag',

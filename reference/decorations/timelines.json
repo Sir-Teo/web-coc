@@ -1,126 +1,146 @@
 {
-  "clientVersion": "18.400.21",
-  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
+  "clientVersion": "19.32.20",
+  "bundle": "0efeb9b9ff26c81b58912044faabbff9f6f66577",
   "sources": {
-    "sc/buildings.sc": "f73ec949fc070bc03175d6bb3af8b62d8f607094bf2b343c9846a499a35be0ed",
-    "sc/buildings_13.sctx": "79a67dd40bd2f5e3bd956e711f9ca77d6b548e6db528776390fb27c3602146bd",
-    "sc/buildings_14.sctx": "d194f9c0f1d52c99a4efe74890a07f9ce1bcaf5d70d4149baa5bdf61a9b8a432",
-    "sc/buildings_8.sctx": "588eba7d5739a5d9b53d3e14f2ab83bd170cad735363a81dd37bea7bcc0bb3bd"
+    "fingerprint.json": "0f9168e3ba276b3a0cd4de71d17106037ec4227f970840adb21d124076c34dc8",
+    "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
+    "sc/buildings_8.sctx": "93ff1ca7c70292a434104983064acdb601af1d561d6669ec264fda9f39391764",
+    "sc/decos.sc": "73e2052ee08a26de2ef63d0cb24566e0c2b65c8a79d53fcb6ab53fbb065447e3",
+    "sc/decos_3.sctx": "315af4bfe4162e925d19edd8c516cace9105e41c1f5673c05e87673c482f50eb",
+    "sc/decos_4.sctx": "4e4043f6a10aad72c0c72d68e4d7143e9728768232d83cb039a9961d28d88377",
+    "sc/decos_5.sctx": "de0116d9d215a63ef9e174028a49cf7797686ca56c9966866d00844de8b539ce",
+    "sc/decos_6.sctx": "683be702bb6668ddf85aeb8b1cf8ad9bc72ac27972c9fb55d64b1934d4112864",
+    "sc/decos_7.sctx": "aceacde0de9e9c1fada132e72601c08a1ef515c41c7b4c967441edb657ef945a"
   },
   "decorations": {
     "torch": {
       "path": "assets/decorations-native/torch/graph.json",
-      "sha256": "7d735eac06b0101d6dbf2f5b77339769e85a89b5aef33832a37ee38afc34a164",
+      "sha256": "f8d0145d0fd3c188dce3003ca092f69025420849c7d3f2c95af5db69ab186e1e",
       "animatedClips": {
-        "6190": {
+        "4013": {
           "fps": 24,
           "frames": 100
         },
-        "6387": {
+        "4019": {
           "fps": 24,
           "frames": 37
         }
       },
       "textures": {
+        "assets/decorations-native/torch/buildings/texture-3.png": {
+          "width": 64,
+          "height": 16,
+          "rgbaSha256": "7f68b7858ae64df3e8f715f50e71a32856fa88f6c207a3dc8f2b129a02949e46"
+        },
+        "assets/decorations-native/torch/buildings/texture-4.png": {
+          "width": 67,
+          "height": 66,
+          "rgbaSha256": "0c5a6cc42ed894ce7ddeb0449fa7c92d7b1d3762e7dd01e267d9f6afb7d4c6b5"
+        },
+        "assets/decorations-native/torch/buildings/texture-5.png": {
+          "width": 87,
+          "height": 28,
+          "rgbaSha256": "e7a1052d419799c1945ef2885d08cee3a225301ac369c8aeaadfcd8694285beb"
+        },
+        "assets/decorations-native/torch/buildings/texture-6.png": {
+          "width": 86,
+          "height": 28,
+          "rgbaSha256": "025511102de4d7a8509a355c1d010245e55a04f5c768a13b5cae297f133e1707"
+        },
+        "assets/decorations-native/torch/buildings/texture-7.png": {
+          "width": 64,
+          "height": 144,
+          "rgbaSha256": "06c66a8d095a0d6bc393478b8636c77216af4a698691f4f40cae3fef2427b720"
+        },
         "assets/decorations-native/torch/buildings/texture-8.png": {
           "width": 46,
           "height": 38,
           "rgbaSha256": "98a5e4c3180528d7dfc2f60297c9e7c88c6eb0385ccfd921d08d6a228cfc0fdf"
-        },
-        "assets/decorations-native/torch/buildings/texture-13.png": {
-          "width": 128,
-          "height": 129,
-          "rgbaSha256": "f4b3f40a0c0d313a71ab4c9e15badeeb6e0878cdc94cd43c090a2f5aabc3b2fb"
-        },
-        "assets/decorations-native/torch/buildings/texture-14.png": {
-          "width": 64,
-          "height": 144,
-          "rgbaSha256": "7ed09d7e409358a336127802ba15d1e984bfdefb51c0c3a89f5aac48f187db4b"
         }
       }
     },
     "white-flag": {
       "path": "assets/decorations-native/white-flag/graph.json",
-      "sha256": "e4f2d4943028dfa627f9c0a80eb655e6830ec661ad69e82d0289c4ec2989d715",
+      "sha256": "e0031f7f243e6657e51070eb5de817332f3b79b70638210a242494a25dbc85a5",
       "animatedClips": {
-        "6320": {
+        "4183": {
           "fps": 24,
           "frames": 21
         }
       },
       "textures": {
+        "assets/decorations-native/white-flag/buildings/texture-3.png": {
+          "width": 159,
+          "height": 72,
+          "rgbaSha256": "510f73eccda35bb79f81c99a10a89a07dbfeb278afcb711bc1cb6659f5f766d0"
+        },
+        "assets/decorations-native/white-flag/buildings/texture-7.png": {
+          "width": 64,
+          "height": 365,
+          "rgbaSha256": "8a2867294ee01743b9554e7e072605ddde62de3122eaf203ec8252e82c84910b"
+        },
         "assets/decorations-native/white-flag/buildings/texture-8.png": {
           "width": 47,
           "height": 33,
-          "rgbaSha256": "6ec6bcf02e24f3504a54b5eea32ea1fb94e63e6949a4dcdc581f4a7e75b325b1"
-        },
-        "assets/decorations-native/white-flag/buildings/texture-13.png": {
-          "width": 159,
-          "height": 72,
-          "rgbaSha256": "e8aad2a5886afc1ea29181e4fac9640e12ad61f93c164c2f6e09f4c60cbb03ab"
-        },
-        "assets/decorations-native/white-flag/buildings/texture-14.png": {
-          "width": 64,
-          "height": 365,
-          "rgbaSha256": "2a87b854e7eb68a4720e47222bc27b758282781481759a33f1520140b29e00f5"
+          "rgbaSha256": "8c22e97c3c44a97ecf7c4854b5ad409329ec01fe385fca2a081761d6d9632c00"
         }
       }
     },
     "windmeter": {
       "path": "assets/decorations-native/windmeter/graph.json",
-      "sha256": "c297b6583e1a62adb47de9896d1c0410f7fe2d00cee21e1de60ee4f264ac602f",
+      "sha256": "e145f14e27253e37eb2514574c7213aa8c2046b693982135469bb16efee80111",
       "animatedClips": {
-        "6135": {
+        "3993": {
           "fps": 24,
           "frames": 9
         },
-        "6136": {
+        "3994": {
           "fps": 24,
           "frames": 120
         }
       },
       "textures": {
+        "assets/decorations-native/windmeter/buildings/texture-3.png": {
+          "width": 256,
+          "height": 124,
+          "rgbaSha256": "34a06b27f6cdd6bc7988f37c6b8391407aa50b8cc90a6b55e3434936847be2dd"
+        },
+        "assets/decorations-native/windmeter/buildings/texture-7.png": {
+          "width": 256,
+          "height": 87,
+          "rgbaSha256": "c07906b9e8ebd47ec387dbba4c16e1b31cd1a763f1bf90206239cf6e41aaa77f"
+        },
         "assets/decorations-native/windmeter/buildings/texture-8.png": {
           "width": 47,
           "height": 33,
-          "rgbaSha256": "6ec6bcf02e24f3504a54b5eea32ea1fb94e63e6949a4dcdc581f4a7e75b325b1"
-        },
-        "assets/decorations-native/windmeter/buildings/texture-13.png": {
-          "width": 256,
-          "height": 124,
-          "rgbaSha256": "40a8b51f6b69e318b71e5fbdfb196f8a7ff7090db7b376384dd8eed4b2f32cc9"
-        },
-        "assets/decorations-native/windmeter/buildings/texture-14.png": {
-          "width": 256,
-          "height": 87,
-          "rgbaSha256": "bd32cc5371543b8ecc0d9ae1657a4129bbfc6b7d536257d417c1c400086aac62"
+          "rgbaSha256": "8c22e97c3c44a97ecf7c4854b5ad409329ec01fe385fca2a081761d6d9632c00"
         }
       }
     },
     "skull-flag": {
       "path": "assets/decorations-native/skull-flag/graph.json",
-      "sha256": "c2663ad503e014c0b84016c694c15a1b39ee88a1437aa217ad1a542d031f29b4",
+      "sha256": "81343b3abcbcdc9108d000d41b8f95ba478fc37f897079b88af060c32affec5a",
       "animatedClips": {
-        "6323": {
+        "4186": {
           "fps": 24,
           "frames": 21
         }
       },
       "textures": {
+        "assets/decorations-native/skull-flag/buildings/texture-3.png": {
+          "width": 159,
+          "height": 72,
+          "rgbaSha256": "510f73eccda35bb79f81c99a10a89a07dbfeb278afcb711bc1cb6659f5f766d0"
+        },
+        "assets/decorations-native/skull-flag/buildings/texture-7.png": {
+          "width": 64,
+          "height": 366,
+          "rgbaSha256": "769c75fae3184c7a336b331bf336f605789d4658352110c8a8d4996c51b6597f"
+        },
         "assets/decorations-native/skull-flag/buildings/texture-8.png": {
           "width": 47,
           "height": 33,
-          "rgbaSha256": "6ec6bcf02e24f3504a54b5eea32ea1fb94e63e6949a4dcdc581f4a7e75b325b1"
-        },
-        "assets/decorations-native/skull-flag/buildings/texture-13.png": {
-          "width": 159,
-          "height": 72,
-          "rgbaSha256": "e8aad2a5886afc1ea29181e4fac9640e12ad61f93c164c2f6e09f4c60cbb03ab"
-        },
-        "assets/decorations-native/skull-flag/buildings/texture-14.png": {
-          "width": 64,
-          "height": 348,
-          "rgbaSha256": "023266db6b2cc91d636e654c6d83b25fef753542b815970295ae82bf1b2ac62e"
+          "rgbaSha256": "8c22e97c3c44a97ecf7c4854b5ad409329ec01fe385fca2a081761d6d9632c00"
         }
       }
     }

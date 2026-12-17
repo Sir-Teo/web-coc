@@ -45,8 +45,8 @@ not all, generators; inspect the script before assuming it is read-only.
 The decoration timeline exporter supplements the static Shop portrait importer:
 
 ```sh
-.venv/bin/python scripts/import-native-decoration-timelines.py --report
-.venv/bin/python scripts/import-native-decoration-timelines.py --check
+.venv/bin/python scripts/import-native-decoration-timelines.py "$APK" --report
+.venv/bin/python scripts/import-native-decoration-timelines.py "$APK" --check
 ```
 
 Omit both flags to regenerate the four animation packs and their source index. See
