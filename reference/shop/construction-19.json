@@ -5,7 +5,8 @@
     "logic/traps.csv": "77027bcf02d689218c593e9b760103d6957048eb225b848946551ab7ee27f2d2",
     "logic/globals.csv": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
     "logic/townhall_levels.csv": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
-    "logic/mini_levels.csv": "0002a55dc3235acd7d8df53d08c1b1d77d9ab0819f87bc94f6a62a2dfda3a31c"
+    "logic/mini_levels.csv": "0002a55dc3235acd7d8df53d08c1b1d77d9ab0819f87bc94f6a62a2dfda3a31c",
+    "logic/weapons.csv": "18d36d9176141d55a3619473f3ff9b04f9447bed7a84416fbd9645582d2d8e98"
   },
   "starting": {
     "gold": 750,
@@ -40,6 +41,14 @@
   },
   "townHallMerges": {
     "17": [{"kind":"eagleartillery","level":7,"geared":false}]
+  },
+  "townHallWeapons": {
+    "12": {"name":"Townhall12","dps":140,"combatLevel":1},
+    "13": {"name":"Townhall13","dps":220,"combatLevel":1},
+    "14": {"name":"Townhall14","dps":280,"combatLevel":1},
+    "15": {"name":"Townhall15","dps":300,"combatLevel":1},
+    "16": {"name":"Townhall16","dps":300,"combatLevel":1},
+    "17": {"name":"Townhall17","dps":60,"combatLevel":5}
   },
   "buildings": {
     "townhall": {"resource":"gold","gates":[1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"counts":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"quotes":[[0,0],[1000,10],[4000,1800],[25000,10800],[150000,21600],[500000,43200],[1000000,64800],[2000000,86400],[2500000,172800],[3500000,259200],[4000000,432000],[6000000,518400],[9000000,561600],[11500000,604800],[13000000,648000],[15000000,734400],[16000000,820800],[20000000,864000]]},

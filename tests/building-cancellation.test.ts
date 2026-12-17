@@ -129,12 +129,29 @@ describe('Stop upgrade', () => {
     expect(m.state.elixir).toBe(2599);
   });
 
-  it.each(['gearup', 'weapon', 'guardian', 'module', 'supercharge'] as const)(
+  it('still refunds a previously paid Inferno Artillery job', () => {
+    const m = new GameModel();
+    const th = m.townhall!;
+    th.level = 17;
+    th.improving = 'weapon';
+    th.upgradeStart = m.clock;
+    th.upgradeEnd = m.clock + 6 * 86400000;
+    th.upgradePayment = { resource: 'gold', cost: 10000000 };
+    const gold = m.state.gold;
+    const review = upgradeCancellation(m, th)!;
+    expect(review.refund).toBe(5000000);
+    expect(m.cancelBuildingUpgrade(review)).toBe(true);
+    expect(m.state.gold).toBe(gold + review.refund);
+    expect(th.weaponLevel).toBeUndefined();
+    expect(th.improving).toBeUndefined();
+  });
+
+  it.each(['gearup', 'guardian', 'module', 'supercharge'] as const)(
     'returns the paid resource without granting a %s upgrade',
     (kind) => {
       const m = new GameModel();
       const hall = m.townhall!;
-      hall.level = kind === 'weapon' ? 17 : 18;
+      hall.level = 18;
       m.state.gold = m.state.elixir = m.state.dark = 100000000;
       const b =
         kind === 'gearup'
@@ -153,9 +170,7 @@ describe('Stop upgrade', () => {
             ? m.upgradeCraftedModule(b.id, 'candle', 0)
             : kind === 'supercharge'
               ? m.supercharge(b.id)
-              : kind === 'weapon'
-                ? m.upgradeTownHallWeapon(b.id)
-                : m.upgradeGuardian();
+              : m.upgradeGuardian();
       expect(started).toBe(true);
       const { resource, cost } = b.upgradePayment!;
       expect(m.state[resource]).toBe(100000000 - cost);

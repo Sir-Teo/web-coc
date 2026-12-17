@@ -453,11 +453,11 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
     m.selected = m.townhall!.id;
     hud.render();
   });
-  await card.locator('[data-action^="th-weapon:"]').tap();
-  await expect(card).toHaveAttribute('data-building-state', 'weapon');
-  await expect(card.locator('.context-job-label')).toContainText('Weapon level 2');
-  await card.locator('[data-action^="finish:"]').tap();
-  await page.locator('[data-action="confirm-finish"]').tap();
+  await expect(card.locator('[data-action^="th-weapon:"]')).toHaveCount(0);
+  await card.locator('[data-action="info"]').tap();
+  const hit = page.locator('.info-table tr').filter({hasText: 'Damage per hit'});
+  await expect(hit.locator('td').nth(1)).toHaveText('210');
+  await page.locator('[data-panel="info"] [data-action="close"]').tap();
   await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');

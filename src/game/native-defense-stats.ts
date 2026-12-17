@@ -319,7 +319,7 @@ export function townHallActivation(level: number) {
     guardians: flag(row, 'HousesGuardians'),
   };
 }
-export const townHallWeaponLevels = (level: number) => {
+const recordedWeaponLevels = (level: number) => {
   const weapon = text(nativeRow('buildings', 'Town Hall', level), 'Weapon');
   return weapon ? nativeLevelCount('weapons', weapon) : 0;
 };
@@ -341,10 +341,10 @@ export const validWeaponLevel = (value: unknown, kind: string, level: number) =>
   (kind === 'townhall' &&
     Number.isInteger(value) &&
     (value as number) >= 1 &&
-    (value as number) <= townHallWeaponLevels(level));
+    (value as number) <= recordedWeaponLevels(level));
 
-/** Next Town Hall weapon level (Inferno Artillery 2-5): client weapons.csv BuildCost/BuildTime. */
-export function townHallWeaponUpgrade(level: number, weaponLevel = 1) {
+/** Resolve only a job already paid for in an older save, including its cancellation refund. */
+export function legacyWeaponUpgrade(level: number, weaponLevel = 1) {
   const weapon = text(nativeRow('buildings', 'Town Hall', level), 'Weapon');
   if (!weapon || weaponLevel >= nativeLevelCount('weapons', weapon)) return null;
   const row = nativeRow('weapons', weapon, weaponLevel + 1);

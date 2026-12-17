@@ -20,6 +20,7 @@ import {
   validGearMode,
   validSpellTowerMode,
   validWeaponLevel,
+  legacyWeaponUpgrade,
 } from './native-defense-stats';
 import { isGearable } from './native-merges';
 import { superchargeCount } from './native-supercharge';
@@ -108,6 +109,14 @@ export function migrateSave(input: unknown): unknown {
   const version: GridVersion = raw.version === 4 ? 4 : raw.version === 3 ? 3 : 2;
   expandArmyRoster(s);
   expandNativeCampaign(s.nativeCampaign);
+  // Older builds could carry an earned Inferno Artillery level through the
+  // TH18 transition. Only repair that specific residue on the home building.
+  if (Array.isArray(s.buildings)) {
+    for (const hall of s.buildings)
+      if (hall?.kind === 'townhall' && hall.level === 18 && hall.improving !== 'weapon' &&
+          hall.weaponLevel !== undefined && validWeaponLevel(hall.weaponLevel, 'townhall', 17))
+        delete hall.weaponLevel;
+  }
   if (version === 4) return validateVersion(s, version) ? s : input;
   const record = (value: unknown) =>
     value && typeof value === 'object' ? (value as Record<string, number>) : undefined;
@@ -458,7 +467,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       (b.improving !== undefined &&
         (b.upgradeEnd === undefined ||
           !(
-            (b.improving === 'weapon' && b.kind === 'townhall') ||
+            (b.improving === 'weapon' && b.kind === 'townhall' && !!legacyWeaponUpgrade(b.level, b.weaponLevel)) ||
             (b.improving === 'gearup' && isGearable(b.kind) && !b.geared) ||
             (b.improving === 'guardian' && b.kind === 'townhall' && b.level >= 18) ||
             (b.improving === 'module' && b.kind === 'craftingstation') ||

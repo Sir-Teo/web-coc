@@ -3,7 +3,7 @@ import { buildingJobDetail } from './builder-menu';
 import { moduleUpgrade } from './crafted-defenses';
 import { BUILDINGS, upgradeCost, upgradeSeconds, type Resource } from './data';
 import type { Building, GameModel } from './model';
-import { townHallWeaponUpgrade } from './native-defense-stats';
+import { legacyWeaponUpgrade } from './native-defense-stats';
 import { guardianUpgrade, guardianLevelFor, trainingGuardian } from './native-guardians';
 import { gearUpQuote, isGearable, townHallMergeInputs } from './native-merges';
 import { superchargeQuote } from './native-supercharge';
@@ -58,7 +58,7 @@ function catalogPrice(b: Building) {
     case 'gearup':
       return isGearable(b.kind) ? gearUpQuote(b.kind) : null;
     case 'weapon':
-      return townHallWeaponUpgrade(b.level, b.weaponLevel);
+      return legacyWeaponUpgrade(b.level, b.weaponLevel);
     case 'guardian': {
       const kind = trainingGuardian(b)!;
       return guardianUpgrade(kind, guardianLevelFor(b, kind));

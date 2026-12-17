@@ -19,6 +19,7 @@ import {
   spellTowerModes,
 } from '../src/game/native-defense-stats';
 import { REPLAY_VERSION, replayBattle, type ReplayData, validateReplay } from '../src/game/replay';
+import { weaponFor } from '../src/game/native-defenses';
 import { validateSave } from '../src/game/save';
 import { unitAttackIntervalScale, unitEffects, unitSpeedScale } from '../src/game/native-status';
 
@@ -380,6 +381,23 @@ describe('native defense combat', () => {
     },
   );
 
+  it('records the current free weapon without rewriting historical practice levels', () => {
+    const m = arena([], { golem: 1 }, { townhall: 17 });
+    const { recording } = m as unknown as { recording: ReplayData };
+    const source = recording.initial.buildings.find((b) => b.kind === 'townhall')!;
+    expect(source.weaponLevel).toBe(5);
+    expect(m.townhall!.weaponLevel).toBeUndefined();
+    for (const [level, damage] of [[undefined, 140], [2, 157.5], [5, 210]] as const) {
+      const initial = structuredClone(recording.initial);
+      const hall = initial.buildings.find((b) => b.kind === 'townhall')!;
+      if (level === undefined) delete hall.weaponLevel;
+      else hall.weaponLevel = level;
+      const battle = replayBattle(initial, REPLAY_VERSION);
+      const played = battle.buildings.find((b) => b.kind === 'townhall')!;
+      expect(weaponFor(played)?.damage).toBeCloseTo(damage);
+    }
+  });
+
   it('arms the Town Hall 17 Inferno Artillery one second into the battle', () => {
     const m = arena([], { golem: 1 }, { townhall: 17, troopLevel: 10 });
     const th = m.battle!.buildings.find((b) => b.kind === 'townhall')!;
@@ -390,8 +408,9 @@ describe('native defense combat', () => {
     const fireballs = (m.battle!.projectiles ?? []).filter((p) => p.sourceId === th.id);
     expect(fireballs).toHaveLength(4);
     run(m, 1.5);
-    // Four impacts of 140 each plus fire pools that never stack on one unit.
-    expect(lost(golem)).toBeGreaterThanOrEqual(4 * 140 - 1e-6);
+    // The current weapon fires four 210-damage hits, then non-stacking fire pools.
+    expect(th.weaponLevel).toBe(5);
+    expect(lost(golem)).toBeGreaterThanOrEqual(4 * 210 - 1e-6);
     const pools = (m.battle!.nativeSpells ?? []).filter((c) => c.name === 'TH17WeaponAreaDamage');
     expect(pools.length).toBeGreaterThan(0);
     const beforePool = lost(golem);

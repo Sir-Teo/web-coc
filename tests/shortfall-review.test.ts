@@ -237,21 +237,6 @@ const routes: Route[] = [
     },
   },
   {
-    name: 'Town Hall weapon upgrade',
-    fixture: () => {
-      const { m } = village(17);
-      const th = m.townhall!;
-      return {
-        m,
-        launch: () => m.upgradeTownHallWeapon(th.id),
-        invalidate: () => {
-          th.weaponLevel = 2;
-        },
-        done: () => th.improving === 'weapon' && !!th.upgradeEnd,
-      };
-    },
-  },
-  {
     name: 'Super Troop boost',
     fixture: () => {
       const { m } = village();

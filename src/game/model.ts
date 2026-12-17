@@ -1,3 +1,4 @@
+import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
 import { occupancy, validArrangement } from './layout-migration';
 import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
@@ -512,7 +513,6 @@ import {
 } from './native-merges';
 import {
   spellTowerModes,
-  townHallWeaponUpgrade,
   type GearMode,
   type SpellTowerMode,
 } from './native-defense-stats';
@@ -3363,6 +3363,8 @@ export class GameModel {
         } else if (b.improving !== 'module' && !b.constructing) {
           b.level++;
           if (b.kind === 'townhall') {
+            // A paid weapon level belonged to the previous Hall only.
+            delete b.weaponLevel;
             // Only the step from Town Hall 6 ends the Starter Challenges (with every reward).
             if (b.level === STARTER_END_TOWN_HALL) this.endStarter();
           }
@@ -4224,46 +4226,6 @@ export class GameModel {
     this.startBuildingUpgrade(b, quote);
     b.improving = 'supercharge';
     this.notify(`Supercharging ${BUILDINGS[b.kind].name} — ${formatTime(quote.seconds)}.`);
-    this.changed();
-    return true;
-  }
-  /** Town Hall 17: upgrade the Inferno Artillery weapon with a builder. */
-  upgradeTownHallWeapon(id: number) {
-    if (this.battle) return false;
-    const b = this.state.buildings.find((v) => v.id === id);
-    if (!b || b.kind !== 'townhall' || b.upgradeEnd || b.constructing) return false;
-    const reviewedLevel = b.weaponLevel ?? 1,
-      reviewedTownHall = b.level;
-    const next = townHallWeaponUpgrade(reviewedTownHall, reviewedLevel);
-    if (!next) return false;
-    if (this.busy >= this.builders) {
-      this.notify('All builders are busy.');
-      return false;
-    }
-    if (this.state[next.resource] < next.cost) {
-      this.lacking(
-        next.resource,
-        next.cost,
-        `You need ${next.cost.toLocaleString()} ${next.resource}.`,
-        () => this.upgradeTownHallWeapon(id),
-        () => {
-          if (
-            this.state.buildings.find((v) => v.id === id) !== b ||
-            b.upgradeEnd ||
-            b.constructing ||
-            b.level !== reviewedTownHall ||
-            (b.weaponLevel ?? 1) !== reviewedLevel
-          )
-            return 'The Town Hall weapon upgrade has changed. Review it again.';
-          return this.busy >= this.builders ? 'All builders are busy.' : null;
-        },
-        `Upgrade Town Hall weapon to level ${next.level}`,
-      );
-      return false;
-    }
-    this.startBuildingUpgrade(b, next);
-    b.improving = 'weapon';
-    this.notify(`Upgrading the Inferno Artillery to level ${next.level}.`);
     this.changed();
     return true;
   }
@@ -8024,6 +7986,13 @@ export class GameModel {
     const buildings = practice
       ? this.state.buildings.map((building) => {
           const copy = { ...building, hp: building.maxHp, cooldown: 0 };
+          // New practices carry the APK's weapon in the existing recording
+          // format. Replaying an old practice bypasses this snapshot step.
+          if (copy.kind === 'townhall') {
+            const weapon = townHallWeapon(copy.level);
+            if (weapon) copy.weaponLevel = weapon.combatLevel;
+            else delete copy.weaponLevel;
+          }
           // Only the selected defender and any unavailable Guardian enter the replay.
           delete copy.guardianRoster;
           const training = trainingGuardian(building);

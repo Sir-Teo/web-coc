@@ -74,12 +74,15 @@ and Lightning are covered by [the Builder tests](../tests/defending-builder.test
   TH13 Frost (−50% for 8 s) or TH14–16 Poison. The client TH14 death damage (1000) differs from
   the wiki (900); the client value is used. An upgrading Town Hall neither fires nor explodes, and
   a Town Hall counts as a defense for defense-targeting troops only while its weapon is awake.
-- **Inferno Artillery (TH17).** Arms one second into the battle; every 3.5 s it launches 4 homing
-  fireballs (4 targets; 3 → the nearest gets two, 2 → two each, 1 → all four) for 140–210 each and
-  a `TH17WeaponAreaDamage` pool (75 DPS, 6.8 s, 2.5 tiles). Overlapping pools and poisons never
-  stack: a unit takes poison for the time since its previous poison tick. Weapon levels 2–5 are
-  builder upgrades on the Town Hall. Fireballs keep tracking a dying target's last position
-  instead of retargeting (`RetargetRadius`/`RetargetTimer` are not interpreted).
+- **Inferno Artillery (TH17).** Arms one second into battle. Every 3.5 seconds it launches
+  four homing fireballs for 210 damage each. Fire distributes across up to four targets,
+  with spare hits going to the closest targets. The `TH17WeaponAreaDamage` pool deals
+  75 DPS for 6.8 seconds within 2.5 tiles. Overlapping pools and poisons never stack.
+  Fireballs keep tracking a dying target's last position.
+  The [19.32.20 profile](../reference/shop/README.md) provides a single free weapon
+  equivalent to the old level five. New practices record that combat level. Earlier
+  recordings retain their own damage. Previously paid jobs may finish or be cancelled.
+  The transition to Town Hall 18 clears obsolete weapon levels from the village.
 - **Guardians (TH18).** The selected Guardian waits on the Town Hall (untargetable) until an
   attacker enters its `AlertRadius` (19/14/15 tiles, matching the wiki; the stale guardians.csv
   `ActivationRadius` is ignored) or the Town Hall is destroyed, leaps down in 0.75 s, then fights
@@ -137,9 +140,8 @@ Bombs and Giant Bombs push troops of ≤ 3 housing by `Pushback` (1 tile).
   buildings). Bonuses are cumulative: DPS (normal and Alt), Inferno ramp DPS, hitpoints, collector
   production and capacity, and Revenge Tower ability levels. The unlinked Monolith and Builder's
   Hut rows predate the wiki's August 31, 2026 charges and are not offered.
-- **Owner choices.** Spell Tower spell, Multi-Gear mode, Firespitter facing, Inferno Artillery
-  weapon level and the TH18 Guardian are saved on the building and validated in saves and
-  version 45 replays.
+- **Owner choices.** The Spell Tower spell, Multi-Gear mode, Firespitter facing and TH18
+  Guardian are saved on the building and validated in saves and replays.
 
 Builder's Huts reach all eight source tiers: level 4 at Town Hall 14 and levels 5–8 at Town Halls 15–18. Armed home huts use the activation and aimed turret presentation exclusively, replacing the dormant village body during battle. Original portraits also cover Info and Move. [The hut reference](../reference/builder-hut/README.md) records the source rows, level-eight direction holds and replay-version boundary.
 

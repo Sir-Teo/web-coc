@@ -31,8 +31,8 @@ import {
   type HeroKind,
   type PetKind,
 } from '../game/native-hero-data';
-import { townHallActivation, townHallWeaponLevels } from '../game/native-defense-stats';
-import { nativeRow, text } from '../game/native-data';
+import { townHallActivation } from '../game/native-defense-stats';
+import { townHallWeapon } from '../game/construction';
 import type { GameModel } from '../game/model';
 import { buildingJobDetail } from '../game/builder-menu';
 import { heroLevelCap as kingLevelCap } from '../game/heroes';
@@ -84,7 +84,7 @@ export interface TownHallTier {
   pets: TierPetChange[];
   slotsBefore: number;
   slotsAfter: number;
-  weaponLevels: number;
+  weapon: ReturnType<typeof townHallWeapon>;
   weaponChanged: boolean;
   guardians: boolean;
   requiredHero?: HeroKind;
@@ -134,8 +134,6 @@ const heroCap = (kind: HeroKind, tier: number) =>
 const petCap = (kind: PetKind, tier: number) =>
   tier ? petLevelCap(kind, entryAllowance('pethouse', tier).level) : 0;
 const heroSlotCount = (tier: number) => heroSlots(entryAllowance('herohall', tier).level);
-const weaponName = (tier: number) =>
-  tier ? text(nativeRow('buildings', 'Town Hall', tier), 'Weapon') : '';
 /** Tier presentation reads the same gates used by construction, research and the army roster. */
 export function townHallLadder(m: Pick<GameModel, 'superMinimumTownHall'>): TownHallTier[] {
   return Array.from({ length: MAX_TOWNHALL }, (_, i) => {
@@ -205,8 +203,8 @@ export function townHallLadder(m: Pick<GameModel, 'superMinimumTownHall'>): Town
       pets,
       slotsBefore: heroSlotCount(i),
       slotsAfter: heroSlotCount(level),
-      weaponLevels: townHallWeaponLevels(level),
-      weaponChanged: weaponName(i) !== weaponName(level),
+      weapon: townHallWeapon(level),
+      weaponChanged: townHallWeapon(i)?.name !== townHallWeapon(level)?.name,
       guardians:
         townHallActivation(level).guardians && (i === 0 || !townHallActivation(i).guardians),
       requiredHero: HERO_KINDS.find((kind) => heroUnlockTownHall(kind) === i),

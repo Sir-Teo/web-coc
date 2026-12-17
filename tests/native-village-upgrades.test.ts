@@ -5,7 +5,7 @@ import { emptyArmy, emptySpells } from '../src/game/army';
 import { nativeGearedWeapon, nativeWeapon, revengeTier } from '../src/game/native-defense-stats';
 import { superchargeBonus, superchargeQuote } from '../src/game/native-supercharge';
 import { consumedByMerges, gearUpQuote, mergeInputs, mergeQuote } from '../src/game/native-merges';
-import { validateSave } from '../src/game/save';
+import { migrateSave, validateSave } from '../src/game/save';
 
 function village(townhall: number, extra: Building[] = []) {
   const m = new GameModel();
@@ -224,15 +224,35 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(validateSave(restored.state)).toBe(true);
   });
 
-  it('upgrades the Inferno Artillery weapon level with a builder at Town Hall 17', () => {
+  it('honors an Inferno Artillery job already in progress without granting a Hall boost', () => {
     const m = village(17);
     const th = m.state.buildings[0];
-    const gold = m.state.gold;
-    expect(m.upgradeTownHallWeapon(1)).toBe(true);
-    expect(gold - m.state.gold).toBe(10_000_000);
-    expect(th.improving).toBe('weapon');
+    th.improving = 'weapon';
+    th.upgradeStart = m.clock;
+    th.upgradeEnd = m.clock + 6 * 86400000;
+    th.upgradePayment = { resource: 'gold', cost: 10000000 };
     expect(validateSave(m.state)).toBe(true);
     m.tick(th.upgradeEnd! + 1);
     expect([th.level, th.weaponLevel, th.improving]).toEqual([17, 2, undefined]);
+    expect(m.starBonusBoosted).toBe(false);
+  });
+
+  it('retires the old weapon on reaching TH18 and rescues saves with that specific residue', () => {
+    const m = village(17);
+    const hall = m.townhall!;
+    hall.weaponLevel = 4;
+    hall.upgradeStart = m.clock;
+    hall.upgradeEnd = m.clock + 1000;
+    m.tick(hall.upgradeEnd);
+    expect(hall.level).toBe(18);
+    expect(hall.weaponLevel).toBeUndefined();
+    expect(validateSave(m.state)).toBe(true);
+    hall.weaponLevel = 4;
+    expect(validateSave(m.state)).toBe(false);
+    const repaired = migrateSave(m.state);
+    expect(validateSave(repaired)).toBe(true);
+    expect(hall.weaponLevel).toBe(4);
+    hall.weaponLevel = 6;
+    expect(validateSave(migrateSave(m.state))).toBe(false);
   });
 });

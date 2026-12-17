@@ -1,3 +1,4 @@
+import { townHallWeapon } from '../game/construction';
 import { hallBoostTiles, toggleHallBoost } from './townhall-boosts';
 import { levelBoost } from './level-boost';
 import { castleModeButton, castleDefense } from './castle-defense';
@@ -353,7 +354,6 @@ import {
 import {
   spellTowerModes,
   revengeTiers,
-  townHallWeaponUpgrade,
   type SpellTowerMode,
 } from '../game/native-defense-stats';
 import {
@@ -576,7 +576,10 @@ export function statRows(
       ['Radar', 'Targets', 'Ground & air'],
     );
   }
-  const weapon = weaponFor({ ...building, level });
+  const preview = { ...building, level };
+  if (kind === 'townhall' && building.improving !== 'weapon')
+    preview.weaponLevel = townHallWeapon(level)?.combatLevel;
+  const weapon = weaponFor(preview);
   if (weapon && kind === 'spelltower') {
     rows.push(
       ['Sparkles', 'Active spell', SPELL_TOWER_LABEL[building.spellMode ?? 'rage']],
@@ -2801,9 +2804,6 @@ export class HUD {
       }
       case 'gear-up':
         if (m.gearUp(Number(arg))) this.audio.play('build');
-        break;
-      case 'th-weapon':
-        if (m.upgradeTownHallWeapon(Number(arg))) this.audio.play('build');
         break;
       case 'spelltower-mode':
         this.model.cycleSpellTowerMode();
@@ -7270,10 +7270,6 @@ export class HUD {
         : gated
           ? 'townhall'
           : 'ready';
-    const weapon =
-      b.kind === 'townhall' && !b.upgradeEnd
-        ? townHallWeaponUpgrade(b.level, b.weaponLevel ?? 1)
-        : null;
     const hall = requiredTownHall(b.kind, b.level + 1);
     const jobProgress = job
       ? `<small class="context-job-label">${html(job)} · <b data-upgrade="${b.id}">${constructionTime((b.upgradeEnd! - m.clock) / 1000)}</b></small><progress class="context-job-progress" max="100" value="${this.contextJobProgress(b)}" data-context-job="${b.id}" aria-label="${html(job)}"></progress>`
@@ -7312,14 +7308,6 @@ export class HUD {
       this.mergeButtons(b),
       this.guardianButtons(b),
       this.craftingButton(b),
-      weapon
-        ? this.contextPaidButton(
-            'upgrade_weapon',
-            `th-weapon:${b.id}`,
-            `Weapon ${weapon.level}`,
-            weapon,
-          )
-        : '',
       this.contextArmyButton(b),
       production ? this.contextCollectButton(b) : '',
     ];
@@ -9089,9 +9077,9 @@ export class HUD {
             `${tier.slotsAfter} hero ${tier.slotsAfter === 1 ? 'slot' : 'slots'} with the upgraded Hero Hall`,
           ]
         : []),
-      ...(tier.weaponLevels && tier.weaponChanged
+      ...(tier.weapon && tier.weaponChanged
         ? [
-            `${th === 17 ? 'Inferno Artillery' : 'Town Hall defense'} · Weapon level cap ${tier.weaponLevels}`,
+            `${th === 17 ? 'Inferno Artillery' : 'Town Hall defense'} · ${tier.weapon.dps} damage per second per target`,
           ]
         : []),
       ...(tier.guardians ? ['Choose a Town Hall Guardian: Longshot, Smasher or Logger'] : []),

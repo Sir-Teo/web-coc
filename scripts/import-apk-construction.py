@@ -26,6 +26,28 @@ def compile_profile(archive):
 
     buildings, traps, globals_, tiers = map(table, ('buildings', 'traps', 'globals', 'townhall_levels'))
     mini_levels = table('mini_levels')
+    # The live weapon is a single free row even where old recordings have
+    # several paid levels. Pin the equivalent combat row for the replay format.
+    weapons = table('weapons')
+    combat = json.loads((ROOT / 'reference/full-client/combat.json').read_bytes())
+    hall_weapons = {}
+    for row in buildings['Town Hall']:
+        name = row.get('Weapon')
+        if not name:
+            continue
+        tier = row['BuildingLevel']
+        live, = weapons[name]
+        require(live['Level'] == '1' and int(live['BuildCost']) == 0, 'Review weapon offers')
+        archived = inherited_levels(combat['weapons'][name])
+        require(combat['buildings']['Town Hall'][int(tier)-1]['Weapon'] == name,
+                'Town Hall weapon changed')
+        # Only the combat fields participate in a match. Build times and
+        # prices belong to the archived job and can differ from the live row.
+        def equivalent(old):
+            return all(live.get(k) == v for k, v in old.items()
+                       if k != 'Level' and not k.startswith('Build'))
+        match, = [old for old in archived if equivalent(old)]
+        hall_weapons[tier] = dict(name=name, dps=int(live['DPS']), combatLevel=int(match['Level']))
     charges = {}
     # Limit live quotes to the levels the game can place, draw, save and replay.
     families = json.loads((ROOT / 'reference/full-client/progression.json').read_bytes())['buildings']
@@ -115,7 +137,8 @@ def compile_profile(archive):
         catalog[kind] = dict(resource=RESOURCES[resource], gates=gates, counts=counts, quotes=quotes)
     profile = dict(version=fingerprint['version'], sources=pins, starting=starting,
                    workers=workers, production=production, supercharges=charges,
-                   gear=gear, merges=merges, townHallMerges=hall_merges, buildings=catalog)
+                   gear=gear, merges=merges, townHallMerges=hall_merges,
+                   townHallWeapons=hall_weapons, buildings=catalog)
     return profile, later
 
 

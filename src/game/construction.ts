@@ -18,3 +18,9 @@ export const upgradeSeconds = (kind: BuildingKind, level: number) =>
 
 export const WORKER_GEMS: readonly number[] = profile.workers;
 export const STARTING_GRANT = profile.starting;
+
+// Match the free weapon attached to a Hall with an existing replay combat row.
+const hallWeapons: Readonly<
+  Partial<Record<number, { name: string; dps: number; combatLevel: number }>>
+> = profile.townHallWeapons;
+export const townHallWeapon = (tier: number) => hallWeapons[tier];

@@ -20,14 +20,15 @@ The exports establish the artwork and local coordinates. The installed client st
 
 ## Construction and upgrades
 
-The [construction profile](construction-19.json) stores the price and duration in seconds of each supported destination level. The import checks the package fingerprint for `buildings.csv`, `traps.csv`, `globals.csv`, `townhall_levels.csv` and `mini_levels.csv`. It also records SHA-256 hashes for these files. To compare the profile with the package, run
+The [construction profile](construction-19.json) stores the price and duration in seconds of each supported destination level. The import checks the package fingerprint for `buildings.csv`, `traps.csv`, `globals.csv`, `townhall_levels.csv`, `mini_levels.csv` and `weapons.csv`. It also records SHA-256 hashes for these files. To compare the profile with the package, run
 
 ```sh
 python3 scripts/import-apk-construction.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
-Omit `--check` to update the profile. The importer reads five tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
+Omit `--check` to update the profile. The importer reads six tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
 
+- Each Town Hall weapon links to one free row. The exporter compares its combat fields with the archived rows and records the unique matching level for practice snapshots. The unlinked `Townhall18` weapon does not grant a weapon to a Guardian Hall.
 - Entry zero supplies the first construction price and time. A building at level N uses entry N for its next upgrade. A timer already in a save retains its deadline.
 - Builder’s Huts use the worker gem sequence for placement and gold for upgrades.
 - Merge requirements apply only on the row that specifies them. Upgrading to Town Hall 17 consumes an Eagle Artillery. Upgrading again to 18 does not consume another.
