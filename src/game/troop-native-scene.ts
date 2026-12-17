@@ -46,6 +46,8 @@ interface TroopView {
   view: NativeSceneView;
   /** Clip state drawn by the last full render: walk, idle, attack or die. */
   state: string;
+  /** Kept poses are valid only for the motion preference they sampled. */
+  reduced: boolean;
   /** Origin and depth of the last render, for LOD position following. */
   x: number;
   y: number;
@@ -384,7 +386,10 @@ export class TroopNativePresentation {
           // Off-screen: leave the (now invisible) fallback as-is; it is off screen.
           continue;
         }
-        if (lodActive && kept && kept.kind === u.kind && (kept.state === 'die') === (u.hp <= 0)) {
+        if (
+          lodActive && kept && kept.kind === u.kind && kept.reduced === reduced &&
+          (kept.state === 'die') === (u.hp <= 0)
+        ) {
           const dx = point.x - cx;
           const dy = point.y - cy;
           const radius = lodRadius * LOD_HYSTERESIS;
@@ -633,6 +638,7 @@ export class TroopNativePresentation {
           scene: state.scene,
           view,
           state: requested,
+          reduced,
           x: 0,
           y: 0,
           depth: 0,
@@ -641,6 +647,7 @@ export class TroopNativePresentation {
         this.views.set(u.id, owned);
       }
       owned.state = requested;
+      owned.reduced = reduced;
       if (poses !== last?.poses) owned.sample = { graph, name, frame, scale, mirror, poses };
       owned.view.gpuSaturate = detail > 0;
       wanted.add(u.id);

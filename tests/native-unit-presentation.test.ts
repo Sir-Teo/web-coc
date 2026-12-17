@@ -733,6 +733,13 @@ describe('troop native presentation', () => {
     const renders = [...views.values()].map(({ view }) => view.renders);
     // Distant units were resampled on only some frames.
     expect(Math.min(...renders)).toBeLessThan(frames);
+    // Both preference changes must redraw immediately, even on a paused clock.
+    p.render(battle, true, iso, 70, new Map());
+    expect(p.lodFrozen).toBe(0);
+    p.render(battle, true, iso, 70, new Map());
+    expect(p.lodFrozen).toBeGreaterThan(0);
+    p.render(battle, false, iso, 70, new Map());
+    expect(p.lodFrozen).toBe(0);
   });
 });
 

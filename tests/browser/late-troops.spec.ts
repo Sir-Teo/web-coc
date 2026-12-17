@@ -126,6 +126,9 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
     Object.assign(pekka, { x: 9.5, y: 13.4, cooldown: 100, target: 9000 });
     scene.sync();
     scene.drawOverlay(0);
+    // This is a current practice attack. Both troops have a windup.
+    for (let tick = 0; tick < 3; tick++) m.step(0.05);
+    const early = b.projectiles.some((p) => p.weapon === 'healing');
     m.step(0.05);
     scene.drawOverlay(0);
     const at = iso(10, 11);
@@ -169,13 +172,15 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
     return {
       sprites,
       shot: shot?.weapon,
+      early,
       breath: !!breath,
       health: giant.hp,
       fireLift: iso(dragon.x, dragon.y).y - fireAnchors.from.y,
       healingLift: iso(healer.x, healer.y).y - healingAnchors.from.y,
     };
   });
-  expect(result.breath).toBe(true);
+  expect(result.early).toBe(false);
+  expect(result.breath).toBe(false);
   expect(result.shot).toBe('healing');
   expect(result.health).toBe(100);
   expect(result.fireLift).toBeCloseTo(46 + 102.4 * 0.27);
@@ -220,17 +225,23 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
   const after = await page.evaluate(async () => {
     const { nativeTroopProbe } = await import('/tests/fixtures/native-troop-probe.ts');
     const { model: m, scene } = window.__game;
-    m.step(0.31);
+    for (let tick = 0; tick < 6; tick++) m.step(0.05);
     scene.drawOverlay(0);
     const health = m.battle.units[0].hp;
     const impact = scene.children.list.some((g) => g.getData?.('impact') === 'healing');
     const healer = m.battle.units[1];
     const frames = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 14; i++) {
       m.step(0.05);
       scene.drawOverlay(0);
       frames.push(nativeTroopProbe(scene, healer.id));
     }
+    const dragon = m.battle.units[2];
+    const beforeRelease = dragon.native?.attacks ?? 0;
+    m.step(0.05);
+    scene.drawOverlay(0);
+    const release = dragon.native?.lastAttackAt;
+    const breath = scene.children.list.some((g) => g.visible && g.getData?.('dragonBreath'));
     m.state.settings.reducedMotion = true;
     scene.drawOverlay(0);
     const reduced = nativeTroopProbe(scene, healer.id);
@@ -238,6 +249,9 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
     scene.sync();
     return {
       health,
+      beforeRelease,
+      release,
+      breath,
       impact,
       frames,
       reduced,
@@ -246,6 +260,9 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
     };
   });
   expect(after.health).toBeCloseTo(125.2);
+  expect(after.beforeRelease).toBe(0);
+  expect(after.release).toBeCloseTo(1.25, 8);
+  expect(after.breath).toBe(true);
   expect(after.impact).toBe(true);
   expect(after.frames.every((frame) => frame.drawn > 0 && !frame.fallback)).toBe(true);
   expect(new Set(after.frames.map((frame) => frame.pose)).size).toBeGreaterThanOrEqual(4);
