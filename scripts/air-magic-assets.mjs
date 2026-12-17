@@ -19,12 +19,7 @@ async function sprite(name, destination, width, height) {
     .toFile(destination);
 }
 
-await fs.mkdir('public/assets/buildings/tier3', { recursive: true });
 await fs.mkdir('public/assets/characters/walk', { recursive: true });
-for (const kind of ['airdefense', 'spellfactory']) {
-  await sprite(kind, `public/assets/buildings/${kind}-v2.webp`, 400, 480);
-  await sprite(`${kind}-tier3`, `public/assets/buildings/tier3/${kind}-v2.webp`, 400, 480);
-}
 await sprite('balloon', 'public/assets/characters/balloon-v2.webp', 360, 440);
 
 // One shared scale in every frame avoids a pulsing/stretching envelope. The

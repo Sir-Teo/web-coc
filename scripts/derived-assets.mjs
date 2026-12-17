@@ -7,27 +7,9 @@ import fs from 'node:fs/promises';
 
 const BUILD = 'public/assets/buildings';
 const CHARS = 'public/assets/characters';
-await fs.mkdir(`${BUILD}/tier3`, { recursive: true });
 await fs.mkdir(`${CHARS}/walk`, { recursive: true });
 
 const webp = { quality: 90, effort: 6 };
-
-/** Air Defense: the mortar's up-angled barrel recoloured to cold anti-air steel. */
-for (const [src, dest] of [
-  [`${BUILD}/mortar.webp`, `${BUILD}/airdefense.webp`],
-  [`${BUILD}/tier3/mortar.webp`, `${BUILD}/tier3/airdefense.webp`],
-])
-  await sharp(src)
-    .modulate({ hue: 190, saturation: 1.3, brightness: 1.04 })
-    .webp(webp)
-    .toFile(dest);
-
-/** Spell Factory: the laboratory recoloured to the arcane magenta of brewed spells. */
-for (const [src, dest] of [
-  [`${BUILD}/laboratory.webp`, `${BUILD}/spellfactory.webp`],
-  [`${BUILD}/tier3/laboratory.webp`, `${BUILD}/tier3/spellfactory.webp`],
-])
-  await sharp(src).modulate({ hue: 40, saturation: 1.18 }).webp(webp).toFile(dest);
 
 /**
  * Balloon: the elixir storage sphere, recoloured warm and flipped so its metal

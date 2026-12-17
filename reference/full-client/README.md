@@ -10,7 +10,8 @@ Building graphics now use content **19.32.20** from the supplied Android package
 | --- | --- |
 | `art/source/native-client-18.400.21/files/` | Every original client file: 2D scenes and textures, 3D models and animation clips, scenery, effects, sounds, music, fonts, UI, logic and supporting data. Includes all TH8–18 content and a superset of Builder Base, Capital and event assets. |
 | `reference/full-client/manifest.json` | Complete file inventory, download base URL, byte counts and checksums. |
-| `public/assets/catalog-native/` | **823 transparent PNGs**: 552 building/trap level portraits and 271 troop/hero/pet/spell/equipment icons. |
+| `public/assets/catalog-native/` | 552 base catalog portraits, 15 additional world poses and 271 roster icons. |
+| `reference/full-client/world-portraits.json` | Source crop origins for 336 level portraits across 28 families, including the 15 expansion poses rendered with their bases. |
 | `reference/full-client/catalog.json` | All 47 Home Village building families and eight permanent trap families, including registration, source bounds, source export references, frame selection and pixel hashes. |
 | `reference/full-client/roster.json` | Every standalone icon declared by the five roster tables, plus the 152 helper records that declare no standalone icon. |
 | `public/asset-catalog.html` | Searchable, responsive asset browser with TH8–18 filtering, highest-level selection and full progression comparison. |

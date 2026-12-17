@@ -23,7 +23,7 @@ const nativeProgression = nativeProgressionSource as unknown as {
 };
 import { darkDrillStats } from './dark-drill-stats';
 import { hasLateArt, lateAsset, lateTexture } from './late-campaign-art';
-import drillPortraits from '../../reference/dark-drill/portraits.json' with { type: 'json' };
+import { worldOrigin, worldPortrait } from './world-portraits';
 import { infernoStats, type InfernoMode } from './inferno-weapon';
 import { infernoAsset, infernoTexture } from './inferno-art';
 import { cannonAsset, cannonTexture } from './cannon-art';
@@ -201,7 +201,6 @@ export interface BuildingSpec {
     minHousing?: number;
     homingSpeed?: number;
   };
-  singleArtwork?: boolean;
 }
 export interface BuildingDef extends BuildingSpec {
   cost: number;
@@ -241,7 +240,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     minRange: 7,
     rate: 10,
     targets: 'both',
-    singleArtwork: true,
   },
   scattershot: {
     name: 'Scattershot',
@@ -256,7 +254,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     minRange: 3,
     rate: 3.228,
     targets: 'both',
-    singleArtwork: true,
   },
   monolith: {
     name: 'Monolith',
@@ -269,7 +266,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: 11,
     rate: 1.5,
     targets: 'both',
-    singleArtwork: true,
   },
   spelltower: {
     name: 'Spell Tower',
@@ -282,7 +278,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     maxLevel: 4,
     range: 9,
     targets: 'both',
-    singleArtwork: true,
   },
   tornadotrap: {
     name: 'Tornado Trap',
@@ -292,7 +287,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: 3,
-    singleArtwork: true,
     trap: { trigger: 3, radius: 3, delay: 0, damage: 0, targets: 'ground' },
   },
   inferno: {
@@ -307,7 +301,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: 9,
     rate: 0.128,
     targets: 'both',
-    singleArtwork: true,
   },
   clancastle: {
     name: 'Clan Castle',
@@ -319,7 +312,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     category: 'Army',
     maxLevel: homeLevels.clancastle.level,
     // Enemy support first. Home repair and donations require their own complete flow.
-    singleArtwork: true,
   },
   xbow: {
     name: 'X-Bow',
@@ -334,7 +326,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: XBOW.groundRange,
     rate: XBOW.interval,
     targets: 'ground',
-    singleArtwork: true,
   },
   squadbarracks: {
     name: homeFamilies.squadbarracks.title,
@@ -344,7 +335,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: homeFamilies.squadbarracks.levels[0].hp,
     maxLevel: homeFamilies.squadbarracks.levels.length,
     category: 'Army',
-    singleArtwork: true,
   },
   spikytower: {
     name: homeFamilies.spikytower.title,
@@ -355,7 +345,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     maxLevel: homeFamilies.spikytower.levels.length,
     category: 'Defenses',
     targets: 'both',
-    singleArtwork: true,
   },
   firecrackertower: {
     name: homeFamilies.firecrackertower.title,
@@ -369,7 +358,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: Number(rocketTower.AttackRange) / 100,
     rate: Number(rocketTower.AttackSpeed) / 1000,
     targets: 'both',
-    singleArtwork: true,
   },
   guardianshrine: {
     name: homeLevels.guardianshrine.title,
@@ -379,7 +367,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: homeLevels.guardianshrine.hp,
     maxLevel: 1,
     category: 'Army',
-    singleArtwork: true,
   },
   craftingstation: {
     name: 'Crafting Station',
@@ -390,7 +377,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: CRAFTING_STATION.hp,
     category: 'Defenses',
     maxLevel: 1,
-    singleArtwork: true,
   },
   // logic/buildings.csv `Helper Hut`: Town Hall 9, one level, built instantly. Its helpers
   // level up on their own (see helpers.ts).
@@ -403,7 +389,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 500,
     category: 'Resources',
     maxLevel: 1,
-    singleArtwork: true,
   },
   blacksmith: {
     name: 'Blacksmith',
@@ -414,7 +399,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 700,
     category: 'Army',
     maxLevel: BLACKSMITH_MAX_LEVEL,
-    singleArtwork: true,
   },
   skeletontrap: {
     name: 'Skeleton Trap',
@@ -425,7 +409,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: SKELETON_TRAP_LEVELS,
-    singleArtwork: true,
     trap: { trigger: 5, radius: 0, delay: 0.6, damage: 0, targets: 'ground', minHousing: 1 },
   },
   herohall: {
@@ -437,7 +420,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1500,
     category: 'Army',
     maxLevel: homeLevels.herohall.level,
-    singleArtwork: true,
   },
   darkdrill: {
     name: 'Dark Elixir Drill',
@@ -449,7 +431,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     category: 'Resources',
     // Source levels 4-6 arrive together at Town Hall 9; level 7 belongs to Town Hall 10.
     maxLevel: homeLevels.darkdrill.level,
-    singleArtwork: true,
   },
   darkstorage: {
     name: 'Dark Elixir Storage',
@@ -460,7 +441,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: DARK_STORAGE_LEVELS[0].hp,
     category: 'Resources',
     maxLevel: homeLevels.darkstorage.level,
-    singleArtwork: true,
   },
   townhall: {
     name: 'Town Hall',
@@ -598,7 +578,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     minRange: SWEEPER.minRange,
     rate: SWEEPER.rate,
     targets: 'air',
-    singleArtwork: true,
   },
   bombtower: {
     name: 'Bomb Tower',
@@ -612,7 +591,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     damage: 26.4,
     ...DEFENSE_WEAPONS.bombtower,
     targets: 'ground',
-    singleArtwork: true,
   },
   tesla: {
     name: 'Hidden Tesla',
@@ -626,7 +604,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     damage: 20.4,
     ...DEFENSE_WEAPONS.tesla,
     targets: 'both',
-    singleArtwork: true,
   },
   seekingairmine: {
     name: 'Seeking Air Mine',
@@ -637,7 +614,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: SEEKING_MINE_LEVELS.length,
-    singleArtwork: true,
     trap: {
       trigger: SEEKING_MINE.trigger,
       radius: SEEKING_MINE.radius,
@@ -679,7 +655,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     damage: 14.3,
     ...DEFENSE_WEAPONS.wizardtower,
     targets: 'both',
-    singleArtwork: true,
   },
   bomb: {
     name: 'Bomb',
@@ -690,7 +665,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: TRAP_LEVELS.bomb.length,
-    singleArtwork: true,
     trap: {
       trigger: 1.5,
       radius: 3,
@@ -708,7 +682,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: TRAP_LEVELS.giantbomb.length,
-    singleArtwork: true,
     trap: {
       trigger: 2,
       radius: 3,
@@ -726,7 +699,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: TRAP_LEVELS.airbomb.length,
-    singleArtwork: true,
     trap: {
       trigger: 4,
       radius: 3,
@@ -744,7 +716,6 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: 1,
     category: 'Traps',
     maxLevel: TRAP_LEVELS.springtrap.length,
-    singleArtwork: true,
     trap: {
       trigger: 1,
       radius: 1,
@@ -1402,9 +1373,7 @@ export const trapStats = (kind: BuildingKind, level: number) => {
     springCapacity: base.springCapacity ? springCapacity(level) : undefined,
   };
 };
-/** Level at which a structure switches to its distinct late-game artwork. */
-export const TIER3_LEVEL = 5;
-/** Shared by placed buildings and placement previews, including legacy art fallbacks. */
+/** Shared by placed buildings and placement previews. */
 export const buildingTexture = (
   kind: BuildingKind,
   level = 1,
@@ -1431,13 +1400,12 @@ export const buildingTexture = (
   if (kind === 'cannon') return cannonTexture(level);
   if (kind === 'mortar') return mortarTexture(level);
   if (kind === 'camp') return campTexture(level);
-  return level >= TIER3_LEVEL && !BUILDINGS[kind].singleArtwork ? `${kind}-tier3` : kind;
+  return level > 1 && worldOrigin(kind, level) ? `${kind}-level-${level}` : kind;
 };
 const ENVIRONMENT = new Set(['wall', 'trees', 'rocks', 'flag']);
-const ORIGINAL_ART = new Set(['airdefense', 'spellfactory', 'balloon']);
 // Keep the persisted swordsman key in armies, research, presets and replay actions.
 const artName = (kind: string) =>
-  kind === 'swordsman' ? 'barbarian-v1' : `${kind}${ORIGINAL_ART.has(kind) ? '-v2' : ''}`;
+  kind === 'swordsman' ? 'barbarian-v1' : `${kind}${kind === 'balloon' ? '-v2' : ''}`;
 export const walkAsset = (kind: string) => `/assets/characters/walk/${artName(kind)}.webp`;
 export const asset = (
   kind: string,
@@ -1461,36 +1429,10 @@ export const asset = (
   if (hasLateArt(kind)) return lateAsset(kind, level, spellTowerWeapon);
   if (kind in EXTRA_TROOPS)
     return `/assets/catalog-native/roster/troop-${nativeProgression.troopDefs[kind as ExtraTroopKind].Name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-  if (
-    kind in EXTRA_BUILDINGS ||
-    (level > 8 &&
-      [
-        'townhall',
-        'goldmine',
-        'collector',
-        'goldstorage',
-        'elixirstorage',
-        'barracks',
-        'laboratory',
-        'spellfactory',
-        'herohall',
-        'blacksmith',
-        'builder',
-        'camp',
-        'airdefense',
-        'bomb',
-        'giantbomb',
-        'airbomb',
-        'springtrap',
-        'wall',
-      ].includes(kind))
-  )
-    return `/assets/catalog-native/${nativeProgression.buildings[SOURCE_KIND[kind as BuildingKind] ?? kind].name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/level-${level}.png`;
-  if (kind === 'darkdrill') {
-    const portrait = drillPortraits.portraits.find((row) => row.level === level);
-    if (!portrait) throw new Error(`Unsupported Dark Elixir Drill portrait: ${level}`);
-    return '/' + portrait.path;
-  }
+  const source = worldPortrait(kind, level);
+  if (source) return source;
+  if (level > 8 && (kind === 'camp' || kind === 'wall'))
+    return `/assets/catalog-native/${kind === 'camp' ? 'army-camp' : 'wall'}/level-${level}.png`;
   if (kind === 'inferno') return infernoAsset(level, infernoMode);
   if (kind === 'clancastle') return castleAsset(level);
   if (kind === 'darkstorage') return darkStorageAsset(level);
@@ -1512,8 +1454,6 @@ export const asset = (
     return `/assets/spells/${kind}-v2.webp`;
   if (kind in SPELLS)
     return `/assets/catalog-native/roster/spell-${SPELL_SOURCE[kind as SpellKind].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-  if (kind in BUILDINGS && buildingTexture(kind as BuildingKind, level).endsWith('-tier3'))
-    return `/assets/buildings/tier3/${artName(kind)}.webp`;
   const folder =
     kind in TROOPS ? 'characters' : ENVIRONMENT.has(kind) ? 'environment' : 'buildings';
   return `/assets/${folder}/${artName(kind)}.webp`;

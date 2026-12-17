@@ -144,6 +144,59 @@ def mode_portraits(source, catalog, check):
 
 
 
+# Only these buildings use the shared world portrait renderer. Other families
+# have their own registration or mode-specific sprite sheets.
+WORLD = '''townhall goldmine collector goldstorage elixirstorage darkdrill barracks
+    builder laboratory spellfactory herohall blacksmith archertower airdefense
+    darkbarracks darkspellfactory workshop pethouse multiarchertower ricochetcannon
+    firespitter revengetower superwizardtower bomb springtrap airbomb giantbomb gigabomb'''.split()
+
+
+def portrait_components(source, row):
+    # Prefer the declared scene even when the shared library also has this base.
+    paths = dict.fromkeys([row.get('SWF', 'sc/buildings.sc'), 'sc/building_bases.sc', 'sc/buildings2.sc'])
+    components = []
+    for field in ('ExportNameBase', 'ExportName'):
+        export = row.get(field)
+        if export:
+            matches = [p for p in paths if export in source.scene(p).exports]
+            require(matches, f'Missing original export: {export}')
+            components.append((matches[0], export))
+    return components
+
+
+def world_portraits(source, results, building, traps, check):
+    # Keep only the local crop origin in the web bundle. Texture dimensions
+    # give the other two edges and the runtime already knows the footprint.
+    index = {}
+    progression = json.loads((ROOT/'reference/full-client/progression.json').read_bytes())
+    for kind in WORLD:
+        name = progression['buildings'][kind]['name']
+        rows = [r for r in results if r['name'] == name]
+        if kind == 'builder':
+            rows = rows[:4]  # Armed huts have a dedicated renderer.
+        require(rows and [r['level'] for r in rows] == list(range(1, len(rows)+1)), name)
+        slug = rows[0]['kind']
+        origins = [r['bounds'][:2] for r in rows]
+        if name in source.additions and kind != 'builder':
+            # The standalone expansion icons are square body-only crops.
+            # Rebuild the world pose including its inherited base.
+            row = list(inherited_levels((building if name in building else traps)[name]))[-1]
+            components = portrait_components(source, row)
+            image, registration = render(components, source=source)
+            origins.append(registration['bounds'][:2])
+            require(len(origins) == source.additions[name], 'Review newest level ' + name)
+            portrait_file(f'{PREFIX}/{slug}/level-{len(origins)}.png', image, check)
+        index[kind] = dict(slug=slug, origins=origins)
+    data = json.dumps(index, separators=(',', ':'))+'\n'
+    target = ROOT/'reference/full-client/world-portraits.json'
+    if check:
+        require(target.read_text() == data, 'World portrait registration differs')
+    else:
+        target.write_text(data)
+    print(sum(len(v['origins']) for v in index.values()), 'registered world portraits')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('apk')
@@ -171,14 +224,7 @@ def generate(source, check):
                             source=path,exports=exports,artReferences={k:v for k,v in row.items() if 'Export' in k or k.endswith('SWF')},
                             path=f'{PREFIX}/{slug}/level-{level}.png',frame=0)
                 try:
-                    components=[]
-                    for name_ in exports:
-                        matches=[candidate for candidate in dict.fromkeys([path,'sc/building_bases.sc','sc/buildings2.sc'])
-                                 if name_ in source.scene(candidate).exports]
-                        require(matches,f'Missing original export: {name_}')
-                        # The declared scene owns its exports. Some base exports also
-                        # occur in the shared base library; only use it as fallback.
-                        components.append((matches[0],name_))
+                    components = portrait_components(source, row)
                     record['components']=[dict(source=p,export=n) for p,n in components]
                     key=tuple(components)
                     if key not in reused:
@@ -201,6 +247,7 @@ def generate(source, check):
         if check:require(target.read_text()==data,'Catalog differs')
         else:target.parent.mkdir(parents=True,exist_ok=True);target.write_text(data)
     mode_portraits(source, catalog, check)
+    world_portraits(source, results, building, traps, check)
     print(f'{len(results)} portraits; {len(reused)} distinct source compositions; {len(errors)} unresolved',flush=True)
     require(not errors,'Some source previews could not be reconstructed; see catalog errors')
 

@@ -8,16 +8,22 @@ test('per-level fallback sprites load when a level first draws, not at boot', as
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   // Boot loads Level 1 and the levels the village owns, and no other wall, camp, Cannon or
-  // tier-3 level.
+  // Gold Mine level.
   const owned = await page.evaluate(() => {
     const levels = (kind: string) =>
       window.__game.model.state.buildings.filter((b) => b.kind === kind).map((b) => b.level);
-    return { wall: levels('wall'), camp: levels('camp'), cannon: levels('cannon') };
+    return {
+      wall: levels('wall'),
+      camp: levels('camp'),
+      cannon: levels('cannon'),
+      mine: levels('goldmine'),
+    };
   });
   const level = (path: string, family: RegExp) => Number(family.exec(path)?.[1] ?? 0);
   const deferred = (path: string) =>
     /tier3/.test(path) ||
     [
+      [/catalog-native\/gold-mine\/level-(\d+)\./, owned.mine],
       [/walls-v1\/level-(\d+)\./, owned.wall],
       [/camp-levels-v1\/level-(\d+)\./, owned.camp],
       [/cannon-native\/level-(\d+)\./, owned.cannon],
@@ -50,7 +56,7 @@ test('per-level fallback sprites load when a level first draws, not at boot', as
         keys.ids,
       ),
     )
-    .toEqual(['wall-level-6', 'goldmine-tier3']);
+    .toEqual(['wall-level-6', 'goldmine-level-8']);
   expect(requested.filter(deferred).length).toBe(2);
 });
 
@@ -67,7 +73,7 @@ test('a kind the village lacks loads its base sprite when one first draws', asyn
   expect(kinds).toBeGreaterThan(5);
   // No Blacksmith, Laboratory, Air Defense or Crafting Station art for a starter village.
   const lacking = (path: string) =>
-    /\/assets\/buildings\/(blacksmith|laboratory|airdefense-v2)\.|\/assets\/crafted(?:-native)?\/|crafting-station/.test(
+    /\/assets\/catalog-native\/(blacksmith|laboratory|air-defense)\/|\/assets\/crafted(?:-native)?\/|\/assets\/catalog-native\/crafting-station\//.test(
       path,
     );
   expect(requested.filter(lacking)).toEqual([]);
@@ -115,11 +121,18 @@ test('campaign scenery and hero portraits load when a battle shows them', async 
   expect(count).toBeGreaterThan(0);
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        window.__game.scene.campaignScenery.every(
-          (im) => im.visible && im.texture.key.startsWith('campaign-'),
-        ),
-      ),
+      page.evaluate(async (count) => {
+        const { nativeSceneryArt, sceneryArt } = await import('/src/game/campaign-scenery.ts');
+        const images = window.__game.scene.campaignScenery;
+        return (
+          images.length === count &&
+          images.every((im) => {
+            const data = im.getData('nativeScenery');
+            const art = nativeSceneryArt(data) ?? sceneryArt(data);
+            return im.visible && im.texture.key === art.texture;
+          })
+        );
+      }, count),
     )
     .toBe(true);
 });

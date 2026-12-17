@@ -1,3 +1,4 @@
+import { worldOrigin, worldPortrait, VILLAGE_SCALE, villageOffset } from './world-portraits';
 import { ARMY_KEYS } from './army';
 import { armyBodies, withSquadMembers } from './squads';
 import { BuildingTimer, preloadBuildingTimer } from './building-timer';
@@ -252,7 +253,6 @@ import {
   TROOPS,
   PRE_EXPANSION_TROOP_KEYS,
   TROOP_KEYS,
-  TIER3_LEVEL,
   buildingTexture,
   asset,
   walkAsset,
@@ -665,9 +665,6 @@ export async function prepareHomeArt(buildings: Building[]) {
     });
   });
 }
-/** A kind's base (Level 1) fallback sprite, keyed by the kind itself. */
-const baseAsset = (kind: string) =>
-  kind === 'darkdrill' ? '/assets/buildings/darkdrill.webp' : asset(kind);
 export interface GhostScreenPoint {
   x: number;
   y: number;
@@ -1066,18 +1063,16 @@ export class VillageScene extends Phaser.Scene {
       if (hasLateArt(k)) continue;
       // The per-level wall preload already owns its shared Level 1/base texture.
       if (k !== 'mortar' && k !== 'cannon' && k !== 'wall') {
-        if (ownedKinds.has(k)) this.load.image(k, baseAsset(k));
+        if (ownedKinds.has(k)) this.load.image(k, asset(k));
         else this.deferredBases.add(k);
       }
-      if (
-        k !== 'wall' &&
-        k !== 'mortar' &&
-        k !== 'cannon' &&
-        k !== 'camp' &&
-        !BUILDINGS[k as keyof typeof BUILDINGS].singleArtwork &&
-        owned(k).some((level) => level >= TIER3_LEVEL)
-      )
-        this.load.image(`${k}-tier3`, asset(k, TIER3_LEVEL));
+      if (ownedKinds.has(k) && worldOrigin(k, 1)) {
+        for (const level of new Set(owned(k))) {
+          if (level <= 1) continue;
+          const url = worldPortrait(k, level);
+          if (url) this.load.image(buildingTexture(k as BuildingKind, level), url);
+        }
+      }
     }
     // The Crafting Station's defenses likewise: only those the village's stations show.
     for (const building of home) {
@@ -4001,25 +3996,7 @@ export class VillageScene extends Phaser.Scene {
       im.setFrame(
         santaTrapFrame(trap, this.model.battle?.elapsed ?? 0, this.model.reducedMotion),
       ).setAlpha(1);
-    if (
-      !b.npc &&
-      b.level >= TIER3_LEVEL &&
-      b.kind !== 'wall' &&
-      b.kind !== 'mortar' &&
-      b.kind !== 'cannon' &&
-      b.kind !== 'camp' &&
-      b.kind !== 'inferno' &&
-      b.kind !== 'clancastle' &&
-      b.kind !== 'xbow' &&
-      b.kind !== 'darkstorage' &&
-      b.kind !== 'tesla' &&
-      b.kind !== 'bombtower' &&
-      b.kind !== 'wizardtower' &&
-      b.kind !== 'airsweeper' &&
-      b.kind !== 'seekingairmine'
-    )
-      im.setTint(0xffecc7);
-    else im.clearTint();
+    im.clearTint();
     if (b.hp <= 0) {
       this.renderRuin(b, im);
     }
@@ -4227,7 +4204,7 @@ export class VillageScene extends Phaser.Scene {
   }
   /**
    * Fallback sprites the boot loads only for the home village's own levels and kinds: per-level
-   * walls, camps, Cannons and tier-3 art, and the base sprite of a kind the village lacks.
+   * walls, camps, Cannons and registered world portraits, and the base sprite of a kind the village lacks.
    */
   private deferrable(kind: BuildingKind, level: number, texture: string) {
     if (hasLateArt(kind) || (kind === 'darkstorage' && hasVillageNativeArt(kind, level))) return true;
@@ -4242,7 +4219,7 @@ export class VillageScene extends Phaser.Scene {
       kind === 'camp' ||
       kind === 'cannon' ||
       (kind === 'builder' && level >= 5) ||
-      texture.endsWith('-tier3');
+      !!worldOrigin(kind, level);
     // Level 1 is the boot sprite, except the Cannon's, which keys its own per level.
     return family && (level > 1 || kind === 'cannon');
   }
@@ -4256,8 +4233,7 @@ export class VillageScene extends Phaser.Scene {
     if (hasLateArt(kind)) return lateAsset(kind, level, spellTowerWeapon);
     if (kind === 'xbow' && texture !== kind)
       return asset(kind, level, undefined, texture.endsWith('-both') ? 'both' : 'ground');
-    if (texture.endsWith('-tier3')) return asset(kind, TIER3_LEVEL);
-    return texture === kind ? baseAsset(kind) : asset(kind, level);
+    return worldPortrait(kind, level) ?? asset(kind, texture === kind ? 1 : level);
   }
   /** Whether a troop's walk sheet is loaded; one that is not starts loading. */
   private walkSheet(kind: string) {
@@ -4404,7 +4380,7 @@ export class VillageScene extends Phaser.Scene {
       )
     )
       return this.blankBuilding(im, kind);
-    // A wall, camp, Cannon or tier-3 level the boot did not load draws as Level 1 until its
+    // A level the boot did not load draws as Level 1 until its
     // sprite arrives; a kind whose base sprite has not arrived yet draws nothing.
     if (!this.deferredTexture(kind, level, texture, spellTowerWeapon) && kind !== 'cannon') {
       if (
@@ -4426,6 +4402,14 @@ export class VillageScene extends Phaser.Scene {
         .setDisplaySize(BUILDINGS[kind].width, (BUILDINGS[kind].width * im.height) / im.width);
     }
     if (im.texture.key !== texture) im.setTexture(texture);
+    const origin = worldOrigin(kind, level);
+    if (origin) {
+      const dy = villageOffset(BUILDINGS[kind].size);
+      return im
+        .setOrigin(-origin[0] / im.width, (-origin[1] - dy / VILLAGE_SCALE) / im.height)
+        .setFlipX(false)
+        .setScale(VILLAGE_SCALE);
+    }
     if (kind === 'builder' && level >= 5 && !expandedLevel(kind, level)) {
       const art = builderHutArt(level);
       return im

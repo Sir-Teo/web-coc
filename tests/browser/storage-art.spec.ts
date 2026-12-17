@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import portraits from '../../reference/full-client/world-portraits.json' with { type: 'json' };
 import { openVillage } from './open-village';
 
 test.use({ viewport: { width: 1320, height: 830 }, reducedMotion: 'reduce' });
@@ -71,5 +72,32 @@ test('all twenty Gold Storages show the selected body, base and live resource tr
       style: 'body *:not(canvas):not(:has(canvas)) {visibility:hidden!important}',
     });
   }
+  // If the live mesh is unavailable, even the expansion level keeps its
+  // original footprint. Check the real underlying Phaser images.
+  const poses = await page.evaluate(async () => {
+    const { model, scene } = window.__game;
+    const stores = model.state.buildings.filter((b) => b.kind === 'goldstorage');
+    await scene.prefetchDeferredArt(stores);
+    scene.sync();
+    return stores.map(({ id }) => {
+      const im = scene.sprites.get(id)!;
+      return {
+        key: im.texture.key,
+        x: -im.originX * im.displayWidth,
+        y: -im.originY * im.displayHeight,
+        scale: [im.scaleX, im.scaleY],
+        tint: im.tintTopLeft,
+      };
+    });
+  });
+  expect(poses).toHaveLength(20);
+  poses.forEach((pose, i) => {
+    const [left, top] = portraits.goldstorage.origins[i];
+    expect(pose.key).toBe(i ? `goldstorage-level-${i + 1}` : 'goldstorage');
+    expect(pose.x).toBeCloseTo(left * 1.2);
+    expect(pose.y).toBeCloseTo(top * 1.2 - 96);
+    expect(pose.scale).toEqual([1.2, 1.2]);
+    expect(pose.tint).toBe(0xffffff);
+  });
   expect(failures).toEqual([]);
 });

@@ -3,6 +3,7 @@ import { createServer } from 'vite';
 import fs from 'node:fs/promises';
 const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
+const buttons = JSON.parse(await fs.readFile('reference/hud/buttons-19.json', 'utf8'));
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
 const hallBoosts = JSON.parse(await fs.readFile('reference/hud/townhall-boosts-19.json', 'utf8'));
@@ -617,10 +618,10 @@ for (const [name, engine] of Object.entries(engines)) {
       ...Object.values(mortarNative.previews),
       ...Object.values(mortarNative.sounds),
     ].map((value) => '/' + value.path),
-    '/assets/buildings/airdefense-v2.webp',
-    '/assets/buildings/tier3/airdefense-v2.webp',
-    '/assets/buildings/spellfactory-v2.webp',
-    '/assets/buildings/tier3/spellfactory-v2.webp',
+    ...Object.values(buttons.assets).map((image) => '/' + image.path),
+    ...['air-defense', 'spell-factory', 'gold-storage'].flatMap((slug) =>
+      [1, 5].map((level) => `/assets/catalog-native/${slug}/level-${level}.png`),
+    ),
     '/assets/characters/balloon-v2.webp',
     '/assets/characters/barbarian-v1.webp',
     '/assets/characters/walk/barbarian-v1.webp',

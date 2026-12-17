@@ -1,3 +1,4 @@
+import { VILLAGE_SCALE, villageOffset } from './world-portraits';
 import { cacheCastleBounds } from './castle-graph';
 import { CASTLE_CONTROLS, castleClock } from './castle-art';
 import type Phaser from 'phaser';
@@ -139,7 +140,7 @@ function levelRow(pack: Pack, level: number) {
 }
 
 function measureCastlePack(pack: Pack) {
-  const root: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
+  const root: NativeMatrix = [VILLAGE_SCALE, 0, 0, 0, VILLAGE_SCALE, villageOffset(3)];
   for (const { level, refs } of pack.levels) {
     const pose = (ref: Reference, asleep = false) =>
       nativeScenePoses(pack.scenes[ref.scene], ref.export, castleClock(asleep), CASTLE_CONTROLS, root);
@@ -556,10 +557,10 @@ export class VillageNativePresentation {
             : undefined;
         const margin = 450;
         const outside = bounds
-          ? earlyPoint.x + bounds[2] * 1.2 < cx - hw - padding ||
-            earlyPoint.x + bounds[0] * 1.2 > cx + hw + padding ||
-            earlyPoint.y + bounds[3] * 1.2 - 32 * size < cy - hh - padding ||
-            earlyPoint.y + bounds[1] * 1.2 - 32 * size > cy + hh + padding
+          ? earlyPoint.x + bounds[2] * VILLAGE_SCALE < cx - hw - padding ||
+            earlyPoint.x + bounds[0] * VILLAGE_SCALE > cx + hw + padding ||
+            earlyPoint.y + bounds[3] * VILLAGE_SCALE + villageOffset(size) < cy - hh - padding ||
+            earlyPoint.y + bounds[1] * VILLAGE_SCALE + villageOffset(size) > cy + hh + padding
           : Math.abs(earlyPoint.x - cx) > hw + margin || Math.abs(earlyPoint.y - cy) > hh + margin;
         if (outside) {
           const entries = this.views.get(b.id);
@@ -793,7 +794,7 @@ export class VillageNativePresentation {
         const sampleKey = `${group.prefix}|${group.signature}|${size}`;
         let poses = tintedPreview ? undefined : this.frameSamples.get(sampleKey);
         if (!poses) {
-          const root: NativeMatrix = [1.2, 0, 0, 0, 1.2, -32 * size];
+          const root: NativeMatrix = [VILLAGE_SCALE, 0, 0, 0, VILLAGE_SCALE, villageOffset(size)];
           const sampledPoses: NativeScenePose[] = [];
           for (const part of group.parts) {
             const sampled = nativeScenePoses(

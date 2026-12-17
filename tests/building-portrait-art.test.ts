@@ -1,4 +1,9 @@
 import { expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { buildingTexture, type BuildingKind } from '../src/game/data';
+import { worldOrigin, worldPortrait } from '../src/game/world-portraits';
+import world from '../reference/full-client/world-portraits.json';
+import { expandedLevel } from '../src/game/home-expansion';
 import catalog from '../reference/full-client/catalog.json';
 import barracks from '../public/assets/village-native/barracks/graph.json';
 import laboratory from '../public/assets/village-native/laboratory/graph.json';
@@ -66,4 +71,31 @@ it('binds Town Hall, core support, Air Defense, traps, and low-tier Builder Huts
       `/assets/catalog-native/builders-hut/level-${level}.png`,
     );
   for (const level of [5, 6, 7, 8]) expect(buildingPortrait('builder', level)).toBeUndefined();
+});
+
+it('keeps each shared village pose registered under a distinct level key', () => {
+  const rows = new Map(catalog.portraits.map((row) => [row.id, row]));
+  const keys = new Set<string>();
+  let expansion = 0;
+  for (const [kind, family] of Object.entries(world)) {
+    family.origins.forEach((origin, i) => {
+      const level = i + 1;
+      const id = `${family.slug}-${level}`;
+      const path = worldPortrait(kind, level);
+      expect(path, id).toBe(`/assets/catalog-native/${family.slug}/level-${level}.png`);
+      expect(existsSync('public' + path), id).toBe(true);
+      expect(worldOrigin(kind, level), id).toEqual(origin);
+      const row = rows.get(id);
+      if (row) expect(origin, id).toEqual(row.bounds.slice(0, 2));
+      else {
+        expect(expandedLevel(kind, level), id).toBeDefined();
+        expansion++;
+      }
+      const key = buildingTexture(kind as BuildingKind, level);
+      expect(keys.has(key), id).toBe(false);
+      keys.add(key);
+    });
+  }
+  expect(expansion).toBe(15);
+  expect(keys.size).toBe(336);
 });

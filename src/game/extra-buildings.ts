@@ -56,7 +56,6 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
           hp: 1,
           maxLevel: family.levels.length,
           category: 'Traps',
-          singleArtwork: true,
           trap: {
             trigger: +trap.TriggerRadius / 100,
             radius: +trap.DamageRadius / 100,
@@ -86,7 +85,6 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
         hp: row.hp,
         maxLevel: homeLevels[kind as keyof typeof homeLevels]?.level ?? family.levels.length,
         category: defense ? 'Defenses' : 'Army',
-        singleArtwork: true,
         ...(defense
           ? {
               damage: row.damage || row.dps * (row.rate || 1),
