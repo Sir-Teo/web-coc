@@ -198,6 +198,7 @@ import {
   SMALL_PACK_STARS,
   TOWN_HALL_BOOST_MULTIPLIER,
   townHallBoostHours,
+  townHallBoosts,
   TREASURY_RESOURCES,
   treasuryOutcome,
   treasuryCapacity,
@@ -496,7 +497,7 @@ import {
 } from './native-defenses';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
 import {
-  collectorProduction, isCollector, produceCollector, resourceBoostStart, resourcePotionMultiplier,
+  collectorProduction, isCollector, produceCollector, productionSeconds, resourceBoostStart, resourcePotionMultiplier,
 } from './collector-production';
 import {
   MERGED_KINDS,
@@ -3198,6 +3199,7 @@ export class GameModel {
   }
   /** Current hourly pace, before the next collector fills or a potion expires. */
   productionPerHour(kind: GemResource) {
+    const hallBonus = this.townHallBoostEnd('resources');
     const potion = this.state.boosts?.resources;
     let total = 0;
     for (const b of this.state.buildings) {
@@ -3208,7 +3210,7 @@ export class GameModel {
       const boosted =
         potion && this.clock < potion.end &&
         this.clock >= resourceBoostStart(potion, b.resourceBoostCanceledUntil);
-      total += perHour * (boosted ? resourcePotionMultiplier : 1);
+      total += perHour * (hallBonus || boosted ? resourcePotionMultiplier : 1);
     }
     return total;
   }
@@ -3307,7 +3309,13 @@ export class GameModel {
       if (result === 'state' || result === 'ready') structural = true;
       if (result === 'ready' && !inBattle) this.notify(`${helperName(kind)} is ready to work!`);
     }
-    const elapsedHomeSeconds = Math.max(0, now - this.state.lastTick) / 1000;
+    // Resolve the interval once, even when collectors precede the Hall in the save.
+    const hall = this.townhall;
+    const previousUntil = townHallBoostHours(hall?.level ?? 1) ? this.state.starBonus?.boostUntil ?? 0 : 0;
+    const upgrade = hall?.upgradeEnd && hall.upgradeEnd <= now && !hall.improving && !hall.constructing
+      ? this.startTownHallBoosts(hall.level + 1, hall.upgradeEnd)
+      : undefined;
+    if (previousUntil > this.state.lastTick && previousUntil <= now) structural = changed = true;
     for (const b of this.state.buildings) {
       // Audited building health is derived from its level. Preserve the damage fraction
       // when loading prototype saves; recorded battle snapshots remain untouched.
@@ -3333,9 +3341,7 @@ export class GameModel {
         structural = changed = true;
       }
       // Each collector stops at its own source capacity, including after a long absence.
-      const productionSeconds = b.upgradeEnd
-        ? Math.max(0, Math.min(elapsedHomeSeconds, (now - b.upgradeEnd) / 1000))
-        : elapsedHomeSeconds;
+      const productiveFrom = Math.max(this.state.lastTick, b.upgradeEnd ?? 0);
       if (b.upgradeEnd && b.upgradeEnd <= now) {
         const xp = completionXp(b.upgradeStart, b.upgradeEnd);
         const training = trainingGuardian(b);
@@ -3357,7 +3363,6 @@ export class GameModel {
         } else if (b.improving !== 'module' && !b.constructing) {
           b.level++;
           if (b.kind === 'townhall') {
-            this.boostStarBonus(b.level, b.upgradeEnd);
             // Only the step from Town Hall 6 ends the Starter Challenges (with every reward).
             if (b.level === STARTER_END_TOWN_HALL) this.endStarter();
           }
@@ -3374,24 +3379,14 @@ export class GameModel {
       }
       if (isCollector(b.kind) && !b.upgradeEnd) {
         const before = b.stored;
-        // A Resource Potion doubles production for the part of this interval it covers.
-        const potion = this.state.boosts?.resources;
-        const boosted = potion
-          ? Math.max(
-              0,
-              Math.min(now, potion.end) / 1000 -
-                Math.max(
-                  now / 1000 - productionSeconds,
-                  resourceBoostStart(potion, b.resourceBoostCanceledUntil) / 1000,
-                ),
-            ) *
-            (resourcePotionMultiplier - 1)
-          : 0;
         b.stored = produceCollector(
           b.kind,
           b.level,
           b.stored,
-          productionSeconds + boosted,
+          productionSeconds(
+            productiveFrom, now, previousUntil, upgrade,
+            this.state.boosts?.resources, b.resourceBoostCanceledUntil,
+          ),
           b.supercharge,
         );
         if (Math.floor(before) !== Math.floor(b.stored) && !inBattle) changed = true;
@@ -6031,13 +6026,18 @@ export class GameModel {
     this.changed();
     return moved;
   }
-  /** A finished Town Hall upgrade multiplies the Star Bonus for its level's hours. */
-  private boostStarBonus(level: number, finished: number) {
+  /** The importer checks that all enabled effects share one duration at every tier. */
+  private startTownHallBoosts(level: number, start: number) {
     const hours = townHallBoostHours(level);
     if (!hours) return;
     const bonus = (this.state.starBonus ??= emptyStarBonus());
-    bonus.boostUntil = Math.max(bonus.boostUntil ?? 0, finished + hours * 3600_000);
-    this.notify(`Star Bonus boosted ${TOWN_HALL_BOOST_MULTIPLIER}× for ${hours / 24} days!`);
+    const end = start + hours * 3600_000;
+    bonus.boostUntil = Math.max(bonus.boostUntil ?? 0, end);
+    return { start, end };
+  }
+  townHallBoostEnd(kind: 'army' | 'heroes' | 'resources') {
+    const end = this.state.starBonus?.boostUntil ?? 0;
+    return end > this.clock && townHallBoosts(this.townhallLevel)?.[kind] ? end : 0;
   }
   /** Highest equipment level this village's forge opens; every item shares the gate. */
   get equipmentCeiling() {
@@ -6537,6 +6537,12 @@ export class GameModel {
     if (!effect || !('boost' in effect)) return 'This item is not a timed potion.';
     if (this.battle) return 'Return home to use this potion.';
     if (!this.magicItemCount(kind)) return 'No potion held.';
+    if (effect.boost === 'army' || effect.boost === 'resources' || effect.boost === 'heroes') {
+      const until = Math.max(this.clock, this.state.boosts?.[effect.boost]?.end ?? 0);
+      if (this.townHallBoostEnd(effect.boost) >= until + effect.seconds * 1000 &&
+          (effect.boost !== 'heroes' || !this.potionRaisesPets()))
+        return 'The Town Hall boost already covers this entire potion.';
+    }
     if ((effect.boost === 'army' || effect.boost === 'heroes') && !this.potionRaises(effect.boost))
       return effect.boost === 'army'
         ? 'Your troops and spells are already at their Town Hall maximum.'
@@ -6591,14 +6597,16 @@ export class GameModel {
       level++;
     return level;
   }
-  /** Power Potion: troops, spells and siege machines fight at their Town Hall maximum. */
+  private get armyBoosted() {
+    return this.snackActive('power-pancakes') || this.boostLeft('army') || this.townHallBoostEnd('army');
+  }
   armyLevel(kind: TroopKind) {
     const level = this.troopLevel(kind);
-    return this.snackActive('power-pancakes') || this.boostLeft('army') ? Math.max(level, this.townHallTroopLevel(kind)) : level;
+    return this.armyBoosted ? Math.max(level, this.townHallTroopLevel(kind)) : level;
   }
   armySpellLevel(kind: SpellKind) {
     const level = this.spellLevel(kind);
-    return this.snackActive('power-pancakes') || this.boostLeft('army') ? Math.max(level, this.townHallSpellLevel(kind)) : level;
+    return this.armyBoosted ? Math.max(level, this.townHallSpellLevel(kind)) : level;
   }
   /** The highest level a hero reaches at this Town Hall, with its Hero Hall fully upgraded. */
   townHallHeroLevel(kind: HeroKind) {
@@ -6610,10 +6618,11 @@ export class GameModel {
   townHallPetLevel(kind: PetKind) {
     return petLevelCap(kind, this.maxLevel('pethouse'));
   }
-  /** Timed Hero Potion or battle-limited Mighty Morsel. Permanent levels stay untouched. */
+  /** The Town Hall Hero Boost applies to heroes. Potions and Morsels also cover pets. */
   battleHeroLevel(kind: HeroKind) {
     const level = this.heroProgress(kind)?.level ?? 1;
-    return this.morselBattles || this.boostLeft('heroes') ? Math.max(level, this.townHallHeroLevel(kind)) : level;
+    const boosted = this.morselBattles || this.boostLeft('heroes') || this.townHallBoostEnd('heroes');
+    return boosted ? Math.max(level, this.townHallHeroLevel(kind)) : level;
   }
   battlePetLevel(kind: PetKind) {
     const level = this.petProgress.levels[kind] ?? 1;
@@ -6637,10 +6646,12 @@ export class GameModel {
       HERO_KINDS.some((k) => {
         const hero = this.heroProgress(k);
         return hero && hero.level < this.townHallHeroLevel(k);
-      }) ||
-      (Object.keys(this.petProgress.levels) as PetKind[]).some(
-        (k) => (this.petProgress.levels[k] ?? 1) < this.townHallPetLevel(k),
-      )
+      }) || this.potionRaisesPets()
+    );
+  }
+  private potionRaisesPets() {
+    return (Object.keys(this.petProgress.levels) as PetKind[]).some(
+      (k) => (this.petProgress.levels[k] ?? 1) < this.townHallPetLevel(k),
     );
   }
   // ---------------------------------------------------------------- Trader

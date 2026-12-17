@@ -1,3 +1,4 @@
+import { levelBoost } from './level-boost';
 import {
   BUILDINGS,
   SPELLS,
@@ -106,9 +107,10 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
       battleDrillWindup: !m.battle || !!m.battle.nativeBattleDrillWindup,
     }),
     original = superOriginal(kind),
+    power = levelBoost(m, 'army'),
     boostNote =
-      level > m.troopLevel(kind)
-        ? `<p class="hero-stats-note potion-level">Power Potion · Researched ${original ? `${TROOPS[original].name} ` : ''}level ${m.troopLevel(original ?? kind)} · <b data-boost-end="${m.state.boosts!.army!.end}">${time(m.boostLeft('army'))}</b> left</p>`
+      power && level > m.troopLevel(kind)
+        ? `<p class="hero-stats-note potion-level">${power.name} · Researched ${original ? `${TROOPS[original].name} ` : ''}level ${m.troopLevel(original ?? kind)} · ${power.left}</p>`
         : '',
     description = troopDetailDescription(kind, d.description);
   const healingStats = d.healer ? native : undefined;
@@ -311,9 +313,10 @@ export function spellInfo(m: GameModel, kind: SpellKind) {
       fullHaste: !battle || !!battle.nativeHasteTroopSpeed,
       iceBlockBuildingImmunity: !battle || !!battle.nativeIceBlockBuildingImmunity,
     }),
+    power = levelBoost(m, 'army'),
     boostNote =
-      level > m.spellLevel(kind)
-        ? `<p class="hero-stats-note potion-level">Power Potion · Researched level ${m.spellLevel(kind)} · <b data-boost-end="${m.state.boosts!.army!.end}">${time(m.boostLeft('army'))}</b> left</p>`
+      power && level > m.spellLevel(kind)
+        ? `<p class="hero-stats-note potion-level">${power.name} · Researched level ${m.spellLevel(kind)} · ${power.left}</p>`
         : '';
   const rows: [string, string][] = [
     ['Unlock requirement', spellUnlockLabel(kind)],

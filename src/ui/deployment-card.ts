@@ -1,3 +1,4 @@
+import { levelBoost } from './level-boost';
 import {
   TROOPS,
   SPELLS,
@@ -127,14 +128,14 @@ export function villageCard(
   const tier = spell ? model.armySpellLevel(kind) : model.armyLevel(kind);
   const bonus = tier - (spell ? model.spellLevel(kind) : model.troopLevel(kind));
   const level = spell ? tier : model.troopDisplayLevel(kind) + bonus;
-  const boosted = bonus > 0;
+  const boosted = bonus > 0 && levelBoost(model, 'army');
   const maxed = tier >= (spell ? maxSpellLevelFor(kind) : maxTroopLevel(kind));
   const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
   return `<button class="troop-card${spell ? ' spell-card' : ''}" data-action="army-unit:${kind}"
-    aria-label="${html(name)}, ${count} available" ${boosted ? `aria-description="Level ${level} with Power Potion"` : ''}>
+    aria-label="${html(name)}, ${count} available" ${boosted ? `aria-description="Level ${level} with ${boosted.name}"` : ''}>
     <span class="troop-count">x${count}</span><img src="${image}" alt="" draggable="false">
     ${!spell && TROOPS[kind].flying ? '<span class="air-tag">AIR</span>' : ''}
-    <span class="troop-level${boosted ? ' boosted' : maxed ? ' maxed' : ''}"${boosted ? ' title="Power Potion"' : ''}>★ ${level}</span>
+    <span class="troop-level${boosted ? ' boosted' : maxed ? ' maxed' : ''}"${boosted ? ` title="${boosted.name}"` : ''}>★ ${level}</span>
     <span class="troop-name">${html(spell ? name.replace(' Spell', '') : name)}</span>
   </button>`;
 }

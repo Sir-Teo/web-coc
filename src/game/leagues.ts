@@ -1,3 +1,4 @@
+import boosts from '../../reference/leagues/townhall-boosts-19.json' with { type: 'json' };
 import catalog from '../../reference/leagues/catalog.json' with { type: 'json' };
 import bonus from '../../reference/leagues/star-bonus-19.json' with { type: 'json' };
 import type { OreKind } from './equipment';
@@ -54,7 +55,7 @@ export interface StarBonus {
   stars: number;
   /** When the bonus can next be taken. Zero until one has been taken at all. */
   readyAt: number;
-  /** Until when a Town Hall upgrade multiplies the bonus; absent when it never has. */
+  /** Shared deadline for the Town Hall upgrade effects enabled at this tier. */
   boostUntil?: number;
 }
 export const emptyStarBonus = (): StarBonus => ({ stars: 0, readyAt: 0 });
@@ -79,8 +80,8 @@ export const validStarBonus = (value: unknown): value is StarBonus => {
  * TH_UPGRADE_STAR_BONUS_BOOST_MULTIPLIER) for its level's `StarBonusBoostHours`.
  */
 export const TOWN_HALL_BOOST_MULTIPLIER = bonus.multiplier;
-export const townHallBoostHours = (townhall: number) =>
-  catalog.treasury[Math.floor(townhall) - 1]?.boostHours ?? 0;
+export const townHallBoosts = (townhall: number) => boosts.tiers[Math.floor(townhall) - 1];
+export const townHallBoostHours = (townhall: number) => townHallBoosts(townhall)?.stars ?? 0;
 
 /** The Clan Castle's Treasury: where the Star Bonus is banked until it is collected. */
 export const TREASURY_RESOURCES = ['gold', 'elixir', 'dark'] as const;

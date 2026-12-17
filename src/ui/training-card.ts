@@ -1,3 +1,4 @@
+import { levelBoost } from './level-boost';
 import { unitsThatFit } from '../game/army';
 import { barrelStats } from '../game/barrel-stats';
 import { type SpellKind, type TroopKind } from '../game/data';
@@ -19,7 +20,7 @@ type Card = {
   name: string;
   art: string;
   level: number;
-  powered: boolean;
+  powered?: string;
   space: number;
   prepared: number;
   available: number;
@@ -110,7 +111,7 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
       ${boost?.active ? '<span class="training-timer" aria-hidden="true"></span>' : ''}
       ${info}
     </div>
-    <h3>${spell ? name.replace(' Spell', '') : name} <small ${powered ? 'class="potion-level" title="Power Potion"' : ''}><span>★</span>${level}</small></h3>
+    <h3>${spell ? name.replace(' Spell', '') : name} <small ${powered ? `class="potion-level" title="${powered}"` : ''}><span>★</span>${level}</small></h3>
     <small class="shop-count">${stats}</small>
     ${reason ? `<span class="training-reason">${html(reason)}</span>` : ''}
     ${controls.actions}
@@ -151,6 +152,7 @@ export function trainingCards(
   siegeRoom: number,
 ) {
   const inventory = boostInventory(m);
+  const power = levelBoost(m, 'army')?.name;
   const fills = new Map<string, ArmyFill>();
   return {
     fills,
@@ -168,7 +170,7 @@ export function trainingCards(
           name: d.name,
           art: siege ? siegeIcon(kind, 'train') : rosterIcon(kind)!,
           level: m.troopDisplayLevel(kind) + level - research,
-          powered: level > research,
+          powered: level > research ? power : undefined,
           space: siege ? 1 : d.space,
           prepared: m.state.army[kind] ?? 0,
           available: siege ? siegeRoom : troopSpace,
@@ -191,7 +193,7 @@ export function trainingCards(
           name: d.name,
           art: rosterIcon(kind)!,
           level,
-          powered: level > m.spellLevel(kind),
+          powered: level > m.spellLevel(kind) ? power : undefined,
           space: d.space,
           prepared: m.state.spells[kind] ?? 0,
           available: spellSpace,

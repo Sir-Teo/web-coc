@@ -10,6 +10,28 @@ The Crafting Station’s level row specifies Town Hall 17. The package first all
 
 The [18.400.21 reference](../reference/townhall/README.md) remains available for historical comparisons, building stats and artwork. The [content inventory](CONTENT-INVENTORY.md) describes the implemented features and [Replays](REPLAYS.md) covers recording compatibility.
 
+## Upgrade boosts
+
+The [boost importer](../scripts/import-apk-townhall-boosts.py) reads the four hours columns in
+`townhall_levels.csv` and verifies that every enabled effect shares the same deadline.
+The clock starts at completion, including offline completion. Older saves with time remaining
+on the Star Bonus use that same deadline. Resource production doubles, the Star Bonus pays
+four times its base reward, and temporary army levels use the Town Hall cap. Hero Boost
+starts at Town Hall 8 and applies to heroes. Hero Potions and Mighty Morsels also cover pets.
+
+| New Town Hall | Duration | Boosts |
+| --- | --- | --- |
+| 1–3 | None | None |
+| 4–6 | 3 days | Power, resources, Star Bonus |
+| 7 | 4 days | Power, resources, Star Bonus |
+| 8–9 | 4 days | Power, heroes, resources, Star Bonus |
+| 10–18 | 5 days | Power, heroes, resources, Star Bonus |
+
+The package supplies the durations, labels and multipliers. Overlap rules are local choices.
+A later upgrade refreshes the deadline. Resource Potions and the Town Hall boost cover their
+combined time at double production. A fully redundant potion stays in inventory. Temporary
+combat levels are captured when a raid starts and never written to permanent research.
+
 ## Progression browser
 
 The village, Army drawer, and relevant requirement links open the Town Hall

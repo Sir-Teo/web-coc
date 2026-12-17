@@ -57,3 +57,31 @@ export const resourcePotionMultiplier = (
 ).multiplier;
 export const resourceBoostStart = (potion: Boost, canceledUntil = 0) =>
   Math.max(potion.start, canceledUntil);
+
+type Window = { start: number; end: number };
+
+/** A previous Hall boost can expire before the next upgrade completes offline.
+ * A potion doubles production only outside those two periods. */
+export function productionSeconds(
+  from: number,
+  to: number,
+  previousUntil: number,
+  upgrade?: Window,
+  potion?: Boost,
+  canceledUntil?: number,
+) {
+  if (from >= to) return 0;
+  const duration = to - from;
+  if (!potion && previousUntil <= from && !upgrade) return duration / 1000;
+  const prior = Math.max(0, Math.min(previousUntil, to) - from);
+  const start = Math.max(from + prior, upgrade?.start ?? to);
+  const end = Math.min(to, upgrade?.end ?? to);
+  let boosted = prior + Math.max(0, end - start);
+  if (potion) {
+    const left = Math.max(from + prior, resourceBoostStart(potion, canceledUntil));
+    const right = Math.min(to, potion.end);
+    const overlap = Math.max(0, Math.min(right, end) - Math.max(left, start));
+    boosted += Math.max(0, right - left) - overlap;
+  }
+  return (duration + boosted * (resourcePotionMultiplier - 1)) / 1000;
+}
