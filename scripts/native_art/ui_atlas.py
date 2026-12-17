@@ -52,11 +52,17 @@ def extent(draw):
     return np.array([xy.min(0), xy.max(0)])
 
 
+def pixel_bounds(boxes):
+    """The integer crop shared by PNG rendering and registration of its top left."""
+    x0, y0 = np.floor(boxes[:, 0].min(0) + .001).astype(int)
+    x1, y1 = np.ceil(boxes[:, 1].max(0) - .001).astype(int)
+    return x0, y0, x1, y1
+
+
 def render(draws, textures):
     # Keep full-size frames within the small sprite sampler's working set.
     boxes = np.array([extent(d) for d in draws])
-    x0, y0 = np.floor(boxes[:, 0].min(0) + .001).astype(int)
-    x1, y1 = np.ceil(boxes[:, 1].max(0) - .001).astype(int)
+    x0, y0, x1, y1 = pixel_bounds(boxes)
     image = Image.new('RGBA', (x1-x0, y1-y0))
     for y in range(y0, y1, 160):
         for x in range(x0, x1, 160):

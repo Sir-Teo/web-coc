@@ -159,10 +159,8 @@
 }
 .equipment-slot img,
 .equipment-face img {
-  width: 94%;
-  height: 92%;
   position: absolute;
-  inset: 3% 3% auto;
+  pointer-events: none;
   object-fit: contain;
   filter: drop-shadow(0 1px 1px #30243166);
 }
@@ -171,28 +169,21 @@
   display: grid;
   place-items: center;
   position: absolute;
-  left: 4%;
-  bottom: 6%;
   color: white;
   font-size: 11px;
   font-weight: bold;
   line-height: 1;
 }
 .equipment-level {
-  width: max(19px, 30%);
-  aspect-ratio: 1;
   background: url('/assets/hud-native/v19/deployment-level-troop.png') center / contain no-repeat;
   text-shadow: 0 1px 1px #000;
 }
 .equipment-level[data-max='true'] {
   background-image: url('/assets/hud-native/v19/deployment-level-maxed.png');
 }
-.equipment-slot .equipment-level {
-  bottom: 0;
-  left: 0;
-  font-size: 10px;
-}
 .equipment-requirement {
+  left: 4%;
+  bottom: 6%;
   background: #21192bef;
   padding: 3px 4px;
   border-radius: 4px;
@@ -385,7 +376,6 @@
 }
 .equipment-face {
   width: min(100%, 112px);
-  aspect-ratio: 112 / 115;
   container-type: inline-size;
 }
 .equipment-face .equipment-level {
@@ -402,22 +392,16 @@
 .equipment-card[aria-pressed='true'] .equipment-face::after {
   content: '';
   position: absolute;
-  inset: 1% 1% 4%;
   background: url('/assets/hud-native/v19/smith-selected.png') center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .equipment-badge {
   position: absolute;
-  right: 0;
-  top: 0;
   z-index: 1;
-  width: max(20px, 28%);
-  aspect-ratio: 1;
+  pointer-events: none;
   background: url('/assets/hud-native/v19/smith-equipped.png') center / contain no-repeat;
 }
 [data-upgrade-item] .equipment-badge {
-  right: -4%;
-  top: -4%;
   background-image: url('/assets/hud-native/v19/smith-upgrade.png');
 }
 [data-upgrade-item]:not([aria-description]) .equipment-badge {
@@ -425,6 +409,10 @@
 }
 [data-item-state='locked'] .equipment-badge,
 [data-item-state='epic'] .equipment-badge {
+  right: 0;
+  top: 0;
+  width: max(20px, 28%);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   background: #483444;

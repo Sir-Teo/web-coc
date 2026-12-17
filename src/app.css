@@ -19,6 +19,7 @@
 @import './ui/shared-army.css';
 @import './ui/battle-deployment.css';
 @import './ui/deployment-card.css';
+@import './ui/blacksmith-geometry.css';
 @import './ui/blacksmith-panel.css';
 @import './ui/building-menu.css';
 @import './ui/upgrade-window.css';

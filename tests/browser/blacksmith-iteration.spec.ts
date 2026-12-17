@@ -630,6 +630,26 @@ test('Shield Brooch shows the linked upgrade, spends ore and equips on the Champ
     'border-image-source',
     /smith-counter\.png/,
   );
+  // Compare rendered rectangles in gear_selection_item coordinates, including PNG padding.
+  const boxes = await card.locator('.equipment-face').evaluate((el) => {
+    const face = el.getBoundingClientRect();
+    return ['img', '.equipment-level', '.equipment-badge'].map((selector) => {
+      const box = el.querySelector(selector)!.getBoundingClientRect();
+      return [
+        ((box.left - face.left) / face.width) * 112.834 - 56.417,
+        ((box.top - face.top) / face.height) * 116.215 - 61.095,
+        (box.width / face.width) * 112.834,
+        (box.height / face.height) * 116.215,
+      ];
+    });
+  });
+  const expected = [
+    [-53.5, -58.5, 106, 107],
+    [-51.496, 12.904, 33.592, 33.592],
+    [37, -67, 27, 31],
+  ];
+  boxes.forEach((box, i) => box.forEach((v, j) => expect(v).toBeCloseTo(expected[i][j], 0)));
+  await expect(dialog.locator('.equipment-slots .equipment-level')).toHaveCount(0);
   await expect(card.locator('.equipment-face')).toHaveCSS('background-image', /smith-epic\.png/);
   await expect(card.locator('.equipment-badge')).toHaveCSS(
     'background-image',

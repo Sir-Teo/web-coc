@@ -70,14 +70,14 @@ function heroStrip(m: GameModel, hero: HeroKind) {
         if (!slug || levels[slug] === undefined)
           return `<span class="equipment-slot" ${slot} aria-label="Slot ${index + 1} empty">+</span>`;
         const name = html(itemName(slug));
-        const content = `${nativeItemImage(slug)}<small class="equipment-level" data-max="${levels[slug] === itemMaxLevel(slug)}">${levels[slug]}</small><span class="visually-hidden">${name}</span>`;
+        const content = `${nativeItemImage(slug)}<span class="visually-hidden">${name}, level ${levels[slug]}</span>`;
         const attrs = `data-rarity="${itemRarity(slug)}"`;
         return interactive
           ? button(
               `native-slot:${slug}`,
               content,
               'equipment-slot',
-              `${attrs} ${slot} title="${name}" aria-label="Slot ${index + 1}: ${name}, level ${levels[slug]}"`,
+              `${attrs} ${slot} title="${name}, level ${levels[slug]}" aria-label="Slot ${index + 1}: ${name}, level ${levels[slug]}"`,
             )
           : `<span class="equipment-slot" ${attrs}>${content}</span>`;
       })
