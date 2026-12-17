@@ -286,7 +286,18 @@ and the information button from `train_item_new`. Search, the single
 scrolling lineup, the housing bars and tap-to-remove behavior are web
 adaptations. The extraction skips animated level effects.
 
-The same file records `training_screen_2025` (22592). Its 1261 × 690
+The catalog uses the separate [training card importer](../../scripts/import-apk-training-cards.py).
+Its [slot and layer inventory](training-cards-19.json) covers `train_item_2025`
+(22499), `train_item_new_spell` (22491) and `train_item_siege_2025` (22537).
+The 112 × 116 troop button positions the level at lower left, information at
+upper right, and the housing strip over the portrait. The Siege Machine export
+uses a taller 180 × 204 frame. The web game adapts button sizes, chooses
+blue for troops, purple for spells, red for eligible Super Troops and silver
+for locked cards. The package supplies the layers. It does not specify every
+runtime color choice. The web game also adds prepared counts, statistics,
+bulk controls and a second row when space permits.
+
+The [Army panel](army-19.json) also records `training_screen_2025` (22592). Its 1261 × 690
 window contains three tabs in order, Army (22584), Saved Recipes (22586)
 and Cookbook (22587). The Army title field is dynamic. We use the English
 `TID_TRAINING_TAB_TITLE_ARMY` string alongside the two recipe titles.

@@ -86,27 +86,20 @@ October 1, 2026. Several browser gestures could take over during touch play. The
 
 ## Training by tapping portraits
 
-In the original's training screen, tapping a troop's or spell's portrait adds one, and holding it keeps adding. Here, only the "+ Add" button under the portrait did that. That button is 40 pixels tall on a tall phone; the portrait is 55×58.
+Each available portrait is a focusable button. Tap it or press Enter to prepare one troop
+or spell. Hold for 450 ms to begin repeating every 110 ms. The training or
+brewing action stops when the camps, Workshop or spell storage are full.
+The blue information button opens details independently, even on locked cards.
 
-An unlocked tile's portrait now does the same as its Add button. It runs `train:` or `brew:` through the same click handler and the same hold-to-repeat: a 450 ms delay, then one every 110 ms.
+Swipe from a portrait to scroll the catalog. The browser cancels the pointer
+when it takes over the pan. Losing focus, hiding the page and closing the HUD
+also stop a held action. The portrait suppresses the iOS image menu and text
+selection.
 
-- **Why not `data-action`.** The portrait carries `data-add`, not `data-action`, so a page or test that looks up a tile's Add control by its action still finds one element.
-- **Blocked tiles.** A locked tile, a full army, or a spell tile without spell housing has no `data-add` on its portrait.
-- **Scrolling the strip.** A swipe that starts on a portrait still scrolls the tile strip. The browser cancels the pointer when it takes over the pan, which stops the hold before its first repeat.
-- **App interruptions.** Losing window focus, hiding the page or destroying the HUD cancels
-  a held Add or Remove control, including its initial delay. A later tap works normally.
-- **Long press.** The portrait suppresses iOS's image callout and text selection, and shrinks slightly while pressed.
-- **Keyboards and screen readers.** They keep the Add button; the portrait is not focusable.
-
-`tests/browser/army-portrait-tap.spec.ts`, at 390×844 with touch:
-
-- taps the Barbarian portrait twice and a spell portrait once;
-- checks that a locked portrait is not a control;
-- in Chromium, holds a portrait for a second with native touch events (at least three troops);
-- swipes from a portrait and checks that the strip scrolls and no troop is added.
-- presses Add, interrupts it with focus loss, page hiding or HUD teardown, and checks
-  that no delayed additions occur. Focus and visibility events are simulated in these checks;
-  fresh taps after focus loss and page hiding still add exactly one.
+[Touch checks](../tests/browser/army-portrait-tap.spec.ts) exercise taps,
+holds, locked units and swipes. The [layout checks](../tests/browser/training-card.spec.ts)
+compare the badge and information button with the supplied training exports
+and verify keyboard preparation.
 
 ## Screen kept on during raids and replays
 

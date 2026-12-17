@@ -45,7 +45,7 @@ boost requirement and describes activation instead of naming a misleading
 production-facility level. Rejected activation names the original troop and
 exact required level, and spends neither currency nor an item.
 
-Locked Army Add buttons identify the first missing requirement. They check
+Locked Army cards show the first missing requirement. They check
 the Town Hall, original troop level, boost and production facility in order. Their tooltips, direct Add/Fill messages and saved-army preparation
 errors use the same check. A missing or expired Super Minion boost now says
 **Boost to train** instead of asking for a Dark Barracks that already exists.
