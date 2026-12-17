@@ -1,0 +1,11 @@
+{
+  "version": "19.32.20",
+  "skywagon": {
+    "path": "assets/troops-native/skywagon/graph.json",
+    "sha256": "1442b4fbaba2847e0d474138b2df6e33586688b13f345bc4a948af5550c9c17d"
+  },
+  "barrels": {
+    "path": "assets/projectiles-native/skywagon/graph.json",
+    "sha256": "922db03c4f19dd60904922354b58900bc104e5c6090f6f0c41efbbd4953dc1eb"
+  }
+}

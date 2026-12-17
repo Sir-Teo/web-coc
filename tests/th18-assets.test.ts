@@ -1,3 +1,4 @@
+import wagonArt from '../reference/full-client/sky-wagon-art-19.json';
 import unitArt from '../reference/full-client/unit-art.json';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -86,9 +87,17 @@ describe('complete extracted native animation packs', () => {
       );
       for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
     });
+  it('keeps the barrel flight and shadow graphs for each Sky Wagon level', () => {
+    const { path, sha256 } = wagonArt.barrels;
+    const bytes = fs.readFileSync('public/' + path);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+    const pack = JSON.parse(bytes.toString());
+    expect(Object.keys(pack.projectiles)).toHaveLength(maxTroopLevel('skywagon'));
+    for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
+  });
   for (const kind of TROOP_KEYS)
     it(`${kind}: every troop tier has usable source walk and attack timelines`, () => {
-      const row = { ...troopArt.troops, ...unitArt.units }[kind];
+      const row = { ...troopArt.troops, ...unitArt.units, skywagon: wagonArt.skywagon }[kind];
       const bytes = fs.readFileSync('public/' + row.path);
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
       const pack = JSON.parse(bytes.toString());

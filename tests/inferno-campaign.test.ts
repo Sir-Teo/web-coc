@@ -28,7 +28,7 @@ it('maps every captured active Inferno mode and ammo using the original normal/a
       count++;
     }
   }
-  expect(count).toBe(197);
+  expect(count).toBe(202); // Includes two in Miner Mania and three in Bane of the Ring.
   for (let level = 1; level <= 12; level++)
     expect(defenseDps('inferno', level)).toBeCloseTo(infernoStats(level).weapon.dps[0], 10);
 });

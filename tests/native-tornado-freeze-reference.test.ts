@@ -156,11 +156,12 @@ describe('original Tornado Trap source', () => {
       [76, 1],
       ...Array(2).fill([81, 3]),
       ...Array(4).fill([82, 3]),
-      // Two more on the Challenge villages the same client ships.
+      // Practice and challenge layouts, including Bane of the Ring.
       [100, 2],
       [101, 2],
       [151, 3],
       [153, 3],
+      [155, 3],
     ]);
   });
 

@@ -190,5 +190,12 @@ if __name__ == '__main__':
         result, scene, animations = generate(archive)
         emit(ROOT/'reference/full-client/sky-wagon-19.json', (json.dumps(result, indent=2)+'\n').encode())
         if args.art:
+            graphs = {}
             for path, output in artwork(archive, scene, animations, result):
                 emit(path, output)
+                if path.name == 'graph.json':
+                    relative = path.relative_to(ROOT / 'public')
+                    graphs[relative.parts[1]] = dict(path=relative.as_posix(), sha256=digest(output))
+            index = dict(version=result['version'], skywagon=graphs['troops-native'],
+                         barrels=graphs['projectiles-native'])
+            emit(ROOT/'reference/full-client/sky-wagon-art-19.json', (json.dumps(index, indent=2)+'\n').encode())
