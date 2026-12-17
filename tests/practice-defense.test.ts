@@ -35,6 +35,16 @@ it('uses the named APK layers, stat fields and icon ids for every supported Cast
   }
 });
 
+it('allows exactly 60 housing spaces in the level 15 Castle', () => {
+  const m = village();
+  m.state.buildings[5] = makeBuilding(6, 'clancastle', 18, 18, 15);
+  expect(castleCapacityRows(15).map(([, , value]) => value)).toEqual(['60', '4', '2']);
+  for (let i = 0; i < 12; i++) expect(m.setCastleDefense('add', 'balloon')).toBe(true);
+  expect(practiceDefense(m.state)).toMatchObject({ used: 60, capacity: 60 });
+  expect(m.setCastleDefense('add', 'swordsman')).toBe(false);
+  expect(validateSave(m.state)).toBe(true);
+});
+
 it('bounds saved defenders by housing, facility, verified level and permanent unlocks', () => {
   const m = village();
   const before = structuredClone(m.state.army);

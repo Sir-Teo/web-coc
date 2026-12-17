@@ -1,4 +1,4 @@
-import { CASTLE_ART, castleStats } from './castle-art';
+import { CASTLE_ART, CASTLE_LEVELS, CASTLE_CONTROLS, castleClock, castleStats } from './castle-art';
 import {
   nativeScenePoses,
   nativeVertices,
@@ -25,28 +25,17 @@ export function castlePoses(
   level: number,
   state: 'guard' | 'sleep' | 'ruin' | 'constructing' | 'upgrading' = 'guard',
 ) {
-  const row = castleStats(level);
+  const row = CASTLE_LEVELS[level - 1];
   if (!row) throw Error(`Unsupported Clan Castle level: ${level}`);
   const root: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
-  const controls = {
-    CoinsBackFull: false,
-    CoinsBackHalf: false,
-    CoinsFrontFull: false,
-    CoinsFrontHalf: false,
-    CoinsRoofFull: false,
-    CoinsRoofHalf: false,
-    badge: false,
-    alliance_name: false,
-    shadow_edit: false,
-  } as const;
   // Frame 35 of the 24 fps body clip has all three Zs visible at every tier.
   // Hold that pose so changing modes costs one redraw, even with motion enabled.
   const sample = (name: string) =>
     nativeScenePoses(
       castleGraph(),
       name,
-      state === 'sleep' && name === row.body ? 35 / 24 : 0,
-      controls,
+      castleClock(state === 'sleep' && name === row.body),
+      CASTLE_CONTROLS,
       root,
     );
   if (state === 'ruin') return sample(row.rubble);
@@ -63,10 +52,20 @@ export function castleBounds(
   level: number,
   state: 'setup' | 'sleep' | 'ruin' | 'constructing' | 'upgrading' = 'setup',
 ): [number, number, number, number] {
-  if (!CASTLE_SOURCE.loaded) return artBoxBounds(CASTLE_ART);
   const key = `${level}:${state}`;
   const cached = boundsCache.get(key);
   if (cached) return cached;
+  if (!castleStats(level)) throw Error(`Unsupported Clan Castle level: ${level}`);
+  if (!CASTLE_SOURCE.loaded || !CASTLE_LEVELS[level - 1]) return artBoxBounds(CASTLE_ART);
+  return cacheCastleBounds(level, state, castlePoses(level, state === 'setup' ? 'guard' : state));
+}
+
+// The level 15 graph can be evicted with its village pack. Keep only the measured boxes.
+export function cacheCastleBounds(
+  level: number, state: 'setup' | 'sleep' | 'ruin' | 'constructing' | 'upgrading',
+  sample: NativeScenePose[],
+) {
+  const key = `${level}:${state}`;
   const bounds: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
   const visit = (poses: NativeScenePose[]) => {
     for (const pose of poses) {
@@ -82,7 +81,7 @@ export function castleBounds(
       }
     }
   };
-  visit(castlePoses(level, state === 'setup' ? 'guard' : state));
+  visit(sample);
   if (!bounds.every(Number.isFinite)) throw Error('Empty original Clan Castle pose');
   boundsCache.set(key, bounds);
   return bounds;

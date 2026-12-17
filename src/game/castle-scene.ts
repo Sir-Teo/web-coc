@@ -39,7 +39,7 @@ export class CastlePresentation {
     const zoom = quantizedDensity(Math.max(1, camera.zoomX, camera.zoomY));
     for (const building of buildings) {
       // The Goblin Castle NPC keeps its own body/foundation/ruin in the late Goblin family.
-      if (building.kind !== 'clancastle' || building.npc === 'goblin-castle') continue;
+      if (building.kind !== 'clancastle' || building.npc === 'goblin-castle' || !CASTLE_LEVELS[building.level - 1]) continue;
       wanted.add(building.id);
       let view = this.castles.get(building.id);
       if (!view)

@@ -93,7 +93,7 @@ const SOURCE_ROWS = {
   collector: sourceLevels('collector')!.length,
   goldstorage: homeLevels.goldstorage.level,
   elixirstorage: homeLevels.elixirstorage.level,
-  herohall: sourceLevels('herohall')!.length,
+  herohall: homeLevels.herohall.level,
 };
 export type BuildingKind = LegacyBuildingKind | ExtraBuildingKind;
 export type LegacyBuildingKind =
@@ -333,7 +333,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: CASTLE_ART.width,
     hp: CASTLE_LEVELS[0].hp,
     category: 'Army',
-    maxLevel: CASTLE_LEVELS.length,
+    maxLevel: homeLevels.clancastle.level,
     // Enemy support first. Home repair and donations require their own complete flow.
     singleArtwork: true,
   },

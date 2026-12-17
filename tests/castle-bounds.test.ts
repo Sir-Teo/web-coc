@@ -21,7 +21,7 @@ it('matches independent source bounds for low, campaign and maximum Castle tiers
   ] as const;
   for (const [level, state, expected] of cases)
     castleBounds(level, state).forEach((value, i) => expect(value).toBeCloseTo(expected[i], 6));
-  expect(() => castleBounds(15)).toThrow();
+  expect(() => castleBounds(16)).toThrow();
 });
 
 it('adds the three sleep marks above the Castle at each supported level', () => {

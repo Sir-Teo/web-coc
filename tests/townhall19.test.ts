@@ -185,17 +185,21 @@ it.each([
   ['multigeartower', 4, 30_000_000, 14.5, 4700, 313],
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
   ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
+  ['laboratory', 17, 30_500_000, 15, 1550, 315],
+  ['herohall', 13, 30_500_000, 15.5, 6200, 315],
+  ['clancastle', 15, 31_500_000, 16, 6200, 315],
 ] as const)(
   'upgrades %s, reloads it and gates its practice replay at the first compatible version',
   (kind, level, cost, days, hp, version = 312) => {
     const m = village();
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
-    m.state.gold = cost;
+    const currency = ['laboratory', 'herohall', 'clancastle'].includes(kind) ? 'elixir' : 'gold';
+    m.state[currency] = cost;
     expect(m.upgradeIssue(item)?.kind).toBe('townhall');
     m.townhall!.level = 19;
     m.upgrade(item.id);
-    expect(m.state.gold).toBe(0);
+    expect(m.state[currency]).toBe(0);
     if (days) expect(item.upgradeEnd).toBe(m.clock + days * 86400000);
     else expect(item.upgradeEnd).toBeUndefined();
     const restored = new GameModel(structuredClone(m.state), item.upgradeEnd ?? m.clock);

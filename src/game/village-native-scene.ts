@@ -1,3 +1,5 @@
+import { cacheCastleBounds } from './castle-graph';
+import { CASTLE_CONTROLS, castleClock } from './castle-art';
 import type Phaser from 'phaser';
 import { BUILDINGS, type BuildingKind, sourceKind } from './data';
 import type { Building, Battle } from './model';
@@ -134,6 +136,18 @@ function levelRow(pack: Pack, level: number) {
     levelRows.set(pack, rows);
   }
   return rows.get(level);
+}
+
+function measureCastlePack(pack: Pack) {
+  const root: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
+  for (const { level, refs } of pack.levels) {
+    const pose = (ref: Reference, asleep = false) =>
+      nativeScenePoses(pack.scenes[ref.scene], ref.export, castleClock(asleep), CASTLE_CONTROLS, root);
+    const base = pose(refs.ExportNameBase);
+    cacheCastleBounds(level, 'setup', [...base, ...pose(refs.ExportName)]);
+    cacheCastleBounds(level, 'sleep', [...base, ...pose(refs.ExportName, true)]);
+    cacheCastleBounds(level, 'ruin', pose(refs.ExportNameDamaged));
+  }
 }
 
 const levelExtents = new WeakMap<object, NativeGeometryExtent>();
@@ -316,6 +330,7 @@ export class VillageNativePresentation {
     private scene: Phaser.Scene,
     private notify: (message: string) => void,
     private storageFill: (resource: 'gold' | 'elixir' | 'dark') => number,
+    private castleSleeping: (id: number) => boolean = () => false,
   ) {
     if (typeof window !== 'undefined') window.addEventListener('online', this.online);
     // Skipped renders never repaint isolated group buffers: context loss must force them.
@@ -339,6 +354,7 @@ export class VillageNativePresentation {
     try {
       const pack = await fetchPack(key, path);
       if (this.alive) {
+        if (key === 'home19-clancastle') measureCastlePack(pack);
         this.packs.set(key, pack);
         this.failed.delete(key);
         this.revision++;
@@ -696,8 +712,10 @@ export class VillageNativePresentation {
           field === 'ExportName' && body?.field ? source(body.field, body.variant) : source(field);
         if (!selected) continue;
         const { ref, graph, variant } = selected;
-        const clock =
-          field === 'ExportNameBase' ||
+        const castle = b.kind === 'clancastle';
+        const clock = castle
+          ? castleClock(field === 'ExportName' && this.castleSleeping(b.id))
+          : field === 'ExportNameBase' ||
           field === 'ExportNameDamaged' ||
           field === 'ExportNameBroken' ||
           (field === 'ExportName' && builderOut)
@@ -709,6 +727,7 @@ export class VillageNativePresentation {
                 : seconds;
         const controls: Record<string, number | false> =
           field === 'ExportName' && body ? { ...body.controls } : {};
+        if (castle) Object.assign(controls, CASTLE_CONTROLS);
         if (field === 'ExportName' && homeHut) controls.builder_out = builderOut ? 0 : false;
         const resource = nativeResourceFrames(graph, ref.export);
         if (resource) {

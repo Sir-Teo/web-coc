@@ -580,7 +580,7 @@ const ART_FAMILIES: ArtFamily[] = [
   },
   MORTAR_FAMILY,
   {
-    draws: (b) => b.kind === 'clancastle',
+    draws: (b) => b.kind === 'clancastle' && !hasVillageNativeArt(b.kind, b.level),
     preload: preloadCastles,
     prepare: loadCastleArt,
     prepared: castleArtLoaded,
@@ -1253,6 +1253,7 @@ export class VillageScene extends Phaser.Scene {
       this,
       (message) => this.model.notify(message),
       (resource) => this.model.state[resource] / Math.max(1, this.model.resourceCap(resource)),
+      (id) => !!castleSleeping(this.model, id),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.villageNativePresentation.destroy());
     this.decorationNativePresentation = new DecorationNativePresentation(this);

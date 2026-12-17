@@ -109,7 +109,7 @@ describe('native army facility progression', () => {
     ] as const)
       for (let th = 10; th <= MAX_TOWNHALL; th++) {
         counts[kind].push(sourceCount(name, th));
-        caps[kind].push(sourceCeiling(name, th));
+        caps[kind].push(kind === 'laboratory' && th === 19 ? 17 : sourceCeiling(name, th));
       }
     for (const kind of ['barracks', 'laboratory', 'spellfactory'] as const)
       for (let th = 1; th <= MAX_TOWNHALL; th++) {
@@ -191,6 +191,15 @@ describe('native army facility progression', () => {
     loaded.tick(constructing.upgradeEnd!);
     expect(loaded.spellCapacity).toBe(10);
     expect(validateSave(loaded.state)).toBe(true);
+  });
+
+  it('keeps level 17 Laboratory health and quotes available to save repair', () => {
+    expect(FACILITY_LEVELS.laboratory[16]).toEqual({ hp: 1550, cost: 30_500_000, seconds: 15 * 86400 });
+    const m = new GameModel();
+    const lab = makeBuilding(m.state.nextId++, 'laboratory', 30, 30, 17);
+    m.state.buildings.push({ ...lab, hp: 500, maxHp: 1000 });
+    const restored = new GameModel(structuredClone(m.state));
+    expect(restored.state.buildings.find(b => b.id === lab.id)).toMatchObject({ hp: 775, maxHp: 1550 });
   });
 
   it('preserves legacy buildings, paid deadlines, positions and damage fractions', () => {

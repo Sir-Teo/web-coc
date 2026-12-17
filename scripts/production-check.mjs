@@ -110,7 +110,12 @@ try {
   const { towerVillage } = await modules.ssrLoadModule('/tests/fixtures/towers19.ts');
   towerSave = towerVillage();
   const { makeBuilding } = await modules.ssrLoadModule('/src/game/model.ts');
-  towerSave.buildings.push(makeBuilding(towerSave.nextId++, 'firecrackertower', 15, 22, 2));
+  towerSave.buildings.push(
+    makeBuilding(towerSave.nextId++, 'firecrackertower', 15, 22, 2),
+    makeBuilding(towerSave.nextId++, 'clancastle', 22, 14, 15),
+    makeBuilding(towerSave.nextId++, 'laboratory', 14, 17, 17),
+    makeBuilding(towerSave.nextId++, 'herohall', 22, 26, 13),
+  );
   expect(validateSave(towerSave)).toBe(true);
 } finally {
   await modules.close();

@@ -28,9 +28,11 @@ it('uses every original Castle tier and opens it at the original Town Hall', () 
   // it counts one from Town Hall 1. Reinforcements still need a clan and are not implemented.
   for (let th = 1; th <= MAX_TOWNHALL; th++)
     expect(maxCountFor('clancastle', th), `TH${th}`).toBe(th >= CASTLE_LEVELS[0].townhall ? 1 : 0);
-  expect(maxLevelFor('clancastle', MAX_TOWNHALL)).toBe(CASTLE_LEVELS.length);
+  expect(maxLevelFor('clancastle', 18)).toBe(CASTLE_LEVELS.length);
+  expect(maxLevelFor('clancastle', MAX_TOWNHALL)).toBe(15);
   expect(isResourceBuilding('clancastle')).toBe(true);
   expect(isDefense('clancastle')).toBe(false);
+  // The level 15 body lives in the on-demand village pack, outside the archived graph.
   expect(() => castlePoses(15)).toThrow();
 });
 
