@@ -1,0 +1,268 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/hero_flags.csv": "27a83638a3d154239b6ed6f3bc4aa33b63baa2e75aeccc50f2ddb08e0bb29fce",
+    "logic/heroes.csv": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/hero_tavern.sc": "5d9bf0a0e03e8b9034605482c42206e5422b354339eb85b98b2067227e3e5389",
+    "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
+    "sc/building_bases.sc": "6c80a63cec32993169e1f5c3d9380fe11e38e3d6f21b4b9c0253a65c69965c8c"
+  },
+  "flag": {
+    "Name": "EmptyHeroFlag",
+    "TID": "TID_HERO_FLAG",
+    "InfoTID": "TID_HERO_FLAG_INFO",
+    "SWF": "sc/buildings.sc",
+    "ExportName": "empty_rally_point",
+    "ExportNameConstruction": "generic_construction_state1",
+    "Width": "2",
+    "Height": "2",
+    "PassableSubtilesAtEdge": "2",
+    "ExportNameBase": "empty_rally_point_base",
+    "IsFadedAndPassableInCombat": "FALSE",
+    "HeroSwappedEffect": "Hero Health Full"
+  },
+  "textures": {
+    "hero_tavern_0.sctx": "d8bd21d8936990d9442fdcab53e022134a6ca1da57aa142a6ba31b8ebff9803e",
+    "building_bases_0.sctx": "6bc35b86398b457643446ed8d86e24a1fe68d1daadf9155cfe94e13c4840d9fd",
+    "buildings_25.sctx": "cb4e760d794f900b28713ba0fb9244c530d071de28dcb4ba770a4ee93956d6de"
+  },
+  "assets": {
+    "defend": {
+      "source": {
+        "clip": 419,
+        "frame": 0,
+        "layers": [
+          417,
+          102
+        ]
+      },
+      "path": "assets/hud-native/v19/banner-defend.png",
+      "size": [
+        42,
+        46
+      ],
+      "sha256": "3c06d5a84844eee1fa9b780ee93e545ba6f98f9d6d1ab3adee583cbec55cae35"
+    },
+    "king": {
+      "source": {
+        "post": "BK_rally_point",
+        "base": "BK_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-king.png",
+      "size": [
+        83,
+        98
+      ],
+      "sha256": "636e78bfe190371907b2ca284b5ee3eee8e8f0e5129e1421aa81cd1b65dd7d64"
+    },
+    "king-motion": {
+      "source": {
+        "clip": 7124,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-king-motion.png",
+      "size": [
+        1245,
+        98
+      ],
+      "sha256": "fb26bcf5bb4f9b295ebc49f1b942fdf586897f776106cb273383ed41dfe2b74e"
+    },
+    "queen": {
+      "source": {
+        "post": "AQ_rally_point",
+        "base": "AQ_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-queen.png",
+      "size": [
+        84,
+        98
+      ],
+      "sha256": "6d18bfffb12c81614c43de5056d2fe05a879a76516370ce05d65d772c2163876"
+    },
+    "queen-motion": {
+      "source": {
+        "clip": 7126,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-queen-motion.png",
+      "size": [
+        1260,
+        98
+      ],
+      "sha256": "ff6252907854533729ef6894ede72830517dfcdb3abc0a785b7bea55008d8944"
+    },
+    "prince": {
+      "source": {
+        "post": "MH_rally_point",
+        "base": "MH_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-prince.png",
+      "size": [
+        80,
+        99
+      ],
+      "sha256": "e44134d25a2a30fe7eebc39a3f3359d85466d074b27cbc42262e8f72efb4414c"
+    },
+    "prince-motion": {
+      "source": {
+        "clip": 7117,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-prince-motion.png",
+      "size": [
+        1200,
+        99
+      ],
+      "sha256": "7068ca4facfcad3d358bb8df57ccfff323118fcb783e4978f0164a5f15a0defb"
+    },
+    "warden": {
+      "source": {
+        "post": "GW_rally_point",
+        "base": "GW_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-warden.png",
+      "size": [
+        80,
+        98
+      ],
+      "sha256": "e7b2ebdcf04eb9cb33372b81dab6088d4ad716bd4963d888ec35b75e5c30553d"
+    },
+    "warden-motion": {
+      "source": {
+        "clip": 7119,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-warden-motion.png",
+      "size": [
+        1200,
+        98
+      ],
+      "sha256": "8a0a994fd33fd2d494d2f4f573956e1e8a29ff2b33d433ab3a003b8916fae5d8"
+    },
+    "champion": {
+      "source": {
+        "post": "RC_rally_point",
+        "base": "RC_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-champion.png",
+      "size": [
+        79,
+        98
+      ],
+      "sha256": "651ce62bb3cb9520bef966f9f1272fcd973348742d1d08ebc30a06cb58b20648"
+    },
+    "champion-motion": {
+      "source": {
+        "clip": 7115,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-champion-motion.png",
+      "size": [
+        1185,
+        98
+      ],
+      "sha256": "52b4e37791f7c484cd0573058022cd9bc78f88b3351d232c576b7fcd13dd20a2"
+    },
+    "duke": {
+      "source": {
+        "post": "DD_rally_point",
+        "base": "DD_rally_point_base"
+      },
+      "path": "assets/hud-native/v19/banner-duke.png",
+      "size": [
+        80,
+        99
+      ],
+      "sha256": "9327a2849ab8cfe17ffbbcdd6e1315e1ffe9c40b40a248f7eee551c03f47f783"
+    },
+    "duke-motion": {
+      "source": {
+        "clip": 7122,
+        "frames": 15
+      },
+      "path": "assets/hud-native/v19/banner-duke-motion.png",
+      "size": [
+        1200,
+        99
+      ],
+      "sha256": "8c12a9e33fa6bb246de0d4127f46d5deab3ea2071cee0d9a89a96c14e598d649"
+    }
+  },
+  "heroes": {
+    "king": {
+      "name": "Barbarian King",
+      "width": 83,
+      "height": 98,
+      "originX": 0.6144578313253012,
+      "originY": 0.2755102040816326,
+      "frames": 15,
+      "fps": 24
+    },
+    "queen": {
+      "name": "Archer Queen",
+      "width": 84,
+      "height": 98,
+      "originX": 0.6071428571428571,
+      "originY": 0.2755102040816326,
+      "frames": 15,
+      "fps": 24
+    },
+    "prince": {
+      "name": "Minion Prince",
+      "width": 80,
+      "height": 99,
+      "originX": 0.625,
+      "originY": 0.2727272727272727,
+      "frames": 15,
+      "fps": 24
+    },
+    "warden": {
+      "name": "Grand Warden",
+      "width": 80,
+      "height": 98,
+      "originX": 0.6375,
+      "originY": 0.2755102040816326,
+      "frames": 15,
+      "fps": 24
+    },
+    "champion": {
+      "name": "Royal Champion",
+      "width": 79,
+      "height": 98,
+      "originX": 0.6455696202531646,
+      "originY": 0.2755102040816326,
+      "frames": 15,
+      "fps": 24
+    },
+    "duke": {
+      "name": "Dragon Duke",
+      "width": 80,
+      "height": 99,
+      "originX": 0.625,
+      "originY": 0.2727272727272727,
+      "frames": 15,
+      "fps": 24
+    }
+  },
+  "labels": {
+    "HERO_FLAG": "Hero Banner",
+    "HERO_FLAG_INFO": "This proud Hero Banner marks the defensive position of one of your Heroes!",
+    "HERO_SLOT_DESCRIPTION": "Hero Banners provide a defensive post for your Heroes. They cannot be destroyed in attacks.",
+    "NO_HERO_FLAGS_PLACED": "You have no Hero Banners placed!",
+    "HERO_TAVERN_POP_UP_DEFENCE_BUTTON": "View Hero Banners",
+    "HERO_TAVERN_POP_UP_UNPLACED_FLAG_BUTTON": "Place Hero Banner"
+  },
+  "buttons": {
+    "defending_button": {
+      "id": 419,
+      "x": -85.65,
+      "y": -97.0
+    },
+    "attacking_button": {
+      "id": 419,
+      "x": 86.05,
+      "y": -97.0
+    }
+  }
+}
