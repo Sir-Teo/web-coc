@@ -116,7 +116,8 @@ import {
   nativeCampaignPending as campaignPending,
 } from '../game/native-campaign';
 import { CAMPAIGN_FILTERS, type CampaignFilter } from './campaign-view';
-import { battleInfo, rankedInfo } from './battle-modes';
+import { leagueGuide } from './battle-modes';
+import { battleGuide, validGuidePage } from './battle-guide';
 import { attackPage } from './attack-menu';
 import { patchAttackFooter } from './attack-footer';
 import { CampaignPanel, centerRoutePin } from './campaign-panel';
@@ -4247,8 +4248,20 @@ export class HUD {
       case 'battle-info':
       case 'ranked-info':
       case 'league-guide':
-        if (this.panel === 'campaign' && this.campaignPanel.inBattleModes)
-          this.show(verb === 'battle-info' ? 'battle-info' : 'ranked-info');
+        if (this.panel === 'campaign' && this.campaignPanel.inBattleModes) {
+          this.guidePage = 0;
+          this.show(verb);
+        } else if (this.panel === 'ranked-info' && verb === 'league-guide') {
+          this.show(verb);
+        }
+        break;
+      case 'guide-page':
+        if (validGuidePage(this.panel, Number(arg))) {
+          this.guidePage = Number(arg);
+          this.render();
+          this.modalEl.querySelector('.guide-content')?.scrollTo(0, 0);
+          this.modalEl.querySelector<HTMLElement>('.guide-tabs [aria-pressed="true"]')?.focus({ preventScroll: true });
+        }
         break;
       case 'campaign-log':
       case 'battle-log':
@@ -9505,8 +9518,9 @@ export class HUD {
     trader: () => this.trader(),
     'trader-equipment': () => this.trader(),
     'castle-repair': () => castleRepair(this.model),
-    'battle-info': () => battleInfo(this.model),
-    'ranked-info': () => rankedInfo(this.model),
+    'battle-info': () => battleGuide('battle', this.guidePage, this.model),
+    'ranked-info': () => battleGuide('ranked', this.guidePage, this.model),
+    'league-guide': () => leagueGuide(this.model),
     'bonus-info': () => starBonusInfo(this.model),
     'bonus-tiers': () => starBonusOverview(this.model.townhallLevel),
     treasury: () => treasuryWindow(this.model, this.treasuryReceipt, this.starBonusStatus(), this.facilityLink()),
@@ -10594,6 +10608,7 @@ export class HUD {
     return true;
   }
   /** Campaign list filter and position; kept between visits. */
+  private guidePage = 0;
   private readonly campaignPanel = new CampaignPanel();
   private campaignFilter: CampaignFilter = 'all';
   private settingsControlRows() {

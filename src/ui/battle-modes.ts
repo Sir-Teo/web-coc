@@ -1,5 +1,4 @@
 import modes from '../../reference/hud/battle-modes-19.json' with { type: 'json' };
-import controls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import type { GameModel } from '../game/model';
 import { NATIVE_CAMPAIGN } from '../game/native-campaign';
 import { canOpenPracticeCargo } from './practice-cargo-view';
@@ -84,19 +83,7 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
  </div>${attackFooter(ready)}`;
 }
 
-export function battleInfo(m: GameModel) {
-  const { index, match } = m.ladderPreview;
-  const cost = controls.attackCost[String(m.townhallLevel) as keyof typeof controls.attackCost];
-  return `<div class="modal-body mode-guide">
- <h2>Local Ladder</h2>
- <p>Scout for ${controls.prepSeconds} seconds, then attack for up to ${controls.battleSeconds / 60} minutes. Deployed troops leave your army. Victories earn a League Bonus.</p>
- <h3>${html(NATIVE_CAMPAIGN[index].name)} · ${n(match.opponent)} trophies</h3>
- <p>Win up to ${match.win} trophies or lose ${match.loss}. ${m.starBonusUnlocked ? 'Stars count toward your Star Bonus.' : 'Rebuild the Clan Castle to earn Star Bonus rewards.'}</p>
- <p>Your opponent is a local village. Searching here is free. The mobile match price at Town Hall ${m.townhallLevel} is <b>${n(cost)} <img src="/${assets.gold.path}" alt="gold"></b>.</p>
- </div>`;
-}
-
-export function rankedInfo(m: GameModel) {
+export function leagueGuide(m: GameModel) {
   return `<div class="modal-body mode-guide">
  <h2>${m.townhallLevel < minTownHall ? unlock : leagues[0].name}</h2>
  <p>Ranked Battle uses online tournaments with sign-up, battle and results phases. This village plays locally. Ladder matches do not enter you in a tournament.</p>

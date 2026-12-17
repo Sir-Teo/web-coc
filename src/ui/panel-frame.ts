@@ -98,6 +98,16 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
         : id === 'blacksmith'
           ? ' blacksmith-modal'
           : '';
+  if (id === 'battle-info' || id === 'ranked-info') {
+    return `<div class="modal-backdrop">
+      <section class="modal guide-window" data-panel="${id}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+        <div class="guide-sheet">
+          <header>${back}<h1 id="modal-title">${heading}</h1>${close}</header>
+          ${body}
+        </div>
+      </section>
+    </div>`;
+  }
   if (id === 'army-presets' || id === 'cookbook') {
     return `<div class="modal-backdrop">
       <section class="modal training-window" data-panel="${id}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">

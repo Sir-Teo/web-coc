@@ -1,3 +1,4 @@
+import guideData from '../../reference/hud/battle-guides-19.json' with { type: 'json' };
 import modes from '../../reference/hud/battle-modes-19.json' with { type: 'json' };
 import superBoost from '../../reference/hud/super-boost-19.json' with { type: 'json' };
 import guardianData from '../../reference/hud/guardians-19.json' with { type: 'json' };
@@ -107,8 +108,9 @@ export const PANELS = {
     castle.REPAIR_CLAN_CASTLE_STARBONUS_INFO,
     'collect',
   ),
-  'battle-info': panel('Multiplayer', 'Battle info', 'Your local Ladder opponent and trophy offer.', 'awards'),
-  'ranked-info': panel('Multiplayer', modes.labels.RANKED_MODE_INFO_TITLE, 'League sizes and attack limits.', { src: modes.assets.unranked.path.slice('assets/'.length) }),
+  'battle-info': panel('Multiplayer', guideData.guides.battle.title, 'Battle, Shield and Revenge.', 'awards'),
+  'ranked-info': panel('Multiplayer', guideData.guides.ranked.title, 'Tournament phases and rewards.', 'awards'),
+  'league-guide': panel('Multiplayer', 'Ranked leagues', 'League sizes and attack limits.', { src: modes.assets.unranked.path.slice('assets/'.length) }),
   'bonus-info': panel(
     'Village · Resources',
     bonus.MULTIPLAYER_STAR_BONUS,

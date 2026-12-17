@@ -70,9 +70,12 @@ test('Battle cards use both package widths, keep the local trophy offer and lead
   for (const verb of ['battle-info', 'ranked-info', 'league-guide']) {
     const btn = page.locator(`[data-action="${verb}"]`);
     await btn.tap();
-    await expect(page.locator('.mode-guide')).toBeVisible();
-    if (verb === 'battle-info') await expect(page.locator('.mode-guide')).toContainText('350');
-    else await expect(page.locator('.mode-guide tbody tr')).toHaveCount(36);
+    if (verb === 'league-guide') await expect(page.locator('.mode-guide tbody tr')).toHaveCount(36);
+    else {
+      await expect(page.locator('.guide-content')).toBeVisible();
+      if (verb === 'battle-info') await expect(page.locator('.guide-note')).toContainText('350');
+      else await expect(page.locator('.guide-tabs button')).toHaveCount(4);
+    }
     await back.tap();
     await expect(btn).toBeFocused();
   }
@@ -82,4 +85,59 @@ test('Battle cards use both package widths, keep the local trophy offer and lead
   await expect(card).toHaveCount(2);
   await page.locator('[data-action="ladder"]').tap();
   await expect(page.locator('.ladder-stake')).toBeVisible();
+});
+
+test('Info buttons open the seven packaged pages with legible rows and a separate league list', async ({
+  page,
+  browserName,
+}) => {
+  await openVillage(page, 'tap');
+  await page.locator('.attack-btn').tap();
+  const back = page.locator('[data-action="panel-back"]');
+  for (const mode of ['battle', 'ranked']) {
+    await page.locator(`[data-action="${mode}-info"]`).tap();
+    const tabs = page.locator('.guide-tabs button');
+    const labels =
+      mode === 'battle'
+        ? ['Overview', 'Shield', 'Revenge']
+        : ['Overview', 'Sign-up', 'Battle', 'Results'];
+    await expect(tabs).toHaveText(labels);
+    for (const [width, height] of [
+      [390, 844],
+      [568, 320],
+      [1440, 960],
+      [320, 480],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (let i = 0; i < labels.length; i++) {
+        await tabs.nth(i).tap();
+        await expect(tabs.nth(i)).toHaveAttribute('aria-pressed', 'true');
+        const rows = page.locator('.guide-row p');
+        await expect(rows).toHaveCount(mode === 'ranked' && i > 0 ? 4 : 3);
+        await page
+          .locator('.guide-illustration img')
+          .evaluateAll((els) => Promise.all(els.map((img) => (img as HTMLImageElement).decode())));
+        if (i === labels.length - 1 || (i === 0 && width === 390))
+          await page.screenshot({ path: `${out}/${mode}-${width}-${i}-${browserName}.png` });
+        const bad = await rows.evaluateAll((els) =>
+          els
+            .filter(
+              (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
+            )
+            .map((el) => el.textContent),
+        );
+        expect.soft(bad, `${width}/${labels[i]}`).toEqual([]);
+      }
+    }
+    if (mode === 'ranked') {
+      await page.locator('.guide-leagues').tap();
+      await expect(page.locator('.mode-guide tbody tr')).toHaveCount(36);
+      await back.tap();
+      await expect(page.locator('[data-guide-page="ranked-results"]')).toBeVisible();
+      await expect(page.locator('.guide-leagues')).toBeFocused();
+    }
+    await back.tap();
+    await expect(page.locator(`[data-action="${mode}-info"]`)).toBeFocused();
+  }
 });

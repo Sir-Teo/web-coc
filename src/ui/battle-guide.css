@@ -1,0 +1,224 @@
+/* Window 4862 is 968 by 580. The local availability note sits below the artwork. */
+.modal.guide-window {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  width: min(968px, max(630px, calc((100dvh - 112px) * 1.6689)));
+  container: guide / inline-size;
+}
+.guide-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: white;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 968 / 580;
+    background: url('/assets/hud-native/v19/battle-guide-window.png') center / 100% 100%;
+    z-index: -1;
+  }
+  header {
+    flex: none;
+    height: 6.2cqw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.8%;
+  }
+  h1 {
+    font: clamp(14px, 2.07cqw, 20px)/1.1 var(--heading);
+    margin: 0;
+    text-align: center;
+    text-shadow: 0 2px #352825;
+  }
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+  .close-btn {
+    width: 4.75cqw;
+    height: 4.75cqw;
+    border: none;
+    box-shadow: none;
+    background: transparent url('/assets/hud-native/v19/battle-guide-close.png') center / contain
+      no-repeat;
+    svg,
+    &::after {
+      display: none;
+    }
+  }
+  .panel-back-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.guide-tabs {
+  flex: none;
+  height: 6.8cqw;
+}
+.guide-page {
+  position: absolute;
+  color: white;
+  border: none;
+  background: transparent center/100% 100% no-repeat;
+  font: clamp(11px, 1.76cqw, 17px)/1 var(--heading);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em #453630;
+  text-shadow: 0 2px #453630;
+  &[aria-pressed='true'] {
+    color: #453630;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+  }
+}
+.guide-sheet .guide-content {
+  flex: none;
+  position: relative;
+  margin: 0 2.3% 2.6%;
+  padding: 0;
+  background: url('/assets/hud-native/v19/battle-guide-content.png') center / 100% 100%;
+  article {
+    position: relative;
+    aspect-ratio: 922 / 429;
+    color: #3e3f47;
+    font:
+      2.07cqw/1.08 'Clash Text',
+      sans-serif;
+  }
+}
+.guide-illustration,
+.guide-illustration img,
+.guide-row,
+.guide-row p {
+  position: absolute;
+}
+.guide-row {
+  background: url('/assets/hud-native/v19/battle-guide-row.png') center / 100% 100%;
+  p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+}
+.guide-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #241914ee;
+  font:
+    14px/1.15 'Clash Text',
+    sans-serif;
+}
+.guide-leagues {
+  background: transparent url('/assets/hud-native/v19/battle-mode-signup.png') center / 100% 100%;
+  color: white;
+  text-shadow: 0 1px 2px #142131;
+  font-weight: bold;
+  flex: none;
+  width: 104px;
+}
+@container guide (min-width: 700px) {
+  .guide-tabs {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 968 / 580;
+    height: auto;
+    pointer-events: none;
+    button {
+      pointer-events: auto;
+    }
+  }
+  .guide-sheet header {
+    margin-bottom: 6.8cqw;
+  }
+}
+@container guide (max-width: 699.99px) {
+  .guide-sheet {
+    border: 4px solid #766962;
+    background: #766962;
+    border-radius: 10px;
+    &::before {
+      display: none;
+    }
+    header {
+      height: 48px;
+    }
+    .guide-content {
+      margin: 0;
+      padding: 6px;
+      flex: 1 1 auto;
+      article {
+        font-size: clamp(14px, 3.8cqw, 16px);
+        display: grid;
+        grid-template-columns: 24% 1fr;
+        gap: 6px;
+        aspect-ratio: auto;
+      }
+    }
+  }
+  .guide-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    height: 44px;
+  }
+  .guide-page {
+    flex: 1 1 0;
+    position: static;
+    height: 100% !important;
+  }
+  .guide-row,
+  .guide-row p {
+    position: static;
+    width: auto !important;
+    height: auto !important;
+  }
+  .guide-row {
+    grid-column: 2;
+    display: flex;
+    padding: 9px;
+  }
+  .guide-illustration {
+    position: sticky;
+    top: 0 !important;
+    right: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 248 / 402;
+    grid-row: 1 / span 4;
+    align-self: start;
+  }
+  .guide-note {
+    font-size: 12px;
+    border-radius: 0;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .modal.guide-window {
+    width: 688px;
+  }
+  .guide-sheet .guide-content article {
+    font-size: 14px;
+    grid-template-columns: min(22%, calc((100dvh - 184px) * 0.62)) 1fr;
+    gap: 4px;
+  }
+  .guide-row {
+    padding: 5px 8px;
+  }
+  .guide-note {
+    padding: 2px 8px;
+  }
+}
