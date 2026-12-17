@@ -42,6 +42,9 @@ def generate(archive):
                 counter=placements(ui, counter))
     draw, asset = ui_renderer(archive, ui, meta, 'smith')
     for name, clip, layers, frame in [
+        ('window', root, [5965], 0),
+        ('panel', root, [7540], 0),
+        ('tray', root, [17811], 0),
         ('common', bg, [6163, 13038, 3867], 0),
         ('epic', bg, [6164, 13038, 3867], 1),
         ('empty', bg, [5290], 3),

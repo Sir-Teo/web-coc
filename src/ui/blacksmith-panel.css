@@ -5,6 +5,21 @@
   height: min(780px, 100%);
   container: forge / inline-size;
   --forge-pad: 10px;
+  border-width: 4px 6px 7px;
+  border-image: url('/assets/hud-native/v19/smith-window.png') 20 17 22 fill stretch;
+  background: none;
+  box-shadow: 0 12px 28px #261c1880;
+}
+.blacksmith-modal .modal-header {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.blacksmith-modal :is(.window-location, .panel-heading p, .panel-badge) {
+  display: none;
+}
+.blacksmith-modal .modal-header:not(:has(.panel-back-btn)) .panel-heading {
+  padding-left: 52px;
 }
 .blacksmith-modal .panel-heading {
   text-align: center;
@@ -15,7 +30,6 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  background: linear-gradient(#817061, #403328);
 }
 .smith-heroes,
 .blacksmith-toolbar .shop-tabs {
@@ -49,21 +63,16 @@
   padding: 1px 2px 5px;
   margin: 0;
   border-radius: 10px;
-  border: 2px solid #37271d;
-  background: linear-gradient(#a68e77, #715944 55%, #483628 56%);
-  box-shadow:
-    inset 0 2px #ffffff50,
-    inset 0 -3px #20171188;
+  border: 2px solid transparent;
+  background: none;
+  box-shadow: none;
   color: #fff;
   text-shadow: 0 2px #2c1a12;
 }
 .blacksmith-toolbar .tab.active {
-  background: linear-gradient(#ffe387, #d78928 55%, #624a35 56%);
+  background: #ffe09624;
   border-color: #ffe75a;
-  color: white;
-  box-shadow:
-    inset 0 2px #fff9,
-    0 0 4px #ffa514;
+  color: #ffed94;
 }
 .smith-portrait {
   display: flex;
@@ -92,6 +101,7 @@
   display: flex;
   justify-content: center;
   gap: 3px;
+  background: url('/assets/hud-native/v19/smith-sockets.png') center / 100% 100% no-repeat;
 }
 .equipment-slots {
   grid-area: 1 / var(--current);
@@ -100,53 +110,71 @@
   margin-bottom: 7px;
   z-index: 1;
 }
+/* The inventory and hero socket clips use the same two tier fills. */
+.blacksmith-modal [data-rarity='COMMON'] {
+  --gear-fill: url('/assets/hud-native/v19/smith-common.png');
+}
+.blacksmith-modal [data-rarity='EPIC'] {
+  --gear-fill: url('/assets/hud-native/v19/smith-epic.png');
+}
+.equipment-slot,
+.equipment-face,
+.equipment-detail-heading > img {
+  background: var(--gear-fill, url('/assets/hud-native/v19/smith-empty.png')) center / 100% 100%
+    no-repeat;
+}
 .equipment-slot,
 .equipment-face {
   display: grid;
   place-items: center;
   position: relative;
-  border: 2px solid #342a31;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #69c5f7, #2a75be 70%, #21579c);
-  box-shadow:
-    inset 0 2px #fff8,
-    inset 0 -3px #102b6059,
-    0 2px #25160740;
   color: white;
 }
 .equipment-slot {
   width: var(--socket);
   height: var(--socket);
-  padding: 2px;
+  padding: 0;
   font-size: 14px;
-}
-.equipment-slot[data-rarity='EPIC'],
-[data-rarity='EPIC'] .equipment-face {
-  background: linear-gradient(145deg, #e090fc, #9346c4 65%, #692fb1);
 }
 .equipment-slot img,
 .equipment-face img {
-  width: 100%;
-  height: 100%;
+  width: 94%;
+  height: 92%;
   position: absolute;
-  inset: 0;
+  inset: 3% 3% auto;
   object-fit: contain;
-  padding: 4px;
-  filter: drop-shadow(0 1px 2px #30243177);
+  filter: drop-shadow(0 1px 1px #30243166);
 }
-.equipment-slot small,
-.equipment-level {
+.equipment-level,
+.equipment-requirement {
+  display: grid;
+  place-items: center;
   position: absolute;
-  left: 0;
-  bottom: 0;
-  font-size: 11px;
-  line-height: 1.2;
-  background: #1b1b28eb;
-  padding: 1px 4px;
-  border: 1px solid #fff7;
-  border-radius: 5px;
+  left: 4%;
+  bottom: 6%;
   color: white;
+  font-size: 11px;
   font-weight: bold;
+  line-height: 1;
+}
+.equipment-level {
+  width: max(19px, 30%);
+  aspect-ratio: 1;
+  background: url('/assets/hud-native/v19/deployment-level-troop.png') center / contain no-repeat;
+  text-shadow: 0 1px 1px #000;
+}
+.equipment-level[data-max='true'] {
+  background-image: url('/assets/hud-native/v19/deployment-level-maxed.png');
+}
+.equipment-slot .equipment-level {
+  bottom: 0;
+  left: 0;
+  font-size: 10px;
+}
+.equipment-requirement {
+  background: #21192bef;
+  padding: 3px 4px;
+  border-radius: 4px;
   text-shadow: none;
 }
 .ore-wallet {
@@ -157,7 +185,6 @@
   line-height: 1.2;
   color: white;
   flex: none;
-  background: #574b41;
   padding: 5px var(--forge-pad);
 }
 .blacksmith-overview,
@@ -167,11 +194,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px;
-  background: #292831;
-  border-radius: 8px;
-  box-shadow:
-    0 1px #fff4,
-    inset 0 2px #0004;
+  background: url('/assets/hud-native/v19/smith-counter.png') center / 100% 100% no-repeat;
 }
 .blacksmith-overview {
   flex-direction: column;
@@ -202,13 +225,13 @@
 .ore-name {
   width: 100%;
   font-size: 11px;
-  color: #98dfff;
+  color: #55ccff;
 }
 .glowy .ore-name {
-  color: #e4abff;
+  color: #d966ff;
 }
 .starry .ore-name {
-  color: #ffda76;
+  color: #ffcc33;
 }
 .blacksmith-overview .resource-icon {
   width: 15px;
@@ -253,7 +276,9 @@
 }
 .equipment-inventory {
   flex: none;
-  background: #efdfbe;
+  border: 4px solid transparent;
+  border-image: url('/assets/hud-native/v19/smith-panel.png') 10 fill stretch;
+  padding: max(0px, var(--forge-pad) - 4px);
 }
 .equipment-scroll {
   flex: 1;
@@ -261,12 +286,12 @@
 .equipment-inspect,
 .ore-confirm-body {
   flex-direction: column;
-  background: #fffaed;
+  background: #e8e8e0;
 }
 @container forge (min-width:680px) {
   .equipment-inventory {
     width: 47cqi;
-    border-right: 2px solid #bca784;
+    box-shadow: 2px 0 #b3aa9c;
   }
   .equipment-inspect {
     width: 53cqi;
@@ -316,8 +341,10 @@
 .equipment-catalog {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(93px, 31%), 1fr));
-  gap: 8px 5px;
+  gap: 7px 5px;
   margin-block: 8px;
+  padding: 5px;
+  background: url('/assets/hud-native/v19/smith-tray.png') center / 100% 100% no-repeat;
 }
 .equipment-card {
   display: grid;
@@ -333,52 +360,51 @@
 }
 .equipment-face {
   width: min(100%, 112px);
-  aspect-ratio: 125 / 121;
+  aspect-ratio: 112 / 115;
+  container-type: inline-size;
 }
-.equipment-face img {
-  padding: 7%;
+.equipment-face .equipment-level {
+  font-size: clamp(10px, 17cqi, 20px);
 }
 .equipment-card[data-item-state='locked'] .equipment-face {
-  background: linear-gradient(#a89b88, #685c52);
+  --gear-fill: url('/assets/hud-native/v19/smith-empty.png');
+  background-color: #796d63;
+  border-radius: 10%;
 }
 .equipment-card[data-item-state='locked'] img {
   filter: grayscale(0.85);
 }
-.equipment-card[aria-pressed='true'] .equipment-face {
-  border-color: #674200;
-  outline: 3px solid #ffcf30;
-  outline-offset: -4px;
-  box-shadow: 0 1px 4px #965107;
+.equipment-card[aria-pressed='true'] .equipment-face::after {
+  content: '';
+  position: absolute;
+  inset: 1% 1% 4%;
+  background: url('/assets/hud-native/v19/smith-selected.png') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 .equipment-badge {
   position: absolute;
-  right: -3px;
-  top: -3px;
-  background: linear-gradient(#ace73e, #4a9517);
-  border: 2px solid #2e5416;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  box-shadow:
-    inset 0 2px #fff7,
-    0 1px 2px #18121155;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  width: max(20px, 28%);
+  aspect-ratio: 1;
+  background: url('/assets/hud-native/v19/smith-equipped.png') center / contain no-repeat;
+}
+[data-upgrade-item] .equipment-badge {
+  right: -4%;
+  top: -4%;
+  background-image: url('/assets/hud-native/v19/smith-upgrade.png');
 }
 [data-upgrade-item]:not([aria-description]) .equipment-badge {
   display: none;
 }
-.equipment-badge svg {
-  stroke-width: 3px;
-}
-[data-item-state='equipped'] .equipment-badge {
-  background: linear-gradient(#ffc14d, #d3780d);
-  border-color: #793a09;
-}
 [data-item-state='locked'] .equipment-badge,
 [data-item-state='epic'] .equipment-badge {
+  display: grid;
+  place-items: center;
   background: #483444;
-  border-color: #282128;
+  border: 2px solid #282128;
+  border-radius: 30%;
 }
 .blacksmith-body .equipment-catalog-title {
   display: flex;
@@ -413,10 +439,8 @@ button.equipment-slot:active {
   width: 50px;
   height: 50px;
   object-fit: contain;
-  padding: 3px;
-  background: linear-gradient(#589bdc, #245d9c);
-  border: 2px solid #22587a;
-  border-radius: 10px;
+  padding: 2px;
+  flex: none;
 }
 .equipment-detail-heading :is(h2, h3) {
   font-size: clamp(15px, 3cqi, 21px);
@@ -494,7 +518,7 @@ button.equipment-slot:active {
   color: white;
 }
 .equipment-stats tbody tr:nth-child(odd) {
-  background: #eee2c8;
+  background: #d4cdc1;
 }
 .equipment-scroll > h3 {
   margin-top: 10px;
@@ -506,7 +530,7 @@ button.equipment-slot:active {
 .equipment-cost > div,
 .missing-ores > div {
   padding: 6px;
-  background: #f0e5cd;
+  background: #fffc;
   border-radius: 6px;
 }
 .equipment-cost img,
@@ -527,8 +551,8 @@ button.equipment-slot:active {
 .equipment-actions {
   flex: none;
   padding: 6px;
-  background: #e7d5b3;
-  border-top: 1px solid #baa479;
+  background: #d4cdc1;
+  border-top: 1px solid #aea396;
   align-items: stretch;
   justify-content: center;
 }
@@ -592,6 +616,27 @@ button.equipment-slot:active {
   }
   .equipment-card {
     font-size: 11px;
+  }
+}
+@media (max-height: 780px) {
+  @container forge (max-width:679px) {
+    .equipment-catalog {
+      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    }
+  }
+}
+/* Keep whole portraits visible when the active tab scrolls into view. */
+@media (min-height: 401px) {
+  @container forge (max-width:465px) {
+    .smith-heroes {
+      --visible: 3;
+      width: max(100%, calc((100% + 4px) * var(--heroes) / var(--visible) - 4px));
+    }
+  }
+  @container forge (max-width:321px) {
+    .smith-heroes {
+      --visible: 2;
+    }
   }
 }
 @container forge (max-width:465px) {
@@ -707,10 +752,6 @@ button.equipment-slot:active {
   .equipment-face {
     width: 56px;
   }
-  .equipment-badge {
-    width: 20px;
-    height: 20px;
-  }
   .equipment-inventory {
     padding-block: 4px;
   }
@@ -785,11 +826,13 @@ button.equipment-slot:active {
   .equipment-catalog {
     display: flex;
     overflow: auto hidden;
-    padding: 2px;
+    padding: 3px;
     scrollbar-width: thin;
     overscroll-behavior-x: contain;
   }
   .equipment-card {
     flex: 0 0 78px;
+    /* Leave room for fractional icon heights when restoring focus after purchase. */
+    scroll-margin-block: 4px;
   }
 }

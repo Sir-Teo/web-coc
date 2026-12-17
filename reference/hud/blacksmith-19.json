@@ -4,11 +4,56 @@
   "resourcesSha256": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",
   "textures": {
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
-    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
-    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
   },
   "assets": {
+    "window": {
+      "source": {
+        "clip": 17901,
+        "frame": 0,
+        "layers": [
+          5965
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-window.png",
+      "size": [
+        1318,
+        660
+      ],
+      "sha256": "66619cbff3867f0729a20793aaa8ec5b458e7f74c41ba7213fef967302ebc530"
+    },
+    "panel": {
+      "source": {
+        "clip": 17901,
+        "frame": 0,
+        "layers": [
+          7540
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-panel.png",
+      "size": [
+        1291,
+        277
+      ],
+      "sha256": "1364b2687328aac929ab0d92a07e48d355e12978fdd614cfd29247d554b39619"
+    },
+    "tray": {
+      "source": {
+        "clip": 17901,
+        "frame": 0,
+        "layers": [
+          17811
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-tray.png",
+      "size": [
+        1279,
+        203
+      ],
+      "sha256": "4b3e7161d094aae04c05c29654927818b8ad6a053a02ece7e505d7e77638c82a"
+    },
     "common": {
       "source": {
         "clip": 18775,

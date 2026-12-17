@@ -70,7 +70,7 @@ function heroStrip(m: GameModel, hero: HeroKind) {
         if (!slug || levels[slug] === undefined)
           return `<span class="equipment-slot" ${slot} aria-label="Slot ${index + 1} empty">+</span>`;
         const name = html(itemName(slug));
-        const content = `${nativeItemImage(slug)}<small>${levels[slug]}</small><span class="visually-hidden">${name}</span>`;
+        const content = `${nativeItemImage(slug)}<small class="equipment-level" data-max="${levels[slug] === itemMaxLevel(slug)}">${levels[slug]}</small><span class="visually-hidden">${name}</span>`;
         const attrs = `data-rarity="${itemRarity(slug)}"`;
         return interactive
           ? button(
@@ -145,13 +145,11 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
       const capped = level !== undefined && level >= itemLevelCap(s, m.blacksmithLevel);
       const ready = state === 'owned' && readyForUpgrade(m, s, level);
       const badge =
-        state === 'equipped'
-          ? icon('Check', 16)
-          : state === 'locked'
-            ? icon('LockKeyhole', 15)
-            : state === 'epic'
-              ? icon('ShoppingBasket', 15)
-              : icon('ArrowBigUp', 16);
+        state === 'locked'
+          ? icon('LockKeyhole', 15)
+          : state === 'epic'
+            ? icon('ShoppingBasket', 15)
+            : '';
       const status =
         state === 'equipped'
           ? 'Equipped'
@@ -168,8 +166,8 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
       return button(
         `native-item:${s}`,
         `<span class="equipment-face">${nativeItemImage(s)}
-          <span class="equipment-badge">${badge}</span>
-          <span class="equipment-level">${number}</span>
+          <span class="equipment-badge" aria-hidden="true">${badge}</span>
+          <span class="${level === undefined ? 'equipment-requirement' : 'equipment-level'}" data-max="${level === itemMaxLevel(s)}">${number}</span>
         </span><strong>${html(itemName(s))}</strong>`,
         'equipment-card',
         `data-item-state="${state}" ${state === 'owned' ? `data-upgrade-item="${s}"` : ''} ${ready ? 'aria-description="Upgrade ready"' : ''} data-rarity="${itemRarity(s)}" aria-label="${html(label)}" title="${html(label)}" aria-pressed="${s === view.slug}" ${draggable ? `data-equipment-drag="${s}"` : ''}`,
@@ -188,7 +186,7 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
   return `<section class="equipment-inventory">
     ${gate}
     <h3 class="equipment-catalog-title">${html(HERO_SOURCE[hero].toUpperCase())} <span>${owned} / ${catalog.length} owned</span></h3>
-    ${view.unlocked && m.heroProgress(hero) ? '<p class="equipment-hint">Drag an icon to a slot or tap for details.</p>' : ''}
+    ${view.unlocked && m.heroProgress(hero) ? '<p class="equipment-hint">Drag icons to assign Equipment to Heroes. Tap for details.</p>' : ''}
     <div class="equipment-catalog" role="group" aria-label="${html(HERO_SOURCE[hero])} equipment">${cards}</div>
     <p>Active items trigger together when the hero uses their ability. Passive effects work while deployed.</p>
     <p>Collect ore from the Star Bonus in Achievements and from Hero’s Journey chests. You can buy missing ore with gems during an upgrade.</p>
@@ -196,6 +194,9 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
 }
 
 const statIcons: Record<string, string> = {
+  'Damage absorbed': 'ShieldCheck',
+  'Burst damage': 'Zap',
+  'Burst radius': 'Radar',
   'Hitpoint increase': 'Heart',
   'Hitpoint recovery': 'HeartPulse',
   'Damage per second': 'Swords',
@@ -317,7 +318,7 @@ function inspect(view: View) {
   const actions = itemActions(view);
   return `<section class="equipment-inspect">
     <div class="equipment-scroll">
-      <div class="equipment-detail-heading">
+      <div class="equipment-detail-heading" data-rarity="${rarity}">
         ${button('equipment-catalog-back', icon('ArrowLeft', 22), 'game-btn stone', 'aria-label="Back to equipment catalog"')}
         ${nativeItemImage(slug)}
         <div><h2 id="blacksmith-item-heading" tabindex="-1">${html(itemName(slug))}</h2><p>${subtitle}</p><strong data-equipment-receipt role="status"></strong></div>
@@ -352,7 +353,7 @@ function oreReview(view: View) {
   );
   return `<section class="ore-confirm-body" aria-label="Review missing ore">
     <div class="equipment-scroll">
-      <div class="equipment-detail-heading">${nativeItemImage(view.slug)}<div>
+      <div class="equipment-detail-heading" data-rarity="${view.rarity}">${nativeItemImage(view.slug)}<div>
         <h3 id="ore-review-heading" tabindex="-1">Review ore purchase</h3>
         <p>${html(itemName(view.slug))} · Level ${review.level} → ${review.level + 1}</p>
       </div></div>

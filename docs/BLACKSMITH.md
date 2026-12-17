@@ -13,7 +13,7 @@ python3 scripts/import-apk-blacksmith.py "/path/to/Clash of Clans 19.32.21.apk" 
 
 The [inspector](../scripts/inspect-apk-equipment.py) reads the first frame of each inventory export in the embedded `sc/ui.sc`. The SHA-256 of that file is `173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4`. The package includes three layouts. The unnumbered version has four counters, `_02` has four hero positions, and `_03` has six. Both numbered versions have a pair of slots per hero and three ore counters.
 
-The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
+The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The popup's three background grids are 5965 (outer window), 7540 (inventory panel) and 17811 (recessed item tray). The web layout stretches these independently to accommodate the detail view. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
 
 Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch to the original 42 items. Portal Pendant (Cosmic Portal) and Blizzard Axe are still outside the playable roster.
 
@@ -32,6 +32,13 @@ The item is marked claimable and Epic. The web shop uses its usual 1,500 gem pri
 Replay version 322 allows the Brooch on the Royal Champion. It absorbs 2,650 to 8,500 damage. After the last hit, a 192 ms delay precedes one burst dealing 1,250 to 4,000 damage within 4.5 to 6 tiles. The web simulation applies other protection first, blocks the entire final hit, keeps protection through the delay, and centers the burst on the Champion when it fires. Recall removes the barrier with the old body. These interactions are implementation choices pending an in-game comparison.
 
 The shield dome comes from three clips in `vfx_character.sc`. They share one mask and two 60-frame opacity tracks at 30 fps. The web renderer changes color at thirds of the remaining charge and positions the mask over the Champion. Those thresholds and placement are estimates. Reduced motion keeps the color changes and freezes the pulse. The deployment card shows protection separately from health.
+
+### Other item records in the supplied package
+
+The item rows link to `logic/special_abilities.csv` through `MainAbilities` and `MainAbilityLevels`. These two records need different gameplay from the one-use shield. The following are observations from the files, pending runtime verification.
+
+* Portal Pendant links 27 item levels to ten `MPCosmicPortal` tiers. The localized description sends the Minion Prince and nearby allies back to the deployment bar. Recall housing ranges from 160 to 400, healing from 22% to 35%, and the speed boost lasts 3.5 to 8 seconds. The ability table gives a 500 ms activation delay.
+* Blizzard Axe links 33 item levels to twelve `BarbarianKingBlizzardAxe` tiers. It allows three activations, blocks use while active and starts a two-second cooldown on deactivation. The active window lasts 4.5 to 6 seconds. The linked `Blizzard Axe Aura` spell includes a pull, a 200 ms hit interval, separate inner and outer damage and slow values, and immunity for walls.
 
 ## Equipment balance and replay compatibility
 

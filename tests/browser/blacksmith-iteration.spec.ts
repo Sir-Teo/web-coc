@@ -620,9 +620,32 @@ test('Shield Brooch shows the linked upgrade, spends ore and equips on the Champ
   await setup(page, 'champion', 'shield-brooch');
   const dialog = forge(page);
   const slot = (action: string) => dialog.locator(`[data-action="${action}"]`);
-  await slot('native-item:shield-brooch').tap();
+  const card = slot('native-item:shield-brooch');
+  await expect(card.locator('.equipment-face')).toHaveCSS('background-image', /smith-epic\.png/);
+  await expect(card.locator('.equipment-badge')).toHaveCSS(
+    'background-image',
+    /smith-upgrade\.png/,
+  );
+  await expect(dialog.locator('[data-item-state="equipped"] .equipment-badge').first()).toHaveCSS(
+    'background-image',
+    /smith-equipped\.png/,
+  );
+  await expect(dialog.locator('.equipment-slots .equipment-slot').first()).toHaveCSS(
+    'background-image',
+    /smith-common\.png/,
+  );
+  await dialog.locator('img').evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+  await page.screenshot({
+    path: `output/menu-evidence/shield-brooch/catalog-${browserName}.png`,
+    animations: 'disabled',
+  });
+  await card.tap();
   const detail = dialog.locator('[data-equipment-slug="shield-brooch"]');
   await expect(detail.locator('h2')).toHaveText('Shield Brooch');
+  await expect(detail.locator('.equipment-detail-heading > img')).toHaveCSS(
+    'background-image',
+    /smith-epic\.png/,
+  );
   await expect(detail).toContainText('Damage absorbed');
   await expect(detail).toContainText('4,100');
   await expect(detail).toContainText('4,500');
