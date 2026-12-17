@@ -1,8 +1,8 @@
+import { buildingButton, wallText } from './building-menu';
 import {
   eraseOn,
   eraseOff,
   removeAll,
-  remove,
   collectText,
   dragTip,
   unfinished,
@@ -120,10 +120,11 @@ export function collectDecision() {
   };
 }
 export function removeBuilding(b: Building) {
-  return button(
+  return buildingButton(
+    'edit_remove',
     `edit-remove:${b.id}`,
-    `<img src="/assets/hud-native/v19/editor-remove.png" alt="">${html(remove)}`,
-    'game-btn stone editor-remove',
+    html(wallText.remove),
+    'game-btn editor-remove',
     `aria-label="Remove ${html(BUILDINGS[b.kind].name)} to inventory"`,
   );
 }

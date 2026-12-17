@@ -549,13 +549,20 @@ The [building menu manifest](building-menu-19.json) records the package fingerpr
 source hashes, named slots and frame-zero layers from `sc/ui.sc`. The standard
 `building_menu` places `selected_name` above a centered 800 × 117 `button_area`.
 Its Upgrade face has the price and currency above the hammer and the caption below.
-The 500 × 700 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
-contains 29 static button faces and six adaptations. A plain frame supports web
+The 500 × 800 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
+contains 33 static button faces and six adaptations. A plain frame supports web
 shortcuts, Move combines the four placement arrows, and the three guardian
 portraits use the switch control. The separate `buildingbutton_guardians`
 launcher groups the three portraits in its empty icon slot.
 Dynamic text, costs and eligibility come from
 the selected building. Magic items reuse the inventory images.
+
+Wall and editor actions use the standard and iPhone exports for
+`buildingbutton_select_more`, `buildingbutton_rotaterow`,
+`buildingbutton_upgrade_multi` and `buildingbutton_edit_remove`.
+A multi-wall purchase shows the two hammers when more than one eligible wall
+will upgrade. The row selector also serves as a return to a single wall. The
+quantity stepper and the arrangement of these controls are web adaptations.
 
 The Clan Castle control selects either `icon_patrol` or `icon_zzz` in
 `button_cc_defend`. The building itself holds frame 35 of its 94-frame

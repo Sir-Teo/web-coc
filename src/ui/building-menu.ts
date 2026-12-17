@@ -5,6 +5,7 @@ import { superchargeCount, superchargeLevel, superchargeQuote } from '../game/na
 import { button, html } from './menu-controls';
 
 export type BuildingFace = keyof typeof menu.faces;
+export const wallText = menu.wall;
 export const castleText = menu.castle;
 export const chargeAction = menu.chargeAction;
 const levelLabel = menu.title.replace('<item> ', '');

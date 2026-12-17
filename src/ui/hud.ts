@@ -46,7 +46,8 @@ import {
   type UpgradeReview,
 } from './upgrade-window';
 import { buildingItemActions, selectedItemBuilding } from './building-items';
-import { buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
+import { inventoryIcon } from './magic-inventory';
+import { wallText, buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
 import { damageNumber, button, html, n, starCountLabel, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
 import {
@@ -7482,15 +7483,13 @@ export class HUD {
       extra: string,
       face?: BuildingFace,
     ) =>
-      this.model.editing
-        ? button(action, `${icon(glyph, 21)}<span>${label}</span>`, 'game-btn blue', extra)
-        : buildingButton(
-            face ?? 'utility',
-            action,
-            face ? label : `${icon(glyph, 21)}<span>${label}</span>`,
-            'game-btn',
-            extra,
-          );
+      buildingButton(
+        face ?? 'utility',
+        action,
+        face ? label : `${icon(glyph, 21)}<span>${label}</span>`,
+        'game-btn',
+        extra,
+      );
     switch (b.kind) {
       case 'inferno':
         return mode(
@@ -7561,7 +7560,7 @@ export class HUD {
     }
     const rotate = this.buildingModeButton(b);
     if (m.editing && (b.kind !== 'wall' || b.upgradeEnd))
-      return `<section class="building-context selected-building editor-building" data-anchor="${b.id}" aria-label="Edit ${html(BUILDINGS[b.kind].name)}"><div class="context-info"><small>EDIT BUILDING</small><h2>${html(BUILDINGS[b.kind].name)}</h2><span>Level ${b.level} · Free move</span></div><div class="context-actions">${button(`move:${b.id}`, `${icon('Move', 18)}<span>Move</span>`, 'game-btn blue', `aria-label="Move ${html(BUILDINGS[b.kind].name)}"`)}${rotate}${removeBuilding(b)}</div><button class="context-close" data-action="cancel" aria-label="Close building selection">${icon('X', 18)}</button></section>`;
+      return `<section class="building-context selected-building editor-building" data-anchor="${b.id}" aria-label="Edit ${html(BUILDINGS[b.kind].name)}"><div class="context-info"><small>EDIT BUILDING</small><h2>${html(BUILDINGS[b.kind].name)}</h2><span>Level ${b.level} · Free move</span></div><div class="context-actions">${buildingButton('move', `move:${b.id}`, 'Move', 'game-btn', `aria-label="Move ${html(BUILDINGS[b.kind].name)}"`)}${rotate}${removeBuilding(b)}</div><button class="context-close" data-action="cancel" aria-label="Close building selection">${icon('X', 18)}</button></section>`;
     if (b.kind === 'wall' && !b.upgradeEnd) return this.wallContext(b);
     const d = BUILDINGS[b.kind];
     const production = producedResource(b.kind);
@@ -7824,23 +7823,23 @@ export class HUD {
     return `<section class="wall-move-toolbar" aria-label="Move wall row" tabindex="-1">
       <div class="wall-move-heading"><b>Move ${move.source.length} walls</b><span><i data-wall-turn>0° rotation</i> · Free move</span><small data-wall-instruction>Tap ground or drag the row, then Place</small></div>
       <p class="wall-move-status" role="status">Clear ground · Ready to place</p>
-      <div class="wall-move-actions">${button('cancel', `${icon('X', 18)} Cancel`, 'game-btn stone', 'aria-description="Discard the preview without moving the walls" title="Cancel · Escape"')}${button('wall-rotate', `${icon('RotateCw', 18)} Rotate`, 'game-btn blue', 'aria-label="Rotate wall row 90 degrees" title="Rotate clockwise · R"')}${button('wall-place', `${icon('Check', 18)} Place`, 'game-btn green', 'title="Place this row · Enter"')}</div>
+      <div class="wall-move-actions">${button('cancel', `${icon('X', 18)} Cancel`, 'game-btn stone', 'aria-description="Discard the preview without moving the walls" title="Cancel · Escape"')}${buildingButton('rotaterow', 'wall-rotate', html(wallText.rotate), 'game-btn', 'aria-label="Rotate wall row 90 degrees" title="Rotate clockwise · R"')}${button('wall-place', `${icon('Check', 18)} Place`, 'game-btn green', 'title="Place this row · Enter"')}</div>
     </section>`;
   }
   /** The selected walls' Wall Ring upgrade, when rings are held. */
-  private ringButton(walls: readonly Building[]) {
+  private ringButton(walls: readonly Building[], onMap = false) {
     const m = this.model,
       held = m.magicItemCount('wall-ring');
     if (m.editing || !held) return '';
     const quote = m.wallRingQuote(walls.map((wall) => wall.id));
     if (!quote) return '';
     const { rings } = quote;
-    return button(
-      walls.length === 1 ? `wall-ring:${walls[0].id}` : 'wall-ring-group',
-      `<span>${icon('Circle', 18)} Ring</span><small>${rings} of ${held} Wall Rings</small>`,
-      'game-btn blue',
-      `${held < rings ? 'disabled' : ''} aria-label="Upgrade with ${rings} Wall ${rings === 1 ? 'Ring' : 'Rings'}"`,
-    );
+    const action = walls.length === 1 ? `wall-ring:${walls[0].id}` : 'wall-ring-group';
+    const attrs = `${held < rings ? 'disabled' : ''} aria-label="Upgrade with ${rings} Wall ${rings === 1 ? 'Ring' : 'Rings'}" aria-description="${held} held"`;
+    if (onMap)
+      return buildingButton('magic_item_upgrade', action,
+        `${inventoryIcon('wall-ring')}<span>Ring</span><b>${rings}/${held}</b>`, 'game-btn wall-rings', attrs);
+    return button(action, `<span>${icon('Circle', 18)} Ring</span><small>${rings} of ${held} Wall Rings</small>`, 'game-btn blue', attrs);
   }
   private wallContext(anchor: Building) {
     const m = this.model;
@@ -7861,12 +7860,12 @@ export class HUD {
         `${m.canAdjustWallSelection(delta) ? '' : 'disabled'} aria-label="${delta > 0 ? 'Add' : 'Remove'} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'wall' : 'walls'}"`,
       );
     const purchase = (kind: 'gold' | 'elixir', quote: typeof gold) =>
-      button(
+      buildingButton(
+        quote.walls.length > 1 ? 'upgrade_multi' : 'upgrade',
         `wall-upgrade:${kind}`,
-        `<span>${icon('ArrowBigUp', 18)} Upgrade ${quote.walls.length > 1 ? quote.walls.length : ''}</span><small>${resource(kind)} ${n(quote.cost)}</small>`,
-        // Short of the price: grey like the Shop's unaffordable tiles, still tappable for gems.
-        `game-btn ${quote.short ? 'stone' : 'green'}`,
-        `${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}"${quote.issue ? ` title="${html(quote.issue)}" aria-description="${html(quote.issue)}"` : ''}`,
+        `<span>Upgrade</span><small class="finish-price"><img class="action-price" src="/assets/hud-native/v19/action-price-${kind}.png" alt="">${n(quote.cost)}</small>`,
+        'game-btn',
+        `data-quote-state="${quote.short ? 'short' : 'ready'}" ${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}" aria-description="${n(quote.cost)} ${kind}${quote.issue ? ' · ' + html(quote.issue) : ''}"${quote.issue ? ` title="${html(quote.issue)}"` : ''}`,
       );
     const levelText = low === high ? `Level ${low}` : `Levels ${low}–${high}`;
     const note = gold.limitIssue ?? (!gold.walls.length
@@ -7880,13 +7879,31 @@ export class HUD {
           : gold.issue && !gold.short && (low < 4 || (pink.issue && !pink.short))
             ? 'Upgrade storage to hold the quoted amount, or select fewer walls.'
             : 'Instant upgrade · Requires one free builder');
-    return `<div class="building-context wall-context" data-anchor="${anchor.id}" data-wall-row="${!!m.wallAxis}">
+    const tools = [
+      buildingButton('info', 'info', 'Info'),
+      walls.length === 1
+        ? buildingButton('move', `move:${anchor.id}`, 'Move')
+        : buildingButton('select_more', 'wall-single', 'Single wall'),
+      buildingButton('select_more', 'wall-row', m.wallAxis ? 'Other row' : html(wallText.select), 'game-btn',
+        rowAvailable ? '' : `disabled aria-description="${m.wallAxis ? 'No perpendicular row at the selected wall' : 'Connect at least two walls to select a row'}"`),
+      m.wallAxis ? buildingButton('move', 'wall-move', 'Move row') : m.editing ? removeBuilding(anchor) : '',
+    ].join('');
+    const upgrades = m.editing ? '' : [
+      gold.walls.length ? purchase('gold', gold) : '',
+      gold.walls.length && low >= 4 ? purchase('elixir', pink) : '',
+      this.ringButton(walls, true),
+    ].join('');
+    return `<section class="building-context wall-context ${m.editing ? 'wall-editor' : 'building-menu'}" data-anchor="${anchor.id}" data-wall-row="${!!m.wallAxis}" aria-label="Wall controls">
       <img class="context-art" src="${hudAsset('wall', anchor.level)}" alt="">
-      <div class="context-info"><small>${m.wallAxis ? `WALL ROW ${m.wallAxis === 'x' ? '↘' : '↙'}` : 'WALLS'}</small><h2>${walls.length === 1 ? 'Wall' : `${walls.length} Walls`}</h2><span>${levelText} · ${walls.length} selected</span></div>
-      <div class="wall-tools">${button('info', `${icon('Info', 17)} Info`, 'game-btn stone')}${walls.length === 1 ? button(`move:${anchor.id}`, `${icon('Move', 17)} Move`, 'game-btn stone') : button('wall-single', 'Single wall', 'game-btn stone')}${button('wall-row', `${icon('LayoutGrid', 17)} ${m.wallAxis ? 'Other row' : 'Select row'}`, 'game-btn stone', rowAvailable ? '' : `disabled aria-description="${m.wallAxis ? 'No perpendicular row at the selected wall' : 'Connect at least two walls to select a row'}"`)}${m.wallAxis ? button('wall-move', `${icon('Move', 18)} Move row`, 'game-btn blue') : m.editing ? removeBuilding(anchor) : ''}</div>
-      ${m.editing ? '' : m.wallAxis ? `<div class="wall-row-note"><span>Connected row · Each eligible wall gains one level</span>${button('wall-single', 'Select by level', 'game-btn stone')}</div>` : `<div class="wall-quantity" aria-label="Select walls of the same level">${adjust(-10)}${adjust(-1)}<span><b>${walls.length}</b><small>selected</small></span>${adjust(1)}${adjust(10)}</div>`}
-      ${m.editing ? '' : `<div class="wall-upgrade-actions">${gold.walls.length ? purchase('gold', gold) + (low >= 4 ? purchase('elixir', pink) : '') : ''}${this.ringButton(walls)}</div>`}
-      <p class="wall-note">${m.editing ? (m.wallAxis ? 'Move or rotate this connected row together.' : rowAvailable ? 'Select a connected row or move this wall.' : 'No connected row here. Move this wall individually.') : note}</p><button class="context-close" data-action="cancel" aria-label="Close wall selection">${icon('X', 18)}</button></div>`;
+      <div class="context-info"><div class="building-caption"><h2>${walls.length === 1 ? 'Wall' : `${walls.length} Walls`}</h2> <span>(${levelText})</span></div>${m.wallAxis ? `<small>Connected row ${m.wallAxis === 'x' ? '↘' : '↙'}</small>` : ''}</div>
+      <div class="context-actions">
+        <div class="wall-tools">${tools}</div>
+        ${m.editing || m.wallAxis ? '' : `<div class="wall-quantity" aria-label="Select walls of the same level">${adjust(-10)}${adjust(-1)}<span><b>${walls.length}</b><small>selected</small></span>${adjust(1)}${adjust(10)}</div>`}
+        ${upgrades ? `<div class="wall-upgrade-actions">${upgrades}</div>` : ''}
+      </div>
+      <p class="wall-note">${m.editing ? (m.wallAxis ? 'Move or rotate this connected row together.' : rowAvailable ? 'Select a connected row or move this wall.' : 'No connected row here. Move this wall individually.') : note}</p>
+      <button class="context-close" data-action="cancel" aria-label="Close wall selection">${icon('X', 18)}</button>
+    </section>`;
   }
 
   private jumpToJourneyTier(index: number) {

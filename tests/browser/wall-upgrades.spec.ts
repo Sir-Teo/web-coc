@@ -41,6 +41,7 @@ test('a touched wall selects its connected row, upgrades it instantly and surviv
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => window.__game.scene.cameras.main.width === 390);
   await selectWall(page);
+  await expect(page.locator('[data-action="wall-row"]')).toHaveAttribute('data-face', 'select_more');
   await page.locator('[data-action="wall-row"]').tap();
   const before = await page.evaluate(() => {
     const m = window.__game.model,
@@ -49,6 +50,8 @@ test('a touched wall selects its connected row, upgrades it instantly and surviv
   });
   expect(before.ids).toHaveLength(5);
   await expect(page.locator('.wall-context h2')).toHaveText('5 Walls');
+  await expect(page.locator('[data-action="wall-upgrade:gold"]')).toHaveAttribute('data-face', 'upgrade_multi');
+  await expect(page.locator('[data-action="wall-single"]')).toHaveCount(1);
   await page.screenshot({ path: `output/playtest/wall-row-phone-${test.info().project.name}.png` });
   await page.locator('[data-action="wall-upgrade:gold"]').tap();
   const after = await page.evaluate((ids) => {
@@ -164,6 +167,7 @@ test('mixed rows disclose capped walls and unlock elixir after every piece reach
     m.changed();
   });
   await selectWall(page);
+  await expect(page.locator('[data-action="wall-row"]')).toHaveAttribute('data-face', 'select_more');
   await page.locator('[data-action="wall-row"]').tap();
   await expect(page.locator('[data-action="wall-upgrade:elixir"]')).toHaveCount(0);
   await expect(page.locator('.wall-note')).toContainText('4 of 5 walls');
@@ -264,6 +268,7 @@ test('wall tools keep resource costs and touch controls reachable on narrow and 
 
 test('the Info panel upgrades only its displayed wall when a row is selected', async ({ page }) => {
   await selectWall(page);
+  await expect(page.locator('[data-action="wall-row"]')).toHaveAttribute('data-face', 'select_more');
   await page.locator('[data-action="wall-row"]').tap();
   const before = await page.evaluate(() => {
     const m = window.__game.model;
@@ -411,6 +416,7 @@ test('an open wall offer keeps its quoted pieces when the Town Hall finishes', a
     model.changed();
   }, now);
   await selectWall(page);
+  await expect(page.locator('[data-action="wall-row"]')).toHaveAttribute('data-face', 'select_more');
   await page.locator('[data-action="wall-row"]').tap();
   await expect(page.locator('.wall-context h2')).toHaveText('5 Walls');
   await page.locator('[data-action="wall-upgrade:gold"]').tap();

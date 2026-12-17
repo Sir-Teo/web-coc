@@ -114,6 +114,11 @@ test('every editor building, row and preview control fits and follows its model 
               overlap.push([a.name, b.name]);
           }
         const card = decision ?? document.querySelector('.building-context,.wall-move-toolbar');
+        for (const action of card?.querySelectorAll<HTMLButtonElement>('[data-action^="edit-remove:"], [data-action="wall-rotate"]') ?? []) {
+          const face = action.dataset.action === 'wall-rotate' ? 'rotaterow' : 'edit_remove';
+          if (action.dataset.face !== face || !getComputedStyle(action, '::before').backgroundImage.includes('building-menu.png'))
+            throw Error(`Missing ${face} artwork`);
+        }
         const actions = Array.from(card?.querySelectorAll('button') ?? []).map(
           (b) => b.dataset.action,
         );
@@ -216,7 +221,7 @@ test('every editor building, row and preview control fits and follows its model 
           'wall-single',
           'wall-row',
           'wall-move',
-          ...(editing ? [] : ['wall-single', 'wall-upgrade:gold', 'wall-upgrade:elixir']),
+          ...(editing ? [] : ['wall-upgrade:gold', 'wall-upgrade:elixir']),
           'cancel',
         ];
         measure(`${editing ? 'edit' : 'home'}-row-x`, rowActions);

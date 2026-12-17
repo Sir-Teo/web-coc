@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import menuSheet from '../../reference/hud/building-menu-19.json' with { type: 'json' };
 import type { BuildingKind } from '../../src/game/data';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -597,7 +598,7 @@ test('selected-building and wall controls respect real safe-area insets', async 
   }
 });
 
-test('dismissing a wall selection uses the same neutral close treatment as other buildings', async ({
+test('dismissing a wall selection uses the same source close treatment as other buildings', async ({
   page,
 }, info) => {
   await boot(page);
@@ -682,12 +683,12 @@ test('building menu keeps the title and action faces centered as the camera move
     });
     const sheet = width <= 700 || height <= 550 ? 'phone-building-menu' : 'building-menu';
     expect(geometry.face).toContain(`/assets/hud-native/v19/${sheet}.png`);
-    const cell = await page.evaluate(async (name) => {
+    const cell = await page.evaluate(async ({name,columns,rows}) => {
       const img = new Image();
       img.src = `/assets/hud-native/v19/${name}.png`;
       await img.decode();
-      return [img.naturalWidth / 5, img.naturalHeight / 7];
-    }, sheet);
+      return [img.naturalWidth / columns, img.naturalHeight / rows];
+    }, { name:sheet, columns:menuSheet.columns, rows:menuSheet.rows });
     expect(cell).toEqual(sheet === 'phone-building-menu' ? [114, 114] : [100, 100]);
     expect(geometry.overlaps, String(width)).toEqual([]);
     expect(geometry.titleBottom).toBeLessThan(geometry.top);
