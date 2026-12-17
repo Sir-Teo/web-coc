@@ -521,6 +521,9 @@
   [data-recipe-gear='epic'] {
     background-image: url('/assets/hud-native/v19/army-gear-epic.png');
   }
+  [data-recipe-gear='legendary'] {
+    background-image: url('/assets/hud-native/v19/army-gear-legendary.png');
+  }
   [data-recipe-gear='empty'] {
     background-image: url('/assets/hud-native/v19/army-gear-empty.png');
   }

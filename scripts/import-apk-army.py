@@ -60,6 +60,7 @@ def recipe_cards(ui, meta, draw, asset, labels):
         ('recipe-pet', pet, [5284], 0),
         ('gear-common', gear, [5284], 0),
         ('gear-epic', gear, [5288], 1),
+        ('gear-legendary', gear, [5289], 2),
         ('gear-empty', gear, [5290], 3),
         ('reorder', slots['reorder']['id'], [21083], 0),
         ('recipe', item, [5965], 0),

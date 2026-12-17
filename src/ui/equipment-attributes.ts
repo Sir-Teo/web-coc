@@ -112,7 +112,7 @@ export function equipmentAttributes(slug: string, level: number, preview = false
         ['Duration', sec(duration), 'HeroAbilityDuration'],
         ['Aura damage per second', f(sp('Damage') / seconds(spell, 'TimeBetweenHitsMS')), 'AuraDamagePerSecond'],
         ['Radius', radius, 'DamageRadius'],
-        ['Slow', percent(sp('FreezePercent')), 'FreezePercent'],
+        ['Slowdown', percent(sp('FreezePercent')), 'FreezePercent'],
         ['Activations', f(value('MaxActivations'))],
         ['Cooldown', sec(seconds(a, 'ActivationCooldown'))],
       ];

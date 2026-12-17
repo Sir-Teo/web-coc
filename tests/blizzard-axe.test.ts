@@ -8,6 +8,7 @@ import { decodeNativeArmyCode } from '../src/game/native-army-code';
 import { itemRarity, itemStats, itemLevelCap, itemUpgradeCost } from '../src/game/native-hero-data';
 import { REPLAY_VERSION, replayBattle, validateReplay, type ReplayData } from '../src/game/replay';
 import { equipmentAttributes } from '../src/ui/equipment-attributes';
+import { blizzardFrame } from '../src/game/blizzard-field';
 import { battleHeroView } from '../src/ui/battle-live-view';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
 import { stepNativeSpells } from '../src/game/native-spells';
@@ -36,6 +37,20 @@ function raid(level: number, paired = false) {
   return { model, battle, king, hero, data };
 }
 
+it('respects the storm loop delay and restores its phase on seek', () => {
+  expect(
+    createHash('sha256')
+      .update(readFileSync('public/' + profile.storm.path))
+      .digest('hex'),
+  ).toBe(profile.storm.sha256);
+  expect(blizzardFrame(0.249, false)).toBeUndefined();
+  expect(blizzardFrame(0.25, false)).toBe(0);
+  expect(blizzardFrame(0.75, false)).toBe(12);
+  expect(blizzardFrame(0.25 + 16 / 24, false)).toBe(0);
+  expect(blizzardFrame(0.75, true)).toBe(0);
+  expect(blizzardFrame(0.75, false)).toBe(12);
+});
+
 it('uses the labeled idle art, Legendary upgrade gates and six source stat bars', () => {
   expect(profile.icon.frame).toBe(72);
   expect(
@@ -56,7 +71,7 @@ it('uses the labeled idle art, Legendary upgrade gates and six source stat bars'
     ['Duration', '6s'],
     ['Aura damage per second', '350'],
     ['Radius', '8 tiles'],
-    ['Slow', '55%'],
+    ['Slowdown', '55%'],
     ['Damage per second', '+280'],
     ['Hitpoint increase', '+5,400'],
   ]);

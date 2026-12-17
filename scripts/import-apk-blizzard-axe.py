@@ -77,9 +77,12 @@ def generate(archive):
     for i, row in enumerate(pulses, 1):
         require(int(row['Level']) == i and row['ImmunityWalls'] == row['DoesNotAffectOwner'] == 'TRUE'
                 and len({row[f'TornadoForce{mode}{n}'] for mode in ('', 'Air') for n in range(1, 6)}) == 1
+                and row['DeployEffect2'] == 'ps_chr_bk_blizzardAxe_loop'
+                and row['DeployEffect2Delay'] == pulses[0]['DeployEffect2Delay']
                 and row['FreezeTimeMS'] == row['FreezeOuterTimeMS'], 'Review axe aura')
     fields, png, meta = inventory_art(archive, profile, levels[0], 'blizzard-axe', pose_label='idle')
     field = storm(archive, profile, meta)
+    profile['storm'].update(effect=pulses[0]['DeployEffect2'], delayMS=int(pulses[0]['DeployEffect2Delay']))
     yield 'public/' + profile['storm']['path'], field
     profile['sources'].update({'sc/'+file: value for file, value in meta['textures'].items()})
     yield 'public/' + fields['icon']['path'], png

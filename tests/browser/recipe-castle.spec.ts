@@ -149,7 +149,7 @@ test('hero equipment changes from a vertical pair to a row above the pet', async
   await openVillage(page, 'tap');
   await page.locator('.train-add').tap();
   await page.getByRole('tab', { name: 'Saved Recipes' }).tap();
-  for (const [i, code] of [codes.EV_TH14_HotHogSummer, codes.EV_TH10_HotHogSummer].entries()) {
+  for (const [i, code] of [codes.EV_TH14_HotHogSummer, codes.EV_TH10_HotHogSummer, 'h0e63u1x0'].entries()) {
     await action(page, 'preset-jump:shared').tap();
     await page.locator('#army-code').fill(code);
     await action(page, 'save-shared-recipe').tap();
@@ -165,6 +165,12 @@ test('hero equipment changes from a vertical pair to a row above the pet', async
       )
       .toBe(true);
     const gear = king.locator('[data-recipe-gear]');
+    if (i === 2) {
+      await expect(gear.first()).toHaveAttribute('data-recipe-gear', 'legendary');
+      await expect(gear.first()).toHaveCSS('background-image', /army-gear-legendary/);
+      await expect(gear.first().locator('img')).toHaveAttribute('src', /equipment-blizzard-axe/);
+      await expect(gear.last()).toHaveAttribute('data-recipe-gear', 'empty');
+    }
     const top = (await gear.first().boundingBox())!;
     const second = (await gear.last().boundingBox())!;
     const pet = king.locator('.recipe-pet');

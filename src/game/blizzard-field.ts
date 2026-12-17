@@ -14,6 +14,12 @@ const [surface, wind, crest] = storm.layers.map(({ start }, layer) =>
   })),
 );
 
+export function blizzardFrame(age: number, reduced: boolean) {
+  const elapsed = age - storm.delayMS / 1000;
+  if (elapsed < -1e-9) return;
+  return reduced ? 0 : Math.floor((elapsed + 1e-9) * storm.fps) % storm.frames;
+}
+
 export function prefetchBlizzard(art: LazyTextures) {
   void art.request(key, url, storm);
 }
@@ -21,11 +27,17 @@ export function prefetchBlizzard(art: LazyTextures) {
 /** Use battle time so pausing or seeking also restores each clip's frame.
  * The three export placements and opacity are local rendering choices. */
 export function drawBlizzard(
-  art: LazyTextures, pool: ShapePool, x: number, y: number, width: number, height: number,
-  age: number, reduced: boolean,
+  art: LazyTextures,
+  pool: ShapePool,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  age: number,
+  reduced: boolean,
 ) {
-  if (!art.has(key, url, storm)) return false;
-  const frame = reduced ? 0 : Math.floor(Math.max(0, age) * storm.fps) % storm.frames;
+  const frame = blizzardFrame(age, reduced);
+  if (frame === undefined || !art.has(key, url, storm)) return false;
   pool.put(surface[frame], x, y, width * 1.35, height * 1.8, 0xffffff, 0.82);
   pool.put(wind[frame], x, y, width, height * 1.4, 0xffffff, 0.72);
   pool.put(crest[frame], x, y, width, height * 1.4, 0xffffff, 0.72);

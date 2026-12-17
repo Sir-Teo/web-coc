@@ -37,7 +37,9 @@
         "span": 432
       }
     ],
-    "sha256": "4e092d4df7d5cb96eddaacc6818830e8651eb3c94e58410c1b3ba16c8a1d2bf2"
+    "sha256": "4e092d4df7d5cb96eddaacc6818830e8651eb3c94e58410c1b3ba16c8a1d2bf2",
+    "effect": "ps_chr_bk_blizzardAxe_loop",
+    "delayMS": 250
   },
   "title": "Blizzard Axe",
   "info": "Summons blizzards that snag troops, boost Barbarian King\u2019s hitpoints, and damage and slow enemies to greater effect at their centers",

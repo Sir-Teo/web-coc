@@ -431,6 +431,21 @@
       ],
       "sha256": "ab9dd69d0b00abbc83fbaf6a17746ae449186f419890d2335c58f8c9b7a87da5"
     },
+    "gear-legendary": {
+      "source": {
+        "clip": 22341,
+        "frame": 2,
+        "layers": [
+          5289
+        ]
+      },
+      "path": "assets/hud-native/v19/army-gear-legendary.png",
+      "size": [
+        48,
+        50
+      ],
+      "sha256": "636cc7124adf3893867dcdced0a32afd5bf1a5acd94872bd9c5688eccf25ef93"
+    },
     "gear-empty": {
       "source": {
         "clip": 22341,
