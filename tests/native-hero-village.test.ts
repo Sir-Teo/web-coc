@@ -198,6 +198,52 @@ describe('complete hero roster in the village', () => {
     m.state.pets!.levels.diggy = 16;
     expect(validateSave(m.state)).toBe(false);
   });
+  it('switches only the undeployed Warden and preserves his attack stance through replay', () => {
+    const m = village(11, 5);
+    expect(m.setHeroLineup(['warden'])).toBe(true);
+    expect(m.setBattleWardenMode('air')).toBe(false);
+    m.startBattle(0, true);
+    expect(m.setBattleWardenMode('air')).toBe(true);
+    expect(m.setBattleWardenMode('air')).toBe(false);
+    expect(m.setBattleWardenMode('ground')).toBe(true);
+    expect(m.battleHero('warden')).not.toHaveProperty('wardenAir');
+    expect(m.battle!.started).toBe(false);
+    expect(m.deploy(6, 11)).toBe(true);
+    m.step(0.05);
+    expect(m.setBattleWardenMode('air')).toBe(true);
+    expect(m.wardenMode).toBe('ground');
+    expect(m.deployNativeHero('warden', 6, 11)).toBe(true);
+    expect(m.setBattleWardenMode('ground')).toBe(false);
+    const unit = m.battle!.units.find((u) => u.hero === 'warden')!;
+    expect(unit.kind).toBe('grandwardenair');
+    m.step(0.05);
+    const at = m.battle!.elapsed;
+    m.finishBattle();
+    expect(m.wardenMode).toBe('ground');
+    const data = m.state.raidLog![0].replay!;
+    expect(data.initial.heroes?.find((hero) => hero.kind === 'warden')?.wardenAir).toBe(true);
+    const viewer = new GameModel();
+    expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(data))))).toBe(true);
+    expect(viewer.setBattleWardenMode('ground')).toBe(false);
+    viewer.seekReplay(at);
+    while (viewer.replay!.seeking) viewer.step(0.05);
+    expect(viewer.battle!.units.find((u) => u.hero === 'warden')?.kind).toBe(unit.kind);
+  });
+
+  it('locks Warden stance for supplied armies and heroes returning from Recall', () => {
+    const m = village(11, 5);
+    m.setHeroLineup(['warden']);
+    m.startBattle(0, true);
+    m.battle!.fixedArmy = true;
+    expect(m.setBattleWardenMode('air')).toBe(false);
+    delete m.battle!.fixedArmy;
+    const warden = m.battleHero('warden')!;
+    warden.deployed = true;
+    warden.recalledHp = 500;
+    expect(m.setBattleWardenMode('air')).toBe(false);
+    expect(warden.wardenAir).toBeUndefined();
+  });
+
   it('uses the pinned Warden alternate layer and range in battle and portable replays', () => {
     const m = village(11, 5);
     m.townhall!.x = m.townhall!.y = 36;

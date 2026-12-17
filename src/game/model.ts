@@ -7331,6 +7331,27 @@ export class GameModel {
     this.state.wardenMode = this.wardenMode === 'ground' ? 'air' : 'ground';
     this.changed();
   }
+  get canSwitchBattleWarden() {
+    const b = this.battle;
+    const hero = this.battleHero('warden');
+    return !!b && !b.finished && !b.fixedArmy && !this.replay &&
+      !!hero && hero.unitId === null && !hero.deployed && hero.recalledHp === undefined;
+  }
+  /** Stance first affects combat on spawn. Record it in the attack setup,
+   * leaving the village preference and any saved recipe untouched. */
+  setBattleWardenMode(mode: 'ground' | 'air') {
+    if (!this.canSwitchBattleWarden) return false;
+    const hero = this.battleHero('warden')!;
+    if ((hero.wardenAir ? 'air' : 'ground') === mode) return false;
+    const recorded = this.recording?.initial.heroes?.find((entry) => entry.kind === 'warden');
+    for (const setup of [hero, recorded]) {
+      if (!setup) continue;
+      if (mode === 'air') setup.wardenAir = true;
+      else delete setup.wardenAir;
+    }
+    this.changed();
+    return true;
+  }
   /** Snapshot the ready lineup, equipment and pets for battle setup and artwork prefetch. */
   heroSetups(): HeroSetup[] {
     const gear = this.gear;
