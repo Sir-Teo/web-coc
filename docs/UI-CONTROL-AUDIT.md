@@ -10,23 +10,38 @@ interface's own design language.
 
 ## Version 19 map and menu checks
 
-The extended Chromium audit opened all 64 registered panels across seven
-screen profiles, including two with simulated cutouts. It recorded 1,144
-screen states, 20,404 control instances and 288 distinct action families.
-Counts include repeated and disabled controls. The inventory checks names,
-dispatch, tab state and geometry. Separate interaction tests exercise selected
-journeys. The counts do not measure native screenshot parity.
+The extended Chromium audit covers all 64 registered panels across seven
+screen profiles, including two with simulated cutouts. The fixtures exercise
+1,144 states and 288 action families. Counts include repeated and disabled
+controls. Timers and notices can change the number of controls present.
+Each profile records its own counts.
 
-To reproduce the inventory and the 139-image landscape gallery, run
+The [window checks](../tests/browser/window-controls.ts) cover dialogs and
+drawers. They test which element receives a hit at the center of each enabled
+control, scrolling only through user-scrollable containers before restoring
+the original positions. This avoids triggering purchases or editing saves.
+The checks also flag overflowing button text, displaced template titles,
+wrapped Laboratory headings, obscured Help topics and clipped combat warnings.
+The inventory records controls smaller than 44 CSS pixels on either axis
+separately. The compact Army tray uses smaller editing controls.
+
+The [window frame notes](../reference/hud/README.md#window-frames) identify
+the package exports and the responsive choices. The gallery shows the web
+game running with test data. Separate interaction tests cover selected
+journeys, including returning from nested windows.
+
+To reproduce the inventory and 474 captures at three sizes, run
 
 ```sh
-UI_AUDIT_EXTENDED=1 UI_AUDIT_CAPTURE_WIDTH=568 npx playwright test tests/browser/ui-control-audit.spec.ts --browser=chromium --workers=1 --trace=off --output=output/map-and-menu-audit
-node scripts/ui-audit-report.mjs output/map-and-menu-audit
+UI_AUDIT_EXTENDED=1 UI_AUDIT_CAPTURE_WIDTH=568,390,1200 npx playwright test tests/browser/ui-control-audit.spec.ts --browser=chromium --workers=1 --trace=off --output=output/all-windows
+node scripts/ui-audit-report.mjs output/all-windows
 ```
 
-Open `output/map-and-menu-audit/index.html` locally. Each profile also
-retains its own `controls.json`. Capturing one width keeps the other six
-profiles lightweight. The report and screenshots are ignored by Git.
+Open `output/all-windows/index.html` locally. Search by window name or
+enable control label search to find a button across windows. Clear the
+screenshot filter to include the other profiles. Each profile links to its
+full `controls.json`. For a lighter run, set `UI_AUDIT_CAPTURE_WIDTH=568`
+or omit it to skip the full gallery. Git ignores the generated files.
 
 - [Village button checks](../tests/browser/hud-layout.spec.ts) cover starter
   and developed villages at 22 sizes in Chromium and WebKit. They measure

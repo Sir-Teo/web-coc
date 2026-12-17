@@ -30,6 +30,26 @@ export function windowControls(root: HTMLElement | SVGElement) {
     titleBox?.width && headerBox
       ? Math.round(titleBox.x + titleBox.width / 2 - headerBox.x - headerBox.width / 2)
       : null;
+  if (
+    root.matches('[data-frame="template"], [data-frame="guide"], [data-frame="profile"]') &&
+    (offset === null || Math.abs(offset) > 1)
+  )
+    issues.push(`header title offset ${offset}px`);
+  if (
+    root.matches('[data-panel="research"]:has(.research-grid)') &&
+    title &&
+    titleBox &&
+    titleBox.height > parseFloat(getComputedStyle(title).lineHeight) + 1
+  )
+    issues.push('Laboratory title wraps');
+  const topics = root.querySelector('.guide-nav')?.getBoundingClientRect();
+  const help = root.querySelector('.help-body')?.getBoundingClientRect();
+  if (topics && help && topics.bottom > help.bottom + 1)
+    issues.push('Help topics extend under the footer');
+  const warning = root.querySelector('.surrender-body > small')?.getBoundingClientRect();
+  const battle = root.querySelector('.surrender-body')?.getBoundingClientRect();
+  if (warning && battle && warning.bottom > battle.bottom + 1)
+    issues.push('Combat warning extends under the actions');
   const center = (el: HTMLElement) => {
     const b = el.getBoundingClientRect();
     return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
@@ -44,12 +64,13 @@ export function windowControls(root: HTMLElement | SVGElement) {
       const r = el.getBoundingClientRect();
       const v = p.getBoundingClientRect();
       // An inner equipment strip can expose the target without changing
-      // the outer inventory page. Only move axes that still hide its center.
+      // the outer inventory page. Allow for the rounding of clientWidth and
+      // clientHeight at fractional edges, e.g. the last visible Pet House tile.
       const cx = r.left + r.width / 2 - v.left - p.clientLeft;
       const cy = r.top + r.height / 2 - v.top - p.clientTop;
       p.scrollBy({
-        left: x && (cx < 0 || cx >= p.clientWidth) ? cx - p.clientWidth / 2 : 0,
-        top: y && (cy < 0 || cy >= p.clientHeight) ? cy - p.clientHeight / 2 : 0,
+        left: x && (cx < 1 || cx >= p.clientWidth - 1) ? cx - p.clientWidth / 2 : 0,
+        top: y && (cy < 1 || cy >= p.clientHeight - 1) ? cy - p.clientHeight / 2 : 0,
         behavior: 'instant',
       });
     }

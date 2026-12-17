@@ -83,7 +83,8 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
   let environment: RenderingEnvironment | undefined;
   const captureAll =
     process.env.UI_AUDIT_CAPTURE_ALL === '1' ||
-    (!profile.insets && process.env.UI_AUDIT_CAPTURE_WIDTH === String(profile.width));
+    (!profile.insets &&
+      process.env.UI_AUDIT_CAPTURE_WIDTH?.split(',').includes(String(profile.width)));
   const extended = process.env.UI_AUDIT_EXTENDED === '1';
   const { advancedOnly, input, insets } = profile;
   const activate = (control: Locator) => (input === 'touch' ? control.tap() : control.click());
