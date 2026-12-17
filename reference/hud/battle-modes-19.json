@@ -1,0 +1,811 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "d39371814d8d40161b60f25487b674efb9e24a89517b3213bddee3b38236adb8",
+  "sources": {
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/globals": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+    "logic/league_tiers": "7c8856c55389e0859264dfba94efc191b0b97617356ca38677f9f2bd912fc49c"
+  },
+  "minTownHall": 7,
+  "leagues": [
+    {
+      "id": "Unranked",
+      "name": "Unranked",
+      "attacks": 0,
+      "minPlayers": 100,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Skeleton3",
+      "name": "Skeleton League 1",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Skeleton2",
+      "name": "Skeleton League 2",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Skeleton1",
+      "name": "Skeleton League 3",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Barbarian3",
+      "name": "Barbarian League 4",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Barbarian2",
+      "name": "Barbarian League 5",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Barbarian1",
+      "name": "Barbarian League 6",
+      "attacks": 6,
+      "minPlayers": 15,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Archer3",
+      "name": "Archer League 7",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Archer2",
+      "name": "Archer League 8",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Archer1",
+      "name": "Archer League 9",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Wizard3",
+      "name": "Wizard League 10",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Wizard2",
+      "name": "Wizard League 11",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Wizard1",
+      "name": "Wizard League 12",
+      "attacks": 8,
+      "minPlayers": 20,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Valkyrie3",
+      "name": "Valkyrie League 13",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Valkyrie2",
+      "name": "Valkyrie League 14",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Valkyrie1",
+      "name": "Valkyrie League 15",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Witch3",
+      "name": "Witch League 16",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Witch2",
+      "name": "Witch League 17",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Witch1",
+      "name": "Witch League 18",
+      "attacks": 10,
+      "minPlayers": 25,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Golum3",
+      "name": "Golem League 19",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Golum2",
+      "name": "Golem League 20",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Golum1",
+      "name": "Golem League 21",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Pekka3",
+      "name": "P.E.K.K.A League 22",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Pekka2",
+      "name": "P.E.K.K.A League 23",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Pekka1",
+      "name": "P.E.K.K.A League 24",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Titan3",
+      "name": "Titan League 25",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Titan2",
+      "name": "Titan League 26",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Titan1",
+      "name": "Titan League 27",
+      "attacks": 12,
+      "minPlayers": 30,
+      "maxPlayers": 100
+    },
+    {
+      "id": "dragon3",
+      "name": "Dragon League 28",
+      "attacks": 14,
+      "minPlayers": 40,
+      "maxPlayers": 100
+    },
+    {
+      "id": "dragon2",
+      "name": "Dragon League 29",
+      "attacks": 14,
+      "minPlayers": 40,
+      "maxPlayers": 100
+    },
+    {
+      "id": "dragon1",
+      "name": "Dragon League 30",
+      "attacks": 14,
+      "minPlayers": 40,
+      "maxPlayers": 100
+    },
+    {
+      "id": "superdragon3",
+      "name": "Electro League 31",
+      "attacks": 18,
+      "minPlayers": 50,
+      "maxPlayers": 100
+    },
+    {
+      "id": "superdragon2",
+      "name": "Electro League 32",
+      "attacks": 18,
+      "minPlayers": 50,
+      "maxPlayers": 100
+    },
+    {
+      "id": "superdragon1",
+      "name": "Electro League 33",
+      "attacks": 18,
+      "minPlayers": 50,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Legendary3",
+      "name": "Legend League III",
+      "attacks": 24,
+      "minPlayers": 50,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Legendary2",
+      "name": "Legend League II",
+      "attacks": 30,
+      "minPlayers": 50,
+      "maxPlayers": 100
+    },
+    {
+      "id": "Legendary1",
+      "name": "Legend League I",
+      "attacks": 8,
+      "minPlayers": 0,
+      "maxPlayers": 1500
+    }
+  ],
+  "labels": {
+    "MULTIPLAYER": "Multiplayer",
+    "MODE_SELECT_CASUAL": "Battle",
+    "MODE_SELECT_RANKED": "Ranked Battle",
+    "PVP_BUTTON": "Find a Match",
+    "FORGE_SLOT_UNLOCKS": "Unlocks at Town Hall level <num>",
+    "RANKED_MODE_INFO_TITLE": "Ranked Battle Info"
+  },
+  "cards": {
+    "wide": {
+      "export": "casual_mode_large_card",
+      "clip": 2078,
+      "slots": {
+        "bounds": {
+          "id": 1178,
+          "x": -225.7,
+          "y": -250.15,
+          "bounds": [
+            -226.74,
+            -246.15,
+            225.91,
+            244.85
+          ]
+        },
+        "TID_MODE_SELECT_CASUAL": {
+          "id": 1179,
+          "x": -129.6,
+          "y": 57.95,
+          "bounds": [
+            -123.6,
+            66.95,
+            131.4,
+            94.95
+          ]
+        },
+        "info": {
+          "id": 1724,
+          "x": 190.2,
+          "y": -204.35
+        },
+        "button_attack_cooldown": {
+          "id": 2057,
+          "x": 6.15,
+          "y": 169.0
+        },
+        "button_attack": {
+          "id": 2059,
+          "x": 5.85,
+          "y": 144.7
+        },
+        "button_log": {
+          "id": 2077,
+          "x": -136.5,
+          "y": -184.6
+        }
+      }
+    },
+    "casual": {
+      "export": "casual_mode_default",
+      "clip": 2097,
+      "slots": {
+        "bounds": {
+          "id": 1186,
+          "x": -152.35,
+          "y": -250.15,
+          "bounds": [
+            -153.35,
+            -246.15,
+            161.65,
+            244.85
+          ]
+        },
+        "TID_MODE_SELECT_CASUAL": {
+          "id": 1192,
+          "x": -125.15,
+          "y": 57.95,
+          "bounds": [
+            -121.15,
+            66.95,
+            136.85,
+            94.95
+          ]
+        },
+        "info": {
+          "id": 1724,
+          "x": 132.25,
+          "y": -205.45
+        },
+        "button_attack_cooldown": {
+          "id": 2057,
+          "x": 11.05,
+          "y": 169.0
+        },
+        "button_attack": {
+          "id": 2059,
+          "x": 10.1,
+          "y": 144.7
+        },
+        "button_log": {
+          "id": 2077,
+          "x": -67.1,
+          "y": -184.9
+        }
+      }
+    },
+    "locked": {
+      "export": "ranked_mode_locked_card",
+      "clip": 2135,
+      "slots": {
+        "bounds": {
+          "id": 1219,
+          "x": -174.25,
+          "y": -250.15,
+          "bounds": [
+            -95.81,
+            -246.15,
+            94.55,
+            244.85
+          ]
+        },
+        "TID_MODE_SELECT_RANKED": {
+          "id": 1220,
+          "x": -124.75,
+          "y": 104.8,
+          "bounds": [
+            -80.75,
+            113.8,
+            71.25,
+            141.8
+          ]
+        },
+        "TID_FORGE_SLOT_UNLOCKS": {
+          "id": 1221,
+          "x": -124.75,
+          "y": 133.05,
+          "bounds": [
+            -80.75,
+            142.05,
+            71.25,
+            188.05
+          ]
+        },
+        "info": {
+          "id": 1724,
+          "x": 57.0,
+          "y": -205.4
+        }
+      }
+    },
+    "ranked": {
+      "export": "ranked_mode_default",
+      "clip": 2133,
+      "slots": {
+        "bounds": {
+          "id": 1186,
+          "x": -158.05,
+          "y": -250.15,
+          "bounds": [
+            -159.05,
+            -246.15,
+            155.95,
+            244.85
+          ]
+        },
+        "league_icon": {
+          "id": 2106,
+          "x": 6.55,
+          "y": -47.0
+        },
+        "TID_MODE_SELECT_RANKED": {
+          "id": 1197,
+          "x": -131.95,
+          "y": 59.45,
+          "bounds": [
+            -122.95,
+            68.45,
+            134.05,
+            96.45
+          ]
+        },
+        "info": {
+          "id": 1724,
+          "x": 129.0,
+          "y": -205.45
+        },
+        "rank_indicator": {
+          "id": 2110,
+          "x": -97.45,
+          "y": -165.95
+        },
+        "demotion_alert": {
+          "id": 2112,
+          "x": 7.65,
+          "y": 82.1
+        },
+        "button_battlelog": {
+          "id": 2114,
+          "x": -96.45,
+          "y": -192.1
+        },
+        "button_defense": {
+          "id": 2116,
+          "x": -15.45,
+          "y": -192.25
+        },
+        "button_auto_signup": {
+          "id": 2118,
+          "x": 64.15,
+          "y": -192.25
+        },
+        "button_attack": {
+          "id": 2131,
+          "x": 7.35,
+          "y": 146.65
+        },
+        "button_attack_cooldown": {
+          "id": 2057,
+          "x": 7.9,
+          "y": 169.45
+        },
+        "button_signup": {
+          "id": 2132,
+          "x": 7.5,
+          "y": 146.9
+        }
+      }
+    }
+  },
+  "textures": {
+    "map_1.sctx": "97f09db85489e859bb66fbe9f962b9398534bc289376d706fc72eeeb614e19fc",
+    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
+    "map_2.sctx": "6b078bf5c7e5a0e39341d36de1dc52947c0df8870576b9db195214e3c37694ff",
+    "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
+    "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "assets": {
+    "wide": {
+      "source": {
+        "clip": 2078,
+        "layers": [
+          1686,
+          415
+        ],
+        "bounds": [
+          -213,
+          -236,
+          223,
+          241
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-wide.png",
+      "size": [
+        436,
+        477
+      ],
+      "sha256": "60948e815798c47c5147f9683ef8eec149039ad7a771f2a27c9728be78f8762c"
+    },
+    "casual": {
+      "source": {
+        "clip": 2097,
+        "layers": [
+          1686,
+          451
+        ],
+        "bounds": [
+          -143,
+          -237,
+          166,
+          240
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-casual.png",
+      "size": [
+        309,
+        477
+      ],
+      "sha256": "79f74dcb87fdef441520abb2974768f740b7b658ad4b0c2327f8b7c0d356d976"
+    },
+    "locked": {
+      "source": {
+        "clip": 2135,
+        "layers": [
+          1686,
+          467,
+          450,
+          186
+        ],
+        "bounds": [
+          -97,
+          -237,
+          87,
+          240
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-locked.png",
+      "size": [
+        184,
+        477
+      ],
+      "sha256": "4e75ca5410e93c286cf3a99a094fa5bd10912787331688e30fa1cdb8644f040c"
+    },
+    "ranked": {
+      "source": {
+        "clip": 2133,
+        "layers": [
+          1686,
+          452
+        ],
+        "bounds": [
+          -147,
+          -237,
+          161,
+          240
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-ranked.png",
+      "size": [
+        308,
+        477
+      ],
+      "sha256": "129ae55d7386541929b46907ba3dd41d221ed977bcea53e21118b4861054c4a3"
+    },
+    "log": {
+      "source": {
+        "clip": 2077,
+        "layers": [
+          2060,
+          1834,
+          2061
+        ],
+        "bounds": [
+          -58,
+          -35,
+          58,
+          35
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-log.png",
+      "size": [
+        116,
+        70
+      ],
+      "sha256": "a1b659461ee5aaa07c4246084216b878768f0e69250c12a723633846dbc1350f"
+    },
+    "find": {
+      "source": {
+        "clip": 2059,
+        "layers": [
+          2058
+        ],
+        "bounds": [
+          -131,
+          -42,
+          132,
+          46
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-find.png",
+      "size": [
+        263,
+        88
+      ],
+      "sha256": "4a7795fe7d1b866b5905862c4c72b67ef42511695bd56268e8cb7d55e6b118dc"
+    },
+    "gold": {
+      "source": {
+        "clip": 1410,
+        "layers": [
+          1408
+        ],
+        "bounds": [
+          18,
+          0,
+          46,
+          30
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-gold.png",
+      "size": [
+        28,
+        30
+      ],
+      "sha256": "5fcbc48005b273ec20916d5f972ce7c884b071a7f48b996919f60ee750422c02"
+    },
+    "defense": {
+      "source": {
+        "clip": 2116,
+        "layers": [
+          2060,
+          460
+        ],
+        "bounds": [
+          -36,
+          -28,
+          36,
+          31
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-defense.png",
+      "size": [
+        72,
+        59
+      ],
+      "sha256": "7f1360090aa8f7ef8e11c3c9276821d2f446b2ddd0a407c80a69a0ed05efa14f"
+    },
+    "signup": {
+      "source": {
+        "clip": 2132,
+        "layers": [
+          1717
+        ],
+        "bounds": [
+          -130,
+          -43,
+          130,
+          45
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-signup.png",
+      "size": [
+        260,
+        88
+      ],
+      "sha256": "c42258a1e17618f5b3f5a7486dae2152f131a0019f82a725b7db55c86663ee7b"
+    },
+    "unranked": {
+      "source": {
+        "clip": 13942,
+        "layers": [
+          655
+        ],
+        "bounds": [
+          -55,
+          -66,
+          55,
+          66
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-mode-unranked.png",
+      "size": [
+        110,
+        132
+      ],
+      "sha256": "8d71dc35422072df640a94fa7afd9a3acb0b178714dac8b678ce8132aa1cd898"
+    }
+  },
+  "find": {
+    "button": {
+      "id": 2058,
+      "x": 0.25,
+      "y": 2.45
+    },
+    "TID_PVP_BUTTON": {
+      "id": 1182,
+      "x": -80.95,
+      "y": -54.8,
+      "bounds": [
+        -125.95,
+        -26.8,
+        125.05,
+        1.2
+      ]
+    },
+    "coin_cost": {
+      "id": 1410,
+      "x": -0.85,
+      "y": 0.45
+    }
+  },
+  "cost": {
+    "cost_amount": {
+      "id": 566,
+      "x": -66.65,
+      "y": 5.8,
+      "bounds": [
+        -56.65,
+        3.8,
+        13.35,
+        30.8
+      ]
+    },
+    "gold_icon": {
+      "id": 1408,
+      "x": 17.5,
+      "y": 0.35
+    }
+  },
+  "league": {
+    "league_icon": {
+      "id": 1194,
+      "x": -58.5,
+      "y": -19.9,
+      "bounds": [
+        -60.5,
+        -60.9,
+        60.5,
+        59.1
+      ]
+    },
+    "league_pending": {
+      "id": 2101,
+      "x": -0.05,
+      "y": 63.3
+    },
+    "trophies": {
+      "id": 2105,
+      "x": 0.0,
+      "y": 71.2
+    }
+  },
+  "signup": {
+    "button": {
+      "id": 1717,
+      "x": -0.1,
+      "y": 0.95
+    },
+    "TID_BUTTON_RANKED_SIGNUP": {
+      "id": 1213,
+      "x": -146.35,
+      "y": -31.15,
+      "bounds": [
+        -122.35,
+        -33.15,
+        120.65,
+        32.85
+      ]
+    },
+    "timer_start": {
+      "id": 2120,
+      "x": -96.9,
+      "y": 4.75
+    },
+    "timer_end": {
+      "id": 2121,
+      "x": -96.9,
+      "y": 4.6
+    }
+  },
+  "uiSha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+}
