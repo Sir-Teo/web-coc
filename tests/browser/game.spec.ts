@@ -198,7 +198,7 @@ test('mobile portrait preserves playfield and usable menus', async ({ page }) =>
     const { TROOP_ORDER, SPELL_ORDER } = await import('/src/ui/army-roster.ts');
     return TROOP_ORDER.length + SPELL_ORDER.length;
   });
-  await expect(page.locator('.army-strip .shop-tile')).toHaveCount(catalog);
+  await expect(page.locator('.army-strip .army-tile')).toHaveCount(catalog);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 test('camera responds to zoom and drag while dialogs block the playfield', async ({ page }) => {

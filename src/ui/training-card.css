@@ -1,0 +1,320 @@
+/* Cards follow the two training exports. Fit a second row when the live
+   tray leaves room and reserve a whole column for a Super Troop offer. */
+#drawer .army-strip {
+  --card-width: 112px;
+  --bulk-height: 26px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, minmax(min(100%, 214px), max-content));
+  grid-auto-columns: max-content;
+  align-items: start;
+  justify-content: start;
+  align-content: start;
+  overflow: auto;
+  padding: 8px;
+  gap: 8px;
+  .army-actions,
+  .tray-divider,
+  .army-empty,
+  [data-army-super='true'] {
+    grid-row: 1/-1;
+  }
+  .tray-divider {
+    align-self: stretch;
+  }
+  .army-actions {
+    align-self: start;
+  }
+  @media (pointer: coarse) {
+    --bulk-height: 36px;
+    --card-width: 100px;
+    grid-template-rows: repeat(auto-fill, minmax(min(100%, 218px), max-content));
+  }
+  @media (max-height: 550px) {
+    --card-width: 92px;
+    --bulk-height: 31px;
+    padding-block: 4px;
+  }
+  @media (max-width: 700px) and (orientation: portrait) {
+    --card-width: clamp(91px, 27vw, 108px);
+  }
+}
+.army-tile {
+  width: var(--card-width);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  text-align: center;
+  color: #39291b;
+  align-content: start;
+  touch-action: pan-x pan-y;
+  --face: url('/assets/hud-native/v19/training-blue.png');
+  --cost: url('/assets/hud-native/v19/training-troop-cost.png');
+  &[data-training='spell'] {
+    --face: url('/assets/hud-native/v19/training-spell.png');
+    --cost: url('/assets/hud-native/v19/training-spell-cost.png');
+  }
+  &[data-training='siege'] {
+    --face: url('/assets/hud-native/v19/training-siege.png');
+    --cost: url('/assets/hud-native/v19/training-siege-cost.png');
+    .training-picture {
+      aspect-ratio: 180/204;
+    }
+    .training-face img {
+      inset: 6% 6.5% auto;
+      width: 87%;
+      height: 77%;
+    }
+    .training-cost {
+      height: 17%;
+      bottom: 2%;
+      font-size: 13px;
+    }
+  }
+  &[data-training='super'] {
+    --face: url('/assets/hud-native/v19/training-red.png');
+    --card-width: 116px;
+  }
+  &.army-locked:not([data-army-prepared='true']):not([data-can-boost='true']) {
+    --face: url('/assets/hud-native/v19/training-silver.png');
+    .training-face img {
+      filter: grayscale(0.9);
+      opacity: 0.54;
+    }
+  }
+  &.army-locked:not([data-army-prepared='true']) .army-bulk {
+    display: none;
+  }
+  .training-reason {
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.15;
+    border-radius: 5px;
+    padding: 4px 2px;
+    color: white;
+    background: #655e54;
+    overflow-wrap: anywhere;
+  }
+  .training-picture {
+    position: relative;
+    aspect-ratio: 112/116;
+    width: 100%;
+  }
+  .training-face {
+    position: absolute;
+    inset: 0;
+    border: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--face) center/100% 100% no-repeat;
+    border-radius: 11%;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 1;
+    img {
+      pointer-events: none;
+      position: absolute;
+      inset: 3% 3% auto;
+      width: 94%;
+      height: 90%;
+      object-fit: contain;
+      border-radius: 9%;
+    }
+    &:active:enabled {
+      filter: brightness(0.85);
+    }
+  }
+  .training-cost,
+  .army-prepared-count,
+  .training-timer,
+  h3 small {
+    position: absolute;
+    pointer-events: none;
+    color: white;
+    font: 14px/1 var(--heading);
+    -webkit-text-stroke: 2.5px #261e17;
+    paint-order: stroke fill;
+    text-shadow: 0 1px #261e17;
+    display: grid;
+    place-items: center;
+  }
+  .training-cost {
+    inset: auto 2.5% 5% 2.5%;
+    height: 24%;
+    padding-top: 2%;
+    background: var(--cost) center/100% 100% no-repeat;
+  }
+  .army-prepared-count {
+    top: 6%;
+    left: 5%;
+    display: block;
+    font-size: 10px;
+    line-height: 1.15;
+    b {
+      font-weight: normal;
+    }
+  }
+  &[data-army-prepared='false'] .army-prepared-count {
+    visibility: hidden;
+  }
+  .training-timer {
+    bottom: 31%;
+    right: 6%;
+    width: 20%;
+    aspect-ratio: 30/34;
+    background: url('/assets/hud-native/v19/training-timer.png') center/contain no-repeat;
+  }
+  .troop-info-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(38px, 38%);
+    height: min(38px, 38%);
+    padding: 0;
+    border-radius: 8px;
+    background: url('/assets/hud-native/v19/training-info.png') center/26px 27px no-repeat;
+    &:hover {
+      filter: brightness(1.1);
+    }
+  }
+  h3 {
+    margin: 0;
+    font: 12px/1.08 var(--heading);
+    min-height: 26px;
+    align-content: center;
+    overflow-wrap: anywhere;
+    small {
+      left: calc(var(--card-width) * 0.04);
+      top: calc(var(--card-width) * 0.506);
+      width: calc(var(--card-width) * 0.24);
+      aspect-ratio: 1;
+      font-size: 12px;
+      background: url('/assets/hud-native/v19/army-level.png') center/contain no-repeat;
+      span {
+        display: none;
+      }
+    }
+    small.potion-level {
+      color: #74faff;
+    }
+  }
+  &[data-training='siege'] h3 small {
+    top: calc(var(--card-width) * 0.72);
+  }
+  .shop-count {
+    color: #584533;
+    justify-content: center;
+    font-size: 10px;
+    line-height: 1.05;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    span {
+      display: inline-flex;
+      gap: 1px;
+      align-items: center;
+    }
+    .air-tag {
+      position: static;
+      font-size: 8px;
+      padding: 1px 2px;
+    }
+  }
+  .army-bulk {
+    display: flex;
+    gap: 4px;
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+      min-height: var(--bulk-height);
+      padding: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      color: #51402c;
+      background: linear-gradient(#fffdf4, #efdfc2);
+      border: 1px solid #8b7552;
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      &:disabled {
+        opacity: 0.54;
+      }
+      &:active:enabled {
+        translate: 0 1px;
+      }
+    }
+    .train-extra[data-army-fill] {
+      flex: 1.8;
+    }
+    &.remove-row {
+      gap: 8px;
+    }
+  }
+  .boost-left {
+    font-weight: 800;
+    font-size: 11px;
+  }
+  .shop-buy {
+    white-space: normal;
+    min-width: 0;
+  }
+}
+
+/* Short landscape windows keep all four editing controls beside the portrait. */
+@media (max-height: 550px) {
+  .army-tile {
+    --card-width: 92px;
+    grid-template-columns: var(--card-width) 106px;
+    width: max-content;
+    gap: 3px 5px;
+    .training-picture {
+      grid-row: 1 / span 4;
+      grid-column: 1;
+      align-self: start;
+    }
+    > :not(.training-picture) {
+      grid-column: 2;
+    }
+    h3 {
+      min-height: 20px;
+    }
+    &[data-training='super'] {
+      --card-width: 92px;
+    }
+    .training-reason {
+      padding-block: 3px;
+    }
+    .army-boost-requirement,
+    .boost-left,
+    .shop-buy,
+    .training-reason {
+      grid-column: 2;
+    }
+    .army-bulk {
+      grid-column: 2;
+    }
+  }
+}
+@media (max-height: 355px) {
+  .army-tile {
+    --card-width: 84px;
+    --bulk-height: 28px;
+    h3 {
+      min-height: 14px;
+      font-size: 10px;
+    }
+    .shop-count {
+      font-size: 9px;
+    }
+  }
+  #ui:has(#toast.show) .army-tile .army-bulk {
+    order: -1;
+  }
+}

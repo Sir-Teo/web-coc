@@ -38,7 +38,7 @@ test('Sky Wagon shows its Workshop 9 requirement, split payload and research', a
   const tile = page
     .locator('.army-tile')
     .filter({ has: page.locator('[data-action="troop-info:skywagon"]') });
-  await expect(tile.locator('.shop-tile-art img')).toHaveAttribute(
+  await expect(tile.locator('.training-face img')).toHaveAttribute(
     'src',
     /siege-train-air-troop-launcher/,
   );

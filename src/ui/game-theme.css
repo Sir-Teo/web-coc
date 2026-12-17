@@ -297,7 +297,7 @@
   box-shadow: var(--ui-paper-shadow);
 }
 
-:is(.shop-tile.unavailable, .army-locked, .helper-card.locked) {
+:is(.shop-tile.unavailable, .helper-card.locked) {
   background: var(--ui-paper-muted);
   border-color: #c6b9a2;
   box-shadow: none;
@@ -333,11 +333,6 @@
   .context-info > span
 ) {
   color: var(--ui-muted);
-}
-
-.troop-info-button {
-  background: var(--ui-paper-shade);
-  color: var(--ink);
 }
 
 .replay-controls input[type='range'] {
@@ -477,15 +472,6 @@
   border-color: #d0c7b4;
 }
 
-.army-tile[data-army-state='prepared'] .shop-note {
-  color: #355d38;
-}
-
-.army-tile[data-army-state='prepared'] {
-  border-color: #829969;
-}
-
-.army-tile[data-army-state='capacity'] .shop-buy:disabled,
 .training-card:is([data-research-state='busy'], [data-research-state='storage'])
   .game-btn:disabled {
   color: #84502c;
@@ -707,97 +693,6 @@
   text-decoration: underline;
 }
 
-/* Army catalog: keep trained units visible independently of training eligibility,
-   and make the two-axis strip usable with a finger when a boost card is taller. */
-.army-strip .army-tile {
-  touch-action: pan-x pan-y;
-  min-width: 0;
-}
-.army-tile[data-army-super='true'] {
-  /* Boost offers and cancellation can be taller than the catalog scrollport. */
-  align-self: start;
-}
-.army-strip .army-tile > .shop-tile-art {
-  min-width: 60px;
-  max-width: 100%;
-}
-.army-strip .shop-tile-art img {
-  max-width: 100%;
-}
-.army-prepared-count {
-  position: absolute;
-  z-index: 1;
-  right: -2px;
-  bottom: -1px;
-  padding: 2px 4px;
-  border: 1px solid #a99974;
-  border-radius: 5px;
-  background: #f5edd6;
-  color: #594c33;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.army-tile[data-army-prepared='true'] .army-prepared-count {
-  background: #355d38;
-  color: #fffdf0;
-  border-color: #27482d;
-}
-.army-tile[data-army-prepared='true'] {
-  border-color: #829969;
-}
-.army-tile.army-locked[data-army-prepared='true'] .shop-tile-art img {
-  filter: none;
-}
-.army-tile > h3 {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.army-tile .troop-info-button {
-  max-width: 100%;
-  min-width: 0;
-  line-height: 1.1;
-  white-space: normal;
-}
-.army-tile .shop-count {
-  max-width: 100%;
-  justify-content: center;
-  flex-wrap: wrap;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.army-stats > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  white-space: nowrap;
-}
-.army-stats > span > svg {
-  flex: 0 0 auto;
-}
-.army-tile .army-bulk {
-  width: 100%;
-}
-.army-tile .army-bulk > .army-remove {
-  gap: 3px;
-  padding-inline: 3px;
-}
-.army-tile .army-bulk > .army-remove svg {
-  flex: 0 0 auto;
-}
-.army-tile .army-bulk > .shop-buy.tiny {
-  white-space: normal;
-  padding-inline: 3px;
-  line-height: 1.15;
-}
-.army-tile > .shop-buy:not(.tiny) {
-  white-space: normal;
-  line-height: 1.15;
-  min-width: 0;
-}
 .army-boost-requirement {
   font-size: 10px;
   line-height: 1.2;
@@ -872,19 +767,6 @@
     width: 15px;
     height: 15px;
   }
-  .army-strip {
-    padding-block: 5px;
-  }
-  .army-strip .army-tile {
-    padding: 4px 6px;
-    gap: 2px 5px;
-  }
-  .army-tile h3 {
-    margin-top: 0;
-  }
-  .army-tile .troop-info-button {
-    min-height: 22px;
-  }
 }
 @media (max-height: 400px) and (width > 700px) and (orientation: landscape) {
   .modern-army-actions {
@@ -900,25 +782,6 @@
   }
 }
 
-@media (min-height: 551px) {
-  .army-strip .army-tile > h3 {
-    width: 100%;
-    min-height: 2.3em;
-    line-height: 1.1;
-    align-content: center;
-  }
-  .army-strip .army-tile > .shop-count {
-    min-height: 2.2em;
-  }
-}
-@media (max-width: 700px) and (min-height: 551px) and (orientation: portrait) {
-  .army-strip .army-tile {
-    flex-basis: 116px;
-  }
-  .army-strip .army-tile > h3 {
-    font-size: 13px;
-  }
-}
 @media (max-height: 400px) {
   .drawer-sheet[data-drawer='army'] .drawer-foot {
     padding-block: 4px calc(5px + env(safe-area-inset-bottom));

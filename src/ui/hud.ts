@@ -74,9 +74,6 @@ import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
-import { flameFlingerBurstStats } from '../game/native-flame-flinger';
-import { barrelStats } from '../game/barrel-stats';
-import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
 import { unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
@@ -88,7 +85,8 @@ import { recipeReviewView } from './recipe-review';
 import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
-import { boostInventory, boostOptions, boostControls, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
+import { trainingCards, type ArmyFill } from './training-card';
+import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
 import { isSiege, superOriginal, superMinimum } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
 import { nativeUnitStats } from '../game/native-units';
@@ -310,7 +308,6 @@ import {
   emptyArmy,
   emptySpells,
   spellSpace,
-  unitsThatFit,
   moveSlotEntries,
   type ArmyPreset,
 } from '../game/army';
@@ -853,7 +850,6 @@ export function statRows(
   return rows;
 }
 /** Drawer markup split at its stable structure, so an update can replace single tiles. */
-type ArmyFill = { room: number; description: string };
 type DrawerParts = {
   open: string;
   head: string;
@@ -1006,7 +1002,7 @@ export class HUD {
     this.stopRepeat();
     this.repeatPointer = pointerId;
     this.repeatControl = control;
-    const action = (control.dataset.action ?? control.dataset.add)!;
+    const action = control.dataset.action!;
     const tick = () => {
       if (!control.isConnected || control.matches(':disabled')) return this.stopRepeat();
       this.repeatedClick = true;
@@ -1171,8 +1167,7 @@ export class HUD {
           e.preventDefault();
           return;
         }
-        // An army portrait (data-add) adds as its tile's Add button does.
-        const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action], [data-add]');
+        const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
         // A hold that already repeated its action has done the work of this click.
         if (this.repeatedClick) {
           this.repeatedClick = false;
@@ -1182,7 +1177,7 @@ export class HUD {
           this.audio.play('click');
           this.actionSource = target;
           try {
-            this.action((target.dataset.action ?? target.dataset.add)!);
+            this.action(target.dataset.action!);
           } finally {
             this.actionSource = null;
           }
@@ -1196,7 +1191,7 @@ export class HUD {
         this.cancelledActionPointers.delete(e.pointerId);
         const target = e.target as HTMLElement;
         if (
-          target.closest('[data-action], [data-add]') ||
+          target.closest('[data-action]') ||
           target.matches('#effects-volume, #music-volume, #deployment-size')
         )
           this.pressedActions.add(e.pointerId);
@@ -9194,26 +9189,18 @@ export class HUD {
   private armyShown(kind: TroopKind | SpellKind, spell: boolean) {
     const m = this.model,
       f = this.armyFilter;
-    const name = (spell ? SPELLS[kind as SpellKind] : TROOPS[kind as TroopKind]).name;
-    const query = f.query.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-    if (
-      query &&
-      !name
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]/gu, '')
-        .includes(query)
-    )
+    if (f.family !== 'all' && (spell ? 'spells' : troopFamily(kind as TroopKind)) !== f.family)
       return false;
-    const unlocked = spell
-      ? m.spellUnlocked(kind as SpellKind)
-      : m.troopUnlocked(kind as TroopKind);
-    const ready = spell
-      ? m.state.spells[kind as SpellKind] > 0
-      : m.state.army[kind as TroopKind] > 0;
-    if ((f.show === 'unlocked' && !unlocked) || (f.show === 'ready' && !ready)) return false;
-    if (f.family === 'all') return true;
-    if (spell) return f.family === 'spells';
-    return troopFamily(kind as TroopKind) === f.family;
+    if (f.query) {
+      const name = (spell ? SPELLS[kind as SpellKind] : TROOPS[kind as TroopKind]).name;
+      const key = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+      if (!key(name).includes(key(f.query))) return false;
+    }
+    if (f.show === 'unlocked')
+      return spell ? m.spellUnlocked(kind as SpellKind) : m.troopUnlocked(kind as TroopKind);
+    if (f.show === 'ready')
+      return spell ? m.state.spells[kind as SpellKind] > 0 : m.state.army[kind as TroopKind] > 0;
+    return true;
   }
   private clearArmyFilters() {
     this.armyFilter = { query: '', show: 'all', family: 'all' };
@@ -9278,11 +9265,6 @@ export class HUD {
   }
   private army() {
     const m = this.model;
-    const fills = new Map<string, ArmyFill>();
-    const fill = (action: string, room: number, description: string) => {
-      fills.set(action, { room, description });
-      return button(action, 'Fill', 'game-btn stone shop-buy tiny', 'data-army-fill');
-    };
     const upgradingFacilities = (['barracks', 'spellfactory'] as const)
       .filter((kind) =>
         m.state.buildings.some((b) => b.kind === kind && !b.constructing && !!b.upgradeEnd),
@@ -9297,7 +9279,6 @@ export class HUD {
     const spellRoomSpace = spellSpaceLeft - m.queuedSpellHousing;
     const siegeCount = m.siegeCount;
     const siegeCapacity = m.siegeCapacity;
-    const boosts = boostInventory(m);
     const overTroops = troopSpace < 0;
     const overSpells = spellRoomSpace < 0;
     const overCapacity = overTroops || overSpells;
@@ -9329,76 +9310,12 @@ export class HUD {
       siegeCapacity || siegeCount || this.armyFilter.family === 'siege'
         ? `<span class="army-footer-status" data-siege-reserve>Siege reserve ${siegeCount}/${siegeCapacity}</span>`
         : '';
-    const readyCount = (category: 'troop' | 'spell', k: TroopKind | SpellKind, count: number) =>
-      `<span class="army-prepared-count"><b data-army-count="${category}:${k}">${count}</b> ready</span>`;
-    const troopTile = (k: TroopKind) => {
-      const level = m.armyLevel(k);
-      const researchLevel = m.troopLevel(k);
-      const d = m.troopStats(k, level),
-        direct = !troopSummonsOnly(nativeUnitStats(k, level)),
-        launcher =
-          k === 'skywagon' || (k === 'trooplauncher' && (!m.battle || m.battle.nativeTroopLauncherFriendly))
-            ? barrelStats(k, level)
-            : undefined,
-        hit =
-          k === 'superdragon' && (!m.battle || m.battle.nativeSuperDragonBurst)
-            ? damageNumber(superDragonBurstStats(level).damage)
-            : k === 'flameflinger' && (!m.battle || m.battle.nativeFlameFlingerBursts)
-              ? damageNumber(flameFlingerBurstStats(level).damage)
-              : d.damage;
-      const boost = boostOptions(m, k, boosts);
-      const controls = boostControls(boost);
-      const issue = m.troopTrainingIssue(k);
-      const unlocked = !issue;
-      const siege = isSiege(k);
-      const room =
-        m.battle || !unlocked
-          ? 0
-          : siege
-            ? Math.max(0, siegeCapacity - siegeCount)
-            : unitsThatFit(troopSpace, TROOPS[k].space);
-      const blocked = room === 0;
-      const prepared = m.state.army[k] ?? 0;
-      const missingSpace = d.space - troopSpace;
-      const capacityLabel = siege
-        ? siegeCount >= siegeCapacity
-          ? 'Reserve full'
-          : null
-        : missingSpace > 0
-          ? `${missingSpace} more space${missingSpace === 1 ? '' : 's'}`
-          : null;
-      const addHint =
-        issue?.message ??
-        (capacityLabel
-          ? siege
-            ? 'Remove a Siege Machine or upgrade the Workshop to make room.'
-            : 'Remove troops or upgrade an Army Camp to make room.'
-          : 'Hold to keep adding');
-      return `<article class="shop-tile army-tile ${unlocked ? '' : 'army-locked'}" data-army-category="troops" data-army-super="${!!boost}" data-army-prepared="${prepared > 0}" data-army-state="${issue ? 'locked' : blocked ? 'capacity' : m.state.army[k] ? 'prepared' : 'ready'}"><div class="shop-tile-art"${blocked ? '' : ` data-add="train:${k}" data-repeat`}><img src="${siege ? siegeIcon(k, 'train') : hudAsset(k)}" alt="" draggable="false">${d.flying ? '<span class="air-tag">AIR</span>' : ''}${readyCount('troop', k, prepared)}</div><h3>${d.name} ${level > researchLevel ? `<small class="potion-level" title="Power Potion">★${m.troopDisplayLevel(k) + level - researchLevel}</small>` : `<small>★${m.troopDisplayLevel(k)}</small>`}</h3>${button(`troop-info:${k}`, `${armyGlyph('info')} ${direct ? d.role : 'SUMMONER'}`, 'troop-info-button', `aria-label="About ${d.name}"`)}<small class="shop-count army-stats"><span title="Hitpoints">${icon('Heart', 11)} ${d.hp}</span><span title="${launcher ? 'Barrels' : direct ? 'Damage' : 'Summons'}">${launcher ? `${icon('Sparkles', 11)} ${launcher.count} barrels` : direct ? `${icon('Swords', 11)} ${hit}` : `${icon('Sparkles', 11)} Summons`}</span><span title="${siege ? 'Siege reserve space' : 'Housing space'}">${icon('Users', 11)} ${d.space}</span></small>${controls.actions}${button(`train:${k}`, issue ? `${icon('LockKeyhole', 13)} <span>${html(issue.label)}</span>` : (capacityLabel ?? '+ Add'), `game-btn ${blocked ? 'stone' : 'green'} shop-buy catalog-wrap`, `${blocked ? 'disabled' : ''} data-repeat title="${html(addHint)}" aria-description="${html(addHint)}" aria-label="${html(issue ? `${d.name}: ${issue.label}` : capacityLabel ? `${d.name}: ${capacityLabel}` : `Add one ${d.name}`)}"`)}<span class="army-bulk">${button(`train-five:${k}`, `×5`, 'game-btn stone shop-buy tiny', `${room < 5 ? 'disabled' : ''} aria-label="Add five ${html(d.name)}"`)}${fill(`train-fill:${k}`, room, `Fill: add ${room} ${d.name}${siege ? '' : `, ${room * d.space} housing space${room * d.space === 1 ? '' : 's'}`}`)}</span><span class="army-bulk">${button(`remove-troop:${k}`, `${icon('Minus', 12)} 1`, 'army-remove', `aria-label="Remove one ${d.name}" title="Remove one ${d.name}" data-repeat ${m.state.army[k] ? '' : 'disabled'}`)}${button(`remove-all-troop:${k}`, `${icon('Minus', 12)} All`, 'army-remove', `aria-label="Remove every ${d.name}" title="Remove every ${d.name}" ${m.state.army[k] > 1 ? '' : 'disabled'}`)}</span><small class="shop-note">${siege ? `Reserve ${siegeCount}/${siegeCapacity} · one per battle` : `${d.space} housing space${d.space === 1 ? '' : 's'}`}</small>${controls.details}</article>`;
-    };
-    const spellTile = (k: SpellKind) => {
-      const level = m.armySpellLevel(k),
-        d = m.spellStats(k, level);
-      const issue = m.spellTrainingIssue(k);
-      const unlocked = !issue;
-      const room = m.battle || !unlocked ? 0 : unitsThatFit(spellRoomSpace, SPELLS[k].space);
-      const missingSpace = d.space - spellRoomSpace;
-      const blocked = room === 0;
-      const prepared = m.state.spells[k] ?? 0;
-      const capacityLabel =
-        missingSpace > 0 ? `${missingSpace} more space${missingSpace === 1 ? '' : 's'}` : null;
-      const addHint =
-        issue?.message ??
-        (capacityLabel
-          ? 'Remove spells or upgrade a Spell Factory to make room.'
-          : 'Hold to keep adding');
-      return `<article class="shop-tile army-tile ${unlocked ? '' : 'army-locked'}" data-army-category="spells" data-army-prepared="${prepared > 0}" data-army-state="${issue ? 'locked' : blocked ? 'capacity' : m.state.spells[k] ? 'prepared' : 'ready'}"><div class="shop-tile-art"${blocked || !spellCapacity ? '' : ` data-add="brew:${k}" data-repeat`}><img src="${hudAsset(k)}" alt="" draggable="false">${readyCount('spell', k, prepared)}</div><h3>${d.name.replace(' Spell', '')} ${level > m.spellLevel(k) ? `<small class="potion-level" title="Power Potion">★${level}</small>` : `<small>★${level}</small>`}</h3>${button(`spell-info:${k}`, `${armyGlyph('info')} ${d.role}`, 'troop-info-button', `aria-label="About ${d.name}"`)}<small class="shop-count">${d.effect}</small>${button(`brew:${k}`, issue ? `${icon('LockKeyhole', 13)} <span>${html(issue.label)}</span>` : (capacityLabel ?? '+ Add'), `game-btn ${blocked || !spellCapacity ? 'stone' : 'green'} shop-buy catalog-wrap`, `${blocked || !spellCapacity ? 'disabled' : ''} data-repeat title="${html(addHint)}" aria-description="${html(addHint)}" aria-label="${html(issue ? `${d.name}: ${issue.label}` : capacityLabel ? `${d.name}: ${capacityLabel}` : `Add one ${d.name}`)}"`)}${fill(`brew-fill:${k}`, room, `Fill: add ${room} ${d.name}, ${room * d.space} spell space${room * d.space === 1 ? '' : 's'}`)}<span class="army-bulk">${button(`remove-spell:${k}`, `${icon('Minus', 12)} 1`, 'army-remove', `aria-label="Remove one ${d.name}" title="Remove one ${d.name}" data-repeat ${m.state.spells[k] ? '' : 'disabled'}`)}${button(`remove-all-spell:${k}`, `${icon('Minus', 12)} All`, 'army-remove', `aria-label="Remove every ${d.name}" title="Remove every ${d.name}" ${m.state.spells[k] > 1 ? '' : 'disabled'}`)}</span><small class="shop-note">${d.space} spell space${d.space === 1 ? '' : 's'}</small></article>`;
-    };
-    const troopTiles = TROOP_ORDER.filter((k) => this.armyShown(k, false)).map(troopTile);
-    const spellTiles = SPELL_ORDER.filter((k) => this.armyShown(k, true)).map(spellTile);
+    const cards = trainingCards(m, troopSpace, spellRoomSpace, siegeCapacity - siegeCount);
+    const troopTiles = TROOP_ORDER.filter((k) => this.armyShown(k, false)).map(cards.troop);
+    const spellTiles = SPELL_ORDER.filter((k) => this.armyShown(k, true)).map(cards.spell);
     return {
       body: '<div class="drawer-body army-strip" id="preset-panel-training-army" role="tabpanel" aria-labelledby="preset-tab-training-army">',
-      fills,
+      fills: cards.fills,
       items: [
         `<div class="army-actions modern-army-actions" role="toolbar" aria-label="Army actions"><span class="army-ready-label">ARMY TOOLS</span>${armyAction('heroes', villageArt('catalog-native/hero-hall/level-1.png'), 'Heroes', 'blue')}${armyAction('progression', villageArt('catalog-native/builders-hut/level-1.png'), 'Progression', 'stone')}${armyAction('retrain', icon('RotateCcw', 20), 'Last army', 'stone', !m.state.lastArmy)}${armyAction('research', villageArt('catalog-native/laboratory/level-1.png'), 'Research', 'blue')}${armyAction('practice', villageArt('hud-native/campaign.png'), 'Practice', 'blue', !m.armyReady)}${armyAction('clear-army', armyGlyph('clear'), 'Clear army', 'stone', !(m.armySize || m.siegeCount || m.spellCount))}</div>`,
         ...troopTiles,
@@ -9412,7 +9329,7 @@ export class HUD {
               `<p class="army-empty">No troops or spells match. ${button('army-filter-clear', 'Clear filters', 'replay-link')}</p>`,
             ]),
       ],
-      foot: `<footer class="drawer-foot ${overCapacity ? 'army-over-capacity' : ''}">${icon(overCapacity ? 'UsersRound' : 'Check', 17)} ${overCapacity ? 'Over capacity' : preparationLabel} ${preparationNote ? `<span class="army-footer-status">${preparationNote}</span>` : ''}${potionNote}${reserveNote}<span class="army-footer-hint">Tap a portrait or Add · hold to repeat</span>${attack}</footer>`,
+      foot: `<footer class="drawer-foot ${overCapacity ? 'army-over-capacity' : ''}">${icon(overCapacity ? 'UsersRound' : 'Check', 17)} ${overCapacity ? 'Over capacity' : preparationLabel} ${preparationNote ? `<span class="army-footer-status">${preparationNote}</span>` : ''}${potionNote}${reserveNote}<span class="army-footer-hint">Tap a portrait to add · hold to repeat</span>${attack}</footer>`,
     };
   }
 

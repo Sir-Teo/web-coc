@@ -34,7 +34,7 @@ const steps: {
   {
     id: 'train',
     title: 'Prepare troops',
-    body: 'Tap Edit Army, then Add a troop. Preparation is free and instant.',
+    body: 'Tap Edit Army, then tap a troop portrait. Preparation is free and instant.',
     target: manageArmy,
     done: (m) => (m.state.stats.trained ?? 0) > 0,
   },
@@ -86,7 +86,7 @@ export function villageCoach(m: GameModel, drawer: Drawer, tab: string) {
       body = 'Your camps are full. Remove a troop, then add one.';
     } else {
       target = '.drawer-sheet [data-action^="train:"]:not(:disabled)';
-      body = 'Choose an unlocked troop and tap Add. Preparation is free and instant.';
+      body = 'Tap an unlocked troop portrait to add it. Preparation is free and instant.';
     }
   } else if (drawer && step.id !== 'intro') {
     target = '.drawer-sheet [data-action="close-drawer"]';
@@ -125,7 +125,7 @@ export function visibleCoachTarget(root: HTMLElement, selector: string) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     // Sample inside the rounded border so fractional CSS pixels and shadows
-    // cannot turn an otherwise tappable Add button into a false negative.
+    // cannot turn an tappable portrait into a false negative.
     const hit = (x: number, y: number) =>
       el.contains(document.elementFromPoint(r.x + x * r.width, r.y + y * r.height));
     if (hit(0.5, 0.5) && hit(0.2, 0.5) && hit(0.8, 0.5) && hit(0.5, 0.2) && hit(0.5, 0.8))

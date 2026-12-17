@@ -181,7 +181,9 @@ test('Army shortcuts recover hidden categories and both meters count legacy queu
   const lightning = page.locator('[data-action="brew:lightning"]');
   await expect(lightning).toBeInViewport({ ratio: 1 });
   await expect(lightning).toBeDisabled();
-  await expect(lightning).toHaveText('1 more space');
+  await expect(
+    page.locator('.army-tile').filter({ has: lightning }).locator('.training-reason'),
+  ).toHaveText('1 more space');
   await expect(page.locator('.army-tile').filter({ has: lightning })).toHaveAttribute(
     'data-army-state',
     'capacity',

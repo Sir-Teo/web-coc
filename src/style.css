@@ -2220,22 +2220,6 @@ h3 {
   scrollbar-width: thin;
   scrollbar-color: #baad78 #343c27;
 }
-.troop-info-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: #d6c49b;
-  color: #66532c;
-  font-size: 9px;
-  font-weight: 900;
-}
-.troop-info-button:hover {
-  background: #bbaa79;
-}
 @media (max-width: 1200px) {
   .battle-tip {
     display: none;
@@ -2416,24 +2400,6 @@ h3 {
   letter-spacing: 1px;
   color: #807043;
   text-align: center;
-}
-.army-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 3px 8px;
-  min-height: 25px;
-  font-size: 10px;
-  color: #807150;
-  border: 1px solid #c8b98c;
-  border-radius: 5px;
-}
-.army-remove:hover:not(:disabled) {
-  background: #decea6;
-}
-.army-remove:disabled {
-  opacity: 0.4;
 }
 .preset-current {
   padding: 12px 16px;
@@ -2840,62 +2806,6 @@ h3 {
   display: none;
 }
 
-.army-strip {
-  overflow-y: auto;
-}
-.army-tile {
-  min-height: min-content;
-}
-.army-tile {
-  cursor: default;
-}
-.army-locked .shop-tile-art img {
-  filter: grayscale(1) opacity(0.55);
-}
-.army-locked {
-  background: #eee6d0;
-  border-color: #c6bba0;
-}
-@media (max-height: 550px) {
-  .army-strip {
-    padding-top: 7px;
-    padding-bottom: 7px;
-    overflow-y: auto;
-  }
-  .army-strip .army-tile {
-    display: grid;
-    flex-basis: 192px;
-    grid-template-columns: 65px minmax(0, 1fr);
-    align-content: start;
-    align-items: center;
-    gap: 2px 6px;
-    padding: 6px;
-  }
-  .army-tile > * {
-    grid-column: 2;
-  }
-  .army-tile > .shop-tile-art {
-    grid-column: 1;
-    grid-row: 1 / span 7;
-    height: 92px;
-    align-items: center;
-  }
-  .army-tile .shop-tile-art img {
-    max-width: 65px;
-    max-height: 92px;
-  }
-  .army-tile .shop-count {
-    font-size: 9px;
-    justify-content: center;
-  }
-  .army-tile .shop-note {
-    font-size: 8px;
-  }
-  .army-tile h3 {
-    font-size: 12px;
-  }
-}
-
 .building-context.wall-context {
   display: grid;
   grid-template-columns: 60px minmax(0, 1fr);
@@ -3211,16 +3121,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 
 /* Army tile bulk controls: ×5 / Fill and Remove / All share a row. */
-.army-bulk {
-  display: flex;
-  gap: 4px;
-  justify-content: center;
-}
-.army-bulk > .shop-buy.tiny,
-.army-bulk > .army-remove {
-  flex: 1 1 0;
-  min-width: 0;
-}
 @media (max-height: 520px) {
   .army-filters {
     flex: 1 1 auto;

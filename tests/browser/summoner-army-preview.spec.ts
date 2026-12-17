@@ -67,7 +67,7 @@ for (const viewport of [
         const tile = page.locator('.army-tile').filter({
           has: page.getByRole('button', { name: `About ${profile.name}`, exact: true }),
         });
-        await expect(tile.locator('.troop-info-button')).toContainText(/summoner/i);
+        await expect(tile.locator('.troop-info-button')).toHaveAttribute('title', /summoner/i);
         await expect(tile.locator('.shop-count')).toContainText('Summons');
         await page.getByRole('button', { name: `About ${profile.name}`, exact: true }).click();
         const row = (label: string) =>

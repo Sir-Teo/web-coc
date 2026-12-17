@@ -121,7 +121,7 @@ test('locked catalog portraits stay inspectable and legacy prepared spells remai
 test('spell details display the same sourced icon as the Army card', async ({ page }) => {
   await page.locator('.train-add').click();
   const about = page.getByRole('button', { name: 'About Lightning Spell', exact: true });
-  const card = page.locator('.army-tile').filter({ has: about }).locator('.shop-tile-art img');
+  const card = page.locator('.army-tile').filter({ has: about }).locator('.training-face img');
   const source = await card.getAttribute('src');
   expect(source).toMatch(/\/roster\/spell-lightning\.png$/);
   await about.click();

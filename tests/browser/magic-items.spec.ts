@@ -202,7 +202,7 @@ test('a Super Potion boosts the army card without dark elixir and survives reloa
   await expect
     .poll(() =>
       tile
-        .locator('.shop-tile-art img')
+        .locator('.training-face img')
         .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
     )
     .toBe(true);

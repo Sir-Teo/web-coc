@@ -4,6 +4,9 @@
 .modal-backdrop:has(> .training-window) {
   --edge: clamp(3px, 1vw, 12px);
   --training-height: min(690px, max(624px, 82vw));
+  @media (orientation: portrait) {
+    --training-height: min(840px, 96dvh);
+  }
 }
 .modal-backdrop:has(> .training-window) {
   --backdrop-pad: var(--edge);

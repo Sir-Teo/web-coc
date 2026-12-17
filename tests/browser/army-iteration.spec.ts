@@ -75,7 +75,7 @@ for (const profile of ['starter', 'late'] as const) {
         await page.locator('#army-family').selectOption(family);
         const context = `${profile} ${width}×${height} ${family}`;
         const view = await page.locator('.army-strip').evaluate(async (strip) => {
-          const { TROOPS, SPELLS } = await import('/src/game/data.ts');
+          const { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS } = await import('/src/game/data.ts');
           const m = window.__game.model;
           const box = strip.getBoundingClientRect();
           const header = document.querySelector('.army-head')!;
@@ -115,12 +115,13 @@ for (const profile of ['starter', 'late'] as const) {
               tile.dataset.armyPrepared !== String(count > 0)
             )
               description('prepared count');
-            if (
-              add.disabled !== !room ||
-              tile.querySelector('.shop-tile-art')!.hasAttribute('data-add') !== !!room
-            )
+            if (add.disabled !== !room || tile.querySelector('.training-face') !== add)
               description('add eligibility');
-            if (issue && (add.textContent!.trim() !== issue.label || add.title !== issue.message))
+            if (
+              issue &&
+              (tile.querySelector('.training-reason')?.textContent !== issue.label ||
+                add.title !== issue.message)
+            )
               description('unlock reason');
             if (
               fill.disabled !== !room ||
@@ -145,9 +146,11 @@ for (const profile of ['starter', 'late'] as const) {
                 enabled: !b.disabled,
                 overflow: b.scrollWidth - b.clientWidth,
                 clipped:
-                  r.left < tileBox.left - 1 ||
-                  r.right > tileBox.right + 1 ||
-                  r.bottom > tileBox.bottom + 1,
+                  !r.width || !r.height
+                    ? !(b.disabled && issue && !count && b.closest('.army-bulk'))
+                    : r.left < tileBox.left - 1 ||
+                      r.right > tileBox.right + 1 ||
+                      r.bottom > tileBox.bottom + 1,
                 below: r.bottom > box.bottom + 1,
               };
             });
@@ -172,6 +175,7 @@ for (const profile of ['starter', 'late'] as const) {
             problems,
             headerProblems,
             tools,
+            roster: [...TROOP_KEYS, ...SPELL_KEYS],
             stripHeight: strip.clientHeight,
             stripScroll: strip.scrollHeight,
           };
@@ -184,7 +188,8 @@ for (const profile of ['starter', 'late'] as const) {
           context,
         ).toEqual([]);
         observations.push({ profile, width, height, family, ...view });
-        if (width === 390 && family === 'all') expect(view.cards.length).toBe(75);
+        if (family === 'all')
+          expect(view.cards.map((card) => card.key).sort(), context).toEqual(view.roster.sort());
       }
     }
     writeFileSync(`${evidence}/verified-${profile}.json`, JSON.stringify(observations, null, 2));

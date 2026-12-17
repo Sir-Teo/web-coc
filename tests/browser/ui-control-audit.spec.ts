@@ -162,7 +162,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       }
       const controls = [
         ...element.querySelectorAll<HTMLElement>(
-          'button, a[href], input:not([type="hidden"]):not([type="file"]), select, [data-add], [data-drag], summary',
+          'button, a[href], input:not([type="hidden"]):not([type="file"]), select, [data-drag], summary',
         ),
       ]
         .filter((el) => visible(el) && !el.closest('[inert]'))
@@ -170,7 +170,6 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
           tag: el.tagName,
           action:
             el.dataset.action ??
-            el.dataset.add ??
             (el.dataset.drag ? `build:${el.dataset.drag}` : null),
           label:
             el.getAttribute('aria-label') ??

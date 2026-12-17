@@ -29,7 +29,7 @@ for (const width of [390, 1440])
         .filter({ has: page.locator('[data-action="troop-info:superminion"]') }),
       train = tile.locator('[data-action="train:superminion"]');
     await expect(train).toBeDisabled();
-    await expect(train).toHaveText('TH12 required');
+    await expect(tile.locator('.training-reason')).toHaveText('TH12 required');
     await expect(train).toHaveAttribute('title', 'Super Minion requires Town Hall 12.');
     await expect(tile.locator('[data-action="boost-super:superminion"]')).toBeDisabled();
     await page.evaluate(() => {
@@ -37,7 +37,7 @@ for (const width of [390, 1440])
       m.townhall.level = 12;
       m.changed();
     });
-    await expect(train).toHaveText('Minion level 8');
+    await expect(tile.locator('.training-reason')).toHaveText('Minion level 8');
     await expect(train).toHaveAttribute('title', 'Super Minion requires Minion level 8.');
     await page.evaluate(() => {
       const m = window.__game.model;
@@ -45,7 +45,7 @@ for (const width of [390, 1440])
       m.changed();
     });
     await expect(train).toBeDisabled();
-    await expect(train).toHaveText('Boost to train');
+    await expect(tile.locator('.training-reason')).toHaveText('Boost to train');
     await expect(train).toHaveAttribute(
       'title',
       'Activate the Super Minion boost before training.',
@@ -53,7 +53,7 @@ for (const width of [390, 1440])
     await tile.locator('[data-action="boost-super:superminion"]').click();
     await page.locator('[data-action="super-buy:superminion"]').click();
     await expect(train).toBeEnabled();
-    await expect(train).toHaveText('+ Add');
+    await expect(train).toHaveAccessibleName('Add one Super Minion');
     await expect(train).toHaveAttribute('title', 'Hold to keep adding');
     await train.click();
     await expect(tile.locator('[data-army-count="troop:superminion"]')).toHaveText('1');
@@ -63,7 +63,7 @@ for (const width of [390, 1440])
       m.tick(m.clock + 1000);
     });
     await expect(train).toBeDisabled();
-    await expect(train).toHaveText('Boost to train');
+    await expect(tile.locator('.training-reason')).toHaveText('Boost to train');
     await expect(tile.locator('.boost-left')).toHaveCount(0);
     await expect(tile.locator('[data-army-count="troop:superminion"]')).toHaveText('1');
     await expect(tile.locator('[data-action="train-fill:superminion"]')).toBeDisabled();
@@ -78,7 +78,9 @@ for (const width of [390, 1440])
       .filter({ has: page.locator('[data-action="troop-info:wizard"]') })
       .locator('[data-action="train:wizard"]');
     await expect(wizard).toBeDisabled();
-    await expect(wizard).toHaveText('Barracks 7');
+    await expect(
+      page.locator('.army-tile').filter({ has: wizard }).locator('.training-reason'),
+    ).toHaveText('Barracks 7');
     await expect(wizard).toHaveAttribute('title', 'Wizard requires a completed level 7 Barracks.');
     await page.evaluate(() => {
       const m = window.__game.model;
@@ -86,7 +88,7 @@ for (const width of [390, 1440])
       m.changed();
     });
     await expect(wizard).toBeEnabled();
-    await expect(wizard).toHaveText('+ Add');
+    await expect(wizard).toHaveAccessibleName('Add one Wizard');
     expect(errors).toEqual([]);
   });
 
@@ -108,7 +110,9 @@ test('Army and Research agree on the completed dark facility and Super Troop res
   await page.locator('#army-search').fill('Earthquake');
   const brew = page.locator('[data-action="brew:earthquake"]');
   await expect(brew).toBeDisabled();
-  await expect(brew).toHaveText('Dark Spell Factory 2');
+  await expect(
+    page.locator('.army-tile').filter({ has: brew }).locator('.training-reason'),
+  ).toHaveText('Dark Spell Factory 2');
   await expect(brew).toHaveAttribute(
     'title',
     'Earthquake Spell requires a completed level 2 Dark Spell Factory.',

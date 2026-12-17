@@ -22,7 +22,7 @@ async function openArmy(page: Page) {
 }
 
 const barbarians = (page: Page) => page.evaluate(() => window.__game.model.state.army.swordsman);
-const portrait = '.army-tile .shop-tile-art[data-add="train:swordsman"]';
+const portrait = '.army-tile .training-face[data-action="train:swordsman"]';
 
 test('tapping a troop portrait adds one, as in the original training screen', async ({ page }) => {
   await openArmy(page);
@@ -31,15 +31,15 @@ test('tapping a troop portrait adds one, as in the original training screen', as
   await page.locator(portrait).tap();
   await expect.poll(() => barbarians(page)).toBe(2);
   // Spells too.
-  const spell = page.locator('.army-tile .shop-tile-art[data-add^="brew:"]').first();
-  const kind = (await spell.getAttribute('data-add'))!.split(':')[1];
+  const spell = page.locator('.army-tile .training-face[data-action^="brew:"]:enabled').first();
+  const kind = (await spell.getAttribute('data-action'))!.split(':')[1];
   await spell.tap();
   await expect
     .poll(() => page.evaluate((kind) => window.__game.model.state.spells[kind as 'rage'], kind))
     .toBe(1);
-  // A locked troop's portrait is not a control.
-  const locked = page.locator('.army-locked .shop-tile-art').first();
-  await expect(locked).not.toHaveAttribute('data-add');
+  // A locked troop's portrait cannot start training.
+  const locked = page.locator('.army-locked .training-face').first();
+  await expect(locked).toBeDisabled();
 });
 
 test('holding a portrait keeps adding, and swiping the strip adds nothing', async ({
