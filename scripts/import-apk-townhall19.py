@@ -5,9 +5,6 @@ from io import BytesIO
 import json
 from zipfile import ZipFile
 
-import numpy as np
-from PIL import Image
-
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.scene_graph import crop_textures, graph_for
@@ -15,7 +12,7 @@ from native_art.reveal_mask import RevealMaskScene
 from native_art.sc6 import SC6, require
 from native_art.source_csv import animation_blocks, decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
-from native_art.ui_atlas import Atlas
+from native_art.village_source import Sheet
 from native3d.rocket import rocket_pose, rocket_trail
 
 LEVELS = {
@@ -44,18 +41,6 @@ LEVELS = {
     'darkdrill': ('Dark Elixir Drill', 12),
     'spellfactory': ('Spell Factory', 10),
 }
-
-
-class Sheet(Atlas):
-    """Decode only the sampled rectangles, including the bilinear gutter."""
-    @property
-    def size(self):
-        return self.shape[1], self.shape[0]
-
-    def crop(self, rect):
-        l, t, r, b = rect
-        y, x = np.indices((b-t, r-l))
-        return Image.fromarray(np.rint(self[y+t, x+l]*255).astype('uint8'))
 
 
 def png(image):

@@ -2,6 +2,8 @@
 
 The full fingerprint of Supercell client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`, is now available locally. This is a fixed source snapshot, not a claim to track future client updates. All **9,075 files / 2,030,883,678 bytes** match the official fingerprint's SHA-1 entries; the manifest also records their SHA-256 hashes. The fingerprint itself has the SHA-256 pin `ecb5b05d632831cd706e4e993158b63635445257ad254bec97c371b078e3044b`.
 
+Building graphics now use content **19.32.20** from the supplied Android package. The portrait catalog covers the original 552 levels, with later additions in `home-19.json`. The roster still uses the archived 18.400.21 client. Static comparisons verify package graphics and registration. They cannot establish the native camera zoom or how the live client maps balances to fill frames.
+
 ## Deliverables
 
 | Location | Contents |
@@ -19,11 +21,11 @@ Roster icons comprise 146 troops, eight heroes, 18 pets, 38 spells and 61 equipm
 
 ## Rebuild and verification
 
-Use the project's existing native-art Python environment (`scripts/native_art/requirements.txt`). From the repository root:
+Use the project's existing native-art Python environment (`scripts/native_art/requirements.txt`) and set `APK` to the local 19.32.21 package path. From the repository root:
 
 ```sh
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-full-client.py
-PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-full-catalog.py
+PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-full-catalog.py "$APK"
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-roster-catalog.py
 ```
 

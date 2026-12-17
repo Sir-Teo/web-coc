@@ -92,9 +92,9 @@ Three tests cover all 120 tier/mode/state combinations, named ammo-layer suppres
 
 ## Original UI portraits
 
-`scripts/native-inferno-portraits.py` produces 24 transparent, source-resolution portraits, one for each tier and mode. It composes the original base/body at frame zero, crops against transformed mesh bounds with two-pixel padding, converts the premultiplied result to straight-alpha PNG, and records dimensions, source-coordinate origins and RGBA hashes in `portraits.json`. The metadata binds `art-source.json` by SHA-256. `infernoPortrait`, `infernoTexture` and `infernoAsset` expose validated mode-specific references for UI/registry integration.
+`scripts/native-full-catalog.py "$APK"` produces 24 transparent, source-resolution portraits, one for each tier and mode. It composes the original base/body at frame zero, crops against transformed mesh bounds with two-pixel padding, converts the premultiplied result to straight-alpha PNG, and records dimensions, source-coordinate origins and RGBA hashes in `portraits.json`. The metadata pins the 19.32.20 building catalog by SHA-256. `infernoPortrait`, `infernoTexture` and `infernoAsset` expose validated mode-specific references for UI/registry integration.
 
-Reproduce with `OPENBLAS_NUM_THREADS=1 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-inferno-portraits.py --check`. Deterministic pixel/metadata reconstruction, existing art-state tests and production build pass; all 24 portraits were visually reviewed. These flattened transparent images are UI thumbnails, not a replacement for destination-dependent live blending. Native mesh presentation must remain the world renderer. Registry exposure, main battle-loop wiring and replay integration are still pending.
+Reproduce with `OPENBLAS_NUM_THREADS=1 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-full-catalog.py "$APK" --check`. Deterministic pixel/metadata reconstruction, existing art-state tests and production build pass; all 24 portraits were visually reviewed. These flattened transparent images are UI thumbnails, not a replacement for destination-dependent live blending. Native mesh presentation must remain the world renderer. Registry exposure, main battle-loop wiring and replay integration are still pending.
 
 
 ## Initial live registry, battle and mesh integration

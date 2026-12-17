@@ -1,17 +1,7 @@
 {
-  "clientVersion": "18.400.21",
-  "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
-  "generator": "scripts/import-native-multi-gear-art.py",
-  "sources": {
-    "fingerprint.json": "ecb5b05d632831cd706e4e993158b63635445257ad254bec97c371b078e3044b",
-    "logic/buildings.csv": "9aed5fed876e2914a22fa7fed688a651c691ab06170d60e2bda8dc9262fbccb1",
-    "sc/buildings.sc": "f73ec949fc070bc03175d6bb3af8b62d8f607094bf2b343c9846a499a35be0ed",
-    "sc/buildings_8.sctx": "588eba7d5739a5d9b53d3e14f2ab83bd170cad735363a81dd37bea7bcc0bb3bd",
-    "sc/buildings_33.sctx": "9ae5ed0d8f74ab23260a5af3f784a4645fb00bcd47de4abc9abd20aea1749666"
-  },
-  "frame": 0,
+  "clientVersion": "19.32.20",
+  "sourceSha256": "72484d80be65999ff79779884a9b1e98e7e0547b3813bd87366e8cb514d97631",
   "nativePlaybackVerified": false,
-  "convention": "Original base plus selected mode at frame zero. Fast Attack pixels are copied unchanged into the matching Long Range bounds; local preview registration is shared.",
   "portraits": [
     {
       "level": 1,
@@ -33,7 +23,7 @@
         ],
         "originX": 0.5277777777777778,
         "originY": 0.44221105527638194,
-        "rgbaSha256": "b69fb6bb7e794aeeca409c5a17fbc53978fa1f42e94ed1ae582d1467b8688754"
+        "rgbaSha256": "9605f771e057ba252f6452ba005f77ea045b52ca14b26a788d900c0991f3a210"
       },
       "fast": {
         "path": "assets/multi-gear-native/preview-1-fast.png",
@@ -47,14 +37,14 @@
         ],
         "originX": 0.5277777777777778,
         "originY": 0.44221105527638194,
-        "rgbaSha256": "3e1e2b0df1c2c539c9c30468a261075b7eb9a6ca894279a0975b9a4df0f2920f",
+        "rgbaSha256": "141fac5349c4ee71245a521207e0893434b6485e23b528611a2a26d0868ae1cb",
         "originalBounds": [
           -76,
           -49,
           68,
           111
         ],
-        "originalRgbaSha256": "2ecac8c35c559e5f84f89bf5c89f1f868a4bab74a1524a6351ae68ba1b55907b",
+        "originalRgbaSha256": "7f6b8b72b1408adeccdc0464d3e783d8a9e3905ebcd09d7cd909c6f8ae9ccf4d",
         "offset": [
           0,
           39
@@ -81,7 +71,7 @@
         ],
         "originX": 0.5277777777777778,
         "originY": 0.44221105527638194,
-        "rgbaSha256": "9b7ff4d31bff3b7a54f73f784a6e840e5c5a079e999ae266ed19736d0f585c43"
+        "rgbaSha256": "952177cea10a220c51b0c3372867d129180a8bd0b2b3a9c061da71afd104950d"
       },
       "fast": {
         "path": "assets/multi-gear-native/preview-2-fast.png",
@@ -95,14 +85,14 @@
         ],
         "originX": 0.5277777777777778,
         "originY": 0.44221105527638194,
-        "rgbaSha256": "637dd22f64077737c18a0cc93f31a08491c3434dc1ce40885a41e38f5308e867",
+        "rgbaSha256": "ad538cbbfbf9f447557eb573a5b74cdf05a0f080745bc5855f05f2609517ee43",
         "originalBounds": [
           -76,
           -49,
           68,
           111
         ],
-        "originalRgbaSha256": "6d4d7db7a018c1bf2f1bd9066b8b24d0e3dd216d9f534413a655c2f847b9bce7",
+        "originalRgbaSha256": "9f7272953863088f2bc37520c78e1fdd788b9850c3386b93cbc04855ef181276",
         "offset": [
           0,
           39
@@ -129,7 +119,7 @@
         ],
         "originX": 0.5205479452054794,
         "originY": 0.445,
-        "rgbaSha256": "5732c5209732a5067cea93929e0030eca938f19f25896716df827d532aa9c8aa"
+        "rgbaSha256": "3a6ce0d839886f6596abdd51b522b2d8b52dfe9f028d55bad76b6e09135e2180"
       },
       "fast": {
         "path": "assets/multi-gear-native/preview-3-fast.png",
@@ -143,14 +133,14 @@
         ],
         "originX": 0.5205479452054794,
         "originY": 0.445,
-        "rgbaSha256": "172384cdfabce57040db33370d755b65435da39a77f9f0df8260034153ceed81",
+        "rgbaSha256": "c1e6944046b40ca326978d5689f606d2334a65caf67855e46800abb53ad2cb72",
         "originalBounds": [
           -76,
           -49,
           70,
           111
         ],
-        "originalRgbaSha256": "f01f8040ef898c20309d67cdab98206296e1aa32dd32a8f795867fb01ffe15d1",
+        "originalRgbaSha256": "1f0dbc1ad34fd6df9755a3160afdcd9277caa22b9fabd6b88d0f297bb293ff4c",
         "offset": [
           0,
           40
