@@ -192,6 +192,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
           const remove = strip.querySelector(
             '.army-tile[data-army-prepared="true"] [data-action^="remove-troop:"]',
           );
+          const picture = remove?.closest('.army-tile')?.querySelector('.training-picture');
+          if (picture && picture.getBoundingClientRect().bottom > stripBox.bottom + 1)
+            fixedIssues.push('leading Army portrait is clipped');
           const r = remove?.getBoundingClientRect();
           if (r && r.bottom > stripBox.bottom + 1)
             fixedIssues.push(
@@ -507,7 +510,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
     await activate(page.locator('[data-action="close-drawer"]'));
     if (extended) await page.evaluate(() => window.__game.model.notify('Pet is ready!'));
     await activate(page.locator('.train-add'));
-    if (extended) await expect(page.locator('#toast.show')).toHaveCount(0);
+    if (extended) await expect(page.locator('#toast.show')).toHaveText('Pet is ready!');
     await audit(`${village} army`, '.drawer-sheet');
     if (village === 'developed') await capture('army-drawer');
     else if (extended) await capture(`${village}-army-drawer`);

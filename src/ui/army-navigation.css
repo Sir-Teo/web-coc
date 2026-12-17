@@ -40,6 +40,17 @@
   --top-gap: calc(64px + env(safe-area-inset-top));
   @media (max-height: 350px) {
     --top-gap: calc(53px + env(safe-area-inset-top));
+    /* Keep the live notice and both editing rows above the home indicator. */
+    @media (max-width: 700px) {
+      --top-gap: calc(48px + env(safe-area-inset-top));
+      .army-head {
+        row-gap: 2px;
+        padding-bottom: 2px;
+      }
+      .army-strip {
+        padding-block: 2px;
+      }
+    }
   }
 }
 #drawer .drawer-sheet[data-drawer='army'],

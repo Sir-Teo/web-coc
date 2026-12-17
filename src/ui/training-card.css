@@ -337,9 +337,13 @@
       order: 1;
     }
   }
-  #ui:has(#toast.show) .army-tile .army-bulk {
-    --bulk-height: 38px;
-    order: -1;
+  #ui:has(#toast.show) .army-tile {
+    /* Keep housing and the level badge inside the shortened scrollport. */
+    --card-width: clamp(68px, 23vh, 80px);
+    .army-bulk {
+      --bulk-height: 38px;
+      order: -1;
+    }
   }
 }
 

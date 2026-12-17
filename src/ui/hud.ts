@@ -2238,8 +2238,6 @@ export class HUD {
     }
     this.armyOverviewReturn = undefined;
     this.armyReturn = drawer === 'army' ? this.captureArmyReturn() : undefined;
-    // A village notification must not reserve a row above the training controls.
-    if (drawer === 'army' && this.toastScope && !this.model.battle) this.toast('');
     // Preparation from a raid or log cannot strand an empty army behind an old search.
     if (drawer === 'army' && !this.model.armyReady &&
         (this.panel === 'campaign' || this.panel === 'campaign-scout' || this.panel === 'battle-log')) {

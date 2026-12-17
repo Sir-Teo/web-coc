@@ -5720,7 +5720,6 @@ export class VillageScene extends Phaser.Scene {
     // Retaining the idle village body underneath also retained its sleeping roof and markers.
     const villageBodies = this.villageBodyScratch;
     villageBodies.length = 0;
-    const wallMoveSource = this.model.wallMove?.source;
     for (let i = 0; i < visible.length; i++) {
       const b = visible[i];
       // Placed Eagles have their own presentation, including the active turret in battle.

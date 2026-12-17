@@ -9352,7 +9352,6 @@ export class GameModel {
       damage: 0,
       speed: 0,
     };
-    const damageLegacy = (target: Building, power: number) => this.damage(target, power);
     const legacyRoute: DefenderRoute = {
       buildings: routeBuildings,
       wallTile,
