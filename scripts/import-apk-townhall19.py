@@ -35,6 +35,9 @@ LEVELS = {
     'multigeartower': ('Multi Gear Tower', 4),
     'xbow': ('X-Bow', 14),
     'tesla': ('Hidden Tesla', 18),
+    'clancastle': ('Clan Castle', 15),
+    'herohall': ('Hero Hall', 13),
+    'laboratory': ('Laboratory', 17),
 }
 
 
@@ -224,6 +227,9 @@ def generate(archive):
             stats['specialized'] = True
         if kind == 'builder':
             stats.update(base=row['ExportNameBase'], ruin=row['ExportNameDamaged'])
+        if kind == 'clancastle':
+            stats.update(housing=int(row['HousingSpace']), spellHousing=int(row['HousingSpaceAlt']),
+                         siegeHousing=int(row['HousingSpaceSiege']))
         if kind == 'wall':
             stats['upgradeLimit'] = int(row['AmountCanBeUpgraded'])
         if kind == 'multiarchertower':

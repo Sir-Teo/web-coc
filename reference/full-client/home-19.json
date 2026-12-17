@@ -27,6 +27,9 @@
     "sc/buildings_35.sctx": "0bcaa67591289a5705218d195be3a163b8b7fe20bfcb3f3ee275d8c15b05602b",
     "sc/buildings_78.sctx": "2234a569db4d3a4d20cab631b07339dbbd656c20f237ab1c10085174bba1f252",
     "sc/buildings_26.sctx": "5690d407ae40e50eac5a9f4dd93c778bf74da8dcc1adf4e733e83ef6161f9164",
+    "sc/buildings_2.sctx": "679e24fb512646dabb7d23f707ad5567db9104b78abb364aa04ec345a996f5eb",
+    "sc/buildings_25.sctx": "cb4e760d794f900b28713ba0fb9244c530d071de28dcb4ba770a4ee93956d6de",
+    "sc/buildings_28.sctx": "e7ab25157d6073485622f519ca20b155a22db5e82008466d96af9a168990b375",
     "sc/buildings_31.sctx": "da0be2ebfab9f8151706ca5a7de156589216d8c8b5264b6c0ee89cbf16792b5e",
     "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
     "csv/3d.csv": "0cc80959f6b4620acb8b510fb83a333beda0bdcbb52df22355840e8d3aa29a41",
@@ -222,6 +225,42 @@
       "storedElixir": 0,
       "storedDark": 0,
       "specialized": true
+    },
+    "clancastle": {
+      "name": "Clan Castle",
+      "level": 15,
+      "townhall": 19,
+      "hp": 6200,
+      "size": 3,
+      "export": "alliance_castle_lvl15",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0,
+      "housing": 60,
+      "spellHousing": 4,
+      "siegeHousing": 2
+    },
+    "herohall": {
+      "name": "Hero Hall",
+      "level": 13,
+      "townhall": 19,
+      "hp": 6200,
+      "size": 4,
+      "export": "hero_inn_lvl13",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0
+    },
+    "laboratory": {
+      "name": "Laboratory",
+      "level": 17,
+      "townhall": 19,
+      "hp": 1550,
+      "size": 3,
+      "export": "laboratory_lvl17",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0
     }
   },
   "treasury": {
