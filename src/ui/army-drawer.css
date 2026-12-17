@@ -279,12 +279,6 @@
       gap: 0;
       font-size: 10px;
     }
-    @media (max-height: 600px) {
-      .army-category {
-        min-height: 36px;
-        padding-block: 2px 7px;
-      }
-    }
     .army-head .army-filters {
       grid-column: 1 / -1;
       grid-row: 3;
@@ -360,7 +354,7 @@
     }
     .modern-army-actions .game-btn {
       font-size: 10px;
-      min-height: 42px;
+      min-height: 44px;
     }
   }
   @media (max-width: 700px) and (max-height: 450px) {
@@ -372,7 +366,7 @@
       padding-right: 5px;
     }
     .modern-army-actions .game-btn {
-      min-height: 33px;
+      min-height: 44px;
       gap: 1px;
       padding-block: 2px;
     }

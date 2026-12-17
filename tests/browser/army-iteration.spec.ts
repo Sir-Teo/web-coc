@@ -148,7 +148,9 @@ for (const profile of ['starter', 'late'] as const) {
               description('remove eligibility');
             if (info.disabled || info.getAttribute('aria-label') !== `About ${def.name}`)
               description('info action');
-            if (troop) {
+            if (tile.dataset.training === 'siege') {
+              if (tile.querySelector('[data-action^="train-five:"]')) description('invalid siege batch');
+            } else if (troop) {
               const five = tile.querySelector<HTMLButtonElement>(
                 `[data-action="train-five:${key}"]`,
               )!;

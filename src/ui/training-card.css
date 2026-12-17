@@ -26,17 +26,19 @@
     align-self: start;
   }
   @media (pointer: coarse) {
-    --bulk-height: 36px;
-    --card-width: 100px;
-    grid-template-rows: repeat(auto-fill, minmax(min(100%, 218px), max-content));
+    --bulk-height: 44px;
+    --card-width: 108px;
+    grid-template-rows: repeat(auto-fill, minmax(min(100%, 254px), max-content));
   }
   @media (max-height: 550px) {
     --card-width: 92px;
-    --bulk-height: 31px;
     padding-block: 4px;
+    @media (pointer: fine) {
+      --bulk-height: 31px;
+    }
   }
   @media (max-width: 700px) and (orientation: portrait) {
-    --card-width: clamp(91px, 27vw, 108px);
+    --card-width: clamp(104px, 27vw, 108px);
   }
 }
 .army-tile {
@@ -182,6 +184,12 @@
     padding: 0;
     border-radius: 8px;
     background: url('/assets/hud-native/v19/training-info.png') center/26px 27px no-repeat;
+    @media (pointer: coarse) {
+      /* Leave the portrait center free for training even on the tutorial cards. */
+      width: min(44px, 48%);
+      height: 44px;
+      background-position: right 5px top 5px;
+    }
     &:hover {
       filter: brightness(1.1);
     }
@@ -210,6 +218,11 @@
   &[data-training='siege'] h3 small {
     top: calc(var(--card-width) * 0.72);
   }
+  /* A two-line spell effect must not move Fill and Remove below adjacent cards. */
+  &[data-training='spell'] .shop-count {
+    min-height: 2lh;
+    align-content: center;
+  }
   .shop-count {
     color: #584533;
     justify-content: center;
@@ -237,7 +250,7 @@
       justify-content: center;
       gap: 2px;
       flex: 1;
-      min-width: 0;
+      min-width: 44px;
       min-height: var(--bulk-height);
       padding: 2px;
       font-size: 11px;
@@ -309,8 +322,10 @@
 }
 @media (max-height: 355px) {
   .army-tile {
-    --card-width: 84px;
-    --bulk-height: 28px;
+    @media (pointer: fine) {
+      --card-width: 84px;
+      --bulk-height: 28px;
+    }
     h3 {
       min-height: 14px;
       font-size: 10px;
@@ -320,6 +335,7 @@
     }
   }
   #ui:has(#toast.show) .army-tile .army-bulk {
+    --bulk-height: 38px;
     order: -1;
   }
 }

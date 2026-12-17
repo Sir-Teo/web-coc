@@ -23,7 +23,11 @@ test('deploy every army card and cast every spell from the shared tray on the fi
     const { makeBuilding } = await import('/src/game/model.ts');
     scene.paused = true;
     m.state.obstacles = [];
-    m.state.buildings = [makeBuilding(1, 'townhall', 36, 36, 19)];
+    m.state.buildings = [
+      makeBuilding(1, 'townhall', 24, 24, 19),
+      makeBuilding(2, 'cannon', 28, 21, 8),
+      makeBuilding(3, 'goldstorage', 21, 26, 9),
+    ];
     m.state.king = undefined;
     m.state.heroLineup = [];
     m.state.nextId = 100;
@@ -76,30 +80,53 @@ test('deploy every army card and cast every spell from the shared tray on the fi
       await expect(card, action).toHaveAttribute('aria-pressed', 'true');
       await expect(card, action).toHaveAttribute('data-card-state', 'selected');
       await expect(card, action).toBeInViewport({ ratio: 0.98 });
-      const point = await page.evaluate(() => {
+      const point = await page.evaluate((index) => {
         const { model, scene } = window.__game;
-        for (let x = 23; x > 3; x--) {
-          const p = scene.screenFor(x, x);
+        const b = model.battle!;
+        const before = b.units.length + (b.squadArrivals?.length ?? 0);
+        const offset = (index % 7) - 3;
+        for (let d = 22; d > 3; d--) {
+          const x = d + offset,
+            y = d - offset;
+          const p = scene.screenFor(x, y);
           if (
-            !model.deployBlocked(x, x) &&
+            !model.deployBlocked(x, y) &&
             scene.isMapScreenPoint(p.x, p.y) &&
             document.elementFromPoint(p.x, p.y) === scene.game.canvas
           )
-            return p;
+            return { x: p.x, y: p.y, before };
         }
         throw Error('Missing open deployment tile');
-      });
-      if (index < 2 && kind === group.find(isSpellKind))
+      }, group.indexOf(kind));
+      if (index < 2 && kind === group.find(isSpellKind)) {
+        await page.evaluate(() => window.__game.scene.drawOverlay(0));
         await page.screenshot({ path: info.outputPath('spell-' + index + '.png') });
+      }
       await page.touchscreen.tap(point.x, point.y);
-      const result = await page.evaluate(async (kind) => {
-        const { model: m } = window.__game;
-        const { isSpellKind } = await import('/src/game/data.ts');
-        const b = m.battle!;
-        return isSpellKind(kind)
-          ? [b.spells[kind], m.state.spells[kind]]
-          : [b.remaining[kind], m.state.army[kind]];
-      }, kind);
+      const result = await page.evaluate(
+        async ({ kind, before }) => {
+          const { model: m } = window.__game;
+          const { isSpellKind } = await import('/src/game/data.ts');
+          const { SPELL_SOURCE } = await import('/src/game/spell-progression.ts');
+          const { isSquad, squadSize } = await import('/src/game/squads.ts');
+          const b = m.battle!;
+          if (isSpellKind(kind)) {
+            const cast = b.nativeSpells?.at(-1);
+            if (
+              cast?.name !== SPELL_SOURCE[kind] ||
+              cast.side !== 'attack' ||
+              cast.level !== m.spellLevel(kind)
+            )
+              throw Error('Incorrect cast for ' + kind);
+            return [b.spells[kind], m.state.spells[kind]];
+          }
+          const added = b.units.length + (b.squadArrivals?.length ?? 0) - before;
+          if (isSquad(kind) ? added !== squadSize(kind) : b.units.at(-1)?.kind !== kind)
+            throw Error('Incorrect deployment for ' + kind);
+          return [b.remaining[kind], m.state.army[kind]];
+        },
+        { kind, before: point.before },
+      );
       expect(result, action + ' spends one in practice and leaves home stock intact').toEqual([
         0, 1,
       ]);

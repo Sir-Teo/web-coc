@@ -96,7 +96,8 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
     `aria-label="About ${name}" title="${name} · ${html(role)}"`,
   );
   const housing = siege ? 'Siege reserve' : spell ? 'Spell housing' : 'Housing space';
-  const five = spell
+  // Even the highest Workshop holds only three machines.
+  const five = spell || siege
     ? ''
     : button(
         `train-five:${kind}`,
