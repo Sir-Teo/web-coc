@@ -967,6 +967,8 @@ export interface Battle {
   nativeGuardianActivationFreeze?: true;
   /** Version 308 uses the version 19 Logger displacement. */
   nativeLoggerPushback?: true;
+  /** Version 320 keeps the Smasher's enrage trigger on the Town Hall after the move. */
+  nativeSmasherTownHall?: true;
   /** Version 309 uses package 19.32.20 character attributes and summons. */
   nativeTroopBalance19?: true;
   /** Version 310 uses the revised Bat Spell counts at levels 6–8. */
@@ -4207,7 +4209,7 @@ export class GameModel {
     const reviewedGuardian = requested ?? th.guardian ?? 'longshot';
     if (!GUARDIAN_KINDS.includes(reviewedGuardian)) return false;
     const reviewedLevel = guardianLevelFor(th, reviewedGuardian);
-    const next = guardianUpgrade(reviewedGuardian, reviewedLevel);
+    const next = guardianUpgrade(reviewedGuardian, reviewedLevel, th);
     if (!next) return false;
     if (this.busy >= this.builders) {
       this.notify('All builders are busy.');

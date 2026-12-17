@@ -73,13 +73,16 @@ The [Guardian records](guardian-sources-19.json) trace the portraits to
 each `BannerExportName` in the supplied package. The importer skips the
 bounds layer and checks combat data against the existing tables. The
 [menu data](guardians-19.json) includes descriptions, selection labels,
-Logger's new pushback and upgrade costs through Town Hall 18. Smasher's
-additional levels require Town Hall 19 and are outside the web game's cap.
+Logger's new pushback and upgrade costs through Town Hall 19. The five
+additional Smasher upgrades require the Guardian Shrine. They use the
+`GuardianSmasher` prices and the matching character, ability and spell rows.
+Longshot and Logger retain five levels each.
 
 Each Guardian has its own level. Existing saves retain their earned level
 for all three until the first separate upgrade finishes. The profile offers
 a preview at level one before unlock. Select changes the defender, including
-while a different Guardian trains. Training starts at the Town Hall.
+while a different Guardian trains. Training starts at Town Hall 18 or at
+the Shrine after the move.
 The three-column selection menu and shared detail panel are web adaptations.
 The Town Hall can start training a named Guardian without changing defenders.
 An upgrade is confirmed on that Guardian's detail panel.
@@ -92,10 +95,10 @@ The browser approximates the fades, stacks the cards on narrow screens and
 keeps the glow still to avoid continuous repaints.
 
 The importer follows inherited `PreviewScenario` references into
-`assets/csv/preview_scenarios.csv`. The [four scenes](guardian-previews-19.json)
+`assets/csv/preview_scenarios.csv`. The [five scenes](guardian-previews-19.json)
 retain the camera values as reference data. Web playback frames the actual
 projected buildings and spawn points to allow for the replay controls.
-[Simulation tests](../../tests/guardian-preview.test.ts) compare all 15
+[Simulation tests](../../tests/guardian-preview.test.ts) compare all 20
 level combinations to the source waves. A preview is created on demand
 in an isolated village. Its replay has no persistent raid log entry.
 

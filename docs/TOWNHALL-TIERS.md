@@ -18,6 +18,12 @@ The upgrade costs 27 million gold and takes 13 days. It moves Guardian housing o
 
 A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. Squad Barracks 12 unlocks the Baby Dragon Squad.
 
+The Shrine unlocks Smasher levels 6 through 10. Prices start at 24 million
+elixir and rise by one million per level. Training starts at 12 days and
+increases by 12 hours per level. Smasher gains 1,000 hitpoints and 50 DPS
+per level, reaching 21,000 hitpoints and 950 DPS. The last upgrade increases
+the [Rage radius on defeat](NATIVE-DEFENSES.md#town-hall-weapons-and-guardians).
+
 ### Army buildings
 
 | Upgrade | Elixir | Duration | Hitpoints |

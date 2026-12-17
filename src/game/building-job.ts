@@ -61,7 +61,7 @@ function catalogPrice(b: Building) {
       return legacyWeaponUpgrade(b.level, b.weaponLevel);
     case 'guardian': {
       const kind = trainingGuardian(b)!;
-      return guardianUpgrade(kind, guardianLevelFor(b, kind));
+      return guardianUpgrade(kind, guardianLevelFor(b, kind), b);
     }
     case 'module': {
       if (!b.moduleUpgrade) return null;

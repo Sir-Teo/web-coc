@@ -4,7 +4,8 @@ import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { emptyArmy, emptySpells } from '../src/game/army';
 import { guardianStats, guardianUpgrade, type GuardianKind } from '../src/game/native-guardians';
 import type { GuardianDefender } from '../src/game/defenders';
-import { replayBattle, REPLAY_VERSION, type ReplayData } from '../src/game/replay';
+import { replayBattle, validateReplay, REPLAY_VERSION, type ReplayData } from '../src/game/replay';
+import { nativeRow } from '../src/game/native-data';
 import { buildingJobDetail } from '../src/game/builder-menu';
 import { validateSave } from '../src/game/save';
 import { guardianFreezeBattle } from './fixtures/guardian-freeze';
@@ -266,4 +267,84 @@ it('trains a benched Guardian at its own price while the chosen defender fights'
   expect(th.guardianRoster).toEqual({ longshot: 2, smasher: 2, logger: 5 });
   expect(th.guardian).toBe('smasher');
   expect(validateSave(m.state)).toBe(true);
+});
+
+function shrineVillage(level: number) {
+  const m = guardianVillage();
+  m.state.buildings[0] = makeBuilding(1, 'townhall', 20, 20, 19);
+  const shrine = makeBuilding(4, 'guardianshrine', 24, 29, 1);
+  shrine.guardian = 'smasher';
+  shrine.guardianLevel = level;
+  shrine.guardianRoster = { longshot: 2, smasher: level, logger: 3 };
+  m.state.buildings.push(shrine);
+  return m;
+}
+
+it('requires the Shrine for Smasher 6–10 and restores the paid job without raising other Guardians', () => {
+  const older = guardianVillage();
+  older.townhall!.guardianLevel = 5;
+  expect(older.upgradeGuardian()).toBe(false);
+  older.townhall!.guardianLevel = 6;
+  expect(validateSave(older.state)).toBe(false);
+  let m = shrineVillage(5);
+  for (let i = 0; i < 5; ++i) {
+    const home = m.guardianHome!;
+    m.state.elixir = 24_000_000 + i * 1_000_000;
+    expect(m.upgradeGuardian('smasher')).toBe(true);
+    expect(m.state.elixir).toBe(0);
+    expect(home.upgradeEnd).toBe(m.clock + (12 + i / 2) * 86400000);
+    expect(m.selectGuardian('logger')).toBe(true);
+    expect(validateSave(m.state)).toBe(true);
+    m = new GameModel(structuredClone(m.state), home.upgradeEnd!);
+    expect(m.guardianHome!.guardianRoster).toEqual({ longshot: 2, smasher: 6 + i, logger: 3 });
+    expect(m.selectGuardian('smasher')).toBe(true);
+    expect(validateSave(m.state)).toBe(true);
+    const stats = guardianStats('smasher', 6 + i);
+    expect(stats.hp).toBe(17000 + i * 1000);
+    expect(stats.damage / stats.interval).toBeCloseTo(750 + i * 50);
+    expect(stats.deathSpell?.level).toBe(i === 4 ? 2 : 1);
+  }
+  expect(m.upgradeGuardian()).toBe(false);
+  m.guardianHome!.guardianRoster!.smasher = 11;
+  m.guardianHome!.guardianLevel = 11;
+  expect(validateSave(m.state)).toBe(false);
+});
+
+it.each([319, 320])('uses the correct Smasher rage trigger in recording %i', (version) => {
+  const m = shrineVillage(5);
+  m.startBattle(0, true);
+  const setup = (m as unknown as { recording: ReplayData }).recording.initial;
+  m.battle = replayBattle(setup, version);
+  m.activeTroop = 'giant';
+  expect(m.deploy(31, 34)).toBe(true);
+  m.battle.units[0].springUntil = 1e9;
+  run(m, 1.5);
+  const guardian = guardianOf(m);
+  expect(guardian.phase).toBe('fighting');
+  m.battle.buildings.find((b) => b.kind === 'guardianshrine')!.hp = 0;
+  run(m, 0.1);
+  expect(!!guardian.enraged).toBe(version === 319);
+  m.battle.buildings.find((b) => b.kind === 'townhall')!.hp = 0;
+  run(m, 0.1);
+  expect(guardian.enraged).toBe(true);
+});
+
+it('releases a six-tile Rage on defeat at level 10 and limits older recordings', () => {
+  const m = shrineVillage(10);
+  m.startBattle(0, true);
+  m.activeTroop = 'giant';
+  expect(m.deploy(31, 34)).toBe(true);
+  run(m, 1.5);
+  const g = guardianOf(m);
+  expect(g.maxHp).toBe(21000);
+  g.hp = 0;
+  g.defeatedAt = m.battle!.elapsed;
+  run(m, 0.1);
+  const cast = m.battle!.nativeSpells!.find((s) => s.name === 'SmasherRageArea')!;
+  expect(cast.level).toBe(2);
+  expect(nativeRow('spells', cast.name, cast.level).Radius).toBe('600');
+  m.finishBattle();
+  const data = m.state.raidLog![0].replay!;
+  expect(validateReplay(data)).toBe(true);
+  expect(validateReplay({ ...data, version: 319 })).toBe(false);
 });

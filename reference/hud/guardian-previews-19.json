@@ -12,7 +12,12 @@
       "GuardianSmasher",
       "GuardianSmasher",
       "GuardianSmasher",
-      "GuardianSmasher"
+      "GuardianSmasher",
+      "GuardianSmasherTH19",
+      "GuardianSmasherTH19",
+      "GuardianSmasherTH19",
+      "GuardianSmasherTH19",
+      "GuardianSmasherTH19"
     ],
     "Logger": [
       "GuardianLogger",
@@ -118,6 +123,62 @@
           "name": "Gold Storage",
           "x": 29,
           "y": 25
+        }
+      ],
+      "entries": [
+        {
+          "name": "Balloon",
+          "ms": 100,
+          "x": 30,
+          "y": 36
+        },
+        {
+          "name": "Balloon",
+          "ms": 400,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5000,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5300,
+          "x": 30,
+          "y": 35
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5600,
+          "x": 31,
+          "y": 35
+        }
+      ],
+      "camera": [
+        70,
+        150,
+        350
+      ]
+    },
+    "GuardianSmasherTH19": {
+      "buildings": [
+        {
+          "name": "Town Hall",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "Gold Storage",
+          "x": 29,
+          "y": 25
+        },
+        {
+          "name": "Guardian Building",
+          "x": 24,
+          "y": 29
         }
       ],
       "entries": [

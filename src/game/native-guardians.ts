@@ -15,6 +15,7 @@ import {
   nativeLevelCount,
   nativeRow,
   num,
+  numbers,
   seconds,
   text,
   tiles,
@@ -47,8 +48,10 @@ export const GUARDIAN_NAMES: Record<GuardianKind, string> = {
 export const isGuardianKind = (value: unknown): value is GuardianKind =>
   typeof value === 'string' && Object.hasOwn(GUARDIAN_SOURCE, value);
 export const validGuardian = (value: unknown) => value === undefined || isGuardianKind(value);
-export const guardianLevels = (kind: GuardianKind) =>
-  nativeLevelCount('guardians', GUARDIAN_SOURCE[kind]);
+export const guardianLevels = (kind: GuardianKind, shrine = true) =>
+  shrine
+    ? nativeLevelCount('guardians', GUARDIAN_SOURCE[kind])
+    : profile.guardians[GUARDIAN_SOURCE[kind]].hallLevels;
 
 export function housesGuardians(b: Pick<Building, 'kind' | 'level'>) {
   return (b.kind === 'townhall' && b.level === 18) || b.kind === 'guardianshrine';
@@ -96,11 +99,16 @@ export function finishGuardianLevel(hall: Building) {
 }
 
 export function validGuardianProgress(hall: Building) {
-  const roster = hall.guardianRoster;
+  const { guardian, guardianLevel: level, guardianRoster: roster } = hall;
+  const shrine = hall.kind === 'guardianshrine';
+  if ((guardian !== undefined || level !== undefined || roster !== undefined) &&
+      (!retainsGuardians(hall) || !validGuardian(guardian))) return false;
+  // Legacy shared progress predates the Shrine. Only separate rosters can exceed it.
+  if (level !== undefined && (!Number.isInteger(level) || level < 1 ||
+      level > guardianLevels(guardian ?? 'longshot', shrine && !!roster))) return false;
   if (
     roster !== undefined &&
-    (!retainsGuardians(hall) ||
-      !roster ||
+    (!roster ||
       typeof roster !== 'object' ||
       Array.isArray(roster) ||
       Object.keys(roster).length !== GUARDIAN_KINDS.length ||
@@ -109,7 +117,7 @@ export function validGuardianProgress(hall: Building) {
           Object.hasOwn(roster, kind) &&
           Number.isInteger(roster[kind]) &&
           roster[kind] >= 1 &&
-          roster[kind] <= guardianLevels(kind),
+          roster[kind] <= guardianLevels(kind, shrine),
       ) ||
       roster[hall.guardian ?? 'longshot'] !== hall.guardianLevel)
   )
@@ -122,7 +130,7 @@ export function validGuardianProgress(hall: Building) {
   const training = trainingGuardian(hall);
   return (
     !training ||
-    (validGuardian(training) && guardianLevelFor(hall, training) < guardianLevels(training))
+    (validGuardian(training) && guardianLevelFor(hall, training) < guardianLevels(training, shrine))
   );
 }
 
@@ -187,8 +195,9 @@ export function guardianStats(kind: GuardianKind, level = 1, legacy = false): Gu
         }
       : {}),
   };
-  for (const name of list(c, 'SpecialAbilities')) {
-    const ability = nativeRow('abilities', name, 1);
+  const tiers = numbers(c, 'SpecialAbilitiesLevel');
+  for (const [i, name] of list(c, 'SpecialAbilities').entries()) {
+    const ability = nativeRow('abilities', name, tiers[i] ?? 1);
     if (flag(ability, 'ActiveOnDeath') && text(ability, 'SelfSpell'))
       stats.deathSpell = {
         name: text(ability, 'SelfSpell'),
@@ -203,7 +212,8 @@ export function guardianStats(kind: GuardianKind, level = 1, legacy = false): Gu
   return stats;
 }
 /** The level being left indexes the payment in upgrade_data.csv. */
-export function guardianUpgrade(kind: GuardianKind, level: number) {
+export function guardianUpgrade(kind: GuardianKind, level: number, home?: Pick<Building, 'kind'>) {
+  if (home && level >= guardianLevels(kind, home.kind === 'guardianshrine')) return null;
   const quote = profile.guardians[GUARDIAN_SOURCE[kind]].upgrades[level - 1];
   if (!quote) return null;
   const [cost, seconds] = quote;
@@ -328,7 +338,12 @@ export function stepGuardian(ctx: NativeTroopContext, g: GuardianDefender, dt: n
     g.alerted = true;
   }
   // Smasher's Sore Loser: enraged for the rest of the battle once its Town Hall is destroyed.
-  if (stats.homeRage && th && th.hp <= 0 && !g.enraged) g.enraged = true;
+  if (stats.homeRage && !g.enraged) {
+    const target = battle.nativeSmasherTownHall
+      ? battle.buildings.find((b) => b.kind === 'townhall')
+      : th;
+    if (target && target.hp <= 0) g.enraged = true;
+  }
   const stun = g.stunnedUntil ?? 0;
   const activeDt = Math.min(dt, Math.max(0, at - stun));
   if (activeDt <= 0) return;

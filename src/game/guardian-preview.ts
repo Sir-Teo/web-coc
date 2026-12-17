@@ -17,12 +17,17 @@ export function guardianPreview(kind: GuardianKind, level: number): ReplayData |
   const scenario = guardianScenario(kind, level);
   if (!scenario) return null;
   const runner = new GameModel();
-  const [hall, storage] = scenario.buildings;
+  const [hall, storage, shrine] = scenario.buildings;
+  const town = makeBuilding(1, 'townhall', hall.x, hall.y, shrine ? 19 : 18);
   runner.state.buildings = [
-    { ...makeBuilding(1, 'townhall', hall.x, hall.y, 18), guardian: kind, guardianLevel: level },
+    town,
     makeBuilding(2, 'goldstorage', storage.x, storage.y, BUILDINGS.goldstorage.maxLevel),
   ];
-  runner.state.nextId = 3;
+  const home = shrine ? makeBuilding(3, 'guardianshrine', shrine.x, shrine.y, 1) : town;
+  if (shrine) runner.state.buildings.push(home);
+  home.guardian = kind;
+  home.guardianLevel = level;
+  runner.state.nextId = runner.state.buildings.length + 1;
   runner.state.obstacles = [];
   runner.state.army = emptyArmy();
   const levels = (runner.state.troopLevels = emptyArmy());

@@ -28,7 +28,7 @@ import { superchargeCount, superchargeLevel } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
 import { remainingWallUpgrades } from './wall-stats';
-import { guardianLevels, housesGuardians, retainsGuardians, validGuardian, validGuardianHousing, validGuardianProgress } from './native-guardians';
+import { housesGuardians, validGuardianHousing, validGuardianProgress } from './native-guardians';
 import { validInfernoMode } from './inferno-weapon';
 import { validSpellTowerWeapon } from './late-campaign';
 import { campaignStage, campaignStages, validCampaignCatalog } from './campaign-catalog';
@@ -488,13 +488,6 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
           b.supercharge > superchargeCount(b.kind) ||
           b.level !== superchargeLevel(b.kind))) ||
       (b.geared !== undefined && (b.geared !== true || !isGearable(b.kind))) ||
-      ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
-        (!retainsGuardians(b) ||
-          !validGuardian(b.guardian) ||
-          (b.guardianLevel !== undefined &&
-            (!Number.isInteger(b.guardianLevel) ||
-              b.guardianLevel < 1 ||
-              b.guardianLevel > guardianLevels(b.guardian ?? 'longshot'))))) ||
       b.infernoAmmo !== undefined ||
       (b.infernoMode !== undefined && b.kind !== 'inferno') ||
       !Number.isInteger(b.level) ||

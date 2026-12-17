@@ -200,3 +200,59 @@ test('battle previews return to the exact Guardian with the village and its rost
   for (const [i, value] of before.stored.entries())
     if (value !== undefined) expect(after.stored[i]).toBeGreaterThanOrEqual(value);
 });
+
+test('Smasher level 6 needs the Shrine and the final upgrade changes the Rage radius', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGuardians(page);
+  const menu = page.locator('[data-panel=guardians]');
+  const smasher = menu.locator('[data-action="guardian-details:smasher"]');
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.townhall!.guardianRoster!.smasher = 5;
+    hud.render();
+  });
+  await expect(smasher).toHaveText('Town Hall 19');
+  await smasher.tap();
+  await expect(page.locator('.guardian-payment')).toHaveCount(0);
+  await expect(page.locator('[data-panel=roster-info]')).toContainText('Guardian Shrine');
+  await page.locator('[data-action=panel-back]').tap();
+  await menu.locator('[data-action=close]').tap();
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { moveGuardians } = await import('/src/game/native-guardians.ts');
+    const { model: m, hud } = window.__game;
+    const shrine = makeBuilding(m.state.nextId++, 'guardianshrine', 30, 24, 1);
+    m.townhall!.level = 19;
+    m.state.buildings.push(shrine);
+    moveGuardians(m.townhall!, shrine);
+    m.selected = shrine.id;
+    m.state.elixir = 28_000_000;
+    hud.render();
+  });
+  await page.locator('.building-menu [data-action="guardians"]').tap();
+  await smasher.tap();
+  const pay = page.locator('.guardian-payment');
+  await expect(pay).toHaveAccessibleName(/level 6 for 24,000,000 Elixir in 12d/);
+  await page.locator('[data-action=panel-back]').tap();
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.guardianHome!.guardianRoster!.smasher = 9;
+    hud.render();
+  });
+  await smasher.tap();
+  await expect(pay).toHaveAccessibleName(/level 10 for 28,000,000 Elixir in 14d/);
+  await page.screenshot({ path: info.outputPath('shrine-10.png') });
+  await pay.tap();
+  await expect(menu.locator('[data-guardian-end]')).toHaveText('14d');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.guardianHome!.upgradeEnd!);
+    hud.render();
+  });
+  await expect(smasher).toHaveText('Max level');
+  await smasher.tap();
+  await expect(pay).toHaveCount(0);
+  await expect(page.locator('[data-panel=roster-info]')).toContainText('6 tiles');
+  await page.getByRole('button', { name: 'Watch Smasher defend' }).tap();
+  await expect(page.locator('.battle-enemy')).toContainText('Smasher · Level 10');
+});

@@ -28,7 +28,8 @@
           28000000,
           1123200
         ]
-      ]
+      ],
+      "hallLevels": 5
     },
     "MeleeAreaaaa": {
       "name": "Smasher",
@@ -51,8 +52,29 @@
         [
           21500000,
           950400
+        ],
+        [
+          24000000,
+          1036800
+        ],
+        [
+          25000000,
+          1080000
+        ],
+        [
+          26000000,
+          1123200
+        ],
+        [
+          27000000,
+          1166400
+        ],
+        [
+          28000000,
+          1209600
         ]
-      ]
+      ],
+      "hallLevels": 5
     },
     "Logger": {
       "name": "Logger",
@@ -76,6 +98,80 @@
           28000000,
           1123200
         ]
+      ],
+      "hallLevels": 5
+    }
+  },
+  "combat": {
+    "abilities": {
+      "MeleeGuardianOnDeath": [
+        {
+          "Level": "2",
+          "SelfSpellLevel": "2"
+        }
+      ]
+    },
+    "spells": {
+      "SmasherRageArea": [
+        {
+          "Level": "2",
+          "Radius": "600",
+          "RandomRadius": "480"
+        }
+      ]
+    },
+    "guardians": {
+      "MeleeAreaaaa": [
+        {
+          "Level": "6",
+          "CharacterLevels": "6",
+          "Strength": "210000"
+        },
+        {
+          "Level": "7",
+          "CharacterLevels": "7",
+          "Strength": "211000"
+        },
+        {
+          "Level": "8",
+          "CharacterLevels": "8",
+          "Strength": "212000"
+        },
+        {
+          "Level": "9",
+          "CharacterLevels": "9",
+          "Strength": "213000"
+        },
+        {
+          "Level": "10",
+          "CharacterLevels": "10",
+          "Strength": "214000"
+        }
+      ]
+    },
+    "characters": {
+      "Smasher": [
+        {
+          "Hitpoints": "17000",
+          "DPS": "750"
+        },
+        {
+          "Hitpoints": "18000",
+          "DPS": "800"
+        },
+        {
+          "Hitpoints": "19000",
+          "DPS": "850"
+        },
+        {
+          "Hitpoints": "20000",
+          "DPS": "900"
+        },
+        {
+          "Hitpoints": "21000",
+          "DPS": "950",
+          "SpecialAbilitiesLevel": "2;1"
+        }
       ]
     }
   },

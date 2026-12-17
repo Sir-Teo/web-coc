@@ -6,6 +6,7 @@ import {
   GUARDIAN_NAMES,
   GUARDIAN_SOURCE,
   guardianLevelFor,
+  guardianLevels,
   guardianUpgrade,
   trainingGuardian,
   type GuardianKind,
@@ -21,7 +22,8 @@ export function guardianView(m: GameModel, kind: GuardianKind) {
   const level = owned ? guardianLevelFor(hall, kind) : 1;
   const training = owned && trainingGuardian(hall) === kind;
   const active = owned && !training && (hall.guardian ?? 'longshot') === kind;
-  const next = guardianUpgrade(kind, level);
+  const next = guardianUpgrade(kind, level, hall);
+  const needsShrine = owned && !next && level < guardianLevels(kind);
   const source = data.guardians[GUARDIAN_SOURCE[kind]];
   const destination = !owned
     ? m.townhallLevel >= 19 ? 'Guardian Shrine' : 'Town Hall 18'
@@ -31,20 +33,20 @@ export function guardianView(m: GameModel, kind: GuardianKind) {
         ? data.active
         : data.select;
   const disabled = !owned || training || active || !!m.battle;
-  return { owned, level, training, active, next, source, destination, disabled };
+  return { owned, level, training, active, next, needsShrine, source, destination, disabled };
 }
 
 export function guardianMenu(m: GameModel) {
   const hall = m.guardianHome;
   if (!hall) return '';
   const cards = GUARDIAN_KINDS.map((kind) => {
-    const { level, active, training, next, source, destination, disabled } = guardianView(m, kind);
+    const { level, active, training, next, needsShrine, source, destination, disabled } = guardianView(m, kind);
     const name = GUARDIAN_NAMES[kind];
     const note = training ? data.busy : source.short;
     const caption = training
       ? 'Training'
       : !next
-        ? 'Max level'
+        ? needsShrine ? 'Town Hall 19' : 'Max level'
         : hall.upgradeEnd
           ? 'Details'
           : 'Upgrade';

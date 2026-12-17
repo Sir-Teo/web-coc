@@ -22,6 +22,7 @@ import {
   type HeroKind,
   type PetKind,
 } from '../game/native-hero-data';
+import { nativeRow, tiles as tileCount } from '../game/native-data';
 import { heroAbilityHeal, heroStatsFor, petStatsFor } from '../game/native-heroes';
 import { heroDisplaySetup } from './hero-hall';
 import { petAttributes, petHouseView } from './pet-house';
@@ -141,7 +142,7 @@ function petDetails(m: GameModel, kind: PetKind) {
 }
 
 function guardianDetails(m: GameModel, kind: GuardianKind) {
-  const { owned, level, training, active, next, source, destination, disabled } = guardianView(
+  const { owned, level, training, active, next, needsShrine, source, destination, disabled } = guardianView(
     m,
     kind,
   );
@@ -166,6 +167,11 @@ function guardianDetails(m: GameModel, kind: GuardianKind) {
     },
   };
   if (current.splash) stats.rows.push(['Splash radius', tiles(current.splash)]);
+  if (current.deathSpell) {
+    const { name, level } = current.deathSpell;
+    stats.rows.push(['Rage radius on defeat', tiles(tileCount(nativeRow('spells', name, level), 'Radius'))]);
+  }
+  if (needsShrine) stats.rows.push([`Level ${level + 1} requires`, 'Town Hall 19 · Guardian Shrine']);
   if (current.pushback) stats.rows.push(['Pushback', tiles(current.pushback)]);
   if (current.death.damage) stats.rows.push(['Death damage', format(current.death.damage)]);
   stats.rows.push(['Unlock requirement', 'Town Hall 18'], ['Maximum level', String(max)]);
@@ -188,11 +194,15 @@ function guardianDetails(m: GameModel, kind: GuardianKind) {
       ? 'Guardians defend your village starting at Town Hall 18.'
       : training
         ? guardians.upgrading
-        : active
-          ? next
-            ? 'Start upgrades at the Town Hall.'
-            : 'Maximum level reached.'
-          : 'Select to guard your Town Hall. Switching is free.',
+        : needsShrine
+          ? 'Build the Guardian Shrine at Town Hall 19 to upgrade further.'
+          : !next
+            ? 'Maximum level reached.'
+            : active
+              ? m.guardianHome?.kind === 'guardianshrine'
+                ? 'Start upgrades at the Guardian Shrine.'
+                : 'Start upgrades at the Town Hall.'
+              : 'Select to defend your village. Switching is free.',
   };
 }
 

@@ -85,7 +85,8 @@ const SPIKY_TOWER_VERSION = 316;
 const SQUADS_VERSION = 317;
 const SQUAD_RESEARCH_VERSION = 318;
 const HERO_HALL_13_VERSION = 319;
-export const REPLAY_VERSION = HERO_HALL_13_VERSION;
+const SHRINE_LEVELS_VERSION = 320;
+export const REPLAY_VERSION = SHRINE_LEVELS_VERSION;
 
 const replayHeroMax = (kind: HeroKind, version: number) =>
   version < HERO_HALL_13_VERSION ? heroLevelCap(kind, 18, 12) : heroMaxLevel(kind);
@@ -695,6 +696,10 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
       : {}),
     ...(version >= 242 && s.spells.totem > 0 && s.spells.heal > 0
       ? { nativeHealingTotem: true as const }
+      : {}),
+    ...(version >= SHRINE_LEVELS_VERSION &&
+      s.buildings.some((b) => b.kind === 'guardianshrine' && b.guardian === 'smasher')
+      ? { nativeSmasherTownHall: true as const }
       : {}),
     ...(version >= GUARDIAN_VERSION && s.buildings.some((b) => housesGuardians(b) && b.guardian === 'logger')
       ? { nativeLoggerPushback: true as const }
@@ -1570,7 +1575,10 @@ export function validateReplay(value: unknown): value is ReplayData {
         (!housesGuardians(b as Building) ||
           !validGuardian(b.guardian) ||
           (b.guardianLevel !== undefined &&
-            !integer(b.guardianLevel, 1, guardianLevels(b.guardian ?? 'longshot'))))) ||
+            !integer(b.guardianLevel, 1, guardianLevels(
+              b.guardian ?? 'longshot',
+              value.version >= SHRINE_LEVELS_VERSION && b.kind === 'guardianshrine',
+            ))))) ||
       (b.supercharge !== undefined &&
         (!integer(b.supercharge, 1, superchargeCount(b.kind)) || b.level !== superchargeLevel(b.kind))) ||
       (b.infernoAmmo !== undefined && (b.kind !== 'inferno' || value.version < 43)) ||

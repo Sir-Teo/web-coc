@@ -102,8 +102,9 @@ and Lightning are covered by [the Builder tests](../tests/defending-builder.test
   `ActivationRadius` is ignored) or its home is destroyed, leaps down in 0.75 s, then fights
   attackers within `MaxSearchRadiusForDefender` of home. Longshot: 11-tile explosive bolt with a
   1-tile same-layer splash, 1000 death damage. Smasher: 1.25-tile swing with 2.5-tile splash that
-  reaches air, enrages (+60% damage, +1.5 tiles/s) when its home falls, releases
-  `SmasherRageArea` on death. Logger: 7-tile log that rolls 5–6 tiles past the target, striking and
+  reaches air. Losing the Town Hall gives Smasher 60% more damage and 1.5
+  extra tiles/s even after moving to the Shrine. Defeat releases `SmasherRageArea`
+  with a radius of five tiles through level 9 and six at level 10. Logger: 7-tile log that rolls 5–6 tiles past the target, striking and
   pushing every unit within 1.8 tiles of its path by one tile in replay version 308.
   Older replays keep the 1.5-tile push. Poison affects Guardians at the client's 30%.
   Defensive Rage applies fully. [Version 19 upgrade data](../reference/hud/guardians-19.json)

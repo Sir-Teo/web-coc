@@ -53,4 +53,14 @@ export const statIcons: Record<string, string> = {
   'Movement increase': 'unitSpeed',
 };
 
+// Secondary rows get icons without displacing the package's primary stat cards.
+export const fieldIcons: Record<string, string> = {
+  'Damage per hit': 'damage',
+  'Death damage': 'damage',
+  'Health on activation': 'heal_hero',
+  'Alert radius': 'range',
+  'Splash radius': 'damage_radius',
+  'Rage radius on defeat': 'damage_radius',
+};
+
 export const statArt = (icon: string) => `/assets/hud-native/v19/unit-${icon}.png`;

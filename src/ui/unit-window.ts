@@ -1,4 +1,4 @@
-import { statArt, statIcons } from './unit-stat-art';
+import { fieldIcons, statArt, statIcons } from './unit-stat-art';
 import trials from '../../reference/hud/super-trials-19.json' with { type: 'json' };
 import order from '../../reference/hud/unit-stat-bars-19.json' with { type: 'json' };
 import { barrelStats } from '../game/barrel-stats';
@@ -124,7 +124,7 @@ export function statRows(
   ];
   return view.rows
     .map(([label, value], i) => {
-      const icon = spell && label === 'Housing space' ? 'capacity_spell' : statIcons[label];
+      const icon = spell && label === 'Housing space' ? 'capacity_spell' : statIcons[label] ?? fieldIcons[label];
       const cargo = cargoIcons.get(label);
       const path = cargo ? rosterIcon(cargo) : icon && statArt(icon);
       const rank = cards.indexOf(label);
