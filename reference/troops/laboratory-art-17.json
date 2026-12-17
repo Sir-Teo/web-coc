@@ -1,0 +1,325 @@
+{
+  "version": "19.32.20",
+  "animations": "0caf5dfe4997192564f41daa811d206b0aa131414a41e75bd109fed4d1bb1f00",
+  "units": {
+    "swordsman": {
+      "level": 14,
+      "animation": "Barbarian14",
+      "shared": false,
+      "sha256": "8c30c2d6f1e5f3ba9c900f8798d10bb219c3d885e7c714ba6edf69e984503480"
+    },
+    "archer": {
+      "level": 15,
+      "animation": "Archer15",
+      "shared": false,
+      "sha256": "033b2ecf1b839392187e4d6e63b6f52f6fafee363f00713b44b578d922eda499"
+    },
+    "giant": {
+      "level": 15,
+      "animation": "Giant15",
+      "shared": false,
+      "sha256": "c105ff230e0ac3751fbda035d24407aa00e32061da61f53da0612a67345ba778"
+    },
+    "wizard": {
+      "level": 15,
+      "animation": "Wizard15",
+      "shared": false,
+      "sha256": "38c89c390eaf2921879784eeae8e68505f325405073d47b28dc332f24f521914"
+    },
+    "balloon": {
+      "level": 14,
+      "animation": "Balloon Goblin14",
+      "shared": false,
+      "sha256": "5c99ef83ccca7492acfb8fcb1acaa96291a3aaf45b7552c7c1c7153b1aab5872"
+    },
+    "goblin": {
+      "level": 11,
+      "animation": "Goblin11",
+      "shared": false,
+      "sha256": "92edaf579b01f133799eb8fbc27d078430c0419470bfd345767865e23b7523ae"
+    },
+    "wallbreaker": {
+      "level": 15,
+      "animation": "Wall Breaker15",
+      "shared": false,
+      "sha256": "b92e0430c0b56b49d446328ff997ffeb642c918a3310852f2d8713ac93af24a3"
+    },
+    "healer": {
+      "level": 12,
+      "animation": "Healer12",
+      "shared": false,
+      "sha256": "32ffcc5671c35645ab8f09931912c3eff995b488095af7d636e0951c6507869a"
+    },
+    "dragon": {
+      "level": 14,
+      "animation": "Dragon14",
+      "shared": false,
+      "sha256": "7cfef29c7d8944574acd03151b1217c23ac6aaf0c73d958226ab85a57f57b14a"
+    },
+    "pekka": {
+      "level": 14,
+      "animation": "PEKKA14",
+      "shared": false,
+      "sha256": "25a9873606f8eaff09b5257d5ce6828e073a9dba347ce01bc5d241056fbbe6ab"
+    },
+    "babydragon": {
+      "level": 13,
+      "animation": "Baby Dragon 13",
+      "shared": false,
+      "sha256": "3200f5ffda9d154cc2cb890d90882dbd4a517c098a1c1352847303f687397f10"
+    },
+    "miner": {
+      "level": 13,
+      "animation": "Miner_lvl13",
+      "shared": false,
+      "sha256": "61bee0e6035f12b8b72a0d11ee8d65b1d2b7002d89a69adb73e91c850ae31ff9"
+    },
+    "electrodragon": {
+      "level": 10,
+      "animation": "ElectroDragon_lvl10",
+      "shared": false,
+      "sha256": "87ba4c014e1c8a30fc0b62f50b5b8b0162611a30bf97cd810d2c9201203e113d"
+    },
+    "yeti": {
+      "level": 9,
+      "animation": "yeti_lvl9",
+      "shared": false,
+      "sha256": "94bda9e36c8281161a2c59469a1bea7c4362a08bb82a2f19f5cc299d50dddcc6"
+    },
+    "dragonrider": {
+      "level": 7,
+      "animation": "SkeletonPlane_lvl7",
+      "shared": false,
+      "sha256": "efba5516b54c1d2c8a8d4a9eae22e4966bc213c6fb4ac6f30408fc4f15864a99"
+    },
+    "electrotitan": {
+      "level": 6,
+      "animation": "ElectroTitan_lvl6",
+      "shared": false,
+      "sha256": "124e0c28ed0a3c4e714850619b9cd28f6e73606147eef9a902a07b8add23206b"
+    },
+    "rootrider": {
+      "level": 5,
+      "animation": "RootRider_5",
+      "shared": false,
+      "sha256": "03e8563b9f6b30eb47bf4b22a8530e68c3badeca9da2e280af16c1ebfab26dee"
+    },
+    "thrower": {
+      "level": 5,
+      "animation": "Thrower lvl5",
+      "shared": false,
+      "sha256": "c7ce4bfeb5dea5d6ce5d47a7881b6aca7f280cada53af122e48c61a87302200b"
+    },
+    "meteorgolem": {
+      "level": 4,
+      "animation": "MeteoriteGolemLvl4",
+      "shared": false,
+      "sha256": "d31a13db4109c0abeea271d3146a406d6b054a1dfc5e2b94673b7f68ef629cf0"
+    },
+    "minion": {
+      "level": 15,
+      "animation": "Gargoyle_lvl15",
+      "shared": false,
+      "sha256": "5fd67efb7d9a114a32188b0cea32e4cdf31434c29907f25d5eefb266b282684a"
+    },
+    "hogrider": {
+      "level": 16,
+      "animation": "BoarRider_lvl16",
+      "shared": false,
+      "sha256": "31cc95fcfa3558b97a0c4bbb34abb396098b69db3fa667491244740466cba7f4"
+    },
+    "valkyrie": {
+      "level": 13,
+      "animation": "WarriorGirl_lvl13",
+      "shared": false,
+      "sha256": "27660829dd1696eb24e270a97a3d37038a1e194dff4c3808965251675daa4e86"
+    },
+    "golem": {
+      "level": 16,
+      "animation": "Golem_lvl16",
+      "shared": false,
+      "sha256": "385c1f94acbe5dd9b35aa54db6e2bbd9ce5fe133eb35e8129bac894cb8efeb32"
+    },
+    "witch": {
+      "level": 9,
+      "animation": "Necromancer_lvl9",
+      "shared": false,
+      "sha256": "e0bbf39e11f5a78f5a58640ac5e75a73a7bfd40ab752472714ad58f8ce104896"
+    },
+    "lavahound": {
+      "level": 9,
+      "animation": "ADSeeker_lvl9",
+      "shared": false,
+      "sha256": "d49dd79f8ff9f82aa1441bbabc41d4ba805c0027fedc4b2e57024165541d7583"
+    },
+    "bowler": {
+      "level": 11,
+      "animation": "Troll_lvl11",
+      "shared": false,
+      "sha256": "70eb3382c5d4ed9e186eb7e93979132680ea18a48a52dbfd08c7b2c659abce85"
+    },
+    "headhunter": {
+      "level": 5,
+      "animation": "HeadHunter_lvl5",
+      "shared": false,
+      "sha256": "3a9133e5b9d16435e2289312abded89a4c127b6e99005a0165fc4c6fd03de36f"
+    },
+    "druid": {
+      "level": 7,
+      "animation": "DruidChain_lvl7",
+      "shared": false,
+      "sha256": "ab0167e37ee73223acf6a338f4de22809111240cc9e859e75a9fd3a69c79301a"
+    },
+    "ruinwitch": {
+      "level": 5,
+      "animation": "Ruin Witch Lvl5",
+      "shared": false,
+      "sha256": "0f40d2a4e5dc2912bbe3eb804b2c48dcfefcbf0d065dc7abb4fbdd428d734309"
+    },
+    "flameflinger": {
+      "level": 6,
+      "animation": "SiegeMachine_Catapult_lvl6",
+      "shared": false,
+      "sha256": "9443004186d34d4859de02a4f8caae7382a805bdd5cd1988dec675e06c66aac9"
+    },
+    "superbarbarian": {
+      "level": 10,
+      "animation": "Super Barbarian",
+      "shared": true
+    },
+    "superarcher": {
+      "level": 11,
+      "animation": "SuperArcher",
+      "shared": true
+    },
+    "supergiant": {
+      "level": 11,
+      "animation": "GiantElite",
+      "shared": true
+    },
+    "sneakygoblin": {
+      "level": 7,
+      "animation": "Sneaky Goblin",
+      "shared": true
+    },
+    "superwallbreaker": {
+      "level": 11,
+      "animation": "EliteWallbreaker",
+      "shared": true
+    },
+    "rocketballoon": {
+      "level": 10,
+      "animation": "RocketBalloon",
+      "shared": true
+    },
+    "superwizard": {
+      "level": 11,
+      "animation": "SuperWizard",
+      "shared": true
+    },
+    "superdragon": {
+      "level": 12,
+      "animation": "SuperDragon",
+      "shared": true
+    },
+    "infernodragon": {
+      "level": 13,
+      "animation": "Inferno Dragon",
+      "shared": true
+    },
+    "superminer": {
+      "level": 13,
+      "animation": "SuperMiner",
+      "shared": true
+    },
+    "superyeti": {
+      "level": 9,
+      "animation": "super_yeti_lvl1",
+      "shared": true
+    },
+    "superminion": {
+      "level": 12,
+      "animation": "SuperMinion",
+      "shared": true
+    },
+    "superhogrider": {
+      "level": 13,
+      "animation": "SuperHogRider",
+      "shared": true
+    },
+    "supervalkyrie": {
+      "level": 13,
+      "animation": "Super Valkyrie",
+      "shared": true
+    },
+    "superwitch": {
+      "level": 9,
+      "animation": "SuperWitch",
+      "shared": true
+    },
+    "icehound": {
+      "level": 9,
+      "animation": "Ice Hound",
+      "shared": true
+    },
+    "superbowler": {
+      "level": 11,
+      "animation": "SuperBowler",
+      "shared": true
+    },
+    "golemite": {
+      "level": 16,
+      "animation": "GolemSmall_lvl16",
+      "shared": false,
+      "sha256": "1cd3cb5eafe1bcec27b39e201bbb06aa7536ed4be89df6b7c0ffed6f884a6d35"
+    },
+    "bear": {
+      "level": 7,
+      "animation": "DruidShapeshifted_lvl7",
+      "shared": false,
+      "sha256": "5f1409041f7b3de34f6897f8c5b4670a7240a86d36cfd40975a4fe76b08d2f13"
+    },
+    "yetimite": {
+      "level": 9,
+      "animation": "yetimite_lvl9",
+      "shared": false,
+      "sha256": "dc9ec02dd79e1cc50454ea684d7af54d7946fef20b3aa464da89dab82a6c79aa"
+    },
+    "meteormite": {
+      "level": 4,
+      "animation": "MeteoriteGolemSmallLvl4",
+      "shared": false,
+      "sha256": "2a6a96d8c0d6da3f2dae05b1f1e98cca3861658e7c78431d5db325bbeccf4cc7"
+    },
+    "ruinknight": {
+      "level": 5,
+      "animation": "Ruin Knight",
+      "shared": true
+    },
+    "electromite": {
+      "level": 9,
+      "animation": "electromite",
+      "shared": true
+    },
+    "superhog": {
+      "level": 13,
+      "animation": "RiderlessHog",
+      "shared": true
+    },
+    "superrider": {
+      "level": 13,
+      "animation": "HoglessRider",
+      "shared": true
+    },
+    "spellbat": {
+      "level": 2,
+      "animation": "Bat_lvl1",
+      "shared": true
+    },
+    "totem": {
+      "level": 5,
+      "animation": "MeteorTotem",
+      "shared": true
+    }
+  }
+}

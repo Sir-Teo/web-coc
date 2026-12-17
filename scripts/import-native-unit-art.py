@@ -92,7 +92,7 @@ def main():
   target=pack/'graph.json';serialized=json.dumps(result,separators=(',',':'))+'\n'
   if args.check:
    require(target.read_text()==serialized,f'Native graph differs: {kind}')
-   require({f.relative_to(pack).as_posix() for f in pack.rglob('*') if f.is_file() and not f.name.startswith('.')}==files,f'Unexpected files in native pack: {kind}')
+   require({f.relative_to(pack).as_posix() for f in pack.rglob('*') if f.is_file() and not f.name.startswith('.') and not f.is_relative_to(pack/'lab17')}==files,f'Unexpected files in native pack: {kind}')
   else:target.parent.mkdir(parents=True,exist_ok=True);target.write_text(serialized)
   states=list(dict.fromkeys(state for level in levels for state in level['states']))
   index[kind]=dict(path=f'assets/troops-native/{kind}/graph.json',sha256=digest(serialized.encode()),levels=len(levels),clientName=name,states=states)

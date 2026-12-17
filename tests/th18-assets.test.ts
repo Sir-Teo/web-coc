@@ -1,3 +1,5 @@
+import tiers from '../reference/troops/laboratory-art-17.json';
+import { troopArtKey, troopArtLevel } from '../src/game/laboratory-art';
 import wagonArt from '../reference/full-client/sky-wagon-art-19.json';
 import unitArt from '../reference/full-client/unit-art.json';
 import { describe, it, expect } from 'vitest';
@@ -95,6 +97,21 @@ describe('complete extracted native animation packs', () => {
     expect(Object.keys(pack.projectiles)).toHaveLength(maxTroopLevel('skywagon'));
     for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
   });
+  for (const [kind, tier] of Object.entries(tiers.units))
+    it(`${kind}: resolves the additional Laboratory animation and all its directions`, () => {
+      const key = troopArtKey(kind, tier.level);
+      const bytes = fs.readFileSync(`public/assets/troops-native/${key}/graph.json`);
+      if ('sha256' in tier) expect(createHash('sha256').update(bytes).digest('hex')).toBe(tier.sha256);
+      const pack = JSON.parse(bytes.toString());
+      const row = pack.levels.at(-1);
+      expect(row.level).toBe(troopArtLevel(kind, tier.level));
+      expect(row.animation).toBe(tier.animation);
+      expect(troopArtKey(kind, tier.level - 1)).toBe(kind);
+      for (const state of Object.values<{ scene: string; exports: string[] }>(row.states))
+        for (const name of state.exports) expect(pack.scenes[state.scene].exports[name]).toBeDefined();
+      if (!tier.shared)
+        for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
+    });
   for (const kind of TROOP_KEYS)
     it(`${kind}: every troop tier has usable source walk and attack timelines`, () => {
       const row = { ...troopArt.troops, ...unitArt.units, skywagon: wagonArt.skywagon }[kind];

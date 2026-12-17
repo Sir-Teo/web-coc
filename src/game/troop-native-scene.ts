@@ -1,3 +1,4 @@
+import { troopArtKey, troopArtLevel } from './laboratory-art';
 import { isPetUnitKind } from './native-units';
 import { nativeMiteJump } from './native-mite-jumps';
 import { hogAttackKind } from './native-hog-attacks';
@@ -113,13 +114,19 @@ export class TroopNativePresentation {
   constructor(private scene: Phaser.Scene) {}
   /** Prefetch packs and level pages for the carried army when it changes, not on first deploy. */
   prefetch(kinds: Iterable<string>, levelOf: (kind: string) => number | readonly number[]) {
-    for (const kind of kinds)
-      void this.load(kind).then(() => {
-        const selected = levelOf(kind);
-        // Different army and summon tiers must both wait for this kind's shared graph.
-        for (const level of new Set(typeof selected === 'number' ? [selected] : selected))
-          void this.loadLevel(kind, level);
-      });
+    for (const kind of kinds) {
+      const selected = levelOf(kind);
+      const pages = new Map<string, Set<number>>();
+      for (const level of typeof selected === 'number' ? [selected] : selected) {
+        const key = troopArtKey(kind, level);
+        if (!pages.has(key)) pages.set(key, new Set());
+        pages.get(key)!.add(troopArtLevel(kind, level));
+      }
+      for (const [key, levels] of pages)
+        void this.load(key).then(() => {
+          for (const level of levels) void this.loadLevel(key, level);
+        });
+    }
   }
   private async decodeTexture(
     key: string,
@@ -234,18 +241,18 @@ export class TroopNativePresentation {
    */
   releaseExcept(keep?: ReadonlySet<string>) {
     for (const [kind, request] of this.pending)
-      if (!keep?.has(kind)) {
+      if (!keep?.has(kind.split('/')[0])) {
         this.pending.delete(kind);
         request.abort();
       }
     const retained = new Set<string>();
     for (const [kind, pack] of this.packs)
-      if (keep?.has(kind))
+      if (keep?.has(kind.split('/')[0]))
         for (const [name, graph] of Object.entries(pack.scenes))
           for (const id of Object.keys(graph.textures))
             retained.add(nativeMeshTexture(`troop:${kind}:${name}`, id));
     for (const [kind, pack] of this.packs) {
-      if (keep?.has(kind)) continue;
+      if (keep?.has(kind.split('/')[0])) continue;
       for (const [name, graph] of Object.entries(pack.scenes))
         for (const id of Object.keys(graph.textures)) {
           const key = nativeMeshTexture(`troop:${kind}:${name}`, id);
@@ -376,6 +383,8 @@ export class TroopNativePresentation {
         projectInto(scratch, u.x, u.y);
         point = scratch;
       } else point = iso(u.x, u.y);
+      const unitLevel = u.level ?? battle!.troopLevels?.[u.kind as TroopKind] ?? 1;
+      const packKey = troopArtKey(u.kind, unitLevel);
       const air = !!TROOPS[u.kind].flying;
       // The Sky Wagon clip already includes altitude and a shadow at local ground.
       const altitude = air && u.kind !== 'skywagon' ? lift : 0;
@@ -387,7 +396,7 @@ export class TroopNativePresentation {
           continue;
         }
         if (
-          lodActive && kept && kept.kind === u.kind && kept.reduced === reduced &&
+          lodActive && kept && kept.kind === packKey && kept.reduced === reduced &&
           (kept.state === 'die') === (u.hp <= 0)
         ) {
           const dx = point.x - cx;
@@ -410,17 +419,17 @@ export class TroopNativePresentation {
           }
         }
       }
-      const pack = this.packs.get(u.kind);
+      const pack = this.packs.get(packKey);
       if (!pack) {
-        void this.load(u.kind);
+        void this.load(packKey);
         // Keep the sprite pass's walk sheet or transparent stand-in until native art draws.
         // Artless troops already have a separate ground marker.
         continue;
       }
-      const level = levelRow(pack, u.level ?? battle!.troopLevels?.[u.kind as TroopKind] ?? 1);
+      const level = levelRow(pack, troopArtLevel(u.kind, unitLevel));
       if (!level) continue;
-      if (!this.levelsReady.get(u.kind)?.has(level.level)) {
-        void this.loadLevel(u.kind, level.level);
+      if (!this.levelsReady.get(packKey)?.has(level.level)) {
+        void this.loadLevel(packKey, level.level);
         continue;
       }
       // Walk/idle and travel heading follow simulation steps, not rendered frames: the sim
@@ -587,7 +596,7 @@ export class TroopNativePresentation {
       const scale = 0.6 * state.scale * (isShrunk(u, elapsed) ? 0.5 : 1);
       const mirror = sx < 0 ? -1 : 1;
       let owned = this.views.get(u.id);
-      if (owned && (owned.scene !== state.scene || owned.kind !== u.kind)) {
+      if (owned && (owned.scene !== state.scene || owned.kind !== packKey)) {
         owned.view.retire();
         this.views.delete(u.id);
         owned = undefined;
@@ -619,7 +628,7 @@ export class TroopNativePresentation {
           0,
         ]);
       if (!owned) {
-        const view = new NativeSceneView(this.scene, `troop:${u.kind}:${state.scene}`);
+        const view = new NativeSceneView(this.scene, `troop:${packKey}:${state.scene}`);
         // Disjoint screen/additive groups draw as plain leaves: exact, and no buffer per group.
         view.flattenDisjoint = true;
         // Group colors ride on the buffer image as a tint: no filter framebuffer per group.
@@ -634,7 +643,7 @@ export class TroopNativePresentation {
         // Hit-flash texel bakes spread over frames instead of stalling the one they land on.
         view.bakeBudget = true;
         owned = {
-          kind: u.kind,
+          kind: packKey,
           scene: state.scene,
           view,
           state: requested,
