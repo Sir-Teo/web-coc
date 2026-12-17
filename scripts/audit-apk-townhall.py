@@ -15,6 +15,48 @@ from native_art.source_csv import decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
 
 
+# Balance fields only. Export names, costs and build times have their own controls.
+# Keep package units visible so special effects are never mistaken for ordinary DPS.
+STATS = [
+    ('Hitpoints', 'Hitpoints'), ('AmountCanBeUpgraded', 'Upgrade limit'),
+    ('MaxStoredGold', 'Gold capacity'), ('MaxStoredElixir', 'Elixir capacity'),
+    ('MaxStoredDarkElixir', 'Dark elixir capacity'), ('HousingSpace', 'Housing'),
+    ('HousingSpaceAlt', 'Alternate housing'), ('HousingSpaceSiege', 'Siege housing'),
+    ('DPS', 'DPS'), ('AltDPS', 'Alternate DPS'), ('Damage', 'Damage'),
+    ('SpikeDamagePermilHp', 'Spike damage (‰ HP)'), ('AttackRange', 'Range (tiles)'),
+    ('AltAttackRange', 'Alternate range (tiles)'), ('DamageRadius', 'Blast radius (tiles)'),
+    ('TriggerRadius', 'Trigger radius (tiles)'), ('EjectHousingLimit', 'Ejection limit'),
+    ('NumSpawns', 'Spawn count'), ('SpawnLvl', 'Spawn level'),
+    ('TimeBetweenSpawnsMs', 'Spawn interval (ms)'),
+]
+
+
+def stat_comparison(previous, row, level):
+    def cell(source, field):
+        value = source.get(field)
+        if not value or (field == 'AmountCanBeUpgraded' and value == '0'):
+            return '—'
+        if not value.isdecimal():
+            return escape(value)
+        if field in ('AttackRange', 'AltAttackRange', 'DamageRadius', 'TriggerRadius'):
+            return f'{int(value) / 100:g}'
+        return f'{int(value):,}'
+
+    body = []
+    for field, label in STATS:
+        old, new = cell(previous, field), cell(row, field)
+        if new in ('—', '0') and old in ('—', '0'):
+            continue
+        change = ' class="changed"' if level > 1 and old != new else ''
+        before = f'<td>{old}</td>' if level > 1 else ''
+        body.append(f'<tr{change}><th scope="row" title="{field}">{label}</th>{before}<td>{new}</td></tr>')
+    if not body:
+        return ''
+    before = f'<th>Lv {level-1}</th>' if level > 1 else ''
+    return (f'<details><summary>Package stats</summary><table><thead><tr><th>Stat</th>{before}'
+            f'<th>Lv {level}</th></tr></thead><tbody>{"".join(body)}</tbody></table></details>')
+
+
 def report(archive, tier):
     profile = json.loads((ROOT/'reference/shop/construction-19.json').read_bytes())
     families = home_families(profile['sources'])
@@ -46,7 +88,8 @@ def report(archive, tier):
         old, new = slots(before, key), slots(after, key)
         if not new:
             continue
-        for i, row in enumerate(inherited_levels(rows), 1):
+        levels = inherited_levels(rows)
+        for i, row in enumerate(levels, 1):
             if key == 'Town Hall':
                 if i != tier:
                     continue
@@ -91,10 +134,11 @@ def report(archive, tier):
                 status = 'In web catalog' if same else 'Review quote or slots'
                 matched += int(same)
             state = 'included' if same else 'missing'
+            comparison = stat_comparison(levels[i-2] if i > 1 else {}, row, i)
             cards.append((group, title, i, f"""
 <article class="{state}"><img alt="" src="{src}"><div><small>Level {i} · {count}</small>
 <h2>{title}</h2><strong>{price}</strong><p>{time}</p>{note}</div>
-<footer><code>{escape(export)}</code><strong>{status}</strong></footer></article>"""))
+<footer>{comparison}<code>{escape(export)}</code><strong>{status}</strong></footer></article>"""))
     content = ''.join(card for *_, card in sorted(cards))
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,7 +147,12 @@ def report(archive, tier):
 body{{margin:3vw auto;padding:0 3vw;max-width:1200px;background:#f5f2ea;color:#26251e;font:16px/1.4 system-ui}}
 main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:14px}}
 article{{border:1px solid #dfd8ca;border-radius:14px;background:white;padding:16px;display:grid;
-grid-template-columns:31% 1fr;align-items:center;gap:10px}}
+grid-template-columns:31% minmax(0,1fr);align-items:center;gap:10px;align-self:start}}
+summary{{cursor:pointer;color:#23596c;font-weight:700;padding-block:6px}}
+table{{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}}
+th,td{{padding:5px 3px;text-align:right;border-top:1px solid #eee}}
+th:first-child{{text-align:left}}tbody th{{font-weight:400}}
+.changed td:last-child{{background:#e5f1ef;font-weight:700}}
 img{{width:100%}}h1,h2,p{{margin:0}}h2{{font-size:1.15rem;margin-bottom:8px}}
 strong,small{{color:#23596c}}b{{display:block;color:#8b481b;font-size:.9rem}}
 footer{{grid-column:span 2;border-top:1px solid #eee;padding-top:8px;display:grid;gap:6px}}
@@ -116,7 +165,8 @@ header p{{max-width:76ch;margin:10px 0 22px}}
 <h1>Town Hall {current} → {tier}</h1>
 <p><strong>{matched} of {len(cards)} records match the web construction catalog.</strong>
 This checks placement slots, price and duration for new levels and first placements before merges.
-It does not check combat or animation. Artwork shows the first pose from {sheet}.</p>
+Expand a card to compare package stats across levels. Highlighted values changed.
+The catalog check excludes combat and animation. Artwork shows the first pose from {sheet}.</p>
 <label><input type="checkbox"> Show only the {len(cards)-matched} records that need work</label>
 </header><main>{content}</main></html>"""
 
