@@ -213,10 +213,11 @@ export function nativeDefenseBody(
     if (!source) return undefined;
     const clip = source.graph.clips[source.graph.exports[source.export]];
     const [idle, start, loop, end] = clip.labels!.map(([frame]) => frame);
-    const awake = battle.nativeDefenses?.[tower.id]?.awakeAt;
+    // ActiveOnAttackBegin switches the body independently of incoming hits.
+    // A zero presentation clock during combat means motion is reduced.
     let frame = idle;
-    if (awake !== undefined) {
-      frame = start + Math.floor(Math.max(0, elapsed - awake) * clip.fps);
+    if (battle.started && !tower.constructing && !tower.upgradeEnd) {
+      frame = elapsed === 0 && battle.elapsed > 0 ? loop : start + Math.floor(elapsed * clip.fps);
       if (frame > end) frame = loop + (frame - loop) % (end + 1 - loop);
     }
     return { field: 'CombatExportName', variant: 'battle', clock: frame / clip.fps, controls: {} };

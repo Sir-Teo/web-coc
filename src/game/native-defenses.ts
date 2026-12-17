@@ -286,7 +286,6 @@ export function counterSpike(
   if ((ready[unit.id] ?? 0) > at + EPS) return;
   const { cooldown, permil, projectile } = spikeStats(tower.level);
   ready[unit.id] = at + cooldown;
-  state.awakeAt ??= at;
   const c = center(tower);
   launchProjectile(battle, {
     weapon: 'native',

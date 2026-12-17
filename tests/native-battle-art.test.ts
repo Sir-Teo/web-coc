@@ -261,6 +261,28 @@ describe('native effect sampling', () => {
 });
 
 describe('native defense bodies', () => {
+  it.each([1, 2])('opens level %i Spiky Tower at battle start before any counter', (level) => {
+    const tower = makeBuilding(1, 'spikytower', 24, 24, level);
+    const battle = battleWith([tower], [], 0);
+    const pack = read('assets/home-19/spikytower/battle/scene.json');
+    const graph: NativeMeshGraph = pack.scenes.buildings;
+    const name = pack.levels[level - 1].refs.CombatExportName.export;
+    const clip = graph.clips[graph.exports[name]];
+    const [[idle], [start], [loop], [end]] = clip.labels!;
+    const resolve = () => ({ graph, export: name });
+    const frame = (time: number) =>
+      Math.round(nativeDefenseBody(tower, battle, time, resolve)!.clock! * clip.fps);
+    expect(nativeDefenseBody(tower, null, 0, resolve)).toBeUndefined();
+    expect(frame(0)).toBe(idle);
+    battle.started = true;
+    expect(frame(0)).toBe(start);
+    battle.elapsed = (end - start + 1) / clip.fps;
+    expect(frame(battle.elapsed)).toBe(loop);
+    expect(frame(battle.elapsed + 1.1 / clip.fps)).toBe(loop + 1);
+    expect(frame(0)).toBe(loop);
+    expect(battle.nativeDefenses).toEqual({});
+  });
+
   const actionFrame = (kind: string, level: number) =>
     (village(kind).levels.find((row) => row.level === level) as { action?: number } | undefined)
       ?.action;

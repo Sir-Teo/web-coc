@@ -255,8 +255,10 @@ does not launch on a killing blow. Both choices still need a live comparison.
 
 The [importer](../scripts/import-apk-townhall19.py) resolves the battle clip
 through `SpikyTowerBattleClip` and keeps it separate from the home pose.
-The first counter starts the spin. Playback advances through `active_start`
-and loops from `active_idle`. Only the active level's battle textures upload.
+The package marks the clip `ActiveOnAttackBegin`. The web game starts
+`active_start` when scouting ends and loops from `active_idle`. Reduced
+motion holds the first extended idle pose. Only the active level's battle
+textures upload.
 The [browser test](../tests/browser/spiky-tower19.spec.ts) checks the home
 pose, a visible spike, the return to details and texture release.
 
