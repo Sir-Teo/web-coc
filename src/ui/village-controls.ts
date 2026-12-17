@@ -15,17 +15,14 @@ const drawings = {
   filter: `<path fill="#e49926" d="M4 9h40v6L29 30v10l-10 5V30L4 15z"/>
     <path fill="#ffe47c" d="M4 9q20-8 40 0-20 9-40 0z"/>
     <path d="M13 19l9 10v9" stroke="#ffdf76"/>`,
-  layout: `<path fill="#649cdb" d="m4 11 13-5 14 6 13-5v30l-13 5-14-6-13 5z"/>
-    <path d="m17 7 1 28m13-22v27M7 31l8-5 12 5 11-6" stroke="#d2faff" stroke-width="2"/>
-    <path fill="#ffd14e" d="m13 35 4-12L35 4l9 9-19 19z"/><path fill="#ec6b52" d="m31 8 5-5 9 9-5 5z"/>
-    <path fill="#ffe5a5" d="m13 35 4-12 8 9z"/><path d="M22 22 32 12" stroke="#fff8a6"/>`,
   collect: `<path fill="#a55229" d="M4 18q0-12 10-12h20q10 0 10 12v22H4z"/>
     <path fill="#ed9031" d="M4 18q0-12 10-12h20q10 0 10 12v5H4z"/>
     <path stroke="#ffcf34" stroke-width="5" d="M12 10v27m24-27v27M6 22h36"/>
     <path fill="#ffde61" d="M18 18h12v12H18z"/><path d="M24 22v4M7 41h34"/><path d="M18 10h12" stroke="#ffecaa"/>`,
 };
 
-export function villageIcon(name: keyof typeof drawings | 'army' | 'log' | 'awards') {
+export function villageIcon(name: keyof typeof drawings | 'layout' | 'army' | 'log' | 'awards') {
+  if (name === 'layout') return villageArt('hud-native/v19/menu-layout.png');
   if (name === 'awards') return villageArt('hud-native/v19/chief-trophy.png');
   if (name === 'log')
     return `<img class="village-icon" src="/${queue.assets.log.path}" alt="" draggable="false">`;

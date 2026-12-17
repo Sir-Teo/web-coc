@@ -281,8 +281,7 @@
 }
 .starter-amount .long {
   font:
-    bold 10.5px / 1 Arial,
-    sans-serif;
+    bold 10.5px / 1 var(--body);
 }
 .starter-claim,
 .starter-reward-name {

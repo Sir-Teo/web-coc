@@ -555,7 +555,7 @@
     color: white;
     overflow: auto;
     overscroll-behavior: contain;
-    font: 700 clamp(12px, 2vh, 18px)/1.22 system-ui;
+    font: 700 clamp(12px, 2vh, 18px)/1.22 var(--body);
     text-align: left;
   }
 }

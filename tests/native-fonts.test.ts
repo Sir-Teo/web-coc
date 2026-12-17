@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import current from '../reference/fonts/hud-19.json';
 import source from '../reference/fonts/native.json';
 import client from '../reference/full-client/manifest.json';
 import { HEADING_FONT, TEXT_FONT } from '../src/ui/fonts';
@@ -51,4 +52,17 @@ it('retains full English HUD font families, printable ASCII and all source glyph
   expect(source.fonts.reduce((n, f) => n + f.glyphs, 0)).toBe(786);
   for (const record of source.fonts)
     for (let code = 32; code < 127; code++) expect(record.codePoints).toContain(code);
+});
+
+it('uses the same complete English fonts for the version 19 menu and village fields', () => {
+  for (const font of source.fonts) {
+    const path = font.source as keyof typeof current.sources;
+    expect(current.sources[path]).toBe(source.sources[path]);
+    for (const scene of Object.values(current.scenes)) {
+      expect(scene.fonts[font.nativeFamily as keyof typeof scene.fonts]).toBeGreaterThan(0);
+    }
+  }
+  for (const field of [...Object.values(current.titles), ...Object.values(current.prices)]) {
+    expect(field.font).toBe('Supercell-Magic');
+  }
 });

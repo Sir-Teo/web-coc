@@ -1,0 +1,80 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "builder": {
+      "source": {
+        "export": "icon_builder_helper",
+        "clip": 8186,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/menu-builder.png",
+      "size": [
+        45,
+        56
+      ],
+      "sha256": "f620021b1f8dc1fe10165b703851eea8b12d38631517291ac01a06dd50efb21a"
+    },
+    "lab": {
+      "source": {
+        "export": "icon_lab_helper",
+        "clip": 11989,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/menu-lab.png",
+      "size": [
+        46,
+        56
+      ],
+      "sha256": "0eb516928de44fb54ec0fbe493375fb291ce4eb8864155c78ea3b7e8d330283b"
+    },
+    "alchemist": {
+      "source": {
+        "export": "icon_alchemist_helper",
+        "clip": 12002,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/menu-alchemist.png",
+      "size": [
+        59,
+        59
+      ],
+      "sha256": "90f129ab6a62824dc72d980f270b9904683b32e481c9dad3621cd6903f035f7e"
+    },
+    "trader": {
+      "source": {
+        "export": "icon_cj_trader",
+        "slot": null,
+        "clip": 9546,
+        "frame": 0,
+        "layer": 9339
+      },
+      "path": "assets/hud-native/v19/menu-trader.png",
+      "size": [
+        221,
+        175
+      ],
+      "sha256": "e85240c6b5d5cfdb435db9100ace2a399c4f0c486ea0c855cc1b5ecf27540810"
+    },
+    "layout": {
+      "source": {
+        "export": "ui_bottom_right",
+        "slot": "button_edit",
+        "clip": 24771,
+        "frame": 0,
+        "layer": 23266
+      },
+      "path": "assets/hud-native/v19/menu-layout.png",
+      "size": [
+        44,
+        49
+      ],
+      "sha256": "68c90bdc3ba9524e38ff1b025c3c154d2dc02d5e394c6e2e8a81be0f040a9389"
+    }
+  }
+}

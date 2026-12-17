@@ -188,12 +188,7 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     expect(reaCss).toContain('.result-milestones');
     expect(reaCss).toContain('.reduce-motion .battle-prep-bar > i');
 
-    // Guard against the 2-argument clashStarsMarkup bug in hud.ts (must pass total=3 explicitly).
     const hudSrc = readFileSync(new URL('../src/ui/hud.ts', import.meta.url), 'utf8');
-    const calls = [...hudSrc.matchAll(/clashStarsMarkup\(([^)]+)\)/g)].map((m) => m[1]);
-    expect(calls.length).toBeGreaterThan(0);
-    for (const args of calls) {
-      expect(args.split(',').length, `expected 3 args in clashStarsMarkup(${args})`).toBe(3);
-    }
+    expect(hudSrc).toContain('campaignStars(row.score)');
   });
 });

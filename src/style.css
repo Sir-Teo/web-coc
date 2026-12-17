@@ -1,6 +1,7 @@
 @import './ui/native-fonts.css';
 :root {
-  font-family: 'Clash Text', sans-serif;
+  --body: 'Clash Text', sans-serif;
+  font-family: var(--body);
   color: #fff8e8;
   font-synthesis: none;
   --ink: #443729;
@@ -35,6 +36,7 @@ body {
 input,
 select,
 textarea {
+  font-family: inherit;
   -webkit-user-select: text;
   user-select: text;
 }
@@ -2825,9 +2827,15 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   align-items: center;
   gap: 10px;
 }
+.helper-portrait,
 .helper-glyph {
   width: 52px;
   height: 52px;
+}
+.helper-portrait {
+  object-fit: contain;
+}
+.helper-glyph {
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -2998,6 +3006,7 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   .helper-card header {
     grid-template-columns: 44px 1fr;
   }
+  .helper-portrait,
   .helper-glyph {
     width: 44px;
     height: 44px;

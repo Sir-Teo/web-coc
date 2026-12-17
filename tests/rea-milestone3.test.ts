@@ -2,44 +2,26 @@ import { workerCounter } from '../src/ui/builder-queue';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import {
-  clashStarSvg,
-  clashStarsMarkup,
-  leagueBadgeSvg,
-  resourceEmblemSvg,
-  shieldBadgeSvg,
-} from '../src/ui/clash-emblems';
+import { campaignStars } from '../src/ui/attack-menu';
+import { leagueBadge } from '../src/ui/league-badge';
+import profile from '../reference/hud/player-profile-19.json';
+import { resourceEmblemSvg } from '../src/ui/clash-emblems';
 import { buildingAudioCue, EXTRA_NATIVE_SOUNDS } from '../src/game/audio';
 import { GameModel } from '../src/game/model';
 import { BUILDINGS } from '../src/game/data';
 
 describe('REA Milestone 3 — Clash emblems, native audio routing & flow models', () => {
-  it('renders sculpted Clash emblems and caches repeated SVG strings', () => {
-    const earnedStar = clashStarSvg(true, 24);
-    const emptyStar = clashStarSvg(false, 24);
-    expect(earnedStar).toContain('clash-star-svg earned');
-    expect(emptyStar).toContain('clash-star-svg empty');
-    expect(earnedStar).not.toBe(emptyStar);
-
-    const row = clashStarsMarkup(2, 3, 20);
-    expect((row.match(/clash-star earned/g) ?? []).length).toBe(2);
-    expect((row.match(/clash-star empty/g) ?? []).length).toBe(1);
-
-    for (const tier of [
-      'unranked',
-      'bronze',
-      'silver',
-      'gold',
-      'crystal',
-      'master',
-      'champion',
-      'titan',
-      'legend',
-    ] as const) {
-      expect(leagueBadgeSvg(tier, 22)).toContain(`tier-${tier}`);
+  it('uses the campaign score, packaged league shields and currency fallback', () => {
+    for (let earned = 0; earned <= 3; earned++) {
+      const row = campaignStars(earned);
+      expect(row.match(/campaign-star earned/g) ?? []).toHaveLength(earned);
+      expect(row.match(/campaign-star empty/g) ?? []).toHaveLength(3 - earned);
+    }
+    for (const [tier, band] of Object.entries(profile.leagues)) {
+      const shield = profile.assets[band.asset as keyof typeof profile.assets];
+      expect(leagueBadge(tier)).toContain(shield.path);
     }
     expect(workerCounter(new GameModel())).toContain('queue-worker.png');
-    expect(shieldBadgeSvg(22)).toContain('shield-badge-svg');
     for (const kind of ['gold', 'elixir', 'dark', 'gem'] as const) {
       expect(resourceEmblemSvg(kind)).toContain(`resource-svg ${kind}`);
     }

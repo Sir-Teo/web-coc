@@ -1530,8 +1530,6 @@ textarea:focus-visible,
    REA Milestone 3 — Clash Sculpted Emblems, Volumetric Clouds & Flow Parity
    ============================================================================ */
 
-.league-badge-svg,
-.hud-badge-svg,
 .resource-svg {
   display: inline-block;
   vertical-align: middle;
@@ -1546,21 +1544,6 @@ textarea:focus-visible,
   justify-content: center;
   gap: 3px;
   line-height: 1;
-}
-
-.clash-star {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.clash-star-svg {
-  display: block;
-  filter: drop-shadow(0 2px 3px #120b0375);
-}
-
-.clash-star-svg.earned {
-  filter: drop-shadow(0 2px 4px #5e340599) drop-shadow(0 0 8px #ffd84d66);
 }
 
 /* Multi-Layer Volumetric Cloud Banks */

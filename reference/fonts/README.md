@@ -1,5 +1,24 @@
 # Pinned native English HUD fonts
 
+## Version 19 verification
+
+The supplied APK identifies its asset bundle as **19.32.20**. Its two English
+game fonts match both original TTF files below byte for byte. The
+[menu field inventory](hud-19.json) counts 4,954 fields in ui.sc and 90 in
+hud.sc. It records the actual font, bounds and size for shared window titles
+and gem prices. The 72% CSS heading adjustment and responsive sizes are browser
+layout choices. Font counts include unused clips and alternate faces.
+
+Run the source comparison and the game font tests with the APK path as an argument.
+
+```sh
+PYTHONPATH=scripts python3 scripts/import-apk-menu-details.py "$APK" --check
+npx vitest run tests/native-fonts.test.ts
+npx playwright test tests/browser/native-fonts.spec.ts
+```
+
+## Original encoding
+
 Client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`.
 The original `sc/hud.sc` names **Supercell-Magic** in 18 text fields and
 **CCBackBeat Light** in seven. The `EN` locale declares neither a forced font nor

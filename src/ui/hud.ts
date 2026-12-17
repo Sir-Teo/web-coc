@@ -48,7 +48,7 @@ import {
 import { buildingItemActions, selectedItemBuilding } from './building-items';
 import { inventoryIcon } from './magic-inventory';
 import { wallText, buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
-import { damageNumber, button, html, n, starCountLabel, setText } from './menu-controls';
+import { damageNumber, button, html, n, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
 import {
   BUILDING_LIST_CATEGORIES,
@@ -71,7 +71,6 @@ import { collectorBoostActions, collectorBoostDialog, updateCollectorBoost } fro
 import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait, ownedPortrait } from './building-portrait-art';
-import { clashStarsMarkup } from './clash-emblems';
 import {
   boostedFinish, potionControl, potionCurrent, potionDialog, reviewPotion, updatePotionDialog,
   type PotionReview, type WorkBoost,
@@ -120,7 +119,7 @@ import {
 import { CAMPAIGN_FILTERS, type CampaignFilter } from './campaign-view';
 import { leagueGuide } from './battle-modes';
 import { battleGuide, validGuidePage } from './battle-guide';
-import { attackPage } from './attack-menu';
+import { attackPage, campaignStars } from './attack-menu';
 import { patchAttackFooter } from './attack-footer';
 import { CampaignPanel, centerRoutePin } from './campaign-panel';
 import { scoutView } from './scout-view';
@@ -2239,6 +2238,8 @@ export class HUD {
     }
     this.armyOverviewReturn = undefined;
     this.armyReturn = drawer === 'army' ? this.captureArmyReturn() : undefined;
+    // A village notification must not reserve a row above the training controls.
+    if (drawer === 'army' && this.toastScope && !this.model.battle) this.toast('');
     // Preparation from a raid or log cannot strand an empty army behind an old search.
     if (drawer === 'army' && !this.model.armyReady &&
         (this.panel === 'campaign' || this.panel === 'campaign-scout' || this.panel === 'battle-log')) {
@@ -7195,7 +7196,7 @@ export class HUD {
               ? '<p class="helper-job">Resting. Resource conversion will become available when the timer ends.</p>'
               : ''
           : `${job}${list}`;
-      return `<article data-helper="${kind}" class="helper-card ${!h ? 'locked' : working ? 'working' : ready ? 'ready' : 'resting'}"><header><span class="helper-glyph">${icon(kind === 'lab' ? 'FlaskConical' : kind === 'alchemist' ? 'Sparkles' : 'Hammer', 30)}</span><div><h3 tabindex="-1">${html(helperName(kind))}</h3><small>${h ? `Level ${h.level} / ${helperMaxLevel(kind)}` : `Town Hall ${row.townHall}`}</small></div><span class="helper-status">${status}</span></header><p class="helper-info">${html(helperInfo(kind))}</p>${!h ? '<small class="helper-heading">Level 1 preview</small>' : ''}<dl class="helper-stats">${stats}</dl>${body}<footer>${buy}</footer></article>`;
+      return `<article data-helper="${kind}" class="helper-card ${!h ? 'locked' : working ? 'working' : ready ? 'ready' : 'resting'}"><header><img class="helper-portrait" src="/assets/hud-native/v19/menu-${kind}.png" alt="" draggable="false"><div><h3 tabindex="-1">${html(helperName(kind))}</h3><small>${h ? `Level ${h.level} / ${helperMaxLevel(kind)}` : `Town Hall ${row.townHall}`}</small></div><span class="helper-status">${status}</span></header><p class="helper-info">${html(helperInfo(kind))}</p>${!h ? '<small class="helper-heading">Level 1 preview</small>' : ''}<dl class="helper-stats">${stats}</dl>${body}<footer>${buy}</footer></article>`;
     });
     return `<div class="helper-toolbar"><div><b>${HELPER_KINDS.filter((k) => m.helper(k)).length} / ${HELPER_KINDS.length} hired</b><span>${gem} <b data-helper-gems>${n(m.state.gems)}</b> gems</span></div><nav aria-label="Jump to helper">${HELPER_KINDS.map((kind) => button(`helper-jump:${kind}`, kind === 'builder' ? 'Apprentice' : kind === 'lab' ? 'Lab Assistant' : 'Alchemist', 'game-btn stone', `aria-label="Jump to ${html(helperName(kind))}"`)).join('')}</nav></div><div class="modal-body helpers-body">${cards.join('')}<p class="crafting-note">Helpers have a daily work and rest cycle. Assignments accelerate existing upgrades; conversions happen immediately.</p></div>`;
   }
@@ -10510,7 +10511,7 @@ export class HUD {
           'aria-description="Replay this Practice lesson with its guide"',
         )
       : '';
-    return `<div class="campaign-scout"><div class="modal-body campaign-scout-content" data-scout-state="${view.state}" data-scout-score="${row.score}" data-scout-army="${html(this.scoutArmyKey(view))}"><div class="scout-map-wrap">${row.gate.pending ? '<div class="scout-map-unavailable">Layout preview not available</div>' : scoutMap(i, html(v.name), hudAsset)}</div><div class="campaign-scout-info"><div class="scout-heading"><span class="eyebrow">STAGE ${v.stage} · ${html(mode)}${v.recommendedTownHall ? ` · SUGGESTED TOWN HALL ${v.recommendedTownHall}` : ''}</span><h2>${html(v.name)}</h2><div class="scout-status-row"><div class="campaign-stars" role="img" aria-label="${starCountLabel(row.score)}">${clashStarsMarkup(row.score, 3, 19)}</div><small data-scout-status>${html(this.scoutStatus(view))}</small></div><p class="campaign-loot scout-loot-summary" aria-label="Remaining loot">${view.rewards.map((r) => `<span>${resource(r.kind)} <b data-scout-loot="${r.kind}">${n(r.remaining)}</b></span>`).join('')}</p></div><section class="scout-defenses-section"><h3>Defenses on show</h3>${row.gate.pending ? '<p>Defense details are not available for this layout.</p>' : defenses.length ? `<ul class="campaign-scout-defenses">${defenses.map((d, group) => `<li><button data-action="scout-highlight:${group}" aria-pressed="false" aria-label="Locate ${d.count} × ${html(d.name)}"><span data-scout-defense-heading><b>${d.count}×</b> ${html(d.name)}</span><small>${d.levels.map((l) => `Level ${l.level}${d.levels.length > 1 ? ` (${l.count})` : ''}`).join(' · ')}</small>${d.modes.length ? `<small>${d.modes.map((m) => `${html(m.mode)}${d.modes.length > 1 ? ` (${m.count})` : ''}`).join(' · ')}</small>` : ''}</button></li>`).join('')}</ul>` : '<p>No defenses in sight.</p>'}<p class="campaign-scout-note">Traps and hidden defenses are not shown until they trigger.</p>${scoutDefenders(view)}</section>${this.scoutLootTable(view)}${drill ? this.practiceArmy(drill, view.automaticGuide) : this.scoutHomeArmy(view)}<p class="campaign-scout-note scout-rules">No time limit · no trophy changes · loot does not replenish${drill ? ' · provided army stays separate from your village' : ''}.</p></div></div><footer class="modal-footer confirm-actions campaign-scout-actions">${back}${manage}${guided}${primary}</footer></div>`;
+    return `<div class="campaign-scout"><div class="modal-body campaign-scout-content" data-scout-state="${view.state}" data-scout-score="${row.score}" data-scout-army="${html(this.scoutArmyKey(view))}"><div class="scout-map-wrap">${row.gate.pending ? '<div class="scout-map-unavailable">Layout preview not available</div>' : scoutMap(i, html(v.name), hudAsset)}</div><div class="campaign-scout-info"><div class="scout-heading"><span class="eyebrow">STAGE ${v.stage} · ${html(mode)}${v.recommendedTownHall ? ` · SUGGESTED TOWN HALL ${v.recommendedTownHall}` : ''}</span><h2>${html(v.name)}</h2><div class="scout-status-row">${campaignStars(row.score)}<small data-scout-status>${html(this.scoutStatus(view))}</small></div><p class="campaign-loot scout-loot-summary" aria-label="Remaining loot">${view.rewards.map((r) => `<span>${resource(r.kind)} <b data-scout-loot="${r.kind}">${n(r.remaining)}</b></span>`).join('')}</p></div><section class="scout-defenses-section"><h3>Defenses on show</h3>${row.gate.pending ? '<p>Defense details are not available for this layout.</p>' : defenses.length ? `<ul class="campaign-scout-defenses">${defenses.map((d, group) => `<li><button data-action="scout-highlight:${group}" aria-pressed="false" aria-label="Locate ${d.count} × ${html(d.name)}"><span data-scout-defense-heading><b>${d.count}×</b> ${html(d.name)}</span><small>${d.levels.map((l) => `Level ${l.level}${d.levels.length > 1 ? ` (${l.count})` : ''}`).join(' · ')}</small>${d.modes.length ? `<small>${d.modes.map((m) => `${html(m.mode)}${d.modes.length > 1 ? ` (${m.count})` : ''}`).join(' · ')}</small>` : ''}</button></li>`).join('')}</ul>` : '<p>No defenses in sight.</p>'}<p class="campaign-scout-note">Traps and hidden defenses are not shown until they trigger.</p>${scoutDefenders(view)}</section>${this.scoutLootTable(view)}${drill ? this.practiceArmy(drill, view.automaticGuide) : this.scoutHomeArmy(view)}<p class="campaign-scout-note scout-rules">No time limit · no trophy changes · loot does not replenish${drill ? ' · provided army stays separate from your village' : ''}.</p></div></div><footer class="modal-footer confirm-actions campaign-scout-actions">${back}${manage}${guided}${primary}</footer></div>`;
   }
   private patchScout() {
     const body = this.modalEl.querySelector<HTMLElement>('.campaign-scout-content');

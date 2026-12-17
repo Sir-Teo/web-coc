@@ -85,6 +85,20 @@ for (const width of [390, 1440])
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    if (page.context().browser()?.browserType().name() === 'chromium') {
+      // FontFaceSet alone cannot tell whether a label fell back to the OS.
+      const devtools = await page.context().newCDPSession(page);
+      await devtools.send('DOM.enable');
+      await devtools.send('CSS.enable');
+      const { root } = await devtools.send('DOM.getDocument');
+      for (const selector of ['.attack-btn .hud-caption', '.shop-btn .hud-caption']) {
+        const { nodeId } = await devtools.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const used = await devtools.send('CSS.getPlatformFontsForNode', { nodeId });
+        expect(used.fonts, selector).toHaveLength(1);
+        expect(used.fonts[0]).toMatchObject({ isCustomFont: true, familyName: 'Supercell-Magic' });
+      }
+      await devtools.detach();
+    }
     for (const selector of ['.attack-btn > span', '.shop-btn > span']) {
       const label = page.locator(selector);
       if (await label.count()) {

@@ -66,7 +66,7 @@ export const PANELS = {
     { src: 'magic-items-native/power-potion.png' },
   ),
   trader: panel('template', 'Village · Market', 'Weekly Deals', (s) => s.deals(), {
-    src: 'hud-native/shop.png',
+    src: 'hud-native/v19/menu-trader.png',
   }),
   'trader-equipment': panel(
     'template',
