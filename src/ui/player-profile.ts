@@ -2,7 +2,13 @@ import profile from '../../reference/hud/player-profile-19.json' with { type: 'j
 import { TROOPS, SPELLS } from '../game/data';
 import type { GameModel } from '../game/model';
 import { goblinMap, NATIVE_CAMPAIGN } from '../game/native-campaign';
-import { GUARDIAN_KINDS, GUARDIAN_NAMES, guardianLevels } from '../game/native-guardians';
+import {
+  GUARDIAN_KINDS,
+  GUARDIAN_NAMES,
+  guardianLevelFor,
+  guardianLevels,
+  trainingGuardian,
+} from '../game/native-guardians';
 import {
   HERO_KINDS,
   HERO_SOURCE,
@@ -60,7 +66,7 @@ function tile(
   image: string,
   level: number | undefined,
   max: number,
-  action?: string,
+  action: string,
   hero = false,
 ) {
   const label = html(
@@ -71,9 +77,7 @@ function tile(
   const content = `<img loading="lazy" draggable="false" src="${image}" alt="">${level ? `<b data-badge="${badge}">${level}</b>` : ''}`;
   const attrs = `title="${label}" aria-label="${label}"`;
   const cls = `profile-unit${level ? '' : ' locked'}`;
-  return action
-    ? button(action, content, cls, attrs)
-    : `<span class="${cls}" role="img" ${attrs}>${content}</span>`;
+  return button(action, content, cls, attrs);
 }
 
 function group(key: keyof typeof profile.labels, tiles: string[], detail = '') {
@@ -85,6 +89,13 @@ const permanent = TROOP_ORDER.filter((kind) => !superOriginal(kind));
 function army(m: GameModel, portrait: string) {
   const pets = m.petProgress.levels;
   const hall = m.townhall;
+  const selected = hall?.guardian ?? 'longshot';
+  const defense =
+    !hall || hall.level < 18
+      ? 'Town Hall 18'
+      : trainingGuardian(hall) === selected
+        ? 'Choose a defender'
+        : `Defending · ${GUARDIAN_NAMES[selected]}`;
   const troops = (siege: boolean) =>
     permanent
       .filter((kind) => isSiege(kind) === siege)
@@ -131,13 +142,12 @@ function army(m: GameModel, portrait: string) {
           tile(
             GUARDIAN_NAMES[kind],
             native(kind),
-            m.townhallLevel >= 18 ? (hall?.guardianLevel ?? 1) : undefined,
+            hall && hall.level >= 18 ? guardianLevelFor(hall, kind) : undefined,
             guardianLevels(kind),
+            `roster-info:${kind}`,
           ),
         ),
-        m.townhallLevel >= 18
-          ? `Defending · ${GUARDIAN_NAMES[hall?.guardian ?? 'longshot']}`
-          : 'Town Hall 18',
+        defense,
       )}
     </div>
     <div>

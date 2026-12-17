@@ -149,7 +149,7 @@ describe('Town Hall progression view', () => {
     m.townhall!.level = 18;
     m.townhall!.improving = 'guardian';
     m.townhall!.guardianLevel = 1;
-    expect(townHallOverview(m)).toMatchObject({ next: null, active: 'Guardian level 2' });
+    expect(townHallOverview(m)).toMatchObject({ next: null, active: 'Guardian level 2 · Longshot' });
     delete m.townhall!.upgradeEnd;
     delete m.townhall!.improving;
     expect(townHallOverview(m)).toMatchObject({ next: null, active: null, blocker: null });

@@ -34,10 +34,12 @@ try {
     ]),
   ]);
   const { default: roster } = await modules.ssrLoadModule('/reference/hud/roster-info-19.json');
-  for (const { path } of Object.values(roster)) pictures.add('/' + path);
+  const { default: defense } = await modules.ssrLoadModule('/reference/hud/guardians-19.json');
+  const details = [...Object.values(roster), ...Object.values(defense.guardians)];
+  for (const { path } of details) pictures.add('/' + path);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
-    `Verified ${pictures.size} production images for ${kinds.length + Object.keys(roster).length} roster entries`,
+    `Verified ${pictures.size} production images for ${kinds.length + details.length} roster entries`,
   );
   const save = developedSave();
   save.tutorial = true;
@@ -57,6 +59,7 @@ async function checkUnitPortraits(page) {
     'troop-info:wizard': '/assets/hud-native/v19/result-wizard.webp',
     'troop-info:skywagon': '/assets/hud-native/v19/units/air-troop-launcher.webp',
     'roster-info:duke': '/assets/hud-native/v19/roster/dragon-duke.webp',
+    'roster-info:logger': '/assets/hud-native/v19/roster/logger.webp',
     'roster-info:unicorn': '/assets/hud-native/v19/roster/unicorn.webp',
     'spell-info:lightning': '/assets/catalog-native/roster/spell-lightning.webp',
   };

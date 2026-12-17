@@ -78,7 +78,7 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { barrelStats } from '../game/barrel-stats';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
-import { rosterInfo, rosterName } from './roster-info';
+import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
 import { quickArmyCapacity, quickArmyNameNote } from './quick-armies';
 import { COOKBOOK_FILTERS, cookbookMatches, cookbookRecipeView, type CookbookFilter } from './cookbook';
@@ -235,7 +235,6 @@ import {
   itemRarity,
   petLevelCap,
   petUnlockHouse,
-  validHero,
   validPet,
   validItem,
   itemHero,
@@ -382,6 +381,7 @@ import {
   GUARDIAN_NAMES,
   guardianStats,
   trainingGuardian,
+  isGuardianKind,
   guardianUpgrade,
 } from '../game/native-guardians';
 
@@ -960,7 +960,7 @@ export class HUD {
   private petHouseJump: PetKind = 'lassi';
   private journeyJump = -1;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
-  private inspectedRoster: HeroKind | PetKind = 'king';
+  private inspectedRoster: RosterKind = 'king';
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
   private inspectedSmithHero: HeroKind = 'king';
@@ -3835,8 +3835,12 @@ export class HUD {
         }
         break;
       }
+      case 'guardian-select':
+        if (this.panel === 'roster-info' && this.inspectedRoster === arg && isGuardianKind(arg))
+          m.selectGuardian(arg);
+        break;
       case 'roster-info':
-        if (validHero(arg) || validPet(arg)) {
+        if (isRosterKind(arg)) {
           this.inspectedRoster = arg;
           this.show('roster-info');
         }

@@ -84,7 +84,10 @@ describe('building directory presentation', () => {
     expect(buildingStatusReader(m)(hall).label).toBe('Weapon level 4 · 1m left');
     hall.improving = 'guardian';
     hall.guardianLevel = 2;
-    expect(buildingStatusReader(m)(hall).label).toBe('Guardian level 3 · 1m left');
+    hall.guardian = 'logger';
+    hall.guardianRoster = { longshot: 1, smasher: 3, logger: 2 };
+    hall.guardianTraining = 'smasher';
+    expect(buildingStatusReader(m)(hall).label).toBe('Guardian level 4 · Smasher · 1m left');
     const station = makeBuilding(9, 'craftingstation', 36, 36);
     station.upgradeEnd = m.clock + 60_000;
     station.improving = 'module';

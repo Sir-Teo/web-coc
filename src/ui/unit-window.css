@@ -67,6 +67,15 @@
   object-fit: contain;
   filter: drop-shadow(0 5px 4px #1d121444);
 }
+/* Logger's banner includes a wide translucent ground shadow. Center the
+   figure (x 94–367, y 0–227 in the 433 × 308 export) inside the portrait. */
+[data-guardian-kind='logger'] .troop-info-hero > img {
+  transform: translate(-3%, 12%) scale(1.29);
+  pointer-events: none;
+}
+[data-guardian-kind='logger'] .troop-info-hero {
+  overflow: hidden;
+}
 .troop-info-hero.super-unit > img {
   background: url('/assets/hud-native/v19/unit-super.png') center/contain no-repeat;
 }
@@ -269,10 +278,14 @@
 .unit-upgrade {
   --unit-button: url('/assets/hud-native/v19/unit-upgrade.png');
 }
-.troop-info-actions button:hover {
+.troop-info-actions button:disabled {
+  filter: grayscale(1);
+  cursor: default;
+}
+.troop-info-actions button:enabled:hover {
   filter: brightness(1.08);
 }
-.troop-info-actions button:active {
+.troop-info-actions button:enabled:active {
   transform: scale(0.96);
 }
 @media (max-width: 730px), (max-height: 600px) {

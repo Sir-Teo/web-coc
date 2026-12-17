@@ -138,7 +138,7 @@ test('locked heroes and pets retain identity, unlocks and profile focus before c
   await page.locator('.village-profile').tap();
   const profile = page.locator('.profile-overview');
   await profile.locator('[data-action="achievement-jump:army"]').tap();
-  await expect(profile.locator('[data-action^="roster-info:"]')).toHaveCount(18);
+  await expect(profile.locator('[data-action^="roster-info:"]')).toHaveCount(21);
   expect(seen.size).toBe(0);
   for (const [kind, name, file, gate, button, panel] of [
     ['duke', 'Dragon Duke', 'dragon-duke', 'Hero Hall', 'Hero Hall', 'heroes'],
@@ -182,4 +182,76 @@ test('locked heroes and pets retain identity, unlocks and profile focus before c
     await dialog.locator('[data-action="panel-back"]').tap();
     await expect(tile).toBeFocused();
   }
+});
+
+test('Guardian selection is explicit and respects the active upgrade on touch screens', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openVillage(page, 'tap');
+  await page.locator('.village-profile').tap();
+  const profile = page.locator('.profile-overview');
+  const logger = profile.locator('[data-action="roster-info:logger"]');
+  await logger.tap();
+  const dialog = page.locator('[data-panel="roster-info"]');
+  const action = dialog.locator('.unit-upgrade');
+  const back = dialog.locator('[data-action="panel-back"]');
+  await expect(action).toBeDisabled();
+  await expect(action).toHaveText('Town Hall 18');
+  await expect(dialog.locator('.troop-stats')).toContainText('Pushback');
+  await expect(dialog.locator('.troop-info-hero img')).toHaveAttribute(
+    'src',
+    '/assets/hud-native/v19/roster/logger.webp',
+  );
+  await back.tap();
+  await expect(logger).toBeFocused();
+  await page.evaluate(() => {
+    const { model: m, scene, game, hud } = window.__game;
+    scene.paused = true;
+    game.loop.sleep();
+    Object.assign(m.townhall!, {
+      level: 18,
+      guardian: 'longshot',
+      guardianLevel: 3,
+      guardianRoster: { longshot: 3, smasher: 1, logger: 2 },
+      improving: 'guardian',
+      guardianTraining: 'longshot',
+      upgradeEnd: m.clock + 3600,
+    });
+    hud.show('achievements');
+  });
+  const group = profile.locator('[data-roster=guardians]');
+  await expect(group.locator('h3')).toContainText('Choose a defender');
+  await expect(group.locator('b')).toHaveText(['3', '1', '2']);
+  await group.locator('[data-action="roster-info:longshot"]').tap();
+  await expect(action).toBeDisabled();
+  await expect(action).toHaveText('Upgrading');
+  await back.tap();
+  await logger.tap();
+  await expect(dialog.locator('.eyebrow')).toContainText('LEVEL 2');
+  await expect(action).toHaveText('Select');
+  expect(await page.evaluate(() => window.__game.model.townhall?.guardian)).toBe('longshot');
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [320, 480],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    expect(
+      await dialog.locator('.troop-info-scroll').evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath(`logger-${width}.png`) });
+  }
+  await action.tap();
+  await expect(action).toHaveText('On Guard!');
+  await expect(action).toBeDisabled();
+  await back.tap();
+  await expect(logger).toBeFocused();
+  await expect(group.locator('h3')).toContainText('Defending · Logger');
+  expect(await page.evaluate(() => window.__game.model.townhall)).toMatchObject({
+    guardian: 'logger',
+    guardianLevel: 2,
+    guardianTraining: 'longshot',
+  });
 });

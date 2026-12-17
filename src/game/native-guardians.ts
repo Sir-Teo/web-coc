@@ -43,8 +43,9 @@ export const GUARDIAN_NAMES: Record<GuardianKind, string> = {
   smasher: 'Smasher',
   logger: 'Logger',
 };
-export const validGuardian = (value: unknown) =>
-  value === undefined || GUARDIAN_KINDS.includes(value as GuardianKind);
+export const isGuardianKind = (value: unknown): value is GuardianKind =>
+  typeof value === 'string' && Object.hasOwn(GUARDIAN_SOURCE, value);
+export const validGuardian = (value: unknown) => value === undefined || isGuardianKind(value);
 export const guardianLevels = (kind: GuardianKind) =>
   nativeLevelCount('guardians', GUARDIAN_SOURCE[kind]);
 
