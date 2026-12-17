@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """Capture original HUD controls without alternate modes, notification badges or text."""
 import argparse
-from io import BytesIO
 import json
 import numpy as np
-from PIL import Image
-from native_art.bundle import ROOT, BUNDLE, source, digest
+from native_art.bundle import ROOT, BUNDLE, source
 from native_art.sc6 import SC6, require
-from native_art.scene_graph import capture_graph
-from native_art.static_scene import FrameZeroScene
-from native_art.multiply_scene import nodes, compose
+from native_art.hud import capture
 
 PINS = {
     'sc/hud.sc': '05c4a1f5892e7d97e6e4a4c46eb24bbd14db5b9e9ca0fc8a30f5ec1cf2a373da',
@@ -25,36 +21,6 @@ class EmbeddedTextures(dict):
     def __missing__(self, index):
         self[index] = np.array(self.sc.embedded_texture(index), dtype=float) / 255
         return self[index]
-
-
-def coordinates(poses):
-    output = []
-    for pose in poses:
-        if 'group' in pose:
-            output.extend(coordinates(pose['group']))
-        else:
-            vertices = np.array(pose['vertices']).reshape(-1, 4)
-            matrix = np.array(pose['matrix']).reshape(2, 3)
-            output.extend(np.column_stack([vertices[:, :2], np.ones(len(vertices))]) @ matrix.T)
-    return output
-
-
-def capture(sc, textures, id_, role, path):
-    graph = capture_graph(FrameZeroScene(sc), {role: id_}, allowed_blends=(0, 3, 4, 8))
-    xy = np.array(coordinates(nodes(graph, id_, 0, np.eye(3))))
-    low, high = np.floor(xy.min(0)).astype(int) - 2, np.ceil(xy.max(0)).astype(int) + 2
-    width, height = high - low
-    root = np.array([[1, 0, -low[0]], [0, 1, -low[1]], [0, 0, 1]])
-    rgba = compose(nodes(graph, id_, 0, root), textures, int(max(width, height)))[:height, :width]
-    alpha = rgba[:, :, 3:4]
-    rgb = np.divide(rgba[:, :, :3], alpha, out=np.zeros_like(rgba[:, :, :3]), where=alpha > 0)
-    pixels = np.round(np.clip(np.concatenate([rgb, alpha], axis=2), 0, 1) * 255).astype(np.uint8)
-    encoded = BytesIO()
-    Image.fromarray(pixels, 'RGBA').save(encoded, format='PNG')
-    png = encoded.getvalue()
-    return dict(bounds=[*map(int, low), *map(int, high)], width=int(width), height=int(height),
-                path=path, bytes=len(png), sha256=digest(png), rgbaSha256=digest(pixels.tobytes()),
-                graph=graph), png
 
 
 def main():

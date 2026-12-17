@@ -10,7 +10,7 @@ from PIL import Image
 from native_art.bundle import ROOT, BUNDLE, BASE, digest
 from native_art.sc6 import SC6, decode_sctx, require
 from native_art.source_csv import records, decoded_rows, inherited_levels
-from native_art.scene_graph import capture_graph
+from native_art.scene_graph import graph_for
 from native_art.static_scene import FrameZeroScene
 from native_art.multiply_scene import nodes, compose
 
@@ -43,22 +43,6 @@ def embedded_texture(path,index): return np.array(scene(path).embedded_texture(i
 def source_texture(path,index):
     if scene(path).textures[index]['external'] is None:return embedded_texture(path,index)
     return texture(path.removesuffix('.sc')+f'_{index}.sctx')
-
-
-def graph_for(sc, exports):
-    visited, empty = set(), set()
-    def visit(i):
-        if i in visited: return
-        visited.add(i)
-        if i in sc.textfields:
-            require(sc.text_field(i)['text'] == '', f'Visible text in building artwork: {i}')
-            empty.add(i)
-        elif i in sc.clips:
-            for child in sc.clip(i)['children']: visit(child)
-    for name in exports:
-        require(name in sc.exports, f'Missing original export: {name}')
-        visit(sc.exports[name])
-    return capture_graph(sc, {n:sc.exports[n] for n in exports}, empty_bounds=empty, allowed_blends=(0,3,4,8))
 
 
 def coordinates(poses):

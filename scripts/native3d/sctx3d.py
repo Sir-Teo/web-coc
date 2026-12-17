@@ -24,8 +24,8 @@ ASTC_BLOCKS = {
 SRGB_FORMATS = set(range(186, 201))
 
 
-def decode_sctx3d(data):
-    """Return (PIL RGBA image of mip 0, metadata dict). Colour values are the stored bytes."""
+def base_mip(data):
+    """Validate the mip chain and expose the compressed first mip for selective decoding."""
     f = Flat(data)
     size = f.read(0)
     h = Flat(f.span(4, size))
@@ -59,10 +59,18 @@ def decode_sctx3d(data):
     at = cursor
     if flags & 8:
         at = (at + 15) & ~15
-    payload = f.span(at, len(data) - at)
+    payload = memoryview(data)[at:]
     if flags & 1:
         payload = zstandard.ZstdDecompressor().decompress(payload, max_output_size=payload_size)
     require(len(payload) == payload_size, 'Incomplete or trailing ASTC payload')
-    pixels = texture2ddecoder.decode_astc(payload[:expected], width, height, bx, by)
+    return payload[:expected], dict(format=fmt, block=[bx, by], srgb=fmt in SRGB_FORMATS,
+                                    width=width, height=height, mips=mips)
+
+
+def decode_sctx3d(data):
+    """Return (PIL RGBA image of mip 0, metadata dict). Colour values are the stored bytes."""
+    payload, meta = base_mip(data)
+    width, height = meta['width'], meta['height']
+    pixels = texture2ddecoder.decode_astc(bytes(payload), width, height, *meta['block'])
     image = Image.frombytes('RGBA', (width, height), pixels, 'raw', 'BGRA')
-    return image, dict(format=fmt, block=[bx, by], srgb=fmt in SRGB_FORMATS, width=width, height=height, mips=mips)
+    return image, meta

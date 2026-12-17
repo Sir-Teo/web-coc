@@ -11,6 +11,22 @@ from .bundle import digest
 from .sc6 import require
 
 
+def graph_for(sc, exports):
+    visited, empty = set(), set()
+    def visit(i):
+        if i in visited: return
+        visited.add(i)
+        if i in sc.textfields:
+            require(sc.text_field(i)['text'] == '', f'Visible text in scene artwork: {i}')
+            empty.add(i)
+        elif i in sc.clips:
+            for child in sc.clip(i)['children']: visit(child)
+    for name in exports:
+        require(name in sc.exports, f'Missing original export: {name}')
+        visit(sc.exports[name])
+    return capture_graph(sc, {n:sc.exports[n] for n in exports}, empty_bounds=empty, allowed_blends=(0,3,4,8))
+
+
 def capture_graph(sc, exports, *, empty_bounds=(), allowed_blends=(0, 4, 8)):
     shapes, clips, matrices, colors = {}, {}, [], []
     matrix_ids, color_ids = {}, {}
