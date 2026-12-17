@@ -59,6 +59,23 @@ Version 323 replays allow the Pendant. The web simulation protects the Prince du
 
 Blizzard Axe links 33 item levels to twelve `BarbarianKingBlizzardAxe` tiers. It allows three activations, blocks use while active and starts a two-second cooldown on deactivation. The active window lasts 4.5 to 6 seconds. The linked `Blizzard Axe Aura` spell includes a pull, a 200 ms hit interval, separate inner and outer damage and slow values, and immunity for walls.
 
+## Playing equipment demonstrations
+
+The play button next to the selected item's name opens a read-only replay. Owned items use the inspected level. Unowned items use level 1. A pending payment disables playback. Returning restores the item and focus, and previews stay out of the raid log.
+
+`python3 scripts/import-apk-unit-previews.py "/path/to/Clash of Clans 19.32.21.apk" --equipment --check` compares the [49 equipment scenarios](../reference/hud/equipment-previews-19.json) against `logic/character_items.csv` and `csv/preview_scenarios.csv`. The importer keeps the building positions, modes and offsets, actor positions and times, camera fields, item names and activation markers. A blank marker and a literal −1 are both preserved. Neither schedules an ability. Each positive marker becomes an event at that millisecond on the preview clock.
+
+| Item | Levels that begin a new scenario |
+| --- | --- |
+| Monolith Arrow | 1, 15 |
+| Dark Crown | 1, 6 |
+| Portal Pendant | 1, 13, 19 |
+| Shield Brooch | 1, 13 |
+
+The Prince's second deployment is at (18, 24) at 4,990, 5,070 or 4,740 ms respectively. The preview reuses the recalled hero. The 44 playable items cover 972 levels. The two Blizzard Axe scenarios require the separate Legendary ability and defending troop scripts.
+
+The APK does not specify absolute hero or defense levels in these scenarios. The web player reuses the unit preview level curve, applies building offsets within supported levels and uses the listed item on its own. It frames the whole field with the source scale as a ceiling and allows 15 seconds after the last marker. This is web simulation of the recorded inputs. Native camera offsets, default gear behavior and automatic restart still need a running client for comparison.
+
 ## Equipment balance and replay compatibility
 
 The [equipment profile](../reference/equipment/profile-19.json) contains the selected columns of the supplied package’s item and ability tables and their source hashes. Replay version 305 uses the same profile as the shop, Blacksmith and Hero Hall. Recordings through version 304 keep the original 18.400.21 equipment rules.

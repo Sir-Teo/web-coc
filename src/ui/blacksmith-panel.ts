@@ -326,6 +326,12 @@ function inspect(view: View) {
         ${button('equipment-catalog-back', icon('ArrowLeft', 22), 'game-btn stone', 'aria-label="Back to equipment catalog"')}
         ${nativeItemImage(slug)}
         <div><h2 id="blacksmith-item-heading" tabindex="-1">${html(itemName(slug))}</h2><p>${subtitle}</p><strong data-equipment-receipt role="status"></strong></div>
+        ${button(
+          `unit-preview:${slug}`,
+          '',
+          'equipment-preview',
+          `aria-label="Watch ${html(itemName(slug))} in action" ${view.review ? 'disabled' : ''}`,
+        )}
       </div>
       ${note}
       <p class="equipment-type">${rarity} · ${itemStats(slug, level ?? 1).passive ? 'Passive' : 'Active ability'} ${equipped}</p>

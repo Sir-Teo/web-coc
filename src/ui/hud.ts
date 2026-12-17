@@ -82,7 +82,7 @@ import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
 import { armyLink } from '../game/army-share';
-import { spikyTowerPreview, unitPreview } from '../game/unit-preview';
+import { equipmentPreview, spikyTowerPreview, unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
@@ -1856,6 +1856,8 @@ export class HUD {
     this.show(previous.panel, previous.path);
     this.modalScrollBody()?.scrollTo(...previous.scroll);
     if (previous.panel === 'research') updateLabPages(this.modalEl);
+    if (previous.panel === 'blacksmith' && previous.focus?.action?.startsWith('unit-preview:'))
+      revealEquipment(this.modalEl, 'detail');
     restoreFocusMark(previous.focus);
     if (
       previous.panel === 'achievements' &&
@@ -2798,7 +2800,10 @@ export class HUD {
         if (m.battle || !this.panel) break;
         const origin = this.capturePanel(this.panel);
         let preview: ReturnType<typeof unitPreview>;
-        if (this.panel === 'info') {
+        if (this.panel === 'blacksmith') {
+          if (!this.canEditEquipment(arg)) break;
+          preview = equipmentPreview(arg, m.gear.levels[arg] ?? 1);
+        } else if (this.panel === 'info') {
           const tower = m.state.buildings.find(b => b.id === m.selected);
           if (arg !== 'spikytower' || tower?.kind !== arg) break;
           preview = spikyTowerPreview(tower.level);

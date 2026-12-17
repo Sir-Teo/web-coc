@@ -732,3 +732,72 @@ test('Portal Pendant displays its linked tier at the Prince’s level 9 upgrade'
       .getByRole('button', { name: /Slot 2: Portal Pendant, level 9/ }),
   ).toBeVisible();
 });
+
+test('equipment previews play the selected level, return to details and leave the village intact', async ({
+  page,
+  browserName,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  await boot(page);
+  const stock = () =>
+    page.evaluate(() => {
+      const { gear, ores, gems, army, spells, raidLog } = window.__game.model.state;
+      return { gear, ores, gems, army, spells, raidLog };
+    });
+  for (const [hero, slug, name, profile, level] of [
+    ['prince', 'cosmic-portal', 'Portal Pendant', 'ready', 8],
+    ['champion', 'shield-brooch', 'Shield Brooch', 'default', 1],
+  ] as const) {
+    await setup(page, hero, slug, profile);
+    const panel = forge(page);
+    await panel.locator('[data-action="native-item:' + slug + '"]').tap();
+    const play = panel.getByRole('button', { name: 'Watch ' + name + ' in action' });
+    await expect(play).toBeInViewport({ ratio: 1 });
+    const before = await stock();
+    await play.tap();
+    await page.evaluate(() => {
+      const { scene, game, model } = window.__game;
+      scene.paused = false;
+      game.loop.wake();
+      model.setReplaySpeed(2);
+    });
+    await expect(page.locator('.battle-enemy')).toContainText(name + ' · Level ' + level);
+    await expect(page.locator('[data-action=replay-export]')).toHaveCount(0);
+    await page.waitForFunction(
+      (hero) => window.__game.model.battle?.nativeHeroes?.find((h) => h.kind === hero)?.abilityUsed,
+      hero,
+    );
+    if (hero === 'prince') {
+      await page.waitForFunction(() => (window.__game.model.replay?.time ?? 0) > 5.1);
+      await page.locator('[data-action=replay-pause]').tap();
+      expect(
+        await page.evaluate(() =>
+          window.__game.model
+            .battle!.nativeHeroes!.filter((h) => h.kind === 'prince')
+            .map((h) => [h.items, h.unitId !== null]),
+        ),
+      ).toEqual([[[{ slug, level }], true]]);
+      await page.screenshot({
+        path: 'output/menu-evidence/apk-native/portal-web-' + browserName + '.png',
+      });
+      await page.locator('[data-action=replay-restart]').tap();
+    }
+    await page.getByRole('button', { name: 'Back to details' }).tap();
+    await expect(play).toBeFocused();
+    await expect(play).toBeInViewport({ ratio: 1 });
+    expect(await stock()).toEqual(before);
+    await page.evaluate(() => {
+      window.__game.scene.paused = true;
+      window.__game.game.loop.sleep();
+    });
+  }
+  await setup(page, 'champion', 'shield-brooch', 'review');
+  await expect(forge(page).locator('.equipment-preview')).toBeDisabled();
+  await page.evaluate(() => window.__game.hud.action('unit-preview:shield-brooch'));
+  await expect(forge(page).locator('.ore-confirm-body')).toBeVisible();
+  expect(errors).toEqual([]);
+});
