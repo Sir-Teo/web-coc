@@ -16,7 +16,7 @@ const modules = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
 });
-let researchSave;
+let researchSave, catalogSize;
 try {
   const { developedSave } = await modules.ssrLoadModule('/tests/fixtures/developed-village.ts');
   const { validateSave } = await modules.ssrLoadModule('/src/game/save.ts');
@@ -25,6 +25,7 @@ try {
   const { unitPortrait, rosterIcon, siegeIcon } =
     await modules.ssrLoadModule('/src/ui/roster-art.ts');
   const kinds = [...TROOP_KEYS, ...SPELL_KEYS];
+  catalogSize = kinds.length;
   const pictures = new Set([
     ...kinds.map(unitPortrait),
     ...kinds.map(rosterIcon),
@@ -87,6 +88,40 @@ async function checkUnitPortraits(page) {
   }
   await page.locator('.modal [data-action="close"]').click();
   return Object.keys(portraits).length;
+}
+
+async function checkTrainingCards(page) {
+  const { assets } = JSON.parse(await fs.readFile('reference/hud/training-cards-19.json', 'utf8'));
+  const strip = page.locator('.army-strip');
+  await expect(strip.locator('.training-face')).toHaveCount(catalogSize);
+  const count = await strip.evaluate(async (root, assets) => {
+    const seen = new Set();
+    for (const element of root.querySelectorAll('.training-face, .training-cost, .troop-info-button')) {
+      const background = getComputedStyle(element).backgroundImage;
+      const url = new URL(background.slice(5, -2));
+      if (seen.has(url.pathname)) continue;
+      const expected = Object.values(assets).find(({ path }) =>
+        url.pathname === '/' + path.replace(/\.png$/, '.webp'));
+      if (!expected) throw Error(`Unexpected training artwork ${url.pathname}`);
+      const image = new Image();
+      image.src = url.href;
+      await image.decode();
+      if (image.naturalWidth !== expected.size[0] || image.naturalHeight !== expected.size[1])
+        throw Error(`Changed training dimensions for ${url.pathname}`);
+      seen.add(url.pathname);
+    }
+    return seen.size;
+  }, assets);
+  // The developed save has regular, locked and spell cards, three cost strips and info.
+  expect(count).toBeGreaterThanOrEqual(7);
+  const portrait = strip.locator('[data-action="train:swordsman"]');
+  const prepared = strip.locator('[data-army-count="troop:swordsman"]');
+  const before = Number(await prepared.textContent());
+  await portrait.click();
+  await expect(prepared).toHaveText(String(before + 1));
+  await strip.locator('[data-action="remove-troop:swordsman"]').click();
+  await expect(prepared).toHaveText(String(before));
+  return count;
 }
 
 async function checkNativeHud(page, cached = false) {
@@ -644,6 +679,7 @@ for (const [name, engine] of Object.entries(engines)) {
     await research.locator('#loading').waitFor({ state: 'hidden' });
     report[name].unitPortraits = await checkUnitPortraits(research);
     await research.locator('.train-add').click();
+    report[name].trainingArtwork = await checkTrainingCards(research);
     // Super Troops are reached through the Army catalog, including before unlock.
     await research.locator('#army-search').fill('Super Barbarian');
     await research.locator('[data-action="troop-info:superbarbarian"]').click();
