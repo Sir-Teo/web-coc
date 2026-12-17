@@ -35,6 +35,12 @@ def generate(archive):
                 labels={key: labels['TID_SETTINGS_' + key] for key in [
                     'SCREEN_TITLE', 'MUSIC', 'SFX', 'ON', 'OFF',
                     '2_ROW_DEPLOYMENT_BAR', '2_ROW_DEPLOYMENT_BAR_INFO']})
+    for key in ('GROUP_ATTACK', 'BATTLE_FAST_FORWARD', 'SCREEN_SHAKE',
+                'AUTO_USE_HERO_ABILITIES', 'HIDE_DECO_IN_BATTLE'):
+        meta['labels'][key] = labels['TID_SETTING_' + key]
+        if key != 'GROUP_ATTACK':
+            meta['labels'][key + '_INFO'] = labels['TID_SETTING_' + key + '_INFO']
+    meta['labels']['HAPTIC_FEEDBACK'] = labels['TID_SETTINGS_HAPTIC_FEEDBACK']
     popup = ui.exports['attack_ui_size_popup']
     adjust = placements(ui, popup)
     scale = adjust['slider']['id']

@@ -94,6 +94,20 @@
       ],
       "sha256": "406a5e0551ff30e9980bcf2705360d05c00b22aafca4d0a604118990d56b7009"
     },
+    "speed": {
+      "source": {
+        "clip": 6325,
+        "layers": [
+          5586
+        ]
+      },
+      "path": "assets/hud-native/v19/combat-speed.png",
+      "size": [
+        73,
+        79
+      ],
+      "sha256": "2e696d997ebb50127c489410e1ae149e377a2c7b6ac7128d818c16bd5723f981"
+    },
     "arrow-light": {
       "source": {
         "shape": 10435,
@@ -635,6 +649,12 @@
       "y": -219.3
     }
   },
+  "speedPlacement": {
+    "id": 6325,
+    "x": -45.35,
+    "y": -272.95
+  },
+  "speedFont": 23,
   "hint": {
     "id": 23390,
     "x": -278.0,
@@ -698,6 +718,19 @@
         ]
       }
     },
+    "speed": {
+      "Text": {
+        "id": 5921,
+        "x": -20.9,
+        "y": -14.0,
+        "bounds": [
+          -34.9,
+          -16.0,
+          31.1,
+          13.0
+        ]
+      }
+    },
     "play": {
       "TID_BUTTON_ENABLE_TUTORIAL": {
         "id": 5757,
@@ -744,12 +777,19 @@
     "NPC_CHALLENGE_PROGRESS_WARNING_TITLE": "Great job!",
     "NPC_CHALLENGE_PROGRESS_WARNING_TEXT": "You did perfectly! Would you like to practice without deployment steps?",
     "PLACEMENT_HINT": "Tap or press and hold to deploy troops",
-    "INVALID_PLACEMENT": "You cannot deploy troops on the red area!"
+    "INVALID_PLACEMENT": "You cannot deploy troops on the red area!",
+    "BATTLE_FAST_FORWARD_COOLDOWN": "Wait %d seconds"
   },
   "nextBounds": [
     -93,
     -92,
     94,
     -2
+  ],
+  "speedBounds": [
+    -37,
+    -40,
+    36,
+    39
   ]
 }

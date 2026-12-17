@@ -75,6 +75,10 @@ def generate(archive):
     controls = dict(next=attack['next_match']['id'], end=ui.exports['end_button'],
                     home=ui.exports['go_home_button'])
     require(controls == dict(next=6247, end=6340, home=6028), 'Review attack button artwork')
+    forward = placements(ui, ui.exports['fast_forward_item'])['fast_forward_button']
+    controls['speed'] = forward['id']
+    speed_label = placements(ui, forward['id'])['Text']
+    require(forward['id'] == 6325 and speed_label['id'] == 5921, 'Review Fast Forward')
     tutorial = placements(ui, ui.exports['tutorial_item'])
     controls.update(play=tutorial['enable_tutorial']['id'], exit=tutorial['disable_tutorial']['id'])
     require((controls['play'], controls['exit']) == (6104, 6107), 'Review tutorial states')
@@ -101,23 +105,24 @@ def generate(archive):
             'NPC_DEPLOY_STEPS_OFF_TITLE', 'NPC_DEPLOY_STEPS_OFF_TEXT',
             'NPC_DEPLOY_STEPS_ON_TITLE', 'NPC_DEPLOY_STEPS_ON_TEXT',
             'NPC_CHALLENGE_PROGRESS_WARNING_TITLE', 'NPC_CHALLENGE_PROGRESS_WARNING_TEXT',
-            'PLACEMENT_HINT', 'INVALID_PLACEMENT']
+            'PLACEMENT_HINT', 'INVALID_PLACEMENT', 'BATTLE_FAST_FORWARD_COOLDOWN']
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
                 levelsSha256=digest(table), attackCost=prices,
                 threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'], tutorial=tutorial,
+                speedPlacement=forward, speedFont=ui.text_field(speed_label['id'])['fontSize'],
                 hint=dict(**hint, fontSize=ui.text_field(hint['id'])['fontSize']),
                 slots={key: placements(ui, clip) for key, clip in controls.items()},
                 labels={key: labels['TID_' + key] for key in keys})
     draw, asset = ui_renderer(archive, ui, meta, 'combat')
     for name, parts in [('next', [6243, 6244, 5537, 743, 5538]), ('end', [5546, 249, 249]),
                         ('home', [96, 97, 96]), ('play', [5472, 5473, 5473]),
-                        ('exit', [5474, 5475, 5475])]:
+                        ('exit', [5474, 5475, 5475]), ('speed', [5586])]:
         clip = controls[name]
         layers = frame_layers(ui, name, clip, parts, 0)
-        if name == 'next':
-            meta['nextBounds'] = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+        if name in ('next', 'speed'):
+            meta[name+'Bounds'] = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
         image = draw(layers)
         path, data = asset(name, image, dict(clip=clip, layers=parts))
         if name == 'home':
