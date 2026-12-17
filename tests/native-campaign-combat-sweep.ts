@@ -159,8 +159,24 @@ export function nativeCombatSweep(army: (typeof armies)[number]) {
                   )
                   .map((v) => v.id),
               );
-            expect(firingSweepers.size, where).toBeGreaterThan(0);
+            // On Kettledrum Keep two Builders restore 140 HP/s against three
+            // Archers' 138 DPS. Verify recent attacks AND repairs on the same
+            // target, so an idle group cannot pass just because a Builder lives.
+            const repaired = new Set(
+              b.late?.defendingBuilder?.builders.flatMap((builder) =>
+                builder.repairs
+                  .filter((repair) => repair.at >= recent && repair.amount > 0)
+                  .map((repair) => repair.targetId),
+              ),
+            );
             for (const unit of b.units.filter((u) => u.hp > 0)) {
+              if (repaired.has(unit.target ?? -1)) {
+                expect(unit.attacking, where).toBe(true);
+                expect(unit.native?.lastAttackAt ?? -Infinity, where).toBeGreaterThanOrEqual(
+                  recent,
+                );
+                continue;
+              }
               expect(TROOPS[unit.kind].flying, where).toBe(true);
               expect(lastPushedAt.get(unit.id) ?? -Infinity, where).toBeGreaterThanOrEqual(recent);
               expect(firingSweepers.has(unit.target ?? -1), where).toBe(true);
