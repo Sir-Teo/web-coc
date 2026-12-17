@@ -1,0 +1,1222 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "combat": "c5aeca91da96603356dcac5d203eb8253d961bd6aad5e3575cb0b9dc72fecbc2",
+    "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "special_abilities": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+    "projectiles": "96220396ca711aafb79b763692055cc2c08a39a75845a631b368fb7c83ce3106"
+  },
+  "roster": {
+    "Barbarian": {
+      "level": 14,
+      "hp": 330,
+      "dps": 54,
+      "housing": 1,
+      "laboratory": 17,
+      "cost": 30000000,
+      "seconds": 1168200,
+      "resource": "elixir"
+    },
+    "Archer": {
+      "level": 15,
+      "hp": 80,
+      "dps": 49,
+      "housing": 1,
+      "laboratory": 17,
+      "cost": 31000000,
+      "seconds": 1209600,
+      "resource": "elixir"
+    },
+    "Giant": {
+      "level": 15,
+      "hp": 3600,
+      "dps": 124,
+      "housing": 5,
+      "laboratory": 17,
+      "cost": 29500000,
+      "seconds": 1123200,
+      "resource": "elixir"
+    },
+    "Goblin": {
+      "level": 11,
+      "hp": 186,
+      "dps": 92,
+      "housing": 1,
+      "laboratory": 17,
+      "cost": 22000000,
+      "seconds": 907200,
+      "resource": "elixir"
+    },
+    "Wall Breaker": {
+      "level": 15,
+      "hp": 180,
+      "dps": 134,
+      "housing": 2,
+      "laboratory": 17,
+      "cost": 29000000,
+      "seconds": 1080000,
+      "resource": "elixir",
+      "deathDamage": 84
+    },
+    "Balloon": {
+      "level": 14,
+      "hp": 1600,
+      "dps": 350,
+      "housing": 5,
+      "laboratory": 17,
+      "cost": 28000000,
+      "seconds": 1036800,
+      "resource": "elixir",
+      "deathDamage": 450
+    },
+    "Wizard": {
+      "level": 15,
+      "hp": 350,
+      "dps": 330,
+      "housing": 4,
+      "laboratory": 17,
+      "cost": 32000000,
+      "seconds": 1252800,
+      "resource": "elixir"
+    },
+    "Healer": {
+      "level": 12,
+      "hp": 2200,
+      "dps": 0,
+      "housing": 14,
+      "laboratory": 17,
+      "cost": 29500000,
+      "seconds": 1123200,
+      "resource": "elixir",
+      "heal": 84
+    },
+    "Dragon": {
+      "level": 14,
+      "hp": 6300,
+      "dps": 450,
+      "housing": 20,
+      "laboratory": 17,
+      "cost": 28500000,
+      "seconds": 1080000,
+      "resource": "elixir"
+    },
+    "PEKKA": {
+      "level": 14,
+      "hp": 10000,
+      "dps": 1100,
+      "housing": 25,
+      "laboratory": 17,
+      "cost": 28000000,
+      "seconds": 993600,
+      "resource": "elixir"
+    },
+    "Baby Dragon": {
+      "level": 13,
+      "hp": 2500,
+      "dps": 195,
+      "housing": 10,
+      "laboratory": 17,
+      "cost": 29000000,
+      "seconds": 1080000,
+      "resource": "elixir"
+    },
+    "Miner": {
+      "level": 13,
+      "hp": 2350,
+      "dps": 215,
+      "housing": 6,
+      "laboratory": 17,
+      "cost": 28000000,
+      "seconds": 950400,
+      "resource": "elixir"
+    },
+    "Electro Dragon": {
+      "level": 10,
+      "hp": 8000,
+      "dps": 545,
+      "housing": 30,
+      "laboratory": 17,
+      "cost": 29500000,
+      "seconds": 1123200,
+      "resource": "elixir"
+    },
+    "Yeti": {
+      "level": 9,
+      "hp": 5300,
+      "dps": 410,
+      "housing": 18,
+      "laboratory": 17,
+      "cost": 25000000,
+      "seconds": 993600,
+      "resource": "elixir"
+    },
+    "Dragon Rider": {
+      "level": 7,
+      "hp": 6200,
+      "dps": 510,
+      "housing": 25,
+      "laboratory": 17,
+      "cost": 28500000,
+      "seconds": 1080000,
+      "resource": "elixir",
+      "deathDamage": 1300
+    },
+    "Electro Titan": {
+      "level": 6,
+      "hp": 10000,
+      "dps": 300,
+      "housing": 32,
+      "laboratory": 17,
+      "cost": 28000000,
+      "seconds": 1036800,
+      "resource": "elixir"
+    },
+    "Root Rider": {
+      "level": 5,
+      "hp": 6900,
+      "dps": 135,
+      "housing": 20,
+      "laboratory": 17,
+      "cost": 29000000,
+      "seconds": 1123200,
+      "resource": "elixir"
+    },
+    "Thrower": {
+      "level": 5,
+      "hp": 2800,
+      "dps": 240,
+      "housing": 16,
+      "laboratory": 17,
+      "cost": 29500000,
+      "seconds": 1123200,
+      "resource": "elixir"
+    },
+    "Meteor Golem": {
+      "level": 4,
+      "hp": 20000,
+      "dps": 630,
+      "housing": 40,
+      "laboratory": 17,
+      "cost": 28000000,
+      "seconds": 1080000,
+      "resource": "elixir"
+    },
+    "Minion": {
+      "level": 15,
+      "hp": 150,
+      "dps": 100,
+      "housing": 2,
+      "laboratory": 17,
+      "cost": 430000,
+      "seconds": 1080000,
+      "resource": "dark"
+    },
+    "Hog Rider": {
+      "level": 16,
+      "hp": 2150,
+      "dps": 275,
+      "housing": 5,
+      "laboratory": 17,
+      "cost": 440000,
+      "seconds": 1166400,
+      "resource": "dark"
+    },
+    "Valkyrie": {
+      "level": 13,
+      "hp": 3400,
+      "dps": 272,
+      "housing": 8,
+      "laboratory": 17,
+      "cost": 370000,
+      "seconds": 907200,
+      "resource": "dark"
+    },
+    "Golem": {
+      "level": 16,
+      "hp": 11800,
+      "dps": 140,
+      "housing": 30,
+      "laboratory": 17,
+      "cost": 455000,
+      "seconds": 1209600,
+      "resource": "dark",
+      "deathDamage": 1100
+    },
+    "Witch": {
+      "level": 9,
+      "hp": 750,
+      "dps": 300,
+      "housing": 12,
+      "laboratory": 17,
+      "cost": 460000,
+      "seconds": 1252800,
+      "resource": "dark"
+    },
+    "Lava Hound": {
+      "level": 9,
+      "hp": 11000,
+      "dps": 26,
+      "housing": 30,
+      "laboratory": 17,
+      "cost": 375000,
+      "seconds": 950400,
+      "resource": "dark",
+      "deathDamage": 500
+    },
+    "Bowler": {
+      "level": 11,
+      "hp": 1050,
+      "dps": 180,
+      "housing": 6,
+      "laboratory": 17,
+      "cost": 385000,
+      "seconds": 993600,
+      "resource": "dark"
+    },
+    "Headhunter": {
+      "level": 5,
+      "hp": 560,
+      "dps": 145,
+      "housing": 6,
+      "laboratory": 17,
+      "cost": 425000,
+      "seconds": 1080000,
+      "resource": "dark"
+    },
+    "Druid": {
+      "level": 7,
+      "hp": 2000,
+      "dps": 0,
+      "housing": 16,
+      "laboratory": 17,
+      "cost": 415000,
+      "seconds": 1123200,
+      "resource": "dark",
+      "heal": 125
+    },
+    "Ruin Witch": {
+      "level": 5,
+      "hp": 3300,
+      "dps": 29,
+      "housing": 26,
+      "laboratory": 17,
+      "cost": 435000,
+      "seconds": 1166400,
+      "resource": "dark"
+    },
+    "Super Barbarian": {
+      "level": 14,
+      "hp": 1550,
+      "dps": 290,
+      "housing": 5,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Archer": {
+      "level": 15,
+      "hp": 765,
+      "dps": 174,
+      "housing": 12,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Giant": {
+      "level": 15,
+      "hp": 6300,
+      "dps": 235,
+      "housing": 10,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Sneaky Goblin": {
+      "level": 11,
+      "hp": 410,
+      "dps": 200,
+      "housing": 3,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Wall Breaker": {
+      "level": 15,
+      "hp": 600,
+      "dps": 180,
+      "housing": 8,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir",
+      "deathDamage": 438
+    },
+    "Rocket Balloon": {
+      "level": 14,
+      "hp": 1500,
+      "dps": 350,
+      "housing": 8,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir",
+      "deathDamage": 790
+    },
+    "Super Wizard": {
+      "level": 15,
+      "hp": 980,
+      "dps": 365,
+      "housing": 10,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Dragon": {
+      "level": 14,
+      "hp": 8800,
+      "dps": 557,
+      "housing": 40,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Inferno Dragon": {
+      "level": 13,
+      "hp": 2900,
+      "dps": 93,
+      "housing": 15,
+      "laboratory": 10,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Miner": {
+      "level": 13,
+      "hp": 5600,
+      "dps": 285,
+      "housing": 24,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir",
+      "deathDamage": 2600
+    },
+    "Super Yeti": {
+      "level": 9,
+      "hp": 7600,
+      "dps": 560,
+      "housing": 35,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "elixir"
+    },
+    "Super Minion": {
+      "level": 15,
+      "hp": 2500,
+      "dps": 415,
+      "housing": 12,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Super Hog Rider": {
+      "level": 16,
+      "hp": 2750,
+      "dps": 330,
+      "housing": 12,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Super Valkyrie": {
+      "level": 13,
+      "hp": 5100,
+      "dps": 435,
+      "housing": 20,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Super Witch": {
+      "level": 9,
+      "hp": 4450,
+      "dps": 510,
+      "housing": 40,
+      "laboratory": 10,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Ice Hound": {
+      "level": 9,
+      "hp": 12500,
+      "dps": 30,
+      "housing": 40,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Super Bowler": {
+      "level": 11,
+      "hp": 4000,
+      "dps": 330,
+      "housing": 30,
+      "laboratory": 1,
+      "cost": 0,
+      "seconds": 0,
+      "resource": "dark"
+    },
+    "Flame Flinger": {
+      "level": 6,
+      "hp": 2200,
+      "dps": 210,
+      "housing": 1,
+      "laboratory": 17,
+      "cost": 31000000,
+      "seconds": 1296000,
+      "resource": "elixir"
+    }
+  },
+  "spellRoster": {
+    "Lightning": {
+      "level": 14,
+      "housing": 1,
+      "laboratory": 17,
+      "damage": 760,
+      "heal": 0,
+      "damageBoost": 0,
+      "speedBoost": 0,
+      "cost": 31000000,
+      "seconds": 1296000,
+      "resource": "elixir",
+      "mechanics": {
+        "radius": 2.0,
+        "pulses": 1,
+        "interval": 0.4,
+        "deploy": 0.8,
+        "freeze": 0.1,
+        "stun": 0.1
+      }
+    },
+    "Healing": {
+      "level": 13,
+      "housing": 2,
+      "laboratory": 17,
+      "damage": 0,
+      "heal": 85,
+      "damageBoost": 0,
+      "speedBoost": 0,
+      "cost": 29500000,
+      "seconds": 1252800,
+      "resource": "elixir",
+      "mechanics": {
+        "radius": 5.0,
+        "pulses": 41,
+        "interval": 0.3,
+        "deploy": 0.8
+      }
+    },
+    "Totem Spell": {
+      "level": 5,
+      "housing": 1,
+      "laboratory": 17,
+      "damage": 0,
+      "heal": 0,
+      "damageBoost": 0,
+      "speedBoost": 0,
+      "cost": 31000000,
+      "seconds": 1296000,
+      "resource": "elixir",
+      "mechanics": {
+        "radius": 5.0,
+        "pulses": 1,
+        "interval": 0.1,
+        "deploy": 0.8,
+        "freeze": 0.2,
+        "stun": 0.2
+      }
+    },
+    "Poison": {
+      "level": 13,
+      "housing": 1,
+      "laboratory": 17,
+      "damage": 0,
+      "heal": 0,
+      "damageBoost": 0,
+      "speedBoost": -53,
+      "cost": 425000,
+      "seconds": 1166400,
+      "resource": "dark",
+      "mechanics": {
+        "radius": 4.0,
+        "pulses": 40,
+        "interval": 0.4,
+        "deploy": 0.8,
+        "boost": 0.5,
+        "speedBoost": -53,
+        "speedBoost2": -53,
+        "attackSpeedBoost": -75,
+        "poisonDps": 400
+      }
+    },
+    "Haste": {
+      "level": 8,
+      "housing": 1,
+      "laboratory": 17,
+      "damage": 0,
+      "heal": 0,
+      "damageBoost": 0,
+      "speedBoost": 60,
+      "cost": 415000,
+      "seconds": 1123200,
+      "resource": "dark",
+      "mechanics": {
+        "radius": 5.0,
+        "pulses": 121,
+        "interval": 0.25,
+        "deploy": 0.8,
+        "boost": 1.0,
+        "speedBoost": 60,
+        "speedBoost2": 30
+      }
+    },
+    "Bat Spell": {
+      "level": 9,
+      "housing": 1,
+      "laboratory": 17,
+      "damage": 0,
+      "heal": 0,
+      "damageBoost": 0,
+      "speedBoost": 0,
+      "cost": 415000,
+      "seconds": 1123200,
+      "resource": "dark",
+      "mechanics": {
+        "radius": 2.25,
+        "pulses": 1,
+        "interval": 0.3,
+        "deploy": 0.8,
+        "boost": 0.0,
+        "speedBoost": 0,
+        "speedBoost2": 0
+      }
+    }
+  },
+  "combat": {
+    "projectiles": {
+      "FireCatapultProjectile6": [
+        {
+          "Name": "FireCatapultProjectile6",
+          "Speed": "500",
+          "StartHeight": "120",
+          "IsBallistic": "TRUE",
+          "HitSpell": "FireSpiritExplosion",
+          "HitSpellLevel": "6",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "TRUE",
+          "BallisticHeight": "0",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "80",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "TRUE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ],
+      "JumpingRiderProjectile13": [
+        {
+          "Name": "JumpingRiderProjectile13",
+          "Speed": "1200",
+          "StartHeight": "45",
+          "IsBallistic": "TRUE",
+          "HitSpell": "SuperHogRiderSummonRider",
+          "HitSpellLevel": "13",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "0",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "1300",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ],
+      "MeteoriteGolemProjectileLvl4": [
+        {
+          "Name": "MeteoriteGolemProjectileLvl4",
+          "Speed": "800",
+          "StartHeight": "155",
+          "IsBallistic": "TRUE",
+          "HitSpellLevel": "0",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "120",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ],
+      "ThrowerProjectile5": [
+        {
+          "Name": "ThrowerProjectile5",
+          "Speed": "700",
+          "StartHeight": "100",
+          "IsBallistic": "TRUE",
+          "HitSpellLevel": "0",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "160",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ],
+      "YetimiteJump9": [
+        {
+          "Name": "YetimiteJump9",
+          "Speed": "400",
+          "StartHeight": "10",
+          "IsBallistic": "TRUE",
+          "HitSpellLevel": "0",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "120",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ],
+      "trollBoulder_lvl11": [
+        {
+          "Name": "trollBoulder_lvl11",
+          "Speed": "475",
+          "StartHeight": "75",
+          "IsBallistic": "TRUE",
+          "HitSpellLevel": "0",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "100",
+          "TrajectoryStyle": "3",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "PullTarget": "FALSE",
+          "SpellsBoostedByParent": "TRUE"
+        }
+      ]
+    },
+    "characters": {
+      "Barbarian": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "330",
+        "DPS": "54"
+      },
+      "Archer": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "80",
+        "DPS": "49"
+      },
+      "Giant": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "3600",
+        "DPS": "124"
+      },
+      "Goblin": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "186",
+        "DPS": "92"
+      },
+      "Wall Breaker": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "180",
+        "DPS": "134",
+        "DieDamage": "84"
+      },
+      "Balloon": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "1600",
+        "DPS": "350",
+        "DieDamage": "450"
+      },
+      "Wizard": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "350",
+        "DPS": "330"
+      },
+      "Healer": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2200",
+        "DPS": "-84",
+        "HeroDamageMultiplier": "118"
+      },
+      "Dragon": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "6300",
+        "DPS": "450"
+      },
+      "PEKKA": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "10000",
+        "DPS": "1100"
+      },
+      "Baby Dragon": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2500",
+        "DPS": "195"
+      },
+      "Miner": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2350",
+        "DPS": "215"
+      },
+      "Electro Dragon": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "8000",
+        "DPS": "545",
+        "SpecialAbilitiesLevel": "10"
+      },
+      "Yeti": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "5300",
+        "DPS": "410",
+        "SpecialAbilitiesLevel": "9"
+      },
+      "Dragon Rider": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "6200",
+        "DPS": "510",
+        "DieDamage": "1300"
+      },
+      "Electro Titan": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "10000",
+        "DPS": "300",
+        "AuraSpellLevel": "6"
+      },
+      "Root Rider": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "6900",
+        "DPS": "135"
+      },
+      "Thrower": {
+        "LaboratoryLevel": "17",
+        "Speed": "200",
+        "Projectile": "ThrowerProjectile5"
+      },
+      "Meteor Golem": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "20000",
+        "DPS": "630",
+        "Projectile": "MeteoriteGolemProjectileLvl4"
+      },
+      "Minion": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "150",
+        "DPS": "100"
+      },
+      "Hog Rider": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2150",
+        "DPS": "275"
+      },
+      "Valkyrie": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "3400",
+        "DPS": "272"
+      },
+      "Golem": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "11800",
+        "DPS": "140",
+        "DieDamage": "1100"
+      },
+      "Witch": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "750",
+        "DPS": "300"
+      },
+      "Lava Hound": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "11000",
+        "DPS": "26",
+        "DieDamage": "500",
+        "SecondaryTroopCnt": "24"
+      },
+      "Bowler": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "1050",
+        "DPS": "180",
+        "Projectile": "trollBoulder_lvl11"
+      },
+      "Headhunter": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "560",
+        "DPS": "145",
+        "SpecialAbilitiesLevel": "5"
+      },
+      "Druid": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2000",
+        "DPS": "-125",
+        "HeroDamageMultiplier": "120"
+      },
+      "Ruin Witch": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "3300",
+        "DPS": "29",
+        "SummonLimit": "10",
+        "SummonLevel": "5",
+        "SummonLifetimeLimit": "10"
+      },
+      "Super Barbarian": {
+        "Hitpoints": "1550",
+        "DPS": "290"
+      },
+      "Super Archer": {
+        "Hitpoints": "765",
+        "DPS": "174"
+      },
+      "Super Giant": {
+        "Hitpoints": "6300",
+        "DPS": "235"
+      },
+      "Sneaky Goblin": {
+        "Hitpoints": "410",
+        "DPS": "200"
+      },
+      "Super Wall Breaker": {
+        "Hitpoints": "600",
+        "DPS": "180",
+        "DieDamage": "438"
+      },
+      "Rocket Balloon": {
+        "Hitpoints": "1500",
+        "DPS": "350",
+        "DieDamage": "790"
+      },
+      "Super Wizard": {
+        "Hitpoints": "980",
+        "DPS": "365"
+      },
+      "Super Dragon": {
+        "Hitpoints": "8800",
+        "DPS": "557"
+      },
+      "Inferno Dragon": {
+        "Hitpoints": "2900",
+        "DPS": "93",
+        "DPSLv2": "186",
+        "DPSLv3": "1860"
+      },
+      "Super Miner": {
+        "Hitpoints": "5600",
+        "DPS": "285",
+        "DieDamage": "2600",
+        "DPSLv2": "545",
+        "DPSLv3": "785"
+      },
+      "Super Yeti": {
+        "Hitpoints": "7600",
+        "DPS": "560",
+        "SpecialAbilitiesLevel": "9"
+      },
+      "Super Minion": {
+        "Hitpoints": "2500",
+        "DPS": "415"
+      },
+      "Super Hog Rider": {
+        "Hitpoints": "2750",
+        "DPS": "330",
+        "SpecialAbilitiesLevel": "13;13"
+      },
+      "Super Valkyrie": {
+        "Hitpoints": "5100",
+        "DPS": "435"
+      },
+      "Super Witch": {
+        "Hitpoints": "4450",
+        "DPS": "510"
+      },
+      "Ice Hound": {
+        "Hitpoints": "12500",
+        "DPS": "30",
+        "SecondaryTroopCnt": "18",
+        "SpecialAbilitiesLevel": "5"
+      },
+      "Super Bowler": {
+        "Hitpoints": "4000",
+        "DPS": "330"
+      },
+      "Flame Flinger": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "2200",
+        "DPS": "210",
+        "Projectile": "FireCatapultProjectile6"
+      },
+      "Meteormite": {
+        "Hitpoints": "10000",
+        "DPS": "250"
+      },
+      "Defensive Meteor Golem": {
+        "Hitpoints": "17500",
+        "DPS": "600",
+        "Projectile": "MeteoriteGolemProjectileLvl4"
+      },
+      "Golemite": {
+        "Hitpoints": "2360",
+        "DPS": "28",
+        "DieDamage": "220"
+      },
+      "Defensive Lava Hound": {
+        "Hitpoints": "11000",
+        "DPS": "26",
+        "DieDamage": "500",
+        "SecondaryTroopCnt": "16"
+      },
+      "Bear": {
+        "Hitpoints": "3000",
+        "DPS": "245"
+      },
+      "Ruin Knight": {
+        "HousingSpace": "18",
+        "Speed": "175",
+        "Hitpoints": "4100",
+        "DPS": "360",
+        "LoseHpPerTick": "0",
+        "LoseHpInterval": "0"
+      },
+      "Ruin Witch_DEF": {
+        "LaboratoryLevel": "17",
+        "Hitpoints": "3300",
+        "DPS": "29"
+      },
+      "Defensive Super Minion": {
+        "Hitpoints": "2500"
+      },
+      "Defensive Ice Hound": {
+        "Hitpoints": "11500",
+        "DPS": "30",
+        "SecondaryTroopCnt": "14"
+      },
+      "Defensive Meteormite": {
+        "Hitpoints": "8750",
+        "DPS": "240"
+      },
+      "Spell Bat": {
+        "Hitpoints": "50",
+        "DPS": "35"
+      },
+      "Totem": {
+        "HousingSpace": "1",
+        "Hitpoints": "14000",
+        "DPS": "5"
+      },
+      "Yetimite": {
+        "Hitpoints": "600",
+        "DPS": "94",
+        "Projectile": "YetimiteJump9"
+      },
+      "Electromite": {
+        "Hitpoints": "600",
+        "DPS": "94"
+      },
+      "Super Hog": {
+        "Hitpoints": "1300",
+        "DPS": "90"
+      },
+      "Super Rider": {
+        "Hitpoints": "1000",
+        "DPS": "330"
+      }
+    },
+    "abilities": {
+      "ElectroDragonOnDeath": {
+        "Level": "10",
+        "SelfSpellLevel": "13"
+      },
+      "YetiSpawnYetiMites": {
+        "Level": "9",
+        "TroopCount": "15",
+        "TroopLevel": "9",
+        "SpawnnedTroopsPerHit": "15",
+        "SpawnnedTroopsPerDamage": "1200"
+      },
+      "HeadhunterPoison": {
+        "Level": "5",
+        "PoisonOnHitSpellLevel": "9"
+      },
+      "SuperYetiSpawnYetiMites": {
+        "Level": "9",
+        "TroopLevel": "9",
+        "SpawnnedTroopsPerDamage": "800"
+      },
+      "SuperHogRiderSummonRider": {
+        "Level": "13",
+        "ProjectileOnActivation": "JumpingRiderProjectile13"
+      },
+      "SuperHogRiderSummonHog": {
+        "Level": "13",
+        "SelfSpellLevel": "13"
+      },
+      "IceHoundOnDeath": {
+        "Level": "5",
+        "SelfSpellLevel": "5"
+      }
+    },
+    "spells": {
+      "Lightning": {
+        "Level": "14",
+        "LaboratoryLevel": "17",
+        "Damage": "760"
+      },
+      "Healing": {
+        "Level": "13",
+        "LaboratoryLevel": "17",
+        "Damage": "-85"
+      },
+      "Totem Spell": {
+        "Level": "5",
+        "LaboratoryLevel": "17",
+        "ChainSpellLevel": "5"
+      },
+      "Poison": {
+        "Level": "13",
+        "LaboratoryLevel": "17",
+        "SpeedBoost": "-53",
+        "SpeedBoost2": "-53",
+        "PoisonDPS": "400",
+        "AttackSpeedBoost": "-75"
+      },
+      "Haste": {
+        "Level": "8",
+        "LaboratoryLevel": "17",
+        "SpeedBoost": "60",
+        "SpeedBoost2": "30"
+      },
+      "Bat Spell": {
+        "Level": "9",
+        "LaboratoryLevel": "17",
+        "UnitsToSpawn": "29",
+        "SpawnUpgradeLevel": "2",
+        "SpawnDuration": "16800"
+      },
+      "Electro Titan Aura": {
+        "Level": "6",
+        "Damage": "65"
+      },
+      "TotemSummon": {
+        "Level": "5",
+        "SpawnUpgradeLevel": "5"
+      },
+      "ElectroDragonDie": {
+        "Level": "13",
+        "Damage": "155"
+      },
+      "SuperHogRiderSummonHog": {
+        "Level": "13",
+        "SpawnUpgradeLevel": "13"
+      },
+      "IceHoundFreeze": {
+        "Level": "5",
+        "FreezeTimeMS": "5750",
+        "FreezeOuterTimeMS": "4313"
+      },
+      "FireSpiritExplosion": {
+        "Level": "6",
+        "PoisonDPS": "145"
+      },
+      "SuperHogRiderSummonRider": {
+        "Level": "13",
+        "SpawnUpgradeLevel": "13"
+      }
+    }
+  }
+}

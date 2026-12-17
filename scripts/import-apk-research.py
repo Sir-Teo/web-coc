@@ -3,12 +3,15 @@ import argparse
 import json
 from zipfile import ZipFile
 
+from native_art.army_levels import troop_levels, spell_levels
+from native_art.projectile_columns import PROJECTILE_COLUMNS
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import require
 from native_art.source_csv import decoded_rows, inherited_levels, records
 
 BASE = ROOT / 'reference/troops/catalog.json'
 OUTPUT = BASE.with_name('research-19.json')
+LAB = BASE.with_name('laboratory-17.json')
 AUDIT = BASE.with_name('research-gaps-19.json')
 COMBAT = ROOT / 'reference/full-client/combat.json'
 WAGON = COMBAT.with_name('sky-wagon-19.json')
@@ -71,6 +74,82 @@ def audit(archive, research):
     return result
 
 
+# Follow new levels into their summons, defensive variants, secondary spells and shots.
+LINKED = {
+    'characters': ['Meteormite', 'Defensive Meteor Golem', 'Golemite', 'Defensive Lava Hound',
+                   'Bear', 'Ruin Knight', 'Ruin Witch_DEF', 'Defensive Super Minion',
+                   'Defensive Ice Hound', 'Defensive Meteormite', 'Spell Bat', 'Totem',
+                   'Yetimite', 'Electromite', 'Super Hog', 'Super Rider'],
+    'abilities': ['ElectroDragonOnDeath', 'YetiSpawnYetiMites', 'HeadhunterPoison',
+                  'SuperYetiSpawnYetiMites', 'SuperHogRiderSummonRider',
+                  'SuperHogRiderSummonHog', 'IceHoundOnDeath'],
+    'spells': ['Electro Titan Aura', 'TotemSummon', 'ElectroDragonDie',
+               'SuperHogRiderSummonHog', 'IceHoundFreeze', 'FireSpiritExplosion',
+               'SuperHogRiderSummonRider'],
+}
+
+
+def laboratory(archive, gaps):
+    base = json.loads(COMBAT.read_bytes())
+    catalog = json.loads(BASE.read_bytes())
+    combat = dict(projectiles={})
+    result = dict(version=gaps['version'], sources={'combat': gaps['sources']['combat']},
+                  roster={}, spellRoster={}, combat=combat)
+    shots = set()
+    for table, related in LINKED.items():
+        filename = 'special_abilities' if table == 'abilities' else table
+        data = archive.read('assets/logic/' + filename + '.csv')
+        result['sources'][filename] = digest(data)
+        source = records(decoded_rows(data))
+        dest = combat[table] = {}
+        direct = gaps['extraLevels'].get(table, {})
+        for name in [*direct, *related]:
+            old = inherited_levels(base[table][name])
+            current = inherited_levels(source[name])
+            require(len(current) == len(old)+1, 'Review additional level for ' + name)
+            # Compare the fully inherited new row to the *archived* maximum.
+            # Existing rows still have their own replay-versioned balance overlays.
+            last = current[-1]
+            delta = {}
+            for k, value in old[-1].items():
+                if k.startswith('UpgradeTime') or k == 'UpgradeCost':
+                    continue
+                if k not in last:
+                    require(k in ('LoseHpPerTick', 'LoseHpInterval'), 'Review missing ' + name + '.' + k)
+                if value != last.get(k):
+                    delta[k] = last.get(k, '0')
+            dest[name] = delta
+            for k in ('Projectile', 'ProjectileOnActivation'):
+                if k in delta and delta[k] not in base['projectiles']:
+                    shots.add(delta[k])
+            if name not in direct:
+                continue
+            group, convert = ('roster', troop_levels) if table == 'characters' else ('spellRoster', spell_levels)
+            declared = catalog[group][name]['levels']
+            require(len(declared) == len(old), 'Review archived progression for ' + name)
+            new = convert(name, current)[-1]
+            quote, = direct[name]
+            require(new['level'] == declared[-1]['level'] + 1, 'Review display offset for ' + name)
+            if quote.get('derived'):
+                require(new['cost'] == new['seconds'] == 0, 'Unexpected Super price for ' + name)
+            else:
+                require(quote['townHall'] == 19 and quote['laboratory'] == 17 and
+                        all(new[k] == quote[k] for k in ['level', 'laboratory', 'seconds', 'cost']),
+                        'Review Laboratory 17 price for ' + name)
+            result[group][name] = new
+    data = archive.read('assets/logic/projectiles.csv')
+    result['sources']['projectiles'] = digest(data)
+    projectiles = records(decoded_rows(data))
+    for name in sorted(shots):
+        shot, = projectiles[name]
+        combat['projectiles'][name] = [{k: v for k, v in shot.items() if k in PROJECTILE_COLUMNS}]
+        if 'HitSpell' in shot:
+            spell = shot['HitSpell']
+            require(int(shot['HitSpellLevel']) == len(base['spells'][spell])+1 and
+                    spell in combat['spells'], 'Review new projectile effect for ' + name)
+    return result
+
+
 def generate(archive):
     catalog = json.loads(BASE.read_bytes())
     result = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
@@ -110,7 +189,8 @@ if __name__ == '__main__':
     with ZipFile(args.apk) as archive:
         result = generate(archive)
         gaps = audit(archive, result)
-    for path, payload in [(OUTPUT, result), (AUDIT, gaps)]:
+        lab = laboratory(archive, gaps)
+    for path, payload in [(OUTPUT, result), (AUDIT, gaps), (LAB, lab)]:
         data = (json.dumps(payload, indent=2) + '\n').encode()
         if args.check:
             require(path.read_bytes() == data, f'Laboratory research differs: {path}')

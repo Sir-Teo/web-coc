@@ -10,6 +10,7 @@ import argparse, hashlib, json, re
 from native_art.bundle import ROOT, digest
 from native_art.source_csv import records, decoded_rows
 from native_art.sc6 import require
+from native_art.projectile_columns import PROJECTILE_COLUMNS
 
 BASE = ROOT/'art/source/native-client-18.400.21'
 FINGERPRINT = 'ecb5b05d632831cd706e4e993158b63635445257ad254bec97c371b078e3044b'
@@ -63,16 +64,6 @@ REFERENCE_COLUMNS = {
     'abilities': ['SpecialAbilities', 'GivenAbility', 'ExtraAbilities', 'MainAbilities', 'GiveSpecialAbility'],
     'projectiles': ['Projectile', 'AltProjectile', 'ProjectileOnActivation', 'ReflectProjectile', 'TargetedProjectile'],
 }
-
-
-PROJECTILE_COLUMNS = {'Name', 'Speed', 'IsBallistic', 'HitSpell', 'HitSpellLevel', 'HitSpellInheritAffectType',
-                      'DontTrackTarget', 'BallisticHeight', 'TrajectoryStyle', 'FixedTravelTime', 'MaxTravelTime',
-                      'DamageDelay', 'TargetPosRandomRadius', 'SlowdownDefencePercent', 'MaxBounceDistance',
-                      'StopToTargetTime', 'SmoothDamage', 'PenetratingHitBoxWidth', 'MaxHitBuildings',
-                      'MaxHitObjects', 'ReturningProjectile', 'RetargetRadius', 'RetargetTimer', 'PullTarget',
-                      'SpellsBoostedByParent', 'HasBunkerTroops', 'BounceDamageReductionPercent',
-                      'HitsGroundAndAir', 'ScaleDamageByDistance', 'ScaleDamageByDistanceTimePercents',
-                      'ScaleDamageByDistanceScalePercents', 'StartHeight'}
 
 
 def gameplay(row, kind=None):
