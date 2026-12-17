@@ -286,6 +286,27 @@ and the information button from `train_item_new`. Search, the single
 scrolling lineup, the housing bars and tap-to-remove behavior are web
 adaptations. The extraction skips animated level effects.
 
+**Overview** opens the grouped army from the training lineup. The default
+and wide clips (22256 and 22264) each measure 1231 × 521. The hero area
+shrinks from 514 to 337 units in the wide clip. The troop, spell and
+Clan Castle lanes take the extra space while the Siege Machine lane
+keeps its right edge. The importer pairs each watermark with its own
+nine-slice background. Portrait phones move heroes below the three rows.
+
+The editable frames from `overview_item_troop_2024` and
+`overview_item_spell_2024` measure 84 × 112. Their count sits above the
+portrait, with minus at top right and level at lower left. Heroes use
+`overview_item_hero_no_sleep`, including the upgrade badge. We chose
+these variants, the silver siege frame, breakpoints and hero equipment
+spacing for the browser. The package contains alternate poses too.
+
+A group heading opens its training controls. Its trash button clears
+only that group. **Edit Army** restores the catalog search and scroll
+position. **Scout** returns to the selected target with the new army.
+A completed Clan Castle and prepared Siege Machine let the player
+load troops for local practice. Online reinforcement requests and
+donations are unavailable.
+
 The catalog uses the separate [training card importer](../../scripts/import-apk-training-cards.py).
 Its [slot and layer inventory](training-cards-19.json) covers `train_item_2025`
 (22499), `train_item_new_spell` (22491) and `train_item_siege_2025` (22537).

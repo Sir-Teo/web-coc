@@ -144,6 +144,30 @@ it('keeps the Army overview actions and editable troop stack geometry', async ()
   }
 });
 
+it('keeps both grouped Army layouts and distinguishes their badges from training', () => {
+  const { areas, overviewItems, assets } = army;
+  const width = (box: number[]) => Math.round(box[2] - box[0]);
+  for (const frame of [areas.default, areas.wide]) {
+    expect(width(frame.bounds)).toBe(1231);
+    expect(frame.hero[2]).toBeLessThan(frame.troops[0]);
+    expect(frame.spells[2]).toBeLessThan(frame.siege[0]);
+    expect(frame.clan_castle[1]).toBeGreaterThan(frame.spells[3]);
+  }
+  expect(width(areas.default.hero) - width(areas.wide.hero)).toBe(177);
+  expect(width(areas.wide.troops) - width(areas.default.troops)).toBe(177);
+  for (const kind of ['troop', 'spell', 'hero'] as const) {
+    const card = overviewItems[kind];
+    const frame = assets[`summary-${kind}` as const];
+    expect(frame.source.clip).toBe(card.clip);
+    expect(frame.size).toEqual([84, 112]);
+    expect(card.slots.level.y).toBeGreaterThan(0);
+    if ('count' in card.slots) {
+      expect(card.slots.count.y).toBeLessThan(0);
+      expect(card.slots.minus_button.id).toBe(assets['summary-minus'].source.clip);
+    }
+  }
+});
+
 it('keeps the training window tab order, captions and shared recipe poses from the APK', () => {
   const { navigation, assets } = army;
   expect(navigation.root).toBe(22592);
