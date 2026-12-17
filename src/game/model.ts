@@ -509,10 +509,11 @@ import {
   type NativeDefenseState,
   type NativePiercingShot,
 } from './native-defenses';
+import { localBoostEnd } from './collector-boost';
 import { collectionQuote } from './collection';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
 import {
-  collectorProduction, isCollector, produceCollector, productionSeconds, resourceBoostStart, resourcePotionMultiplier,
+  collectorProduction, isCollector, produceCollector, productionSeconds, resourcePotionMultiplier,
 } from './collector-production';
 import {
   MERGED_KINDS,
@@ -636,6 +637,8 @@ export interface Building {
   /** Actual resource debit of the running upgrade, kept across saves and timer boosts. */
   upgradePayment?: UpgradePayment;
   resourceBoostCanceledUntil?: number;
+  /** Paid production boost on this producer, active from purchase until this deadline. */
+  gemBoostUntil?: number;
   constructing?: boolean;
   stored: number;
   cooldown: number;
@@ -3335,9 +3338,7 @@ export class GameModel {
         continue;
       const { perHour, capacity } = collectorProduction(b.kind, b.level, b.supercharge);
       if (b.stored >= capacity) continue;
-      const boosted =
-        potion && this.clock < potion.end &&
-        this.clock >= resourceBoostStart(potion, b.resourceBoostCanceledUntil);
+      const boosted = localBoostEnd(b, this.clock, potion);
       total += perHour * (hallBonus || boosted ? resourcePotionMultiplier : 1);
     }
     return total;
@@ -3515,11 +3516,17 @@ export class GameModel {
           b.level,
           b.stored,
           productionSeconds(
-            productiveFrom, now, previousUntil, upgrade,
+            // The Gem boost was already running at the last saved tick. Like
+            // a previous Hall bonus it covers only the prefix of this interval.
+            productiveFrom, now, Math.max(previousUntil, b.gemBoostUntil ?? 0), upgrade,
             this.state.boosts?.resources, b.resourceBoostCanceledUntil,
           ),
           b.supercharge,
         );
+        if (b.gemBoostUntil !== undefined && b.gemBoostUntil <= now) {
+          delete b.gemBoostUntil;
+          structural = changed = true;
+        }
         if (Math.floor(before) !== Math.floor(b.stored) && !inBattle) changed = true;
       }
     }
@@ -4037,6 +4044,11 @@ export class GameModel {
       this.state[resource] -= cost;
       b.upgradePayment = { resource, cost };
     }
+    if (isCollector(b.kind)) {
+      delete b.gemBoostUntil;
+      const potion = this.state.boosts?.resources;
+      if (potion && potion.end > this.clock) b.resourceBoostCanceledUntil = potion.end;
+    }
     b.upgradeStart = this.clock;
     b.upgradeEnd = this.clock + seconds * 1000;
   }
@@ -4178,10 +4190,6 @@ export class GameModel {
         );
         if (merged) this.state.buildings = this.state.buildings.filter((v) => v !== merged);
       }
-    }
-    const resourceBoost = this.state.boosts?.resources;
-    if (isCollector(b.kind) && resourceBoost && resourceBoost.end > this.clock) {
-      b.resourceBoostCanceledUntil = resourceBoost.end;
     }
     this.starterEvent({ type: 'StartUpgradeHome', amount: 1 });
     this.notify(`Upgrading ${d.name} to level ${b.level + 1}.`);

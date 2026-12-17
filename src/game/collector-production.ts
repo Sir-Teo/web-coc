@@ -60,7 +60,7 @@ export const resourceBoostStart = (potion: Boost, canceledUntil = 0) =>
 
 type Window = { start: number; end: number };
 
-/** A previous Hall boost can expire before the next upgrade completes offline.
+/** An existing Hall or Gem boost can expire before the next Hall upgrade completes offline.
  * A potion doubles production only outside those two periods. */
 export function productionSeconds(
   from: number,

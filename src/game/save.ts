@@ -1,3 +1,4 @@
+import { collectorBoostCost, collectorBoostMs } from './collector-boost';
 import { practiceDefense } from './practice-defense';
 import { validSquadStock, validSquadLevels, isSquad, SQUADS } from './squads';
 import { readCastlePlan } from './army-counts';
@@ -497,6 +498,10 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !finite(b.maxHp) ||
       !finite(b.stored) ||
       (b.resourceBoostCanceledUntil !== undefined && !finite(b.resourceBoostCanceledUntil)) ||
+      (b.gemBoostUntil !== undefined &&
+        (!finite(b.gemBoostUntil) || b.gemBoostUntil <= s.lastTick ||
+          b.gemBoostUntil > s.lastTick + collectorBoostMs || !collectorBoostCost(b) ||
+          b.constructing || b.upgradeEnd !== undefined)) ||
       !finite(b.cooldown) ||
       (b.upgradeEnd !== undefined && !finite(b.upgradeEnd)) ||
       (b.upgradePayment !== undefined &&
