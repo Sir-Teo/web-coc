@@ -71,7 +71,7 @@ const modules = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
 });
-let researchSave, catalogSize;
+let researchSave, towerSave, catalogSize;
 try {
   const { developedSave } = await modules.ssrLoadModule('/tests/fixtures/developed-village.ts');
   const { validateSave } = await modules.ssrLoadModule('/src/game/save.ts');
@@ -102,8 +102,43 @@ try {
   save.tutorial = true;
   expect(validateSave(save)).toBe(true);
   researchSave = JSON.stringify(save);
+  const { towerVillage } = await modules.ssrLoadModule('/tests/fixtures/towers19.ts');
+  towerSave = towerVillage();
+  expect(validateSave(towerSave)).toBe(true);
 } finally {
   await modules.close();
+}
+
+// A cold village must request the shipped textures through the game's own loaders.
+// Keep this profile separate so neither onboarding nor an earlier cache can help.
+async function checkTowerLoad(browser, save) {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 720 } });
+  try {
+    const errors = [];
+    const loaded = new Set();
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (response) => {
+      const path = new URL(response.url()).pathname;
+      if (!path.startsWith('/assets/home-19/')) return;
+      if (!response.ok()) errors.push(path);
+      if (response.headers()['content-type']?.startsWith('image/webp')) loaded.add(path);
+    });
+    await page.addInitScript((seed) => localStorage.setItem('crown-clan-save-v1', seed), JSON.stringify(save));
+    await page.goto(baseURL + '/?lazyart');
+    await page.waitForFunction(() => typeof window.render_game_to_text === 'function');
+    const village = await page.evaluate(() => JSON.parse(window.render_game_to_text()));
+    const families = save.buildings.map((b) => b.kind);
+    for (const { kind, level } of save.buildings)
+      expect(village.buildings).toContainEqual(expect.objectContaining({ type: kind, level }));
+    const paths = families.map((kind) => `/assets/home-19/${kind}/buildings/`);
+    paths.push('/assets/home-19/multiarchertower/residents/');
+    await expect.poll(() => paths.filter((prefix) => ![...loaded].some((url) => url.startsWith(prefix))),
+      { timeout: 20000 }).toEqual([]);
+    expect(errors).toEqual([]);
+    return families;
+  } finally {
+    await page.close();
+  }
 }
 
 // Exercise the three ways unit pictures are assembled in the shipping bundle.
@@ -845,6 +880,7 @@ for (const [name, engine] of Object.entries(engines)) {
   } finally {
     await researchContext.close();
   }
+  report[name].towerVillage = await checkTowerLoad(browser, towerSave);
   await browser.close();
   if (errors.length) throw new Error(`${name}: ${errors.join('; ')}`);
 }

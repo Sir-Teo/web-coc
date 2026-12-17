@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { towerVillage } from '../fixtures/towers19';
 import { openVillage } from './open-village';
 
 test.use({ hasTouch: true, viewport: { width: 1024, height: 720 } });
@@ -119,24 +120,15 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (res) => { if (res.status() >= 400) errors.push(res.url()); });
-  await openVillage(page, 'tap');
+  await page.addInitScript((save) => {
+    localStorage.setItem('crown-clan-save-v1', save);
+  }, JSON.stringify(towerVillage()));
+  await page.goto('/?lazyart');
+  await page.locator('#loading').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.evaluate(async () => {
-    const { makeBuilding } = await import('/src/game/model.ts');
     const { iso } = await import('/src/game/scene.ts');
     const { model: m, scene, hud } = window.__game;
-    m.state.obstacles = [];
-    m.state = structuredClone(m.state);
-    m.state.decorations = [];
-    m.state.buildings = [
-      makeBuilding(1, 'townhall', 17, 17, 19),
-      makeBuilding(2, 'builder', 22, 18, 9),
-      makeBuilding(3, 'multigeartower', 22, 22, 4),
-      makeBuilding(4, 'xbow', 18, 23, 14),
-      makeBuilding(5, 'tesla', 26, 18, 18),
-      makeBuilding(6, 'ricochetcannon', 26, 22, 5),
-      makeBuilding(7, 'multiarchertower', 19, 28, 5),
-    ];
-    m.state.nextId = 8;
     m.selected = 3;
     m.changed();
     scene.sync();
@@ -166,6 +158,8 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/multigeartower/alternate.png');
   await expect(page.locator('.info-table tr').filter({ hasText: 'Damage per second' })).toContainText('770');
   await expect(page.locator('.info-table tr').filter({ hasText: 'Shots per burst' })).toContainText('4');
+  await page.locator('.info-hero img').evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({ path: 'output/menu-evidence/townhall-19/fast-attack.png', animations: 'disabled' });
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
@@ -178,5 +172,7 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   await page.locator('.building-menu [data-action="info"]').tap();
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/xbow/alternate.png');
   await expect(page.locator('.info-table')).toContainText('11.5 tiles');
+  await page.locator('.info-hero img').evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({ path: 'output/menu-evidence/townhall-19/ground-air.png', animations: 'disabled' });
   expect(errors).toEqual([]);
 });
