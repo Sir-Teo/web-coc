@@ -359,3 +359,31 @@ it('keeps version 317 formations at level one on a fully researched viewer', () 
   expect(viewer.battle!.units).toEqual(source.battle!.units);
   expect(viewer.battle!.squadSerial).toBeUndefined();
 });
+
+it.each(SQUAD_KEYS)('uses the receiving village to unlock, price and deploy imported %s', kind => {
+  const code = 'u1x' + (SQUADS[kind].id - 4_000_000);
+  const m = village(SQUADS[kind].unlock);
+  const barracks = m.state.buildings[1];
+  barracks.constructing = true;
+  const before = structuredClone(m.state);
+  expect(m.useSharedArmy(code)).toBe(false);
+  expect(m.state).toEqual(before);
+  expect(m.saveSharedArmy(code)).toBe(true);
+  expect(quickArmySlot(m, 0).state).toBe('blocked');
+  expect(validateSave(m.state)).toBe(true);
+  delete barracks.constructing;
+  m.state.squadLevels = { [kind]: 3 };
+  expect(m.useSharedArmy(code)).toBe(true);
+  expect(m.armySize).toBe(SQUADS[kind].housing[2]);
+  expect(m.state.army[kind]).toBe(1);
+  expect(decodeArmy(m.armyShareCode()!)?.army[kind]).toBe(1);
+  expect(m.state.squadLevels).toEqual({ [kind]: 3 });
+  m.startBattle(0, true);
+  expect(m.activeSquad).toBe(kind);
+  expect(m.deploy(1, 1)).toBe(true);
+  m.finishBattle();
+  const replay = m.state.raidLog![0].replay!;
+  expect(validateReplay(replay)).toBe(true);
+  expect(replay.initial.squadLevels?.[kind]).toBe(3);
+  expect(replay.initial.army[kind]).toBe(1);
+});

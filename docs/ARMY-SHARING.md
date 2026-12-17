@@ -18,6 +18,12 @@ research levels remain in effect; links carry no research or potion levels.
 Unavailable heroes, equipment and pets follow the same substitution rules and
 preview notes as saved Quick armies. The resulting army can be saved in a slot.
 
+The [squad character IDs](../reference/army-codes/README.md) work in the
+troop section of original-game codes. A squad stays together through saving,
+reloading, deployment and replay. Housing and ability levels come from the
+receiving village. You can save a locked squad for later. The client data
+disables donating squads, so Castle requests reject them.
+
 A local Quick army restores the saved pet assignment for each listed hero,
 including a hero saved without a pet. An older preset without hero data leaves
 current assignments alone. An unavailable pet still follows the existing

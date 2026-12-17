@@ -86,6 +86,13 @@ def generate(archive):
                             abilities=ranks[1:])
     require(sorted(e['unlock'] for e in entries.values()) == list(range(1, 13)),
             'Review Squad Barracks gates')
+    # Shared army codes subtract the character table base. A collision here
+    # would change the meaning of existing links before a village can preview them.
+    codes = [entry['id'] - 4000000 for entry in entries.values()]
+    original = json.loads((ROOT/'reference/army-codes/index.json').read_bytes())['troops']
+    require(len(set(codes)) == len(entries) and
+            all(0 <= code < 1000000 and str(code) not in original for code in codes),
+            'Review squad army code IDs')
     pins.update({'sc/'+name: value for name, value in meta['textures'].items()})
     profile = dict(version=fingerprint['version'], sources=pins, title=labels['TID_ARMY_DRAWER_SECTION_SQUADS'],
                    stats=labels['TID_INFO_SQUAD_STATS'], troops=labels['TID_INFO_SQUAD_TROOP_STATS'],

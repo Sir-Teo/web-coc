@@ -15,7 +15,14 @@ codes are retained in the generated test fixture and compared with the existing
 independently decoded recipe catalog, including complete hero loadouts and
 Clan Castle compositions.
 
-Sections `h`, `u` and `s` carry hero loadouts, ordinary troop/siege counts and
+The supplied 19.32.20 [squad rows](../full-client/squads-19.json) add
+character IDs 4,000,195 through 4,000,206. The [squad importer](../../scripts/import-apk-squads.py)
+checks for ID collisions and verifies `DisableDonate`. The adapter applies
+the existing character offset to these IDs in `u` only. For example, `u2x195-1x206`
+requests two Barch Squads and one Baby Dragon Squad. This example is derived
+from the rows. The supplied Cookbook has no squad example to test against.
+
+Sections `h`, `u` and `s` carry hero loadouts, troop/squad/siege counts and
 spell counts. `i` and `d` carry Clan Castle troops and spells. A unit entry is
 `countxid`; a hero is `id[m<mode>][p<pet>][e<item>_<item>]`. Entries are separated
 by hyphens. The parser bounds code length and numeric fields and rejects unknown

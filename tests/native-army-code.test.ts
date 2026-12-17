@@ -90,3 +90,29 @@ it('rejects unavailable source armies atomically and keeps the same live-battle 
   expect(model.useSharedArmy('u4x0')).toBe(false);
   expect(JSON.stringify(model.battle)).toBe(battle);
 });
+
+it('decodes mixed squads, individuals, spells and siege reserves without expanding formations', () => {
+  const shared = decodeSharedArmy('i1x0u2x195-1x206-1x0-1x188s1x1')!;
+  expect(shared.preset.army).toMatchObject({
+    barchersquad: 2,
+    babydragonsquad: 1,
+    swordsman: 1,
+    archer: 0,
+    skywagon: 1,
+  });
+  expect(shared.preset.spells.heal).toBe(1);
+  expect(shared.preset.castle?.troops).toEqual([['swordsman', 1]]);
+});
+
+it.each([
+  'u1x195-2x0195',
+  'u1x206i1x195',
+  'u1x0d1x206',
+  'u1x195s1x195',
+  'u1x194',
+  'u1x207',
+  'u1001x195',
+  'u1x195-4x188',
+])('refuses invalid squad code %s', (code) => {
+  expect(decodeSharedArmy(code)).toBeNull();
+});

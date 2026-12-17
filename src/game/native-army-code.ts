@@ -12,14 +12,34 @@ import {
   type HeroKind,
   type PetKind,
 } from './native-hero-data';
+import { SQUADS, SQUAD_KEYS, type SquadKind } from './squads';
 import { isSiege } from './special-troops';
 
 const inverse = <K extends string>(source: Record<K, string>) =>
   new Map(Object.entries(source).map(([kind, name]) => [name as string, kind as K]));
-const troops = inverse(TROOP_SOURCE as Record<TroopKind, string>),
-  spells = inverse(SPELL_NAMES),
-  heroes = inverse(HERO_SOURCE),
+const heroes = inverse(HERO_SOURCE),
   pets = inverse(PET_SOURCE);
+
+function unitIds<K extends string>(
+  names: Record<string, string>,
+  roster: Record<K, string>,
+  allowed: readonly K[],
+) {
+  const kinds = inverse(roster);
+  const ids = new Map<number, K>();
+  for (const [id, name] of Object.entries(names)) {
+    const kind = kinds.get(name);
+    if (kind && allowed.includes(kind)) ids.set(Number(id), kind);
+  }
+  return ids;
+}
+
+const troops = unitIds(index.troops, TROOP_SOURCE, TROOP_KEYS);
+const spells = unitIds(index.spells, SPELL_NAMES, SPELL_KEYS);
+// Squads have character IDs but DisableDonate is true on all twelve rows.
+// Only the prepared army can carry one. Castle requests keep the individual roster.
+const prepared = new Map<number, TroopKind | SquadKind>(troops);
+for (const kind of SQUAD_KEYS) prepared.set(SQUADS[kind].id - 4_000_000, kind);
 
 export interface NativeArmyCode {
   preset: ArmyPreset;
@@ -27,12 +47,7 @@ export interface NativeArmyCode {
   modes: { hero: HeroKind; mode: number }[];
 }
 
-function units<K extends string>(
-  value: string | undefined,
-  names: Record<string, string>,
-  kinds: Map<string, K>,
-  allowed: readonly K[],
-) {
+function units<K extends string>(value: string | undefined, kinds: ReadonlyMap<number, K>) {
   const result: [K, number][] = [],
     seen = new Set<K>();
   if (!value) return result;
@@ -40,8 +55,8 @@ function units<K extends string>(
     const match = /^(\d{1,4})x(\d{1,6})$/.exec(entry);
     if (!match) return null;
     const count = Number(match[1]),
-      kind = kinds.get(names[String(Number(match[2]))]);
-    if (!count || count > 1000 || !kind || !allowed.includes(kind) || seen.has(kind)) return null;
+      kind = kinds.get(Number(match[2]));
+    if (!count || count > 1000 || !kind || seen.has(kind)) return null;
     seen.add(kind);
     result.push([kind, count]);
   }
@@ -60,10 +75,10 @@ export function decodeNativeArmyCode(code: string): NativeArmyCode | null {
     at += match[0].length;
   }
   if (at !== code.length) return null;
-  const armyUnits = units(sections.get('u'), index.troops, troops, TROOP_KEYS),
-    armySpells = units(sections.get('s'), index.spells, spells, SPELL_KEYS),
-    castleTroops = units(sections.get('i'), index.troops, troops, TROOP_KEYS),
-    castleSpells = units(sections.get('d'), index.spells, spells, SPELL_KEYS);
+  const armyUnits = units(sections.get('u'), prepared),
+    armySpells = units(sections.get('s'), spells),
+    castleTroops = units(sections.get('i'), troops),
+    castleSpells = units(sections.get('d'), spells);
   if (
     !armyUnits?.length ||
     !armySpells ||
