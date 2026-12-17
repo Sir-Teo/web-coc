@@ -46,6 +46,33 @@ def stretch(commands, matrix):
         matrix[axis, axis] = 1
 
 
+def stretch_strip(sc, grid, commands, matrix):
+    """Keep the caps of a horizontal three-slice, including reflected and rotated instances."""
+    cells = sc.ds.vector(sc.ds.ref(0), 3, 16)
+    require(0 <= grid < len(cells), 'Missing SC6 scale grid')
+    left, top, right, bottom = (sc.ds.read(cells[grid]+i, 'f') for i in (0, 4, 8, 12))
+    vertices = np.concatenate([v[:, :2] for _, v in commands])
+    xs, ys = (np.unique(vertices[:, i]) for i in (0, 1))
+    require(len(ys) == 2 and np.allclose(ys, (top, bottom), atol=.051),
+            'Review horizontal strip limits')
+    # Some trim exports retain only a single textured quad.
+    if len(commands) == 1:
+        require(len(xs) == 2, 'Review strip quad')
+        return
+    require(len(commands) == 3 and len(xs) == 4 and np.allclose(xs[1:3], (left, right)),
+            'Review strip cap divisions')
+    a, b, c, d = xs
+    scale = np.linalg.norm(matrix[:2, 0])
+    require(scale > 0, 'Empty strip transform')
+    # For a placement narrower than both caps combined, preserve the original
+    # affine transform instead of folding the center back on itself.
+    if (d-a)*scale < (b-a)+(d-c):
+        return
+    for _, points in commands:
+        points[:, 0] = np.interp(points[:, 0], xs, [a*scale, a*scale+b-a, d*scale+c-d, d*scale])
+    matrix[:2, 0] /= scale
+
+
 def extent(draw):
     _, vertices, matrix, _ = draw
     xy = (np.column_stack([vertices[:, :2], np.ones(len(vertices))]) @ matrix.T)[:, :2]
@@ -114,7 +141,10 @@ def placed_layer(sc, child, matrix, color):
         shape, = fields.values(table, 5, 'H')
         commands = list(sc.commands(shape))
         matrix = matrix.copy()
-        stretch(commands, matrix)
+        if len(commands) == 9:
+            stretch(commands, matrix)
+        else:
+            stretch_strip(sc, fields.scalar(table, 11), commands, matrix)
         yield from ((idx, verts, matrix, color) for idx, verts in commands)
     else:
         yield from sc.draw_list(child, 0, matrix, color)

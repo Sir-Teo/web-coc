@@ -5,10 +5,36 @@ from zipfile import ZipFile
 
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
+from native_art.deployment_layout import crop
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
 from native_art.ui_atlas import frame_layers, ui_renderer
+
+
+def tab_layout(sc, tabs, labels):
+    layout = {}
+    for index, (name, icons, label) in enumerate(zip(
+            ('battle', 'trail', 'practice'), ((495, 496), (493, 494), (491, 491)), labels), 1):
+        clip = tabs[f'tab_{index}']['id']
+        require(sc.clip(clip)['labels'][:2] == ['active', 'inactive'], 'Review Attack tab poses')
+        states = layout[name] = {}
+        for frame, state in enumerate(('active', 'inactive')):
+            fields = placements(sc, clip, frame)
+            title = fields['TID_'+label]
+            face = [2176 if frame == 0 else 2178, 190, 190]
+            data = states[state] = dict(
+                face=crop(frame_layers(sc, name, clip, face, frame)),
+                icon=crop(frame_layers(sc, name, clip, [icons[frame]], frame)),
+                title=title['bounds'], font=sc.text_field(title['id'])['fontSize'])
+            require(('cleared_amount' in fields) == (frame == 1 and index > 1),
+                    'Review Attack tab progress')
+            if 'cleared_amount' in fields:
+                count = fields['cleared_amount']
+                font = sc.text_field(count['id'])
+                data.update(count=count['bounds'], countFont=font['fontSize'],
+                            countColor='#%06x' % (font['fontColor'] & 0xffffff))
+    return layout
 
 
 def generate(archive):
@@ -46,9 +72,17 @@ def generate(archive):
                 labels={key: strings['TID_'+key] for key in keys})
     draw, asset = ui_renderer(archive, sc, meta, 'attack-menu')
     battle, single, training = [tabs[f'tab_{n}']['id'] for n in range(1, 4)]
-    for tab, label in zip((battle, single, training), keys):
-        require(sc.clip(tab)['labels'][:2] == ['active', 'inactive'] and
-                'TID_'+label in placements(sc, tab), 'Review Attack tab states')
+    meta['tabLayout'] = tab_layout(sc, tabs, keys[:3])
+    for filename in ('Supercell-Magic_5.ttf', 'CCBackBeat-Light_5.ttf'):
+        require(archive.read('assets/font/'+filename) == (ROOT/'art/source/native-fonts'/filename).read_bytes(),
+                'Review Attack menu font '+filename)
+    # Keep the tabs interactive. The six textured pieces, highlights and
+    # lower lip are one shared plate underneath all three tab states.
+    for key, clip, layers in [
+            ('header', header, [486]*6 + [2173, 2174, 2173, 2174, 2175]),
+            ('wood', sc.exports['attack_menu_2025'], [menu['background']['id']])]:
+        parts = frame_layers(sc, key, clip, layers)
+        yield asset(key, draw(parts), dict(clip=clip, layers=layers, bounds=crop(parts)))
     for key, clip, frame, layers in [
             ('active', battle, 0, [2176, 190, 190]),
             ('inactive', battle, 1, [2178, 190, 190]),
@@ -56,6 +90,7 @@ def generate(archive):
             ('battle-small', battle, 1, [496]),
             ('single-small', single, 1, [494]),
             ('practice', training, 0, [491]),
+            ('practice-small', training, 1, [491]),
             ('card', card, 0, [1352, 1683, 1663, 188, 192, 192, 192, 192]),
             ('troops', fields['troops']['id'], 0, [1686]),
             ('play', fields['button0']['id'], 0, [1528, 1529, 181]),

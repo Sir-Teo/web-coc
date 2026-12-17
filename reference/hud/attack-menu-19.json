@@ -3,12 +3,62 @@
   "displaySha256": "d39371814d8d40161b60f25487b674efb9e24a89517b3213bddee3b38236adb8",
   "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
   "textures": {
-    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
+    "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
     "map_1.sctx": "97f09db85489e859bb66fbe9f962b9398534bc289376d706fc72eeeb614e19fc",
-    "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e",
-    "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331"
+    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
+    "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e"
   },
   "assets": {
+    "header": {
+      "source": {
+        "clip": 2182,
+        "layers": [
+          486,
+          486,
+          486,
+          486,
+          486,
+          486,
+          2173,
+          2174,
+          2173,
+          2174,
+          2175
+        ],
+        "bounds": [
+          -952,
+          0,
+          0,
+          84
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-menu-header.png",
+      "size": [
+        952,
+        84
+      ],
+      "sha256": "970f0ef3531946a5ad39438ccedd71e655babb5c787b507b60bca636c47c6ea2"
+    },
+    "wood": {
+      "source": {
+        "clip": 2201,
+        "layers": [
+          2200
+        ],
+        "bounds": [
+          -954,
+          -339,
+          1,
+          341
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-menu-wood.png",
+      "size": [
+        955,
+        680
+      ],
+      "sha256": "7d0ff400091ca70408e8fa842143e7b07d8bf91decfe73c5962026e9c42c4147"
+    },
     "active": {
       "source": {
         "clip": 2181,
@@ -102,6 +152,21 @@
         40
       ],
       "sha256": "573f20c1329ac5afdbf8ddd7de1ec106fa2bad7f2cbf478a9a580e3634492133"
+    },
+    "practice-small": {
+      "source": {
+        "clip": 2179,
+        "frame": 1,
+        "layers": [
+          491
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-menu-practice-small.png",
+      "size": [
+        32,
+        33
+      ],
+      "sha256": "34539b1317b382713f14faee0a91c697191bf67e569e552286a94d679d214c21"
     },
     "card": {
       "source": {
@@ -593,5 +658,155 @@
     "ATTACK_BUTTON": "Attack",
     "TRAINING_LEVELS_DESCRIPTION": "Hone your skills with different attack strategies! Practice levels unlock as you upgrade your Town Hall.",
     "PRACTICE_MODE_UNLOCKS_LATER": "Practice mode unlocks at Town Hall 4"
+  },
+  "tabLayout": {
+    "battle": {
+      "active": {
+        "face": [
+          -109,
+          -35,
+          109,
+          42
+        ],
+        "icon": [
+          -98,
+          -20,
+          -53,
+          23
+        ],
+        "title": [
+          -50.65,
+          -25.45,
+          97.35,
+          19.55
+        ],
+        "font": 15
+      },
+      "inactive": {
+        "face": [
+          -109,
+          -33,
+          109,
+          22
+        ],
+        "icon": [
+          -94,
+          -19,
+          -57,
+          16
+        ],
+        "title": [
+          -50.65,
+          -25.45,
+          97.35,
+          19.55
+        ],
+        "font": 15
+      }
+    },
+    "trail": {
+      "active": {
+        "face": [
+          -109,
+          -35,
+          109,
+          42
+        ],
+        "icon": [
+          -97,
+          -22,
+          -56,
+          21
+        ],
+        "title": [
+          -50.65,
+          -25.45,
+          97.35,
+          19.55
+        ],
+        "font": 15
+      },
+      "inactive": {
+        "face": [
+          -109,
+          -33,
+          109,
+          22
+        ],
+        "icon": [
+          -95,
+          -25,
+          -58,
+          13
+        ],
+        "title": [
+          -50.65,
+          -25.45,
+          97.35,
+          19.55
+        ],
+        "font": 15,
+        "count": [
+          -106.15,
+          -0.75,
+          -37.15,
+          20.25
+        ],
+        "countFont": 16,
+        "countColor": "#cccccc"
+      }
+    },
+    "practice": {
+      "active": {
+        "face": [
+          -109,
+          -35,
+          109,
+          42
+        ],
+        "icon": [
+          -95,
+          -22,
+          -56,
+          18
+        ],
+        "title": [
+          -50.65,
+          -25.7,
+          98.35,
+          19.3
+        ],
+        "font": 15
+      },
+      "inactive": {
+        "face": [
+          -109,
+          -33,
+          109,
+          22
+        ],
+        "icon": [
+          -93,
+          -23,
+          -61,
+          10
+        ],
+        "title": [
+          -50.65,
+          -25.7,
+          98.35,
+          19.3
+        ],
+        "font": 15,
+        "count": [
+          -99.05,
+          -1.85,
+          -55.05,
+          19.15
+        ],
+        "countFont": 16,
+        "countColor": "#cccccc"
+      }
+    }
   }
 }
