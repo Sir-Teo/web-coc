@@ -49,7 +49,15 @@ test('moving previews preserve artwork and geometry across the building catalog'
         originX: im.originX,
         originY: im.originY,
       });
-      return [1, 3, 5, 8].map((requestedLevel) => {
+      const levels = Array.from({ length: BUILDINGS[kind].maxLevel }, (_, i) => i + 1);
+      await scene.prefetchDeferredArt(
+        levels.map((level) => ({
+          ...m.state.buildings[0],
+          kind,
+          level,
+        })),
+      );
+      return levels.map((requestedLevel) => {
         m.cancel();
         const b = m.state.buildings[0];
         b.kind = kind;
@@ -89,6 +97,9 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
     'src',
     /archer-tower-native\/portrait\/8\.png$/,
   );
+  await expect
+    .poll(async () => (await appearance(page, original.id))?.texture)
+    .toBe('archertower-level-8');
   const placed = await appearance(page, original.id);
   await page.locator(`[data-action="move:${original.id}"]`).click();
   await expect.poll(() => appearance(page)).toEqual(placed);
@@ -154,14 +165,13 @@ test('a phone move keeps an upgraded Archer Tower through blocked placement, can
   ).toEqual({ x: 19, y: 15, level: 8, gold: original.gold, busy: original.busy });
 });
 
-test('a paid upgrade completing during a move refreshes preview size without changing texture', async ({
-  page,
-}) => {
-  const id = await page.evaluate(() => {
+test('a paid upgrade completing during a move refreshes both level portraits', async ({ page }) => {
+  const id = await page.evaluate(async () => {
     const { model: m, scene } = window.__game;
     scene.paused = true;
     const b = m.state.buildings.find((b) => b.kind === 'goldmine');
     b.level = 2;
+    await scene.prefetchDeferredArt([b, { ...b, level: 3 }]);
     m.state.elixir = 100000;
     m.upgrade(b.id);
     m.move(b.id);
@@ -176,8 +186,8 @@ test('a paid upgrade completing during a move refreshes preview size without cha
     scene.sync();
   }, id);
   const after = await appearance(page);
-  expect(after.texture).toBe(before.texture);
-  expect(after.width).toBeGreaterThan(before.width);
+  expect(before.texture).toBe('goldmine-level-2');
+  expect(after.texture).toBe('goldmine-level-3');
   expect(after).toEqual(await appearance(page, id));
 });
 
@@ -219,26 +229,28 @@ test.describe('Eagle Artillery move preview', () => {
         type: 'touchMove',
         touchPoints: [{ x: target.x + 4, y: target.y + 1 }],
       });
-      await expect.poll(() =>
-        page.evaluate((id) => {
-          const { scene } = window.__game;
-          const p = scene.villageNativePresentation;
-          const entries = [...(p.views.get(-1)?.values() ?? [])];
-          return {
-            placedDuplicate: p.views.has(id),
-            fallbackAlpha: scene.ghost?.alpha,
-            shown: entries.some(({ view }) => view.objects.some((object) => object.visible)),
-            level: p.placement?.building.level,
-            readyLevels: [...(p.levelsReady.get('eagle') ?? [])],
-          };
-        }, id),
-      ).toEqual({
-        placedDuplicate: false,
-        fallbackAlpha: 0,
-        shown: true,
-        level,
-        readyLevels: expect.arrayContaining([level]),
-      });
+      await expect
+        .poll(() =>
+          page.evaluate((id) => {
+            const { scene } = window.__game;
+            const p = scene.villageNativePresentation;
+            const entries = [...(p.views.get(-1)?.values() ?? [])];
+            return {
+              placedDuplicate: p.views.has(id),
+              fallbackAlpha: scene.ghost?.alpha,
+              shown: entries.some(({ view }) => view.objects.some((object) => object.visible)),
+              level: p.placement?.building.level,
+              readyLevels: [...(p.levelsReady.get('eagle') ?? [])],
+            };
+          }, id),
+        )
+        .toEqual({
+          placedDuplicate: false,
+          fallbackAlpha: 0,
+          shown: true,
+          level,
+          readyLevels: expect.arrayContaining([level]),
+        });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     });
   }

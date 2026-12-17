@@ -150,7 +150,22 @@ test('touch rotates and places a whole row atomically, with ghost cleanup and sa
       ids,
     ),
   ).toBe(true);
-  await expect.poll(() => nativeWallCounts(page, ids)).toEqual(ids.map(() => 0));
+  // The same native views move into the preview layer. No post stays behind.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (ids) =>
+          ids.map((id) => {
+            const bodies = window.__game.scene.children.list.filter(
+              (object) =>
+                object.visible && object.alpha > 0 && object.getData?.('nativeVillage') === id,
+            );
+            return bodies.length > 0 && bodies.every((body) => body.depth >= 6601);
+          }),
+        ids,
+      ),
+    )
+    .toEqual(ids.map(() => true));
   await page.screenshot({
     path: `output/playtest/wall-move-phone-${test.info().project.name}.png`,
   });

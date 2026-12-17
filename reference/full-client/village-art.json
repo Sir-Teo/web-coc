@@ -127,7 +127,7 @@
     },
     "wall": {
       "path": "assets/village-native/wall/graph.json",
-      "sha256": "742dc142906b1f1d126d49401e87d8e7c7a5fefdf345cbc3ad266c322342102d",
+      "sha256": "270725663a125440f05a2f4b0723b2ab69551fa1c57eecef5d6a70a355083205",
       "levels": 19
     },
     "darkbarracks": {

@@ -1,3 +1,4 @@
+import world from '../../reference/full-client/world-portraits.json' with { type: 'json' };
 import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
@@ -6,24 +7,26 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#loading')).toBeHidden();
 });
 
-test('all eight levels render distinct materials, matching links and stable feet', async ({
-  page,
-}) => {
-  const ids = await page.evaluate(() => {
+test('all twenty wall levels retain registered source poses', async ({ page }) => {
+  const ids = await page.evaluate(async () => {
     const m = window.__game.model,
       s = window.__game.scene;
-    const walls = m.state.buildings.filter((b) => b.kind === 'wall').slice(0, 24);
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const walls = Array.from({ length: 60 }, (_, i) =>
+      makeBuilding(i + 1, 'wall', 1, 1, Math.floor(i / 3) + 1),
+    );
+    await s.prefetchDeferredArt(walls);
     m.state.buildings = walls;
     m.state.obstacles = [];
     for (let i = 0; i < walls.length; i++) {
       const level = Math.floor(i / 3) + 1;
       walls[i].x = 6 + ((level - 1) % 4) * 4 + (i % 3);
-      walls[i].y = 9 + Math.floor((level - 1) / 4) * 7;
+      walls[i].y = 9 + Math.floor((level - 1) / 4) * 4;
       walls[i].level = level;
     }
     m.state.settings.reducedMotion = true;
     m.changed();
-    s.cameras.main.centerOn(896, 520);
+    s.cameras.main.centerOn(768, 590);
     s.zoomBy(1.5);
     return walls.map((b) => b.id);
   });
@@ -48,22 +51,21 @@ test('all eight levels render distinct materials, matching links and stable feet
           texture: im.texture.key,
           alpha: im.alpha,
           tint: im.tintTopLeft,
-          ratio: im.displayWidth / im.displayHeight,
-          origin: im.originY,
+          x: -im.originX * im.displayWidth,
+          y: -im.originY * im.displayHeight,
+          scale: [im.scaleX, im.scaleY],
         };
       }),
     ids,
   );
-  expect(new Set(art.map((v) => v.texture)).size).toBe(8);
-  expect(
-    art.every(
-      (v) =>
-        v.alpha === 1 &&
-        v.tint === 0xffffff &&
-        Math.abs(v.ratio - 0.75) < 0.001 &&
-        v.origin === 0.84,
-    ),
-  ).toBe(true);
+  expect(new Set(art.map((v) => v.texture)).size).toBe(20);
+  art.forEach((v, i) => {
+    const [x, y] = world.wall.origins[Math.floor(i / 3)];
+    expect(v.tint).toBe(0xffffff);
+    expect(v.scale).toEqual([1.2, 1.2]);
+    expect(v.x).toBeCloseTo(1.2 * x);
+    expect(v.y).toBeCloseTo(1.2 * y - 32);
+  });
   await page.screenshot({
     path: `output/playtest/wall-level-gallery-${test.info().project.name}.png`,
   });
@@ -87,29 +89,25 @@ test('an instant upgrade refreshes the post and connector material without movin
     m.changed();
     return { id: b.id, x: b.x, y: b.y };
   });
-  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-4.webp$/);
+  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-4.png$/);
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.sprites.get(id)?.texture.key, before.id))
     .toBe('wall-level-4');
-  const signature = await page.evaluate(() =>
-    [...window.__game.scene.wallLinks.values()]
-      .map((l: { a: number; b: number }) => `${l.a}:${l.b}`)
-      .sort()
-      .join(';'),
-  );
+  const signature = () =>
+    page.evaluate(
+      (id) =>
+        [...(window.__game.scene.villageNativePresentation.views.get(id)?.values() ?? [])]
+          .map((v) => v.signature)
+          .join(' '),
+      before.id,
+    );
+  await expect.poll(signature).toContain('defense_wall_lvl4_1/');
   await page.locator('[data-action="wall-upgrade:gold"]').click();
-  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-5.webp$/);
+  await expect(page.locator('.wall-context .context-art')).toHaveAttribute('src', /level-5.png$/);
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.sprites.get(id)?.texture.key, before.id))
     .toBe('wall-level-5');
-  expect(
-    await page.evaluate(() =>
-      [...window.__game.scene.wallLinks.values()]
-        .map((l: { a: number; b: number }) => `${l.a}:${l.b}`)
-        .sort()
-        .join(';'),
-    ),
-  ).not.toBe(signature);
+  await expect.poll(signature).toContain('defense_wall_lvl5_1/');
   expect(
     await page.evaluate((id) => {
       const b = window.__game.model.state.buildings.find((b) => b.id === id)!;
@@ -150,6 +148,19 @@ test('mixed-level row previews preserve individual artwork and battle destructio
       [...window.__game.scene.wallGhosts.values()].every((im) => im.tintTopLeft === 0xffffff),
     ),
   ).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (ids) =>
+          ids.map((id) => {
+            const { scene } = window.__game;
+            const objects = [...(scene.villageNativePresentation.views.get(id)?.values() ?? [])];
+            return objects.some((v) => v.view.objects.some((o) => o.visible && o.depth >= 6601));
+          }),
+        ids,
+      ),
+    )
+    .toEqual(ids.map(() => true));
   await page.locator('[data-action="wall-rotate"]').click();
   await page.screenshot({
     path: `output/playtest/wall-mixed-preview-${test.info().project.name}.png`,
@@ -163,13 +174,20 @@ test('mixed-level row previews preserve individual artwork and battle destructio
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.sprites.get(id)?.texture.key, id))
     .toBe('wall-level-6');
-  const links = await page.evaluate(() => window.__game.scene.wallLinks.size);
+  const links = () =>
+    page.evaluate(() =>
+      [...window.__game.scene.wallBodies.values()].reduce(
+        (n, [field]) => n + (field.endsWith('_3') ? 2 : /_[12]$/.test(field) ? 1 : 0),
+        0,
+      ),
+    );
+  const before = await links();
   await page.evaluate((id) => {
     const m = window.__game.model;
     m.battle!.buildings.find((b) => b.id === id)!.hp = 0;
     m.changed();
   }, id);
-  await expect.poll(() => page.evaluate(() => window.__game.scene.wallLinks.size)).toBe(links - 2);
+  await expect.poll(links).toBe(before - 2);
   expect(await page.evaluate(() => window.__game.scene.wallGhosts.size)).toBe(0);
 });
 
@@ -179,7 +197,7 @@ test('moving one high-level wall retains its artwork while new wall placement us
   const id = await page.evaluate(() => {
     const m = window.__game.model;
     const b = m.state.buildings.find((b) => b.kind === 'wall' && b.x === 11 && b.y === 19)!;
-    b.level = 8;
+    b.level = 20;
     m.selected = b.id;
     m.changed();
     return b.id;
@@ -193,7 +211,7 @@ test('moving one high-level wall retains its artwork while new wall placement us
             ?.texture.key,
       ),
     )
-    .toBe('wall-level-8');
+    .toBe('wall-level-20');
   await page.locator('[aria-label="Cancel placement"]').click();
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -230,7 +248,9 @@ test('level-one walls share the base upload and restore it after context loss on
       const sources = Object.values(scene.textures.list)
         .flatMap((texture) => texture.source ?? [])
         .filter((source) =>
-          (source.image?.currentSrc || source.image?.src || '').includes('/walls-v1/level-1.'),
+          (source.image?.currentSrc || source.image?.src || '').includes(
+            '/catalog-native/wall/level-1.',
+          ),
         );
       const wrappers = new Set(sources.map((source) => source.glTexture));
       const walls = model.state.buildings.filter(
@@ -250,7 +270,7 @@ test('level-one walls share the base upload and restore it after context loss on
   const expected = {
     sources: 1,
     wrappers: 1,
-    bytes: 196_608,
+    bytes: 42 * 47 * 4,
     oldKey: false,
     walls: true,
     error: 0,

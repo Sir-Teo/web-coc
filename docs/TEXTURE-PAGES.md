@@ -107,7 +107,7 @@ A Level 1 tower now uploads about a fifth of the atlas's texels.
 
 ## Deferred fallback sprites
 
-The shared renderer uses the APK's frame-zero body and base for each level. The [world index](../reference/full-client/world-portraits.json) stores the source crop origin. Both portraits and live meshes use the same scale and footprint offset. Specialized families such as walls, Army Camps and Cannons keep their own renderers.
+The shared renderer uses the APK's frame-zero body and base for each level. The [world index](../reference/full-client/world-portraits.json) stores the source crop origin. Both portraits and live meshes use the same scale and footprint offset. Wall posts and Army Camps use this registration too. Cannons and other specialized families keep their own renderers.
 
 Boot loads the base sprite and owned levels of each shared family present in the village. Other levels load when first drawn (`LazyTextures` in `src/game/lazy-textures.ts`). The base sprite can stand in during a deferred load. Scouting prefetches the target levels through `VillageScene.prefetchDeferredArt`. A failed request can retry after five seconds.
 

@@ -211,7 +211,7 @@ import { preloadSweepers, SweeperPresentation } from './air-sweeper-scene';
 import { loadSweeperArt, sweeperArtLoaded, sweeperBounds } from './air-sweeper-poses';
 import { SWEEPER, sweeperAngle } from './air-control-stats';
 import { CAMERA_KEYS, type SpellKind, type TroopKind } from './data';
-import { campTexture, campArt } from './camp-art';
+import { campArt } from './camp-art';
 import { MAP_SIZE, FULL_MAP_SIZE, battleMapSize, spellTargetInBounds, BUILD_MIN, BUILD_MAX } from './grid';
 import { cameraBounds, guideArrowSize, guideFrame, GUIDE_PULSE, GUIDE_STROKE } from './practice-framing';
 import { WORLD, FULL_MAP_WORLD, TERRAIN_SCALE, isoInto } from './village-projection';
@@ -223,8 +223,7 @@ import { mortarShake } from './mortar-shake';
 import { infernoShake } from './inferno-shake';
 import { infernoDragonShake } from './inferno-dragon-effects';
 import { SPRING_AIRTIME } from './trap-stats';
-import { LIMITED_WALL_LEVEL } from './wall-stats';
-import { wallArt, wallBodyFields, wallTexture } from './wall-art';
+import { wallBodyFields } from './wall-art';
 import bannerArt from '../../reference/hud/hero-banners-19.json' with { type: 'json' };
 import { chargeTargets, type ChargeTarget } from './charge-effects';
 import { SPARKY } from './sparky-stones';
@@ -260,7 +259,7 @@ import {
 } from './data';
 import { GameModel, makeBuilding, type Battle, type Building, type FX } from './model';
 import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio';
-import { ShapeAtlas, ShapePool, applyShape, type BakedShape } from './shape-atlas';
+import { ShapeAtlas, ShapePool } from './shape-atlas';
 import { RenderInterpolation } from './render-interpolation';
 import { AudioManager } from './audio';
 import { ResourceFlights } from '../ui/resource-flight';
@@ -716,7 +715,7 @@ export class VillageScene extends Phaser.Scene {
   private readonly brooch = new ShieldBroochView();
   private ghost?: Phaser.GameObjects.Image;
   wallGhosts = new Map<number, Phaser.GameObjects.Image>();
-  private wallGhostLinks?: Phaser.GameObjects.Graphics;
+  private readonly movingWalls: Building[] = [];
   private wallDragOffset?: { x: number; y: number };
   private mode = '';
   private homeCamera?: { x: number; y: number; zoom: number };
@@ -872,24 +871,7 @@ export class VillageScene extends Phaser.Scene {
   }
   baseZoom = 1;
   private cameraViewport = { width: 0, height: 0, densityX: 1 };
-  wallLinks = new Map<
-    string,
-    {
-      a: number;
-      b: number;
-      ax: number;
-      ay: number;
-      bx: number;
-      by: number;
-      px: number;
-      py: number;
-      qx: number;
-      qy: number;
-      /** Baked link art, inside its row's container (see `wallLinkRow`). */
-      image?: Phaser.GameObjects.Image;
-    }
-  >();
-  /** Vector art baked once into shared texture pages (wall links, shadows, markers, effects). */
+  /** Vector art baked once into shared texture pages (shadows, markers, effects). */
   private shapes!: ShapeAtlas;
   /** Per-frame unit shadows and fallback markers, ground-detail depth. */
   private unitMarks!: ShapePool;
@@ -1044,10 +1026,8 @@ export class VillageScene extends Phaser.Scene {
     // level loads when something first draws it (see deferredTexture), as Level 1 meanwhile.
     const owned = (kind: string) =>
       home.filter((b) => b.kind === kind && !b.npc).map((b) => b.level);
-    for (const level of new Set([1, ...owned('wall')].map((l) => wallArt(l).level)))
-      this.load.image(wallTexture(level), asset('wall', level));
-    for (const level of new Set(owned('camp').map((l) => Math.min(8, Math.max(1, l)))))
-      if (level > 1) this.load.image(campTexture(level), asset('camp', level));
+    // Wall rows also use the first post while a deferred level loads.
+    this.load.image('wall', asset('wall'));
     // Hero portraits stand in until a hero's native atlas arrives: the village's own heroes'
     // load now, the rest when one is deployed. Campaign scenery loads when a battle shows it.
     for (const kind of HERO_KINDS)
@@ -3853,7 +3833,7 @@ export class VillageScene extends Phaser.Scene {
       this.bubbles.clear();
       for (const sprite of this.defenderSprites.values()) sprite.destroy();
       this.defenderSprites.clear();
-      this.clearWallLinks();
+      this.wallBodies.clear();
       this.ruinSynced.clear();
       this.clearRuinGround();
       this.interpolation.reset();
@@ -4215,8 +4195,6 @@ export class VillageScene extends Phaser.Scene {
     if (kind === 'xbow') return this.loadedFamilies.has(XBOW_FAMILY);
     if (kind === 'wizardtower') return this.loadedFamilies.has(WIZARD_TOWER_FAMILY);
     const family =
-      kind === 'wall' ||
-      kind === 'camp' ||
       kind === 'cannon' ||
       (kind === 'builder' && level >= 5) ||
       !!worldOrigin(kind, level);
@@ -4487,14 +4465,11 @@ export class VillageScene extends Phaser.Scene {
         .setFlipX(false)
         .setDisplaySize(WIZARD_TOWER_ART.width, WIZARD_TOWER_ART.height)
         .setData('nativeWizardTowerRuin', false);
-    const wall = kind === 'wall' ? wallArt(level) : undefined;
-    const camp = kind === 'camp' ? campArt(level) : undefined;
-    const scale = wall || camp ? 1 : 1 + Math.min(4, level - 1) * 0.035;
-    const width = wall ? wall.height * 0.75 : camp ? camp.width : BUILDINGS[kind].width * scale;
+    const width = BUILDINGS[kind].width * (1 + Math.min(4, level - 1) * 0.035);
     return im
-      .setOrigin(camp?.originX ?? 0.5, camp?.originY ?? (wall ? 0.84 : 0.88))
+      .setOrigin(0.5, 0.88)
       .setFlipX(false)
-      .setDisplaySize(width, wall ? wall.height : (width * im.height) / im.width);
+      .setDisplaySize(width, (width * im.height) / im.width);
   }
   private syncCampUnits() {
     if (this.model.battle || this.model.editWallsOnly || this.model.moveAll) {
@@ -4782,179 +4757,22 @@ export class VillageScene extends Phaser.Scene {
     this.bubbles.delete(id);
   }
   private wallBodies = new Map<number, readonly string[]>();
+  private connectWalls(tiles: ReadonlyMap<number, Building>) {
+    for (const [tile, b] of tiles) {
+      this.wallBodies.set(b.id, wallBodyFields(
+        tiles.has(tile - 4096), tiles.has(tile - 1), tiles.has(tile + 1), tiles.has(tile + 4096), b.level,
+      ));
+    }
+  }
   syncWalls() {
     const moving = this.model.wallMove
       ? new Set(this.model.wallMove.source.map((w) => w.id))
       : undefined;
-    // Tile index replaces the O(walls) find per wall; links persist across calls
-    // so a wall death only rebuilds its own adjacencies instead of every link.
     const tiles = new Map<number, Building>();
     for (const b of this.model.buildings)
       if (b.kind === 'wall' && b.hp > 0 && !moving?.has(b.id)) tiles.set(b.x * 4096 + b.y, b);
-    const seen = new Set<string>();
     this.wallBodies.clear();
-    for (const b of tiles.values()) {
-      if (b.level === LIMITED_WALL_LEVEL) {
-        const tile = b.x * 4096 + b.y;
-        this.wallBodies.set(b.id, wallBodyFields(
-          tiles.has(tile - 4096), tiles.has(tile - 1), tiles.has(tile + 1), tiles.has(tile + 4096),
-        ));
-      }
-      for (let axis = 0; axis < 2; axis++) {
-        const next = tiles.get((b.x + (axis === 0 ? 1 : 0)) * 4096 + b.y + (axis === 1 ? 1 : 0));
-        if (!next || next.level === LIMITED_WALL_LEVEL) continue;
-        const key = b.id < next.id ? `${b.id}-${next.id}` : `${next.id}-${b.id}`;
-        seen.add(key);
-        const existing = this.wallLinks.get(key);
-        // Moves, undo/redo and preset loads rewrite x/y in place with ids and
-        // levels intact, so positions are part of the reuse check too.
-        if (
-          existing?.image?.scene &&
-          existing.a === b.level &&
-          existing.b === next.level &&
-          existing.ax === b.x &&
-          existing.ay === b.y &&
-          existing.bx === next.x &&
-          existing.by === next.y
-        )
-          continue;
-        const p = iso(b.x + 0.5, b.y + 0.5),
-          q = iso(next.x + 0.5, next.y + 0.5);
-        const shape = this.wallLinkShape(q.x > p.x ? 1 : -1, b.level, next.level);
-        // Every link between tiles with the same x + y shares one exact depth, just behind the
-        // nearer of its two walls, so links sort correctly against units and buildings in the
-        // neighbouring rows. One container per such row keeps the row's quads in one batch.
-        const row = this.wallLinkRow(b.x + b.y, (p.y + q.y) / 2 - 0.5);
-        let image = existing?.image;
-        if (!image?.scene || image.parentContainer !== row) {
-          image?.destroy();
-          image = new Phaser.GameObjects.Image(this, p.x, p.y, shape.key, shape.frame);
-          row.add(image);
-        }
-        applyShape(image, shape).setPosition(p.x, p.y);
-        this.wallLinks.set(key, {
-          a: b.level,
-          b: next.level,
-          ax: b.x,
-          ay: b.y,
-          bx: next.x,
-          by: next.y,
-          px: p.x,
-          py: p.y,
-          qx: q.x,
-          qy: q.y,
-          image,
-        });
-      }
-    }
-    for (const [key, link] of this.wallLinks) {
-      if (!seen.has(key)) {
-        link.image?.destroy();
-        this.wallLinks.delete(key);
-      }
-    }
-    for (const [row, container] of this.wallLinkRows)
-      if (!container.length) {
-        container.destroy();
-        this.wallLinkRows.delete(row);
-      }
-  }
-  /** Wall link rows by x + y of their nearer wall. */
-  private wallLinkRows = new Map<number, Phaser.GameObjects.Container>();
-  private wallLinkRow(row: number, depth: number) {
-    let container = this.wallLinkRows.get(row);
-    if (!container?.scene) {
-      container = this.add.container(0, 0).setDepth(depth);
-      this.wallLinkRows.set(row, container);
-    }
-    return container;
-  }
-  private clearWallLinks() {
-    for (const container of this.wallLinkRows.values()) container.destroy();
-    this.wallLinkRows.clear();
-    this.wallLinks.clear();
-  }
-  /**
-   * One baked texture per link direction and level pair: every link on the map is a quad
-   * from a shared page, instead of Graphics paths re-triangulated every frame.
-   */
-  private wallLinkShape(direction: 1 | -1, fromLevel: number, toLevel: number): BakedShape {
-    const height = Math.max(wallArt(fromLevel).linkHeight, wallArt(toLevel).linkHeight);
-    return this.shapes.shape(
-      `wall-link:${direction}:${fromLevel}:${toLevel}`,
-      direction > 0 ? -4 : -36,
-      -height - 10,
-      40,
-      height + 10 + 20,
-      (g) =>
-        this.paintWallLink(
-          g,
-          new Phaser.Math.Vector2(0, 0),
-          new Phaser.Math.Vector2(direction * 32, 16),
-          fromLevel,
-          toLevel,
-        ),
-    );
-  }
-  /** Two material halves meet at the seam, including when neighbouring walls differ in level. */
-  private paintWallLink(
-    g: Phaser.GameObjects.Graphics,
-    p: Phaser.Math.Vector2,
-    q: Phaser.Math.Vector2,
-    fromLevel: number,
-    toLevel: number,
-    blocked = false,
-  ) {
-    const a = wallArt(fromLevel),
-      b = wallArt(toLevel);
-    const mid = new Phaser.Math.Vector2((p.x + q.x) / 2, (p.y + q.y) / 2);
-    const midHeight = (a.linkHeight + b.linkHeight) / 2;
-    const halves = [
-      { p, q: mid, art: a, h0: a.linkHeight, h1: midHeight },
-      { p: mid, q, art: b, h0: midHeight, h1: b.linkHeight },
-    ];
-    for (const half of halves) {
-      const { p, q, art, h0, h1 } = half;
-      const top0 = new Phaser.Math.Vector2(p.x, p.y - h0),
-        top1 = new Phaser.Math.Vector2(q.x, q.y - h1);
-      const bottom0 = new Phaser.Math.Vector2(p.x, p.y - 2),
-        bottom1 = new Phaser.Math.Vector2(q.x, q.y - 2);
-      const mx = (p.x + q.x) / 2,
-        my = (p.y + q.y) / 2,
-        mh = (h0 + h1) / 2;
-      const jagged =
-        art.material === 'crystal' || art.material === 'obsidian' || art.material === 'wood';
-      const peak = new Phaser.Math.Vector2(mx, my - mh - (art.material === 'crystal' ? 5 : 3));
-      const pts = jagged ? [bottom0, bottom1, top1, peak, top0] : [bottom0, bottom1, top1, top0];
-      g.fillStyle(blocked ? 0xc94e4e : q.x > p.x ? art.face : art.shade, 0.98).fillPoints(
-        pts,
-        true,
-      );
-      g.lineStyle(1, art.edge, 0.8).strokePoints(pts, true);
-      if (jagged) {
-        g.fillStyle(blocked ? 0xe77575 : art.top, 0.45).fillTriangle(
-          mx,
-          my - 2,
-          peak.x,
-          peak.y,
-          top1.x,
-          top1.y,
-        );
-        g.lineStyle(1, art.edge, 0.6).lineBetween(mx, my - 2, peak.x, peak.y);
-      } else {
-        g.lineStyle(3, blocked ? 0xe77575 : art.top, 1).lineBetween(top0.x, top0.y, top1.x, top1.y);
-        if (art.material === 'rubble' || art.material === 'stone') {
-          g.lineStyle(1, art.edge, 0.55).lineBetween(p.x, p.y - h0 / 2, q.x, q.y - h1 / 2);
-          g.lineBetween(mx, my - 2, mx, my - mh / 2);
-        } else {
-          g.lineStyle(1, art.top, 0.5).lineBetween(mx, my - 3, mx, my - mh + 3);
-        }
-      }
-      if (art.material === 'wood') {
-        g.lineStyle(2, 0xd9b76f, 0.9).lineBetween(p.x, p.y - h0 * 0.35, q.x, q.y - h1 * 0.35);
-        g.lineBetween(p.x, p.y - h0 * 0.7, q.x, q.y - h1 * 0.7);
-      }
-    }
+    this.connectWalls(tiles);
   }
   private syncWallPreview() {
     const preview = this.model.wallPreview;
@@ -4964,16 +4782,11 @@ export class VillageScene extends Phaser.Scene {
         im.destroy();
         this.wallGhosts.delete(id);
       }
-    this.wallGhostLinks?.clear();
-    if (!preview.length) {
-      this.wallGhostLinks?.destroy();
-      this.wallGhostLinks = undefined;
-      return;
-    }
-    const blocked = !!this.model.wallPlacementIssue;
-    const color = blocked ? 0xff7272 : 0xffffff;
-    // Previews sit above home flying camp units (6500), like the placement ghost.
-    const g = (this.wallGhostLinks ??= this.add.graphics().setDepth(6600));
+    this.movingWalls.length = 0;
+    if (!preview.length) return;
+    const color = this.model.wallPlacementIssue ? 0xff7272 : 0xffffff;
+    // Connect only the moving row. A blocked tile can overlap a stationary post.
+    const tiles = new Map<number, Building>();
     const buildings = this.buildingMap(this.model.state.buildings);
     for (const w of preview) {
       const p = iso(w.x + 0.5, w.y + 0.5);
@@ -4982,27 +4795,17 @@ export class VillageScene extends Phaser.Scene {
         im = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0.88);
         this.wallGhosts.set(w.id, im);
       }
-      const owned = buildings.get(w.id)!.level,
-        level = this.deferredTexture('wall', owned, wallTexture(owned)) ? owned : 1,
-        art = wallArt(level);
-      im.setTexture(wallTexture(level))
-        .setOrigin(0.5, 0.84)
+      const wall = { ...buildings.get(w.id)!, x: w.x, y: w.y };
+      this.movingWalls.push(wall);
+      tiles.set(w.x * 4096 + w.y, wall);
+      this.styleBuilding(im, 'wall', wall.level)
+        .setVisible(true)
         .setPosition(p.x, p.y)
-        .setDisplaySize(art.height * 0.75, art.height)
         .setDepth(6601 + p.y / 10000)
         .setTint(color)
         .setAlpha(0.85);
-      for (const [dx, dy] of [
-        [1, 0],
-        [0, 1],
-      ]) {
-        const next = preview.find((v) => v.x === w.x + dx && v.y === w.y + dy);
-        if (!next) continue;
-        const q = iso(next.x + 0.5, next.y + 0.5);
-        const nextLevel = buildings.get(next.id)!.level;
-        this.paintWallLink(g, p, q, level, nextLevel, blocked);
-      }
     }
+    this.connectWalls(tiles);
   }
   /** Register the cropped source art like a native building of the same footprint. */
   private styleObstacle(im: Phaser.GameObjects.Image, def: (typeof OBSTACLES)[string]) {
@@ -5852,9 +5655,10 @@ export class VillageScene extends Phaser.Scene {
       // The shared village pack supplies only the placement preview.
       if (b.kind === 'eagleartillery') continue;
       if (b.kind === 'builder' && this.lateCampaign.handles(b)) continue;
-      if (this.model.wallMove?.source.some((wall) => wall.id === b.id)) continue;
+      if (this.wallGhosts.has(b.id)) continue;
       villageBodies.push(b);
     }
+    for (const wall of this.movingWalls) villageBodies.push(wall);
     this.villageNativePresentation.render(
       villageBodies,
       battle,
@@ -5864,6 +5668,7 @@ export class VillageScene extends Phaser.Scene {
       isoInto,
       this.homeBusyBuilders,
       this.wallBodies,
+      this.wallGhosts,
     );
     this.nativeDefenses.render(visible, battle, clock, reduced, iso, AIR_LIFT);
     const drillCues = this.darkDrillPresentation.render(

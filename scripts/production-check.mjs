@@ -608,7 +608,8 @@ for (const [name, engine] of Object.entries(engines)) {
       `/assets/characters/walk/${kind}-v1.webp`,
     ]),
     ...['lightning', 'heal', 'rage'].map((kind) => `/assets/spells/${kind}-v2.webp`),
-    ...Array.from({ length: 8 }, (_, i) => `/assets/buildings/camp-levels-v1/level-${i + 1}.webp`),
+    ...Array.from({ length: 14 }, (_, i) => `/assets/catalog-native/army-camp/level-${i + 1}.png`),
+    ...Array.from({ length: 20 }, (_, i) => `/assets/catalog-native/wall/level-${i + 1}.png`),
     '/assets/environment/terrain-field-v4.webp',
     ...[
       ...Object.values(cannonNative.world.textures),

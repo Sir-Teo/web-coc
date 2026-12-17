@@ -1431,8 +1431,6 @@ export const asset = (
     return `/assets/catalog-native/roster/troop-${nativeProgression.troopDefs[kind as ExtraTroopKind].Name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   const source = worldPortrait(kind, level);
   if (source) return source;
-  if (level > 8 && (kind === 'camp' || kind === 'wall'))
-    return `/assets/catalog-native/${kind === 'camp' ? 'army-camp' : 'wall'}/level-${level}.png`;
   if (kind === 'inferno') return infernoAsset(level, infernoMode);
   if (kind === 'clancastle') return castleAsset(level);
   if (kind === 'darkstorage') return darkStorageAsset(level);

@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 import { buildingTexture, type BuildingKind } from '../src/game/data';
 import { worldOrigin, worldPortrait } from '../src/game/world-portraits';
 import world from '../reference/full-client/world-portraits.json';
@@ -96,6 +98,19 @@ it('keeps each shared village pose registered under a distinct level key', () =>
       keys.add(key);
     });
   }
-  expect(expansion).toBe(15);
-  expect(keys.size).toBe(336);
+  expect(expansion).toBe(16);
+  expect(keys.size).toBe(370);
+});
+
+it('preserves transparent APK crops and all RGBA pixels for camps and wall posts', async () => {
+  const rows = catalog.portraits.filter((r) => ['army-camp', 'wall'].includes(r.kind));
+  expect(rows).toHaveLength(33);
+  for (const row of rows) {
+    const { data, info } = await sharp('public/' + row.path)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height, info.channels]).toEqual([row.width, row.height, 4]);
+    expect(createHash('sha256').update(data).digest('hex'), row.id).toBe(row.rgbaSha256);
+    expect(data[3]).toBe(0);
+  }
 });

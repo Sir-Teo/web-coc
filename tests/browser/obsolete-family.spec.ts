@@ -139,7 +139,7 @@ test('a prepared family waiting for another loader batch rechecks demand before 
   let release!: () => void;
   let held = false;
   const gate = new Promise<void>((resolve) => (release = resolve));
-  await page.route(/\/assets\/environment\/walls-v1\/level-8\.webp\?queue-hold$/, async (route) => {
+  await page.route(/\/assets\/catalog-native\/wall\/level-8\.png\?queue-hold$/, async (route) => {
     held = true;
     await gate;
     await route.continue();
@@ -148,7 +148,7 @@ test('a prepared family waiting for another loader batch rechecks demand before 
     await boot(page);
     const listeners = await page.evaluate(() => {
       const { scene } = window.__game;
-      scene.load.image('probe:queue-hold', '/assets/environment/walls-v1/level-8.webp?queue-hold');
+      scene.load.image('probe:queue-hold', '/assets/catalog-native/wall/level-8.png?queue-hold');
       scene.load.start();
       return scene.load.listenerCount('complete');
     });

@@ -26,6 +26,12 @@ def extra_refs(kind,row,tables):
  """Body timelines declared outside the building row: Town Hall weapon levels (Weapon1..N), Spell Tower weapon
  modes (Mode:<mode>) and special-ability tier overrides (Tier<n>). Revenge Tower tier transformation clips and its
  33-second inactive idle are not shipped (several megatexels each); tier changes switch bodies directly."""
+ if kind=='wall':
+  for suffix in ('_1','_2','_3'):
+   yield 'ExportName'+suffix,row['ExportName']+suffix
+  if int(row['BuildingLevel'])>=9:
+   for suffix in ('_corner','_corner_1','_corner_2','_corner_3'):
+    yield 'ExportName'+suffix,row['ExportName']+suffix
  if row.get('Weapon'):
   for i,w in enumerate(inherited_levels(tables['weapons'][row['Weapon']])):yield f'Weapon{i+1}',w['ExportName']
  if kind=='spelltower':

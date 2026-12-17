@@ -489,6 +489,7 @@ export class VillageNativePresentation {
     projectInto?: (out: Point, x: number, y: number) => void,
     homeBusy = 0,
     wallBodies?: ReadonlyMap<number, readonly string[]>,
+    wallGhosts?: ReadonlyMap<number, Phaser.GameObjects.Image>,
   ) {
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
@@ -535,6 +536,8 @@ export class VillageNativePresentation {
       const b = i < buildings.length ? buildings[i] : this.placement!.building;
       const family = familyFor(b.kind, b.level);
       if (!packs[family] || b.npc) continue;
+      const movingWall = b.kind === 'wall' ? wallGhosts?.get(b.id) : undefined;
+      if (movingWall) this.still.delete(b.id);
       const homeHut = !battle && b.kind === 'builder';
       const builderOut = homeHut && b.id !== -1 && !b.constructing && remainingBusyHuts > 0;
       if (builderOut) remainingBusyHuts--;
@@ -576,7 +579,7 @@ export class VillageNativePresentation {
               }
             }
             // The native views stand in for this building; its fallback stays hidden off screen.
-            const fallback = sprites.get(b.id);
+            const fallback = movingWall ?? sprites.get(b.id);
             if (fallback?.visible) fallback.setVisible(false);
           }
           continue;
@@ -632,6 +635,7 @@ export class VillageNativePresentation {
       }
       if (
         b.id !== -1 &&
+        !movingWall &&
         !trap &&
         !hasNativeDefenseBody(b.kind) &&
         stillFields(pack, level, fields)
@@ -649,7 +653,7 @@ export class VillageNativePresentation {
           this.views.has(b.id)
         ) {
           seen.add(b.id);
-          const fallback = sprites.get(b.id);
+          const fallback = movingWall ?? sprites.get(b.id);
           if (fallback?.visible) fallback.setVisible(false);
           continue;
         }
@@ -695,7 +699,9 @@ export class VillageNativePresentation {
             )
           : undefined;
       if (body?.aim && b.id !== -1) this.aims.set(b.id, body.aim);
-      const tintedPreview = b.id === -1 && !this.placement?.valid;
+      const tintedPreview = movingWall
+        ? movingWall.tintTopLeft === 0xff7272
+        : b.id === -1 && !this.placement?.valid;
       // Resolve fields to scene groups and their render signatures before sampling any pose.
       const groups = new Map<
         string,
@@ -770,7 +776,7 @@ export class VillageNativePresentation {
       if (!groups.size) continue;
       seen.add(b.id);
       this.hidden.delete(b.id);
-      const fallback = sprites.get(b.id);
+      const fallback = movingWall ?? sprites.get(b.id);
       if (fallback?.visible) fallback.setVisible(false);
       const point = earlyPoint;
       let entries = this.views.get(b.id);
@@ -784,9 +790,9 @@ export class VillageNativePresentation {
         let entry = entries.get(key);
         if (!entry)
           entries.set(key, (entry = { view: new NativeSceneView(this.scene, group.prefix) }));
-        const depth = b.id === -1 ? 6600 + order++ * 0.01 : point.y + order++ * 0.01;
-        const alpha = b.id === -1 ? 0.72 : b.constructing ? 0.8 : 1;
-        const signature = `${group.signature}|${point.x},${point.y},${depth},${alpha},${density}`;
+        const depth = (movingWall?.depth ?? (b.id === -1 ? 6600 : point.y)) + order++ * 0.01;
+        const alpha = movingWall?.alpha ?? (b.id === -1 ? 0.72 : b.constructing ? 0.8 : 1);
+        const signature = `${group.signature}|${+tintedPreview}|${point.x},${point.y},${depth},${alpha},${density}`;
         // Static walls and idle buildings: nothing baked into the view changed, skip the
         // resample, retessellation and object updates entirely. The placement preview (tinted
         // per validity) always renders.

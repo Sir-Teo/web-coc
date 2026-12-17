@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import catalog from '../../reference/full-client/catalog.json' with { type: 'json' };
 import { campArt } from '../../src/game/camp-art';
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#loading')).toBeHidden();
 });
 
-test('eight open fire-pit levels retain their ground anchors, materials and four-tile placement area', async ({
+test('all fourteen camp levels retain their ground anchors, materials and four-tile placement area', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -16,7 +17,7 @@ test('eight open fire-pit levels retain their ground anchors, materials and four
   const appearances = await page.evaluate(async () => {
     const { model: m, scene } = window.__game;
     const template = m.state.buildings.find((b) => b.kind === 'camp');
-    m.state.buildings = Array.from({ length: 8 }, (_, i) => ({
+    m.state.buildings = Array.from({ length: 14 }, (_, i) => ({
       ...template,
       id: 9000 + i,
       level: i + 1,
@@ -25,13 +26,13 @@ test('eight open fire-pit levels retain their ground anchors, materials and four
     }));
     // Levels the starter village does not own load on demand.
     await scene.prefetchDeferredArt(m.state.buildings);
-    m.state.nextId = 9008;
+    m.state.nextId = 9014;
     m.state.obstacles = [];
     for (const k of Object.keys(m.state.army)) m.state.army[k] = 0;
     m.state.settings.reducedMotion = true;
     m.changed();
     scene.sync();
-    // The gallery isolates the eight assets from the village's decorative flags.
+    // The gallery isolates the camp assets from the village's decorative flags.
     scene.children.list
       .filter((im) => im.texture?.key === 'flag')
       .forEach((im) => im.setVisible(false));
@@ -46,19 +47,17 @@ test('eight open fire-pit levels retain their ground anchors, materials and four
       tint: im.tintTopLeft,
     }));
   });
-  expect(appearances).toEqual(
-    Array.from({ length: 8 }, (_, i) => {
-      const a = campArt(i + 1);
-      return {
-        texture: i ? `camp-level-${i + 1}` : 'camp',
-        width: a.width,
-        height: a.width,
-        originX: a.originX,
-        originY: a.originY,
-        tint: 0xffffff,
-      };
-    }),
-  );
+  const rows = catalog.portraits.filter((r) => r.kind === 'army-camp');
+  expect(appearances).toHaveLength(14);
+  appearances.forEach((im, i) => {
+    const row = rows[i];
+    expect(im.texture).toBe(i ? `camp-level-${i + 1}` : 'camp');
+    expect(im.width).toBeCloseTo(row.width * 1.2);
+    expect(im.height).toBeCloseTo(row.height * 1.2);
+    expect(im.originX).toBeCloseTo(row.originX);
+    expect(im.originY).toBeCloseTo(row.originY + 128 / im.height);
+    expect(im.tint).toBe(0xffffff);
+  });
   await page.evaluate(
     () =>
       new Promise((resolve) => window.__game.game.events.once('postrender', () => resolve(null))),
@@ -89,10 +88,7 @@ test('a paid camp upgrade updates Info and village art, then moves with the same
     return { id: b.id, x: im.x, y: im.y };
   });
   await page.locator('[data-action="info"]').click();
-  await expect(page.locator('.info-hero img')).toHaveAttribute(
-    'src',
-    /camp-levels-v1\/level-2.webp$/,
-  );
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /army-camp\/level-2.png$/);
   await page.locator(`.info-upgrade [data-action="upgrade:${before.id}"]`).click();
   await page.evaluate((id) => {
     const { model: m, scene } = window.__game;
@@ -101,10 +97,7 @@ test('a paid camp upgrade updates Info and village art, then moves with the same
     m.changed();
     scene.sync();
   }, before.id);
-  await expect(page.locator('.info-hero img')).toHaveAttribute(
-    'src',
-    /camp-levels-v1\/level-3.webp$/,
-  );
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /army-camp\/level-3.png$/);
   await page.evaluate(
     () =>
       new Promise((resolve) => window.__game.game.events.once('postrender', () => resolve(null))),

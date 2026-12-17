@@ -24,8 +24,8 @@ test('per-level fallback sprites load when a level first draws, not at boot', as
     /tier3/.test(path) ||
     [
       [/catalog-native\/gold-mine\/level-(\d+)\./, owned.mine],
-      [/walls-v1\/level-(\d+)\./, owned.wall],
-      [/camp-levels-v1\/level-(\d+)\./, owned.camp],
+      [/catalog-native\/wall\/level-(\d+)\./, owned.wall],
+      [/catalog-native\/army-camp\/level-(\d+)\./, owned.camp],
       [/cannon-native\/level-(\d+)\./, owned.cannon],
     ].some(([family, levels]) => {
       const n = level(path, family as RegExp);
