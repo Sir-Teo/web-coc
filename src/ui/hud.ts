@@ -1,3 +1,4 @@
+import { hallBoostTiles, toggleHallBoost } from './townhall-boosts';
 import { levelBoost } from './level-boost';
 import { castleModeButton, castleDefense } from './castle-defense';
 import { castleCapacityRows, statIcon } from './building-stats';
@@ -4975,6 +4976,9 @@ export class HUD {
         }
         break;
       }
+      case 'hall-boost-info':
+        toggleHallBoost(this.modalEl, arg);
+        return;
       case 'upgrade': {
         const b = m.state.buildings.find((v) => v.id === Number(arg));
         if (!b || b.id !== m.selected || b.kind === 'wall' || b.upgradeEnd) break;
@@ -9792,6 +9796,7 @@ export class HUD {
     this.infoActionMarkup = this.buildingDetailsAction(b);
     return `<div class="modal-body info-body"><div class="building-profile"><div class="info-hero"><img src="${portrait}" alt=""><div><span class="eyebrow">${d.category.toUpperCase()} · LEVEL ${b.level} OF ${d.maxLevel}</span><h2>${d.name}</h2><p>${d.description}</p><p class="info-meta">${d.size} × ${d.size} ${d.size === 1 ? 'tile' : 'tiles'}${b.supercharge ? ` · Supercharge ${b.supercharge}` : ''}${b.constructing ? ' · Under construction' : ''}</p>${b.kind === 'skeletontrap' ? `<p class="trap-note"><b>${b.skeletonMode === 'air' ? 'Air mode' : 'Ground mode'}</b> · Skeletons pursue ${b.skeletonMode === 'air' ? 'flying' : 'ground'} troops.</p>` : ''}${d.trap ? `<p class="trap-note">${b.kind === 'gigabomb' ? 'Visible to attackers.' : 'Hidden from attackers until triggered.'} One use per attack; automatically armed for the next practice. Traps do not count toward destruction.</p>` : ''}<div class="info-levels" aria-hidden="true">${Array.from({ length: d.maxLevel }, (_, i) => `<i class="${i < b.level ? 'on' : ''}"></i>`).join('')}</div></div></div>
  <table class="info-table"><thead><tr><th scope="col">Stat</th><th scope="col">${b.constructing ? 'When complete' : `Level ${b.level}`}</th><th scope="col">${destination?.heading ?? (b.constructing ? 'Next' : 'Max')}</th></tr></thead><tbody>${compared.map(({ icon: ic, label, current, next: after, change }) => `<tr><td><span class="info-stat-label">${statIcon(b.kind, label, ic, 15)} <span>${html(label)}</span></span></td><td>${html(current)}</td><td class="${change}">${html(after)}${change === 'better' ? ` ${icon('ArrowBigUp', 13)}` : change === 'lower' ? ` ${icon('ArrowBigDown', 13)}` : ''}</td></tr>`).join('')}</tbody></table></div>
+ ${b.kind === 'townhall' && m.starBonusBoosted ? hallBoostTiles(b.level, { end: m.starBonus.boostUntil!, now: m.clock }) : ''}
  ${b.kind === 'xbow' && !b.constructing ? this.xbowModeOptions(b) : ''}
  ${b.kind === 'multigeartower' ? `<p><b>${b.gearMode === 'fast' ? 'Fast Attack' : 'Long Range'} mode</b></p>` : b.geared && isGearable(b.kind) ? `<p><b>${b.kind === 'archertower' ? 'Fast Attack' : 'Burst'} mode</b></p>` : ''}
  ${b.kind === 'clancastle' && !b.constructing && !b.npc ? castleDefense(m, hudAsset) : ''}

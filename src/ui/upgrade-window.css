@@ -722,3 +722,106 @@
     }
   }
 }
+
+/* th_upgrade_boost_item uses a 114 × 132 panel with an overhanging info button.
+   Scale all three named slots together, keeping the entire tile tappable. */
+#modal-root .hall-boosts {
+  margin: 8px auto;
+  text-align: center;
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font: clamp(13px, 2.65cqi, 18px)/1.1 var(--heading);
+    margin: 0 0 5px;
+    span {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      background: url('/assets/hud-native/v19/th-boost-duration.png') center / contain no-repeat;
+      width: clamp(106px, 23cqi, 144px);
+      aspect-ratio: 172 / 45;
+      padding-left: 1.4em;
+      font: clamp(11px, 2cqi, 14px)/1 var(--heading);
+      color: #fff;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2px #372711;
+    }
+  }
+  .hall-boost-row {
+    display: flex;
+    justify-content: center;
+    gap: 2%;
+    padding-inline: 2%;
+  }
+  .hall-boost-tile {
+    position: relative;
+    flex: 0 1 114px;
+    min-width: 0;
+    min-height: 88px;
+    aspect-ratio: 114 / 132;
+    border: none;
+    border-radius: 7px;
+    padding: 0;
+    background: #aaa58e url('/assets/hud-native/v19/th-boost-tile.png') center / 100% 100% no-repeat;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+    }
+    &::before {
+      inset: 4% 0 8%;
+      background: url('/assets/hud-native/v19/th-boost-glow.png') center / contain no-repeat;
+      mix-blend-mode: screen;
+    }
+    &::after {
+      right: -7%;
+      top: -3%;
+      width: 28%;
+      aspect-ratio: 1;
+      background: url('/assets/hud-native/v19/th-boost-info.png') center / contain no-repeat;
+    }
+    &[aria-expanded='true'] {
+      box-shadow: 0 0 0 2px #3479bf;
+    }
+    img {
+      position: absolute;
+      width: 60%;
+      height: 56%;
+      top: 10%;
+      left: 20%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 1px #28170b66);
+    }
+    span {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      inset: 68% 3% 3%;
+      font: clamp(10px, 1.95cqi, 12px)/1.17 var(--heading);
+      text-wrap: balance;
+      color: white;
+      text-shadow: 0 1px 0 #301f0b;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2px #301f0b;
+    }
+    @container (max-width: 370px) {
+      min-height: 105px;
+      img {
+        height: 46%;
+      }
+      span {
+        top: 59%;
+      }
+    }
+  }
+  p {
+    margin: 8px auto 0;
+    padding: 8px;
+    background: #f4f1e9;
+    border-radius: 8px;
+    font: 700 clamp(13px, 2.4cqi, 16px)/1.3 system-ui, sans-serif;
+  }
+}

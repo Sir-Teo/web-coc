@@ -282,3 +282,87 @@ test('review controls stay legible and dismissible if the artwork cannot load', 
   await dialog.locator('.close-btn').tap();
   await expect(dialog).toHaveCount(0);
 });
+
+test('Town Hall boosts show the next tier, explain each effect and count down after completion', async ({
+  page,
+}) => {
+  await boot(page);
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { model: m, hud, scene } = window.__game;
+    scene.paused = true;
+    m.townhall!.level = 7;
+    m.state.king = { level: 1 };
+    m.state.gold = 10_000_000;
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'herohall', 4, 30, 1));
+    hud.render();
+  });
+  await page.locator('.building-menu [data-action^="upgrade:"]').tap();
+  const preview = page.locator('[data-hall-boosts="preview"]');
+  const tiles = preview.locator('button');
+  await expect(tiles).toHaveCount(4);
+  await expect(preview.locator('h3')).toContainText('4d');
+  await preview
+    .locator('img')
+    .evaluateAll((images) => Promise.all(images.map((i) => (i as HTMLImageElement).decode())));
+  const pay = page.locator('[data-action="confirm-upgrade"]');
+  for (const [width, height] of [
+    [844, 390],
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [1440, 960],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await preview.scrollIntoViewIfNeeded();
+    expect(
+      await tiles.evaluateAll((items) =>
+        items.every(
+          (t) =>
+            t.clientWidth >= 44 &&
+            t.clientHeight >= 44 &&
+            t.querySelector('span')!.scrollWidth <= t.querySelector('span')!.clientWidth + 1 &&
+            t.querySelector('span')!.scrollHeight <= t.querySelector('span')!.clientHeight + 1,
+        ),
+      ),
+    ).toBe(true);
+    await expect(pay).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: evidence + '/boost' + width + '.png', animations: 'disabled' });
+  }
+  for (const [name, text] of [
+    ['Power Boost', 'Troops and Spells'],
+    ['Hero Boost', 'Heroes'],
+    ['Resource Boost', 'Doubles'],
+    ['Star Bonus Boost', '4x rewards'],
+  ]) {
+    const tile = preview.getByRole('button', { name, exact: true });
+    await tile.tap();
+    await expect(tile).toHaveAttribute('aria-expanded', 'true');
+    await expect(preview.locator('[aria-expanded="true"]')).toHaveCount(1);
+    await expect(preview.getByRole('status')).toContainText(text);
+  }
+  expect(await page.evaluate(() => window.__game.model.starBonusBoosted)).toBe(false);
+  await pay.tap();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.townhall!.upgradeEnd!);
+    m.selected = m.townhall!.id;
+    hud.render();
+  });
+  await page.locator('.building-menu [data-action="info"]').tap();
+  const active = page.locator('[data-hall-boosts="active"]');
+  await expect(active.locator('h3')).toContainText('96h');
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.tick(m.clock + 3600000);
+  });
+  await expect(active.locator('h3')).toContainText('95h');
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.tick(m.starBonus.boostUntil!);
+  });
+  await expect(active).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

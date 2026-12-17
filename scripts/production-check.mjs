@@ -5,6 +5,7 @@ const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
+const hallBoosts = JSON.parse(await fs.readFile('reference/hud/townhall-boosts-19.json', 'utf8'));
 const laboratory = JSON.parse(await fs.readFile('reference/hud/laboratory-19.json', 'utf8'));
 const deployment = JSON.parse(await fs.readFile('reference/hud/deployment-19.json', 'utf8'));
 const trayImages = [
@@ -759,6 +760,16 @@ for (const [name, engine] of Object.entries(engines)) {
     research.on('pageerror', (error) => errors.push(error.message));
     await research.goto(baseURL);
     await research.locator('#loading').waitFor({ state: 'hidden' });
+    report[name].hallBoostArt = await research.evaluate(async (assets) => {
+      for (const { path, size } of assets) {
+        const image = new Image();
+        image.src = '/' + path.replace(/\.png$/, '.webp');
+        await image.decode();
+        if (image.naturalWidth !== size[0] || image.naturalHeight !== size[1])
+          throw Error(`Changed Town Hall boost sprite ${path}`);
+      }
+      return assets.length;
+    }, Object.values(hallBoosts.assets));
     report[name].unitPortraits = await checkUnitPortraits(research);
     await research.locator('.train-add').click();
     report[name].trainingArtwork = await checkTrainingCards(research);

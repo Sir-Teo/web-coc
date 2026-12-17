@@ -1,6 +1,7 @@
 import { BUILDINGS, BUILDING_KEYS, type BuildingKind } from '../game/data';
 import { GEM_TEXTS } from '../game/gem-costs';
 import type { Building, GameModel } from '../game/model';
+import { hallBoostTiles } from './townhall-boosts';
 import { projectTime } from './project-time';
 import { townHallMergeInputs } from '../game/native-merges';
 import { entryAllowance } from './townhall-progression';
@@ -207,6 +208,7 @@ export function upgradeBody(
       </div>
       <ul class="upgrade-stats" aria-label="Level ${level} to level ${level + 1}">${rows}</ul>
     </div>
+    ${kind === 'townhall' ? hallBoostTiles(level + 1) : ''}
     ${additions.length ? `<h3>New buildings and traps</h3><ul class="upgrade-additions">${additions.join('')}</ul>` : ''}
     ${unlocks.length ? `<h3>Unlocks at level ${level + 1}</h3><p class="upgrade-unlocks">${html(unlocks.join(', '))}</p>` : ''}
     ${!additions.length && !unlocks.length ? `<p class="upgrade-description">${html(BUILDINGS[kind].description)}</p>` : ''}
