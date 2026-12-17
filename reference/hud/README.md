@@ -1028,11 +1028,21 @@ share progression, remaining loot and the scout and attack handlers.
 ## Attack tray
 
 Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
-[the slot and motion data](deployment-19.json) and 38 images from
-`sc/ui.sc`. The three attack menu variants share a horizontal item area
-with mirrored edge fades and scroll hints. The standard menu has a
-1020 × 118 item area inside a 1024 × 123 strip. The web strip takes the
-available width between the battle controls.
+[the slot and motion data](deployment-19.json) and 39 images from
+`sc/ui.sc`. The three strips share the same texture coordinates and
+mirrored indicators. Each gradient covers x = −28 to 1 and y = 2 to 123
+from the upper right corner. Frame 1 of `scroll_right` (highlight)
+covers x = −32 to 5 and y = 42 to 93. Frame 0 is empty.
+
+| Export | Strip | Item area | Next origin |
+| --- | --- | --- | --- |
+| `attack_menu` | 1024 × 123 | 1020 × 118 | (410, −136.55) |
+| `iphone_attack_menu` | 960 × 123 | 956 × 118 | (376, −135) |
+| `iphone5_attack_menu` | 1136 × 123 | 1120 × 117 | (466, −133.25) |
+
+Only `iphone_attack_menu` includes divider 6254. Its four-pixel crop spans
+the entire strip. The web client places that divider between carried troops
+and spells in the single row. It caps the arrow width in two-row mode.
 
 `unit_slot`, `hero_slot`, `siege_slot` and `spell_slot` share an 80 × 106
 face with a level badge near the lower left and a shortcut at the lower
@@ -1108,8 +1118,8 @@ Multiple types retain separate cards, heroes retain their own controls, and
 unused spells remain selectable. Deployment still consumes the ordinary
 queue and records a troop action. No extra spell or unit is created.
 
-The service worker loads the 38 deployment textures and both health-bar
-layers after boot. `npm run test:production` decodes those 40 WebPs
+The service worker loads the 39 deployment textures and both health-bar
+layers after boot. `npm run test:production` decodes those 41 WebPs
 offline. `npm run test:heroes:production` checks the King's ability
 portrait during a live practice raid and plays the recording back.
 

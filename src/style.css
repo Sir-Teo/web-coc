@@ -7796,9 +7796,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 
 @media (max-height: 360px) and (orientation: landscape) {
-  #ui:has(:is(.scouting-hud-top, .battle-live-top)) .deploy-tray .army-tray {
-    padding-top: 8px;
-  }
   #ui:has(:is(.scouting-hud-top, .battle-live-top)) .deploy-label {
     margin-bottom: 6px;
   }

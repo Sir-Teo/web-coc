@@ -48,6 +48,27 @@
       ],
       "sha256": "d838304ae4a25f5738b793e26a40b7b4c503bb03af4bde3bbadca178f9d2cc58"
     },
+    "divider": {
+      "source": {
+        "clip": 6254,
+        "frame": 0,
+        "layers": [
+          5540
+        ],
+        "crop": [
+          -2,
+          0,
+          2,
+          123
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-divider.png",
+      "size": [
+        4,
+        123
+      ],
+      "sha256": "e8dc3322495f0042cea4119fae3eca701495675fbd2e34f148acae5a0e6061a2"
+    },
     "fade": {
       "source": {
         "clip": 6249,
@@ -740,6 +761,80 @@
     "siege_slot": 5369,
     "hero_slot_with_pet": 5367,
     "gear_deployment_slot": 5302
+  },
+  "strips": {
+    "attack_menu": {
+      "bounds": [
+        -512,
+        -123,
+        512,
+        0
+      ],
+      "rightEdge": {
+        "gradient": [
+          -28,
+          2,
+          1,
+          123
+        ],
+        "scroll": [
+          -32,
+          42,
+          5,
+          93
+        ]
+      }
+    },
+    "iphone_attack_menu": {
+      "bounds": [
+        -480,
+        -123,
+        480,
+        0
+      ],
+      "rightEdge": {
+        "gradient": [
+          -28,
+          2,
+          1,
+          123
+        ],
+        "scroll": [
+          -32,
+          42,
+          5,
+          93
+        ]
+      },
+      "divider": [
+        206,
+        -123,
+        210,
+        0
+      ]
+    },
+    "iphone5_attack_menu": {
+      "bounds": [
+        -568,
+        -123,
+        568,
+        0
+      ],
+      "rightEdge": {
+        "gradient": [
+          -28,
+          2,
+          1,
+          123
+        ],
+        "scroll": [
+          -32,
+          42,
+          5,
+          93
+        ]
+      }
+    }
   },
   "slots": {
     "attack_menu": {

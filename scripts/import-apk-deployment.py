@@ -181,6 +181,39 @@ def gear_controls(ui, meta, draw, asset):
     yield asset('gear-charges', sheet, dict(clip=bar, fill=fill, frames=frames, labels=order))
 
 
+def attack_strips(ui, clips):
+    # Compare the sampled texture coordinates before sharing the wide background.
+    texture = None
+    strips = {}
+    for name in ('attack_menu', 'iphone_attack_menu', 'iphone5_attack_menu'):
+        nodes = {node['name']: node for node in ui.instances(clips[name], 0)}
+
+        def draws(key):
+            node = nodes[key]
+            frame = 1 if key.startswith('scroll_') else 0
+            return list(ui.draw_list(node['id'], frame, node['matrix'], node['color']))
+
+        plate, = draws('item_area_bg')
+        texels = (plate[0], plate[1][:, 2:].tolist())
+        require(texture is None or texture == texels, 'Review phone attack strip art')
+        texture = texels
+        bounds = crop([plate])
+        left, top, right, bottom = bounds
+        require(left == -right and (top, bottom) == (-123, 0), 'Review strip pivot')
+        edges = {}
+        for layer in ('gradient', 'scroll'):
+            key = layer + '_right'
+            a, b, c, d = crop(draws(key))
+            require(crop(draws(layer + '_left')) == [-c, b, -a, d], 'Review mirrored '+layer)
+            edges[layer] = [a - right, b - top, c - right, d - top]
+        require(edges == dict(gradient=[-28, 2, 1, 123], scroll=[-32, 42, 5, 93]),
+                'Review deployment edge registration')
+        strips[name] = dict(bounds=bounds, rightEdge=edges)
+        if 'divider' in nodes:
+            strips[name]['divider'] = crop(draws('divider'))
+    return strips
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(display)
@@ -211,6 +244,7 @@ def generate(archive):
         motion.append([round(float(n), 4) for n in (m[0, 0], m[1, 1], m[1, 2])])
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textures={}, assets={}, clips=clips,
+                strips=attack_strips(ui, clips),
                 slots=slots, pet=placements(ui, pet), fps=anim['fps'], motion=motion, badgeStates=states,
                 fields={key: ui.text_field(unit[key]['id']) for key in ('level','hotkey','text')})
     draw, asset = ui_renderer(archive, ui, meta, 'deployment')
@@ -224,6 +258,7 @@ def generate(archive):
     layers = [
         ('shadow', ui.exports['unit_slot_anim'], [5193], 9),
         ('tray', clips['attack_menu'], [menu['item_area_bg']['id']], 0),
+        ('divider', slots['iphone_attack_menu']['divider']['id'], [5540], 0),
         ('fade', menu['gradient_right']['id'], [5539], 0),
         ('scroll', scroll, [507, 5442], 1),
         ('highlight', 5336, [5198], 0),

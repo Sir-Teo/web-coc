@@ -179,7 +179,21 @@
     border-radius: 0;
     box-shadow: none;
     gap: 6px;
-    padding: 9px 6px 6px;
+    --strip-top: 10px;
+    --strip-bottom: 7px;
+    padding: var(--strip-top) 6px var(--strip-bottom);
+    .tray-divider {
+      align-self: stretch;
+      height: auto;
+      flex-basis: 4px;
+      margin: calc(-1 * var(--strip-top)) 3px calc(-1 * var(--strip-bottom));
+      border-radius: 0;
+      background: url('/assets/hud-native/v19/deployment-divider.png') center / 100% 100%;
+    }
+    @media (max-width: 700px), (max-height: 560px) {
+      --strip-top: 8px;
+      --strip-bottom: 6px;
+    }
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
@@ -253,24 +267,28 @@
   color: #fff;
 }
 
-/* attack_menu mirrors the same fade and arrow on its left edge. They are
-   visual hints only and leave the entire visible card tappable. */
+/* The three attack_menu variants share the right edge at local x=0.
+   The 37 × 51 arrow spans -32..5 and the 29 × 121 fade spans -28..1.
+   Mirror the whole group for the left edge. */
 .deployment-strip[data-overflow-left]::before,
 .deployment-strip[data-overflow-right]::after {
   content: '';
   position: absolute;
   top: 0;
-  bottom: 0;
   right: 0;
-  width: 27px;
+  height: 100%;
+  aspect-ratio: 37 / 123;
+  max-width: 40px;
+  transform: translateX(calc(100% * 5 / 37));
   z-index: 4;
   pointer-events: none;
   background:
-    url('/assets/hud-native/v19/deployment-scroll.png') right -4px center/34px 46px no-repeat,
-    url('/assets/hud-native/v19/deployment-fade.png') center/100% 100% no-repeat;
+    url('/assets/hud-native/v19/deployment-scroll.png') center calc(100% * 42 / 72) / 100% auto no-repeat,
+    url('/assets/hud-native/v19/deployment-fade.png') center bottom /
+      calc(100% * 29 / 37) calc(100% * 121 / 123) no-repeat;
 }
 .deployment-strip[data-overflow-left]::before {
   right: auto;
   left: 0;
-  transform: scaleX(-1);
+  transform: scaleX(-1) translateX(calc(100% * 5 / 37));
 }
