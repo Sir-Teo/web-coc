@@ -1,10 +1,10 @@
+import { spellLimitForVersion, troopLimitForVersion } from '../game/replay';
 import { levelBoost } from './level-boost';
 import {
   BUILDINGS,
   SPELLS,
   TROOPS,
   isSpellKind,
-  maxTroopLevel,
   unlockTownHall,
   type ResearchKind,
   type SpellKind,
@@ -19,7 +19,6 @@ import { superDragonBurstStats } from '../game/native-super-dragon';
 import { nativeRow, spellRow, num } from '../game/native-data';
 import { rageModifiers } from '../game/native-rage';
 import {
-  maxSpellLevelFor,
   invisibilitySeconds,
   HEAL_PULSES,
   freezeSeconds,
@@ -236,7 +235,7 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
   }
   const core = rows.length;
   rows.push(...guide.facts);
-  const max = m.troopStats(kind, maxTroopLevel(kind));
+  const max = m.troopStats(kind, troopLimitForVersion(m.replayRecording()?.version)(kind));
   return unitWindow(m, {
     kind,
     level: displayLevel,
@@ -260,7 +259,7 @@ function spellMeters(
   kind: SpellKind,
   level: number,
 ): Record<string, [number, number]> {
-  const max = maxSpellLevelFor(kind);
+  const max = spellLimitForVersion(m.replayRecording()?.version)(kind);
   const compare = (read: (level: number) => number): [number, number] => [read(level), read(max)];
   const column = (field: string) =>
     compare((l) => num(spellRow(SPELL_SOURCE[kind], l, m.battle), field));

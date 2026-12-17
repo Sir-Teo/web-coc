@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import laboratory from '../reference/troops/laboratory-17.json' with { type: 'json' };
 import shrine from '../reference/hud/guardians-19.json' with { type: 'json' };
 import heroes from '../reference/full-client/hero-upgrades-19.json' with { type: 'json' };
 import home from '../reference/full-client/home-19.json' with { type: 'json' };
@@ -44,6 +45,10 @@ it('preserves every pinned inherited row, frozen identity and level clamp across
       for (const [name, rows] of Object.entries(shrine.combat[table]))
         entries[name] = [...entries[name], ...rows];
     }
+    if (table === 'projectiles') Object.assign(entries, laboratory.combat.projectiles);
+    if (table === 'characters' || table === 'spells' || table === 'abilities')
+      for (const [name, row] of Object.entries(laboratory.combat[table]))
+        entries[name] = [...entries[name], row];
     const overrides: Entries = table === 'heroes' ? heroes.heroes
       : table === 'pets' || table === 'abilities' ? pets[table] : {};
     for (const [name, declared] of Object.entries(entries)) {

@@ -1,4 +1,5 @@
 import { homeCombat } from './home-expansion';
+import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import shrine from '../../reference/hud/guardians-19.json' with { type: 'json' };
@@ -43,7 +44,7 @@ const combat = {
   traps: { ...source.traps },
   guardians: { ...source.guardians },
   characters: { ...source.characters, ...wagon.characters },
-  projectiles: { ...source.projectiles, ...wagon.projectiles, ...homeCombat.projectiles },
+  projectiles: { ...source.projectiles, ...wagon.projectiles, ...homeCombat.projectiles, ...laboratory.combat.projectiles },
   abilities: { ...source.abilities, ...wagon.abilities },
   spells: { ...source.spells, ...wagon.spells, ...homeCombat.spells },
 } as unknown as CombatTables &
@@ -58,6 +59,11 @@ for (const table of ['buildings', 'traps', 'characters'] as const) {
 for (const table of ['guardians', 'characters', 'spells', 'abilities'] as const) {
   for (const [name, rows] of Object.entries(shrine.combat[table]))
     combat[table][name] = [...combat[table][name], ...rows];
+}
+
+for (const table of ['characters', 'spells', 'abilities'] as const) {
+  for (const [name, row] of Object.entries(laboratory.combat[table]))
+    combat[table][name] = [...combat[table][name], row];
 }
 
 for (const [name, row] of Object.entries(heroChanges.abilities))

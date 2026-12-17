@@ -1,3 +1,4 @@
+import { archivedArmyLevels } from './archived-army';
 import type { TroopKind } from '../../src/game/data';
 import {
   GameModel,
@@ -8,9 +9,8 @@ import {
   type Unit,
 } from '../../src/game/model';
 import { emptyArmy, emptySpells } from '../../src/game/army';
-import { BUILDINGS, TROOP_KEYS, maxTroopLevel } from '../../src/game/data';
+import { BUILDINGS } from '../../src/game/data';
 import {
-  PRE_ROSTER_TROOP_LEVELS,
   replayBattle,
   type ReplayData,
   type ReplaySetup,
@@ -21,10 +21,7 @@ import { freshNativeCampaign, nativeLayout, nativeScenery } from '../../src/game
 import { developedSave } from './developed-village';
 
 /** The strongest army these version-44 recordings may carry: the roster's pre-47 ceiling. */
-export const maxTroopLevels = () =>
-  Object.fromEntries(
-    TROOP_KEYS.map((k) => [k, Math.min(maxTroopLevel(k), PRE_ROSTER_TROOP_LEVELS[k])]),
-  ) as Army;
+export const maxTroopLevels = archivedArmyLevels;
 
 /** A version-44 Goblin Map battle holding only the given entities, started for direct stepping. */
 export function lateTrapArena(buildings: Building[], index = 66) {

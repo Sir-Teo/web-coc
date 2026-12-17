@@ -2,7 +2,7 @@ import { emptyArmy, emptySpells } from '../../src/game/army';
 import { campaignStage } from '../../src/game/campaign-catalog';
 import { campaignResources } from '../../src/game/campaign-loot';
 import type { GarrisonDefender } from '../../src/game/defenders';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import { GameModel, makeBuilding, type Battle } from '../../src/game/model';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
 
@@ -19,8 +19,8 @@ export function iceGolemGarrisonRecording(version = REPLAY_VERSION) {
   model.state.army = { ...emptyArmy(), giant: 3, wizard: 6 };
   model.state.troopLevels = {
     ...model.state.troopLevels,
-    giant: maxTroopLevel('giant'),
-    wizard: maxTroopLevel('wizard'),
+    giant: archivedTroopLimit('giant'),
+    wizard: archivedTroopLimit('wizard'),
   };
   model.state.spells = emptySpells();
   model.startBattle(0, true);

@@ -33,6 +33,10 @@ the [Rage radius on defeat](NATIVE-DEFENSES.md#town-hall-weapons-and-guardians).
 | Hero Hall 13 | 30,500,000 | 15 days 12 hours | 6,200 |
 | Clan Castle 15 | 31,500,000 | 16 days | 6,200 |
 
+[Laboratory 17](RESEARCH-QUEUE.md#laboratory-17-at-town-hall-19) opens 30
+troop and siege upgrades and six spell upgrades in addition to squad research.
+Seventeen Super Troops inherit an additional tier from their original troop.
+
 Hero Hall 13 unlocks five more levels per hero. Every step takes eight days.
 The Grand Warden uses 31 million to 32 million elixir in increments of
 250,000. The others use 500,000 to 520,000 dark elixir in increments of

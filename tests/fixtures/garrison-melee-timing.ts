@@ -2,7 +2,7 @@ import { emptyArmy, emptySpells } from '../../src/game/army';
 import { campaignStage } from '../../src/game/campaign-catalog';
 import { campaignResources } from '../../src/game/campaign-loot';
 import type { GarrisonDefender } from '../../src/game/defenders';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import { GameModel, makeBuilding, type Battle } from '../../src/game/model';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
 
@@ -21,7 +21,7 @@ export function garrisonMeleeTimingRecording(
     makeBuilding(2, 'clancastle', 13, 10, 9),
   ];
   model.state.army = { ...emptyArmy(), giant: 3 };
-  model.state.troopLevels = { ...model.state.troopLevels, giant: maxTroopLevel('giant') };
+  model.state.troopLevels = { ...model.state.troopLevels, giant: archivedTroopLimit('giant') };
   model.state.spells = { ...emptySpells(), freeze: withFreeze ? 1 : 0 };
   model.state.spellLevels = { ...model.state.spellLevels, freeze: 1 };
   model.startBattle(0, true);

@@ -1,6 +1,6 @@
 import { GameModel, makeBuilding } from '../../src/game/model';
 import { defaultSpellLevels, emptyArmy, emptySpells } from '../../src/game/army';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
 
 /** A custom validated garrison setup, then only recorded deployment and spell inputs. */
@@ -13,7 +13,7 @@ export function defenderPoisonRecording(poisonCasts = 1, step = 0.05, version = 
   ];
   model.state.nextId = 100;
   model.state.army = { ...emptyArmy(), giant: 2 };
-  model.state.troopLevels = { ...model.state.troopLevels, giant: maxTroopLevel('giant') };
+  model.state.troopLevels = { ...model.state.troopLevels, giant: archivedTroopLimit('giant') };
   model.state.spells = { ...emptySpells(), poison: poisonCasts };
   model.state.spellLevels = { ...defaultSpellLevels(), poison: 1 };
   model.state.king = undefined;

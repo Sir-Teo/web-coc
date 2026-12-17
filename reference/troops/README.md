@@ -11,7 +11,11 @@ Pinned public client 18.400.21, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3
 
 The signed files have a 68-byte signature header followed by the client LZMA payload, as recorded in [KING-COMBAT.md](../../docs/KING-COMBAT.md). Downloads use normal HTTPS certificate verification.
 
-The live web game applies [version 19 research changes](../../docs/RESEARCH-QUEUE.md) to the costs and durations in this base catalog.
+The web game applies [version 19 research changes](../../docs/RESEARCH-QUEUE.md)
+to this base catalog. [Laboratory 17](laboratory-17.json) adds the new level
+rows and combat dependencies. The [art manifest](laboratory-art-17.json)
+identifies the original animation shared by each unchanged tier and records
+the hashes of the new packs. Rebuild research before art with the same APK.
 
 ## Reading conventions
 

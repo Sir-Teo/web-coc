@@ -1,3 +1,4 @@
+import { archivedArmyLevels } from './archived-army';
 import {
   GameModel,
   makeBuilding,
@@ -8,7 +9,6 @@ import {
 } from '../../src/game/model';
 import { nativeLayout, nativeScenery } from '../../src/game/native-campaign';
 import {
-  PRE_ROSTER_TROOP_LEVELS,
   replayBattle,
   type ReplayAction,
   type ReplayData,
@@ -17,14 +17,8 @@ import {
 import { campaignResources } from '../../src/game/campaign-loot';
 import { campaignStage } from '../../src/game/campaign-catalog';
 import { emptyArmy, emptySpells } from '../../src/game/army';
-import { TROOP_KEYS, maxTroopLevel, type BuildingKind, type TroopKind } from '../../src/game/data';
+import { type BuildingKind, type TroopKind } from '../../src/game/data';
 import { stepLateCampaign, type SpellTowerWeapon } from '../../src/game/late-campaign';
-
-/** The strongest army these version-44 recordings may carry: the roster's pre-47 ceiling. */
-const maxLevels = () =>
-  Object.fromEntries(
-    TROOP_KEYS.map((k) => [k, Math.min(maxTroopLevel(k), PRE_ROSTER_TROOP_LEVELS[k])]),
-  ) as Army;
 
 /** Ungated inspection of a complete late village with explicit maximum-level research. */
 export function lateSetup(
@@ -41,7 +35,7 @@ export function lateSetup(
     buildings,
     army: { ...emptyArmy(), ...army },
     spells: emptySpells(),
-    troopLevels: maxLevels(),
+    troopLevels: archivedArmyLevels(),
     // Version 44 predates the expanded spell roster; retain its original serialized shape.
     spellLevels: { lightning: 1, heal: 1, rage: 1 } as import('../../src/game/model').SpellBook,
     nextId: 100000,

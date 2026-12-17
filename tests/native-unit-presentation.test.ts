@@ -11,7 +11,7 @@ import { attackingSpellBatBattle } from './fixtures/attacking-spell-bat';
 import { attackingRuinKnightBattle } from './fixtures/attacking-ruin-knight';
 import { attackingSpellSkeletonBattle } from './fixtures/attacking-spell-skeletons';
 import { nativeDirectBattle } from './fixtures/native-direct-attacks';
-import { maxTroopLevel } from '../src/game/data';
+import { archivedTroopLimit } from '../src/game/troop-progression';
 import { stoneSlammerBattle } from './fixtures/attacking-stone-slammer';
 import { troopLauncherBattle } from './fixtures/attacking-troop-launcher';
 import { flameFlingerBurstBattle } from './fixtures/flame-flinger-burst';
@@ -538,7 +538,7 @@ describe('troop native presentation', () => {
   });
 
   for (const kind of ['archer', 'minion', 'wizard', 'dragon', 'rootrider'] as const)
-    for (const level of [1, maxTroopLevel(kind)])
+    for (const level of [1, archivedTroopLimit(kind)])
       for (const version of [215, 216])
         it(`${kind} ${level} draws the source contact pose in version ${version}`, () => {
           const r = nativeDirectBattle(kind, level, version),

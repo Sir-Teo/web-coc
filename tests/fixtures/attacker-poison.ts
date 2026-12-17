@@ -1,5 +1,5 @@
 import { defaultSpellLevels, emptyArmy, emptySpells } from '../../src/game/army';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import { GameModel, makeBuilding } from '../../src/game/model';
 
 /** Two native Poison Spell Towers responding to a real recorded Giant deployment. */
@@ -15,7 +15,7 @@ export function attackerPoisonRecording(step = 1, actor: 'giant' | 'king' = 'gia
   model.state.army = { ...emptyArmy(), giant: 2 };
   model.state.spells = emptySpells();
   model.state.spellLevels = defaultSpellLevels();
-  model.state.troopLevels = { ...model.state.troopLevels, giant: maxTroopLevel('giant') };
+  model.state.troopLevels = { ...model.state.troopLevels, giant: archivedTroopLimit('giant') };
   model.state.king = undefined;
   if (actor === 'king') {
     model.state.buildings.push(makeBuilding(4, 'herohall', 30, 30, 12));

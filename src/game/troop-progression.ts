@@ -1,4 +1,5 @@
 import { TROOP_SOURCE } from './native-units';
+import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import catalog from '../../reference/troops/catalog.json' with { type: 'json' };
 import research from '../../reference/troops/research-19.json' with { type: 'json' };
 import type { SpellKind, TroopKind } from './data';
@@ -33,11 +34,11 @@ export interface RosterEntry {
   townhall: number;
   levels: readonly TroopLevel[];
 }
-// The installed package revises prices for existing levels. Leave combat
-// statistics and level limits pinned so recorded battles retain their rules.
+// Apply price revisions before appending destinations. Keep the archive intact for replays.
 function withResearch<T extends { levels: readonly { level: number }[] }>(
   roster: Record<string, T>,
   prices: Record<string, Record<number, { cost: number; seconds: number }>>,
+  destinations: Record<string, T['levels'][number]>,
 ): Readonly<Record<string, T>> {
   const updated = { ...roster };
   for (const [name, changes] of Object.entries(prices)) {
@@ -49,6 +50,10 @@ function withResearch<T extends { levels: readonly { level: number }[] }>(
       ),
     };
   }
+  for (const [name, destination] of Object.entries(destinations)) {
+    const entry = updated[name];
+    updated[name] = { ...entry, levels: [...entry.levels, destination] };
+  }
   return updated;
 }
 
@@ -56,6 +61,7 @@ function withResearch<T extends { levels: readonly { level: number }[] }>(
 export const TROOP_ROSTER = withResearch(
   catalog.roster as unknown as Record<string, RosterEntry>,
   research.roster,
+  laboratory.roster as Record<string, TroopLevel>,
 );
 // The combat roster and the Laboratory use the same client character keys.
 export const TROOP_NAMES: Readonly<Record<TroopKind, string>> = TROOP_SOURCE;
@@ -125,6 +131,7 @@ export interface SpellRosterEntry {
 export const SPELL_ROSTER = withResearch(
   catalog.spellRoster as unknown as Record<string, SpellRosterEntry>,
   research.spellRoster,
+  laboratory.spellRoster as Record<string, SpellLevel>,
 );
 /** The original record behind each local spell key. */
 /**
@@ -150,4 +157,8 @@ export const SPELL_LEVELS = Object.fromEntries(
 ) as Readonly<Record<SpellKind, readonly SpellLevel[]>>;
 export const spellProgression = (kind: SpellKind, level: number) => SPELL_LEVELS[kind][level - 1];
 export const maxSpellLevelFor = (kind: SpellKind) => SPELL_LEVELS[kind].length;
+export const archivedTroopLimit = (kind: TroopKind) =>
+  catalog.roster[TROOP_NAMES[kind] as keyof typeof catalog.roster].levels.length;
+export const archivedSpellLimit = (kind: SpellKind) =>
+  catalog.spellRoster[SPELL_NAMES[kind] as keyof typeof catalog.spellRoster].levels.length;
 export const MAX_SPELL_LEVEL = Math.max(...Object.values(SPELL_LEVELS).map((r) => r.length));

@@ -71,11 +71,9 @@ it('keeps a running project’s saved deadline even when the new price table is 
 it('distinguishes a completed roster from missing unlocks', () => {
   const m = new GameModel(village());
   for (const kind of TROOP_KEYS)
-    m.state.troopLevels![kind] =
-      catalog.roster[TROOP_NAMES[kind] as keyof typeof catalog.roster].levels.length;
+    m.state.troopLevels![kind] = maxTroopLevel(kind);
   for (const kind of SPELL_KEYS)
-    m.state.spellLevels![kind] =
-      catalog.spellRoster[SPELL_NAMES[kind] as keyof typeof catalog.spellRoster].levels.length;
+    m.state.spellLevels![kind] = maxSpellLevelFor(kind);
   expect(researchQueue(m)).toContain('All Upgrades Complete');
   m.state.troopLevels!.swordsman = 2;
   expect(researchQueue(m)).toContain('Upgrade the Laboratory');

@@ -3,7 +3,7 @@ import { GameModel, makeBuilding } from '../src/game/model';
 import {
   HERO_KINDS,
   heroDefaultItems,
-  heroMaxLevel,
+  heroLevelCap,
   itemName,
   type HeroKind,
 } from '../src/game/native-hero-data';
@@ -36,7 +36,7 @@ function village(points = 480, profile = 'normal') {
   let left = points;
   for (const kind of HERO_KINDS) {
     if (!left) break;
-    const level = Math.min(left, heroMaxLevel(kind));
+    const level = Math.min(left, heroLevelCap(kind, 18, 12));
     if (kind === 'king') m.state.king = { level };
     else m.state.heroes[kind] = { level };
     left -= level;

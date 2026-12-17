@@ -1,5 +1,5 @@
 import { defaultSpellLevels, emptyArmy, emptySpells } from '../../src/game/army';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import { GameModel, makeBuilding } from '../../src/game/model';
 import type { ReplayData } from '../../src/game/replay';
 
@@ -13,7 +13,7 @@ export function defendingHeroFreezeRecording() {
   ];
   model.state.nextId = 100;
   model.state.army = { ...emptyArmy(), giant: 2 };
-  model.state.troopLevels = { ...model.state.troopLevels, giant: maxTroopLevel('giant') };
+  model.state.troopLevels = { ...model.state.troopLevels, giant: archivedTroopLimit('giant') };
   model.state.spells = { ...emptySpells(), freeze: 1 };
   model.state.spellLevels = { ...defaultSpellLevels(), freeze: 1 };
   model.state.king = { level: 1 };

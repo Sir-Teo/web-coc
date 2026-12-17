@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { replayBattle } from '../src/game/replay';
+import { archivedTroopLimit } from '../src/game/troop-progression';
 import { nativeTroopFacingTarget } from '../src/game/native-troop-facing';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
 import { nativeUnitLevels, nativeUnitRow, nativeUnitStats } from '../src/game/native-units';
@@ -146,7 +147,7 @@ for (const superTroop of [false, true]) {
         const r = attackingGiantRecording(
             version,
             far ? 6.9 : 11.4,
-            far ? nativeUnitLevels(kind) : 1,
+            far ? archivedTroopLimit(kind) : 1,
             superTroop,
           ),
           model = new GameModel();

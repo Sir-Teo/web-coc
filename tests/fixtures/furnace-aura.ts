@@ -1,7 +1,7 @@
 import { emptyArmy, emptySpells } from '../../src/game/army';
 import { campaignStage } from '../../src/game/campaign-catalog';
 import { campaignResources } from '../../src/game/campaign-loot';
-import { BUILDINGS } from '../../src/game/data';
+import { maxLevelFor } from '../../src/game/data';
 import { GameModel, makeBuilding, type Battle } from '../../src/game/model';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
 
@@ -19,7 +19,7 @@ export function furnaceAuraBattle(
   model.state.buildings = [
     makeBuilding(1, 'townhall', 36, 36, 18),
     ...[12, 18, 24, 30].map((x, i) =>
-      makeBuilding(i + 2, 'goldstorage', x, 36, BUILDINGS.goldstorage.maxLevel),
+      makeBuilding(i + 2, 'goldstorage', x, 36, maxLevelFor('goldstorage', 18)),
     ),
   ];
   model.state.army = {

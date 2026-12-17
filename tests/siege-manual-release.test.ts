@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { GameModel } from '../src/game/model';
-import { maxTroopLevel } from '../src/game/data';
+import { archivedTroopLimit } from '../src/game/troop-progression';
 import { replayBattle } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { siegeSelfDestructAbility } from '../src/game/native-siege-release';
@@ -36,7 +36,7 @@ const OLD: Record<string, string> = {
 };
 
 for (const kind of RELEASE_SIEGES)
-  for (const level of [1, maxTroopLevel(kind)]) {
+  for (const level of [1, archivedTroopLimit(kind)]) {
     it(`${kind} ${level} preserves version 231 playback and version 232 behavior before manual release`, () => {
       const old = siegeUnreleasedRecording(kind, level, 231),
         withManualRelease = siegeUnreleasedRecording(kind, level, 232),

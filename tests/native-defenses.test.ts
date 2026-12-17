@@ -10,6 +10,7 @@ import {
 import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { emptyArmy, emptySpells } from '../src/game/army';
 import { nativeRow, num, tiles } from '../src/game/native-data';
+import { archivedSpellLimit, archivedTroopLimit } from '../src/game/troop-progression';
 import { maxSpellLevel } from '../src/game/spell-progression';
 import {
   BURST_STEP,
@@ -31,6 +32,7 @@ function arena(
     townhall?: number;
     spells?: Partial<Record<SpellKind, number>>;
     troopLevel?: number;
+    archived?: boolean;
   } = {},
 ) {
   const m = new GameModel();
@@ -46,9 +48,9 @@ function arena(
   m.state.army = { ...emptyArmy(), ...army };
   m.state.spells = { ...emptySpells(), ...options.spells };
   m.state.troopLevels = Object.fromEntries(
-    TROOP_KEYS.map((k) => [k, Math.min(options.troopLevel ?? 1, maxTroopLevel(k))]),
+    TROOP_KEYS.map((k) => [k, Math.min(options.troopLevel ?? 1, (options.archived ? archivedTroopLimit : maxTroopLevel)(k))]),
   ) as Record<TroopKind, number>;
-  m.state.spellLevels = Object.fromEntries(SPELL_KEYS.map((k) => [k, maxSpellLevel(k)])) as Record<
+  m.state.spellLevels = Object.fromEntries(SPELL_KEYS.map((k) => [k, (options.archived ? archivedSpellLimit : maxSpellLevel)(k)])) as Record<
     SpellKind,
     number
   >;
@@ -481,7 +483,7 @@ describe('native defense combat', () => {
 
   it.each([1, 2])('replays level %i Firecracker attacks from the first supported version', (level) => {
     const m = arena([['firecrackertower', 20, 20, level]], { golem: 2 }, {
-      townhall: 19, troopLevel: 10,
+      townhall: 19, troopLevel: 10, archived: true,
     });
     const targets = deploy(m, 'golem', 21.5, 14, 2);
     run(m, 1.25);

@@ -1,5 +1,5 @@
 import { defaultSpellLevels, emptyArmy, emptySpells } from '../../src/game/army';
-import { maxTroopLevel } from '../../src/game/data';
+import { archivedTroopLimit } from '../../src/game/troop-progression';
 import type { GarrisonDefender } from '../../src/game/defenders';
 import { GameModel, makeBuilding } from '../../src/game/model';
 import { REPLAY_VERSION, replayBattle, type ReplayData } from '../../src/game/replay';
@@ -28,7 +28,7 @@ export function garrisonAudioRecording(
       : [makeBuilding(2, 'clancastle', 13, 10, 9)]),
   ];
   model.state.army = { ...emptyArmy(), giant: 3 };
-  model.state.troopLevels = { ...model.state.troopLevels, giant: maxTroopLevel('giant') };
+  model.state.troopLevels = { ...model.state.troopLevels, giant: archivedTroopLimit('giant') };
   model.state.spells = {
     ...emptySpells(),
     ...(ghost || kind === 'archer' ? { lightning: 1 } : {}),

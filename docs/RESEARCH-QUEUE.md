@@ -28,12 +28,27 @@ The [research changes](../reference/troops/research-19.json) overlay the pinned 
 
 The supplied tables revise 140 troop steps and 44 spell steps. The web roster uses all 184 changes, including two for Sky Wagon, called Air Troop Launcher in the source tables. Saved projects retain their existing end times.
 
-### Gaps beyond the price table
+### Laboratory 17 at Town Hall 19
 
 The [research comparison](../reference/troops/research-gaps-19.json) checks the
 playable roster against the supplied package. Laboratory 17 requires Town
 Hall 19. It adds 30 troop and siege upgrades and six spell upgrades. Another
-17 Super Troops gain a derived level. The web game stops at Town Hall 18.
+17 Super Troops gain a level when their original troop completes research.
+The [destination rows](../reference/troops/laboratory-17.json) supply the
+price, currency, duration and new combat statistics. For example, Barbarian
+14 costs 30 million elixir and takes 13 days, 12 hours and 30 minutes.
+The review and active countdown keep the partial hour visible.
+
+The [art manifest](../reference/troops/laboratory-art-17.json) maps 34 new
+animation sets to on-demand packs and 23 unchanged sets to existing pages.
+The game requests only the levels a lineup and its summons need. A single
+flight pack holds the six new projectiles. The importer verifies that the
+six spell upgrades still reference their preceding visual effects. Bat
+Spell 9 releases 29 level 2 bats over 16.8 seconds.
+
+[Gameplay checks](../tests/laboratory-17.test.ts) cover the laboratory gate,
+payment, save reload, completion and combat. [Browser checks](../tests/browser/research-queue.spec.ts)
+follow a Barbarian through research and deployment.
 
 For common levels the comparison stores the pinned value first and the APK
 value second. It checks 13 numeric fields. Health, DPS or movement change at
@@ -56,6 +71,7 @@ Run these checks against the supplied APK. Omit `--check` to regenerate the expo
 python3 scripts/import-apk-builder-queue.py "$APK" --check
 python3 scripts/import-apk-laboratory.py "$APK" --check
 python3 scripts/import-apk-research.py "$APK" --check
+python3 scripts/import-apk-laboratory-art.py "$APK" --check
 python3 scripts/import-apk-sky-wagon.py "$APK" --art --check
 node_modules/.bin/vitest run --maxWorkers=1 tests/{research-economy,sky-wagon}.test.ts
 node_modules/.bin/playwright test --workers=1 tests/browser/{laboratory-iteration,research-queue,research-layout,first-lab-raid}.spec.ts

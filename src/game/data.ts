@@ -19,7 +19,6 @@ import nativeProgressionSource from './home-progression';
 /** Every family shares one row shape, so one index signature serves the whole table. */
 const nativeProgression = nativeProgressionSource as unknown as {
   buildings: Record<string, (typeof nativeProgressionSource.buildings)['townhall']>;
-  troops: Record<string, unknown[]>;
   troopDefs: Record<string, { Name: string }>;
 };
 import { darkDrillStats, MAX_DARK_DRILL_LEVEL } from './dark-drill-stats';
@@ -228,18 +227,8 @@ export const extendedBuildingStats = (kind: BuildingKind, level: number) => {
   const row = family?.levels[level - 1];
   return row && (row.townhall > 8 || (kind === 'townhall' && level > 8)) ? row : undefined;
 };
-/**
- * The roster's highest level of all. The ten original troops keep the ceilings released
- * recordings were validated against; the native families use their own client tables.
- */
-export const MAX_TROOP_LEVEL = Math.max(
-  SOURCE_MAX_TROOP_LEVEL,
-  ...Object.values(nativeProgression.troops).map((rows) => rows.length),
-);
-export const maxTroopLevel = (kind: TroopKind) =>
-  (PRE_EXPANSION_TROOP_KEYS as readonly string[]).includes(kind)
-    ? maxTroopLevelFor(kind as LegacyTroopKind)
-    : nativeProgression.troops[kind].length;
+export const MAX_TROOP_LEVEL = SOURCE_MAX_TROOP_LEVEL;
+export const maxTroopLevel = maxTroopLevelFor;
 const rocketRows = homeCombat.families['Firecracker Tower'];
 const rocketTower = rocketRows[0];
 const firecrackerHit = (level: number) =>

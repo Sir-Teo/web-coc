@@ -1,3 +1,6 @@
+import laboratory from '../reference/troops/laboratory-17.json';
+import { nativeProjectilePack } from '../src/game/native-projectile-poses';
+import { nativeSceneId } from '../src/game/native-art-pack';
 import tiers from '../reference/troops/laboratory-art-17.json';
 import { troopArtKey, troopArtLevel } from '../src/game/laboratory-art';
 import wagonArt from '../reference/full-client/sky-wagon-art-19.json';
@@ -68,7 +71,7 @@ it('retains TH18 progression, dark training, research and new-army replay data a
   restored.finishBattle();
   expect(validateReplay(restored.state.raidLog![0].replay)).toBe(true);
   expect(researchLaboratory('swordsman', 5)).toBe(7);
-  expect(maxTroopLevel('swordsman')).toBe(13);
+  expect(maxTroopLevel('swordsman')).toBe(14);
 });
 
 function verifyGraph(graph: NativeMeshGraph) {
@@ -97,6 +100,22 @@ describe('complete extracted native animation packs', () => {
     expect(Object.keys(pack.projectiles)).toHaveLength(maxTroopLevel('skywagon'));
     for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
   });
+  it('resolves the six new projectile flights, directions and ground shadows', () => {
+    const paths = new Set(Object.keys(laboratory.combat.projectiles).map(nativeProjectilePack));
+    expect(paths.size).toBe(1);
+    const bytes = fs.readFileSync('public/' + [...paths][0]);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(tiers.flights);
+    const pack = JSON.parse(bytes.toString());
+    for (const name of Object.keys(laboratory.combat.projectiles)) {
+      const row = pack.projectiles[name];
+      expect(row.exports.length).toBeGreaterThan(0);
+      for (const root of row.exports)
+        expect(pack.scenes[nativeSceneId(row.SWF)].exports[root]).toBeDefined();
+      if (row.ShadowExportName)
+        expect(pack.scenes[nativeSceneId(row.ShadowSWF)].exports[row.ShadowExportName]).toBeDefined();
+    }
+    for (const graph of Object.values(pack.scenes)) verifyGraph(graph as NativeMeshGraph);
+  });
   for (const [kind, tier] of Object.entries(tiers.units))
     it(`${kind}: resolves the additional Laboratory animation and all its directions`, () => {
       const key = troopArtKey(kind, tier.level);
@@ -118,7 +137,9 @@ describe('complete extracted native animation packs', () => {
       const bytes = fs.readFileSync('public/' + row.path);
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
       const pack = JSON.parse(bytes.toString());
-      expect(pack.levels.length).toBe(maxTroopLevel(kind));
+      const tier = tiers.units[kind as keyof typeof tiers.units];
+      expect(pack.levels.length + (tier ? 1 : 0)).toBe(maxTroopLevel(kind));
+      if (tier) expect(tier.level).toBe(maxTroopLevel(kind));
       for (const level of pack.levels) {
         expect((level.states.walk ?? level.states.idle).exports.length).toBeGreaterThan(0);
         expect(level.states.attack.exports.length).toBeGreaterThan(0);

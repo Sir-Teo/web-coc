@@ -63,6 +63,7 @@ import {
   type SpellKind,
 } from './data';
 import type { Army, Battle, Building, SpellBook } from './model';
+import { archivedSpellLimit, archivedTroopLimit } from './troop-progression';
 import { MAX_SPELL_LEVEL, maxSpellLevelFor } from './spell-progression';
 import {
   EQUIPMENT_LEVEL_BEFORE_47,
@@ -86,7 +87,14 @@ const SQUADS_VERSION = 317;
 const SQUAD_RESEARCH_VERSION = 318;
 const HERO_HALL_13_VERSION = 319;
 const SHRINE_LEVELS_VERSION = 320;
-export const REPLAY_VERSION = SHRINE_LEVELS_VERSION;
+const LABORATORY_17_VERSION = 321;
+export const REPLAY_VERSION = LABORATORY_17_VERSION;
+
+// Replay validation and the information panel must compare against the same roster.
+export const troopLimitForVersion = (version = REPLAY_VERSION) =>
+  version < LABORATORY_17_VERSION ? archivedTroopLimit : maxTroopLevel;
+export const spellLimitForVersion = (version = REPLAY_VERSION) =>
+  version < LABORATORY_17_VERSION ? archivedSpellLimit : maxSpellLevelFor;
 
 const replayHeroMax = (kind: HeroKind, version: number) =>
   version < HERO_HALL_13_VERSION ? heroLevelCap(kind, 18, 12) : heroMaxLevel(kind);
@@ -1303,6 +1311,8 @@ export function validateReplay(value: unknown): value is ReplayData {
   // A recording is checked against the book it was written with, not today's.
   const spellKeys = spellKeysAt(value.version);
   const equipmentCeiling = value.version < 47 ? EQUIPMENT_LEVEL_BEFORE_47 : EQUIPMENT_MAX_LEVEL;
+  const troopLimit = troopLimitForVersion(value.version);
+  const spellLimit = spellLimitForVersion(value.version);
   const siegeCargo = prepareSiegeCargo(s.siegeCargo);
   if (
     (s.siegeCargo !== undefined &&
@@ -1310,6 +1320,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         s.fixedArmy === true ||
         s.practice !== true ||
         !siegeCargo ||
+        siegeCargo.troops.some(({ kind, level }) => level > troopLimit(kind)) ||
         !Array.isArray(s.buildings) ||
         !s.buildings.some(
           (b) =>
@@ -1343,14 +1354,14 @@ export function validateReplay(value: unknown): value is ReplayData {
     (value.version >= 18 &&
       troopKeys.some(
         (k) =>
-          s.troopLevels[k] > (value.version < 47 ? PRE_ROSTER_TROOP_LEVELS[k] : maxTroopLevel(k)),
+          s.troopLevels[k] > (value.version < 47 ? PRE_ROSTER_TROOP_LEVELS[k] : troopLimit(k)),
       )) ||
     (value.version >= 17 && !counts(s.spellLevels, spellKeys, 1, MAX_SPELL_LEVEL)) ||
     (s.spellLevels !== undefined &&
       spellKeys.some(
         (k) =>
           s.spellLevels![k] < 1 ||
-          s.spellLevels![k] > (value.version < 47 ? PRE_ROSTER_SPELL_LEVEL : maxSpellLevelFor(k)),
+          s.spellLevels![k] > (value.version < 47 ? PRE_ROSTER_SPELL_LEVEL : spellLimit(k)),
       )) ||
     (value.version >= 4 &&
       (troopKeys.reduce((n, k) => n + s.army[k], squadUnits(s.army)) > MAX_REPLAY_TROOPS ||

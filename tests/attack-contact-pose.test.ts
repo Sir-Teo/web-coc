@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { maxTroopLevel } from '../src/game/data';
+import { archivedTroopLimit } from '../src/game/troop-progression';
 import { GameModel, type Battle } from '../src/game/model';
 import { replayBattle } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -12,7 +12,7 @@ const withoutContactFlag = (battle: Battle) => {
   return copy;
 };
 for (const kind of ['archer', 'minion', 'wizard', 'dragon', 'rootrider'] as const)
-  for (const level of [1, maxTroopLevel(kind)]) {
+  for (const level of [1, archivedTroopLimit(kind)]) {
     for (const x of [11.4, 6.9])
       it(`${kind} ${level} keeps complete combat state from approach ${x}`, () => {
         const old = nativeDirectBattle(kind, level, 215, x),
