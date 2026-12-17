@@ -8032,6 +8032,22 @@ export class GameModel {
     if (step?.unit && !step.ability && sameUnit(step.unit, unit)) g.placed++;
     this.advanceGuide();
   }
+  /** The regular Battle card and Next share the home village AttackCost column. */
+  get searchCost() {
+    const table = attackControls.attackCost;
+    return table[String(this.townhallLevel) as keyof typeof table];
+  }
+  checkSearchCost(reviewed: number) {
+    if (!Number.isSafeInteger(reviewed) || reviewed !== this.searchCost) {
+      this.notify('Search price changed. Review the current price.');
+      return false;
+    }
+    if (this.state.gold < reviewed) {
+      this.notify(attackControls.labels.NOT_ENOUGH_RESOURCE.replace('<resource>', GEM_TEXTS.gold));
+      return false;
+    }
+    return true;
+  }
   /** The next ladder opponent: a native layout near your Town Hall and trophies near yours. */
   get ladderPreview() {
     return ladderOpponent(this.state.ladderSeed ?? 0, this.townhallLevel, this.state.trophies);
@@ -8057,18 +8073,21 @@ export class GameModel {
       ? { opponent: match.opponent, win: 0, loss: 0, casual: true }
       : match;
     this.startBattle(index, false, 'goblin-v1', offer);
-    // startBattle may refuse (no army); the same opponent then waits for the next try.
-    if ((this.battle as Battle | null)?.ladder)
-      this.state.ladderSeed = (this.state.ladderSeed ?? 0) + 1;
   }
   /** Clash-style "Next" scouting skip during pre-deploy Ladder scouting. */
   nextLadderMatch() {
     const b = this.battle;
     if (!b || !b.ladder || b.started || b.finished || this.replay) return false;
+    if (b.ladder.casual && !this.checkSearchCost(this.searchCost)) return false;
+    // A refused search leaves the current timer, recording and army intact.
+    const previous = this.recording;
     this.battle = null;
     this.recording = null;
     this.startLocalMatch(b.ladder.casual ? 'casual' : 'ladder');
-    return Boolean(this.battle);
+    if (this.battle) return true;
+    this.battle = b;
+    this.recording = previous;
+    return false;
   }
   startSuperTrial(kind: TroopKind) {
     if (this.battle) return false;
@@ -8105,6 +8124,8 @@ export class GameModel {
       (ladder && (practice || catalog !== 'goblin-v1'))
     )
       return;
+    const fee = ladder?.casual ? this.searchCost : 0;
+    if (ladder?.casual && !this.checkSearchCost(fee)) return;
     const siegeCargo =
       practiceCargo && practice && this.clanCastle?.hp
         ? prepareSiegeCargo({ castleLevel: this.clanCastle.level, troops: practiceCargo })
@@ -8246,6 +8267,9 @@ export class GameModel {
     if (!practice && !drill && this.morselBattles) this.battle.usesMorsel = true;
     if (!practice && !drill && this.snackActive('power-pancakes')) this.battle.pancakes = true;
     if (ladder) {
+      // Publish the new opponent, payment and seed together, only after preparation succeeds.
+      this.state.gold -= fee;
+      this.state.ladderSeed = (this.state.ladderSeed ?? 0) + 1;
       this.battle.bake = BAKES.find(k => this.snackActive(k));
       this.battle.packRolls = { 'pack-2': Math.random(), 'pack-5': Math.random() };
     }

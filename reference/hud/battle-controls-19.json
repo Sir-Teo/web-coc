@@ -726,6 +726,7 @@
     }
   },
   "labels": {
+    "NOT_ENOUGH_RESOURCE": "You don't have enough <resource>!",
     "NEXT_MATCH": "Next",
     "BUTTON_HOME": "Return Home",
     "SURRENDER_BUTTON": "Surrender",
@@ -744,5 +745,11 @@
     "NPC_CHALLENGE_PROGRESS_WARNING_TEXT": "You did perfectly! Would you like to practice without deployment steps?",
     "PLACEMENT_HINT": "Tap or press and hold to deploy troops",
     "INVALID_PLACEMENT": "You cannot deploy troops on the red area!"
-  }
+  },
+  "nextBounds": [
+    -93,
+    -92,
+    94,
+    -2
+  ]
 }

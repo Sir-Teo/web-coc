@@ -5,12 +5,14 @@ import json
 import math
 from zipfile import ZipFile
 
+import numpy as np
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
-from native_art.ui_atlas import extent, frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
 
 
 def tutorial_arrow(ui, draw, asset):
@@ -90,7 +92,10 @@ def generate(archive):
     table = archive.read('assets/logic/townhall_levels.csv')
     fields, _, *levels = decoded_rows(table)
     cost = fields.index('AttackCost')
-    keys = ['NEXT_MATCH', 'BUTTON_HOME', 'SURRENDER_BUTTON', 'END_BATTLE_BUTTON',
+    prices = {r[0]: int(r[cost]) for r in levels if r[0]}
+    require(list(map(int, prices)) == list(range(1, 20)) and min(prices.values()) > 0,
+            'Review search costs')
+    keys = ['NOT_ENOUGH_RESOURCE', 'NEXT_MATCH', 'BUTTON_HOME', 'SURRENDER_BUTTON', 'END_BATTLE_BUTTON',
             'SURRENDER_POPUP_TITLE', 'SURRENDER_POPUP_TEXT', 'END_BATTLE_POPUP_TITLE',
             'END_BATTLE_POPUP_TEXT', 'BUTTON_ENABLE_TUTORIAL', 'BUTTON_DISABLE_TUTORIAL',
             'NPC_DEPLOY_STEPS_OFF_TITLE', 'NPC_DEPLOY_STEPS_OFF_TEXT',
@@ -100,7 +105,7 @@ def generate(archive):
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
-                levelsSha256=digest(table), attackCost={r[0]: int(r[cost]) for r in levels if r[0]},
+                levelsSha256=digest(table), attackCost=prices,
                 threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'], tutorial=tutorial,
                 hint=dict(**hint, fontSize=ui.text_field(hint['id'])['fontSize']),
                 slots={key: placements(ui, clip) for key, clip in controls.items()},
@@ -110,7 +115,10 @@ def generate(archive):
                         ('home', [96, 97, 96]), ('play', [5472, 5473, 5473]),
                         ('exit', [5474, 5475, 5475])]:
         clip = controls[name]
-        image = draw(frame_layers(ui, name, clip, parts, 0))
+        layers = frame_layers(ui, name, clip, parts, 0)
+        if name == 'next':
+            meta['nextBounds'] = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+        image = draw(layers)
         path, data = asset(name, image, dict(clip=clip, layers=parts))
         if name == 'home':
             existing = path.with_name('result-home.png')

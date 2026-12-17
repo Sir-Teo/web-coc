@@ -52,6 +52,51 @@ describe('ladder offers', () => {
 });
 
 describe('regular battles', () => {
+  it('debits exactly one home village search fee per successful scout at every Town Hall', () => {
+    const costs = [5, 10, 50, 100, 150, 250, 350, 550, 750, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800];
+    for (const [index, fee] of costs.entries()) {
+      const m = new GameModel();
+      m.townhall!.level = index + 1;
+      m.state.gold = fee * 2;
+      expect(m.searchCost).toBe(fee);
+      m.startLocalMatch('casual');
+      expect(m.state.gold).toBe(fee);
+      expect(m.nextLadderMatch()).toBe(true);
+      expect(m.state.gold).toBe(0);
+      const scout = m.battle!;
+      m.step(1);
+      expect(m.nextLadderMatch()).toBe(false);
+      expect(m.battle).toBe(scout);
+      expect(scout.prep).toBeCloseTo(29);
+      expect(m.state.ladderSeed).toBe(2);
+      m.finishBattle();
+      expect(validateReplay(m.state.raidLog![0].replay)).toBe(true);
+      m.returnHome();
+      m.startLocalMatch('casual');
+      expect(m.battle).toBeNull();
+      expect(m.state.ladderSeed).toBe(2);
+      m.startLadder();
+      expect(m.battle!.ladder!.loss).toBeGreaterThan(0);
+      expect(m.state.gold).toBe(0);
+    }
+  });
+
+  it('does not charge a refused scout or refund a visited village on exit', () => {
+    const m = new GameModel();
+    const before = m.state.gold;
+    expect(m.checkSearchCost(m.searchCost + 1)).toBe(false);
+    m.startLocalMatch('casual');
+    const paid = before - m.searchCost;
+    m.startLocalMatch('casual');
+    m.returnHome();
+    expect(m.state.gold).toBe(paid);
+    m.clearArmy();
+    m.startLocalMatch('casual');
+    expect(m.battle).toBeNull();
+    expect(m.state.gold).toBe(paid);
+    expect(m.state.ladderSeed).toBe(1);
+  });
+
   it('preserves the no-loss mode on Next, save and replay without changing the Ladder offer', () => {
     const m = new GameModel();
     const old = m.ladderPreview;
