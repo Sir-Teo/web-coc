@@ -3,9 +3,9 @@
 // The application shell and the two Payback landmark atlas pages are precached.
 // The previous complete cache keeps serving if a required download fails.
 // The page sends the art it used during boot (see src/offline.ts) for best-effort
-// caching alongside the Army overview before activation. Other files are cached the first time they are fetched. Every build file has
-// a content hash in the manifest, so an update copies unchanged files from the
-// previous cache instead of downloading them again.
+// caching alongside the Army overview and deployment controls before activation.
+// Other files are cached on first use. Every build file has a content hash in
+// the manifest, so updates can copy unchanged files from the previous cache.
 //
 // Usage: node scripts/build-sw.mjs [distDir]
 import fs from 'node:fs/promises';
@@ -104,10 +104,11 @@ for (const url of starterArt) {
 if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
-// A first visit to Overview can happen offline, including after rotation.
-// Warm only the shared window and lane artwork. Portraits and full recipe
-// cards stay on demand, and a missing optional texture cannot block install.
+// Overview and first deployment can happen offline. Warm the two layouts,
+// card faces, ability icons and health bars without blocking install on a
+// missing texture. Full recipe cards and unit art stay on demand.
 const armyArt = Object.keys(hashes).filter((url) =>
+  /^\/assets\/hud-native\/v19\/(?:deployment-.+|siege-track|siege-fill)\.webp$/.test(url) ||
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
 
@@ -182,7 +183,7 @@ async function putVerified(cache, url, response, expected) {
 async function inBatches(items, size, task) {
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(task));
 }
-/** Warm requested assets and both Army layouts, skipping files already cached. */
+/** Warm requested assets, Army layouts and deployment controls, skipping files already cached. */
 async function warm(cache, hashes, urls) {
   const wanted = [...new Set([...urls, ...ARMY_ART])].filter((url) => hashes[url]);
   let added = 0,

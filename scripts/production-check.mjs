@@ -5,6 +5,13 @@ const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
+const deployment = JSON.parse(await fs.readFile('reference/hud/deployment-19.json', 'utf8'));
+const trayImages = [
+  ...Object.values(deployment.assets).map(({ path }) => '/' + path),
+  '/assets/hud-native/v19/siege-track.png',
+  '/assets/hud-native/v19/siege-fill.png',
+].map((url) => url.replace(/\.png$/, '.webp'));
+
 // The Battle Log button uses the queue export alongside the seven village controls.
 const queue = JSON.parse(await fs.readFile('reference/builder-menu/queue-19.json', 'utf8'));
 const [width, height] = queue.assets.log.size;
@@ -38,6 +45,7 @@ try {
   const { default: defense } = await modules.ssrLoadModule('/reference/hud/guardians-19.json');
   const details = [...Object.values(roster), ...Object.values(defense.guardians)];
   for (const { path } of details) pictures.add('/' + path);
+  for (const url of trayImages) pictures.add(url);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
     `Verified ${pictures.size} production images for ${kinds.length + details.length} roster entries`,
@@ -671,7 +679,17 @@ for (const [name, engine] of Object.entries(engines)) {
     expect(await checkRegisteredPortraits(page, spellTowerPortraits, 'Spell Tower')).toBe(13);
     expect(await checkRegisteredPortraits(page, multiGearPortraits, 'Multi-Gear Tower')).toBe(6);
     expect(await checkRegisteredPortraits(page, builderHutPortraits, "Builder's Hut")).toBe(8);
+    // Decode each face offline even when onboarding has not unlocked that unit.
+    await page.evaluate(async (urls) => {
+      for (const url of urls) {
+        if (!(await caches.match(url))?.ok) throw Error(`Missing offline deployment art ${url}`);
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+      }
+    }, trayImages);
     report.offline = {
+      deploymentImages: trayImages.length,
       nativeFonts: await checkNativeFonts(page, true),
       nativeHud: await checkNativeHud(page, true),
       nativeDecorations: 4,
