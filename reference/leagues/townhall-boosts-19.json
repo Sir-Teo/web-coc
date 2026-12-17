@@ -1,0 +1,122 @@
+{
+  "version": "19.32.20",
+  "tiers": [
+    {
+      "army": 0,
+      "heroes": 0,
+      "resources": 0,
+      "stars": 0
+    },
+    {
+      "army": 0,
+      "heroes": 0,
+      "resources": 0,
+      "stars": 0
+    },
+    {
+      "army": 0,
+      "heroes": 0,
+      "resources": 0,
+      "stars": 0
+    },
+    {
+      "army": 72,
+      "heroes": 0,
+      "resources": 72,
+      "stars": 72
+    },
+    {
+      "army": 72,
+      "heroes": 0,
+      "resources": 72,
+      "stars": 72
+    },
+    {
+      "army": 72,
+      "heroes": 0,
+      "resources": 72,
+      "stars": 72
+    },
+    {
+      "army": 96,
+      "heroes": 0,
+      "resources": 96,
+      "stars": 96
+    },
+    {
+      "army": 96,
+      "heroes": 96,
+      "resources": 96,
+      "stars": 96
+    },
+    {
+      "army": 96,
+      "heroes": 96,
+      "resources": 96,
+      "stars": 96
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    },
+    {
+      "army": 120,
+      "heroes": 120,
+      "resources": 120,
+      "stars": 120
+    }
+  ],
+  "hallsSha256": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "production": 2
+}

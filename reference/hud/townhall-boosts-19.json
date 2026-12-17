@@ -1,0 +1,154 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "slots": {
+    "info_button": {
+      "id": 17712,
+      "x": 114.0,
+      "y": 23.0
+    },
+    "boost_icon": {
+      "id": 16680,
+      "x": 26.7,
+      "y": 29.25,
+      "bounds": [
+        24.9,
+        29.25,
+        90.56,
+        96.71
+      ]
+    },
+    "boost_name": {
+      "id": 16681,
+      "x": -11.3,
+      "y": 122.9,
+      "bounds": [
+        6.7,
+        105.9,
+        109.7,
+        143.9
+      ]
+    }
+  },
+  "labels": {
+    "army": {
+      "name": "Power Boost",
+      "info": "Boost your Troops and Spells to the max allowed at your Town Hall level."
+    },
+    "heroes": {
+      "name": "Hero Boost",
+      "info": "Boost level from all Heroes to maximum allowed at your Town Hall level."
+    },
+    "resources": {
+      "name": "Resource Boost",
+      "info": "Doubles resource production in Home Village."
+    },
+    "stars": {
+      "name": "Star Bonus Boost",
+      "info": "Star Bonus earned from winning multiplayer attacks gives you <starbonus>x rewards!"
+    }
+  },
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "army": {
+      "source": [
+        18096
+      ],
+      "path": "assets/hud-native/v19/th-boost-army.png",
+      "size": [
+        54,
+        88
+      ],
+      "sha256": "5a31243cf0295ffc490d0c1629c1b2795b4fba78c99b2cddbed49d0218b26b59"
+    },
+    "heroes": {
+      "source": [
+        18099
+      ],
+      "path": "assets/hud-native/v19/th-boost-heroes.png",
+      "size": [
+        60,
+        40
+      ],
+      "sha256": "a61496e69a87978caa9007fcfb13919b4abc478b0d0fdff38878fa7a450ec37b"
+    },
+    "resources": {
+      "source": [
+        18098
+      ],
+      "path": "assets/hud-native/v19/th-boost-resources.png",
+      "size": [
+        53,
+        89
+      ],
+      "sha256": "c5a33ece56aeff3752a97e24b83e1316f0a5f62ad80f62eaf73a118d43fac9fc"
+    },
+    "stars": {
+      "source": [
+        18097
+      ],
+      "path": "assets/hud-native/v19/th-boost-stars.png",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "df9e155eaa9ec3ee2168f7022e417f6b93d38635a886be236f6d40de21ac2cae"
+    },
+    "tile": {
+      "source": [
+        18091,
+        18082
+      ],
+      "path": "assets/hud-native/v19/th-boost-tile.png",
+      "size": [
+        114,
+        132
+      ],
+      "sha256": "0a3740dd474d03ecf997422d4dc8f59abfaf4c751f39a9bf65fd73fab68e45cf"
+    },
+    "glow": {
+      "source": [
+        18091,
+        10872
+      ],
+      "path": "assets/hud-native/v19/th-boost-glow.png",
+      "size": [
+        116,
+        116
+      ],
+      "sha256": "3d862e47b1147e1c9da5745e5c8af83aa21d3b9c7ee18af417af9f4e32a71f7d"
+    },
+    "info": {
+      "source": [
+        17712,
+        8546
+      ],
+      "path": "assets/hud-native/v19/th-boost-info.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "85fc31cd0939693f2c7c4ac4734f402cf159e659ffa78fb033a0a0602d3922f4"
+    },
+    "duration": {
+      "source": [
+        18066,
+        17961,
+        15742
+      ],
+      "path": "assets/hud-native/v19/th-boost-duration.png",
+      "size": [
+        172,
+        45
+      ],
+      "sha256": "5d1c1d6410b66e4910e6873309d9397d59b5dc4684640725d14abae4202fbee7"
+    }
+  }
+}
