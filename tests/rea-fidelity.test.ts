@@ -64,7 +64,10 @@ describe('REA Clash 18.400.21 UI/UX fidelity invariants', () => {
     const baseCss = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
     const reaCss = readFileSync(new URL('../src/ui/rea-fidelity.css', import.meta.url), 'utf8');
 
-    expect(baseCss).toMatch(/\.preset-title,\s*\.raid-record-head\s*\{[^}]*display:\s*flex;/);
+    const recipe = readFileSync(new URL('../src/ui/recipe-card.css', import.meta.url), 'utf8');
+    const log = readFileSync(new URL('../src/ui/battle-log-window.css', import.meta.url), 'utf8');
+    expect(recipe).toMatch(/\.preset-title\s*\{[^}]*display:\s*flex;/);
+    expect(log).toMatch(/\.raid-record-head\s*\{[^}]*display:\s*flex;/);
     expect(baseCss).not.toMatch(/\.preset-title,\s*\.composition-level\s*\{/);
     expect(reaCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
     expect(reaCss).toMatch(/\.context-close\s*\{[^}]*border:\s*0;/);

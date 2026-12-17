@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import pets from '../reference/full-client/pets-19.json' with { type: 'json' };
+import wagon from '../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import source from '../reference/full-client/combat.json' with { type: 'json' };
 import { nativeLevels, nativeRow, type NativeTable } from '../src/game/native-data';
 
@@ -20,10 +22,23 @@ const tables: NativeTable[] = [
 it('preserves every pinned inherited row, frozen identity and level clamp across table caches', () => {
   let records = 0;
   for (const table of tables) {
-    const entries = source[table] as Record<string, Record<string, string>[]>;
+    type Entries = Record<string, Record<string, string>[]>;
+    const entries: Entries = { ...source[table] };
+    if (
+      table === 'characters' ||
+      table === 'abilities' ||
+      table === 'spells' ||
+      table === 'projectiles'
+    )
+      Object.assign(entries, wagon[table]);
+    const overrides: Entries = table === 'pets' || table === 'abilities' ? pets[table] : {};
     for (const [name, declared] of Object.entries(entries)) {
-      let inherited: Record<string, string> = {};
-      const expected = declared.map((row) => (inherited = { ...inherited, ...row }));
+      const inherited: Record<string, string> = {};
+      const changes = overrides[name];
+      const expected = Array.from({ length: changes?.length ?? declared.length }, (_, i) => {
+        Object.assign(inherited, declared[i], changes?.[i]);
+        return { ...inherited };
+      });
       const actual = nativeLevels(table, name);
       expect(actual, `${table}/${name}`).toEqual(expected);
       expect(Object.isFrozen(actual)).toBe(true);

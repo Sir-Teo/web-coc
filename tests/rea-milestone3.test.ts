@@ -145,6 +145,6 @@ describe('REA Milestone 3 — Clash emblems, native audio routing & flow models'
     const campaignCss = readFileSync(new URL('../src/ui/campaign-panel.css', import.meta.url), 'utf8');
     expect(campaignCss).toContain('.campaign-trail-map');
     expect(campaignCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
-    expect(reaCss).toContain('.reduce-motion .troop-card.ready-next');
+    expect(reaCss).toMatch(/\.reduce-motion \.troop-card,[^{]*\{[^}]*transition:\s*none;/);
   });
 });

@@ -214,15 +214,14 @@ test('older combat recordings retain the result and explain why playback is unav
   await expect(page.locator('.raid-score')).toContainText('0%');
 });
 
-test('TH1 shop permits a second Cannon, gates its level 2 at Town Hall 2, then upgrades it there', async ({
+test('TH1 shop allows one Cannon and TH2 unlocks a second and level 2', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     m.townhall.level = 1;
-    const first = m.state.buildings.find((b) => b.kind === 'cannon');
-    m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'cannon' || b.id === first.id);
+    m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'cannon');
     m.state.obstacles = [];
     m.state.gold = 250;
     m.changed();
@@ -288,6 +287,6 @@ test('TH1 shop permits a second Cannon, gates its level 2 at Town Hall 2, then u
   ).toBe(end);
   await page.locator('.shop-btn').click();
   await page.locator('[data-action="tab:Defenses"]').click();
-  await expect(buy).toBeDisabled();
-  await expect(buy).toHaveText('At limit');
+  await expect(buy).toBeEnabled();
+  await expect(buy).toContainText('250');
 });

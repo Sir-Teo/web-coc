@@ -13,7 +13,7 @@ test('guide distinguishes each battle mode and reflects real Town Hall and army 
     expect(modes[0]).toMatchObject({badge:'No time limit',detail:expect.stringContaining('Trophies do not change')});
     expect(modes[1]).toMatchObject({badge:'No time limit',state:th<PRACTICE_TOWN_HALL?`Opens at Town Hall ${PRACTICE_TOWN_HALL}`:'Lessons available by Town Hall',detail:expect.stringContaining('supplied army')});
     expect(modes[2]).toMatchObject({badge:`${PREP_SECONDS}s scouting · ${BATTLE_SECONDS/60} min battle`,detail:expect.stringContaining('army and village are unchanged')});
-    expect(modes[3]).toMatchObject({badge:modes[2].badge,detail:expect.stringContaining('not online multiplayer')});
+    expect(modes[3]).toMatchObject({badge:modes[2].badge,detail:expect.stringContaining('A local opponent')});
     expect(modes[0].state).toBe(model.armyReady?'Prepared army ready':'Prepare an army first');
   }
 });
