@@ -158,6 +158,8 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/multigeartower/alternate.png');
   await expect(page.locator('.info-table tr').filter({ hasText: 'Damage per second' })).toContainText('770');
   await expect(page.locator('.info-table tr').filter({ hasText: 'Shots per burst' })).toContainText('4');
+  await expect(page.locator('.info-table th')).toHaveCount(2);
+  await expect(page.locator('.info-upgrade')).toBeInViewport({ ratio: 0.99 });
   await page.locator('.info-hero img').evaluate((img: HTMLImageElement) => img.decode());
   await page.screenshot({ path: 'output/menu-evidence/townhall-19/fast-attack.png', animations: 'disabled' });
   await page.keyboard.press('Escape');
@@ -172,6 +174,8 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   await page.locator('.building-menu [data-action="info"]').tap();
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/xbow/alternate.png');
   await expect(page.locator('.info-table')).toContainText('11.5 tiles');
+  await expect(page.locator('.info-table th')).toHaveCount(2);
+  await expect(page.locator('.info-upgrade')).toBeInViewport({ ratio: 0.99 });
   await page.locator('.info-hero img').evaluate((img: HTMLImageElement) => img.decode());
   await page.screenshot({ path: 'output/menu-evidence/townhall-19/ground-air.png', animations: 'disabled' });
   expect(errors).toEqual([]);
