@@ -22,7 +22,7 @@ export function reviewObject(
   if (m.battle) return;
   if (action === 'stash') {
     const target = m.selectedDecoration;
-    if (target?.id === id) return { action, target, kind: target.kind };
+    if (target?.id === id && Object.hasOwn(DECORATIONS, target.kind)) return { action, target, kind: target.kind };
     return;
   }
   const target = m.selectedObstacle;

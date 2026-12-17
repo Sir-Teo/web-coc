@@ -30,6 +30,9 @@ try {
     if (!m.place(point.x, point.y)) throw Error('Cannot build hero fixture');
     m.tick(m.state.buildings.at(-1).upgradeEnd + 1);
   }
+  const { bannerKey } = await modules.ssrLoadModule('/src/game/decorations.ts');
+  m.beginDecoration(bannerKey('king'));
+  if (!m.placeDecoration(6, 30)) throw Error('Cannot place the King’s Hero Banner');
   m.state.dark = 10000;
   m.state.gems = 1000;
   m.state.army = emptyArmy();
@@ -75,6 +78,14 @@ try {
       await expect(page.locator('#toast')).toContainText('Village restored');
       await page.locator('.train-add').click();
       await page.locator('[data-action="heroes"]').click();
+      const shield = page.locator('.hall-defending[data-action="banner-pick:king"]');
+      await expect(shield).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('[data-action="hall-defence"]').click();
+      const post = page.locator('#hall-defence [data-action="banner-pick:king"]');
+      await expect(post).toContainText('Move');
+      await expect(post.locator('img')).toHaveAttribute('src', '/assets/hud-native/v19/banner-king.webp');
+      await post.locator('img').evaluate((image) => image.decode());
+      await page.locator('[data-action="hall-defence-close"]').click();
       await expect(page.locator('[data-hero="king"] .hero-stat-grid')).toContainText(
         '1,754 → 1,790',
       );
@@ -107,6 +118,7 @@ try {
         await page.locator('[data-action="heroes"]').click();
         await expect(page.locator('[data-hero="king"]')).toContainText('Level 2');
       }
+      await expect(shield).toHaveAttribute('aria-pressed', 'true');
       await page.locator('[data-action="practice"]').click();
       await page.getByRole('button', { name: 'Barbarian King, Deploy King', exact: true }).click();
       const sites = [480, 400, 320, 240, 560].flatMap((y) =>
@@ -181,6 +193,7 @@ try {
         import: true,
         upgrade: true,
         defaultEquipment: true,
+        heroBanner: true,
         deploy: true,
         ability: true,
         timedSummons: true,

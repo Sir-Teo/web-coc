@@ -1,3 +1,5 @@
+import flags from '../../reference/hud/hero-banners-19.json';
+import { bannerKey } from '../game/decorations';
 import hall from '../../reference/hud/hero-hall-19.json';
 import { formatTime, type GameModel } from '../game/model';
 import { HERO_KINDS, HERO_SOURCE, heroUnlockHall, type HeroKind } from '../game/native-hero-data';
@@ -24,6 +26,11 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
   const status = owned && (selected || canSwap)
     ? button(`hall-swap:${kind}`, '', 'hall-attacking',
         `aria-label="Change attack lineup for ${name}" aria-pressed="${selected}"${canSwap ? ' aria-controls="hall-swap"' : ' disabled'}`)
+    : '';
+  const posted = m.heroBanners.some(d => d.kind === bannerKey(kind));
+  const defense = owned && m.bannerSlots
+    ? button(`banner-pick:${kind}`, '', 'hall-defending',
+        `aria-label="${posted ? 'Move' : 'Assign'} Hero Banner for ${name}" aria-pressed="${posted}"`)
     : '';
   const portrait = button(
     `hero-jump:${kind}`,
@@ -60,7 +67,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
       `aria-label="Review ${name} level ${quote.level}, ${n(quote.cost)} ${owned.currency}"`,
     );
   }
-  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}${status}${action}</div>`;
+  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}${defense}${status}${action}</div>`;
 }
 
 export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKind, HeroView>) {
@@ -80,10 +87,7 @@ export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKin
        ${shortcut('blacksmith', 'smith', labels.HERO_TAVERN_POP_UP_BLACKSMITH_BUTTON)}
        ${shortcut('pets', 'pets', labels.HERO_TAVERN_POP_UP_PET_SHOP_BUTTON)}
        </div>
-       <aside id="hall-defence" tabindex="-1" hidden>
-         <b>${labels.HERO_TAVERN_POP_UP_DEFENCE_TITLE}</b>
-         <p>In Practice battles, defending heroes guard their assigned banners. Your attack lineup is separate.</p>
-       </aside>`;
+       <aside id="hall-defence" aria-label="${labels.HERO_TAVERN_POP_UP_DEFENCE_TITLE}" tabindex="-1" hidden></aside>`;
   const wallet = (['elixir', 'dark'] as const)
     .map((key) => `<div>${resource(key)}<b data-resource="${key}">${n(m.state[key])}</b></div>`)
     .join('');
@@ -152,13 +156,46 @@ export function patchHeroTile(
     );
 }
 
-export function toggleHallDefence(root: HTMLElement) {
+// A hero selected on a full roster needs a post. A selected post needs a new hero.
+export function toggleHallDefence(root: HTMLElement, m: GameModel, choice?: HeroKind | number) {
   const note = root.querySelector<HTMLElement>('#hall-defence');
   const launcher = root.querySelector<HTMLElement>('[aria-controls="hall-defence"]');
   if (!note || !launcher) return;
-  note.hidden = !note.hidden;
-  launcher.setAttribute('aria-expanded', String(!note.hidden));
-  (note.hidden ? launcher : note).focus({ preventScroll: true });
+  if (!note.hidden && choice === undefined) {
+    note.hidden = true;
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.focus({ preventScroll: true });
+    return;
+  }
+  const posts = m.heroBanners;
+  const incoming = typeof choice === 'string' ? choice : undefined;
+  const replace = typeof choice === 'number' ? choice : undefined;
+  const title = incoming ? `Choose a banner for ${HERO_SOURCE[incoming]}`
+    : replace ? 'Assign a defending hero' : labels.HERO_TAVERN_POP_UP_DEFENCE_TITLE;
+  const rows = HERO_KINDS.map(kind => {
+    if (!m.heroUnlocked(kind) || !m.heroProgress(kind)) return '';
+    const current = posts.find(d => d.kind === bannerKey(kind));
+    if ((incoming && !current) || (replace && current)) return '';
+    const target = incoming ?? kind;
+    const id = incoming ? current?.id : replace;
+    const action = incoming ? 'Replace' : id ? 'Assign' : current ? 'Move' : posts.length < m.bannerSlots ? 'Place' : 'Replace';
+    const name = HERO_SOURCE[kind];
+    return button(`banner-pick:${target}${id ? ',' + id : ''}`,
+      `<img alt="" src="/${flags.assets[kind].path}"><span>${name}<small>${action}</small></span>`,
+      'hall-post', `aria-label="${action} · ${name}"`);
+  }).join('');
+  const status = choice !== undefined ? '' : m.state.bannerDefense
+    ? posts.length ? flags.labels.HERO_SLOT_DESCRIPTION : flags.labels.NO_HERO_FLAGS_PLACED
+    : 'Practice uses your attack lineup until you place your first banner.';
+  const empty = posts.length ? 'All available heroes are assigned.' : 'Unlock a hero to place a banner.';
+  note.innerHTML = `<header><b>${title} · ${posts.length}/${m.bannerSlots}</b>
+    ${button('hall-defence-close', '×', 'hall-post-close', 'aria-label="Close defending heroes"')}</header>
+    ${status ? `<p>${html(status)}</p>` : ''}
+    <div class="hall-posts">${rows || `<p>${empty}</p>`}</div>`;
+  note.hidden = false;
+  launcher.setAttribute('aria-expanded', 'true');
+  note.scrollTop = 0;
+  note.focus({ preventScroll: true });
 }
 
 export function returnToHeroTile(root: HTMLElement, kind: HeroKind) {

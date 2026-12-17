@@ -596,3 +596,103 @@ test('Hero Hall 13 lets a player choose any attack slot and review the last upgr
   await expect(gallery.locator('[data-hall-tile="king"] [data-level-state=max]')).toHaveText('115');
   await expect(card.locator('[data-hero-upgrade-state=maximum]')).toBeVisible();
 });
+
+test('Hero Banners can be placed, moved and reassigned by touch before Practice', async ({ page, browserName }) => {
+  await boot(page);
+  await setup(page, 10);
+  const out = 'output/menu-evidence/hero-hall-19';
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.evaluate(() => {
+    const { game, scene, model } = window.__game;
+    model.state.nextId = 1100;
+    model.setHeroLineup(['king', 'queen']);
+    scene.sync();
+    scene.paused = false;
+    game.loop.wake();
+  });
+  const panel = hall(page);
+  const picker = panel.locator('#hall-defence');
+  const open = panel.locator('[data-action="hall-defence"]');
+  await open.tap();
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(picker).toBeHidden();
+  await open.tap();
+  await page.screenshot({ path: `${out}/banners-${browserName}.png` });
+  await picker.locator('[data-action="banner-pick:prince"]').tap();
+  const place = async (x: number) => {
+    await expect(page.locator('.placement-banner')).toContainText('Hero Banner');
+    const point = await page.evaluate(x => window.__game.scene.screenFor(x + 0.5, 24.5), x);
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page.locator('.decoration-context')).toBeVisible();
+    expect(await page.evaluate(() => window.__game.model.heroBanners)).toEqual([
+      { kind: 'hero-banner-prince', id: 1100, x, y: 24 },
+    ]);
+  };
+  await place(24);
+  await page.locator('[data-action="decoration-move:1100"]').tap();
+  await place(21);
+  const texture = (id: number) => page.evaluate(id => {
+    const image = window.__game.scene.decorationSprites.get(id);
+    return image?.visible && image.texture.key;
+  }, id);
+  await expect.poll(() => texture(1100)).toBe('hero-banner-prince');
+  await page.screenshot({ path: `${out}/placed-${browserName}.png` });
+  await page.locator('[data-action="banner-assign:1100"]').tap();
+  await picker.locator('[data-action="banner-pick:queen,1100"]').tap();
+  await expect(panel.locator('.hall-defending[data-action="banner-pick:queen"]')).toHaveAttribute('aria-pressed', 'true');
+  await panel.locator('[data-action="practice"]').tap();
+  await expect.poll(() => texture(-1)).toBe('hero-banner-queen');
+  const result = await page.evaluate(() => {
+    const battle = window.__game.model.battle!;
+    return { defend: battle.defenders, attack: battle.nativeHeroes?.map(h => h.kind) };
+  });
+  expect(result.attack).toEqual(['king', 'queen']);
+  expect(result.defend).toMatchObject([{ hero: 'queen', home: { x: 22, y: 25 } }]);
+  expect(errors).toEqual([]);
+});
+
+test('Hero Banners replace a full slot and release it from the village menu', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await boot(page);
+  await setup(page, 10, 'normal', false);
+  await page.evaluate(() => {
+    const { model, game, scene, hud } = window.__game;
+    model.state.nextId = 1100;
+    model.state.settings.fullMotion = true;
+    model.state.settings.reducedMotion = false;
+    for (const [kind, x] of [['king', 24], ['queen', 21]] as const) {
+      model.beginDecoration('hero-banner-' + kind);
+      model.placeDecoration(x, 24);
+    }
+    scene.paused = false;
+    game.loop.wake();
+    scene.sync();
+    hud.show('heroes');
+  });
+  const panel = hall(page);
+  await panel.locator('.hall-defending[data-action="banner-pick:prince"]').tap();
+  const picker = panel.locator('#hall-defence');
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  await expect(picker.locator('.hall-post')).toHaveCount(2);
+  await page.screenshot({ path: `output/menu-evidence/hero-hall-19/replace-${browserName}.png` });
+  await picker.locator('[data-action="banner-pick:prince,1100"]').tap();
+  await expect(panel.locator('.hall-defending[data-action="banner-pick:prince"]')).toHaveAttribute('aria-pressed', 'true');
+  await panel.locator('.modal-header .close-btn').tap();
+  const frame = () => page.evaluate(() => {
+    const im = window.__game.scene.decorationSprites.get(1100);
+    return im?.texture.key === 'hero-banner-prince-motion' ? im.frame.name : null;
+  });
+  await expect.poll(frame).not.toBeNull();
+  const first = await frame();
+  await expect.poll(frame).not.toBe(first);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const point = await page.evaluate(() => window.__game.scene.screenFor(25, 25));
+  await page.touchscreen.tap(point.x, point.y);
+  await page.locator('[data-action="banner-remove:1100"]').tap();
+  expect(await page.evaluate(() => window.__game.model.heroBanners)).toEqual([
+    { kind: 'hero-banner-queen', id: 1101, x: 21, y: 24 },
+  ]);
+});

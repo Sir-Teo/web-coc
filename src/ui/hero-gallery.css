@@ -206,6 +206,7 @@
       background-image: url('/assets/hud-native/v19/hall-boost.png');
     }
   }
+  .hall-defending,
   .hall-attacking {
     position: absolute;
     right: 6%;
@@ -221,6 +222,12 @@
       cursor: default;
       opacity: 1;
     }
+  }
+  .hall-defending {
+    left: 6%;
+    right: auto;
+    background-image: url('/assets/hud-native/v19/banner-defend.png');
+    background-position: left center;
   }
   .hall-max {
     background: url('/assets/hud-native/v19/hall-cap.png') center / 100% 100%;
@@ -411,15 +418,62 @@
   #hall-defence {
     position: absolute;
     bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(360px, 95%);
-    padding: 12px;
-    border: 2px solid #3b2b1d;
-    border-radius: 10px;
-    background: #fff4dd;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: min(560px, 96%);
+    max-height: min(410px, 100dvh - 153px);
+    overflow: auto;
+    z-index: 5;
+    padding: 6px 10px 12px;
+    border: 2px solid transparent;
+    background: #e9e8e1 padding-box;
+    border-image: url('/assets/hud-native/v19/hall-swap.png') 19 19 23 fill / 14px;
+    border-radius: 12px;
     color: #36271c;
     text-shadow: none;
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(12px, 3cqi, 17px);
+    }
+    .hall-post-close {
+      min-width: 44px;
+      height: 44px;
+      font-size: 0;
+      background: url('/assets/hud-native/v19/hall-close.png') center / 35px no-repeat;
+    }
+    .hall-posts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(146px, 46%), 1fr));
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .hall-post {
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      text-align: left;
+      background: #695851;
+      border: 0;
+      border-radius: 11px;
+      border-image: url('/assets/hud-native/v19/hall-shortcut.png') 10 fill / 9px;
+      color: white;
+      text-shadow: 0 2px #271e14;
+      padding: 4px 7px 6px;
+      gap: 4px;
+      font-size: clamp(10px, 2.2cqi, 12px);
+      img {
+        width: 32px;
+        height: 40px;
+        object-fit: contain;
+      }
+      small {
+        display: block;
+        font: bold 12px 'Clash Text', sans-serif;
+        margin-top: 3px;
+      }
+    }
     p {
       font:
         14px/1.25 'Clash Text',

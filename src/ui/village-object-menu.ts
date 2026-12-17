@@ -1,5 +1,8 @@
+import flags from '../../reference/hud/hero-banners-19.json';
+import { HERO_KINDS } from '../game/native-hero-data';
+import { heroRosterIcon } from './roster-art';
 import menu from '../../reference/hud/building-menu-19.json';
-import { DECORATIONS, type Decoration } from '../game/decorations';
+import { PLACED_OBJECTS, type Decoration } from '../game/decorations';
 import { OBSTACLES, SHOVEL_FULL, type Obstacle, type StashedObstacle } from '../game/obstacles';
 import { formatTime, type GameModel } from '../game/model';
 import { GEM_TEXTS } from '../game/gem-costs';
@@ -22,14 +25,15 @@ function objectMenu(
   actions: string,
 ) {
   const placed = state === 'placed';
-  const type = placed ? 'decoration' : 'obstacle';
-  const d = (placed ? DECORATIONS : OBSTACLES)[item.kind];
+  const d = (placed ? PLACED_OBJECTS : OBSTACLES)[item.kind];
+  const banner = placed && PLACED_OBJECTS[item.kind].defender;
+  const type = banner ? 'banner' : placed ? 'decoration' : 'obstacle';
   const anchor = placed ? 'decoration-' + item.id : -item.id;
   const layout = m.editing ? 'editor-building' : 'building-menu';
   return `<section class="building-context world-object-context obstacle-context ${placed ? 'decoration-context' : ''} ${layout}" data-anchor="${anchor}" data-object-kind="${item.kind}" data-object-state="${state}" aria-label="${html(d.name)} ${type} controls">
     <img class="context-art" src="/${d.art.path}" alt="">
     <div class="context-info"><div class="building-caption"><h2>${html(d.name)}</h2></div>
-      <small class="visually-hidden">${d.size}×${d.size} tiles · ${placed ? 'Purely ornamental' : 'No builder needed'}</small>${details}
+      <small class="visually-hidden">${d.size}×${d.size} tiles · ${banner ? 'Defensive post' : placed ? 'Purely ornamental' : 'No builder needed'}</small>${details}
     </div>
     <div class="context-actions">${actions}</div>
     ${button('cancel', icon('X', 18), 'context-close', `aria-label="Close ${type}"`)}
@@ -48,7 +52,19 @@ function moveButton(action: string, name: string) {
 
 export function decorationMenu(m: GameModel, item: Decoration) {
   const { kind, id } = item,
-    d = DECORATIONS[kind];
+    d = PLACED_OBJECTS[kind];
+  if (d.defender) {
+    const hero = m.heroProgress(d.defender);
+    const canSwap = !m.editing && HERO_KINDS.some(kind => m.canAssignBanner(kind, id));
+    const swap = canSwap ? buildingButton('utility', 'banner-assign:' + id,
+      `<img src="${heroRosterIcon(d.defender)}" alt="">
+       <span>${hero?.level ?? ''}</span><img src="/${flags.assets.swap.path}" alt="">`,
+      'game-btn banner-swap', `aria-label="${flags.labels.HERO_SWAP}" title="${flags.labels.HERO_SWAP}"`) : '';
+    return objectMenu(m, item, 'placed', '',
+      moveButton('decoration-move:' + id, d.name) + swap +
+      buildingButton('store', 'banner-remove:' + id, 'Remove', 'game-btn stone',
+        'aria-label="Return banner to Hero Hall"'));
+  }
   const stored = m.stashedDecorations[kind] ?? 0;
   const count = `Owned ${m.decorationCount(kind)}/${d.max}${stored ? ' · ' + stored + ' in Shop' : ''}`;
   return objectMenu(

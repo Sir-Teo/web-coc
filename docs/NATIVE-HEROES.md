@@ -77,10 +77,12 @@ frame rectangles, ground anchors, eight directions and clip timing. Atlas assets
 but excluded from the initial offline precache; they are cached when visited. The rebuild script
 and pinned manifests are tracked alongside them.
 
-Local practice attacks snapshot the selected, available defending heroes with their levels and
-positions around the Hero Hall. Defenders engage nearby attackers, return home, obey target layers
-and can be damaged or frozen. They do not use attacking equipment or pets. Their setups survive
-portable replay exports. Campaign layouts do not acquire invented defending heroes.
+From Town Hall 7, open **Heroes → Defending Heroes** or tap a hero's shield to place a
+2×2 Hero Banner. Select the banner in the village to move it, change its defender or return it
+to the Hall. The attack lineup stays independent. Local Practice uses the saved posts and the
+heroes' permanent levels. A hero upgrading at home leaves the banner in place without defending.
+Defenders engage nearby attackers, return home, obey target layers and can be damaged or frozen.
+They do not use attacking equipment or pets. See [Hero Banner evidence and limits](#hero-banner-evidence-and-limits).
 
 Equipment behavior now includes Monolith Arrow's housing-dependent projectile and HP bonus;
 Dark Crown's highest crossed friendly-loss threshold; Meteor Staff's timed defense-targeted cast;
@@ -2388,3 +2390,26 @@ pairings and actual readiness, and names the exact next-level gate. The existing
 resource-shortfall offer now revalidates the reviewed pet and single research
 slot before payment; the displayed Book, Hammer and gem finish actions use the
 existing model conditions.
+
+## Hero Banner evidence and limits
+
+The [importer](../scripts/import-apk-hero-banners.py) reads the supplied Android 19.32.21
+package with content version 19.32.20. Run `python3 scripts/import-apk-hero-banners.py "$APK" --check`
+to compare the [manifest](../reference/hud/hero-banners-19.json) and extracted PNG files.
+
+- `hero_flags.csv` gives the 2×2 footprint. The localized `HERO_SLOT_DESCRIPTION` says the post
+  survives attacks. `heroes.csv` names the six rally point and base exports. The importer combines
+  each pair at its shared origin and keeps all 15 frames at the clip's 24 fps.
+- `hero_tavern.sc` places the defense and attack controls on opposite sides of a hero card at
+  the same height. `ui.sc` supplies the swap overlay and the portrait and level slots in
+  `buildingbutton_hero_swap`. The web picker layout adapts those controls for touch.
+- The [retained banner dossier](../reference/official-wiki/heroes-pets/hero-banner.md) describes
+  the TH7 defense gate. The web game uses the Hero Hall slot table for capacity. A village that
+  has never placed a banner keeps its previous automatic Practice defense. Returning the last
+  banner leaves the village without defending heroes. Placing every banner is optional here.
+- Local Practice uses the existing 1.5-tile deployment margin for the boundary and input checks.
+  The package's `PassableSubtilesAtEdge` value alone does not specify that distance. Native
+  interaction timing and spacing remain unverified because the emulator stopped during native loading.
+- Replay version 329 stores banner tiles separately from active defenders. Moving a banner later
+  leaves recorded attacks unchanged. Older replays and the pinned [Practice lessons](PRACTICE-MODE.md)
+  retain their recorded defender positions.

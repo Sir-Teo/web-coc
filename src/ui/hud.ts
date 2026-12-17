@@ -174,7 +174,7 @@ import {
 } from '../game/skeleton-stats';
 import { SPELL_LEVELS } from '../game/spell-progression';
 import { OBSTACLES } from '../game/obstacles';
-import { DECORATIONS, DECORATION_TEXTS } from '../game/decorations';
+import { bannerKey, PLACED_OBJECTS, DECORATION_TEXTS } from '../game/decorations';
 import { TRADER_GEM_TOWN_HALL, TRADER_TOWN_HALL, traderWeek } from '../game/trader';
 import { traderDealView, weeklyCountdown, weeklyDealsView, weeklyResetDate } from './weekly-deals';
 import { GEM_TEXTS, TREASURE_PACKS, type GemResource } from '../game/gem-costs';
@@ -1716,7 +1716,7 @@ export class HUD {
       ? BUILDINGS[b.kind].size
       : o
         ? OBSTACLES[o.kind].size
-        : DECORATIONS[decoration!.kind].size;
+        : PLACED_OBJECTS[decoration!.kind].size;
     const p = this.scene.screenFor(target.x + size / 2, target.y + size / 2);
     const width = this.anchorWidth,
       height = this.anchorHeight;
@@ -2981,9 +2981,44 @@ export class HUD {
       case 'hall-scroll':
         if (this.panel === 'heroes') scrollHeroes(this.modalEl, arg === 'right');
         break;
+      case 'hall-defence-close':
       case 'hall-defence':
-        if (this.panel === 'heroes') toggleHallDefence(this.modalEl);
+        if (this.panel === 'heroes') toggleHallDefence(this.modalEl, m);
         break;
+      case 'banner-remove': {
+        const post = m.selectedDecoration;
+        if (post?.id === Number(arg) && PLACED_OBJECTS[post.kind].defender) m.stashDecoration(post.id);
+        break;
+      }
+      case 'banner-assign': {
+        const post = m.selectedDecoration;
+        if (m.editing || post?.id !== Number(arg) || !PLACED_OBJECTS[post.kind].defender) break;
+        this.show('heroes');
+        toggleHallDefence(this.modalEl, m, post.id);
+        break;
+      }
+      case 'banner-pick': {
+        const [target, id] = arg.split(',');
+        const kind = target as HeroKind;
+        if (this.panel !== 'heroes' || !HERO_KINDS.includes(kind) || !m.bannerSlots) break;
+        if (id) {
+          if (m.reassignBanner(Number(id), kind)) {
+            this.render();
+            returnToHeroTile(this.modalEl, kind);
+          }
+          break;
+        }
+        const post = m.heroBanners.find(d => d.kind === bannerKey(kind));
+        if (!post && !m.canAssignBanner(kind)) {
+          toggleHallDefence(this.modalEl, m, kind);
+          break;
+        }
+        this.closePanel();
+        if (post) m.moveDecoration(post.id);
+        else m.beginDecoration(bannerKey(kind));
+        this.render();
+        break;
+      }
       case 'hall-return':
       case 'hall-review':
       case 'hall-cancel': {
@@ -5781,6 +5816,11 @@ export class HUD {
         e.preventDefault();
         return;
       }
+      if (this.modalEl.querySelector('#hall-defence:not([hidden])')) {
+        toggleHallDefence(this.modalEl, this.model);
+        e.preventDefault();
+        return;
+      }
     }
     if (e.key === 'Escape' && (this.resourceDetails.close() ||
       (!this.panel && !this.model.battle && this.treasuryDeposit.dismiss()))) {
@@ -7213,7 +7253,7 @@ export class HUD {
     const restoring = !!movingObstacle && !('x' in movingObstacle);
     const moving = m.moving !== null || m.movingDecoration !== null || (!!movingObstacle && !restoring);
     const building = m.placement && BUILDINGS[m.placement];
-    const decoration = m.decorationPlacement && DECORATIONS[m.decorationPlacement];
+    const decoration = m.decorationPlacement && PLACED_OBJECTS[m.decorationPlacement];
     const d = building || decoration || (movingObstacle && OBSTACLES[movingObstacle.kind]);
     if (!d) return '';
     const stashed = restoring || !!(m.decorationPlacement && m.stashedDecorations[m.decorationPlacement]);
@@ -7222,6 +7262,8 @@ export class HUD {
       : decoration || undefined;
     const quote = moving
       ? 'Free move'
+      : decoration && decoration.defender
+        ? 'Defensive post'
       : stashed
         ? 'Free from stash'
         : price
@@ -7243,7 +7285,8 @@ export class HUD {
       m.movingDecoration === null &&
       !m.stashedDecorations[m.decorationPlacement]
     ) {
-      const d = DECORATIONS[m.decorationPlacement];
+      const d = PLACED_OBJECTS[m.decorationPlacement];
+      if (d.defender) return m.canAssignBanner(d.defender) ? null : 'No free Hero Banner';
       if (m.chiefLevel < d.chiefLevel || m.decorationCount(m.decorationPlacement) >= d.max)
         return 'Shop requirement not met';
       if ((m.state[d.resource] ?? 0) < d.cost)
