@@ -38,9 +38,8 @@ function score(v: Result, training: boolean) {
 
 function awarded(v: Result) {
   if (!v.loot.length && !v.ladder) return `<p class="result-training">${html(v.name)}</p>`;
-  const rows = v.ladder ? (v.leagueReward?.rows.filter((row) => row.gross) ?? []) : v.loot;
-  if (v.ladder?.casual && !rows.length)
-    return '<p class="result-training">No victory bonus. Trophies unchanged.</p>';
+  const hasStake = v.ladder && !v.ladder.casual;
+  const rows = hasStake ? (v.leagueReward?.rows.filter((row) => row.gross) ?? []) : v.loot;
   const resources = rows
     .map(
       (row) => `<div data-result-loot="${row.kind}">
@@ -49,14 +48,14 @@ function awarded(v: Result) {
     </div>`,
     )
     .join('');
-  const trophy = v.ladder && !v.ladder.casual
+  const trophy = hasStake && v.ladder
     ? `<div><b>${v.ladder.delta > 0 ? '+' : ''}${n(v.ladder.delta)}</b>
     <img src="${art}trophy.png" alt=""><small>Trophies</small></div>`
     : '';
   const lost = rows.filter((row) => row.lost).map((row) => `${n(row.lost)} ${GEM_TEXTS[row.kind]}`);
   return `<section class="result-winnings" aria-label="${v.ladder ? v.ladder.casual ? 'Battle rewards' : 'Ladder rewards' : 'Raid loot'}">
     <h2>${html(labels.WHAT_YOU_GOT)}</h2>
-    <div class="${v.ladder ? 'result-ladder-loot' : 'result-loot'}">${resources}${trophy}</div>
+    <div class="${hasStake ? 'result-ladder-loot' : 'result-loot'}">${resources}${trophy}</div>
     ${lost.length ? `<p class="loot-overflow-note">Storages full: ${lost.join(', ')} could not be stored.</p>` : ''}
   </section>`;
 }
@@ -135,10 +134,10 @@ function details(v: Result) {
   const u = v.usage;
   const usage = `<section class="result-reward-section result-army-use"><h2>Army used</h2><p data-result-usage>${n(u.troops)} ${u.troops === 1 ? 'troop' : 'troops'} · ${n(u.siege)} ${u.siege === 1 ? 'siege machine' : 'siege machines'} · ${n(u.spellCount)} ${u.spellCount === 1 ? 'spell' : 'spells'}</p>${u.heroes.length ? `<ul class="result-hero-use">${u.heroes.map((h) => `<li>${html(HERO_SOURCE[h.kind])} · Level ${h.level} · ${h.abilityUsed ? 'Ability used' : 'Ability unused'}</li>`).join('')}</ul>` : ''}<p>Net troops and siege machines after recalls, plus spells cast. ${html(u.note)}</p></section>`;
 
-  return `${ladder}${leagueReceipt(v.leagueReward)}${campaign}
+  return `${v.ladder?.casual ? '<p class="result-note">Trophies unchanged.</p>' : ''}${ladder}${leagueReceipt(v.leagueReward)}${campaign}
     ${v.xp ? `<p class="result-xp" data-result-xp>${icon('Zap', 15)} +${n(v.xp)} XP · Town Hall destroyed</p>` : ''}
     ${bonus}${snackReceipt(v.drops)}${usage}
-    <p class="result-note">${html(v.rematchNote)}${v.loot.length ? ' Loot does not replenish.' : ''}</p>
+    <p class="result-note">${html(v.rematchNote)}${v.campaign ? ' Loot does not replenish.' : ''}</p>
     ${v.replay.reason ? `<p class="result-replay-unavailable" data-result-replay-reason>${icon('Info', 15)} <span>${html(v.replay.reason)}</span></p>` : ''}`;
 }
 

@@ -1,5 +1,5 @@
 import { campaignStage } from '../game/campaign-catalog';
-import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
+import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { PLAYGROUND } from '../game/practice-mode';
 import { SPELLS, TROOPS } from '../game/data';
 import { timedBattle, type Battle, type GameModel } from '../game/model';
@@ -52,7 +52,7 @@ export function battleScoutView(model: GameModel, artNotice: string | null = nul
   );
   const { mode, modeLabel, name } = battleModeInfo(battle);
   const loot =
-    battle.trial || battle.practice || battle.ladder
+    !hasRaidLoot(battle)
       ? []
       : campaignResourceKeys(
           battle.availableLoot ?? campaignStage(battle.index, battle.catalog),

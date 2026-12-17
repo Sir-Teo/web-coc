@@ -139,7 +139,7 @@ describe('Starter Challenges', () => {
     expect(save(m)).toBe(true);
   });
 
-  it.each(['campaign', 'ladder', 'practice'] as const)(
+  it.each(['campaign', 'casual', 'ladder', 'practice'] as const)(
     'separates multiplayer-only loot from cumulative loot in %s',
     (mode) => {
       const m = village(5);
@@ -148,12 +148,14 @@ describe('Starter Challenges', () => {
       const multiplayer = 'TH5_Win_GoldTarget';
       m.state.starter = { counts: { [total]: 3900, [totalElixir]: 99900 }, claimed: [0] };
       m.state.army = { ...emptyArmy(), archer: 15 };
-      if (mode === 'ladder') m.startLadder();
+      if (mode === 'casual') m.state.gold = m.searchCost;
+      if (mode === 'ladder' || mode === 'casual') m.startLocalMatch(mode);
       else m.startBattle(0, mode === 'practice', 'valley-v1');
       for (const building of m.battle!.buildings) m.damage(building, building.hp);
       m.finishBattle();
-      expect(progress(m, total)).toBe(mode === 'campaign' ? 4000 : 3900);
-      expect(progress(m, totalElixir)).toBe(mode === 'campaign' ? 100000 : 99900);
+      const loots = mode === 'campaign' || mode === 'casual';
+      expect(progress(m, total)).toBe(loots ? 4000 : 3900);
+      expect(progress(m, totalElixir)).toBe(loots ? 100000 : 99900);
       expect(progress(m, multiplayer)).toBe(0);
       expect(m.state.starter.counts[multiplayer]).toBeUndefined();
       expect(m.state.starter.claimed).toEqual([0]);

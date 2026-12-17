@@ -153,6 +153,10 @@ function surrenderBonus(view: Review) {
 }
 
 function lootNote(view: Review) {
+  if (view.casual)
+    return view.lost
+      ? 'Storage limits reduce your haul. Raid loot fills storage before the victory bonus.'
+      : 'Trophies stay unchanged. Wins earn a separate victory bonus.';
   return view.lost
     ? 'Storage limits prevent some taken loot from being kept. Lost loot does not return to the target.'
     : 'Taken loot fits in your village storage. Loot left at the target remains available.';
@@ -168,9 +172,7 @@ function starText(stars: number) {
 }
 
 function rewards(v: Review) {
-  if (v.casual)
-    return '<section><h2>Battle rewards</h2><p>Trophies stay unchanged. Wins earn a victory bonus.</p></section>';
-  if (v.mode === 'ladder')
+  if (v.mode === 'ladder' && !v.casual)
     return `<section><h2>Trophies</h2>
       <div class="surrender-trophy">
         <b data-surrender-trophy>${icon('Trophy', 19)} <span>${signedTrophies(v.settlement.trophies)}</span></b>
@@ -277,7 +279,7 @@ export function patchSurrender(
     setText(item?.querySelector('[data-surrender-lost]'), n(row.lost));
   }
   if (view.loot.length) patch('[data-surrender-loot-note]', lootNote(view));
-  if (view.mode === 'ladder') {
+  if (view.mode === 'ladder' && !view.casual) {
     patch('[data-surrender-trophy] span', signedTrophies(r.trophies));
     patch('[data-surrender-trophy-balance]', trophyBalance(view));
   }

@@ -25,7 +25,15 @@ Run `python3 scripts/import-apk-battle-guides.py "$APK" --check` to compare [the
 
 The web game groups the clips by their export names. It uses the recorded tab positions, row bounds and illustrations at full size. Narrow windows reflow the text and scroll. The back button, local availability note and link to league sizes are web controls. The Android client did not reach these windows on the emulator, so the live page order, video button behavior and server conditions remain unverified.
 
-The Battle overview explicitly describes Next and rules out losing trophies in regular battles. It does not give a trophy formula for a regular win. The web game keeps the trophy total unchanged for both outcomes. Scouting, Next, retry, the Battle log and exported replays preserve this choice. Both local modes share the opponent pool, deployment costs, victory bonus, challenges and daily stars. There is no simulated defender inventory, shield or Revenge system. The mobile pages describe those online features.
+The Battle overview explicitly describes Next and rules out losing trophies in regular battles. It does not give a trophy formula for a regular win. The web game keeps the trophy total unchanged for both outcomes. Scouting, Next, retry, the Battle log and exported replays preserve this choice. Both local modes share the opponent pool, deployment costs, victory bonus, challenges and daily stars. Shields and Revenge are online features. They remain unavailable here.
+
+## Regular raid loot
+
+The supplied package identifies all 109 layouts in the local native catalog as Single Player records. Run `python3 scripts/import-apk-battle-loot.py "$APK" --check` to verify the village IDs and all three amounts against `logic/npcs.csv` and the [recorded checksums](../reference/hud/battle-loot-19.json).
+
+The regular Battle uses a fresh copy of the chosen NPC's resources and the existing damage rules for that layout. This is a local gameplay choice. The package cannot tell us what is in another player's storages. Campaign depletion is independent. Trophy Ladder matches continue to carry zero raid loot.
+
+The scout reports the most that fits after paying for the search. Raid loot gets priority over the victory bonus in storage. Surrender quotes and settlement share the same calculation. Replays preserve the entry amounts and storage limits without debiting a second fee. Old recordings with no loot remain valid.
 
 ## Attack footer
 

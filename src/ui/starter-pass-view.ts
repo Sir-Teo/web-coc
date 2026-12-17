@@ -98,7 +98,7 @@ export function starterChallengeScope(challenge: StarterChallenge): string {
     case 'ClearObstacles':
       return 'Home village obstacles only.';
     case 'LootResources':
-      return 'Campaign loot counts before storage limits.';
+      return 'Campaign loot counts alongside regular battle loot before storage limits.';
     case 'GetTotalSinglePlayerStars':
       return 'Goblin map stars only.';
     case 'GetTotalPracticeStars':

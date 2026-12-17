@@ -64,13 +64,17 @@ function ladderVillages() {
   ));
 }
 
-/** The opponent for match number `seed`: its village index and the offer it carries. */
-export function ladderOpponent(seed: number, townhall: number, trophies: number) {
+export function localOpponents(townhall: number) {
   const villages = ladderVillages();
   const distance = (index: number) =>
     Math.abs((NATIVE_CAMPAIGN[index].recommendedTownHall ?? 0) - townhall);
   const nearest = Math.min(...villages.map(distance));
-  const pool = villages.filter((index) => distance(index) <= nearest + 1);
+  return villages.filter((index) => distance(index) <= nearest + 1);
+}
+
+/** The opponent for match number `seed`: its village index and the offer it carries. */
+export function ladderOpponent(seed: number, townhall: number, trophies: number) {
+  const pool = localOpponents(townhall);
   const roll = mix(seed);
   const index = pool[roll % pool.length];
   const spread = (Math.floor(roll / pool.length) % (2 * LADDER_SPREAD + 1)) - LADDER_SPREAD;

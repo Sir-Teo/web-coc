@@ -14,8 +14,6 @@ type Live = NonNullable<ReturnType<typeof battleLiveView>>;
 const { assets, labels, colors } = source;
 
 function stakes(match: NonNullable<Battle['ladder']>, live: boolean) {
-  if (match.casual)
-    return '<small class="practice-note">No trophy changes. Win for a victory bonus.</small>';
   return `<div class="ladder-stake">
     <img src="/${assets.trophy.path}" alt="Trophies">
     <b>${n(match.opponent)}</b>
@@ -48,7 +46,7 @@ export function battleReadout(b: Battle, scout: Scout | null, live: Live | null)
   const { modeLabel, name, mode } = view ?? battleModeInfo(b);
   const kinds = view?.loot.map((row) => row.kind) ?? [];
   let content = '';
-  if (b.ladder) content = stakes(b.ladder, !!live);
+  if (b.ladder && !b.ladder.casual) content = stakes(b.ladder, !!live);
   else if (b.trial)
     content = `<small class="practice-note">TH13 · ${html(campaignStage(b.index, b.catalog).name)}<br>Army provided · No loot</small>`;
   else if (b.practice)
@@ -60,6 +58,7 @@ export function battleReadout(b: Battle, scout: Scout | null, live: Live | null)
     ${kinds.map((k) => lootRow(k, !!live)).join('')}
   </div>
   <small class="loot-capacity-note" ${live ? 'data-live-overflow' : ''} hidden></small>
+  ${b.ladder?.casual && !live ? '<small class="scout-mode-note">No trophy changes</small>' : ''}
   ${mode === 'provided' ? '<small class="scout-mode-note">Your army stays home</small>' : ''}`;
   return {
     enemy: `<div class="battle-enemy"><span class="eyebrow">${html(modeLabel)}</span><h2>${html(name)}</h2>${content}</div>`,

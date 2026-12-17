@@ -229,7 +229,7 @@ test('regular search shows the charged price and a refused skip keeps the scout'
   await find.tap();
   const next = page.locator('.next-match-btn');
   await expect(next.locator('b')).toHaveText('1,800');
-  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  await expect(page.locator('.scouting-hud-top')).toHaveAttribute('data-scout-art', 'ready');
   await page.screenshot({ path: `${out}/th19-next-${browserName}.png` });
   const current = () =>
     page.evaluate(() => {
@@ -245,4 +245,65 @@ test('regular search shows the charged price and a refused skip keeps the scout'
   await page.locator('#battle-exit').tap();
   await expect(page.locator('.attack-btn')).toBeVisible();
   expect((await current())[0]).toBe(0);
+});
+
+test('regular raid quotes agree across the scout, live battle, confirmation, receipt and log', async ({
+  page,
+  browserName,
+}) => {
+  await openVillage(page, 'tap');
+  await page.locator('.attack-btn').tap();
+  await page.locator('.mode-find').tap();
+  await expect(page.locator('.scouting-hud-top')).toHaveAttribute('data-scout-art', 'ready');
+  const before = await page.evaluate(() => {
+    const m = window.__game.model;
+    return {
+      balance: m.state.gold,
+      available: m.battle!.availableLoot!.gold,
+      room: m.battle!.lootRoom!.gold,
+    };
+  });
+  const amount = (value: number) => value.toLocaleString('en-US');
+  expect(before.available).toBeGreaterThan(0);
+  await expect(page.locator('[data-loot="gold"]')).toHaveText(amount(before.available));
+  await page.screenshot({ path: `${out}/regular-scout-${browserName}.png` });
+  const quote = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.discardRecording();
+    const b = m.battle!;
+    b.started = true;
+    for (const building of b.buildings)
+      if (building.kind === 'townhall' || building.kind === 'goldstorage')
+        m.damage(building, building.hp);
+    m.refreshBattleScore();
+    hud.render();
+    return {
+      gain: m.battleSettlementQuote()!.gold,
+      bonus: m.ladderReward?.rows.find((r) => r.kind === 'gold')?.received ?? 0,
+    };
+  });
+  expect(quote.gain).toBe(Math.min(before.room, before.available));
+  await expect(page.locator('[data-live-loot-keep="gold"]')).toHaveText(amount(quote.gain));
+  await page.locator('#battle-exit').tap();
+  await expect(page.locator('[data-surrender-loot="gold"] [data-surrender-kept]')).toHaveText(
+    amount(quote.gain),
+  );
+  await page.locator('[data-action="end"]').tap();
+  await expect(page.locator('[data-result-loot="gold"] b')).toHaveText(amount(quote.gain));
+  await page.locator('.result-modal').evaluate(async (panel) => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(panel.querySelectorAll('img'), (img) => img.decode()));
+    const frame = () =>
+      new Promise<void>((resolve) => window.__game.game.events.once('postrender', resolve));
+    await frame();
+    await frame();
+  });
+  await page.screenshot({ path: `${out}/regular-payout-${browserName}.png` });
+  const paid = await page.evaluate(() => window.__game.model.state.gold);
+  expect(paid).toBe(before.balance + quote.gain + quote.bonus);
+  await page.locator('.result-modal [data-action="home"]').tap();
+  await page.locator('[data-action="battle-log"]').tap();
+  await expect(page.locator('.raid-record').first().locator('[data-log-loot="gold"] b')).toHaveText(
+    amount(quote.gain),
+  );
 });

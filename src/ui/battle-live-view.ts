@@ -1,5 +1,5 @@
 import { campaignStage } from '../game/campaign-catalog';
-import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
+import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { TROOPS, SPELLS, type SpellKind } from '../game/data';
 import type { DeployTroopKind } from '../game/recalled-split-troops';
 import { isSiege } from '../game/special-troops';
@@ -20,7 +20,7 @@ export function battleLiveView(model: GameModel) {
   const settlement = model.battleSettlementQuote()!;
   const available = b.availableLoot ?? campaignStage(b.index, b.catalog);
   const loot =
-    b.trial || b.practice || b.ladder
+    !hasRaidLoot(b)
       ? []
       : campaignResourceKeys(available).map((kind) => {
           const total = campaignAmount(available, kind);
@@ -35,7 +35,7 @@ export function battleLiveView(model: GameModel) {
             lost: campaignAmount(settlement.lostLoot ?? { gold: 0, elixir: 0 }, kind),
           };
         });
-  const ladderDelta = b.ladder ? settlement.trophies : undefined;
+  const ladderDelta = b.ladder && !b.ladder.casual ? settlement.trophies : undefined;
   return {
     ...mode,
     settlement,

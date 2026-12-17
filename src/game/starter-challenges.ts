@@ -48,7 +48,7 @@ const UNAVAILABLE: Record<string, string> = {
 };
 /** Why a challenge cannot be completed here, or undefined when it can. */
 export const challengeUnavailable = (c: StarterChallenge) =>
-  c.id === 'TH5_Win_GoldTarget' ? 'Needs multiplayer raid loot' : UNAVAILABLE[c.type];
+  c.id === 'TH5_Win_GoldTarget' ? 'Needs multiplayer raid loot above the local limit of 200,000 Gold' : UNAVAILABLE[c.type];
 
 const BUILDINGS_BY_NAME = Object.fromEntries(
   Object.entries(SOURCE_NAME).map(([kind, name]) => [name, kind]),

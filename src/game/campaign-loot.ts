@@ -1,4 +1,10 @@
+import type { LadderMatch } from './ladder';
 import { CAMPAIGN } from './data';
+
+/** Campaign and regular battles carry raid loot. Ladder pays its bonus separately. */
+export function hasRaidLoot(raid: { practice: boolean; ladder?: LadderMatch; trial?: unknown }) {
+  return !raid.practice && !raid.trial && (!raid.ladder || !!raid.ladder.casual);
+}
 
 export type CampaignResources = { gold: number; elixir: number; dark?: number };
 export type CampaignResource = 'gold' | 'elixir' | 'dark';

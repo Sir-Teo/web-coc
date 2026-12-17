@@ -3,6 +3,7 @@ import { GameModel, BATTLE_SECONDS } from '../src/game/model';
 import {
   ladderOffer,
   ladderOpponent,
+  localOpponents,
   ladderTrophies,
   LADDER_SPREAD,
   validLadderMatch,
@@ -52,6 +53,10 @@ describe('ladder offers', () => {
 });
 
 describe('regular battles', () => {
+  it('checks the Starter Pass single-raid ceiling over every eligible local target', () => {
+    const pool = [2,3,4,5,6].flatMap(localOpponents);
+    expect(Math.max(...pool.map(i => NATIVE_CAMPAIGN[i].gold))).toBe(200_000);
+  });
   it('debits exactly one home village search fee per successful scout at every Town Hall', () => {
     const costs = [5, 10, 50, 100, 150, 250, 350, 550, 750, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800];
     for (const [index, fee] of costs.entries()) {

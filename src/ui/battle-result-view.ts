@@ -2,7 +2,7 @@ import { ARMY_KEYS, castCount, deployedCount } from '../game/army';
 import { raidHeroes, type Army, type GameModel, type SpellBook } from '../game/model';
 import { TROOP_KEYS, SPELL_KEYS } from '../game/data';
 import { isSiege } from '../game/special-troops';
-import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
+import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import {
   NATIVE_CAMPAIGN,
   goblinMap,
@@ -72,7 +72,7 @@ export function battleResultView(model: GameModel) {
             : 'No recording was saved for this attack.',
       };
   const loot =
-    b.trial || b.practice || b.ladder
+    !hasRaidLoot(b)
       ? []
       : campaignResourceKeys(r).map((kind) => ({
           kind,

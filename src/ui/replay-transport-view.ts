@@ -1,6 +1,6 @@
 import type { GameModel } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
-import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
+import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { ladderTrophies } from '../game/ladder';
 import { replayTimelineMarkers, nextReplayEventTime } from './rea-helpers';
 import { battleModeInfo } from './battle-scout-view';
@@ -98,7 +98,7 @@ export function replayTransportView(
   const jumps = seekable && !r.seeking && !scrubbing;
   const available = b.availableLoot ?? campaignStage(b.index, b.catalog);
   const loot =
-    b.practice || b.ladder
+    !hasRaidLoot(b)
       ? []
       : campaignResourceKeys(available).map((kind) => {
           const total = campaignAmount(available, kind);

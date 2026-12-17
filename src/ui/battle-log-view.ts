@@ -1,7 +1,7 @@
 import { ARMY_KEYS } from '../game/army';
 import { raidHeroes, type GameModel, type RaidRecord } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
-import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
+import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { NATIVE_CAMPAIGN } from '../game/native-campaign';
 import { practiceLevelAt } from '../game/practice-mode';
 import { compatibleReplayVersion, REPLAY_LIMIT } from '../game/replay';
@@ -121,7 +121,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
           ? `Recordings are retained for the latest ${REPLAY_LIMIT} attacks.`
           : 'No recording was saved or retained for this attack.';
   const loot =
-    record.practice || record.ladder
+    !hasRaidLoot(record)
       ? []
       : campaignResourceKeys(r).map((kind) => ({
           kind,

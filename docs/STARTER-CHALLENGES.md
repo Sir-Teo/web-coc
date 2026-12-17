@@ -49,8 +49,8 @@ Each Town Hall reveals its challenges, and revealed challenges never expire. A c
 | Claim Achievements                                                      | Achievement tiers claimed.                                                                                                        |
 | Single Player stars                                                     | Stars on the Goblin campaign map, as the achievements count them.                                                                 |
 | Start building upgrades, research, wall upgrades, obstacles, collection | Each one as it happens, after the challenge is revealed.                                                                          |
-| Loot (total)                                                            | Gold and Elixir looted in campaign raids, before storage limits.                                                                  |
-| Loot in a single battle                                                 | Unavailable. The pinned objective requires loot from one Multiplayer Battle and both local modes carry no raid loot. |
+| Loot (total)                                                            | Gold and Elixir looted in campaign raids and regular battles, before storage limits.                                                                  |
+| Loot in a single battle                                                 | Unavailable. The target is 250,000 Gold. Eligible local opponents before the pass ends hold at most 200,000. |
 | Multiplayer stars, ruins, deployed housing, stars with a troop          | Regular battles and Ladder matches, as for multiplayer achievements.                                           |
 
 The four clan challenges remain unavailable (join a clan, request reinforcements, donate troops and spells). Speedy Stars counts stars earned in live regular battles or Ladder matches before 60 seconds of combat simulation time, with progress awarded at settlement. Scouting, Campaign, Practice, and existing recordings give no Speedy Stars progress.
