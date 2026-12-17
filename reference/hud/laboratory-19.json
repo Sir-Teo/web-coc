@@ -1,0 +1,661 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "LABORATORY_HINT": "Select what you want to upgrade",
+    "LABORATORY_UPGRADING": "Upgrading:",
+    "MAX_TROOP_LEVEL": "Max Level",
+    "UPGRADE_FINISH_NOW": "Finish Upgrade:"
+  },
+  "clips": {
+    "window": {
+      "id": 18849,
+      "fields": {
+        "bounds_tablet": {
+          "id": 17506,
+          "x": -359.95,
+          "y": -297.95,
+          "bounds": [
+            -361.95,
+            -281.95,
+            451.05,
+            339.05
+          ]
+        },
+        "tab_cover": {
+          "id": 18042,
+          "x": -332.0,
+          "y": 237.0
+        },
+        "close_button": {
+          "id": 17561,
+          "x": 409.0,
+          "y": -239.0
+        },
+        "title": {
+          "id": 16607,
+          "x": -265.0,
+          "y": -245.0,
+          "bounds": [
+            -267.0,
+            -247.0,
+            359.0,
+            -217.0
+          ]
+        },
+        "upgrade_entry": {
+          "id": 18848,
+          "x": 1.8,
+          "y": 1.0
+        },
+        "back_button": {
+          "id": 17983,
+          "x": -282.0,
+          "y": -236.0
+        },
+        "research": {
+          "id": 18837,
+          "x": -2.05,
+          "y": -3.0
+        },
+        "secondary_info_button": {
+          "id": 17692,
+          "x": 402.9,
+          "y": 37.7
+        }
+      }
+    },
+    "catalog": {
+      "id": 18848,
+      "fields": {
+        "troop_area": {
+          "id": 17488,
+          "x": -325.0,
+          "y": 24.0,
+          "bounds": [
+            -330.0,
+            22.0,
+            418.0,
+            279.0
+          ]
+        },
+        "scroll_left": {
+          "id": 6252,
+          "x": -327.75,
+          "y": 81.65
+        },
+        "scroll_right": {
+          "id": 6252,
+          "x": 422.9,
+          "y": 78.65
+        },
+        "research_ongoing": {
+          "id": 18841,
+          "x": -1.0,
+          "y": 3.0
+        },
+        "research_no": {
+          "id": 18842,
+          "x": -1.0,
+          "y": 3.0
+        },
+        "upgrade_slot_01": {
+          "id": 18844,
+          "x": -137.75,
+          "y": -108.5
+        },
+        "research_ongoing_02": {
+          "id": 18844,
+          "x": 242.85,
+          "y": -108.5
+        },
+        "research_no_goblin": {
+          "id": 18847,
+          "x": -1.0,
+          "y": 3.0
+        }
+      }
+    },
+    "idle": {
+      "id": 18842,
+      "fields": {
+        "TID_LABORATORY_HINT": {
+          "id": 17496,
+          "x": -69.3,
+          "y": -159.5,
+          "bounds": [
+            -103.3,
+            -161.5,
+            404.7,
+            -116.5
+          ]
+        }
+      }
+    },
+    "project": {
+      "id": 18841,
+      "fields": {
+        "total_time": {
+          "id": 17489,
+          "x": -125.0,
+          "y": -102.0,
+          "bounds": [
+            -127.0,
+            -104.0,
+            167.0,
+            -68.0
+          ]
+        },
+        "total_time_title": {
+          "id": 16437,
+          "x": -124.0,
+          "y": -128.0,
+          "bounds": [
+            -126.0,
+            -130.0,
+            167.0,
+            -110.0
+          ]
+        },
+        "icon": {
+          "id": 17491,
+          "x": -315.0,
+          "y": -186.0,
+          "bounds": [
+            -317.0,
+            -197.0,
+            -162.0,
+            -36.0
+          ]
+        },
+        "finish_button": {
+          "id": 17819,
+          "x": 338.45,
+          "y": -135.95
+        },
+        "TID_UPGRADE_FINISH_NOW": {
+          "id": 17492,
+          "x": 280.2,
+          "y": -191.85,
+          "bounds": [
+            259.2,
+            -193.85,
+            417.2,
+            -172.85
+          ]
+        },
+        "TID_LABORATORY_UPGRADING": {
+          "id": 16438,
+          "x": -125.0,
+          "y": -191.0,
+          "bounds": [
+            -127.0,
+            -193.0,
+            166.0,
+            -172.0
+          ]
+        },
+        "character_type": {
+          "id": 17494,
+          "x": -126.0,
+          "y": -164.0,
+          "bounds": [
+            -128.0,
+            -166.0,
+            259.0,
+            -136.0
+          ]
+        },
+        "icon_spell": {
+          "id": 17495,
+          "x": -306.0,
+          "y": -182.0,
+          "bounds": [
+            -308.0,
+            -184.0,
+            -172.0,
+            -52.0
+          ]
+        },
+        "treasure_finish_button": {
+          "id": 17817,
+          "x": 338.6,
+          "y": -66.95
+        }
+      }
+    },
+    "available": {
+      "id": 17980,
+      "fields": {
+        "bg": {
+          "id": 17972,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "icon": {
+          "id": 9489,
+          "x": -51.5,
+          "y": -56.5,
+          "bounds": [
+            -53.5,
+            -58.5,
+            52.5,
+            48.5
+          ]
+        },
+        "cost": {
+          "id": 16562,
+          "x": -58.0,
+          "y": 30.4,
+          "bounds": [
+            -50.0,
+            28.4,
+            25.0,
+            46.4
+          ]
+        },
+        "resource_icon": {
+          "id": 3816,
+          "x": 29.0,
+          "y": 23.0
+        },
+        "elixir": {
+          "id": 17689,
+          "x": 29.55,
+          "y": 26.1
+        },
+        "dark_elixir": {
+          "id": 17977,
+          "x": 43.65,
+          "y": 40.1
+        },
+        "lvlbadge": {
+          "id": 17862,
+          "x": -39.0,
+          "y": 12.0
+        },
+        "level": {
+          "id": 2511,
+          "x": -55.45,
+          "y": 5.0,
+          "bounds": [
+            -51.45,
+            3.0,
+            -29.45,
+            23.0
+          ]
+        },
+        "upgrade_timer": {
+          "id": 17979,
+          "x": -53.2,
+          "y": 25.0
+        }
+      }
+    },
+    "locked": {
+      "id": 17975,
+      "fields": {
+        "icon": {
+          "id": 9489,
+          "x": -51.5,
+          "y": -56.0,
+          "bounds": [
+            -53.5,
+            -58.0,
+            52.5,
+            49.0
+          ]
+        },
+        "laboratory_level": {
+          "id": 16559,
+          "x": -52.0,
+          "y": 3.0,
+          "bounds": [
+            -54.0,
+            1.0,
+            52.0,
+            50.0
+          ]
+        },
+        "lvlbadge": {
+          "id": 17862,
+          "x": -39.0,
+          "y": -12.6
+        },
+        "level": {
+          "id": 2511,
+          "x": -55.45,
+          "y": -21.0,
+          "bounds": [
+            -51.45,
+            -23.0,
+            -29.45,
+            -3.0
+          ]
+        }
+      }
+    },
+    "max": {
+      "id": 17974,
+      "fields": {
+        "bg": {
+          "id": 17972,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "icon": {
+          "id": 9489,
+          "x": -51.5,
+          "y": -56.5,
+          "bounds": [
+            -53.5,
+            -58.5,
+            52.5,
+            48.5
+          ]
+        },
+        "TID_MAX_TROOP_LEVEL": {
+          "id": 16556,
+          "x": -52.0,
+          "y": 23.1,
+          "bounds": [
+            -54.0,
+            21.1,
+            51.0,
+            58.1
+          ]
+        },
+        "lvlbadge": {
+          "id": 17862,
+          "x": -39.0,
+          "y": 3.75
+        },
+        "level": {
+          "id": 2511,
+          "x": -55.45,
+          "y": -4.0,
+          "bounds": [
+            -51.45,
+            -6.0,
+            -29.45,
+            14.0
+          ]
+        }
+      }
+    },
+    "timer": {
+      "id": 17979,
+      "fields": {
+        "time": {
+          "id": 16564,
+          "x": 0.9,
+          "y": 3.9,
+          "bounds": [
+            -0.1,
+            1.9,
+            82.9,
+            19.9
+          ]
+        }
+      }
+    }
+  },
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "idle": {
+      "source": {
+        "clip": 18842,
+        "frame": 0,
+        "layers": [
+          15443,
+          15444,
+          15443,
+          15444,
+          15445,
+          15446,
+          15447,
+          15448,
+          15447,
+          10418,
+          10418,
+          10419,
+          10419,
+          10419,
+          10419,
+          15449,
+          15450,
+          15450
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-idle.png",
+      "size": [
+        747,
+        155
+      ],
+      "sha256": "2d76bb4fa8494c1a8717c5e03f134164bbd886c8b6dd9dbe2d8d45cf79332820"
+    },
+    "guide": {
+      "source": {
+        "clip": 18842,
+        "frame": 0,
+        "layers": [
+          532,
+          16219
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-guide.png",
+      "size": [
+        252,
+        178
+      ],
+      "sha256": "a500e8354659c762ef6fe2640fc58450f57f54c67d116556ba7cda38ae914f64"
+    },
+    "project": {
+      "source": {
+        "clip": 18841,
+        "frame": 0,
+        "layers": [
+          15443,
+          15444,
+          15443,
+          15444,
+          15445,
+          15446,
+          15447,
+          15448,
+          15447,
+          10418,
+          10418,
+          10419,
+          10419,
+          10419,
+          10419,
+          15449,
+          15450,
+          15450
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-project.png",
+      "size": [
+        746,
+        178
+      ],
+      "sha256": "2bdfa9c40d4e127898a63c036df4564c0b38c15bd19cf4862003744180d5bd30"
+    },
+    "area": {
+      "source": {
+        "clip": 18848,
+        "frame": 0,
+        "layers": [
+          16216
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-area.png",
+      "size": [
+        748,
+        319
+      ],
+      "sha256": "5d0452a3578997c41c8fa44ba73388edb98835c0a0e7d077e2933cacec831974"
+    },
+    "arrow": {
+      "source": {
+        "clip": 6252,
+        "frame": 1,
+        "layers": [
+          507,
+          5442
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-scroll.png",
+      "size": [
+        37,
+        51
+      ],
+      "sha256": "3aedea85062af9fdc033b20133f2141de9b27e20ff824c082c43a4245989e412"
+    },
+    "level": {
+      "source": {
+        "clip": 17862,
+        "frame": 0,
+        "layers": [
+          562
+        ]
+      },
+      "path": "assets/hud-native/v19/army-level.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+    },
+    "available": {
+      "source": {
+        "clip": 17980,
+        "frame": 0,
+        "layers": [
+          17972
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-available.png",
+      "size": [
+        112,
+        116
+      ],
+      "sha256": "82dccf91645bede94be2d6ed0ae8eb730d049aa154db23420dc5c410f158a15a"
+    },
+    "price": {
+      "source": {
+        "clip": 17980,
+        "frame": 0,
+        "layers": [
+          15679
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-price.png",
+      "size": [
+        106,
+        24
+      ],
+      "sha256": "4cc308567e4d1f640595f441e5513d11564246e76e4f422b2cdff24cdcdf11a8"
+    },
+    "max": {
+      "source": {
+        "clip": 17974,
+        "frame": 0,
+        "layers": [
+          15679
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-max.png",
+      "size": [
+        106,
+        31
+      ],
+      "sha256": "c5b6b2d0df0e13223fc48daafc223190fa7e1d77b18ce6ffa6abdfa99608f3d4"
+    },
+    "locked": {
+      "source": {
+        "clip": 17975,
+        "frame": 0,
+        "layers": [
+          15680
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-locked.png",
+      "size": [
+        112,
+        110
+      ],
+      "sha256": "a7f005d25016b273b48d88cd1b8d384d683b07f1b5ebc80689254a1237e7b2f5"
+    },
+    "requirement": {
+      "source": {
+        "clip": 17975,
+        "frame": 0,
+        "layers": [
+          15681
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-requirement.png",
+      "size": [
+        104,
+        47
+      ],
+      "sha256": "d11eb1559fa8fb33ad3a018938c36a5c30199ed69781d54b16e9814deea934a7"
+    },
+    "timer": {
+      "source": {
+        "clip": 17979,
+        "frame": 0,
+        "layers": [
+          93
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-timer.png",
+      "size": [
+        18,
+        21
+      ],
+      "sha256": "5583fd48d3a113553d117d52753a425becac85b630dbb903f50fd7729b878912"
+    },
+    "elixir": {
+      "source": {
+        "clip": 17980,
+        "frame": 0,
+        "layers": [
+          17689
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-elixir.png",
+      "size": [
+        19,
+        22
+      ],
+      "sha256": "cbc35487d397e9f4a7f447d29bcf86f3784b957054600b24ed48393183d8bd09"
+    },
+    "dark_elixir": {
+      "source": {
+        "clip": 17980,
+        "frame": 0,
+        "layers": [
+          17977
+        ]
+      },
+      "path": "assets/hud-native/v19/lab-dark_elixir.png",
+      "size": [
+        20,
+        22
+      ],
+      "sha256": "2df1a91691dbd66db7d679bbd34a2cfacf3214900ccb294af00c585d5f341634"
+    }
+  }
+}
