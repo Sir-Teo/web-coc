@@ -45,7 +45,10 @@ const packs = { ...index.buildings } as unknown as Record<
 // older storage and its upgraded neighbor may need both packs at once.
 for (const [kind, row] of Object.entries({ ...homeLevels, ...homeFamilies })) {
   if (!('specialized' in row))
-    packs[`home19-${kind}`] = { path: `assets/home-19/${kind}/scene.json` };
+    packs[`home19-${kind}`] = {
+      path: `assets/home-19/${kind}/scene.json`,
+      ...('battle' in row ? { variants: { battle: { path: row.battle } } } : {}),
+    };
 }
 const familyFor = (kind: string, level: number) =>
   expandedLevel(kind, level) ? `home19-${kind}` : sourceKind(kind);
@@ -425,7 +428,7 @@ export class VillageNativePresentation {
    * stay warm within the cache budget; obsolete uploads (including pending ones) are released.
    * Clear the old views first so no mesh references a removed texture.
    */
-  releaseExcept(buildings: Iterable<Pick<Building, 'kind' | 'level'>>) {
+  releaseExcept(buildings: Iterable<Pick<Building, 'kind' | 'level'>>, battle = false) {
     this.clear();
     const wanted = new Map<string, Set<number>>();
     for (const b of buildings) {
@@ -436,10 +439,12 @@ export class VillageNativePresentation {
     }
     // Mode variants can map a building level to the pack's first row. Retain their pages
     // while the family is present; base packs can keep exactly the levels the villages own.
-    const levelsFor = (key: string) => wanted.get(key.split('/')[0]);
+    const levelsFor = (key: string) =>
+      !battle && key.endsWith('/battle') ? undefined : wanted.get(key.split('/')[0]);
+    const sharedVariant = (key: string) => key.includes('/') && !key.endsWith('/battle');
     const keepLevel = (key: string, level: number) => {
       const levels = levelsFor(key);
-      return !!levels && (key.includes('/') || levels.has(level));
+      return !!levels && (sharedVariant(key) || levels.has(level));
     };
     for (const job of this.pendingLevels.keys()) {
       const split = job.lastIndexOf('#');
@@ -456,7 +461,7 @@ export class VillageNativePresentation {
         for (const [id, texture] of Object.entries(graph.textures)) {
           if (
             levels &&
-            (key.includes('/') || !texture.levels || texture.levels.some((l) => levels.has(l)))
+            (sharedVariant(key) || !texture.levels || texture.levels.some((l) => levels.has(l)))
           )
             continue;
           const textureKey = nativeMeshTexture(`village:${key}:${name}`, id);

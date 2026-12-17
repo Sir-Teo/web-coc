@@ -316,7 +316,7 @@ export function projectileEffect(p: CombatProjectile, type: 'projectile' | 'impa
 /** Resolve once even if the shooter died. Direct shots never switch targets. */
 export function stepProjectiles(
   battle: Battle,
-  damage: (target: Building, power: number, at: number) => void,
+  damage: (target: Building, power: number, at: number, spell?: boolean, sourceId?: number) => void,
   emit: (fx: FX) => void,
   nativeImpact?: (projectile: CombatProjectile) => void,
 ) {
@@ -519,11 +519,11 @@ export function stepProjectiles(
                 Math.max(b.y - p.y, 0, p.y - b.y - size),
               ) <= p.splash
             )
-              damage(b, p.damage, p.impact);
+              damage(b, p.damage, p.impact, false, p.sourceId);
           }
       } else if (target && target.hp > 0) hurtDefender(battle, target as Defender, p.damage);
     } else if (p.targetBuilding) {
-      if (target && target.hp > 0) damage(target as Building, p.damage, p.impact);
+      if (target && target.hp > 0) damage(target as Building, p.damage, p.impact, false, p.sourceId);
       if (p.splash) damageDefenders(battle, p, p.damage, p.splash, 'ground');
       if (p.splash)
         for (const b of battle.buildings) {
@@ -533,7 +533,7 @@ export function stepProjectiles(
             Math.max(b.x - p.x, 0, p.x - b.x - size),
             Math.max(b.y - p.y, 0, p.y - b.y - size),
           );
-          if (distance <= p.splash) damage(b, p.damage, p.impact);
+          if (distance <= p.splash) damage(b, p.damage, p.impact, false, p.sourceId);
         }
     } else if (p.splash) {
       for (const u of battle.units)

@@ -87,7 +87,7 @@ export function resolveFrostFlake(ctx: NativeTroopContext, shot: CombatProjectil
   if (shot.targetBuilding) {
     const target = battle.buildings.find((b) => b.id === shot.targetId);
     if (!target || target.hp <= 0 || buildingImmune(battle, target, shot.impact)) return true;
-    ctx.damageBuilding(target, shot.damage, shot.impact);
+    ctx.damageBuilding(target, shot.damage, shot.impact, false, shot.sourceId);
     if (target.hp > 0) {
       const effects = buildingEffects(battle, target);
       effects.frozenUntil = Math.max(effects.frozenUntil ?? 0, until);

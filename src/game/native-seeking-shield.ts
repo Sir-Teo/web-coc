@@ -186,7 +186,7 @@ export function resolveSeekingShield(ctx: NativeTroopContext, shot: CombatProjec
   if (!cast || marker.wasted) return true;
   if (shot.targetBuilding) {
     const target = battle.buildings.find((building) => building.id === shot.targetId);
-    if (target && target.hp > 0) ctx.damageBuilding(target, shot.damage, shot.impact);
+    if (target && target.hp > 0) ctx.damageBuilding(target, shot.damage, shot.impact, false, shot.sourceId);
   } else if (shot.targetDefender) {
     const target = battle.defenders?.find((defender) => defender.id === shot.targetId);
     if (target && target.hp > 0 && target.spawnedAt <= shot.impact + 1e-9) {

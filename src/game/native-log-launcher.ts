@@ -87,7 +87,7 @@ export function launchRollingLog(
       ctx.damageBuilding(
         building,
         blast * (building.kind === 'wall' ? ability.wallMultiplier : 1),
-        at,
+        at, false, unit.id,
       );
   damageDefenders(ctx.battle, unit, blast, ability.blastRadius, 'ground', undefined, at);
   ctx.effect({

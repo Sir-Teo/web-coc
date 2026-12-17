@@ -155,7 +155,7 @@ export function stepPiercingShots<T extends ArcherPiercingShot>(
     });
     const damage = power ? power(shot, target, at) : shot.damage;
     const before = 'building' in target ? target.building.hp : target.defender.hp;
-    if ('building' in target) ctx.damageBuilding(target.building, damage, at);
+    if ('building' in target) ctx.damageBuilding(target.building, damage, at, false, shot.sourceId);
     else hurtDefender(b, target.defender, damage, at);
     resolved?.(
       shot,

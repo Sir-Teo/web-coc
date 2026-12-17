@@ -110,6 +110,7 @@ export type LegacyBuildingKind =
   | 'helperhut'
   | 'guardianshrine'
   | 'firecrackertower'
+  | 'spikytower'
   | 'herohall'
   | 'darkdrill'
   | 'darkstorage'
@@ -350,6 +351,17 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     range: XBOW.groundRange,
     rate: XBOW.interval,
     targets: 'ground',
+    singleArtwork: true,
+  },
+  spikytower: {
+    name: homeFamilies.spikytower.title,
+    description: 'Fires Smart Spikes back at attackers based on their maximum hitpoints. Freeze and invisibility do not stop the counterattack.',
+    size: homeFamilies.spikytower.levels[0].size,
+    width: 180,
+    hp: homeFamilies.spikytower.levels[0].hp,
+    maxLevel: homeFamilies.spikytower.levels.length,
+    category: 'Defenses',
+    targets: 'both',
     singleArtwork: true,
   },
   firecrackertower: {
@@ -1354,6 +1366,7 @@ export const isSpellKind = (kind: unknown): kind is SpellKind =>
 export const isDefense = (kind: BuildingKind) =>
   !!BUILDINGS[kind].damage ||
   kind === 'airsweeper' ||
+  kind === 'spikytower' ||
   kind === 'eagleartillery' ||
   kind === 'scattershot' ||
   kind === 'monolith' ||

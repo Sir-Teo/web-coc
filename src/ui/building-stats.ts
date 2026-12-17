@@ -27,6 +27,7 @@ export function statIcon(kind: BuildingKind, label: string, symbol: string, size
   const keys: Record<string, StatIcon> = {
     Hitpoints: 'hp',
     'Attack speed': 'attack_speed',
+    'Counter cooldown': 'attack_speed',
     Range: 'range',
     'Blast radius': 'damage_radius',
     'Fragment cone': 'damage_radius',

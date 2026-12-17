@@ -484,6 +484,7 @@ import {
 import { jumpWalls, castNativeSpell, nativeSpellCanStillFight } from './native-spells';
 import {
   activeAsDefense,
+  counterSpike,
   heroWakeSpace,
   nativeDefense,
   noteBuildingDamage,
@@ -8577,7 +8578,7 @@ export class GameModel {
       buildings,
       buildingsById,
       wallTile: shared.wallTile,
-      damageBuilding: (target, amount, at, spell) => this.damage(target, amount, at, spell),
+      damageBuilding: (target, amount, at, spell, sourceId) => this.damage(target, amount, at, spell, sourceId),
       effect: (fx) => this.onEffect(fx),
       nextId: () => this.nextCombatId(),
       troopLevel: (kind) => this.troopLevel(kind),
@@ -8758,7 +8759,7 @@ export class GameModel {
     if (native) stepSeekingShieldLaunches(native);
     stepProjectiles(
       b,
-      (target, power, at) => this.damage(target, power, at),
+      (target, power, at, spell, sourceId) => this.damage(target, power, at, spell, sourceId),
       this.onEffect,
       native
         ? (p) => (p.defense ? resolveDefenseImpact(native, p) : resolveNativeImpact(native, p))
@@ -9053,7 +9054,7 @@ export class GameModel {
             d,
             unitDt,
             solidBuildings,
-            (target, power) => this.damage(target, power),
+            (target, power) => this.damage(target, power, b.elapsed, false, u.id),
             this.onEffect,
             traits,
             isTargetableLive,
@@ -9122,7 +9123,7 @@ export class GameModel {
               x: Math.max(target.x, Math.min(u.x, target.x + size)),
               y: Math.max(target.y, Math.min(u.y, target.y + size)),
             };
-            this.damage(target, damage);
+            this.damage(target, damage, b.elapsed, false, u.id);
             damageDefenders(b, aim, damage, troop.splash ?? 0, 'ground');
             for (const other of b.buildings)
               if (
@@ -9131,7 +9132,7 @@ export class GameModel {
                 !isTrap(other.kind) &&
                 distanceTo(aim, other) <= (troop.splash ?? 0)
               )
-                this.damage(other, damage);
+                this.damage(other, damage, b.elapsed, false, u.id);
             this.onEffect({
               type: 'breath',
               x: u.x,
@@ -9162,7 +9163,7 @@ export class GameModel {
               this.onEffect,
             );
           } else {
-            this.damage(target, damage);
+            this.damage(target, damage, b.elapsed, false, u.id);
             this.onEffect({
               type: 'hit',
               x: u.x,
@@ -9694,11 +9695,13 @@ export class GameModel {
       if (building.hp > 0 && distanceTo(u, building) <= radius)
         this.damage(building, power * (building.kind === 'wall' ? 40 : 1));
   }
-  damage(b: Building, n: number, at = this.battle?.elapsed ?? 0, spell = false) {
+  damage(b: Building, n: number, at = this.battle?.elapsed ?? 0, spell = false, sourceId?: number) {
     if (b.hp <= 0 || isTrap(b.kind) || (this.battle && concealedTesla(this.battle, b))) return;
     if (this.battle?.buildingEffects && buildingImmune(this.battle, b, at)) return;
     if (this.battle?.nativeRoster && n > 0) noteBuildingDamage(this.battle, b, at, spell);
     b.hp -= n;
+    if (b.kind === 'spikytower' && n > 0 && !spell && sourceId !== undefined && this.battle)
+      counterSpike(this.battle, b, sourceId, at, this.onEffect);
     if (b.hp <= 0) {
       b.hp = 0;
       if (b.kind === 'archertower' && this.battle?.nativeArcherTowers)

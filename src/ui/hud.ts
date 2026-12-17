@@ -81,7 +81,7 @@ import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
-import { unitPreview } from '../game/unit-preview';
+import { spikyTowerPreview, unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
@@ -354,6 +354,7 @@ import {
 } from '../game/model';
 import {
   fragmentProfile,
+  spikeStats,
   spellTowerModes,
   revengeTiers,
   type SpellTowerMode,
@@ -575,6 +576,14 @@ export function statRows(
         String(infernoMode === 'multi' ? weapon.alternateTargets : 1),
       ],
       ['Target', 'Range', `${infernoMode === 'multi' ? 10 : 9} tiles`],
+      ['Radar', 'Targets', 'Ground & air'],
+    );
+  }
+  if (kind === 'spikytower') {
+    const stats = spikeStats(level);
+    rows.push(
+      ['Swords', 'Damage from attacker max HP', `${stats.permil / 10}%`],
+      ['Gauge', 'Counter cooldown', `${stats.cooldown}s`],
       ['Radar', 'Targets', 'Ground & air'],
     );
   }
@@ -2773,16 +2782,23 @@ export class HUD {
       }
       case 'unit-preview': {
         if (m.battle || !this.panel) break;
-        const kind = this.panel === 'troop-info' ? this.inspectedTroop
-          : this.panel === 'spell-info' ? this.inspectedSpell
-          : this.panel === 'roster-info' ? this.inspectedRoster : null;
-        if (!kind || arg !== kind) break;
         const origin = this.capturePanel(this.panel);
-        const level = isGuardianKind(kind) ? guardianView(m, kind).level
-          : validHero(kind) ? heroDisplaySetup(m, kind).level
-          : validPet(kind) ? petHouseView(m, kind).level ?? 1
-          : isSpellKind(kind) ? m.armySpellLevel(kind) : m.armyLevel(kind);
-        const preview = unitPreview(kind, level);
+        let preview: ReturnType<typeof unitPreview>;
+        if (this.panel === 'info') {
+          const tower = m.state.buildings.find(b => b.id === m.selected);
+          if (arg !== 'spikytower' || tower?.kind !== arg) break;
+          preview = spikyTowerPreview(tower.level);
+        } else {
+          const kind = this.panel === 'troop-info' ? this.inspectedTroop
+            : this.panel === 'spell-info' ? this.inspectedSpell
+            : this.panel === 'roster-info' ? this.inspectedRoster : null;
+          if (!kind || arg !== kind) break;
+          const level = isGuardianKind(kind) ? guardianView(m, kind).level
+            : validHero(kind) ? heroDisplaySetup(m, kind).level
+            : validPet(kind) ? petHouseView(m, kind).level ?? 1
+            : isSpellKind(kind) ? m.armySpellLevel(kind) : m.armyLevel(kind);
+          preview = unitPreview(kind, level);
+        }
         if (!preview || !m.openReplay(preview.data, null, preview.context)) {
           this.toast('This preview is unavailable.');
           break;
@@ -9807,7 +9823,7 @@ export class HUD {
     const merges = townHallUpgrade ? townHallMergeInputs(b.level + 1) : [];
     const nextUnlocks = this.facilityUnlockNames(b);
     this.infoActionMarkup = this.buildingDetailsAction(b);
-    return `<div class="modal-body info-body"><div class="building-profile"><div class="info-hero"><img src="${portrait}" alt=""><div><span class="eyebrow">${d.category.toUpperCase()} · LEVEL ${b.level} OF ${d.maxLevel}</span><h2>${d.name}</h2><p>${d.description}</p><p class="info-meta">${d.size} × ${d.size} ${d.size === 1 ? 'tile' : 'tiles'}${b.supercharge ? ` · Supercharge ${b.supercharge}` : ''}${b.constructing ? ' · Under construction' : ''}</p>${b.kind === 'skeletontrap' ? `<p class="trap-note"><b>${b.skeletonMode === 'air' ? 'Air mode' : 'Ground mode'}</b> · Skeletons pursue ${b.skeletonMode === 'air' ? 'flying' : 'ground'} troops.</p>` : ''}${d.trap ? `<p class="trap-note">${b.kind === 'gigabomb' ? 'Visible to attackers.' : 'Hidden from attackers until triggered.'} One use per attack; automatically armed for the next practice. Traps do not count toward destruction.</p>` : ''}<div class="info-levels" aria-hidden="true">${Array.from({ length: d.maxLevel }, (_, i) => `<i class="${i < b.level ? 'on' : ''}"></i>`).join('')}</div></div></div>
+    return `<div class="modal-body info-body"><div class="building-profile"><div class="info-hero"><img src="${portrait}" alt="">${b.kind === 'spikytower' ? button('unit-preview:spikytower', '', 'unit-preview', 'aria-label="Watch Spiky Tower defend"') : ''}<div><span class="eyebrow">${d.category.toUpperCase()} · LEVEL ${b.level} OF ${d.maxLevel}</span><h2>${d.name}</h2><p>${d.description}</p><p class="info-meta">${d.size} × ${d.size} ${d.size === 1 ? 'tile' : 'tiles'}${b.supercharge ? ` · Supercharge ${b.supercharge}` : ''}${b.constructing ? ' · Under construction' : ''}</p>${b.kind === 'skeletontrap' ? `<p class="trap-note"><b>${b.skeletonMode === 'air' ? 'Air mode' : 'Ground mode'}</b> · Skeletons pursue ${b.skeletonMode === 'air' ? 'flying' : 'ground'} troops.</p>` : ''}${d.trap ? `<p class="trap-note">${b.kind === 'gigabomb' ? 'Visible to attackers.' : 'Hidden from attackers until triggered.'} One use per attack; automatically armed for the next practice. Traps do not count toward destruction.</p>` : ''}<div class="info-levels" aria-hidden="true">${Array.from({ length: d.maxLevel }, (_, i) => `<i class="${i < b.level ? 'on' : ''}"></i>`).join('')}</div></div></div>
  <table class="info-table"><thead><tr><th scope="col">Stat</th><th scope="col">${b.constructing ? 'When complete' : `Level ${b.level}`}</th>${destination ? `<th scope="col">${destination.heading}</th>` : ''}</tr></thead>
  <tbody>${compared.map(({ icon: ic, label, current, next: after, change }) => {
       const arrow = change === 'better' ? icon('ArrowBigUp', 13) : change === 'lower' ? icon('ArrowBigDown', 13) : '';

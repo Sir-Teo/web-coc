@@ -22,7 +22,7 @@ export function sweepValkyrie(
       targetableBuilding(battle, building) &&
       distanceTo(unit, building) <= radius + 1e-9
     )
-      ctx.damageBuilding(building, damage, battle.elapsed);
+      ctx.damageBuilding(building, damage, battle.elapsed, false, unit.id);
   damageDefenders(battle, unit, damage, radius, 'ground', undefined, battle.elapsed);
   ctx.effect({
     type: 'blast',

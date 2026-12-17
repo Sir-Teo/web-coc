@@ -36,7 +36,7 @@ export function stepLegacyAttackWindup(
         preferredResource(ctx.battle, target.building)
           ? source.preferredMultiplier
           : 1;
-      ctx.damageBuilding(target.building, damage * multiplier, ctx.battle.elapsed);
+      ctx.damageBuilding(target.building, damage * multiplier, ctx.battle.elapsed, false, unit.id);
       const half = BUILDINGS[target.building.kind].size / 2;
       x = target.building.x + half;
       y = target.building.y + half;

@@ -14,7 +14,7 @@ export function resolveRangedAreaImpact(
   if (!shot.toAir)
     for (const building of ctx.battle.buildings)
       if (building.hp > 0 && !isTrap(building.kind) && distanceTo(shot, building) <= radius)
-        ctx.damageBuilding(building, power ? power(building) : shot.damage, shot.impact);
+        ctx.damageBuilding(building, power ? power(building) : shot.damage, shot.impact, false, shot.sourceId);
   damageDefenders(
     ctx.battle,
     shot,

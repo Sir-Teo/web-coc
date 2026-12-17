@@ -498,6 +498,34 @@ describe('native defense combat', () => {
     expect(viewer.battle!.units.filter(u => u.kind === 'golem').map(lost)).toEqual(damage);
   });
 
+  it.each([[1, 0.06], [2, 0.09]])('returns level %i spikes per attacker despite freeze and invisibility', (level, fraction) => {
+    const m = arena([['spikytower', 20, 20, level]], { golem: 1, dragon: 1 }, { townhall: 19 });
+    const b = m.battle!;
+    const tower = b.buildings.find(t => t.kind === 'spikytower')!;
+    const ground = deploy(m, 'golem', 15, 21)[0];
+    const flying = deploy(m, 'dragon', 21, 14)[0];
+    run(m, 0.1);
+    b.buildingEffects = { [tower.id]: { frozenUntil: 100 } };
+    unitEffects(ground).invisibleUntil = 100;
+    ground.hp /= 2;
+    const hp = ground.hp;
+    const shots = () => b.projectiles?.filter(p => p.sourceId === tower.id) ?? [];
+    m.damage(tower, 100, b.elapsed, true);
+    expect(shots()).toHaveLength(0);
+    for (const u of [ground, flying, ground]) m.damage(tower, 5, b.elapsed, false, u.id);
+    expect(shots().map(p => [p.targetId, p.toAir])).toEqual([[ground.id, false], [flying.id, true]]);
+    expect(shots()[0].native?.name).toBe('SpikyTowerProjectile');
+    run(m, 0.3);
+    expect(ground.hp).toBeCloseTo(hp - ground.maxHp * fraction, 6);
+    expect(lost(flying)).toBeCloseTo(flying.maxHp * fraction, 6);
+    m.damage(tower, 2, 0.699, false, ground.id);
+    expect(shots()).toHaveLength(0);
+    m.damage(tower, 2, 0.7, false, ground.id);
+    expect(shots()).toHaveLength(1);
+    m.damage(tower, 99999, 0.8, false, flying.id);
+    expect(shots()).toHaveLength(1);
+  });
+
   it('uses the level 4 Multi-Gear projectile and independent firing profiles', () => {
     const m = arena([['multigeartower', 20, 20, 4]], { golem: 1 }, { troopLevel: 10 });
     const target = deploy(m, 'golem', 21.5, 12)[0];

@@ -16,6 +16,15 @@ import {
   type NativeRow,
 } from './native-data';
 
+export function spikeStats(level: number) {
+  const row = nativeRow('buildings', 'Spiky Tower', level);
+  return {
+    cooldown: seconds(row, 'SpikeCooldownMS'),
+    permil: num(row, 'SpikeDamagePermilHp'),
+    projectile: text(row, 'Projectile'),
+  };
+}
+
 /**
  * Client 18.400.21 weapon rows for the Town Hall 11-18 defenses. Every value is read from
  * reference/full-client/combat.json; interpretations that the columns do not spell out are

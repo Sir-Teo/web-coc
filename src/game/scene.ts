@@ -167,7 +167,7 @@ import { XBOW_ART, xbowTexture } from './xbow-art';
 import { XBOW_LEVELS } from './xbow-stats';
 import { buildingRange } from './building-range';
 import { battleDefenseInspection } from './battle-inspection';
-import { firespitterFacing, nativeWeapon } from './native-defense-stats';
+import { firespitterFacing, nativeWeapon, spikeStats } from './native-defense-stats';
 import { battleTrapStats } from './traps';
 import { BOMB_TOWER_ART } from './bomb-tower-art';
 import { preloadBombTowers, BombTowerPresentation } from './bomb-tower-scene';
@@ -3648,20 +3648,20 @@ export class VillageScene extends Phaser.Scene {
       this.villageNativePresentation.releaseExcept([
         ...this.model.state.buildings,
         ...this.model.buildings,
-      ]);
+      ], mode === 'battle');
       // Fetch every native pack the new village draws now, while scouting, rather than as each
       // building first scrolls into view (which swapped fallback sprites to native art in view).
       void prefetchVillageArt(this.model.buildings);
       if (mode === 'battle' && !reduced)
         this.nativeProjectiles.prefetch(
           this.model.buildings
-            .flatMap((b) =>
-              b.kind === 'airdefense'
-                ? [airDefenseProjectileName(b.level)]
-                : b.kind === 'airbomb' && !b.npc
-                  ? [airBombProjectileName(b.level)]
-                  : [],
-            ),
+            .flatMap((b) => {
+              if (b.kind === 'airdefense') return [airDefenseProjectileName(b.level)];
+              if (b.kind === 'airbomb' && !b.npc) return [airBombProjectileName(b.level)];
+              if (b.kind === 'spikytower') return [spikeStats(b.level).projectile];
+              if (b.kind === 'firecrackertower') return [nativeWeapon(b.kind, b.level)!.projectile];
+              return [];
+            }),
         );
       if (this.cannonPresentation.artReady)
         void this.cannonPresentation.prefetchLevels(

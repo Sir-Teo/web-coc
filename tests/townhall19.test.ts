@@ -83,11 +83,36 @@ it('merges the exact level 21 Archer Tower and level 7 Scattershot at Town Hall 
   expect(validateSave(restored.state)).toBe(true);
 });
 
+it('places and upgrades a Spiky Tower using Dark Elixir and saves both deadlines', () => {
+  const m = upgraded();
+  const store = m.state.buildings.find(b => b.kind === 'darkstorage')!;
+  Object.assign(store, makeBuilding(store.id, 'darkstorage', store.x, store.y, 14));
+  m.state.obstacles = [];
+  m.state.dark = 500_000;
+  m.beginBuild('spikytower');
+  expect(m.place(30, 24)).toBe(true);
+  const first = m.state.buildings.find(b => b.kind === 'spikytower')!;
+  expect(m.state.dark).toBe(0);
+  expect(first.upgradeEnd).toBe(m.clock + 15 * 86400000);
+  expect(validateSave(m.state)).toBe(true);
+  const built = new GameModel(structuredClone(m.state), first.upgradeEnd!);
+  const tower = built.state.buildings.find(b => b.id === first.id)!;
+  expect(tower).toMatchObject({ hp: 5959, level: 1 });
+  built.state.dark = 510_000;
+  built.upgrade(tower.id);
+  expect(built.state.dark).toBe(0);
+  expect(tower.upgradeEnd).toBe(built.clock + 15.5 * 86400000);
+  expect(validateSave(built.state)).toBe(true);
+  const done = new GameModel(structuredClone(built.state), tower.upgradeEnd!);
+  expect(done.state.buildings.find(b => b.id === first.id)).toMatchObject({ hp: 6363, level: 2 });
+});
+
 it('opens the new slots and upgrades each storage with the level 19 allowance', () => {
   const changes = BUILDING_KEYS.filter((k) => maxCountFor(k, 18) !== maxCountFor(k, 19));
   expect(Object.fromEntries(changes.map((k) => [k, maxCountFor(k, 19)]))).toEqual({
     airdefense: 5,
     firecrackertower: 2,
+    spikytower: 2,
     wall: 350,
     springtrap: 10,
     guardianshrine: 1,

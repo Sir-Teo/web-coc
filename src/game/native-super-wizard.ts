@@ -54,7 +54,7 @@ function strike(
     targetBuilding: ref.building,
     ...(cast.origin ? { fromTarget: cast.origin } : {}),
   });
-  if ('building' in target) ctx.damageBuilding(target.building, cast.damage, cast.at);
+  if ('building' in target) ctx.damageBuilding(target.building, cast.damage, cast.at, false, cast.sourceId);
   else hurtDefender(ctx.battle, target.defender, cast.damage, cast.at);
 }
 /** One primary; ChainAttackFactor includes that primary and Depth=1 branches from it. */

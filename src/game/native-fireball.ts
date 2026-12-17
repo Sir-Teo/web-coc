@@ -55,7 +55,7 @@ export function resolveWardenFireball(ctx: NativeTroopContext, shot: CombatProje
   if (!ctx.battle.nativeWardenFireball || !shot.native?.fireball) return false;
   for (const building of ctx.battle.buildings)
     if (building.hp > 0 && !isTrap(building.kind) && distanceTo(shot, building) <= shot.splash!)
-      ctx.damageBuilding(building, shot.damage, shot.impact);
+      ctx.damageBuilding(building, shot.damage, shot.impact, false, shot.sourceId);
   damageDefenders(ctx.battle, shot, shot.damage, shot.splash!, 'both', undefined, shot.impact);
   return true;
 }

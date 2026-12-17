@@ -14,6 +14,7 @@ import {
   nativeWeapon,
   revengeTier,
   spellTowerSpell,
+  spikeStats,
   townHallActivation,
   type NativeDefenseKind,
   type NativeWeapon,
@@ -60,6 +61,7 @@ export interface NativeDefenseState {
   queue?: { at: number; target: number; x: number; y: number }[];
   /** Battle time the weapon wakes; undefined while dormant. */
   awakeAt?: number;
+  spikeReady?: Record<number, number>;
   /** Remaining volleys (Eagle Artillery) or shots (Scattershot). */
   ammo?: number;
   /** Spell Tower: unit inside the activation radius and when it entered. */
@@ -270,6 +272,31 @@ export const heroWakeSpace = () => 25 * HERO_WAKE_MULTIPLIER;
 export const spellWakeSpace = (space: number) => space * SPELL_WAKE_MULTIPLIER;
 const wakeTime = (battle: Battle, space: number) =>
   battle.nativeDeployments?.find((entry) => entry.space >= space)?.at;
+
+// A counter follows the attacker that dealt the damage, even if that unit
+// has retargeted or gone invisible. Each attacker has its own cooldown.
+export function counterSpike(
+  battle: Battle, tower: Building, sourceId: number, at: number, emit: NativeTroopContext['effect'],
+) {
+  if (tower.constructing || tower.upgradeEnd || tower.hp <= 0) return;
+  const unit = battle.units.find(u => u.id === sourceId);
+  if (!unit || unit.hp <= 0 || unit.ejected || unit.native?.recalled || unit.native?.burrowed) return;
+  const state = defenseStateById(battle, tower.id);
+  const ready = (state.spikeReady ??= {});
+  if ((ready[unit.id] ?? 0) > at + EPS) return;
+  const { cooldown, permil, projectile } = spikeStats(tower.level);
+  ready[unit.id] = at + cooldown;
+  state.awakeAt ??= at;
+  const c = center(tower);
+  launchProjectile(battle, {
+    weapon: 'native',
+    native: { name: projectile, kind: tower.kind, level: tower.level },
+    defense: { hit: [], air: true, ground: true, bounces: 0, bounceDistance: 0, bounceFactor: 1 },
+    sourceId: tower.id, targetId: unit.id, targetBuilding: false,
+    fromX: c.x, fromY: c.y, x: unit.x, y: unit.y, toAir: air(unit),
+    damage: unit.maxHp * permil / 1000,
+  }, emit, at);
+}
 
 /** Whether a Town Hall or Builder's Hut currently counts as a defense for troop targeting. */
 export function activeAsDefense(battle: Battle, b: Building, at = battle.elapsed) {

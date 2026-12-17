@@ -3,7 +3,7 @@ import { TROOP_KEYS, SPELL_KEYS, maxTroopLevel } from '../src/game/data';
 import { HERO_KINDS, PET_KINDS, heroMaxLevel, petMaxLevel } from '../src/game/native-hero-data';
 import { maxSpellLevelFor } from '../src/game/troop-progression';
 import { GameModel } from '../src/game/model';
-import { unitPreview, previewScene, type PreviewKind } from '../src/game/unit-preview';
+import { spikyTowerPreview, unitPreview, previewScene, type PreviewKind } from '../src/game/unit-preview';
 import { validateReplay } from '../src/game/replay';
 import source from '../reference/hud/unit-previews-19.json';
 
@@ -36,6 +36,26 @@ it('resolves all level changes and keeps each selected combat tier', () => {
       if (context.family === 'pet') expect(setup.heroes?.[0].pet).toEqual({ kind, level });
     }
   }
+});
+
+it.each([[1, 5], [2, 7]])('plays all level %i Spiky Tower waves against the actual attackers', (level, count) => {
+  const { data, context } = spikyTowerPreview(level)!;
+  expect(validateReplay(data)).toBe(true);
+  expect(validateReplay({ ...data, version: 315 })).toBe(false);
+  expect(data.actions.filter(a => a.type === 'troop')).toHaveLength(count);
+  const viewer = new GameModel();
+  const before = structuredClone(viewer.state);
+  expect(viewer.openReplay(data, null, context)).toBe(true);
+  const hits = new Set<number>();
+  for (let step = 0; step < 400 && !viewer.replay!.complete; step++) {
+    viewer.step(0.05);
+    for (const p of viewer.battle!.projectiles ?? [])
+      if (p.native?.name === 'SpikyTowerProjectile') hits.add(p.targetId);
+  }
+  expect(viewer.replay!.complete).toBe(true);
+  expect(hits.size).toBe(count);
+  viewer.returnHome();
+  expect(viewer.state).toEqual(before);
 });
 
 it('plays every scheduled wave without spending village stock', () => {

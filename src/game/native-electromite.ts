@@ -68,7 +68,7 @@ function strike(ctx: NativeTroopContext, arc: ElectromiteArc, target: Target, pr
   if ('building' in target) {
     const b = target.building;
     // The character and ability repeat the same x4 building bonus; it applies once.
-    ctx.damageBuilding(b, arc.damage * stats.preferredMultiplier, arc.at);
+    ctx.damageBuilding(b, arc.damage * stats.preferredMultiplier, arc.at, false, arc.sourceId);
     if (b.hp > 0 && stun > 0) {
       const e = buildingEffects(battle, b);
       e.stunUntil = Math.max(e.stunUntil ?? 0, arc.at + stun);

@@ -29,7 +29,7 @@ export function releaseDragonFlame(
           },
     air = 'defender' in target && target.defender.mode === 'air',
     at = ctx.battle.elapsed;
-  if (building) ctx.damageBuilding(building, damage, at);
+  if (building) ctx.damageBuilding(building, damage, at, false, unit.id);
   else if ('defender' in target) hurtDefender(ctx.battle, target.defender, damage, at);
   damageDefenders(
     ctx.battle,
@@ -48,7 +48,7 @@ export function releaseDragonFlame(
         !isTrap(other.kind) &&
         distanceTo(point, other) <= stats.splash
       )
-        ctx.damageBuilding(other, damage, at);
+        ctx.damageBuilding(other, damage, at, false, unit.id);
   ctx.effect({
     type: 'breath',
     sourceId: unit.id,

@@ -24,8 +24,8 @@ export interface NativeDefenseBody {
   aim?: Point;
 }
 
-export const hasNativeDefenseBody = (kind: string): kind is NativeDefenseKind =>
-  isNativeDefenseKind(kind as NativeDefenseKind);
+export const hasNativeDefenseBody = (kind: string): kind is NativeDefenseKind | 'spikytower' =>
+  kind === 'spikytower' || isNativeDefenseKind(kind as NativeDefenseKind);
 
 const center = (b: Building) => ({
   x: b.x + BUILDINGS[b.kind].size / 2,
@@ -207,6 +207,20 @@ export function nativeDefenseBody(
   } = {},
 ): NativeDefenseBody | undefined {
   if (!hasNativeDefenseBody(tower.kind)) return undefined;
+  if (tower.kind === 'spikytower') {
+    if (!battle) return undefined;
+    const source = resolve('CombatExportName', 'battle');
+    if (!source) return undefined;
+    const clip = source.graph.clips[source.graph.exports[source.export]];
+    const [idle, start, loop, end] = clip.labels!.map(([frame]) => frame);
+    const awake = battle.nativeDefenses?.[tower.id]?.awakeAt;
+    let frame = idle;
+    if (awake !== undefined) {
+      frame = start + Math.floor(Math.max(0, elapsed - awake) * clip.fps);
+      if (frame > end) frame = loop + (frame - loop) % (end + 1 - loop);
+    }
+    return { field: 'CombatExportName', variant: 'battle', clock: frame / clip.fps, controls: {} };
+  }
   const kind = tower.kind as NativeDefenseKind;
   const state = battle?.nativeDefenses?.[tower.id];
   const weapon = weaponFor(tower);

@@ -81,7 +81,7 @@ export interface NativeSpellCast {
 export interface NativeSpellContext {
   battle: Battle;
   /** `spell` marks spell damage, which cannot trigger defenses that watch attacker hits. */
-  damageBuilding(target: Building, amount: number, at: number, spell?: boolean): void;
+  damageBuilding(target: Building, amount: number, at: number, spell?: boolean, sourceId?: number): void;
   effect(fx: FX): void;
   /** Creates a housing-free unit; supplied by the troop context. */
   spawn?(kind: UnitKind, level: number, x: number, y: number, at: number, owner?: number): Unit;

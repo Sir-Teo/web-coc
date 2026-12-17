@@ -121,6 +121,7 @@ try {
     makeBuilding(towerSave.nextId++, 'clancastle', 22, 14, 15),
     makeBuilding(towerSave.nextId++, 'laboratory', 14, 17, 17),
     makeBuilding(towerSave.nextId++, 'herohall', 22, 26, 13),
+    makeBuilding(towerSave.nextId++, 'spikytower', 14, 26, 1),
   );
   expect(validateSave(towerSave)).toBe(true);
 } finally {

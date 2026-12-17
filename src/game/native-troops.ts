@@ -1444,7 +1444,7 @@ export function stepNativeUnit(
       { damage, speed, range: s.range, rate: s.rate * unitAttackIntervalScale(u, at) },
       dt,
       ctx.buildings,
-      (target, power) => ctx.damageBuilding(target, power, battle.elapsed),
+      (target, power) => ctx.damageBuilding(target, power, battle.elapsed, false, u.id),
       ctx.effect,
       traits,
       ctx.isTargetable,
@@ -1755,7 +1755,7 @@ function selfAreaHit(ctx: NativeTroopContext, u: Unit, s: NativeUnitStats, damag
       targetableBuilding(battle, b) &&
       distanceTo(u, b) <= radius + 1e-9
     )
-      ctx.damageBuilding(b, damage * damageMultiplier(battle, s, b), battle.elapsed);
+      ctx.damageBuilding(b, damage * damageMultiplier(battle, s, b), battle.elapsed, false, u.id);
   damageDefenders(battle, u, damage, radius, 'ground');
   ctx.effect({ type: 'blast', x: u.x, y: u.y, radius, sourceId: u.id });
 }
@@ -1924,7 +1924,7 @@ function strike(
       u.kind === 'barbarianking' &&
       s.splash > 0 &&
       heroOf(battle, u);
-    ctx.damageBuilding(target, damage * damageMultiplier(battle, s, target), battle.elapsed);
+    ctx.damageBuilding(target, damage * damageMultiplier(battle, s, target), battle.elapsed, false, u.id);
     if (s.splash)
       for (const b of battle.buildings)
         if (
@@ -1934,7 +1934,7 @@ function strike(
           (!gauntlet || presentBuilding(battle, b)) &&
           distanceTo(center, b) <= s.splash
         )
-          ctx.damageBuilding(b, damage * damageMultiplier(battle, s, b), battle.elapsed);
+          ctx.damageBuilding(b, damage * damageMultiplier(battle, s, b), battle.elapsed, false, u.id);
     if (
       battle.nativeWallBreakerSplash &&
       (u.kind === 'wallbreaker' || u.kind === 'superwallbreaker')
@@ -2185,7 +2185,7 @@ function zapChain(
   damage: number,
 ) {
   const battle = ctx.battle;
-  ctx.damageBuilding(target, damage, battle.elapsed);
+  ctx.damageBuilding(target, damage, battle.elapsed, false, u.id);
   const center = {
     x: target.x + BUILDINGS[target.kind].size / 2,
     y: target.y + BUILDINGS[target.kind].size / 2,
@@ -2243,7 +2243,7 @@ export function stepNativeChains(ctx: NativeTroopContext) {
       }
     }
     if (!next) continue;
-    ctx.damageBuilding(next, hop.damage, hop.at);
+    ctx.damageBuilding(next, hop.damage, hop.at, false, hop.sourceId);
     const center = {
       x: next.x + BUILDINGS[next.kind].size / 2,
       y: next.y + BUILDINGS[next.kind].size / 2,
@@ -2337,7 +2337,7 @@ export function resolveNativeImpact(ctx: NativeTroopContext, p: CombatProjectile
   }
   const target = p.targetBuilding ? battle.buildings.find((b) => b.id === p.targetId) : undefined;
   if (target && target.hp > 0) {
-    ctx.damageBuilding(target, p.damage * damageMultiplier(battle, s, target, p.impact), p.impact);
+    ctx.damageBuilding(target, p.damage * damageMultiplier(battle, s, target, p.impact), p.impact, false, p.sourceId);
     if (battle.nativeProjectileFrost && source.frost)
       applyFrost(
         battle,
@@ -2350,7 +2350,7 @@ export function resolveNativeImpact(ctx: NativeTroopContext, p: CombatProjectile
   if (p.splash && !((phoenixSplash || babySplash) && p.toAir))
     for (const b of battle.buildings)
       if (b.id !== p.targetId && b.hp > 0 && !isTrap(b.kind) && distanceTo(p, b) <= p.splash) {
-        ctx.damageBuilding(b, p.damage * damageMultiplier(battle, s, b, p.impact), p.impact);
+        ctx.damageBuilding(b, p.damage * damageMultiplier(battle, s, b, p.impact), p.impact, false, p.sourceId);
         if (frostmiteSplash) applyFrost(battle, s, b, p.impact);
       }
   if (p.splash)
@@ -2407,7 +2407,7 @@ export function resolveNativeImpact(ctx: NativeTroopContext, p: CombatProjectile
       const along = (bx * dx + by * dy) / length;
       const across = Math.abs(bx * dy - by * dx) / length;
       if (along >= 0 && along <= reach && across <= radius + BUILDINGS[b.kind].size / 2)
-        ctx.damageBuilding(b, p.damage * damageMultiplier(battle, s, b, p.impact), p.impact);
+        ctx.damageBuilding(b, p.damage * damageMultiplier(battle, s, b, p.impact), p.impact, false, p.sourceId);
     }
   }
   const bounced = source.bounce ?? 0;

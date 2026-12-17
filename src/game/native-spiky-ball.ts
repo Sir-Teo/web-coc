@@ -151,7 +151,7 @@ export function resolveSpikyBall(ctx: NativeTroopContext, shot: CombatProjectile
   if (!cast) return true;
   if (shot.targetBuilding) {
     const target = battle.buildings.find((b) => b.id === shot.targetId);
-    if (target && target.hp > 0) ctx.damageBuilding(target, shot.damage, shot.impact);
+    if (target && target.hp > 0) ctx.damageBuilding(target, shot.damage, shot.impact, false, shot.sourceId);
   } else if (shot.targetDefender) {
     const target = battle.defenders?.find((d) => d.id === shot.targetId);
     if (target && target.hp > 0 && target.spawnedAt <= shot.impact + 1e-9) {

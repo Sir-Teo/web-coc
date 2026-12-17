@@ -92,7 +92,7 @@ function strike(
     ...(arc.previous ? { fromTarget: arc.previous } : {}),
   };
   (ctx.battle.nativeElectroDragonZaps ??= []).push(zap);
-  if ('building' in target) ctx.damageBuilding(target.building, arc.damage, arc.at);
+  if ('building' in target) ctx.damageBuilding(target.building, arc.damage, arc.at, false, arc.sourceId);
   else hurtDefender(ctx.battle, target.defender, arc.damage, arc.at);
   if (arc.remaining > 1)
     (ctx.battle.nativeElectroDragonArcs ??= []).push({

@@ -205,7 +205,7 @@ export function stepEquipmentDash(ctx: NativeTroopContext, unit: Unit, dt: numbe
         distanceTo(unit, b) <= dash.radius
       ) {
         dash.hit.push(b.id);
-        ctx.damageBuilding(b, dash.damage, ctx.battle.elapsed);
+        ctx.damageBuilding(b, dash.damage, ctx.battle.elapsed, false, unit.id);
       }
     for (const d of ctx.battle.defenders ?? [])
       if (

@@ -79,9 +79,11 @@ const DEFENSE_19_VERSION = 312;
 const TOWER_19_VERSION = 313;
 const FIRECRACKER_VERSION = 314;
 const ARMY_BUILDINGS_19_VERSION = 315;
-export const REPLAY_VERSION = ARMY_BUILDINGS_19_VERSION;
+const SPIKY_TOWER_VERSION = 316;
+export const REPLAY_VERSION = SPIKY_TOWER_VERSION;
 function firstExpandedVersion(kind: string, level: number) {
   if (!expandedLevel(kind, level)) return 0;
+  if (kind === 'spikytower') return SPIKY_TOWER_VERSION;
   if (kind === 'firecrackertower') return FIRECRACKER_VERSION;
   switch (kind) {
     case 'laboratory':

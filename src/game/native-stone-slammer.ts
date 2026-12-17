@@ -55,7 +55,7 @@ export function attackStoneSlammer(
     // Retain the character's existing Wall multiplier for both blast components.
     const multiplier =
       BUILDINGS[building.kind].name === stats.damageMultiplierTarget ? stats.damageMultiplier : 1;
-    ctx.damageBuilding(building, base * multiplier, at);
+    ctx.damageBuilding(building, base * multiplier, at, false, unit.id);
   }
   for (const defender of ctx.battle.defenders ?? []) {
     if (defender.hp <= 0 || defender.mode !== 'ground' || defender.spawnedAt > at + 1e-9) continue;

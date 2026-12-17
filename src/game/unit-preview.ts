@@ -1,4 +1,5 @@
 import source from '../../reference/hud/unit-previews-19.json' with { type: 'json' };
+import { homeFamilies } from './home-expansion';
 import { emptyArmy, emptySpells } from './army';
 import {
   BUILDINGS,
@@ -34,7 +35,7 @@ import type { SiegeCargoSetup } from './siege-cargo';
 
 export type PreviewKind = ResearchKind | HeroKind | PetKind | GuardianKind;
 export interface PreviewContext {
-  family: 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
+  family: 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
   title: string;
   level: number;
   cameraScale?: number;
@@ -249,6 +250,39 @@ export function unitPreview(
     initial.spells[spell]++;
     events.push({ ms, action: { step: 0, type: 'spell', kind: spell, x, y } });
   }
+  return timedPreview(initial, context, events, balloons);
+}
+
+/** The supplied defense scenarios specify deployments but no attacker levels. */
+export function spikyTowerPreview(level: number) {
+  const family = homeFamilies.spikytower;
+  const scene = family.previews[level - 1];
+  if (!scene) return null;
+  const initial: ReplaySetup = {
+    index: 0, practice: true, townhall: family.levels[level - 1].townhall,
+    buildings: [makeBuilding(1, 'spikytower', scene.x, scene.y, level)], nextId: 2,
+    army: emptyArmy(), spells: emptySpells(), troopLevels: emptyArmy(), spellLevels: emptySpells(),
+  };
+  for (const k of TROOP_KEYS) initial.troopLevels[k] = maxTroopLevel(k);
+  for (const k of SPELL_KEYS) initial.spellLevels![k] = 1;
+  const events: { ms: number; action: ReplayAction }[] = [];
+  for (const { name, x, y, ms } of scene.troops) {
+    const kind = TROOP_KEYS.find(k => TROOP_SOURCE[k] === name);
+    if (!kind) return null;
+    initial.army[kind]++;
+    events.push({ ms, action: { step: 0, type: 'troop', kind, x, y } });
+  }
+  return timedPreview(initial, {
+    family: 'defense', title: family.title, level, cameraScale: scene.scale / 100,
+  }, events);
+}
+
+function timedPreview(
+  initial: ReplaySetup,
+  context: PreviewContext,
+  events: { ms: number; action: ReplayAction }[],
+  balloons: { x: number; y: number; ms: number }[] = [],
+) {
   const data: ReplayData = { version: REPLAY_VERSION, initial, steps: [], actions: [] };
   let time = 0;
   function advance(to: number) {
