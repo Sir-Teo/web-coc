@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { validateSave } from '../src/game/save';
 import {
@@ -46,6 +46,9 @@ describe('Town Hall Star Bonus', () => {
       shiny: 1500,
       glowy: 81,
       starry: 2,
+    });
+    expect(townHallStarBonus(19)).toEqual({
+      gold: 1600000, elixir: 1600000, dark: 8000, shiny: 1600, glowy: 87, starry: 3,
     });
   });
 
@@ -97,6 +100,8 @@ describe('Town Hall Star Bonus', () => {
   });
 
   it('unlocks one stacked bonus and preserves the next deadline across reloads', () => {
+    // A random Star Snack can activate offline and grant a separate bonus.
+    using roll = vi.spyOn(Math, 'random').mockReturnValue(0.01);
     const first = unlockedVillage();
     first.state.starBonus = { stars: STAR_BONUS_STARS * 3, readyAt: 0 };
     expect(first.collectStarBonus()).toBeTruthy();

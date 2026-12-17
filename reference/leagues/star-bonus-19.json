@@ -6,7 +6,7 @@
   "cooldownMinutes": 1440,
   "multiplier": 4,
   "smallChestStars": 2,
-  "playable": 18,
+  "playable": 19,
   "tiers": [
     {
       "gold": 1000,

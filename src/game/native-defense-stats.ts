@@ -316,7 +316,7 @@ export function townHallActivation(level: number) {
     delay: seconds(row, 'CombatActivationDelay'),
     afterSeconds: text(row, 'ActivateAfterSeconds') === '' ? -1 : num(row, 'ActivateAfterSeconds'),
     destruction: nativeGlobal('HIDDEN_BUILDING_APPEAR_DESTRUCTION_PERCENTAGE', 50),
-    guardians: flag(row, 'HousesGuardians'),
+    guardians: level === 18 && flag(row, 'HousesGuardians'),
   };
 }
 const recordedWeaponLevels = (level: number) => {

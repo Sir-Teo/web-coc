@@ -10,7 +10,8 @@ import { isSplitHog, type SplitHogKind } from './recalled-split-troops';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { validGearMode, validSpellTowerMode, validWeaponLevel } from './native-defense-stats';
 import { superchargeCount } from './native-supercharge';
-import { guardianLevels, validGuardian } from './native-guardians';
+import { expandedLevel } from './home-expansion';
+import { guardianLevels, housesGuardians, validGuardian, validGuardianHousing } from './native-guardians';
 import {
   heroMaxLevel,
   itemHero,
@@ -72,7 +73,8 @@ const SKY_WAGON_VERSION = 307;
 const GUARDIAN_VERSION = 308;
 const TROOP_BALANCE_VERSION = 309;
 const BAT_SWARM_VERSION = 310;
-export const REPLAY_VERSION = BAT_SWARM_VERSION;
+const HOME_19_VERSION = 311;
+export const REPLAY_VERSION = HOME_19_VERSION;
 const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
 
 /** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
@@ -650,13 +652,13 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= 242 && s.spells.totem > 0 && s.spells.heal > 0
       ? { nativeHealingTotem: true as const }
       : {}),
-    ...(version >= GUARDIAN_VERSION && s.buildings.some((b) => b.kind === 'townhall' && b.guardian === 'logger')
+    ...(version >= GUARDIAN_VERSION && s.buildings.some((b) => housesGuardians(b) && b.guardian === 'logger')
       ? { nativeLoggerPushback: true as const }
       : {}),
     ...(version >= 250 &&
     s.spells.freeze > 0 &&
     s.catalog !== 'goblin-v1' &&
-    s.buildings.some((b) => b.kind === 'townhall' && !b.npc && b.level >= 18)
+    s.buildings.some((b) => housesGuardians(b) && !b.npc)
       ? { nativeGuardianActivationFreeze: true as const }
       : {}),
     ...(version >= 240 && homeAirBomb ? { nativeAirBombFixedAim: true as const } : {}),
@@ -1329,7 +1331,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         !integer(
           s.hero.townhall,
           4,
-          value.version < 45 ? 8 : value.version < 46 ? 9 : MAX_TOWNHALL,
+          value.version < 45 ? 8 : value.version < 46 ? 9 : value.version < HOME_19_VERSION ? 18 : MAX_TOWNHALL,
         ) ||
         // Equipment reached level 18 in version 47; every earlier recording stops at nine.
         (value.version >= 24 && !validEquipment(s.hero.equipment, equipmentCeiling)) ||
@@ -1435,7 +1437,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       }
     }
     if (s.hero !== undefined) return false;
-    if (s.townhall !== undefined && !integer(s.townhall, 1, 18)) return false;
+    if (s.townhall !== undefined && !integer(s.townhall, 1, value.version < HOME_19_VERSION ? 18 : MAX_TOWNHALL)) return false;
   } else if (value.version >= NATIVE_HERO_VERSION && s.hero !== undefined) return false;
   if (s.garrisons !== undefined) {
     if (value.version < 38 || !Array.isArray(s.garrisons) || s.garrisons.length > 20) return false;
@@ -1496,6 +1498,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       // The Crafting Station arrived in version 54 recordings, the Helper Hut in version 55.
       (b.kind === 'craftingstation' && value.version < 54) ||
       (b.kind === 'helperhut' && value.version < 55) ||
+      (value.version < HOME_19_VERSION && !!expandedLevel(b.kind, b.level)) ||
       (b.kind === 'builder' && b.level > 4 && value.version < 56) ||
       ((b.spellMode !== undefined ||
         b.gearMode !== undefined ||
@@ -1513,11 +1516,10 @@ export function validateReplay(value: unknown): value is ReplayData {
       (b.geared !== undefined &&
         (b.geared !== true || !['cannon', 'archertower', 'mortar'].includes(b.kind))) ||
       (b.guardianTraining !== undefined &&
-        (value.version < GUARDIAN_VERSION || !s.practice || b.kind !== 'townhall' ||
-          b.level < 18 || b.upgradeEnd === undefined || !validGuardian(b.guardianTraining))) ||
+        (value.version < GUARDIAN_VERSION || !s.practice || !housesGuardians(b as Building) ||
+           b.upgradeEnd === undefined || !validGuardian(b.guardianTraining))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
-        (b.kind !== 'townhall' ||
-          b.level < 18 ||
+        (!housesGuardians(b as Building) ||
           !validGuardian(b.guardian) ||
           (b.guardianLevel !== undefined &&
             !integer(b.guardianLevel, 1, guardianLevels(b.guardian ?? 'longshot'))))) ||
@@ -1558,6 +1560,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       return false;
     ids.add(b.id);
   }
+  if (!validGuardianHousing(s.buildings)) return false;
   if (
     !Array.isArray(value.steps) ||
     value.steps.length > (value.version >= 25 ? MAX_REPLAY_STEPS : 6000) ||

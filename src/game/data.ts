@@ -1,3 +1,4 @@
+import { expandedLevel, homeLevels } from './home-expansion';
 import { currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
@@ -90,8 +91,8 @@ import { BLACKSMITH_MAX_LEVEL } from './equipment';
 const SOURCE_ROWS = {
   goldmine: sourceLevels('goldmine')!.length,
   collector: sourceLevels('collector')!.length,
-  goldstorage: sourceLevels('goldstorage')!.length,
-  elixirstorage: sourceLevels('elixirstorage')!.length,
+  goldstorage: homeLevels.goldstorage.level,
+  elixirstorage: homeLevels.elixirstorage.level,
   herohall: sourceLevels('herohall')!.length,
 };
 export type BuildingKind = LegacyBuildingKind | ExtraBuildingKind;
@@ -107,6 +108,7 @@ export type LegacyBuildingKind =
   | 'xbow'
   | 'blacksmith'
   | 'helperhut'
+  | 'guardianshrine'
   | 'herohall'
   | 'darkdrill'
   | 'darkstorage'
@@ -344,6 +346,16 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     targets: 'ground',
     singleArtwork: true,
   },
+  guardianshrine: {
+    name: homeLevels.guardianshrine.title,
+    description: homeLevels.guardianshrine.description,
+    size: homeLevels.guardianshrine.size,
+    width: 162,
+    hp: homeLevels.guardianshrine.hp,
+    maxLevel: 1,
+    category: 'Army',
+    singleArtwork: true,
+  },
   craftingstation: {
     name: 'Crafting Station',
     description:
@@ -422,7 +434,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 240,
     hp: DARK_STORAGE_LEVELS[0].hp,
     category: 'Resources',
-    maxLevel: DARK_STORAGE_LEVELS.length,
+    maxLevel: homeLevels.darkstorage.level,
     singleArtwork: true,
   },
   townhall: {
@@ -1335,7 +1347,7 @@ export const isTrap = (kind: BuildingKind) => !!BUILDINGS[kind].trap;
  * takes no builder.
  */
 export const needsBuilder = (kind: BuildingKind) =>
-  !isTrap(kind) && kind !== 'builder' && kind !== 'craftingstation' && kind !== 'helperhut' && kind !== 'clancastle';
+  !isTrap(kind) && kind !== 'builder' && kind !== 'craftingstation' && kind !== 'helperhut' && kind !== 'guardianshrine' && kind !== 'clancastle';
 export const trapDamage = (kind: BuildingKind, level: number) =>
   trapProgression(kind, level)?.damage ?? 0;
 export const springCapacity = (level: number) =>
@@ -1398,6 +1410,7 @@ export const asset = (
   spellTowerWeapon?: string,
   gearMode: GearMode = 'long',
 ) => {
+  if (expandedLevel(kind, level)) return `/assets/home-19/${kind}/portrait.png`;
   if (kind === 'multigeartower') return multiGearAsset(level, gearMode);
   if (kind === 'builder' && level >= 5) return builderHutAsset(level);
   // The empty platform and tiered Crafted Defenses use original source portraits.
@@ -1484,11 +1497,11 @@ export const maxCountFor = (kind: BuildingKind, townhall: number) =>
   BUILDING_COUNTS[kind][Math.min(MAX_TOWNHALL, Math.max(1, townhall)) - 1];
 /** One store's original allowance. Gold and Elixir Storage share a table level for level. */
 export const storageCapacity = (level: number) =>
-  sourceLevel('goldstorage', Math.max(1, level))?.storedGold ??
-  sourceLevel('goldstorage', SOURCE_ROWS.goldstorage)!.storedGold!;
+  sourceLevel('goldstorage', Math.max(1, level))?.storedGold ?? homeLevels.goldstorage.storedGold;
 /** The Town Hall's own store, which the original counts toward every resource cap. */
 export const townHallCapacity = (level: number, resource: Resource) => {
-  const row = sourceLevel('townhall', Math.min(MAX_TOWNHALL, Math.max(1, level)));
+  const tier = Math.min(MAX_TOWNHALL, Math.max(1, level));
+  const row = expandedLevel('townhall', tier) ?? sourceLevel('townhall', tier);
   if (!row) return 0;
   return (
     (resource === 'gold'
@@ -1500,6 +1513,7 @@ export const townHallCapacity = (level: number, resource: Resource) => {
 };
 /** Hitpoints shared by construction, upgrades, restored villages and the Info panel. */
 export const buildingHp = (kind: BuildingKind, level: number) =>
+  expandedLevel(kind, level)?.hp ??
   extendedBuildingStats(kind, level)?.hp ??
   (kind === 'darkdrill' ? darkDrillStats(level).hp : undefined) ??
   (kind === 'inferno' ? infernoStats(level).hp : undefined) ??

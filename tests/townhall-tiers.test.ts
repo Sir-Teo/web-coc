@@ -30,7 +30,7 @@ import { validateSave } from '../src/game/save';
 const TIERS = Array.from({ length: MAX_TOWNHALL }, (_, index) => index + 1);
 describe('Town Hall tier catalog', () => {
   it('runs to the catalog ceiling and never withdraws content', () => {
-    expect(MAX_TOWNHALL).toBe(18);
+    expect(MAX_TOWNHALL).toBe(19);
     expect(BUILDINGS.townhall.maxLevel).toBe(MAX_TOWNHALL);
     for (const kind of BUILDING_KEYS) {
       expect(BUILDING_COUNTS[kind], kind).toHaveLength(MAX_TOWNHALL);
@@ -52,13 +52,13 @@ describe('Town Hall tier catalog', () => {
     expect(maxCountFor('xbow', 40)).toBe(maxCountFor('xbow', MAX_TOWNHALL));
   });
 
-  it('matches the pinned source counts and ceilings at every tier', () => {
+  it('matches the archived counts and ceilings for tiers 1 through 18', () => {
     // The families the native roster added carry their own client tier columns, which
     // tests/native-village-upgrades.test.ts checks against the same source.
     for (const kind of BUILDING_KEYS.filter((k) => SOURCE_NAME[k])) {
       const name = SOURCE_NAME[kind]!;
       expect(name, kind).toBeTruthy();
-      for (const th of TIERS) {
+      for (let th = 1; th <= 18; th++) {
         const level = name === 'Town Hall' ? MAX_TOWNHALL : sourceCeiling(name, th);
         const count = name === 'Town Hall' ? 1 : level ? sourceCount(name, th) : 0;
         expect(maxCountFor(kind, th), `${name} count TH${th}`).toBe(count);
@@ -404,7 +404,7 @@ describe('Town Hall tier village', () => {
 
     // A Laboratory 16 needs the Town Hall 18 ladder, which arrived at version 46. That
     // recording still holds it; only the three older than it refuse the level.
-    const latest = village();
+    const latest = village(18);
     raise(latest, 'laboratory', 16);
     const current = record(latest);
     expect(validateReplay(current)).toBe(true);

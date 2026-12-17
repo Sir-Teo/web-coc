@@ -1,3 +1,4 @@
+import { MAX_TOWNHALL } from './tiers';
 import catalog from '../../reference/heroes-journey/catalog.json' with { type: 'json' };
 import { ITEM_NAMES, itemHero, itemName, itemSlug, type HeroKind } from './native-hero-data';
 import { validMagicItem, type MagicItemKind, magicItemKind } from './magic-items';
@@ -119,7 +120,7 @@ export function validJourney(value: unknown): value is JourneyState {
         !roll ||
         !tierIndex(roll.tier) ||
         !questTarget(roll.tier) ||
-        !integer(roll.townHall, JOURNEY_TOWN_HALL, 18) ||
+        !integer(roll.townHall, JOURNEY_TOWN_HALL, MAX_TOWNHALL) ||
         !Number.isFinite(roll.ends) ||
         !(j.claimed as number[]).includes(roll.tier) ||
         !(j.completed as number[] | undefined)?.includes(roll.tier) ||

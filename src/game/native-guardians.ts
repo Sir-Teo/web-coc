@@ -49,6 +49,32 @@ export const validGuardian = (value: unknown) => value === undefined || isGuardi
 export const guardianLevels = (kind: GuardianKind) =>
   nativeLevelCount('guardians', GUARDIAN_SOURCE[kind]);
 
+export function housesGuardians(b: Pick<Building, 'kind' | 'level'>) {
+  return (b.kind === 'townhall' && b.level === 18) || b.kind === 'guardianshrine';
+}
+
+// Between the Hall upgrade and Shrine placement, retain the earned roster
+// on the Hall. Only an actual housing building can defend or start a job.
+export const retainsGuardians = (b: Pick<Building, 'kind' | 'level'>) =>
+  housesGuardians(b) || (b.kind === 'townhall' && b.level === 19);
+
+export function validGuardianHousing(buildings: readonly Building[]) {
+  const shrine = buildings.filter(b => b.kind === 'guardianshrine');
+  if (!shrine.length) return true;
+  const hall = buildings.find(b => b.kind === 'townhall');
+  return shrine.length === 1 && !shrine[0].constructing && !!hall && hall.level === 19 &&
+    hall.guardian === undefined && hall.guardianLevel === undefined && hall.guardianRoster === undefined;
+}
+
+export function moveGuardians(hall: Building, shrine: Building) {
+  if (hall.guardian) shrine.guardian = hall.guardian;
+  if (hall.guardianLevel) shrine.guardianLevel = hall.guardianLevel;
+  if (hall.guardianRoster) shrine.guardianRoster = hall.guardianRoster;
+  delete hall.guardian;
+  delete hall.guardianLevel;
+  delete hall.guardianRoster;
+}
+
 // Before separate upgrades, the Town Hall stored one level for all three.
 // Seed every Guardian at that earned level on the first completed upgrade.
 export const guardianLevelFor = (hall: Building, kind: GuardianKind) =>
@@ -72,8 +98,7 @@ export function validGuardianProgress(hall: Building) {
   const roster = hall.guardianRoster;
   if (
     roster !== undefined &&
-    (hall.kind !== 'townhall' ||
-      hall.level < 18 ||
+    (!retainsGuardians(hall) ||
       !roster ||
       typeof roster !== 'object' ||
       Array.isArray(roster) ||
@@ -195,14 +220,14 @@ const air = (u: Unit) => !!TROOPS[u.kind].flying;
 const live = (u: Unit, at: number) =>
   u.hp > 0 && !u.ejected && (u.spawnedAt ?? 0) <= at + EPS && !unitHidden(u, at);
 
-/** Town Hall 18 in version 45 battles houses its selected Guardian; nothing earlier does. */
+/** The waiting position, leap origin and destruction trigger follow the current home. */
 export function createGuardian(battle: Battle, th: Building, id: number): GuardianDefender | null {
   if (
     !battle.nativeRoster ||
     battle.catalog === 'goblin-v1' ||
-    th.kind !== 'townhall' ||
+    !housesGuardians(th) ||
     th.npc ||
-    th.level < 18
+    th.constructing
   )
     return null;
   const kind = th.guardian ?? 'longshot';
@@ -506,7 +531,7 @@ function attack(
 
 export const isGuardian = (d: Defender): d is GuardianDefender => d.kind === 'guardian';
 
-/** Places the Town Hall 18 Guardian on the first version 45 battle step. */
+/** Place the defender once on the first simulation step. */
 export function stepGuardians(ctx: NativeTroopContext, dt: number) {
   const battle = ctx.battle;
   if (!battle.nativeRoster || battle.catalog === 'goblin-v1') return;

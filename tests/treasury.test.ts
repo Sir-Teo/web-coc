@@ -40,7 +40,8 @@ describe('Treasury', () => {
     expect(treasuryCapacity(18)).toEqual({ gold: 6000000, elixir: 6000000, dark: 32000 });
     // Out-of-range levels clamp to the table's ends.
     expect(treasuryCapacity(0)).toEqual(treasuryCapacity(1));
-    expect(treasuryCapacity(40)).toEqual(treasuryCapacity(18));
+    expect(treasuryCapacity(19)).toEqual({ gold: 6400000, elixir: 6400000, dark: 34000 });
+    expect(treasuryCapacity(40)).toEqual(treasuryCapacity(19));
   });
 
   it('banks the Star Bonus in the Treasury up to its room; the rest is lost', () => {

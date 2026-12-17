@@ -40,7 +40,7 @@ it('uses all 13 inherited native storage rows for health, capacity, cost, time a
     hp: 2000,
     cost: 250000,
     build: 28800,
-    maxLevel: 13,
+    maxLevel: 14,
   });
   expect(DARK_STORAGE_LEVELS.map((v) => v.capacity)).toEqual([
     10000, 17500, 40000, 75000, 140000, 180000, 220000, 280000, 330000, 360000, 390000, 420000,

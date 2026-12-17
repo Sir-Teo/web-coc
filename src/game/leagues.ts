@@ -1,3 +1,4 @@
+import { expandedTreasury, homeLevels } from './home-expansion';
 import boosts from '../../reference/leagues/townhall-boosts-19.json' with { type: 'json' };
 import catalog from '../../reference/leagues/catalog.json' with { type: 'json' };
 import bonus from '../../reference/leagues/star-bonus-19.json' with { type: 'json' };
@@ -97,6 +98,7 @@ export function treasuryOutcome(deposit: StarBonusDeposit) {
 
 /** What a Town Hall's Treasury holds outside a clan (the client's `TreasuryWar*` columns). */
 export function treasuryCapacity(townhall: number): Treasury {
+  if (townhall >= homeLevels.townhall.level) return { ...expandedTreasury };
   const tiers = catalog.treasury,
     row = tiers[Math.min(tiers.length, Math.max(1, Math.floor(townhall) || 1)) - 1];
   return { gold: row.gold, elixir: row.elixir, dark: row.dark };

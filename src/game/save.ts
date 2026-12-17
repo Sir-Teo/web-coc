@@ -26,7 +26,7 @@ import { isGearable } from './native-merges';
 import { superchargeCount } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
-import { guardianLevels, validGuardian, validGuardianProgress } from './native-guardians';
+import { guardianLevels, housesGuardians, retainsGuardians, validGuardian, validGuardianHousing, validGuardianProgress } from './native-guardians';
 import { validInfernoMode } from './inferno-weapon';
 import { validSpellTowerWeapon } from './late-campaign';
 import { campaignStage, campaignStages, validCampaignCatalog } from './campaign-catalog';
@@ -469,7 +469,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
           !(
             (b.improving === 'weapon' && b.kind === 'townhall' && !!legacyWeaponUpgrade(b.level, b.weaponLevel)) ||
             (b.improving === 'gearup' && isGearable(b.kind) && !b.geared) ||
-            (b.improving === 'guardian' && b.kind === 'townhall' && b.level >= 18) ||
+            (b.improving === 'guardian' && housesGuardians(b)) ||
             (b.improving === 'module' && b.kind === 'craftingstation') ||
             (b.improving === 'supercharge' &&
               b.level === BUILDINGS[b.kind].maxLevel &&
@@ -482,8 +482,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
           b.level !== BUILDINGS[b.kind].maxLevel)) ||
       (b.geared !== undefined && (b.geared !== true || !isGearable(b.kind))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
-        (b.kind !== 'townhall' ||
-          b.level < 18 ||
+        (!retainsGuardians(b) ||
           !validGuardian(b.guardian) ||
           (b.guardianLevel !== undefined &&
             (!Number.isInteger(b.guardianLevel) ||
@@ -516,6 +515,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   }
   // Inventory entries are owned and validated above, but their former
   // coordinates can be reused in the draft. Only an editor session can have them.
+  if (!validGuardianHousing(s.buildings)) return false;
   let onMap = s.buildings;
   if (s.editorStored !== undefined) {
     if (

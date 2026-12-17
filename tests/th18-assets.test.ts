@@ -20,8 +20,8 @@ import buildingArt from '../reference/full-client/village-art.json';
 import troopArt from '../reference/full-client/troop-art.json';
 import progression from '../reference/full-client/progression.json';
 
-it('offers level-specific artwork and upgrade ceilings throughout TH8–18', () => {
-  for (let th = 8; th <= 18; th++)
+it('offers level-specific artwork and upgrade ceilings throughout TH8–19', () => {
+  for (let th = 8; th <= 19; th++)
     for (const kind of Object.keys(BUILDINGS) as (keyof typeof BUILDINGS)[]) {
       const level = maxLevelFor(kind, th);
       if (!level) continue;
@@ -30,7 +30,7 @@ it('offers level-specific artwork and upgrade ceilings throughout TH8–18', () 
       );
       expect(level).toBeLessThanOrEqual(BUILDINGS[kind].maxLevel);
     }
-  expect(maxLevelFor('townhall', 18)).toBe(18);
+  expect(maxLevelFor('townhall', 18)).toBe(19);
   expect(maxLevelFor('wall', 18)).toBe(19);
   expect(maxLevelFor('revengetower', 17)).toBe(0);
   expect(maxLevelFor('revengetower', 18)).toBe(2);

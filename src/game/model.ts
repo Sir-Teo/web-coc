@@ -560,6 +560,7 @@ import {
   GUARDIAN_NAMES,
   guardianUpgrade,
   guardianLevelFor,
+  moveGuardians,
   trainingGuardian,
   finishGuardianLevel,
   stepGuardians,
@@ -648,7 +649,7 @@ export interface Building {
   moduleUpgrade?: { kind: CraftedKind; module: number };
   /** Completed supercharges at the building's maximum level. */
   supercharge?: number;
-  /** Town Hall 18 Guardian selection and its level. */
+  /** Selected defender for Town Hall 18 or the Guardian Shrine. */
   guardian?: GuardianKind;
   guardianLevel?: number;
   guardianRoster?: Record<GuardianKind, number>;
@@ -1460,7 +1461,7 @@ export interface Battle {
   /** Firespitter balls in flight. */
   nativePiercing?: NativePiercingShot[];
   nativeShotSequence?: number;
-  /** Town Hall 18 Guardians have been placed for this battle. */
+  /** Guardian defenders have been placed for this battle. */
   guardiansPlaced?: true;
   /** Version 46+: the complete hero roster with equipment and pets. */
   nativeHeroRoster?: true;
@@ -3660,6 +3661,7 @@ export class GameModel {
     }
     this.state[price.resource] -= price.cost;
     const b = makeBuilding(this.state.nextId++, kind, x, y, 1);
+    if (kind === 'guardianshrine') moveGuardians(this.townhall!, b);
     // A home Spell Tower always carries a weapon; the original picks one on placement too.
     if (kind === 'spelltower') b.spellTowerWeapon = 'rage';
     if (d.build > 0) {
@@ -4045,11 +4047,17 @@ export class GameModel {
     this.notify(`Upgrading ${d.name} to level ${b.level + 1}.`);
     this.changed();
   }
-  /** Town Hall 18: choose the Guardian that defends this village. */
+  get guardianHome() {
+    const hall = this.townhall;
+    if (hall?.level === 18) return hall;
+    if (hall?.level === 19)
+      return this.state.buildings.find(b => b.kind === 'guardianshrine' && !b.constructing);
+    return undefined;
+  }
   selectGuardian(kind: GuardianKind) {
     if (this.battle) return false;
-    const th = this.townhall;
-    if (!th || th.level < 18 || !GUARDIAN_KINDS.includes(kind)) return false;
+    const th = this.guardianHome;
+    if (!th || !GUARDIAN_KINDS.includes(kind)) return false;
     const training = trainingGuardian(th);
     if (training === kind) {
       this.notify(`${GUARDIAN_NAMES[kind]} is upgrading.`);
@@ -4058,7 +4066,7 @@ export class GameModel {
     if (training) th.guardianTraining = training;
     th.guardian = kind;
     th.guardianLevel = guardianLevelFor(th, kind);
-    this.notify(`${GUARDIAN_NAMES[kind]} now guards your Town Hall.`);
+    this.notify(`${GUARDIAN_NAMES[kind]} now guards your ${BUILDINGS[th.kind].name}.`);
     this.changed();
     return true;
   }
@@ -4134,8 +4142,8 @@ export class GameModel {
   /** A named upgrade leaves the defending Guardian in place. */
   upgradeGuardian(requested?: GuardianKind) {
     if (this.battle) return false;
-    const th = this.townhall;
-    if (!th || th.level < 18 || th.upgradeEnd || th.constructing) return false;
+    const th = this.guardianHome;
+    if (!th || th.upgradeEnd || th.constructing) return false;
     const reviewedGuardian = requested ?? th.guardian ?? 'longshot';
     if (!GUARDIAN_KINDS.includes(reviewedGuardian)) return false;
     const reviewedLevel = guardianLevelFor(th, reviewedGuardian);
@@ -4153,8 +4161,7 @@ export class GameModel {
         () => this.upgradeGuardian(requested),
         () => {
           if (
-            this.townhall !== th ||
-            th.level < 18 ||
+            this.guardianHome !== th ||
             th.upgradeEnd ||
             th.constructing ||
             (!requested && (th.guardian ?? 'longshot') !== reviewedGuardian) ||
@@ -7992,6 +7999,10 @@ export class GameModel {
             const weapon = townHallWeapon(copy.level);
             if (weapon) copy.weaponLevel = weapon.combatLevel;
             else delete copy.weaponLevel;
+            if (copy.level === 19) {
+              delete copy.guardian;
+              delete copy.guardianLevel;
+            }
           }
           // Only the selected defender and any unavailable Guardian enter the replay.
           delete copy.guardianRoster;
