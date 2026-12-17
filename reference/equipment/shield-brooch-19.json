@@ -1,0 +1,393 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/character_items.csv": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "index": 62,
+  "title": "Shield Brooch",
+  "info": "Fashionable and fiery! Completely protects Royal Champion until enough damage blasts its shield asunder",
+  "statBars": [
+    "DamageAbsorbed",
+    "AbilitySpellDamage",
+    "DamageRadius",
+    "DamagePerSecond",
+    "HitPoints"
+  ],
+  "icon": {
+    "path": "assets/catalog-native/roster/equipment-shield-brooch.png",
+    "export": "icon_gear_RC_ShieldBrooch",
+    "clip": 11237,
+    "sha256": "356afd1b012fd9d15fbf7f5ec64e6bc50a385d857f83fb1fa477c3e47da878fe"
+  },
+  "items": {
+    "Shield Brooch": [
+      {
+        "AllowedCharacters": "Royal Champion;",
+        "Rarity": "EPIC",
+        "RequiredBlacksmithLevel": "1",
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "120",
+        "MainAbilities": "ShieldBroochShield",
+        "MainAbilityLevels": "1",
+        "HitPoints": "50",
+        "DPS": "18"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "240;20",
+        "MainAbilityLevels": "2",
+        "HitPoints": "80",
+        "DPS": "20"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "400",
+        "MainAbilityLevels": "3",
+        "HitPoints": "100",
+        "DPS": "23"
+      },
+      {
+        "UpgradeCosts": "600",
+        "MainAbilityLevels": "4",
+        "HitPoints": "130",
+        "DPS": "25"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "840;50",
+        "MainAbilityLevels": "5",
+        "HitPoints": "150",
+        "DPS": "28"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1120",
+        "MainAbilityLevels": "6",
+        "HitPoints": "180",
+        "DPS": "30"
+      },
+      {
+        "UpgradeCosts": "1440",
+        "MainAbilityLevels": "7",
+        "HitPoints": "200",
+        "DPS": "33"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "1800;100;10",
+        "MainAbilityLevels": "8",
+        "HitPoints": "230",
+        "DPS": "36"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1900",
+        "MainAbilityLevels": "9",
+        "HitPoints": "250",
+        "DPS": "39"
+      },
+      {
+        "UpgradeCosts": "2000",
+        "MainAbilityLevels": "10",
+        "HitPoints": "280",
+        "DPS": "43"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2100;250;15",
+        "MainAbilityLevels": "11",
+        "HitPoints": "300",
+        "DPS": "46"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2200",
+        "MainAbilityLevels": "12",
+        "HitPoints": "330",
+        "DPS": "50"
+      },
+      {
+        "RequiredBlacksmithLevel": "3",
+        "UpgradeCosts": "2300",
+        "MainAbilityLevels": "13",
+        "HitPoints": "350",
+        "DPS": "53"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2400;450;30",
+        "MainAbilityLevels": "14",
+        "HitPoints": "380",
+        "DPS": "56"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2500",
+        "MainAbilityLevels": "15",
+        "HitPoints": "400",
+        "DPS": "59"
+      },
+      {
+        "RequiredBlacksmithLevel": "5",
+        "UpgradeCosts": "2600",
+        "MainAbilityLevels": "16",
+        "HitPoints": "430",
+        "DPS": "61"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2700;600;50",
+        "MainAbilityLevels": "17",
+        "HitPoints": "450",
+        "DPS": "64"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2800",
+        "MainAbilityLevels": "18",
+        "HitPoints": "480",
+        "DPS": "66"
+      },
+      {
+        "RequiredBlacksmithLevel": "7",
+        "UpgradeCosts": "2900",
+        "MainAbilityLevels": "19",
+        "HitPoints": "500",
+        "DPS": "68"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3000;650;90",
+        "MainAbilityLevels": "20",
+        "HitPoints": "530",
+        "DPS": "70"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3100",
+        "MainAbilityLevels": "21",
+        "HitPoints": "550",
+        "DPS": "72"
+      },
+      {
+        "RequiredBlacksmithLevel": "8",
+        "UpgradeCosts": "3200",
+        "MainAbilityLevels": "22",
+        "HitPoints": "580",
+        "DPS": "74"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3300;700;110",
+        "MainAbilityLevels": "23",
+        "HitPoints": "600",
+        "DPS": "76"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3400",
+        "MainAbilityLevels": "24",
+        "HitPoints": "630",
+        "DPS": "78"
+      },
+      {
+        "RequiredBlacksmithLevel": "9",
+        "UpgradeCosts": "3500",
+        "MainAbilityLevels": "25",
+        "HitPoints": "650",
+        "DPS": "80"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3600;730;125",
+        "MainAbilityLevels": "26",
+        "HitPoints": "680",
+        "DPS": "82"
+      },
+      {
+        "MainAbilityLevels": "27",
+        "HitPoints": "700",
+        "DPS": "84"
+      }
+    ]
+  },
+  "abilities": {
+    "ShieldBroochShield": [
+      {
+        "ActiveAfterPlayerInput": "TRUE",
+        "AbsorbChargeMax": "2650",
+        "PreDeactivationDelayTime": "192",
+        "BarrierRadius": "168",
+        "AbsorbBurstRadiusMin": "200",
+        "ShieldProtectionPercent": "100",
+        "CastSpell": "ShieldBroochBurst",
+        "CastSpellLevel": "1"
+      },
+      {
+        "AbsorbChargeMax": "2800",
+        "CastSpellLevel": "2"
+      },
+      {
+        "AbsorbChargeMax": "3200",
+        "CastSpellLevel": "3"
+      },
+      {
+        "AbsorbChargeMax": "3300",
+        "CastSpellLevel": "4"
+      },
+      {
+        "AbsorbChargeMax": "3450",
+        "CastSpellLevel": "5"
+      },
+      {
+        "AbsorbChargeMax": "3850",
+        "CastSpellLevel": "6"
+      },
+      {
+        "AbsorbChargeMax": "4000",
+        "CastSpellLevel": "7"
+      },
+      {
+        "AbsorbChargeMax": "4100",
+        "CastSpellLevel": "8"
+      },
+      {
+        "AbsorbChargeMax": "4500",
+        "CastSpellLevel": "9"
+      },
+      {
+        "AbsorbChargeMax": "4650",
+        "CastSpellLevel": "10"
+      },
+      {
+        "AbsorbChargeMax": "4800",
+        "CastSpellLevel": "11"
+      },
+      {
+        "AbsorbChargeMax": "5200",
+        "CastSpellLevel": "12"
+      },
+      {
+        "AbsorbChargeMax": "5300",
+        "CastSpellLevel": "13"
+      },
+      {
+        "AbsorbChargeMax": "5450",
+        "CastSpellLevel": "14"
+      },
+      {
+        "AbsorbChargeMax": "5850",
+        "CastSpellLevel": "15"
+      },
+      {
+        "AbsorbChargeMax": "6000",
+        "CastSpellLevel": "16"
+      },
+      {
+        "AbsorbChargeMax": "6100",
+        "CastSpellLevel": "17"
+      },
+      {
+        "AbsorbChargeMax": "6500",
+        "CastSpellLevel": "18"
+      },
+      {
+        "AbsorbChargeMax": "6650",
+        "CastSpellLevel": "19"
+      },
+      {
+        "AbsorbChargeMax": "6750",
+        "CastSpellLevel": "20"
+      },
+      {
+        "AbsorbChargeMax": "7150",
+        "CastSpellLevel": "21"
+      },
+      {
+        "AbsorbChargeMax": "7300",
+        "CastSpellLevel": "22"
+      },
+      {
+        "AbsorbChargeMax": "7450",
+        "CastSpellLevel": "23"
+      },
+      {
+        "AbsorbChargeMax": "7850",
+        "CastSpellLevel": "24"
+      },
+      {
+        "AbsorbChargeMax": "7950",
+        "CastSpellLevel": "25"
+      },
+      {
+        "AbsorbChargeMax": "8100",
+        "CastSpellLevel": "26"
+      },
+      {
+        "AbsorbChargeMax": "8500",
+        "CastSpellLevel": "27"
+      }
+    ]
+  },
+  "spells": {
+    "ShieldBroochBurst": [
+      {
+        "Damage": "1250",
+        "Radius": "450",
+        "NumberOfHits": "1"
+      },
+      {},
+      {
+        "Damage": "1550"
+      },
+      {},
+      {},
+      {
+        "Damage": "1850"
+      },
+      {},
+      {},
+      {
+        "Damage": "2150",
+        "Radius": "500"
+      },
+      {},
+      {},
+      {
+        "Damage": "2450"
+      },
+      {},
+      {},
+      {
+        "Damage": "2750"
+      },
+      {},
+      {},
+      {
+        "Damage": "3100",
+        "Radius": "550"
+      },
+      {},
+      {},
+      {
+        "Damage": "3350"
+      },
+      {},
+      {},
+      {
+        "Damage": "3700"
+      },
+      {},
+      {},
+      {
+        "Damage": "4000",
+        "Radius": "600"
+      }
+    ]
+  }
+}
