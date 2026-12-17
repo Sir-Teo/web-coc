@@ -493,6 +493,13 @@
   > svg {flex: none;}
   > span {min-width: 0;}
 }
+/* Leave room below the profile for the maximum-level status on tablets. */
+@container building (width > 630px) {
+  .info-body:has(.max-level) .info-hero {
+    padding-block: 10px;
+    img { height: clamp(94px, 18dvh, 186px); }
+  }
+}
 @container building (max-width: 630px) {
   .building-profile {grid-template-columns: minmax(0, 1fr);}
   .info-hero {

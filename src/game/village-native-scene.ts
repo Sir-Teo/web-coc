@@ -465,6 +465,7 @@ export class VillageNativePresentation {
     sprites: Map<number, Phaser.GameObjects.Image>,
     projectInto?: (out: Point, x: number, y: number) => void,
     homeBusy = 0,
+    wallBodies?: ReadonlyMap<number, readonly string[]>,
   ) {
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
@@ -576,13 +577,13 @@ export class VillageNativePresentation {
       // Spring damage/ejection resolves at activation. The pinned triggered body
       // still has a finite clip to play before switching to the spent export.
       const spring = b.kind === 'springtrap' && level.refs.ExportNameTriggered;
-      const springAge = (battle?.elapsed ?? 0) - (trap?.activatedAt ?? 0);
+      const trapAge = (battle?.elapsed ?? 0) - (trap?.activatedAt ?? 0);
       const springing =
         trap &&
         spring &&
-        springAge >= 0 &&
-        springAge < nativeClipDuration(pack.scenes[spring.scene], spring.export);
-      const fields =
+        trapAge >= 0 &&
+        trapAge < nativeClipDuration(pack.scenes[spring.scene], spring.export);
+      let fields: readonly string[] =
         b.hp <= 0
           ? DAMAGED
           : trap?.resolved && !spinning && !springing
@@ -594,6 +595,18 @@ export class VillageNativePresentation {
                 : b.upgradeEnd
                   ? UPGRADING
                   : IDLE;
+      if (b.kind === 'wall' && fields === IDLE) fields = wallBodies?.get(b.id) ?? fields;
+      if (b.kind === 'skeletontrap') {
+        const air = b.skeletonMode === 'air';
+        if (!trap) fields = air ? AIR_COFFIN : IDLE;
+        else {
+          const trigger = level.refs[air ? 'ExportNameTriggeredAir' : 'ExportNameTriggered'];
+          const duration = nativeClipDuration(pack.scenes[trigger.scene], trigger.export);
+          fields = trapAge < duration
+            ? air ? AIR_TRIGGERED : TRIGGERED
+            : air ? AIR_BROKEN : BROKEN;
+        }
+      }
       if (
         b.id !== -1 &&
         !trap &&
@@ -811,4 +824,7 @@ const BROKEN = ['ExportNameBroken'];
 const TRIGGERED = ['ExportNameTriggered'];
 const CONSTRUCTION = ['ExportNameBase', 'ExportNameConstruction'];
 const UPGRADING = ['ExportNameBase', 'ExportName', 'ExportNameBuildAnim'];
+const AIR_COFFIN = ['ExportNameAir'];
+const AIR_TRIGGERED = ['ExportNameTriggeredAir'];
+const AIR_BROKEN = ['ExportNameBrokenAir'];
 const IDLE = ['ExportNameBase', 'ExportName'];

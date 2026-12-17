@@ -213,7 +213,8 @@ import { mortarShake } from './mortar-shake';
 import { infernoShake } from './inferno-shake';
 import { infernoDragonShake } from './inferno-dragon-effects';
 import { SPRING_AIRTIME } from './trap-stats';
-import { wallArt, wallTexture } from './wall-art';
+import { LIMITED_WALL_LEVEL } from './wall-stats';
+import { wallArt, wallBodyFields, wallTexture } from './wall-art';
 import { chargeTargets, type ChargeTarget } from './charge-effects';
 import { SPARKY } from './sparky-stones';
 import { LazyTextures } from './lazy-textures';
@@ -4686,6 +4687,7 @@ export class VillageScene extends Phaser.Scene {
     bubble.destroy();
     this.bubbles.delete(id);
   }
+  private wallBodies = new Map<number, readonly string[]>();
   syncWalls() {
     const moving = this.model.wallMove
       ? new Set(this.model.wallMove.source.map((w) => w.id))
@@ -4696,10 +4698,17 @@ export class VillageScene extends Phaser.Scene {
     for (const b of this.model.buildings)
       if (b.kind === 'wall' && b.hp > 0 && !moving?.has(b.id)) tiles.set(b.x * 4096 + b.y, b);
     const seen = new Set<string>();
+    this.wallBodies.clear();
     for (const b of tiles.values()) {
+      if (b.level === LIMITED_WALL_LEVEL) {
+        const tile = b.x * 4096 + b.y;
+        this.wallBodies.set(b.id, wallBodyFields(
+          tiles.has(tile - 4096), tiles.has(tile - 1), tiles.has(tile + 1), tiles.has(tile + 4096),
+        ));
+      }
       for (let axis = 0; axis < 2; axis++) {
         const next = tiles.get((b.x + (axis === 0 ? 1 : 0)) * 4096 + b.y + (axis === 1 ? 1 : 0));
-        if (!next) continue;
+        if (!next || next.level === LIMITED_WALL_LEVEL) continue;
         const key = b.id < next.id ? `${b.id}-${next.id}` : `${next.id}-${b.id}`;
         seen.add(key);
         const existing = this.wallLinks.get(key);
@@ -5071,6 +5080,14 @@ export class VillageScene extends Phaser.Scene {
       issue = 'occupied';
     return { x, y, size, valid: issue === null, issue };
   }
+  private nativePlacement() {
+    const { placement, moving, state } = this.model;
+    if (!placement) return false;
+    if (placement === 'darkstorage' || hasVillageNativeArt(placement)) return true;
+    return moving !== null && hasVillageNativeArt(
+      placement, state.buildings.find((b) => b.id === moving)?.level,
+    );
+  }
   /** Places the decoration or obstacle ghost on the same snapped tile as a building. */
   updateGhost(p: { x: number; y: number }) {
     const target = this.placementTarget(p);
@@ -5095,7 +5112,7 @@ export class VillageScene extends Phaser.Scene {
     this.ghost.setPosition(screen.x, screen.y);
     if (this.model.placement !== 'darkdrill') this.darkDrillPresentation.preview(undefined);
     if (this.model.placement !== 'archertower') this.villageArcherTowers.preview(undefined);
-    if (this.model.placement === 'darkstorage' || hasVillageNativeArt(this.model.placement)) {
+    if (this.nativePlacement()) {
       const original = this.model.state.buildings.find((b) => b.id === this.model.moving);
       const building = original
         ? { ...original, x, y }
@@ -5654,7 +5671,7 @@ export class VillageScene extends Phaser.Scene {
       iso,
       this.decorationSprites,
     );
-    if (!this.model.placement || (this.model.placement !== 'darkstorage' && !hasVillageNativeArt(this.model.placement)))
+    if (!this.nativePlacement())
       this.villageNativePresentation.preview();
     this.drawProjectiles();
     this.overgrowthPresentation.render(battle ?? null, reduced, iso);
@@ -5734,6 +5751,7 @@ export class VillageScene extends Phaser.Scene {
       this.sprites,
       isoInto,
       this.homeBusyBuilders,
+      this.wallBodies,
     );
     this.nativeDefenses.render(visible, battle, clock, reduced, iso, AIR_LIFT);
     const drillCues = this.darkDrillPresentation.render(
@@ -6196,13 +6214,14 @@ export class VillageScene extends Phaser.Scene {
         : undefined;
     for (const v of this.model.buildings) {
       const shown = this.model.visibleBuilding(v);
-      if (v.kind === 'skeletontrap') this.sprites.get(v.id)?.setVisible(shown);
+      if (v.kind === 'skeletontrap' && !hasVillageNativeArt(v.kind, v.level))
+        this.sprites.get(v.id)?.setVisible(shown);
       if (v.hp <= 0 || !shown) continue;
       const im = this.sprites.get(v.id);
       if (!im) continue;
       if (jumpPassages?.has(v.id))
         this.diamond(this.detail, v.x, v.y, 1, NATIVE_SPELL_COLOR.Jump, 0.18);
-      if (v.kind === 'skeletontrap') {
+      if (v.kind === 'skeletontrap' && !hasVillageNativeArt(v.kind, v.level)) {
         const state = battle?.traps[v.id];
         if (im.texture.key === skeletonTrapArt(v.level).texture)
           im.setFrame(

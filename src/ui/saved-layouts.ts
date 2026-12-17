@@ -44,7 +44,7 @@ function villagePreview(layout: Layout, buildings: Map<number, Building>) {
       continue;
     }
     const src =
-      buildingPortrait(b.kind, b.level) ??
+      buildingPortrait(b.kind, b.level, p.skeletonMode) ??
       asset(
         b.kind,
         b.level,

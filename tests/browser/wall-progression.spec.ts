@@ -150,14 +150,17 @@ test('TH5 can select and instantly upgrade level 4 walls using only elixir', asy
     return walls.map((b) => b.id);
   });
   const add = page.locator('[data-action="wall-count:1"]');
-  await expect(add).toBeDisabled();
+  // A group that fits in storage can be selected even when the balance is short.
+  await expect(add).toBeEnabled();
+  await add.click();
+  const upgrade = page.locator('[data-action="wall-upgrade:elixir"]');
+  await expect(upgrade).toHaveClass(/stone/);
+  await expect(upgrade).toHaveAttribute('title', /40,000 elixir/);
   await page.evaluate(() => {
     window.__game.model.state.elixir++;
     window.__game.model.changed();
   });
-  await expect(add).toBeEnabled();
-  await add.click();
-  const upgrade = page.locator('[data-action="wall-upgrade:elixir"]');
+  await expect(upgrade).toHaveClass(/green/);
   await expect(upgrade).toBeEnabled();
   await expect(upgrade).toContainText('40,000');
   // No gold: the price greys out but stays tappable, offering the missing gold for gems.

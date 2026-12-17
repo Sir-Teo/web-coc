@@ -7642,7 +7642,7 @@ export class HUD {
         `${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}"${quote.issue ? ` title="${html(quote.issue)}" aria-description="${html(quote.issue)}"` : ''}`,
       );
     const levelText = low === high ? `Level ${low}` : `Levels ${low}–${high}`;
-    const note = !gold.walls.length
+    const note = gold.limitIssue ?? (!gold.walls.length
       ? requiredTownHall('wall', low + 1)
         ? `Requires Town Hall ${requiredTownHall('wall', low + 1)} for the next level.`
         : 'Maximum wall level reached.'
@@ -7652,7 +7652,7 @@ export class HUD {
           ? `${gold.walls.length} of ${walls.length} walls can upgrade; capped or unfinished walls stay as they are.`
           : gold.issue && !gold.short && (low < 4 || (pink.issue && !pink.short))
             ? 'Upgrade storage to hold the quoted amount, or select fewer walls.'
-            : 'Instant upgrade · Requires one free builder';
+            : 'Instant upgrade · Requires one free builder');
     return `<div class="building-context wall-context" data-anchor="${anchor.id}" data-wall-row="${!!m.wallAxis}">
       <img class="context-art" src="${hudAsset('wall', anchor.level)}" alt="">
       <div class="context-info"><small>${m.wallAxis ? `WALL ROW ${m.wallAxis === 'x' ? '↘' : '↙'}` : 'WALLS'}</small><h2>${walls.length === 1 ? 'Wall' : `${walls.length} Walls`}</h2><span>${levelText} · ${walls.length} selected</span></div>
@@ -11226,5 +11226,5 @@ export class HUD {
 function hudAsset(...args: Parameters<typeof asset>) {
   if (args[0] === 'archertower') return archerTowerPortrait(args[1] ?? 1);
   if (args[0] === 'cannon') return cannonIconAsset(args[1] ?? 1);
-  return buildingPortrait(args[0], args[1] ?? 1) ?? rosterIcon(args[0]) ?? asset(...args);
+  return buildingPortrait(args[0], args[1] ?? 1, args[2]) ?? rosterIcon(args[0]) ?? asset(...args);
 }

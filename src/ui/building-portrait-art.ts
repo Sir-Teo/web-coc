@@ -20,8 +20,8 @@ const portraitFamilies = new Map([
 ]);
 
 /** Static source portraits for the HUD. The world renderer owns the animated bodies. */
-export function buildingPortrait(kind: string, level: number) {
-  const current = expandedPortrait(kind, level);
+export function buildingPortrait(kind: string, level: number, mode?: string) {
+  const current = expandedPortrait(kind, level, mode);
   if (current) return current;
   if (kind === 'builder' && level >= 1 && level <= 4)
     return `/assets/catalog-native/builders-hut/level-${level}.png`;

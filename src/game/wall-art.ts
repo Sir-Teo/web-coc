@@ -91,7 +91,7 @@ const WALL_ART: WallArt[] = [
     edge: 0x171d20,
   },
 ];
-/** The playable catalog supports levels 1–8; imported higher levels use the last available artwork. */
+/** Fallback portrait and link materials. Village scene packs supply the level-specific bodies. */
 export const wallArt = (level: number): WallArt =>
   WALL_ART[Math.min(8, Math.max(1, Math.floor(level) || 1)) - 1];
 export const wallTexture = (level: number) => {
@@ -101,3 +101,16 @@ export const wallTexture = (level: number) => {
 export const wallAsset = (level: number) =>
   `/assets/environment/walls-v1/level-${wallArt(level).level}.webp`;
 export const WALL_ART_LEVELS = WALL_ART.map((a) => a.level);
+
+// The two source arms run up-left and up-right. A tile owns the links to its
+// two rear neighbors. Ends, turns and T-junctions have a separate cap.
+export function wallBodyFields(left: boolean, right: boolean, frontLeft: boolean, frontRight: boolean) {
+  const count = Number(left) + Number(right) + Number(frontLeft) + Number(frontRight);
+  const turn = count === 2 && !(left && frontRight) && !(right && frontLeft);
+  const corner = count === 1 || turn || count === 3;
+  return WALL_FIELDS[(corner ? 4 : 0) + Number(left) + 2 * Number(right)];
+}
+
+const WALL_FIELDS = ['', '_corner'].flatMap((cap) =>
+  ['', '_1', '_2', '_3'].map((arms) => [`ExportName${cap}${arms}`]),
+);

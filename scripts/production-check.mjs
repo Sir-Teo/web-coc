@@ -26,6 +26,16 @@ for (const [kind, row] of Object.entries(home.levels)) {
   for (const ref of Object.values(level.refs)) {
     expect(pack.scenes[ref.scene].exports[ref.export]).toBeDefined();
   }
+  collectPages(pack);
+}
+await fs.access('dist/assets/home-19/skeletontrap/air.webp');
+for (const [name, path] of Object.entries(home.projectiles)) {
+  const pack = JSON.parse(await fs.readFile('dist/' + path, 'utf8'));
+  for (const root of pack.projectiles[name].exports)
+    expect(pack.scenes.buildings.exports[root]).toBeDefined();
+  collectPages(pack);
+}
+function collectPages(pack) {
   for (const scene of Object.values(pack.scenes)) {
     for (const texture of Object.values(scene.textures)) {
       expect(texture.path).toMatch(/\.webp$/);

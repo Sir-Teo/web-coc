@@ -1,10 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { wallArt, wallAsset, wallTexture, WALL_ART_LEVELS } from '../src/game/wall-art';
+import { wallArt, wallAsset, wallBodyFields, wallTexture, WALL_ART_LEVELS } from '../src/game/wall-art';
 import { asset, buildingTexture, BUILDINGS } from '../src/game/data';
 
 describe('wall level artwork', () => {
+  it('joins rear arms and caps only ends, turns and T-junctions', () => {
+    expect(wallBodyFields(false, false, false, false)).toEqual(['ExportName']);
+    expect(wallBodyFields(false, false, false, true)).toEqual(['ExportName_corner']);
+    expect(wallBodyFields(true, false, false, true)).toEqual(['ExportName_1']);
+    expect(wallBodyFields(false, true, true, false)).toEqual(['ExportName_2']);
+    expect(wallBodyFields(true, true, false, false)).toEqual(['ExportName_corner_3']);
+    expect(wallBodyFields(true, false, true, true)).toEqual(['ExportName_corner_1']);
+    expect(wallBodyFields(true, true, true, true)).toEqual(['ExportName_3']);
+  });
+
   it('maps every supported level to distinct art and preserves a safe legacy fallback', () => {
     expect(WALL_ART_LEVELS).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(new Set(WALL_ART_LEVELS.map(wallTexture)).size).toBe(8);
