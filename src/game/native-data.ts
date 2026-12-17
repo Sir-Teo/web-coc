@@ -1,3 +1,4 @@
+import brooch from '../../reference/equipment/shield-brooch-19.json' with { type: 'json' };
 import { homeCombat } from './home-expansion';
 import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
@@ -45,8 +46,9 @@ const combat = {
   guardians: { ...source.guardians },
   characters: { ...source.characters, ...wagon.characters },
   projectiles: { ...source.projectiles, ...wagon.projectiles, ...homeCombat.projectiles, ...laboratory.combat.projectiles },
-  abilities: { ...source.abilities, ...wagon.abilities },
-  spells: { ...source.spells, ...wagon.spells, ...homeCombat.spells },
+  items: { ...source.items, ...brooch.items },
+  abilities: { ...source.abilities, ...wagon.abilities, ...brooch.abilities },
+  spells: { ...source.spells, ...wagon.spells, ...homeCombat.spells, ...brooch.spells },
 } as unknown as CombatTables &
   Record<NativeTable, Record<string, Record<string, string>[]>>;
 

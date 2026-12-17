@@ -125,6 +125,17 @@ function applyAbility(
             : 1),
       };
   }
+  if (ability.name === 'ShieldBroochShield') {
+    const capacity = num(row, 'AbsorbChargeMax');
+    effects.brooch = {
+      capacity,
+      remaining: capacity,
+      radius: tiles(row, 'BarrierRadius'),
+      delay: seconds(row, 'PreDeactivationDelayTime'),
+      spell: text(row, 'CastSpell'),
+      level: num(row, 'CastSpellLevel'),
+    };
+  }
   const shield = num(row, 'ShieldProtectionPercent') / 100;
   if (shield > 0 && duration > 0)
     effects.shield = {

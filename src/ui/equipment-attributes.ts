@@ -42,6 +42,8 @@ export const EQUIPMENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
     'Summons flying Lavaloons that attack and release smaller units when destroyed.',
   'heroic-torch': 'Temporarily helps nearby allies move faster, cross walls, and take less damage.',
   'seeking-shield': 'Throws a shield that bounces between targets, prioritizing defenses.',
+  'shield-brooch':
+    'Protects the Royal Champion until the shield fills, then bursts to damage nearby buildings and defenders.',
   'royal-gem': 'Restores health to the Champion when her ability activates.',
   'hog-rider-puppet': 'Summons Hog Riders and briefly conceals the Champion.',
   'haste-vial': 'Temporarily speeds up the Champion’s movement and attack interval.',
@@ -309,6 +311,13 @@ export function equipmentAttributes(slug: string, level: number, preview = false
       effect = [
         ['Damage per target', f(value('Damage'))],
         ['Targets', f(value('ProjectileBounces') + 1)],
+      ];
+      break;
+    case 'shield-brooch':
+      effect = [
+        ['Damage absorbed', f(value('AbsorbChargeMax')), 'DamageAbsorbed'],
+        ['Burst damage', f(sp('Damage')), 'AbilitySpellDamage'],
+        ['Burst radius', radius, 'DamageRadius'],
       ];
       break;
     case 'royal-gem':

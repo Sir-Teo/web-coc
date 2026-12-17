@@ -91,10 +91,11 @@ async function backDetail(page: Page, slug: string, hero: HeroKind) {
   await expect(card(page, slug).locator(`[data-action="native-item:${slug}"]`)).toBeFocused();
 }
 
-test('all six Epic hero tabs, every 18 purchases and both Details states', async ({ page }) => {
+test('all six Epic hero tabs, every purchase and both Details states', async ({ page }) => {
   test.setTimeout(180000);
   await boot(page);
-  await expect(panel(page).locator('[data-epic-total]')).toHaveText('0 / 18');
+  const total = HERO_KINDS.flatMap(epics).length;
+  await expect(panel(page).locator('[data-epic-total]')).toHaveText(`0 / ${total}`);
   let owned = 0;
   for (const hero of HERO_KINDS) {
     await tab(page, hero).tap();
@@ -131,7 +132,7 @@ test('all six Epic hero tabs, every 18 purchases and both Details states', async
       await expect(tab(page, hero).locator('[data-epic-tab-count]')).toHaveText(
         `${index + 1}/${slugs.length} owned`,
       );
-      await expect(panel(page).locator('[data-epic-total]')).toHaveText(`${++owned} / 18`);
+      await expect(panel(page).locator('[data-epic-total]')).toHaveText(`${++owned} / ${total}`);
       const detail = await openDetail(page, slug);
       await expect(detail.locator(`[data-action="epic-buy:${slug}"]`)).toHaveCount(0);
       await detail.locator(`[data-action="native-equip:${slug},0"]`).tap();
@@ -139,8 +140,8 @@ test('all six Epic hero tabs, every 18 purchases and both Details states', async
       await expect(item).toContainText('Equipped in slot 1');
     }
   }
-  await expect(panel(page).locator('[data-epic-total]')).toHaveText('18 / 18');
-  expect((await balances(page)).gems).toBe(50000 - 18 * 1500);
+  await expect(panel(page).locator('[data-epic-total]')).toHaveText(`${total} / ${total}`);
+  expect((await balances(page)).gems).toBe(50000 - total * 1500);
 });
 
 test('Epic forge gates, live exact gem quote, purchase through Details and legacy cap', async ({

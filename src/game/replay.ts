@@ -88,7 +88,8 @@ const SQUAD_RESEARCH_VERSION = 318;
 const HERO_HALL_13_VERSION = 319;
 const SHRINE_LEVELS_VERSION = 320;
 const LABORATORY_17_VERSION = 321;
-export const REPLAY_VERSION = LABORATORY_17_VERSION;
+const SHIELD_BROOCH_VERSION = 322;
+export const REPLAY_VERSION = SHIELD_BROOCH_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -1482,6 +1483,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         if (
           !object(item) ||
           !validItem(item.slug) ||
+          (item.slug === 'shield-brooch' && value.version < SHIELD_BROOCH_VERSION) ||
           slugs.has(item.slug) ||
           itemHero(item.slug) !== hero.kind ||
           !integer(item.level, 1, itemMaxLevel(item.slug))

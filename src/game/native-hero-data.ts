@@ -100,7 +100,7 @@ export type ItemRarity = 'COMMON' | 'EPIC';
 const DEPRECATED = new Set(
   nativeNames('items').filter((name) => flag(nativeRow('items', name, 1), 'Deprecated')),
 );
-/** The 42 playable items (deprecated prototype rows excluded), in client order. */
+/** The playable items (deprecated prototype rows excluded), in client order. */
 export const ITEM_NAMES = nativeNames('items').filter((name) => !DEPRECATED.has(name));
 export const itemSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const ITEM_BY_SLUG = new Map(ITEM_NAMES.map((name) => [itemSlug(name), name]));

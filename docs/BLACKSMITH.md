@@ -14,7 +14,19 @@ The [inspector](../scripts/inspect-apk-equipment.py) reads the first frame of ea
 
 The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
 
-Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 active web records, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The menu retains the existing 42-item roster and icons.
+Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch to the original 42 items. Portal Pendant (Cosmic Portal) and Blizzard Axe are still outside the playable roster.
+
+### Royal Champion’s Shield Brooch
+
+The [equipment data](../reference/equipment/shield-brooch-19.json) links all 27 item levels to their shield ability and burst spell. Verify the data and icon with the supplied package.
+
+```sh
+python3 scripts/import-apk-shield-brooch.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+The item is marked claimable and Epic. The web shop uses its usual 1,500 gem price. The item table does not confirm a live price or release date. Its record index is 62. The army link example `h4e62u1x0` follows the older client’s equipment index convention.
+
+Replay version 322 allows the Brooch on the Royal Champion. It absorbs 2,650 to 8,500 damage. After the last hit, a 192 ms delay precedes one burst dealing 1,250 to 4,000 damage within 4.5 to 6 tiles. The web simulation applies other protection first, blocks the entire final hit, keeps protection through the delay, and centers the burst on the Champion when it fires. Recall removes the barrier with the old body. These interactions are implementation choices pending an in-game comparison.
 
 The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. Comparing the item table alone cannot establish whether an ability's behavior changed.
 
@@ -88,7 +100,7 @@ Earthquake graphics are local battle-clock fractures and a fading ring, with red
 ## Full roster UI audit
 
 The [Blacksmith iteration](UI-PAGE-ITERATIONS.md#22--hero-equipment--blacksmith)
-checks all 42 equipment items. Player-facing attributes are projected from the
+checks all 43 equipment items. Player-facing attributes are projected from the
 linked level's ability and spell rows, and the UI distinguishes the forge cap
 from the item maximum. The inline ore review retains the quoted item, level
 and approved ceiling, displays the actual current missing ore cost, and

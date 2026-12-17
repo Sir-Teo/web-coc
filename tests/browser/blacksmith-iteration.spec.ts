@@ -210,7 +210,7 @@ test('item actions and the quoted total stay on screen without scrolling', async
   }
 });
 
-test('all 42 items and nine ownership, quote and payment states fit five viewports', async ({
+test('all equipment and nine ownership, quote and payment states fit five viewports', async ({
   page,
 }) => {
   test.setTimeout(180000);

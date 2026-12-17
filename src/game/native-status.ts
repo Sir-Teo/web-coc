@@ -30,6 +30,16 @@ export interface UnitEffects {
   jumpUntil?: number;
   invisibleUntil?: number;
   shield?: { until: number; percent: number };
+  /** Royal Champion barrier. A full charge protects through its release delay. */
+  brooch?: {
+    remaining: number;
+    capacity: number;
+    radius: number;
+    delay: number;
+    spell: string;
+    level: number;
+    burstAt?: number;
+  };
   iceBlockShield?: { until: number; percent: number };
   /** Temporary health granted by life auras; damage consumes it before hitpoints. */
   extraHp?: {
@@ -204,6 +214,17 @@ export function hurtUnit(
     const iceBlock =
       e.iceBlockShield && e.iceBlockShield.until > at + 1e-9 ? e.iceBlockShield.percent : 0;
     amount *= Math.max(0, 1 - Math.max(shield, iceBlock));
+    // Only damage left after other protection charges the barrier. The hit that
+    // fills it is blocked in full. Later hits cannot postpone the same burst.
+    const barrier = e.brooch;
+    if (barrier && amount > 0) {
+      if (barrier.burstAt === undefined) {
+        barrier.remaining = Math.max(0, barrier.remaining - amount);
+        if (!barrier.remaining) barrier.burstAt = at + barrier.delay;
+        return 0;
+      }
+      if (at + 1e-9 < barrier.burstAt) return 0;
+    }
     if (e.extraHp && e.extraHp.until > at + 1e-9 && e.extraHp.amount > 0) {
       const absorbed = Math.min(amount, e.extraHp.amount);
       e.extraHp.amount -= absorbed;

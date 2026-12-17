@@ -1,3 +1,4 @@
+import brooch from '../../reference/equipment/shield-brooch-19.json' with { type: 'json' };
 import index from '../../reference/army-codes/index.json' with { type: 'json' };
 import { emptyArmy, emptySpells, type ArmyPreset, type CastlePlan, type PresetHero } from './army';
 import { TROOP_KEYS, SPELL_KEYS, type TroopKind } from './data';
@@ -105,7 +106,7 @@ export function decodeNativeArmyCode(code: string): NativeArmyCode | null {
     const items: string[] = [];
     for (const id of itemIds) {
       if (id === undefined) continue;
-      const name = index.items[Number(id)];
+      const name = Number(id) === brooch.index ? brooch.title : index.items[Number(id)];
       if (!name) return null;
       const slug = itemSlug(name);
       if (!validItem(slug) || itemHero(slug) !== kind || items.includes(slug)) return null;

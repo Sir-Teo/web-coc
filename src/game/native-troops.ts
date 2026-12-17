@@ -3196,8 +3196,22 @@ export function stepNativeBattle(ctx: NativeTroopContext) {
     );
   if (battle.nativeAttackerHitPoison)
     for (const defender of battle.defenders ?? []) tickDefenderHitPoison(defender, battle.elapsed);
-  // Temporary copies expire without running casualty abilities.
   for (const u of battle.units) {
+    const effects = u.native?.effects;
+    if (effects?.brooch) {
+      const barrier = effects.brooch;
+      if (u.ejected || u.native?.recalled || u.hp <= 0) {
+        delete effects.brooch;
+      } else if (barrier.burstAt !== undefined && barrier.burstAt <= battle.elapsed + 1e-9) {
+        // Sample the Champion's current position just before this step's spell pulses.
+        castNativeSpell(battle, barrier.spell, barrier.level, 'attack', u.x, u.y, {
+          at: barrier.burstAt,
+          owner: u.id,
+        });
+        delete effects.brooch;
+      }
+    }
+    // Temporary copies expire without running casualty abilities.
     const expiresAt = u.native?.mirrorExpiresAt ?? u.native?.cloneUntil;
     if (u.hp > 0 && expiresAt !== undefined && expiresAt <= battle.elapsed + 1e-9) {
       u.hp = 0;
