@@ -1,3 +1,4 @@
+import type { TroopKind } from '../src/game/data';
 import { expect, it } from 'vitest';
 import { GameModel, type Army, type Battle } from '../src/game/model';
 import { validateReplay } from '../src/game/replay';
@@ -15,8 +16,8 @@ function village(index: number, army: Partial<Army>, point: [number, number], st
   const probe = new GameModel();
   probe.battle = liveNativeBattle(setup, []).battle;
   const [x, y] = nearestDeploy(probe, ...point);
-  const deployments = (Object.keys(army) as (keyof Army)[]).flatMap((kind) =>
-    Array.from({ length: setup.army[kind] }, () => [kind, x, y] as [keyof Army, number, number]),
+  const deployments = (Object.keys(army) as (TroopKind)[]).flatMap((kind) =>
+    Array.from({ length: setup.army[kind] }, () => [kind, x, y] as [TroopKind, number, number]),
   );
   return { setup, deployments, data: nativeReplay(setup, deployments, steps) };
 }

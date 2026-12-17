@@ -1,3 +1,4 @@
+import { armyBodies } from './squads';
 import { BuildingTimer, preloadBuildingTimer } from './building-timer';
 import indicators from '../../reference/hud/collection-19.json' with { type: 'json' };
 import { collectionIndicator, isCollector } from './collector-production';
@@ -725,7 +726,7 @@ export class VillageScene extends Phaser.Scene {
   private fling = new PanFling();
   private flingCamera?: { x: number; y: number; zoom: number; t: number };
   private lastDeploy = { x: -99, y: -99 };
-  private lastTap?: { kind: GameModel['activeTroop']; x: number; y: number; t: number };
+  private lastTap?: { kind: GameModel['activeTroop'] | GameModel['activeSquad']; x: number; y: number; t: number };
   /** Press-and-hold deployment: when the next troop of the held stream drops. */
   private holdNext = 0;
   private boundary: { signature: number; edges: number[][] } = { signature: -1, edges: [] };
@@ -3011,8 +3012,9 @@ export class VillageScene extends Phaser.Scene {
       !this.model.activeSpell &&
       !this.model.activeHero &&
       !this.model.activeHeroKind &&
-      this.model.troopSelected &&
-      this.model.troopRemaining(this.model.activeTroop) > 0 &&
+      (this.model.activeSquad
+        ? !!b.remaining[this.model.activeSquad]
+        : this.model.troopSelected && this.model.troopRemaining(this.model.activeTroop) > 0) &&
       !this.battleArtPending()
     );
   }
@@ -3117,7 +3119,7 @@ export class VillageScene extends Phaser.Scene {
       // A second tap on the same spot commits a full squad, the way rapid taps do in Clash.
       const now = performance.now();
       const kind =
-        this.model.activeHero || this.model.activeHeroKind ? null : this.model.activeTroop;
+        this.model.activeHero || this.model.activeHeroKind ? null : this.model.activeSquad ?? this.model.activeTroop;
       const lastTap = this.lastTap;
       const repeat =
         lastTap?.kind === kind &&
@@ -3401,7 +3403,7 @@ export class VillageScene extends Phaser.Scene {
     const wanted = new Set<string>();
     for (const army of [this.model.state.army, this.model.battle?.carriedArmy]) {
       if (!army) continue;
-      for (const [kind, count] of Object.entries(army)) if (count > 0) wanted.add(kind);
+      for (const kind of armyBodies(army)) wanted.add(kind);
     }
     if (
       this.model.battle?.nativeFrostmites &&
@@ -3676,8 +3678,7 @@ export class VillageScene extends Phaser.Scene {
       for (const hero of this.model.battle?.nativeHeroes ?? [])
         void this.deferredArt.request(heroKey(hero.kind), heroPortraitImage(hero.kind));
       // The army's walk sheets, while scouting, so deployed troops never wait on them.
-      for (const [kind, count] of Object.entries(this.model.battle?.remaining ?? {}))
-        if (count) this.walkSheet(kind);
+      for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
       // Battle art accumulates forever otherwise: drop packs the new mode
@@ -5342,7 +5343,7 @@ export class VillageScene extends Phaser.Scene {
         if (battle.nativeFrostmites && hero.pet.kind === 'frosty') kinds.add('frostmite');
       }
     }
-    for (const [kind, count] of Object.entries(battle.remaining)) if (count) kinds.add(kind);
+    for (const kind of armyBodies(battle.remaining)) kinds.add(kind);
     for (const child of carriedMiteArt(battle)) kinds.add(child);
     if (battle.nativeSuperHogSplit) {
       kinds.add('superhog');
@@ -5351,8 +5352,7 @@ export class VillageScene extends Phaser.Scene {
     const soundRoots = heroSummonLevels(battle.nativeHeroes ?? [], (kind) =>
       this.model.troopLevel(kind as TroopKind),
     );
-    for (const [kind, count] of Object.entries(battle.carriedArmy ?? {}))
-      if (count)
+    for (const kind of new Set(armyBodies(battle.carriedArmy ?? {})))
         soundRoots.set(kind, [
           ...(soundRoots.get(kind) ?? []),
           this.model.troopLevel(kind as TroopKind),

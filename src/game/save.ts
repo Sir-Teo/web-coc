@@ -1,4 +1,5 @@
 import { practiceDefense } from './practice-defense';
+import { validSquadStock } from './squads';
 import { readCastlePlan } from './army-counts';
 import { validSnacks } from './snacks';
 import { validStashedEffects } from './charge-effects';
@@ -178,6 +179,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     s.buildings.length > MAX_SAVED_BUILDINGS ||
     s.buildings.length === 0 ||
     !s.army ||
+    !validSquadStock(s.army) ||
     !s.spells ||
     !s.settings ||
     !s.stats ||
@@ -292,6 +294,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   const armyRecord = (value: unknown) =>
     value !== null &&
     typeof value === 'object' &&
+    validSquadStock(value) &&
     TROOP_KEYS.every(
       (k) =>
         Number.isInteger((value as Record<string, number>)[k]) &&

@@ -31,7 +31,7 @@ export const SPELL_UNLOCK = Object.fromEntries(
 
 export function facilityLevel(
   buildings: Building[],
-  kind: 'barracks' | 'darkbarracks' | 'spellfactory' | 'darkspellfactory' | 'workshop',
+  kind: 'squadbarracks' | 'barracks' | 'darkbarracks' | 'spellfactory' | 'darkspellfactory' | 'workshop',
 ) {
   return buildings.reduce(
     (level, b) => (b.kind === kind && !b.constructing ? Math.max(level, b.level) : level),

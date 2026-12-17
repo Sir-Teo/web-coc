@@ -1,3 +1,4 @@
+import { SQUAD_KEYS } from './squads';
 import { prepareSiegeCargo } from './siege-cargo';
 import { compatibleReplayVersion, spellKeysAt, validateReplay, type ReplayData } from './replay';
 import { TROOP_KEYS, SPELL_KEYS } from './data';
@@ -48,7 +49,9 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         nextId: s.nextId,
         ...(s.availableLoot ? { availableLoot: campaignResources(s.availableLoot) } : {}),
         ...(s.lootRoom ? { lootRoom: campaignResources(s.lootRoom) } : {}),
-        army: army(s.army),
+        army: { ...army(s.army), ...Object.fromEntries(
+          SQUAD_KEYS.filter(k => s.army[k] !== undefined).map(k => [k, s.army[k]]),
+        ) },
         spells,
         troopLevels: army(s.troopLevels),
         // Pre-v17 recordings carry no spell levels: default each of the
@@ -134,7 +137,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
       steps: [...replay.steps],
       actions: replay.actions.map((a) => {
         const base = { step: a.step, type: a.type };
-        if (a.type === 'troop' || a.type === 'recalled-troop' || a.type === 'spell')
+        if (a.type === 'squad' || a.type === 'troop' || a.type === 'recalled-troop' || a.type === 'spell')
           return {
             ...base,
             type: a.type,

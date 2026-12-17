@@ -130,7 +130,7 @@ export function replayTimelineMarkers(
   let lastTroopPct = -10;
   for (const action of actions) {
     const kind: ReplayTimelineMarker['kind'] | null =
-      action.type === 'troop' || action.type === 'recalled-troop'
+      action.type === 'squad' || action.type === 'troop' || action.type === 'recalled-troop'
         ? 'troop'
         : action.type === 'spell'
           ? 'spell'

@@ -1,3 +1,4 @@
+import type { TroopKind } from '../src/game/data';
 import { expect, it } from 'vitest';
 import { GameModel, type Army, type Battle } from '../src/game/model';
 import { BUILDINGS } from '../src/game/data';
@@ -26,8 +27,8 @@ function garrisonRecording(index: number, army: Partial<Army>, steps: number, dx
   const [x, y] = bunker
     ? nearestDeploy(probe, bunker.x + size / 2 + dx, bunker.y + size / 2 + dy)
     : nearestDeploy(probe, 24, 8);
-  const deployments = (Object.entries(army) as [keyof Army, number][]).flatMap(([kind, count]) =>
-    Array.from({ length: count }, () => [kind, x, y] as [keyof Army, number, number]),
+  const deployments = (Object.entries(army) as [TroopKind, number][]).flatMap(([kind, count]) =>
+    Array.from({ length: count }, () => [kind, x, y] as [TroopKind, number, number]),
   );
   return { setup, deployments, data: nativeReplay(setup, deployments, steps) };
 }

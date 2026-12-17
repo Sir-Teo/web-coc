@@ -1,3 +1,5 @@
+import { SQUAD_KEYS, isSquad, squadUnits, squadGroups, validSquadStock, type SquadKind } from './squads';
+import type { TroopKind } from './data';
 import { practiceLevelAt } from './practice-mode';
 import { prepareSiegeCargo, SIEGE_CARGO_REPLAY_VERSION, type SiegeCargoSetup } from './siege-cargo';
 import { defendingHero, type DefendingHeroSetup } from './defending-heroes';
@@ -375,7 +377,8 @@ export const MAX_REPLAY_SPELLS = 100;
 export const MAX_REPLAY_STEPS_PER_UPDATE = 100;
 export const MAX_REPLAY_UPDATE_MS = 8;
 export type ReplayAction = { step: number } & (
-  | { type: 'troop'; kind: keyof Army; x: number; y: number }
+  | { type: 'squad'; kind: SquadKind; x: number; y: number }
+  | { type: 'troop'; kind: TroopKind; x: number; y: number }
   | { type: 'recalled-troop'; kind: SplitHogKind; x: number; y: number }
   | { type: 'spell'; kind: keyof SpellBook; x: number; y: number; targetHero?: HeroKind }
   | { type: 'hero'; x: number; y: number; hero?: HeroKind }
@@ -467,7 +470,10 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const cargo = practiceCargo ?? lessonCargo;
   // Cargo enables the same per-troop combat rules as the army without adding deployable stock.
   const wagon = version >= SKY_WAGON_VERSION && setup.army.skywagon > 0;
-  const s = cargo || wagon ? { ...setup, army: { ...setup.army } } : setup;
+  const squads = version >= SQUADS_VERSION ? SQUAD_KEYS.filter(k => setup.army[k]) : [];
+  const s = cargo || wagon || squads.length ? { ...setup, army: { ...setup.army } } : setup;
+  for (const k of squads)
+    for (const group of squadGroups(k)) s.army[group.troop] += group.count * setup.army[k]!;
   // Barrel occupants use the same combat rules as deployed units, without tray stock.
   if (wagon) {
     s.army.minion++;
@@ -1315,6 +1321,8 @@ export function validateReplay(value: unknown): value is ReplayData {
     typeof s.practice !== 'boolean' ||
     !integer(s.nextId, 1, Number.MAX_SAFE_INTEGER - 10000) ||
     !counts(s.army, troopKeys, 0, 9999) ||
+    !validSquadStock(s.army) ||
+    (value.version < SQUADS_VERSION && SQUAD_KEYS.some(k => s.army[k] !== undefined)) ||
     (value.version < SKY_WAGON_VERSION && s.army.skywagon !== undefined && s.army.skywagon !== 0) ||
     !counts(s.spells, spellKeys, 0, 999) ||
     !counts(s.troopLevels, troopKeys, 1, MAX_TROOP_LEVEL) ||
@@ -1333,7 +1341,7 @@ export function validateReplay(value: unknown): value is ReplayData {
           s.spellLevels![k] > (value.version < 47 ? PRE_ROSTER_SPELL_LEVEL : maxSpellLevelFor(k)),
       )) ||
     (value.version >= 4 &&
-      (troopKeys.reduce((n, k) => n + s.army[k], 0) > MAX_REPLAY_TROOPS ||
+      (troopKeys.reduce((n, k) => n + s.army[k], squadUnits(s.army)) > MAX_REPLAY_TROOPS ||
         spellKeys.reduce((n, k) => n + s.spells[k], 0) > MAX_REPLAY_SPELLS)) ||
     (value.version >= 25 &&
       !s.practice &&
@@ -1605,6 +1613,7 @@ export function validateReplay(value: unknown): value is ReplayData {
   )
     return false;
   let last = 0;
+  const usedSquads = new Map<SquadKind, number>();
   for (const [i, a] of value.actions.entries()) {
     if (!object(a) || !integer(a.step, last, value.steps.length)) return false;
     if (
@@ -1630,11 +1639,18 @@ export function validateReplay(value: unknown): value is ReplayData {
     } else if (
       a.type === 'troop' ||
       a.type === 'recalled-troop' ||
+      a.type === 'squad' ||
       a.type === 'spell' ||
       a.type === 'hero'
     ) {
       if (!number(a.x, 0, mapSize) || !number(a.y, 0, mapSize)) return false;
       if (a.type === 'troop' && !troopKeys.includes(a.kind)) return false;
+      if (a.type === 'squad') {
+        if (value.version < SQUADS_VERSION || !isSquad(a.kind)) return false;
+        const n = 1 + (usedSquads.get(a.kind) ?? 0);
+        if (n > (s.army[a.kind] ?? 0)) return false;
+        usedSquads.set(a.kind, n);
+      }
       if (
         a.type === 'recalled-troop' &&
         (value.version < 179 ||

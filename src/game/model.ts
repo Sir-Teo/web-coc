@@ -1,3 +1,7 @@
+import {
+  SQUADS, SQUAD_KEYS, squadSpace, hasSquads, isSquad, validSquadStock, formationAt,
+  type SquadKind, type SquadStock, type SquadArrival,
+} from './squads';
 import { LIMITED_WALL_LEVEL, remainingWallUpgrades, WALL_UPGRADE_LIMIT } from './wall-stats';
 import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
@@ -685,7 +689,7 @@ export interface Layout {
     gearMode?: GearMode;
   }[];
 }
-export type Army = Record<TroopKind, number>;
+export type Army = Record<TroopKind, number> & SquadStock;
 export type SpellBook = Record<SpellKind, number>;
 export interface BattleResult {
   /** Resources removed from the enemy that could not fit in home storages. */
@@ -1501,6 +1505,7 @@ export interface Battle {
   fixedArmy?: boolean;
   /** Interactive Playground. Ids are local and never advance the home save. */
   trial?: { kind: TroopKind; lineup: readonly PracticeUnit[]; nextId: number };
+  squadArrivals?: SquadArrival[];
   carriedArmy: Army;
   buildings: Building[];
   units: Unit[];
@@ -1780,18 +1785,30 @@ export class GameModel {
   /** Version 46 battles select which hero the next deployment places. */
   activeHeroKind: HeroKind | null = null;
   private initialTroop: DeployTroopKind = 'swordsman';
-  private troopSelection?: DeployTroopKind;
+  private troopSelection?: DeployTroopKind | SquadKind;
+  get activeSquad() {
+    return isSquad(this.troopSelection) ? this.troopSelection : undefined;
+  }
+  selectSquad(kind: SquadKind) {
+    if (!this.battle || this.battle.finished || !isSquad(kind) || !this.battle.remaining[kind])
+      return false;
+    this.activeSpell = null;
+    this.activeHero = false;
+    this.activeHeroKind = null;
+    this.troopSelection = kind;
+    return true;
+  }
   get activeTroop() {
-    return this.troopSelection ?? this.initialTroop;
+    return this.troopSelection && !isSquad(this.troopSelection) ? this.troopSelection : this.initialTroop;
   }
   set activeTroop(kind: DeployTroopKind) {
     this.troopSelection = kind;
   }
   get troopSelected() {
-    return this.troopSelection !== undefined;
+    return this.troopSelection !== undefined && !this.activeSquad;
   }
   get deploymentSelected() {
-    return this.troopSelected || !!this.activeSpell || !!this.activeHeroKind || this.activeHero;
+    return !!this.activeSquad || this.troopSelected || !!this.activeSpell || !!this.activeHeroKind || this.activeHero;
   }
   /** Cancel selection without committing a raid. A guide owns its required deployment choice. */
   clearScoutingSelection() {
@@ -5349,6 +5366,29 @@ export class GameModel {
   get factoryReady() {
     return this.state.buildings.some((b) => b.kind === 'spellfactory' && !b.constructing);
   }
+  get squadBarracksLevel() {
+    return facilityLevel(this.state.buildings, 'squadbarracks');
+  }
+  trainSquad(kind: SquadKind, count = 1) {
+    if (this.battle || !isSquad(kind) || this.squadBarracksLevel < SQUADS[kind].unlock) return false;
+    if (!Number.isInteger(count) || count < 1) return false;
+    if (this.armySize + this.queuedSize + squadSpace(kind) * count > this.capacity) {
+      this.notify('Army camps are full. Remove troops or upgrade a camp.');
+      return false;
+    }
+    const army = this.state.army;
+    army[kind] = (army[kind] ?? 0) + count;
+    this.state.stats.trained = (this.state.stats.trained ?? 0) + count;
+    this.changed();
+    return true;
+  }
+  removeSquad(kind: SquadKind, all = false) {
+    const army = this.state.army;
+    if (this.battle || !isSquad(kind) || !army[kind]) return;
+    if (all || army[kind] === 1) delete army[kind];
+    else army[kind]!--;
+    this.changed();
+  }
   train(kind: TroopKind, count = 1) {
     if (
       this.battle ||
@@ -5461,6 +5501,7 @@ export class GameModel {
       this.state.queue = [];
     } else if (group === 'troops' || group === 'siege') {
       // Siege shares the troop record, including in older saves with paid queues.
+      if (group === 'troops') for (const k of SQUAD_KEYS) delete this.state.army[k];
       const belongs = (kind: TroopKind) => isSiege(kind) === (group === 'siege');
       for (const kind of TROOP_KEYS) if (belongs(kind)) this.state.army[kind] = 0;
       this.state.queue = this.state.queue.filter(({ kind }) => !belongs(kind));
@@ -5474,6 +5515,10 @@ export class GameModel {
   /** Shared validation for preparation controls and atomic composition changes. */
   armyPreparationIssue(army: Army, spells: SpellBook): string | null {
     if (this.battle) return 'Return home before preparing an army.';
+    if (!validSquadStock(army)) return 'Invalid squad count.';
+    for (const k of SQUAD_KEYS)
+      if ((army[k] ?? 0) > (this.state.army[k] ?? 0) && this.squadBarracksLevel < SQUADS[k].unlock)
+        return `${SQUADS[k].name} requires Squad Barracks level ${SQUADS[k].unlock}.`;
     const siege = TROOP_KEYS.filter(isSiege);
     const capacity = this.siegeCapacity;
     if (
@@ -5506,7 +5551,8 @@ export class GameModel {
       this.notify(issue);
       return false;
     }
-    const added = TROOP_KEYS.reduce((n, k) => n + Math.max(0, army[k] - this.state.army[k]), 0);
+    const added = [...TROOP_KEYS, ...SQUAD_KEYS].reduce(
+      (n, k) => n + Math.max(0, (army[k] ?? 0) - (this.state.army[k] ?? 0)), 0);
     this.state.army = { ...army };
     this.state.spells = { ...spells };
     this.state.queue = [];
@@ -5561,7 +5607,7 @@ export class GameModel {
         (this.state.armyPresets?.[slot] ?? null) !== source) return false;
     if (TROOP_KEYS.some(k => !Number.isInteger(army[k]) || army[k] < 0 || army[k] >= 10000) ||
         SPELL_KEYS.some(k => !Number.isInteger(spells[k]) || spells[k] < 0 || spells[k] >= 1000) ||
-        !TROOP_KEYS.some(k => army[k] > 0) || this.armyPreparationIssue(army, spells)) return false;
+        (!hasSquads(army) && !TROOP_KEYS.some(k => army[k] > 0)) || this.armyPreparationIssue(army, spells)) return false;
     const title = (name.trim() || source?.name || `Army ${slot + 1}`).slice(0, 32);
     const next = source ? structuredClone(source) : this.currentArmyComposition(title);
     next.name = title;
@@ -5761,6 +5807,8 @@ export class GameModel {
     const army = { ...emptyArmy(), ...this.state.lastArmy };
     const spells = { ...emptySpells(), ...this.state.lastSpells };
     if (!exact) {
+      for (const k of SQUAD_KEYS) if (this.state.army[k])
+        army[k] = Math.max(army[k] ?? 0, this.state.army[k]!);
       for (const k of TROOP_KEYS) army[k] = Math.max(army[k], this.state.army[k]);
       for (const k of SPELL_KEYS) spells[k] = Math.max(spells[k], this.state.spells[k]);
     }
@@ -5772,8 +5820,10 @@ export class GameModel {
     const reason = this.armyPreparationIssue(refill.army, refill.spells);
     if (!reason) return null;
     const { army, spells } = this.lastLoadout(true);
-    if (!TROOP_KEYS.some(k => army[k]) || this.armyPreparationIssue(army, spells)) return null;
+    if ((!hasSquads(army) && !TROOP_KEYS.some(k => army[k])) || this.armyPreparationIssue(army, spells)) return null;
     const removed = emptyArmy(), removedSpells = emptySpells();
+    for (const k of SQUAD_KEYS) if (this.state.army[k])
+      removed[k] = Math.max(0, this.state.army[k]! - (army[k] ?? 0));
     for (const k of TROOP_KEYS) removed[k] = Math.max(0, this.state.army[k] - army[k]);
     for (const k of SPELL_KEYS) removedSpells[k] = Math.max(0, this.state.spells[k] - spells[k]);
     return { army, spells, removed, removedSpells, reason };
@@ -8122,7 +8172,9 @@ export class GameModel {
         }
       : null;
     this.initialTroop = trial?.kind ?? TROOP_KEYS.find((k) => initial.army[k] > 0) ?? 'swordsman';
-    this.troopSelection = practice || drill ? this.initialTroop : undefined;
+    this.troopSelection = practice || drill
+      ? initial.army[this.initialTroop] ? this.initialTroop : SQUAD_KEYS.find(k => initial.army[k]) ?? this.initialTroop
+      : undefined;
     this.activeSpell = null;
     this.activeHero = false;
     this.activeHeroKind = null;
@@ -8168,10 +8220,72 @@ export class GameModel {
     this.onBattlePlacement(spell);
     this.changed(!starting);
   }
+  private placeTroop(b: Battle, k: TroopKind, x: number, y: number, recalled?: number, arrivedAt?: number) {
+    const d = this.troopStats(k);
+    const unit: Unit = {
+      id: this.nextCombatId(),
+      kind: k,
+      x,
+      y,
+      hp: recalled ?? d.hp,
+      maxHp: d.hp,
+      cooldown: 0,
+      target: null,
+      path: [],
+      pathAt: 0,
+      attacking: false,
+      ...(nativeBehavior(b, k) ? { native: initialNativeState(k, this.troopLevel(k)) } : {}),
+      ...(arrivedAt !== undefined ? { spawnedAt: arrivedAt } : (b.nativeLifecycleBirth && (k === 'furnace' || k === 'siegebarracks' || k === 'druid')) ||
+      (b.nativeTroopLauncherFriendly && k === 'trooplauncher')
+        ? { spawnedAt: b.elapsed }
+        : {}),
+    };
+    b.units.push(unit);
+    return unit;
+  }
+  private releaseSquadMembers(b: Battle) {
+    const queue = b.squadArrivals!;
+    let released = 0;
+    while (released < queue.length && queue[released].at <= b.elapsed + 1e-9) {
+      const { kind, x, y, at } = queue[released++];
+      const unit = this.placeTroop(b, kind, x, y, undefined, at);
+      this.onEffect({ type: 'spawn', sourceId: unit.id, x, y });
+    }
+    if (released === queue.length) delete b.squadArrivals;
+    else if (released) queue.splice(0, released);
+  }
+  private deploySquad(kind: SquadKind, x: number, y: number) {
+    const b = this.battle;
+    if (!b || b.finished || !b.remaining[kind]) return false;
+    if (this.deployBlocked(x, y)) {
+      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      return false;
+    }
+    const arrivals = formationAt(kind, x, y, battleMapSize(b) / 2, b.elapsed,
+      (px, py) => this.deployBlocked(px, py));
+    this.recordAction({ type: 'squad', kind, x, y });
+    const starting = !b.started;
+    this.beginFight();
+    b.remaining[kind]!--;
+    if (!b.practice && !b.fixedArmy) {
+      const stock = this.state.army[kind] ?? 0;
+      if (stock <= 1) delete this.state.army[kind];
+      else this.state.army[kind] = stock - 1;
+    }
+    const housing = squadSpace(kind);
+    recordWakeSpace(b, troopWakeSpace(housing));
+    if (b.nativeMonolithHousing !== undefined) b.nativeMonolithHousing += housing;
+    (b.squadArrivals ??= []).push(...arrivals);
+    b.squadArrivals.sort((a, b) => a.at - b.at);
+    this.releaseSquadMembers(b);
+    this.deployChanged(starting);
+    return true;
+  }
   deploy(x: number, y: number) {
     if (this.replay) return false;
     if (this.activeHeroKind) return this.deployNativeHero(this.activeHeroKind, x, y);
     if (this.activeHero) return this.deployHero(x, y);
+    if (this.activeSquad) return this.deploySquad(this.activeSquad, x, y);
     const b = this.battle,
       k = this.activeTroop;
     if (isSplitHog(k)) return this.deployRecalledSplit(k, x, y);
@@ -8192,31 +8306,13 @@ export class GameModel {
       if (b.siegeCargo) b.siegeCargo.carrierId = this.state.nextId;
     }
     if (!b.practice && !b.fixedArmy) this.state.army[k]--;
-    const d = this.troopStats(k);
     const recalled = b.recalledHp?.[k]?.shift();
     if (recalled === undefined) {
       recordWakeSpace(b, troopWakeSpace(TROOPS[k].space));
       if (b.nativeMonolithHousing !== undefined)
         b.nativeMonolithHousing += isSiege(k) ? 1 : TROOPS[k].space;
     }
-    b.units.push({
-      id: this.nextCombatId(),
-      kind: k,
-      x,
-      y,
-      hp: recalled ?? d.hp,
-      maxHp: d.hp,
-      cooldown: 0,
-      target: null,
-      path: [],
-      pathAt: 0,
-      attacking: false,
-      ...(nativeBehavior(b, k) ? { native: initialNativeState(k, this.troopLevel(k)) } : {}),
-      ...((b.nativeLifecycleBirth && (k === 'furnace' || k === 'siegebarracks' || k === 'druid')) ||
-      (b.nativeTroopLauncherFriendly && k === 'trooplauncher')
-        ? { spawnedAt: b.elapsed }
-        : {}),
-    });
+    this.placeTroop(b, k, x, y, recalled);
     if (
       recalled === undefined &&
       ((b.nativeSneakyGoblinDeploymentClock && k === 'sneakygoblin') ||
@@ -8715,6 +8811,7 @@ export class GameModel {
     // Practice and ladder matches have a deadline; campaign combat continues until resolved or ended.
     if (timedBattle(b)) dt = Math.min(dt, Math.max(0, BATTLE_SECONDS - b.elapsed));
     b.elapsed += dt;
+    if (b.squadArrivals) this.releaseSquadMembers(b);
     retireInfernoDragonTransitions(b);
     this.spawnHeroSummons();
     if (revealTeslas(b, this.onEffect, (u) => this.teslaDiverts(b, u))) this.changed();
@@ -9573,6 +9670,7 @@ export class GameModel {
         !b.nativeDarkOrbs?.some((s) => s.travelled < s.length - 1e-9) &&
         !b.nativeSeekingShieldCasts?.some((cast) => !cast.released) &&
         !b.nativePendingSpawns?.length &&
+        !b.squadArrivals?.length && !hasSquads(b.remaining) &&
         !Object.values(b.recalledSplits ?? {}).some((stock) => stock.length > 0) &&
         !b.nativeSpells?.some((cast) => nativeSpellCanStillFight(cast, b)) &&
         !TROOP_KEYS.some(
@@ -9932,6 +10030,7 @@ export class GameModel {
     const deployed = emptyArmy(),
       spells = emptySpells();
     for (const k of TROOP_KEYS) deployed[k] = deployedCount(b, k);
+    for (const k of SQUAD_KEYS) if (b.carriedArmy[k]) deployed[k] = b.carriedArmy[k]! - (b.remaining[k] ?? 0);
     for (const k of SPELL_KEYS) spells[k] = b.carried[k] - b.spells[k];
     const levels = deployedLevels({deployed,spells}, b);
     if (!b.practice) this.starterBattle(b, deployed, spells);
@@ -9996,6 +10095,7 @@ export class GameModel {
     if (!b) return;
     if (this.replay) return this.returnHome();
     const spent =
+      SQUAD_KEYS.some(k => (b.remaining[k] ?? 0) < (b.carriedArmy[k] ?? 0)) ||
       TROOP_KEYS.some((k) => b.remaining[k] < b.carriedArmy[k]) ||
       SPELL_KEYS.some((k) => b.spells[k] < b.carried[k]) ||
       b.hero?.unitId != null ||
@@ -10033,6 +10133,7 @@ export class GameModel {
   }
   private recordAction(
     action:
+      | Omit<Extract<ReplayAction, { type: 'squad' }>, 'step'>
       | Omit<Extract<ReplayAction, { type: 'troop' }>, 'step'>
       | Omit<Extract<ReplayAction, { type: 'recalled-troop' }>, 'step'>
       | Omit<Extract<ReplayAction, { type: 'spell' }>, 'step'>
@@ -10150,7 +10251,7 @@ export class GameModel {
     this.recording = null;
     this.replayData = structuredClone(data);
     const firstDeployment = data.actions.find(a =>
-      a.type === 'troop' || a.type === 'recalled-troop' || a.type === 'hero' || a.type === 'spell',
+      a.type === 'squad' || a.type === 'troop' || a.type === 'recalled-troop' || a.type === 'hero' || a.type === 'spell',
     );
     this.replayFirstActionTime = firstDeployment
       ? data.steps.slice(0, firstDeployment.step).reduce((n, dt) => n + dt, 0)
@@ -10353,7 +10454,9 @@ export class GameModel {
       data.actions[this.replayAction].step === this.replayStep
     ) {
       const a = data.actions[this.replayAction++];
-      if (a.type === 'troop' || a.type === 'recalled-troop') {
+      if (a.type === 'squad') {
+        runner.deploySquad(a.kind, a.x, a.y);
+      } else if (a.type === 'troop' || a.type === 'recalled-troop') {
         runner.activeTroop = a.kind;
         runner.deploy(a.x, a.y);
       } else if (a.type === 'spell') {

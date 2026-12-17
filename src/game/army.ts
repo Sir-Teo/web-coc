@@ -1,3 +1,4 @@
+import { squadHousing } from './squads';
 import { isSiege } from './special-troops';
 import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, LATE_TROOP_KEYS, type TroopKind, type SpellKind } from './data';
 import { EXTRA_TROOP_KINDS } from './extra-troops';
@@ -44,7 +45,7 @@ export const deployedCount = (battle: Pick<Battle, 'carriedArmy' | 'remaining'>,
 
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army) =>
-  TROOP_KEYS.reduce((n, k) => n + (isSiege(k) ? 0 : (army[k] ?? 0) * TROOPS[k].space), 0);
+  squadHousing(army) + TROOP_KEYS.reduce((n, k) => n + (isSiege(k) ? 0 : (army[k] ?? 0) * TROOPS[k].space), 0);
 export const spellSpace = (spells: SpellBook) =>
   SPELL_KEYS.reduce((n, k) => n + (spells[k] ?? 0) * SPELLS[k].space, 0);
 export const emptyArmy = () => Object.fromEntries(TROOP_KEYS.map((k) => [k, 0])) as Army;

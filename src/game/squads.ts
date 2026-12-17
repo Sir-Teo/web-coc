@@ -1,0 +1,75 @@
+import profile from '../../reference/full-client/squads-19.json' with { type: 'json' };
+import type { TroopKind } from './data';
+import { TROOP_SOURCE, unitKindForName } from './native-units';
+
+export const SQUADS = profile.squads;
+export type SquadKind = keyof typeof SQUADS;
+export type SquadStock = Partial<Record<SquadKind, number>>;
+export const SQUAD_KEYS = (Object.keys(SQUADS) as SquadKind[]).sort(
+  (a, b) => SQUADS[a].unlock - SQUADS[b].unlock,
+);
+export const isSquad = (key: unknown): key is SquadKind =>
+  typeof key === 'string' && Object.hasOwn(SQUADS, key);
+export const squadSpace = (kind: SquadKind) => SQUADS[kind].housing[0];
+export const squadHousing = (army: SquadStock) =>
+  SQUAD_KEYS.reduce((n, k) => n + (army[k] ?? 0) * squadSpace(k), 0);
+export const hasSquads = (army: SquadStock) => SQUAD_KEYS.some(k => (army[k] ?? 0) > 0);
+export const validSquadStock = (army: SquadStock) =>
+  SQUAD_KEYS.every(k => !Object.hasOwn(army, k) ||
+    (Number.isInteger(army[k]) && army[k]! >= 0 && army[k]! < 10000));
+
+function members(kind: SquadKind) {
+  return SQUADS[kind].groups.map(group => {
+    const troop = unitKindForName(group.member);
+    if (!troop || !Object.hasOwn(TROOP_SOURCE, troop))
+      throw new Error('Missing squad member ' + group.member);
+    return { ...group, troop: troop as TroopKind };
+  });
+}
+const formations = new Map(SQUAD_KEYS.map(k => [k, members(k)]));
+export const squadGroups = (kind: SquadKind) => formations.get(kind)!;
+export const squadUnits = (army: SquadStock) => SQUAD_KEYS.reduce(
+  (n, k) => n + (army[k] ?? 0) * squadGroups(k).reduce((sum, g) => sum + g.count, 0), 0,
+);
+
+/** Renderers and audio load the individual units. The squad itself only has a card. */
+export function* armyBodies(army: Record<string, number>) {
+  for (const [kind, count] of Object.entries(army)) {
+    if (!count) continue;
+    if (isSquad(kind)) {
+      for (const group of squadGroups(kind)) yield group.troop;
+    } else yield kind;
+  }
+}
+
+export type SquadArrival = { kind: TroopKind; x: number; y: number; at: number };
+
+/** Position a whole command once. Later waves retain its heading and legal drop area. */
+export function formationAt(
+  kind: SquadKind, x: number, y: number, center: number, at: number,
+  blocked: (x: number, y: number) => boolean,
+) {
+  const heading = Math.atan2(center - y, center - x);
+  const dx = Math.cos(heading), dy = Math.sin(heading);
+  const arrivals: SquadArrival[] = [];
+  for (const { troop, count, delays, distance, pattern } of squadGroups(kind)) {
+    for (let i = 0; i < count; i++) {
+      const fraction = count === 1 ? 0 : i / (count - 1) - 0.5;
+      let forward = 0, lateral = 0;
+      // Distances are in hundredths of a tile. Treat a line's distance as its
+      // full width, and a curved group's distance as its diameter.
+      if (pattern === 'LineAcross') lateral = fraction * distance;
+      else if (pattern) {
+        const angle = fraction * (pattern === 'SemiCircleBehind' ? Math.PI : Math.PI / 2);
+        forward = Math.cos(angle) * distance / 2 * (pattern.endsWith('Behind') ? -1 : 1);
+        lateral = Math.sin(angle) * distance / 2;
+      }
+      const offsetX = forward * dx - lateral * dy, offsetY = forward * dy + lateral * dx;
+      let scale = 1;
+      while (scale && blocked(x + offsetX * scale, y + offsetY * scale)) scale -= 0.125;
+      arrivals.push({ kind: troop, x: x + offsetX * scale, y: y + offsetY * scale,
+        at: at + (delays[i] ?? delays[0]) / 1000 });
+    }
+  }
+  return arrivals.sort((a, b) => a.at - b.at);
+}

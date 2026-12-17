@@ -1,3 +1,4 @@
+import type { TroopKind } from '../../src/game/data';
 import {
   GameModel,
   makeBuilding,
@@ -117,7 +118,7 @@ export function trapVillageBattle(
   const b = m.battle!;
   const target = b.buildings.filter((v) => v.kind === trap || v.npc === trap)[trapIndex];
   const [x, y] = nearestDeploy(m, ...trapCenter(b, target.id));
-  for (const kind of Object.keys(army) as (keyof Army)[]) {
+  for (const kind of Object.keys(army) as (TroopKind)[]) {
     m.activeTroop = kind;
     while (b.remaining[kind]) if (!m.deploy(x, y)) throw Error(`Deployment failed: ${kind}`);
   }
@@ -135,14 +136,14 @@ export function coldFlameReplay(steps = 1200) {
   const tornado = b.buildings.find((v) => v.kind === 'tornadotrap' && v.x === 31 && v.y === 31)!;
   const corner = b.buildings.find((v) => v.npc === 'freeze-trap' && v.x === 35 && v.y === 35)!;
   const [x, y] = nearestDeploy(probe, ...trapCenter(b, corner.id));
-  const deployments = (Object.entries(COLD_FLAME_ARMY) as [keyof Army, number][]).flatMap(
+  const deployments = (Object.entries(COLD_FLAME_ARMY) as [TroopKind, number][]).flatMap(
     ([kind, count]) =>
-      Array.from({ length: count }, () => [kind, x, y] as [keyof Army, number, number]),
+      Array.from({ length: count }, () => [kind, x, y] as [TroopKind, number, number]),
   );
   return { setup, deployments, data: nativeReplay(setup, deployments, steps), tornado, corner };
 }
 /** Live stepping with the replay runner's isolated inputs, for gated villages. */
-export function liveNativeBattle(setup: ReplaySetup, deployments: [keyof Army, number, number][]) {
+export function liveNativeBattle(setup: ReplaySetup, deployments: [TroopKind, number, number][]) {
   const live = new GameModel();
   live['recordBattles'] = false;
   live.state.army = { ...setup.army };
@@ -169,8 +170,8 @@ export function nativeTrapBattle(
   probe.battle = replayBattle(setup, 44);
   const target = probe.battle.buildings.filter((v) => v.kind === trap || v.npc === trap)[trapIndex];
   const [x, y] = nearestDeploy(probe, ...trapCenter(probe.battle, target.id));
-  const deployments = (Object.entries(army) as [keyof Army, number][]).flatMap(([kind, count]) =>
-    Array.from({ length: count }, () => [kind, x, y] as [keyof Army, number, number]),
+  const deployments = (Object.entries(army) as [TroopKind, number][]).flatMap(([kind, count]) =>
+    Array.from({ length: count }, () => [kind, x, y] as [TroopKind, number, number]),
   );
   return { m: liveNativeBattle(setup, deployments), trapId: target.id, point: [x, y] as const };
 }
@@ -198,7 +199,7 @@ export function nativeSetup(index: number, army: Partial<Army>): ReplaySetup {
 /** Deterministic input recording for `nativeSetup`: deployments at step zero, then fixed steps. */
 export function nativeReplay(
   setup: ReplaySetup,
-  deployments: [kind: keyof Army, x: number, y: number][],
+  deployments: [kind: TroopKind, x: number, y: number][],
   steps: number,
 ): ReplayData {
   return {

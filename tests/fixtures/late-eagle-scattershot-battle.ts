@@ -1,3 +1,4 @@
+import type { TroopKind } from '../../src/game/data';
 import {
   GameModel,
   makeBuilding,
@@ -93,7 +94,7 @@ export function replayData(
   };
 }
 export function troopLine(
-  kind: keyof Army,
+  kind: TroopKind,
   count: number,
   x: number,
   y: number,
