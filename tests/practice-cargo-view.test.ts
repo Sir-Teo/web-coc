@@ -36,7 +36,7 @@ function village(castleLevel: number) {
 }
 
 const regular = TROOP_KEYS.filter((k) => !isSiege(k) && !superOriginal(k));
-const capacities = [10, 15, 20, 25, 30, 35, 35, 40, 45, 45, 50, 50, 55, 55];
+const capacities = [10, 15, 20, 25, 30, 35, 35, 40, 45, 45, 50, 50, 55, 55, 60];
 const draft = (kind: TroopKind, count = 1, level = 1): SiegeCargoEntry[] => [
   { kind, count, level },
 ];

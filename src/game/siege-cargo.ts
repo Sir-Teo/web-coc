@@ -1,6 +1,6 @@
 import source from '../../reference/army-codes/index.json' with { type: 'json' };
 import { TROOPS, TROOP_KEYS, maxTroopLevel, type TroopKind } from './data';
-import { nativeLevelCount, nativeRow, num } from './native-data';
+import { castleStats } from './castle-art';
 import { TROOP_SOURCE } from './native-units';
 import { isSiege } from './special-troops';
 
@@ -20,11 +20,7 @@ export interface SiegeCargoSetup {
 const troopIds = new Map(Object.entries(source.troops).map(([id, name]) => [name, Number(id)]));
 
 export function siegeCargoCapacity(castleLevel: number) {
-  return Number.isInteger(castleLevel) &&
-    castleLevel >= 1 &&
-    castleLevel <= nativeLevelCount('buildings', 'Clan Castle')
-    ? num(nativeRow('buildings', 'Clan Castle', castleLevel), 'HousingSpace')
-    : 0;
+  return Number.isInteger(castleLevel) ? castleStats(castleLevel)?.housing ?? 0 : 0;
 }
 
 /** Castle capacity uses pinned troop housing. Levels are local combat tiers, not donation caps. */

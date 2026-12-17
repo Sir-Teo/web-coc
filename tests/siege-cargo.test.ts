@@ -50,7 +50,9 @@ it('uses pinned troop capacity and orders housing, source ID and level ascending
   });
   expect(prepareSiegeCargo(castle(45))).toEqual(castle(45));
   expect(prepareSiegeCargo(castle(46))).toBeUndefined();
-  expect(prepareSiegeCargo({ ...castle(1), castleLevel: 15 })).toBeUndefined();
+  expect(prepareSiegeCargo({ ...castle(60), castleLevel: 15 })).toBeDefined();
+  expect(prepareSiegeCargo({ ...castle(61), castleLevel: 15 })).toBeUndefined();
+  expect(prepareSiegeCargo({ ...castle(1), castleLevel: 16 })).toBeUndefined();
   expect(
     prepareSiegeCargo({ castleLevel: 9, troops: [{ kind: 'battleblimp', level: 1, count: 1 }] }),
   ).toBeUndefined();
