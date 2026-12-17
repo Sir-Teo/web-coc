@@ -1,4 +1,4 @@
-import { attackTabs, attackTitle, type AttackNavigation } from './attack-menu';
+import { attackTab, attackTabs, attackTitle, type AttackNavigation } from './attack-menu';
 import { armyNavigation } from './army-navigation';
 import { stopUpgradeActions } from './building-cancellation';
 import { chargeBolts } from './building-menu';
@@ -36,7 +36,9 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
       ? chargeBolts(review.kind, review.charge - 1, 'charge-progress')
       : '';
   const unitInfo = id === 'squad-info' || id === 'troop-info' || id === 'spell-info' || id === 'roster-info';
-  const backLabel = parent && `Back to ${resolve(PANELS[parent].title)}`;
+  const backLabel = parent && `Back to ${parent === 'campaign' && options.attack
+    ? html(attackTitle[options.attack.page])
+    : resolve(PANELS[parent].title)}`;
   const back = backLabel
     ? button(
         'panel-back',
@@ -59,7 +61,9 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
           `aria-label="Filter research" aria-expanded="${filterOpen}" title="Filter research"`,
         );
   const log =
-    id === 'campaign'
+    id === 'campaign' && options.attack?.page === 'trail'
+      ? button('campaign-view:list',villageArt('hud-native/campaign.png'),'frame-button campaign-log','aria-label="Open campaign list" title="Campaign"')
+      : id === 'campaign' && options.attack?.page !== 'battle'
       ? button(
           'campaign-log',
           villageIcon('log'),
@@ -113,7 +117,7 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
           <div hidden><h1 id="modal-title">${html(attackTitle[page])}</h1><p id="modal-description">${resolve(description)}</p></div>
           ${back}${attackTabs(options.attack)}${log}${close}
         </header>
-        <div id="attack-content" role="tabpanel" aria-labelledby="attack-tab-${page}">${body}</div>
+        <div id="attack-content" role="tabpanel" aria-labelledby="attack-tab-${attackTab(page)}">${body}</div>
       </section>
     </div>`;
   }

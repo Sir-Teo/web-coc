@@ -9,11 +9,19 @@ This build runs Ladder matches locally. The opponent pool, trophy offer and matc
 - **Battle.** 30 seconds of scouting and three minutes to attack, as in practice. Campaign loot and campaign stars stay unchanged. A victory pays a separate League Bonus to village storage. Deployed troops are spent as in a campaign attack. After rebuilding the Clan Castle, Ladder stars count toward the daily Star Bonus. A completed bonus pays into the Treasury and ore balance at settlement.
 - **Records.** The raid log marks the attack LADDER with its trophy change. Replays and exported replay files carry the match, and validation rejects a ladder match with loot, run as practice or on anything but a native layout.
 
+## Battle menu
+
+Battle opens Multiplayer. Find a Match starts a free local Ladder match with the trophy offer shown on its face. The Battle log button is on that card. Test defense and Siege cargo use the home army. Campaign opens the list of all 156 villages. The Single Player tab opens the Goblin map, where the list button returns to Campaign. During the first-raid guide, Battle opens the list directly.
+
+The [recorded placements and league limits](../reference/hud/battle-modes-19.json) come from the supplied 19.32.21 APK. Run `python3 scripts/import-apk-battle-modes.py "$APK" --check` to reproduce the ten graphics, including the Unranked badge referenced by `league_tiers.csv`. The ranked minimum in `globals.csv` is Town Hall 7. The Battle info screen shows the mobile `AttackCost` from [townhall_levels.csv](../reference/hud/battle-controls-19.json) for comparison. The local balance stays unchanged when searching.
+
+The APK contains wide and regular Battle panels, a narrow locked card, a second lock with a battle counter, and a regular Ranked Battle card. It does not establish the live server conditions for choosing each. The web game pairs the wide card with the narrow lock below Town Hall 7 and uses two regular cards from level 7. The league guide shows the 36 ranked rows and their group sizes and battle limits. No sign-up is sent. The card pairing, default page, local shortcuts, trophy line, and responsive sizes are web choices.
+
 ## Attack footer
 
 The supplied Android package 19.32.21 contains two footers in `sc/map.sc`. The [2026 footer](../reference/hud/attack-footer-19.json) is `attack_menu_2025 → bottom_info_02`. It pairs Edit Army with a five-star strip. The clip records the locked, available, pending, multiplied and multiplied-pending layouts. Run `python3 scripts/import-apk-attack-footer.py "$APK" --check` to compare the graphics, text, placement and source hashes with the package.
 
-The Android launch ended before the menu opened, so the condition that selects this footer is unknown. The web game puts it on Campaign, where local Ladder matches earn stars. It shortens the boost message on narrow screens and reserves a separate touch target for the snack. Tapping the strip opens Castle repair, the reward overview or a ready payout for review. Use opens the Star Bonus Snack in Magic Items. Spending the snack takes a separate tap.
+The Android launch ended before the menu opened, so the condition that selects this footer is unknown. The web game puts it on Multiplayer and the Campaign list. Only Ladder matches earn these stars. It shortens the boost message on narrow screens and reserves a separate touch target for the snack. Tapping the strip opens Castle repair, the reward overview or a ready payout for review. Use opens the Star Bonus Snack in Magic Items. Spending the snack takes a separate tap.
 
 The two reward tips use the package's `2star` and `5star` icons and the `available` and `claimed` frames. The timeline has 30 entrance frames and 20 exit frames at 60 fps. Hover, touch hold and keyboard focus are web triggers. The glow turns once while visible. Battery saver and reduced motion use the still pose. The two-star check follows the saved claim flag, since reaching the threshold during cooldown can leave the pack unpaid.
 
@@ -27,8 +35,7 @@ A Battle Bake multiplies that payment on the next Ladder attack. The result show
 
 This is not matchmaking. There are no real opponents, defenses against your village, shields, Legend League or ranked seasons.
 
-The Campaign page's local Ladder button shows its displayed trophy offer and
-identifies the preview as local rather than matchmaking. The dispatch checks
+The Multiplayer page shows the local trophy offer. The game checks
 the reviewed stage, opponent and stake against the deterministic current
 preview before starting or advancing the seed. A changed offer is refreshed
 without starting a battle. This is authored UI safety behavior for this

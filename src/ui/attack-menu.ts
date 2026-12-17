@@ -19,10 +19,13 @@ import { goblinBadge, goblinScore, goblinRoute } from './goblin-route';
 import { heroRosterIcon, rosterIcon } from './roster-art';
 
 const { assets, labels } = source;
-const pages = ['list', 'trail', 'practice'] as const;
+const tabs = ['battle', 'trail', 'practice'] as const;
+const pages = [...tabs, 'list'] as const;
+export const attackTab = (page: AttackPage) => page === 'list' ? 'trail' : page;
 export type AttackPage = (typeof pages)[number];
 export const attackPage = (name: string): name is AttackPage => pages.some((page) => page === name);
 export const attackTitle = {
+  battle: labels.MULTIPLAYER,
   list: 'Campaign',
   trail: labels.SINGLEPLAYER,
   practice: labels.TRAINING_LEVELS,
@@ -39,18 +42,18 @@ export function attackNavigation(page: AttackPage, model: GameModel) {
 
 export function attackTabs({ page, stars, cleared }: AttackNavigation) {
   const faces = {
-    list: [assets['battle-small'].path, assets.battle.path],
+    battle: [assets['battle-small'].path, assets.battle.path],
     trail: [assets['single-small'].path, goblinBadge],
     practice: [assets.practice.path, assets.practice.path],
   };
   const progress = {
-    list: '',
+    battle: '',
     trail: goblinScore(stars),
     practice: `<span class="practice-score"><img alt="" src="/${assets.check.path}">${cleared} / ${PRACTICE_LEVELS.length}</span>`,
   };
-  return `<nav role="tablist" class="attack-tabs" aria-label="Attack modes">${pages
+  return `<nav role="tablist" class="attack-tabs" aria-label="Attack modes">${tabs
     .map((key) => {
-      const active = page === key;
+      const active = attackTab(page) === key;
       return button(
         `campaign-view:${key}`,
         `<img class="attack-tab-icon" src="/${faces[key][+active]}" alt=""><span>${html(attackTitle[key])}${progress[key]}</span>`,

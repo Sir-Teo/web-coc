@@ -1,0 +1,245 @@
+/* The two 491-unit tall card slots sit between the wooden tabs and the bonus strip. */
+.campaign-modal:has(.battle-modes) {
+  width: min(680px, 128dvh);
+  background: #51342a;
+  color: white;
+}
+.battle-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  padding: 6px;
+  container: modes / inline-size;
+  background: linear-gradient(#3c291f, #604335 60%, #412c22);
+  button {
+    padding: 0;
+    min-width: 44px;
+    min-height: 44px;
+    color: white;
+    background: transparent center / 100% 100% no-repeat;
+  }
+  button:focus-visible {
+    outline-offset: -3px;
+  }
+  button:active {
+    filter: brightness(1.2);
+  }
+  button:disabled {
+    filter: grayscale(1);
+    opacity: 0.85;
+  }
+}
+.mode-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1%;
+  height: min(76cqw, calc(100dvh - 252px));
+  min-height: 187px;
+  &[data-locked='true'] {
+    grid-template-columns: 436fr 184fr;
+  }
+}
+.battle-card {
+  min-width: 0;
+  position: relative;
+  background: center/100% 100% no-repeat;
+  container: card / size;
+  text-shadow: 0 2px 1px #27150d;
+  font: clamp(13px, 7cqw, 25px)/1.1 var(--heading);
+  -webkit-text-stroke: 0.14em #27150d;
+  paint-order: stroke fill;
+  > * {
+    position: absolute;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.08;
+  }
+  h2 {
+    font: clamp(12px, min(8cqw, 6cqh), 27px)/1 var(--heading);
+  }
+  .mode-badge {
+    object-fit: contain;
+  }
+  .mode-info {
+    transform: translate(-50%, -50%);
+    top: max(22px, var(--info-y));
+    left: min(calc(100% - 22px), var(--info-x));
+    width: 44px;
+    background-image: url('/assets/hud-native/v19/attack-footer-info.png');
+    background-size: clamp(21px, 8cqw, 29px) auto;
+  }
+  .mode-find,
+  .mode-signup {
+    font: clamp(11px, min(7.6cqw, 5cqh), 24px)/1.07 var(--heading);
+    flex-direction: column;
+    gap: 2px;
+    small {
+      font:
+        bold clamp(12px, min(6.8cqw, 4.8cqh), 21px)/1 'Clash Text',
+        sans-serif;
+    }
+  }
+  .mode-note,
+  .mode-unlock {
+    font:
+      bold clamp(11px, 5.5cqw, 17px)/1.07 'Clash Text',
+      sans-serif;
+    -webkit-text-stroke: 0;
+  }
+  .mode-note {
+    bottom: 3%;
+    width: 100%;
+  }
+  .mode-unlock {
+    padding-top: 4px;
+  }
+  &[data-mode='locked'] h2 {
+    font-size: clamp(11px, 10cqw, 19px);
+  }
+}
+@container card (max-width:223px) {
+  .battle-card .mode-log {
+    top: 3px !important;
+    min-width: 52px;
+  }
+  .battle-card .mode-find,
+  .battle-card .mode-signup {
+    width: 91% !important;
+    right: 4.5% !important;
+  }
+  .battle-card[data-mode='locked'] h2 {
+    top: 66% !important;
+  }
+}
+@container card (max-height:265px) {
+  .battle-card h2 {
+    top: 59% !important;
+  }
+  .battle-card .mode-find,
+  .battle-card .mode-signup {
+    top: 67% !important;
+  }
+  .battle-card .mode-note {
+    bottom: 3.8%;
+  }
+  .battle-card .mode-info,
+  .battle-card .mode-log {
+    top: 3px !important;
+    transform: none;
+  }
+  .battle-card .mode-info {
+    left: calc(100% - 44px);
+  }
+}
+.mode-tools {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font:
+      bold clamp(12px, 3.5cqw, 18px)/1 'Clash Text',
+      sans-serif;
+    background-image: url('/assets/hud-native/v19/battle-mode-signup.png');
+    text-shadow: 0 1px 2px #132630;
+    padding: 4px;
+    img {
+      width: 36px;
+    }
+  }
+  .mode-campaign {
+    background-image: url('/assets/hud-native/v19/battle-mode-find.png');
+    text-shadow: 0 1px 2px #3e1502;
+  }
+}
+@container modes (max-width:375px) {
+  .mode-defense img {
+    display: none;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .modal-backdrop:has(.battle-modes) {
+    --backdrop-pad: 2px;
+  }
+  .battle-modes {
+    flex-direction: row;
+  }
+  .mode-pair {
+    flex: 1;
+    height: calc(100dvh - 143px);
+    min-height: 164px;
+  }
+  .mode-tools {
+    flex-direction: column;
+    width: 20%;
+    justify-content: center;
+    button {
+      flex: none;
+      height: 50px;
+      font-size: 13px;
+    }
+    img {
+      display: none;
+    }
+  }
+}
+.mode-guide {
+  font-size: 15px;
+  h2,
+  h3 {
+    margin: 4px 0 10px;
+  }
+  img {
+    vertical-align: middle;
+    height: 1.4em;
+  }
+  table {
+    width: 100%;
+    text-align: right;
+    border-collapse: collapse;
+    font-size: clamp(11px, 2.8vw, 16px);
+  }
+  th,
+  td {
+    padding: 6px 4px;
+  }
+  th:first-child {
+    text-align: left;
+  }
+  thead {
+    background: #51342a;
+    color: white;
+  }
+  tbody tr:nth-child(odd) {
+    background: #eddcb9;
+  }
+}
+
+@container card (max-height:210px) {
+  .battle-card .mode-find,
+  .battle-card .mode-signup {
+    top: calc(100% - 66px) !important;
+  }
+  .battle-card:not([data-mode='locked']) h2 {
+    top: calc(100% - 85px) !important;
+  }
+  .battle-card .mode-note {
+    font-size: 10px;
+    bottom: 5px;
+  }
+  .battle-card .mode-badge {
+    top: 22% !important;
+  }
+  .battle-card .mode-log {
+    width: 57px !important;
+  }
+}

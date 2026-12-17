@@ -11,6 +11,7 @@ import {
 } from './campaign-view';
 import {
   attackNavigation,
+  attackTab,
   campaignStars,
   rewardAmounts,
   practiceLessons,
@@ -18,11 +19,11 @@ import {
   type AttackPage,
 } from './attack-menu';
 import { attackFooter } from './attack-footer';
+import { battleModes } from './battle-modes';
 import { goblinAttack, goblinRoute, routeHeading, routeLoot } from './goblin-route';
 import { icon } from './icons';
 import { button, html, n } from './menu-controls';
 import { campaignBiome } from './rea-helpers';
-import { villageArt, villageIcon } from './village-controls';
 
 // Tally complete contiguous regions before filtering. Practice stages resume
 // after the fan-made villages, so a biome name by itself isn't a unique key.
@@ -96,8 +97,34 @@ export function centerRoutePin(route: HTMLElement, pin: HTMLElement) {
 
 export class CampaignPanel {
   private page: AttackPage = 'list';
+  get inBattleModes() {
+    return this.page === 'battle';
+  }
+  openFromVillage(guided: boolean) {
+    this.page = guided ? 'list' : 'battle';
+  }
   navigation?: AttackNavigation;
   private scroll: Partial<Record<AttackPage, number>> = {};
+  rememberScroll(root: HTMLElement) {
+    const list = root.querySelector<HTMLElement>('.campaign-list');
+    if (list) this.scroll[this.page] = list.scrollTop;
+  }
+  position(root: HTMLElement) {
+    const list = root.querySelector<HTMLElement>('.campaign-list');
+    if (!list) return;
+    const saved = this.scroll[this.page];
+    if (saved !== undefined) {
+      list.scrollTop = saved;
+      return;
+    }
+    if (list.classList.contains('goblin-route')) {
+      const first = list.querySelector<HTMLElement>('.trail-node');
+      if (first) centerRoutePin(list, first);
+    } else if (this.next !== null) {
+      const next = list.querySelector<HTMLElement>(`#campaign-stage-${this.next}`);
+      if (next) list.scrollTop += next.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+    }
+  }
   get inPractice() {
     return this.page === 'practice';
   }
@@ -231,13 +258,18 @@ export class CampaignPanel {
   }
   render(model: GameModel, filter: CampaignFilter) {
     this.navigation = attackNavigation(this.page, model);
+    if (this.inBattleModes) {
+      this.next = null;
+      this.ladder = model.ladderPreview;
+      return battleModes(model,this.ladder);
+    }
     if (this.inPractice) {
       this.next = null;
       this.ladder = undefined;
       return practiceLessons(model, this.navigation.cleared);
     }
     const view = campaignView(model, filter, this.onMap);
-    this.ladder = view.ladder;
+    this.ladder = undefined;
     this.next = view.next;
     const filterNames: Record<CampaignFilter, string> = {
       all: 'All villages',
@@ -249,33 +281,6 @@ export class CampaignPanel {
       (value) =>
         `<option value="${value}" ${value === filter ? 'selected' : ''}>${filterNames[value]} · ${view.counts[value]}</option>`,
     ).join('');
-    const ladder = view.ladder.match,
-      opponent = NATIVE_CAMPAIGN[view.ladder.index];
-    const prepare = 'Prepare a deployable army first.';
-    const actions = this.onMap
-      ? []
-      : [
-          button(
-            'practice',
-            `${villageArt('catalog-native/town-hall/level-1.png')}<span>Test defense<small>Keep army</small></span>`,
-            `game-btn ${view.armyReady ? 'blue' : 'stone'}`,
-            `${view.armyReady ? '' : 'disabled'} aria-label="Practice your defense" aria-description="${view.armyReady ? 'Timed practice against your village without spending your army.' : prepare}"`,
-          ),
-          view.cargoReady
-            ? button(
-                'practice-cargo',
-                `${villageArt('catalog-native/siege-workshop/level-1.png')}<span>Siege cargo</span>`,
-                'game-btn blue',
-                'aria-label="Practice siege cargo" aria-description="Configure the troops carried by a siege machine in practice."',
-              )
-            : '',
-          button(
-            'ladder',
-            `${villageIcon('awards')}<span>Ladder<small>+${ladder.win} / −${ladder.loss}</small><small class="campaign-ladder-opponent">Local · ${n(ladder.opponent)} trophies</small></span>`,
-            `game-btn ${view.armyReady ? 'orange' : 'stone'}`,
-            `${view.armyReady ? '' : 'disabled'} aria-label="Ladder match: win up to ${ladder.win} trophies, lose ${ladder.loss}" aria-description="${view.armyReady ? html(`Local opponent ${opponent.name}, ${n(ladder.opponent)} trophies. Timed. Wins earn trophies and a resource bonus.`) : prepare}"`,
-          ),
-        ];
     const next =
       view.next === null
         ? `<p class="campaign-complete-note" data-campaign-next>${view.complete === view.total ? 'All villages have three stars.' : 'All open villages have three stars; other paths remain locked.'}</p>`
@@ -301,7 +306,6 @@ export class CampaignPanel {
       return (banners?.get(row.index) ?? '') + (terrain ?? '') + this.campaignRow(row);
     });
     const summary = this.onMap ? routeHeading(this.navigation.stars) : `
-      <div class="campaign-mode-actions">${actions.join('')}</div>
       <div class="campaign-counts">
         <span>${view.total} villages · ${view.familyCounts.forged} fan-made</span>
         <b>${n(view.stars)} / ${n(view.maxStars)} ${icon('Star', 15)}</b>
@@ -323,26 +327,14 @@ export class CampaignPanel {
   // Keep the same village in sight as region headings enter or leave the list.
   switchView(root: HTMLElement, mode: AttackPage, render: () => void) {
     const list = root.querySelector<HTMLElement>('.campaign-list');
-    if (!list || mode === this.page) return;
+    if (mode === this.page) return;
     const focus = () =>
-      root.querySelector<HTMLElement>(`#attack-tab-${mode}`)?.focus({ preventScroll: true });
-    if (this.inPractice || mode === 'practice') {
-      this.scroll[this.page] = list.scrollTop;
+      root.querySelector<HTMLElement>(`#attack-tab-${attackTab(mode)}`)?.focus({ preventScroll: true });
+    if (!list || this.inPractice || mode === 'practice' || mode === 'battle') {
+      this.rememberScroll(root);
       this.page = mode;
       render();
-      const destination = root.querySelector<HTMLElement>('.campaign-list');
-      if (destination) {
-        destination.scrollTop = this.scroll[mode] ?? 0;
-        if (mode === 'trail' && !destination.scrollTop) {
-          const first = destination.querySelector('.trail-node');
-          if (first)
-            destination.scrollTop =
-              first.getBoundingClientRect().top -
-              destination.getBoundingClientRect().top -
-              destination.clientHeight / 2 +
-              first.clientHeight / 2;
-        }
-      }
+      this.position(root);
       focus();
       return;
     }
@@ -376,6 +368,7 @@ export class CampaignPanel {
   }
   /** Keep native campaign pickers mounted while their input events refresh the list. */
   patch(root: HTMLElement, markup: string) {
+    if (this.inBattleModes || this.inPractice || !root.querySelector('.campaign-nav')) return false;
     const template = document.createElement('template');
     template.innerHTML = markup;
     const nav = root.querySelector('.campaign-nav'),
@@ -423,7 +416,7 @@ export class CampaignPanel {
     }
     if (filter.value !== nextFilter.value) filter.value = nextFilter.value;
     const content = root.querySelector('#attack-content');
-    content?.setAttribute('aria-labelledby', `attack-tab-${this.page}`);
+    content?.setAttribute('aria-labelledby', `attack-tab-${attackTab(this.page)}`);
     list.className = nextList.className;
     if (!list.classList.contains('goblin-route')) {
       const footer = root.querySelector<HTMLElement>('.goblin-available');

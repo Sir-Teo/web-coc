@@ -19,13 +19,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.campaign-mode-actions {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--gap);
-}
-
 .campaign-modal .game-btn {
   min-width: 44px;
   min-height: 44px;
@@ -35,22 +28,6 @@
   line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-.campaign-mode-actions .village-icon {
-  width: 36px;
-  height: 36px;
-}
-
-.campaign-mode-actions .game-btn > span {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.campaign-mode-actions small {
-  font-size: 10px;
-  line-height: 1.15;
 }
 
 .campaign-counts {
@@ -374,17 +351,6 @@
     --gap: 4px;
     --caption: 11px;
   }
-  .campaign-mode-actions .game-btn {
-    padding: 3px;
-    gap: 3px;
-  }
-  .campaign-mode-actions .village-icon {
-    width: 27px;
-    height: 27px;
-  }
-  .campaign-ladder-opponent {
-    display: none;
-  }
   .campaign-card {
     grid-template-columns: var(--map-size) minmax(0, 1fr) 86px;
     padding: 7px;
@@ -408,10 +374,6 @@
 }
 
 @media (max-width: 520px) {
-  .campaign-mode-actions .game-btn {
-    flex-direction: column;
-    gap: 1px;
-  }
   .campaign-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     [data-campaign-next] {

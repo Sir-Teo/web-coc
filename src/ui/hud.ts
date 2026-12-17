@@ -116,6 +116,7 @@ import {
   nativeCampaignPending as campaignPending,
 } from '../game/native-campaign';
 import { CAMPAIGN_FILTERS, type CampaignFilter } from './campaign-view';
+import { battleInfo, rankedInfo } from './battle-modes';
 import { attackPage } from './attack-menu';
 import { patchAttackFooter } from './attack-footer';
 import { CampaignPanel, centerRoutePin } from './campaign-panel';
@@ -1797,27 +1798,19 @@ export class HUD {
   /** Keeps the campaign list's position for the next time it opens. */
   private rememberCampaign() {
     if (this.panel !== 'campaign') return;
-    const list = this.modalEl.querySelector<HTMLElement>('.campaign-list');
-    if (list) this.campaignScroll = list.scrollTop;
+    this.campaignPanel.rememberScroll(this.modalEl);
   }
   private revealCampaignStage(index: number) {
     if (!this.modalEl.querySelector(`#campaign-stage-${index}`)) {
       this.campaignFilter = 'all';
       const family = NATIVE_CAMPAIGN[index]?.family ?? 'goblin';
-      if (this.campaignPanel.inPractice || (this.campaignPanel.onMap && family !== 'goblin')) {
+      if (this.campaignPanel.inBattleModes || this.campaignPanel.inPractice || (this.campaignPanel.onMap && family !== 'goblin')) {
         this.campaignPanel.switchView(
           this.modalEl, practiceLevelAt(index) ? 'practice' : 'list', () => this.render(),
         );
       } else this.render();
     }
     this.scrollToStage(index, true);
-  }
-  /** Opens the list where the player left it, or at the next village on a first visit. */
-  private positionCampaign() {
-    const list = this.modalEl.querySelector<HTMLElement>('.campaign-list');
-    if (!list) return;
-    if (this.campaignScroll !== null) list.scrollTop = this.campaignScroll;
-    else this.scrollToStage(this.campaignPanel.next, false);
   }
   private scrollToStage(index: number | null, focus: boolean) {
     if (index === null) return;
@@ -4251,6 +4244,12 @@ export class HUD {
         }
         break;
       }
+      case 'battle-info':
+      case 'ranked-info':
+      case 'league-guide':
+        if (this.panel === 'campaign' && this.campaignPanel.inBattleModes)
+          this.show(verb === 'battle-info' ? 'battle-info' : 'ranked-info');
+        break;
       case 'campaign-log':
       case 'battle-log':
         this.show('battle-log');
@@ -4693,7 +4692,10 @@ export class HUD {
         break;
       case 'campaign':
         if (this.panel === 'campaign-scout') this.returnFromScout();
-        else this.show('campaign');
+        else {
+          this.campaignPanel.openFromVillage(!m.state.tutorial && !m.goblinStars);
+          this.show('campaign');
+        }
         break;
       case 'settings':
         this.show('settings');
@@ -6290,7 +6292,7 @@ export class HUD {
     const drawerSwitched = this.drawerPanel !== this.lastDrawer;
     this.lastDrawer = this.drawerPanel;
     if (this.isWorkQueue() && (this.lastPanel !== this.panel || rebuilt)) this.positionWorkQueue();
-    if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.positionCampaign();
+    if (this.panel === 'campaign' && this.lastPanel !== 'campaign') this.campaignPanel.position(this.modalEl);
     const panelChanged = this.panel !== this.lastPanel;
     this.lastPanel = this.panel;
     if (panelChanged && this.panel) {
@@ -9503,6 +9505,8 @@ export class HUD {
     trader: () => this.trader(),
     'trader-equipment': () => this.trader(),
     'castle-repair': () => castleRepair(this.model),
+    'battle-info': () => battleInfo(this.model),
+    'ranked-info': () => rankedInfo(this.model),
     'bonus-info': () => starBonusInfo(this.model),
     'bonus-tiers': () => starBonusOverview(this.model.townhallLevel),
     treasury: () => treasuryWindow(this.model, this.treasuryReceipt, this.starBonusStatus(), this.facilityLink()),
@@ -9578,7 +9582,7 @@ export class HUD {
   private modal(panel: PanelId) {
     const content = this.panelBodies[panel]();
     return panelFrame(panel, typeof content === 'string' ? content : content.body, this.panelText, {
-      attack: panel === 'campaign' ? this.campaignPanel.navigation : undefined,
+      attack: this.campaignPanel.navigation,
       parent: this.inventoryReview ? undefined : this.menuPath.backFrom(panel)?.panel,
       tabs: panel === 'guardians'
         ? button('guardian-guide', '<img src="/assets/hud-native/v19/info-help.png" alt="">', 'guardian-help', 'aria-label="How Guardians work"')
@@ -10592,7 +10596,6 @@ export class HUD {
   /** Campaign list filter and position; kept between visits. */
   private readonly campaignPanel = new CampaignPanel();
   private campaignFilter: CampaignFilter = 'all';
-  private campaignScroll: number | null = null;
   private settingsControlRows() {
     return settingsRows(this.model, { vibration: typeof navigator.vibrate === 'function', fullscreen: this.fullscreen.available, fullscreenActive: this.fullscreen.active, fullscreenPending: this.fullscreenPending });
   }
