@@ -1456,6 +1456,8 @@ export class HUD {
           this.sharedArmyCode = t.value;
           this.sharedArmyCopy = false;
           this.patchSharedArmyPreview();
+          if (e instanceof InputEvent && e.inputType === 'insertFromPaste')
+            this.modalEl.querySelector('.shared-panel')?.scrollIntoView({ block: 'nearest' });
         }
         if (t.id === 'layout-code') {
           this.layoutCode = t.value;

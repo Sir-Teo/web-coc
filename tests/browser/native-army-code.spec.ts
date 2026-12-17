@@ -164,7 +164,7 @@ for (const [width, height] of [
     const snapshot = async (name: string) => {
       await panel.evaluate(async (el) => {
         await Promise.all([...el.querySelectorAll('img')].map((img) => img.decode()));
-        el.scrollIntoView({ block: 'start' });
+        el.closest('.army-import-preview')!.scrollIntoView({ block: 'start' });
       });
       await expect(panel).toBeInViewport({ ratio: 0.98 });
       expect(
@@ -260,5 +260,24 @@ test('a link arriving during a recipe edit waits for the draft and keeps large a
     name: 'Keep this draft',
     army: { swordsman: 1 },
   });
+  expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(3);
+});
+
+test('pasting at the foot of a short dialog reveals the roster without taking keyboard focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await openArmies(page);
+  const field = page.locator('#army-code');
+  await field.focus();
+  await field.evaluate((input: HTMLInputElement) => {
+    input.scrollIntoView({ block: 'end' });
+    input.value = 'u1x0s1x5';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+  });
+  await expect(field).toBeFocused();
+  await expect(page.locator('.shared-panel')).toBeInViewport({ ratio: 0.98 });
+  await expect(page.locator('.shared-details')).toContainText('1 troop space · 1 spell space');
+  await expect(page.locator('.shared-copy')).toBeDisabled();
   expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(3);
 });

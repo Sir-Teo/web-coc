@@ -51,7 +51,9 @@ function counters(m: GameModel, p: ArmyPreset) {
       <img src="/${army.assets[`shared-${kind}`].path}" alt=""><b>${amount}</b></span>`;
   });
   const [troops, spells, siege] = values;
-  const summary = `${troops.amount} troop spaces · ${spells.amount} spell spaces${siege.amount ? ` · ${siege.amount} siege` : ''}`;
+  const spaces = (amount: number, family: string) =>
+    `${amount} ${family} space${amount === 1 ? '' : 's'}`;
+  const summary = `${spaces(troops.amount, 'troop')} · ${spaces(spells.amount, 'spell')}${siege.amount ? ` · ${siege.amount} siege` : ''}`;
   return { badges: badges.join(''), summary };
 }
 

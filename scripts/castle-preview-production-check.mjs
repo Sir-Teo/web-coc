@@ -109,7 +109,7 @@ try {
       .locator('#army-code')
       .fill(`https://link.clashofclans.com/en?action=CopyArmy&army=${code}`);
     const preview = page.locator('.army-import-preview');
-    await expect(preview).toContainText('1 troop spaces · 0 spell spaces · 1 siege');
+    await expect(preview).toContainText('1 troop space · 0 spell spaces · 1 siege');
     const panel = preview.locator('.shared-panel');
     await expect(panel.locator('[data-quick-capacity]')).toHaveText(['1', '0', '1', '8']);
     await expect(panel.locator('.shared-copy')).toBeEnabled();
