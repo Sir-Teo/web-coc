@@ -84,7 +84,7 @@
   position: relative;
   margin: 0 2.3% 2.6%;
   padding: 0;
-  background: url('/assets/hud-native/v19/battle-guide-content.png') center / 100% 100%;
+  background: #d4cdbf url('/assets/hud-native/v19/battle-guide-content.png') center / 100% 100%;
   article {
     position: relative;
     aspect-ratio: 922 / 429;

@@ -104,14 +104,14 @@ export function starterChallengeScope(challenge: StarterChallenge): string {
     case 'GetTotalPracticeStars':
       return 'Best stars on each Practice level.';
     case 'GetHomeStarsUnderTimeLimit':
-      return 'Ladder stars earned before the combat time limit.';
+      return 'Battle and Ladder stars earned before the combat time limit.';
     case 'GetHomeBattleStars':
     case 'DestroyHomeBuildings':
     case 'DestroyBuilding':
     case 'DeployTroopHousingSpace':
     case 'DeploySpellHousingSpace':
     case 'WinStarsUsingTroop':
-      return 'Ladder matches count; Campaign and Practice do not.';
+      return 'Battle and Ladder matches count.';
     case 'CollectResources':
       return 'Only resources moved into village storages.';
     default:

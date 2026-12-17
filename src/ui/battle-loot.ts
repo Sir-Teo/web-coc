@@ -14,6 +14,8 @@ type Live = NonNullable<ReturnType<typeof battleLiveView>>;
 const { assets, labels, colors } = source;
 
 function stakes(match: NonNullable<Battle['ladder']>, live: boolean) {
+  if (match.casual)
+    return '<small class="practice-note">No trophy changes. Win for a victory bonus.</small>';
   return `<div class="ladder-stake">
     <img src="/${assets.trophy.path}" alt="Trophies">
     <b>${n(match.opponent)}</b>

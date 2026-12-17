@@ -1,6 +1,6 @@
 # Ladder matches
 
-This build runs Ladder matches locally. The opponent pool, trophy offer and match rules live in `src/game/ladder.ts`. Trophies determine the league shown on the result screen. The [daily Star Bonus](TREASURY.md) uses the player's Town Hall level, including on a raid that changes leagues.
+This build runs regular battles and Ladder matches locally. The opponent pool, trophy offer and match rules live in `src/game/ladder.ts`. Trophies determine the league shown on the result screen. The [daily Star Bonus](TREASURY.md) uses the player's Town Hall level, including on a raid that changes leagues.
 
 ## Rules
 
@@ -11,25 +11,33 @@ This build runs Ladder matches locally. The opponent pool, trophy offer and matc
 
 ## Battle menu
 
-Battle opens Multiplayer. Find a Match starts a free local Ladder match with the trophy offer shown on its face. The Battle log button is on that card. Test defense and Siege cargo use the home army. Campaign opens the list of all 156 villages. The Single Player tab opens the Goblin map, where the list button returns to Campaign. During the first-raid guide, Battle opens the list directly.
+Battle opens Multiplayer. Find a Match starts a free regular battle. The separate Ladder button shows the local trophy offer. The Battle log button is on the Battle card. Test defense and Siege cargo use the home army. Campaign opens the list of all 156 villages. The Single Player tab opens the Goblin map, where the list button returns to Campaign. During the first-raid guide, Battle opens the list directly.
 
 The [recorded placements and league limits](../reference/hud/battle-modes-19.json) come from the supplied 19.32.21 APK. Run `python3 scripts/import-apk-battle-modes.py "$APK" --check` to reproduce the ten graphics, including the Unranked badge referenced by `league_tiers.csv`. The ranked minimum in `globals.csv` is Town Hall 7. The Battle info screen shows the mobile `AttackCost` from [townhall_levels.csv](../reference/hud/battle-controls-19.json) for comparison. The local balance stays unchanged when searching.
 
 The APK contains wide and regular Battle panels, a narrow locked card, a second lock with a battle counter, and a regular Ranked Battle card. It does not establish the live server conditions for choosing each. The web game pairs the wide card with the narrow lock below Town Hall 7 and uses two regular cards from level 7. The league guide shows the 36 ranked rows and their group sizes and battle limits. No sign-up is sent. The card pairing, default page, local shortcuts, trophy line, and responsive sizes are web choices.
 
+## Battle Info
+
+Run `python3 scripts/import-apk-battle-guides.py "$APK" --check` to compare [the window, seven pages and 24 text fields](../reference/hud/battle-guides-19.json) against the package. In `sc/ui.sc`, `battle_mode_info_window` has three-tab and four-tab frames. The three `info_content_battle_*` clips cover Overview, Shield and Revenge. The four `info_content_ranked_*` clips cover Overview, Sign-up, Battle and Results. The Ranked overview places three text fields. A fourth localization string about a video has no matching text field on that page.
+
+The web game groups the clips by their export names. It uses the recorded tab positions, row bounds and illustrations at full size. Narrow windows reflow the text and scroll. The back button, local availability note and link to league sizes are web controls. The Android client did not reach these windows on the emulator, so the live page order, video button behavior and server conditions remain unverified.
+
+The Battle overview explicitly describes Next and rules out losing trophies in regular battles. It does not give a trophy formula for a regular win. The web game keeps the trophy total unchanged for both outcomes. Scouting, Next, retry, the Battle log and exported replays preserve this choice. Both local modes share the opponent pool, deployment costs, victory bonus, challenges and daily stars. There is no simulated defender inventory, shield or Revenge system. The mobile pages describe those online features.
+
 ## Attack footer
 
 The supplied Android package 19.32.21 contains two footers in `sc/map.sc`. The [2026 footer](../reference/hud/attack-footer-19.json) is `attack_menu_2025 → bottom_info_02`. It pairs Edit Army with a five-star strip. The clip records the locked, available, pending, multiplied and multiplied-pending layouts. Run `python3 scripts/import-apk-attack-footer.py "$APK" --check` to compare the graphics, text, placement and source hashes with the package.
 
-The Android launch ended before the menu opened, so the condition that selects this footer is unknown. The web game puts it on Multiplayer and the Campaign list. Only Ladder matches earn these stars. It shortens the boost message on narrow screens and reserves a separate touch target for the snack. Tapping the strip opens Castle repair, the reward overview or a ready payout for review. Use opens the Star Bonus Snack in Magic Items. Spending the snack takes a separate tap.
+The Android launch ended before the menu opened, so the condition that selects this footer is unknown. The web game puts it on Multiplayer and the Campaign list. Both regular battles and Ladder matches earn these stars. It shortens the boost message on narrow screens and reserves a separate touch target for the snack. Tapping the strip opens Castle repair, the reward overview or a ready payout for review. Use opens the Star Bonus Snack in Magic Items. Spending the snack takes a separate tap.
 
 The two reward tips use the package's `2star` and `5star` icons and the `available` and `claimed` frames. The timeline has 30 entrance frames and 20 exit frames at 60 fps. Hover, touch hold and keyboard focus are web triggers. The glow turns once while visible. Battery saver and reduced motion use the still pose. The two-star check follows the saved claim flag, since reaching the threshold during cooldown can leave the pack unpaid.
 
 ## Victory bonus
 
-The local Ladder uses the [Unranked row](../reference/hud/snacks-19.json) for the player's Town Hall because it has no ranked enrollment. The package pairs 50% destruction with 80% of the bonus and 70% with 100%. The web game interpolates from zero through those points and caps the rate at 100%. This interpolation and the mapping to local matches are estimates.
+Both local modes use the [Unranked row](../reference/hud/snacks-19.json) for the player's Town Hall because it has no ranked enrollment. The package pairs 50% destruction with 80% of the bonus and 70% with 100%. The web game interpolates from zero through those points and caps the rate at 100%. This interpolation and the mapping to local matches are estimates.
 
-A Battle Bake multiplies that payment on the next Ladder attack. The result shows what fit in each storage and what was lost. A defeat spends an active Bake once the attack starts. Scouting, campaign battles, practice and replay playback leave it available. The receipt keeps this payment separate from raid loot so replay files remain compatible.
+A Battle Bake multiplies that payment on the next regular or Ladder attack. The result shows what fit in each storage and what was lost. A defeat spends an active Bake once the attack starts. Scouting, campaign battles, practice and replay playback leave it available. The receipt keeps this payment separate from raid loot so replay files remain compatible.
 
 ## Limits
 

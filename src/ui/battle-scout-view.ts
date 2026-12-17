@@ -26,7 +26,7 @@ export function battleModeInfo(battle: Battle) {
           : 'campaign';
   const modeLabel =
     mode === 'ladder'
-      ? 'LADDER MATCH'
+      ? battle.ladder?.casual ? 'BATTLE' : 'LADDER MATCH'
       : mode === 'own'
         ? 'PRACTICE ATTACK'
         : mode === 'cargo'

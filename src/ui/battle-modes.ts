@@ -47,14 +47,20 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
     plate,
     slots.button_attack,
     'find',
+    'casual',
+    labels.PVP_BUTTON,
+    `${ready ? '' : 'disabled'} aria-label="${labels.PVP_BUTTON}" aria-description="${ready ? 'Local battle. No trophy changes. Victories earn a resource bonus.' : prepare}"`,
+  );
+  const ladder = button(
     'ladder',
-    `${labels.PVP_BUTTON}<small>+${match.win} / −${match.loss}</small>`,
+    `Ladder<small>+${match.win} / −${match.loss}</small>`,
+    'mode-ladder',
     `${ready ? '' : 'disabled'} aria-label="Ladder match: win up to ${match.win} trophies, lose ${match.loss}" aria-description="${ready ? `Local opponent ${opponent}, ${n(match.opponent)} trophies. Timed. Wins earn trophies and a resource bonus.` : prepare}"`,
   );
   const casual = `<section class="battle-card" data-mode="${key}" style="${art(key)}">
  ${log}${info(plate, slots.info)}
  <h2 style="${slot(plate, slots.TID_MODE_SELECT_CASUAL.bounds)}">${labels.MODE_SELECT_CASUAL}</h2>
- ${find}<span class="mode-note">Local Ladder · Free</span></section>`;
+ ${find}<span class="mode-note">Free · No trophy loss</span></section>`;
   const right = locked ? 'locked' : 'ranked';
   const base = assets[right].source.bounds;
   const r = cards[right].slots;
@@ -79,14 +85,14 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
     : '';
   return `<div class="campaign-summary battle-modes">
  <div class="mode-pair" data-locked="${locked}">${casual}${ranked}</div>
- <div class="mode-tools">${practice}${cargo}${button('campaign-view:list', 'Campaign', 'mode-campaign', 'aria-label="Open campaign list"')}</div>
+ <div class="mode-tools">${ladder}${practice}${cargo}${button('campaign-view:list', 'Campaign', 'mode-campaign', 'aria-label="Open campaign list"')}</div>
  </div>${attackFooter(ready)}`;
 }
 
 export function leagueGuide(m: GameModel) {
   return `<div class="modal-body mode-guide">
  <h2>${m.townhallLevel < minTownHall ? unlock : leagues[0].name}</h2>
- <p>Ranked Battle uses online tournaments with sign-up, battle and results phases. This village plays locally. Ladder matches do not enter you in a tournament.</p>
+ <p>Ranked Battle uses online tournaments with sign-up, battle and results phases. This village plays locally. Local battles and Ladder matches do not enter you in a tournament.</p>
  <table><thead><tr><th>League</th><th>Group size</th><th>Attacks</th></tr></thead>
  <tbody>${leagues
    .slice(1)

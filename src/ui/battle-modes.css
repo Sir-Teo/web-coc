@@ -156,12 +156,20 @@
       width: 36px;
     }
   }
+  .mode-ladder {
+    flex-direction: column;
+    gap: 1px;
+    small {
+      font-size: 0.94em;
+      white-space: nowrap;
+    }
+  }
   .mode-campaign {
     background-image: url('/assets/hud-native/v19/battle-mode-find.png');
     text-shadow: 0 1px 2px #3e1502;
   }
 }
-@container modes (max-width:375px) {
+@container modes (max-width:460px) {
   .mode-defense img {
     display: none;
   }
@@ -180,11 +188,12 @@
   }
   .mode-tools {
     flex-direction: column;
-    width: 20%;
+    width: max(72px, 20%);
     justify-content: center;
+    gap: 1px;
     button {
-      flex: none;
-      height: 50px;
+      flex: 1;
+      max-height: 54px;
       font-size: 13px;
     }
     img {

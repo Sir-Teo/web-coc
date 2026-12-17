@@ -45,7 +45,7 @@ export function battleControls(battle: Battle, exitNote?: string) {
       'next-ladder',
       `<span>${html(labels.NEXT_MATCH)}</span><b>0</b>`,
       'next-match-btn',
-      'aria-label="Next opponent" aria-description="Skip this Ladder opponent for 0 gold before the attack starts"',
+      'aria-label="Next opponent" aria-description="Skip this opponent for 0 gold before the attack starts"',
     )
   );
 }
@@ -155,6 +155,8 @@ function starText(stars: number) {
 }
 
 function rewards(v: Review) {
+  if (v.casual)
+    return '<section><h2>Battle rewards</h2><p>Trophies stay unchanged. Wins earn a victory bonus.</p></section>';
   if (v.mode === 'ladder')
     return `<section><h2>Trophies</h2>
       <div class="surrender-trophy">

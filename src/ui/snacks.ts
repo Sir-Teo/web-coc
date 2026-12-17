@@ -32,7 +32,7 @@ export function snackControls(m: GameModel, kind: Snack) {
     : SNACKS[kind].loot
       ? occupied && !active
         ? 'Finish your current Battle Bake first.'
-        : 'Applies to the next Ladder attack’s victory bonus.'
+        : 'Applies to the next Battle or Ladder attack’s victory bonus.'
       : '';
   const state = timer?.uses
     ? `${timer.uses} ${pending ? 'queued' : 'left'}`

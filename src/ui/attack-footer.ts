@@ -80,7 +80,7 @@ export function patchAttackFooter(root: HTMLElement, m: GameModel) {
   const note = locked
     ? 'Open Clan Castle repair'
     : [
-        `${view.shown} of ${STAR_BONUS_STARS} Ladder stars`,
+        `${view.shown} of ${STAR_BONUS_STARS} Battle and Ladder stars`,
         remaining && `ready in ${remaining}`,
         stacked && `+${stacked} stacked`,
         view.canCollect && 'ready to collect',

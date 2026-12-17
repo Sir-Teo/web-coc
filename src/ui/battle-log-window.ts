@@ -26,7 +26,7 @@ function rewards(view: Row) {
   const { record: r } = view;
   const trophies = r.result.trophies;
   const points =
-    r.ladder || trophies !== 0
+    (r.ladder && !r.ladder.casual) || trophies !== 0
       ? `<p class="raid-trophies"><img src="${art}log-trophy.png" alt="Trophies"><b data-log-trophies>${trophies > 0 ? '+' : ''}${trophies}</b></p>`
       : '';
   const wallet = view.loot
@@ -83,7 +83,7 @@ function lineup(view: Row) {
       ${cards ? `<div role="region" aria-label="Deployed units" tabindex="0" class="raid-lineup">${cards}</div>` : '<p>None deployed</p>'}</section>`,
     stats: `<section id="raid-stats-${r.id}" class="raid-stats" hidden>
       <h4>${summary}</h4>${details ? `<ul>${details}</ul>` : ''}
-      ${r.ladder ? `<p>Opponent ${n(r.ladder.opponent)} · stake +${n(r.ladder.win)} / −${n(r.ladder.loss)}</p>` : ''}
+      ${r.ladder?.casual ? '<p>Regular battle · No trophy change</p>' : r.ladder ? `<p>Opponent ${n(r.ladder.opponent)} · stake +${n(r.ladder.win)} / −${n(r.ladder.loss)}</p>` : ''}
       ${cargo}</section>`,
   };
 }

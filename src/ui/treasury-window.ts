@@ -101,7 +101,7 @@ function bonusPreview(m: GameModel, view: View, status: string) {
       view.gate === 'ready'
         ? `<p>Make room before claiming. Bonus loot above Treasury capacity is lost.</p>
       <div class="treasury-bonus-grid">${rewards}</div>`
-        : '<p>Earn stars in Ladder battles after the Clan Castle is ready.</p>'
+        : '<p>Earn stars in Battle or Ladder after the Clan Castle is ready.</p>'
     }
     <p>Ore goes to the Blacksmith.</p>
     ${button('treasury-bonus', 'View Star Bonus', 'game-btn blue')}

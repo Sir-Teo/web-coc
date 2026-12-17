@@ -39,7 +39,7 @@ export function castleRepair(m: GameModel) {
     <section>
       <img src="${art}clan.png" alt="">
       <h2>Unlock the Treasury</h2>
-      <p>Earn ${STAR_BONUS_STARS} stars in Ladder battles to fill your daily Star Bonus.</p>
+      <p>Earn ${STAR_BONUS_STARS} stars in Battle or Ladder to fill your daily Star Bonus.</p>
       <p>Collect the loot from your Clan Castle when you have room in your storages.</p>
     </section>
     <section>

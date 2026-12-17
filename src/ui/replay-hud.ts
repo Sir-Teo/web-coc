@@ -115,6 +115,8 @@ function replayHeader(model: GameModel, v: View) {
   const split = v.loot.length > 0;
   const rewards = split
     ? replayColumn(v, false)
+    : v.ladder?.casual
+      ? '<small>Regular battle · No trophy change</small>'
     : v.ladder
       ? `<small>Opponent ${n(v.ladder.opponent)} · +${n(v.ladder.win)} / −${n(v.ladder.loss)}</small><small data-replay-ladder></small>`
       : v.opening

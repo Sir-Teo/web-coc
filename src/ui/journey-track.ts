@@ -137,7 +137,7 @@ export function journeyTrack(view: View, selected: number, quest: string, invent
         <div class="journey-heroes">${view.heroes.map((h) => `<div><img src="${heroPortrait(h.kind)}" alt=""><span>${html(HERO_SOURCE[h.kind])}<b>${h.level ? `Level ${h.level}` : 'Not recruited'}</b></span></div>`).join('')}</div>
       </section>
       ${inventory}
-      <p class="journey-note">Ladder matches count for multiplayer stars. Expired quests cannot be restarted in this village.</p>
+      <p class="journey-note">Battle and Ladder matches count for multiplayer stars. Expired quests cannot be restarted in this village.</p>
     </div>
   </div>`;
 }

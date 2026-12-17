@@ -40,7 +40,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
             : 'campaign';
   const modeLabel =
     mode === 'ladder'
-      ? 'LADDER MATCH'
+      ? record.ladder?.casual ? 'BATTLE' : 'LADDER MATCH'
       : mode === 'cargo'
         ? 'PRACTICE · SIEGE CARGO'
         : mode === 'practice'
@@ -60,11 +60,15 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
       ? null
       : mode === 'ladder'
         ? {
-            action: 'ladder',
-            label: ready ? 'Next ladder match' : 'Prepare army for Ladder',
+            action: record.ladder?.casual ? 'casual' : 'ladder',
+            label: record.ladder?.casual
+              ? ready ? 'Find a Match' : 'Prepare army'
+              : ready ? 'Next ladder match' : 'Prepare army for Ladder',
             enabled: home,
             reason: ready
-              ? 'Review the current Ladder offer and start a new match.'
+              ? record.ladder?.casual
+                ? 'Start a regular battle without changing trophies.'
+                : 'Review the current Ladder offer and start a new match.'
               : 'Prepare an army; return to this record.',
           }
         : mode === 'cargo'

@@ -22,7 +22,7 @@ The same import reads the Town Hall upgrade boost: `TH_UPGRADE_STAR_BONUS_BOOST_
 
 Open Rebuild Clan Castle from the locked Star Bonus card or the Shop's purchase button. The castle unlocks at Town Hall 3 and costs 10,000 Elixir. Confirm the location on the map to spend the Elixir. The existing drag gesture in the Shop still goes straight to placement. The web village lets players choose the location because it has no fixed ruined castle.
 
-The [repair screen](../reference/hud/castle-repair-19.json) in the supplied APK explicitly links rebuilding and the daily bonus. The web game maps multiplayer attacks to Ladder. While the castle is unavailable, the game keeps existing stars and deadlines, blocks claims and credits no new stars. That handling of old saves is a web compatibility decision.
+The [repair screen](../reference/hud/castle-repair-19.json) in the supplied APK explicitly links rebuilding and the daily bonus. The web game counts regular battles and Ladder matches as multiplayer attacks. While the castle is unavailable, the game keeps existing stars and deadlines, blocks claims and credits no new stars. That handling of old saves is a web compatibility decision.
 
 ## Town Hall Overview
 
@@ -41,9 +41,9 @@ Not included: Clan War, Clan War League and Clan Games deposits, Clan Perk sizes
 
 ## Snack packs
 
-Two stars award a Battle Bake. Five stars award a second pack alongside the Treasury deposit. Both draws follow the [pack tables](../reference/hud/snacks-19.json). The web game removes locked and full choices before weighting the rest. A saved flag records the small pack until the five-star payout. If a player banks stars during cooldown, the next eligible Ladder result or manual collection checks for the missing pack.
+Two stars award a Battle Bake. Five stars award a second pack alongside the Treasury deposit. Both draws follow the [pack tables](../reference/hud/snacks-19.json). The web game removes locked and full choices before weighting the rest. A saved flag records the small pack until the five-star payout. If a player banks stars during cooldown, the next eligible Battle or Ladder result or manual collection checks for the missing pack.
 
-Magic Items shows the time before automatic use. Builder Bite doubles construction speed for one hour. Study Soup gives four times the normal speed for Laboratory and Pet House work for one hour. Power Pancakes boost troop and spell levels for three battles. Mighty Morsel uses its existing hero, pet and equipment rules. A Star Bonus Snack ends the cooldown or queues an extra cycle. Battle Bakes affect the [Ladder victory bonus](LADDER.md). Clan Castle Slice and Loot Cart Lolly keep their uses queued because the local game lacks clan reinforcements and defensive Loot Carts.
+Magic Items shows the time before automatic use. Builder Bite doubles construction speed for one hour. Study Soup gives four times the normal speed for Laboratory and Pet House work for one hour. Power Pancakes boost troop and spell levels for three battles. Mighty Morsel uses its existing hero, pet and equipment rules. A Star Bonus Snack ends the cooldown or queues an extra cycle. Battle Bakes affect the [Battle and Ladder victory bonus](LADDER.md). Clan Castle Slice and Loot Cart Lolly keep their uses queued because the local game lacks clan reinforcements and defensive Loot Carts.
 
 ## Interface
 

@@ -924,7 +924,7 @@ type LiveRefs = {
   battleStars: HTMLElement | null;
   battleGoals: HTMLElement | null;
 };
-type RepeatAttack = Pick<Battle, 'index' | 'catalog'> & { ladder: boolean };
+type RepeatAttack = Pick<Battle, 'index' | 'catalog'> & { match?: 'ladder' | 'casual' };
 
 type BattleLogReturn = { scroll: number; focus: FocusMark | null; path: MenuPath; recordId?: number; viewport: [number, number] };
 
@@ -4534,12 +4534,13 @@ export class HUD {
         this.render();
         this.hudEl.querySelector<HTMLElement>('.goblin-raid-controls [data-action="replay-exit"]')?.focus({ preventScroll: true });
         break;
+      case 'casual':
       case 'ladder':
         if (!m.armyReady && this.panel === 'battle-log') {
           this.showDrawer('army');
           break;
         }
-        m.startLadder(this.panel === 'campaign' ? this.campaignPanel.ladder : undefined);
+        m.startLocalMatch(verb, this.panel === 'campaign' ? this.campaignPanel.ladder : undefined);
         if (m.battle) {
           this.panel = null;
           this.drawerPanel = null;
@@ -4661,12 +4662,12 @@ export class HUD {
           this.showDrawer('army', {
             index: battle.index,
             catalog: battle.catalog,
-            ladder: !!battle.ladder,
+            match: battle.ladder ? battle.ladder.casual ? 'casual' : 'ladder' : undefined,
           });
           break;
         }
         // Another ladder match meets a new opponent, not the one just fought.
-        if (battle.ladder) m.startLadder();
+        if (battle.ladder) m.startLocalMatch(battle.ladder.casual ? 'casual' : 'ladder');
         else
           m.startBattle(
             battle.index,
@@ -4683,7 +4684,7 @@ export class HUD {
       case 'repeat-adjusted-attack': {
         const repeat = this.repeatAttack;
         if (!repeat || this.drawerPanel !== 'army' || !m.armyReady || m.battle) break;
-        if (repeat.ladder) m.startLadder();
+        if (repeat.match) m.startLocalMatch(repeat.match);
         else m.startBattle(repeat.index, false, repeat.catalog);
         if (m.battle) {
           this.repeatAttack = undefined;
@@ -7889,8 +7890,8 @@ export class HUD {
       : `<img class="journey-icon" src="${heroPortrait(view.hero)}" alt=""> ${html(HERO_SOURCE[view.hero])}`;
     const requirement = view.effectiveItem
       ? `Deploy ${html(HERO_SOURCE[view.hero])} carrying ${html(nativeItemName(view.effectiveItem))}. ${view.fallback ? `${html(nativeItemName(view.item!))} is not owned yet, so this starting item qualifies instead.` : ''}`
-      : `Deploy ${html(HERO_SOURCE[view.hero])} in ladder matches.`;
-    return `<section class="journey-quest" data-journey-quest-tier="${view.tier}"><span class="eyebrow">ACTIVE HERO QUEST</span><h3 id="journey-quest-heading" tabindex="-1">${target}</h3><p>Earn <b>${n(view.stars)} / ${JOURNEY_QUEST_STARS}</b> stars in ladder matches. <b data-journey-quest>${this.journeyTimeLeft(view.remaining)}</b> left.</p><div class="journey-bar" role="progressbar" aria-label="Hero Quest stars" aria-valuemin="0" aria-valuemax="${JOURNEY_QUEST_STARS}" aria-valuenow="${Math.min(JOURNEY_QUEST_STARS, view.stars)}"><i style="transform:${fillScale((view.stars / JOURNEY_QUEST_STARS) * 100)}"></i></div><p>${requirement}</p><p data-quest-readiness="${view.issue}">${html(view.label)}</p><p>Complete the quest to open Shiny, Glowy and Starry Ore Chests. Ore is stored up to your Blacksmith capacity.</p><div class="journey-quest-actions">${view.issue === 'equipment' && view.effectiveItem ? button(`native-item:${view.effectiveItem}`, 'Manage quest equipment', 'game-btn stone') : !view.ready ? button(`journey-prepare:${view.hero}`, 'Prepare quest hero', 'game-btn stone') : ''}${button('ladder', 'Play ladder match', `game-btn ${view.canPlay ? 'blue' : 'stone'}`, `${view.canPlay ? '' : 'disabled'} aria-description="${html(view.canPlay ? 'Deploy the required hero to earn quest stars' : view.label)}"`)}</div></section>`;
+      : `Deploy ${html(HERO_SOURCE[view.hero])} in Battle or Ladder.`;
+    return `<section class="journey-quest" data-journey-quest-tier="${view.tier}"><span class="eyebrow">ACTIVE HERO QUEST</span><h3 id="journey-quest-heading" tabindex="-1">${target}</h3><p>Earn <b>${n(view.stars)} / ${JOURNEY_QUEST_STARS}</b> stars in Battle or Ladder. <b data-journey-quest>${this.journeyTimeLeft(view.remaining)}</b> left.</p><div class="journey-bar" role="progressbar" aria-label="Hero Quest stars" aria-valuemin="0" aria-valuemax="${JOURNEY_QUEST_STARS}" aria-valuenow="${Math.min(JOURNEY_QUEST_STARS, view.stars)}"><i style="transform:${fillScale((view.stars / JOURNEY_QUEST_STARS) * 100)}"></i></div><p>${requirement}</p><p data-quest-readiness="${view.issue}">${html(view.label)}</p><p>Complete the quest to open Shiny, Glowy and Starry Ore Chests. Ore is stored up to your Blacksmith capacity.</p><div class="journey-quest-actions">${view.issue === 'equipment' && view.effectiveItem ? button(`native-item:${view.effectiveItem}`, 'Manage quest equipment', 'game-btn stone') : !view.ready ? button(`journey-prepare:${view.hero}`, 'Prepare quest hero', 'game-btn stone') : ''}${button('ladder', 'Play ladder match', `game-btn ${view.canPlay ? 'blue' : 'stone'}`, `${view.canPlay ? '' : 'disabled'} aria-description="${html(view.canPlay ? 'Deploy the required hero to earn quest stars' : view.label)}"`)}</div></section>`;
   }
   private journeyInventory() {
     const m = this.model,
@@ -9453,7 +9454,7 @@ export class HUD {
     const attack = repeat
       ? button(
           'repeat-adjusted-attack',
-          repeat.ladder
+          repeat.match
             ? 'Find next match'
             : `Attack ${html(campaignStage(repeat.index, repeat.catalog).name)}`,
           'game-btn green',

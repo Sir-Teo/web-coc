@@ -39,6 +39,8 @@ function score(v: Result, training: boolean) {
 function awarded(v: Result) {
   if (!v.loot.length && !v.ladder) return `<p class="result-training">${html(v.name)}</p>`;
   const rows = v.ladder ? (v.leagueReward?.rows.filter((row) => row.gross) ?? []) : v.loot;
+  if (v.ladder?.casual && !rows.length)
+    return '<p class="result-training">No victory bonus. Trophies unchanged.</p>';
   const resources = rows
     .map(
       (row) => `<div data-result-loot="${row.kind}">
@@ -47,12 +49,12 @@ function awarded(v: Result) {
     </div>`,
     )
     .join('');
-  const trophy = v.ladder
+  const trophy = v.ladder && !v.ladder.casual
     ? `<div><b>${v.ladder.delta > 0 ? '+' : ''}${n(v.ladder.delta)}</b>
     <img src="${art}trophy.png" alt=""><small>Trophies</small></div>`
     : '';
   const lost = rows.filter((row) => row.lost).map((row) => `${n(row.lost)} ${GEM_TEXTS[row.kind]}`);
-  return `<section class="result-winnings" aria-label="${v.ladder ? 'Ladder rewards' : 'Raid loot'}">
+  return `<section class="result-winnings" aria-label="${v.ladder ? v.ladder.casual ? 'Battle rewards' : 'Ladder rewards' : 'Raid loot'}">
     <h2>${html(labels.WHAT_YOU_GOT)}</h2>
     <div class="${v.ladder ? 'result-ladder-loot' : 'result-loot'}">${resources}${trophy}</div>
     ${lost.length ? `<p class="loot-overflow-note">Storages full: ${lost.join(', ')} could not be stored.</p>` : ''}
@@ -110,7 +112,7 @@ function actions(v: Result) {
 function details(v: Result) {
   const r = v.result;
   const name = (kind: 'gold' | 'elixir' | 'dark') => GEM_TEXTS[kind];
-  const ladder = v.ladder
+  const ladder = v.ladder && !v.ladder.casual
     ? `<section class="result-reward-section"><h2>Trophy result</h2><p class="ladder-result">${icon('Trophy', 20)} <b>${r.trophies > 0 ? '+' : ''}${r.trophies}</b> trophies · now ${n(v.ladder.after)} · ${html(leagueName(v.ladder.afterLeague))}</p><p data-result-trophy-balance>${n(v.ladder.before)} → ${n(v.ladder.after)} trophies${v.ladder.beforeLeague === v.ladder.afterLeague ? '' : ` · ${html(leagueName(v.ladder.beforeLeague))} → ${html(leagueName(v.ladder.afterLeague))}`}</p></section>`
     : '';
   const campaign = v.campaign

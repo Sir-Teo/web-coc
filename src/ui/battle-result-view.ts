@@ -144,6 +144,7 @@ export function battleResultView(model: GameModel) {
     usage,
     ladder: b.ladder
       ? {
+          casual: b.ladder.casual,
           delta: r.trophies,
           before: trophiesBefore,
           after: trophiesAfter,
@@ -168,7 +169,7 @@ export function battleResultView(model: GameModel) {
       : b.practice
         ? 'Practice again'
         : b.ladder
-          ? 'Next ladder match'
+          ? b.ladder.casual ? 'Find a Match' : 'Next ladder match'
           : 'Prepare & attack again',
     rematchNote: b.trial
       ? 'Try the same troop again with a fresh army.'

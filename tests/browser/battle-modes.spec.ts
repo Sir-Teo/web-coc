@@ -141,3 +141,38 @@ test('Info buttons open the seven packaged pages with legible rows and a separat
     await expect(page.locator(`[data-action="${mode}-info"]`)).toBeFocused();
   }
 });
+
+test('Find a Match, Next, retry and log stay in regular battles after a defeat', async ({
+  page,
+}) => {
+  await openVillage(page, 'tap');
+  await page.locator('.attack-btn').tap();
+  const before = await page.evaluate(() => window.__game.model.state.trophies);
+  const regular = page.getByRole('button', { name: 'Find a Match', exact: true });
+  await regular.tap();
+  const verify = async (seed: number) => {
+    await expect(page.locator('.battle-enemy')).toContainText('No trophy changes');
+    await expect(page.locator('.ladder-stake')).toHaveCount(0);
+    expect(
+      await page.evaluate(() => {
+        const { model: m } = window.__game;
+        return [m.state.ladderSeed, m.state.trophies, m.battle?.ladder?.casual];
+      }),
+    ).toEqual([seed, before, true]);
+  };
+  await verify(1);
+  await page.locator('[data-action="next-ladder"]').tap();
+  await verify(2);
+  await page.evaluate(() => window.__game.model.finishBattle());
+  await expect(page.locator('.result-modal')).toContainText('Trophies unchanged');
+  await regular.tap();
+  await verify(3);
+  await page.evaluate(() => window.__game.model.finishBattle());
+  await page.locator('.result-modal [data-action="home"]').tap();
+  await page.locator('[data-action="battle-log"]').tap();
+  const record = page.locator('.raid-record').first();
+  await expect(record).toContainText('BATTLE');
+  await expect(record.locator('.raid-trophies')).toHaveCount(0);
+  await record.locator('[data-action="casual"]').tap();
+  await verify(4);
+});

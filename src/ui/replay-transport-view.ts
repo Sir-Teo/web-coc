@@ -120,6 +120,7 @@ export function replayTransportView(
     r.recordId === null ? undefined : model.state.raidLog?.find((entry) => entry.id === r.recordId);
   const ladder = b.ladder
     ? {
+        casual: b.ladder.casual,
         opponent: b.ladder.opponent,
         win: b.ladder.win,
         loss: b.ladder.loss,

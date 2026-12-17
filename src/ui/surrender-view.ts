@@ -66,6 +66,7 @@ export function surrenderView(model: GameModel, live = battleLiveView(model)) {
         : 'Defeat so far',
     best: best === null ? null : { before: best, after: Math.max(best, battle.stars) },
     bonus,
+    casual: battle.ladder?.casual,
     leagueReward: model.ladderReward,
     trophiesBefore: model.state.trophies,
     trophiesAfter: model.state.trophies + live.settlement.trophies,
