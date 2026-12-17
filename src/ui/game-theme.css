@@ -37,9 +37,6 @@
   --ui-radius: 10px;
 }
 
-/* Action grammar is shared in every mode: green commits, blue navigates,
-   copper enters battle, red ends it, and parchment is neutral. */
-.game-btn,
 .resource-plus {
   background: var(--ui-primary);
   border-color: var(--ui-primary-edge);
@@ -50,7 +47,6 @@
     0 2px 3px #231c172b;
 }
 
-.game-btn.stone,
 .square-btn {
   background: var(--ui-card-paint);
   border-color: var(--ui-line);
@@ -59,48 +55,6 @@
   box-shadow:
     inset 0 1px #fff9,
     var(--ui-paper-shadow);
-}
-
-.game-btn.blue {
-  background: var(--ui-secondary);
-  border-color: var(--ui-secondary-edge);
-  color: var(--ui-on-dark);
-  text-shadow: 0 1px #173b48;
-}
-
-.game-btn.orange,
-.game-btn.gold {
-  background: var(--ui-attack);
-  border-color: var(--ui-attack-edge);
-  color: #362512;
-  text-shadow: 0 1px #ffe5ab9c;
-  box-shadow:
-    inset 0 1px #fff0b4a8,
-    0 3px 0 #39281969,
-    0 5px 12px #211c1536;
-}
-
-.game-btn.red {
-  background: var(--ui-danger);
-  border-color: var(--ui-danger-edge);
-  color: #fff4e8;
-  text-shadow: 0 1px #502720;
-}
-
-.game-btn {
-  border-radius: var(--ui-radius);
-}
-
-/* Disabled and selected states are not hue-only: muted chrome and a distinct
-   inset rim are visible alongside the original labels / accessibility roles. */
-.game-btn:disabled {
-  background: #dfd5c0;
-  border-color: #b0a389;
-  color: #6d6251;
-  text-shadow: none;
-  box-shadow: inset 0 1px #fff7;
-  filter: none;
-  opacity: 1;
 }
 
 :is(.modal, .drawer-sheet, .building-context, .wall-move-toolbar) :focus-visible {
@@ -393,14 +347,6 @@
 
 .load-track > div {
   background: var(--ui-attack);
-}
-
-/* Super Troop boosts use their own purple signal, separate from ordinary Add. */
-.game-btn.purple:not(:disabled) {
-  background: linear-gradient(#79588f, #54396c);
-  border-color: #402852;
-  text-shadow: 0 1px #392343;
-  color: var(--ui-on-dark);
 }
 
 /* Maintain readable labels over bright terrain without introducing boxes

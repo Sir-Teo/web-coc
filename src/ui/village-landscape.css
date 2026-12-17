@@ -444,10 +444,6 @@
       box-shadow: none;
       background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
     }
-    :is(.attack-btn, .shop-btn, .square-btn, .train-add, .roster-toggle, .collect-btn):active {
-      translate: 0 2px;
-      filter: brightness(0.95);
-    }
     .roster-toggle[aria-expanded='false'] + .army-tray {
       display: none;
     }

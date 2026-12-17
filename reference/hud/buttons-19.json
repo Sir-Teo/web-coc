@@ -1,0 +1,301 @@
+{
+  "version": "19.32.20",
+  "scene": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "green": {
+      "source": {
+        "clip": 4073,
+        "shape": 128,
+        "grid": 20,
+        "cuts": [
+          14.0,
+          32.0,
+          26.0,
+          41.0
+        ],
+        "slices": [
+          64,
+          26,
+          28,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/button-green.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "7742bed647fa4f27145f2e253dfbbe77a55fa46fd25dcc56c45e173631d501f4"
+    },
+    "red": {
+      "source": {
+        "clip": 4357,
+        "shape": 325,
+        "grid": 29,
+        "cuts": [
+          14.0,
+          32.0,
+          26.0,
+          41.0
+        ],
+        "slices": [
+          64,
+          26,
+          28,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/button-red.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "caf7c9c0fcd5e3734a1e34b335c2b2899ee897dfab7646e3059015a781e397f8"
+    },
+    "blue": {
+      "source": {
+        "clip": 4413,
+        "shape": 346,
+        "grid": 34,
+        "cuts": [
+          14.0,
+          32.0,
+          26.0,
+          41.0
+        ],
+        "slices": [
+          64,
+          26,
+          28,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/button-blue.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "315e35eb7fcf9602549ef828bc1e577d3f85dfc1db49ff6d05e4e4508ca7a086"
+    },
+    "orange": {
+      "source": {
+        "clip": 6243,
+        "shape": 5535,
+        "grid": 79,
+        "cuts": [
+          16.0,
+          33.0,
+          24.0,
+          40.0
+        ],
+        "slices": [
+          66,
+          30,
+          30,
+          32
+        ]
+      },
+      "path": "assets/hud-native/v19/button-orange.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "3758ed723407eb916dbf05cc426a07da8ae40190219be3b100d3407b78872c05"
+    },
+    "stone": {
+      "source": {
+        "clip": 7491,
+        "shape": 6912,
+        "grid": 118,
+        "cuts": [
+          14.0,
+          30.0,
+          25.0,
+          36.0
+        ],
+        "slices": [
+          60,
+          28,
+          38,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/button-stone.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "d3de76120dbe4a5e86d7b23046c8e86e9b0aaa77fed0d13ab8011ac9336ed562"
+    },
+    "gold": {
+      "source": {
+        "clip": 14945,
+        "shape": 14495,
+        "grid": 295,
+        "cuts": [
+          15.0,
+          33.0,
+          24.0,
+          38.0
+        ],
+        "slices": [
+          66,
+          30,
+          34,
+          30
+        ]
+      },
+      "path": "assets/hud-native/v19/button-gold.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "63d1cb79625c3170ca08ecac7b9bc5fcabb0f027503f8a14f24e53a7faea1f4b"
+    },
+    "purple": {
+      "source": {
+        "clip": 15179,
+        "shape": 14709,
+        "grid": 338,
+        "cuts": [
+          15.0,
+          32.0,
+          25.0,
+          37.0
+        ],
+        "slices": [
+          64,
+          28,
+          36,
+          30
+        ]
+      },
+      "path": "assets/hud-native/v19/button-purple.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "2843d835a6492cd42d03d0a4fb7bb660cf4ebd57b9a708dc7f96caa818b4136d"
+    },
+    "disabled": {
+      "source": {
+        "clip": 15003,
+        "shape": 14536,
+        "grid": 299,
+        "cuts": [
+          -4.0,
+          3.0,
+          4.0,
+          9.0
+        ],
+        "slices": [
+          61,
+          31,
+          37,
+          31
+        ]
+      },
+      "path": "assets/hud-native/v19/button-disabled.png",
+      "size": [
+        78,
+        110
+      ],
+      "sha256": "533a7c017a2543c5b4782691100215a9fd642718ab5f4a58409dde940f2c7c00"
+    }
+  },
+  "generic": {
+    "clip": 15314,
+    "size": [
+      140,
+      50
+    ],
+    "label": {
+      "id": 15292,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -11,
+        -16,
+        122,
+        20
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 18,
+      "align": 18,
+      "fontSize": 14,
+      "outlineAngle": 0
+    }
+  },
+  "motion": {
+    "clip": 24224,
+    "fps": 60,
+    "labels": {
+      "Idle": 0,
+      "IdleEnd": 1,
+      "Clicked": 2,
+      "ClickedEnd": 8,
+      "Down": 9,
+      "DownEnd": 11
+    },
+    "Down": [
+      {
+        "x": 0.970703125,
+        "y": 0.97265625,
+        "light": 40
+      },
+      {
+        "x": 0.9453125,
+        "y": 0.9462890625,
+        "light": 40
+      },
+      {
+        "x": 0.919921875,
+        "y": 0.919921875,
+        "light": 40
+      }
+    ],
+    "Clicked": [
+      {
+        "x": 1.0390625,
+        "y": 1.0390625,
+        "light": 26
+      },
+      {
+        "x": 1.0380859375,
+        "y": 1.0361328125,
+        "light": 40
+      },
+      {
+        "x": 1.033203125,
+        "y": 1.0302734375,
+        "light": 37
+      },
+      {
+        "x": 1.0263671875,
+        "y": 1.0234375,
+        "light": 35
+      },
+      {
+        "x": 1.017578125,
+        "y": 1.015625,
+        "light": 32
+      },
+      {
+        "x": 1.0078125,
+        "y": 1.0078125,
+        "light": 30
+      },
+      {
+        "x": 0.99609375,
+        "y": 1.0,
+        "light": 35
+      }
+    ]
+  }
+}

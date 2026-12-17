@@ -1,0 +1,49 @@
+/* The grid comes from ui.sc. A panel with a dedicated button sprite can
+   still reset the border and supply its own face. */
+.game-btn {
+  position: relative;
+  border: 2px solid transparent;
+  border-bottom-width: 4px;
+  border-image: var(--button-face);
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: white;
+  font-family: var(--heading);
+  text-shadow: 0 1.5px #241812;
+  -webkit-text-stroke: 0.16em #241812;
+  paint-order: stroke fill;
+}
+.game-btn:where(.stone:enabled) {
+  color: #403730;
+  text-shadow: 0 1px #fff;
+  -webkit-text-stroke: 0;
+}
+.game-btn:disabled {
+  opacity: 1;
+  filter: none;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .game-btn:enabled:hover {
+    filter: brightness(1.05);
+  }
+}
+
+/* Let the pointer release over the same edge it pressed at the smallest
+   frame (0.919921875). Keep existing larger hit extensions and badges. */
+:where(.game-btn, .frame-button, .hud-art-button):where(:active:enabled)::after {
+  content: '';
+  position: absolute;
+  inset: -4.36%;
+}
+
+@media (forced-colors: active) {
+  .game-btn {
+    border-image: none;
+    border-color: ButtonText;
+    color: ButtonText;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+}

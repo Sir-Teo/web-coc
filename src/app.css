@@ -4,6 +4,8 @@
 @import './ui/compact-hud.css';
 /* Visual tokens are applied after the responsive geometry. */
 @import './ui/game-theme.css';
+@import './ui/button-faces.css';
+@import './ui/buttons.css';
 @import './ui/village-coach.css';
 @import './ui/village-landscape.css';
 @import './ui/panel-frame.css';

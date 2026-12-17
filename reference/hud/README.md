@@ -10,6 +10,12 @@ Run this check with the Python dependencies in `scripts/native_art/requirements.
 python3 scripts/import-apk-hud.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+## Shared buttons
+
+`python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Windows with their own exported controls retain their own artwork.
+
+The shared player reads the 60 fps `Down` and `Clicked` segments from `button_animation`. It uses the source scale and additive color values, omits subpixel translation and skips playback with reduced motion. Color assignments and use of this timeline across the web controls are presentation choices. The package does not establish which controls the native executable binds to this animation.
+
 ## Free pass
 
 The [Starter Pass display records](../starter-challenges/ui-19.json) include
@@ -1103,8 +1109,8 @@ Temporary, maxed and ordinary level badges use the first static layers
 without additive particles.
 
 The web version keeps the action and health indicators for heroes and
-active siege machines, the AIR marker, and a separate shortcut to the
-spells. The preview uses the same card renderer with example stock.
+active siege machines and the AIR marker. Spells occupy the shared deployment
+strip. The preview uses the same card renderer with example stock.
 The chosen highlight tint, compact sizes, portrait fit and overflow
 thresholds are inferred. Swiping, scrolling with a mouse and moving
 keyboard focus within the tray leave the current selection untouched.

@@ -239,9 +239,6 @@
   &[data-action='guide-skip'] {
     background-image: url('/assets/hud-native/v19/combat-exit.png');
   }
-  &:active {
-    transform: scale(0.96);
-  }
 }
 
 #ui .battle-live-top > .tutorial-toggle,

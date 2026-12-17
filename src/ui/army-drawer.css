@@ -3,18 +3,6 @@
 .modal[data-panel='campaign-scout'] {
   background: linear-gradient(110deg, #ece6d9, #d2c9b9);
   border-color: #393132;
-  .game-btn.green:not(:disabled) {
-    background: linear-gradient(#c5ef56, #a6df37 47%, #83c31d 48%, #7ebf16);
-    border-color: #344905;
-    box-shadow:
-      inset 0 2px #ebffa2,
-      inset 0 -4px #589507,
-      0 1px #313b13;
-    color: white;
-    -webkit-text-stroke: 2px #28310e;
-    paint-order: stroke fill;
-    text-shadow: 0 1px #28310e;
-  }
 }
 
 .drawer-sheet[data-drawer='army'] {
@@ -241,29 +229,13 @@
     border-right: 2px solid #b7a78c;
   }
   .modern-army-actions .game-btn {
-    border: 2px solid #4a3928;
-    border-radius: 9px;
     font-size: 11px;
     padding-inline: 2px;
     gap: 3px;
-    background: linear-gradient(#fffbed, #ebdabb);
-    color: #443220;
-    box-shadow:
-      inset 0 2px white,
-      inset 0 -3px #bd9e76,
-      0 1px #7d6954;
-    text-shadow: none;
   }
   .modern-army-actions .village-icon {
     width: 24px;
     height: 24px;
-  }
-  .modern-army-actions .game-btn:disabled {
-    filter: saturate(0.2);
-    opacity: 0.58;
-  }
-  .modern-army-actions [data-action='clear-army'] {
-    color: #942e21;
   }
   .drawer-foot {
     background: #655e54;

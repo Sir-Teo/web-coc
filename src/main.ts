@@ -24,6 +24,7 @@ import { configureDisplay, displaySize } from './game/display';
 import { correctCappedClock } from './game/capped-clock';
 import { recordBootResources, registerOfflineSupport } from './offline';
 import { decodeLoadedImages } from './game/image-decode';
+import { installButtonMotion } from './ui/button-motion';
 import { watchSystemMotion } from './ui/motion';
 import { ScreenAwake } from './ui/screen-awake';
 import { Haptics } from './ui/haptics';
@@ -61,6 +62,7 @@ async function boot() {
       else if (cue === 'victory' && (model.battle?.stars ?? 0) > 0) haptics.pulse(cue);
     };
     watchSystemMotion(model);
+    installButtonMotion();
     cancelAudioGesture = onFirstAudioGesture(() => {
       audio.unlock();
       if (model.state.settings.music) audio.music(true);
