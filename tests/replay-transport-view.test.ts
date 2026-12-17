@@ -158,12 +158,7 @@ it('First deployment is unavailable for a timed Ladder recording with no actual 
   expect(replayTransportView(m)!.ladder!.recordedChange).toBeUndefined();
   expect(replayTransportView(m)!.ladder!.scoreStake).toBeLessThan(0);
 });
-it('recorded loot uses the attack snapshot and result, not the viewing village wallet', () => {
-  const m = village();
-  m.state.gold = m.resourceCap('gold');
-  m.state.elixir = 0;
-  m.state.army.goblin = 10;
-  m.startCampaign(0, false);
+function raidNearestStore(m: GameModel) {
   const target =
     m.battle!.buildings.find((b) => b.kind === 'goldstorage') ??
     m.battle!.buildings.find((b) => b.kind === 'townhall')!;
@@ -178,6 +173,14 @@ it('recorded loot uses the attack snapshot and result, not the viewing village w
   for (let i = 0; i < 1200 && m.battle!.lootTaken!.gold === 0 && !m.battle!.finished; i++)
     m.step(0.05);
   expect(m.battle!.lootTaken!.gold).toBeGreaterThan(0);
+}
+it('recorded loot uses the attack snapshot and result, not the viewing village wallet', () => {
+  const m = village();
+  m.state.gold = m.resourceCap('gold');
+  m.state.elixir = 0;
+  m.state.army.goblin = 10;
+  m.startCampaign(0, false);
+  raidNearestStore(m);
   m.finishBattle();
   const record = m.state.raidLog![0],
     data = record.replay!;
@@ -200,6 +203,31 @@ it('recorded loot uses the attack snapshot and result, not the viewing village w
   settle(m);
   expect(replayTransportView(m)!.loot).toEqual(v.loot);
 });
+it('regular battle replay preserves earned loot without spending another search fee', () => {
+  const m = village();
+  m.townhall!.level = 2;
+  m.state.gold = m.resourceCap('gold');
+  m.state.army.goblin = 10;
+  m.startLocalMatch('casual');
+  const gold = m.battle!.availableLoot!.gold;
+  raidNearestStore(m);
+  m.finishBattle();
+  const record = m.state.raidLog![0];
+  expect(record.result.gold).toBe(m.searchCost);
+  expect(record.result.lostLoot!.gold).toBeGreaterThan(0);
+  const wallet = () => [m.state.gold, m.state.elixir, m.state.trophies, m.state.ladderSeed];
+  const before = wallet();
+  expect(m.startReplay(record.id)).toBe(true);
+  m.seekReplay(m.replay!.duration);
+  settle(m);
+  expect(replayTransportView(m)!.loot.find((r) => r.kind === 'gold')).toMatchObject({
+    total: gold,
+    received: record.result.gold,
+    lost: record.result.lostLoot!.gold,
+  });
+  expect(wallet()).toEqual(before);
+});
+
 it('shared Practice names its village and the opening raid keeps only simple playback controls', () => {
   const m = recordedPractice(),
     data = m.state.raidLog![0].replay!;

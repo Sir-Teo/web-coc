@@ -141,7 +141,7 @@ try {
     await expect(grabber).toContainText('4,000 / 4,000');
     await expect(multiplayer).toContainText('Needs multiplayer raid loot');
     const before = await read();
-    await tier.getByRole('button', { name: 'Claim', exact: true }).tap();
+    await tier.getByRole('button', { name: /^Claim reward tier 2:/ }).tap();
     await expect(tier).toContainText('Claimed');
     expect(await read()).toMatchObject({
       progress: 4000,
@@ -162,8 +162,35 @@ try {
       gold: before.gold + 2000,
     });
     await shot('claimed-after-reload');
+    const settled = await read();
+    await tap('close');
+    await page.locator('.attack-btn').tap();
+    await expect(page.locator('.mode-find b')).toHaveText('150');
+    if (await page.locator('.mode-find').isDisabled()) {
+      await tap('campaign-army');
+      await tap('train:swordsman');
+      await tap('close-drawer');
+    }
+    await expect(page.locator('.mode-find')).toBeEnabled();
+    await tap('casual');
+    for (let i = 1; i <= 2; i++) {
+      await expect(page.locator('.scouting-hud-top')).toHaveAttribute('data-scout-art', 'ready', { timeout: 20000 });
+      const gold = await page.evaluate(() => window.qa.model.battle.availableLoot.gold);
+      expect(gold).toBeGreaterThan(0);
+      await expect(page.locator('[data-loot="gold"]')).toHaveText(gold.toLocaleString('en-US'));
+      await expect(page.locator('.next-match-btn b')).toHaveText('150');
+      expect(await read()).toMatchObject({ gold: settled.gold - i * 150, log: 1 });
+      if (i === 1) await tap('next-ladder');
+    }
+    await shot('regular-scout');
+    await page.locator('#battle-exit').tap();
+    await expect(page.locator('.attack-btn')).toBeVisible();
+    await page.reload();
+    await ready();
+    await page.waitForFunction(() => window.qa?.scene.ready);
+    expect(await read()).toMatchObject({ gold: settled.gold - 300, log: 1, progress: 4000 });
     expect(errors).toEqual([]);
-    console.log(JSON.stringify({ observedLoot: live.loot, settled: await read() }));
+    console.log(JSON.stringify({ observedLoot: live.loot, settled, afterSearch: await read() }));
   } finally {
     await browser.close();
   }
