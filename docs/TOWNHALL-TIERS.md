@@ -12,11 +12,23 @@ The [18.400.21 reference](../reference/townhall/README.md) remains available for
 
 ## Town Hall 19
 
-The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town Hall, Guardian Shrine, three storage upgrades, walls, eight armed buildings and three traps from the supplied package. The [manifest](../reference/full-client/home-19.json) records source hashes and export names. Firecracker Tower levels share a scene graph and load the extra level 2 pages on demand. Older levels retain their original pages.
+The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town Hall, Guardian Shrine, three storage upgrades, three army buildings, walls, eight armed buildings and three traps from the supplied package. The [manifest](../reference/full-client/home-19.json) records source hashes and export names. Firecracker Tower levels share a scene graph and load the extra level 2 pages on demand. Older levels retain their original pages.
 
 The upgrade costs 27 million gold and takes 13 days. It moves Guardian housing out of the Town Hall. In the web game, the village keeps the roster on the Hall until the player places the free Shrine. A Guardian can defend or train again as soon as placement succeeds. This timing and the direct placement shortcut are local choices. The package establishes the two housing flags and the Shrine's zero cost and duration.
 
-A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. The playable tier still lacks some new levels and defenses, including Laboratory 17, Hero Hall 13, Spiky Tower and Firecracker Tower.
+A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. The tier audit still lists both Spiky Tower levels and Squad Barracks 12 as missing.
+
+### Army buildings
+
+| Upgrade | Elixir | Duration | Hitpoints |
+| --- | ---: | --- | ---: |
+| Laboratory 17 | 30,500,000 | 15 days | 1,550 |
+| Hero Hall 13 | 30,500,000 | 15 days 12 hours | 6,200 |
+| Clan Castle 15 | 31,500,000 | 16 days | 6,200 |
+
+The building upgrades leave existing research and hero level limits in place.
+The [browser check](../tests/browser/army-buildings19.spec.ts) opens the
+Castle, switches to Sleep and checks the practice capacity and portrait.
 
 ### Defense upgrades
 
@@ -105,7 +117,7 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 | 16   | Gold Mine and Elixir Collector 17, Spell Factory 9, Dark Elixir Drill 11                                                   |
 | 17   | Archer Tower ×9, Seeking Air Mine 9×7, Giant Bomb 8×11, Barracks 19                                                        |
 | 18   | Wizard Tower ×6, Air Bomb 8×13, Wall 19, Laboratory 16, Hero Hall 12, King 110 and **Skeleton Trap 5**                     |
-| 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Builder's Hut 9, Hidden Tesla 18, X-Bow 14, Ricochet Cannon 5, Multi-Archer Tower 5, Multi-Gear Tower 4, Firecracker Tower 2 ×2, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
+| 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Builder's Hut 9, Hidden Tesla 18, X-Bow 14, Ricochet Cannon 5, Multi-Archer Tower 5, Multi-Gear Tower 4, Firecracker Tower ×2 at level 2, Clan Castle 15, Hero Hall 13, Laboratory 17, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
 
 Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches **level 110** behind a Hero Hall 12; both the Town Hall and the Hero Hall have to permit a level, so neither alone raises the ceiling.
 
@@ -113,7 +125,7 @@ Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army
 
 Builder’s Hut levels 5–8 have reconstructed previews, activation and aiming. The construction importer reports additional levels outside the playable roster so that artwork, saves and combat can be updated together.
 
-The Clan Castle was the last of the others. It is buildable from Town Hall 3 and upgrades through all 14 original levels, with original hitpoints, prices, durations and reconstructed artwork, and it is damaged, destroyed and counted like any other building. What it does **not** do is hold reinforcements: in the original a home Castle is filled by clanmates' donations, and there is no original answer for a village with no clan. The roster the garrison system fields is a _defender_ roster with its own fixed levels, not the player's trained army, so loading it from the barracks would be this game's invention rather than the client's. An empty Clan Castle is an ordinary state in the original; the donation system behind reinforcements is a social feature, not missing content.
+The Clan Castle opens at Town Hall 3 and reaches level 15 at Town Hall 19. Its final level holds 60 troop spaces, four spell spaces and two siege machines. Practice uses a local roster of supported defenders. Sleep keeps them inside the Castle. The game does not connect to a clan donation service.
 
 Reading the Castle's tier needed one rule the ladder did not have. A tier that permits none of a building already forced a zero ceiling; the reverse now holds too, because the source counts one Clan Castle from Town Hall 1 but gates its first level at Town Hall 3.
 

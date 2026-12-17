@@ -537,7 +537,7 @@
   }
   .info-body:has(
     > .building-profile + .info-upgrade .building-maximum,
-    > .building-profile + .building-mode + .info-upgrade .building-maximum
+    > .building-profile + :is(.building-mode, .castle-defense) + .info-upgrade .building-maximum
   ) {
     display: grid;
     grid-template-columns: minmax(0, 405fr) minmax(0, 475fr);
@@ -551,6 +551,12 @@
     }
     .info-upgrade { grid-area: 2 / 2; margin-top: 0; }
     &:has(> .building-mode) .info-hero { grid-row: 1; }
+    /* Let the roster grow below the profile. The empty practice prompt
+       and maximum-level label still fit together on a tablet. */
+    &:has(> .castle-defense) {
+      .info-table td { padding-block: 4px 6px; }
+      > .castle-defense { grid-area: 3 / 1 / 4 / -1; margin: 0; }
+    }
     > .building-mode {
       grid-area: 2 / 1;
       align-content: center;
