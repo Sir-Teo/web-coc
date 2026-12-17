@@ -1,0 +1,209 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/skins": "1c6bf208d8a62ef93265380b07d2b0932ab915db15bbf413da2b3ddd16c0ab83",
+    "logic/heroes": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+    "logic/pets": "1daedbde55c274a21f9d1eb3bfeb264ef7cd502913999dbb97927f403fa784c1"
+  },
+  "pictures": {
+    "Barbarian King": {
+      "source": "assets/image/skin_icons/bk_original.sctx",
+      "export": "BarbarianKingDefault",
+      "sourceSha256": "4be3fe03c70cfa999220db9e36c27308b13b8df054cd3a80d8d2070e2f40438d",
+      "path": "assets/hud-native/v19/roster/barbarian-king.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "7a13ffe1ffc36ef92d6d61fc08d9858d2a1040942810f5dda5f7c6da4878e10c"
+    },
+    "Archer Queen": {
+      "source": "assets/image/skin_icons/aq_original.sctx",
+      "export": "ArcherQueenDefault",
+      "sourceSha256": "58c74888af6de14170af70a4b350a203c3ca8a28e66d06d4be02b459f524094c",
+      "path": "assets/hud-native/v19/roster/archer-queen.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "b4735ec537e9f94773cd620a3047de2b82c28fbb7f229db9149e20fe34b03980"
+    },
+    "Grand Warden": {
+      "source": "assets/image/skin_icons/gw_original.sctx",
+      "export": "GrandWardenDefault",
+      "sourceSha256": "a97bd0585e11d89e606c744c4a87b7725dfa8f60359073cab6bed8788032ce92",
+      "path": "assets/hud-native/v19/roster/grand-warden.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "f44621af9ebf5adf67e5a0af91cd06121765013e288e77e40397f96b5c59e52f"
+    },
+    "Royal Champion": {
+      "source": "assets/image/skin_icons/rc_original.sctx",
+      "export": "WarriorPrincessDefault",
+      "sourceSha256": "753aaba1dcf2639d1e6d29c8b55c86f76309d8e84ee60ce8ae1840c1e4536eb4",
+      "path": "assets/hud-native/v19/roster/royal-champion.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "1890fe0b87a5a5f6e7d1ccfdf6270f07d32e55004b509a730618c49180f0ba61"
+    },
+    "Minion Prince": {
+      "source": "assets/image/skin_icons/mp_original.sctx",
+      "export": "MinionHeroDefault",
+      "sourceSha256": "c2a1d57e21dda6119af7e62575921edd564b11fc7ca2cb2eb1fd6858fcef0e59",
+      "path": "assets/hud-native/v19/roster/minion-prince.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "834c81134db7760010e75c849ba90a8ee7a3bda863a4b0c7af665f8291271dd8"
+    },
+    "Dragon Duke": {
+      "source": "assets/image/skin_icons/dd_original.sctx",
+      "export": "DragonDukeDefault",
+      "sourceSha256": "14bb370b02f94d6bb3fa37210b15777fd97f37fefba177983e487e9c36e5406c",
+      "path": "assets/hud-native/v19/roster/dragon-duke.webp",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "1d012bd5e15f502d8ae739493ce4bb150f694b3c976beeef1306bc0dc8ad1994"
+    },
+    "LASSI": {
+      "source": "sc/info_pet_lassi.sc",
+      "export": "unit_pet_lassi_big",
+      "sourceSha256": "88da759b375c96f1a9a22611d40fc5e493111c69b2c376866056b18ec47cfa3f",
+      "path": "assets/hud-native/v19/roster/lassi.webp",
+      "size": [
+        321,
+        298
+      ],
+      "sha256": "78b52386e581d1ce8b11da68c8cb1e1f67b81c15ec1e683564be18cea59df367"
+    },
+    "Mighty Yak": {
+      "source": "sc/info_pet_mightyyak.sc",
+      "export": "unit_pet_mightyyak_big",
+      "sourceSha256": "1bf7628347a0638c043ee85b81c7a2697fbc3a48c7e3d0bdc9b6e6982b738347",
+      "path": "assets/hud-native/v19/roster/mighty-yak.webp",
+      "size": [
+        324,
+        274
+      ],
+      "sha256": "3a5cac6baeea8570a836b8dab4bb0a6b22b9201a3b0623a02ca5653518bcbd2f"
+    },
+    "Electro Owl": {
+      "source": "sc/info_pet_electro_owl.sc",
+      "export": "unit_pet_electro_owl_big",
+      "sourceSha256": "9d2393c9c588a4b4bf4537b54448351bb718c2b49e66a111b07da2d3535f53bc",
+      "path": "assets/hud-native/v19/roster/electro-owl.webp",
+      "size": [
+        319,
+        429
+      ],
+      "sha256": "f26baa637d31858bfcde56d49d965a689c842b18c40265ba38ab8502fd9879d8"
+    },
+    "Unicorn": {
+      "source": "sc/info_pet_unicorn.sc",
+      "export": "unit_pet_unicorn_big",
+      "sourceSha256": "1955a47def5b05849f229099c74cb6857d6bc1c2cab5808829e49ab8834112b3",
+      "path": "assets/hud-native/v19/roster/unicorn.webp",
+      "size": [
+        308,
+        475
+      ],
+      "sha256": "1d2007562b22bd9cd78ec5959bc4ea65339b29b18e77845d1943f8d585641e37"
+    },
+    "Phoenix": {
+      "source": "sc/info_pet_phoenix.sc",
+      "export": "unit_pet_phoenix_big",
+      "sourceSha256": "afe6c623736d06907d555263e5879bcd314070da19848c47f70df6bac8ac9ef7",
+      "path": "assets/hud-native/v19/roster/phoenix.webp",
+      "size": [
+        381,
+        454
+      ],
+      "sha256": "80ee861e64c6e19c27ab03ed2927dae81ce68c083c1bd20d219474e650972046"
+    },
+    "Poison Lizard": {
+      "source": "sc/info_pet_poison_lizard.sc",
+      "export": "unit_pet_poison_lizard_big",
+      "sourceSha256": "33b63ae2af3f980f01b6e8ac04ffc327528777c863a38fb701b9b251c4d4607e",
+      "path": "assets/hud-native/v19/roster/poison-lizard.webp",
+      "size": [
+        417,
+        541
+      ],
+      "sha256": "e93c0c743681a04c12975af472d9fe53e61833f399c6fc91655c135ea2e17015"
+    },
+    "Diggy": {
+      "source": "sc/info_pet_diggy.sc",
+      "export": "unit_pet_diggy_big",
+      "sourceSha256": "8efb7db1bf15b7172d036c07a85dd494ecc26db6bd925fc1dd0e5561a0858d21",
+      "path": "assets/hud-native/v19/roster/diggy.webp",
+      "size": [
+        321,
+        210
+      ],
+      "sha256": "44ee06c124f1574f6c5f028c8442d0163d0a5ddf4eb93dc0f8ce2d45175cfbd5"
+    },
+    "Frosty": {
+      "source": "sc/info_pet_frosty.sc",
+      "export": "unit_pet_frosty_big",
+      "sourceSha256": "4f977daceb89a4c84d6bf1a99a9a4160b08ecf4de8e4840da2e952fed590f04a",
+      "path": "assets/hud-native/v19/roster/frosty.webp",
+      "size": [
+        341,
+        325
+      ],
+      "sha256": "f1f17a89b55f2ff84a4339e79df38539e0f73f90c65c1c5e9c1b2ed2422e8d15"
+    },
+    "Spirit Fox": {
+      "source": "sc/info_pet_phasefennec.sc",
+      "export": "unit_pet_phasefennec_big",
+      "sourceSha256": "dc6c09ea10981efa86f761bdf471caffb2edef30d3a4eb2b74521da79e532914",
+      "path": "assets/hud-native/v19/roster/spirit-fox.webp",
+      "size": [
+        428,
+        332
+      ],
+      "sha256": "b795876fe66f146d2769984393641e971db81511bafaa4a569c163c15961109a"
+    },
+    "Angry Jelly": {
+      "source": "sc/info_pet_rage_jelly.sc",
+      "export": "unit_pet_rage_jelly_big",
+      "sourceSha256": "894d1d5e81daeb87b1c66156687970f9f32ef24900dca00e5230a51c9b3af222",
+      "path": "assets/hud-native/v19/roster/angry-jelly.webp",
+      "size": [
+        313,
+        454
+      ],
+      "sha256": "731ee57954138afc794bc502660eff57aca99ba3db9e6ffe1914088cf29fa9a4"
+    },
+    "Sneezy": {
+      "source": "sc/info_pet_sneezy.sc",
+      "export": "unit_pet_sneezy_big",
+      "sourceSha256": "7e7bd92e8d47b75aebb6d0513616e04e543584be1ebcdae5efdfc35ee0d7d8ed",
+      "path": "assets/hud-native/v19/roster/sneezy.webp",
+      "size": [
+        329,
+        403
+      ],
+      "sha256": "4d8d060aad93c65335c0e5d73ca3cc83989c97b36b2769d942501505cd0443ee"
+    },
+    "Crow": {
+      "source": "sc/info_pet_raven.sc",
+      "export": "unit_pet_raven_big",
+      "sourceSha256": "3bc14a295fe0f0630b8851836ed5674bab8659f24c2e3c31e8f4d93e44cb0682",
+      "path": "assets/hud-native/v19/roster/crow.webp",
+      "size": [
+        321,
+        418
+      ],
+      "sha256": "2ab9a2cf5a99616a8f3e0b62f2d670995f9b4f364fb4295769a81f341fdbe97c"
+    }
+  }
+}

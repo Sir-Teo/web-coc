@@ -67,6 +67,15 @@ def render(draws, textures):
     return image
 
 
+def portrait(scene, clip):
+    layers = list(scene.draw_list(clip, 0))
+    require({idx for idx, *_ in layers} == {0} and not scene.textures[0]['external'],
+            'Review info picture sheets')
+    fields, table = scene._texture_data[0]
+    data = fields.vector(table, 4, 1)
+    return render(layers, {0: Atlas(fields.span(data.start, len(data)))})
+
+
 def ui_renderer(archive, ui, meta, prefix, *, directory='sc/'):
     """Share only the needed atlas blocks across a window's exported sprites."""
     textures = {}

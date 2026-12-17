@@ -12,16 +12,7 @@ from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import Atlas, frame_layers, render, ui_renderer
-
-
-def portrait(scene, clip):
-    layers = list(scene.draw_list(clip, 0))
-    require({idx for idx, *_ in layers} == {0} and not scene.textures[0]['external'],
-            'Review info picture sheets')
-    fields, table = scene._texture_data[0]
-    data = fields.vector(table, 4, 1)
-    return render(layers, {0: Atlas(fields.span(data.start, len(data)))})
+from native_art.ui_atlas import frame_layers, portrait, ui_renderer
 
 
 def generate(archive):

@@ -1,0 +1,74 @@
+{
+  "Barbarian King": {
+    "description": "Biggest and bravest of all Barbarians, this colossal menace soaks up huge amounts of damage and smashes anything in his path with his sword. He guards his territory fiercely when defending.",
+    "path": "assets/hud-native/v19/roster/barbarian-king.webp"
+  },
+  "Archer Queen": {
+    "description": "Towering above all other Archers, this graceful huntress is a master of destructive force. Although her health is modest, she snipes targets from afar with her powerful X-Bow. As a defender, she guards the village with a vengeance.",
+    "path": "assets/hud-native/v19/roster/archer-queen.webp"
+  },
+  "Grand Warden": {
+    "description": "This powerful master of magic supports troops by blasting enemies with his staff! Grand Warden can even walk or fly over walls! He\u2019ll make a majestic stand at his Hero Banner when defending.",
+    "path": "assets/hud-native/v19/roster/grand-warden.webp"
+  },
+  "Royal Champion": {
+    "description": "Over the wall and at them! Royal Champion is only afraid of four things, and the enemy isn't one of them. Her short range is perfect for stabbing defenses up close and personal.",
+    "path": "assets/hud-native/v19/roster/royal-champion.webp"
+  },
+  "Minion Prince": {
+    "description": "This self-proclaimed Prince of Darkness means business! Minion Prince takes to the skies and dishes damage to targets with dark magic! When defending, he can only be attacked by air-targeting enemies.",
+    "path": "assets/hud-native/v19/roster/minion-prince.webp"
+  },
+  "Dragon Duke": {
+    "description": "Locked away for his anger issues, this tanky flying Hero gets madder and mightier when separated from friendly flying units. His royal rampage boosts damage by 100%, attack speed by 50%, and reduces damage taken from traps. When defending, he can only be attacked by air-targeting enemies.",
+    "path": "assets/hud-native/v19/roster/dragon-duke.webp"
+  },
+  "LASSI": {
+    "description": "The trustiest hound to ever roam the village proper, L.A.S.S.I chases enemies with unrelenting fury. Unless they fly, in which case she just observes them intently.",
+    "path": "assets/hud-native/v19/roster/lassi.webp"
+  },
+  "Mighty Yak": {
+    "description": "Built like a Siege Machine, the Mighty Yak has a knack for knocking down any walls it comes in contact with. It also flies into a rage if you knock out its companion.",
+    "path": "assets/hud-native/v19/roster/mighty-yak.webp"
+  },
+  "Electro Owl": {
+    "description": "Electro Owl zaps enemy defenses into dust from great distance. He's mostly made of feathers though, so better keep him well protected!",
+    "path": "assets/hud-native/v19/roster/electro-owl.webp"
+  },
+  "Unicorn": {
+    "description": "Unicorns have severe trust issues, but overcoming them with love and patience is totally worth it. They'll heal up any minor or major scrapes as well as any Healer!",
+    "path": "assets/hud-native/v19/roster/unicorn.webp"
+  },
+  "Phoenix": {
+    "description": "A true friend will egg you on when things get rough. Phoenix starts the battle as a helpless egg, but at the moment her Hero might go down, she hatches. The furious fiery fowl then gives temporary invulnerability to its Hero and engages nearby enemies.",
+    "path": "assets/hud-native/v19/roster/phoenix.webp"
+  },
+  "Poison Lizard": {
+    "description": "Always the fastest never the lastest, Poison Lizard spits slowing toxins at its foes. Is it actually a venom lizard? Possibly, but who's brave enough to correct it?",
+    "path": "assets/hud-native/v19/roster/poison-lizard.webp"
+  },
+  "Diggy": {
+    "description": "Diggy is an introvert and spends a lot of time hiding underground. Still, when it comes to battle, he'll do his part, coming up to attack buildings and aid his Hero. If his Hero's taken out, he'll seek out a new one for support and scritches.",
+    "path": "assets/hud-native/v19/roster/diggy.webp"
+  },
+  "Frosty": {
+    "description": "Frosty is the coolest Pet... literally. Not only does his icy breath cause enemies to chill out, but he also releases swarms of Frostmites to further slow down defenses and help his Hero.",
+    "path": "assets/hud-native/v19/roster/frosty.webp"
+  },
+  "Spirit Fox": {
+    "description": "An extremely shy creature who's happiest alone in the woods outside the village. When called to battle, Spirit Fox fights fiercely alongside their Hero and helps them with a little invisibility.",
+    "path": "assets/hud-native/v19/roster/spirit-fox.webp"
+  },
+  "Angry Jelly": {
+    "description": "This blob of pure anger gets impatient waiting around the village, it's hungry for a good fight. During battle, it convinces its Hero to attack defenses before splitting to fight separately.",
+    "path": "assets/hud-native/v19/roster/angry-jelly.webp"
+  },
+  "Sneezy": {
+    "description": "Her nose is blocked and loaded! Sneezy hangs behind her Hero due to allergies and sneezes tanky air Boogers that target buildings. She goes on the attack when her Hero falls!",
+    "path": "assets/hud-native/v19/roster/sneezy.webp"
+  },
+  "Crow": {
+    "description": "No scarecrow is frightening enough to keep Greedy Raven away from shiny loot! This masked bandit\u2019s swift feathers target and deal extra damage to resource buildings and egos.",
+    "path": "assets/hud-native/v19/roster/crow.webp"
+  }
+}
