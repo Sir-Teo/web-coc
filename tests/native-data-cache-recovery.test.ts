@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import heroes from '../reference/full-client/hero-upgrades-19.json' with { type: 'json' };
+import home from '../reference/full-client/home-19.json' with { type: 'json' };
 import pets from '../reference/full-client/pets-19.json' with { type: 'json' };
 import wagon from '../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import source from '../reference/full-client/combat.json' with { type: 'json' };
@@ -31,7 +33,14 @@ it('preserves every pinned inherited row, frozen identity and level clamp across
       table === 'projectiles'
     )
       Object.assign(entries, wagon[table]);
-    const overrides: Entries = table === 'pets' || table === 'abilities' ? pets[table] : {};
+    if (table === 'buildings') Object.assign(entries, home.combat.families);
+    if (table === 'spells' || table === 'projectiles') Object.assign(entries, home.combat[table]);
+    if (table === 'abilities' || table === 'characters' || table === 'buildings' || table === 'traps') {
+      const additions = table === 'abilities' ? heroes.abilities : home.combat[table];
+      for (const [name, extra] of Object.entries(additions)) entries[name] = [...entries[name], extra];
+    }
+    const overrides: Entries = table === 'heroes' ? heroes.heroes
+      : table === 'pets' || table === 'abilities' ? pets[table] : {};
     for (const [name, declared] of Object.entries(entries)) {
       const inherited: Record<string, string> = {};
       const changes = overrides[name];

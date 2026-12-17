@@ -1,4 +1,3 @@
-import upgrades from '../../reference/full-client/hero-upgrades-19.json' with { type: 'json' };
 import {
   flag,
   list,
@@ -18,7 +17,7 @@ import type { Resource } from './data';
 /**
  * Heroes, hero equipment and pets from client 18.400.21 (heroes.csv, character_items.csv,
  * pets.csv, special_abilities.csv, buildings.csv Hero Hall / Pet House / Blacksmith, globals),
- * cross-checked with reference/official-wiki/heroes-pets. The 19.32.20 pet and ability
+ * cross-checked with reference/official-wiki/heroes-pets. The 19.32.20 hero, pet and ability
  * changes are applied in native-data.ts. Upgrade prices follow the client
  * convention: the row of the current level stores the price of the next level.
  */
@@ -70,19 +69,14 @@ export function heroLevelCap(kind: HeroKind, townhall: number, hall: number) {
   }
   return cap;
 }
-// Only the current village pays upgrade costs. The original combat rows
-// remain available to historical replays and the King stat catalog.
-const heroPrices: Record<string, Record<number, { cost: number; seconds: number }>> =
-  upgrades.changes;
 /** Price of the next level, stored on the current level's row. */
 export function heroUpgradeQuote(kind: HeroKind, level: number) {
   if (level < 1 || level >= heroMaxLevel(kind)) return null;
   const row = heroRow(kind, level);
-  const change = heroPrices[HERO_SOURCE[kind]]?.[level];
   return {
     level: level + 1,
-    cost: change?.cost ?? num(row, 'UpgradeCost'),
-    seconds: change?.seconds ?? num(row, 'UpgradeTimeH') * 3600,
+    cost: num(row, 'UpgradeCost'),
+    seconds: num(row, 'UpgradeTimeH') * 3600,
     resource: RESOURCE[text(row, 'UpgradeResource')] ?? 'dark',
   };
 }

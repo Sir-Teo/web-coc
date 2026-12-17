@@ -35,7 +35,6 @@ import { townHallActivation } from '../game/native-defense-stats';
 import { townHallWeapon } from '../game/construction';
 import type { GameModel } from '../game/model';
 import { buildingJobDetail } from '../game/builder-menu';
-import { heroLevelCap as kingLevelCap } from '../game/heroes';
 
 export interface TierAllowance {
   count: number;
@@ -126,11 +125,7 @@ const firstFacilityTier = (kind: BuildingKind, level: number) =>
     (t) => entryAllowance(kind, t).level >= level && level > 0,
   );
 const heroCap = (kind: HeroKind, tier: number) =>
-  tier
-    ? kind === 'king'
-      ? kingLevelCap(tier, entryAllowance('herohall', tier).level)
-      : heroLevelCap(kind, tier, entryAllowance('herohall', tier).level)
-    : 0;
+  tier ? heroLevelCap(kind, tier, entryAllowance('herohall', tier).level) : 0;
 const petCap = (kind: PetKind, tier: number) =>
   tier ? petLevelCap(kind, entryAllowance('pethouse', tier).level) : 0;
 const heroSlotCount = (tier: number) => heroSlots(entryAllowance('herohall', tier).level);

@@ -382,7 +382,6 @@ import {
   HERO_ABILITY,
   heroStats,
   heroRecovery,
-  heroLevelCap,
   type HeroProgress,
   type BattleHero,
 } from './heroes';
@@ -6677,10 +6676,7 @@ export class GameModel {
   }
   /** The highest level a hero reaches at this Town Hall, with its Hero Hall fully upgraded. */
   townHallHeroLevel(kind: HeroKind) {
-    const hall = this.maxLevel('herohall');
-    return kind === 'king'
-      ? heroLevelCap(this.townhallLevel, hall)
-      : rosterLevelCap(kind, this.townhallLevel, hall);
+    return rosterLevelCap(kind, this.townhallLevel, this.maxLevel('herohall'));
   }
   townHallPetLevel(kind: PetKind) {
     return petLevelCap(kind, this.maxLevel('pethouse'));
@@ -7389,7 +7385,7 @@ export class GameModel {
     return true;
   }
   get heroMaxLevel() {
-    return heroLevelCap(this.townhallLevel, this.heroHall?.level ?? 0);
+    return this.heroLevelMax('king');
   }
   upgradeHero() {
     return this.upgradeRosterHero('king');

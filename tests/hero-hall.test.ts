@@ -51,7 +51,7 @@ describe('Hero Hall readiness and exact next-level gates', () => {
     m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'herohall');
     expect(heroHallState(m).state).toBe('missing');
   });
-  for (let th = 4; th <= 18; th++)
+  for (let th = 4; th <= 19; th++)
     it(`TH${th} names the actual gate at the current cap for every unlocked hero`, () => {
       const m = village(th);
       for (const kind of HERO_KINDS) {

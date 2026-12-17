@@ -27,7 +27,22 @@ A village with all upgraded stores holds 33 million each of gold and elixir plus
 | Hero Hall 13 | 30,500,000 | 15 days 12 hours | 6,200 |
 | Clan Castle 15 | 31,500,000 | 16 days | 6,200 |
 
-The building upgrades leave existing research and hero level limits in place.
+Hero Hall 13 unlocks five more levels per hero. Every step takes eight days.
+The Grand Warden uses 31 million to 32 million elixir in increments of
+250,000. The others use 500,000 to 520,000 dark elixir in increments of
+5,000. The [APK rows](../reference/full-client/hero-upgrades-19.json) give
+the following base stats before equipment. Recovery applies on activation.
+
+| Hero | Maximum level | Hitpoints | DPS | Recovery |
+| --- | ---: | ---: | ---: | ---: |
+| Barbarian King | 115 | 13,975 | 748 | 3,400 |
+| Archer Queen | 115 | 3,696 | 825 | 460 |
+| Minion Prince | 100 | 4,660 | 780 | 1,100 |
+| Grand Warden | 90 | 2,754 | 369 | 295 |
+| Royal Champion | 60 | 4,428 | 590 | 1,600 |
+| Dragon Duke | 30 | 11,275 | 420 | 5,000 |
+
+
 The [browser check](../tests/browser/army-buildings19.spec.ts) opens the
 Castle, switches to Sleep and checks the practice capacity and portrait.
 

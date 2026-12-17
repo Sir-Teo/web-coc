@@ -16,6 +16,7 @@ import {
   petUnlockHouse,
   petUpgradeQuote,
 } from '../src/game/native-hero-data';
+import { heroStatsFor, heroAbilityHeal } from '../src/game/native-heroes';
 import { gearFromLegacy } from '../src/game/native-hero-village';
 import { validateReplay } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -54,7 +55,72 @@ describe('complete hero roster in the village', () => {
       resource: 'dark',
     });
     expect(heroUpgradeQuote('warden', 1)).toMatchObject({ cost: 1_000_000, resource: 'elixir' });
-    expect(heroUpgradeQuote('duke', 25)).toBeNull();
+    expect(heroUpgradeQuote('duke', 30)).toBeNull();
+  });
+
+  it.each([
+    ['king', 115, 13975, 748, 3400],
+    ['queen', 115, 3696, 825, 460],
+    ['prince', 100, 4660, 780, 1100],
+    ['warden', 90, 2754, 369, 295],
+    ['champion', 60, 4428, 590, 1600],
+    ['duke', 30, 11275, 420, 5000],
+  ] as const)('pays for every %s level at Hero Hall 13 and uses the final recovery tier', (kind, level, hp, dps, heal) => {
+    const m = village(19, 12);
+    const hero = m.heroProgress(kind)!;
+    hero.level = level - 5;
+    expect(heroLevelCap(kind, 18, 13)).toBe(hero.level);
+    expect(m.heroLevelMax(kind)).toBe(hero.level);
+    expect(m.upgradeRosterHero(kind)).toBe(false);
+    m.heroHall!.level = 13;
+    expect(m.heroLevelMax(kind)).toBe(level);
+    for (let i = 0; i < 5; ++i) {
+      const resource = kind === 'warden' ? 'elixir' : 'dark';
+      const cost = kind === 'warden' ? 31_000_000 + 250_000 * i : 500_000 + 5000 * i;
+      m.state[resource] = cost;
+      expect(m.upgradeRosterHero(kind)).toBe(true);
+      expect(m.state[resource]).toBe(0);
+      expect(hero.upgradeEnd).toBe(m.clock + 192 * 3600000);
+      expect(m.heroSetups().some((h) => h.kind === kind)).toBe(false);
+      expect(validateSave(m.state)).toBe(true);
+      m.tick(hero.upgradeEnd! + 1);
+      expect(hero.level).toBe(level - 4 + i);
+    }
+    expect(heroUpgradeQuote(kind, level)).toBeNull();
+    expect(m.upgradeRosterHero(kind)).toBe(false);
+    const setup = { kind, level, items: [] };
+    expect(heroStatsFor(setup, 19)).toMatchObject({ hp, dps });
+    expect(heroAbilityHeal(setup, 19)).toBe(heal);
+    expect(heroAbilityHeal({ ...setup, level: level - 1 }, 19)).toBeLessThan(heal);
+    expect(validateSave(m.state)).toBe(true);
+    hero.level++;
+    expect(validateSave(m.state)).toBe(false);
+  });
+
+  it('plays back a level 115 King and keeps the pre-319 recording limit', () => {
+    const m = village(19, 13);
+    m.state.king!.level = 115;
+    m.startBattle(0, true);
+    expect(m.deployNativeHero('king', 6, 11)).toBe(true);
+    const unit = () => m.battle!.units.find((u) => u.hero === 'king')!;
+    const hp = unit().maxHp;
+    expect(hp).toBeGreaterThanOrEqual(13975);
+    m.step(0.05);
+    m.finishBattle();
+    const data = m.state.raidLog![0].replay!;
+    const viewer = new GameModel();
+    expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(data))))).toBe(true);
+    viewer.seekReplay(0.05);
+    while (viewer.replay!.seeking) viewer.step(0.05);
+    expect(viewer.battle!.units.find((u) => u.hero === 'king')!.maxHp).toBe(hp);
+    const previous = { ...structuredClone(data), version: 318 };
+    expect(validateReplay(previous)).toBe(false);
+    previous.initial.heroes!.find((h) => h.kind === 'king')!.level = 110;
+    const defender = previous.initial.defendingHeroes!.find((h) => h.kind === 'king')!;
+    expect(defender.level).toBe(115);
+    expect(validateReplay(previous)).toBe(false);
+    defender.level = 110;
+    expect(validateReplay(previous)).toBe(true);
   });
 
   it('adds each hero when its Hero Hall and Town Hall gates are met and upgrades it with a builder', () => {

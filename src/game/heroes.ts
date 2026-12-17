@@ -1,5 +1,12 @@
-import { heroUpgradeQuote } from './native-hero-data';
-import { KING_LEVELS } from './king-progression';
+import {
+  heroLevelCap as rosterLevelCap,
+  heroMaxLevel,
+  heroRow,
+  heroTownHallScale as rosterScale,
+  heroUpgradeQuote,
+} from './native-hero-data';
+import { num } from './native-data';
+import { heroAbilityHeal } from './native-heroes';
 import { equipmentBonuses, type KingEquipment } from './equipment';
 
 /** Hero state is independent of army housing and survives defeat. */
@@ -20,26 +27,24 @@ export interface BattleHero {
   /** Health kept by a Recall Spell until the hero is deployed again. */
   recalledHp?: number;
 }
-export const HERO_MAX_LEVEL = KING_LEVELS.length;
+// Earlier recordings keep a single King and the original equipment format.
+export const HERO_MAX_LEVEL = heroMaxLevel('king');
 export const heroLevelCap = (townhall: number, hall: number) =>
-  KING_LEVELS.filter((level) => level.townhall <= townhall && level.hall <= hall).length;
-/** What the next King level needs, so a capped hero can name its own requirement. */
+  rosterLevelCap('king', townhall, hall);
 export const heroNextRequirement = (level: number) => {
-  const next = KING_LEVELS[level];
-  return next && { townhall: next.townhall, hall: next.hall };
+  if (level >= HERO_MAX_LEVEL) return undefined;
+  const row = heroRow('king', level + 1);
+  return { townhall: num(row, 'RequiredTownHallLevel'), hall: num(row, 'RequiredHeroTavernLevel') };
 };
 export const heroUpgradeCost = (level: number) => heroUpgradeQuote('king', level)?.cost ?? 0;
 export const heroUpgradeSeconds = (level: number) => heroUpgradeQuote('king', level)?.seconds ?? 0;
-export const heroTownHallScale = (townhall: number) =>
-  townhall <= 4 ? 0.5 : townhall === 5 ? 0.75 : 1;
-export const kingLevel = (level: number) =>
-  KING_LEVELS[Math.max(0, Math.min(HERO_MAX_LEVEL, level) - 1)];
+export const heroTownHallScale = (townhall: number) => rosterScale('king', townhall);
 export function heroStats(level: number, townhall: number, equipment?: KingEquipment) {
-  const native = kingLevel(level),
+  const native = heroRow('king', level),
     scale = heroTownHallScale(townhall),
     gear = equipmentBonuses(equipment);
-  const hp = (native.hp + gear.hp) * scale;
-  const dps = (native.dps + gear.dps) * scale;
+  const hp = (num(native, 'Hitpoints') + gear.hp) * scale;
+  const dps = (num(native, 'DPS') + gear.dps) * scale;
   return {
     hp,
     dps,
@@ -50,7 +55,8 @@ export function heroStats(level: number, townhall: number, equipment?: KingEquip
   };
 }
 export const heroRecovery = (level: number, townhall: number, equipment?: KingEquipment) =>
-  (kingLevel(level).recovery + equipmentBonuses(equipment).recovery) * heroTownHallScale(townhall);
+  heroAbilityHeal({ kind: 'king', level, items: [] }, townhall) +
+  equipmentBonuses(equipment).recovery * heroTownHallScale(townhall);
 export const HERO_ABILITY = {
   duration: 10,
   damage: 2.2,

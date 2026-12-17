@@ -11,7 +11,7 @@ import {
   heroUnlock,
   type HeroKey,
 } from './fixtures/hero-roster';
-import { KING_LEVELS } from '../src/game/king-progression';
+import { heroLevelCap, heroRow } from '../src/game/native-hero-data';
 
 describe('native hero roster', () => {
   it('carries all six home heroes with the level counts the source defines', () => {
@@ -46,9 +46,9 @@ describe('native hero roster', () => {
           other[key as keyof typeof other],
         ]);
     }
-    // And the module the game already reads is the same table.
-    expect(KING_LEVELS).toHaveLength(own.length);
-    expect(KING_LEVELS[29].hp).toBe(own[29].hp);
+    // The live profile retains the same levels through Town Hall 18.
+    expect(heroLevelCap('king', 18, 12)).toBe(own.length);
+    expect(Number(heroRow('king', 30).Hitpoints)).toBe(own[29].hp);
   });
 
   it('never lets a hero curve, gate or ability tier fall as it levels', () => {

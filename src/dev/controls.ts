@@ -24,7 +24,6 @@ import {
   HERO_KINDS,
   heroItems,
   heroLevelCap as rosterLevelCap,
-  heroMaxLevel,
   heroSlots,
   itemLevelCap,
   itemMaxLevel,
@@ -38,7 +37,6 @@ import {
   type PetKind,
 } from '../game/native-hero-data';
 import { gearFromLegacy, unlockCommonItems } from '../game/native-hero-village';
-import { heroLevelCap as kingLevelCap } from '../game/heroes';
 import { migrateSave, validateSave, MAX_SAVED_BUILDINGS } from '../game/save';
 import { distributeArmy, distributeSpells, singleArmy } from './loadout';
 import { readVillageSlots, writeVillageSlot } from './slots';
@@ -358,7 +356,7 @@ export class DeveloperControls {
       for (const [kind, level] of Object.entries(levels)) {
         if (!HERO_KINDS.includes(kind as HeroKind)) throw Error('Unknown hero.');
         if (!m.heroUnlocked(kind as HeroKind)) continue;
-        const cap = kind === 'king' ? m.heroMaxLevel : m.heroLevelMax(kind as HeroKind);
+        const cap = m.heroLevelMax(kind as HeroKind);
         integer(level, 1, cap);
         if (kind === 'king') m.state.king = { level };
         else (m.state.heroes ??= {})[kind as Exclude<HeroKind, 'king'>] = { level };
@@ -422,7 +420,7 @@ export class DeveloperControls {
       if (!m.heroHall) throw Error('Build a Hero Hall first.');
       if (!m.heroUnlocked(kind))
         throw Error(`${kind} is not unlocked at this Town Hall and Hero Hall.`);
-      const cap = kind === 'king' ? m.heroMaxLevel : m.heroLevelMax(kind);
+      const cap = m.heroLevelMax(kind);
       integer(level, 1, cap);
       if (kind === 'king') m.state.king = { level };
       else (m.state.heroes ??= {})[kind] = { level };
@@ -670,11 +668,11 @@ function maxHeroRoster(m: GameModel) {
   const townhall = m.townhallLevel;
   const hall = m.heroHallLevel;
   if (!hall) return;
-  m.state.king = { level: Math.max(1, kingLevelCap(townhall, hall)) };
+  m.state.king = { level: Math.max(1, rosterLevelCap('king', townhall, hall)) };
   const heroes = (m.state.heroes ??= {});
   for (const kind of HERO_KINDS) {
     if (kind === 'king' || !m.heroUnlocked(kind)) continue;
-    const cap = Math.min(heroMaxLevel(kind), rosterLevelCap(kind, townhall, hall));
+    const cap = rosterLevelCap(kind, townhall, hall);
     heroes[kind] = { level: Math.max(1, cap) };
   }
   m.state.heroLineup = HERO_KINDS.filter((kind) => m.heroProgress(kind)).slice(0, heroSlots(hall));

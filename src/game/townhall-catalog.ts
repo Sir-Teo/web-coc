@@ -30,7 +30,6 @@ export interface SourceLevel {
 export const TOWNHALL_TIERS = catalog.townHalls;
 export const TOWNHALL_GATES = catalog.gates as Readonly<Record<string, readonly number[]>>;
 const LEVELS = catalog.levels as unknown as Readonly<Record<string, readonly SourceLevel[]>>;
-export const KING_SOURCE = catalog.heroes.barbarianKing;
 export { STARTING_GRANT, WORKER_GEMS } from './construction';
 
 /** Original record name for every home kind the tier tables name. */

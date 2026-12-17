@@ -133,7 +133,7 @@ describe('Town Hall tier catalog', () => {
     expect(housing(MAX_TOWNHALL)).toBe(352);
     expect(spellFactoryCapacity(maxLevelFor('spellfactory', 9))).toBe(8);
     expect(spellFactoryCapacity(maxLevelFor('spellfactory', MAX_TOWNHALL))).toBe(10);
-    expect(HERO_MAX_LEVEL).toBe(110);
+    expect(HERO_MAX_LEVEL).toBe(115);
     expect(heroLevelCap(9, 3)).toBe(30);
     expect(heroLevelCap(MAX_TOWNHALL, 12)).toBe(110);
     // Both the Town Hall and the Hero Hall have to permit a level.

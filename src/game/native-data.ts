@@ -1,6 +1,7 @@
 import { homeCombat } from './home-expansion';
 import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
+import heroChanges from '../../reference/full-client/hero-upgrades-19.json' with { type: 'json' };
 import petChanges from '../../reference/full-client/pets-19.json' with { type: 'json' };
 import source from '../../reference/full-client/combat.json' with { type: 'json' };
 
@@ -52,8 +53,12 @@ for (const table of ['buildings', 'traps', 'characters'] as const) {
     combat[table][name] = [...combat[table][name], row];
 }
 
-// Sparse changes relative to the declared combat rows, including additional pet levels.
+for (const [name, row] of Object.entries(heroChanges.abilities))
+  combat.abilities[name] = [...combat.abilities[name], row];
+
+// Sparse changes relative to the declared combat rows, including additional levels.
 const updates: Partial<Record<NativeTable, Record<string, NativeRow[]>>> = {
+  heroes: heroChanges.heroes as unknown as Record<string, NativeRow[]>,
   pets: petChanges.pets as unknown as Record<string, NativeRow[]>,
   abilities: petChanges.abilities as unknown as Record<string, NativeRow[]>,
 };

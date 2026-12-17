@@ -8,7 +8,7 @@ import {
   heroUpgradeCost,
   heroUpgradeSeconds,
 } from '../src/game/heroes';
-import { KING_LEVELS } from '../src/game/king-progression';
+import { heroRow } from '../src/game/native-hero-data';
 import catalog from '../reference/townhall/catalog.json';
 import { validateSave } from '../src/game/save';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -53,19 +53,18 @@ function arena(th = 7, level = 1, version = REPLAY_VERSION) {
 }
 
 describe('native King progression and default equipment', () => {
-  it('uses every original base-health/DPS record and destination upgrade cost', () => {
-    // The catalog reproduces the signed client table; this checks the transcription into play.
-    expect(KING_LEVELS).toHaveLength(110);
-    expect(KING_LEVELS.map((l, i) => ({ level: i + 1, ...l }))).toEqual(
-      catalog.heroes.barbarianKing,
-    );
-    expect(KING_LEVELS.slice(0, 20).map((l) => l.hp)).toEqual([
-      1445, 1481, 1518, 1556, 1595, 1635, 1675, 1717, 1760, 1805, 1850, 1896, 1943, 1992, 2042,
-      2093, 2145, 2198, 2253, 2309,
-    ]);
-    expect(KING_LEVELS.slice(19, 30).map((l) => l.recovery)).toEqual([
-      450, 450, 450, 450, 450, 525, 525, 525, 525, 525, 625,
-    ]);
+  it('preserves archived King stats and gates while using current upgrade prices', () => {
+    for (const { level, hp, dps, recovery, townhall, hall } of catalog.heroes.barbarianKing) {
+      expect(heroRow('king', level)).toMatchObject({
+        Hitpoints: String(hp),
+        DPS: String(dps),
+        RequiredTownHallLevel: String(townhall),
+        RequiredHeroTavernLevel: String(hall),
+      });
+      expect(heroRecovery(level, 18) - heroRecovery(1, 18)).toBe(
+        recovery - catalog.heroes.barbarianKing[0].recovery,
+      );
+    }
     expect(Array.from({ length: 19 }, (_, i) => heroUpgradeCost(i + 1))).toEqual([
       5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 10000, 10500, 11000, 11500, 12000, 12500,
       13000, 13500, 14000, 14500, 15000,

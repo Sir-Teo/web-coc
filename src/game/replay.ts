@@ -16,6 +16,7 @@ import { expandedLevel } from './home-expansion';
 import { remainingWallUpgrades } from './wall-stats';
 import { guardianLevels, housesGuardians, validGuardian, validGuardianHousing } from './native-guardians';
 import {
+  heroLevelCap,
   heroMaxLevel,
   itemHero,
   itemMaxLevel,
@@ -26,7 +27,6 @@ import {
   type HeroKind,
 } from './native-hero-data';
 import type { HeroSetup } from './native-heroes';
-import { HERO_MAX_LEVEL } from './heroes';
 import { MAX_DARK_DRILL_LEVEL } from './dark-drill-stats';
 import { validInfernoAmmo, validInfernoMode } from './inferno-weapon';
 import { isLateBuilding, isLateCampaignBuilding, validLateBuilding } from './late-campaign';
@@ -84,7 +84,11 @@ const ARMY_BUILDINGS_19_VERSION = 315;
 const SPIKY_TOWER_VERSION = 316;
 const SQUADS_VERSION = 317;
 const SQUAD_RESEARCH_VERSION = 318;
-export const REPLAY_VERSION = SQUAD_RESEARCH_VERSION;
+const HERO_HALL_13_VERSION = 319;
+export const REPLAY_VERSION = HERO_HALL_13_VERSION;
+
+const replayHeroMax = (kind: HeroKind, version: number) =>
+  version < HERO_HALL_13_VERSION ? heroLevelCap(kind, 18, 12) : heroMaxLevel(kind);
 function firstExpandedVersion(kind: string, level: number) {
   if (!expandedLevel(kind, level)) return 0;
   if (kind === 'squadbarracks') return SQUADS_VERSION;
@@ -1370,7 +1374,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         !integer(
           s.hero.level,
           1,
-          value.version < 45 ? 20 : value.version < 46 ? 30 : HERO_MAX_LEVEL,
+          value.version < 45 ? 20 : value.version < 46 ? 30 : replayHeroMax('king', value.version),
         ) ||
         !integer(
           s.hero.townhall,
@@ -1429,7 +1433,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         (h) =>
           !object(h) ||
           !validHero(h.kind) ||
-          !integer(h.level, 1, heroMaxLevel(h.kind as HeroKind)) ||
+          !integer(h.level, 1, replayHeroMax(h.kind as HeroKind, value.version)) ||
           !Number.isFinite(h.x) ||
           !Number.isFinite(h.y) ||
           h.x < 0 ||
@@ -1451,7 +1455,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         kinds.has(hero.kind) ||
         (hero.wardenAir !== undefined &&
           (value.version < 249 || hero.kind !== 'warden' || hero.wardenAir !== true)) ||
-        !integer(hero.level, 1, heroMaxLevel(hero.kind as HeroKind)) ||
+        !integer(hero.level, 1, replayHeroMax(hero.kind as HeroKind, value.version)) ||
         !Array.isArray(hero.items) ||
         hero.items.length > 2
       )
