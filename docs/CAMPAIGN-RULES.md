@@ -28,6 +28,29 @@ Each is an ordinary walled base: a Town Hall in the middle, the garrison grown o
 
 ## The Goblin map (1–90)
 
+`python3 scripts/import-apk-goblin-map.py "$APK" --check` checks the names, map
+positions and `minRecommendedTHLevel` values of all 90 villages against the supplied
+19.32.21 package. The map uses `content_singleplayer_2025` from `sc/map.sc`.
+The star counter comes from clip 1743. Selecting a village uses the two-resource
+panel (1742) or the three-resource panel (1741) with its own text and icon positions.
+
+Both panels include warning clip 1740. The web game shows the localized advice
+below the recommended Town Hall level and still allows a raid. The display condition
+is the web interpretation of the recommendation. The package provides the text,
+thresholds and panel geometry. Short screens put the counter in the tab and the
+warning beside the loot to leave room for Attack. Scout and the jump picker are
+web controls. Live Android positioning has not been verified.
+
+The terrain and pin offsets share a scale derived from the rendered map width.
+WebKit can resolve vertical percentages on these grid rows to zero, stacking
+pins at the region boundary. The browser test removes the regional headings
+from the measured distance and compares every pin to the source coordinates
+with a tolerance of one CSS pixel.
+
+The production check visits Rat Valley and Goblin Picnic online before repeating
+their replays offline in Chromium. These seasonal graphics and sounds download
+on demand. The service worker precaches the two Payback terrain pages at install.
+
 The native 90 villages come from the pinned public client bundle, and **all 90 are playable** with their complete source layouts: every building, trap, level, defending roster and scenery object, from Payback to M.O.M.M.A's Madhouse. Names, initial loot, buildings, traps, levels, hitpoints and scenery positions come from [reference/campaign](../reference/campaign/README.md). There is no authored health or defense multiplier in native attacks. All 90 are reachable along the map's dependency paths under the alternative-dependency interpretation below.
 
 Goblin Picnic includes its hidden Santa Trap, original animated components and five timed strikes; [the Santa implementation](SANTA-TRAP.md) separates source facts from engine and particle interpretations. Obsidian Tower includes its five level-three Skeleton Traps and all twenty defending skeletons. Rat Valley, Brute Force, Bouncy Castle and Full Frontal include their native Pumpkin Bomb placements, damage and reconstructed animation. Invaders includes its level-3 Bomb Tower, four X-Bows (two in each targeting mode), source Town Hall 9 recommendation and 300,000 gold/300,000 elixir/2,000 Dark Elixir treasury. Cross and Bows, Forest Outing and Skeleton Run retain all 59 level-three Seeking Air Mines with their source 2,100 single-target damage. No Flight Zone includes its original Castle, Dragon 7 and three Balloons 8; see the [garrison fidelity notes](../reference/garrison/README.md). Magic Practice includes all eight original Shrink Traps; see [its documented local timing and recovery rules](SHRINK-TRAP.md). Unsupported entities are still never replaced, dropped or level-clamped: the gate keeps closing any village that gains an unknown entity or a level above an implemented source table.

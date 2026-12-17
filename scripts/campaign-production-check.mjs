@@ -28,7 +28,8 @@ try {
   const m = new GameModel(developedSave());
   m.state.tutorial = true;
   m.state.settings.sound = false;
-  m.state.spells = { lightning: 0, heal: 0, rage: 0 };
+  const { emptySpells } = await modules.ssrLoadModule('/src/game/army.ts');
+  m.state.spells = emptySpells();
   m.state.nativeCampaign = freshNativeCampaign();
   m.state.nativeCampaign.remaining[0] = { gold: 400, elixir: 300, dark: 0 };
   m.state.gold = m.resourceCap('gold');
@@ -109,7 +110,7 @@ try {
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('response', (r) => {
         if (r.status() >= 400) errors.push(r.url());
-        if (r.url().endsWith('/assets/buildings/pumpkin-bomb-native.png') && r.ok())
+        if (r.url().endsWith('/assets/buildings/pumpkin-bomb-native.webp') && r.ok())
           assetRequests.push(r.url());
         if (r.url().includes('/assets/effects/santa-native/') && r.ok())
           santaAssets.add(new URL(r.url()).pathname);
@@ -129,7 +130,19 @@ try {
       await expect(page.locator('.campaign-loot').first()).toContainText(
         String(expected.loot.remaining[0].gold),
       );
-      await expect(page.locator('.campaign-rules')).toContainText('Loot does not replenish');
+      await expect(page.locator('.campaign-rules')).toContainText(/loot does not replenish/i);
+      await page.getByRole('tab', { name: 'Single Player' }).click();
+      await page.locator('[data-action="campaign-scout:0"]').click({ timeout: 5000 });
+      await expect(page.locator('.goblin-total b')).toHaveText(
+        `${expected.loot.stars.slice(0, 90).reduce((sum, stars) => sum + stars, 0)} / 270`,
+      );
+      await expect(page.locator('[data-route-loot="gold"]')).toHaveText(
+        String(expected.loot.remaining[0].gold),
+      );
+      await expect(page.locator('.goblin-warning')).toHaveCount(0);
+      await page.locator('[data-action="attack:0"]').click({ trial: true, timeout: 5000 });
+      await page.screenshot({ path: `output/playtest/campaign-map-production-${name}.png` });
+      await page.getByRole('tab', { name: 'Campaign', exact: true }).click();
       await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
       await page.locator('[data-action="battle-log"]').click();
       await page.getByRole('button', { name: 'Watch replay', exact: true }).click();
@@ -140,7 +153,9 @@ try {
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).battle.result),
       ).toEqual(expected.result);
-      await expect(page.locator('#battle-timer')).toHaveText('∞');
+      // The finished replay reports elapsed time. The fresh untimed raid below shows infinity.
+      await expect(page.locator('.battle-clock')).toContainText('TIME ELAPSED');
+      await expect(page.locator('#battle-timer')).toHaveText('5:20');
       const download = page.waitForEvent('download');
       await page.locator('[data-action="replay-export"]').click();
       const downloaded = await download;
@@ -159,6 +174,29 @@ try {
             );
         });
         cache = await page.evaluate(() => caches.keys());
+        // Seasonal art is downloaded on first use. Visit both replays online,
+        // then require fresh requests through the service worker after reload.
+        await page.locator('[data-action="battle-log"]').click();
+        for (const [title, recording, paths] of [
+          ['Rat Valley', pumpkinFile, ['/assets/buildings/pumpkin-bomb-native.webp']],
+          ['Goblin Picnic', santaFile, [
+            'particles-0.webp', 'presents-0.webp', 'shadow-0.webp', 'sleigh-0.webp', 'trap-0.webp',
+            'call.ogg', 'drop.ogg', 'impact.ogg', 'sleigh.ogg',
+          ].map(file => '/assets/effects/santa-native/' + file)],
+        ]) {
+          await page.locator('#import-replay-file').setInputFiles({
+            name: title + '.crown-replay.json', mimeType: 'application/json',
+            buffer: Buffer.from(recording),
+          });
+          await expect(page.locator('.battle-enemy')).toContainText(title);
+          await expect.poll(() => page.evaluate(async paths =>
+            (await Promise.all(paths.map(path => caches.match(path)))).every(r => r?.ok), paths),
+            { timeout: 15000, message: title + ' offline art' }).toBe(true);
+          await page.locator('[data-action="replay-exit"]').click();
+        }
+        await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+        assetRequests.length = 0;
+        santaAssets.clear();
         await context.setOffline(true);
         offline = true;
       }
@@ -228,7 +266,7 @@ try {
       await pumpkinSlider.focus();
       await pumpkinSlider.press('End');
       await expect(page.locator('.replay-status')).toContainText('Replay complete');
-      expect(assetRequests.length).toBeGreaterThan(0);
+      await expect.poll(() => assetRequests.length).toBeGreaterThan(0);
       await page.locator('[data-action="replay-exit"]').click();
       await page.locator('#import-replay-file').setInputFiles({
         name: 'obsidian-tower.crown-replay.json',
@@ -308,8 +346,8 @@ try {
       expect(
         (await page.evaluate(() => JSON.parse(window.render_game_to_text()))).battle.troops[0].hp,
       ).toBe(2100);
-      expect([...santaAssets].filter((p) => p.endsWith('.ogg'))).toHaveLength(4);
-      expect([...santaAssets].filter((p) => p.endsWith('-0.png'))).toHaveLength(5);
+      await expect.poll(() => [...santaAssets].filter(p => p.endsWith('.ogg'))).toHaveLength(4);
+      await expect.poll(() => [...santaAssets].filter(p => p.endsWith('-0.webp'))).toHaveLength(5);
       expect(errors).toEqual([]);
       report[name] = {
         errors,
