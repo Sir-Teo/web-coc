@@ -5,6 +5,17 @@
 #deployment-cards .troop-card.selected:not(:disabled) .deployment-face {
   transform: translateY(-1.88679%) scale(1.0791, 1.0791);
 }
+#deployment-cards .troop-card:is(.selected:not(:disabled), [data-selection-changed])::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: auto auto 0 calc(var(--slot-width) * -3 / 80);
+  width: calc(var(--slot-width) * 86 / 80);
+  height: calc(var(--slot-height) * 21 / 106);
+  background: url('/assets/hud-native/v19/deployment-shadow.png') center / 100% 100%;
+  opacity: 0;
+}
+#deployment-cards .troop-card.selected:not(:disabled)::after { opacity: 1; }
 #deployment-cards .troop-card[data-selection-changed].selected:not(:disabled) .deployment-face {
   animation: deployment-select 150.0000ms linear;
 }
@@ -40,6 +51,21 @@
     transform: translateY(-1.88679%) scale(1.0791, 1.0791);
   }
 }
+#deployment-cards .troop-card[data-selection-changed].selected:not(:disabled)::after {
+  animation: deployment-shadow-select 150.0000ms linear;
+}
+@keyframes deployment-shadow-select {
+  0.00000% { opacity: 0.0; transform: scaleX(0.95345); }
+  11.11111% { opacity: 1.0; transform: scaleX(1.0); }
+  22.22222% { opacity: 1.0; transform: scaleX(1.0); }
+  33.33333% { opacity: 1.0; transform: scaleX(1.0); }
+  44.44444% { opacity: 1.0; transform: scaleX(1.0); }
+  55.55556% { opacity: 1.0; transform: scaleX(1.0); }
+  66.66667% { opacity: 1.0; transform: scaleX(1.0); }
+  77.77778% { opacity: 1.0; transform: scaleX(1.0); }
+  88.88889% { opacity: 1.0; transform: scaleX(1.0); }
+  100.00000% { opacity: 1.0; transform: scaleX(1.0); }
+}
 #deployment-cards .troop-card[data-selection-changed]:not(.selected) .deployment-face {
   animation: deployment-deselect 66.6667ms linear;
 }
@@ -59,4 +85,14 @@
   100.00000% {
     transform: translateY(0.00000%) scale(1.0, 1.0);
   }
+}
+#deployment-cards .troop-card[data-selection-changed]:not(.selected)::after {
+  animation: deployment-shadow-deselect 66.6667ms linear;
+}
+@keyframes deployment-shadow-deselect {
+  0.00000% { opacity: 1.0; transform: scaleX(1.0); }
+  25.00000% { opacity: 0.74219; transform: scaleX(0.9879); }
+  50.00000% { opacity: 0.5; transform: scaleX(0.97672); }
+  75.00000% { opacity: 0.24219; transform: scaleX(0.96462); }
+  100.00000% { opacity: 0.0; transform: scaleX(0.95345); }
 }

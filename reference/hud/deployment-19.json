@@ -2,9 +2,9 @@
   "version": "19.32.20",
   "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
   "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
-    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
@@ -12,6 +12,27 @@
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
   },
   "assets": {
+    "shadow": {
+      "source": {
+        "clip": 5343,
+        "frame": 9,
+        "layers": [
+          5193
+        ],
+        "crop": [
+          -43,
+          33,
+          43,
+          54
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-shadow.png",
+      "size": [
+        86,
+        21
+      ],
+      "sha256": "ebe978d2bfb293de68e51b45e411f357e1ff2d7b7ce2cb305749dc0b2711275b"
+    },
     "tray": {
       "source": {
         "clip": 6257,
@@ -64,6 +85,12 @@
         "frame": 0,
         "layers": [
           5198
+        ],
+        "crop": [
+          0,
+          0,
+          78,
+          100
         ]
       },
       "path": "assets/hud-native/v19/deployment-highlight.png",
@@ -79,6 +106,12 @@
         "frame": 0,
         "layers": [
           5218
+        ],
+        "crop": [
+          -17,
+          -18,
+          18,
+          19
         ]
       },
       "path": "assets/hud-native/v19/deployment-pet.png",
@@ -94,6 +127,12 @@
         "frame": 0,
         "layers": [
           5358
+        ],
+        "crop": [
+          -40,
+          -75,
+          40,
+          55
         ]
       },
       "path": "assets/hud-native/v19/deployment-hero-active.png",
@@ -109,6 +148,12 @@
         "frame": 0,
         "layers": [
           5368
+        ],
+        "crop": [
+          -40,
+          -66,
+          40,
+          51
         ]
       },
       "path": "assets/hud-native/v19/deployment-siege-active.png",
@@ -124,6 +169,12 @@
         "frame": 0,
         "layers": [
           5331
+        ],
+        "crop": [
+          -40,
+          -52,
+          40,
+          54
         ]
       },
       "path": "assets/hud-native/v19/deployment-unit.png",
@@ -139,6 +190,12 @@
         "frame": 0,
         "layers": [
           5370
+        ],
+        "crop": [
+          -40,
+          -52,
+          40,
+          54
         ]
       },
       "path": "assets/hud-native/v19/deployment-spell.png",
@@ -154,6 +211,12 @@
         "frame": 0,
         "layers": [
           5322
+        ],
+        "crop": [
+          -40,
+          -52,
+          40,
+          54
         ]
       },
       "path": "assets/hud-native/v19/deployment-hero.png",
@@ -169,6 +232,12 @@
         "frame": 0,
         "layers": [
           5335
+        ],
+        "crop": [
+          -40,
+          -52,
+          40,
+          54
         ]
       },
       "path": "assets/hud-native/v19/deployment-siege.png",
@@ -184,6 +253,12 @@
         "frame": 0,
         "layers": [
           562
+        ],
+        "crop": [
+          -21,
+          -21,
+          21,
+          21
         ]
       },
       "path": "assets/hud-native/v19/deployment-level-troop.png",
@@ -199,6 +274,12 @@
         "frame": 1,
         "layers": [
           562
+        ],
+        "crop": [
+          -21,
+          -21,
+          21,
+          21
         ]
       },
       "path": "assets/hud-native/v19/deployment-level-maxed.png",
@@ -214,6 +295,12 @@
         "frame": 2,
         "layers": [
           5173
+        ],
+        "crop": [
+          -23,
+          -21,
+          23,
+          21
         ]
       },
       "path": "assets/hud-native/v19/deployment-level-hero.png",
@@ -229,6 +316,12 @@
         "frame": 3,
         "layers": [
           5173
+        ],
+        "crop": [
+          -23,
+          -21,
+          23,
+          21
         ]
       },
       "path": "assets/hud-native/v19/deployment-level-hero-max.png",
@@ -244,6 +337,12 @@
         "frame": 4,
         "layers": [
           562
+        ],
+        "crop": [
+          -21,
+          -21,
+          21,
+          21
         ]
       },
       "path": "assets/hud-native/v19/deployment-level-temp-max.png",
@@ -1262,6 +1361,72 @@
       "outlineAngle": 0
     }
   },
+  "shadow": [
+    [
+      0.95345,
+      0.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      0.9879,
+      0.74219
+    ],
+    [
+      0.97672,
+      0.5
+    ],
+    [
+      0.96462,
+      0.24219
+    ],
+    [
+      0.95345,
+      0.0
+    ]
+  ],
+  "fonts": {
+    "CCBackBeat-Light_5.ttf": "af3a7a6fb15f3fd582313284ba72ec1a471b017b2992737676829d7f919d333d",
+    "Supercell-Magic_5.ttf": "c03d2bc6b90e3e04c80bee6fd54ed493d3899e353cdec43cbe96ac65b0260656"
+  },
   "heroesSha256": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
   "abilities": {
     "king": {
@@ -1300,5 +1465,31 @@
       "clip": 9173,
       "asset": "ability-duke"
     }
+  },
+  "registration": {
+    "troop": [
+      -37.0684,
+      19.4316,
+      -8.9316,
+      47.5684
+    ],
+    "hero": [
+      -38.4082,
+      19.4316,
+      -7.5918,
+      47.5684
+    ],
+    "pet": [
+      -36.24,
+      -45.1895,
+      -4.7605,
+      -11.9111
+    ],
+    "highlight": [
+      -39.0,
+      -51.0,
+      39.0,
+      49.0
+    ]
   }
 }

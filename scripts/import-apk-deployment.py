@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from native_art.apk import attachment_source
+from native_art.deployment_layout import crop, layout_css, shadow_poses
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
@@ -27,6 +28,18 @@ def motion_css(meta):
              f'  transform-origin: 50% {100 * 52 / height:.5f}%;', '}',
              '#deployment-cards .troop-card.selected:not(:disabled) .deployment-face {',
              f'  transform: {pose(9)};', '}']
+    left, top, right, bottom = meta['assets']['shadow']['source']['crop']
+    lines.extend([
+        '#deployment-cards .troop-card:is(.selected:not(:disabled), [data-selection-changed])::after {',
+        "  content: '';",
+        '  pointer-events: none;',
+        '  position: absolute;',
+        f'  inset: auto auto 0 calc(var(--slot-width) * {left+40} / 80);',
+        f'  width: calc(var(--slot-width) * {right-left} / 80);',
+        f'  height: calc(var(--slot-height) * {bottom-top} / {height});',
+        "  background: url('/assets/hud-native/v19/deployment-shadow.png') center / 100% 100%;",
+        '  opacity: 0;', '}',
+        '#deployment-cards .troop-card.selected:not(:disabled)::after { opacity: 1; }'])
     for label, state, start, end in [('select', '.selected:not(:disabled)', 0, 9),
                                      ('deselect', ':not(.selected)', 10, 14)]:
         duration = 1000 * (end - start) / meta['fps']
@@ -36,6 +49,13 @@ def motion_css(meta):
         for frame in range(start, end+1):
             percent = 100 * (frame-start) / (end-start)
             lines.extend([f'  {percent:.5f}% {{', f'    transform: {pose(frame)};', '  }'])
+        lines.extend(['}', f'#deployment-cards .troop-card[data-selection-changed]{state}::after {{',
+                      f'  animation: deployment-shadow-{label} {duration:.4f}ms linear;', '}',
+                      f'@keyframes deployment-shadow-{label} {{'])
+        for frame in range(start, end+1):
+            percent = 100 * (frame-start) / (end-start)
+            scale, alpha = meta['shadow'][frame]
+            lines.append(f'  {percent:.5f}% {{ opacity: {alpha}; transform: scaleX({scale}); }}')
         lines.append('}')
     return ('\n'.join(lines) + '\n').encode()
 
@@ -189,7 +209,15 @@ def generate(archive):
                 slots=slots, pet=placements(ui, pet), fps=anim['fps'], motion=motion, badgeStates=states,
                 fields={key: ui.text_field(unit[key]['id']) for key in ('level','hotkey','text')})
     draw, asset = ui_renderer(archive, ui, meta, 'deployment')
+    meta['shadow'] = shadow_poses(ui, ui.exports['unit_slot_anim'])
+    for field in meta['fields'].values():
+        name = {'CCBackBeat Light': 'CCBackBeat-Light_5.ttf',
+                'Supercell-Magic': 'Supercell-Magic_5.ttf'}[field['font']]
+        font = archive.read('assets/font/'+name)
+        require(font == (ROOT/'art/source/native-fonts'/name).read_bytes(), 'Review slot font')
+        meta.setdefault('fonts', {})[name] = digest(font)
     layers = [
+        ('shadow', ui.exports['unit_slot_anim'], [5193], 9),
         ('tray', clips['attack_menu'], [menu['item_area_bg']['id']], 0),
         ('fade', menu['gradient_right']['id'], [5539], 0),
         ('scroll', scroll, [507, 5442], 1),
@@ -212,9 +240,13 @@ def generate(archive):
                       for j, f in enumerate((min, max)) for i in (0, 1)]
             require(bounds == [-40, -52, 40, 54], f'Review {name} slot pivot')
         image = draw(commands)
-        yield asset(name, image, dict(clip=root, frame=frame, layers=parts))
+        info = dict(clip=root, frame=frame, layers=parts)
+        if name not in ('tray', 'fade', 'scroll'):
+            info['crop'] = crop(commands)
+        yield asset(name, image, info)
     yield from hero_controls(archive, ui, meta, draw, asset)
     yield from gear_controls(ui, meta, draw, asset)
+    yield ROOT/'src/ui/deployment-layout.css', layout_css(ui, meta)
     yield ROOT/'src/ui/deployment-motion.css', motion_css(meta)
     yield ROOT/'reference/hud/deployment-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
