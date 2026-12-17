@@ -220,6 +220,29 @@ def overview(ui, layout, meta, draw, asset):
         yield asset('title-'+name, draw(frame_layers(ui, name, clip, [layer])), dict(clip=clip, layer=layer))
 
 
+def overview_items(ui, meta, draw, asset):
+    # The editable variants reserve the top right for minus and the lower
+    # left for level. The compact training cards use the opposite corners.
+    items = {}
+    for key, name, layer in [('troop', 'overview_item_troop_2024', 5331),
+                             ('spell', 'overview_item_spell_2024', 5370),
+                             ('hero', 'overview_item_hero_no_sleep', 5190)]:
+        clip = ui.exports[name]
+        slots = placements(ui, clip)
+        items[key] = dict(export=name, clip=clip, slots=slots)
+        yield asset('summary-'+key, draw(frame_layers(ui, key, clip, [layer])),
+                    dict(clip=clip, layer=layer))
+    meta['overviewItems'] = items
+    troop, spell, hero = [v['slots'] for v in items.values()]
+    require(troop['level'] == spell['level'] == hero['level'] and
+            troop['minus_button'] == spell['minus_button'], 'Review overview badge placement')
+    for key, clip, layer in [('minus', troop['minus_button']['id'], 21105),
+                             ('upgrade', hero['upgrading']['id'], 22085),
+                             ('silver', items['troop']['clip'], troop['bg2']['id'])]:
+        yield asset('summary-'+key, draw(frame_layers(ui, key, clip, [layer])),
+                    dict(clip=clip, layer=layer))
+
+
 def generate(archive):
     _, data = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(data)
@@ -256,6 +279,7 @@ def generate(archive):
         image = draw(frame_layers(ui, name, clip, [layer], frame))
         yield asset(name, image, dict(clip=clip, frame=frame, layer=layer))
     yield from overview(ui, layout, meta, draw, asset)
+    yield from overview_items(ui, meta, draw, asset)
     yield from navigation(archive, ui, meta, draw, asset)
     meta['castlePlans'] = castle_plans(archive)
     yield ROOT/'reference/hud/army-19.json', (json.dumps(meta, indent=2)+'\n').encode()
