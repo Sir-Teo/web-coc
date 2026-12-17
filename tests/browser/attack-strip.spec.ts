@@ -168,4 +168,21 @@ test('the attack strip uses the available width without crossing the controls', 
     [1024, 768],
   ])
     await check(w, h, 'live');
+
+  // A spell must remain reachable on the shared strip after combat starts,
+  // including when the viewport shrinks with a troop already selected.
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.getByRole('button', { name: 'Scroll army right' }).tap();
+  const rage = cards.locator('[data-action="spell:rage"]');
+  await expect(rage).toBeInViewport({ ratio: 1 });
+  await rage.tap();
+  await expect(rage).toHaveClass(/selected/);
+  await expect(cards.locator('[data-action="troop:wizard"]')).toBeInViewport({ ratio: 1 });
+  const remaining = () => page.evaluate(() => window.__game.model.battle!.spells.rage);
+  const initial = await remaining();
+  await page.screenshot({
+    path: `output/menu-evidence/attack-strip-19/${browserName}-armed-568.png`,
+  });
+  await page.touchscreen.tap(284, 144);
+  await expect.poll(remaining).toBe(initial - 1);
 });
