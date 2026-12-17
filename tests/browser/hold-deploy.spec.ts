@@ -313,10 +313,17 @@ test.describe('battle map multitouch', () => {
     expect(await remaining()).toBe(start - 1);
     const beforePan = await cameraX();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touch] });
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ ...touch, x: touch.x + 10 }],
-    });
+    const move = (dx: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ ...touch, x: touch.x + dx }],
+      });
+    await move(15);
+    expect(await cameraX()).toBe(beforePan);
+    await move(16);
+    expect(await cameraX()).not.toBe(beforePan);
+    // Returning inside the pan threshold must not turn the release into a tap.
+    await move(10);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     expect(await cameraX()).not.toBe(beforePan);
     expect(await remaining()).toBe(start - 1);

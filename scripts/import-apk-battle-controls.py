@@ -11,7 +11,7 @@ from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
-from native_art.source_csv import decoded_rows
+from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
 
 
@@ -83,6 +83,14 @@ def generate(archive):
     controls.update(play=tutorial['enable_tutorial']['id'], exit=tutorial['disable_tutorial']['id'])
     require((controls['play'], controls['exit']) == (6104, 6107), 'Review tutorial states')
     hint = placements(ui, ui.exports['hud_hint'])['text']
+    client_csv = archive.read('assets/csv/client_globals.csv')
+    client = records(decoded_rows(client_csv))
+    thresholds = {key: int(client[key][0]['NumberValue'])
+                  for key in ('PAN_THRESHOLD', 'PINCH_THRESHOLD')}
+    require(all(value > 0 for value in thresholds.values()) and
+            client['USE_REAL_WORLD_THRESHOLDS'][0]['BooleanValue'] == 'FALSE' and
+            client['CANCEL_GAME_INPUT_ON_PAN_AND_PINCH'][0]['BooleanValue'] == 'TRUE',
+            'Review map input cancellation and gesture units')
     globals_csv = archive.read('assets/logic/globals.csv')
     columns, _, *rows = decoded_rows(globals_csv)
     numbers = {r[0]: r[1] for r in rows if r[0]}
@@ -112,6 +120,7 @@ def generate(archive):
             'PLACEMENT_HINT', 'INVALID_PLACEMENT', 'BATTLE_FAST_FORWARD_COOLDOWN']
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
+                clientSha256=digest(client_csv), thresholds=thresholds,
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
                 spellCastMargin=spell_margin, applyActiveSpellsForDeployedTroops=active_spells == 'TRUE',
                 levelsSha256=digest(table), attackCost=prices,

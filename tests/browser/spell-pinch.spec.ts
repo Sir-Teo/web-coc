@@ -32,7 +32,11 @@ test('pinching the scouting banner across rotation keeps the next cast on target
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(x, y, 35) });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(x, y, 38) });
   await page.setViewportSize({ width: 650, height: 390 });
-  await page.waitForFunction(() => window.__game.game.canvas.getBoundingClientRect().width === 650);
+  // CSS changes before the ResizeObserver resizes Phaser's drawing buffer.
+  await page.waitForFunction(() => {
+    const { game, scene } = window.__game;
+    return game.canvas.clientWidth === 650 && scene.cameras.main.width > scene.cameras.main.height;
+  });
 
   const frame = () =>
     page.evaluate(() => {
@@ -41,7 +45,7 @@ test('pinching the scouting banner across rotation keeps the next cast on target
       return {
         x: camera.scrollX + camera.width / 2,
         y: camera.scrollY + camera.height / 2,
-        zoom: camera.zoom,
+        zoom: scene.viewZoom,
         selected: model.activeSpell,
         stock: model.battle!.spells.lightning,
       };

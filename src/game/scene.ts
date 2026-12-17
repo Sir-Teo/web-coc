@@ -274,6 +274,7 @@ import { holdFilterContexts } from './native-group-color';
 import { useFastDepthSort, useFastVisibleChildren } from './display-sort';
 import { setMaxDensity } from './display';
 import { PanFling } from './pan-fling';
+import { thresholds } from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import { RenderDetail } from './render-detail';
 import { FramePacing } from './frame-pacing';
 import { configureFieldTiles } from './field-tiles';
@@ -763,7 +764,12 @@ export class VillageScene extends Phaser.Scene {
   /** CPU time of the previous frame's step and render submission, from the game loop events. */
   private frameStartedAt = NaN;
   private lastBusyMs = NaN;
-  private pinchDistance = 0;
+  private pinch?: {
+    first: Phaser.Input.Pointer;
+    second: Phaser.Input.Pointer;
+    distance: number;
+    active: boolean;
+  };
   private tick = 0;
   private renderClock = 0;
   private focusKeys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -785,7 +791,7 @@ export class VillageScene extends Phaser.Scene {
     this.lastTap = undefined;
     this.gesture = 'none';
     this.dragged = false;
-    this.pinchDistance = 0;
+    this.pinch = undefined;
   };
   /** The editor's Escape command cancels the held gesture, including its pending release. */
   cancelEditorGesture() {
@@ -1445,7 +1451,12 @@ export class VillageScene extends Phaser.Scene {
       if (otherTouch) {
         // Consume the tap and measure the spread before the first move samples it.
         cancelGesture();
-        this.pinchDistance = pinchDistance(otherTouch, p);
+        this.pinch = {
+          first: otherTouch,
+          second: p,
+          distance: pinchDistance(otherTouch, p),
+          active: false,
+        };
         return;
       }
       // Pointer input takes over from the keyboard map cursor.
@@ -1500,29 +1511,35 @@ export class VillageScene extends Phaser.Scene {
     this.input.on('pointerdown', onPointerDown);
     const onPointerMove = (p: Phaser.Input.Pointer) => {
       if (this.uiBlocked) return;
-      const pointers = this.input.manager.pointers.filter((v) => v.isDown);
-      if (pointers.length >= 2) {
-        this.model.endDrag(true);
-        const dist = pinchDistance(pointers[0], pointers[1]);
-        // Zoom about the pinch midpoint so the content between the fingers stays put.
-        if (this.pinchDistance)
+      const pinch = this.pinch;
+      if (pinch) {
+        const { first, second, distance } = pinch;
+        if (p !== first && p !== second) return;
+        const dist = pinchDistance(first, second);
+        // Accumulate small movements from the original span until zoom engages.
+        // Phaser can dispatch both pointers with the same updated coordinates.
+        if (dist === distance) return;
+        if (!pinch.active && Math.abs(dist - distance) < thresholds.PINCH_THRESHOLD) return;
+        pinch.active = true;
+        pinch.distance = dist;
+        if (distance > 0)
           this.zoomAt(
-            (this.viewZoom * dist) / this.pinchDistance,
-            (pointers[0].x + pointers[1].x) / 2,
-            (pointers[0].y + pointers[1].y) / 2,
+            (this.viewZoom * dist) / distance,
+            (first.x + second.x) / 2,
+            (first.y + second.y) / 2,
           );
-        this.pinchDistance = dist;
-        this.dragged = true;
-        this.gesture = 'pan';
         return;
       }
-      this.pinchDistance = 0;
       this.ghostPoint = undefined;
       if (p.isDown && this.down) {
         const dx = p.x - this.down.x,
           dy = p.y - this.down.y,
           travel = Math.hypot(dx / this.scale.displayScale.x, dy / this.scale.displayScale.y);
-        if (this.gesture === 'none' && travel > 7) this.gesture = this.classifyDrag(p);
+        if (this.gesture === 'none' && travel > 7) {
+          const gesture = this.classifyDrag(p);
+          if (gesture !== 'pan' || !p.wasTouch || travel >= thresholds.PAN_THRESHOLD)
+            this.gesture = gesture;
+        }
         if (this.gesture !== 'none') this.dragged = true;
         if (this.gesture === 'pan') {
           this.cameras.main.scrollX = this.down.cx - dx / this.cameras.main.zoomX;
@@ -1548,7 +1565,7 @@ export class VillageScene extends Phaser.Scene {
     };
     this.input.on('pointermove', onPointerMove);
     const onPointerUp = (p: Phaser.Input.Pointer) => {
-      this.pinchDistance = 0;
+      this.pinch = undefined;
       const gesture = this.gesture;
       this.gesture = 'none';
       const down = this.down;

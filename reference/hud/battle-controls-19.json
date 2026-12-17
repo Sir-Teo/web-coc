@@ -606,6 +606,11 @@
       "sha256": "e8800ea6c6c118f417bb0006543f78af0042a71ff45f23cdd23f1709346b3f17"
     }
   },
+  "clientSha256": "ee6df48b22735261ce63a962ab1ff7cb0495154bfaeac4310f6c4561379141eb",
+  "thresholds": {
+    "PAN_THRESHOLD": 16,
+    "PINCH_THRESHOLD": 13
+  },
   "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
   "prepSeconds": 30,
   "battleSeconds": 180,

@@ -19,7 +19,7 @@ cleared placement and ghost state, and a usable shop after returning. Before the
 interruption left the drag active and the later release placed a Gold Mine.
 
 Tapping Shop artwork picks the building up for a later map tap, as the Shop's hint promises.
-Movement up to seven CSS pixels stays a tap, matching the canvas gesture allowance. The
+Movement up to seven CSS pixels stays a tap in the Shop. The
 sheet moves aside during the press and exposes the map beneath its old position; that
 stationary release must still leave placement armed without buying anything. Only the
 pointer that started a Shop drag may move its ghost, cancel it or finish it.
@@ -30,6 +30,28 @@ pointer's release and the subsequent deliberate purchase. All four cases failed 
 the fix. A Chromium case uses native touch injection to verify that a deliberate touch
 drag still makes exactly one purchase. Shop interruption tests share their clear-ground fixture and continue to cover
 cancellation and listener cleanup.
+
+## Map pan and pinch
+
+The supplied `assets/csv/client_globals.csv` sets `PAN_THRESHOLD` to 16,
+`PINCH_THRESHOLD` to 13, `USE_REAL_WORLD_THRESHOLDS` to false and
+`CANCEL_GAME_INPUT_ON_PAN_AND_PINCH` to true. The
+[control importer](../scripts/import-apk-battle-controls.py) checks both flags
+and records the distances in [battle controls](../reference/hud/battle-controls-19.json).
+
+The browser measures touch travel in CSS pixels, independently of rendering
+density. A pan begins at 16 pixels from touch-down. A second finger immediately
+cancels the pending tap or deployment. Zoom starts when the distance between
+fingers changes by at least 13 pixels from the initial spread. After that,
+small changes continue to zoom around the midpoint. Blur or rotation discards
+the pair until a fresh gesture begins. Mouse movement, editor drags and
+intentional troop painting retain their previous seven-pixel allowance.
+
+CSS units, inclusive comparisons and how travel accumulates are web choices.
+The APK settings alone do not specify the coordinate conversion or boundary
+comparisons. [Pinch checks](../tests/browser/display-density.spec.ts) cover both
+directions at 3× density. [Battle checks](../tests/browser/hold-deploy.spec.ts)
+verify a pan cannot spend troops even after the finger moves back to its origin.
 
 ## DOM controls during queued rendering
 

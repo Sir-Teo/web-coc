@@ -304,6 +304,14 @@ test.describe('3x touch gestures', () => {
       });
     await touch('touchStart', 145, 245);
     await touch('touchMove', 140, 250);
+    await touch('touchMove', 139, 251);
+    expect(await view(page)).toEqual(before);
+    // Small increments accumulate from touch-down. Once zoom engages,
+    // returning inside the original threshold still moves the camera.
+    await touch('touchMove', 138, 252);
+    expect((await view(page)).zoom).toBeCloseTo(before.zoom * 1.14, 5);
+    await touch('touchMove', 139, 251);
+    expect((await view(page)).zoom).toBeCloseTo(before.zoom * 1.12, 5);
     await touch('touchMove', 110, 280);
     await touch('touchEnd', 0, 0);
     const after = await view(page);
@@ -315,6 +323,18 @@ test.describe('3x touch gestures', () => {
     });
     expect(after.x + mid.x / after.zoom).toBeCloseTo(before.x + mid.x / before.zoom, 3);
     expect(after.y + mid.y / after.zoom).toBeCloseTo(before.y + mid.y / before.zoom, 3);
+    await touch('touchStart', 145, 245);
+    await touch('touchMove', 157, 245);
+    expect(await view(page)).toEqual(after);
+    await touch('touchMove', 158, 245);
+    const smaller = await view(page);
+    expect(smaller.zoom).toBeCloseTo(after.zoom * 0.87, 5);
+    // A stale pair cannot resume zooming after cancellation.
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await touch('touchMove', 135, 255);
+    await touch('touchMove', 120, 270);
+    await touch('touchEnd', 0, 0);
+    expect(await view(page)).toEqual(smaller);
     expect(await page.evaluate(() => window.__game.model.selected)).toBeNull();
   });
 });
