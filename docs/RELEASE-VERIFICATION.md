@@ -77,14 +77,12 @@ while the worker switch is pending.
 
 ## Deployment
 
-The GitHub deployment workflow runs on pull requests to `main`, pushes to `main`
-and manual dispatch. A first job runs the test typecheck, documentation link validation
-and the full unit suite (`npm test`). Only when it passes does the second job build the
-production bundle and run the Chromium production smoke suite (`npm run test:production`:
-boot, required art, save and reload, and an offline reload through the service worker)
-and the lazy art recovery checks before publishing. Only a main-branch run can deploy.
-The full browser matrix remains on demand: the `browser-regression.yml` workflow
-retains browser evidence for seven days.
+Pushes to `main` and manual dispatches on `main` build and publish the
+production bundle. The Pages workflow runs `npm run build`, which includes
+the application typecheck. Unit tests, documentation checks, browser tests
+and recovery checks stay out of the deployment workflow. Run them locally
+when needed. The `browser-regression.yml` workflow remains available on
+demand and retains browser evidence for seven days.
 
 The repository publishes `dist/` to GitHub Pages at <https://coc.teozeng.dev>.
 Pages uses GitHub Actions as its build source and `coc.teozeng.dev` as its custom
@@ -92,7 +90,7 @@ domain. DNS has a `coc` CNAME pointing to `sir-teo.github.io` (without `/web-coc
 The custom domain serves the game at `/`, as required by its asset and offline URLs.
 CI uses the workflow's short-lived GitHub token; no hosting credentials are needed.
 
-Pushes to `main` publish after the checks above pass. `npm run deploy` uses an
+`npm run deploy` uses an
 authenticated GitHub CLI to dispatch that same workflow for the committed remote
 `main` branch; it does not publish local working-tree changes. For a fork, update
 the package command, Pages custom domain and DNS before deploying.
@@ -103,8 +101,7 @@ The Firebase configuration is retained only for rollback to the former host.
 GitHub Pages controls HTTP cache headers. Build-generated service-worker manifests
 track content hashes. Keep the build and its assets together when releasing.
 
-To roll back, revert the release commit on `main` and let the same checks and Pages
-deployment run. Verify an existing browser
+To roll back, revert the release commit on `main` and let Pages rebuild and publish the previous version. Verify an existing browser
 session updates correctly as well as a fresh load. Do not delete a user's stored
 village as an update workaround; storage migrations must remain compatible.
 
