@@ -5557,9 +5557,17 @@ export class GameModel {
     this.state.spells[kind] += count;
     this.changed();
   }
-  /** How many more of a troop fit: the camps' housing, or the Workshop's siege reserve. */
-  troopRoom(kind: TroopKind) {
-    if (this.battle || !TROOP_KEYS.includes(kind) || !this.troopUnlocked(kind)) return 0;
+  /** Camp housing for troops and formations, Workshop reserve for siege machines. */
+  troopRoom(kind: TroopKind | SquadKind) {
+    if (this.battle) return 0;
+    if (isSquad(kind)) {
+      if (this.squadTrainingIssue(kind)) return 0;
+      return unitsThatFit(
+        this.capacity - this.armySize - this.queuedSize,
+        squadSpace(kind, this.squadLevel(kind)),
+      );
+    }
+    if (!TROOP_KEYS.includes(kind) || !this.troopUnlocked(kind)) return 0;
     if (isSiege(kind)) return Math.max(0, this.siegeCapacity - this.siegeCount);
     return unitsThatFit(this.capacity - this.armySize - this.queuedSize, TROOPS[kind].space);
   }

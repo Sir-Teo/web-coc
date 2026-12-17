@@ -96,7 +96,7 @@ import { recipeReviewView } from './recipe-review';
 import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
-import { SQUAD_KEYS, SQUADS, isSquad, squadSpace, type SquadKind } from '../game/squads';
+import { SQUAD_KEYS, SQUADS, isSquad, type SquadKind } from '../game/squads';
 import { squadInfo, squadCard, squadSelected } from './squad-cards';
 import { trainingCards, type ArmyFill } from './training-card';
 import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
@@ -1033,9 +1033,10 @@ export class HUD {
       const [command, kind] = action.split(':');
       const m = this.model;
       if (
-        (command === 'train' && !m.troopRoom(kind as TroopKind)) ||
+        (command === 'train' && !m.troopRoom(kind as TroopKind | SquadKind)) ||
         (command === 'brew' && !m.spellRoom(kind as SpellKind)) ||
-        (command === 'remove-troop' && !m.state.army[kind as TroopKind]) ||
+        ((command === 'remove-troop' || command === 'remove-squad') &&
+          !m.state.army[kind as TroopKind | SquadKind]) ||
         (command === 'remove-spell' && !m.state.spells[kind as SpellKind])
       ) {
         this.repeatTimer = undefined;
@@ -2239,7 +2240,7 @@ export class HUD {
     // Preparation from a raid or log cannot strand an empty army behind an old search.
     if (drawer === 'army' && !this.model.armyReady &&
         (this.panel === 'campaign' || this.panel === 'campaign-scout' || this.panel === 'battle-log')) {
-      const trainable = TROOP_ORDER.filter((kind) => this.model.troopRoom(kind) > 0);
+      const trainable = [...TROOP_ORDER, ...SQUAD_KEYS].filter((kind) => this.model.troopRoom(kind) > 0);
       if (trainable.length && !trainable.some((kind) => this.armyShown(kind, false)))
         this.armyFilter = { query: '', show: 'all', family: 'all' };
     }
@@ -4494,8 +4495,7 @@ export class HUD {
         m.removeSpell(arg as SpellKind, Infinity);
         break;
       case 'train-fill':
-        if (isSquad(arg))
-          m.trainSquad(arg, Math.floor((m.capacity - m.armySize - m.queuedSize) / squadSpace(arg, m.squadLevel(arg))));
+        if (isSquad(arg)) m.trainSquad(arg, m.troopRoom(arg));
         else m.fillTroop(arg as TroopKind);
         break;
       case 'brew-fill':

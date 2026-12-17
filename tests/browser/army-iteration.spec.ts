@@ -318,6 +318,41 @@ test('held preparation updates housing live, stops at capacity and retains unava
   await expect(page.locator('.army-over-capacity')).toContainText('Deploy or remove spells');
 });
 
+test('holding Add and Remove on squads and spells stops at the actual limits', async ({ page }) => {
+  await boot(page);
+  await lateVillage(page);
+  await page.evaluate(() => window.__game.model.clearArmy());
+  await page.locator('.train-add').tap();
+  for (const [type, verb, kind] of [
+    ['squad', 'train', 'barchersquad'],
+    ['spell', 'brew', 'rage'],
+  ]) {
+    await page.locator('#army-family').selectOption(type + 's');
+    const tile = page
+      .locator('.army-tile')
+      .filter({ has: page.locator(`[data-action="${verb}:${kind}"]`) });
+    const counter = tile.locator('[data-army-count]');
+    const room = Number((await tile.locator('[data-army-fill]').innerText()).split('+')[1]);
+    expect(room).toBeGreaterThan(1);
+    for (const [action, expected] of [
+      [verb, room],
+      ['remove-' + type, 0],
+    ] as const) {
+      const target = tile.locator(`[data-action="${action}:${kind}"]`);
+      await target.hover();
+      await page.mouse.down();
+      try {
+        await expect(counter).toHaveText(String(expected), { timeout: 6500 });
+        await expect(target).toBeVisible();
+      } finally {
+        await page.mouse.up();
+      }
+      await expect(target).toBeDisabled();
+      await expect(counter).toHaveText(String(expected));
+    }
+  }
+});
+
 test('compact Army pickers fit their longest labels without shrinking the search prompt', async ({
   page,
 }) => {
@@ -411,8 +446,10 @@ test('every Super Troop quote, availability filter, cancellation and potion acti
   await page.locator('#army-show').selectOption('unlocked');
   const unlocked = await page.evaluate(async () => {
     const { TROOP_KEYS, SPELL_KEYS } = await import('/src/game/data.ts');
+    const { SQUAD_KEYS } = await import('/src/game/squads.ts');
     const m = window.__game.model;
     return (
+      SQUAD_KEYS.filter((k) => !m.squadTrainingIssue(k)).length +
       TROOP_KEYS.filter((k) => m.troopUnlocked(k)).length +
       SPELL_KEYS.filter((k) => m.spellUnlocked(k)).length
     );
