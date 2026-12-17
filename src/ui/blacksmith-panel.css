@@ -131,9 +131,12 @@
   margin-bottom: 7px;
   z-index: 1;
 }
-/* The inventory and hero socket clips use the same two tier fills. */
+/* The inventory and hero socket clips use the same tier fills. */
 .blacksmith-modal [data-rarity='COMMON'] {
   --gear-fill: url('/assets/hud-native/v19/smith-common.png');
+}
+.blacksmith-modal [data-rarity='LEGENDARY'] {
+  --gear-fill: url('/assets/hud-native/v19/smith-legendary.png');
 }
 .blacksmith-modal [data-rarity='EPIC'] {
   --gear-fill: url('/assets/hud-native/v19/smith-epic.png');

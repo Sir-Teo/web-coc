@@ -94,7 +94,8 @@ const BLACKSMITH_11_VERSION = 324;
 const COLLECTORS_19_VERSION = 325;
 const SPELL_FACTORY_10_VERSION = 326;
 const HEROIC_SPELL_VERSION = 327;
-export const REPLAY_VERSION = HEROIC_SPELL_VERSION;
+const BLIZZARD_AXE_VERSION = 328;
+export const REPLAY_VERSION = BLIZZARD_AXE_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -1510,6 +1511,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         if (
           !object(item) ||
           !validItem(item.slug) ||
+          (item.slug === 'blizzard-axe' && value.version < BLIZZARD_AXE_VERSION) ||
           (item.slug === 'cosmic-portal' && value.version < PORTAL_PENDANT_VERSION) ||
           (item.slug === 'shield-brooch' && value.version < SHIELD_BROOCH_VERSION) ||
           slugs.has(item.slug) ||

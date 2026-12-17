@@ -17,7 +17,7 @@ import type { Battle, Unit } from './model';
 /**
  * Version 46 hero battles. Every hero deploys with its own level, two equipment items and an
  * optional pet. The menu and current battles share an equipment profile. Older recordings
- * use the original balance. A single activation triggers both items and the hero's heal.
+ * use the original balance. The first activation triggers both items and the hero's heal.
  */
 export interface HeroItemSetup {
   slug: string;
@@ -60,6 +60,8 @@ export interface NativeBattleHero extends HeroSetup {
   deployed?: boolean;
   abilityUsed?: boolean;
   abilityAt?: number;
+  /** Repeatable equipment has its own clock. Keep the first activation for delayed spawns. */
+  repeat?: { name: string; remaining: number; until: number; readyAt: number };
   /** Ability spawns already released, by ability name. */
   spawned?: Record<string, number>;
   /** Hitpoints kept by a Recall Spell. */
@@ -175,7 +177,11 @@ export function heroAbilities(hero: HeroSetup, version?: EquipmentVersion): Hero
   );
   return [...own, ...items];
 }
-/** Abilities the player's single activation triggers. */
+export function heroAbilityReady(hero: NativeBattleHero, at: number) {
+  return !hero.abilityUsed || !!(hero.repeat && hero.repeat.remaining > 0 && at + 1e-9 >= hero.repeat.readyAt);
+}
+
+/** Abilities triggered by the first player input. */
 export const activeAbilities = (hero: HeroSetup, version?: EquipmentVersion) =>
   heroAbilities(hero, version).filter((a) => !a.passive);
 

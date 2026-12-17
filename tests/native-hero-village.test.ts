@@ -174,8 +174,8 @@ describe('complete hero roster in the village', () => {
     expect(legacy.levels['barbarian-puppet']).toBe(4);
     const others = HERO_KINDS.filter((hero) => hero !== 'king');
     expect(others.map((hero) => legacy.loadouts[hero])).toEqual(others.map(heroDefaultItems));
-    expect(ITEM_NAMES).toHaveLength(44);
-    expect(HERO_KINDS.map((hero) => heroItems(hero).length)).toEqual([8, 8, 7, 7, 8, 6]);
+    expect(ITEM_NAMES).toHaveLength(45);
+    expect(HERO_KINDS.map((hero) => heroItems(hero).length)).toEqual([9, 8, 7, 7, 8, 6]);
     expect(itemLevelCap('barbarian-puppet', 1)).toBe(9);
     expect(itemLevelCap('giant-gauntlet', 10)).toBe(27);
     expect(itemUpgradeCost('giant-gauntlet', 8)).toEqual({ shiny: 1800, glowy: 200, starry: 10 });

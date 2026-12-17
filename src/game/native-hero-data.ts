@@ -98,7 +98,7 @@ export const heroTownHallScale = (kind: HeroKind, townhall: number) =>
   flag(heroRow(kind, 1), 'ScaleByTH') ? (townhall <= 4 ? 0.5 : townhall === 5 ? 0.75 : 1) : 1;
 
 // ------------------------------------------------------------------ equipment
-export type ItemRarity = 'COMMON' | 'EPIC';
+export type ItemRarity = 'COMMON' | 'EPIC' | 'LEGENDARY';
 const DEPRECATED = new Set(
   nativeNames('items').filter((name) => flag(nativeRow('items', name, 1), 'Deprecated')),
 );

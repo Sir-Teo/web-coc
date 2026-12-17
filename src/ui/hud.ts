@@ -128,6 +128,7 @@ import {
   battleSpellView,
   battleHeroView,
   portalFeedback,
+  axeFeedback,
   battleHeroHotkey,
   battleLegacyHeroView,
   heroRevivalPending,
@@ -773,7 +774,7 @@ export function statRows(
     // Each forge level opens its own band of equipment levels and stores more ore.
     const items = HERO_KINDS.flatMap(heroItems);
     const capacity = oreCapacity(level);
-    const rarities = { COMMON: 'Common', EPIC: 'Epic' } as const;
+    const rarities = { COMMON: 'Common', EPIC: 'Epic', LEGENDARY: 'Legendary' } as const;
     for (const [rarity, label] of Object.entries(rarities)) {
       const reach = Math.max(
         0,
@@ -7953,6 +7954,8 @@ export class HUD {
     const portal = battle && hero && portalFeedback(hero, unit, battle.elapsed);
     if (portal) return `${name} · ${portal.hint}`;
     const shield = unit?.native?.effects?.brooch;
+    const axe = hero && battle && unit && unit.hp > 0 && axeFeedback(hero, battle.elapsed);
+    if (axe) return `${name} · ${axe.hint}`;
     if (shield && unit && unit.hp > 0)
       return `${name} · Shield Brooch · ${shield.remaining ? n(Math.ceil(shield.remaining)) + ' remaining' : 'Burst'}`;
     const status =

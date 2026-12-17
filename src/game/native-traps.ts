@@ -173,6 +173,35 @@ export function fling(battle: Battle, u: Unit, x: number, y: number, distance: n
   u.airPush = { x: (nx * travel) / time, y: (ny * travel) / time, remaining: time };
 }
 
+export function tornadoPoint(
+  cast: NativeSpellCast,
+  row: Readonly<Record<string, string>>,
+  interval: number,
+  dx: number, dy: number, d: number, force: number,
+) {
+  const inner = tiles(row, 'TornadoInnerRadius');
+  const scale =
+    (d <= inner
+      ? num(row, 'TornadoInnerForcePercent', 100)
+      : num(row, 'TornadoOuterForcePercent', 100)) / 100;
+  const pull = Math.min(
+    d,
+    force * scale * interval * (num(row, 'TornadoSpeedTowardsCenter', 100) / 100),
+  );
+  // Rational (Cayley) rotation by tan(half angle) ≈ half the turned arc, like
+  // tornadoCarryPoint: only correctly rounded arithmetic and square roots run,
+  // so replays agree across browser engines whose sin/cos/atan2 may differ.
+  const half = (((num(row, 'TornadoRotationSpeed') * Math.PI) / 180) * interval * scale) / 2,
+    denominator = 1 + half * half;
+  const cos = (1 - half * half) / denominator,
+    sin = (2 * half) / denominator;
+  const nd = d - pull,
+    spin = nd / d;
+  const tx = cast.x + (dx * cos - dy * sin) * spin,
+    ty = cast.y + (dx * sin + dy * cos) * spin;
+  return { x: tx, y: ty };
+}
+
 /**
  * Tornado pulse. Each unit's weight class is housing / 3 rounded up (max 5); heroes and pets are
  * class 5 and siege machines use TORNADO_SIEGE_FORCE_TIER. TornadoForceN (ground) and
@@ -188,7 +217,6 @@ export function tornadoPulse(
   radius: number,
 ) {
   const interval = cast.interval || 0.128;
-  const inner = tiles(row, 'TornadoInnerRadius');
   const canDamage = splashFilter(battle);
   const siegeTier = nativeGlobal('TORNADO_SIEGE_FORCE_TIER', 1);
   // Solid footprints once per pulse; buildings do not move mid-pulse.
@@ -213,25 +241,7 @@ export function tornadoPulse(
         : Math.max(1, Math.min(5, Math.ceil(combatHousing(u) / 3)));
     const flying = !!TROOPS[u.kind].flying;
     const force = num(row, `${flying ? 'TornadoForceAir' : 'TornadoForce'}${tier}`) / 100;
-    const scale =
-      (d <= inner
-        ? num(row, 'TornadoInnerForcePercent', 100)
-        : num(row, 'TornadoOuterForcePercent', 100)) / 100;
-    const pull = Math.min(
-      d,
-      force * scale * interval * (num(row, 'TornadoSpeedTowardsCenter', 100) / 100),
-    );
-    // Rational (Cayley) rotation by tan(half angle) ≈ half the turned arc, like
-    // tornadoCarryPoint: only correctly rounded arithmetic and square roots run,
-    // so replays agree across browser engines whose sin/cos/atan2 may differ.
-    const half = (((num(row, 'TornadoRotationSpeed') * Math.PI) / 180) * interval * scale) / 2,
-      denominator = 1 + half * half;
-    const cos = (1 - half * half) / denominator,
-      sin = (2 * half) / denominator;
-    const nd = d - pull,
-      spin = nd / d;
-    const tx = cast.x + (dx * cos - dy * sin) * spin,
-      ty = cast.y + (dx * sin + dy * cos) * spin;
+    const { x: tx, y: ty } = tornadoPoint(cast, row, interval, dx, dy, d, force);
     if (!flying) {
       let blocked = false;
       for (const s of solids) {

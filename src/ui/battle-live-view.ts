@@ -5,7 +5,7 @@ import type { DeployTroopKind } from '../game/recalled-split-troops';
 import { isSiege } from '../game/special-troops';
 import { timedBattle, type Battle, type GameModel, type Unit } from '../game/model';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
-import { heroStatsFor, type NativeBattleHero } from '../game/native-heroes';
+import { heroAbilityReady, heroStatsFor, type NativeBattleHero } from '../game/native-heroes';
 import { pendingHeroRevive } from '../game/revive-targets';
 import { phoenixLifeFraction } from '../game/native-status';
 import { eternalTomeRemaining } from './eternal-tome-feedback';
@@ -103,6 +103,21 @@ export function portalFeedback(hero: NativeBattleHero, unit: Unit | undefined, n
   if (haste > 0) return { label: `Haste ${haste}s`, hint: `Portal Pendant · Haste ${haste}s` };
 }
 
+export function axeFeedback(hero: NativeBattleHero, now: number) {
+  if (!hero.repeat) return;
+  const { remaining, until, readyAt } = hero.repeat;
+  const seconds = (end: number) => Math.ceil(end - now - 1e-9);
+  if (seconds(until) > 0) {
+    return { label: `Blizzard ${seconds(until)}s`, hint: `Blizzard active · ${seconds(until)}s` };
+  }
+  if (remaining === 0) return;
+  const cooldown = seconds(readyAt);
+  return {
+    label: cooldown > 0 ? `Cooldown ${cooldown}s` : `Axe ×${remaining}`,
+    hint: `${remaining} axe ${remaining === 1 ? 'use' : 'uses'} left · ${cooldown > 0 ? cooldown + 's cooldown' : 'Tap to activate'}`,
+  };
+}
+
 export function battleHeroView(model: GameModel, kind: HeroKind) {
   const b = model.battle,
     hero = b?.nativeHeroes?.find((h) => h.kind === kind);
@@ -130,7 +145,8 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
         ? 'eligible'
         : 'ineligible'
       : 'off';
-  const guideIssue = !ready && !hero.abilityUsed ? model.guideAbilityIssue({ hero: kind }) : null;
+  const available = heroAbilityReady(hero, b.elapsed);
+  const guideIssue = !ready && available ? model.guideAbilityIssue({ hero: kind }) : null;
   const tome = eternalTomeRemaining(b, hero, unit),
     vial = rageVialRemaining(b, unit);
   const vialActive = !!vial && revive === 'off' && phoenixLife === undefined;
@@ -152,7 +168,7 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
               ? 'defeated'
               : !unit || unit.spent
                 ? 'unavailable'
-                : hero.abilityUsed
+                : !available
                   ? phoenixLife !== undefined
                     ? 'phoenix'
                     : tome
@@ -165,7 +181,8 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
                     : 'ability-ready';
   const barrier = state === 'ability-used' ? unit?.native?.effects?.brooch : undefined;
   const portal = portalFeedback(hero, unit, b.elapsed);
-  const label = barrier
+  const axe = state === 'ability-used' || state === 'ability-ready' ? axeFeedback(hero, b.elapsed) : undefined;
+  const label = axe?.label ?? (barrier
     ? barrier.remaining
       ? `Shield ${Math.ceil((100 * barrier.remaining) / barrier.capacity)}%`
       : 'Burst'
@@ -193,7 +210,7 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
                           ? (portal?.label ?? 'Ability used')
                           : state === 'guide-locked'
                             ? 'Follow guide'
-                            : 'Activate ability';
+                            : 'Activate ability');
   const intent =
     state === 'revive-eligible'
       ? 'revive'

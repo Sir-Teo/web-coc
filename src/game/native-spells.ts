@@ -34,7 +34,8 @@ import { recordPoisonArea } from './poison-avoidance';
 import { poisonDefendingBuilders } from './defending-builder-poison';
 import { defendingBuilderLightning } from './defending-builder-lightning';
 import { unitKindForName, isHeroUnitKind, isPetUnitKind, nativeUnitStats } from './native-units';
-import { tornadoPulse } from './native-traps';
+import { applyDefenderFrost } from './defender-frost';
+import { tornadoPoint, tornadoPulse } from './native-traps';
 import { SPELL_SPEED_SCALE } from './spell-progression';
 import { retireRecallEvents } from './native-recall';
 import { isSplitHog } from './recalled-split-troops';
@@ -333,6 +334,13 @@ function harmDefense(
   const freeze = seconds(row, 'FreezeTimeMS');
   const freezePercent = num(row, 'FreezePercent') / 100;
   const stun = seconds(row, 'StunTimeMS');
+  // The axe specifies the center and edge values. The web simulation uses
+  // linear falloff between the two source radii, sampled before displacement.
+  const axe = cast.name === 'Blizzard Axe Aura';
+  const core = axe ? tiles(row, 'MinRadius') : 0;
+  const falloff = (distance: number) => Math.min(1, Math.max(0, (distance - core) / (radius - core)));
+  const strength = (peak: number, floor: string, distance: number) =>
+    peak + (num(row, floor) - peak) * falloff(distance);
   const quakeBuilding = num(row, 'BuildingDamagePermil') / 1000;
   const quakeTroop = num(row, 'TroopDamagePermil') / 1000;
   const poison = num(row, 'PoisonDPS');
@@ -377,7 +385,8 @@ function harmDefense(
   ) {
     for (const b of battle.buildings) {
       if (b.hp <= 0 || concealedTesla(battle, b)) continue;
-      if (footprintDistance(x, y, b) > radius + 1e-9) continue;
+      const distance = footprintDistance(x, y, b);
+      if (distance > radius + 1e-9) continue;
       // ImmunityWalls excludes the stun; the intrinsic surfacing destruction is separate.
       if (drillWalls && b.kind === 'wall') {
         ctx.damageBuilding(b, b.maxHp, at, true);
@@ -387,7 +396,7 @@ function harmDefense(
       if (damage > 0)
         ctx.damageBuilding(
           b,
-          damage *
+          (axe ? strength(damage, 'MinDamage', distance) : damage) *
             (flameWallPulse && b.kind === 'wall' ? num(row, 'PreferredTargetDamageMod', 1) : 1),
           at,
           true,
@@ -412,7 +421,10 @@ function harmDefense(
       if (freezeBuildings) {
         const e = buildingEffects(battle, b);
         if (freezePercent > 0)
-          e.chill = { until: Math.max(e.chill?.until ?? 0, at + freeze), percent: freezePercent };
+          e.chill = {
+            until: Math.max(e.chill?.until ?? 0, at + freeze),
+            percent: axe ? strength(freezePercent * 100, 'MinFreezePercent', distance) / 100 : freezePercent,
+          };
         else {
           e.frozenUntil = Math.max(e.frozenUntil ?? 0, at + freeze);
           battle.defenseStuns[b.id] = Math.max(battle.defenseStuns[b.id] ?? 0, e.frozenUntil);
@@ -448,7 +460,28 @@ function harmDefense(
     }
     // Defenders still inside their coffin or hut take nothing.
     if (d.hp <= 0 || d.spawnedAt > at + 1e-9) continue;
-    if (distance2D(d.x - x, d.y - y) > radius + 1e-9) continue;
+    const distance = distance2D(d.x - x, d.y - y);
+    if (distance > radius + 1e-9) continue;
+    if (axe) {
+      if (defenderSpellImmune(row, d)) continue;
+      hurtDefender(battle, d, strength(damage, 'MinDamage', distance));
+      if (d.hp <= 0 || d.kind === 'repairer') continue;
+      applyDefenderFrost(d, {
+        seconds: freeze, percent: strength(freezePercent * 100, 'MinFreezePercent', distance) / 100,
+      }, at);
+      // All ten ground and air force columns match. Keep anchored guardians in place.
+      if (distance > 1e-6 && d.kind !== 'guardian') {
+        const point = tornadoPoint(cast, row, cast.interval, d.x - x, d.y - y, distance, tiles(row, 'TornadoForce1'));
+        if (d.mode === 'air' || !battle.buildings.some(b => b.hp > 0 && !isTrap(b.kind) &&
+          b.kind !== 'wall' && footprintDistance(point.x, point.y, b) === 0)) {
+          d.x = point.x;
+          d.y = point.y;
+          d.path = [];
+          d.pathAt = 0;
+        }
+      }
+      continue;
+    }
     if (battle.nativeDefenderSpellRules) {
       if (defenderSpellImmune(row, d)) continue;
       if (damage > 0) {

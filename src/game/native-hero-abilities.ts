@@ -28,7 +28,7 @@ import type { NativeTroopContext } from './native-troops';
 import type { Battle, Unit } from './model';
 
 /**
- * Hero ability effects (version 46). One activation per battle triggers the hero's heal and both
+ * Hero ability effects (version 46). The first activation triggers the hero's heal and both
  * equipped items' active abilities; passive abilities run for the whole battle. Every value comes
  * from special_abilities.csv: boosts and speeds in hundredths of a tile, times in milliseconds.
  */
@@ -43,15 +43,30 @@ export function activateHero(
   at = ctx.battle.elapsed,
 ) {
   const knockout = unit.hp <= 0;
-  hero.abilityUsed = true;
-  hero.abilityAt = at;
-  hero.spawned = {};
-  // The ability rescues a hero that has just been knocked out, so healing ignores the zero floor.
-  const heal = heroAbilityHeal(hero, townhall);
-  if (heal > 0 && (unit.native?.effects?.phoenixRevive?.until ?? 0) <= at + 1e-9)
-    unit.hp = Math.min(unit.maxHp, unit.hp + heal);
-  for (const ability of activeAbilities(hero, ctx.battle.equipmentVersion))
+  const repeat = hero.repeat;
+  if (!repeat) {
+    hero.abilityUsed = true;
+    hero.abilityAt = at;
+    hero.spawned = {};
+    // The first activation can rescue a hero from a knockout.
+    const heal = heroAbilityHeal(hero, townhall);
+    if (heal > 0 && (unit.native?.effects?.phoenixRevive?.until ?? 0) <= at + 1e-9)
+      unit.hp = Math.min(unit.maxHp, unit.hp + heal);
+  }
+  for (const ability of activeAbilities(hero, ctx.battle.equipmentVersion)) {
+    if (repeat && ability.name !== repeat.name) continue;
+    const uses = num(ability.row, 'MaxActivations');
+    if (uses > 1) {
+      const until = at + seconds(ability.row, 'DeactivateAfterTime');
+      hero.repeat = {
+        name: ability.name,
+        remaining: (repeat?.remaining ?? uses) - 1,
+        until,
+        readyAt: until + seconds(ability.row, 'ActivationCooldown'),
+      };
+    }
     applyAbility(ctx, hero, unit, ability, at, knockout);
+  }
   const cast =
     ctx.battle.nativeFrostFlakeCasts?.find(
       (entry) => entry.sourceId === unit.id && entry.at === at,
@@ -64,7 +79,7 @@ export function activateHero(
     type: 'trap',
     x: unit.x,
     y: unit.y,
-    text: abilityLabel(hero),
+    text: repeat ? itemName('blizzard-axe').toUpperCase() : abilityLabel(hero),
     color: 0xffcc4d,
     ...(cast ? { abilityCastId: cast.id, at } : {}),
   });

@@ -596,6 +596,7 @@ import {
 import {
   heroOf,
   heroBattleUnitKind,
+  heroAbilityReady,
   heroTroopStats,
   petOwner,
   petTroopStats,
@@ -7613,13 +7614,13 @@ export class GameModel {
     this.changed();
     return true;
   }
-  /** One ability activation per hero and battle; a knocked-out hero fires it automatically. */
+  /** A knocked-out hero automatically triggers an available ability. */
   activateNativeHeroAbility(kind: HeroKind, automatic = false) {
     if (this.replay) return false;
     const b = this.battle;
     const hero = b?.nativeHeroes?.find((entry) => entry.kind === kind);
     const unit = b?.units.find((u) => u.id === hero?.unitId);
-    if (!b || b.finished || !hero || !unit || hero.abilityUsed || unit.spent) return false;
+    if (!b || b.finished || !hero || !unit || !heroAbilityReady(hero, b.elapsed) || unit.spent) return false;
     if (!automatic && (unit.hp <= 0 || !this.guideAllowsAbility({ hero: kind }))) return false;
     if (!automatic) this.recordAction({ type: 'ability', hero: kind });
     const native = this.nativeContext(b, this.sharedWalls(b));
@@ -9631,7 +9632,7 @@ export class GameModel {
         const unit = b.units.find((u) => u.id === hero.unitId);
         if (!unit) continue;
         // A knocked-out hero fires its ability automatically (SimulatePlayerInputOnDeath).
-        if (!b.manualHeroAbilities && unit.hp <= 0 && !unit.spent && !hero.abilityUsed)
+        if (!b.manualHeroAbilities && unit.hp <= 0 && !unit.spent && heroAbilityReady(hero, b.elapsed))
           this.activateNativeHeroAbility(hero.kind, true);
         if (unit.hp <= 0 && hero.jellyBrainwashUntil !== undefined) {
           hero.jellyBrainwashUntil = 0;

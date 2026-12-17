@@ -134,14 +134,12 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
   const cards = catalog
     .map((s) => {
       const level = levels[s],
-        epic = itemRarity(s) === 'EPIC';
+        rarity = itemRarity(s);
       const state = view.slots.includes(s)
         ? 'equipped'
         : level !== undefined
           ? 'owned'
-          : epic
-            ? 'epic'
-            : 'locked';
+          : rarity === 'COMMON' ? 'locked' : rarity.toLowerCase();
       const capped = level !== undefined && level >= itemLevelCap(s, m.blacksmithLevel);
       const ready = state === 'owned' && readyForUpgrade(m, s, level);
       const badge =
@@ -155,11 +153,11 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
           ? 'Equipped'
           : state === 'locked'
             ? `Blacksmith ${itemUnlockBlacksmith(s)}`
-            : state === 'epic'
+            : level === undefined
               ? 'Not owned'
               : 'Available';
       const number =
-        level === undefined ? (epic ? 'Epic' : `Forge ${itemUnlockBlacksmith(s)}`) : n(level);
+        level === undefined ? (rarity === 'LEGENDARY' ? 'Legendary' : rarity === 'EPIC' ? 'Epic' : `Forge ${itemUnlockBlacksmith(s)}`) : n(level);
       const label = `${itemName(s)} · ${status}${level === undefined ? '' : ` · Level ${level} / ${itemMaxLevel(s)}${capped ? ' · At cap' : ''}`}`;
       const draggable =
         level !== undefined && view.unlocked && !!m.heroProgress(hero) && !view.review && !m.battle;
@@ -278,7 +276,7 @@ function inspect(view: View) {
     ? `Level ${level} / ${max} · Blacksmith cap ${cap}`
     : rarity === 'COMMON'
       ? `Requires Blacksmith level ${unlockLevel}`
-      : 'Epic item · Not owned';
+      : rarity === 'LEGENDARY' ? 'Legendary item · Not owned' : 'Epic item · Not owned';
   const equipped = owned
     ? `<span class="equipped-label">${equippedSlot >= 0 ? `Equipped in slot ${equippedSlot + 1}` : 'Not equipped'}</span>`
     : '';

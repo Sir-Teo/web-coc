@@ -1,9 +1,11 @@
+import axe from '../../reference/equipment/blizzard-axe-19.json' with { type: 'json' };
 import { equipmentAbilityRow, equipmentStatBars } from '../game/equipment-profile';
 import { ITEM_BY_SLUG, itemStats } from '../game/native-hero-data';
 import { flag, nativeRow, num, seconds, text, tiles } from '../game/native-data';
 
 /** Authored descriptions of the effects represented by the retained item/ability rows. */
 export const EQUIPMENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'blizzard-axe': axe.info,
   'barbarian-puppet':
     'Calls a group of temporarily strengthened Barbarians to fight beside the King.',
   'rage-vial': 'Temporarily increases the King’s attack damage and movement speed.',
@@ -105,6 +107,16 @@ export function equipmentAttributes(slug: string, level: number, preview = false
   ];
   let effect: Stat[] = [];
   switch (slug) {
+    case 'blizzard-axe':
+      effect = [
+        ['Duration', sec(duration), 'HeroAbilityDuration'],
+        ['Aura damage per second', f(sp('Damage') / seconds(spell, 'TimeBetweenHitsMS')), 'AuraDamagePerSecond'],
+        ['Radius', radius, 'DamageRadius'],
+        ['Slow', percent(sp('FreezePercent')), 'FreezePercent'],
+        ['Activations', f(value('MaxActivations'))],
+        ['Cooldown', sec(seconds(a, 'ActivationCooldown'))],
+      ];
+      break;
     case 'barbarian-puppet':
       effect = summon('Barbarians');
       break;
