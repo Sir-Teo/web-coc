@@ -1,7 +1,8 @@
+@import './deployment-layout.css';
 @import './deployment-motion.css';
 @import './deployment-gear.css';
 
-/* ui.sc unit_slot, spell_slot, hero_slot and siege_slot share the same 80 × 106 hit area.
+/* ui.sc unit_slot, spell_slot, hero_slot and siege_slot share an 80 × 106 base.
    Zoom the cards and leave the tray in CSS pixels for scrolling and hit testing. */
 #deployment-cards,
 .size-preview {
@@ -48,6 +49,7 @@
     pointer-events: none;
     position: absolute;
     inset: 0;
+    overflow: clip;
     border-radius: 8px;
     background: var(--face) center/100% 100% no-repeat;
     --face: url('/assets/hud-native/v19/deployment-unit.png');
@@ -60,20 +62,14 @@
     &[data-slot='spell'] {
       --face: url('/assets/hud-native/v19/deployment-spell.png');
     }
-    img {
+    > img {
       position: absolute;
-      width: 94%;
-      height: 84%;
+      max-width: none;
       padding: 0;
       object-fit: contain;
-      left: 3%;
-      bottom: 2%;
+      bottom: auto;
       transform: none;
-      border-radius: 6px;
       filter: none;
-    }
-    &[data-slot='siege'] img {
-      bottom: 8%;
     }
     .troop-count,
     .troop-key,
@@ -88,26 +84,24 @@
     }
     .troop-count {
       position: absolute;
-      inset: 5% 5% auto;
-      font-size: calc(0.19 * var(--slot-width));
-      text-align: center;
+      display: grid;
+      place-content: center;
+      font-size: var(--text-size);
       font-variant-numeric: tabular-nums;
     }
     .troop-level {
       position: absolute;
-      left: 4%;
-      bottom: 6%;
+      bottom: auto;
       right: auto;
-      width: 35%;
-      aspect-ratio: 1;
       padding: 0;
-      font: bold calc(0.178 * var(--slot-width))/1 var(--heading);
-      display: grid;
-      place-items: center;
+      font: 700 var(--level-size)/1 'Clash Text', sans-serif;
       --badge: url('/assets/hud-native/v19/deployment-level-troop.png');
-      background: var(--badge) center/contain no-repeat;
+      background: var(--badge) center/100% 100% no-repeat;
       border: none;
       .slot-rank {
+        position: absolute;
+        display: grid;
+        place-content: center;
         paint-order: stroke fill;
       }
       &.maxed {
@@ -118,8 +112,6 @@
       --badge: url('/assets/hud-native/v19/deployment-level-temp-max.png');
     }
     &[data-slot='hero'] .troop-level {
-      width: 38%;
-      aspect-ratio: 46/42;
       --badge: url('/assets/hud-native/v19/deployment-level-hero.png');
       &.maxed {
         --badge: url('/assets/hud-native/v19/deployment-level-hero-max.png');
@@ -128,14 +120,16 @@
     .troop-key {
       position: absolute;
       z-index: 2;
+      display: grid;
       @media (max-width: 700px), (hover: none) and (pointer: coarse) {
         display: none;
       }
-      bottom: 5%;
-      right: 5%;
+      bottom: auto;
+      right: auto;
+      place-content: start;
       min-width: 0;
       padding: 0;
-      font-size: calc(0.18 * var(--slot-width));
+      font-size: var(--hotkey-size);
       background: none;
       &[hidden] {
         display: none;
@@ -151,10 +145,6 @@
     }
     .slot-pet {
       position: absolute;
-      width: 43%;
-      aspect-ratio: 35/37;
-      top: 23%;
-      left: 3%;
       background:
         var(--pet) center 40%/82% auto no-repeat,
         url('/assets/hud-native/v19/deployment-pet.png') center/contain no-repeat;
@@ -166,7 +156,7 @@
       position: absolute;
       display: grid;
       place-items: center;
-      top: 2%;
+      top: 45%;
       inset-inline: 2px;
       bottom: auto;
       height: 21%;
@@ -179,14 +169,10 @@
   }
   .siege-release-card .deployment-face {
     --face: url('/assets/hud-native/v19/deployment-siege-active.png');
-    &[data-slot='siege'] img {
-      height: 65%;
-      bottom: 3%;
-    }
   }
   :is(.hero-card, .siege-release-card) .deployment-face {
     .hero-health {
-      top: 24%;
+      top: 5%;
       bottom: auto;
       height: clamp(5px, 9%, 10px);
       left: 10%;
@@ -194,13 +180,34 @@
       border: 0;
       box-shadow: none;
       background: url('/assets/hud-native/v19/siege-track.png') center/100% 100% no-repeat;
-      padding: 0 2%;
-      display: flex;
-      align-items: center;
+      padding: 0;
       i {
-        height: 68%;
+        position: absolute;
+        transform-origin: left;
         background: url('/assets/hud-native/v19/siege-fill.png') center/100% 100% no-repeat;
       }
+    }
+  }
+  /* Fit the track and cropped art as a single export inside icon_ability.
+     Keep health as a live meter even when the card is disabled. */
+  :is([data-hero-state='ability-ready'], .siege-release-card) .deployment-face {
+    container-type: size;
+    > img, .hero-health {
+      --unit: min(calc(var(--icon-w) / var(--content-w)), calc(var(--icon-h) / var(--content-h)));
+      --x: calc(var(--center-x) - var(--content-w) * var(--unit) / 2);
+      --y: calc(var(--center-y) - var(--content-h) * var(--unit) / 2);
+    }
+    > img {
+      left: calc(var(--x) + var(--image-x) * var(--unit));
+      top: calc(var(--y) + var(--image-y) * var(--unit));
+      width: calc(var(--image-w) * var(--unit));
+      height: calc(var(--image-h) * var(--unit));
+    }
+    .hero-health {
+      left: calc(var(--x) + var(--meter-x) * var(--unit));
+      top: calc(var(--y) + var(--meter-y) * var(--unit));
+      width: calc(var(--meter-w) * var(--unit));
+      height: calc(var(--meter-h) * var(--unit));
     }
   }
   /* Keep the original face and reserve the 42-unit equipment slot beside it. */
@@ -250,15 +257,20 @@
       background-position-y: 100%;
     }
   }
-  .hero-card .deployment-face:has(.slot-pet) .hero-health {
+  /* The ordinary hero icon carries no health track. The accessible name
+     and selection hint already describe deployment and activation. */
+  [data-hero-state='ready'] .hero-health {
+    visibility: hidden;
+  }
+  [data-hero-state='ready'] .troop-name,
+  [data-hero-state='ability-ready']:not(:has(.deployment-gear)) .troop-name {
+    display: none;
+  }
+  .hero-card:not([data-hero-state='ability-ready']) .deployment-face:has(.slot-pet) .hero-health {
     left: 48%;
   }
   [data-hero-state='ability-ready'] .deployment-face {
     --face: url('/assets/hud-native/v19/deployment-hero-active.png');
-    img {
-      height: 72%;
-      bottom: 1%;
-    }
   }
   .warden-slot {
     --stance: url('/assets/hud-native/v19/deployment-stance-ground.png');
@@ -301,6 +313,7 @@
       }
     }
     &:has(.warden-swap:not([hidden])) .troop-key {
+      top: auto;
       bottom: 45%;
       right: auto;
       left: 5%;
@@ -325,20 +338,18 @@
     }
     &[data-rows='2'] .deployment-face {
       .troop-level {
-        width: 29%;
-        bottom: 4%;
         font-size: 10px;
       }
       .troop-name {
+        top: 32%;
         height: 18px;
         font-size: 8px;
       }
-      .hero-health {
-        top: 19px;
-      }
       .slot-pet {
-        top: 35%;
+        top: 18%;
         width: min(28%, calc((var(--slot-height) - 38px) * 0.9));
+        height: auto;
+        aspect-ratio: 35/37;
       }
       .air-tag {
         top: 38%;
@@ -347,6 +358,14 @@
         font-size: 11px;
       }
     }
+  }
+}
+
+/* A ready ability extends above the row. Keep the other controls anchored at the bottom. */
+#deployment-cards:not([data-rows='2']) {
+  align-items: end;
+  .warden-slot {
+    align-self: end;
   }
 }
 
@@ -372,7 +391,6 @@
       &::after {
         content: '';
         position: absolute;
-        inset: 0;
         background: url('/assets/hud-native/v19/deployment-highlight.png') center/100% 100%;
       }
     }

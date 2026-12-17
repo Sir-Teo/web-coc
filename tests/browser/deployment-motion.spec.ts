@@ -73,12 +73,20 @@ test('deployment faces follow all selection poses without moving adjacent tap ta
       const face = card.querySelector<HTMLElement>('.deployment-face')!;
       const anim = face.getAnimations()[0]!;
       anim.pause();
+      const shadow = card
+        .getAnimations({ subtree: true })
+        .find(
+          (a) => a instanceof CSSAnimation && a.animationName.startsWith('deployment-shadow-'),
+        )!;
+      shadow.pause();
       const frames = (anim.effect as KeyframeEffect).getKeyframes();
       return frames.map((_, i) => {
-        anim.currentTime = (i * 1000) / fps;
+        shadow.currentTime = anim.currentTime = (i * 1000) / fps;
+        const paint = getComputedStyle(card, '::after');
         const matrix = new DOMMatrix(getComputedStyle(face).transform);
         const rect = card.getBoundingClientRect();
         return {
+          shadow: [new DOMMatrix(paint.transform).a, Number(paint.opacity)],
           sx: matrix.a,
           sy: matrix.d,
           dy: (matrix.f * 106) / face.offsetHeight,
@@ -104,6 +112,8 @@ test('deployment faces follow all selection poses without moving adjacent tap ta
   for (const [i, pose] of result.frames.entries()) {
     const [sx, sy, dy] = deployment.motion[i];
     expect(pose.hit).toBe(true);
+    expect(pose.shadow[1]).toBeCloseTo(deployment.shadow[i][1], 3);
+    if (pose.shadow[1]) expect(pose.shadow[0]).toBeCloseTo(deployment.shadow[i][0], 3);
     expect(pose.sx).toBeCloseTo(sx, 3);
     expect(pose.sy).toBeCloseTo(sy, 3);
     expect(pose.dy).toBeCloseTo(dy, 2);
@@ -152,6 +162,31 @@ test.describe('desktop controls', () => {
     const key = archer.locator('.troop-key');
     await expect(key).toBeVisible();
     await expect(key).toHaveText('2');
+    const boxes = await archer.evaluate((el) => {
+      const face = el.querySelector('.deployment-face')!.getBoundingClientRect();
+      return ['img', '.troop-key', '.troop-count', '.troop-level', '.slot-rank'].map((selector) => {
+        const box = el.querySelector(selector)!.getBoundingClientRect();
+        return [
+          box.left - face.left,
+          box.top - face.top,
+          box.right - face.left,
+          box.bottom - face.top,
+        ];
+      });
+    });
+    const fields = deployment.slots.unit_slot;
+    const origin = deployment.assets.unit.source.crop;
+    const expected = [
+      fields.icon.bounds,
+      fields.hotkey.bounds,
+      fields.text.bounds,
+      deployment.registration.troop,
+      fields.level.bounds,
+    ];
+    for (const [i, box] of boxes.entries()) {
+      for (const [j, edge] of box.entries())
+        expect(Math.abs(edge - (expected[i][j] - origin[j % 2]))).toBeLessThan(0.05);
+    }
     await page.keyboard.press('2');
     await expect(archer).toHaveAttribute('aria-pressed', 'true');
     await page.setViewportSize({ width: 568, height: 320 });

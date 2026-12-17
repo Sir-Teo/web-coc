@@ -1,3 +1,4 @@
+import { checkDeploymentMeter } from './deployment-geometry';
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { GameModel, makeBuilding } from '../../src/game/model';
@@ -77,6 +78,7 @@ for (const [kind, level, name, width, height] of profiles) {
     await expect(end.locator('img')).toHaveAttribute('src', /siege-release-/);
     await end.locator('img').evaluate((img: HTMLImageElement) => img.decode());
     await expect(end.getByRole('progressbar')).toHaveCSS('background-image', /siege-track/);
+    await checkDeploymentMeter(end, kind);
     await expect(end.locator('.troop-name')).toHaveText(loaded ? 'Release cargo' : 'End siege');
     expect((await end.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const reserveCard = page.locator(`[data-action="troop:${reserve}"]`);

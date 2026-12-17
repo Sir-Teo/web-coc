@@ -1,3 +1,4 @@
+import { checkDeploymentMeter } from './deployment-geometry';
 import { test, expect, type Page } from '@playwright/test';
 import type { HeroKind } from '../../src/game/native-hero-data';
 import { openVillage } from './open-village';
@@ -46,6 +47,7 @@ for (const lineup of [
     await prepare(page, lineup);
     for (const [i, kind] of lineup.entries()) {
       const hero = card(page, kind);
+      await expect(hero.locator('.hero-health')).toBeHidden();
       await hero.tap();
       await expect(hero).toHaveAttribute('aria-pressed', 'true');
       expect(await page.evaluate((i) => window.__game.model.deploy(6 + i, 10), i)).toBe(true);
@@ -56,6 +58,7 @@ for (const lineup of [
       );
       await hero.locator('img').evaluate((img: HTMLImageElement) => img.decode());
       await expect(hero.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+      await checkDeploymentMeter(hero, kind);
     }
     await shot(page, 'active-' + lineup[0]);
     for (const kind of lineup) {
@@ -101,6 +104,7 @@ test('changing the Warden stance on a compact two-row tray does not select or de
   ).toEqual([false, 'ground', true, 'grandwardenair']);
   await expect(swap).toBeHidden();
   await expect(hero).toHaveAttribute('data-hero-intent', 'ability');
+  await checkDeploymentMeter(hero, 'warden');
   await shot(page, 'deployed-air');
   await page.keyboard.press('h');
   await expect(hero).toBeDisabled();

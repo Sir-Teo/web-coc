@@ -1102,12 +1102,14 @@ h3 {
     opacity: 1;
   }
 }
-.reduce-motion * {
+.reduce-motion *,
+.reduce-motion #deployment-cards .troop-card::after {
   animation: none !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not(.full-motion) * {
+  html:not(.full-motion) *,
+  html:not(.full-motion) #deployment-cards .troop-card::after {
     animation: none !important;
     transition: none !important;
   }

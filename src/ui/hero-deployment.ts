@@ -76,7 +76,7 @@ export function heroCard(card: Card) {
     <span class="troop-name">${html(view.label)}</span>
   </span>${gear}`;
   const classes = `troop-card hero-card${view.tome ? ' tome-active' : view.vialActive ? ' vial-active' : ''}${view.selected ? ' selected' : ''}`;
-  const attrs = `data-hero-state="${view.state}" data-card-state="${view.state}" data-hero-intent="${view.intent}" aria-pressed="${view.selected}"
+  const attrs = `data-deploy-hero="${view.kind}" data-hero-state="${view.state}" data-card-state="${view.state}" data-hero-intent="${view.intent}" aria-pressed="${view.selected}"
     aria-label="${html(card.label)}" aria-description="${html(card.description)}" ${hotkey ? 'aria-keyshortcuts="H"' : ''} ${view.enabled ? '' : 'disabled'}`;
   const face = button(action, content, classes, attrs);
   if (!mode) return face;

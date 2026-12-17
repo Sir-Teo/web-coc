@@ -1,3 +1,4 @@
+import { checkDeploymentMeter } from './deployment-geometry';
 import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { expect, test, type Page } from '@playwright/test';
 test.use({
@@ -153,6 +154,7 @@ test('hero badge follows H dispatch and a held Deploy card cannot activate an ab
     hud.updateLive();
   });
   await expect(queen.locator('.hero-health')).toHaveAttribute('aria-valuenow', '50');
+  await checkDeploymentMeter(queen, 'queen');
   await queen.tap();
   expect(await page.evaluate(() => !!window.__game.model.battleHero('queen')?.abilityUsed)).toBe(
     true,
