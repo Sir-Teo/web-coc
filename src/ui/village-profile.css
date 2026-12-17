@@ -88,11 +88,29 @@
   }
 }
 
+#hud .hud-art-button :is(.hud-caption, .notification) {
+  position: absolute;
+  translate: -50% -50%;
+  text-align: center;
+  pointer-events: none;
+  color: white;
+  /* Clash Headline is registered with a 72% size adjustment. */
+  font: max(11px, calc(var(--text) / 0.72)) / 1 var(--heading);
+  paint-order: stroke fill;
+}
+#hud .hud-art-button .hud-caption {
+  width: var(--field);
+  -webkit-text-stroke: 0.16em black;
+  text-shadow: 0 0.1em black;
+}
 #hud .hud-art-button .notification {
+  width: max(16px, var(--field));
+  height: auto;
+  aspect-ratio: 1;
+  right: auto;
   background: url('/assets/hud-native/v19/profile-notice.png') center / 100% 100% no-repeat;
   border: 0;
   box-shadow: none;
   text-shadow: 0 1px #6c2634;
-  font-size: clamp(11px, 1.8vh, 13px);
-  pointer-events: none;
+  -webkit-text-stroke: 0.14em #660033;
 }

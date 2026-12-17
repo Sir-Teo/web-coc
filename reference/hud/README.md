@@ -10,6 +10,13 @@ Run this check with the Python dependencies in `scripts/native_art/requirements.
 python3 scripts/import-apk-hud.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+The `overlays` record stores the English Battle, Build and Shop captions,
+their text bounds and the notification positions for each face that has a
+badge slot. The HUD accounts for the transparent margin around a cropped face
+when centering it inside the square button. Small screens keep an 11 CSS pixel
+minimum headline size and a 16 pixel minimum badge diameter. The web model
+decides when a badge is visible.
+
 ## Shared buttons
 
 `python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Windows with their own exported controls retain their own artwork.

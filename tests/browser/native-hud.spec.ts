@@ -141,3 +141,50 @@ test('Battle tracks the unlocked Star Bonus and carries extra stars after payout
   await attack.click();
   await expect(page.getByRole('dialog', { name: 'Multiplayer' })).toBeVisible();
 });
+
+test('Battle, Build, Shop and achievement overlays track the cropped faces through rotation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openVillage(page);
+  await page.locator('#loading').waitFor({ state: 'detached' });
+  for (const [width, height] of [
+    [844, 390],
+    [390, 844],
+    [1440, 960],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    for (const role of ['battle', 'build', 'shop', 'awards'] as const) {
+      const face = controls.controls.find((c) => c.role === role)!;
+      const overlay = controls.overlays[role];
+      const image = page.locator(`[data-hud-face="${role}"]`);
+      if (role === 'shop' && !(await image.isVisible())) continue;
+      await expect(image).toBeVisible();
+      const art = (await image.boundingBox())!;
+      const scale = Math.min(art.width / face.width, art.height / face.height);
+      const ox = art.x + (art.width - face.width * scale) / 2 - face.bounds[0] * scale;
+      const oy = art.y + (art.height - face.height * scale) / 2 - face.bounds[1] * scale;
+      const parent = image.locator('..');
+      if ('label' in overlay) {
+        const [l, t, r, b] = overlay.label.bounds;
+        const caption = parent.locator('.hud-caption');
+        await expect(caption).toHaveText(overlay.label.text);
+        const box = (await caption.boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - (ox + ((l + r) * scale) / 2))).toBeLessThan(1);
+        expect(Math.abs(box.y + box.height / 2 - (oy + ((t + b) * scale) / 2))).toBeLessThan(1);
+        expect(Math.abs(box.width - (r - l) * scale)).toBeLessThan(1);
+        expect(await caption.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+      if (role === 'awards' || role === 'battle') {
+        const badge = parent.locator('.notification');
+        await expect(badge).toBeVisible();
+        const box = (await badge.boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - (ox + overlay.notice.x * scale))).toBeLessThan(1);
+        expect(Math.abs(box.y + box.height / 2 - (oy + overlay.notice.y * scale))).toBeLessThan(1);
+      }
+    }
+    await page.screenshot({ path: `output/menu-evidence/buttons-19/village-${width}.png` });
+  }
+});

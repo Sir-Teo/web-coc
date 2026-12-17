@@ -416,5 +416,94 @@
       "sha256": "862451cca4b2c571cf0b3fdf062d517d7237371d9a760038977eccb94061afd9",
       "rgbaSha256": "995b956f1d3d38eb178eef02732592dc75e44d2aa6d9ff8f0f815939c9708c17"
     }
-  ]
+  ],
+  "overlays": {
+    "battle": {
+      "label": {
+        "id": 224,
+        "x": -51.5,
+        "y": 31.9,
+        "bounds": [
+          -53.5,
+          29.9,
+          53.5,
+          49.9
+        ],
+        "size": 15,
+        "text": "Battle",
+        "key": "TID_BUTTON_BATTLE"
+      },
+      "notice": {
+        "id": 404,
+        "x": 47.2,
+        "y": -47.25,
+        "scale": 1.099609375,
+        "size": 10
+      }
+    },
+    "build": {
+      "label": {
+        "id": 224,
+        "x": -51.5,
+        "y": 31.9,
+        "bounds": [
+          -53.5,
+          29.9,
+          53.5,
+          49.9
+        ],
+        "size": 15,
+        "text": "Build",
+        "key": "TID_BUTTON_BUILD"
+      },
+      "notice": {
+        "id": 404,
+        "x": 47.3,
+        "y": -47.35,
+        "scale": 1.099609375,
+        "size": 10
+      }
+    },
+    "shop": {
+      "label": {
+        "id": 264,
+        "x": -51.75,
+        "y": 17.1,
+        "bounds": [
+          -41.75,
+          15.1,
+          39.25,
+          35.1
+        ],
+        "size": 15,
+        "text": "Shop",
+        "key": "TID_BUTTON_SHOP"
+      },
+      "notice": {
+        "id": 404,
+        "x": 31.85,
+        "y": -32.3,
+        "scale": 1.099609375,
+        "size": 10
+      }
+    },
+    "items": {
+      "notice": {
+        "id": 404,
+        "x": 21.55,
+        "y": -24.4,
+        "scale": 1.099609375,
+        "size": 10
+      }
+    },
+    "awards": {
+      "notice": {
+        "id": 404,
+        "x": 22.2,
+        "y": -22.25,
+        "scale": 1.099609375,
+        "size": 10
+      }
+    }
+  }
 }

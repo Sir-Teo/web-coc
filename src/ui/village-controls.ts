@@ -35,14 +35,45 @@ export function villageIcon(name: keyof typeof drawings | 'army' | 'log' | 'awar
     fill="none" stroke="#422817" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">${drawings[name]}</svg>`;
 }
 
-const faces = new Map(village.controls.map(({ role, path }) => [role, path]));
-faces.set('log', queue.assets.log.path);
+// The cropped face is centered in a square hit target with object-fit: contain.
+// Convert hud.sc coordinates once, including the crop offset and letterboxing.
+function faceLayers(control: (typeof village.controls)[number]) {
+  const { role, width, height, bounds, path } = control;
+  const image = `<img class="village-face" data-hud-face="${role}" src="/${path}" alt="" draggable="false">`;
+  const overlay = village.overlays[role as keyof typeof village.overlays];
+  if (!overlay) return { image };
+  const side = Math.max(width, height);
+  const percent = (n: number) => ((100 * n) / side).toFixed(4);
+  const box = (x: number, y: number, w: number, size: number) =>
+    `left:${percent(x - bounds[0] + (side - width) / 2)}%;top:${percent(y - bounds[1] + (side - height) / 2)}%;--field:${percent(w)}%;--text:${percent(size)}cqi`;
+  const { x, y, scale, size } = overlay.notice;
+  const notice = box(x, y, village.profile.assets.notice.width * scale, size * scale);
+  if (!('label' in overlay)) return { image, notice };
+  const {
+    bounds: [l, t, r, b],
+    text,
+    size: font,
+  } = overlay.label;
+  const style = box((l + r) / 2, (t + b) / 2, r - l, font);
+  return {
+    image: image + `<span class="hud-caption" style="${style}">${html(text)}</span>`,
+    notice,
+  };
+}
 
-/** These static faces include the frame, lighting and pictogram. The DOM owns text and state. */
+const faces = new Map(village.controls.map((control) => [control.role, faceLayers(control)]));
+faces.set('log', {
+  image: `<img class="village-face" data-hud-face="log" src="/${queue.assets.log.path}" alt="" draggable="false">`,
+});
+
 export function villageFace(
   role: 'battle' | 'build' | 'settings' | 'shop' | 'items' | 'awards' | 'edit' | 'log',
+  badge?: number | '!',
 ) {
-  return `<img class="village-face" data-hud-face="${role}" src="/${faces.get(role)}" alt="" draggable="false">`;
+  const { image, notice } = faces.get(role)!;
+  return badge && notice
+    ? image + `<b class="notification" aria-hidden="true" style="${notice}">${badge}</b>`
+    : image;
 }
 
 /** The portrait and both text fields open the same profile. The badge
@@ -102,7 +133,7 @@ export function villageActivities(model: GameModel, ready: number) {
       ([action, label, face, caption]) =>
         `<button class="hud-art-button square-btn" data-action="${action}" aria-label="${label}"
       ${face === 'awards' ? `aria-description="${trophies}" title="${trophies}"` : `title="${label}"`}>
-      ${villageFace(face)}<span class="tool-label">${caption}</span>${face === 'awards' && ready ? `<span class="notification">${ready}</span>` : ''}
+      ${villageFace(face, face === 'awards' ? ready : 0)}<span class="tool-label">${caption}</span>
     </button>`,
     )
     .join('')}</nav>`;

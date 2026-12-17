@@ -1,6 +1,7 @@
 /* Match the square hit areas to the artwork. Secondary controls keep their
    own touch targets even when the artwork is smaller than 44 CSS pixels. */
 #hud .hud-art-button {
+  container-type: inline-size;
   border: 0;
   padding: 0;
   background: transparent;
@@ -328,12 +329,6 @@
       width: calc(var(--tool-size) * 1.08);
       height: calc(var(--tool-size) * 1.08);
     }
-    .village-store .tool-label {
-      background: none;
-      border: none;
-      bottom: 10%;
-      font-size: clamp(11px, 2.25vh, 16px);
-    }
     .camera-toggle.square-btn {
       display: flex;
       top: calc(48% + 10px);
@@ -432,11 +427,6 @@
       position: relative;
       inset: auto;
       margin-right: calc(var(--tool-size) + 9px);
-    }
-    .village-store .tool-label {
-      text-shadow: 0 2px #3b240e;
-      -webkit-text-stroke: 2.5px #38210e;
-      paint-order: stroke fill;
     }
     .left-tools [data-action='battle-log'] {
       border: 0;

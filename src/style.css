@@ -455,25 +455,6 @@ h3 {
   width: var(--village-action-width);
   height: var(--village-action-width);
 }
-.attack-btn span,
-.shop-btn span {
-  position: absolute;
-  inset: auto 0 10%;
-  font: calc(var(--village-action-width) * 0.205) / 1 var(--heading);
-  color: white;
-  text-shadow: 0 2px #3b240e;
-  -webkit-text-stroke: 3px #38210e;
-  paint-order: stroke fill;
-}
-#hud .attack-btn .notification {
-  top: 2%;
-  right: 2%;
-  width: clamp(17px, calc(var(--village-action-width) * 0.23), 26px);
-  height: auto;
-  aspect-ratio: 1;
-  font-size: clamp(11px, calc(var(--village-action-width) * 0.16), 17px);
-  pointer-events: none;
-}
 .attack-btn:hover,
 .shop-btn:hover {
   filter: brightness(1.08);

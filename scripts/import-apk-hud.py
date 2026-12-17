@@ -147,11 +147,34 @@ def generate(archive):
     require(len(sc.textures) == 1 and sc.textures[0]['external'] == 'hud_0.sctx', 'Unexpected HUD atlas')
     _, atlas = attachment_source(archive, 'sc/hud_0.sctx')
     textures = {0: Atlas(atlas, dtype=np.float32)}
-    controls = []
+    texts = archive.read('assets/localization/texts.csv')
+    captions = {row[0]: row[1] for row in decoded_rows(texts)
+                if row and row[0] in ('TID_TOWNHALL_LEVEL', 'TID_BUTTON_TRAIN', 'TID_BUTTON_BATTLE',
+                                      'TID_BUTTON_BUILD', 'TID_BUTTON_SHOP')}
+    controls, overlays = [], {}
     scene = ButtonScene(sc)
     for role, (name, layers) in CONTROLS.items():
         root = sc.exports[name]
         clip = scene.clip(root)
+        slots = placements(sc, root)
+        overlay = {}
+        if role in ('battle', 'build', 'shop'):
+            key = 'TID_BUTTON_' + role.upper()
+            slot = slots[key]
+            label = sc.text_field(slot['id'])
+            require(label['font'] == 'Supercell-Magic' and label['fontColor'] == 0xffffffff,
+                    'Review village action label')
+            overlay['label'] = dict(**slot, size=label['fontSize'], text=captions[key], key=key)
+        if 'notification' in slots:
+            notice = slots['notification']
+            require(notice['id'] == 404, 'Review village badge')
+            (_, transform, _), = [p for p in clip['frames'][0] if clip['names'][p[0]] == 'notification']
+            m = sc.matrix(clip['bank'], transform)
+            require(m[0, 0] == m[1, 1] and m[0, 1] == m[1, 0] == 0, 'Review notice scale')
+            text = sc.text_field(placements(sc, 404)['entry_number']['id'])
+            overlay['notice'] = dict(**notice, scale=float(m[0, 0]), size=text['fontSize'])
+        if overlay:
+            overlays[role] = overlay
         frame = [p for p in clip['frames'][0] if clip['children'][p[0]] in layers]
         require([clip['children'][p[0]] for p in frame] == layers, f'Unexpected {role} artwork')
         clip['frames'] = [frame]
@@ -167,14 +190,11 @@ def generate(archive):
     yield ROOT / 'public' / path, png
     stars, png = star_counter(sc, textures)
     yield ROOT / 'public' / stars['path'], png
-    texts = archive.read('assets/localization/texts.csv')
-    captions = {row[0]: row[1] for row in decoded_rows(texts)
-                if row and row[0] in ('TID_TOWNHALL_LEVEL', 'TID_BUTTON_TRAIN')}
     profile = yield from profile_parts(archive, sc, textures, captions['TID_TOWNHALL_LEVEL'], digest(texts))
     army = yield from army_parts(sc, textures, captions['TID_BUTTON_TRAIN'])
     report = dict(utility=frame, battleStars=stars, profile=profile, army=army,
                   version=json.loads(archive.read('assets/fingerprint.json'))['version'],
-                  displaySha256=digest(display), textureSha256=digest(atlas), controls=controls)
+                  displaySha256=digest(display), textureSha256=digest(atlas), controls=controls, overlays=overlays)
     yield ROOT / 'reference/hud/v19.json', (json.dumps(report, indent=2)+'\n').encode()
 
 
