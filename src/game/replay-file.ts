@@ -31,6 +31,8 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         ...(s.catalog ? { catalog: s.catalog } : {}),
         ...(s.scenery ? { scenery: s.scenery.map((o) => ({ data: o.data, x: o.x, y: o.y })) } : {}),
         practice: s.practice,
+        // Provided-army lessons use this flag to restore the 52-tile board, cargo and posts.
+        ...(s.fixedArmy ? { fixedArmy: true } : {}),
         ...(siegeCargo ? { siegeCargo } : {}),
         ...(s.manualHeroAbilities ? { manualHeroAbilities: s.manualHeroAbilities } : {}),
         ...(s.ladder

@@ -348,6 +348,7 @@ import {
   PLACED_OBJECTS,
   bannerKey,
   BANNER_SIZE,
+  type HeroBanner,
   DECORATION_TEXTS,
   decorationFootprints,
   insideMap,
@@ -1508,7 +1509,7 @@ export interface Battle {
   /** Explicit battle bounds; absent on historical recordings and home battles. */
   boardSize?: BattleMapSize;
   scenery?: CampaignScenery[];
-  heroBanners?: { kind: HeroKind; x: number; y: number }[];
+  heroBanners?: HeroBanner[];
   squadLevels?: SquadLevels;
   troopLevels?: Army;
   spellLevels?: SpellBook;

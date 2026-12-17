@@ -14,6 +14,7 @@ import type { HeroSetup } from './native-heroes';
 import { TROOP_SOURCE } from './native-units';
 import { SPELL_NAMES } from './troop-progression';
 import { BUILD_MIN } from './grid';
+import { BANNER_SIZE } from './decorations';
 import type { SiegeCargoEntry } from './siege-cargo';
 import type { Army, SpellBook } from './model';
 
@@ -198,8 +199,8 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
     steps: (row.steps as CatalogStep[]).map(step),
     heroFlags: (row.heroFlags as { hero: string; x: number; y: number }[]).map((flag) => ({
       kind: HEROES.get(flag.hero)!,
-      x: flag.x + BUILD_MIN + 1,
-      y: flag.y + BUILD_MIN + 1,
+      x: flag.x + BUILD_MIN + BANNER_SIZE / 2,
+      y: flag.y + BUILD_MIN + BANNER_SIZE / 2,
     })),
   };
 }

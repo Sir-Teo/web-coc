@@ -13,6 +13,9 @@ import {
 } from '../src/game/native-campaign';
 import { validateSave } from '../src/game/save';
 import { replayBattle, validateReplay } from '../src/game/replay';
+import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
+import catalog from '../reference/practice/catalog.json';
+import { HERO_SOURCE } from '../src/game/native-hero-data';
 import { STARTER_CHALLENGES } from '../src/game/starter-challenges';
 
 /** Giant Smash, the first Practice level: campaign stage 91. */
@@ -203,6 +206,58 @@ describe('Practice Mode', () => {
     // Stars on the Goblin map's villages are not Practice stars.
     m.state.nativeCampaign.stars[0] = 3;
     expect(m.starterProgress(task)).toBe(3);
+  });
+
+  it('restores all 34 lesson banners from their recorded centers and respects older deployments', () => {
+    let count = 0;
+    let changed = 0;
+    for (const raw of catalog.levels) {
+      const m = village(13);
+      m.startCampaign(raw.stage - 1, false);
+      const b = m.battle!;
+      const posts = b.heroBanners ?? [];
+      expect(posts, raw.name).toHaveLength(raw.heroFlags.length);
+      const expected = raw.heroFlags as { hero: string; x: number; y: number }[];
+      for (const { kind, x, y } of posts) {
+        expect(expected).toContainEqual({ hero: HERO_SOURCE[kind], x: x - 2, y: y - 2 });
+        expect(b.defenders).toContainEqual(expect.objectContaining({
+          hero: kind, home: { x: x + 1, y: y + 1 },
+        }));
+        expect(m.deployBlocked(x + 1, y + 1)).toBe(true);
+        count++;
+      }
+      expect(m.deploy(51, 1)).toBe(true);
+      m.step(0.05);
+      m.finishBattle();
+      const data = m.state.raidLog![0].replay!;
+      expect(validateReplay(data), raw.name).toBe(true);
+      expect(data.initial.heroBanners).toBeUndefined();
+      const roundTrip = parseReplayFile(JSON.stringify(makeReplayFile(data)));
+      const played = replayBattle(roundTrip.initial, roundTrip.version);
+      expect(played.heroBanners ?? []).toEqual(posts);
+      expect(played.fixedArmy).toBe(true);
+      expect(played.boardSize).toBe(52);
+      expect(played.siegeCargo).toEqual(b.siegeCargo);
+      const viewer = new GameModel();
+      expect(viewer.openReplay(roundTrip)).toBe(true);
+      viewer.step(0.05);
+      expect(viewer.battle!.remaining).toEqual(b.remaining);
+      const old = replayBattle(roundTrip.initial, 329);
+      expect(old.heroBanners).toBeUndefined();
+      const legacy = new GameModel();
+      legacy.battle = old;
+      for (const { x, y } of posts) {
+        // Find an actual newly protected tile outside the existing building boundary.
+        for (let i = x - 1; i <= x + 3; i++) for (let j = y - 1; j <= y + 3; j++) {
+          if (!legacy.deployBlocked(i, j)) {
+            expect(m.deployBlocked(i, j), raw.name).toBe(true);
+            changed++;
+          }
+        }
+      }
+    }
+    expect(count).toBe(34);
+    expect(changed).toBeGreaterThan(0);
   });
 
   it('posts each defending hero on the hero flag its level file gives', () => {

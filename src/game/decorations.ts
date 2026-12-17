@@ -36,6 +36,15 @@ export const DECORATIONS: Record<DecorationKind, DecorationDef> = Object.fromEnt
 // map objects. They have no Shop entry, inventory count, price or charge effect.
 export const bannerKey = (hero: HeroKind) => 'hero-banner-' + hero;
 export const BANNER_SIZE = Number(banners.flag.Width);
+export interface HeroBanner {
+  kind: HeroKind;
+  /** Top-left tile, including the board border. */
+  x: number;
+  y: number;
+}
+export function bannerAtCenter({ kind, x, y }: HeroBanner): HeroBanner {
+  return { kind, x: x - BANNER_SIZE / 2, y: y - BANNER_SIZE / 2 };
+}
 export const PLACED_OBJECTS: Record<string, DecorationDef> = {
   ...DECORATIONS,
   ...Object.fromEntries(Object.entries(banners.heroes).map(([kind, entry]) => {

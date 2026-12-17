@@ -134,6 +134,9 @@ def check_apk(path, catalog, pinned_npcs, require):
 
     with ZipFile(path) as archive:
         npcs = records(decoded_rows(archive.read('assets/logic/npcs.csv')))
+        apk_heroes = records(decoded_rows(archive.read('assets/logic/heroes.csv')))
+        flag, = records(decoded_rows(archive.read('assets/logic/hero_flags.csv')))['EmptyHeroFlag']
+        require(flag['Width'] == flag['Height'] == '2', 'Review lesson banner footprints')
         guide = archive.read('assets/csv/deploy_steps.csv')
         require(hashlib.sha256(guide).hexdigest() == catalog['sources']['csv/deploy_steps.csv'],
                 'APK deployment rules differ')
@@ -149,15 +152,28 @@ def check_apk(path, catalog, pinned_npcs, require):
     lessons = {name for name, rows in npcs.items()
                if LEVEL.fullmatch(name) and rows[0].get('Type') == 'TUTORIAL'}
     require(lessons == {level['id'] for level in catalog['levels']}, 'APK lesson list differs')
+    total = 0
+    campaign = {s['stage']: s for s in json.loads(CAMPAIGN.with_name('runtime.json').read_text())['stages']}
     for level in catalog['levels']:
         name = level['id']
+        declared = [dict(hero=r['DefendingHero'], level=int(r['DefendingHeroLevel']))
+                    for r in npcs[name] if r.get('DefendingHero')]
+        require(campaign[level['stage']].get('defendingHeroes', []) == declared,
+                f'{name}: APK defending roster differs')
+        posts = level['heroFlags']
+        require(sorted(f['hero'] for f in posts) == sorted(h['hero'] for h in declared),
+                f'{name}: level flags differ from defending roster')
+        for post in posts:
+            require(apk_heroes[post['hero']][0].get('HeroFlagExportName'),
+                    f'{name}: no banner art for {post["hero"]}')
+        total += len(posts)
         require(normalized(npcs[name]) == normalized(pinned_npcs[name]), f'{name}: APK rows differ')
         require(texts[npcs[name][0]['TID']] == level['name'], f'{name}: APK title differs')
         for entry in level['steps']:
             tid = steps[entry['name']][0].get('TID')
             if tid:
                 require(texts[tid] == entry.get('text'), f'{tid}: APK prompt differs')
-    print(f'Checked {len(lessons)} APK lessons, deployment rules and English prompts.')
+    print(f'Checked {len(lessons)} APK lessons, {total} pinned posts, deployment rules and English prompts.')
 
 
 def build(apk=None):
@@ -194,6 +210,9 @@ def build(apk=None):
                 level = level_file(source, value['LevelFile'])
                 objects = level_objects(level)
                 # A defending hero's post: its hero flag (a 2x2 hero_flags.csv object).
+                for flag in level.get('heroFlags', []):
+                    require(flag['data'] == 94000000 and 0 <= flag['m_defendingHero_0'] - 28000000 < len(heroes),
+                            f'{row[0]}: unknown flag or hero ID')
                 current['heroFlags'] = [
                     dict(hero=heroes[flag['m_defendingHero_0'] - 28000000], x=flag['x'],
                          y=flag['y']) for flag in level.get('heroFlags', [])]

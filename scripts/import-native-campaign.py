@@ -195,8 +195,7 @@ runtime = dict(stages=[dict(stage=s['stage'], name=s['name'], family=s['family']
                            gold=s['gold'], elixir=s['elixir'], darkElixir=s['darkElixir'],
                            recommendedTownHall=s['recommendedTownHall'],
                            allianceDefenders=[r for r in s['nativeRows'] if any(k.startswith('Alliance') for k in r)],
-                           # Heroes that defend the village, named by the source with a level
-                           # but never a position.
+                           # NPC rows supply hero levels. Practice reads the separate level-file posts.
                            defendingHeroes=[dict(hero=r['DefendingHero'], level=int(r['DefendingHeroLevel']))
                                             for r in s['nativeRows'] if 'DefendingHero' in r],
                            buildings=[compact_entity(b) for b in v['buildings']],

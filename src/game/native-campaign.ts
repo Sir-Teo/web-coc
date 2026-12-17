@@ -30,7 +30,7 @@ export interface NativeStage {
   darkElixir: number;
   recommendedTownHall: number | null;
   allianceDefenders: unknown[];
-  /** Heroes the source posts on defence, named with a level but never a position. */
+  /** NPC roster and levels. Practice level files provide the banner positions separately. */
   defendingHeroes?: { hero: string; level: number }[];
   activeModes: unknown[];
   infernoStates?: unknown[];
@@ -334,11 +334,7 @@ export function nativeScenery(index: number): CampaignScenery[] {
     y: y + BUILD_MIN,
   }));
 }
-/**
- * Heroes the source posts on defence for a village. The source names the hero and its level
- * but never a position, so the battle stands them around the Hero Hall exactly as a practice
- * attack on your own village stands yours.
- */
+/** Each Practice defender joins its level-file banner by hero identity. */
 export function nativeDefendingHeroes(index: number) {
   const stage = NATIVE_CAMPAIGN[index];
   const rows = stage?.defendingHeroes ?? [];

@@ -50,7 +50,7 @@ import { validXbowMode } from './xbow-stats';
 import { initializeGarrison, isGarrisonBunker, type GarrisonSetup } from './garrison-release';
 import { createGarrisonReserve, MAX_GARRISON_TROOPS } from './garrison-reserve';
 import { garrisonStats, garrisonTroopVersion } from './garrison-kinds';
-import { BANNER_SIZE } from './decorations';
+import { BANNER_SIZE, bannerAtCenter, type HeroBanner } from './decorations';
 import { BUILD_MIN, BUILD_MAX, FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, type GridVersion } from './grid';
 import {
   BUILDINGS,
@@ -97,7 +97,8 @@ const SPELL_FACTORY_10_VERSION = 326;
 const HEROIC_SPELL_VERSION = 327;
 const BLIZZARD_AXE_VERSION = 328;
 const HERO_BANNER_VERSION = 329;
-export const REPLAY_VERSION = HERO_BANNER_VERSION;
+const LESSON_BANNER_VERSION = 330;
+export const REPLAY_VERSION = LESSON_BANNER_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -428,7 +429,7 @@ export interface ReplaySetup {
   manualHeroAbilities?: true;
   defendingHeroes?: DefendingHeroSetup[];
   /** Version 329 stores placed banner tiles independently of the active defenders. */
-  heroBanners?: { kind: HeroKind; x: number; y: number }[];
+  heroBanners?: HeroBanner[];
   garrisons?: GarrisonSetup[];
   catalog?: CampaignCatalog;
   scenery?: CampaignScenery[];
@@ -506,6 +507,13 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   // Earlier lessons merged reinforcements into the recorded army. Only attach cargo
   // when the recorded machine matches this lesson and its version carried passengers.
   const lesson = setup.catalog === 'goblin-v1' && setup.fixedArmy ? practiceLevelAt(setup.index) : undefined;
+  // Every lesson banner has a defender, so the recorded centers already identify the
+  // tiles. Home villages also record unstaffed posts while heroes are upgrading.
+  const heroBanners = version >= LESSON_BANNER_VERSION && lesson
+    ? setup.defendingHeroes?.filter(({ kind, x, y }) =>
+        lesson.heroFlags.some(flag => flag.kind === kind && flag.x === x && flag.y === y)
+      ).map(bannerAtCenter)
+    : version >= HERO_BANNER_VERSION ? setup.heroBanners : undefined;
   const carrier = lesson?.siegeCargo && TROOP_KEYS.find((kind) => lesson.army[kind] && isSiege(kind));
   const cargoVersion = carrier === 'battleblimp' ? ELECTRO_SURGERY_CARGO_VERSION
     : carrier === 'siegebarracks' ? 305 : 306;
@@ -1223,7 +1231,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
       : {}),
     ...(version >= 53 ? { nativeHeroPassives: true as const } : {}),
     ...(version >= 52 ? { nativeContentExpansion: true as const } : {}),
-    ...(version >= HERO_BANNER_VERSION && s.heroBanners ? { heroBanners: s.heroBanners } : {}),
+    ...(heroBanners?.length ? { heroBanners } : {}),
     ...(version >= 52 && s.defendingHeroes?.length
       ? { defenders: s.defendingHeroes.map(defendingHero) }
       : {}),
