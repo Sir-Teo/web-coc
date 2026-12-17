@@ -452,6 +452,45 @@
         30
       ],
       "sha256": "73928205a1c646bcc52f9f1f9101232afb79ab02db9a711999fb08979f66064f"
+    },
+    "gear-legendary": {
+      "source": {
+        "clip": 5291,
+        "frame": 2,
+        "layers": [
+          5289
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-gear-legendary.png",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "1fa58fd007a98d28fc1907f11b1ab5b3c9a36256ae5a3a3e4d380a534ce164a1"
+    },
+    "gear-charges": {
+      "source": {
+        "clip": 5301,
+        "fill": 5300,
+        "frames": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "labels": [
+          "no_charge",
+          "charge_01",
+          "charge_02",
+          "charge_03"
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-gear-charges.png",
+      "size": [
+        67,
+        60
+      ],
+      "sha256": "40141b4fa782219d7e322c7e9e06d74a96c08a9298af412e44b9bb53a0e16e04"
     }
   },
   "clips": {
@@ -462,7 +501,8 @@
     "spell_slot": 5373,
     "hero_slot": 5364,
     "siege_slot": 5369,
-    "hero_slot_with_pet": 5367
+    "hero_slot_with_pet": 5367,
+    "gear_deployment_slot": 5302
   },
   "slots": {
     "attack_menu": {
@@ -1014,6 +1054,56 @@
         "id": 5366,
         "x": -21.25,
         "y": -29.15
+      }
+    },
+    "gear_deployment_slot": {
+      "feature_bg": {
+        "id": 5291,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "icon": {
+        "id": 5229,
+        "x": -51.1,
+        "y": -52.15,
+        "bounds": [
+          -20.1,
+          -22.15,
+          17.9,
+          18.85
+        ]
+      },
+      "text": {
+        "id": 5231,
+        "x": -23.0,
+        "y": 5.65,
+        "bounds": [
+          -3.0,
+          2.65,
+          18.0,
+          17.65
+        ]
+      },
+      "lvlbadge": {
+        "id": 5299,
+        "x": -11.0,
+        "y": 10.0
+      },
+      "level": {
+        "id": 5232,
+        "x": -32.85,
+        "y": 4.7,
+        "bounds": [
+          -19.85,
+          2.7,
+          -4.85,
+          14.7
+        ]
+      },
+      "bars_charges": {
+        "id": 5301,
+        "x": 0.2,
+        "y": 17.2
       }
     }
   },
