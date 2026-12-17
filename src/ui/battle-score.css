@@ -209,6 +209,10 @@
   justify-self: end;
 }
 @media (orientation: portrait) and (max-width: 700px) {
+  /* The score absorbs taps. Keep the 181-unit plate right of the playfield center. */
+  .battle-bottom .destruction {
+    max-width: min(181px, calc(50vw - var(--hud-right) - 8px));
+  }
   #ui .scouting-hud-top {
     grid-template-areas: 'enemy clock' 'enemy meter' 'banner banner';
     grid-template-rows: auto auto auto;

@@ -82,6 +82,17 @@ test('a tray rebuild preserves star feedback, socket order and compact damage pl
     await page.setViewportSize({ width, height });
     const score = page.locator('.destruction');
     await expect(score).toBeInViewport({ ratio: 1 });
+    if (width < height) {
+      const hit = await score.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const y = box.top + box.height / 2;
+        return {
+          center: document.elementFromPoint(innerWidth / 2, y)?.tagName,
+          protected: el.contains(document.elementFromPoint(box.left + box.width / 2, y)),
+        };
+      });
+      expect(hit).toEqual({ center: 'CANVAS', protected: true });
+    }
     const conflicts = await score.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return Array.from(

@@ -1227,9 +1227,11 @@ Scouting uses the plain plate next to the clock to keep buildings tappable.
 The live panel uses the milestone frame of `overall_damage_progress`. Replay
 uses `overall_damage_replay`. Their three star centers are 29 source units
 apart. The replay group is 16 units higher than `overall_damage`. Web placement
-follows the height of the deployment or playback controls. The three condition
-labels under the live meter are local aids. The event, treasure, additive flare
-and progress highlight layers are omitted.
+follows the height of the deployment or playback controls. Portrait phones
+cap the live 181 × 73 plate at its source width and leave eight CSS pixels
+clear of the field center so the panel cannot absorb a centered deployment.
+The three condition labels under the live meter are local aids. The event,
+treasure, additive flare and progress highlight layers are omitted.
 
 The large star follows `attack_feedback_star_anim` for 120 frames at 60 fps.
 One texture rotates about its pivot using the exported angles. The web game
