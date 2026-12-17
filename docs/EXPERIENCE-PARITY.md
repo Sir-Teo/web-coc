@@ -25,6 +25,12 @@ portrait to watch the selected level. Back returns to that portrait. The same co
 units at their first level. These local demonstrations do not consume
 troops, award loot or add attacks to the Battle Log.
 
+All 17 [Super Troop boosts](SUPER-TROOP-BOOSTS.md) use the package's
+purchase panel, portraits and payment buttons. Players can review Dark
+Elixir and potion costs, decline a gem quote, or check the number of
+prepared troops they would lose before stopping a boost. The web game
+uses a shared confirmation frame for cancellation.
+
 All 17 Super Troop details also offer [Playground](PRACTICE-MODE.md#super-troop-playground)
 through Try. The package supplies each trial army. It names a separate
 layout that is absent here, so the web version uses Bane of the Ring

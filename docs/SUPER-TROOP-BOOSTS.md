@@ -1,36 +1,43 @@
 # Super Troop boost requirements
 
-Super Troop boosts require Town Hall 11, the original troop at its required
-research level, and either 25,000 Dark Elixir or one Super Potion. A boost
-lasts 72 hours; at most two can be active. The required research level is now
-decoded correctly from the pinned client's **zero-based** `MinOriginalLevel`
-index. For example, stored index 7 requires research level 8, not level 7.
+Open **Army**, find the troop and tap **Boost** or **Super Potion**.
+The review shows the original troop, its Super version and both levels.
+Choose **25,000 Dark Elixir** or **one Super Potion** to activate the
+boost for 72 hours. Closing the review spends nothing. To try the troop
+for free, open its information screen and choose [Try](PRACTICE-MODE.md#super-troop-playground).
 
-This convention is documented in the pinned
-[Super Minion comparison](../reference/official-wiki/spells-siege-super/super-minion.md),
-[Rocket Balloon comparison](../reference/official-wiki/spells-siege-super/rocket-balloon.md)
-and other Super Troop source references. The existing Town Hall requirement
-already accounts for its source index of 10.
+If Dark Elixir runs short, the payment button opens a separate gem quote.
+When storage cannot hold the missing funds, only a held potion is offered.
+The game rechecks your inventory, research and boost slots before payment.
 
-| Super Troop | Original troop | Required research level |
-| --- | --- | ---: |
-| Super Barbarian | Barbarian | 8 |
-| Sneaky Goblin | Goblin | 7 |
-| Super Giant | Giant | 9 |
-| Super Wall Breaker | Wall Breaker | 7 |
-| Super Archer | Archer | 8 |
-| Super Witch | Witch | 5 |
-| Inferno Dragon | Baby Dragon | 6 |
-| Super Valkyrie | Valkyrie | 7 |
-| Super Minion | Minion | 8 |
-| Super Wizard | Wizard | 9 |
-| Ice Hound | Lava Hound | 5 |
-| Rocket Balloon | Balloon | 8 |
-| Super Bowler | Bowler | 4 |
-| Super Dragon | Dragon | 7 |
-| Super Miner | Miner | 7 |
-| Super Hog Rider | Hog Rider | 10 |
-| Super Yeti | Yeti | 3 |
+## Requirements
+
+Town Hall 11 opens the first boosts. Some troops need a higher Town Hall
+to reach their required Laboratory level. The client stores the minimum
+research level as a zero-based `MinOriginalLevel` index. For example, index
+7 means research level 8. The [Super Minion](../reference/official-wiki/spells-siege-super/super-minion.md)
+and [Rocket Balloon](../reference/official-wiki/spells-siege-super/rocket-balloon.md)
+comparisons document this convention.
+
+| Super Troop | Original troop | Required research level | Town Hall |
+| --- | --- | ---: | ---: |
+| Super Barbarian | Barbarian | 8 | 11 |
+| Sneaky Goblin | Goblin | 7 | 11 |
+| Super Giant | Giant | 9 | 12 |
+| Super Wall Breaker | Wall Breaker | 7 | 11 |
+| Super Archer | Archer | 8 | 11 |
+| Super Witch | Witch | 5 | 12 |
+| Inferno Dragon | Baby Dragon | 6 | 12 |
+| Super Valkyrie | Valkyrie | 7 | 12 |
+| Super Minion | Minion | 8 | 12 |
+| Super Wizard | Wizard | 9 | 12 |
+| Ice Hound | Lava Hound | 5 | 12 |
+| Rocket Balloon | Balloon | 8 | 12 |
+| Super Bowler | Bowler | 4 | 12 |
+| Super Dragon | Dragon | 7 | 12 |
+| Super Miner | Miner | 7 | 13 |
+| Super Hog Rider | Hog Rider | 10 | 13 |
+| Super Yeti | Yeti | 3 | 13 |
 
 The shared requirement drives direct activation, Super Potion activation,
 training availability, Army button states and labels. Troop Info shows the
@@ -38,9 +45,8 @@ boost requirement and describes activation instead of naming a misleading
 production-facility level. Rejected activation names the original troop and
 exact required level, and spends neither currency nor an item.
 
-Locked Army Add buttons identify the first missing requirement: Town Hall 11,
-the original troop's research level, an active boost, or the actual production
-facility. Their tooltips, direct Add/Fill messages and saved-army preparation
+Locked Army Add buttons identify the first missing requirement. They check
+the Town Hall, original troop level, boost and production facility in order. Their tooltips, direct Add/Fill messages and saved-army preparation
 errors use the same check. A missing or expired Super Minion boost now says
 **Boost to train** instead of asking for a Dark Barracks that already exists.
 Clock expiry refreshes the controls while retaining prepared troops. Ordinary
@@ -52,8 +58,11 @@ queue. If those already contain two different Super Troop types, both
 activation methods block a third type until one is used or removed. A player
 can still reboost a type already prepared if an active boost slot is free.
 
-The Army panel lets players cancel an active boost after confirming that it
-will remove that type's prepared troops. Cancellation frees the boost slot,
+## Stopping a boost
+
+Choose **Cancel boost** to see how many prepared troops you would lose.
+**Cancel** keeps them. **Stop boost** removes them. If the count or boost
+deadline changes, open the review again. Cancellation frees the boost slot,
 clears that type from the camps and queue, and returns neither Dark Elixir nor
 the Super Potion. The cancellation rule appears in [Supercell's June 2023
 patch notes](https://supercell.com/en/games/clashofclans/blog/release-notes/patch-notes-june-2023-2/)
@@ -64,6 +73,13 @@ the corrected research level, including when an older boost was activated one
 level early. Already prepared troops can still deploy. Combat research levels,
 source event tiers, saved data structure and recorded battle rules do not
 change; this correction needs no replay-version bump.
+
+## Verification
+
+[Purchase checks](../tests/super-boost.test.ts) compare all 17 prices,
+currencies and durations with the [APK manifest](../reference/hud/super-boost-19.json).
+[Touch checks](../tests/browser/super-boost.spec.ts) cover five screen sizes,
+closing without payment and changes during review.
 
 `tests/super-troop-minimums.test.ts` checks all seventeen independent level
 boundaries, currency and potion spending, 72-hour duration, training, unchanged

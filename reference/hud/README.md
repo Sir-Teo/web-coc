@@ -103,6 +103,23 @@ in an isolated village. Its replay has no persistent raid log entry.
 python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+### Super Troop purchase and cancellation
+
+The [purchase importer](../../scripts/import-apk-super-boost.py) compares the
+background layers of the Dark Elixir (18190), Super Potion (18187) and
+combined (18189) windows. The [manifest](super-boost-19.json) records
+their slots, localized prompts and purchase terms from `super_licences.csv`.
+The 501 × 401 background includes the arrow and portrait wells. The two
+176 × 83 buttons use clips 18188 and 17695. The latter matches the existing
+potion button byte for byte.
+
+The web game scales the window to fit short screens. It chooses the variant
+from the player's balance, storage and inventory. Cancellation uses the
+shared small decision frame with the source warning and a live army count
+captured for review. The payment rules for choosing a window and the
+cancellation frame are web decisions. The package alone does not establish
+the live client's transitions. See [boost requirements](../../docs/SUPER-TROOP-BOOSTS.md).
+
 ### Super Troop comparison and Playground
 
 The [trial importer](../../scripts/import-apk-super-trials.py) follows
