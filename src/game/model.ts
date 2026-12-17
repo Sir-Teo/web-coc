@@ -396,6 +396,7 @@ import { campaignBlueprint, CAMPAIGN_LAYOUTS } from './campaign';
 import {
   armySpace,
   deployedCount,
+  castCount,
   unitsThatFit,
   spellSpace,
   emptyArmy,
@@ -8482,7 +8483,7 @@ export class GameModel {
     if (this.replay) return false;
     const b = this.battle,
       k = this.activeSpell;
-    if (!b || b.finished || !k || b.spells[k] <= 0) return false;
+    if (!b || b.finished || !k || (b.spells[k] ?? 0) <= 0) return false;
     const spot = this.guidePlacement({ spell: k }, x, y);
     if (!spot) return false;
     ({ x, y } = spot);
@@ -10016,7 +10017,7 @@ export class GameModel {
     if (!b.practice && !b.fixedArmy) {
       // A battle using an older roster may omit newly introduced troop keys.
       this.state.lastArmy = { ...emptyArmy(), ...b.carriedArmy };
-      this.state.lastSpells = { ...b.carried };
+      this.state.lastSpells = { ...emptySpells(), ...b.carried };
     }
     this.state.gold += quote.gold;
     this.state.elixir += quote.elixir;
@@ -10087,7 +10088,7 @@ export class GameModel {
       spells = emptySpells();
     for (const k of TROOP_KEYS) deployed[k] = deployedCount(b, k);
     for (const k of SQUAD_KEYS) if (b.carriedArmy[k]) deployed[k] = b.carriedArmy[k]! - (b.remaining[k] ?? 0);
-    for (const k of SPELL_KEYS) spells[k] = b.carried[k] - b.spells[k];
+    for (const k of SPELL_KEYS) spells[k] = castCount(b, k);
     const levels = deployedLevels({deployed,spells}, b);
     if (!b.practice) this.starterBattle(b, deployed, spells);
     const recordId = this.state.nextId++;
@@ -10153,7 +10154,7 @@ export class GameModel {
     const spent =
       SQUAD_KEYS.some(k => (b.remaining[k] ?? 0) < (b.carriedArmy[k] ?? 0)) ||
       TROOP_KEYS.some((k) => b.remaining[k] < b.carriedArmy[k]) ||
-      SPELL_KEYS.some((k) => b.spells[k] < b.carried[k]) ||
+      SPELL_KEYS.some((k) => castCount(b, k) > 0) ||
       b.hero?.unitId != null ||
       b.nativeHeroes?.some((hero) => hero.unitId != null || hero.deployed);
     // Scouting costs nothing. A Ladder fight can also start when its countdown

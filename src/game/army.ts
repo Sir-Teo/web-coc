@@ -43,6 +43,10 @@ export function moveSlotEntries<T>(map: Map<number, T>, from: number, to: number
 export const deployedCount = (battle: Pick<Battle, 'carriedArmy' | 'remaining'>, kind: keyof Army) =>
   (battle.carriedArmy[kind] ?? 0) - (battle.remaining[kind] ?? 0);
 
+// A historical book omits spells introduced after the recording.
+export const castCount = (battle: Pick<Battle, 'carried' | 'spells'>, kind: SpellKind) =>
+  Math.max(0, (battle.carried[kind] ?? 0) - (battle.spells[kind] ?? 0));
+
 export const ARMY_KEYS = [...TROOP_KEYS, ...SQUAD_KEYS];
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army, levels?: SquadLevels) =>

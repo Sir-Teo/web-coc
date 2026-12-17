@@ -122,6 +122,7 @@ describe('Eagle Artillery source values', () => {
       enemyGroupWeight: 2500,
     });
     const battle = board(1, { giant: 35 });
+    expect(battle.carried).not.toHaveProperty('heroic');
     battle.carried.lightning = battle.spells.lightning = 1;
     expect(eagleArtilleryDeployedHousing(battle)).toBe(175);
     battle.spells.lightning = 0;

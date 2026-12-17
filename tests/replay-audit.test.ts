@@ -180,6 +180,8 @@ describe('replay isolation and input budgets', () => {
     m.finishBattle();
     expect(m.state.raidLog).toHaveLength(1);
     expect(m.state.raidLog![0].replay).toBeUndefined();
+    expect(m.state.raidLog![0].spells!.heroic).toBe(0);
+    expect(m.state.lastSpells!.heroic).toBe(0);
     expect(validateSave(m.state)).toBe(true);
   });
 
