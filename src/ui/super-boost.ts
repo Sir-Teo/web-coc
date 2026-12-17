@@ -8,12 +8,20 @@ import { icon, resource } from './icons';
 export type BoostReview = NonNullable<ReturnType<typeof boostOptions>>;
 export type StopReview = { kind: TroopKind; end: number; count: number };
 
-export function boostOptions(m: GameModel, kind: TroopKind, darkCapacity?: number) {
-  const offer = m.superBoostOffer(kind);
+export function boostInventory(m: GameModel) {
+  return {
+    slots: m.superBoostSlots(),
+    darkCapacity: m.resourceCap('dark'),
+    potions: m.magicItemCount('super-potion'),
+  };
+}
+
+export function boostOptions(m: GameModel, kind: TroopKind, inventory = boostInventory(m)) {
+  const offer = m.superBoostOffer(kind, inventory.slots);
   if (!offer) return;
   const short = m.state.dark < offer.cost;
-  const storage = short && (darkCapacity ?? m.resourceCap('dark')) < offer.cost;
-  const potions = m.magicItemCount('super-potion');
+  const { darkCapacity, potions } = inventory;
+  const storage = short && darkCapacity < offer.cost;
   const duration = offer.hours % 24 ? `${offer.hours}h` : `${offer.hours / 24} days`;
   return {
     ...offer,

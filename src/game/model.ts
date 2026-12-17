@@ -1696,6 +1696,9 @@ export interface ShortfallReviewed {
   missing: number;
   gems: number;
 }
+// Research and Laboratory tiers are fixed for this client version.
+const superTownHalls = new Map<TroopKind, number>();
+
 export class GameModel {
   state: Save;
   battle: Battle | null = null;
@@ -5221,25 +5224,35 @@ export class GameModel {
   superMinimumTownHall(kind: TroopKind) {
     const original = superOriginal(kind);
     if (!original) return 0;
+    const cached = superTownHalls.get(kind);
+    if (cached !== undefined) return cached;
     const minimum = superMinimum(kind);
-    for (let townHall = 11; townHall < MAX_TOWNHALL; townHall++)
-      if (researchLevelForLab(original, maxLevelFor('laboratory', townHall)) >= minimum)
-        return townHall;
-    return MAX_TOWNHALL;
+    let townHall = 11;
+    while (
+      townHall < MAX_TOWNHALL &&
+      researchLevelForLab(original, maxLevelFor('laboratory', townHall)) < minimum
+    ) townHall++;
+    superTownHalls.set(kind, townHall);
+    return townHall;
   }
-  superBoostCapacityIssue(kind: TroopKind) {
+  /** Share one scan across an Army render. Spending always reads current slots. */
+  superBoostSlots() {
     const limit = nativeGlobal('MAX_ACTIVE_SUPER_LICENCES');
     const active = Object.values(this.state.superBoosts ?? {}).filter((end) => end! > this.clock);
-    if (active.length >= limit) return 'Two Super Troop boosts are already active.';
     const prepared = new Set(
-      TROOP_KEYS.filter((troop) => superOriginal(troop) && this.state.army[troop] > 0),
+      TROOP_KEYS.filter((troop) => this.state.army[troop] > 0 && superOriginal(troop)),
     );
-    for (const { kind: troop } of this.state.queue) if (superOriginal(troop)) prepared.add(troop);
+    for (const { kind } of this.state.queue) if (superOriginal(kind)) prepared.add(kind);
+    return { limit, active: active.length, prepared };
+  }
+  superBoostCapacityIssue(kind: TroopKind, slots = this.superBoostSlots()) {
+    const { limit, active, prepared } = slots;
+    if (active >= limit) return 'Two Super Troop boosts are already active.';
     return prepared.size >= limit && !prepared.has(kind)
       ? 'Use or remove one of your prepared Super Troop types before boosting another.'
       : null;
   }
-  superBoostOffer(kind: TroopKind) {
+  superBoostOffer(kind: TroopKind, slots?: ReturnType<GameModel['superBoostSlots']>) {
     const row = superLicence(kind), original = superOriginal(kind);
     if (!row || !original) return;
     const townHall = this.superMinimumTownHall(kind);
@@ -5249,7 +5262,7 @@ export class GameModel {
     const active = end > this.clock;
     const issue = !eligible
       ? `Requires Town Hall ${townHall} and ${TROOPS[original].name} level ${minimum}.`
-      : active ? 'Already boosted' : this.superBoostCapacityIssue(kind);
+      : active ? 'Already boosted' : this.superBoostCapacityIssue(kind, slots);
     return { kind, original, townHall, minimum, eligible, end, active, issue,
       cost: Number(row.ResourceCost), hours: Number(row.DurationH) };
   }

@@ -3,7 +3,13 @@ import source from '../reference/hud/super-boost-19.json';
 import { TROOPS, type TroopKind } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { superLicence } from '../src/game/special-troops';
-import { boostOptions, boostDialog, sameBoost, stopReview } from '../src/ui/super-boost';
+import {
+  boostInventory,
+  boostOptions,
+  boostDialog,
+  sameBoost,
+  stopReview,
+} from '../src/ui/super-boost';
 
 const kind = 'superbarbarian';
 function setup() {
@@ -36,10 +42,10 @@ it('rechecks the available payment methods, shortage and eligibility', () => {
   expect(sameBoost(dark, both)).toBe(false);
   expect(boostDialog(m, both)).toContain('data-offer="both"');
   m.state.dark--;
-  const short = boostOptions(m, kind, 25000)!;
+  const short = boostOptions(m, kind, { ...boostInventory(m), darkCapacity: 25000 })!;
   expect(short).toMatchObject({ dark: true, potion: true, short: true });
   expect(sameBoost(both, short)).toBe(false);
-  const potion = boostOptions(m, kind, 24999)!;
+  const potion = boostOptions(m, kind, { ...boostInventory(m), darkCapacity: 24999 })!;
   expect(potion).toMatchObject({ dark: false, potion: true, storage: true });
   expect(boostDialog(m, potion)).toContain('data-offer="potion"');
   expect(boostDialog(m, potion)).not.toContain('super-buy:');
@@ -62,4 +68,16 @@ it('quotes only active boosts and includes prepared and pending troops in the lo
   expect(m.state.army[kind]).toBe(0);
   expect(m.state.queue.some((item) => item.kind === kind)).toBe(false);
   expect(m.state.dark).toBe(0);
+});
+
+it('a render can share a slot count without letting that snapshot authorize a purchase', () => {
+  const m = setup();
+  const inventory = boostInventory(m);
+  const review = boostOptions(m, kind, inventory)!;
+  expect(review.dark).toBe(true);
+  m.state.superBoosts = { supergiant: m.clock + 60000, superminion: m.clock + 60000 };
+  expect(sameBoost(review, boostOptions(m, kind))).toBe(false);
+  m.boostSuperTroop(kind);
+  expect(m.state.dark).toBe(25000);
+  expect(m.state.superBoosts[kind]).toBeUndefined();
 });

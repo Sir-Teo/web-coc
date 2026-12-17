@@ -88,7 +88,7 @@ import { recipeReviewView } from './recipe-review';
 import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
-import { boostOptions, boostControls, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
+import { boostInventory, boostOptions, boostControls, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
 import { isSiege, superOriginal, superMinimum } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
 import { nativeUnitStats } from '../game/native-units';
@@ -9297,7 +9297,7 @@ export class HUD {
     const spellRoomSpace = spellSpaceLeft - m.queuedSpellHousing;
     const siegeCount = m.siegeCount;
     const siegeCapacity = m.siegeCapacity;
-    const darkCapacity = m.resourceCap('dark');
+    const boosts = boostInventory(m);
     const overTroops = troopSpace < 0;
     const overSpells = spellRoomSpace < 0;
     const overCapacity = overTroops || overSpells;
@@ -9346,7 +9346,7 @@ export class HUD {
             : k === 'flameflinger' && (!m.battle || m.battle.nativeFlameFlingerBursts)
               ? damageNumber(flameFlingerBurstStats(level).damage)
               : d.damage;
-      const boost = boostOptions(m, k, darkCapacity);
+      const boost = boostOptions(m, k, boosts);
       const controls = boostControls(boost);
       const issue = m.troopTrainingIssue(k);
       const unlocked = !issue;
