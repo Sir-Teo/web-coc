@@ -1,0 +1,274 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/character_items.csv": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "index": 61,
+  "title": "Portal Pendant",
+  "info": "Pulls Minion Prince and nearby ally units back to the deployment bar to be summoned elsewhere with extra health and Haste",
+  "statBars": [
+    "Radius",
+    "Heal",
+    "MovementSpeedBoost",
+    "RecallCapacity",
+    "HeroAbilityHealthBoost",
+    "HitPoints"
+  ],
+  "icon": {
+    "path": "assets/catalog-native/roster/equipment-cosmic-portal.png",
+    "export": "icon_gear_MP_CosmicPortal",
+    "clip": 11270,
+    "sha256": "157d6e0b82d98c8aad5710f24798e1a4d3abab3948377b2b654ac9ccd3e5f3c2"
+  },
+  "items": {
+    "Cosmic Portal": [
+      {
+        "AllowedCharacters": "Minion Prince;",
+        "Rarity": "EPIC",
+        "RequiredBlacksmithLevel": "1",
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "120",
+        "MainAbilities": "MPCosmicPortal",
+        "MainAbilityLevels": "1",
+        "HitPoints": "550",
+        "HealOnActivation": "558"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "240;20",
+        "HitPoints": "575",
+        "HealOnActivation": "587"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "400",
+        "MainAbilityLevels": "2",
+        "HitPoints": "600",
+        "HealOnActivation": "615"
+      },
+      {
+        "UpgradeCosts": "600",
+        "HitPoints": "625",
+        "HealOnActivation": "644"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "840;100",
+        "HitPoints": "650",
+        "HealOnActivation": "673"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1120",
+        "MainAbilityLevels": "3",
+        "HitPoints": "675",
+        "HealOnActivation": "702"
+      },
+      {
+        "UpgradeCosts": "1440",
+        "HitPoints": "700",
+        "HealOnActivation": "730"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "1800;200;10",
+        "HitPoints": "725",
+        "HealOnActivation": "759"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1900",
+        "MainAbilityLevels": "4",
+        "HitPoints": "750",
+        "HealOnActivation": "788"
+      },
+      {
+        "UpgradeCosts": "2000",
+        "HitPoints": "775",
+        "HealOnActivation": "817"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2100;400;20",
+        "HitPoints": "800",
+        "HealOnActivation": "845"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2200",
+        "MainAbilityLevels": "5",
+        "HitPoints": "825",
+        "HealOnActivation": "874"
+      },
+      {
+        "RequiredBlacksmithLevel": "3",
+        "UpgradeCosts": "2300",
+        "HitPoints": "850",
+        "HealOnActivation": "903"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2400;600;30",
+        "HitPoints": "875",
+        "HealOnActivation": "932"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2500",
+        "MainAbilityLevels": "6",
+        "HitPoints": "900",
+        "HealOnActivation": "960"
+      },
+      {
+        "RequiredBlacksmithLevel": "5",
+        "UpgradeCosts": "2600",
+        "HitPoints": "925",
+        "HealOnActivation": "989"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2700;600;50",
+        "HitPoints": "950",
+        "HealOnActivation": "1018"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2800",
+        "MainAbilityLevels": "7",
+        "HitPoints": "975",
+        "HealOnActivation": "1047"
+      },
+      {
+        "RequiredBlacksmithLevel": "7",
+        "UpgradeCosts": "2900",
+        "HitPoints": "1000",
+        "HealOnActivation": "1107"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3000;600;100",
+        "HitPoints": "1025",
+        "HealOnActivation": "1139"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3100",
+        "MainAbilityLevels": "8",
+        "HitPoints": "1050",
+        "HealOnActivation": "1171"
+      },
+      {
+        "RequiredBlacksmithLevel": "8",
+        "UpgradeCosts": "3200",
+        "HitPoints": "1075",
+        "HealOnActivation": "1205"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3300;600;120",
+        "HitPoints": "1100",
+        "HealOnActivation": "1239"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3400",
+        "MainAbilityLevels": "9",
+        "HitPoints": "1125",
+        "HealOnActivation": "1273"
+      },
+      {
+        "RequiredBlacksmithLevel": "9",
+        "UpgradeCosts": "3500",
+        "HitPoints": "1150",
+        "HealOnActivation": "1309"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3600;600;150",
+        "HitPoints": "1175",
+        "HealOnActivation": "1345"
+      },
+      {
+        "MainAbilityLevels": "10",
+        "HitPoints": "1200",
+        "HealOnActivation": "1381"
+      }
+    ]
+  },
+  "abilities": {
+    "MPCosmicPortal": [
+      {
+        "ActiveAfterPlayerInput": "TRUE",
+        "PreActivationDelayTime": "500",
+        "DeactivateAfterTime": "500",
+        "ShieldProtectionPercent": "100",
+        "IsInvisible": "TRUE",
+        "Untargetable": "TRUE",
+        "ImmuneToFriendlySpells": "TRUE",
+        "RecallHealPercent": "22",
+        "RecallHousing": "160",
+        "RecallTroopsRadius": "700",
+        "RecallSpeedBoost": "56",
+        "RecallSpeedBoostTimeMS": "3500"
+      },
+      {
+        "RecallHealPercent": "24",
+        "RecallHousing": "175",
+        "RecallTroopsRadius": "720",
+        "RecallSpeedBoostTimeMS": "4000"
+      },
+      {
+        "RecallHealPercent": "26",
+        "RecallHousing": "190",
+        "RecallTroopsRadius": "740",
+        "RecallSpeedBoostTimeMS": "4500"
+      },
+      {
+        "RecallHealPercent": "28",
+        "RecallHousing": "205",
+        "RecallTroopsRadius": "760",
+        "RecallSpeedBoostTimeMS": "5000"
+      },
+      {
+        "RecallHealPercent": "30",
+        "RecallHousing": "220",
+        "RecallTroopsRadius": "780",
+        "RecallSpeedBoostTimeMS": "5500"
+      },
+      {
+        "RecallHealPercent": "31",
+        "RecallHousing": "280",
+        "RecallTroopsRadius": "800",
+        "RecallSpeedBoostTimeMS": "6000"
+      },
+      {
+        "RecallHealPercent": "32",
+        "RecallHousing": "340",
+        "RecallTroopsRadius": "850",
+        "RecallSpeedBoostTimeMS": "6500"
+      },
+      {
+        "RecallHealPercent": "33",
+        "RecallHousing": "360",
+        "RecallTroopsRadius": "900",
+        "RecallSpeedBoostTimeMS": "7000"
+      },
+      {
+        "RecallHealPercent": "34",
+        "RecallHousing": "380",
+        "RecallTroopsRadius": "950",
+        "RecallSpeedBoostTimeMS": "7500"
+      },
+      {
+        "RecallHealPercent": "35",
+        "RecallHousing": "400",
+        "RecallTroopsRadius": "1000",
+        "RecallSpeedBoostTimeMS": "8000"
+      }
+    ]
+  }
+}
