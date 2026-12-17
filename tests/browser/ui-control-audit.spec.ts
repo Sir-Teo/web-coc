@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import { writeFile } from 'node:fs/promises';
 import { useDevelopedVillage } from './developed-village';
 import { uiActionContract } from '../fixtures/ui-action-contract';
+import { windowArt } from './window-art';
 import { windowControls } from './window-controls';
 
 const contract = uiActionContract();
@@ -74,8 +75,13 @@ async function develop(page: Page) {
 }
 
 async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
-  const records: { surface: string; controls: any[]; geometry: unknown; screenshot?: string }[] =
-    [];
+  const records: {
+    surface: string;
+    controls: any[];
+    geometry: unknown;
+    art?: ReturnType<typeof windowArt>;
+    screenshot?: string;
+  }[] = [];
   const errors: string[] = [];
   const findings: string[] = [];
   const opened = new Set<string>();
@@ -188,7 +194,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
           );
           const r = remove?.getBoundingClientRect();
           if (r && r.bottom > stripBox.bottom + 1)
-            fixedIssues.push('leading Army removal is clipped');
+            fixedIssues.push(
+              `leading Army removal is clipped by ${Math.ceil(r.bottom - stripBox.bottom)}px`,
+            );
           const tools = strip.querySelector('.modern-army-actions');
           if (tools) {
             const toolsBox = tools.getBoundingClientRect();
@@ -351,7 +359,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       for (const issue of targets.issues) findings.push(`${surface}: ${issue}`);
       for (const action of targets.labels) findings.push(`${surface}: label outside ${action}`);
     }
-    records.push({ surface, controls: report.controls, geometry: report.geometry });
+    const art = extended ? await scope.evaluate(windowArt) : undefined;
+    for (const issue of art?.issues ?? []) findings.push(`${surface}: ${issue}`);
+    records.push({ surface, controls: report.controls, geometry: report.geometry, art });
   };
   const closePanel = () =>
     page.evaluate(() => {
@@ -495,7 +505,9 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       else if (extended) await capture(`${village}-${tab.replace(':', '-').toLowerCase()}`);
     }
     await activate(page.locator('[data-action="close-drawer"]'));
+    if (extended) await page.evaluate(() => window.__game.model.notify('Pet is ready!'));
     await activate(page.locator('.train-add'));
+    if (extended) await expect(page.locator('#toast.show')).toHaveCount(0);
     await audit(`${village} army`, '.drawer-sheet');
     if (village === 'developed') await capture('army-drawer');
     else if (extended) await capture(`${village}-army-drawer`);
@@ -565,21 +577,31 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         page.locator('#context .building-context, #context .wall-context'),
         kind,
       ).toHaveCount(1);
-      if (kind === 'townhall' && profile.width >= 568 && profile.height <= 360) {
+      if (profile.width >= 568 && profile.height <= 360) {
         const menu = page.locator('#context .building-menu');
-        expect(await menu.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+        expect
+          .soft(await menu.evaluate((el) => el.scrollHeight - el.clientHeight), kind)
+          .toBeLessThanOrEqual(1);
         const covered = await menu.locator('.context-actions button').evaluateAll((actions) =>
-          actions.filter((action) => {
-            const rect = action.getBoundingClientRect();
-            const hits = [0.25, 0.5, 0.75];
-            return hits.some((x) => hits.some((y) =>
-              !action.contains(document.elementFromPoint(
-                rect.left + rect.width * x, rect.top + rect.height * y,
-              )),
-            ));
-          }).map((action) => action.getAttribute('data-action')),
+          actions
+            .filter((action) => {
+              const rect = action.getBoundingClientRect();
+              const hits = [0.25, 0.5, 0.75];
+              return hits.some((x) =>
+                hits.some(
+                  (y) =>
+                    !action.contains(
+                      document.elementFromPoint(
+                        rect.left + rect.width * x,
+                        rect.top + rect.height * y,
+                      ),
+                    ),
+                ),
+              );
+            })
+            .map((action) => action.getAttribute('data-action')),
         );
-        expect(covered, 'Town Hall actions covered by HUD controls').toEqual([]);
+        expect.soft(covered, `${kind} actions covered by HUD controls`).toEqual([]);
       }
       await audit(`context ${kind}`, '#context');
       if (extended) await capture(`context-${kind}`);

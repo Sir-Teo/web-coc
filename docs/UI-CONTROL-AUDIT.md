@@ -12,7 +12,7 @@ interface's own design language.
 
 The extended Chromium audit covers all 64 registered panels across seven
 screen profiles, including two with simulated cutouts. The fixtures exercise
-1,144 states and 288 action families. Counts include repeated and disabled
+1,144 states and 289 action families. Counts include repeated and disabled
 controls. Timers and notices can change the number of controls present.
 Each profile records its own counts.
 
@@ -24,6 +24,21 @@ The checks also flag overflowing button text, displaced template titles,
 wrapped Laboratory headings, obscured Help topics and clipped combat warnings.
 The inventory records controls smaller than 44 CSS pixels on either axis
 separately. The compact Army tray uses smaller editing controls.
+
+The [art inventory](../tests/browser/window-art.ts) records visible text families
+and image paths, including button backgrounds, masks and pseudo-elements.
+It flags unexpected CSS font families and failed image elements. A separate
+[font check](../tests/browser/native-fonts.spec.ts) verifies the actual glyph
+source for Battle and Build in Chromium. Conditional faces, animations and
+off-screen game states can use other files. The [manifest check](../tests/hud-manifest.test.ts)
+verifies all version 19 HUD files against the extractor hashes regardless
+of which assets appeared in the browser run.
+
+At 568 × 320 the audit tests nine points per building action and checks the
+menu height for each building kind. With both side insets set to 59 pixels,
+the inventory shortcut gives way to the selected building. The menu can
+then fit the wall stepper or up to five regular actions between the corners.
+On a short training screen the name and editing buttons precede the stats.
 
 The [window frame notes](../reference/hud/README.md#window-frames) identify
 the package exports and the responsive choices. The gallery shows the web
@@ -38,7 +53,7 @@ node scripts/ui-audit-report.mjs output/all-windows
 ```
 
 Open `output/all-windows/index.html` locally. Search by window name or
-enable control label search to find a button across windows. Clear the
+enable label and asset search to find a button or artwork across windows. Clear the
 screenshot filter to include the other profiles. Each profile links to its
 full `controls.json`. For a lighter run, set `UI_AUDIT_CAPTURE_WIDTH=568`
 or omit it to skip the full gallery. Git ignores the generated files.

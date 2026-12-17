@@ -79,6 +79,7 @@ ${diagnostics.length ? `<ul class="issues">${diagnostics.map((issue) => `<li>${e
         return `<article data-surface="${escape(row.surface)}"><h3>${escape(row.surface)}</h3>${url ? `<a href="${url}"><img loading="lazy" src="${url}" alt="${escape(row.surface)} at ${viewport.width} by ${viewport.height}"></a>` : '<p class="muted">No screenshot requested</p>'}
 <p>${row.controls.length} controls${geometry ? ` · ${Math.round(geometry.width)} × ${Math.round(geometry.height)} window` : ''}</p>
 ${labels.size ? `<details><summary>Control labels</summary><ul data-labels>${[...labels].map((label) => `<li>${escape(label)}</li>`).join(' ')}</ul></details>` : ''}
+${row.art ? `<details><summary>Fonts and artwork (${row.art.paths.length})</summary><p>${escape(Object.keys(row.art.text).join(' · '))}</p><ul data-art>${row.art.paths.map(path => `<li>${escape(path)}</li>`).join(' ')}</ul></details>` : ''}
 ${geometry ? `<details><summary>Window geometry</summary><pre>${escape(JSON.stringify(geometry, null, 2))}</pre></details>` : ''}
 </article>`;
       })
@@ -93,7 +94,7 @@ form{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;position:sticky
 <form role="search">
 <input type="search" aria-label="Filter by window or state" placeholder="Search windows and states">
 <label><input type="checkbox" id="captures" ${hasCaptures ? 'checked' : 'disabled'}> With screenshots only</label>
-<label><input type="checkbox" id="labels"> Search control labels too</label>
+<label><input type="checkbox" id="labels"> Search labels and asset paths too</label>
 <output></output>
 </form>${cards}
 <script>
@@ -109,7 +110,7 @@ function filterGallery() {
     let count = 0;
     for (const card of section.querySelectorAll('article')) {
       const match = normalize(card.dataset.surface).includes(query) ||
-        (labels && normalize(card.querySelector('[data-labels]')?.textContent ?? '').includes(query));
+        (labels && normalize([...card.querySelectorAll('[data-labels], [data-art]')].map(node => node.textContent).join(' ')).includes(query));
       card.hidden = !match || (captures && !card.querySelector('img'));
       if (!card.hidden) count++;
     }

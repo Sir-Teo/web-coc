@@ -92,7 +92,10 @@ for (const width of [390, 1440])
       await devtools.send('CSS.enable');
       const { root } = await devtools.send('DOM.getDocument');
       for (const selector of ['.attack-btn .hud-caption', '.shop-btn .hud-caption']) {
-        const { nodeId } = await devtools.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const { nodeId } = await devtools.send('DOM.querySelector', {
+          nodeId: root.nodeId,
+          selector,
+        });
         const used = await devtools.send('CSS.getPlatformFontsForNode', { nodeId });
         expect(used.fonts, selector).toHaveLength(1);
         expect(used.fonts[0]).toMatchObject({ isCustomFont: true, familyName: 'Supercell-Magic' });
