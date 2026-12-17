@@ -5,6 +5,7 @@
     "logic/heroes.csv": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
     "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "sc/hero_tavern.sc": "5d9bf0a0e03e8b9034605482c42206e5422b354339eb85b98b2067227e3e5389",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
     "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
     "sc/building_bases.sc": "6c80a63cec32993169e1f5c3d9380fe11e38e3d6f21b4b9c0253a65c69965c8c"
   },
@@ -24,6 +25,7 @@
   },
   "textures": {
     "hero_tavern_0.sctx": "d8bd21d8936990d9442fdcab53e022134a6ca1da57aa142a6ba31b8ebff9803e",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
     "building_bases_0.sctx": "6bc35b86398b457643446ed8d86e24a1fe68d1daadf9155cfe94e13c4840d9fd",
     "buildings_25.sctx": "cb4e760d794f900b28713ba0fb9244c530d071de28dcb4ba770a4ee93956d6de"
   },
@@ -43,6 +45,56 @@
         46
       ],
       "sha256": "3c06d5a84844eee1fa9b780ee93e545ba6f98f9d6d1ab3adee583cbec55cae35"
+    },
+    "swap": {
+      "source": {
+        "clip": 24732,
+        "slots": {
+          "hero_icon": {
+            "id": 23964,
+            "x": -45.5,
+            "y": -47.7,
+            "bounds": [
+              -47.5,
+              -49.7,
+              47.5,
+              45.3
+            ]
+          },
+          "upgrade_timer": {
+            "id": 23962,
+            "x": -47.0,
+            "y": 53.0,
+            "bounds": [
+              -49.0,
+              51.0,
+              49.0,
+              68.0
+            ]
+          },
+          "hero_level": {
+            "id": 8085,
+            "x": -47.5,
+            "y": 19.8
+          },
+          "upgrading": {
+            "id": 17602,
+            "x": 32.95,
+            "y": -34.15
+          },
+          "icon_swap": {
+            "id": 24721,
+            "x": 24.45,
+            "y": 24.7
+          }
+        }
+      },
+      "path": "assets/hud-native/v19/banner-swap.png",
+      "size": [
+        100,
+        100
+      ],
+      "sha256": "b860f363d132ab2ed04cd78ab4157cbfd2815f172a8df4c5246e4c2aeade0cbb"
     },
     "king": {
       "source": {
@@ -246,6 +298,9 @@
     }
   },
   "labels": {
+    "HERO_SWAP": "Swap Hero",
+    "INFO_SCREEN_TITLE_HERO_FLAG": "<flag>: <cffcc33><hero></c>",
+    "HERO_TAVERN_POP_UP_DEFENCE_TEXT": "Heroes defend your Village against attacks. Place Hero Banners in your base and assign Heroes to defend them.",
     "HERO_FLAG": "Hero Banner",
     "HERO_FLAG_INFO": "This proud Hero Banner marks the defensive position of one of your Heroes!",
     "HERO_SLOT_DESCRIPTION": "Hero Banners provide a defensive post for your Heroes. They cannot be destroyed in attacks.",

@@ -25,7 +25,7 @@ import {
 } from './native-defense-stats';
 import { isGearable } from './native-merges';
 import { superchargeCount, superchargeLevel } from './native-supercharge';
-import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
+import { HERO_KINDS, heroSlots, heroUnlockHall, heroUnlockTownHall, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
 import { remainingWallUpgrades } from './wall-stats';
 import { housesGuardians, validGuardianHousing, validGuardianProgress } from './native-guardians';
@@ -41,7 +41,7 @@ import { gridSize, footprintSize, SAVE_VERSION, type GridVersion } from './grid'
 import { migrateFootprints, validArrangement } from './layout-migration';
 import { validObstacles, validObstacleGrowth, validObstacleStash, OBSTACLE_GEMS, overlapsObstacle } from './obstacles';
 import {
-  DECORATIONS,
+  PLACED_OBJECTS,
   overlapsDecoration,
   validDecorations,
   validStashedDecorations,
@@ -543,6 +543,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     return false;
   if (s.practiceDefense !== undefined && !practiceDefense(s)) return false;
   if (!validStashedEffects(s)) return false;
+  if (s.bannerDefense !== undefined && s.bannerDefense !== true) return false;
   if (s.decorations !== undefined || s.stashedDecorations !== undefined) {
     // Decorations arrived with the current grid; older villages never held any.
     const placed = s.decorations ?? [],
@@ -554,17 +555,29 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !withinDecorationLimits(placed, stashed) ||
       placed.some(
         (d) =>
-          overlapsObstacle(s.obstacles ?? [], d.x, d.y, DECORATIONS[d.kind].size) ||
+          overlapsObstacle(s.obstacles ?? [], d.x, d.y, PLACED_OBJECTS[d.kind].size) ||
           onMap.some(
             (b) =>
               d.x < b.x + BUILDINGS[b.kind].size &&
-              d.x + DECORATIONS[d.kind].size > b.x &&
+              d.x + PLACED_OBJECTS[d.kind].size > b.x &&
               d.y < b.y + BUILDINGS[b.kind].size &&
-              d.y + DECORATIONS[d.kind].size > b.y,
+              d.y + PLACED_OBJECTS[d.kind].size > b.y,
           ),
       )
     )
       return false;
+    const banners = placed.filter(d => PLACED_OBJECTS[d.kind].defender);
+    if (banners.length) {
+      const hall = s.buildings.find(b => b.kind === 'herohall' && !b.constructing)?.level ?? 0;
+      const th = s.buildings.find(b => b.kind === 'townhall')?.level ?? 0;
+      if (!s.bannerDefense || th < 7 || banners.length > heroSlots(hall) ||
+          new Set(banners.map(d => d.kind)).size !== banners.length ||
+          banners.some(d => {
+            const hero = PLACED_OBJECTS[d.kind].defender!;
+            return hall < heroUnlockHall(hero) || th < heroUnlockTownHall(hero) ||
+              !(hero === 'king' ? s.king : s.heroes?.[hero]);
+          })) return false;
+    }
   }
   if (s.ladderSeed !== undefined && (!Number.isSafeInteger(s.ladderSeed) || s.ladderSeed < 0))
     return false;

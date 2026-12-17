@@ -345,7 +345,9 @@ import {
 } from './obstacles';
 import { TROOP_UNLOCK, SPELL_UNLOCK, facilityLevel, spellFactory } from './army-unlocks';
 import {
-  DECORATIONS,
+  PLACED_OBJECTS,
+  bannerKey,
+  BANNER_SIZE,
   DECORATION_TEXTS,
   decorationFootprints,
   insideMap,
@@ -760,6 +762,8 @@ export interface Save {
   pets?: PetProgress;
   /** Heroes chosen for attacks, in slot order (limited by Hero Hall slots). */
   heroLineup?: HeroKind[];
+  /** Once banners are placed, even an empty defense is independent of the attack roster. */
+  bannerDefense?: true;
   equipment?: KingEquipment;
   ores?: Ores;
   /** Stars banked toward the daily Star Bonus, and when it may next be taken. */
@@ -1504,6 +1508,7 @@ export interface Battle {
   /** Explicit battle bounds; absent on historical recordings and home battles. */
   boardSize?: BattleMapSize;
   scenery?: CampaignScenery[];
+  heroBanners?: { kind: HeroKind; x: number; y: number }[];
   squadLevels?: SquadLevels;
   troopLevels?: Army;
   spellLevels?: SpellBook;
@@ -2158,6 +2163,27 @@ export class GameModel {
     return true;
   }
   // ------------------------------------------------------------------ decorations
+  get bannerSlots() {
+    return this.townhallLevel >= 7 ? this.heroSlotCount : 0;
+  }
+  get heroBanners() {
+    return this.decorations.filter(d => PLACED_OBJECTS[d.kind].defender);
+  }
+  canAssignBanner(hero: HeroKind, replace?: number) {
+    const posts = this.heroBanners;
+    if (this.battle || this.editing || !this.heroUnlocked(hero) || !this.heroProgress(hero))
+      return false;
+    if (replace !== undefined && !posts.some(d => d.id === replace)) return false;
+    return posts.filter(d => d.id !== replace).length < this.bannerSlots &&
+      !posts.some(d => d.kind === bannerKey(hero));
+  }
+  reassignBanner(id: number, hero: HeroKind) {
+    const post = this.heroBanners.find(d => d.id === id);
+    if (!post || !this.canAssignBanner(hero, id)) return false;
+    post.kind = bannerKey(hero);
+    this.changed();
+    return true;
+  }
   get decorations() {
     return this.state.decorations ?? [];
   }
@@ -2244,7 +2270,7 @@ export class GameModel {
     );
   }
   canPlaceDecoration(kind: DecorationKind, x: number, y: number, ignore?: number) {
-    const size = DECORATIONS[kind].size;
+    const size = PLACED_OBJECTS[kind].size;
     return (
       insideMap(kind, x, y) &&
       !overlapsObstacle(this.obstacles, x, y, size) &&
@@ -2262,9 +2288,10 @@ export class GameModel {
   }
   /** Picks a decoration up from the Shop: a stashed one for free, else a new one to buy. */
   beginDecoration(kind: DecorationKind): void {
-    if (this.battle || !Object.hasOwn(DECORATIONS, kind)) return;
-    const d = DECORATIONS[kind];
-    if (!this.stashedDecorations[kind]) {
+    if (this.battle || !Object.hasOwn(PLACED_OBJECTS, kind)) return;
+    const d = PLACED_OBJECTS[kind];
+    if (d.defender && !this.canAssignBanner(d.defender)) return;
+    if (!d.defender && !this.stashedDecorations[kind]) {
       if (this.chiefLevel < d.chiefLevel)
         return this.notify(`Reach experience level ${d.chiefLevel} to buy the ${d.name}.`);
       if (this.decorationCount(kind) >= d.max)
@@ -2310,16 +2337,23 @@ export class GameModel {
   placeDecoration(x: number, y: number) {
     const kind = this.decorationPlacement;
     if (this.battle || !kind) return false;
-    const d = DECORATIONS[kind];
+    const d = PLACED_OBJECTS[kind];
     if (!this.canPlaceDecoration(kind, x, y, this.movingDecoration ?? undefined)) {
       this.notify('Choose a clear space on the map.');
       return false;
     }
     let placed = this.decorations.find((v) => v.id === this.movingDecoration);
+    if (this.movingDecoration !== null && placed?.kind !== kind) return false;
     if (placed) {
       placed.x = x;
       placed.y = y;
       this.notify('');
+    } else if (d.defender) {
+      if (!this.canAssignBanner(d.defender)) return false;
+      placed = { id: this.state.nextId++, kind, x, y };
+      (this.state.decorations ??= []).push(placed);
+      this.state.bannerDefense = true;
+      this.notify(`${d.name} placed.`);
     } else {
       const stashed = this.stashedDecorations[kind] ?? 0;
       if (stashed) {
@@ -2352,8 +2386,11 @@ export class GameModel {
     const i = this.decorations.findIndex((v) => v.id === id);
     if (this.battle || i < 0) return false;
     const [d] = this.state.decorations!.splice(i, 1);
-    const stash = (this.state.stashedDecorations ??= {});
-    stash[d.kind] = (stash[d.kind] ?? 0) + 1;
+    const banner = PLACED_OBJECTS[d.kind].defender;
+    if (!banner) {
+      const stash = (this.state.stashedDecorations ??= {});
+      stash[d.kind] = (stash[d.kind] ?? 0) + 1;
+    }
     if (d.chargeEffect !== undefined) {
       const effects = (this.state.stashedEffects ??= {});
       (effects[d.kind] ??= []).push(d.chargeEffect);
@@ -2364,8 +2401,8 @@ export class GameModel {
       this.decorationPlacement = null;
     }
     this.notify(
-      DECORATION_TEXTS.stashText
-        .replace('<item>', DECORATIONS[d.kind].name)
+      banner ? 'Hero Banner returned to the Hero Hall.' : DECORATION_TEXTS.stashText
+        .replace('<item>', PLACED_OBJECTS[d.kind].name)
         .replace('will be', 'was'),
     );
     this.changed();
@@ -2377,15 +2414,17 @@ export class GameModel {
       this.placedBuildings.some(
         (b) =>
           d.x < b.x + BUILDINGS[b.kind].size &&
-          d.x + DECORATIONS[d.kind].size > b.x &&
+          d.x + PLACED_OBJECTS[d.kind].size > b.x &&
           d.y < b.y + BUILDINGS[b.kind].size &&
-          d.y + DECORATIONS[d.kind].size > b.y,
+          d.y + PLACED_OBJECTS[d.kind].size > b.y,
       ),
     );
     for (const d of covered) this.stashDecoration(d.id);
-    if (covered.length)
+    if (covered.some(d => PLACED_OBJECTS[d.kind].defender))
+      this.notify('Objects moved to make room. Replace displaced banners in the Hero Hall.');
+    else if (covered.length)
       this.notify(
-        `${covered.length === 1 ? DECORATIONS[covered[0].kind].name : `${covered.length} decorations`} moved to the Shop to make room.`,
+        `${covered.length === 1 ? PLACED_OBJECTS[covered[0].kind].name : `${covered.length} decorations`} moved to the Shop to make room.`,
       );
     return covered.length;
   }
@@ -8122,8 +8161,10 @@ export class GameModel {
       : catalog === 'goblin-v1' ? campaignGarrisonSetup(index, buildings) : undefined;
     const home =
       buildings.find((b) => b.kind === 'herohall') ?? buildings.find((b) => b.kind === 'townhall')!;
-    // The early King has an attack-only slot. From Town Hall 7, local Practice uses the
-    // attacking lineup as its fallback defense until separate banner assignments exist.
+    // Keep automatic defense for villages that have never placed a banner.
+    const banners = practice && this.state.bannerDefense
+      ? this.heroBanners.map(({ kind, x, y }) => ({ kind: PLACED_OBJECTS[kind].defender!, x, y }))
+      : undefined;
     const defenders = practice
       ? this.townhallLevel >= 7
         ? heroes.map((h) => ({ kind: h.kind, level: h.level }))
@@ -8134,9 +8175,13 @@ export class GameModel {
     // A hall against the edge would otherwise post a hero off the board.
     const inside = (value: number) => Math.min(BUILD_MAX, Math.max(BUILD_MIN, value));
     // A Practice level's file posts each defending hero on its hero flag.
-    const flags =
-      !practice && catalog === 'goblin-v1' ? practiceLevelAt(index)?.heroFlags : undefined;
-    const defendingHeroes = defenders.map((h, i) => {
+    const flags = !practice && catalog === 'goblin-v1' ? practiceLevelAt(index)?.heroFlags : undefined;
+    const defendingHeroes = banners ? banners.flatMap(({ kind, x, y }) => {
+      const hero = this.heroProgress(kind);
+      return hero && !hero.upgradeEnd
+        ? [{ kind, level: hero.level, x: x + BANNER_SIZE / 2, y: y + BANNER_SIZE / 2 }]
+        : [];
+    }) : defenders.map((h, i) => {
       const flag = flags?.find((f) => f.kind === h.kind);
       return {
         kind: h.kind,
@@ -8156,6 +8201,7 @@ export class GameModel {
     );
     const initial = {
       ...(defendingHeroes.length ? { defendingHeroes } : {}),
+      ...(banners?.length ? { heroBanners: banners } : {}),
       ...(garrisons ? { garrisons } : {}),
       ...(catalog === 'goblin-v1' ? { catalog, scenery: nativeScenery(index) } : {}),
       ...(ladder ? { ladder: { ...ladder } } : {}),
@@ -8230,6 +8276,9 @@ export class GameModel {
     )
       return true;
     if (this.demo) return false;
+    if (b.heroBanners?.some(post =>
+      x > post.x - DEPLOY_MARGIN && x < post.x + BANNER_SIZE + DEPLOY_MARGIN &&
+      y > post.y - DEPLOY_MARGIN && y < post.y + BANNER_SIZE + DEPLOY_MARGIN)) return true;
     return b.buildings.some(
       (v) =>
         v.hp > 0 &&

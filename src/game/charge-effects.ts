@@ -6,7 +6,7 @@ import type { GameModel, Save } from './model';
 // counters are independent, so a decoration and a tree can share an id.
 export function chargeTargets(m: GameModel) {
   return [
-    ...m.decorations.map((item) => ({ key: item.id, item, def: DECORATIONS[item.kind] })),
+    ...m.decorations.filter((item) => Object.hasOwn(DECORATIONS, item.kind)).map((item) => ({ key: item.id, item, def: DECORATIONS[item.kind] })),
     ...m.obstacles
       .filter((o) => o.movable && !o.removeEnd)
       .map((item) => ({

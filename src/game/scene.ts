@@ -222,13 +222,16 @@ import { infernoDragonShake } from './inferno-dragon-effects';
 import { SPRING_AIRTIME } from './trap-stats';
 import { LIMITED_WALL_LEVEL } from './wall-stats';
 import { wallArt, wallBodyFields, wallTexture } from './wall-art';
+import bannerArt from '../../reference/hud/hero-banners-19.json' with { type: 'json' };
 import { chargeTargets, type ChargeTarget } from './charge-effects';
 import { SPARKY } from './sparky-stones';
 import { ShieldBroochView } from './shield-brooch-view';
 import { LazyTextures } from './lazy-textures';
 import { OBSTACLES, obstacleArtPlacement } from './obstacles';
 import {
-  DECORATIONS,
+  PLACED_OBJECTS,
+  bannerKey,
+  BANNER_SIZE,
   DECORATION_GROUND,
   DECORATION_SCALE,
   type DecorationKind,
@@ -1074,7 +1077,7 @@ export class VillageScene extends Phaser.Scene {
     for (const d of new Set(this.model.obstacles.map((o) => OBSTACLES[o.kind])))
       this.load.image(d.texture, '/' + d.art.path);
     // Likewise the decorations it has placed; one bought later loads when it first draws.
-    for (const d of new Set(this.model.decorations.map((v) => DECORATIONS[v.kind])))
+    for (const d of new Set(this.model.decorations.map((v) => PLACED_OBJECTS[v.kind])))
       this.load.image(d.texture, '/' + d.art.path);
     // LoaderPlugin survives scene restarts: drop prior handlers before re-adding.
     this.load.off('progress');
@@ -2795,7 +2798,7 @@ export class VillageScene extends Phaser.Scene {
     const decoration = this.model.battle
       ? undefined
       : this.model.decorations.find((d) => {
-          const size = DECORATIONS[d.kind].size;
+          const size = PLACED_OBJECTS[d.kind].size;
           return x >= d.x && x < d.x + size && y >= d.y && y < d.y + size;
         });
     return decoration ? { decoration } : {};
@@ -2815,7 +2818,7 @@ export class VillageScene extends Phaser.Scene {
       : obstacle
         ? OBSTACLES[obstacle.kind].name
         : decoration
-          ? DECORATIONS[decoration.kind].name
+          ? PLACED_OBJECTS[decoration.kind].name
           : this.model.battle
             ? this.model.deployBlocked(cursor.x + 0.5, cursor.y + 0.5)
               ? 'no deploying here'
@@ -3313,10 +3316,13 @@ export class VillageScene extends Phaser.Scene {
       // reveal changes the outline without any HP change.
       signature = ((signature * 31 + v.id) | 0) ^ (concealedTesla(b, v) ? 1 : 0);
     }
+    for (const post of b.heroBanners ?? [])
+      signature = (signature * 31 + post.x * mapSize + post.y) | 0;
     if (signature === this.boundary.signature) return this.boundary.edges;
     const footprints = b.buildings
       .filter((v) => v.hp > 0 && v.kind !== 'wall' && !isTrap(v.kind) && !concealedTesla(b, v))
       .map((v) => ({ x: v.x, y: v.y, size: BUILDINGS[v.kind].size }));
+    for (const { x, y } of b.heroBanners ?? []) footprints.push({ x, y, size: BANNER_SIZE });
     const edges = deploymentBoundary(footprints, mapSize, this.blockedGrid);
     this.boundary = { signature, edges };
     return edges;
@@ -4960,7 +4966,7 @@ export class VillageScene extends Phaser.Scene {
    * blank until its portrait arrives.
    */
   private styleDecoration(im: Phaser.GameObjects.Image, kind: DecorationKind) {
-    const d = DECORATIONS[kind],
+    const d = PLACED_OBJECTS[kind],
       { art } = d;
     const ready = this.deferredArt.has(d.texture, '/' + art.path);
     if (ready && im.texture.key !== d.texture) im.setTexture(d.texture);
@@ -5014,8 +5020,13 @@ export class VillageScene extends Phaser.Scene {
     }
     return true;
   }
+  private bannerSprites = new Map<Phaser.GameObjects.Image, keyof typeof bannerArt.heroes>();
   private syncDecorations() {
-    const placed = this.model.decorations;
+    this.bannerSprites.clear();
+    const battle = this.model.battle;
+    const placed = battle
+      ? (battle.heroBanners ?? []).map(({ kind, x, y }, i) => ({ id: -i-1, kind: bannerKey(kind), x, y }))
+      : this.model.decorations;
     const ids = new Set(placed.map((d) => d.id));
     for (const [id, im] of this.decorationSprites)
       if (!ids.has(id)) {
@@ -5023,7 +5034,7 @@ export class VillageScene extends Phaser.Scene {
         this.decorationSprites.delete(id);
       }
     for (const v of placed) {
-      const size = DECORATIONS[v.kind].size,
+      const size = PLACED_OBJECTS[v.kind].size,
         p = iso(v.x + size / 2, v.y + size / 2);
       let im = this.decorationSprites.get(v.id);
       if (!im) {
@@ -5031,8 +5042,8 @@ export class VillageScene extends Phaser.Scene {
         this.decorationSprites.set(v.id, im);
       }
       this.styleDecoration(im, v.kind).setPosition(p.x, p.y).setDepth(p.y);
-      // Home only; the one being moved shows faintly where it stood.
-      if (this.model.battle) im.setVisible(false);
+      const hero = PLACED_OBJECTS[v.kind].defender;
+      if (hero) this.bannerSprites.set(im, hero);
       im.setAlpha(this.model.movingDecoration === v.id ? 0.4 : 1);
     }
   }
@@ -5100,9 +5111,10 @@ export class VillageScene extends Phaser.Scene {
       ? BUILDINGS[building].size
       : obstacle
         ? OBSTACLES[obstacle.kind].size
-        : DECORATIONS[decoration!].size;
-    const min = building ? BUILD_MIN : 0,
-      max = building ? BUILD_MAX : MAP_SIZE;
+        : PLACED_OBJECTS[decoration!].size;
+    const interior = building || (decoration && PLACED_OBJECTS[decoration].defender);
+    const min = interior ? BUILD_MIN : 0,
+      max = interior ? BUILD_MAX : MAP_SIZE;
     let issue: 'hud' | 'edge' | 'occupied' | null = null;
     if (!cursor && !this.pointerOverCanvas(p)) issue = 'hud';
     else if (x < min || y < min || x + size > max || y + size > max) issue = 'edge';
@@ -5698,6 +5710,16 @@ export class VillageScene extends Phaser.Scene {
       for (const effect of this.chargeEffects.values())
         if (effect.frame.name !== String(frame)) effect.setFrame(frame);
     }
+    if (!reduced) for (const [image, hero] of this.bannerSprites) {
+      const { width, height, fps, frames } = bannerArt.heroes[hero];
+      const key = bannerKey(hero) + '-motion';
+      const asset = bannerArt.assets[`${hero}-motion` as const];
+      if (this.deferredArt.has(key, '/' + asset.path, { frameWidth: width, frameHeight: height })) {
+        const frame = Math.floor(clock * fps) % frames;
+        if (image.texture.key !== key) image.setTexture(key, frame);
+        else if (image.frame.name !== String(frame)) image.setFrame(frame);
+      }
+    }
     this.decorationNativePresentation.render(
       battle ? [] : this.model.decorations,
       clock,
@@ -5872,7 +5894,7 @@ export class VillageScene extends Phaser.Scene {
     if (obstacle) this.diamond(g, obstacle.x, obstacle.y, OBSTACLES[obstacle.kind].size, 0xffe8a0);
     const decoration = this.model.selectedDecoration;
     if (decoration)
-      this.diamond(g, decoration.x, decoration.y, DECORATIONS[decoration.kind].size, 0xffe8a0);
+      this.diamond(g, decoration.x, decoration.y, PLACED_OBJECTS[decoration.kind].size, 0xffe8a0);
     if (b && !this.model.wallMove && b.hp > 0 && this.model.visibleBuilding(b)) {
       const now = performance.now();
       if (b.id !== this.lastSelectedId) {

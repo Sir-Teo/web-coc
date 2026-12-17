@@ -24,6 +24,7 @@ def generate(archive):
     meta['sources']['localization/texts.csv'] = digest(raw)
     labels = {row[0]: row[1] for row in decoded_rows(raw) if len(row) > 1}
     meta['labels'] = {k: labels['TID_'+k] for k in (
+        'HERO_SWAP', 'INFO_SCREEN_TITLE_HERO_FLAG', 'HERO_TAVERN_POP_UP_DEFENCE_TEXT',
         'HERO_FLAG', 'HERO_FLAG_INFO', 'HERO_SLOT_DESCRIPTION', 'NO_HERO_FLAGS_PLACED',
         'HERO_TAVERN_POP_UP_DEFENCE_BUTTON', 'HERO_TAVERN_POP_UP_UNPLACED_FLAG_BUTTON')}
 
@@ -42,6 +43,17 @@ def generate(archive):
     layers = [417, 102]
     path, png = asset('defend', draw(frame_layers(hall, 'defend', button, layers, frame)),
                       dict(clip=button, frame=frame, layers=layers))
+    yield str(path.relative_to(ROOT)), png
+
+    # Keep the live hero portrait, level and upgrade state separate from the swap symbol.
+    ui, (draw_swap, _) = scene('ui')
+    swap = ui.exports['buildingbutton_hero_swap']
+    slots = placements(ui, swap)
+    layers = frame_layers(ui, 'swap', swap, [slots['icon_swap']['id']])
+    left, top, *_ = pixel_bounds(np.array([extent(d) for d in layers]))
+    cell = Image.new('RGBA', (100, 100))
+    cell.alpha_composite(draw_swap(layers), (int(left)+50, int(top)+50))
+    path, png = asset('swap', cell, dict(clip=swap, slots=slots))
     yield str(path.relative_to(ROOT)), png
 
     body, (paint, _) = scene('buildings')

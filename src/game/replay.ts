@@ -50,7 +50,8 @@ import { validXbowMode } from './xbow-stats';
 import { initializeGarrison, isGarrisonBunker, type GarrisonSetup } from './garrison-release';
 import { createGarrisonReserve, MAX_GARRISON_TROOPS } from './garrison-reserve';
 import { garrisonStats, garrisonTroopVersion } from './garrison-kinds';
-import { FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, type GridVersion } from './grid';
+import { BANNER_SIZE } from './decorations';
+import { BUILD_MIN, BUILD_MAX, FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, type GridVersion } from './grid';
 import {
   BUILDINGS,
   MAX_TOWNHALL,
@@ -95,7 +96,8 @@ const COLLECTORS_19_VERSION = 325;
 const SPELL_FACTORY_10_VERSION = 326;
 const HEROIC_SPELL_VERSION = 327;
 const BLIZZARD_AXE_VERSION = 328;
-export const REPLAY_VERSION = BLIZZARD_AXE_VERSION;
+const HERO_BANNER_VERSION = 329;
+export const REPLAY_VERSION = HERO_BANNER_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -425,6 +427,8 @@ export interface ReplaySetup {
   /** Version 248, stored only when automatic Hero abilities are disabled. */
   manualHeroAbilities?: true;
   defendingHeroes?: DefendingHeroSetup[];
+  /** Version 329 stores placed banner tiles independently of the active defenders. */
+  heroBanners?: { kind: HeroKind; x: number; y: number }[];
   garrisons?: GarrisonSetup[];
   catalog?: CampaignCatalog;
   scenery?: CampaignScenery[];
@@ -1219,6 +1223,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
       : {}),
     ...(version >= 53 ? { nativeHeroPassives: true as const } : {}),
     ...(version >= 52 ? { nativeContentExpansion: true as const } : {}),
+    ...(version >= HERO_BANNER_VERSION && s.heroBanners ? { heroBanners: s.heroBanners } : {}),
     ...(version >= 52 && s.defendingHeroes?.length
       ? { defenders: s.defendingHeroes.map(defendingHero) }
       : {}),
@@ -1488,6 +1493,18 @@ export function validateReplay(value: unknown): value is ReplayData {
       ))
   )
     return false;
+  if (s.heroBanners !== undefined) {
+    const posts = s.heroBanners;
+    if (value.version < HERO_BANNER_VERSION || !s.practice || !Array.isArray(posts) ||
+        posts.length < 1 || posts.length > 4 ||
+        new Set(posts.map(p => p?.kind)).size !== posts.length ||
+        posts.some((p, i) => !object(p) || !validHero(p.kind) ||
+          !integer(p.x, BUILD_MIN, BUILD_MAX - BANNER_SIZE) ||
+          !integer(p.y, BUILD_MIN, BUILD_MAX - BANNER_SIZE) ||
+          posts.slice(0, i).some(q => Math.abs(p.x - q.x) < BANNER_SIZE && Math.abs(p.y - q.y) < BANNER_SIZE)) ||
+        s.defendingHeroes?.some((h: DefendingHeroSetup) => !posts.some(p => p.kind === h.kind &&
+          p.x + BANNER_SIZE / 2 === h.x && p.y + BANNER_SIZE / 2 === h.y))) return false;
+  }
   if (s.heroes !== undefined) {
     if (value.version < NATIVE_HERO_VERSION || !Array.isArray(s.heroes) || s.heroes.length > 4)
       return false;
@@ -1584,6 +1601,9 @@ export function validateReplay(value: unknown): value is ReplayData {
       ids.has(b.id) ||
       !integer(b.x, 0, mapSize - size) ||
       !integer(b.y, 0, mapSize - size) ||
+      s.heroBanners?.some((p: { x: number; y: number }) =>
+        p.x < b.x + size && p.x + BANNER_SIZE > b.x &&
+        p.y < b.y + size && p.y + BANNER_SIZE > b.y) ||
       !validDirection(b.direction) ||
       !validSkeletonMode(b.skeletonMode) ||
       !validXbowMode(b.xbowMode) ||

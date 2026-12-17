@@ -36,6 +36,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         ...(s.ladder
           ? { ladder: { opponent: s.ladder.opponent, win: s.ladder.win, loss: s.ladder.loss } }
           : {}),
+        ...(s.heroBanners ? { heroBanners: s.heroBanners.map(({ kind, x, y }) => ({ kind, x, y })) } : {}),
         ...(s.defendingHeroes
           ? {
               defendingHeroes: s.defendingHeroes.map(({ kind, level, x, y }) => ({
