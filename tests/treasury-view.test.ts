@@ -5,9 +5,10 @@ import {
   emptyTreasury,
   validTreasury,
   treasuryCapacity,
+  treasuryOutcome,
   STAR_BONUS_STARS,
 } from '../src/game/leagues';
-import { treasuryView } from '../src/ui/treasury-view';
+import { bonusReceiptSummary, treasuryView } from '../src/ui/treasury-view';
 function village(th: number, castle = true) {
   const m = new GameModel();
   m.state.buildings = [makeBuilding(1, 'townhall', 20, 20, th), makeBuilding(2, 'builder', 3, 3)];
@@ -127,6 +128,8 @@ describe('Treasury previews are the actual whole-unit transactions', () => {
       canCollect: false,
     });
     expect(missing.collectTreasury()).toBe(false);
+    for (const row of treasuryView(missing).rows)
+      expect(row).toMatchObject({ bonusFit: 0, bonusLost: 0 });
     const b = makeBuilding(3, 'clancastle', 28, 20);
     b.constructing = true;
     b.upgradeEnd = missing.clock + 600000;
@@ -136,4 +139,23 @@ describe('Treasury previews are the actual whole-unit transactions', () => {
     expect(treasuryView(missing)).toMatchObject({ gate: 'ready', canCollect: true });
     expect(missing.collectTreasury()).toEqual({ gold: 123, elixir: 0, dark: 0 });
   });
+});
+
+it('separates Treasury room from ore and keeps receipts tied to settlement', () => {
+  const m = village(8);
+  expect(treasuryOutcome(village(8, false).starBonusDeposit)).toBe('locked');
+  expect(treasuryOutcome(m.starBonusDeposit)).toBe('banked');
+  m.state.treasury = { ...m.treasuryCapacity, gold: m.treasuryCapacity.gold - 1 };
+  const partial = m.starBonusDeposit;
+  expect(treasuryOutcome(partial)).toBe('partial');
+  expect(partial.taken.gold).toBe(1);
+  m.state.treasury = { ...m.treasuryCapacity };
+  const full = m.starBonusDeposit;
+  expect(full.taken.shiny).toBeGreaterThan(0);
+  expect(treasuryOutcome(full)).toBe('full');
+  expect(bonusReceiptSummary(full)).toContain('No resources were banked. Ore credited separately.');
+  m.state.ores = { ...m.oreCapacity };
+  expect(bonusReceiptSummary(m.starBonusDeposit)).toContain('No ore was added.');
+  expect(bonusReceiptSummary(partial)).toContain('Only part of the reward fit');
+  expect(bonusReceiptSummary(village(2).starBonusDeposit)).toBe('Resources sent to the Treasury.');
 });

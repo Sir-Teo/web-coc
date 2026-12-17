@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import audit from '../reference/practice/readiness.json';
-import campaign from '../reference/campaign/catalog.json';
 import { BUILD_MIN, MAP_SIZE } from '../src/game/grid';
 import {
   NATIVE_CAMPAIGN,
@@ -25,7 +24,7 @@ function withPlacement(x: number, y: number, check: (index: number) => void, dat
   }
 }
 
-it('rejects a real withheld Builder Hut footprint before it can enter a battle', () => {
+it('rejects a real full-map Builder Hut footprint before it can enter a battle', () => {
   const whirl = audit.levels.find((level) => level.id === 'CHALLENGE_TH8_GOWIVA')!;
   expect(whirl.outsideFootprints).toHaveLength(1);
   const hut = whirl.outsideFootprints[0];
@@ -78,7 +77,7 @@ it('reports missing source tables instead of treating a known building kind as s
 });
 
 it('keeps every existing campaign village playable without renumbering', () => {
-  expect(NATIVE_CAMPAIGN).toHaveLength(154);
+  expect(NATIVE_CAMPAIGN).toHaveLength(156);
   for (const [index, stage] of NATIVE_CAMPAIGN.entries()) {
     expect(stage.stage).toBe(index + 1);
     expect(nativeCampaignIssues(index)).toEqual([]);
@@ -92,7 +91,8 @@ it('retains all six original full-map layouts and distinguishes board limits fro
   );
   expect(audit.levels.map((level) => level.id).sort()).toEqual(
     [
-      ...Object.keys(campaign.withheld),
+      'CHALLENGE_TH10_MINER',
+      'CHALLENGE_TH13_HYBRID',
       'CHALLENGE_TH9_BABYDQW',
       'CHALLENGE_TH12_DRAGBAT',
       'CHALLENGE_TH8_GOWIVA',
@@ -155,12 +155,12 @@ it('records both absent source wait targets without inventing substitute buildin
   ).toEqual([
     {
       id: 'CHALLENGE_TH10_MINER',
-      stage: null,
+      stage: 155,
       waits: [{ step: 'TH10_Miner_Wait_For_Rage', sourceId: 500000234 }],
     },
     {
       id: 'CHALLENGE_TH13_HYBRID',
-      stage: null,
+      stage: 156,
       waits: [{ step: 'TH13_Hybrid_Wait_For_Queen', sourceId: 500000108 }],
     },
   ]);

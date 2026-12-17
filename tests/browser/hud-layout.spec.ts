@@ -19,11 +19,13 @@ const sizes = [
   [700, 700],
   [701, 700],
   [1024, 768],
+  [1051, 701],
+  [1200, 800],
   [390, 844],
   [1440, 960],
 ];
 const controls =
-  '#hud > :is(.player-hud,.village-status,.resources,.left-tools,.right-tools,.bottom-left,.bottom-right) button,.bottom-center .army-label button';
+  '#hud > :is(.player-hud,.village-status,.resources,.left-tools,.right-tools,.bottom-left,.bottom-right) button,.bottom-center .army-label button,.roster-toggle';
 
 async function boot(page: Page) {
   await page.goto('/');
@@ -66,18 +68,45 @@ for (const developed of [false, true]) {
         .poll(() => obscuredControls(page), { message: `${width}×${height} controls` })
         .toEqual([]);
       await expect(page.locator(controls)).not.toHaveCount(0);
+      // Hit testing the visible button alone misses cards obscured underneath it.
+      const collisions = await page.evaluate(() => {
+        const bounds = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const actions = ['.attack-btn', '.collect-btn', '.shop-btn', '.left-tools [data-action="edit"]'];
+        return ['.bottom-center .army-tray', '.army-label button'].flatMap((selector) => {
+          const a = bounds(selector);
+          return actions
+            .filter((action) => {
+              const b = bounds(action);
+              return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            })
+            .map((action) => `${selector} overlaps ${action}`);
+        });
+      });
+      expect(collisions, `${width}×${height} army clearance`).toEqual([]);
       if (height <= 700) {
-        const small = await page
-          .locator('.right-tools button,.left-tools button')
-          .evaluateAll((buttons) =>
-            buttons
-              .filter((el) => {
-                const r = el.getBoundingClientRect();
-                return r.width < 44 || r.height < 44;
-              })
-              .map((el) => el.getAttribute('data-action')),
+        // A HUD redraw can detach a whole set of buttons between a locator
+        // query and measurement. Read the current targets in one browser task.
+        const small = await page.evaluate(() => {
+          const controls = document.querySelectorAll(
+            '.right-tools button,.left-tools button,.roster-toggle',
           );
+          return Array.from(controls).flatMap((el) => {
+            if (!el.closest('.left-tools') && !el.checkVisibility({ visibilityProperty: true }))
+              return [];
+            const { width, height } = el.getBoundingClientRect();
+            return width < 44 || height < 44
+              ? [`${el.getAttribute('data-action')} (${width} × ${height})`]
+              : [];
+          });
+        });
         expect(small, `${width}×${height} touch targets`).toEqual([]);
+      }
+      const camera = page.getByRole('button', { name: 'Camera controls' });
+      if (await camera.isVisible()) {
+        if ((await camera.getAttribute('aria-expanded')) === 'false') await camera.click();
+        await expect(camera).toHaveAttribute('aria-expanded', 'true');
+        await expect.poll(() => obscuredControls(page)).toEqual([]);
       }
       // Read actual behavior: the old overlap collected resources when pressed
       // at Zoom out, despite the zoom button having a visible DOM rectangle.
@@ -100,7 +129,7 @@ for (const developed of [false, true]) {
       ) {
         const trailingSpace = await page.evaluate(() => {
           const tray = document.querySelector('.bottom-center .army-tray')!.getBoundingClientRect();
-          const last = document.querySelector('.train-add')!.getBoundingClientRect();
+          const last = document.querySelector('.bottom-center .army-tray > :last-child')!.getBoundingClientRect();
           return tray.right - last.right;
         });
         expect(trailingSpace).toBeLessThan(12);
@@ -161,7 +190,7 @@ test.describe('dense touch controls', () => {
         });
       } else await page.locator('#ui').evaluate((el) => el.removeAttribute('style'));
       await expect.poll(() => obscuredControls(page)).toEqual([]);
-      await page.locator('.train-add').scrollIntoViewIfNeeded();
+      // tap scrolls and retries the locator if a HUD redraw replaces the button.
       await page.locator('.train-add').tap();
       await expect(page.locator('.drawer-sheet')).toBeVisible();
       const header = page.locator('.army-head');

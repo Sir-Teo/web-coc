@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const { defenders, width } of [
@@ -11,9 +12,7 @@ for (const { defenders, width } of [
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (defenders) => {
       const { nativeDamageRampRecording } = await import('/tests/fixtures/native-damage-ramp.ts');
       const { replayBattle } = await import('/src/game/replay.ts');

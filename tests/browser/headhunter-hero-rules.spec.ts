@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -36,9 +37,7 @@ for (const air of [false, true])
       if (width === 390) await page.emulateMedia({ reducedMotion: 'reduce' });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const times = await page.evaluate(async (air) => {
         const { headhunterHeroRecording } =
           await import('/tests/fixtures/headhunter-hero-rules.ts');

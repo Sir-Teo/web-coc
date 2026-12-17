@@ -2,17 +2,17 @@ import { expect, it } from 'vitest';
 import { BUILDINGS, upgradeCost, upgradeSeconds } from '../src/game/data';
 import { GameModel } from '../src/game/model';
 
-it('uses original purchase and destination-level construction prices and times', () => {
+it('uses v19 purchase and destination-level construction prices and times', () => {
   expect([
     BUILDINGS.darkdrill.cost,
     ...Array.from({ length: 10 }, (_, i) => upgradeCost('darkdrill', i + 1)),
   ]).toEqual([
-    180000, 270000, 540000, 900000, 1200000, 1800000, 2100000, 2400000, 3700000, 5300000, 12000000,
+    180000, 270000, 540000, 900000, 1200000, 1800000, 2100000, 2400000, 3000000, 4400000, 8000000,
   ]);
   expect([
     BUILDINGS.darkdrill.build,
     ...Array.from({ length: 10 }, (_, i) => upgradeSeconds('darkdrill', i + 1)),
-  ]).toEqual([14400, 21600, 43200, 64800, 86400, 129600, 151200, 172800, 216000, 259200, 518400]);
+  ]).toEqual([14400, 21600, 43200, 64800, 86400, 129600, 151200, 172800, 194400, 216000, 432000]);
 });
 it('charges once and preserves the original construction deadline after reload', () => {
   const m = new GameModel();

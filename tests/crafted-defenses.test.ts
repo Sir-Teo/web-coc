@@ -66,11 +66,15 @@ describe('Crafted Defense data', () => {
     ]);
   });
 
-  it('is one free defense at Town Hall 18 only', () => {
+  it('requires a Town Hall 19 placement slot while existing stations stay usable', () => {
     expect(isDefense('craftingstation')).toBe(true);
-    expect(unlockTownHall('craftingstation')).toBe(18);
+    expect(unlockTownHall('craftingstation')).toBe(19);
     expect(maxCountFor('craftingstation', 17)).toBe(0);
-    expect(maxCountFor('craftingstation', 18)).toBe(1);
+    expect(maxCountFor('craftingstation', 18)).toBe(0);
+    const m = new GameModel();
+    m.townhall!.level = 18;
+    m.beginBuild('craftingstation');
+    expect(m.placement).toBeNull();
     expect(BUILDINGS.craftingstation.cost).toBe(0);
   });
 });

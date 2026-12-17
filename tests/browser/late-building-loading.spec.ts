@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 const MONOLITH = 64,
@@ -34,9 +35,7 @@ function watchLateModules(page: Page) {
 }
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
 }
 async function homeBuilding(page: Page, kind: 'monolith' | 'scattershot') {
   return page.evaluate(async (kind) => {

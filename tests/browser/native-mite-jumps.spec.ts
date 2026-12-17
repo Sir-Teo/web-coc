@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -45,9 +46,7 @@ for (const { kind, width } of [
     });
     page.on('request', (r) => requests.push(new URL(r.url()).pathname));
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(async (kind) => {
       const { nativeMiteJumpRecording } = await import('/tests/fixtures/native-mite-jumps.ts');
       const { replayBattle } = await import('/src/game/replay.ts');

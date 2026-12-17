@@ -82,7 +82,9 @@ test('all obstacle and decoration states fit and expose the correct actions at f
               hud.render();
               if (state === 'confirm') hud.action('decoration-stash:' + object.id);
             }
-            const card = document.querySelector<HTMLElement>('.world-object-context')!;
+            const card = document.querySelector<HTMLElement>(
+              state === 'confirm' ? '[data-panel="object-decision"]' : '.world-object-context',
+            )!;
             const box = card.getBoundingClientRect();
             const issues: string[] = [];
             const text = card.textContent!;
@@ -198,7 +200,7 @@ test('all obstacle and decoration states fit and expose the correct actions at f
                 if (
                   !card.querySelector('.object-confirmation-copy') ||
                   !text.includes('placed again at no cost') ||
-                  !card.querySelector('[data-action^="decoration-stash-confirm:"]') ||
+                  !card.querySelector('[data-action^="object-confirm:stash,"]') ||
                   card.querySelector('[data-action^="decoration-move:"]')
                 )
                   issues.push('stash review');
@@ -209,6 +211,7 @@ test('all obstacle and decoration states fit and expose the correct actions at f
               )
                 issues.push('decoration actions');
             }
+            if (state === 'confirm') hud.action('close');
             results.push({ type, kind, state, issues, controls });
           }
       }
@@ -217,7 +220,7 @@ test('all obstacle and decoration states fit and expose the correct actions at f
       hud.render();
       return results;
     });
-    expect(samples).toHaveLength(185);
+    expect(samples).toHaveLength(23 * 7 + 14 * 2);
     expect(
       samples.filter((s) => s.issues.length),
       `${width}×${height}`,
@@ -273,6 +276,7 @@ test('obstacle offers return to the selection, cancel refunds, and an unavailabl
     m.changed();
   });
   await card.locator(`[data-action="obstacle-shovel:${setup.id}"]`).tap();
+  await page.locator(`[data-action="object-confirm:shovel,${setup.id}"]`).tap();
   await expect(card).toHaveAttribute('data-object-state', 'movable');
   await expect(card.locator(`[data-action="obstacle-move:${setup.id}"]`)).toBeFocused();
   expect(await page.evaluate(() => window.__game.model.magicItemCount('shovel-of-obstacles'))).toBe(
@@ -347,7 +351,7 @@ test('live clearing finish quote follows progress and gem availability without r
   ).toEqual({ exists: false, gems: 25 });
 });
 
-test('stash confirmation wraps, cancels with Escape or Close, and never spends or stashes the wrong decoration', async ({
+test('stash confirmation wraps, cancels with Escape or Cancel, and never spends or stashes the wrong decoration', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -365,13 +369,15 @@ test('stash confirmation wraps, cancels with Escape or Close, and never spends o
   const card = page.locator('.decoration-context');
   const stash = card.locator('[data-action="decoration-stash:9901"]');
   await stash.tap();
-  await expect(card).toHaveAttribute('data-object-state', 'confirm-stash');
-  await expect(card.locator('.object-confirmation-copy')).toContainText('Statue of P.E.K.K.A');
-  await expect(card.locator('[data-action="decoration-stash-cancel"]')).toBeFocused();
+  const dialog = page.getByRole('dialog', { name: 'Stash Decoration?' });
+  await expect(dialog.locator('.object-confirmation-copy')).toContainText('Statue of P.E.K.K.A');
+  await expect(dialog.locator('[data-action="close"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(card).toHaveAttribute('data-object-state', 'placed');
   await expect(stash).toBeFocused();
   await stash.tap();
+  await dialog.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(stash).toBeFocused();
   await card.getByRole('button', { name: 'Close decoration' }).tap();
   await expect(card).toHaveCount(0);
   await page.evaluate(() => window.__game.model.selectDecoration(9901));
@@ -382,7 +388,7 @@ test('stash confirmation wraps, cancels with Escape or Close, and never spends o
   await page.evaluate(() => window.__game.model.selectDecoration(9901));
   await expect(card).toHaveAttribute('data-object-state', 'placed');
   await stash.tap();
-  await card.locator('[data-action="decoration-stash-confirm:9901"]').tap();
+  await dialog.locator('[data-action="object-confirm:stash,9901"]').tap();
   await expect(card).toHaveCount(0);
   expect(
     await page.evaluate(() => {
@@ -404,6 +410,7 @@ test('long confirmation and obstacle clearing stay inside simulated safe areas',
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Safe-area emulation uses Chromium CDP.');
+  await boot(page);
   for (const { width, height, insets } of [
     { width: 390, height: 844, insets: { top: 59, left: 0, right: 0, bottom: 34 } },
     { width: 568, height: 320, insets: { top: 0, left: 59, right: 59, bottom: 21 } },
@@ -411,7 +418,6 @@ test('long confirmation and obstacle clearing stay inside simulated safe areas',
     await page.setViewportSize({ width, height });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets } as never);
-    await boot(page);
     await page.evaluate(() => {
       const { model: m, hud } = window.__game;
       m.state.decorations = [{ id: 9901, kind: 'pekka-statue', x: 0, y: 20 }];
@@ -420,8 +426,9 @@ test('long confirmation and obstacle clearing stay inside simulated safe areas',
     });
     const card = page.locator('.world-object-context');
     await card.locator('[data-action="decoration-stash:9901"]').tap();
-    const safe = () =>
-      card.evaluate((el, insets) => {
+    const review = page.getByRole('dialog', { name: 'Stash Decoration?' });
+    const safe = (element: typeof card) =>
+      element.evaluate((el, insets) => {
         const r = el.getBoundingClientRect();
         return (
           r.left >= insets.left - 1 &&
@@ -430,8 +437,8 @@ test('long confirmation and obstacle clearing stay inside simulated safe areas',
           r.bottom <= innerHeight - insets.bottom + 1
         );
       }, insets);
-    expect(await safe()).toBe(true);
-    await card.locator('[data-action="cancel"]').tap();
+    expect(await safe(review)).toBe(true);
+    await review.locator('[data-action="close"]').tap();
     await page.evaluate(() => {
       const { model: m, hud } = window.__game;
       const o = {
@@ -446,8 +453,175 @@ test('long confirmation and obstacle clearing stay inside simulated safe areas',
       m.selected = -o.id;
       hud.render();
     });
-    expect(await safe()).toBe(true);
+    expect(await safe(card)).toBe(true);
     await card.locator('[data-action="cancel"]').tap();
     await cdp.detach();
   }
+});
+
+test('APK object actions confirm shovel use and warn before clearing a movable tree', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(Date.now());
+  await boot(page);
+  const dir = 'output/menu-evidence/object-menu-19';
+  const action = (name: string) => page.locator(`[data-action="${name}"]`);
+  await page.evaluate(() => {
+    const { model: m, hud, scene } = window.__game;
+    m.state.obstacles = [{ id: 7, kind: 'pine-tree', x: 21, y: 12 }];
+    m.state.elixir = 4000;
+    m.state.sparkyStones = 200;
+    m.addMagicItem('shovel-of-obstacles');
+    m.selected = -7;
+    scene.focusObstacle(7);
+    m.changed();
+    hud.render();
+  });
+  const read = () =>
+    page.evaluate(() => {
+      const m = window.__game.model;
+      return [
+        m.magicItemCount('shovel-of-obstacles'),
+        !!m.selectedObstacle?.movable,
+        m.state.elixir,
+        !!m.selectedObstacle?.removeEnd,
+      ];
+    });
+  const shovel = action('obstacle-shovel:7');
+  const move = action('obstacle-move:7');
+  const remove = action('obstacle-remove:7');
+  await expect(remove).toHaveAttribute('data-face', 'clear_elixir');
+  await expect(shovel).toHaveAttribute('data-face', 'magic_item_upgrade');
+  const waitForArt = () =>
+    page
+      .locator('.world-object-context img')
+      .evaluateAll((images) =>
+        Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
+      );
+  await waitForArt();
+  await page.screenshot({ path: dir + '/tree390.png' });
+  await shovel.tap();
+  const transform = page.getByRole('dialog', { name: 'Transform Obstacle' });
+  await expect(transform).toContainText(
+    'Use Shovel of Obstacles to make Tree permanently movable?',
+  );
+  expect(await read()).toEqual([1, false, 4000, false]);
+  await page.screenshot({ path: dir + '/transform390.png' });
+  await page.keyboard.press('Escape');
+  await expect(shovel).toBeFocused();
+  expect(await read()).toEqual([1, false, 4000, false]);
+  await shovel.tap();
+  await action('object-confirm:shovel,7').tap();
+  await expect(move).toBeFocused();
+  expect(await read()).toEqual([0, true, 4000, false]);
+  for (const [width, height] of sizes.slice(0, 4)) {
+    await page.setViewportSize({ width, height });
+    await expect(move).toBeInViewport({ ratio: 0.99 });
+    await expect(action('charge-review:-7')).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: `${dir}/movable${width}.png` });
+  }
+  await remove.tap();
+  const review = page.getByRole('dialog', { name: 'Confirm removal' });
+  await expect(review).toContainText("Used Shovel of Obstacles won't be refunded.");
+  expect(await read()).toEqual([0, true, 4000, false]);
+  await page.screenshot({ path: dir + '/remove844.png' });
+  await review.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(remove).toBeFocused();
+  expect(await read()).toEqual([0, true, 4000, false]);
+  await remove.tap();
+  await action('object-confirm:remove,7').tap();
+  await expect(action('obstacle-cancel:7')).toBeFocused();
+  expect(await read()).toEqual([0, true, 2000, true]);
+  const refund = action('obstacle-cancel:7').locator('.object-refund > span');
+  await expect(refund).toHaveText('2,000');
+  expect(
+    await refund.evaluate((el) => el.clientHeight <= 18 && el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.screenshot({ path: dir + '/clearing844.png' });
+  await action('obstacle-cancel:7').tap();
+  expect(await read()).toEqual([0, true, 4000, false]);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.decorations = [{ id: 109, kind: 'torch', x: 21, y: 16 }];
+    m.selectDecoration(109);
+    hud.toast('');
+    hud.render();
+  });
+  await expect(action('decoration-stash:109')).toHaveAttribute('data-face', 'store');
+  await expect(action('charge-review:109')).toHaveAttribute('data-face', 'deco_vfx');
+  await waitForArt();
+  await page.screenshot({ path: dir + '/decoration844.png' });
+  await action('decoration-stash:109').tap();
+  await expect(page.getByRole('dialog', { name: 'Stash Decoration?' })).toBeVisible();
+  await page.screenshot({ path: dir + '/stash844.png' });
+});
+
+test('a stashed obstacle returns from the layout editor after reload and cancel', async ({
+  page,
+}) => {
+  await boot(page);
+  const dir = 'output/menu-evidence/object-menu-19';
+  const action = (name: string) => page.locator(`[data-action="${name}"]`);
+  const id = await page.evaluate(() => {
+    const { model: m, scene, hud } = window.__game;
+    const o = m.obstacles[0];
+    o.movable = true;
+    o.chargeEffect = false;
+    m.selected = -o.id;
+    scene.focusObstacle(o.id);
+    m.changed();
+    hud.render();
+    return o.id;
+  });
+  const store = action('obstacle-stash:' + id);
+  await store.tap();
+  const review = page.getByRole('dialog', { name: 'Stash Obstacle?' });
+  await expect(review).toContainText('placed again from the layout editor');
+  await page.keyboard.press('Escape');
+  await expect(store).toBeFocused();
+  await store.tap();
+  await page.screenshot({ path: dir + '/store390.png' });
+  await action('object-confirm:store,' + id).tap();
+  await expect(store).toHaveCount(0);
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await expect(page.locator('#loading')).toBeHidden();
+  await action('edit').tap();
+  const restore = action('obstacle-restore:' + id);
+  await action('layouts').tap();
+  await expect(restore).toContainText('Effect hidden');
+  await page.locator('.obstacle-inventory img').evaluate((el: HTMLImageElement) => el.decode());
+  await page.screenshot({ path: dir + '/inventory390.png' });
+  await restore.tap();
+  await expect(page.locator('.placement-banner')).toContainText('Free from stash');
+  await page.locator('.placement-cancel').tap();
+  await action('layouts').tap();
+  await restore.tap();
+  const target = await page.evaluate(async (id) => {
+    const { model: m, scene } = window.__game;
+    for (let y = 20; y < 30; y++)
+      for (let x = 18; x < 28; x++)
+        if (m.canPlaceObstacle(id, x, y)) {
+          scene.cameras.main.centerOn(896 + (x - y) * 32, 112 + (x + y) * 16);
+          scene.clampCamera();
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          return { x, y, p: scene.screenFor(x + 0.5, y + 0.5) };
+        }
+    throw new Error('No clear site');
+  }, id);
+  await page.touchscreen.tap(target.p.x, target.p.y);
+  await expect(page.locator('.placement-banner')).toHaveCount(0);
+  const result = await page.evaluate((id) => {
+    const m = window.__game.model;
+    return {
+      placed: m.obstacles.filter((o) => o.id === id),
+      stored: m.state.stashedObstacles?.length,
+    };
+  }, id);
+  expect(result).toMatchObject({
+    placed: [{ id, x: target.x, y: target.y, movable: true, chargeEffect: false }],
+    stored: 0,
+  });
 });

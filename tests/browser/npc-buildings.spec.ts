@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 for (const viewport of [
@@ -181,9 +182,7 @@ test.describe('Goblin targets on a phone', () => {
     await page.route(pack, (route) =>
       route.fulfill({ status: 503, body: 'Goblin art unavailable' }),
     );
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     await page.locator('.attack-btn').tap();
     await page.locator('[data-action="attack:0"]').tap();
     await expect(page.locator('.prep-banner')).toBeVisible();

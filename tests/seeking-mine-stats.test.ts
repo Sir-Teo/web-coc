@@ -5,8 +5,6 @@ import {
   buildingHp,
   maxLevelFor,
   trapStats,
-  upgradeCost,
-  upgradeSeconds,
 } from '../src/game/data';
 import { SEEKING_MINE, seekingMineStats } from '../src/game/seeking-mine-stats';
 import { requiredTownHall } from '../src/game/progression';
@@ -32,9 +30,10 @@ for (const [index, row] of original.entries())
       setup: row.ExportName,
       projectile: row.Projectile,
     });
+    // Check the historical export independently of current construction prices.
     if (level > 1) {
-      expect(upgradeCost('seekingairmine', level - 1)).toBe(Number(row.BuildCost));
-      expect(upgradeSeconds('seekingairmine', level - 1)).toBe(
+      expect(seekingMineStats(level).cost).toBe(Number(row.BuildCost));
+      expect(seekingMineStats(level).seconds).toBe(
         Number(row.BuildTimeD) * 86400 +
           Number(row.BuildTimeH) * 3600 +
           Number(row.BuildTimeM) * 60,

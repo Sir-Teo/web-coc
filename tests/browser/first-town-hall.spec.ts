@@ -69,9 +69,15 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await select(before.hall.id);
   await expect(upgrade(before.hall.id)).toContainText('4,000');
   await upgrade(before.hall.id).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
+  const offer = page.locator('.shortfall-body');
+  const gemCost = Number(await offer.locator('[data-action="shortfall-buy"]').innerText());
+  expect(gemCost).toBeGreaterThan(0);
+  await offer.locator('[data-action="shortfall-buy"]').tap();
   const pending = await state();
   expect(pending).toMatchObject({
-    gold: before.gold - 4000,
+    gold: 0,
+    gems: before.gems - gemCost,
     elixir: before.elixir,
     xp: before.xp,
     busy: 1,
@@ -121,11 +127,12 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   await closeBuilding();
   await select(before.barracks.id);
   await upgrade(before.barracks.id).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   const pendingArmy = await state();
   expect(pendingArmy).toMatchObject({ elixir: 0, busy: 2, xp: builtHall.xp });
   expect(pendingArmy.barracks.end! - pendingArmy.barracks.start!).toBe(120000);
   await closeBuilding();
-  await page.getByRole('button', { name: 'Train troops' }).tap();
+  await page.getByRole('button', { name: 'Edit Army' }).tap();
   await expect(giant).toBeDisabled();
   await expect(giant).toContainText('Barracks 3');
   await advanceOffline(pendingArmy.barracks.end!);
@@ -139,7 +146,7 @@ test('the first Town Hall upgrade unlocks the Laboratory, and Barracks completio
   });
   await reload();
   expect(await state()).toEqual(completed);
-  await page.getByRole('button', { name: 'Train troops' }).tap();
+  await page.getByRole('button', { name: 'Edit Army' }).tap();
   await expect(giant).toBeEnabled();
   await giant.tap();
   await expect(giant).toBeDisabled();

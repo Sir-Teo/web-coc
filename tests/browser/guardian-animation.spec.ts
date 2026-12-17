@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, index: number) {
@@ -46,9 +47,7 @@ for (const { kind, width, poison } of [
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(
       async ({ kind, poison }) => {
         const { guardianAnimationRecording } =
@@ -105,9 +104,7 @@ test('a phone replay shows a directly frozen Guardian waiting, then launching af
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { guardianFreezeBattle } = await import('/tests/fixtures/guardian-freeze.ts');
     const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

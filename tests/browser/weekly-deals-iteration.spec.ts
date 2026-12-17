@@ -292,8 +292,10 @@ test('Weekly Deals gates, storage routes, inventory return, Epic navigation and 
   const manage = card(page, 'wall-rings').locator('[data-action="trader-manage:wall-rings"]');
   await manage.tap();
   await expect(page.locator('[data-panel="magic-items"] [data-item="wall-ring"] h3')).toBeFocused();
-  for (let i = 0; i < 5; i++)
+  for (let i = 0; i < 5; i++) {
     await page.locator('[data-panel="magic-items"] [data-action="item-sell:wall-ring"]').tap();
+    await page.locator('[data-action="item-confirm"]').tap();
+  }
   await page.locator('[data-panel="magic-items"] [data-action="panel-back"]').tap();
   await expect(buy(page, 'wall-rings')).toBeEnabled();
   await expect(buy(page, 'wall-rings')).toBeFocused();

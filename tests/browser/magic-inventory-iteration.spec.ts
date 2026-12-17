@@ -64,12 +64,16 @@ async function boot(page: Page) {
   });
 }
 async function jump(page: Page, kind: string) {
-  await panel(page).locator('#magic-item-jump').selectOption(kind);
-  await panel(page).locator('[data-action="item-jump"]').tap();
+  await panel(page).locator(`[data-action="item-view:${kind}"]`).tap();
   await expect(card(page, kind).locator('h3')).toBeFocused();
 }
 
-test('every item jump and all 21 sale actions, legacy surplus and retained item', async ({
+async function confirmItem(page: Page) {
+  await expect(panel(page).locator('.inventory-cancel')).toBeFocused();
+  await panel(page).locator('[data-action="item-confirm"]').tap();
+}
+
+test('every item jump and all 21 sale actions, legacy surplus and Magic Snack', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -81,14 +85,14 @@ test('every item jump and all 21 sale actions, legacy surplus and retained item'
     m.state.magicItems['wall-ring'] = 99;
     hud.render();
   });
-  await expect(panel(page).locator('.inventory-card')).toHaveCount(MAGIC_ITEM_KINDS.length);
+  await expect(panel(page).locator('.inventory-tile')).toHaveCount(MAGIC_ITEM_KINDS.length);
   for (const kind of MAGIC_ITEM_KINDS) {
     await jump(page, kind);
     const d = MAGIC_ITEMS[kind];
     const sell = ctl(page, kind, `item-sell:${kind}`);
     if (!d.gemValue) {
       await expect(sell).toHaveCount(0);
-      await expect(card(page, kind)).toContainText('no use or sale');
+      await expect(ctl(page, kind, kind === 'mighty-morsel' ? 'morsel-review' : `snack-use:${kind}`)).toBeEnabled();
       continue;
     }
     const before = await page.evaluate(
@@ -101,6 +105,11 @@ test('every item jump and all 21 sale actions, legacy surplus and retained item'
     await expect(sell).toContainText(d.gemValue.toLocaleString('en-US'));
     if (kind === 'wall-ring') await expect(card(page, kind)).toContainText('Legacy surplus');
     await sell.tap();
+    await expect(panel(page).locator('.inventory-exchange')).toContainText(String(d.gemValue));
+    expect(await page.evaluate((k) => window.__game.model.magicItemCount(k), kind)).toBe(
+      before.count,
+    );
+    await confirmItem(page);
     expect(
       await page.evaluate(
         (kind) => ({
@@ -115,8 +124,9 @@ test('every item jump and all 21 sale actions, legacy surplus and retained item'
       await expect(card(page, kind).locator('h3')).toBeFocused();
     } else await expect(sell).toBeFocused();
   }
-  await expect(panel(page).locator('[data-inventory-owned]')).toHaveText('2');
-  await expect(panel(page).locator('[data-inventory-held]')).toHaveText('99');
+  // All ten consumables are unsellable. The surplus stack retains 98 Wall Rings.
+  await expect(panel(page).locator('[data-inventory-owned]')).toHaveText('11');
+  await expect(panel(page).locator('[data-inventory-held]')).toHaveText('108');
   for (const [width, height] of [
     [320, 568],
     [568, 320],
@@ -174,6 +184,7 @@ test('all Rune previews, full and no-storage blockers, live fill and focus', asy
       },
       { kind, r },
     );
+    await jump(page, kind);
     const use = ctl(page, kind, `item-rune:${kind}`);
     await expect(use).toBeDisabled();
     await expect(card(page, kind)).toContainText('Storage is already full');
@@ -189,6 +200,7 @@ test('all Rune previews, full and no-storage blockers, live fill and focus', asy
     await expect(use).toBeEnabled();
     await expect(card(page, kind)).toContainText('12,345');
     await use.tap();
+    await confirmItem(page);
     expect(await page.evaluate((r) => window.__game.model.state[r], r)).toBe(quote);
     await expect(card(page, kind).locator('h3')).toBeFocused();
     await expect(use).toHaveCount(0);
@@ -201,6 +213,7 @@ test('all Rune previews, full and no-storage blockers, live fill and focus', asy
     m.state.magicItems['rune-of-dark-elixir'] = 1;
     hud.render();
   });
+  await jump(page, 'rune-of-dark-elixir');
   await expect(ctl(page, 'rune-of-dark-elixir', 'item-rune:rune-of-dark-elixir')).toBeDisabled();
   await expect(card(page, 'rune-of-dark-elixir')).toContainText('Build storage');
 });
@@ -217,15 +230,18 @@ test('all six timed potions activate, extend, tick live and preserve empty activ
       m.state.magicItems[kind] = 2;
       hud.render();
     }, kind);
+    await jump(page, kind);
     const use = ctl(page, kind, `item-potion:${kind}`);
     await expect(use).toHaveText('Use');
     await use.tap();
+    await confirmItem(page);
     await expect(use).toHaveText('Extend');
     await expect(use).toBeFocused();
     expect(await page.evaluate((k) => window.__game.model.boostLeft(k), effect.boost)).toBe(
       effect.seconds,
     );
     await use.tap();
+    await confirmItem(page);
     await expect(use).toHaveCount(0);
     await expect(card(page, kind)).toContainText('active boost continues');
     expect(await page.evaluate((k) => window.__game.model.boostLeft(k), effect.boost)).toBe(
@@ -234,6 +250,7 @@ test('all six timed potions activate, extend, tick live and preserve empty activ
     await expect(card(page, kind).locator('h3')).toBeFocused();
   }
   await expect(panel(page).locator('[data-inventory-active]')).toHaveText('6');
+  await jump(page, 'builder-potion');
   const timer = card(page, 'builder-potion').locator('[data-item-boost-left]');
   const old = await timer.textContent();
   const handle = await timer.elementHandle();
@@ -258,8 +275,10 @@ test('all six timed potions activate, extend, tick live and preserve empty activ
     m.state.magicItems['hero-potion'] = 1;
     hud.render();
   });
+  await jump(page, 'power-potion');
   await expect(ctl(page, 'power-potion', 'item-potion:power-potion')).toBeDisabled();
   await expect(card(page, 'power-potion')).toContainText('Town Hall maximum');
+  await jump(page, 'hero-potion');
   await expect(ctl(page, 'hero-potion', 'item-potion:hero-potion')).toBeDisabled();
   await expect(card(page, 'hero-potion')).toContainText('no hero');
 });
@@ -308,14 +327,18 @@ test('Book targets, specific priority, fallback, stale selection and all job typ
     m.state.research = { kind: 'archer', end: m.clock + 3600000 };
     hud.render();
   });
+  await jump(page, 'book-of-building');
   const buildings = card(page, 'book-of-building');
   await expect(buildings.locator('[data-item-book-key]')).toHaveCount(8);
   await expect(buildings).toContainText('Tile 3, 8');
   await expect(buildings).toContainText('Tile 8, 8');
   await expect(buildings).toContainText('Hot Candle');
+  await jump(page, 'book-of-everything');
   await expect(card(page, 'book-of-everything')).toContainText('specific Book available first');
+  await jump(page, 'book-of-building');
   for (let id = 1101; id <= 1108; id++) {
     await ctl(page, 'book-of-building', `book-building:${id}`).tap();
+    await confirmItem(page);
     expect(
       await page.evaluate(
         (id) => window.__game.model.state.buildings.find((b) => b.id === id).upgradeEnd,
@@ -323,23 +346,31 @@ test('Book targets, specific priority, fallback, stale selection and all job typ
       ),
     ).toBeUndefined();
   }
+  await jump(page, 'book-of-fighting');
   await expect(card(page, 'book-of-fighting')).toContainText('Archer');
   await ctl(page, 'book-of-fighting', 'book-research').tap();
+  await confirmItem(page);
   expect(await page.evaluate(() => window.__game.model.state.research)).toBeUndefined();
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
     m.state.research = { kind: 'lightning', end: m.clock + 3600000 };
     hud.render();
   });
+  await jump(page, 'book-of-spells');
   await expect(card(page, 'book-of-spells')).toContainText('Lightning');
   await ctl(page, 'book-of-spells', 'book-research').tap();
-  for (const target of ['book-hero:king', 'book-hero:queen', 'book-pet'])
+  await confirmItem(page);
+  await jump(page, 'book-of-heroes');
+  for (const target of ['book-hero:king', 'book-hero:queen', 'book-pet']) {
     await ctl(page, 'book-of-heroes', target).tap();
+    await confirmItem(page);
+  }
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
     m.state.research = { kind: 'archer', end: m.clock + 3600000 };
     hud.render();
   });
+  await jump(page, 'book-of-everything');
   await expect(card(page, 'book-of-everything')).toContainText('Archer');
   await page.evaluate(() => {
     const { model: m } = window.__game;
@@ -353,6 +384,7 @@ test('Book targets, specific priority, fallback, stale selection and all job typ
   );
   await expect(card(page, 'book-of-everything')).toContainText('Lightning');
   await ctl(page, 'book-of-everything', 'book-research').tap();
+  await confirmItem(page);
   expect(await page.evaluate(() => window.__game.model.magicItemCount('book-of-everything'))).toBe(
     0,
   );
@@ -374,6 +406,7 @@ test('all contextual item routes and return controls', async ({ page }) => {
     ['hammer-of-heroes', 'pets', 'pets'],
     ['wall-ring', 'item-route:wall', 'buildings'],
   ]) {
+    await jump(page, kind);
     const link = ctl(page, kind, action);
     await link.tap();
     const dest = page.locator(`[data-panel="${destination}"]`);
@@ -385,15 +418,81 @@ test('all contextual item routes and return controls', async ({ page }) => {
     await expect(panel(page)).toBeVisible();
     await expect(link).toBeFocused();
   }
+  await jump(page, 'super-potion');
   await ctl(page, 'super-potion', 'item-route:super').tap();
   await expect(page.locator('[data-drawer="army"]')).toBeVisible();
   expect(await page.evaluate(() => window.__game.hud.armyFilter.family)).toBe('super');
   await page.locator('[data-action="close-drawer"]').tap();
   await expect(panel(page)).toBeVisible();
   await expect(ctl(page, 'super-potion', 'item-route:super')).toBeFocused();
+  await jump(page, 'shovel-of-obstacles');
   const locate = card(page, 'shovel-of-obstacles').locator('[data-action^="item-obstacle:"]');
   const id = Number((await locate.getAttribute('data-action')).split(':')[1]);
   await locate.tap();
   expect(await page.evaluate(() => window.__game.model.selected)).toBe(-id);
   await expect(page.locator(`[data-action="obstacle-shovel:${id}"]`)).toBeVisible();
+});
+
+test('APK inventory grid, sale dismissal and stale Rune receipt', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(async () => {
+    const { model: m, hud } = window.__game;
+    const { MAGIC_ITEM_KINDS } = await import('/src/game/magic-items.ts');
+    MAGIC_ITEM_KINDS.forEach((kind, i) => {
+      if (i % 4 !== 1 || kind.startsWith('rune') || kind === 'mighty-morsel')
+        m.addMagicItem(kind, 1);
+    });
+    m.state.gold = m.resourceCap('gold') - 100;
+    hud.render();
+  });
+  const dir = 'output/menu-evidence/inventory-19';
+  const dialog = panel(page);
+  for (const [width, height] of [
+    [1440, 810],
+    [390, 844],
+    [568, 320],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const issues = await dialog.locator('.inventory-tray').evaluate((tray) => {
+      const errors: string[] = [];
+      for (const tile of tray.querySelectorAll('button')) {
+        tile.scrollIntoView({ block: 'nearest' });
+        const r = tile.getBoundingClientRect();
+        if (
+          r.width < 44 ||
+          r.height < 44 ||
+          !tile.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        )
+          errors.push(tile.title);
+      }
+      return errors;
+    });
+    expect(issues).toEqual([]);
+    await jump(page, 'rune-of-gold');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.screenshot({ path: `${dir}/items-${width}.png` });
+    await expect(dialog.locator('.inventory-card')).toHaveCount(1);
+    await expect(dialog.locator('.inventory-tile')).toHaveCount(MAGIC_ITEM_KINDS.length);
+    await ctl(page, 'rune-of-gold', 'item-sell:rune-of-gold').tap();
+    await page.screenshot({ path: `${dir}/sell-${width}.png` });
+    await expect(dialog.locator('.inventory-confirm')).toBeInViewport({ ratio: 1 });
+    await dialog.locator('[data-action="item-cancel"]').tap();
+    await expect(ctl(page, 'rune-of-gold', 'item-sell:rune-of-gold')).toBeFocused();
+    await ctl(page, 'rune-of-gold', 'item-rune:rune-of-gold').tap();
+    await expect(dialog).toContainText('almost full');
+    await page.screenshot({ path: `${dir}/fill-${width}.png` });
+    await page.keyboard.press('Escape');
+    await expect(ctl(page, 'rune-of-gold', 'item-rune:rune-of-gold')).toBeFocused();
+  }
+  await ctl(page, 'rune-of-gold', 'item-rune:rune-of-gold').tap();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gold += 1;
+    hud.updateLive();
+  });
+  await expect(dialog.locator('.inventory-confirm')).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close dialog' }).tap();
+  await expect(card(page, 'rune-of-gold')).toContainText('99 Gold');
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('rune-of-gold'))).toBe(1);
 });

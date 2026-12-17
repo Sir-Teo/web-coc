@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -70,9 +71,7 @@ test('declining the offer keeps the gems, and a short gem balance cannot buy', a
 test('a Builder suggestion charges its displayed gems once and persists one upgrade', async ({
   page,
 }, info) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   const target = await page.evaluate(() => {
     const m = window.__game.model;
     m.townhall!.level = 5;
@@ -103,6 +102,7 @@ test('a Builder suggestion charges its displayed gems once and persists one upgr
     await page.locator('[data-action="builder-option:cannon,1"]').tap();
     const id = await page.evaluate(() => window.__game.model.selected);
     await page.locator(`[data-action="upgrade:${id}"]`).tap();
+    await page.locator('[data-action="confirm-upgrade"]').tap();
     await expect(offer()).toBeVisible();
     return id;
   };
@@ -113,6 +113,7 @@ test('a Builder suggestion charges its displayed gems once and persists one upgr
   await expect(offer()).toHaveCount(0);
   expect(await read()).toEqual(before);
 
+  await page.locator('[data-panel="building-upgrade"] .close-btn').tap();
   expect(await openOffer()).toBe(target.id);
   const buy = offer().locator('[data-action="shortfall-buy"]');
   const displayed = Number((await buy.innerText()).replaceAll(',', '').trim());

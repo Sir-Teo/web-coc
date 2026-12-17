@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -42,9 +43,7 @@ for (const { width, level, wave } of [
       if (entry.type() === 'error') errors.push(entry.text());
     });
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(async (level) => {
       const { nativeFrostmiteRecording } = await import('/tests/fixtures/native-frostmite.ts');
       const { replayBattle } = await import('/src/game/replay.ts');

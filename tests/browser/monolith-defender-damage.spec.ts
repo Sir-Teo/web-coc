@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -36,9 +37,7 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const expected = await page.evaluate(async (air) => {
       const { heroDefenderRecording } = await import('/tests/fixtures/hero-defender-attacks.ts');
       const { statsFor } = await import('/src/game/native-troops.ts');
@@ -70,7 +69,7 @@ for (const width of [1440, 390]) {
     expect(flight.shot?.name).toBe('ArcherQueenMonolithProjectile3');
     expect(flight.shot?.damage).toBeCloseTo(expected.base + flight.maxHp * 0.095, 9);
     expect(flight.shot?.toAir).toBe(width === 390);
-    expect(flight.shot?.frost).toEqual({ seconds: 0.75, percent: 0.25 });
+    expect(flight.shot?.frost).toEqual({ seconds: 0.75, percent: 0.3 });
     expect(flight.hp).toBe(flight.maxHp);
     await expect
       .poll(() =>
@@ -97,7 +96,7 @@ for (const width of [1440, 390]) {
     expect(recalled.shot?.damage).toBe(flight.shot?.damage);
     const hit = await seek(page, expected.hit);
     expect(recalled.hp - hit.hp).toBeCloseTo(recalled.shot!.damage, 8);
-    expect(hit.frost?.percent).toBe(0.25);
+    expect(hit.frost?.percent).toBe(0.3);
     expect(await seek(page, expected.active)).toEqual(flight);
     expect(await seek(page, expected.recalled)).toEqual(recalled);
     await page.evaluate(() => window.__game.model.toggleReducedMotion());

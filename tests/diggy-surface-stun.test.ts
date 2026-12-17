@@ -53,6 +53,7 @@ it.each([
   [5, 2.5],
   [9, 2.5],
   [10, 3],
+  [15, 3.5],
 ])('uses pinned Diggy level %s stun duration %ss on surfacing', (level, duration) => {
   const { battle, cannon, unit, step } = arena(level);
   battle.defenseTargets[cannon.id] = unit.id;

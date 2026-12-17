@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { superHogSplitRecording } from '../fixtures/super-hog-split';
 import { hogPuppetRecording } from '../fixtures/attacking-hog';
@@ -8,9 +9,7 @@ async function scout(page: Page, data: unknown, kinds: string[], width: number, 
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => requests.add(new URL(r.url()).pathname));
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (data) => {
     const { model, scene, audio } = window.__game,
       { replayBattle } = await import('/src/game/replay.ts');

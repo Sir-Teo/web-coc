@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test('every buildable tile center sits on grass in the shipping terrain', async ({ page }) => {
@@ -172,9 +173,7 @@ test('turf checks follow tile centers, stop at the buildable boundary and surviv
 test('diamond tiles stay within one color step of the stencil reference with two fewer draws', async ({
   page,
 }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await expect(page.locator('#loading')).toBeHidden();
   const cases = [];
   for (const [width, height] of [

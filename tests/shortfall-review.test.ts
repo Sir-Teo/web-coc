@@ -207,7 +207,7 @@ const routes: Route[] = [
     name: 'supercharge',
     fixture: () => {
       const { m, add } = village();
-      const b = add('scattershot', BUILDINGS.scattershot.maxLevel);
+      const b = add('mortar', BUILDINGS.mortar.maxLevel);
       return {
         m,
         launch: () => m.supercharge(b.id),

@@ -1,10 +1,9 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeMeteorStaffRecording } from '../fixtures/native-meteor-staff';
 
 async function boot(page: Page, data: unknown, live = false) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(
     async ({ data, live }) => {
       const { model, scene, audio } = window.__game;

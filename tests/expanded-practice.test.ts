@@ -12,11 +12,13 @@ it.each([
   [151, 'Flying Circus'],
   [152, 'Whirl Power'],
   [153, 'Yeti Smash'],
+  [154, 'Miner Mania'],
+  [155, 'Bane of the Ring'],
 ] as const)(
   'fields appended Practice index %i with its complete source army and replay',
   (index, name) => {
     const m = new GameModel();
-    m.townhall!.level = 12;
+    m.townhall!.level = 13;
     m.clearArmy();
     const home = structuredClone(m.state.army);
     const level = practiceLevelAt(index)!;
@@ -46,7 +48,7 @@ it.each([
   },
 );
 
-it.each([150, 152])(
+it.each([150, 152, 154])(
   'extends a %i-stage save while preserving stars and enemy inventory',
   (length) => {
     const m = new GameModel();
@@ -61,8 +63,8 @@ it.each([150, 152])(
     const progress = migrated.nativeCampaign!;
     expect(progress.stars.slice(0, length)).toEqual(prior.stars);
     expect(progress.remaining.slice(0, length)).toEqual(prior.remaining);
-    expect(progress.stars.slice(length)).toEqual(Array(154 - length).fill(0));
-    for (let index = length; index < 154; index++)
+    expect(progress.stars.slice(length)).toEqual(Array(156 - length).fill(0));
+    for (let index = length; index < 156; index++)
       expect(progress.remaining[index]).toEqual({
         gold: NATIVE_CAMPAIGN[index].gold,
         elixir: NATIVE_CAMPAIGN[index].elixir,
@@ -80,9 +82,10 @@ it('keeps the new full-map lessons out of the existing ladder geometry era', () 
 it.each([
   [152, 5],
   [153, 2],
+  [155, 2],
 ] as const)('releases the complete source roster at Practice index %i', (index, count) => {
   const m = new GameModel();
-  m.townhall!.level = 12;
+  m.townhall!.level = 13;
   m.startCampaign(index, false);
   m.discardRecording();
   const b = m.battle!;
@@ -113,9 +116,36 @@ it.each([
   expect(troops().map((d) => [d.kind, d.level])).toEqual(
     index === 152
       ? Array.from({ length: 5 }, () => ['balloon', 5])
-      : [
-          ['babydragon', 6],
-          ['lavahound', 5],
-        ],
+      : index === 155
+        ? [['icegolem', 5], ['icegolem', 5]]
+        : [['babydragon', 6], ['lavahound', 5]],
   );
+});
+
+it('keeps the nine Castle Hog Riders off the tray until the Siege Barracks releases them once', () => {
+  const m = new GameModel();
+  m.townhall!.level = 13;
+  m.startCampaign(155, false);
+  const battle = m.battle!;
+  expect(battle.remaining).toMatchObject({ hogrider: 10, siegebarracks: 1, miner: 11 });
+  expect(battle.siegeCargo?.troops).toEqual([{ kind: 'hogrider', level: 10, count: 9 }]);
+  expect(battle.garrisons![0].troops).toEqual([{ kind: 'icegolem', level: 5, count: 2 }]);
+  m.activeTroop = 'siegebarracks';
+  expect(m.deploy(50, 44)).toBe(true);
+  const riders = () => m.battle!.units.filter((u) => u.kind === 'hogrider').map((u) => u.level);
+  expect(riders()).toEqual([]);
+  m.step(0.05);
+  expect(m.endSiege()).toBe(true);
+  for (let i = 0; i < 10; i++) m.step(0.05);
+  expect(riders()).toEqual(Array(9).fill(10));
+  expect(battle.remaining.hogrider).toBe(10);
+  m.finishBattle();
+  const record = m.state.raidLog![0];
+  expect(validateReplay(record.replay!)).toBe(true);
+  m.returnHome();
+  expect(m.startReplay(record.id)).toBe(true);
+  for (let i = 0; i < 100 && !m.replay!.complete; i++) m.step(0.05);
+  expect(m.replay!.complete).toBe(true);
+  expect(riders()).toEqual(Array(9).fill(10));
+  expect(m.battle!.remaining.hogrider).toBe(10);
 });

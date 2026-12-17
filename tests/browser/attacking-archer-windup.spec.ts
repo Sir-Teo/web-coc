@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import {
   archerRecording,
@@ -32,9 +33,7 @@ for (const c of [
       if (r.status() >= 400 && r.url().includes('/assets/')) errors.push(r.url());
     });
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -156,9 +155,7 @@ test('decoded Archer art replaces its fallback while a cold Freeze replay stays 
     await route.continue();
   });
   try {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = frozenDragonArcherRecording(3);
     await page.evaluate(({ data, first, id }) => {
       const { model, scene } = window.__game;

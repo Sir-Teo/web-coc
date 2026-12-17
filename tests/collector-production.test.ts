@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { collectorProduction, produceCollector } from '../src/game/collector-production';
+import {
+  collectionIndicator,
+  collectorProduction,
+  produceCollector,
+} from '../src/game/collector-production';
 import { GameModel, makeBuilding } from '../src/game/model';
 
 describe('collector production', () => {
@@ -106,36 +110,90 @@ it.each(['goldmine', 'collector'] as const)(
   },
 );
 
-it.each([0, 25, 100])(
-  'reports only blocked gold when storage has room for %i gold',
-  (room) => {
-    const model = new GameModel();
-    const mine = model.state.buildings.find((b) => b.kind === 'goldmine')!;
-    const collector = model.state.buildings.find((b) => b.kind === 'collector')!;
-    for (const b of model.state.buildings) b.stored = 0;
-    mine.stored = 100;
-    collector.stored = 50;
-    model.state.gold = model.resourceCap('gold') - room;
-    model.state.elixir = 0;
-    const messages: string[] = [];
-    model.onToast = (message) => messages.push(message);
+it.each([0, 25, 100])('reports only blocked gold when storage has room for %i gold', (room) => {
+  const model = new GameModel();
+  const mine = model.state.buildings.find((b) => b.kind === 'goldmine')!;
+  const collector = model.state.buildings.find((b) => b.kind === 'collector')!;
+  for (const b of model.state.buildings) b.stored = 0;
+  mine.stored = 100;
+  collector.stored = 50;
+  model.state.gold = model.resourceCap('gold') - room;
+  model.state.elixir = 0;
+  const messages: string[] = [];
+  model.onToast = (message) => messages.push(message);
 
-    model.collect();
+  model.collect();
 
-    expect(model.state.gold).toBe(model.resourceCap('gold'));
-    expect(model.state.elixir).toBe(50);
+  expect(model.state.gold).toBe(model.resourceCap('gold'));
+  expect(model.state.elixir).toBe(50);
+  expect(mine.stored).toBe(100 - room);
+  expect(collector.stored).toBe(0);
+  expect(messages).toEqual([
+    room < 100
+      ? `Collected ${room} gold · 50 elixir. Your gold storages are full.`
+      : `Collected ${room} gold · 50 elixir`,
+  ]);
+
+  if (room < 100) {
+    model.collect(mine.id);
     expect(mine.stored).toBe(100 - room);
-    expect(collector.stored).toBe(0);
-    expect(messages).toEqual([
-      room < 100
-        ? `Collected ${room} gold · 50 elixir. Your gold storages are full.`
-        : `Collected ${room} gold · 50 elixir`,
-    ]);
+    expect(messages.at(-1)).toBe('Your gold storages are full.');
+  }
+});
 
-    if (room < 100) {
-      model.collect(mine.id);
-      expect(mine.stored).toBe(100 - room);
-      expect(messages.at(-1)).toBe('Your gold storages are full.');
+it('uses the per-level icon limit and waits for the entire charged reservoir to fill', () => {
+  for (const [kind, level, limit] of [
+    ['goldmine', 1, 6],
+    ['collector', 2, 15],
+    ['darkdrill', 1, 1],
+    ['darkdrill', 11, 8],
+  ] as const) {
+    const { capacity } = collectorProduction(kind, level);
+    expect(collectionIndicator(kind, level, limit - 0.01)).toBeNull();
+    expect(collectionIndicator(kind, level, limit)).toBe('ready');
+    expect(collectionIndicator(kind, level, capacity)).toBe('full');
+  }
+  const { capacity } = collectorProduction('darkdrill', 11, 1);
+  expect(capacity).toBe(4807);
+  expect(collectionIndicator('darkdrill', 11, 4600, 1)).toBe('ready');
+  expect(collectionIndicator('darkdrill', 11, capacity, 1)).toBe('full');
+});
+
+describe('wallet production per hour', () => {
+  it('tracks a boosted and a canceled mine through potion expiry', () => {
+    const m = offlineCollector('goldmine');
+    const other = makeBuilding(9001, 'goldmine', 34, 30, 2);
+    other.resourceBoostCanceledUntil = START + HOUR;
+    m.state.buildings.push(other);
+    m.tick(START);
+    m.state.boosts = { resources: { start: START, end: START + HOUR, applied: 0 } };
+    const rate = m.productionPerHour('gold');
+    expect(rate).toBe(4200 * 2 + 400);
+    m.tick(START + HOUR / 2);
+    expect(m.state.buildings[0].stored + other.stored).toBe(rate / 2);
+    expect(m.productionPerHour('gold')).toBe(rate);
+    m.tick(START + HOUR);
+    expect(m.state.buildings[0].stored + other.stored).toBe(rate);
+    expect(m.productionPerHour('gold')).toBe(4200 + 400);
+  });
+
+  it('includes charges and skips busy, full and overflowing producers per resource', () => {
+    const m = offlineCollector('goldmine', 17);
+    const mine = m.state.buildings[0];
+    mine.supercharge = 3;
+    const drill = makeBuilding(9001, 'darkdrill', 34, 30, 1);
+    m.state.buildings.push(drill);
+    expect(m.productionPerHour('gold')).toBe(collectorProduction('goldmine', 17).perHour + 594);
+    expect(m.productionPerHour('dark')).toBe(20);
+    expect(m.productionPerHour('elixir')).toBe(0);
+    mine.upgradeEnd = m.clock + HOUR;
+    drill.constructing = true;
+    expect(m.productionPerHour('gold')).toBe(0);
+    expect(m.productionPerHour('dark')).toBe(0);
+    drill.constructing = false;
+    for (const stored of [160, 161]) {
+      drill.stored = stored;
+      expect(m.productionPerHour('dark')).toBe(0);
     }
-  },
-);
+  });
+});

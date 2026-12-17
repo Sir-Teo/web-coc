@@ -60,40 +60,46 @@ for (const interruption of ['blur', 'hidden', 'destroy'] as const) {
 test.describe('phone Shop drag', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('a horizontal Shop swipe keeps the drawer open and does not buy a building', async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(browserName !== 'chromium', 'Uses Chromium touch injection');
-    const strip = page.locator('.shop-strip');
-    const tile = strip.locator('[data-drag] .shop-tile-art').nth(1);
-    await tile.scrollIntoViewIfNeeded();
-    const before = await strip.evaluate((element) => element.scrollLeft);
-    const box = (await tile.boundingBox())!;
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type: string, offset?: number) =>
-      cdp.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: offset === undefined ? [] : [{ x: x - offset, y }],
-      });
-    await touch('touchStart', 0);
-    for (let offset = 15; offset <= 150; offset += 15) await touch('touchMove', offset);
-    await touch('touchEnd');
-    await expect(strip).toBeVisible();
-    await expect.poll(() => strip.evaluate((element) => element.scrollLeft)).toBeGreaterThan(before);
-    expect(
-      await page.evaluate(() => {
-        const { model } = window.__game;
-        return {
-          elixir: model.state.elixir,
-          buildings: model.state.buildings.length,
-          placement: model.placement,
-        };
-      }),
-    ).toEqual({ elixir: 500000, buildings: 2, placement: null });
-  });
+  for (const landscape of [false, true]) {
+    test(`a horizontal Shop swipe in ${landscape ? 'landscape' : 'portrait'} keeps the drawer open and does not buy a building`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== 'chromium', 'Uses Chromium touch injection');
+      if (landscape) await page.setViewportSize({ width: 844, height: 390 });
+      const strip = page.locator('.shop-strip');
+      const scroll = () =>
+        strip.evaluate((el) => el.scrollLeft);
+      const tile = strip.locator('[data-drag] .shop-tile-art').nth(1);
+      await tile.scrollIntoViewIfNeeded();
+      const before = await scroll();
+      const box = (await tile.boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: string, offset?: number) =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints:
+            offset === undefined ? [] : [{ x: x - offset, y }],
+        });
+      await touch('touchStart', 0);
+      for (let offset = 15; offset <= 150; offset += 15) await touch('touchMove', offset);
+      await touch('touchEnd');
+      await expect(strip).toBeVisible();
+      await expect.poll(scroll).toBeGreaterThan(before);
+      expect(
+        await page.evaluate(() => {
+          const { model } = window.__game;
+          return {
+            elixir: model.state.elixir,
+            buildings: model.state.buildings.length,
+            placement: model.placement,
+          };
+        }),
+      ).toEqual({ elixir: 500000, buildings: 2, placement: null });
+    });
+  }
 
   test('resizing mid-drag prevents the old release from buying a building', async ({
     page,
@@ -115,13 +121,22 @@ test.describe('phone Shop drag', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => {
       const canvas = window.__game.game.canvas.getBoundingClientRect();
-      return canvas.width === 844 && canvas.height === 390;
+      return canvas.width === 844 && canvas.height === 390 &&
+        !document.querySelector('.drawer-sheet') && !window.__game.model.placement;
     });
-    const drop = await page.evaluate(() => window.__game.scene.screenFor(6.2, 10.2));
-    expect(drop.x).toBeGreaterThan(0);
-    expect(drop.x).toBeLessThan(844);
-    expect(drop.y).toBeGreaterThan(0);
-    expect(drop.y).toBeLessThan(390);
+    // The camera can finish recentering after the canvas has changed size.
+    // Release on genuinely buildable ground inside the rotated viewport.
+    const drop = await page.evaluate(() => {
+      const { scene, model } = window.__game;
+      for (let y = 80; y < innerHeight - 80; y += 12) {
+        for (let x = 160; x < innerWidth - 160; x += 12) {
+          if (document.elementFromPoint(x, y) !== scene.game.canvas) continue;
+          const tile = scene.gridAtScreen(x, y);
+          if (model.canPlace('goldmine', Math.floor(tile.x), Math.floor(tile.y))) return { x, y };
+        }
+      }
+      throw new Error('No clear ground in the resized village');
+    });
     await touch('touchMove', drop);
     await touch('touchEnd');
     expect(

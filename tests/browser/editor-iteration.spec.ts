@@ -60,9 +60,10 @@ test('every editor building, row and preview control fits and follows its model 
       const measure = (name: string, expected: string[], issue?: string | null) => {
         hud.render();
         hud.positionContext();
-        const panels = Array.from(
+        const decision = document.querySelector<HTMLElement>('[data-panel="object-decision"]');
+        const panels = decision ? [decision] : Array.from(
           document.querySelectorAll<HTMLElement>(
-            '.editor-heading,.editor-camera,.edit-toolbar,.building-context,.wall-move-toolbar',
+            '.editor-heading,.editor-camera,.editor-views,.editor-rail .editor-finish,.edit-toolbar,.building-context,.wall-move-toolbar',
           ),
         );
         const controls = panels.flatMap((el) =>
@@ -112,7 +113,7 @@ test('every editor building, row and preview control fits and follows its model 
             if (a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1)
               overlap.push([a.name, b.name]);
           }
-        const card = document.querySelector('.building-context,.wall-move-toolbar');
+        const card = decision ?? document.querySelector('.building-context,.wall-move-toolbar');
         const actions = Array.from(card?.querySelectorAll('button') ?? []).map(
           (b) => b.dataset.action,
         );
@@ -149,10 +150,11 @@ test('every editor building, row and preview control fits and follows its model 
           m.selected = b.id;
           const expected =
             kind === 'wall' && state === 'ready'
-              ? ['info', `move:${b.id}`, 'wall-row', 'cancel']
+              ? ['info', `move:${b.id}`, 'wall-row', `edit-remove:${b.id}`, 'cancel']
               : [
                   `move:${b.id}`,
                   ...(state === 'ready' && modes[kind] ? [modes[kind]] : []),
+                  `edit-remove:${b.id}`,
                   'cancel',
                 ];
           measure(`${kind}-${state}`, expected);
@@ -182,6 +184,7 @@ test('every editor building, row and preview control fits and follows its model 
               : [
                   'obstacle-remove:900',
                   state === 'shovel' ? 'obstacle-shovel:900' : 'obstacle-move:900',
+                  ...(state === 'movable' ? ['obstacle-stash:900'] : []),
                   'cancel',
                 ],
           );
@@ -193,11 +196,10 @@ test('every editor building, row and preview control fits and follows its model 
         measure(`${kind}-editor-placed`, ['decoration-move:901', 'decoration-stash:901', 'cancel']);
         hud.action('decoration-stash:901');
         measure(`${kind}-editor-confirm`, [
-          'decoration-stash-cancel',
-          'decoration-stash-confirm:901',
-          'cancel',
+          'close',
+          'object-confirm:stash,901',
         ]);
-        hud.action('decoration-stash-cancel');
+        hud.action('close');
       }
       for (const editing of [true, false]) {
         reset(editing);
@@ -289,6 +291,7 @@ async function fixture(page: Page) {
       makeBuilding(200, 'wall', 12, 18, 3),
       makeBuilding(201, 'wall', 12, 20, 5),
     ];
+    m.state.nextId = 202;
     m.state.obstacles = [];
     m.state.decorations = [];
     m.state.settings.reducedMotion = true;
@@ -429,7 +432,9 @@ test('all seven editor mode controls undo and redo their actual modes, with keyb
     m.selected = 2;
     m.changed();
   });
-  const move = page.getByRole('button', { name: 'Move Gold Mine' });
+  const move = page.getByRole('button', { name: 'Move Gold Mine', exact: true });
+  const remove = page.getByRole('button', { name: 'Remove Gold Mine to inventory', exact: true });
+  await expect(remove).toBeEnabled();
   await move.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.placement-in-editor')).toBeVisible();
@@ -545,7 +550,7 @@ test.describe('editor safe areas', () => {
           (insets) =>
             Array.from(
               document.querySelectorAll(
-                '.editor-heading,.editor-camera,.edit-toolbar,.building-context,.wall-move-toolbar',
+                '.editor-heading,.editor-camera,.editor-views,.editor-rail .editor-finish,.edit-toolbar,.building-context,.wall-move-toolbar',
               ),
             ).every((el) => {
               const r = el.getBoundingClientRect();
@@ -585,4 +590,46 @@ test.describe('editor safe areas', () => {
       await expect(page.locator('.shop-btn')).toBeVisible();
     }
   });
+});
+
+test('Scout View and Photo Mode preserve the village while framing a photo', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await boot(page);
+  await page.locator('[data-action="edit"]').click();
+  const scout = page.getByRole('button', { name: 'Scout View' });
+  const photo = page.getByRole('button', { name: 'Photo Mode', exact: true });
+  await scout.click();
+  await expect(scout).toHaveAttribute('aria-pressed', 'true');
+  const buildings = () =>
+    page.evaluate(() => window.__game.model.state.buildings.map((b) => [b.id, b.x, b.y]));
+  const original = await buildings();
+  await expect(page.locator('#toast')).not.toHaveClass(/show/);
+  await page
+    .locator('#toast')
+    .evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
+  await page.screenshot({ path: 'output/menu-evidence/editor-views-19/scout.png' });
+  await photo.click();
+  await expect(page.locator('.photo-exit-btn')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.__game.scene.bubbles.size)).toBe(0);
+  const start = await page.evaluate(() => {
+    const { scene, model } = window.__game;
+    const hall = model.townhall!;
+    const point = scene.screenFor(hall.x + 2, hall.y + 2);
+    return { x: point.x, y: point.y };
+  });
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 70, start.y + 30, { steps: 5 });
+  await page.mouse.up();
+  expect(await buildings()).toEqual(original);
+  await expect(page.locator('.building-context')).toHaveCount(0);
+  await page.screenshot({ path: 'output/menu-evidence/editor-views-19/photo.png' });
+  await page.keyboard.press('Escape');
+  await expect(photo).toBeFocused();
+  await expect(scout).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await expect(scout).toBeInViewport({ ratio: 1 });
+  await expect(photo).toBeInViewport({ ratio: 1 });
+  await scout.click();
+  await expect(scout).toHaveAttribute('aria-pressed', 'false');
 });

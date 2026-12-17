@@ -122,6 +122,7 @@ test('full Gold Storage leaves legacy mine overflow available after an upgrade',
   await page.locator('.status-chips [data-action="builders"]').tap();
   await page.locator('[data-action="builder-option:goldstorage,1"]').tap();
   await page.locator(`[data-action="upgrade:${fixture.storage}"]`).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   expect(await read()).toEqual(full);
   await page.locator(`[data-action="book-building:${fixture.storage}"]`).tap();
   const upgraded = await read();
@@ -145,4 +146,76 @@ test('full Gold Storage leaves legacy mine overflow available after an upgrade',
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await read()).toEqual(drained);
+});
+
+test('village indicators use each producer threshold, swap in place at capacity and collect by touch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 956, height: 440 });
+  await page.clock.setFixedTime(Date.now());
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => {
+    const { model: m, scene } = window.__game;
+    m.state.settings.reducedMotion = true;
+    m.changed();
+    scene.sync();
+  });
+  await page.screenshot({ path: 'output/menu-evidence/collection-19/home.png' });
+  const frames = await page.evaluate(async () => {
+    const { model: m, scene } = window.__game;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const buildings = (['goldmine', 'collector', 'darkdrill'] as const).map((kind, i) =>
+      makeBuilding(201 + i, kind, 18 + i * 3, 24 - i * 3),
+    );
+    m.state.buildings = [makeBuilding(1, 'townhall', 12, 12, 18), ...buildings];
+    m.state.obstacles = [];
+    m.state.nextId = 204;
+    m.state.gold = m.state.elixir = m.state.dark = 0;
+    const read = (values: number[]) => {
+      buildings.forEach((b, i) => { b.stored = values[i]; });
+      m.changed();
+      scene.sync();
+      return buildings.map((b) => {
+        const image = scene.bubbles.get(b.id);
+        return image ? [image.texture.key, Number(image.frame.name)] : null;
+      });
+    };
+    const below = read([5.99, 5.99, 0.99]);
+    const ready = read([6, 6, 1]);
+    const before = buildings.map((b) => scene.bubbles.get(b.id));
+    const full = read([1000, 1000, 160]);
+    const reused = buildings.every((b, i) => scene.bubbles.get(b.id) === before[i]);
+    read([1000, 6, 1]);
+    const center = scene.bubbles.get(202)!;
+    scene.setZoom(scene.baseZoom * 1.8);
+    scene.cameras.main.centerOn(center.x, center.y + 35);
+    return { below, ready, full, reused };
+  });
+  expect(frames).toEqual({
+    below: [null, null, null],
+    ready: [0, 2, 4].map((n) => ['collection', n]),
+    full: [1, 3, 5].map((n) => ['collection', n]),
+    reused: true,
+  });
+  await page.waitForFunction(() => window.__game.scene.artSettled);
+  await page.screenshot({ path: 'output/menu-evidence/collection-19/indicators.png' });
+  const point = await page.evaluate(() => {
+    const { scene } = window.__game;
+    const bubble = scene.bubbles.get(202)!;
+    const camera = scene.cameras.main;
+    camera.preRender();
+    const p = camera.matrixCombined.transformPoint(bubble.x, bubble.y);
+    return {
+      x: scene.scale.canvasBounds.left + p.x / scene.scale.displayScale.x,
+      y: scene.scale.canvasBounds.top + p.y / scene.scale.displayScale.y,
+    };
+  });
+  await page.touchscreen.tap(point.x, point.y);
+  await expect.poll(() => page.evaluate(() => {
+    const { scene, model: { state } } = window.__game;
+    return [state.gold, state.elixir, state.dark, ...[201, 202, 203].map(id => scene.bubbles.has(id))];
+  })).toEqual([0, 6, 0, true, false, true]);
 });

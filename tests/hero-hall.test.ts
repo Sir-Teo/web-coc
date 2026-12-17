@@ -133,3 +133,36 @@ describe('Hero Hall readiness and exact next-level gates', () => {
       expect(p.upgradeEnd).toBe(m.clock + q.seconds * 1000);
     });
 });
+
+describe('19.32 Hero Hall upgrades', () => {
+  it.each([
+    ['king', 104, 440000, 192],
+    ['queen', 109, 465000, 192],
+    ['warden', 84, 29500000, 192],
+    ['champion', 45, 340000, 168],
+    ['prince', 75, 240000, 168],
+    ['duke', 21, 415000, 192],
+  ] as const)(
+    '%s uses the displayed price for payment, duration and cancellation',
+    (kind, level, cost, hours) => {
+      const m = village(18);
+      const hero = m.heroProgress(kind)!;
+      hero.level = level;
+      const resource = kind === 'warden' ? 'elixir' : 'dark';
+      m.state[resource] = cost;
+      expect(heroHallUpgradeView(m, kind)?.quote).toEqual({
+        level: level + 1,
+        resource,
+        cost,
+        seconds: hours * 3600,
+      });
+      expect(kind === 'king' ? m.upgradeHero() : m.upgradeRosterHero(kind)).toBe(true);
+      expect(m.state[resource]).toBe(0);
+      expect(hero.upgradeEnd).toBe(m.clock + hours * 3600000);
+      expect(m.heroUpgradeCancellation(kind)).toEqual({ resource, refund: cost / 2 });
+      expect(m.cancelRosterHeroUpgrade(kind)).toBe(true);
+      expect(m.state[resource]).toBe(cost / 2);
+      expect(hero.level).toBe(level);
+    },
+  );
+});

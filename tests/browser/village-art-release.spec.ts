@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -9,9 +10,7 @@ async function townHallPack(page: Page) {
   return response.json();
 }
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.waitForFunction(() =>
     window.__game.scene.villageNativePresentation.levelsReady
       .get('townhall')

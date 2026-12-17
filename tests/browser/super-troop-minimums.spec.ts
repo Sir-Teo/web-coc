@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const c of [
@@ -16,9 +17,7 @@ for (const c of [
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.evaluate(async (c) => {
         const { model: m, scene } = window.__game,
           { makeBuilding } = await import('/src/game/model.ts');

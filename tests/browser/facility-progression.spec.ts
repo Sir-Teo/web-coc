@@ -111,6 +111,7 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await select(page, 'laboratory');
     await page.locator(`[data-action="finish:${id}"]`).click();
+    await page.locator('[data-action="confirm-finish"]').click();
     await page.locator('.context-actions [data-action="research"]').click();
     await expect(page.locator('.facility-research-note')).toHaveCount(0);
     await expect(page.locator('[data-action="research-start:wizard"]')).toBeEnabled();
@@ -459,6 +460,7 @@ test.describe('active building work in Details', () => {
     const working = await state();
     expect(working).toMatchObject({ level: 1, busy: 1, elixir: 225_000 });
     await finish.tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await expect(finish).toHaveCount(0);
     await expect
       .poll(state)
@@ -496,6 +498,7 @@ test.describe('first Hero Hall prerequisite', () => {
     await page.getByRole('button', { name: 'Close dialog' }).tap();
     await page.locator(`[data-action="select-building:${hall}"]`).tap();
     await page.locator(`[data-action="finish:${hall}"]`).tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await expect.poll(() => page.evaluate(() => window.__game.model.heroReady)).toBe(true);
     await select(page, 'townhall');
     await page.locator('.building-context [data-action="info"]').tap();

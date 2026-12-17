@@ -37,7 +37,7 @@ for (const viewport of [
     await expect(claim).toBeVisible();
     const box = (await claim.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(40);
-    // No sideways scrolling in the track on a phone.
+    // Horizontal scrolling stays inside the reward track.
     expect(
       await page.locator('.journey-body').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     ).toBe(true);

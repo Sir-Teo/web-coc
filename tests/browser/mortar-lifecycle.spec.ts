@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -5,9 +6,7 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 test('Mortar meshes wait for their atlas after eviction and survive context restoration', async ({
   page,
 }, info) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   const raid = () =>
     page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
@@ -91,6 +90,7 @@ test('Mortar meshes wait for their atlas after eviction and survive context rest
     model.changed();
   });
   await page.locator('[data-action="upgrade:8101"]').tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await page.evaluate(() => {
     const { model } = window.__game;
     const end = model.state.buildings.find((b) => b.id === 8101)!.upgradeEnd;

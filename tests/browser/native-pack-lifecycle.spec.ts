@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('releases owned GPU pages while preserving another live projectile loader', async ({
@@ -7,9 +8,7 @@ test('releases owned GPU pages while preserving another live projectile loader',
   await page.setViewportSize({ width: 1440, height: 960 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { headhunterHeroRecording } = await import('/tests/fixtures/headhunter-hero-rules.ts');
     const { model, scene } = window.__game;
@@ -122,9 +121,7 @@ test('cancels a partially decoded native pack without restoring its GPU pages la
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/' + path) graphs++;
   });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (path) => {
     const { NativeArtPacks, nativePackPrefix } = await import('/src/game/native-art-pack.ts');
     const { nativeMeshTexture } = await import('/src/game/native-mesh.ts');

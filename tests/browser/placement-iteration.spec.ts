@@ -55,6 +55,7 @@ test('every single-object placement banner has a reachable Cancel, correct quote
             m.state.decorations = [];
             m.state.stashedDecorations = {};
             m.state.gold = m.state.elixir = m.state.dark = m.state.gems = 1_000_000_000;
+            m.state.sparkyStones = 500;
             m.state.xp = 100_000_000;
             let name: string, size: number, price: { resource: string; cost: number } | undefined;
             let canPlace: (x: number, y: number) => boolean;
@@ -101,7 +102,7 @@ test('every single-object placement banner has a reachable Cancel, correct quote
                 ? 'Free move'
                 : mode === 'stash'
                   ? 'Free from stash'
-                  : `${format(price!.cost)} ${price!.resource === 'gems' ? 'Gems' : GEM_TEXTS[price!.resource]}${kind === 'wall' ? ' each' : ' on placement'}`;
+                  : `${format(price!.cost)} ${price!.resource === 'sparkyStones' ? 'Sparky Stones' : price!.resource === 'gems' ? 'Gems' : GEM_TEXTS[price!.resource]}${kind === 'wall' ? ' each' : ' on placement'}`;
             for (const [status, x, y] of [
               ['clear', 7, 7],
               ['occupied', 27, 27],
@@ -353,6 +354,15 @@ test('floating placement actions never cover the instruction or fixed controls a
   const samples = [];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    // screenFor uses the Phaser camera, which can still have the previous
+    // viewport's dimensions until the next frame after a rotation.
+    await page.waitForFunction(() => {
+      const camera = window.__game.scene.cameras.main;
+      return (
+        camera.width === Math.floor(innerWidth * devicePixelRatio) &&
+        camera.height === Math.floor(innerHeight * devicePixelRatio)
+      );
+    });
     const rows = await page.evaluate(() => {
       const { model: m, scene } = window.__game;
       const candidates = [];

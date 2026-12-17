@@ -38,7 +38,7 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
   });
   await page.locator('.train-add').tap();
   await page.locator('[data-action="army-presets"]').tap();
-  await expect(page.locator('#modal-title')).toHaveText('Quick armies');
+  await expect(page.locator('#modal-title')).toHaveText('Saved Recipes');
   // Unsaved names belong to the old slot contents, not a recipe saved there later.
   await page.locator('#preset-name-0').fill('Old draft name');
   await page.locator('#preset-name-1').fill('Another old draft');
@@ -61,7 +61,7 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
     await Promise.all(el.getAnimations().map((animation) => animation.finished));
   });
   for (const target of [
-    page.locator('.preset-tabs .tab').first(),
+    page.locator('.preset-tabs [role="tab"]').first(),
     hogs.locator('[data-action^="recipe-use:"]'),
     hogs.locator('.recipe-castle summary'),
   ]) {
@@ -109,7 +109,7 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
   );
   // Save keeps a recipe as a Quick army, in the first empty slot.
   await page.locator('[data-action="recipe-save:EV_TH10_HotHogSummer"]').tap();
-  await expect(page.locator('#toast')).toContainText('Hot Hog Summer saved as Quick army 1.');
+  await expect(page.locator('#toast')).toContainText('Hot Hog Summer saved in recipe slot 1.');
   await page.locator('[data-action="recipe-save:EV_TH10_June2025"]').tap();
   await page.locator('[data-action="recipe-save:EV_TH10_ClasheramaMassMiners"]').tap();
   // With all three slots full, a card offers the slot to save over, each a 44-pixel target.

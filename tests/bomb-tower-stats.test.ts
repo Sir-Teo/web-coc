@@ -5,8 +5,6 @@ import {
   buildingHp,
   defenseDps,
   defenseDamage,
-  upgradeCost,
-  upgradeSeconds,
   maxLevelFor,
 } from '../src/game/data';
 import { BOMB_TOWER, BOMB_TOWER_LEVELS, bombTowerStats } from '../src/game/bomb-tower-stats';
@@ -37,9 +35,10 @@ for (const [i, row] of original.entries())
     expect(bombTowerStats(level).defender).toBe(row.DefenderCharacter);
     expect(bombTowerStats(level).hitEffect).toBe(row.HitEffect);
     expect(bombTowerStats(level).destroyedEffect).toBe(row.DestroyDamageEffect);
+    // Check the historical export independently of current construction prices.
     if (level > 1) {
-      expect(upgradeCost('bombtower', level - 1)).toBe(Number(row.BuildCost));
-      expect(upgradeSeconds('bombtower', level - 1)).toBe(
+      expect(bombTowerStats(level).cost).toBe(Number(row.BuildCost));
+      expect(bombTowerStats(level).seconds).toBe(
         Number(row.BuildTimeD) * 86400 +
           Number(row.BuildTimeH) * 3600 +
           Number(row.BuildTimeM) * 60 +

@@ -12,7 +12,7 @@ import { maxSpellLevelFor } from '../src/game/spell-progression';
 import { defaultSpellLevels, emptyArmy } from '../src/game/army';
 import { developedSave } from './fixtures/developed-village';
 
-// Independent transcription from Supercell's immutable spells.csv and current wiki tables.
+// Research steps transcribed from the supplied 19.32.20 logic/spells.csv.
 /** Enough elixir for the dearest research in the table below, with room to check change. */
 const BUDGET = 60_000_000;
 const reference = {
@@ -27,19 +27,19 @@ const reference = {
   // The Invisibility Spell stops at level 4, so it has three research steps, not four.
   invisibility: { cost: [5000000, 6000000, 7000000], hours: [72, 96, 120], lab: [9, 10, 11] },
   jump: {
-    cost: [1000000, 2000000, 5000000, 8000000],
-    hours: [24, 48, 96, 120],
+    cost: [1000000, 2000000, 5000000, 7500000],
+    hours: [24, 48, 96, 108],
     lab: [5, 8, 11, 13],
   },
   clone: { cost: [1500000, 2500000, 3000000, 4000000], hours: [24, 48, 54, 60], lab: [8, 8, 9, 9] },
   recall: {
     cost: [7500000, 8000000, 9000000, 13000000],
-    hours: [168, 180, 192, 216],
+    hours: [168, 174, 180, 192],
     lab: [11, 12, 13, 14],
   },
   revive: {
-    cost: [18000000, 19000000, 20000000, 29500000],
-    hours: [168, 192, 276, 384],
+    cost: [18000000, 18500000, 19000000, 24000000],
+    hours: [168, 180, 252, 306],
     lab: [13, 14, 15, 16],
   },
 };

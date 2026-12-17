@@ -50,7 +50,7 @@ for (const practice of [false, true]) {
       }, practice);
       await page.touchscreen.tap(point.x, point.y);
       await tap('surrender');
-      const dialog = page.getByRole('dialog', { name: 'End this battle?' });
+      const dialog = page.getByRole('dialog', { name: /^(Surrender|End Battle)\?$/ });
       const quote = dialog.locator('.confirm-line');
       await expect(quote).toContainText('0% destruction');
       await expect(quote).toContainText('0 stars');

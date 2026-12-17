@@ -1,3 +1,4 @@
+import { reviewItem, itemReviewCurrent, useReviewedItem } from '../src/ui/inventory-review';
 import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../src/game/magic-items';
@@ -151,5 +152,57 @@ describe('Magic inventory displays actual item transactions', () => {
     m.state.research = { kind: 'lightning', end: m.clock + 600000 };
     expect(magicInventoryView(m, 'book-of-spells').books[0].name).toContain('Lightning');
     expect(magicInventoryView(m, 'book-of-fighting').books).toHaveLength(0);
+  });
+});
+
+describe('Magic Item confirmation', () => {
+  it('preserves inventory when the shown quantity or Rune gain changes', () => {
+    const m = village();
+    m.addMagicItem('wall-ring', 2);
+    const sale = reviewItem(m, 'wall-ring', 'item-sell:wall-ring')!;
+    expect(m.magicItemCount('wall-ring')).toBe(2);
+    m.addMagicItem('wall-ring');
+    expect(useReviewedItem(m, sale)).toBe(false);
+    expect(m.state.gems).toBe(0);
+    expect(m.magicItemCount('wall-ring')).toBe(3);
+    expect(reviewItem(m, 'wall-ring', 'item-sell:hero-potion')).toBeUndefined();
+    m.addMagicItem('rune-of-gold');
+    const fill = reviewItem(m, 'rune-of-gold', 'item-rune:rune-of-gold')!;
+    expect(fill.fill).toBe(m.resourceCap('gold'));
+    m.state.gold++;
+    expect(useReviewedItem(m, fill)).toBe(false);
+    expect(m.magicItemCount('rune-of-gold')).toBe(1);
+    expect(m.state.gold).toBe(1);
+  });
+
+  it('lets a running potion count down but rejects an expired or replaced extension', () => {
+    const m = village();
+    m.addMagicItem('builder-potion', 3);
+    m.usePotion('builder-potion');
+    const review = reviewItem(m, 'builder-potion', 'item-potion:builder-potion')!;
+    m.clock += 3000;
+    expect(itemReviewCurrent(m, review)).toBe(true);
+    m.clock = review.boostEnd!;
+    expect(useReviewedItem(m, review)).toBe(false);
+    expect(m.magicItemCount('builder-potion')).toBe(2);
+    m.usePotion('builder-potion');
+    m.addMagicItem('builder-potion');
+    expect(useReviewedItem(m, review)).toBe(false);
+  });
+
+  it('rechecks Book priority and the specific upgrade after opening a prompt', () => {
+    const m = village();
+    m.state.research = { kind: 'archer', end: m.clock + 3600_000 };
+    m.addMagicItem('book-of-everything');
+    const job = magicBookTargets(m).find((j) => j.action === 'book-research')!;
+    const review = reviewItem(m, 'book-of-everything', job.action, job.key)!;
+    expect(review.prompt).toContain('Archer');
+    m.addMagicItem('book-of-fighting');
+    expect(useReviewedItem(m, review)).toBe(false);
+    expect(m.magicItemCount('book-of-everything')).toBe(1);
+    const specific = reviewItem(m, 'book-of-fighting', job.action, job.key)!;
+    m.state.research = { kind: 'lightning', end: m.clock + 3600_000 };
+    expect(useReviewedItem(m, specific)).toBe(false);
+    expect(m.magicItemCount('book-of-fighting')).toBe(1);
   });
 });

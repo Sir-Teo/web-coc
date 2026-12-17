@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 390]) {
@@ -16,9 +17,7 @@ for (const width of [1440, 390]) {
         });
       else await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const expected = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { emptyArmy } = await import('/src/game/army.ts');
@@ -89,9 +88,7 @@ for (const kind of ['giant', 'queen'] as const) {
           });
         else await route.continue();
       });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const unitId = await page.evaluate(
         async ({ kind, shrunk }) => {
           const { makeBuilding } = await import('/src/game/model.ts');

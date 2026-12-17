@@ -69,6 +69,15 @@ describe('scouting phase (practice countdown, shared deployment boundary)', () =
     m.startBattle(0);
     const townhall = m.battle!.buildings.find((b) => b.kind === 'townhall')!;
     expect(m.deployBlocked(townhall.x + 1, townhall.y + 1)).toBe(true);
+    const warnings: string[] = [];
+    m.onToast = (message) => warnings.push(message);
+    const stock = m.battle!.remaining.swordsman;
+    expect(stock).toBeGreaterThan(0);
+    m.activeTroop = 'swordsman';
+    expect(m.deploy(townhall.x + 1, townhall.y + 1)).toBe(false);
+    expect(warnings).toEqual(['You cannot deploy troops on the red area!']);
+    expect(m.battle!.remaining.swordsman).toBe(stock);
+    expect(m.battle!.started).toBe(false);
     expect(m.deployBlocked(townhall.x - 1, townhall.y)).toBe(true);
     expect(m.deployBlocked(1, 13)).toBe(false);
     expect(m.deployBlocked(0.5, 13)).toBe(true);

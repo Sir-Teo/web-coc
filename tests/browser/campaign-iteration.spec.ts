@@ -25,7 +25,7 @@ async function boot(page: Page, th = 18, allOpen = false) {
   await expect(dialog(page)).toBeVisible();
 }
 
-test('all 154 direct village jumps, scout launches, row actions and exact return identities', async ({
+test('all 156 direct village jumps, scout launches, row actions and exact return identities', async ({
   page,
 }, info) => {
   test.setTimeout(90000);
@@ -87,9 +87,9 @@ test('all 154 direct village jumps, scout launches, row actions and exact return
     }
     return { failures, inspected, total: data.rows.length };
   });
-  expect(report).toEqual({ failures: [], inspected: 154, total: 154 });
-  await dialog(page).locator('#campaign-section').selectOption('153');
-  await expect(row(page, 153).locator('[data-action="attack:153"]')).toBeFocused();
+  expect(report).toEqual({ failures: [], inspected: 156, total: 156 });
+  await dialog(page).locator('#campaign-section').selectOption('155');
+  await expect(row(page, 155).locator('[data-action="attack:155"]')).toBeFocused();
   await page.screenshot({ path: info.outputPath('last-practice-level.png') });
 });
 

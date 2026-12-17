@@ -465,7 +465,8 @@ test('book inventory, locked routes, Hero Hall return and safe-area controls', a
   await expect(journey(page)).toBeVisible();
   await journey(page).getByRole('button', { name: 'Close dialog' }).tap();
   await setup(page, 0, 'missing');
-  await journey(page).getByRole('button', { name: 'Open the shop' }).tap();
+  await journey(page).getByRole('button', { name: 'Find Hero Hall' }).tap();
+  await expect(page.locator('[data-action="build:herohall"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.shop-strip')).toBeVisible();
   await page.locator('[data-action="close-drawer"]').tap();
   await setup(page, 0, 'building');
@@ -504,4 +505,124 @@ test('book inventory, locked routes, Hero Hall return and safe-area controls', a
     await dialog.getByRole('button', { name: 'Close dialog' }).tap();
     await expect(dialog).toHaveCount(0);
   }
+});
+
+test('APK Journey gallery, paging and explicit ore loss review', async ({ page }) => {
+  await boot(page);
+  const dir = 'output/menu-evidence/journey-19';
+  const dialog = journey(page);
+  for (const [width, height] of [
+    [1440, 810],
+    [390, 844],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await setup(page, 20);
+    await expect(dialog.locator('.hall-tabs [aria-current]')).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.screenshot({ path: `${dir}/track-${width}.png` });
+    await dialog.getByRole('button', { name: 'More rewards' }).tap();
+    expect(await dialog.locator('.journey-track').evaluate((el) => el.scrollLeft)).toBeGreaterThan(
+      0,
+    );
+    const track = dialog.locator('.journey-track');
+    const left = await track.evaluate((el) => el.scrollLeft);
+    await page.evaluate(() => {
+      const { model: m, hud } = window.__game;
+      m.state.dark = m.resourceCap('dark');
+      hud.render();
+    });
+    await expect(track).toHaveJSProperty('scrollLeft', left);
+    if (width === 1440) {
+      await page.screenshot({ path: `${dir}/locked.png` });
+      await setup(page, 480, 'mixed-claimed');
+      await page.screenshot({ path: `${dir}/claimed.png` });
+    }
+    await dialog.getByRole('button', { name: 'Previous rewards' }).tap();
+    await expect(dialog.locator('.journey-track')).toHaveJSProperty('scrollLeft', 0);
+  }
+  await setup(page, 480, 'full-storage');
+  await jump(page, 7);
+  const claim = dialog.locator('[data-action="journey-claim:7"]');
+  const accept = dialog.getByRole('button', { name: 'Claim anyway' });
+  const keep = dialog.getByRole('button', { name: 'Keep reward' });
+  await claim.tap();
+  await expect(keep).toBeFocused();
+  await expect(dialog.getByRole('alertdialog')).toContainText('Lose 2,500');
+  await page.screenshot({ path: `${dir}/overflow.png` });
+  await keep.tap();
+  await expect(claim).toBeFocused();
+  await claim.tap();
+  await page.evaluate(() => {
+    window.__game.model.state.ores.shiny -= 2;
+  });
+  await accept.tap();
+  await expect(claim).toBeVisible();
+  await claim.tap();
+  await expect(dialog.getByRole('alertdialog')).toContainText('Lose 2,498');
+  await accept.tap();
+  await expect(dialog.locator('#journey-tier-7')).toHaveAttribute(
+    'data-journey-tier-state',
+    'claimed',
+  );
+  expect(
+    await page.evaluate(() => {
+      const m = window.__game.model;
+      return m.oreCapacity.shiny - m.ores.shiny;
+    }),
+  ).toBe(0);
+});
+
+test('saved quest chests wait for storage and pay once after the Blacksmith is ready', async ({
+  page,
+}) => {
+  await boot(page);
+  await setup(page, 480);
+  const pending = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.journey = {
+      claimed: [3],
+      completed: [3],
+      pendingChests: [{ tier: 3, townHall: 8, ends: m.clock }],
+    };
+    m.blacksmith.constructing = true;
+    hud.render();
+    return m.journeyOreReceipt(3).lost;
+  });
+  const dialog = journey(page);
+  await expect(dialog.locator('#journey-tier-3')).toContainText('Build the Blacksmith');
+  await expect(dialog.locator('#journey-tier-7')).toContainText('Build the Blacksmith');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    delete m.state.buildings.find((b) => b.kind === 'blacksmith').constructing;
+    hud.render();
+  });
+  await dialog.locator('[data-action="journey-ready"]').tap();
+  await expect(dialog.locator('#journey-tier-3')).toBeFocused();
+  await dialog.locator('[data-action="journey-collect:3"]').tap();
+  await expect(dialog.locator('#journey-tier-3')).toContainText('Quest complete');
+  expect(await page.evaluate(() => window.__game.model.ores)).toEqual(pending);
+  expect(await page.evaluate(() => window.__game.model.collectJourneyChests(3))).toBe(false);
+});
+
+test('Mighty Morsel from the track has native art, a confirmation and live activation', async ({
+  page,
+}) => {
+  await boot(page);
+  await setup(page, 21);
+  const dialog = journey(page);
+  await jump(page, 5);
+  const tile = dialog.locator('#journey-tier-5');
+  await expect(tile.locator('.journey-prize img')).toHaveJSProperty('naturalWidth', 101);
+  await tile.locator('[data-action="journey-claim:5"]').tap();
+  const item = dialog.locator('[data-journey-item="mighty-morsel"]');
+  await expect(item).toContainText('Automatic activation');
+  await item.locator('[data-action="morsel-review"]').tap();
+  await item.locator('[data-action="morsel-cancel"]').tap();
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('mighty-morsel'))).toBe(3);
+  await item.locator('[data-action="morsel-review"]').tap();
+  await item.getByRole('button', { name: 'Use for 3 battles' }).tap();
+  await expect(item).toContainText('3 boosted battles left');
+  await expect(item).toContainText('2 / 99 held');
+  await expect(dialog.locator('.journey-progress b')).toHaveText('21');
 });

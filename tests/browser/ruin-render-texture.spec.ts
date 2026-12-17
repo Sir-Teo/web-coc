@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
@@ -17,9 +18,7 @@ for (const stage of [null, 61]) {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.evaluate(async (stage) => {
         const { model, scene } = window.__game;
         if (stage === null) model.startBattle(0, true);

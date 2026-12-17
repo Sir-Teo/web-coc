@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -40,9 +41,7 @@ for (const width of [1440, 390]) {
     if (width === 390) await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const times = await page.evaluate(async (air) => {
       const { defenderFrostRecording } = await import('/tests/fixtures/defender-frost.ts');
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -66,7 +65,7 @@ for (const width of [1440, 390]) {
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const flight = await seek(page, times.flight);
     expect(flight.projectile).toBe('QueenFrostyProjectile');
-    expect(flight.captured).toEqual({ seconds: 0.75, percent: 0.25 });
+    expect(flight.captured).toEqual({ seconds: 0.75, percent: 0.3 });
     expect(flight.toAir).toBe(width === 390);
     expect(flight.frost).toBeUndefined();
     if (width === 1440) {
@@ -91,10 +90,10 @@ for (const width of [1440, 390]) {
       await page.screenshot({ path: `output/playtest/defender-frost-flight-${width}.png` });
     }
     const hit = await seek(page, times.hit);
-    expect(hit.scales).toEqual({ move: 0.75, attack: 0.75 });
+    expect(hit.scales).toEqual({ move: 0.7, attack: 0.7 });
     expect((await seek(page, times.recalled)).queen).toBe(false);
     const finalHit = await seek(page, times.finalHit);
-    expect(finalHit.frost).toEqual({ until: times.deadline, percent: 0.25 });
+    expect(finalHit.frost).toEqual({ until: times.deadline, percent: 0.3 });
     expect(finalHit.maxHp - finalHit.hp).toBeCloseTo(times.direct, 9);
     await expect
       .poll(() =>

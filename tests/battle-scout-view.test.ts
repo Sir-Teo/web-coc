@@ -92,7 +92,7 @@ it.each(['own', 'cargo', 'ladder'])('timed %s scouting uses real countdown and n
   expect(m.clearScoutingSelection()).toBe(false);
 });
 
-it('a guided Practice lesson retains its selected step until Skip, even during art preparation', () => {
+it('a guided Practice lesson retains its selected step until restart, even during art preparation', () => {
   const m = village();
   m.startCampaign(90, true);
   expect(battleScoutView(m, 'Loading village art…')).toMatchObject({
@@ -103,7 +103,7 @@ it('a guided Practice lesson retains its selected step until Skip, even during a
   const selected = m.activeTroop;
   expect(m.clearScoutingSelection()).toBe(false);
   expect(m.activeTroop).toBe(selected);
-  m.skipPracticeGuide();
+  expect(m.restartPractice(m.battle!, false)).toBe(true);
   expect(m.clearScoutingSelection()).toBe(true);
   expect(m.deploymentSelected).toBe(false);
   expect(battleScoutView(m)).toMatchObject({ guided: false, canInspect: true, inspecting: true });

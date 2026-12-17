@@ -33,7 +33,7 @@ test('shows Shop NEW badges on unlocked unbuilt tiles and Goblin Trail biome hea
   await expect(banners.first().locator('b')).toContainText('★');
   await expect(page.locator('.trail-frontier-pill')).toContainText('NEXT FRONTIER');
   // Every campaign star ribbon renders exactly 3 sculpted stars.
-  expect(await page.locator('.trail-node').first().locator('.clash-star-svg').count()).toBe(3);
+  expect(await page.locator('.trail-node').first().locator('.campaign-star').count()).toBe(3);
   await page.locator('.modal .close-btn').click();
 });
 
@@ -54,7 +54,7 @@ test('renders scouting countdown bar, spell-armed banner, live star milestones, 
 
   // During pre-deploy scouting, the scouting countdown bar is visible and battle star ribbon has 3 stars.
   await expect(page.locator('#battle-prep-bar')).toBeVisible();
-  expect(await page.locator('#battle-stars .clash-star-svg').count()).toBe(3);
+  expect(await page.locator('#battle-stars img').count()).toBe(3);
 
   // Selecting a spell highlights the deploy banner with .spell-armed.
   await page.locator('[data-action="spell:lightning"]').click();
@@ -95,7 +95,7 @@ test('renders scouting countdown bar, spell-armed banner, live star milestones, 
     window.__game.model.finishBattle();
   });
   await expect(page.locator('.result-modal')).toBeVisible();
-  expect(await page.locator('.result-stars .clash-star-svg').count()).toBe(3);
+  expect(await page.locator('.result-stars .result-star').count()).toBe(3);
   await expect(page.locator('.result-milestones .result-milestone.earned')).toHaveCount(2);
   expect(errors).toEqual([]);
 });
@@ -134,6 +134,9 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
   expect(await markers.count()).toBeGreaterThanOrEqual(2);
   const titleAttr = await markers.first().getAttribute('title');
   expect(titleAttr).toContain('Troop deployment');
+  const marker = (await markers.first().boundingBox())!;
+  await page.mouse.move(marker.x + marker.width / 2, marker.y + marker.height / 2);
+  await expect(page.locator('#replay-progress')).toHaveAttribute('title', titleAttr!);
 
   // Seek to 0, then click Next event and confirm playback seeks forward to each recorded event.
   await page.evaluate(() => window.__game.model.seekReplay(0));

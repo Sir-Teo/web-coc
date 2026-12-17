@@ -12,7 +12,7 @@ import {
   nativeDefendingHeroes,
 } from '../src/game/native-campaign';
 import { validateSave } from '../src/game/save';
-import { validateReplay } from '../src/game/replay';
+import { replayBattle, validateReplay } from '../src/game/replay';
 import { STARTER_CHALLENGES } from '../src/game/starter-challenges';
 
 /** Giant Smash, the first Practice level: campaign stage 91. */
@@ -29,7 +29,7 @@ function village(townhall: number) {
 }
 
 describe('Practice Mode', () => {
-  it('reads the client’s 19 levels, 17 fielded levels, preserving the original stage numbers', () => {
+  it('reads the client’s 19 levels, preserving the original stage numbers', () => {
     expect(PRACTICE_LEVELS).toHaveLength(19);
     expect(PRACTICE_TOWN_HALL).toBe(4);
     expect(PRACTICE_TEXTS).toMatchObject({
@@ -37,19 +37,20 @@ describe('Practice Mode', () => {
       unlocks: 'Practice mode unlocks at Town Hall 4',
       repeatQuestion: 'You did perfectly! Would you like to practice without deployment steps?',
     });
-    const fielded = PRACTICE_LEVELS.filter((level) => level.stage);
-    expect(fielded.map((level) => level.stage).sort((a, b) => a! - b!)).toEqual([
+    expect(PRACTICE_LEVELS.map((level) => level.stage).sort((a, b) => a - b)).toEqual([
       ...Array.from({ length: 13 }, (_, i) => 91 + i),
       151,
       152,
       153,
       154,
+      155,
+      156,
     ]);
-    for (const level of fielded) {
-      const stage = NATIVE_CAMPAIGN[level.stage! - 1];
+    for (const level of PRACTICE_LEVELS) {
+      const stage = NATIVE_CAMPAIGN[level.stage - 1];
       expect(stage.family).toBe('challenge');
       expect(stage.name).toBe(level.name);
-      expect(practiceLevelAt(level.stage! - 1)).toBe(level);
+      expect(practiceLevelAt(level.stage - 1)).toBe(level);
     }
     // Every unit of every army is one this game knows.
     for (const level of PRACTICE_LEVELS) {
@@ -83,15 +84,54 @@ describe('Practice Mode', () => {
         ],
       },
     ]);
-    // Bowling with Bats: the Clan Castle's units join the army, at the army's own levels.
-    const bats = PRACTICE_LEVELS.find((level) => level.id === 'CHALLENGE_TH10_BOBAT')!;
-    expect(bats.castle).toEqual([
-      ['giant', 2],
-      ['pekka', 1],
+    const bats = practiceLevelAt(99)!;
+    expect(bats.siegeCargo).toEqual([
+      { kind: 'giant', count: 2, level: 9 },
+      { kind: 'pekka', count: 1, level: 8 },
     ]);
-    expect(bats.army.pekka).toBe(5);
+    expect(bats.army.pekka).toBe(4);
+    expect(bats.army.giant).toBe(0);
     expect(bats.troopLevels.pekka).toBe(6);
-    expect(bats.troopLevels.giant).toBe(9);
+  });
+
+  it.each([
+    [99, 'wallwrecker', 'giant', 0, 2, 9],
+    [101, 'stoneslammer', 'balloon', 29, 7, 7],
+    [102, 'wallwrecker', 'giant', 5, 8, 9],
+    [151, 'stoneslammer', 'balloon', 10, 8, 8],
+    [153, 'stoneslammer', 'balloon', 0, 8, 8],
+  ] as const)('releases the supplied passengers once in Practice %i', (index, carrier, passenger, direct, count, level) => {
+    const m = village(13);
+    const home = structuredClone(m.state.army);
+    m.startCampaign(index, false);
+    const b = m.battle!;
+    expect(b.remaining[passenger]).toBe(direct);
+    expect(b.siegeCargo?.troops).toContainEqual({kind: passenger, count, level});
+    m.activeTroop = carrier;
+    expect(m.deploy(1, 1)).toBe(true);
+    expect(m.endSiege()).toBe(true);
+    for (let i = 0; i < 10; i++) m.step(0.05);
+    expect(b.units.filter((u) => u.kind === passenger && u.level === level)).toHaveLength(count);
+    if (index === 99) expect(b.units.filter((u) => u.kind === 'pekka' && u.level === 8)).toHaveLength(1);
+    expect(b.remaining[passenger]).toBe(direct);
+    expect(m.endSiege()).toBe(false);
+    m.finishBattle();
+    const record = m.state.raidLog![0].replay!;
+    expect(validateReplay(record)).toBe(true);
+    expect(replayBattle(record.initial, record.version).siegeCargo?.troops).toEqual(b.siegeCargo?.troops);
+    const old = structuredClone(record.initial);
+    for (const entry of b.siegeCargo!.troops) old.army[entry.kind] += entry.count;
+    const legacy = replayBattle(old, 305);
+    expect(legacy.siegeCargo).toBeUndefined();
+    expect(legacy.remaining[passenger]).toBe(direct + count);
+    const id = m.state.raidLog![0].id;
+    const units = b.units.map(({ kind, level }) => [kind, level]);
+    m.returnHome();
+    expect(m.startReplay(id)).toBe(true);
+    for (let i = 0; i < 100 && !m.replay!.complete; i++) m.step(0.05);
+    expect(m.replay!.complete).toBe(true);
+    expect(m.battle!.units.map(({ kind, level }) => [kind, level])).toEqual(units);
+    expect(m.state.army).toEqual(home);
   });
 
   it('opens a level at its Town Hall', () => {
@@ -167,8 +207,8 @@ describe('Practice Mode', () => {
 
   it('posts each defending hero on the hero flag its level file gives', () => {
     // Every Practice level that names defending heroes places each one on a flag.
-    for (const level of PRACTICE_LEVELS.filter((l) => l.stage)) {
-      const named = nativeDefendingHeroes(level.stage! - 1).map((h) => h.kind);
+    for (const level of PRACTICE_LEVELS) {
+      const named = nativeDefendingHeroes(level.stage - 1).map((h) => h.kind);
       expect(level.heroFlags.map((f) => f.kind).sort(), level.name).toEqual([...named].sort());
     }
     // Hog Rush: the King's flag is at the client's 17, 24; he stands at its centre.

@@ -102,7 +102,7 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 667, height: 375 },
 ]) {
-  test(`at ${viewport.width}×${viewport.height} every Shop price shows without scrolling the strip`, async ({
+  test(`at ${viewport.width}×${viewport.height} every price in the Build carousel scrolls fully into reach`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -110,20 +110,32 @@ for (const viewport of [
     await page.locator('.shop-btn').tap();
     for (const tab of ['All', 'Decorations', 'Treasure']) {
       await page.locator(`[data-action="tab:${tab}"]`).tap();
-      const shown = await page.evaluate(() => {
-        const strip = document.querySelector('.drawer-body')!;
+      // Landscape Build scrolls horizontally. Check every card against the
+      // visible pane and its fixed tools, including the very last price.
+      const shown = await page.locator('.shop-strip').evaluate((strip) => {
+        const prices = Array.from(strip.querySelectorAll<HTMLElement>('.shop-tile .shop-buy'));
         const box = strip.getBoundingClientRect();
-        const prices = [...strip.querySelectorAll('.shop-tile .shop-buy')].map((b) =>
-          b.getBoundingClientRect(),
-        );
+        const clipped = prices.filter((price) => {
+          price.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          const r = price.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return (
+            r.top < box.top - 1 ||
+            r.bottom > box.bottom + 1 ||
+            r.left < box.left - 1 ||
+            r.right > box.right + 1 ||
+            r.height < 44 ||
+            !price.contains(hit)
+          );
+        });
         return {
           prices: prices.length,
-          hidden: prices.filter((r) => r.top < box.top || r.bottom > box.bottom).length,
-          scrolls: strip.scrollHeight > strip.clientHeight,
+          clipped: clipped.map((price) => price.dataset.action),
+          overflow: strip.scrollHeight - strip.clientHeight,
         };
       });
       expect(shown.prices, tab).toBeGreaterThan(0);
-      expect(shown, tab).toMatchObject({ hidden: 0, scrolls: false });
+      expect(shown, tab).toMatchObject({ clipped: [], overflow: 0 });
     }
     await page.screenshot({
       path: `output/playtest/shop-landscape-${viewport.width}x${viewport.height}.png`,

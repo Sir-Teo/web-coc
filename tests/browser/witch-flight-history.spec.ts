@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { witchFlightRecording } from '../fixtures/witch-flight';
 
@@ -71,9 +72,7 @@ for (const c of [
     const r = witchFlightRecording(c.version, c.superTroop, c.level),
       errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -143,9 +142,7 @@ test('cold Witch tail recovers from an emitter graph 503 while replay stays paus
     failure = page.waitForResponse(
       (r) => r.url().includes('/emitter-witch-trail-emitter/graph.json') && r.status() === 503,
     );
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (data) => {
     const { model, scene } = window.__game,
       { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

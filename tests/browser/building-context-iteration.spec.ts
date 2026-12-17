@@ -188,7 +188,7 @@ test('all 50 building kinds, every quote state and every contextual control fit 
                   issues.push('upgrade explanation');
                 if (!hammer || hammer.disabled !== (!!issue && issue.kind !== 'resources'))
                   issues.push('hammer eligibility');
-              } else if (upgrade || hammer || !card.querySelector('.context-cap'))
+              } else if (upgrade || hammer || !card.querySelector('.context-cap, .building-charges'))
                 issues.push('maximum or gated controls');
             }
             if (producedResource(kind) && !card.querySelector('[data-context-collect]'))
@@ -241,8 +241,10 @@ test('the selected upgrade distinguishes gem offers, storage, builders, prerequi
   await expect(card.locator('.upgrade-control')).toHaveAttribute('data-quote-state', 'short');
   await expect(upgrade).toBeEnabled();
   await upgrade.tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await expect(page.locator('.shortfall-body')).toBeVisible();
   await page.locator('.shortfall-body [data-action="close"]').tap();
+  await page.locator('[data-panel="building-upgrade"] .close-btn').tap();
   await expect(card).toHaveAttribute('data-anchor', String(mine));
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -270,6 +272,7 @@ test('the selected upgrade distinguishes gem offers, storage, builders, prerequi
   });
   await expect(upgrade).toBeEnabled();
   await upgrade.tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await expect(card).toHaveAttribute('data-building-state', 'upgrading');
   await expect(card.locator('.context-job-label')).toContainText('Upgrading to level');
   const finish = card.locator(`[data-action="finish:${mine}"]`);
@@ -285,6 +288,7 @@ test('the selected upgrade distinguishes gem offers, storage, builders, prerequi
   await expect(card.locator('progress')).toHaveAttribute('value', '50');
   await expect(finish).toBeEnabled();
   await finish.tap();
+  await page.locator('[data-action="confirm-finish"]').tap();
   await expect(card).toHaveAttribute('data-building-state', 'ready');
   await expect(card.locator('.context-job-progress')).toHaveCount(0);
 
@@ -433,6 +437,7 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
   await expect(card.locator('.context-job-label')).toContainText('Guardian level 2');
   await expect(guardian).toBeDisabled();
   await card.locator('[data-action^="finish:"]').tap();
+  await page.locator('[data-action="confirm-finish"]').tap();
   await expect(guardian).toBeEnabled();
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
@@ -445,6 +450,7 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
   await expect(card).toHaveAttribute('data-building-state', 'weapon');
   await expect(card.locator('.context-job-label')).toContainText('Weapon level 2');
   await card.locator('[data-action^="finish:"]').tap();
+  await page.locator('[data-action="confirm-finish"]').tap();
   await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');
@@ -458,6 +464,7 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
   await expect(card).toHaveAttribute('data-building-state', 'gearup');
   await expect(card.locator('.context-job-label')).toContainText('Gear Up');
   await card.locator('[data-action^="finish:"]').tap();
+  await page.locator('[data-action="confirm-finish"]').tap();
   const charge = await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');
@@ -474,6 +481,8 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
     return b.id;
   });
   await card.locator(`[data-action="supercharge:${charge}"]`).tap();
+  await expect(page.locator('.charge-review')).toBeVisible();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await expect(card).toHaveAttribute('data-building-state', 'supercharge');
   await expect(card.locator('.context-job-label')).toContainText('Supercharge 1');
 });
@@ -610,4 +619,83 @@ test('dismissing a wall selection uses the same neutral close treatment as other
     }
     expect(treatments[1], `${width}×${height} wall dismissal`).toEqual(treatments[0]);
   }
+});
+
+test('building menu keeps the title and action faces centered as the camera moves', async ({
+  page,
+}) => {
+  await boot(page);
+  const menu = page.locator('#context .building-menu');
+  const sheet = '/assets/hud-native/v19/building-menu.png';
+  await page.evaluate(async (sheet) => {
+    const img = new Image();
+    img.src = sheet;
+    await img.decode();
+    const { model: m } = window.__game;
+    m.state.settings.reducedMotion = true;
+    m.state.gold = m.state.elixir = 500;
+    const mine = m.state.buildings.find((b) => b.kind === 'goldmine')!;
+    mine.stored = 75;
+    m.selected = mine.id;
+    m.changed();
+  }, sheet);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect(menu.locator('[data-face="collect_gold"]')).toBeVisible();
+    const geometry = await menu.evaluate((el) => {
+      const title = el.querySelector('.building-caption')!.getBoundingClientRect();
+      const first = el.querySelector('[data-face="info"]')!;
+      const menu = el.getBoundingClientRect();
+      const overlaps = [
+        ...document.querySelectorAll<HTMLElement>(
+          '#hud .attack-btn, #hud .shop-btn, #hud .collect-btn, #hud .left-tools button, #hud .right-tools button',
+        ),
+      ]
+        .filter((button) => {
+          if (getComputedStyle(button).visibility === 'hidden') return false;
+          const rect = button.getBoundingClientRect();
+          return (
+            menu.bottom > rect.top &&
+            menu.top < rect.bottom &&
+            menu.left < rect.right &&
+            menu.right > rect.left
+          );
+        })
+        .map((button) => button.dataset.action);
+      const left = first.getBoundingClientRect();
+
+      return {
+        titleBottom: title.bottom,
+        center: title.left + title.width / 2,
+        top: left.top,
+        overlaps,
+        face: getComputedStyle(first, '::before').backgroundImage,
+      };
+    });
+    expect(geometry.face).toContain(sheet);
+    expect(geometry.overlaps, String(width)).toEqual([]);
+    expect(geometry.titleBottom).toBeLessThan(geometry.top);
+    expect(Math.abs(geometry.center - width / 2)).toBeLessThan(2);
+    await page.screenshot({ path: `output/menu-evidence/building-menu-19/mine${width}.png` });
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  const before = await menu.boundingBox();
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    scene.focusBuilding(model.selected!);
+    window.__game.hud.positionContext();
+  });
+  await expect.poll(() => menu.boundingBox()).toEqual(before);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.townhall!.level = 18;
+    m.selected = m.townhall!.id;
+    window.__game.scene.focusBuilding(m.selected);
+    hud.render();
+  });
+  await page.screenshot({ path: 'output/menu-evidence/building-menu-19/hall844.png' });
+  const rows = await menu
+    .locator('.game-btn')
+    .evaluateAll((buttons) => new Set(buttons.map((b) => b.getBoundingClientRect().top)).size);
+  expect(rows).toBe(1);
 });

@@ -38,7 +38,7 @@ async function boot(page: Page, freeze = true) {
   }, freeze);
 }
 
-test('all 154 mounted battle scouting headers report the exact mode, opponent and snapshotted loot', async ({
+test('all 156 mounted battle scouting headers report the exact mode, opponent and snapshotted loot', async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -64,7 +64,12 @@ test('all 154 mounted battle scouting headers report the exact mode, opponent an
       )
         errors.push(`${i}: mode/name`);
       if (panel.querySelector('#battle-timer')?.textContent !== '∞') errors.push(`${i}: clock`);
+      if (panel.querySelectorAll('[data-attack-storage]').length !== expected.loot.length)
+        errors.push(`${i}: meter count`);
       for (const r of expected.loot) {
+        const meter = panel.querySelector(`[data-attack-storage="${r.kind}"] b`);
+        if (meter?.textContent !== Math.floor(m.state[r.kind]).toLocaleString('en-US'))
+          errors.push(`${i}: ${r.kind} credited before deployment`);
         const row = panel.querySelector<HTMLElement>(`.loot-row.${r.kind}`)!;
         if (
           Number(row.dataset.scoutLootFit) !== r.maxFits ||
@@ -72,6 +77,8 @@ test('all 154 mounted battle scouting headers report the exact mode, opponent an
         )
           errors.push(`${i}: ${r.kind} quote`);
       }
+      if (!!panel.querySelector('[data-action="guide-play"]') !== (expected.mode === 'provided'))
+        errors.push(`${i}: tutorial availability`);
       if (!panel.querySelector('[data-action="scout-inspect"]'))
         errors.push(`${i}: inspect control`);
       if (document.querySelector('[data-action="surrender"]'))
@@ -119,6 +126,8 @@ test('Inspect clears spell selection, lets touch and keyboard inspect defenses, 
   await page.touchscreen.tap(target.x, target.y);
   await expect(page.locator('[data-scout-defense]')).toContainText('Cannon');
   await expect(page.locator('[data-scout-defense]')).toContainText('Range');
+  await expect(page.locator('#toast[role="status"]')).toContainText('Cannon');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.model.selected)).toBe(target.id);
   await page.evaluate(({ tile }) => {
     const { model: m, scene } = window.__game;
@@ -178,7 +187,7 @@ test('timed scouting exposes battle pace separately and replaces Return home ato
   await expect(page.locator('[data-panel="surrender"]')).toBeVisible();
 });
 
-test('guided Practice shows art readiness without changing the step, and Skip exposes Inspect', async ({
+test('guided Practice shows art readiness without changing the step, and Exit Tutorial exposes Inspect', async ({
   page,
 }, info) => {
   await boot(page);
@@ -194,6 +203,7 @@ test('guided Practice shows art readiness without changing the step, and Skip ex
   await expect(control(page, 'scout-inspect')).toHaveCount(0);
   await expect(page.locator('.practice-guide')).toContainText('Giant');
   await control(page, 'guide-skip').tap();
+  await page.locator('[data-action="practice-restart:off"]').click();
   await expect(page.locator('.prep-banner [role="status"]')).toHaveText('Loading village art…');
   await expect(control(page, 'scout-inspect')).toBeVisible();
   await page.evaluate(() => {

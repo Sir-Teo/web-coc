@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -38,9 +39,7 @@ for (const { width, reduced } of [
     if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const times = await page.evaluate(async () => {
       const { frozenArrowRecording } = await import('/tests/fixtures/frozen-arrow-impact.ts');
       const recording = frozenArrowRecording();
@@ -60,7 +59,7 @@ for (const { width, reduced } of [
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const flight = await seek(page, times.flight);
     expect(flight.projectile).toBe('QueenFrostyProjectile');
-    expect(flight.captured).toEqual({ seconds: 0.75, percent: 0.25 });
+    expect(flight.captured).toEqual({ seconds: 0.75, percent: 0.3 });
     expect(flight.frost).toBeUndefined();
     const recalled = await seek(page, times.recalled);
     expect(recalled.queen).toBeNull();
@@ -88,8 +87,8 @@ for (const { width, reduced } of [
       await page.screenshot({ path: `output/playtest/frozen-arrow-flight-${width}.png` });
     }
     const hit = await seek(page, times.hit);
-    expect(hit.frost).toEqual({ until: times.impact + 0.75, percent: 0.25 });
-    expect(hit.scale).toBeCloseTo(1 / 0.75, 9);
+    expect(hit.frost).toEqual({ until: times.impact + 0.75, percent: 0.3 });
+    expect(hit.scale).toBeCloseTo(1 / 0.7, 9);
     expect((await seek(page, times.expired)).scale).toBe(1);
     expect(await seek(page, times.recalled)).toEqual(recalled);
     expect(await seek(page, times.hit)).toEqual(hit);

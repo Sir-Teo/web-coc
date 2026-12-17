@@ -455,7 +455,8 @@ test('missing and constructing facilities, hero return path and safe-area roster
   const cdp = await page.context().newCDPSession(page);
   await boot(page);
   await setup(page, 1, 'missing');
-  await house(page).getByRole('button', { name: 'Open the shop' }).tap();
+  await house(page).getByRole('button', { name: 'Find Pet House' }).tap();
+  await expect(page.locator('[data-action="build:pethouse"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.shop-strip')).toBeVisible();
   await page.locator('[data-action="close-drawer"]').tap();
   await setup(page, 1, 'building');
@@ -503,4 +504,78 @@ test('missing and constructing facilities, hero return path and safe-area roster
   await jump(page, 'phoenix');
   await house(page).getByRole('button', { name: 'Back to Hero Hall' }).tap();
   await expect(launcher).toBeFocused();
+});
+
+test('APK pet gallery shows the research slot and opens the selected tile without spending', async ({
+  page,
+}) => {
+  await boot(page);
+  const panel = house(page);
+  const out = 'output/menu-evidence/pet-house-19';
+  mkdirSync(out, { recursive: true });
+  for (const [width, height, profile, level] of [
+    [1024, 768, 'assigned', 12],
+    [844, 390, 'working', 12],
+    [844, 390, 'boosted', 1],
+    [568, 320, 'boosted', 12],
+    [320, 568, 'boosted', 4],
+    [568, 320, 'house-upgrade', 9],
+    [320, 568, 'working', 4],
+    [390, 844, 'short', 3],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await setup(page, level, profile);
+    await expect(panel.locator('[data-pet-tile]')).toHaveCount(12);
+    await panel.evaluate(async (el) => {
+      await document.fonts.ready;
+      await Promise.all(
+        [...el.querySelectorAll<HTMLImageElement>('.pet-gallery img')].map((im) => im.decode()),
+      );
+    });
+    await page.screenshot({ path: `${out}/${profile}-${width}.png` });
+    if (profile === 'boosted') {
+      const review = panel.locator('[data-action="pet-job-jump"]');
+      const gems = await page.evaluate(() => window.__game.model.state.gems);
+      await review.tap();
+      await expect(panel.locator('[data-action="pet-finish"]')).toBeFocused();
+      expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(gems);
+    }
+    if (profile === 'house-upgrade') {
+      await expect(panel.locator('[data-action="pet-research:lassi"]')).toBeDisabled();
+      await expect(panel.locator('[data-action="hammer-pet:lassi"]')).toHaveCount(0);
+    }
+    if (profile === 'short') {
+      await expect(panel.locator('[data-pet-tile="lassi"]')).toHaveClass(/pet-short/);
+      await page.evaluate(() => {
+        window.__game.model.state.dark = 200000;
+        window.__game.hud.updateLive();
+      });
+      await expect(panel.locator('[data-pet-tile="lassi"]')).not.toHaveClass(/pet-short/);
+    }
+    await panel.locator('[data-action="pet-assignment:lassi"]').tap();
+    await expect(panel.locator('[data-pet="lassi"] .pet-assignment h3')).toBeFocused();
+    await expect(panel.locator('.pet-gallery')).toBeHidden();
+    await expect(panel.locator('[data-pet="lassi"] .pet-assignment h3')).toBeInViewport();
+    if (profile === 'assigned' || profile === 'short')
+      await page.screenshot({ path: `${out}/assignment-${width}.png` });
+    await expect(panel.locator('[data-pet="owl"]')).toBeHidden();
+    if (profile === 'assigned') {
+      await panel.locator('[data-action="pet-assign:lassi,none"]').tap();
+      await expect(panel.locator('[data-action="pet-assignment:lassi"]')).toHaveAccessibleName(
+        'Choose a hero for L.A.S.S.I',
+      );
+    } else {
+      await panel.locator('[data-action="pet-gallery:lassi"]').tap();
+    }
+    await expect(panel.locator('[data-pet-tile="lassi"]')).toBeFocused();
+    const last = panel.locator('[data-pet-tile="crow"]');
+    const before = await page.evaluate(() => window.__game.model.state.dark);
+    await last.tap();
+    await expect(panel.locator('#pet-house-heading-crow')).toBeFocused();
+    await panel.locator('[data-action="pet-gallery:crow"]').tap();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 0.98 });
+    expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(before);
+    await panel.getByRole('button', { name: 'Close dialog' }).tap();
+  }
 });

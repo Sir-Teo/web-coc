@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import {
   balloonRecording,
@@ -11,9 +12,7 @@ for (const width of [390, 1440])
   }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.locator('.train-add').click();
     await page.getByRole('button', { name: 'About Balloon', exact: true }).click();
     const row = (label: string) =>
@@ -44,9 +43,7 @@ for (const c of [
       if (r.status() >= 400 && r.url().includes('/assets/')) errors.push(r.url());
     });
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -145,9 +142,7 @@ for (const make of [balloonDeathRecording, balloonIceBlockRecording])
         if (r.status() >= 400 && r.url().includes('/assets/')) errors.push(r.url());
       });
       await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.evaluate(async (data) => {
         const { model, scene } = window.__game,
           { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

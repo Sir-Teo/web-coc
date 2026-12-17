@@ -39,22 +39,35 @@ test('the progression browser lists every tier and the families each one unlocks
 
 test('the shop opens the late families at their own tiers', async ({ page }) => {
   await boot(page);
-  const tile = (name: string) => page.locator('.shop-tile').filter({ hasText: name });
+  const tile = (kind: string) =>
+    page.locator('.shop-tile').filter({ has: page.locator(`[data-action="build:${kind}"]`) });
+  const count = (kind: string) => tile(kind).locator('.shop-count > span:first-child');
   await page.locator('.shop-btn').click();
+  await page.locator('[data-action="tab:Resources"]').click();
+  for (const kind of ['goldmine', 'collector']) {
+    await expect(count(kind)).toHaveText('1/2');
+    await expect(tile(kind).locator('.build-duration')).toHaveText('5s');
+  }
+  for (const kind of ['goldstorage', 'elixirstorage']) {
+    await expect(count(kind)).toHaveText('1/1');
+    await expect(tile(kind).locator('.shop-buy')).toBeDisabled();
+  }
   await page.locator('[data-action="tab:Defenses"]').click();
   // A starter village sees each one locked behind its original Town Hall.
-  await expect(tile('Inferno Tower')).toContainText('Town Hall 10');
-  await expect(tile('Eagle Artillery')).toContainText('Town Hall 11');
-  await expect(tile('Scattershot')).toContainText('Town Hall 13');
-  await expect(tile('Monolith')).toContainText('Town Hall 15');
+  await expect(tile('inferno')).toContainText('Town Hall 10');
+  await expect(tile('eagleartillery')).toContainText('Town Hall 11');
+  await expect(tile('scattershot')).toContainText('Town Hall 13');
+  await expect(tile('monolith')).toContainText('Town Hall 15');
   await tier(page, 16);
-  await expect(tile('Inferno Tower').locator('.shop-count')).toHaveText('0/3');
-  await expect(tile('Eagle Artillery').locator('.shop-count')).toHaveText('0/1');
-  await expect(tile('Scattershot').locator('.shop-count')).toHaveText('0/2');
+  await expect(count('inferno')).toHaveText('0/3');
+  await expect(count('eagleartillery')).toHaveText('0/1');
+  await expect(count('scattershot')).toHaveText('0/2');
   // Town Hall 17 merges the Eagle Artillery into the Inferno Artillery: it leaves the Shop.
   await tier(page, 18);
-  await expect(tile('Eagle Artillery')).toHaveCount(0);
-  await expect(tile('Inferno Tower').locator('.shop-count')).toHaveText('0/3');
+  await expect(tile('eagleartillery')).toHaveCount(0);
+  await expect(count('craftingstation')).toHaveText('Town Hall 19');
+  await expect(tile('craftingstation').locator('.shop-buy')).toBeDisabled();
+  await expect(count('inferno')).toHaveText('0/3');
 });
 
 test('a late-tier village builds a Spell Tower and cycles the spells its level unlocks', async ({

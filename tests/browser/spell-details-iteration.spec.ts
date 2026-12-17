@@ -109,7 +109,7 @@ test('all eighteen spells show correct preparation, source effects and permanent
             },
           );
           const checks = {
-            name: hero.querySelector('h2')!.textContent === SPELLS[kind].name,
+            name: dialog.querySelector('#modal-title')!.textContent === SPELLS[kind].name,
             level: hero.querySelector('.eyebrow')!.textContent!.includes(`LEVEL ${level}`),
             housing: row('Housing space') === String(stats.space),
             radius: row('Effect radius') === `${stats.radius} tiles`,

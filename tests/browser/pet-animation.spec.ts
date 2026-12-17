@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, index: number) {
@@ -42,9 +43,7 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const base = await page.evaluate(async () => {
       const { petAnimationRecording } = await import('/tests/fixtures/pet-animation.ts');
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

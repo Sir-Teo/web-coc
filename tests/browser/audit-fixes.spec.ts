@@ -53,8 +53,11 @@ test('an import that cannot be saved says so instead of reporting success', asyn
 test('the Star Bonus becomes collectable when its cooldown ends with the panel open', async ({
   page,
 }) => {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const { model, hud } = window.__game;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    model.townhall!.level = 3;
+    model.state.buildings.push(makeBuilding(model.state.nextId++, 'clancastle', 26, 20, 1));
     model.state.starBonus = { stars: 5, readyAt: model.clock + 1000 };
     hud.show('achievements');
   });
@@ -343,7 +346,7 @@ test('on a phone the Army drawer gives the troop catalog most of its width', asy
   expect(layout.share).toBeLessThan(0.3);
   expect(layout.tiles).toBeGreaterThanOrEqual(2);
   // Icon-only actions keep their names.
-  await expect(page.getByRole('button', { name: 'Quick armies' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Saved Recipes' })).toBeVisible();
 });
 
 test('the Army catalog can be searched and filtered by readiness and family', async ({ page }) => {

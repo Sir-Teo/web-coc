@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number, kind: 'hero' | 'skeleton') {
@@ -39,9 +40,7 @@ for (const kind of ['hero', 'skeleton'] as const)
         if (response.status() >= 400 && response.url().includes('/assets/'))
           errors.push(response.url());
       });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const times = await page.evaluate(async (kind) => {
         const { idleDefenderAvoidanceRecording } =
           await import('/tests/fixtures/idle-defender-avoidance.ts');

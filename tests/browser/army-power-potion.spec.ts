@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 for (const viewport of [
@@ -11,9 +12,7 @@ for (const viewport of [
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize(viewport);
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(() => {
       const m = window.__game.model;
       m.townhall.level = 18;
@@ -240,6 +239,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await page.setViewportSize(viewport);
     await page.goto('/?lazyart');
     await page.locator('[data-action="skip-tutorial"]').click();
+    if (viewport.width > viewport.height)
+      await page.getByRole('button', { name: 'Army roster' }).click();
     const home = page.locator('.bottom-center .army-tray');
     const levels = () => home.locator('.troop-level').allTextContents();
     await page.evaluate(() => {
@@ -262,6 +263,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
     await page.locator('[data-action="attack:0"]').click();
     const battle = page.locator('.deploy-tray .army-tray');
     await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveText('★ 5');
+    await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveCSS('background-image', /deployment-level-temp-max[.]png/);
     await expect(battle.locator('[data-action="troop:healer"] .troop-level')).toHaveText('★ 3');
     await expect(battle.locator('[data-action="spell:lightning"] .troop-level')).toHaveText('★ 5');
     await page.evaluate(() => {
@@ -269,6 +271,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
       m.tick(m.clock + 3_601_000);
     });
     await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveText('★ 5');
+    await expect(battle.locator('[data-action="troop:goblin"] .troop-level')).toHaveCSS('background-image', /deployment-level-temp-max[.]png/);
     await expect(battle.locator('[data-action="spell:lightning"] .troop-level')).toHaveText('★ 5');
     await page.locator('[data-action="home"]').click();
     await expect.poll(levels).toEqual(['★ 1', '★ 1', '★ 1']);

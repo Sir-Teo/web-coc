@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import fs from 'node:fs/promises';
 const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
-const nativeHud = JSON.parse(await fs.readFile('reference/hud/native.json', 'utf8'));
+const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
 // Seed the unlocked Research check in its own profile. The primary profile stays fresh
 // for the onboarding lock, session handoff, replay and offline checks.
@@ -26,26 +26,10 @@ try {
 async function checkNativeHud(page, cached = false) {
   return page.evaluate(
     async ({ expected, cached }) => {
-      const image = document.querySelector('.campaign-map-icon');
-      if (!(image instanceof HTMLImageElement)) throw Error('Native campaign icon missing');
-      const background = new Image();
-      const url = getComputedStyle(image.closest('button')).borderImageSource.match(
-        /^url\(["']?(.*?)["']?\)$/,
-      )?.[1];
-      if (!url) throw Error('Native Attack background missing from CSS');
-      background.src = url;
       const result = {};
-      for (const [role, source, asset] of [
-        ['icon', image, expected],
-        ['background', background, expected.background],
-        ...expected.controls.map((asset) => [
-          asset.role,
-          document.querySelector(
-            asset.role === 'shop' ? '.native-shop-icon' : '.native-settings-art',
-          ),
-          asset,
-        ]),
-      ]) {
+      for (const asset of expected.controls) {
+        const role = asset.role;
+        const source = document.querySelector(`[data-hud-face="${role}"]`);
         if (!(source instanceof HTMLImageElement)) throw Error(`Native HUD ${role} missing`);
         await source.decode();
         if (source.naturalWidth !== asset.width || source.naturalHeight !== asset.height)
@@ -515,31 +499,20 @@ for (const [name, engine] of Object.entries(engines)) {
     await expect
       .poll(
         () =>
-          page.evaluate(async (fonts) => {
+          page.evaluate(async ({ fonts, controlCount }) => {
             if (!navigator.serviceWorker.controller) return false;
-            const icon = document.querySelector('.campaign-map-icon');
-            const background = icon?.closest('button')
-              ? getComputedStyle(icon.closest('button')).borderImageSource.match(
-                  /^url\(["']?(.*?)["']?\)$/,
-                )?.[1]
-              : undefined;
-            const images = [
-              ...document.querySelectorAll(
-                '.campaign-map-icon,.native-shop-icon,.native-settings-art',
-              ),
-            ];
-            if (!background || images.length !== 3 || images.some((image) => !image.currentSrc))
+            const images = [...document.querySelectorAll('[data-hud-face]')];
+            if (images.length !== controlCount || images.some((image) => !image.currentSrc))
               return false;
             const urls = [
               '/index.html',
-              background,
               ...images.map((image) => image.currentSrc),
               ...fonts.map((font) => '/' + font.path),
             ];
             return (
               await Promise.all(urls.map(async (url) => !!(await caches.match(url))?.ok))
             ).every(Boolean);
-          }, nativeFonts),
+          }, { fonts: nativeFonts, controlCount: nativeHud.controls.length }),
         { timeout: 30000, message: 'Wait for the service worker and offline shell assets' },
       )
       .toBe(true);

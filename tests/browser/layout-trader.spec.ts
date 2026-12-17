@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test('a shared layout keeps buildings clear of the Trader camp', async ({ page }, info) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   const target = await page.evaluate(async () => {
     const { encodeLayout, layoutLink } = await import('/src/game/layout-share.ts');
     const m = window.__game.model;

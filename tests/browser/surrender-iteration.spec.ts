@@ -7,7 +7,7 @@ test.use({
   reducedMotion: 'reduce',
 });
 const action = (page: Page, name: string) => page.locator(`[data-action="${name}"]`);
-const review = (page: Page) => page.getByRole('dialog', { name: 'End this battle?' });
+const review = (page: Page) => page.getByRole('dialog', { name: /^(Surrender|End Battle)\?$/ });
 
 async function boot(page: Page) {
   await page.goto('/?lazyart');
@@ -149,6 +149,10 @@ test('Keep fighting, Close and Escape preserve selection; live review updates in
   ).toEqual({ army: before.army, spells: before.spells, raids: before.raids });
 
   await open();
+  await expect(action(page, 'surrender')).toHaveText('Surrender');
+  await expect(review(page)).toHaveAccessibleName('Surrender?');
+  await expect(review(page).locator('[data-surrender-prompt]')).toContainText('retreat');
+  await page.screenshot({ path: info.outputPath('surrender-before.png') });
   const keep = review(page).getByRole('button', { name: 'Keep fighting' }),
     end = review(page).getByRole('button', { name: 'End battle' }),
     keepHandle = await keep.elementHandle(),
@@ -162,6 +166,15 @@ test('Keep fighting, Close and Escape preserve selection; live review updates in
     hud.updateLive();
     return surrenderView(m)!.settlement;
   });
+  await expect(action(page, 'surrender')).toHaveText('End Battle');
+  await expect(review(page)).toHaveAccessibleName('End Battle?');
+  const layers = await page.evaluate(() =>
+    ['#star-callout', '.modal-backdrop'].map(
+      (selector) => Number(getComputedStyle(document.querySelector(selector)!).zIndex),
+    ),
+  );
+  expect(layers[0]).toBeLessThan(layers[1]);
+  await expect(review(page).locator('[data-surrender-prompt]')).toContainText('end the fight');
   await expect(review(page).locator('[data-surrender-destruction]')).toHaveText(
     `${quoted.destruction}% destruction`,
   );
@@ -170,6 +183,9 @@ test('Keep fighting, Close and Escape preserve selection; live review updates in
     await endHandle!.evaluate((el) => el === document.querySelector('[data-action="end"]')),
   ).toBe(true);
   await page.screenshot({ path: info.outputPath('surrender-updated-review.png') });
+  await review(page).locator('summary').tap();
+  await expect(review(page).locator('.surrender-report')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('surrender-details.png') });
   await end.tap();
   await expect(page.locator('#result-title')).toBeVisible();
   expect(await page.evaluate(() => window.__game.model.battle!.result)).toEqual(quoted);
@@ -235,6 +251,8 @@ test('Ladder stake and bonus, own-village practice and guided provided-army expl
       { surrenderView } = await import('/src/ui/surrender-view.ts'),
       { STAR_BONUS_STARS } = await import('/src/game/leagues.ts');
     m.state.trophies = 0;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    m.state.buildings.push(makeBuilding(991, 'clancastle', 23, 23, 1));
     m.state.starBonus = { stars: STAR_BONUS_STARS - 1, readyAt: 0 };
     m.startLadder();
     m.battle!.started = true;

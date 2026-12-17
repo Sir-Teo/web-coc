@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('selected Invisibility uses its 4.5-tile ring and practice scouting label', async ({
@@ -8,9 +9,7 @@ test('selected Invisibility uses its 4.5-tile ring and practice scouting label',
   await page.setViewportSize({ width: 390, height: 844 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const id = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { iso } = await import('/src/game/scene.ts');

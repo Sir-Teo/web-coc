@@ -20,13 +20,7 @@ function goldMinePlacementPoint(page: Page) {
   });
 }
 
-test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
-test('a compact phone completes and rearms after its first campaign raid', async ({
-  page,
-}, info) => {
-  test.setTimeout(120000);
-  await page.goto('/?lazyart');
-  await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
+async function buildFirstMine(page: Page) {
   const coach = page.locator('.coach-banner');
   await expect(coach).toContainText('Goblins are raiding');
   await coach.getByRole('button', { name: 'Watch' }).tap();
@@ -40,7 +34,23 @@ test('a compact phone completes and rearms after its first campaign raid', async
   const point = await goldMinePlacementPoint(page);
   await page.touchscreen.tap(point.x, point.y);
   await expect(coach).toContainText('Prepare troops');
-  const train = page.getByRole('button', { name: 'Train troops' });
+}
+
+test.use({
+  viewport: { width: 320, height: 568 },
+  hasTouch: true,
+  // Firefox emulates touch and viewport size without mobile meta-viewport support.
+  isMobile: async ({ browserName }, use) => use(browserName !== 'firefox'),
+});
+test('a compact phone completes and rearms after its first campaign raid', async ({
+  page,
+}, info) => {
+  test.setTimeout(120000);
+  await page.goto('/?lazyart');
+  await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
+  const coach = page.locator('.coach-banner');
+  await buildFirstMine(page);
+  const train = page.getByRole('button', { name: 'Edit Army' });
   await expect(train).toBeVisible();
   await train.tap();
   await page.locator('[data-action="train:swordsman"]').tap();
@@ -168,14 +178,21 @@ test('a compact phone completes and rearms after its first campaign raid', async
     scene.clampCamera();
   });
   const replayReturnView = await homeCamera();
-  await page.locator('[data-action="battle-log"]').tap();
-  await page.getByRole('button', { name: 'Watch replay' }).tap();
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Battle log' }).tap();
+  const replay = page.getByRole('button', { name: 'Watch replay' });
+  await expect(replay).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('first-raid-log.png'), animations: 'disabled' });
+  await replay.tap();
   const progress = page.getByRole('slider', { name: 'Replay position' });
   await expect(progress).toBeVisible();
   await progress.press('End');
   await expect(page.locator('.replay-status')).toContainText('Replay complete', { timeout: 30000 });
   expect(await page.evaluate(() => window.__game.model.battle?.result)).toEqual(record.result);
   await page.getByRole('button', { name: 'Back to log' }).tap();
+  await expect(replay).toBeFocused();
+  await page.getByRole('button', { name: 'Back to Campaign' }).tap();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Battle log' })).toBeFocused();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect.poll(homeCamera).toEqual(replayReturnView);
   expect(await state()).toEqual({ ...settled, tutorial: true });
@@ -211,14 +228,7 @@ test('starter huts reflect the first builder reservation before and after reload
           .some((view) => view.signature?.includes('builder_out=false')));
     });
   await expect.poll(hasIdleHuts).toBe(true);
-  await page.locator('.coach-banner').getByRole('button', { name: 'Watch' }).tap();
-  await page.getByRole('button', { name: 'Back to village' }).tap();
-  await page.locator('.collect-btn').tap();
-  await page.locator('.shop-btn').tap();
-  await page.locator('[data-action="build:goldmine"]').tap();
-  const point = await goldMinePlacementPoint(page);
-  await page.touchscreen.tap(point.x, point.y);
-  await expect(page.locator('.coach-banner')).toContainText('Prepare troops');
+  await buildFirstMine(page);
   await expect.poll(signs).toEqual([true, false]);
   const deadline = await page.evaluate(() =>
     window.__game.model.state.buildings.find((b) => b.kind === 'goldmine' && b.constructing)!.upgradeEnd!,
@@ -276,7 +286,7 @@ test('a zero-star first raid resumes coaching and points to rearming on reload',
     }),
   ).toEqual([false, 1, 0, 1]);
 
-  await page.getByRole('button', { name: 'Train troops' }).tap();
+  await page.getByRole('button', { name: 'Edit Army' }).tap();
   await page.getByRole('button', { name: 'Last army' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
   await expect(coach).toHaveAttribute('data-coach', '.attack-btn');

@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeFireballRecording } from '../fixtures/native-fireball';
 
 async function boot(page: Page, level = 1, version?: number) {
   const recording = nativeFireballRecording(level, version);
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (r) => {
     window.__fireball = r;
     const { model, scene } = window.__game;

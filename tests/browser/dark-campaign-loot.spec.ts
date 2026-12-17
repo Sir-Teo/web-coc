@@ -46,11 +46,27 @@ for (const [width, height] of [
     const box = await page.locator('.battle-enemy').boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThan(height - 90);
+    await expect(page.locator('.cloud-veil')).toBeHidden();
+    const darkMeter = page.locator('[data-attack-storage="dark"]');
+    await expect(darkMeter.locator('b')).toHaveText('9,863');
+    await expect(page.locator('.attack-wallet img')).toHaveCount(3);
     await page.screenshot({ path: `output/playtest/dark-loot-hud-${width}-${browserName}.png` });
     await page.evaluate(() => {
       const { model: m, scene } = window.__game;
       const hall = m.battle.buildings[0];
+      m.battle.started = true;
       m.damage(hall, hall.maxHp / 2);
+      m.refreshBattleScore();
+      m.changed();
+      scene.sync();
+    });
+    await expect(page.locator('[data-live-loot-keep="dark"]')).toHaveText('137');
+    await expect(page.locator('[data-loot="dark"]')).toHaveText('1,000');
+    await expect(darkMeter.locator('b')).toHaveText('10,000');
+    expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(9863);
+    await page.screenshot({ path: `output/playtest/dark-loot-live-${width}-${browserName}.png` });
+    await page.evaluate(() => {
+      const { model: m, scene } = window.__game;
       m.finishBattle();
       scene.sync();
     });

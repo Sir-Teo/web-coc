@@ -1,14 +1,13 @@
+import { workerCounter } from '../src/ui/builder-queue';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  builderBadgeSvg,
   clashStarSvg,
   clashStarsMarkup,
   leagueBadgeSvg,
   resourceEmblemSvg,
   shieldBadgeSvg,
-  xpStarSvg,
 } from '../src/ui/clash-emblems';
 import { buildingAudioCue, EXTRA_NATIVE_SOUNDS } from '../src/game/audio';
 import { GameModel } from '../src/game/model';
@@ -16,9 +15,6 @@ import { BUILDINGS } from '../src/game/data';
 
 describe('REA Milestone 3 — Clash emblems, native audio routing & flow models', () => {
   it('renders sculpted Clash emblems and caches repeated SVG strings', () => {
-    expect(xpStarSvg(50)).toContain('class="xp-star-svg"');
-    expect(xpStarSvg(50)).toBe(xpStarSvg(50));
-
     const earnedStar = clashStarSvg(true, 24);
     const emptyStar = clashStarSvg(false, 24);
     expect(earnedStar).toContain('clash-star-svg earned');
@@ -42,7 +38,7 @@ describe('REA Milestone 3 — Clash emblems, native audio routing & flow models'
     ] as const) {
       expect(leagueBadgeSvg(tier, 22)).toContain(`tier-${tier}`);
     }
-    expect(builderBadgeSvg(22)).toContain('builder-badge-svg');
+    expect(workerCounter(new GameModel())).toContain('queue-worker.png');
     expect(shieldBadgeSvg(22)).toContain('shield-badge-svg');
     for (const kind of ['gold', 'elixir', 'dark', 'gem'] as const) {
       expect(resourceEmblemSvg(kind)).toContain(`resource-svg ${kind}`);
@@ -146,7 +142,9 @@ describe('REA Milestone 3 — Clash emblems, native audio routing & flow models'
     expect(reaCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
     expect(reaCss).toContain('.canvas-place-actions');
     expect(reaCss).toContain('.army-overview-bar');
-    expect(reaCss).toContain('.campaign-trail-map');
+    const campaignCss = readFileSync(new URL('../src/ui/campaign-panel.css', import.meta.url), 'utf8');
+    expect(campaignCss).toContain('.campaign-trail-map');
+    expect(campaignCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
     expect(reaCss).toContain('.reduce-motion .troop-card.ready-next');
   });
 });

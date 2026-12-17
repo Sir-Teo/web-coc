@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -23,9 +24,7 @@ for (const actor of ['giant', 'king'] as const)
       await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const times = await page.evaluate(async (actor) => {
         const { attackerPoisonRecording } = await import('/tests/fixtures/attacker-poison.ts');
         const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

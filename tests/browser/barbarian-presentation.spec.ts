@@ -7,17 +7,20 @@ test('starter army, troop details and saved additions use the Barbarian presenta
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
+  const roster = page.locator('[data-action="toggle-roster"]');
+  await roster.click();
   const card = page.getByRole('button', { name: /^Barbarian, / });
   await expect(card).toHaveAccessibleName(/Barbarian/);
   const rosterArt = '/assets/catalog-native/roster/troop-barbarian.png';
   await expect(card.locator('img')).toHaveAttribute('src', rosterArt);
+  await roster.click();
   await page.locator('.train-add').click();
   await page.locator('[data-action="train:swordsman"]').click();
   await page.getByRole('button', { name: 'About Barbarian', exact: true }).click();
-  await expect(page.locator('.troop-info-hero h2')).toHaveText('Barbarian');
+  await expect(page.locator('#modal-title')).toHaveText('Barbarian');
   await expect(page.locator('.troop-info-hero img')).toHaveAttribute(
     'src',
-    '/assets/characters/barbarian-v1.webp',
+    '/assets/hud-native/v19/units/barbarian.webp',
   );
   await page.locator('.modal').evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((animation) => animation.finished));
@@ -32,6 +35,7 @@ test('starter army, troop details and saved additions use the Barbarian presenta
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(13);
+  await roster.click();
   await expect(card).toHaveAccessibleName(/Barbarian/);
   await expect(page.locator('body')).not.toContainText('Swordsman');
   await page.locator('.attack-btn').click();

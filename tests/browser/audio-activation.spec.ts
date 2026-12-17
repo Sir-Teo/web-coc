@@ -1,10 +1,9 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('a saved music-only preference starts from the first keyboard gesture', async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { saveGame } = await import('/src/game/save.ts');
     const m = window.__game.model;
@@ -38,9 +37,7 @@ test('a saved music-only preference starts from the first keyboard gesture', asy
 test('music-only feedback resumes an interrupted context while effects remain muted', async ({
   page,
 }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('[data-action="settings"]').first().click();
   await page.getByRole('switch', { name: 'Music', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.playing)).toBe(true);

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 const cases = [
@@ -633,15 +634,13 @@ for (const viewport of [
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.setViewportSize(viewport);
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.locator('.train-add').click();
       // Dialog layout and source stats do not depend on the village's animation loop.
       await page.evaluate(() => window.__game.game.loop.sleep());
       for (const c of group) {
         await page.getByRole('button', { name: `About ${c.name}`, exact: true }).click();
-        await expect(page.locator('.troop-info-hero h2')).toHaveText(c.name);
+        await expect(page.locator('#modal-title')).toHaveText(c.name);
         const row = (label: string) =>
           page
             .locator('.troop-stats > div')
@@ -736,9 +735,7 @@ for (const viewport of [
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.setViewportSize(viewport);
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.locator('.train-add').click();
       // Dialog layout and source stats do not depend on the village's animation loop.
       await page.evaluate(() => window.__game.game.loop.sleep());

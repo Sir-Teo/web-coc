@@ -109,6 +109,107 @@ const setup = (page: Page, hero: HeroKind, slug: string, profile = 'ready', open
   );
 const forge = (page: Page) => page.getByRole('dialog', { name: 'Hero Equipment', exact: true });
 
+test('dragging gear replaces or swaps slots without opening the item or spending resources', async ({
+  page,
+}) => {
+  await boot(page);
+  for (const [width, height] of [
+    [390, 844],
+    [568, 320],
+    [956, 440],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await setup(page, 'king', 'barbarian-puppet');
+    const dialog = forge(page);
+    const boots = dialog.locator('[data-action="native-item:earthquake-boots"] .equipment-face');
+    const slot = (i: number) => dialog.locator(`.equipment-slots [data-equipment-slot="${i}"]`);
+    const state = () =>
+      page.evaluate(() => {
+        const m = window.__game.model;
+        return { items: m.gear.loadouts.king, gems: m.state.gems, ores: m.ores };
+      });
+    const before = await state();
+    await boots.dragTo(slot(0));
+    expect(await state()).toEqual({ ...before, items: ['earthquake-boots', 'rage-vial'] });
+    await expect(slot(0)).toHaveAccessibleName(/Earthquake Boots/);
+    await expect(boots).toBeInViewport();
+    await boots.dragTo(slot(1));
+    expect(await state()).toEqual({ ...before, items: ['rage-vial', 'earthquake-boots'] });
+    await boots.dragTo(dialog.locator('.equipment-catalog-title'));
+    await expect(boots).toBeInViewport();
+    await expect(page.locator('.equipment-drag-icon,.drop-target')).toHaveCount(0);
+    expect(await state()).toEqual({ ...before, items: ['rage-vial', 'earthquake-boots'] });
+    await expect(dialog.locator('[data-action="native-item:giant-gauntlet"]')).not.toHaveAttribute(
+      'data-equipment-drag',
+    );
+    await dialog.getByRole('button', { name: 'Close dialog' }).tap();
+  }
+});
+
+test('item actions and the quoted total stay on screen without scrolling', async ({ page }) => {
+  await boot(page);
+  const dialog = forge(page);
+  const action = (name: string) => dialog.locator(`[data-action="${name}"]`);
+  const upgrade = action('native-upgrade:barbarian-puppet,8');
+  for (const [width, height] of [
+    [320, 480],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [1200, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await setup(page, 'king', 'barbarian-puppet', 'short');
+    const slot = action('native-slot:barbarian-puppet');
+    await expect(slot).toBeInViewport({ ratio: 1 });
+    await slot.tap();
+    await expect(dialog.locator('#blacksmith-item-heading')).toBeInViewport({ ratio: 1 });
+    await expect(action('native-equip:barbarian-puppet,1')).toBeInViewport({ ratio: 1 });
+    await expect(upgrade).toBeInViewport({ ratio: 1 });
+    if (width >= 844) await expect(slot).toBeInViewport({ ratio: 1 });
+    await upgrade.tap();
+    await expect(dialog.locator('#ore-review-heading')).toBeInViewport({ ratio: 1 });
+    await expect(action('native-ore-cancel')).toBeInViewport({ ratio: 1 });
+    await expect(action('native-ore-buy')).toBeInViewport({ ratio: 1 });
+    const before = await page.evaluate(() => {
+      const { model, hud } = window.__game;
+      const balance = model.state.gems;
+      // A stale item event cannot redirect a pending purchase or replace a slot.
+      hud.action('native-equip:earthquake-boots,0');
+      hud.action('epic-buy:giant-gauntlet');
+      model.state.ores.shiny = 100;
+      hud.render();
+      return balance;
+    });
+    await expect(action('native-ore-buy')).toBeInViewport({ ratio: 1 });
+    await expect(dialog.locator('[data-review-gems]')).toHaveText('2,700');
+    await page.keyboard.press('Escape');
+    await expect(upgrade).toBeFocused();
+    await expect(upgrade).toBeInViewport({ ratio: 1 });
+    expect(
+      await page.evaluate(() => {
+        const m = window.__game.model;
+        return [m.state.gems, m.gear.loadouts.king[0], m.gear.levels['barbarian-puppet']];
+      }),
+    ).toEqual([before, 'barbarian-puppet', 8]);
+    await upgrade.tap();
+    await page.evaluate(() => {
+      const { model, hud } = window.__game;
+      model.state.ores.shiny = 350;
+      hud.updateLive();
+    });
+    await action('native-ore-buy').tap();
+    const receipt = dialog.locator('[data-equipment-receipt]');
+    await expect(receipt).toHaveText('Upgraded · 2,450 gems spent');
+    await expect(receipt).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#toast')).not.toHaveClass(/show/);
+    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(before - 2450);
+    await action('equipment-catalog-back').tap();
+    await expect(action('native-item:barbarian-puppet')).toBeInViewport({ ratio: 1 });
+    await action('close').tap();
+  }
+});
+
 test('all 42 items and nine ownership, quote and payment states fit five viewports', async ({
   page,
 }) => {
@@ -386,11 +487,16 @@ test('ore review reprices downward without remounting and blocks increased or st
   await setup(page, 'king', 'barbarian-puppet', 'short');
   const dialog = forge(page),
     upgrade = dialog.locator('[data-action="native-upgrade:barbarian-puppet,8"]');
+  const boots = dialog.locator('[data-action="native-item:earthquake-boots"]');
+  const arrow = boots.locator('.equipment-badge');
+  await expect(arrow).toBeHidden();
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
     m.state.ores.shiny = 500;
     hud.updateLive();
   });
+  await expect(arrow).toBeVisible();
+  await expect(boots).toHaveAccessibleDescription('Upgrade ready');
   await upgrade.tap();
   const review = dialog.locator('.ore-confirm-body'),
     buy = review.locator('[data-action="native-ore-buy"]');
@@ -418,6 +524,7 @@ test('ore review reprices downward without remounting and blocks increased or st
   await expect(review.locator('[data-ore-review-note]')).toContainText('price increased');
   await expect(review.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
   await review.getByRole('button', { name: 'Cancel', exact: true }).tap();
+  await expect(arrow).toBeHidden();
   await upgrade.tap();
   const wallet = await page.evaluate(() => window.__game.model.state.gems);
   await page.evaluate(() => {
@@ -460,7 +567,8 @@ test('preview and construction routes, keyboard tabs and safe-area catalog contr
   const cdp = await page.context().newCDPSession(page);
   await boot(page);
   await setup(page, 'king', 'barbarian-puppet', 'preview');
-  await forge(page).getByRole('button', { name: 'Shop', exact: true }).tap();
+  await forge(page).getByRole('button', { name: 'Find Blacksmith', exact: true }).tap();
+  await expect(page.locator('[data-action="build:blacksmith"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.shop-strip')).toBeVisible();
   await page.locator('[data-action="close-drawer"]').tap();
   await setup(page, 'king', 'barbarian-puppet', 'building');

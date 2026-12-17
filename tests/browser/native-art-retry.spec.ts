@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 for (const actor of [
@@ -30,9 +31,7 @@ for (const actor of [
       attempts.push(Date.now());
       await route.fulfill({ status: 503, body: 'Temporarily unavailable' });
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const unitId = await page.evaluate(({ stage, hero }) => {
       const { model, scene } = window.__game;
       model.townhall!.level = 13;

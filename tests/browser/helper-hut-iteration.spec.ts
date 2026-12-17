@@ -296,7 +296,8 @@ test('locked and unfinished hut routes and narrow landscape controls', async ({ 
       await action(page, 'progression').tap();
       await expect(page.locator('[data-panel="progression"]')).toBeVisible();
     } else if (profile === 'missing') {
-      await action(page, 'shop:Army').tap();
+      await action(page, 'find-building').tap();
+      await expect(page.locator('[data-action="build:helperhut"]')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.shop-tabs')).toBeVisible();
     } else {
       await action(page, 'select-building:1004').tap();

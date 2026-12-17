@@ -24,6 +24,7 @@ test.beforeEach(async ({ page }) => {
       return m.selected;
     }, kind);
     await page.locator(`[data-action="upgrade:${id}"]`).click();
+    await page.locator('[data-action="confirm-upgrade"]').click();
   }
   expect(await page.evaluate(() => window.__game.model.busy)).toBe(2);
   await page.keyboard.press('Escape');

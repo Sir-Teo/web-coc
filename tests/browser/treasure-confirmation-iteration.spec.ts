@@ -154,6 +154,14 @@ test('Treasure live repricing up and down, explicit review and stale click refus
   await expect(panel(page).locator('[data-treasure-change]')).toContainText(
     `Previously reviewed: ${q.amount.toLocaleString('en-US')}`,
   );
+  // Even the review action has to match the quote the player actually saw.
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.gold += 1;
+    document.querySelector<HTMLButtonElement>('[data-action="treasure-review"]')!.click();
+  });
+  await expect(accept(page)).toBeVisible();
+  await expect(buy(page)).toBeDisabled();
   const pending = await balance(page);
   await accept(page).tap();
   expect(await balance(page)).toEqual(pending);
@@ -321,5 +329,45 @@ test('Treasure quote and decision controls remain reachable in narrow landscape 
   });
   await expect(panel(page)).toContainText('No Treasure pack selected');
   await expect(buy(page)).toHaveCount(0);
+  await cancel(page);
+});
+
+test('Treasure uses a centered gem button and keeps storage details current while open', async ({
+  page,
+}) => {
+  await boot(page);
+  const q = await setup(page, 'dark', 50);
+  await open(page, { resource: 'dark', share: 50 });
+  const evidence = 'output/menu-evidence/gem-offer-19';
+  await page.evaluate(async () => {
+    for (const key of ['offer-frame', 'offer-buy', 'offer-gem', 'upgrade-close']) {
+      const image = new Image();
+      image.src = '/assets/hud-native/v19/' + key + '.png';
+      await image.decode();
+    }
+  });
+  await page.screenshot({ path: `${evidence}/pack390.png`, animations: 'disabled' });
+  const details = panel(page).getByRole('button', { name: 'Details' });
+  await details.tap();
+  const before = panel(page).getByRole('progressbar', { name: 'Storage before purchase' });
+  const after = panel(page).getByRole('progressbar', { name: 'Storage after purchase' });
+  await expect(before).toHaveAttribute('value', '0');
+  await expect(after).toHaveAttribute('value', String(q.amount));
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.dark = 10;
+    hud.updateLive();
+  });
+  await expect(before).toHaveAttribute('value', '10');
+  await expect(after).toHaveAttribute('value', String(q.amount + 10));
+  await expect(buy(page)).toBeEnabled();
+  await page.screenshot({ path: `${evidence}/pack-details.png`, animations: 'disabled' });
+  await panel(page).getByRole('button', { name: 'Hide' }).tap();
+  await page.setViewportSize({ width: 844, height: 390 });
+  const box = (await panel(page).boundingBox())!;
+  const price = (await buy(page).boundingBox())!;
+  expect(box.width).toBe(446);
+  expect(price.width).toBe(175);
+  expect(price.x + price.width / 2).toBeCloseTo(box.x + box.width / 2);
   await cancel(page);
 });

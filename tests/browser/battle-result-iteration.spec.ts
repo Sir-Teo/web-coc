@@ -8,6 +8,18 @@ test.use({
 const action = (page: Page, name: string) => page.locator(`[data-action="${name}"]`);
 const result = (page: Page) => page.locator('.result-modal');
 
+async function captureResult(page: Page, name: string) {
+  // A viewport resize clears the canvas before Phaser presents the new battlefield.
+  await result(page).evaluate(async (el) => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(el.querySelectorAll('img'), (img) => img.decode()));
+    const frame = () => new Promise<void>((resolve) => window.__game.game.events.once('postrender', resolve));
+    await frame();
+    await frame();
+  });
+  await page.screenshot({ path: `output/menu-evidence/battle-result-19/${name}.png` });
+}
+
 async function boot(page: Page) {
   await page.clock.setFixedTime(Date.now());
   await page.goto('/?lazyart');
@@ -36,7 +48,7 @@ async function boot(page: Page) {
   });
 }
 
-test('all 154 mounted result receipts show exact score, loot, mode, saved record and appropriate actions', async ({
+test('all 156 mounted result receipts show exact score, loot, mode, saved record and appropriate actions', async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -93,7 +105,7 @@ test('all 154 mounted result receipts show exact score, loot, mode, saved record
       if (
         panel.querySelector('[data-action^="replay:"]') ||
         !panel.querySelector('[data-result-replay-reason]') ||
-        !!panel.querySelector('[data-action="raid-again-guided"]') !== v.guided ||
+        !!panel.querySelector('[data-action^="practice-next:"]') !== (v.nextLesson !== undefined) ||
         panel.querySelector('[data-action="raid-again"]')?.textContent?.trim() !== v.repeatLabel ||
         !panel.querySelector('[data-action="home"]')
       )
@@ -102,6 +114,53 @@ test('all 154 mounted result receipts show exact score, loot, mode, saved record
     return errors;
   });
   expect(errors).toEqual([]);
+});
+
+test('Practice training actions put Next Level below Return Home and launch the next lesson', async ({ page }) => {
+  await boot(page);
+  const initial = await page.evaluate(() => {
+    const { model: m, hud, scene, game } = window.__game;
+    m.state.nativeCampaign!.stars.fill(0);
+    game.loop.wake();
+    m.startCampaign(90, true);
+    scene.sync();
+    const { x, y } = m.practiceGuide!.spot!;
+    m.deploy(x, y);
+    for (const building of m.battle!.buildings) m.damage(building, building.hp);
+    m.finishBattle();
+    hud.render();
+    return { army: m.state.army, gold: m.state.gold, log: m.state.raidLog!.length };
+  });
+  const actions = result(page).locator('.result-actions button');
+  await expect(actions).toHaveText(['Play Again', 'Return Home', 'Watch Replay', 'Next Level']);
+  await expect(result(page).locator('.result-scene .result-winnings')).toHaveCount(0);
+  await expect(result(page).locator('#battle-receipt .result-winnings')).toHaveCount(1);
+  for (const [width, height] of [[320, 480], [568, 320], [844, 390], [1440, 960]]) {
+    await page.setViewportSize({ width, height });
+    const boxes = await actions.evaluateAll((buttons) => buttons.map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
+    const [retry, home, replay, next] = boxes;
+    expect(retry.x).toBeLessThan(home.x);
+    expect(home.x).toBeLessThan(replay.x);
+    expect(next.x).toBeCloseTo(home.x);
+    expect(next.y).toBeGreaterThan(home.y + home.height);
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    await captureResult(page, `lesson-${width}`);
+  }
+  await action(page, 'practice-next:91').tap();
+  await expect(result(page)).toHaveCount(0);
+  expect(await page.evaluate(() => {
+    const m = window.__game.model;
+    return { army: m.state.army, gold: m.state.gold, log: m.state.raidLog!.length,
+      stage: m.battle?.index, guide: m.practiceGuide?.index };
+  })).toEqual({ ...initial, stage: 91, guide: 0 });
 });
 
 test('Watch replay belongs to the finished battle, not an unrelated history row, with no duplicate settlement', async ({
@@ -192,11 +251,16 @@ test('result changes keep exact credited values, focus, and scroll after the ini
     m.refreshBattleScore();
     m.finishBattle();
     hud.render();
-    return { gold: b.result!.gold, elixir: b.result!.elixir };
+    const rolls = document.getAnimations().filter(
+      (animation) => animation instanceof CSSAnimation && animation.animationName === 'result-roll',
+    );
+    return { elixir: b.result!.elixir, rolls: rolls.length };
   });
   const loot = result(page).locator('[data-result-loot="elixir"] b');
+  expect(fixture.rolls).toBe(3);
   expect(fixture.elixir).toBeGreaterThan(0);
   await expect(loot).toHaveText(fixture.elixir.toLocaleString('en-US'));
+  await expect(result(page).locator('.result-star.earned img').last()).toBeVisible();
   await expect(result(page).getByRole('button', { name: 'Scout Goblin Outpost' })).toBeVisible();
   const home = result(page).getByRole('button', { name: 'Return to village' });
   await home.focus();
@@ -273,7 +337,9 @@ test('Ladder result shows the actual post-promotion payout and overflow, a stabl
     m.state.starBonus = { stars: STAR_BONUS_STARS - 1, readyAt: 0 };
     m.state.buildings.push(makeBuilding(991, 'clancastle', 23, 23, 1));
     m.state.treasury = { gold: m.treasuryCapacity.gold, elixir: 0, dark: 0 };
+    window.__game.game.loop.wake();
     m.startLadder();
+    window.__game.scene.sync();
     m.battle!.started = true;
     m.discardRecording();
     for (const building of m.battle!.buildings) if (building.kind === 'townhall') building.hp = 0;
@@ -298,6 +364,17 @@ test('Ladder result shows the actual post-promotion payout and overflow, a stabl
       row.lost.toLocaleString('en-US'),
     );
   }
+  await captureResult(page, 'ladder');
+  for (const [width, height] of [
+    [568, 320],
+    [320, 480],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(result(page).locator('.loot-overflow-note')).toBeInViewport({ ratio: 1 });
+    await expect(result(page).locator('.result-army')).toBeInViewport({ ratio: 1 });
+    await captureResult(page, `ladder-${width}`);
+  }
+  await action(page, 'result-breakdown').tap();
   await page.screenshot({ path: info.outputPath('ladder-payout.png') });
   const before = await page.evaluate(() =>
     structuredClone(
@@ -327,7 +404,9 @@ test('cargo Practice again preserves the local garrison and explains an unavaila
     m.state.buildings.push(makeBuilding(991, 'clancastle', 23, 23, 14));
     const cargo = [{ kind: 'archer' as const, count: 2, level: 1 }];
     const army = structuredClone(m.state.army);
+    window.__game.game.loop.wake();
     m.startBattle(0, true, 'valley-v1', undefined, cargo);
+    window.__game.scene.sync();
     m.battle!.started = true;
     m.discardRecording();
     m.finishBattle();
@@ -335,6 +414,10 @@ test('cargo Practice again preserves the local garrison and explains an unavaila
     return { cargo: m.battle!.siegeCargo!.troops, army };
   });
   await expect(result(page)).toHaveAttribute('data-result-mode', 'cargo');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(result(page).locator('.result-archer')).toBeInViewport({ ratio: 0.99 });
+  await expect(result(page).locator('.result-wizard')).toBeInViewport({ ratio: 0.99 });
+  await captureResult(page, 'training-568');
   await expect(result(page)).toContainText('same local siege cargo');
   await expect(result(page).locator('.result-loot')).toHaveCount(0);
   await result(page).getByRole('button', { name: 'Practice again' }).tap();
@@ -361,4 +444,76 @@ test('cargo Practice again preserves the local garrison and explains an unavaila
   await expect(result(page).getByRole('button', { name: 'Watch replay' })).toHaveCount(0);
   await result(page).getByRole('button', { name: 'Return to village' }).tap();
   expect(await page.evaluate(() => window.__game.model.state.army)).toEqual(fixture.army);
+});
+
+test('APK result layout fits the score, rewards, troop levels and controls before opening details', async ({
+  page,
+}) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    const { scene, game } = window.__game;
+    game.loop.wake();
+    m.state.nativeCampaign!.stars.fill(0);
+    m.state.gold = 0;
+    m.startCampaign(1, false);
+    m.activeTroop = 'swordsman';
+    m.deploy(2, 2);
+    const b = m.battle!;
+    b.started = true;
+    b.elapsed = 42;
+    scene.sync();
+    for (const building of b.buildings) if (building.kind !== 'wall') building.hp = 0;
+    m.refreshBattleScore();
+    m.finishBattle();
+    hud.render();
+  });
+  await expect(page.locator('#hud')).toBeHidden();
+  const screen = result(page);
+  await expect(screen.locator('.result-unit')).toHaveCount(1);
+  await expect(screen.locator('.result-unit')).toHaveAttribute('aria-label', /level [1-9]/);
+  await expect(screen.locator('.result-star')).toHaveCount(3);
+  await expect(screen.locator('.result-arrival')).toHaveCount(0);
+  await expect(screen.locator('.result-damage b')).toHaveText('100%');
+  for (const [width, height] of [
+    [1280, 800],
+    [844, 390],
+    [568, 320],
+    [390, 844],
+    [320, 480],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await captureResult(page, `raid-${width}`);
+    const failures = await screen.evaluate((root) => {
+      const issues: string[] = [];
+      const scroller = root.querySelector('#result-details')!.getBoundingClientRect();
+      for (const el of root.querySelectorAll<HTMLElement>(
+        '.result-star,#result-title,[data-result-loot],.result-unit,.result-actions button,.result-scene button',
+      )) {
+        const r = el.getBoundingClientRect();
+        const button = el.tagName === 'BUTTON';
+        if (
+          r.top < -0.5 ||
+          r.bottom > innerHeight + 0.5 ||
+          r.left < -0.5 ||
+          r.right > innerWidth + 0.5 ||
+          (!button && r.bottom > scroller.bottom + 1) ||
+          (button &&
+            (r.height < 44 ||
+              r.width < 44 ||
+              el.scrollHeight > el.clientHeight + 1 ||
+              !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))))
+        )
+          issues.push(el.className);
+      }
+      return issues;
+    });
+    expect.soft(failures, `${width} wide`).toEqual([]);
+  }
+  await action(page, 'result-breakdown').tap();
+  await expect(screen.locator('#battle-receipt')).toBeFocused();
+  await expect(screen.locator('[data-result-best]')).toBeInViewport();
+  await action(page, 'result-score').tap();
+  await expect(screen.locator('#result-title')).toBeFocused();
+  await expect(screen.locator('#result-title')).toBeInViewport();
 });

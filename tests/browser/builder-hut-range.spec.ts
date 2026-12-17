@@ -1,9 +1,8 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function village(page: Page, level: number) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (level) => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
@@ -94,7 +93,7 @@ for (const width of [1440, 390]) {
       return scene.screenFor(25, 15);
     });
     await page.mouse.click(point.x, point.y - 20);
-    await expect(page.locator('#toast')).toContainText('Range 7 tiles');
+    await expect(page.locator('[data-scout-defense]')).toContainText('Range 7 tiles');
     expect(await page.evaluate(() => window.__game.model.selected)).toBe(2);
     expect(await page.evaluate(() => window.__game.model.battle.units.length)).toBe(0);
     await page.screenshot({

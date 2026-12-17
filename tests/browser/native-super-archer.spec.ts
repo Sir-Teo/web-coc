@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeSuperArcherRecording } from '../fixtures/native-super-archer';
 async function seek(page: Page, at: number) {
@@ -45,9 +46,7 @@ for (const { level, mode, width } of [
     });
     page.on('request', (req) => requests.push(new URL(req.url()).pathname));
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const same = await page.evaluate(async (r) => {
       window.__superArcher = r;
       const { model, scene, audio } = window.__game,

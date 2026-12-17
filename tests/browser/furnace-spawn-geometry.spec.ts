@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { furnaceSpawnGeometryRecording } from '../fixtures/furnace-spawn-geometry';
 
@@ -36,9 +37,7 @@ for (const { version, level, width } of [
     let r = furnaceSpawnGeometryRecording(level, version);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     // Historical trig is intentionally host-dependent. Retain that path and compare its
     // complete recording within Chromium; current recordings must match Node bit-for-bit.
     if (version === 150)

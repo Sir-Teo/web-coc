@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test('a shared layout link opens in the layouts panel, copies into a slot and restores', async ({
@@ -176,9 +177,7 @@ for (const refused of ['share', 'clipboard'] as const) {
 test('a query layout link is consumed once while other application flags are kept', async ({
   page,
 }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const code = await page.evaluate(() => window.__game.model.layoutShareCode()!);
   const url = new URL(page.url());
   url.searchParams.set('layout', code);
@@ -257,9 +256,7 @@ test.describe('shared layouts during a raid', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test('a shared layout can wait at home without blocking live deployment', async ({ page }) => {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     const code = await page.evaluate(() => window.__game.model.layoutShareCode()!);
     await page.locator('.attack-btn').tap();
     await page.locator('[data-action="attack:0"]').tap();

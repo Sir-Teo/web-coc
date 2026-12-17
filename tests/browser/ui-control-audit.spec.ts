@@ -309,8 +309,6 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       // exercised by the navigation tests below, not by this fixture reset.
       const { hud, model } = window.__game;
       hud.panel = null;
-      hud.panelTrail = [];
-      hud.drawerBefore = null;
       model.shortfall = null;
       hud.render();
     });
@@ -688,7 +686,7 @@ test('merge Shop details show requirements, preserve category/scroll, and locate
   await expect(dialog.locator('.merge-details-inputs')).toContainText('Level 21');
   await expect(dialog.getByRole('status')).toContainText('Requires Town Hall');
   await expect(dialog.getByRole('button', { name: 'Locate defense' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Back to Shop' }).tap();
+  await dialog.getByRole('button', { name: 'Back to Build' }).tap();
   await expect(page.locator('.shop-tabs [aria-selected="true"]')).toHaveText('Defenses');
   await expect(button).toBeFocused();
   expect(await page.locator('.shop-strip').evaluate((el) => el.scrollLeft)).toBeCloseTo(saved, 0);
@@ -731,11 +729,13 @@ test('Shop, Quick Armies and Equipment tabs use the same keyboard selection and 
   await page.locator('[data-action="close-drawer"]').tap();
   await page.locator('.train-add').tap();
   await page.locator('[data-action="army-presets"]').tap();
-  const quick = page.getByRole('tab', { name: 'Quick armies', exact: true });
+  const quick = page.getByRole('tab', { name: 'Saved Recipes', exact: true });
   await quick.focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Cookbook' })).toBeFocused();
   await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'Army', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
   await expect(quick).toBeFocused();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await page.locator('[data-action="close-drawer"]').tap();
@@ -791,7 +791,7 @@ test('village launch buttons and facility context actions lead to their named pa
   for (const [selector, panel] of [
     ['.status-chips [data-action="builders"]', 'builders'],
     ['.status-chips [data-action="help"]', 'help'],
-    ['.left-tools [data-action="campaign"]', 'campaign'],
+    ['.left-tools [data-action="inventory"]', 'magic-items'],
     ['.attack-btn', 'campaign'],
     ['.left-tools [data-action="achievements"]', 'achievements'],
     ['.gems-earn', 'achievements'],
@@ -810,9 +810,10 @@ test('village launch buttons and facility context actions lead to their named pa
     ['heroes', 'heroes'],
     ['progression', 'progression'],
     ['army-presets', 'army-presets'],
+    ['cookbook', 'cookbook'],
     ['research', 'research'],
   ]) {
-    await open(`.army-actions [data-action="${action}"]`, panel);
+    await open(`[data-drawer="army"] [data-action="${action}"]`, panel);
     await expect(page.locator('[data-drawer="army"]')).toBeVisible();
   }
   await page.locator('[data-action="close-drawer"]').tap();

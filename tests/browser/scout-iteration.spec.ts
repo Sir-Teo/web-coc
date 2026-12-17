@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({
@@ -8,9 +9,7 @@ test.use({
 });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await page.evaluate(async () => {
     const { model: m, scene, game } = window.__game;
     const { freshNativeCampaign } = await import('/src/game/native-campaign.ts');
@@ -30,7 +29,8 @@ test('all 154 scout panels render the actual stage and applicable controls', asy
   const problems = await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { scoutView } = await import('/src/ui/scout-view.ts');
-    const { NATIVE_CAMPAIGN } = await import('/src/game/native-campaign.ts');
+    const { NATIVE_CAMPAIGN, nativeBuildings } = await import('/src/game/native-campaign.ts');
+    const { isTrap } = await import('/src/game/data.ts');
     const errors: string[] = [];
     m.state.army.swordsman = 1;
     for (let i = 0; i < NATIVE_CAMPAIGN.length; i++) {
@@ -44,6 +44,17 @@ test('all 154 scout panels render the actual stage and applicable controls', asy
       );
       const expected = view.defenses.map((d) => `${d.count}× ${d.name}`);
       if (JSON.stringify(actual) !== JSON.stringify(expected)) errors.push(`${i}: defenses`);
+      const visible = view.row.gate.pending
+        ? []
+        : nativeBuildings(i).filter(
+            (b) => b.kind !== 'tesla' && b.kind !== 'wall' && !isTrap(b.kind),
+          );
+      if (panel.querySelectorAll('.scout-marker').length !== visible.length)
+        errors.push(`${i}: concealed or missing marker`);
+      view.defenses.forEach(({ count }, group) => {
+        if (panel.querySelectorAll(`[data-defense-group="${group}"]`).length !== count)
+          errors.push(`${i}: defense highlights for group ${group}`);
+      });
       if (panel.querySelector('h2')?.textContent !== view.row.stage.name) errors.push(`${i}: name`);
       if (
         panel.querySelector('[data-scout-state]')?.getAttribute('data-scout-state') !== view.state

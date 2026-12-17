@@ -1,9 +1,8 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function stage(page: Page, heroes = false) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   return page.evaluate(async (heroes) => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { emptyArmy, emptySpells } = await import('/src/game/army.ts');

@@ -27,17 +27,18 @@ test('Shop shortfall keeps the reviewed amount and price even if clicks race a l
   const cost = await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
     const { buildPrice } = await import('/src/game/data.ts');
-    const cost = buildPrice('cannon', m.countOf('cannon')).cost;
+    const cost = buildPrice('mortar', m.countOf('mortar')).cost;
+    if (cost < 1000) throw new Error('Choose a tile that can be short by 1,000 Gold');
     m.state.gold = cost - 500;
     hud.render();
     return cost;
   });
   await page.locator('[data-action="shop"]').last().tap();
   await page.locator('[data-action="tab:Defenses"]').tap();
-  const tile = page.locator('[data-action="build:cannon"]');
+  const tile = page.locator('[data-action="build:mortar"]');
   await tile.tap();
   await expect(offer(page)).toBeVisible();
-  await expect(offer(page).locator('[data-shortfall-subject]')).toHaveText('Place Cannon');
+  await expect(offer(page).locator('[data-shortfall-subject]')).toHaveText('Place Mortar');
   await expect(offer(page).locator('[data-shortfall-missing]')).toHaveText('500');
   await expect(primary(page)).toHaveAccessibleName('Buy 500 Gold for 3 gems');
   // A stale mounted Buy button must not silently charge for a new quote.
@@ -77,7 +78,7 @@ test('Shop shortfall keeps the reviewed amount and price even if clicks race a l
       gold: window.__game.model.state.gold,
       placement: window.__game.model.placement,
     })),
-  ).toEqual({ gems: 995, gold: cost, placement: 'cannon' });
+  ).toEqual({ gems: 995, gold: cost, placement: 'mortar' });
   await expect(page.locator('#game')).toBeFocused();
 });
 
@@ -213,4 +214,91 @@ test('Dark Elixir offer reacts to wallet, lost eligibility, Close and Escape at 
       gems: window.__game.model.state.gems,
     })),
   ).toEqual({ dark: q.cost - 100, gems: 20 });
+});
+
+test('purchase frame retains its source dimensions, updates only on change and supports keyboard details', async ({
+  page,
+}) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.townhall!.level = 2;
+    m.state.gold = 750;
+    m.selected = m.townhall!.id;
+    hud.render();
+  });
+  await page.locator('.building-menu [data-action^="upgrade:"]').tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
+  const panel = offer(page);
+  await expect(panel).toBeVisible();
+  const evidence = 'output/menu-evidence/gem-offer-19';
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const frame = (await panel.boundingBox())!;
+    const buy = (await primary(page).boundingBox())!;
+    expect(Math.abs(frame.x + frame.width / 2 - (buy.x + buy.width / 2))).toBeLessThan(1);
+    expect(frame.width).toBeLessThanOrEqual(width - 16);
+    expect(frame.y).toBeGreaterThan(0);
+    expect(frame.y + frame.height).toBeLessThan(height);
+    if (width >= 568) {
+      expect(frame.width).toBe(446);
+      expect(frame.height).toBe(271);
+      expect(buy.width).toBe(175);
+      expect(buy.height).toBe(83);
+      expect(buy.y - frame.y).toBe(163);
+    }
+    await page.screenshot({ path: `${evidence}/gold${width}.png`, animations: 'disabled' });
+  }
+  const toggle = panel.getByRole('button', { name: 'Details' });
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('[data-shortfall-cost]')).toBeVisible();
+  await expect(panel.locator('[data-shortfall-held]')).toHaveText('750');
+  await expect(panel.locator('[data-shortfall-missing]')).toHaveText('3,250');
+  await expect(panel.locator('#offer-details')).toBeInViewport({ ratio: 0.95 });
+  expect(
+    await panel.evaluate((el) => {
+      const observer = new MutationObserver(() => {});
+      observer.observe(el, {
+        subtree: true,
+        attributes: true,
+        childList: true,
+        characterData: true,
+      });
+      for (let i = 0; i < 10; i++) window.__game.hud.updateLive();
+      const mutations = observer.takeRecords();
+      observer.disconnect();
+      return mutations.length;
+    }),
+  ).toBe(0);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gold += 250;
+    hud.updateLive();
+  });
+  await expect(panel.locator('[data-shortfall-held]')).toHaveText('1,000');
+  await expect(panel.locator('[data-shortfall-missing]')).toHaveText('3,000');
+  await expect(panel.getByRole('button', { name: 'Hide' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(panel.locator('#offer-details')).toBeHidden();
+  await expect(primary(page)).toHaveText('Accept updated quote');
+  await page.screenshot({ path: `${evidence}/changed.png`, animations: 'disabled' });
+  // A held acceptance cannot turn into a purchase if the original balance returns.
+  const accept = (await primary(page).boundingBox())!;
+  await page.mouse.move(accept.x + accept.width / 2, accept.y + accept.height / 2);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gold = 750;
+    hud.updateLive();
+  });
+  await expect(primary(page)).toHaveText('Accept updated quote');
+  await page.mouse.up();
+  await expect(primary(page)).toHaveAccessibleName(/Buy 3,250 Gold/);
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(1000);
 });

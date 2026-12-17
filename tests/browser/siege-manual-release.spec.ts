@@ -1,10 +1,11 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { GameModel, makeBuilding } from '../../src/game/model';
 import { REPLAY_VERSION } from '../../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../../src/game/replay-file';
 import { siegeReleaseBattle, type ReleaseSiegeKind } from '../fixtures/siege-release';
 
-const profiles: [ReleaseSiegeKind, number, string, number, number][] = [
+const profiles: [ReleaseSiegeKind | 'skywagon', number, string, number, number][] = [
   ['wallwrecker', 1, 'Wall Wrecker', 390, 844],
   ['battleblimp', 1, 'Battle Blimp', 390, 844],
   ['stoneslammer', 6, 'Stone Slammer', 1440, 960],
@@ -13,6 +14,7 @@ const profiles: [ReleaseSiegeKind, number, string, number, number][] = [
   ['flameflinger', 1, 'Flame Flinger', 844, 390],
   ['battledrill', 6, 'Battle Drill', 1440, 960],
   ['trooplauncher', 4, 'Troop Launcher', 390, 844],
+  ['skywagon', 4, 'Sky Wagon', 844, 390],
 ];
 
 for (const [kind, level, name, width, height] of profiles) {
@@ -33,9 +35,7 @@ for (const [kind, level, name, width, height] of profiles) {
     }
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width, height });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (initial) => {
       const { model, scene } = window.__game,
         { replayBattle } = await import('/src/game/replay.ts');
@@ -74,6 +74,9 @@ for (const [kind, level, name, width, height] of profiles) {
       exact: true,
     });
     await expect(end).toBeVisible();
+    await expect(end.locator('img')).toHaveAttribute('src', /siege-release-/);
+    await end.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+    await expect(end.getByRole('progressbar')).toHaveCSS('background-image', /siege-track/);
     await expect(end.locator('.troop-name')).toHaveText(loaded ? 'Release cargo' : 'End siege');
     expect((await end.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const reserveCard = page.locator(`[data-action="troop:${reserve}"]`);

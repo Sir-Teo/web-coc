@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeFieldSpellRecording } from '../fixtures/native-field-spells';
 import { nativeReviveCastRecording } from '../fixtures/native-revive-cast';
@@ -7,9 +8,7 @@ async function boot(
   late = false,
   version?: number,
 ) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(
     async ({ r, late, version }) => {
       window.__field = r;

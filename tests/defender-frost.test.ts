@@ -78,8 +78,8 @@ function shot(
 }
 
 it.each([
-  [1, 0.75, 0.25],
-  [27, 3, 0.65],
+  [1, 0.75, 0.3],
+  [27, 3, 0.7],
 ])('captures level %s Frozen Arrow frost on native defender shots', (level, seconds, percent) => {
   const { projectile, target } = shot('archerqueen', [{ slug: 'frozen-arrow', level }]);
   expect(projectile.targetDefender).toBe(true);
@@ -126,7 +126,7 @@ it('uses the captured impact deadline after the Queen and her equipment are remo
   const hp = target.hp;
   resolveNativeImpact(ctx, projectile);
   expect(hp - target.hp).toBe(projectile.damage);
-  expect(target.frost).toEqual({ until: projectile.impact + 0.75, percent: 0.25 });
+  expect(target.frost).toEqual({ until: projectile.impact + 0.75, percent: 0.3 });
   expect(defenderFrostScales(target, battle.elapsed)).toEqual({ move: 1, attack: 1 });
 });
 
@@ -246,7 +246,7 @@ it.each([false, true])(
     seek(finalHit);
     expect(viewer.battle!.units.some((u) => u.id === queenId)).toBe(false);
     const d = viewer.battle!.defenders!.find((d) => d.id === defenderId)!;
-    expect(d.frost).toEqual({ until: deadline, percent: 0.25 });
+    expect(d.frost).toEqual({ until: deadline, percent: 0.3 });
     seek(expired);
     expect(
       defenderFrostScales(

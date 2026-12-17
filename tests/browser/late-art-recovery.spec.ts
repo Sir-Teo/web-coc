@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -33,9 +34,7 @@ for (const online of [false, true]) {
     page.on('pageerror', (error) => errors.push(error.message));
     const graph = JSON.parse(await readFile('reference/eagle-artillery/runtime.json', 'utf8'));
     const paths = new Set(Object.values(graph.textures).map((texture) => '/' + texture.path));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     let attempts = 0;
     page.on('request', (request) => {
       if (paths.has(new URL(request.url()).pathname)) attempts++;
@@ -131,9 +130,7 @@ for (const moduleName of ['late-campaign-scene', 'character-graphs'])
     test.setTimeout(90000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const modulePath = `/src/game/${moduleName}.ts`;
     const pattern = '**' + modulePath + '*';
     let attempts = 0;

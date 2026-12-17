@@ -61,7 +61,7 @@ for (const kind of ['army', 'layout'] as const)
 
       await expect(page.locator('#loading')).toBeHidden({ timeout: 20000 });
       await expect(page.locator('#modal-title')).toHaveText(
-        kind === 'army' ? 'Quick armies' : 'Saved layouts',
+        kind === 'army' ? 'Saved Recipes' : 'Saved layouts',
       );
       const field = page.locator(`#${kind}-code`);
       await expect(field).toHaveValue(code);

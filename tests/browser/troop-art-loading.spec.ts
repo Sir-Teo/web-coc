@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const stage of ['graph', 'textures'] as const) {
@@ -34,9 +35,7 @@ for (const stage of ['graph', 'textures'] as const) {
           });
         await route.fulfill({ response });
       });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const id = await page.evaluate(async () => {
         const { makeBuilding } = await import('/src/game/model.ts');
         const { emptyArmy, emptySpells } = await import('/src/game/army.ts');

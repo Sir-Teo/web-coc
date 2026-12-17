@@ -14,7 +14,7 @@ test('settings switches pair accessible states, visible labels and reachable tar
   await open(page);
   const dialog=page.getByRole('dialog',{name:'Settings'});
   await expect(dialog.getByRole('heading',{name:'Audio',exact:true})).toBeVisible();
-  for(const key of ['sound','music','hero-ability-auto','haptics','motion','battery']) {
+  for(const key of ['sound','music','hero-ability-auto','two-row-deployment','haptics','motion','battery']) {
     const toggle=dialog.locator(`[data-action="${key}"]`);
     await toggle.scrollIntoViewIfNeeded();
     const before=await toggle.getAttribute('aria-checked');

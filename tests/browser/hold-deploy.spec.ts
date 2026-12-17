@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 /** An open grass point near the middle of the screen, where a finger could deploy. */
@@ -461,9 +462,7 @@ test.describe('phone campaign preparation', () => {
   test.use({ hasTouch: true, isMobile: true });
 
   test('an unlocked village keeps its scout open after empty-army preparation', async ({ page }) => {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     await page.locator('.train-add').tap();
     const clear = page.locator('[data-action="clear-army"]');
     if (await clear.isEnabled()) await clear.tap();
@@ -489,9 +488,7 @@ test.describe('phone campaign preparation', () => {
     }) => {
       test.skip(browserName !== 'chromium', 'Uses Chromium touch injection');
       await page.setViewportSize(viewport);
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').tap();
+      await openVillage(page, 'tap');
       await page.locator('.train-add').tap();
       const clear = page.locator('[data-action="clear-army"]');
       if (await clear.isEnabled()) await clear.tap();

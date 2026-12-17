@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import portraits from '../../reference/inferno/portraits.json' with { type: 'json' };
 
@@ -9,9 +10,7 @@ for (const width of [1440, 390])
     await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { model, scene } = window.__game;

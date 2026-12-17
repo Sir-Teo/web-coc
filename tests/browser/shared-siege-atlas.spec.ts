@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { expectCancelledTroopDecode, watchTroopImageDecodes } from './image-decode-watch';
 
@@ -12,9 +13,7 @@ test.use({
 test.describe.configure({ timeout: 180000 });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     window.__game.scene.paused = true;
   });

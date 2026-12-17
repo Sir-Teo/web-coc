@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const source of ['ghost', 'townhall'] as const)
@@ -41,9 +42,7 @@ for (const source of ['ghost', 'townhall'] as const)
             };
           }, hero);
         try {
-          await page.goto('/?lazyart');
-          await page.waitForFunction(() => window.__game?.scene.artSettled);
-          await page.locator('[data-action="skip-tutorial"]').click();
+          await openVillage(page);
           await page.evaluate(
             async ({ source, hero }) => {
               const { attackerFrostArena, applyAttackerFrost } =

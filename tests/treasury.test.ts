@@ -6,7 +6,7 @@ import {
   STAR_BONUS_STARS,
   STAR_BONUS_COOLDOWN,
   TOWN_HALL_BOOST_MULTIPLIER,
-  starBonusReward,
+  townHallStarBonus,
   townHallBoostHours,
   treasuryCapacity,
 } from '../src/game/leagues';
@@ -45,13 +45,14 @@ describe('Treasury', () => {
 
   it('banks the Star Bonus in the Treasury up to its room; the rest is lost', () => {
     const m = village(2);
-    const reward = starBonusReward(m.state.trophies);
+    const reward = townHallStarBonus(m.townhallLevel);
+    m.state.treasury = { gold: treasuryCapacity(2).gold - 123, elixir: 0, dark: 0 };
     const taken = m.collectStarBonus();
     expect(taken).toBeTruthy();
     const capacity = treasuryCapacity(2);
-    // Silver pays more gold than a Town Hall 2 Treasury holds, and no Dark Elixir room exists.
+    // Fill the remaining room and discard only the overflow.
     expect(m.treasury).toEqual({
-      gold: Math.min(reward.gold, capacity.gold),
+      gold: capacity.gold,
       elixir: Math.min(reward.elixir, capacity.elixir),
       dark: 0,
     });
@@ -79,13 +80,32 @@ describe('Treasury', () => {
     expect(save(m)).toBe(true);
   });
 
-  it('needs a Clan Castle; without one the bonus still pays into the storages', () => {
-    const m = village(5, false);
-    expect(m.collectTreasury()).toBe(false);
-    const taken = m.collectStarBonus();
-    expect(taken).toBeTruthy();
-    expect(m.state.gold).toBeGreaterThan(0);
-    expect(m.treasury).toEqual({ gold: 0, elixir: 0, dark: 0 });
+  it('preserves saved stars while locked, through construction and across reloads', () => {
+    const m = village(8, false);
+    const quote = m.starBonusReview;
+    expect(quote.deposit.destination).toBe('locked');
+    expect(m.starBonusReady).toBe(false);
+    expect(m.collectStarBonus()).toBe(false);
+    m.startLadder();
+    for (const b of m.battle!.buildings) m.damage(b, b.hp);
+    m.finishBattle();
+    m.returnHome();
+    expect(m.starBonus.stars).toBe(5);
+    expect(m.state.gold).toBe(1800);
+    expect(m.treasury.gold).toBe(0);
+    expect(m.ores.shiny).toBe(0);
+    const restored = new GameModel(structuredClone(m.state), m.clock);
+    const castle = makeBuilding(restored.state.nextId++, 'clancastle', 10, 14, 1);
+    restored.state.buildings.push(castle);
+    castle.constructing = true;
+    expect(restored.collectStarBonus()).toBe(false);
+    castle.constructing = false;
+    expect(restored.starBonusReady).toBe(true);
+    expect(restored.collectStarBonus(quote)).toBe(false);
+    expect(restored.collectStarBonus()).toBeTruthy();
+    expect(restored.collectStarBonus()).toBe(false);
+    expect(restored.treasury.gold).toBe(400000);
+    expect(restored.starBonus.stars).toBe(0);
   });
 
   it('multiplies the bonus after a Town Hall upgrade, for the hours the client gives', () => {
@@ -100,7 +120,7 @@ describe('Treasury', () => {
     expect(th.level).toBe(4);
     expect(m.starBonus.boostUntil).toBe(end + 72 * HOUR);
     expect(m.starBonusBoosted).toBe(true);
-    const reward = starBonusReward(m.state.trophies);
+    const reward = townHallStarBonus(m.townhallLevel);
     expect(m.starBonusPayout.gold).toBe(reward.gold * TOWN_HALL_BOOST_MULTIPLIER);
     expect(m.starBonusPayout.shiny).toBe(reward.shiny * TOWN_HALL_BOOST_MULTIPLIER);
     expect(save(m)).toBe(true);
@@ -134,12 +154,12 @@ it('banks a completed ladder Star Bonus when the battle settles, exactly once', 
   for (const building of m.battle!.buildings) m.damage(building, building.hp);
   m.finishBattle();
 
-  const reward = starBonusReward(m.state.trophies);
+  const reward = townHallStarBonus(m.townhallLevel);
   expect(m.treasury).toEqual({ gold: reward.gold, elixir: reward.elixir, dark: reward.dark });
   expect(m.starBonus.stars).toBe(m.battle!.result!.stars - 1);
   expect(m.starBonus.readyAt).toBe(m.clock + STAR_BONUS_COOLDOWN);
   expect(m.ores.shiny).toBe(reward.shiny);
-  expect(m.state.gold).toBe(0);
+  expect(m.state.gold).toBe(1800);
 
   const banked = JSON.stringify(m.treasury);
   m.finishBattle();

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -33,6 +34,7 @@ async function seek(page: Page, at: number) {
       paused: owner.phoenix?.pausedRevive ?? null,
       shot: packet?.native?.name ?? null,
       text: card.querySelector('.troop-name').textContent,
+      state: card.querySelector('.hero-card').dataset.heroState,
       hint: hud.nativeDeploymentHint('king'),
       width: parseFloat(bar.style.width),
       color: bar.style.backgroundColor,
@@ -53,9 +55,7 @@ for (const { level, recall, width } of [
     page.on('pageerror', (e) => errors.push(e.message));
     const requested: string[] = [];
     page.on('request', (r) => requested.push(new URL(r.url()).pathname));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(
       async ({ level, recall }) => {
         const { nativePhoenixRecording } = await import('/tests/fixtures/native-phoenix.ts');
@@ -134,7 +134,7 @@ for (const { level, recall, width } of [
       expect(recalled.hp).toBeNull();
       expect(held.paused).toBe(recalled.paused);
       expect(held.width).toBe(recalled.width);
-      expect(held.text).toBe('Deploy King');
+      expect(held).toMatchObject({state:'recalled',text:'Redeploy King'});
       const back = await seek(page, r.redeployed);
       expect(back.hp).toBe(1);
       expect(back.hasEgg).toBe(false);

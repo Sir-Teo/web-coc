@@ -94,10 +94,14 @@ test('short landscape: Shop tabs scroll clear of the close button and remain tap
   const tabs = page.locator('.drawer-head .shop-tabs');
   const close = page.locator('.drawer-head [data-action="close-drawer"]');
   const treasure = tabs.locator('[data-action="tab:Treasure"]');
+  // Measure the header after its slide-in, including on normal motion settings.
+  await close.tap({ trial: true });
   const tabBox = (await tabs.boundingBox())!;
   const closeBox = (await close.boundingBox())!;
   expect(tabBox.x).toBeGreaterThanOrEqual(insets.left);
+  expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(568 - insets.right);
   expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(closeBox.x);
+  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(568 - insets.right);
   await treasure.scrollIntoViewIfNeeded();
   const box = (await treasure.boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

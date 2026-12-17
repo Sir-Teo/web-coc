@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({
@@ -20,9 +21,7 @@ const loop = (page: Page) =>
 test('battery saver caps play at 30 FPS and turning it off retains the phone density budget', async ({
   page,
 }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('#loading').waitFor({ state: 'detached' });
 
   await page.locator('[data-action="settings"]').first().tap();

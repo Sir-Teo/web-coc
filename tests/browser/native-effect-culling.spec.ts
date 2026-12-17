@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs/promises';
 import type { NativeMatrix, NativeMeshPose, NativeScenePose } from '../../src/game/native-mesh';
@@ -26,9 +27,7 @@ for (const profile of [
     }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const report = await page.evaluate(async () => {
         const { scene, game } = window.__game;
         const { NativeEffectViews } = await import('/src/game/native-effect-views.ts');

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 const frost = 'assets/projectiles-native/queenfrostyprojectile/graph.json';
@@ -67,9 +68,7 @@ test('warms home equipment projectiles again when the Queen loadout changes', as
     }
     await route.continue();
   });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { model, scene } = window.__game;
@@ -102,7 +101,7 @@ test('warms home equipment projectiles again when the Queen loadout changes', as
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   expect(await firstShot(page)).toEqual({
     name: 'QueenFrostyProjectile',
-    frost: { seconds: 0.75, percent: 0.25 },
+    frost: { seconds: 0.75, percent: 0.3 },
     covered: true,
     drawn: true,
   });
@@ -126,7 +125,7 @@ test('warms home equipment projectiles again when the Queen loadout changes', as
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   expect(await firstShot(page)).toEqual({
     name: 'ArcherQueenMonolithProjectile3',
-    frost: { seconds: 0.75, percent: 0.25 },
+    frost: { seconds: 0.75, percent: 0.3 },
     covered: true,
     drawn: true,
   });
@@ -153,9 +152,7 @@ test('warms recorded equipment before an imported Queen fires her first shot', a
     }
     await route.continue();
   });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const before = await page.evaluate(async () => {
     const { frozenArrowBattle } = await import('/tests/fixtures/frozen-arrow-impact.ts');
     const { model: recorder } = frozenArrowBattle([
@@ -179,7 +176,7 @@ test('warms recorded equipment before an imported Queen fires her first shot', a
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
   expect(await firstShot(page, true)).toEqual({
     name: 'ArcherQueenMonolithProjectile3',
-    frost: { seconds: 0.75, percent: 0.25 },
+    frost: { seconds: 0.75, percent: 0.3 },
     covered: true,
     drawn: true,
   });

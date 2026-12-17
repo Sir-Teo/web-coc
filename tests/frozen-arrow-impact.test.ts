@@ -11,7 +11,7 @@ it('launches the native Frozen Arrow projectile with the equipment frost snapsho
   for (let i = 0; i < 3; i++) model.step(0.05);
   const shot = battle.projectiles!.find((projectile) => projectile.sourceId === queenId)!;
   expect(shot.native?.name).toBe('QueenFrostyProjectile');
-  expect(shot.native?.frost).toEqual({ seconds: 0.75, percent: 0.25 });
+  expect(shot.native?.frost).toEqual({ seconds: 0.75, percent: 0.3 });
   expect(battle.buildingEffects?.[2]?.frost).toBeUndefined();
 });
 
@@ -23,10 +23,10 @@ it('applies and expires the captured slow at impact even after Recall removes th
   const afterHit = snapshots.find((snapshot) => snapshot.at === hit)!.battle as Battle;
   expect(afterHit.buildingEffects?.[cannonId]?.frost).toEqual({
     until: impact + 0.75,
-    percent: 0.25,
+    percent: 0.3,
   });
   expect(buildingAttackIntervalScale(afterHit, { id: cannonId }, afterHit.elapsed)).toBeCloseTo(
-    1 / 0.75,
+    1 / 0.7,
     9,
   );
   const afterExpiry = snapshots.find((snapshot) => snapshot.at === expired)!.battle as Battle;
@@ -41,14 +41,14 @@ it('keeps Monolith Arrow projectile selection while carrying Frozen Arrow frost'
   for (let i = 0; i < 3; i++) model.step(0.05);
   const shot = battle.projectiles!.find((projectile) => projectile.sourceId === queenId)!;
   expect(shot.native?.name).toBe('ArcherQueenMonolithProjectile3');
-  expect(shot.native?.frost).toEqual({ seconds: 0.75, percent: 0.25 });
+  expect(shot.native?.frost).toEqual({ seconds: 0.75, percent: 0.3 });
 });
 
 it('carries the maximum equipment level frost values from the client', () => {
   const { model, battle, queenId } = frozenArrowBattle([{ slug: 'frozen-arrow', level: 27 }]);
   for (let i = 0; i < 3; i++) model.step(0.05);
   const shot = battle.projectiles!.find((projectile) => projectile.sourceId === queenId)!;
-  expect(shot.native?.frost).toEqual({ seconds: 3, percent: 0.65 });
+  expect(shot.native?.frost).toEqual({ seconds: 3, percent: 0.7 });
 });
 
 it('an overdue impact uses its scheduled deadline without consulting a missing shooter', () => {
@@ -71,7 +71,7 @@ it('an overdue impact uses its scheduled deadline without consulting a missing s
     effect: () => {},
   };
   resolveNativeImpact(ctx, shot);
-  expect(battle.buildingEffects?.[2]?.frost).toEqual({ until: shot.impact + 0.75, percent: 0.25 });
+  expect(battle.buildingEffects?.[2]?.frost).toEqual({ until: shot.impact + 0.75, percent: 0.3 });
   expect(buildingAttackIntervalScale(battle, { id: 2 }, battle.elapsed)).toBe(1);
 });
 

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { GameModel, initialSave, makeBuilding } from '../../src/game/model';
 import { emptyArmy } from '../../src/game/army';
@@ -27,9 +28,7 @@ const defenses = [
 type Defense = (typeof defenses)[number];
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
 }
 
 async function addDefense(page: Page, kind: Defense['kind'], level = 6) {

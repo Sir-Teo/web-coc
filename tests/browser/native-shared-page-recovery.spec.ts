@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 import { createServer } from 'vite';
 
@@ -42,9 +43,7 @@ for (const part of ['body', 'resident'])
     await page.route(pattern, (route) =>
       route.fulfill({ status: 503, body: 'Temporary shared page outage' }),
     );
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(() => {
       const { model, scene } = window.__game;
       const tower = model.buildings.find((building) => building.kind === 'archertower');

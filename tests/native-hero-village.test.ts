@@ -181,6 +181,23 @@ describe('complete hero roster in the village', () => {
     expect(m.openReplay(duringUpgrade)).toBe(true);
     expect(m.battleHero('queen')?.pet).toBeUndefined();
   });
+  it('keeps both level 15 companions in a village and portable attack recording', () => {
+    const m = village(18, 12, [makeBuilding(20, 'pethouse', 40, 40, 12)]);
+    m.state.pets!.levels.diggy = 15;
+    m.state.pets!.levels.jelly = 15;
+    expect(m.assignPet('king', 'diggy')).toBe(true);
+    expect(m.assignPet('queen', 'jelly')).toBe(true);
+    expect(validateSave(m.state)).toBe(true);
+    m.startCampaign(0);
+    m.finishBattle();
+    const replay = m.state.raidLog![0].replay!;
+    const viewer = new GameModel();
+    expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(replay))))).toBe(true);
+    expect(viewer.battleHero('king')?.pet).toEqual({ kind: 'diggy', level: 15 });
+    expect(viewer.battleHero('queen')?.pet).toEqual({ kind: 'jelly', level: 15 });
+    m.state.pets!.levels.diggy = 16;
+    expect(validateSave(m.state)).toBe(false);
+  });
   it('uses the pinned Warden alternate layer and range in battle and portable replays', () => {
     const m = village(11, 5);
     m.townhall!.x = m.townhall!.y = 36;

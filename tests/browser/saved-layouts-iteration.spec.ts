@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 320, height: 480 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -5,9 +6,7 @@ const slot = (i:number) => `[data-layout-slot="${i}"]`;
 
 async function open(page: import('@playwright/test').Page) {
   await page.clock.setFixedTime(Date.now());
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await page.getByRole('button',{name:'Edit village layout'}).tap();
   await page.locator('[data-action="layouts"]').tap();
 }
@@ -58,6 +57,7 @@ test('held slot actions cannot overwrite a changed slot; delayed rejected sharin
   await open(page);
   await page.locator('[data-action="layout-save:0"]').tap();
   const button=page.locator('[data-action="layout-save:0"]');
+  await expect(button).toContainText('Overwrite');
   await button.scrollIntoViewIfNeeded();
   // Hold an actual pointer before the slot changes behind the visible quote.
   const box=(await button.boundingBox())!;

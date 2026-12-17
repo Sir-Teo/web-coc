@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { iceGolemDeathRecording } from '../fixtures/ice-golem-death';
 import { iceGolemGarrisonRecording } from '../fixtures/ice-golem-garrison';
@@ -13,9 +14,7 @@ for (const side of ['attack', 'defense'] as const)
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await page.evaluate(async (data) => {
         const { model, scene } = window.__game;
         const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

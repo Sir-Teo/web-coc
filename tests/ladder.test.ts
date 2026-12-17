@@ -87,7 +87,8 @@ describe('ladder matches', () => {
     m.finishBattle();
     expect(m.battle!.result!.stars).toBe(3);
     expect(m.state.trophies).toBe(before + match.win);
-    expect(m.state.starBonus!.stars).toBe(3);
+    expect(m.starBonusUnlocked).toBe(false);
+    expect(m.starBonus.stars).toBe(0);
     m.returnHome();
     m.state.trophies = 3;
     m.startLadder();

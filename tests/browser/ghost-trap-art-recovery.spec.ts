@@ -1,9 +1,8 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 async function scout(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const id = await page.evaluate(async () => {
     const { freshNativeCampaign } = await import('/src/game/native-campaign.ts');
     const { emptyArmy } = await import('/src/game/army.ts');

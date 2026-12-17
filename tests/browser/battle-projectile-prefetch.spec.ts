@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const { width, home, level, reduced } of [
@@ -24,9 +25,7 @@ for (const { width, home, level, reduced } of [
         await route.continue();
       },
     );
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const start = await page.evaluate(
       async ({ home, level }) => {
         const { headhunterHeroRecording } =

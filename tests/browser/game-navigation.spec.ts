@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await expect(page.locator('#loading')).toBeHidden();
 }
 
@@ -112,20 +111,110 @@ test('related market pages restore the original view without looping or losing s
   await expect(page.locator('.modal')).toHaveCount(0);
 });
 
-test('starter army tray takes its content width and attack label describes its destination', async ({
+test('starter army tray takes its content width and Battle links back from the log', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await boot(page);
   const trailing = await page.locator('.bottom-center .army-tray').evaluate((tray) => {
-    const button = tray.querySelector('.train-add')!.getBoundingClientRect();
+    const button = tray.lastElementChild!.getBoundingClientRect();
     return tray.getBoundingClientRect().right - button.right;
   });
   expect(trailing).toBeLessThan(12);
-  await page.getByRole('button', { name: 'Attack! BATTLE MODES', exact: true }).tap();
+  await page.evaluate(() => window.__game.model.notify('Gold Mine is ready!'));
+  await expect(page.locator('#toast.show')).toHaveText('Gold Mine is ready!');
+  await page.getByRole('button', { name: 'Battle', exact: true }).tap();
+  await expect(page.locator('#toast.show')).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'Campaign', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Ladder match/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Practice your defense' })).toBeVisible();
+  const history = page.getByRole('dialog').getByRole('button', { name: 'Battle log' });
+  await history.tap();
+  await expect(page.locator('[data-panel="battle-log"]')).toBeVisible();
+  await checkBack(page, 'Back to Campaign');
+  await expect(history).toBeFocused();
+});
+
+test('preparing from Battle history keeps the path through Army and Quick armies', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  const closeDrawer = page.locator('[data-action="close-drawer"]');
+  await page.locator('.train-add').tap();
+  await page.locator('[data-action="clear-army"]').tap();
+  await page.locator('#army-search').fill('no such troop');
+  await closeDrawer.tap();
+  const battle = page.getByRole('button', { name: 'Battle', exact: true });
+  await battle.tap();
+  const history = page.getByRole('dialog').getByRole('button', { name: 'Battle log' });
+  await history.tap();
+  await page.locator('#log-empty-action').tap();
+  await expect(page.locator('.drawer-head h2')).toBeFocused();
+  await expect(page.locator('#army-search')).toHaveValue('');
+  const presets = page.locator('[data-action="army-presets"]');
+  await presets.tap();
+  await page.keyboard.press('Escape');
+  await expect(presets).toBeFocused();
+  await page.locator('[data-action="train:swordsman"]').tap();
+  await closeDrawer.tap();
+  await expect(page.locator('#log-empty-action')).toBeFocused();
+  await checkBack(page, 'Back to Campaign');
+  await expect(history).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(battle).toBeFocused();
+  await page.locator('.left-tools [data-action="battle-log"]').tap();
+  await expect(page.locator('[data-action="panel-back"]')).toHaveCount(0);
+});
+
+test('Build keeps village improvements and the first purchase in reach', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('button', { name: 'Build', exact: true }).tap();
+  const tools = page.getByRole('navigation', { name: 'Village improvements' });
+  for (const [width, height] of [
+    [320, 480],
+    [320, 568],
+    [390, 844],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const blocked = () => page
+      .locator('.build-tools button, .shop-tile:first-of-type .shop-buy')
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => {
+            const r = button.getBoundingClientRect();
+            return (
+              r.left < 0 ||
+              r.right > innerWidth ||
+              r.bottom > innerHeight ||
+              r.height < 44 ||
+              !button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            );
+          })
+          .map((button) => button.getAttribute('data-action')),
+      );
+    // The shortcuts stay outside the scrolling strip in either orientation.
+    await expect.poll(blocked, { message: `${width}×${height}` }).toEqual([]);
+  }
+  for (const [label, panel] of [
+    ['Upgrades', 'builders'],
+    ['Research', 'research'],
+    ['Heroes', 'heroes'],
+    ['Gear', 'blacksmith'],
+    ['Pets', 'pets'],
+  ]) {
+    const link = tools.getByRole('button', { name: label });
+    await link.tap();
+    await expect(page.locator(`[data-panel="${panel}"]`)).toBeVisible();
+    await page.getByRole('button', { name: 'Close dialog' }).tap();
+    await expect(link).toBeFocused();
+  }
+  await tools.getByRole('button', { name: 'Layout' }).tap();
+  await expect(page.locator('#editor-heading')).toBeFocused();
+  await page.locator('[data-action="edit-done"]').tap();
+  await page.getByRole('button', { name: 'Magic items', exact: true }).tap();
+  await expect(page.locator('[data-panel="magic-items"]')).toBeVisible();
 });
 
 test('a paid defense merge returns to the new building instead of reopening consumed inputs', async ({

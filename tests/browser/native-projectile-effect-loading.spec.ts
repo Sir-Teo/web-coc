@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const mode of ['desktop', 'phone', 'retry'] as const) {
@@ -21,9 +22,7 @@ for (const mode of ['desktop', 'phone', 'retry'] as const) {
       await effects;
       await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const sourceId = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { iso } = await import('/src/game/scene.ts');

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -64,9 +65,7 @@ for (const hero of [false, true])
         },
       );
       try {
-        await page.goto('/?lazyart');
-        await page.waitForFunction(() => window.__game?.scene.artSettled);
-        await page.locator('[data-action="skip-tutorial"]').click();
+        await openVillage(page);
         const times = await page.evaluate(async (hero) => {
           const { attackerPoisonTintRecording } =
             await import('/tests/fixtures/attacker-poison-tint.ts');

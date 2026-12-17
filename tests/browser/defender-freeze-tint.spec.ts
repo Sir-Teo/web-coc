@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 type Kind = 'hero' | 'skeleton' | 'garrison' | 'guardian';
@@ -51,9 +52,7 @@ for (const kind of ['hero', 'skeleton', 'garrison', 'guardian'] as const)
       if (width === 390) await page.emulateMedia({ reducedMotion: 'reduce' });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const times = await page.evaluate(async (kind) => {
         const { defenderFreezeTintRecording } =
           await import('/tests/fixtures/defender-freeze-tint.ts');

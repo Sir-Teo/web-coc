@@ -32,10 +32,29 @@ test('collects, upgrades, finishes and persists through reload', async ({ page }
   });
   await page.mouse.click(point.x, point.y);
   await expect(page.locator('.building-context h2')).toHaveText('Town Hall');
+  const wallet = () => page.evaluate(() => {
+    const { gold, gems } = window.__game.model.state;
+    return { gold, gems };
+  });
+  const collected = await wallet();
   await page.locator('[data-action^="upgrade:"]').click();
+  await page.locator('[data-action="confirm-upgrade"]').click();
+  // One starter mine leaves a shortfall on the 4,000 Gold Town Hall upgrade.
+  const offer = page.locator('.shortfall-body');
+  const missing = 4000 - collected.gold;
+  await expect(offer).toContainText(`Buy the missing ${missing.toLocaleString('en-US')} Gold?`);
+  expect(await wallet()).toEqual(collected);
+  await expect(page.locator('[data-action^="finish:"]')).toHaveCount(0);
+  const price = await page.evaluate(async (amount) => {
+    const { resourceGems } = await import('/src/game/gem-costs.ts');
+    return resourceGems('gold', amount);
+  }, missing);
+  await offer.locator('[data-action="shortfall-buy"]').click();
   await expect(page.locator('[data-action^="finish:"]')).toBeVisible();
+  expect(await wallet()).toEqual({ gold: 0, gems: collected.gems - price });
   await page.locator('[data-action^="finish:"]').click();
-  await expect(page.locator('.context-info > span')).toContainText('Level 3');
+  await page.locator('[data-action="confirm-finish"]').click();
+  await expect(page.locator('.building-caption')).toHaveText('Town Hall (Level 3)');
   await page.waitForTimeout(1200);
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
@@ -73,6 +92,7 @@ test('the shop drawer leaves the village live and places by tap or drag', async 
   await page.waitForTimeout(400);
   // The village already has its single Barracks; the Laboratory is available at TH5.
   const art = page.locator('[data-drag="laboratory"] .shop-tile-art').first();
+  await art.scrollIntoViewIfNeeded();
   const box = (await art.boundingBox())!;
   const drop = await page.evaluate(() => window.__game.scene.screenFor(2.5, 4.5));
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -183,6 +203,7 @@ test('mobile portrait preserves playfield and usable menus', async ({ page }) =>
 });
 test('camera responds to zoom and drag while dialogs block the playfield', async ({ page }) => {
   const before = await page.evaluate(() => window.__game.scene.cameras.main.zoom);
+  await page.getByRole('button', { name: 'Camera controls' }).click();
   await page.locator('[data-action="zoom-in"]').click();
   expect(await page.evaluate(() => window.__game.scene.cameras.main.zoom)).toBeGreaterThan(before);
   await page.mouse.move(700, 500);

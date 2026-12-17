@@ -21,35 +21,47 @@ test('the Town Hall keeps magic items to use or sell at phone size', async ({ pa
   });
   await page.locator('.building-context [data-action="magic-items"]').click();
   const panel = page.locator('.magic-items-body');
-  await expect(panel.locator('[data-item="rune-of-elixir"] h3')).toContainText('1/1');
+  const select = (kind: string) => panel.locator(`[data-action="item-view:${kind}"]`).click();
+  const confirm = () => page.locator('[data-action="item-confirm"]').click();
+  await expect(panel.locator('.inventory-tile').first()).toHaveClass(/inventory-tile-held/);
+  await select('wall-ring');
   await expect(panel.locator('[data-item="wall-ring"] h3')).toContainText('3/25');
-  // Held items come first, each with the client's own icon.
-  await expect(panel.locator('.magic-item').first()).not.toHaveClass(/empty/);
   await expect
     .poll(() =>
       panel
-        .locator('[data-item="wall-ring"] img')
+        .locator('[data-action="item-view:wall-ring"] .inventory-icon img')
         .evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0),
     )
     .toBe(true);
+  await select('rune-of-elixir');
+  await expect(panel.locator('[data-item="rune-of-elixir"] h3')).toContainText('1/1');
   await panel.locator('[data-action="item-rune:rune-of-elixir"]').click();
+  await confirm();
   const cap = await page.evaluate(() => window.__game.model.resourceCap('elixir'));
   expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(cap);
+  await select('wall-ring');
   await panel.locator('[data-action="item-sell:wall-ring"]').click();
+  await confirm();
   expect(
     await page.evaluate(() => [
       window.__game.model.magicItemCount('wall-ring'),
       window.__game.model.state.gems,
     ]),
   ).toEqual([2, 5]);
+  await select('builder-potion');
   const potion = panel.locator('[data-action="item-potion:builder-potion"]');
   await potion.scrollIntoViewIfNeeded();
   await expect(potion).toBeInViewport();
   const box = (await potion.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
   await potion.click();
-  await expect(panel.locator('[data-item="builder-potion"] [data-item-boost-active]')).toBeVisible();
-  expect(await page.evaluate(() => window.__game.model.boostLeft('builders'))).toBeGreaterThan(3500);
+  await confirm();
+  await expect(
+    panel.locator('[data-item="builder-potion"] [data-item-boost-active]'),
+  ).toBeVisible();
+  expect(await page.evaluate(() => window.__game.model.boostLeft('builders'))).toBeGreaterThan(
+    3500,
+  );
 });
 
 test('a building card finishes with a Book and upgrades with a Hammer', async ({ page }) => {
@@ -99,6 +111,7 @@ test('a Shovel makes an obstacle movable, and a tap moves it', async ({ page }) 
     return o.id;
   });
   await page.locator(`[data-action="obstacle-shovel:${id}"]`).click();
+  await page.locator(`[data-action="object-confirm:shovel,${id}"]`).click();
   await page.locator(`[data-action="obstacle-move:${id}"]`).click();
   await expect(page.locator('.placement-banner')).toContainText('Move');
   const target = await page.evaluate(async (id) => {

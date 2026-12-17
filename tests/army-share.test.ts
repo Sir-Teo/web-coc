@@ -23,8 +23,8 @@ it('round trips a real recipe including its ordered heroes, gear and pets', () =
     army: recipe.army,
     spells: recipe.spells,
     heroes: recipe.heroes,
+    castle: recipe.castle,
   });
-  expect(decodeArmy(code)).not.toHaveProperty('castle');
 });
 
 it('round trips a Unicode name and three siege reserves without exporting village progress', () => {
@@ -188,4 +188,36 @@ it('shares saved hero order and available equipment while explaining unavailable
   expect(toasts.join()).toContain('Archer Queen');
   expect(model.state.heroes!.queen).toBeUndefined();
   expect(model.petProgress.levels.unicorn).toBeUndefined();
+});
+
+it('rejects invalid reinforcement lists at the link and village boundaries', () => {
+  const m = new GameModel();
+  m.saveArmyPreset(0, 'Castle');
+  for (const castle of [
+    null,
+    [],
+    {},
+    { troops: [] },
+    { troops: 'x', spells: [] },
+    {
+      troops: [
+        ['swordsman', 1],
+        ['swordsman', 1],
+      ],
+      spells: [],
+    },
+    { troops: [['king', 1]], spells: [] },
+    { troops: [['swordsman', 1001]], spells: [] },
+    { troops: [['archer', 1.5]], spells: [] },
+    { troops: [], spells: [['freeze', -1]] },
+    { troops: [], spells: [['freeze', 0]] },
+    { troops: [], spells: [['swordsman', 1]] },
+  ]) {
+    expect(decodeArmy(raw({ ...body(), castle }))).toBeNull();
+    const save = structuredClone(m.state);
+    Object.assign(save.armyPresets![0]!, { castle });
+    expect(validateSave(save)).toBe(false);
+  }
+  expect(validateSave(m.state)).toBe(true);
+  expect(decodeArmy(raw(body()))).not.toHaveProperty('castle');
 });

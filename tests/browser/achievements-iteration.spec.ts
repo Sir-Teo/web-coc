@@ -129,12 +129,15 @@ test('all supported achievement tiers display and claim the exact reward once, t
 test('Star Bonus patches both gates, boost, room and receipt, rejecting a stale displayed payout', async ({
   page,
 }, info) => {
-  await boot(page, false);
+  await boot(page);
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
     m.state.starBonus = { stars: 4, readyAt: m.clock + 1000, boostUntil: m.clock + 60000 };
-    m.state.gold = m.resourceCap('gold') - 123;
-    m.state.elixir = m.resourceCap('elixir') - 456;
+    m.state.treasury = {
+      gold: m.treasuryCapacity.gold - 123,
+      elixir: m.treasuryCapacity.elixir - 456,
+      dark: 0,
+    };
     m.state.ores = { ...m.oreCapacity };
     hud.show('achievements');
   });
@@ -180,7 +183,7 @@ test('Star Bonus patches both gates, boost, room and receipt, rejecting a stale 
   await expect(bonus(page).locator('[data-bonus-boost]')).toBeHidden();
   await expect(
     bonus(page).locator('[data-bonus-resource="gold"] [data-star-bonus-reward]'),
-  ).toHaveText('1,100,000');
+  ).toHaveText('1,500,000');
   const quote = await page.evaluate(() => window.__game.model.starBonusReview);
   for (const [width, height] of [
     [320, 568],
@@ -250,4 +253,205 @@ test('Treasury route, return focus and stacked collection obey actual capacity e
   await expect(bonus(page).locator('[data-bonus-receipt="gold"] [data-bonus-received]')).toHaveText(
     '0',
   );
+});
+
+test('the Star Bonus overview opens on the current Town Hall and returns to either launcher', async ({
+  page,
+}) => {
+  await boot(page);
+  const info = page.locator('[data-panel="bonus-info"]');
+  const popup = page.locator('[data-panel="bonus-tiers"]');
+  const track = popup.locator('.bonus-track');
+  for (const [width, height, hall] of [
+    [1100, 730, 8],
+    [844, 390, 7],
+    [390, 844, 18],
+    [320, 480, 1],
+    [568, 320, 15],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((level) => {
+      const { model: m, hud } = window.__game;
+      m.townhall!.level = level;
+      m.state.starBonus = { stars: 5, readyAt: 0, boostUntil: m.clock + 3600000 };
+      hud.show('achievements');
+      hud.render();
+    }, hall);
+    const open = bonus(page).locator('[data-action="bonus-info"]');
+    await expect(bonus(page).locator('caption')).toContainText('Town Hall ' + hall);
+    await open.tap();
+    await expect(info.locator('[data-snack-pack]')).toHaveCount(2);
+    await expect(info.locator('.bonus-metals')).toHaveCount(hall>=8 ? 1 : 0);
+    await expect(info.locator('[data-payout="gold"]')).toBeInViewport();
+    await page.screenshot({ path: `output/menu-evidence/snack-19/packs-${width}.png` });
+    await info.locator('[data-action="bonus-tiers"]').tap();
+    await expect(track.locator('article')).toHaveCount(18);
+    const current = track.locator('article[aria-current]');
+    await expect(current).toHaveAttribute('data-bonus-level', String(hall));
+    await expect(current).toBeInViewport({ ratio: 0.98 });
+    await expect(track.locator('[data-bonus-level="8"] [data-amount="pair"]')).toHaveText(
+      '400,000',
+    );
+    await expect(track.locator('[data-bonus-level="7"] [data-amount="shiny"]')).toHaveText('–');
+    await expect(track.locator('[data-bonus-level="18"] [data-amount="starry"]')).toHaveText('2');
+    await expect(current.locator('.bonus-townhall')).toHaveJSProperty('complete', true);
+    await page.screenshot({ path: `output/menu-evidence/star-bonus-19/overview-${width}.png` });
+    for (const level of [1, 18]) {
+      const tier = track.locator(`[data-bonus-level="${level}"]`);
+      await tier.scrollIntoViewIfNeeded();
+      await expect(tier).toBeInViewport({ ratio: 0.98 });
+    }
+    await popup.locator('[data-action="panel-back"]').tap();
+    await expect(info.locator('[data-action="bonus-tiers"]')).toBeFocused();
+    await info.locator('[data-action="panel-back"]').tap();
+    await expect(open).toBeFocused();
+  }
+  await bonus(page).locator('[data-action="bonus-treasury"]').tap();
+  const open = page.locator('[data-panel="treasury"] [data-action="bonus-info"]');
+  await open.tap();
+  await info.locator('[data-action="bonus-tiers"]').tap();
+  await expect(track.locator('article[aria-current]')).toHaveAttribute('data-bonus-level', '15');
+  await popup.locator('[data-action="panel-back"]').tap();
+  await info.locator('[data-action="panel-back"]').tap();
+  await expect(open).toBeFocused();
+  expect(await page.evaluate(() => window.__game.model.starBonus.stars)).toBe(5);
+});
+
+test('locked Star Bonus preserves stars through rebuild, cancellation, and a single claim', async ({
+  page,
+}) => {
+  await boot(page, false);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.townhall!.level = 2;
+    m.state.starBonus = { stars: 7, readyAt: 0 };
+    m.state.elixir = 0;
+    hud.show('achievements');
+  });
+  const launch = bonus(page).locator('[data-action="castle-repair"]');
+  const popup = page.locator('[data-panel="castle-repair"]');
+  const place = popup.locator('[data-action="castle-place"]');
+  await expect(bonus(page)).toContainText('Rebuild Clan Castle to unlock Star Bonus');
+  await expect(bonus(page)).toContainText('7 previously earned stars saved');
+  await expect(collect(page)).toHaveCount(0);
+  await launch.tap();
+  await expect(popup.locator('[data-action="progression"]')).toHaveText('Requires Town Hall 3');
+  await popup.locator('[data-action="panel-back"]').tap();
+  await expect(launch).toBeFocused();
+  await page.evaluate(() => {
+    window.__game.model.townhall!.level = 8;
+  });
+  await launch.tap();
+  await expect(place).toHaveText('10,000');
+  for (const [width, height] of [
+    [960, 600],
+    [844, 390],
+    [568, 320],
+    [320, 480],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(place).toBeInViewport({ ratio: 1 });
+    expect(
+      await popup.locator('.castle-repair').evaluate((el) => ({
+        overflow: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+        missed: [...el.querySelectorAll('button')].some((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      })),
+    ).toEqual({ overflow: false, missed: false });
+    await page.screenshot({ path: `output/menu-evidence/castle-repair-19/repair-${width}.png` });
+  }
+  await place.tap();
+  await page.locator('[data-panel="shortfall"] .offer-secondary[data-action="close"]').tap();
+  await expect(place).toBeFocused();
+  await page.evaluate(() => {
+    window.__game.model.state.elixir = 12000;
+  });
+  await place.tap();
+  await expect(popup).toHaveCount(0);
+  expect(
+    await page.evaluate(() => {
+      const { model: m, hud } = window.__game;
+      const pending = m.placement;
+      m.cancel();
+      hud.show('achievements');
+      return [pending, m.state.elixir, m.starBonus.stars, m.starBonusUnlocked];
+    }),
+  ).toEqual(['clancastle', 12000, 7, false]);
+  await launch.tap();
+  await place.tap();
+  expect(
+    await page.evaluate(() => {
+      const { model: m, hud } = window.__game;
+      if (!m.place(30, 30)) throw Error('Clan Castle placement failed');
+      hud.show('achievements');
+      return [m.state.elixir, m.starBonus.stars, m.starBonusUnlocked];
+    }),
+  ).toEqual([2000, 7, true]);
+  await collect(page).tap();
+  await expect(collect(page)).toBeDisabled();
+  expect(
+    await page.evaluate(() => {
+      const { model: m } = window.__game;
+      return [m.starBonus.stars, m.treasury.gold, m.state.elixir];
+    }),
+  ).toEqual([2, 400000, 2000]);
+});
+
+test('APK snack packs show milestones, two separate drops and a usable inventory item', async ({page}) => {
+  await boot(page);
+  const dir = 'output/menu-evidence/snack-19';
+  await page.evaluate(() => {
+    const {model:m,hud}=window.__game;
+    m.state.starBonus={stars:1,readyAt:0};
+    hud.show('achievements');
+  });
+  await expect(bonus(page).locator('[data-star-bonus-status]')).toContainText('1/5');
+  await bonus(page).locator('[data-action="bonus-info"]').tap();
+  await expect(page.locator('[data-snack-pack]')).toHaveCount(2);
+  await page.evaluate(()=>{
+    const {model:m,hud}=window.__game;
+    hud.closePanel();
+    m.state.starBonus!.stars=4;
+    m.startLadder();
+    m.discardRecording();
+    m.battle!.packRolls={'pack-2':.9,'pack-5':.01};
+    for(const b of m.battle!.buildings) m.damage(b,b.hp);
+    m.finishBattle();
+    hud.render();
+  });
+  const result=page.locator('.result-modal');
+  await expect(result.locator('[data-win-bonus]')).toContainText('100%');
+  await expect(result.locator('[data-snack-drop]')).toHaveCount(2);
+  await expect(result.locator('.snack-receipt')).toContainText('Builder Bite');
+  await result.locator('.snack-receipt').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.screenshot({path:`${dir}/result-390.png`});
+  await page.evaluate(()=>{
+    const {model:m,hud}=window.__game;
+    m.returnHome();
+    hud.show('magic-items');
+  });
+  await page.locator('[data-action="item-view:battle-bake-3"]').tap();
+  const use=page.locator('[data-action="snack-use:battle-bake-3"]');
+  await expect(use).toBeEnabled();
+  await expect(page.locator('.inventory-card')).toContainText('Auto-use');
+  await page.screenshot({path:`${dir}/inventory-390.png`});
+  await use.tap();
+  await expect(page.locator('[data-snack-status]')).toContainText('1 left');
+  await expect(use).toHaveCount(0);
+  await expect(page.locator('[data-action="item-view:battle-bake-3"]')).toContainText('Uses Left');
+  await page.locator('.inventory-tile-active').evaluate(async (tile) => {
+    const image = new Image();
+    image.src = getComputedStyle(tile).backgroundImage.slice(5, -2);
+    if (!image.src.endsWith('/inventory-active.png')) throw Error('Missing active tile artwork');
+    await image.decode();
+  });
+  await page.screenshot({path:`${dir}/active-390.png`});
+  expect(await page.evaluate(()=>window.__game.model.snackActive('battle-bake-3'))).toBe(true);
 });

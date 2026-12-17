@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeOvergrowthRecording } from '../fixtures/native-overgrowth';
 async function seek(page: Page, at: number) {
@@ -25,9 +26,7 @@ async function seek(page: Page, at: number) {
   }, at);
 }
 async function boot(page: Page, r: ReturnType<typeof nativeOvergrowthRecording>) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (r) => {
     window.__overgrowth = r;
     const { model, scene, audio } = window.__game,

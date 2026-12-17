@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('hidden-page feedback does not queue a fallback tone for the next resume', async ({
@@ -5,9 +6,7 @@ test('hidden-page feedback does not queue a fallback tone for the next resume', 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('[data-action="settings"]').first().click();
   await page.locator('.toggle[data-action="music"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.playing)).toBe(true);

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 // Late Goblin Map art (about 40 MB) must not slow the home village's boot. It loads for the first
@@ -25,9 +26,7 @@ test('late campaign art loads on first use and holds deployment until it renders
     await route.continue();
   });
   // Use production loading rules; dev otherwise preloads every defense family.
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('#loading').waitFor({ state: 'detached' });
   expect(requested).toEqual([]);
   expect(await page.evaluate(() => window.__game.scene.lateAssetsReady)).toBe(false);

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+// A native select on macOS opens a popup on ArrowDown. Type the first
+// character there to actually select an option with the keyboard.
+const nextOptionKey = (initial: string) => (process.platform === 'darwin' ? initial : 'ArrowDown');
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
@@ -54,9 +58,19 @@ test('an empty campaign filter keeps both pickers in the dialog tab order', asyn
   await expect(page.locator('.campaign-card')).toHaveCount(0);
   const section = page.locator('#campaign-section');
   const close = page.getByRole('button', { name: 'Close dialog', exact: true });
+  const history = page.getByRole('dialog').getByRole('button', { name: 'Battle log' });
+  const activeMode = page.getByRole('tab', { name: 'Campaign', selected: true });
   await section.focus();
   await page.keyboard.press('Tab');
+  await expect(activeMode).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(history).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(history).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(activeMode).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(section).toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -73,14 +87,14 @@ test('campaign pickers stay mounted while filtering and jumping to a section', a
       elements.forEach((element) => element.setAttribute('data-retained-picker', 'yes')),
     );
   await filter.focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press(nextOptionKey('n'));
   await expect(filter).toHaveValue('open');
   await expect(filter).toBeFocused();
   await expect(page.locator('.campaign-nav [data-retained-picker="yes"]')).toHaveCount(2);
   await filter.selectOption('done');
   await expect(page.locator('.campaign-card')).toHaveCount(0);
   await section.focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press(nextOptionKey('1'));
   await expect(filter).toHaveValue('all');
   await expect(page.locator('.campaign-card').first()).toBeVisible();
   await expect(page.locator('.campaign-nav [data-retained-picker="yes"]')).toHaveCount(2);
@@ -93,7 +107,9 @@ test('campaign pickers stay mounted while filtering and jumping to a section', a
     m.state.nativeCampaign.stars[0] = 3;
     m.changed();
   });
-  await expect(page.locator('#campaign-stage-0 .campaign-stars')).toHaveText('★★★');
+  const ribbon = page.locator('#campaign-stage-0 .campaign-stars');
+  await expect(ribbon).toHaveAccessibleName('3 of 3 stars');
+  await expect(ribbon.locator('.campaign-star.earned')).toHaveCount(3);
   await expect(page.locator('.campaign-nav [data-retained-picker="yes"]')).toHaveCount(2);
 });
 
@@ -104,7 +120,7 @@ test('Army pickers keep their keyboard input while the map cursor is on', async 
   await page.locator('.train-add').click();
   const family = page.locator('#army-family');
   await family.focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press(nextOptionKey('e'));
   await expect(family).toHaveValue('elixir');
   expect(await page.evaluate(() => window.__game.scene.keyCursor)).toEqual(cursor);
   await page.keyboard.press('m');

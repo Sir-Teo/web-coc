@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import {
   automaticSeekingShieldRecording,
@@ -10,9 +11,7 @@ async function open(page: Page, level = 1, recall = false, version?: number) {
 }
 
 async function boot<T extends { data: unknown }>(page: Page, r: T) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (r) => {
     window.__seekingShield = r;
     const { model, scene } = window.__game;

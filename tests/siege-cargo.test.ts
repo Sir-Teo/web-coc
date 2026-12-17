@@ -109,7 +109,9 @@ it.each(['manual', 'objective'] as const)(
     expect(model.state.army.battleblimp).toBe(1);
     expect(model.state.army.swordsman).toBe(0);
     const { siegeCargo: _, ...legacy } = replay.initial;
-    expect(replayBattle(legacy, 253).remaining).toEqual(replayBattle(legacy).remaining);
+    const { skywagon, ...original } = replayBattle(legacy).remaining;
+    expect(skywagon).toBe(0);
+    expect(replayBattle(legacy, 253).remaining).toEqual(original);
     expect(replayBattle(replay.initial, 253).siegeCargo).toBeUndefined();
     const viewer = new GameModel();
     expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(replay))))).toBe(true);

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -35,9 +36,7 @@ for (const width of [1440, 390]) {
       if (response.status() >= 400 && response.url().includes('/assets/'))
         errors.push(response.url());
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const times = await page.evaluate(async () => {
       const { poisonAvoidanceRecording } = await import('/tests/fixtures/poison-avoidance.ts');
       const recording = poisonAvoidanceRecording();

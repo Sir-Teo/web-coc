@@ -152,12 +152,17 @@ test('Blacksmith scene sprite matches the shipped alpha asset and quake effects 
   browserName,
 }) => {
   await boot(page);
+  await page.locator('[data-action="equipment-catalog-back"]').click();
+  await page.locator('[data-action="native-item:earthquake-boots"]').click();
+  await page.locator('[data-action="native-equip:earthquake-boots,0"]').click();
+  await page.locator('[data-action="native-upgrade:earthquake-boots,1"]').click();
+  await expect(page.locator('.equipment-detail-heading')).toContainText('Level 2');
   const result = await page.evaluate(async () => {
     const { model: m, scene } = window.__game;
     const sprite = scene.sprites.get(4),
       info = [sprite.texture.key, sprite.originY, sprite.displayWidth];
-    m.equipKing('boots', 0);
     m.startBattle(0, true);
+    const carried = m.battle.nativeHeroes[0].items;
     scene.scene.pause();
     m.deployHero(12, 15);
     m.activateHeroAbility();
@@ -175,8 +180,12 @@ test('Blacksmith scene sprite matches the shipped alpha asset and quake effects 
     const frozen = count()[0]?.alpha;
     m.step(0.2);
     scene.drawOverlay();
-    return { info, before, visible, alpha, frozen, faded: count()[0]?.alpha };
+    return { info, carried, before, visible, alpha, frozen, faded: count()[0]?.alpha };
   });
+  expect(result.carried).toEqual([
+    { slug: 'earthquake-boots', level: 2 },
+    { slug: 'rage-vial', level: 1 },
+  ]);
   expect(result.info).toEqual(['blacksmith', 0.88, 162]);
   expect(result.before).toBe(0);
   expect(result.visible).toBe(1);

@@ -60,6 +60,6 @@ describe('quick army presentation', () => {
     expect(quickArmyNameNote(0, null, 'Draft')).toContain('Name draft');
     const preset = { name: 'Saved', army: emptyArmy(), spells: emptySpells() };
     expect(quickArmyNameNote(0, preset, 'Saved')).toContain('replaces this slot');
-    expect(quickArmyNameNote(0, preset, 'Renamed')).toContain('Save the current army');
+    expect(quickArmyNameNote(0, preset, 'Renamed')).toContain('Choose Edit');
   });
 });

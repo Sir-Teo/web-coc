@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Locator } from '@playwright/test';
 
 async function setVolume(slider: Locator, value: number) {
@@ -20,9 +21,7 @@ for (const width of [390, 1440])
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.locator('[data-action="settings"]').first().click();
     const effects = page.getByRole('slider', { name: 'Sound effects volume' });
     const music = page.getByRole('slider', { name: 'Music volume', exact: true });
@@ -70,6 +69,12 @@ for (const width of [390, 1440])
     );
     await page.mouse.up();
     await expect(effects).toBeFocused();
+    // The explicit model.changed() above queued a render until pointer release.
+    // Start the keyboard sequence after that render, then require the same control throughout.
+    await page.evaluate(
+      () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+    );
+    const keyboardControl = await effects.elementHandle();
     await page.keyboard.press('Home');
     await expect(effects).toHaveValue('0');
     // A zero-volume channel stops existing voices and skips new ones, while music keeps playing.
@@ -81,6 +86,10 @@ for (const width of [390, 1440])
     await page.keyboard.press('ArrowLeft');
     await expect(effects).toHaveValue('99');
     await setVolume(effects, 37);
+    expect(
+      await keyboardControl.evaluate((el) => el === document.getElementById('effects-volume')),
+    ).toBe(true);
+    expect(await page.evaluate(() => window.__game.model.state.settings.effectsVolume)).toBe(0.37);
     const backup = await page.evaluate(() => JSON.stringify(window.__game.model.state));
     await page.getByRole('switch', { name: 'Sound effects' }).click();
     await expect(effects).toBeEnabled();
@@ -113,6 +122,8 @@ for (const width of [390, 1440])
         window.__game.audio.musicVolume,
       ]),
     ).toEqual([0, 0.75]);
+    // Reload starts the music request again. The output node is created after it resolves.
+    await expect.poll(() => page.evaluate(() => window.__game.audio.tracks.playing)).toBe(true);
     await expect
       .poll(() => page.evaluate(() => (window.__game.audio.tracks as any).gain.gain.value))
       .toBeCloseTo(0.75, 2);

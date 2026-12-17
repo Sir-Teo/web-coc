@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { yetiRecallRecording } from '../fixtures/yeti-recall';
 
@@ -41,9 +42,7 @@ for (const { kind, level, version, width } of [
     const r = yetiRecallRecording(kind, level, version),
       errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game;
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

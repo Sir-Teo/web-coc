@@ -29,6 +29,7 @@ export type NativeDirectKind =
   | 'battleblimp'
   | 'siegebarracks'
   | 'trooplauncher'
+  | 'skywagon'
   | 'loglauncher'
   | 'battledrill'
   | 'flameflinger'

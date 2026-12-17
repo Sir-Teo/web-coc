@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { GameModel, initialSave, makeBuilding } from '../../src/game/model';
 import { emptyArmy } from '../../src/game/army';
@@ -6,9 +7,7 @@ import { validateSave } from '../../src/game/save';
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
 }
 
 async function addMortar(page: Page, level: number) {

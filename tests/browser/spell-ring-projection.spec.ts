@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const scenario of ['native', 'legacy', 'guide'] as const)
@@ -13,9 +14,7 @@ for (const scenario of ['native', 'legacy', 'guide'] as const)
         await page.route('**/assets/field-spells-native/poison/graph.json', (route) =>
           route.abort(),
         );
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const report = await page.evaluate(async (scenario) => {
         const { makeBuilding } = await import('/src/game/model.ts');
         const { emptyArmy, emptySpells, defaultSpellLevels } = await import('/src/game/army.ts');

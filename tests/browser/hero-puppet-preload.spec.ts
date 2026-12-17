@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { heroPuppetBattle } from '../fixtures/hero-puppet';
 
@@ -33,9 +34,7 @@ for (const c of [
       c.troop === 'healer' ? 'healer' : undefined,
     );
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene, audio } = window.__game,
         { replayBattle } = await import('/src/game/replay.ts');

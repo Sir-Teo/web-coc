@@ -73,6 +73,7 @@ it('Ladder reports the clamped loss, current score and bonus bank only when elig
     for (const ready of [true, false])
       for (const win of [true, false]) {
         const m = village();
+        m.state.buildings.push(makeBuilding(991, 'clancastle', 23, 23, 1));
         m.state.trophies = trophies;
         m.state.starBonus = { stars: STAR_BONUS_STARS - 1, readyAt: ready ? 0 : m.clock + 3600000 };
         m.startLadder();

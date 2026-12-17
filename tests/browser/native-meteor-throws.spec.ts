@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 async function seek(page: Page, at: number) {
   return page.evaluate(async (at) => {
@@ -52,9 +53,7 @@ for (const { level, cloned, width } of [
     });
     page.on('request', (r) => requests.push(new URL(r.url()).pathname));
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(
       async ({ level, cloned }) => {
         const { nativeMeteorThrowRecording } =
@@ -264,9 +263,7 @@ test('the thrown Meteormite keeps Angry targeting after a portable replay seek',
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const deadlines = await page.evaluate(async () => {
     const { nativeMeteorThrowRecording } = await import('/tests/fixtures/native-meteor-throws.ts');
     const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -303,9 +300,7 @@ test('the thrown Meteormite keeps Angry targeting after a portable replay seek',
 
 test('a merged Meteor Golem keeps the halves’ shared Angry deadline', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const result = await page.evaluate(async () => {
     const { nativeMeteorAngryMerge } = await import('/tests/fixtures/native-meteor-throws.ts');
     const { iso } = await import('/src/game/scene.ts');

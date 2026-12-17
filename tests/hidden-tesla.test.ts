@@ -85,10 +85,6 @@ it('uses every imported Tesla level in combat without changing the home progress
     expect(defenseDps('tesla', row.level)).toBe(row.dps);
     expect(defenseDamage('tesla', row.level)).toBeCloseTo(row.dps * 0.6);
     expect(requiredTownHall('tesla', row.level)).toBe(row.townhall);
-    if (row.level > 1) {
-      expect(upgradeCost('tesla', row.level - 1)).toBe(row.cost);
-      expect(upgradeSeconds('tesla', row.level - 1)).toBe(row.seconds);
-    }
     const { m } = arena(row.level);
     const target = unit(m, 16, 11, 'dragon');
     m.step(0.05);

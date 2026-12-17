@@ -18,7 +18,7 @@ import {
 import { makeBuilding } from '../src/game/model';
 import { MERGED_KINDS, townHallMergeInputs } from '../src/game/native-merges';
 import { requiredTownHall } from '../src/game/progression';
-import { BUILDING_COUNTS, BUILDING_LEVELS, WITHHELD } from '../src/game/tiers';
+import { BUILDING_COUNTS, BUILDING_LEVELS } from '../src/game/tiers';
 import { SOURCE_NAME, sourceCeiling, sourceCount } from '../src/game/townhall-catalog';
 import { campCapacity } from '../src/game/camp-stats';
 import { spellFactoryCapacity } from '../src/game/facility-progression';
@@ -28,16 +28,6 @@ import { REPLAY_VERSION, validateReplay } from '../src/game/replay';
 import { validateSave } from '../src/game/save';
 
 const TIERS = Array.from({ length: MAX_TOWNHALL }, (_, index) => index + 1);
-/** Counts this game deliberately differs on below Town Hall 9; all converge by Town Hall 9. */
-const LOCAL_COUNTS = new Set<BuildingKind>([
-  'cannon',
-  'goldmine',
-  'collector',
-  'goldstorage',
-  'elixirstorage',
-  'builder',
-]);
-
 describe('Town Hall tier catalog', () => {
   it('runs to the catalog ceiling and never withdraws content', () => {
     expect(MAX_TOWNHALL).toBe(18);
@@ -68,30 +58,13 @@ describe('Town Hall tier catalog', () => {
     for (const kind of BUILDING_KEYS.filter((k) => SOURCE_NAME[k])) {
       const name = SOURCE_NAME[kind]!;
       expect(name, kind).toBeTruthy();
-      const withheld = WITHHELD[kind];
       for (const th of TIERS) {
-        // The Town Hall is never a counted column: a village always has exactly one. And a
-        // tier that permits no level of a building permits none of it, which is how the
-        // Clan Castle is counted from Town Hall 1 but has nothing to place until Town Hall 3.
-        if (name !== 'Town Hall' && !(withheld?.level === 0))
-          if (!LOCAL_COUNTS.has(kind) || th > 9)
-            expect(maxCountFor(kind, th), `${name} count TH${th}`).toBe(
-              sourceCeiling(name, th) === 0 ? 0 : sourceCount(name, th),
-            );
-        if (maxCountFor(kind, th) === 0) continue;
-        const source = name === 'Town Hall' ? MAX_TOWNHALL : sourceCeiling(name, th);
-        expect(maxLevelFor(kind, th), `${name} level TH${th}`).toBe(
-          Math.min(withheld?.level ?? Number.MAX_SAFE_INTEGER, source),
-        );
-      }
-      // Every withheld entry is genuinely short of what the original permits, and says why.
-      if (withheld) {
-        expect(withheld.why.length, kind).toBeGreaterThan(0);
-        expect(withheld.level, `${name} gap`).toBeLessThan(sourceCeiling(name, MAX_TOWNHALL));
+        const level = name === 'Town Hall' ? MAX_TOWNHALL : sourceCeiling(name, th);
+        const count = name === 'Town Hall' ? 1 : level ? sourceCount(name, th) : 0;
+        expect(maxCountFor(kind, th), `${name} count TH${th}`).toBe(count);
+        expect(maxLevelFor(kind, th), `${name} level TH${th}`).toBe(count ? level : 0);
       }
     }
-    // Every home family now reaches the pinned source ceiling.
-    expect(Object.keys(WITHHELD)).toEqual([]);
   });
 
   it('reports the original Town Hall requirement for the levels each tier adds', () => {
@@ -497,7 +470,7 @@ it('requires Hero Hall 3 before Town Hall 10 and restores a saved second slot af
   expect(restored.heroLineup).toEqual(['queen', 'king']);
   expect(restored.heroProgress('prince')?.level).toBe(1);
   expect(restored.setHeroLineup(['queen', 'prince'])).toBe(true);
-  expect(restored.heroSetups().map(h => h.kind)).toEqual(['queen', 'prince']);
+  expect(restored.heroSetups().map((h) => h.kind)).toEqual(['queen', 'prince']);
   expect(restored.upgradeIssue(restored.townhall!)).toBeNull();
 });
 
@@ -505,36 +478,39 @@ it.each([
   { th: 11, hall: 5, hero: 'warden', name: 'Grand Warden', before: 2, after: 3 },
   { th: 13, hall: 7, hero: 'champion', name: 'Royal Champion', before: 3, after: 4 },
   { th: 15, hall: 9, hero: 'duke', name: 'Dragon Duke', before: 4, after: 4 },
-] as const)('requires Hero Hall $hall before advancing from Town Hall $th', ({ th, hall, hero, name, before, after }) => {
-  const m = village(th);
-  const townHall = m.townhall!;
-  const building = makeBuilding(m.state.nextId++, 'herohall', 30, 30, hall - 1);
-  m.state.buildings.push(building);
-  m.tick(m.clock);
-  const gold = m.state.gold;
-  expect(m.heroSlotCount).toBe(before);
-  expect(m.heroUnlocked(hero)).toBe(false);
-  expect(m.upgradeIssue(townHall)).toMatchObject({
-    requiredBuilding: 'herohall',
-    reason: expect.stringContaining(`Hero Hall level ${hall} to unlock the ${name}`),
-  });
-  m.upgrade(townHall.id);
-  expect(townHall.upgradeEnd).toBeUndefined();
-  expect(m.state.gold).toBe(gold);
+] as const)(
+  'requires Hero Hall $hall before advancing from Town Hall $th',
+  ({ th, hall, hero, name, before, after }) => {
+    const m = village(th);
+    const townHall = m.townhall!;
+    const building = makeBuilding(m.state.nextId++, 'herohall', 30, 30, hall - 1);
+    m.state.buildings.push(building);
+    m.tick(m.clock);
+    const gold = m.state.gold;
+    expect(m.heroSlotCount).toBe(before);
+    expect(m.heroUnlocked(hero)).toBe(false);
+    expect(m.upgradeIssue(townHall)).toMatchObject({
+      requiredBuilding: 'herohall',
+      reason: expect.stringContaining(`Hero Hall level ${hall} to unlock the ${name}`),
+    });
+    m.upgrade(townHall.id);
+    expect(townHall.upgradeEnd).toBeUndefined();
+    expect(m.state.gold).toBe(gold);
 
-  m.upgrade(building.id);
-  expect(building.upgradeEnd).toBeDefined();
-  expect(m.upgradeIssue(townHall)?.requiredBuilding).toBe('herohall');
-  expect(m.heroProgress(hero)).toBeUndefined();
-  expect(m.heroSlotCount).toBe(before);
-  const restored = new GameModel(JSON.parse(JSON.stringify(m.state)));
-  restored.tick(building.upgradeEnd!);
-  expect(restored.heroProgress(hero)?.level).toBe(1);
-  expect(restored.heroSlotCount).toBe(after);
-  expect(restored.upgradeIssue(restored.townhall!)).toBeNull();
-  restored.upgrade(restored.townhall!.id);
-  expect(restored.townhall!.upgradeEnd).toBeDefined();
-});
+    m.upgrade(building.id);
+    expect(building.upgradeEnd).toBeDefined();
+    expect(m.upgradeIssue(townHall)?.requiredBuilding).toBe('herohall');
+    expect(m.heroProgress(hero)).toBeUndefined();
+    expect(m.heroSlotCount).toBe(before);
+    const restored = new GameModel(JSON.parse(JSON.stringify(m.state)));
+    restored.tick(building.upgradeEnd!);
+    expect(restored.heroProgress(hero)?.level).toBe(1);
+    expect(restored.heroSlotCount).toBe(after);
+    expect(restored.upgradeIssue(restored.townhall!)).toBeNull();
+    restored.upgrade(restored.townhall!.id);
+    expect(restored.townhall!.upgradeEnd).toBeDefined();
+  },
+);
 
 it('requires the completed King-unlocking Hero Hall before Town Hall 5', () => {
   const m = village(2);
@@ -589,4 +565,66 @@ it('settles a Town Hall 5 timer already paid in an older village without a Hero 
   expect(restored.townhallLevel).toBe(5);
   expect(restored.state.gold).toBe(oldSave.gold);
   expect(restored.heroUnlocked('king')).toBe(false);
+});
+
+describe('v19 placement limits', () => {
+  it('starts within TH2 limits and reserves room for both producer purchases', () => {
+    const m = new GameModel();
+    expect(m.townhallLevel).toBe(2);
+    expect([m.state.gold, m.state.elixir, m.state.gems]).toEqual([750, 750, 250]);
+    expect(validateSave(m.state)).toBe(true);
+    for (const b of m.state.buildings) {
+      expect(m.countOf(b.kind), b.kind).toBeLessThanOrEqual(m.maxCount(b.kind));
+      expect(b.level, b.kind).toBeLessThanOrEqual(m.maxLevel(b.kind));
+    }
+    for (const storage of ['goldstorage', 'elixirstorage'] as const) {
+      expect(m.countOf(storage)).toBe(1);
+      expect(m.maxCount(storage)).toBe(1);
+      expect(maxCountFor(storage, 3)).toBe(2);
+      expect(maxCountFor(storage, 7)).toBe(2);
+      expect(maxCountFor(storage, 8)).toBe(3);
+    }
+    m.state.obstacles = [];
+    for (const [kind, x] of [
+      ['goldmine', 29],
+      ['collector', 33],
+    ] as const) {
+      expect(m.countOf(kind)).toBe(1);
+      expect(m.maxCount(kind)).toBe(2);
+      m.beginBuild(kind);
+      expect(m.placement).toBe(kind);
+      expect(m.place(x, 29)).toBe(true);
+      expect(m.countOf(kind)).toBe(2);
+      m.beginBuild(kind);
+      expect(m.placement).toBeNull();
+    }
+    expect([m.state.gold, m.state.elixir]).toEqual([600, 600]);
+  });
+
+  it('preserves extra buildings and their contents when loading a pre-change village', () => {
+    const m = new GameModel();
+    m.state.obstacles = [];
+    for (const [kind, x] of [
+      ['goldstorage', 26],
+      ['goldmine', 30],
+      ['goldmine', 34],
+    ] as const) {
+      const b = makeBuilding(m.state.nextId++, kind, x, 29);
+      if (kind === 'goldmine') b.stored = 1800;
+      m.state.buildings.push(b);
+    }
+    const balance = m.resourceCap('gold');
+    m.state.gold = balance;
+    expect(validateSave(m.state)).toBe(true);
+    const restored = new GameModel(structuredClone(m.state), m.clock);
+    expect([restored.countOf('goldmine'), restored.maxCount('goldmine')]).toEqual([3, 2]);
+    expect(restored.resourceCap('gold')).toBe(balance);
+    expect(restored.state.gold).toBe(balance);
+    expect(restored.state.buildings.at(-1)?.stored).toBe(1800);
+    restored.beginBuild('goldmine');
+    expect(restored.placement).toBeNull();
+    restored.townhall!.level = 4;
+    restored.beginBuild('goldmine');
+    expect(restored.placement).toBe('goldmine');
+  });
 });

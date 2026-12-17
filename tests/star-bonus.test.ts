@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { GameModel } from '../src/game/model';
+import { GameModel, makeBuilding } from '../src/game/model';
 import { validateSave } from '../src/game/save';
 import {
   LEAGUES,
   leagueFor,
   STAR_BONUS_COOLDOWN,
   STAR_BONUS_STARS,
-  starBonusReward,
+  townHallStarBonus,
 } from '../src/game/leagues';
 import { ORE_KEYS, oreCapacity } from '../src/game/equipment';
 
-describe('league Star Bonus', () => {
-  it('bands every trophy count without a gap and pays each league its own reward', () => {
+function unlockedVillage() {
+  const m = new GameModel();
+  m.townhall!.level = 8;
+  m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 4, 4, 1));
+  return m;
+}
+
+describe('Town Hall Star Bonus', () => {
+  it('keeps contiguous trophy bands separate from Town Hall payouts', () => {
     expect(LEAGUES).toHaveLength(23);
     expect(LEAGUES[0].trophies).toBe(0);
     for (const [index, league] of LEAGUES.entries()) {
@@ -19,53 +26,65 @@ describe('league Star Bonus', () => {
       expect(leagueFor(league.trophies).name).toBe(league.name);
       expect(leagueFor(league.until).name).toBe(league.name);
     }
-    // A starting village sits in Silver1, whose bonus is where its first ore comes from.
     expect(leagueFor(1248).name).toBe('Silver1');
-    expect(starBonusReward(1248)).toEqual({
-      gold: 350000,
-      elixir: 350000,
-      dark: 1500,
-      shiny: 275,
-      glowy: 11,
-      starry: 0,
-    });
-    // Unranked pays no ore at all, and the last league is open-ended.
-    expect(starBonusReward(0).shiny).toBe(0);
     expect(leagueFor(9_999_999).name).toBe('Legendary');
-    expect(starBonusReward(9_999_999).shiny).toBe(1000);
+    expect(townHallStarBonus(1).gold).toBe(1000);
+    expect(townHallStarBonus(6).dark).toBe(0);
+    expect(townHallStarBonus(7)).toMatchObject({ dark: 1500, shiny: 0, glowy: 0, starry: 0 });
+    expect(townHallStarBonus(8)).toEqual({
+      gold: 400000,
+      elixir: 400000,
+      dark: 2000,
+      shiny: 480,
+      glowy: 33,
+      starry: 1,
+    });
+    expect(townHallStarBonus(18)).toEqual({
+      gold: 1500000,
+      elixir: 1500000,
+      dark: 7500,
+      shiny: 1500,
+      glowy: 81,
+      starry: 2,
+    });
   });
 
-  it('banks stars from attacks, pays once the price is met and then waits a day', () => {
-    const m = new GameModel();
+  it('preserves a quoted reward through a promotion but rejects it after a Town Hall change', () => {
+    const m = unlockedVillage();
+    m.townhall!.level = 7;
+    m.state.starBonus = { stars: 5, readyAt: 0 };
+    m.state.trophies = 399;
+    const quote = m.starBonusReview;
+    m.state.trophies = 5000;
+    expect(m.starBonusReview).toEqual(quote);
     m.townhall!.level = 8;
-    expect(m.starBonus.stars).toBe(0);
-    expect(m.starBonusReady).toBe(false);
-    expect(m.collectStarBonus()).toBe(false);
+    expect(m.collectStarBonus(quote)).toBe(false);
+    expect(m.starBonus.stars).toBe(5);
+    expect(m.starBonusPayout).toEqual(townHallStarBonus(8));
+  });
 
-    // Three campaign clears bank nine stars; the original lets them overflow past five.
-    for (let stage = 0; stage < 3; stage++) {
-      m.startBattle(stage);
-      for (const b of m.battle!.buildings) m.damage(b, b.hp);
-      m.finishBattle();
-      m.returnHome();
-    }
-    expect(m.starBonus.stars).toBeGreaterThanOrEqual(STAR_BONUS_STARS);
-    const banked = m.starBonus.stars;
-    expect(m.starBonusReady).toBe(true);
-
-    m.state.gold = m.state.elixir = m.state.dark = 0;
+  it('keeps campaign stars separate and banks Ladder overflow after automatic settlement', () => {
+    const m = unlockedVillage();
     m.state.ores = { shiny: 0, glowy: 0, starry: 0 };
-    const reward = starBonusReward(m.state.trophies);
-    const collectedBefore = m.state.stats.collected;
-    const taken = m.collectStarBonus();
-    expect(taken).toBeTruthy();
-    // The statistic grows by the resources received, not by one per collection.
-    const received = taken ? taken.gold! + taken.elixir! + taken.dark! : 0;
-    expect(received).toBeGreaterThan(1);
-    expect(m.state.stats.collected).toBe(collectedBefore + received);
+    m.startBattle(0);
+    for (const b of m.battle!.buildings) m.damage(b, b.hp);
+    m.finishBattle();
+    expect(m.battle!.result!.stars).toBe(3);
+    m.returnHome();
+    expect(m.starBonus.stars).toBe(0);
+    expect(m.collectStarBonus()).toBe(false);
+    m.state.starBonus = { stars: 4, readyAt: 0 };
+    m.startLadder();
+    m.discardRecording();
+    for (const b of m.battle!.buildings) m.damage(b, b.hp);
+    m.finishBattle();
+    const earned = m.battle!.result!.stars;
+    expect(earned).toBeGreaterThan(1);
+    m.returnHome();
+    expect(m.starBonus.stars).toBe(4 + earned - STAR_BONUS_STARS);
+    const reward = townHallStarBonus(m.townhallLevel);
+    expect(m.treasury.gold).toBe(reward.gold);
     for (const k of ORE_KEYS) expect(m.ores[k], k).toBe(reward[k]);
-    expect(m.state.dark).toBe(Math.min(reward.dark, m.resourceCap('dark')));
-    expect(m.starBonus.stars).toBe(banked - STAR_BONUS_STARS);
     expect(m.starBonus.readyAt).toBe(m.clock + STAR_BONUS_COOLDOWN);
     expect(validateSave(m.state)).toBe(true);
 
@@ -78,7 +97,7 @@ describe('league Star Bonus', () => {
   });
 
   it('unlocks one stacked bonus and preserves the next deadline across reloads', () => {
-    const first = new GameModel();
+    const first = unlockedVillage();
     first.state.starBonus = { stars: STAR_BONUS_STARS * 3, readyAt: 0 };
     expect(first.collectStarBonus()).toBeTruthy();
     const next = first.starBonus.readyAt;
@@ -97,7 +116,7 @@ describe('league Star Bonus', () => {
   });
 
   it('never banks ore past what the forge holds, and rejects malformed bonus state', () => {
-    const m = new GameModel();
+    const m = unlockedVillage();
     m.townhall!.level = 8;
     const capacity = oreCapacity(1);
     m.state.ores = { ...capacity };

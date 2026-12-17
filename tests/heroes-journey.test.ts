@@ -85,6 +85,7 @@ describe("Hero's Journey track", () => {
     const gear = structuredClone(m.gear);
     for (const slug of JOURNEY_EPICS.king) gear.levels[slug] = 1;
     m.state.gear = gear;
+    expect(m.claimJourney(tierOf('equipment'))).toBe(false);
     m.state.buildings.push(makeBuilding(5, 'blacksmith', 8, 4));
     const starry = m.ores.starry;
     m.claimJourney(tierOf('equipment'));
@@ -153,6 +154,41 @@ describe("Hero's Journey track", () => {
     m.finishBattle();
     expect(m.battle!.stars).toBeGreaterThanOrEqual(2);
     expect(m.journey.completed).toEqual([tier]);
+    m.returnHome();
+    expect(m.journey.pendingChests).toHaveLength(1);
+    expect(roundTrip(m)).toBe(true);
+    const bad = structuredClone(m.state);
+    bad.journey!.pendingChests!.push(bad.journey!.pendingChests![0]);
+    expect(validateSave(bad)).toBe(false);
+    expect(m.collectJourneyChests(tier)).toBe(false);
+    const roll = m.journeyOreReceipt(tier)!.lost;
+    m.state = JSON.parse(JSON.stringify(m.state));
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'blacksmith', 8, 4, 3));
+    m.state.ores = { ...m.oreCapacity };
+    expect(m.collectJourneyChests(tier)).toBe(false);
+    m.state.ores = { shiny: 0, glowy: 0, starry: 0 };
+    expect(m.collectJourneyChests(tier)).toBe(true);
+    expect(m.ores).toEqual(roll);
+    expect(m.collectJourneyChests(tier)).toBe(false);
+    expect(m.journey.pendingChests).toBeUndefined();
+    expect(roundTrip(m)).toBe(true);
+  });
+
+  it('requires a finished Blacksmith for ore and previews the exact storage shortfall', () => {
+    const m = village(60);
+    const tier = tierOf('ore');
+    const smith = makeBuilding(5, 'blacksmith', 8, 4, 3);
+    smith.constructing = true;
+    m.state.buildings.push(smith);
+    expect(m.claimJourney(tier)).toBe(false);
+    expect(m.journey.claimed).toEqual([]);
+    delete smith.constructing;
+    m.state.ores = { ...m.oreCapacity, shiny: m.oreCapacity.shiny - 21 };
+    const receipt = m.journeyOreReceipt(tier)!;
+    expect(receipt.kept.shiny).toBe(21);
+    expect(receipt.lost.shiny).toBe(2479);
+    expect(m.claimJourney(tier)).toBe(true);
+    expect(m.ores.shiny).toBe(m.oreCapacity.shiny);
   });
 
   it('finishes a hero upgrade with a Book of Heroes', () => {

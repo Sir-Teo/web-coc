@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -14,9 +15,7 @@ for (const scenario of [
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const catalogue = JSON.parse(await readFile('reference/full-client/village-art.json', 'utf8'));
     const metadata = '/' + catalogue.buildings.pethouse.path;
     let path = metadata;

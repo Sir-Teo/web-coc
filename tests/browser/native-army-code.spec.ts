@@ -1,10 +1,9 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 const originalCode = 'h2m1i1x0d1x1u4x0';
 async function openArmies(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     window.__game.game.loop.sleep();
     const model = window.__game.model;
@@ -119,7 +118,7 @@ test('an original code received in the application URL opens once as a preview',
   await page.goto(url.href);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.evaluate(() => window.__game.game.loop.sleep());
-  await expect(page.locator('#modal-title')).toHaveText('Quick armies');
+  await expect(page.locator('#modal-title')).toHaveText('Saved Recipes');
   await expect(page.locator('.army-import-notes')).toContainText('Clan Castle');
   expect(new URL(page.url()).hash).toBe('');
   expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(3);

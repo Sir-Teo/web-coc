@@ -94,12 +94,15 @@ test('all 154 mounted replay headers and zero-duration controls agree with the r
       )
         errors.push(`${i}: mode or status`);
       for (const row of v.loot) {
-        const el = top.querySelector(`[data-replay-loot="${row.kind}"]`);
+        const selector = `[data-replay-loot="${row.kind}"]`;
+        const el = top.querySelector(`.battle-enemy ${selector}`);
+        const gained = top.querySelector(`.replay-attacker ${selector}`);
         if (
           !el ||
           Number(el.querySelector('[data-replay-remaining]')?.textContent?.replace(/,/g, '')) !==
             Math.floor(row.remaining) ||
-          Number(el.querySelector('[data-replay-received]')?.textContent?.replace(/,/g, '')) !==
+          !gained ||
+          Number(gained.querySelector('[data-replay-received]')?.textContent?.replace(/,/g, '')) !==
             Math.floor(row.received)
         )
           errors.push(`${i}: ${row.kind}`);
@@ -112,14 +115,7 @@ test('all 154 mounted replay headers and zero-duration controls agree with the r
         'replay-skip',
       ])
         if (!panel.querySelector(`[data-action="${name}"]:disabled`)) errors.push(`${i}: ${name}`);
-      for (const name of [
-        'replay-restart',
-        'replay-export',
-        'replay-exit',
-        'replay-speed:1',
-        'replay-speed:2',
-        'replay-speed:4',
-      ])
+      for (const name of ['replay-restart', 'replay-export', 'replay-exit', 'replay-speed'])
         if (!panel.querySelector(`[data-action="${name}"]:enabled`)) errors.push(`${i}: ${name}`);
     }
     return errors;
@@ -133,15 +129,20 @@ test('playback and the timeline stay mounted, pending seek intent is exact, Rest
   await openPractice(page);
   const range = transport(page).getByRole('slider', { name: 'Replay position' }),
     play = action(page, 'replay-pause'),
-    speed = action(page, 'replay-speed:4');
+    speed = action(page, 'replay-speed');
   const slider = await range.elementHandle(),
     playNode = await play.elementHandle();
   await expect(action(page, 'replay-jump:-10')).toBeDisabled();
   await expect(action(page, 'replay-skip')).toHaveAttribute('title', /0:02/);
   await play.tap();
   await expect(transport(page).getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
-  await speed.tap();
-  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+  const liveSpeed = await page.evaluate(() => window.__game.model.state.settings.battleSpeed);
+  for (const value of [2, 4, 1, 2, 4]) {
+    await speed.tap();
+    await expect(speed).toHaveAccessibleName(`Replay Speed: ${value}×`);
+    expect(await page.evaluate(() => window.__game.model.replay!.speed)).toBe(value);
+  }
+  expect(await page.evaluate(() => window.__game.model.state.settings.battleSpeed)).toBe(liveSpeed);
   await action(page, 'replay-skip').tap();
   expect((await settle(page)).time).toBeCloseTo(2.5);
   await action(page, 'replay-jump:10').tap();
@@ -167,15 +168,22 @@ test('playback and the timeline stay mounted, pending seek intent is exact, Rest
   ).toBe(true);
   await page.screenshot({ path: info.outputPath('stable-transport.png') });
   await action(page, 'replay-restart').tap();
-  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed).toHaveText('4×');
   await expect(transport(page).locator('.replay-status')).toContainText('Watching replay');
   expect(await page.evaluate(() => window.__game.model.replay!.time)).toBe(0);
   await range.focus();
   await range.press('End');
   await settle(page);
-  await expect(transport(page).getByRole('button', { name: 'Play', exact: true })).toBeDisabled();
+  await expect(play).toBeDisabled();
+  await expect(play).toBeHidden();
   await expect(transport(page).locator('.replay-status')).toContainText('Replay complete');
   await expect(action(page, 'replay-jump:10')).toBeDisabled();
+  const again = transport(page).getByRole('button', { name: 'Play Again', exact: true });
+  await expect(again).toHaveCSS('background-image', /replay-again.png/);
+  await again.tap();
+  await expect(speed).toHaveText('4×');
+  await expect(play).toBeVisible();
+  await expect(transport(page).locator('.replay-status')).toContainText('Watching replay');
 });
 
 test('art gates are explicit, and held Play/Pause or Back actions cannot affect a changed replay', async ({
@@ -273,7 +281,36 @@ test('recorded rewards and no-deployment Ladder gates remain independent of the 
   await expect(page.locator('[data-replay-loss]')).toContainText(
     receipt.lostLoot!.gold.toLocaleString('en-US'),
   );
+  await page.evaluate(() => {
+    const { game, scene } = window.__game;
+    scene.sync();
+    game.loop.wake();
+  });
+  await expect(page.locator('.battle-enemy .eyebrow')).toHaveText('Defender');
+  await expect(page.locator('.replay-attacker .eyebrow')).toHaveText('Attacker');
   await page.screenshot({ path: info.outputPath('recorded-loot.png') });
+  for (const [width, height] of [
+    [320, 480],
+    [568, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const left = (await page.locator('.battle-replay-top .battle-enemy').boundingBox())!;
+    const right = (await page.locator('.replay-attacker').boundingBox())!;
+    const clock = (await page.locator('.battle-clock').boundingBox())!;
+    const score = (await page.locator('.destruction').boundingBox())!;
+    const controls = (await transport(page).boundingBox())!;
+    const [available, gained] = await page
+      .locator('.replay-loot-rows')
+      .evaluateAll((columns) => columns.map((column) => column.getBoundingClientRect().top));
+    expect(available).toBeCloseTo(gained, 1);
+    expect(left.x + left.width).toBeLessThanOrEqual(clock.x);
+    expect(clock.x + clock.width).toBeLessThanOrEqual(right.x);
+    expect(right.y + right.height).toBeLessThanOrEqual(score.y);
+    expect(score.y + score.height).toBeLessThanOrEqual(controls.y);
+    await page.screenshot({ path: info.outputPath(`recorded-loot-${width}.png`) });
+  }
+  await page.evaluate(() => window.__game.game.loop.sleep());
   const downloadReady = page.waitForEvent('download');
   await transport(page).getByRole('button', { name: 'Export replay' }).click();
   const download = await downloadReady;
@@ -304,7 +341,7 @@ test('recorded rewards and no-deployment Ladder gates remain independent of the 
   await expect(page.locator('[data-replay-ladder]')).toHaveText('Recorded trophy change: 0');
 });
 
-test('opening raid transport keeps only three speeds and the explicit return to village', async ({
+test('opening raid cycles three speeds alongside the explicit return to village', async ({
   page,
 }) => {
   await boot(page);
@@ -314,11 +351,14 @@ test('opening raid transport keeps only three speeds and the explicit return to 
     hud.render();
   });
   const opening = page.getByRole('region', { name: 'Goblin raid' });
-  await expect(opening.locator('button')).toHaveCount(4);
+  await expect(opening.locator('button')).toHaveCount(2);
   await expect(opening.locator('input')).toHaveCount(0);
   await expect(page.locator('.battle-replay-top')).toHaveAttribute('data-replay-origin', 'opening');
-  await opening.getByRole('button', { name: '4×' }).tap();
-  await expect(opening.getByRole('button', { name: '4×' })).toHaveAttribute('aria-pressed', 'true');
+  const speed = opening.getByRole('button', { name: /Replay Speed/ });
+  for (const value of [2, 4, 1]) {
+    await speed.tap();
+    await expect(speed).toHaveText(`${value}×`);
+  }
   await opening.getByRole('button', { name: 'Back to village' }).tap();
   expect(
     await page.evaluate(() => ({

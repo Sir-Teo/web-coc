@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test.use({
@@ -25,9 +26,7 @@ test('hidden phones stop HUD/economy polling, save changes and catch up on retur
       }, delay);
     }) as typeof window.setInterval;
   });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await expect(page.locator('#loading')).toBeHidden();
 
   const before = await page.evaluate(() => {

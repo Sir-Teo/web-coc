@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const chain of [false, true]) {
@@ -13,9 +14,7 @@ for (const chain of [false, true]) {
       await effects;
       await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { iso } = await import('/src/game/scene.ts');
@@ -141,9 +140,7 @@ for (const chain of [false, true]) {
 
 test('Giga Bomb reveal draws the pinned appear effect from the recorded trap state', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const id = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { emptyArmy } = await import('/src/game/army.ts');

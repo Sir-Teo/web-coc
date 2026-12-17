@@ -106,7 +106,10 @@ describe('village progression', () => {
     expect(wall.level).toBe(2);
     m.placement = 'wall';
     expect(m.place(2, 2)).toBe(false);
-    delete cannons[0].upgradeEnd;
+    // Finishing clears both the timer and its recorded upgrade payment.
+    m.state.gems = m.finishCost(cannons[0]);
+    m.finish(cannons[0].id);
+    expect(m.busy).toBe(1);
     m.upgrade(wall.id);
     expect(wall.level).toBe(3);
     expect(wall.upgradeEnd).toBeUndefined();

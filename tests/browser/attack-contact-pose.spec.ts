@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { maxTroopLevel } from '../../src/game/data';
 import { attackContactRecording } from '../fixtures/attack-contact-pose';
@@ -44,9 +45,7 @@ for (const c of [
         errors.push(response.url());
     });
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

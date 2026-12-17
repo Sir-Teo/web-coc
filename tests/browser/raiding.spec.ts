@@ -16,7 +16,7 @@ test('new troop portraits, tactical details, training and reload persistence', a
   await page.getByRole('button', { name: 'About Goblin', exact: true }).click();
   await expect(page.locator('#modal-title')).toHaveText('Goblin');
   await expect(page.locator('.troop-stats')).toContainText('Resources (2× damage)');
-  await expect(page.locator('.troop-info-hero img')).toHaveJSProperty('naturalWidth', 360);
+  await expect(page.locator('.troop-info-hero img')).toHaveJSProperty('naturalWidth', 313);
   await page.waitForTimeout(350);
   await page.screenshot({ path: 'output/playtest/goblin-details-desktop.png' });
   await page.locator('.troop-info-body [data-action="army"]').click();
@@ -46,7 +46,17 @@ test('seven troop keys and three spell keys select and deploy the right units', 
   await page.keyboard.press('5');
   await expect(page.locator('[data-action="troop:wallbreaker"]')).toHaveClass(/selected/);
   await expect(page.locator('.deploy-label')).toContainText('Walls ×40');
-  const point = await page.evaluate(() => window.__game.scene.screenFor(4, 12));
+  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  // Use visible grass beside Payback. The old tile was beyond the top edge
+  // on a camera centered between the HUD and the deployment tray.
+  const point = await page.evaluate(() => {
+    const { scene, game } = window.__game;
+    const p = scene.screenFor(27, 29);
+    for (const dy of [0, 20])
+      if (document.elementFromPoint(p.x, p.y + dy) !== game.canvas)
+        throw Error('Deployment point covered by HUD');
+    return p;
+  });
   await page.mouse.click(point.x, point.y);
   await expect
     .poll(() =>
@@ -77,6 +87,7 @@ test('mobile army and battle trays scroll to every specialist without overflowin
   await page.waitForTimeout(350);
   await page.screenshot({ path: 'output/playtest/wallbreaker-details-mobile.png' });
   await page.locator('[data-action="close"]').click();
+  await page.locator('[data-action="close-drawer"]').click();
   await page.locator('[data-action="campaign"]').first().click();
   await page.locator('[data-action="attack:0"]').click();
   await page.locator('[data-action="troop:wallbreaker"]').click();
@@ -90,8 +101,10 @@ test('mobile army and battle trays scroll to every specialist without overflowin
   const enemy = await page.locator('.battle-enemy').boundingBox();
   const timer = await page.locator('.battle-clock').boundingBox();
   const prep = await page.locator('.prep-banner').boundingBox();
-  expect(timer!.y).toBeGreaterThan(enemy!.y + enemy!.height);
-  expect(prep!.y).toBeGreaterThan(timer!.y + timer!.height);
+  // Portrait uses side-by-side panels above the full-width instruction row.
+  expect(timer!.x).toBeGreaterThan(enemy!.x + enemy!.width);
+  expect(timer!.x + timer!.width).toBeLessThanOrEqual(390);
+  expect(prep!.y).toBeGreaterThan(Math.max(timer!.y + timer!.height, enemy!.y + enemy!.height));
   const selected = await page.locator('[data-action="troop:wallbreaker"]').boundingBox();
   expect(selected!.x).toBeGreaterThanOrEqual(0);
   expect(selected!.x + selected!.width).toBeLessThanOrEqual(390);
@@ -190,7 +203,10 @@ test('scouting a mortar shows its range without starting the battle', async ({ p
   });
   await page.mouse.click(mortar.x, mortar.y);
   await expect.poll(() => page.evaluate(() => window.__game.model.selected)).toBe(mortar.id);
-  await expect(page.locator('#toast')).toContainText('Range 4–11 tiles');
+  await expect(page.locator('[data-scout-defense]')).toBeVisible();
+  await expect(page.locator('[data-scout-defense]')).toContainText('Range 4–11 tiles');
+  await expect(page.locator('[data-scout-defense]')).toContainText('Orange ring = blind spot');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.model.battle.started)).toBe(false);
   await page.waitForTimeout(350);
   await page.screenshot({

@@ -9,8 +9,6 @@ import { darkStorageFill } from '../src/game/dark-storage-fill';
 import {
   BUILDINGS,
   buildingHp,
-  upgradeCost,
-  upgradeSeconds,
   maxLevelFor,
   maxCountFor,
 } from '../src/game/data';
@@ -26,9 +24,10 @@ it('uses all 13 inherited native storage rows for health, capacity, cost, time a
     expect(buildingHp('darkstorage', level)).toBe(Number(inherited.Hitpoints));
     expect(darkStorageCapacity(level)).toBe(Number(inherited.MaxStoredDarkElixir));
     expect(requiredTownHall('darkstorage', level)).toBe(Number(inherited.TownHallLevel));
+    // The archived stats retain their source economy. Live prices are tested in construction-profile.
     if (index) {
-      expect(upgradeCost('darkstorage', index)).toBe(Number(inherited.BuildCost));
-      expect(upgradeSeconds('darkstorage', index)).toBe(
+      expect(DARK_STORAGE_LEVELS[index].cost).toBe(Number(inherited.BuildCost));
+      expect(DARK_STORAGE_LEVELS[index].seconds).toBe(
         Number(inherited.BuildTimeD) * 86400 +
           Number(inherited.BuildTimeH) * 3600 +
           Number(inherited.BuildTimeM) * 60 +

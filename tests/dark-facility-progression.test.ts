@@ -1,18 +1,12 @@
 import { expect, it } from 'vitest';
 import source from '../reference/full-client/progression.json';
-import { buildingHp, upgradeCost, upgradeSeconds } from '../src/game/data';
+import { buildingHp } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
 
-it('uses every pinned Dark Barracks and Dark Spell Factory destination row', () => {
+it('preserves the pinned Dark Barracks and Dark Spell Factory health at every level', () => {
   for (const kind of ['darkbarracks', 'darkspellfactory'] as const) {
     for (const row of source.buildings[kind].levels) {
       expect(buildingHp(kind, row.level), `${kind} ${row.level} HP`).toBe(row.hp);
-      if (row.level > 1) {
-        expect(upgradeCost(kind, row.level - 1), `${kind} ${row.level} price`).toBe(row.cost);
-        expect(upgradeSeconds(kind, row.level - 1), `${kind} ${row.level} duration`).toBe(
-          row.seconds,
-        );
-      }
     }
   }
 });

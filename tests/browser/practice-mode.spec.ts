@@ -76,8 +76,9 @@ test('a Practice level attacks with its own army and leaves the camps alone', as
       return { type, kind, x, y };
     }),
   ).toEqual({ type: 'troop', kind: 'giant', ...placed.spot });
-  // Skipping the guide leaves the player free.
+  // Confirm a fresh attempt without the guide.
   await guide.locator('[data-action="guide-skip"]').tap();
+  await page.locator('[data-action="practice-restart:off"]').tap();
   await expect(guide).toHaveCount(0);
   // Deploying spends the level's Giants, not the village's.
   const spent = await page.evaluate(() => {
@@ -86,7 +87,7 @@ test('a Practice level attacks with its own army and leaves the camps alone', as
     m.deploy(1, 1);
     return { left: m.battle!.remaining.giant, home: m.state.army.giant };
   });
-  expect(spent).toEqual({ left: 11, home: 0 });
+  expect(spent).toEqual({ left: 12, home: 0 });
 });
 
 test('the Battle Log can retry a fixed-army Practice level with empty camps', async ({
@@ -175,11 +176,8 @@ for (const blockedLastArmy of [false, true]) {
     );
     // Battle results take precedence over the campaign window.
     await expect(page.locator('#result-title')).toBeVisible();
-    await expect(page.locator('.practice-result-note')).toContainText(
-      'Would you like to practice without deployment steps?',
-    );
-    await expect(page.locator('[data-action="raid-again"]')).toHaveText('Attack without guide');
-    await expect(page.locator('[data-action="raid-again-guided"]')).toBeVisible();
+    await expect(page.locator('[data-action="raid-again"]')).toHaveText('Play Again');
+    await expect(page.locator('.result-next')).toHaveCount(0);
     await page.screenshot({
       path: `output/playtest/practice-retry-${blockedLastArmy}-${browserName}.png`,
     });
@@ -211,6 +209,12 @@ for (const blockedLastArmy of [false, true]) {
     }
 
     await page.locator('[data-action="raid-again"]').tap();
+    const dialog = page.locator('[data-panel="practice-restart"]');
+    await expect(dialog).toContainText('Would you like to practice without deployment steps?');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#result-title')).toBeVisible();
+    await page.locator('[data-action="raid-again"]').tap();
+    await dialog.locator('[data-action="practice-restart:off"]').tap();
     await expect(page.locator('.practice-guide')).toHaveCount(0);
     await expect
       .poll(() =>
@@ -230,8 +234,7 @@ for (const blockedLastArmy of [false, true]) {
 
     // An early finish can retry with the guide too, even with no stars on this attempt.
     await page.evaluate(() => window.__game.model.finishBattle());
-    await expect(page.locator('.practice-result-note')).toHaveCount(0);
-    await page.locator('[data-action="raid-again-guided"]').tap();
+    await page.locator('[data-action="raid-again"]').tap();
     await expect(page.locator('.practice-guide')).toContainText('Deploy a Giant');
     expect(
       await page.evaluate(() => {
@@ -313,7 +316,7 @@ test('a guided retry brings its first deployment spot back into view', async ({ 
   expect(first.y - (await guideSpot()).y).toBeCloseTo(80, 0);
   await page.evaluate(() => window.__game.model.finishBattle());
   await expect(page.locator('#result-title')).toBeVisible();
-  await page.locator('[data-action="raid-again-guided"]').tap();
+  await page.locator('[data-action="raid-again"]').tap();
   await expect(page.locator('.practice-guide')).toContainText('Deploy a Giant');
   await expect.poll(async () => Math.abs((await guideSpot()).y - first.y)).toBeLessThan(1);
   await expect.poll(async () => Math.abs((await guideSpot()).x - first.x)).toBeLessThan(1);
@@ -339,21 +342,79 @@ for (const viewport of [
     });
     const guide = page.locator('.practice-guide');
     await expect(guide).toContainText('Deploy Barbarian King');
-    const overlaps = await page.evaluate(() => {
-      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      const g = box('.practice-guide');
-      const hit = (r: DOMRect) =>
-        g.left < r.right && r.left < g.right && g.top < r.bottom && r.top < g.bottom;
-      return {
-        enemy: hit(box('.battle-enemy')),
-        destruction: hit(box('.destruction')),
-        tray: hit(box('.army-tray')),
-        inside: g.left >= 0 && g.right <= innerWidth,
-      };
+    const checkPanels = async (live: boolean) => {
+      await expect(page.locator('.attack-wallet')).toBeVisible();
+      await expect(page.locator('.destruction')).toHaveCount(live ? 1 : 0);
+      const overlaps = await guide.evaluate((element) => {
+        const g = element.getBoundingClientRect();
+        const panels = document.querySelectorAll(
+          '.battle-enemy,.attack-wallet,.destruction,.battle-clock,.army-tray,.deploy-label',
+        );
+        return Array.from(panels)
+          .filter((panel) => {
+            const r = panel.getBoundingClientRect();
+            return g.left < r.right && r.left < g.right && g.top < r.bottom && r.top < g.bottom;
+          })
+          .map((panel) => panel.className);
+      });
+      expect(overlaps).toEqual([]);
+      await expect(guide).toBeInViewport({ ratio: 1 });
+    };
+    await checkPanels(false);
+    await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+    await checkPanels(false);
+    const point = await page.evaluate(() => {
+      const { model, scene } = window.__game;
+      const { x, y } = model.practiceGuide!.spot!;
+      return scene.screenFor(x, y);
     });
-    expect(overlaps).toEqual({ enemy: false, destruction: false, tray: false, inside: true });
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(guide).toContainText('Deploy Wizards');
+    await checkPanels(true);
+    await page.screenshot({ path: test.info().outputPath('hog-' + viewport.width + '.png') });
   });
 }
+
+test('long Practice instructions stay clear of the tray and other controls', async ({ page }, info) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await boot(page, 11);
+  await page.locator('[data-action="attack:100"]').tap();
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  const guide = page.locator('.practice-guide');
+  await expect(guide).toContainText('severe weakness');
+  for (const [width, height] of [[568, 320], [320, 480], [844, 390], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await expect(guide).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: info.outputPath('opening-' + width + '.png') });
+    const issues = await page.evaluate(async () => {
+      const { PRACTICE_LEVELS } = await import('/src/game/practice-mode.ts');
+      const { model, hud } = window.__game;
+      const steps = PRACTICE_LEVELS.flatMap((level) => level.steps)
+        .filter((step) => step.text && step.text.replace(/<[^>]*>/g, '').length >= 90);
+      const errors: string[] = [];
+      const previous = model.practiceGuide;
+      for (const step of steps) {
+        model.practiceGuide = { steps: [step], index: 0, elapsed: 0, placed: 0 };
+        hud.render();
+        const guide = document.querySelector<HTMLElement>('.practice-guide')!;
+        const area = guide.getBoundingClientRect();
+        if (guide.scrollWidth > guide.clientWidth + 1) errors.push(step.name + ' clipped');
+        for (const control of document.querySelectorAll(
+          '.battle-clock,.deploy-tray,.battle-bottom > button,.battle-enemy,.attack-wallet',
+        )) {
+          const b = control.getBoundingClientRect();
+          if (area.left < b.right && b.left < area.right && area.top < b.bottom && b.top < area.bottom)
+            errors.push(step.name + ' overlaps ' + control.className);
+        }
+      }
+      model.practiceGuide = previous;
+      hud.render();
+      return { count: steps.length, errors };
+    });
+    expect(issues.count).toBeGreaterThan(5);
+    expect(issues.errors, String(width)).toEqual([]);
+  }
+});
 
 test('the guided Practice HUD keeps the clock and deployment controls readable on compact phones', async ({
   page,
@@ -392,9 +453,21 @@ test('the guided Practice HUD keeps the clock and deployment controls readable o
     expect(overlaps, `${width}×${height}`).toEqual([]);
   }
   await page.setViewportSize({ width: 568, height: 320 });
-  await guide.getByRole('button', { name: 'Skip guide' }).tap();
+  await guide.getByRole('button', { name: 'Exit Tutorial' }).tap();
+  await page.locator('[data-action="practice-restart:off"]').tap();
   await expect(guide).toHaveCount(0);
   await expect(page.locator('#battle-timer')).toHaveText('∞');
+  const play = page.getByRole('button', { name: 'Play Tutorial' });
+  for (const [width, height] of [[320, 480], [390, 844], [844, 390], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    await expect(play).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: test.info().outputPath('scout-' + width + '.png') });
+  }
+  await page.locator('[data-action="scout-inspect"]').tap();
+  await play.tap();
+  await page.locator('[data-action="practice-restart:on"]').tap();
+  await expect(guide).toContainText('Deploy a Giant');
+  expect(await page.evaluate(() => window.__game.model.troopSelected)).toBe(true);
 });
 
 for (const viewport of [
@@ -403,7 +476,7 @@ for (const viewport of [
 ]) {
   test(`Giant Smash advances and restarts by touch at ${viewport.width}×${viewport.height}`, async ({
     page,
-  }) => {
+  }, info) => {
     await page.setViewportSize(viewport);
     await boot(page, 4);
     await page.locator(`#campaign-stage-${GIANT_SMASH} [data-action="attack:${GIANT_SMASH}"]`).tap();
@@ -431,24 +504,58 @@ for (const viewport of [
     const afterDeploy = { ...initial, giant: initial.giant - 1 };
     expect(await roster()).toEqual(afterDeploy);
 
-    const skip = guide.getByRole('button', { name: 'Skip guide' });
+    const skip = guide.getByRole('button', { name: 'Exit Tutorial' });
     if (viewport.width === 320) {
       await skip.tap();
     } else {
       await skip.focus();
       await page.keyboard.press('Enter');
     }
-    await expect(guide).toHaveCount(0);
+    const review = page.locator('[data-panel="practice-restart"]');
+    await expect(review).toContainText('Restart the level and play without extra help?');
+    await expect(review).toBeVisible();
+    await review.evaluate(async (modal) => {
+      const nodes = [modal, ...modal.querySelectorAll('footer button')];
+      await Promise.all(nodes.map(async (node) => {
+        const style = getComputedStyle(node);
+        const url = node === modal ? style.borderImageSource : style.backgroundImage;
+        const image = new Image();
+        image.src = url.slice(5, -2);
+        await image.decode();
+      }));
+    });
+    await page.screenshot({ path: info.outputPath('restart-' + viewport.width + '.png'), animations: 'disabled' });
+    await review.getByRole('button', { name: 'Cancel' }).tap();
+    await expect(guide).toContainText('Quickly destroy Walls');
     expect(await roster()).toEqual(afterDeploy);
+    await skip.tap();
+    await review.locator('[data-action="practice-restart:off"]').tap();
+    await expect(guide).toHaveCount(0);
+    expect(await roster()).toEqual(initial);
+    const play = page.getByRole('button', { name: 'Play Tutorial' });
+    await expect(play).toBeInViewport({ ratio: 1 });
+    if (viewport.width === 568) await play.press('Enter');
+    else await play.tap();
+    await expect(review).toContainText('Restart the level and play with tutorials enabled?');
+    await review.locator('[data-action="practice-restart:on"]').tap();
+    await expect(guide).toContainText('Deploy a Giant');
+    expect(await roster()).toEqual(initial);
+    await expect.poll(async () => (await deploymentSpot()).clear).toBe(true);
+    // Wait for the restarted battlefield to frame the new marker before reading its pixel position.
+    await page.locator('.cloud-veil').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+    const retry = await deploymentSpot();
+    await page.touchscreen.tap(retry.x, retry.y);
+    await expect(guide).toContainText('Quickly destroy Walls');
     await page.locator('[data-action="surrender"]').tap();
     await page.locator('[data-action="end"]').tap();
     if (viewport.width === 568) {
       const actions = page.locator('.result-actions button');
-      await expect(actions).toHaveCount(4);
+      await expect(actions).toHaveCount(3);
       for (const button of await actions.all())
         await expect(button).toBeInViewport({ ratio: 1 });
     }
-    await page.locator('[data-action="raid-again-guided"]').tap();
+    await page.locator('[data-action="raid-again"]').tap();
     await expect(guide).toContainText('Deploy a Giant');
     expect(await roster()).toEqual(initial);
     await expect.poll(async () => (await deploymentSpot()).clear).toBe(true);
@@ -472,37 +579,47 @@ for (const viewport of [
         const { battle, practiceGuide } = window.__game.model;
         return { index: practiceGuide?.index, heal: battle!.spells.heal };
       });
-    const marker = (offset = 0) =>
-      page.evaluate((offset) => {
+    const marker = (outside = false) =>
+      page.evaluate((outside) => {
         const { model, scene } = window.__game;
         const spot = model.practiceGuide?.spot;
         if (!spot) return null;
-        const point = scene.screenFor(spot.x + offset, spot.y);
-        return { ...point, clear: document.elementFromPoint(point.x, point.y) === scene.game.canvas };
-      }, offset);
+        // Keep the miss five tiles away. A particular direction can cross
+        // the guide banner or deployment tray on short screens.
+        for (let i = 0; i < (outside ? 8 : 1); i++) {
+          const angle = i * Math.PI / 4;
+          const radius = outside ? 5 : 0;
+          const p = scene.screenFor(spot.x + radius * Math.cos(angle), spot.y + radius * Math.sin(angle));
+          if (document.elementFromPoint(p.x, p.y) === scene.game.canvas) return p;
+        }
+        return null;
+      }, outside);
     for (const [index, count] of [[0, 1], [2, 3], [4, 13]]) {
       await expect.poll(async () => (await state()).index, { timeout: 20_000 }).toBe(index);
-      await expect.poll(async () => (await marker())?.clear).toBe(true);
+      await expect.poll(() => marker()).not.toBeNull();
       const point = (await marker())!;
       for (let i = 0; i < count; i++) await page.touchscreen.tap(point.x, point.y);
     }
 
     await expect.poll(async () => (await state()).index, { timeout: 20_000 }).toBe(6);
     await expect(page.locator('.practice-guide')).toContainText('Use a Heal Spell');
-    await expect.poll(async () => (await marker())?.clear).toBe(true);
+    await expect.poll(() => marker()).not.toBeNull();
+    await expect.poll(() => clearRingPoints(page, 'TH6_Giwiwa_Heal1', { x: 20, y: 30, radius: 1 })).toBe(16);
     const point = (await marker())!;
-    const outside = await marker(5);
-    const otherSide = outside?.clear ? outside : await marker(-5);
-    expect(otherSide?.clear).toBe(true);
+    const otherSide = await marker(true);
+    expect(otherSide).not.toBeNull();
     await page.touchscreen.tap(otherSide!.x, otherSide!.y);
     expect(await state()).toEqual({ index: 6, heal: 2 });
+    await expect(page.locator('#toast.show')).toHaveText('Deploy inside the marked circle.');
+    await expect.poll(() => clearRingPoints(page, 'TH6_Giwiwa_Heal1', { x: 20, y: 30, radius: 1 }), { timeout: 1000 }).toBe(16);
     await page.touchscreen.tap(point.x, point.y);
     expect(await state()).toEqual({ index: 7, heal: 1 });
+    await expect(page.locator('#toast.show')).toHaveCount(0, { timeout: 500 });
     await expect.poll(async () => (await state()).index).toBe(8);
 
     await page.locator('[data-action="surrender"]').tap();
     await page.locator('[data-action="end"]').tap();
-    await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
+    await page.getByRole('button', { name: 'Watch Replay', exact: true }).tap();
     await page.getByRole('slider', { name: 'Replay position' }).press('End');
     await expect(page.locator('.replay-status')).toContainText('Replay complete');
     expect(await state()).toEqual({ index: undefined, heal: 1 });
@@ -769,6 +886,22 @@ test('Air Raid exposes the opening Air Sweeper highlight above the compact HUD',
   expect(await page.evaluate(() => window.__game.model.battle.units.length)).toBe(0);
 });
 
+function clearRingPoints(page: Page, name: string, target: { x: number; y: number; radius: number }) {
+  return page.evaluate(({ name, x, y, radius }) => {
+    const { model, scene } = window.__game;
+    if (model.guideStep?.name !== name) return 0;
+    const blockers = [...document.querySelectorAll(
+      '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deployment-shortcut button,.deploy-label,.army-tray,#toast.show',
+    )].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    return Array.from({ length: 16 }, (_, index) => {
+      const radians = index * Math.PI / 8;
+      const p = scene.screenFor(x + radius * Math.cos(radians), y + radius * Math.sin(radians));
+      return document.elementFromPoint(p.x, p.y) === scene.game.canvas &&
+        !blockers.some((r) => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
+    }).filter(Boolean).length;
+  }, { name, ...target });
+}
+
 for (const [width, height, stage, name, x, y, radius] of [
   [568, 320, 97, 'TH8_Gowipe_Earthquake', 30, 22, 2],
   [667, 375, 93, 'TH6_Giwiwa_Giant1', 19, 38, 1.5],
@@ -779,21 +912,7 @@ for (const [width, height, stage, name, x, y, radius] of [
     await boot(page, 8);
     await page.locator(`[data-action="campaign-scout:${stage - 1}"]`).tap();
     await page.locator(`.campaign-scout [data-action="attack:${stage - 1}"]`).tap();
-    await expect.poll(() =>
-      page.evaluate(({ name, x, y, radius }) => {
-        const { model, scene } = window.__game;
-        if (model.guideStep?.name !== name) return 0;
-        const blockers = [...document.querySelectorAll(
-          '.practice-guide,.battle-enemy,.battle-clock,.destruction,.battle-bottom > button,.deploy-label,.army-tray',
-        )].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
-        return Array.from({ length: 16 }, (_, index) => {
-          const radians = index * Math.PI / 8;
-          const p = scene.screenFor(x + radius * Math.cos(radians), y + radius * Math.sin(radians));
-          return document.elementFromPoint(p.x, p.y) === scene.game.canvas &&
-            !blockers.some((r) => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
-        }).filter(Boolean).length;
-      }, { name, x, y, radius }),
-    ).toBe(16);
+    await expect.poll(() => clearRingPoints(page, name, { x, y, radius })).toBe(16);
   });
 }
 
@@ -848,6 +967,7 @@ for (const lesson of [
       scene.paused = true;
       return true;
     }, lesson.wait);
+    await expect(page.locator('.practice-arrow')).toBeHidden();
     // Put the upcoming marker on open canvas so a blocked control cannot mask a stale press.
     const destination = await page.evaluate((target) => {
       const { scene } = window.__game;
@@ -875,13 +995,32 @@ for (const lesson of [
     await page.waitForTimeout(350);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(state).toMatchObject({ name: lesson.next, clear: true, stock: 5, elapsed: frozen });
+    await expect(page.locator('#toast.show')).toHaveCount(0, { timeout: 500 });
+    await expect.poll(() => clearRingPoints(page, lesson.next, lesson.target)).toBe(16);
+    const arrow = page.locator('.practice-arrow');
+    await expect(arrow).toBeVisible();
+    await expect(arrow).toHaveText('5');
+    const frames = await arrow.evaluate((el) => {
+      const effect = el.getAnimations({ subtree: true })[0]?.effect as KeyframeEffect | undefined;
+      return effect?.getKeyframes().length;
+    });
+    expect(frames).toBe(49);
+    await arrow.locator('img').evaluateAll((images: HTMLImageElement[]) => Promise.all(images.map((image) => image.decode())));
     const point = (await state()).point!;
+    const box = (await arrow.boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - point.x)).toBeLessThan(1);
+    expect(Math.abs(box.y + box.height - point.y)).toBeLessThan(1);
+    await page.screenshot({ path: test.info().outputPath('healer-' + lesson.index + '.png') });
     await page.touchscreen.tap(point.x, point.y);
     await expect.poll(state).toMatchObject({ name: lesson.next, stock: 4, elapsed: frozen });
+    await expect(arrow).toHaveText('4');
     await page.locator('[data-action="surrender"]').tap();
     await page.locator('[data-action="end"]').tap();
     await expect(page.locator('#result-title')).toBeVisible();
-    await page.locator('[data-action="raid-again-guided"]').tap();
+    await expect(arrow).toBeHidden();
+    await page.locator('[data-action="raid-again"]').tap();
     await expect.poll(state).toMatchObject({ name: lesson.first, stock: 5, clear: true });
+    await expect(arrow).toBeVisible();
+    await expect(arrow).toHaveText('');
   });
 }

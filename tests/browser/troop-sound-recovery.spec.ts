@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { nativeFrostFlakeRecording } from '../fixtures/native-frost-flake';
 import { TROOP_SOUNDS } from '../../src/game/troop-sounds';
@@ -33,9 +34,7 @@ for (const failureKind of ['http', 'corrupt'] as const)
           response.status() === (failureKind === 'http' ? 503 : 200),
       );
       const recording = nativeFrostFlakeRecording();
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const before = await page.evaluate(async (r) => {
         const { model, scene, audio } = window.__game;
         const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

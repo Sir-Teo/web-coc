@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -33,9 +34,7 @@ for (const width of [390, 1440])
       if (e.type() === 'error') errors.push(e.text());
     });
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(async () => {
       const { nativeActivatedPreferenceRecording } =
         await import('/tests/fixtures/native-activated-preference.ts');

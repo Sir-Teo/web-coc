@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { houndDeathRecording } from '../fixtures/hound-death';
 
@@ -16,9 +17,7 @@ for (const c of [
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     // The historical path intentionally keeps host libm, so capture its expected states in Chromium.
     const r =
       c.version === 170

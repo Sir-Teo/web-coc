@@ -1,9 +1,8 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
 });
 
 test('the canvas avoids multisampling while artwork keeps linear filtering', async ({ page }) => {

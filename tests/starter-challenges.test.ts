@@ -94,8 +94,13 @@ describe('Starter Challenges', () => {
     expect(progress(m, 'TH2_UpgradeAny')).toBe(1);
     // Collection counts what reaches the storages.
     const mine = m.state.buildings.find((b) => b.id === 5)!;
-    mine.upgradeEnd = undefined;
-    mine.stored = 300;
+    expect(mine.upgradeEnd).toBeGreaterThan(m.clock);
+    m.tick(mine.upgradeEnd!);
+    expect(mine.level).toBe(2);
+    expect(mine.upgradePayment).toBeUndefined();
+    // A level 2 mine produces 400 gold per hour after the upgrade.
+    m.tick(m.clock + 45 * 60_000);
+    expect(mine.stored).toBe(300);
     m.state.gold = 0;
     m.collect(5);
     expect(progress(m, 'TH3_Home_CollectGold')).toBe(300);

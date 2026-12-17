@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 for (const viewport of [
@@ -23,11 +24,19 @@ for (const viewport of [
     const preview = await page.evaluate(() => window.__game.model.ladderPreview.match);
     await expect(ladder).toContainText(`+${preview.win} / −${preview.loss}`);
     await page.screenshot({ path: `output/playtest/ladder-campaign-${viewport.width}.png` });
+    const unusedEffects: string[] = [];
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (/\/(super-archer-native\/(attack|hit)|recall-native\/units)\/graph\.json$/.test(path))
+        unusedEffects.push(path);
+    });
     await ladder.click();
     await expect(page.locator('.battle-enemy .eyebrow')).toHaveText('LADDER MATCH');
     await expect(page.locator('.ladder-stake')).toContainText(`Win +${preview.win}`);
-    await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+    await expect(page.locator('.battle-clock')).toContainText('Battle starts in:');
     await page.screenshot({ path: `output/playtest/ladder-battle-${viewport.width}.png` });
+    // The starter army carries neither Super Archers nor a Recall Spell.
+    expect(unusedEffects).toEqual([]);
     const trophies = await page.evaluate(() => window.__game.model.state.trophies);
     await page.evaluate(() => window.__game.model.finishBattle());
     await expect(page.locator('.ladder-result')).toContainText(`-${preview.loss}`);
@@ -45,13 +54,11 @@ test.describe('phone Ladder recovery', () => {
   test('reloading after scouting expires settles the started Ladder match once', async ({
     page,
   }) => {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     const ladder = page.locator('.campaign-summary [data-action="ladder"]');
     await page.locator('.attack-btn').tap();
     await ladder.tap();
-    await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+    await expect(page.locator('.battle-clock')).toContainText('Battle starts in:');
     const before = await page.evaluate(() => {
       const { model } = window.__game;
       return { trophies: model.state.trophies, raids: model.state.stats.raids };
@@ -93,9 +100,7 @@ test.describe('phone Ladder results', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   async function openLadder(page: Page, trophies: number) {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     await page.evaluate((trophies) => {
       const { model } = window.__game;
       model.state.trophies = trophies;
@@ -103,7 +108,7 @@ test.describe('phone Ladder results', () => {
     }, trophies);
     await page.locator('.attack-btn').tap();
     await page.locator('.campaign-summary [data-action="ladder"]').tap();
-    await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+    await expect(page.locator('.battle-clock')).toContainText('Battle starts in:');
   }
 
   for (const direction of ['up', 'down'] as const) {
@@ -135,12 +140,13 @@ test.describe('phone Ladder results', () => {
       );
       expect(expected.league).not.toBe(expected.oldLeague);
       expect(expected.next.match.opponent).not.toBe(expected.stale.match.opponent);
-      await expect(page.locator('.ladder-result')).toContainText(expected.league);
+      const leagueLabel = direction === 'up' ? 'Gold League III' : 'Silver League I';
+      await expect(page.locator('.ladder-result')).toContainText(leagueLabel);
       await page.getByRole('button', { name: 'Next ladder match' }).tap();
-      await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+      await expect(page.locator('.battle-clock')).toContainText('Battle starts in:');
       await expect(page.locator('.ladder-stake')).toContainText(`Win +${expected.next.match.win}`);
       await expect(page.locator('.ladder-stake')).toContainText(
-        `Defeat −${expected.next.match.loss}`,
+        `Defeat: −${expected.next.match.loss}`,
       );
       expect(
         await page.evaluate(() => {
@@ -168,6 +174,14 @@ test.describe('phone Ladder results', () => {
           };
         }),
       ).toEqual({ trophies: expected.trophies, raids: 1, records: 1, battle: null, ...loadout });
+      await page.locator('.village-profile').tap();
+      await expect(page.locator('.chief-score')).toContainText(leagueLabel);
+      await expect(page.locator('.chief-score strong')).toContainText(
+        expected.trophies.toLocaleString('en-US'),
+      );
+      await expect(page.locator('.chief-record b')).toHaveText(
+        Math.max(before, expected.trophies).toLocaleString('en-US'),
+      );
     });
   }
 
@@ -194,16 +208,21 @@ test.describe('phone Ladder results', () => {
       );
       const expected = m.ladderPreview;
       m.startLadder();
-      return { expected, treasuryCapacity: m.treasuryCapacity, homeGold: m.state.gold };
+      return {
+        expected,
+        treasuryCapacity: m.treasuryCapacity,
+        homeGold: m.state.gold,
+        reward: m.starBonusPayout,
+      };
     });
     await expect(page.locator('.ladder-stake')).toContainText(`Win +${initial.expected.match.win}`);
     await expect(page.locator('.ladder-stake')).toContainText(
-      `Defeat −${initial.expected.match.loss}`,
+      `Defeat: −${initial.expected.match.loss}`,
     );
     const outcome = await page.evaluate(async () => {
       const { BUILDINGS } = await import('/src/game/data.ts');
       const { validateSave } = await import('/src/game/save.ts');
-      const { starBonusReward, STAR_BONUS_COOLDOWN } = await import('/src/game/leagues.ts');
+      const { townHallStarBonus, STAR_BONUS_COOLDOWN } = await import('/src/game/leagues.ts');
       const { model: m } = window.__game;
       const battle = m.battle!;
       const hall = battle.buildings.find((b) => b.kind === 'townhall')!;
@@ -219,11 +238,12 @@ test.describe('phone Ladder results', () => {
       if (m.deployMany(point.x, point.y, 20) !== 20) throw Error('Required a legal deployment');
       for (let i = 0; i < 1200 && battle.stars === 0 && !battle.finished; i++) m.step(0.05);
       if (!battle.stars) throw Error('The fixture raid did not earn a star');
+      const victoryGold = m.ladderReward!.rows[0].received;
       m.finishBattle();
       if (!validateSave(m.state)) throw Error('The promotion fixture did not produce a valid save');
       return {
-        reward: starBonusReward(m.state.trophies),
-        oldReward: starBonusReward(1399),
+        victoryGold,
+        reward: townHallStarBonus(m.townhallLevel),
         stars: battle.stars,
         result: battle.result,
         next: m.ladderPreview,
@@ -233,7 +253,8 @@ test.describe('phone Ladder results', () => {
     });
     const trophies = 1399 + Math.round((initial.expected.match.win * outcome.stars) / 3);
     expect(outcome.result?.trophies).toBe(trophies - 1399);
-    expect(outcome.reward.gold).toBeGreaterThan(outcome.oldReward.gold);
+    expect(outcome.reward).toEqual(initial.reward);
+    expect(outcome.reward.gold).toBe(150000);
     expect(outcome.replay).toBeDefined();
     const paid = () =>
       page.evaluate(() => {
@@ -250,7 +271,7 @@ test.describe('phone Ladder results', () => {
       });
     const payout = {
       trophies,
-      gold: initial.homeGold,
+      gold: initial.homeGold + outcome.victoryGold,
       raids: 1,
       records: 1,
       ready: false,
@@ -309,9 +330,7 @@ test.describe('phone Ladder rematch from the Battle Log', () => {
   test('empty-army preparation keeps the offer and returns to the originating record', async ({
     page,
   }, info) => {
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').tap();
+    await openVillage(page, 'tap');
     await page.evaluate(async () => {
       const { emptyArmy } = await import('/src/game/army.ts');
       const m = window.__game.model;
@@ -362,7 +381,7 @@ test.describe('phone Ladder rematch from the Battle Log', () => {
     expect(await read()).toEqual({ ...before, troops: 1 });
     await page.screenshot({ path: info.outputPath('ladder-rematch-log.png') });
     await rematch.tap();
-    await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+    await expect(page.locator('.battle-clock')).toContainText('Battle starts in:');
     await expect(page.locator('.ladder-stake')).toContainText(`Win +${before.offer.match.win}`);
     expect(await read()).toMatchObject({
       seed: before.seed! + 1,

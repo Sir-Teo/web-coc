@@ -77,10 +77,12 @@ test('named quick armies save, safely render names, and restore after reload', a
   ).toEqual(original);
 });
 
-test('Quick armies and Cookbook tabs keep keyboard focus while switching', async ({ page }) => {
+test('Army, Saved Recipes and Cookbook tabs keep keyboard focus while switching', async ({
+  page,
+}) => {
   await page.locator('.train-add').click();
   await page.locator('[data-action="army-presets"]').click();
-  const quick = page.getByRole('tab', { name: 'Quick armies' });
+  const quick = page.getByRole('tab', { name: 'Saved Recipes' });
   const cookbook = page.getByRole('tab', { name: 'Cookbook' });
 
   await quick.focus();
@@ -91,8 +93,11 @@ test('Quick armies and Cookbook tabs keep keyboard focus while switching', async
   await expect(page.getByRole('tabpanel', { name: 'Cookbook' })).toBeVisible();
 
   await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'Army', exact: true })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'Army', exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
   await expect(quick).toBeFocused();
-  await expect(page.getByRole('tabpanel', { name: 'Quick armies' })).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'Saved Recipes' })).toBeVisible();
   await page.keyboard.press('End');
   await expect(cookbook).toBeFocused();
   await page.keyboard.press('ArrowLeft');
@@ -101,6 +106,8 @@ test('Quick armies and Cookbook tabs keep keyboard focus while switching', async
   await cookbook.click();
   await expect(cookbook).toBeFocused();
   await expect(quick).toHaveAttribute('aria-selected', 'false');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tabpanel', { name: 'Army', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tabpanel')).toHaveCount(0);
 });
@@ -582,6 +589,7 @@ test.describe('blocked Quick Army on touch', () => {
       m.changed();
     }, barracksId);
     await page.locator(`[data-action="upgrade:${barracksId}"]`).tap();
+    await page.locator('[data-action="confirm-upgrade"]').tap();
     await page.locator(`[data-action="book-building:${barracksId}"]`).tap();
     await page.getByRole('button', { name: 'Close building' }).tap();
     await open();
@@ -592,4 +600,47 @@ test.describe('blocked Quick Army on touch', () => {
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     expect(await read()).toEqual({ ...before, army: before.presets![0]!.army });
   });
+});
+
+test('Last army reviews removing extras only when a refill would overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.evaluate(async () => {
+    const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
+    const m = window.__game.model;
+    m.state.army = { ...emptyArmy(), archer: 1 };
+    m.state.spells = emptySpells();
+    m.state.lastArmy = { ...emptyArmy(), swordsman: m.capacity };
+    m.state.lastSpells = emptySpells();
+    m.changed();
+  });
+  const read = () =>
+    page.evaluate(() => {
+      const { army, lastArmy } = window.__game.model.state;
+      return { archer: army.archer, barbarian: army.swordsman, saved: lastArmy!.swordsman };
+    });
+  const before = await read();
+  await page.locator('.train-add').click();
+  const refill = page.locator('[data-action="retrain"]');
+  const review = page.locator('[data-panel="restore-army"]');
+  const restore = review.locator('[data-action="restore-army"]');
+  await refill.click();
+  await expect(review).toContainText('201 spaces');
+  await expect(review.locator('[aria-label="1 Archer"]')).toBeVisible();
+  await expect(review.locator('[aria-label="200 Barbarian"]')).toBeVisible();
+  await expect(restore).toBeInViewport({ ratio: 1 });
+  await review.getByRole('button', { name: 'Keep current' }).click();
+  await expect(refill).toBeFocused();
+  expect(await read()).toEqual(before);
+  await refill.click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(restore).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(refill).toBeFocused();
+  expect(await read()).toEqual(before);
+  await refill.click();
+  await restore.click();
+  await expect(refill).toBeFocused();
+  expect(await read()).toEqual({ archer: 0, barbarian: 200, saved: 200 });
+  await refill.click();
+  await expect(review).toHaveCount(0);
 });

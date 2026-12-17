@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function stage(
@@ -7,9 +8,7 @@ async function stage(
   hero = false,
 ) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(
     async ({ army, spells, hero }) => {
       const { makeBuilding } = await import('/src/game/model.ts');
@@ -44,7 +43,7 @@ test('selected troop and spell hints follow actual stock without replacing their
   await giant.click();
   await expect(giant).toHaveAttribute('aria-pressed', 'true');
   await expect(giant).toHaveAttribute('data-card-state', 'selected');
-  await expect(hint).toContainText('Tap, hold or drag to deploy');
+  await expect(hint).toContainText('Tap or press and hold to deploy troops');
   expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
   await expect(giant.locator('.troop-count')).toHaveText('x1');
   await page.evaluate(() => {

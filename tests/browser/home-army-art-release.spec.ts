@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { expectCancelledTroopDecode, watchTroopImageDecodes } from './image-decode-watch';
 
@@ -10,9 +11,7 @@ test.use({
 test.describe.configure({ timeout: 180000 });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     model.townhall.level = 18;

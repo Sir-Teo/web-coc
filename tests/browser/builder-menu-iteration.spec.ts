@@ -28,7 +28,7 @@ test('Builder jobs and options have readable full names, prices, states and reac
     const cases = await page.evaluate(async () => {
       const { BUILDINGS } = await import('/src/game/data.ts');
       const { makeBuilding } = await import('/src/game/model.ts');
-      const { builderMenu } = await import('/src/game/builder-menu.ts');
+      const { builderMenu, builderOptionKey } = await import('/src/game/builder-menu.ts');
       const { model: m, hud, scene } = window.__game;
       scene.paused = true;
       const base = structuredClone(m.state),
@@ -77,8 +77,8 @@ test('Builder jobs and options have readable full names, prices, states and reac
           const modal = document.querySelector<HTMLElement>('[data-panel="builders"]')!,
             body = modal.querySelector<HTMLElement>('.builder-menu')!,
             controls = [];
-          // Section headings sit directly on the dark body gradient, not on
-          // the light job cards. Assess both ends of the gradient.
+          // Use the brightest possible village pixel behind the dimmer and the
+          // center of the package frame (black, alpha 139/255).
           const rgb = (value: string) => value.match(/\d+(?:\.\d+)?/g)!.map(Number);
           const luminance = (color: number[]) =>
             color.slice(0, 3).reduce((sum, channel, index) => {
@@ -89,7 +89,10 @@ test('Builder jobs and options have readable full names, prices, states and reac
                   (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4)
               );
             }, 0);
-          const modalColor = rgb(getComputedStyle(modal).backgroundColor);
+          const backdrop = rgb(getComputedStyle(modal.parentElement!).backgroundColor);
+          const modalColor = backdrop
+            .slice(0, 3)
+            .map((c) => (c * backdrop[3] + 255 * (1 - backdrop[3])) * (1 - 139 / 255));
           const backgrounds = (
             getComputedStyle(body).backgroundImage.match(/rgba?\([^)]*\)/g) ?? []
           ).map((stop) => {
@@ -113,7 +116,7 @@ test('Builder jobs and options have readable full names, prices, states and reac
           const menu = builderMenu(m),
             expected = new Map(
               [...menu.suggested, ...menu.other].map((o) => [
-                `builder-option:${o.kind},${o.level}`,
+                `builder-option:${builderOptionKey(o)}`,
                 o,
               ]),
             );
@@ -554,6 +557,7 @@ test.describe('Builder menu touch navigation', () => {
       await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets } as never);
       await page.evaluate(async () => {
         const { BUILDINGS } = await import('/src/game/data.ts');
+        const { superchargeCount } = await import('/src/game/native-supercharge.ts');
         const { makeBuilding } = await import('/src/game/model.ts');
         const { model: m, hud, scene } = window.__game;
         scene.paused = true;
@@ -570,8 +574,11 @@ test.describe('Builder menu touch navigation', () => {
             const count = m.maxCount(kind),
               level = m.maxLevel(kind);
             if (level)
-              for (let i = 0; i < count; i++)
-                m.state.buildings.push(makeBuilding(id++, kind, 10, 10, level));
+              for (let i = 0; i < count; i++) {
+                const b = makeBuilding(id++, kind, 10, 10, level);
+                if (m.superchargeOffer(b)) b.supercharge = superchargeCount(kind);
+                m.state.buildings.push(b);
+              }
           }
         hud.render();
       });

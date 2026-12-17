@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { expectCancelledImageDecode, watchImageDecodes } from './image-decode-watch';
 
@@ -20,9 +21,7 @@ async function ready(page: Page, kinds: string[], pet?: string) {
   );
 }
 async function boot(page: Page, lineup = FIRST) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (lineup) => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { BUILDINGS } = await import('/src/game/data.ts');

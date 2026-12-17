@@ -420,7 +420,8 @@ test('missing and under-construction Hall actions and safe-area roster navigatio
   const cdp = await page.context().newCDPSession(page);
   await boot(page);
   await setup(page, 4, 'missing');
-  await hall(page).getByRole('button', { name: 'Open the shop' }).tap();
+  await hall(page).getByRole('button', { name: 'Find Hero Hall' }).tap();
+  await expect(page.locator('[data-action="build:herohall"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.shop-strip')).toBeVisible();
   await page.locator('[data-action="close-drawer"]').tap();
   await setup(page, 4, 'constructing');
@@ -459,4 +460,80 @@ test('missing and under-construction Hall actions and safe-area roster navigatio
     await dialog.getByRole('button', { name: 'Close dialog' }).tap();
     await expect(dialog).toHaveCount(0);
   }
+});
+
+test('APK Hero Hall cards navigate to the named review and shortcuts without spending', async ({
+  page,
+}) => {
+  await boot(page);
+  const panel = hall(page);
+  const out = 'output/menu-evidence/hero-hall-19';
+  mkdirSync(out, { recursive: true });
+  for (const [width, height, th, profile] of [
+    [1440, 960, 18, 'boosted'],
+    [844, 390, 18, 'working'],
+    [568, 320, 18, 'short'],
+    [390, 844, 10, 'normal'],
+    [320, 568, 4, 'normal'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await setup(page, th, profile);
+    const gallery = panel.locator('.hall-gallery');
+    await expect(gallery.locator('[data-hall-tile]')).toHaveCount(6);
+    await gallery.evaluate(async (el) => {
+      await document.fonts.ready;
+      await Promise.all([...el.querySelectorAll('img')].map((im) => im.decode()));
+    });
+    await page.screenshot({ path: `${out}/${profile}-${width}.png` });
+    const balances = () =>
+      page.evaluate(() => {
+        const { dark, elixir, gems } = window.__game.model.state;
+        return [dark, elixir, gems];
+      });
+    const before = await balances();
+    await gallery.locator('[data-action="hall-scroll:right"]').tap();
+    await expect(gallery.locator('.hall-face:focus')).toBeInViewport();
+    await gallery.locator('[data-action="hall-scroll:left"]').tap();
+    if (th >= 7) {
+      await panel.locator('.hall-tabs [data-action="journey"]').tap();
+      await page.getByRole('button', { name: 'Back to Hero Hall' }).tap();
+      await gallery.locator('[data-action="hall-defence"]').tap();
+      await expect(gallery.locator('#hall-defence')).toBeInViewport();
+      await gallery.locator('[data-action="hall-defence"]').tap();
+      await gallery.locator('[data-action="hall-review:king"]').tap();
+      await expect(panel.locator('[data-hero="king"] .hero-hall-upgrade')).toBeFocused();
+      await panel.locator('[data-action="hall-return:king"]').tap();
+      await expect(gallery.locator('[data-action="hero-jump:king"]')).toBeFocused();
+    }
+    if (th < 7) {
+      await expect(gallery.locator('[data-hall-tile="king"]')).toContainText('Town Hall 7');
+    }
+    if (profile === 'working') {
+      await gallery.locator('[data-action="hall-cancel:queen"]').tap();
+      await expect(panel.locator('[data-action="hero-cancel-keep"]')).toBeFocused();
+      await panel.locator('[data-action="hero-cancel-keep"]').tap();
+      await panel.locator('[data-action="hall-home"]').tap();
+      await expect(gallery.locator('[data-action="hero-jump:queen"]')).toBeFocused();
+    }
+    if (profile === 'boosted') {
+      for (const name of ['blacksmith', 'pets']) {
+        await gallery.locator(`[data-action="${name}"]`).tap();
+        await expect(page.locator(`[data-panel="${name}"]`)).toBeVisible();
+        await page.getByRole('button', { name: 'Back to Hero Hall' }).tap();
+        await expect(gallery.locator(`[data-action="${name}"]`)).toBeFocused();
+      }
+    }
+    const duke = gallery.locator('[data-action="hero-jump:duke"]');
+    await duke.tap();
+    await expect(panel.locator('#hero-hall-heading-duke')).toBeFocused();
+    await panel.locator('[data-action="hall-return:duke"]').tap();
+    await expect(duke).toBeFocused();
+    await expect(duke).toBeInViewport({ ratio: 0.98 });
+    expect(await balances()).toEqual(before);
+    await panel.getByRole('button', { name: 'Close dialog' }).tap();
+  }
+  await setup(page, 18);
+  await panel.locator('.hall-shortcuts [data-action="army"]').tap();
+  await expect(page.locator('.drawer-sheet')).toBeVisible();
+  await expect(panel).toHaveCount(0);
 });

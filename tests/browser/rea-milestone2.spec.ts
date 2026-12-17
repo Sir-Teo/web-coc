@@ -160,7 +160,7 @@ test('shows live star callout, deployed army summary on results, and replay time
   });
 
   await expect(page.locator('#star-callout')).toBeVisible();
-  await expect(page.locator('#star-callout')).toContainText('VICTORY!');
+  await expect(page.locator('#star-callout')).toContainText('Awesome!');
 
   // Finish battle and verify Deployed Army Summary strip on result modal.
   await page.evaluate(() => {

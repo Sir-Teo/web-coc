@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { BUILDER_MENU_TEXTS, SUGGESTED, builderMenu } from '../src/game/builder-menu';
 import { BUILDINGS } from '../src/game/data';
+import { superchargeQuote } from '../src/game/native-supercharge';
+import construction from '../reference/shop/construction-19.json';
+import type { BuildingKind } from '../src/game/data';
 
 /** The starter village at Town Hall 5 with plenty of gold and no elixir. */
 function village() {
@@ -13,6 +16,53 @@ function village() {
 }
 
 describe('builder menu', () => {
+  it('groups Supercharges only at the same stage and quotes all seven package offers', () => {
+    const m = village();
+    m.townhall!.level = 18;
+    m.state.dark = m.state.gold = m.state.elixir = 1e9;
+    for (const kind of Object.keys(construction.supercharges) as BuildingKind[]) {
+      const copies = [0, 0, 1, 2].map((earned) => {
+        const b = makeBuilding(m.state.nextId++, kind, 10, 10, BUILDINGS[kind].maxLevel);
+        if (earned) b.supercharge = earned;
+        return b;
+      });
+      m.state.buildings.push(...copies);
+      const menu = builderMenu(m);
+      const rows = [...menu.suggested, ...menu.other].filter((o) => o.kind === kind && o.charge);
+      expect(rows).toHaveLength(2);
+      for (const stage of [1, 2]) {
+        const { cost, resource, seconds } = superchargeQuote(kind, stage - 1)!;
+        expect(rows.find((o) => o.charge === stage)).toMatchObject({
+          cost,
+          resource,
+          seconds,
+          state: 'ready',
+          ids: stage === 1 ? [copies[0].id, copies[1].id] : [copies[2].id],
+        });
+      }
+    }
+  });
+
+  it('excludes locked and active charges, and keeps the builder shortage on a valid offer', () => {
+    const m = village();
+    const b = makeBuilding(m.state.nextId++, 'monolith', 10, 10, BUILDINGS.monolith.maxLevel);
+    m.state.buildings.push(b);
+    const read = () => {
+      const menu = builderMenu(m);
+      return [...menu.suggested, ...menu.other].find((o) => o.ids.includes(b.id));
+    };
+    expect(read()).toBeUndefined();
+    m.townhall!.level = 18;
+    m.state.dark = 500000;
+    for (const hut of m.state.buildings.filter((row) => row.kind === 'builder'))
+      hut.upgradeEnd = m.clock + 10000;
+    expect(read()).toMatchObject({ charge: 1, state: 'builders' });
+    b.upgradeEnd = m.clock + 10000;
+    b.improving = 'supercharge';
+    expect(read()).toBeUndefined();
+    expect(builderMenu(m).jobs.find((j) => j.id === b.id)?.detail).toBe('Supercharge 1');
+  });
+
   it('uses the client’s headings', () => {
     expect(BUILDER_MENU_TEXTS).toMatchObject({
       inProgress: 'Upgrades in progress:',

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -41,9 +42,7 @@ for (const { level, width } of [
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const times = await page.evaluate(async (level) => {
       const { diggyStunRecording } = await import('/tests/fixtures/diggy-surface-stun.ts');
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -119,9 +118,7 @@ for (const { level, width } of [
 
 test('Diggy stuns a defending ground Hero in a portable replay', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const result = await page.evaluate(async () => {
     const { diggyDefenderStunRecording } = await import('/tests/fixtures/diggy-surface-stun.ts');
     const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

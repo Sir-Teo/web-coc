@@ -18,7 +18,9 @@ for (const [width, height] of [
       const castle = makeBuilding(m.state.nextId++, 'clancastle', 22, 4, 2);
       m.state.buildings.push(castle);
       m.state.gold = m.state.elixir = 0;
-      // A Town Hall upgrade's boost is running.
+      // A Town Hall 2 bonus pays 5,000 × 4 each. Only Gold will hit the cap.
+      m.townhall!.level = 2;
+      m.state.treasury = { gold: 180000, elixir: 0, dark: 0 };
       m.state.starBonus = { stars: 5, readyAt: 0, boostUntil: m.clock + 50 * 3600_000 };
       m.changed();
       hud.show('achievements');
@@ -40,7 +42,7 @@ for (const [width, height] of [
     }, castle);
     const open = page.locator('.building-context [data-action="treasury"]');
     await expect(open).toBeVisible();
-    // The starter Town Hall's Treasury is full of Gold: the button flags it.
+    expect(banked).toEqual({ gold: 200000, elixir: 20000, dark: 0 });
     await expect(open.locator('.notification')).toHaveCount(1);
     await open.click();
     const panel = page.locator('.treasury-body');
@@ -94,7 +96,7 @@ test('a completed ladder Star Bonus is visible in the Treasury without a claim',
     m.changed();
   });
   await page.locator('.building-context [data-action="treasury"]').click();
-  await expect(page.locator('[data-treasury="gold"]')).toContainText('350,000 /');
+  await expect(page.locator('[data-treasury="gold"]')).toContainText('400,000 /');
   await expect(page.locator('[data-action="treasury-collect"]')).toBeEnabled();
 });
 

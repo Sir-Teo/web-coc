@@ -531,3 +531,78 @@ describe('magic items', () => {
     expect(save(m)).toBe(false);
   });
 });
+
+describe('Mighty Morsel', () => {
+  const snack = 'mighty-morsel';
+  function ready() {
+    const m = village(14);
+    m.state.buildings.push(
+      makeBuilding(m.state.nextId++, 'herohall', 4, 30, 8),
+      makeBuilding(m.state.nextId++, 'blacksmith', 9, 30, 3),
+      makeBuilding(m.state.nextId++, 'pethouse', 14, 30, 1),
+    );
+    m.state.king = { level: 5 };
+    m.state.pets = { levels: { lassi: 1 }, assigned: { king: 'lassi' } };
+    m.addMagicItem(snack, 3);
+    return m;
+  }
+  it('boosts only battle setups, skips scouting and practice, and records boosted replays', () => {
+    const m = ready(),
+      home = m.heroSetups();
+    expect(m.useMorsel()).toBe(true);
+    expect(m.useMorsel()).toBe(false);
+    expect(m.magicItemCount(snack)).toBe(2);
+    const boosted = m.heroSetups()[0];
+    expect(boosted.level).toBe(m.townHallHeroLevel('king'));
+    expect(boosted.pet!.level).toBe(m.townHallPetLevel('lassi'));
+    expect(boosted.items[0].level).toBeGreaterThan(home[0].items[0].level);
+    expect(m.journeyPoints).toBe(5);
+    m.startBattle(0, true);
+    for (let i = 0; i < 630; i++) m.step(0.05);
+    m.finishBattle();
+    m.returnHome();
+    m.startLadder();
+    expect(m.nextLadderMatch()).toBe(true);
+    m.suspendBattle();
+    expect(m.morselBattles).toBe(3);
+    for (let left = 2; left >= 0; left--) {
+      m.startLadder();
+      for (let i = 0; i < 630; i++) m.step(0.05);
+      expect(m.battle!.started).toBe(true);
+      expect(m.settledState().morsels!.battles).toBe(left);
+      expect(m.morselBattles).toBe(left + 1);
+      m.finishBattle();
+      m.finishBattle();
+      m.returnHome();
+      expect(m.morselBattles).toBe(left);
+    }
+    expect(m.heroSetups()).toEqual(home);
+    expect(m.startReplay(m.state.raidLog![0].id)).toBe(true);
+    expect(m.battle!.nativeHeroes![0].items).toEqual(boosted.items);
+    m.returnHome();
+    expect(m.morselBattles).toBe(0);
+    expect(save(m)).toBe(true);
+  });
+
+  it('auto-activates only due snacks offline and honors the battle snapshot', () => {
+    const m = ready();
+    const due = m.clock + 24 * HOUR;
+    m.tick(due - 1);
+    m.addMagicItem(snack);
+    expect(m.morselBattles).toBe(0);
+    expect(save(m)).toBe(true);
+    m.startLadder();
+    m.tick(due);
+    for (let i = 0; i < 630; i++) m.step(0.05);
+    m.finishBattle();
+    m.returnHome();
+    expect(m.morselBattles).toBe(9);
+    expect(m.magicItemCount(snack)).toBe(1);
+    const restored = new GameModel(structuredClone(m.state), due + 24 * HOUR);
+    expect(restored.morselBattles).toBe(12);
+    expect(restored.magicItemCount(snack)).toBe(0);
+    expect(save(restored)).toBe(true);
+    restored.state.morsels!.autoAt.push(due);
+    expect(save(restored)).toBe(false);
+  });
+});

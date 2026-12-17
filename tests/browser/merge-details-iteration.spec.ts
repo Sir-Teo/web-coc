@@ -261,7 +261,7 @@ test('every merge Shop destination, return control and owned input locates the e
       return { button, scroll };
     }
     const { button, scroll } = await open();
-    await dialog.getByRole('button', { name: 'Back to Shop', exact: true }).tap();
+    await dialog.getByRole('button', { name: 'Back to Build', exact: true }).tap();
     await expect(button).toBeFocused();
     expect(await page.locator('.shop-strip').evaluate((el) => el.scrollLeft)).toBeCloseTo(
       scroll,
@@ -327,7 +327,7 @@ test('funding changes in place and progression returns to the originating detail
   await page.locator('[data-panel="progression"] [data-action="panel-back"]').tap();
   await expect(dialog).toBeVisible();
   await expect(progression).toBeFocused();
-  await dialog.getByRole('button', { name: 'Back to Shop', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Back to Build', exact: true }).tap();
   await expect(open).toBeFocused();
 });
 

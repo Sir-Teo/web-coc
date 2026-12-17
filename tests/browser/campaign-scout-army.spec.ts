@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -6,9 +7,7 @@ test('an empty-army campaign row preserves the opponent through preparation and 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await page.locator('.train-add').tap();
   await page.locator('[data-action="clear-army"]').tap();
   await page.locator('[data-action="close-drawer"]').tap();
@@ -86,7 +85,7 @@ for (const [width, height] of [
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     await page.locator('[data-action="skip-tutorial"]').tap();
-    const openArmy = () => page.getByRole('button', { name: 'Train troops', exact: true }).tap();
+    const openArmy = () => page.getByRole('button', { name: 'Edit Army', exact: true }).tap();
     const closeArmy = () => page.getByRole('button', { name: 'Close', exact: true }).tap();
     const search = page.getByRole('searchbox', { name: 'Search troops and spells' });
     const barbarian = page.locator('[data-action="train:swordsman"]');
@@ -125,9 +124,7 @@ for (const [width, height] of [
 }
 
 test('an empty army can prepare a campaign rematch from the Battle Log', async ({ page }, info) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await page.evaluate(async () => {
     const { emptyArmy } = await import('/src/game/army.ts');
     const m = window.__game.model;

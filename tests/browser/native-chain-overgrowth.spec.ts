@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeChainOvergrowthRecording } from '../fixtures/native-chain-overgrowth';
 async function seek(page: Page, at: number) {
@@ -40,9 +41,7 @@ for (const { level, width } of [
       if (e.type() === 'error') errors.push(e.text());
     });
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (r) => {
       window.__rootChain = r;
       const { model, scene, audio } = window.__game,

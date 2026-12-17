@@ -549,8 +549,10 @@ test.describe('phone pet upgrade items', () => {
           model.changed();
         });
         await page.locator('.building-context [data-action="magic-items"]').tap();
+        await page.locator('[data-action="item-view:pet-potion"]').tap();
         const use = page.locator('[data-action="item-potion:pet-potion"]');
         await use.tap();
+        await page.locator('[data-action="item-confirm"]').tap();
         await expect(use).toHaveCount(0);
         await reload();
         const accelerated = await page.evaluate(() => {

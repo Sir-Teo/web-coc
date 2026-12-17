@@ -116,6 +116,7 @@ for (const kind of CRAFTED_KINDS)
         const finish = action(page, `craft-finish:${kind}-${i}`);
         await expect(finish).toContainText(started.finish.toLocaleString('en-US'));
         await finish.tap();
+        await page.locator('[data-action="confirm-finish"]').tap();
         const done = await page.evaluate(
           ({ kind, i }) => {
             const m = window.__game.model,
@@ -182,7 +183,7 @@ test('all nine resource review buttons, exact charges, cancel, stale and blocked
         missing: 1000,
         gems: resourceGems(q.resource, 1000),
       });
-      await offer.locator('.confirm-actions [data-action="close"]').tap();
+      await offer.locator('.shortfall-footer [data-action="close"]').tap();
       await expect(up).toBeFocused();
       expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(gems);
       if (!confirmed.has(q.resource)) {
@@ -198,6 +199,7 @@ test('all nine resource review buttons, exact charges, cancel, stale and blocked
           await page.evaluate((resource) => window.__game.model.state[resource], q.resource),
         ).toBe(0);
         await action(page, `craft-finish:${kind}-${i}`).tap();
+        await page.locator('[data-action="confirm-finish"]').tap();
       }
     }
   // A zero-gem balance may review but cannot buy.
@@ -213,7 +215,7 @@ test('all nine resource review buttons, exact charges, cancel, stale and blocked
   await up.tap();
   const offer = page.locator('[data-panel="shortfall"]');
   await expect(offer.locator('[data-action="shortfall-buy"]')).toBeDisabled();
-  await offer.locator('.confirm-actions [data-action="close"]').tap();
+  await offer.locator('.shortfall-footer [data-action="close"]').tap();
   // Recheck the station's slot before taking gems from an older offer.
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
@@ -288,7 +290,9 @@ test('switching while an alternate module upgrades, live timer/progress and Book
   await expect(action(page, 'craft-finish:candle-0')).toBeDisabled();
   await expect(row(page, 'candle', 0)).toContainText('more gems to finish');
   await expect(action(page, 'craft-book:candle-0')).toContainText('Book of Building');
+  await expect(page.locator('.crafting-stones')).toContainText('+8 Sparky Stones per completed module · 0 held');
   await action(page, 'craft-book:candle-0').tap();
+  await expect(page.locator('.crafting-stones')).toContainText('8 held');
   await expect(card(page, 'hunter')).toHaveClass(/on/);
   await expect(row(page, 'candle', 0).locator('h4')).toContainText('Level 2 / 10');
   expect(await page.evaluate(() => window.__game.model.magicItemCount('book-of-building'))).toBe(0);
@@ -333,12 +337,10 @@ test('missing, locked, wrong station and constructing routes, plus short viewpor
       hud.show('crafting');
       hud.render();
     }, profile);
-    if (profile === 'locked') {
+    if (profile !== 'building') {
+      await expect(page.locator('.crafting-empty')).toContainText('Available at Town Hall 19');
       await action(page, 'progression').tap();
       await expect(page.locator('[data-panel="progression"]')).toBeVisible();
-    } else if (profile === 'missing') {
-      await action(page, 'shop').tap();
-      await expect(page.locator('.shop-tabs')).toBeVisible();
     } else {
       await action(page, 'select-building:1004').tap();
       expect(await page.evaluate(() => window.__game.model.selected)).toBe(1004);

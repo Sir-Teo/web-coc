@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -40,9 +41,7 @@ for (const { width, level } of [
       if (entry.type() === 'error') errors.push(entry.text());
     });
     await page.setViewportSize({ width, height: 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const r = await page.evaluate(async (level) => {
       const { petSummonRecallRecording } = await import('/tests/fixtures/pet-summon-recall.ts');
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -130,9 +129,7 @@ test('the battle tray shows retained hero health while the hero waits to redeplo
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { petSummonRecallRecording } = await import('/tests/fixtures/pet-summon-recall.ts');
     const { heroStatsFor } = await import('/src/game/native-heroes.ts');

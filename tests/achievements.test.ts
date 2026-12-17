@@ -60,6 +60,21 @@ describe('achievements', () => {
     expect(m.claimAchievement('victory_points')).toBe(false);
   });
 
+  it('keeps an earned trophy tier when the first recorded Ladder match loses trophies', () => {
+    const m = fundedVillage();
+    m.state.trophies = 1250;
+    m.state.achievements = { counts: {}, claimed: { victory_points: 2 } };
+    expect(entry(m, 'victory_points').ready).toBe(true);
+    m.startLadder();
+    m.finishBattle();
+    expect(m.state.trophies).toBeLessThan(1250);
+    m.returnHome();
+    const restored = new GameModel(structuredClone(m.state));
+    expect(entry(restored, 'victory_points')).toMatchObject({ value: 1250, ready: true });
+    expect(restored.claimAchievement('victory_points', 2)).toBe(true);
+    expect(restored.claimAchievement('victory_points', 2)).toBe(false);
+  });
+
   it('counts each obstacle cleared', () => {
     const m = fundedVillage();
     const o = m.obstacles[0];

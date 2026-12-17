@@ -10,7 +10,7 @@ test.use({
   hasTouch: true,
   reducedMotion: 'reduce',
 });
-const tabs = ['All', 'Resources', 'Army', 'Defenses', 'Traps', 'Decorations', 'Treasure'];
+const tabs = ['All', 'Resources', 'Army', 'Defenses', 'Traps', 'Decorations', 'Fancy', 'Treasure'];
 const sizes = [
   [390, 844],
   [568, 320],
@@ -51,6 +51,7 @@ for (const profile of ['starter', 'late'] as const) {
         await expect(control).toHaveAttribute('aria-selected', 'true');
         const view = await page.locator('.shop-strip').evaluate((strip) => {
           const box = strip.getBoundingClientRect();
+          const vertical = getComputedStyle(strip).flexDirection === 'column';
           const cards = [...strip.querySelectorAll<HTMLElement>('.shop-tile')].map((tile) => {
             const btn = tile.querySelector<HTMLButtonElement>('.shop-buy')!;
             const rect = btn.getBoundingClientRect();
@@ -64,15 +65,25 @@ for (const profile of ['starter', 'late'] as const) {
               count: tile.querySelector('.shop-count')?.innerText,
               label: btn.getAttribute('aria-label'),
               price: btn.innerText,
-              bottom: rect.bottom,
+              edge: vertical ? rect.right : rect.bottom,
               overflow: btn.scrollWidth - btn.clientWidth,
               hidden:
-                rect.top < box.top - 1 ||
-                rect.bottom > box.bottom + 1 ||
-                rect.bottom > tileRect.bottom + 1,
+                rect.top < tileRect.top - 1 ||
+                rect.bottom > tileRect.bottom + 1 ||
+                rect.left < tileRect.left - 1 ||
+                rect.right > tileRect.right + 1 ||
+                (vertical
+                  ? rect.left < box.left - 1 || rect.right > box.right + 1
+                  : rect.top < box.top - 1 || rect.bottom > box.bottom + 1),
             };
           });
-          return { cards, scrolls: strip.scrollHeight > strip.clientHeight + 1 };
+          return {
+            cards,
+            vertical,
+            crossOverflow: vertical
+              ? strip.scrollWidth - strip.clientWidth
+              : strip.scrollHeight - strip.clientHeight,
+          };
         });
         samples.push({ profile, width, height, tab, ...view });
         const context = `${profile} ${width}×${height} ${tab}`;
@@ -81,8 +92,9 @@ for (const profile of ['starter', 'late'] as const) {
           view.cards.filter((c) => c.hidden || c.overflow > 1 || !c.label || !c.title),
           context,
         ).toEqual([]);
-        expect(view.scrolls, context).toBe(false);
-        const positions = view.cards.map((c) => c.bottom);
+        expect(view.vertical, context).toBe(false);
+        expect(view.crossOverflow, context).toBeLessThanOrEqual(1);
+        const positions = view.cards.map((c) => c.edge);
         expect(Math.max(...positions) - Math.min(...positions), context).toBeLessThanOrEqual(1);
         expect(
           view.cards.filter((c) => c.drag && (!c.enabled || c.state !== 'ready')),
@@ -120,11 +132,24 @@ for (const profile of ['starter', 'late'] as const) {
                   )
                 )
                   fail('count or unlock');
+                const price = buildPrice(kind, count);
                 if (action === 'merge-details') {
                   if (btn.disabled || tile.hasAttribute('data-drag')) fail('merge review');
+                  if (!btn.innerText.includes(fmt(price.cost))) fail('merge price');
+                  const clock = tile.querySelector<HTMLElement>('.build-duration')!;
+                  if (Number(clock.dataset.seconds) !== BUILDINGS[kind].build)
+                    fail('merge duration');
+                  const buttonRect = btn.getBoundingClientRect();
+                  if (
+                    clock.getBoundingClientRect().right > buttonRect.left ||
+                    clock.nextElementSibling!.getBoundingClientRect().left < buttonRect.right
+                  )
+                    fail('merge quote overlap');
                   continue;
                 }
-                const price = buildPrice(kind, count);
+                const timing = tile.querySelector<HTMLElement>('.build-duration');
+                if (count < limit && Number(timing?.dataset.seconds) !== BUILDINGS[kind].build)
+                  fail('construction time');
                 if (
                   limit &&
                   count < limit &&
@@ -139,16 +164,22 @@ for (const profile of ['starter', 'late'] as const) {
                 if (btn.disabled === (ready && (afford || offer))) fail('purchase eligibility');
                 if (tile.hasAttribute('data-drag') !== (ready && afford))
                   fail('pickup eligibility');
+              } else if (action === 'charge-pick') {
+                if (title !== 'Add Charge Effect' || !btn.innerText.includes('100')) fail('effect price');
+                if (btn.disabled !== ((m.state.sparkyStones ?? 0) < 100)) fail('effect eligibility');
               } else if (action === 'decoration') {
                 const d = DECORATIONS[arg];
                 const owned = m.decorationCount(arg),
                   stashed = m.stashedDecorations[arg] ?? 0;
                 if (title !== d.name || !body.includes(`${owned}/${d.max}`)) fail('name or count');
                 const eligible = m.chiefLevel >= d.chiefLevel && owned < d.max;
-                const offer = d.resource !== 'gems' && d.cost <= m.resourceCap(d.resource);
+                const offer =
+                  d.resource !== 'gems' &&
+                  d.resource !== 'sparkyStones' &&
+                  d.cost <= m.resourceCap(d.resource);
                 if (
                   btn.disabled ===
-                  (!!stashed || (eligible && (m.state[d.resource] >= d.cost || offer)))
+                  (!!stashed || (eligible && ((m.state[d.resource] ?? 0) >= d.cost || offer)))
                 )
                   fail('purchase eligibility');
                 if (
@@ -266,5 +297,153 @@ test('category scrolling, direct resource shortcuts and actual purchase states',
     await expect(pack.locator('.shop-price-note')).toHaveText('Need gems');
     await expect(pack.locator('button')).toBeEnabled();
     await page.locator('[data-action="close-drawer"]').tap();
+  }
+});
+
+test('landscape Build uses the full width, keeps wallet shortcuts accessible and restores each category', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 956, height: 440 });
+  await boot(page);
+  await useDevelopedVillage(page);
+  const roster = page.getByRole('button', { name: 'Army roster' });
+  const card = page.locator('#village-roster .troop-card').first();
+  await expect(card).toBeHidden();
+  await roster.tap();
+  await expect(card).toBeInViewport();
+  await roster.tap();
+  await expect(card).toBeHidden();
+  await page.getByRole('button', { name: 'Shop for resources' }).tap();
+  await expect(page.getByRole('tab', { name: 'Treasure' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.locator('[data-action=close-drawer]').tap();
+  await page.locator('.shop-btn').tap();
+  const strip = page.locator('.shop-strip');
+  for (const width of [568, 731, 956, 1100, 1251, 1440]) {
+    await page.setViewportSize({ width, height: width === 568 ? 320 : 440 });
+    const counter = page.locator('.build-availability');
+    await expect(counter).toBeInViewport({ ratio: 1 });
+    await expect(counter).toContainText('2/2');
+    const filter = (await page.locator('.build-filter-toggle').boundingBox())!;
+    const badge = (await counter.boundingBox())!;
+    expect(badge.x + badge.width).toBeLessThanOrEqual(filter.x);
+    const box = (await page.locator('[data-drawer=shop]').boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBeCloseTo(width, 0);
+    const wallet = (await page.locator('.resources').boundingBox())!;
+    expect(wallet.y).toBeCloseTo(box.y + box.height, 0);
+    expect(wallet.y + wallet.height).toBe(width === 568 ? 320 : 440);
+    const first = strip.locator('.shop-tile').first();
+    const frame = (await first.boundingBox())!;
+    expect(frame.width / frame.height).toBeCloseTo(240 / 328, 1);
+    const title = (await first.locator('h3').boundingBox())!;
+    const art = (await first.locator('.shop-tile-art').boundingBox())!;
+    const price = (await first.locator('.shop-buy').boundingBox())!;
+    expect(title.y + title.height).toBeLessThanOrEqual(art.y + 1);
+    expect(art.y + art.height).toBeLessThanOrEqual(price.y);
+    expect(price.height).toBeGreaterThanOrEqual(44);
+    expect(price.y + price.height).toBeCloseTo(frame.y + frame.height, 0);
+  }
+  const icons = page.locator('[data-drawer=shop] img.village-icon');
+  await expect(icons).toHaveCount(tabs.length + 5);
+  await expect
+    .poll(() =>
+      icons.evaluateAll((images) =>
+        images.every((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
+  const research = page
+    .locator('.build-tools')
+    .getByRole('button', { name: 'Research', exact: true });
+  await expect(research).toBeInViewport({ ratio: 1 });
+  const dock = await research.boundingBox();
+  const offset = () => strip.evaluate((el) => el.scrollLeft);
+  await strip.evaluate((el) => (el.scrollLeft = 238));
+  await page.getByRole('tab', { name: 'Army', exact: true }).tap();
+  await expect.poll(offset).toBe(0);
+  expect(await research.boundingBox()).toEqual(dock);
+  await page.getByRole('tab', { name: 'All', exact: true }).tap();
+  await expect.poll(offset).toBe(238);
+  await page.locator('[data-action="resource-shop:dark"]').tap();
+  await expect(page.locator('[data-pack="dark-10"]')).toBeInViewport({ ratio: 1 });
+});
+
+test('inspecting a building never starts placement or charges the village', async ({ page }) => {
+  await boot(page);
+  await page.locator('.shop-btn').tap();
+  const mine = page.locator('[data-drag="goldmine"]');
+  const info = mine.locator('summary');
+  const read = () =>
+    page.evaluate(() => {
+      const m = window.__game.model;
+      return [m.state.elixir, m.countOf('goldmine'), m.placement];
+    });
+  const before = await read();
+  await info.tap();
+  await expect(mine.locator('details[open] div')).toContainText('miners');
+  await expect(mine.locator('.shop-tile-art')).toBeHidden();
+  await mine.locator('details div').tap();
+  expect(await read()).toEqual(before);
+  await info.press('Enter');
+  await expect(mine.locator('.shop-tile-art')).toBeVisible();
+  await mine.locator('.shop-buy').tap();
+  expect(await read()).toEqual([before[0], before[1], 'goldmine']);
+});
+
+test('wheel browsing and rotation keep the active category and leave purchases alone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await boot(page);
+  await page.locator('.shop-btn').tap();
+  const active = page.locator('[data-action="tab:Defenses"]');
+  await active.tap();
+  const strip = page.locator('.shop-strip');
+  await strip.hover();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(active).toBeInViewport({ ratio: 0.99 });
+  await expect(active).toHaveAttribute('aria-selected', 'true');
+  expect(await page.evaluate(() => window.__game.model.placement)).toBeNull();
+});
+
+test('the APK merge card opens its exact quote from the info icon without spending', async ({
+  page,
+}) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 18;
+    m.state.gold = 24_000_000;
+    m.changed();
+  });
+  await page.locator('.shop-btn').tap();
+  await page.getByRole('tab', { name: 'Defenses', exact: true }).tap();
+  const button = page.locator('[data-action="merge-details:superwizardtower"]');
+  const card = page.locator('.merge-tile').filter({ has: button });
+  await expect(button).toHaveText('24,000,000');
+  await expect(card.locator('.build-duration')).toHaveText('10d');
+  await expect(card.locator('.shop-currency')).toHaveCSS('background-image', /price-gold/);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await card.evaluate((node) => node.scrollIntoView({ inline: 'center', behavior: 'instant' }));
+    await page.evaluate(() => document.fonts.ready);
+    await card.evaluate((node) =>
+      Promise.all([...node.querySelectorAll('img')].map((i) => i.decode())),
+    );
+    await page.screenshot({ path: `output/menu-evidence/shop-v19/quote${width}.png` });
+    const info = card.locator('.merge-info');
+    await expect(info).toBeInViewport({ ratio: 0.95 });
+    await info.tap();
+    await expect(page.locator('.merge-details-quote')).toContainText('24,000,000');
+    expect(await page.evaluate(() => window.__game.model.state.gold)).toBe(24_000_000);
+    await page.getByRole('button', { name: 'Back to Build', exact: true }).tap();
   }
 });

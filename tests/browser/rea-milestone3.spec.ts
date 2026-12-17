@@ -9,12 +9,14 @@ test.beforeEach(async ({ page }) => {
 test('renders sculpted Clash emblems across Home HUD and floating world-space building nameplate on selection', async ({
   page,
 }) => {
-  // Sculpted XP star, league badge, builder/shield medallions, and resource emblems.
-  await expect(page.locator('.level-shield.clash-xp-shield .xp-star-svg')).toBeVisible();
-  await expect(page.locator('.trophy-pill .league-badge-svg')).toBeVisible();
-  await expect(page.locator('.status-chips .builder-badge-svg')).toBeVisible();
-  await expect(page.locator('.status-chips .shield-badge-svg')).toBeVisible();
-  await expect(page.locator('.resource-bar .resource-svg').first()).toBeVisible();
+  // XP, league trophies, the package worker, the village guide and resource emblems.
+  await expect(page.locator('.level-shield img')).toBeVisible();
+  await expect(page.locator('[data-hud-face="awards"]')).toBeVisible();
+  await expect(page.locator('.left-tools [data-action="achievements"]')).toHaveAccessibleDescription(/trophies/);
+  await expect(page.locator('.worker-count img')).toBeVisible();
+  await expect(page.locator('.worker-count img')).toHaveAttribute('src', '/assets/hud-native/v19/queue-worker.png');
+  await expect(page.getByRole('button', { name: 'How to play' }).locator('svg')).toBeVisible();
+  await expect(page.locator('.resource-bar img.resource-icon').first()).toBeVisible();
 
   // Selecting the Town Hall surfaces the floating world-space nameplate above it.
   const label = await page.evaluate(() => {
@@ -154,7 +156,7 @@ test('shows sticky Army overview bar with 1-tap remove, Blacksmith stat bars, La
     }
   });
   await expect(nextBtn).toBeHidden();
-  await expect(page.locator('.battle-stars .clash-star-svg').first()).toBeVisible();
+  await expect(page.locator('.battle-stars img').first()).toBeVisible();
 });
 
 test('keeps Milestone 3 HUD and Trail Map clean on mobile portrait (390x844) and landscape (844x390)', async ({
@@ -165,7 +167,7 @@ test('keeps Milestone 3 HUD and Trail Map clean on mobile portrait (390x844) and
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(vp);
-    await expect(page.locator('.level-shield.clash-xp-shield')).toBeVisible();
+    await expect(page.locator('.level-shield')).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import fonts from '../../reference/fonts/native.json' with { type: 'json' };
 
@@ -70,9 +71,7 @@ for (const width of [390, 1440])
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.locator('body').evaluate((node) => getComputedStyle(node).fontFamily),
@@ -156,9 +155,7 @@ test('failed native fonts keep fallback controls and settings usable', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/assets/fonts-native/*.woff2', (route) => route.abort());
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => [...document.fonts].every((f) => f.status === 'error'))).toBe(
     true,

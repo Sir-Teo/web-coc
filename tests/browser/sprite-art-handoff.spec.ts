@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const stage of ['camp', 'battle'] as const) {
@@ -21,9 +22,7 @@ for (const stage of ['camp', 'battle'] as const) {
         await native;
         await route.continue();
       });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const expected = await page.evaluate(
         async ({ stage, shrunk }) => {
           const { makeBuilding } = await import('/src/game/model.ts');
@@ -125,9 +124,7 @@ for (const width of [1440, 390]) {
       await atlas;
       await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const expected = await page.evaluate(async (shrunk) => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { emptyArmy, emptySpells } = await import('/src/game/army.ts');

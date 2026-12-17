@@ -1,12 +1,11 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('shared animated wall samples match independent pixels and preserve preview tints', async ({
   page,
 }) => {
   test.setTimeout(120000);
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { model, scene } = window.__game;

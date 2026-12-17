@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 
 async function boot(page: Page, maxDensity?: number) {
   // Dev modules can fill Chromium's default resource timing buffer before either helper loads.
   await page.addInitScript(() => performance.setResourceTimingBufferSize(4096));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await expect(page.locator('#loading')).toBeHidden();
   // These cases exercise fixed buffer sizes. The pressure governor is tested separately;
   // a software GPU may already have reduced density while the eager art batch was loading.

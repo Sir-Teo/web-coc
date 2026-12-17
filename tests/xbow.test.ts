@@ -6,8 +6,6 @@ import {
   defenseDps,
   maxCountFor,
   maxLevelFor,
-  upgradeCost,
-  upgradeSeconds,
   unlockTownHall,
 } from '../src/game/data';
 import { GameModel, makeBuilding, type Unit } from '../src/game/model';
@@ -56,10 +54,6 @@ it('uses all 13 native levels without rounding fractional shot damage or unlocki
     expect(defenseDps('xbow', row.level)).toBe(row.dps);
     expect(defenseDamage('xbow', row.level)).toBeCloseTo(row.dps * 0.128, 12);
     expect(requiredTownHall('xbow', row.level)).toBe(row.townhall);
-    if (row.level > 1) {
-      expect(upgradeCost('xbow', row.level - 1)).toBe(row.cost);
-      expect(upgradeSeconds('xbow', row.level - 1)).toBe(row.seconds);
-    }
     const { m, b, u } = arena('ground', row.level);
     m.step(0.01);
     const shot = b.projectiles![0];

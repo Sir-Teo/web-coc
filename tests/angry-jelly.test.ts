@@ -46,6 +46,7 @@ it.each([
   [1, 25],
   [5, 30],
   [10, 35],
+  [15, 40],
 ])('Angry Jelly level %s grants its hero defense preference for %ss', (level, duration) => {
   const { hero, owner, pet, until, battle } = village(level);
   expect(owner.jellyBrainwashUntil).toBe(duration);

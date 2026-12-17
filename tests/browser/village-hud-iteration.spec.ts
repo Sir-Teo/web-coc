@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -11,9 +12,7 @@ test.use({
 test('village text and management stay readable with a large wallet and a long army', async ({
   page,
 }, info) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   await useDevelopedVillage(page);
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -23,13 +22,13 @@ test('village text and management stay readable with a large wallet and a long a
     m.state.gems = 1_234_567;
     m.changed(true);
   });
-  await expect(page.locator('.player-info .eyebrow')).toHaveText('TOWN HALL 7');
-  await expect(page.locator('.trophy-pill')).toHaveAccessibleName(/trophies; open Achievements/);
-  await expect(page.locator('.left-tools [data-action="campaign"] .tool-label')).toHaveText('Map');
+  await expect(page.locator('.player-info .player-hall')).toHaveText('Town Hall 7');
+  await expect(page.locator('.left-tools [data-action="achievements"]')).toHaveAccessibleDescription(/trophies/);
+  await expect(page.locator('.left-tools [data-action="inventory"] .tool-label')).toHaveText('Items');
   await expect(page.locator('.status-chips [data-action="help"]')).toHaveAccessibleName(
     'How to play',
   );
-  const manage = page.getByRole('button', { name: /Manage Army:/ });
+  const manage = page.getByRole('button', { name: 'Edit Army', exact: true });
   for (const [width, height] of [
     [320, 568],
     [568, 320],
@@ -69,9 +68,7 @@ test('collection feedback follows actual storage space without replacing a live 
   page,
 }, info) => {
   await page.clock.setFixedTime(new Date('2026-11-29T09:00:00Z'));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').tap();
+  await openVillage(page, 'tap');
   const collect = page.getByRole('button', { name: 'Collect all resources', exact: true });
   await page.evaluate(() => {
     const m = window.__game.model;

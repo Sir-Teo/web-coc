@@ -8,6 +8,7 @@ import {
   itemMaxLevel,
   itemRarity,
   itemRow,
+  itemStats,
   itemUpgradeCost,
   type HeroKind,
 } from '../src/game/native-hero-data';
@@ -44,7 +45,16 @@ describe('Blacksmith equipment view', () => {
     expect(Object.keys(EQUIPMENT_DESCRIPTIONS).sort()).toEqual([...all].sort());
     for (const slug of all) {
       const labels = equipmentAttributes(slug, 1).map(([label]) => label);
-      expect(labels.length, slug).toBeGreaterThan(4);
+      const stats = itemStats(slug, 1);
+      const bonuses = [
+        [stats.hp, 'Hitpoint increase'],
+        [stats.dps, 'Damage per second'],
+        [stats.heal, 'Hitpoint recovery'],
+        [stats.attackSpeed, 'Attack speed'],
+      ] as const;
+      for (const [amount, name] of bonuses) expect(labels.includes(name), slug).toBe(!!amount);
+      // Each item must explain its ability in addition to every nonzero passive bonus.
+      expect(labels.length, slug).toBeGreaterThan(bonuses.filter(([amount]) => amount).length);
       expect(new Set(labels).size).toBe(labels.length);
       for (let level = 1; level <= itemMaxLevel(slug); level++) {
         const rows = equipmentAttributes(slug, level);
@@ -53,7 +63,7 @@ describe('Blacksmith equipment view', () => {
           `${slug} level ${level}`,
         ).toEqual(labels);
         expect(
-          rows.every(([, v]) => v && !/\b(?:undefined|NaN|Infinity)\b/.test(v)),
+          rows.every(([, v]) => v && v !== '—' && !/\b(?:undefined|NaN|Infinity)\b/.test(v)),
           `${slug} level ${level}`,
         ).toBe(true);
       }

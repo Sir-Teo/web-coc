@@ -178,8 +178,8 @@ test('all slots, composition names, capacity states and controls fit six Quick a
             issue: !issue || card.textContent!.includes(issue),
             actions:
               save.disabled === !m.canSaveArmyPreset &&
-              load.disabled === (!p || !!issue) &&
-              share.disabled === !m.armyShareCode(slot) &&
+              (p ? load.disabled === !!issue && share.disabled === !m.armyShareCode(slot)
+                 : !load && !share && !!card.querySelector('[data-action^="recipe-edit:"]')) &&
               !!card.querySelector('[data-action^="preset-undo:"]') ===
                 m.canUndoSlot('preset', slot),
             names: tiles.every(
@@ -202,7 +202,7 @@ test('all slots, composition names, capacity states and controls fit six Quick a
           };
         });
         const controls = Array.from(
-          modal.querySelectorAll<HTMLElement>('button,input,summary'),
+          modal.querySelectorAll<HTMLElement>('button:not(.recipe-destinations[hidden] button),input,summary'),
         ).map((el) => {
           el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           const r = el.getBoundingClientRect(),
@@ -243,6 +243,7 @@ test('all slots, composition names, capacity states and controls fit six Quick a
       expect(sample.slotChecks).toHaveLength(3);
       expect(
         sample.slotChecks.filter(({ slot, ...checks }) => Object.values(checks).some((ok) => !ok)),
+        `${width} × ${height} · ${sample.profile}`,
       ).toEqual([]);
       expect(sample.current).toBe(true);
       expect(sample.overflow).toBe(false);

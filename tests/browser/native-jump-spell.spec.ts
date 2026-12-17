@@ -1,9 +1,8 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeJumpRecording } from '../fixtures/native-jump-spell';
 async function boot(page: Page, r: ReturnType<typeof nativeJumpRecording>, at?: number) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(
     async ({ r, at }) => {
       window.__jump = r;

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
@@ -6,9 +7,7 @@ test('native triangles share sprite batches with exact pixels across pages, flus
 }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 800, height: 600 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.waitForFunction(() =>
     window.__game.scene.children.list.some((child) => child.type === 'Mesh2D'),
   );

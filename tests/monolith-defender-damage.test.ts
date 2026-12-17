@@ -109,7 +109,7 @@ it('retains captured housing, target max HP and frost after the Queen is removed
   ]);
   const p = fire();
   expect(p.native?.name).toBe('ArcherQueenMonolithProjectile3');
-  expect(p.native?.frost).toEqual({ seconds: 0.75, percent: 0.25 });
+  expect(p.native?.frost).toEqual({ seconds: 0.75, percent: 0.3 });
   battle.nativeMonolithHousing = 251;
   battle.units = [];
   battle.nativeHeroes = [];
@@ -118,7 +118,7 @@ it('retains captured housing, target max HP and frost after the Queen is removed
   battle.elapsed = p.impact + 0.1;
   resolveNativeImpact(ctx, p);
   expect(hp - enemy.hp).toBeCloseTo(p.damage, 9);
-  expect(enemy.frost).toEqual({ until: p.impact + 0.75, percent: 0.25 });
+  expect(enemy.frost).toEqual({ until: p.impact + 0.75, percent: 0.3 });
 });
 
 it('does not give a Queen copy the roster item bonus', () => {

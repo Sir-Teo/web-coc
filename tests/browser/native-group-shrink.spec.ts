@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const { filtered, blend } of [
@@ -11,9 +12,7 @@ for (const { filtered, blend } of [
     test.setTimeout(120000);
     await page.setViewportSize({ width: 400, height: 400 });
     await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const result = await page.evaluate(
       async ({ filtered, blend }) => {
         const { scene, game } = window.__game;

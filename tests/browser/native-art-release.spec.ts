@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { expectCancelledImageDecode, watchImageDecodes } from './image-decode-watch';
 
@@ -74,9 +75,7 @@ for (const actor of [
         await route.continue();
       });
       try {
-        await page.goto('/?lazyart');
-        await page.waitForFunction(() => window.__game?.scene.artSettled);
-        await page.locator('[data-action="skip-tutorial"]').click();
+        await openVillage(page);
         await warmArmy(page, actor);
         await expect.poll(() => requested).toBe(true);
         await page.evaluate(() => {
@@ -136,9 +135,7 @@ for (const actor of [
       await route.continue();
     });
     try {
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       await warmArmy(page, actor);
       await expect.poll(() => requests).toBe(1);
       await page.evaluate(() => {

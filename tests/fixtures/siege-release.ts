@@ -14,7 +14,7 @@ export const RELEASE_SIEGES = [
 ] as const;
 export type ReleaseSiegeKind = (typeof RELEASE_SIEGES)[number];
 
-export function siegeReleaseBattle(kind: ReleaseSiegeKind, level = 1, version = REPLAY_VERSION) {
+export function siegeReleaseBattle(kind: ReleaseSiegeKind | 'skywagon', level = 1, version = REPLAY_VERSION) {
   return nativeDirectBattle(kind, level, version);
 }
 

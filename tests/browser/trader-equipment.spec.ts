@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function openTrader(page: Page, width: number, blacksmith = true) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
   await page.clock.setFixedTime(new Date('2026-10-23T12:00:00Z'));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const before = await page.evaluate(async (blacksmith) => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { model: m } = window.__game;

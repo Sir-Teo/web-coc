@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test.use({
@@ -14,9 +15,7 @@ test('phone rendering stays within its budget through taps, rotation and density
   page.on('pageerror', (error) => errors.push(error.message));
   // Development imports exceed the browser's initial 150-entry resource buffer.
   await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await expect(page.locator('#loading')).toBeHidden();
   const budget = await page.evaluate(async () => {
     const resource = (path: string) =>

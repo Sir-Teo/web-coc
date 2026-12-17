@@ -61,9 +61,9 @@ test('opening coach remains readable and its controls stay out of the wallet at 
   await expect(raid).toBeVisible();
   const back = raid.getByRole('button', { name: 'Back to village' });
   await expect(back).toBeFocused();
-  const speed = raid.locator('[data-action="replay-speed:2"]');
+  const speed = raid.locator('[data-action="replay-speed"]');
   await speed.tap();
-  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed).toHaveText('2×');
   await back.tap();
   await expect(page.locator('.collect-btn')).toBeFocused();
   await expect(page.locator('.coach-banner')).toHaveAttribute('data-coach-step', '2');
@@ -101,23 +101,21 @@ test('coach follows the visible Shop action, placement and Army management state
   await page.evaluate(() => window.__game.model.notify('Resources collected'));
   await expect.poll(toastDoesNotCoverCoach).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
-  // Scrolling a catalog is not a structural change. A ring must not remain
-  // attached to the clipped purchase button when the strip moves.
+  // Tapping a locator scrolls it into view automatically. Use the actual
+  // highlighted action at its current coordinates, as a phone user must.
+  const tapHighlight = async (action: string) => {
+    const target = page.locator('.coach-target');
+    await expect(target).toHaveAttribute('data-action', action);
+    const rect = (await target.boundingBox())!;
+    await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  };
   await page.locator('.shop-strip').evaluate((el) => (el.scrollLeft = el.scrollWidth));
-  await expect
-    .poll(() =>
-      page.locator('.coach-target').evaluateAll((els) =>
-        els.every((el) => {
-          const b = el.getBoundingClientRect();
-          const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
-          return !!hit && el.contains(hit);
-        }),
-      ),
-    )
-    .toBe(true);
   await page.locator('[data-action="tab:Treasure"]').tap();
   await expect(coach).toContainText('Choose All');
-  await page.locator('[data-action="tab:All"]').tap();
+  await expect(page.locator('[data-action="tab:All"]')).not.toBeInViewport();
+  await tapHighlight('coach-reveal');
+  await expect(page.locator('[data-action="tab:All"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.shop-buy.coach-target')).toBeFocused();
   await page.locator('[data-action="build:goldmine"]').tap();
   await expect(coach).toContainText('Tap a clear green tile');
   await expect(page.locator('.coach-target')).toHaveCount(0);
@@ -137,7 +135,7 @@ test('coach follows the visible Shop action, placement and Army management state
     hud.render();
   });
   await expect(coach).toContainText('Prepare troops');
-  const manage = page.getByRole('button', { name: /Manage Army:/ });
+  const manage = page.getByRole('button', { name: 'Edit Army', exact: true });
   await expect(manage).toHaveClass(/coach-target/);
   await expect(manage).toBeInViewport({ ratio: 1 });
   const walletClear = await coach.evaluate((el) => {
@@ -159,10 +157,27 @@ test('coach follows the visible Shop action, placement and Army management state
   await expect(page.locator('.drawer-sheet .coach-target')).toBeVisible();
   await page.locator('[data-action="remove-troop:swordsman"]').tap();
   await expect(coach).toContainText('Choose an unlocked troop');
-  const ringTarget = page.locator('.drawer-sheet .coach-target');
-  await expect(ringTarget).toBeVisible();
+  const search = page.locator('#army-search');
+  // Test both empty results and a matching unit that cannot fit in one space.
+  for (const [width, height, query] of [
+    [390, 844, 'dragon'],
+    [320, 568, 'dragon'],
+    [568, 320, 'no matching unit'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await search.fill(query);
+    await expect(coach).toContainText('reset the filters');
+    const banner = (await coach.boundingBox())!;
+    const sheet = (await page.locator('.drawer-sheet').boundingBox())!;
+    expect(banner.y + banner.height).toBeLessThanOrEqual(sheet.y);
+    await tapHighlight('coach-reveal');
+    await expect(search).toHaveValue('');
+    await expect(page.locator('.coach-target')).toHaveAttribute('data-action', 'train:swordsman');
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.drawer-sheet .coach-target')).toBeVisible();
   await page.screenshot({ path: info.outputPath('army-coach.png') });
-  await page.locator('[data-action="train:swordsman"]').tap();
+  await tapHighlight('train:swordsman');
   // The next step points to Close while the current drawer remains open.
   await expect(coach).toContainText('Close Army');
   await expect(page.locator('[data-action="close-drawer"]')).toHaveClass(/coach-target/);

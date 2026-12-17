@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
-import { BUILDINGS, buildingHp, maxLevelFor, upgradeCost, upgradeSeconds } from '../src/game/data';
+import { BUILDINGS, buildingHp, maxLevelFor } from '../src/game/data';
 import { MORTAR_LEVELS, mortarProjectileRow } from '../src/game/mortar-stats';
 import { requiredTownHall } from '../src/game/progression';
 import { validateSave } from '../src/game/save';
@@ -26,10 +26,6 @@ it('retains every original normal level without exceeding home Town Hall eight l
   for (const row of MORTAR_LEVELS) {
     expect(buildingHp('mortar', row.level)).toBe(row.hp);
     expect(requiredTownHall('mortar', row.level)).toBe(row.townhall);
-    if (row.level > 1) {
-      expect(upgradeCost('mortar', row.level - 1)).toBe(row.cost);
-      expect(upgradeSeconds('mortar', row.level - 1)).toBe(row.seconds);
-    }
     const m = new GameModel(mortarVillage(row.level));
     expect(validateSave(m.state)).toBe(true);
     if (row.level >= 6) {

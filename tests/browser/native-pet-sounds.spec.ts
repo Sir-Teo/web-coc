@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const { kind, width, sample, volume } of [
@@ -11,9 +12,7 @@ for (const { kind, width, sample, volume } of [
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('request', (request) => requested.push(new URL(request.url()).pathname));
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (kind) => {
       const { model, scene, audio } = window.__game;
       const { replayBattle } = await import('/src/game/replay.ts');

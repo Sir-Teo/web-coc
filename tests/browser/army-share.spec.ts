@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 import { decodeArmy, encodeArmy, armyLink } from '../../src/game/army-share';
 import { emptyArmy, emptySpells } from '../../src/game/army';
@@ -9,9 +10,7 @@ const shared = (troops = 4) =>
     spells: emptySpells(),
   })!;
 async function ready(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     window.__game.game.loop.sleep();
     const m = window.__game.model;
@@ -20,7 +19,7 @@ async function ready(page: Page) {
   });
   await page.locator('.train-add').click();
   await page.locator('[data-action="army-presets"]').click();
-  await expect(page.locator('#modal-title')).toHaveText('Quick armies');
+  await expect(page.locator('#modal-title')).toHaveText('Saved Recipes');
 }
 async function clipboard(page: Page) {
   await page.evaluate(() => {
@@ -217,7 +216,7 @@ test('a link opens from a fresh navigation as a preview without replacing the ar
   await page.goto(link);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.evaluate(() => window.__game.game.loop.sleep());
-  await expect(page.locator('#modal-title')).toHaveText('Quick armies');
+  await expect(page.locator('#modal-title')).toHaveText('Saved Recipes');
   await expect(page.locator('.army-import-preview h4')).toHaveText('Travel <army> 🐲');
   expect(new URL(page.url()).hash).toBe('');
   expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(before);

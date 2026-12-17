@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { iceGolemGarrisonRecording } from '../fixtures/ice-golem-garrison';
 
@@ -37,9 +38,7 @@ for (const width of [1440, 390])
       if (response.status() >= 400 && response.url().includes('/assets/'))
         errors.push(response.url());
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game;
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

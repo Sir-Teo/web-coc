@@ -153,3 +153,52 @@ describe('Pet House projection', () => {
       expect(m.petProgress.levels[kind]).toBe(2);
     });
 });
+
+describe('Pet House 19.32', () => {
+  it.each([
+    ['diggy', 220000, 168, 5750, 175],
+    ['jelly', 260000, 180, 2500, 238],
+  ] as const)('unlocks %s levels 11–15 at House 12', (kind, cost, hours, hp, damage) => {
+    expect(petLevelCap(kind, 11)).toBe(10);
+    expect(petLevelCap(kind, 12)).toBe(15);
+    expect(petUpgradeQuote(kind, 10)).toMatchObject({ cost, seconds: hours * 3600 });
+    expect(petUpgradeQuote(kind, 15)).toBeNull();
+    const row = petRow(kind, 15);
+    expect(num(row, 'Hitpoints')).toBe(hp);
+    expect(num(row, 'DPS')).toBe(damage);
+    expect(num(row, 'SpecialAbilitiesLevel')).toBe(4);
+  });
+
+  it('charges the updated research time and keeps existing work finishable', () => {
+    const m = village(11);
+    expect(m.researchPet('sneezy')).toBe(true);
+    expect(m.petProgress.research!.end - m.clock).toBe(180 * 3600000);
+    m.petHouse!.upgradeEnd = m.clock + 60000;
+    expect(m.finishPetResearch()).toBe(true);
+    expect(m.petProgress.levels.sneezy).toBe(2);
+  });
+
+  it('rechecks the house before spending gems, resources or a hammer', () => {
+    const m = village(9);
+    m.state.dark = 0;
+    const gems = m.state.gems;
+    expect(m.researchPet('lassi')).toBe(false);
+    m.petHouse!.upgradeEnd = m.clock + 60000;
+    expect(m.buyShortfall()).toBe(false);
+    expect(m.state.gems).toBe(gems);
+    expect(m.state.dark).toBe(0);
+    expect(petHouseView(m, 'lassi')).toMatchObject({
+      state: 'house-upgrading',
+      canResearch: false,
+      canReview: false,
+      canHammer: false,
+    });
+    m.state.dark = 200000;
+    expect(m.researchPet('lassi')).toBe(false);
+    expect(m.state.dark).toBe(200000);
+    expect(m.useHammer('hammer-of-heroes', { pet: 'lassi' })).toBe(false);
+    expect(m.magicItemCount('hammer-of-heroes')).toBe(1);
+    delete m.petHouse!.upgradeEnd;
+    expect(m.researchPet('lassi')).toBe(true);
+  });
+});

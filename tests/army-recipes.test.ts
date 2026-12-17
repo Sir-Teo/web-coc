@@ -162,8 +162,9 @@ describe('army recipes', () => {
       army: recipe.army,
       spells: recipe.spells,
       heroes: recipe.heroes,
+      castle: recipe.castle,
     });
-    expect(toasts.at(-1)).toBe('Hot Hog Summer saved as Quick army 2.');
+    expect(toasts.at(-1)).toBe('Hot Hog Summer saved in recipe slot 2.');
     expect(validateSave(m.state)).toBe(true);
     // Loading it later sets the recipe's army.
     m.clearArmy();
@@ -172,10 +173,34 @@ describe('army recipes', () => {
     // With every slot full, Save needs a slot, and saving over one can be undone.
     m.saveArmyRecipe('EV_TH10_June2025');
     expect(m.saveArmyRecipe('EV_TH10_SeptemberWitches')).toBe(false);
-    expect(toasts.at(-1)).toMatch(/All three Quick army slots are full/);
+    expect(toasts.at(-1)).toMatch(/All three recipe slots are full/);
     expect(m.saveArmyRecipe('EV_TH10_SeptemberWitches', 0)).toBe(true);
     expect(m.state.armyPresets![0]!.name).toBe('Wicked Witches');
     expect(m.undoSlot('preset', 0)).toBe(true);
     expect(m.state.armyPresets![0]!.name).toBe('Mine');
   });
+});
+
+it('inserts a recipe at its destination and moves the associated undo history', () => {
+  const m = new GameModel();
+  const names = () => m.state.armyPresets?.map(p=>p?.name ?? null);
+  m.saveArmyPreset(0,'Old A');
+  m.saveArmyPreset(0,'A');
+  m.saveArmyPreset(1,'Old B');
+  m.saveArmyPreset(1,'B');
+  const army = structuredClone(m.state.army);
+  for (const [from,to] of [[0,0],[-1,1],[0,3],[2,0],[0,0.5],[1,NaN]]) {
+    expect(m.moveArmyPreset(from,to)).toBe(false);
+  }
+  expect(names()).toEqual(['A','B',null]);
+  expect(m.moveArmyPreset(0,2)).toBe(true);
+  expect(names()).toEqual(['B',null,'A']);
+  expect(m.canUndoSlot('preset',1)).toBe(false);
+  expect(m.undoSlot('preset',0)).toBe(true);
+  expect(names()).toEqual(['Old B',null,'A']);
+  expect(m.moveArmyPreset(2,0)).toBe(true);
+  expect(m.undoSlot('preset',0)).toBe(true);
+  expect(names()).toEqual(['Old A','Old B',null]);
+  expect(m.state.army).toEqual(army);
+  expect(validateSave(m.state)).toBe(true);
 });

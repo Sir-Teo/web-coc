@@ -70,12 +70,12 @@ test('phone Shop sells a Torch, places it on the edge, then stashes it for a fre
     .toBe('decoration-torch');
   await expect(page.locator('.decoration-context h2')).toHaveText('Torch');
   await page.locator(`[data-action="decoration-stash:${id}"]`).click();
-  await expect(page.locator('.decoration-context h2')).toHaveText('Stash Decoration?');
-  await expect(page.locator('.decoration-context')).toContainText(
+  const review = page.getByRole('dialog', { name: 'Stash Decoration?' });
+  await expect(review).toContainText(
     'Torch will be moved to the Shop and can be placed again at no cost.',
   );
-  await expect(page.locator('.decoration-context')).toBeInViewport({ ratio: 1 });
-  await page.locator(`[data-action="decoration-stash-confirm:${id}"]`).click();
+  await expect(review).toBeInViewport({ ratio: 1 });
+  await page.locator(`[data-action="object-confirm:stash,${id}"]`).click();
   expect(await page.evaluate(() => window.__game.model.stashedDecorations)).toEqual({ torch: 1 });
   await expect.poll(() => page.evaluate(() => window.__game.scene.decorationSprites.size)).toBe(0);
   // Back in the Shop it is placed again for nothing.

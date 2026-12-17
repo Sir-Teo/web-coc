@@ -5,8 +5,6 @@ import {
   buildingHp,
   defenseDps,
   defenseDamage,
-  upgradeCost,
-  upgradeSeconds,
   maxLevelFor,
 } from '../src/game/data';
 import {
@@ -38,9 +36,10 @@ for (const [i, row] of original.entries())
     expect(wizardTowerStats(level).projectile).toBe(row.Projectile);
     expect(wizardTowerStats(level).defender).toBe(row.DefenderCharacter);
     expect(wizardTowerStats(level).hitEffect).toBe(row.HitEffect);
+    // Check the historical export independently of current construction prices.
     if (level > 1) {
-      expect(upgradeCost('wizardtower', level - 1)).toBe(Number(row.BuildCost));
-      expect(upgradeSeconds('wizardtower', level - 1)).toBe(
+      expect(wizardTowerStats(level).cost).toBe(Number(row.BuildCost));
+      expect(wizardTowerStats(level).seconds).toBe(
         Number(row.BuildTimeD) * 86400 +
           Number(row.BuildTimeH) * 3600 +
           Number(row.BuildTimeM) * 60 +

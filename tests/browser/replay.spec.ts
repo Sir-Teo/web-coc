@@ -69,25 +69,25 @@ for (const mobile of [false, true])
     await page.keyboard.press('1');
     await page.mouse.click(p.x, p.y);
     await page.screenshot({ path: `output/playtest/replay-${mobile ? 'phone' : 'desktop'}.png` });
-    for (const action of ['replay-pause', 'replay-restart', 'replay-speed:4', 'replay-exit']) {
+    for (const action of ['replay-pause', 'replay-restart', 'replay-speed', 'replay-exit']) {
       const box = await page.locator(`[data-action="${action}"]`).boundingBox();
       expect(box).not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(mobile ? 390 : 1440);
       expect(box!.y + box!.height).toBeLessThanOrEqual(mobile ? 844 : 960);
     }
-    await page.locator('[data-action="replay-speed:4"]').click();
-    await expect(page.locator('[data-action="replay-speed:4"]')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const speed = page.locator('[data-action="replay-speed"]');
+    await speed.focus();
+    await speed.press('4');
+    await expect(speed).toHaveText('4×');
     await page.locator('[data-action="replay-pause"]').click();
     await expect(page.locator('.replay-status')).toContainText('Replay complete', {
       timeout: 10000,
     });
     await expect(page.locator('#result-title')).toHaveCount(0);
     await expect(page.locator('[data-action="replay-pause"]')).toBeDisabled();
-    await page.locator('[data-action="replay-restart"]').click();
+    await page.getByRole('button', { name: 'Play Again', exact: true }).click();
+    await expect(speed).toHaveText('4×');
     await expect(page.locator('.replay-status')).toContainText('Watching replay');
     await page.locator('[data-action="replay-exit"]').click();
     await expect(page.locator('.battle-log-body')).toBeVisible();
@@ -194,7 +194,10 @@ test.describe('tick-zero replay deployment audio', () => {
       for (let y = 6.5; y < 31; y++)
         for (let x = 6.5; x < 31; x++) {
           const p = scene.screenFor(x, y);
-          if (!model.deployBlocked(x, y) && document.elementFromPoint(p.x, p.y) === scene.game.canvas)
+          if (
+            !model.deployBlocked(x, y) &&
+            document.elementFromPoint(p.x, p.y) === scene.game.canvas
+          )
             return p;
         }
       throw Error('No exposed tile for a touch deployment');
@@ -209,9 +212,9 @@ test.describe('tick-zero replay deployment audio', () => {
     await tap('end');
     await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
     await expect(page.getByRole('slider', { name: 'Replay position' })).toBeFocused();
-    expect(await page.evaluate(() => window.__game.model.replayRecording().actions[0])).toMatchObject(
-      { type: 'troop', kind: 'swordsman', step: 0 },
-    );
+    expect(
+      await page.evaluate(() => window.__game.model.replayRecording().actions[0]),
+    ).toMatchObject({ type: 'troop', kind: 'swordsman', step: 0 });
     const starts = () =>
       page.evaluate(() => (window as typeof window & { deployStarts: number[] }).deployStarts);
     expect(await starts()).toEqual([]);

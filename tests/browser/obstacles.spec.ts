@@ -104,6 +104,11 @@ test('phone obstacle removal works with all Builders busy, refunds and survives 
       setup,
     ),
   ).toBe(true);
+  // The placement requests both level textures after the boot batch has settled.
+  await page.waitForFunction(() => {
+    const levels = window.__game.scene.villageNativePresentation.levelsReady;
+    return levels.get('townhall')?.has(3) && levels.get('wall')?.has(1);
+  });
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(
@@ -191,10 +196,12 @@ test('offline regrowth renders a persistent selectable tree with saved identity 
     removalSeconds: null,
   });
   await selectTree(page, setup.id);
-  await expect(page.locator(`[data-action="obstacle-remove:${setup.id}"]`)).toBeVisible();
-  await expect(
-    page.locator(`.obstacle-context [data-action="obstacle-remove:${setup.id}"] svg path`).first(),
-  ).toBeVisible();
+  const remove = page.locator(`.obstacle-context [data-action="obstacle-remove:${setup.id}"]`);
+  await expect(remove).toBeVisible();
+  await expect(remove).toHaveAttribute('data-face', 'clear_elixir');
+  expect(await remove.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain(
+    'building-menu.png',
+  );
   await page.screenshot({ path: `output/playtest/tree-regrowth-${test.info().project.name}.png` });
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
@@ -301,7 +308,9 @@ test('phone tree clearing can open the in-game Elixir shortfall offer', async ({
   expect(await read()).toMatchObject({ elixir: 0, busy: fixture.busy, present: false });
 });
 
-test('placed obstacles and move previews preserve the source crop registration', async ({ page }) => {
+test('placed obstacles and move previews preserve the source crop registration', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 568, height: 320 });
   const id = await page.evaluate(() => {
     const tree = window.__game.model.obstacles.find((o) => o.kind === 'pine-tree' && o.x === 24)!;
@@ -329,11 +338,9 @@ test('placed obstacles and move previews preserve the source crop registration',
     .poll(() =>
       page.evaluate(() => {
         const ghost = window.__game.scene.obstacleGhost;
-        return ghost?.visible && [
-          ghost.originX,
-          ghost.originY * ghost.displayHeight,
-          ghost.displayWidth,
-        ];
+        return (
+          ghost?.visible && [ghost.originX, ghost.originY * ghost.displayHeight, ghost.displayWidth]
+        );
       }),
     )
     .toEqual(art.actual);

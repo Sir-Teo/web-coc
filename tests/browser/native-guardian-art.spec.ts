@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 for (const kind of ['longshot', 'smasher', 'logger'] as const) {
@@ -13,9 +14,7 @@ for (const kind of ['longshot', 'smasher', 'logger'] as const) {
       if (response.status() >= 400 && response.url().includes('/assets/'))
         errors.push(response.url());
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(async (guardian) => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { emptyArmy, emptySpells } = await import('/src/game/army.ts');

@@ -175,19 +175,53 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(nativeWeapon('ricochetcannon', 4, { supercharge: 1 })!.damage).toBeCloseTo(336, 6);
     expect(revengeTier(2, 5, 1).damage).toBe(510);
     expect(revengeTier(2, 30, 1).damage).toBe(260);
-    const m = village(18, [makeBuilding(10, 'scattershot', 30, 30, 7)]);
+    const m = village(18, [makeBuilding(10, 'monolith', 30, 30, 5)]);
     const tower = m.state.buildings.find((b) => b.id === 10)!;
     const hp = tower.maxHp;
-    expect(superchargeQuote('scattershot', 0)).toMatchObject({ cost: 14_500_000, charge: 1 });
+    const dark = m.state.dark;
+    expect(superchargeQuote('monolith', 0)).toEqual({
+      cost: 220_000,
+      charge: 1,
+      seconds: 5 * 86400,
+      resource: 'dark',
+      townhall: 17,
+    });
     expect(m.supercharge(10)).toBe(true);
+    expect(m.state.dark).toBe(dark - 220_000);
     expect(validateSave(m.state)).toBe(true);
     m.tick(tower.upgradeEnd! + 1);
     expect([tower.supercharge, tower.maxHp]).toEqual([1, hp]);
+    const base = nativeWeapon('monolith', 5)!;
+    const charged = nativeWeapon('monolith', 5, { supercharge: 1 })!;
+    expect(charged.damage - base.damage).toBeCloseTo(10 * base.interval);
     expect(m.supercharge(10)).toBe(true);
+    expect(m.state.dark).toBe(dark - 420_000);
+    expect(tower.upgradeEnd! - tower.upgradeStart!).toBe(7 * 86_400_000);
     m.tick(tower.upgradeEnd! + 1);
-    expect([tower.supercharge, tower.maxHp]).toEqual([2, hp + 150]);
+    expect([tower.supercharge, tower.maxHp]).toEqual([2, hp + 202]);
     expect(m.supercharge(10)).toBe(false);
     expect(validateSave(m.state)).toBe(true);
+  });
+
+  it('finishes paid legacy supercharges without offering unlinked recipes', () => {
+    const m = village(18, [makeBuilding(10, 'scattershot', 30, 30, 7)]);
+    const tower = m.state.buildings.find((b) => b.id === 10)!;
+    const hp = tower.maxHp;
+    expect(superchargeQuote('scattershot')).toBeNull();
+    expect(superchargeQuote('goldmine')).toBeNull();
+    expect(m.supercharge(10)).toBe(false);
+    tower.supercharge = 1;
+    tower.improving = 'supercharge';
+    tower.upgradeStart = m.clock;
+    tower.upgradeEnd = m.clock + 10000;
+    expect(validateSave(m.state)).toBe(true);
+    const restored = new GameModel(structuredClone(m.state), m.clock);
+    restored.tick(tower.upgradeEnd);
+    expect(restored.state.buildings.find((b) => b.id === 10)).toMatchObject({
+      supercharge: 2,
+      maxHp: hp + 150,
+    });
+    expect(validateSave(restored.state)).toBe(true);
   });
 
   it('upgrades the Inferno Artillery weapon level with a builder at Town Hall 17', () => {

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('Fast Attack and geared defenses show their actual selection ranges', async ({
@@ -7,9 +8,7 @@ test('Fast Attack and geared defenses show their actual selection ranges', async
   await page.setViewportSize({ width: 390, height: 844 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const towers = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { model, scene } = window.__game;
@@ -79,9 +78,7 @@ test('Fast Attack and geared defenses show their actual selection ranges', async
 });
 
 test('gearing an Archer Tower swaps the rendered platform and resident without moving its tile', async ({ page }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   const result = await page.evaluate(async () => {
     const { model, scene } = window.__game;
     const tower = model.state.buildings.find((b) => b.kind === 'archertower')!;

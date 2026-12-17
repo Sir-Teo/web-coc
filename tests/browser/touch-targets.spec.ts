@@ -148,7 +148,7 @@ test('dialog close buttons and settings switches take presses beside their art',
   expect(left).not.toBe('close-drawer');
 });
 
-test('the building card closes with a finger beside its × in landscape', async ({ page }) => {
+test('Town Hall close and Progression have separate touch targets in landscape', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await boot(page);
   test.skip(!(await coarsePointer(page)), 'This engine does not emulate a coarse pointer.');
@@ -159,11 +159,19 @@ test('the building card closes with a finger beside its × in landscape', async 
   });
   const close = '.building-context [data-action="cancel"]';
   await expect(page.locator(close)).toBeVisible();
-  const points = await probes(page, close, { x: 8, y: 8 });
+  // Close has its own 44px grid cell. The former invisible extension would
+  // steal a tap on the adjacent Progression button in this layout.
+  const box = (await page.locator(close).boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  const points = await probes(page, close, { x: -2, y: -2 });
   expect(Object.keys(points)).toEqual(['center', 'left', 'right', 'up', 'down']);
   expect(await hits(page, points)).toEqual(all(points, 'cancel'));
-  const box = (await page.locator(close).boundingBox())!;
-  await page.touchscreen.tap(box.x - 8, box.y + box.height / 2);
+  const next = (await page.locator('.building-context [data-action="progression"]').boundingBox())!;
+  expect(next.x + next.width).toBeLessThanOrEqual(box.x);
+  const edge = { x: next.x + next.width - 2, y: next.y + next.height / 2 };
+  expect(await hits(page, { edge })).toEqual({ edge: 'progression' });
+  await page.touchscreen.tap(points.left.x, points.left.y);
+  await expect.poll(() => lastPress(page)).toBe('cancel');
   await expect.poll(() => page.evaluate(() => window.__game.model.selected)).toBeNull();
 });
 
@@ -171,7 +179,7 @@ for (const [label, width, height] of [
   ['portrait', 390, 844],
   ['landscape', 844, 390],
 ] as const)
-  test(`${label}: the top status chips and trophy pill take a finger above and below`, async ({
+  test(`${label}: the top status chips and profile take a finger above and below`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -180,7 +188,6 @@ for (const [label, width, height] of [
     for (const [selector, action] of [
       ['.status-chips [data-action="builders"]', 'builders'],
       ['.status-chips [data-action="help"]', 'help'],
-      ['.trophy-pill', 'achievements'],
     ]) {
       const { center, up, down } = await probes(page, selector, { x: 0, y: 8 });
       expect(await hits(page, { center, up, down }), selector).toEqual({
@@ -188,6 +195,20 @@ for (const [label, width, height] of [
         up: action,
         down: action,
       });
+    }
+    for (const selector of ['.village-profile', '.left-tools [data-action="achievements"]']) {
+      const box = (await page.locator(selector).boundingBox())!;
+      expect(Math.min(box.width, box.height), selector).toBeGreaterThanOrEqual(44);
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const area = {
+        center: { x, y },
+        up: { x, y: y - 21 },
+        down: { x, y: y + 21 },
+        left: { x: x - 21, y },
+        right: { x: x + 21, y },
+      };
+      expect(await hits(page, area), selector).toEqual(all(area, 'achievements'));
     }
   });
 

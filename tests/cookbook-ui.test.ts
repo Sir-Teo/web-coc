@@ -20,6 +20,14 @@ describe('Cookbook presentation', () => {
       expect(view.savedSlots).toEqual([]);
       expect(m.saveArmyRecipe(recipe.id)).toBe(true);
       expect(cookbookRecipeView(m, recipe).savedSlots).toEqual([0]);
+      const plan = m.state.armyPresets[0]!.castle!;
+      plan.troops[0][1]++;
+      expect(cookbookRecipeView(m, recipe).savedSlots).toEqual([]);
+      plan.troops[0][1]--;
+      delete m.state.armyPresets[0]!.castle;
+      expect(cookbookRecipeView(m, recipe).savedSlots).toEqual([]);
+      m.state.armyPresets[0]!.castle = plan;
+      expect(cookbookRecipeView(m, recipe).savedSlots).toEqual([0]);
       m.state.armyPresets[0]!.army.swordsman++;
       expect(cookbookRecipeView(m, recipe).savedSlots).toEqual([]);
       expect(cookbookMatches('guide', view.state, !!recipe.guide)).toBe(!!recipe.guide);

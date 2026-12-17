@@ -349,7 +349,17 @@ test('transient notices stay clear of Shop tabs and Army actions in compact land
         toast.evaluate((el) => {
           const message = el.getBoundingClientRect();
           const sheet = document.querySelector('.drawer-sheet')!.getBoundingClientRect();
-          return message.bottom <= sheet.top && message.top >= 0;
+          // Build reserves space beside the wallet. Army leaves the map above it.
+          return (
+            message.top >= 0 &&
+            message.left >= 0 &&
+            message.bottom <= innerHeight &&
+            message.right <= innerWidth &&
+            (message.bottom <= sheet.top ||
+              message.top >= sheet.bottom ||
+              message.right <= sheet.left ||
+              message.left >= sheet.right)
+          );
         }),
       )
       .toBe(true);

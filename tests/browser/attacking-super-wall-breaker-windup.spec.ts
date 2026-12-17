@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { superWallBreakerRecording } from '../fixtures/attacking-super-wall-breaker';
 import { nativeTargetingSpellRecording } from '../fixtures/native-targeting-spells';
@@ -27,9 +28,7 @@ for (const c of [
         errors.push(response.url());
     });
     await page.setViewportSize({ width: c.width, height: c.width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
@@ -127,9 +126,7 @@ for (const level of [1, 4])
       width: level === 1 ? 390 : 1440,
       height: level === 1 ? 844 : 960,
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,
         { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

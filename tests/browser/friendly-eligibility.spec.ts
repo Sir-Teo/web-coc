@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -42,9 +43,7 @@ for (const mode of ['healing', 'rage'] as const)
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-      await page.goto('/?lazyart');
-      await page.waitForFunction(() => window.__game?.scene.artSettled);
-      await page.locator('[data-action="skip-tutorial"]').click();
+      await openVillage(page);
       const r = await page.evaluate(async (mode) => {
         const { nativeFriendlyRecording } = await import('/tests/fixtures/native-friendly.ts');
         const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');

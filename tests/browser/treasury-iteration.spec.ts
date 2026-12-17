@@ -294,8 +294,14 @@ test('Treasury facility and storage routes, castle upgrade and compact controls'
   await setup(page, 18, 'missing-retained');
   await expect(panel(page)).toContainText('Previously banked resources remain saved');
   await expect(collect(page)).toBeDisabled();
-  await panel(page).locator('[data-action="shop:Army"]').tap();
+  await panel(page).locator('[data-action="find-building"]').tap();
+  await expect(page.locator('[data-action="build:clancastle"]')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('[data-drawer="shop"]')).toBeVisible();
+  await page.locator('[data-action="build:clancastle"]').tap();
+  const repair = page.locator('[data-panel="castle-repair"]');
+  await expect(repair.locator('[data-action="castle-place"]')).toBeVisible();
+  await repair.locator('[data-action="close"]').tap();
+  await expect(page.locator('[data-action="build:clancastle"]')).toBeInViewport();
   await page.locator('[data-action="close-drawer"]').tap();
   await setup(page, 18, 'constructing');
   await expect(panel(page)).toContainText('Clan Castle under construction');
@@ -349,4 +355,64 @@ test('Treasury facility and storage routes, castle upgrade and compact controls'
   }
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(panel(page)).toHaveCount(0);
+});
+
+test('Treasury tabs, resource details and collection remain usable across screen sizes', async ({
+  page,
+}) => {
+  await boot(page);
+  await setup(page, 18);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.treasury = { gold: 4300000, elixir: 2345678, dark: 31234 };
+    hud.updateLive();
+  });
+  const before = await bank(page);
+  for (const [width, height] of [
+    [960, 600],
+    [390, 844],
+    [320, 480],
+    [568, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const tabs = page.locator('.treasury-tabs');
+    await expect(tabs.locator('[aria-current]')).toHaveText('Resources');
+    await expect(collect(page)).toBeInViewport({ ratio: 1 });
+    await expect(row(page, 'gold').locator('summary')).toBeInViewport({ ratio: 1 });
+    expect(
+      await panel(page)
+        .locator('.treasury-body')
+        .evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `output/menu-evidence/treasury-19/resources-${width}.png` });
+    await expect(panel(page).locator('.treasury-summary')).not.toBeInViewport();
+    await panel(page).locator('[data-action="treasury-details"]').tap();
+    await expect(panel(page).locator('[data-action="treasury-storage"]')).toBeInViewport();
+    await panel(page)
+      .locator('.treasury-body')
+      .evaluate((el) => (el.scrollTop = 0));
+    await tabs.getByText('Magic Items').tap();
+    await expect(tabs.locator('[aria-current]')).toHaveText('Magic Items');
+    await expect(page.locator('.inventory-tray')).toBeVisible();
+    await page.screenshot({ path: `output/menu-evidence/treasury-19/items-${width}.png` });
+    await tabs.getByText('Resources').tap();
+    await expect(panel(page).locator('[data-action="panel-back"]')).toHaveCount(0);
+  }
+  expect(await bank(page)).toEqual(before);
+  const gold = row(page, 'gold');
+  await gold.locator('summary').tap();
+  await expect(gold.locator('[data-treasury-move]')).toBeVisible();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gold = m.resourceCap('gold') - 12000;
+    hud.updateLive();
+  });
+  await expect(gold.locator('[data-treasury-move]')).toHaveText('12,000');
+  await expect(gold.locator('[data-treasury-remain]')).toHaveText('4,288,000');
+  await collect(page).tap();
+  await page.locator('.treasury-tabs').getByText('Magic Items').tap();
+  await page.locator('.treasury-tabs').getByText('Resources').tap();
+  await expect(panel(page).locator('[data-receipt-moved="gold"]')).toHaveText('12,000');
+  expect((await bank(page)).treasury.gold).toBe(4288000);
 });

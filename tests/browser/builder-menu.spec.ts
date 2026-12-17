@@ -14,6 +14,11 @@ test('a touch interrupted by the Builder menu cannot select a building after clo
 }) => {
   test.skip(browserName !== 'chromium', 'Native touch injection requires CDP.');
   await page.setViewportSize({ width: 390, height: 650 });
+  // Wait for Phaser to reframe the village before sampling the building coordinates.
+  await page.waitForFunction(() => {
+    const camera = window.__game.scene.cameras.main;
+    return Math.abs(camera.height * innerWidth / camera.width - innerHeight) < 1;
+  });
   const { id, x, y } = await page.evaluate(() => {
     const { model, scene, game } = window.__game;
     for (const building of model.buildings) {
@@ -219,6 +224,7 @@ test('a shrinking Builder suggestion continues at the next eligible building', a
   await row.tap();
   expect(await selected()).toBe(ids[0]);
   await page.locator(`[data-action="upgrade:${ids[0]}"]`).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await counter.tap();
   await expect(row).toContainText('×2');
   await expect(page.locator('.builder-menu .working')).toContainText('Cannon');
@@ -275,6 +281,7 @@ test('a normal offline upgrade frees the sole builder for the next affordable su
   await counter.tap();
   await page.locator('[data-action="builder-option:cannon,1"]').tap();
   await upgrade(fixture.cannon).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   const active = await read();
   expect(active).toMatchObject({
     builders: 1,
@@ -297,9 +304,12 @@ test('a normal offline upgrade frees the sole builder for the next affordable su
     cannonStart: undefined,
     xp: active.xp + Math.floor(Math.sqrt((active.cannonEnd! - active.cannonStart!) / 1000)),
   });
-  await counter.tap();
+  await page.getByRole('button', { name: 'Build', exact: true }).tap();
+  await page.getByRole('navigation', { name: 'Village improvements' })
+    .getByRole('button', { name: 'Upgrades' }).tap();
   await page.locator('[data-action="builder-option:goldstorage,1"]').tap();
   await upgrade(fixture.storage).tap();
+  await page.locator('[data-action="confirm-upgrade"]').tap();
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const next = await read();

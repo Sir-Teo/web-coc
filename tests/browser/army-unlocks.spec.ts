@@ -106,6 +106,7 @@ test('factory construction and each completed upgrade unlock the next spell', as
         m.changed();
       }, id);
       await page.locator(`[data-action="upgrade:${id}"]`).click();
+      await page.locator('[data-action="confirm-upgrade"]').click();
     }
   }
 });

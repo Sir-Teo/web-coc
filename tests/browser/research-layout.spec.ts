@@ -127,9 +127,9 @@ test.describe('compact portrait research', () => {
         .research-body .research-banner h2 { font-size: 33px; }
         .research-body .research-banner p { font-size: 18px; }
         .research-body .research-stats, .research-body .game-btn,
-        .shortfall-body .game-btn { font-size: 21px; }
+        #modal-root [data-panel='shortfall'] .offer-buy[data-priced] { font-size: 21px; }
         .research-body .training-card h3,
-        .shortfall-body .confirm-line { font-size: 22px; }
+        #modal-root [data-panel='shortfall'] [data-shortfall-line] { font-size: 22px; }
       `,
     });
 
@@ -212,7 +212,8 @@ test.describe('first Laboratory research entry', () => {
       model.state.elixir = 14000;
       model.changed();
     });
-    await dialog.getByRole('button', { name: 'Open Army Shop' }).tap();
+    await dialog.getByRole('button', { name: 'Find Laboratory' }).tap();
+    await expect(page.locator('[data-action="build:laboratory"]')).toBeInViewport({ ratio: 1 });
     const buy = page.locator('[data-action="build:laboratory"]');
     await expect(buy).toBeEnabled();
     await expect(buy).toHaveText('5,000');
@@ -225,12 +226,15 @@ test.describe('first Laboratory research entry', () => {
             return model.state.buildings.find((b) => b.kind === 'laboratory').upgradeEnd;
       throw Error('Laboratory fixture placement failed');
     });
-    await open();
+    // The selected construction replaces Train on the next HUD render.
+    await page.locator('#context [data-action="research"]').tap();
+    await expect(page.locator('.researcher-count')).toHaveCount(0);
     await expect(
       dialog.getByRole('heading', { name: 'Laboratory under construction' }),
     ).toBeVisible();
     await expect(dialog.locator('[data-upgrade]')).toBeVisible();
     await page.evaluate((end) => window.__game.model.tick(end), end);
+    await expect(page.locator('.researcher-count')).toHaveText('1/1');
     const barbarian = dialog.locator('[data-action="research-start:swordsman"]');
     await expect(barbarian).toBeEnabled();
     await expect(barbarian).toContainText('10,000');

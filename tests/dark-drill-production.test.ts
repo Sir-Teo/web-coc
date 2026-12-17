@@ -1,17 +1,17 @@
 import { expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
-import { darkDrillProduction, produceDarkElixir } from '../src/game/dark-drill-production';
+import { collectorProduction, produceCollector } from '../src/game/collector-production';
 
 it('converts the source per-100-hour units and caps production at every tier', () => {
-  expect(darkDrillProduction(1)).toEqual({ perHour: 20, capacity: 160 });
-  expect(darkDrillProduction(11)).toEqual({ perHour: 200, capacity: 4600 });
+  expect(collectorProduction('darkdrill', 1)).toEqual({ perHour: 20, capacity: 160 });
+  expect(collectorProduction('darkdrill', 11)).toEqual({ perHour: 200, capacity: 4600 });
   for (let level = 1; level <= 11; level++) {
-    const { perHour, capacity } = darkDrillProduction(level);
-    expect(produceDarkElixir(level, 0, 3600)).toBe(perHour);
-    expect(produceDarkElixir(level, 0, 1e8)).toBe(capacity);
-    expect(produceDarkElixir(level, capacity + 500, 3600)).toBe(capacity + 500);
+    const { perHour, capacity } = collectorProduction('darkdrill', level);
+    expect(produceCollector('darkdrill', level, 0, 3600)).toBe(perHour);
+    expect(produceCollector('darkdrill', level, 0, 1e8)).toBe(capacity);
+    expect(produceCollector('darkdrill', level, capacity + 500, 3600)).toBe(capacity + 500);
   }
-  expect(() => darkDrillProduction(12)).toThrow();
+  expect(() => collectorProduction('darkdrill', 12)).toThrow();
 });
 it('uses elapsed home time and produces only after an upgrade completes', () => {
   const model = new GameModel();

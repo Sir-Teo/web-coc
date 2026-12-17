@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { castleBounds } from '../src/game/castle-graph';
+import { castleBounds, castlePoses } from '../src/game/castle-graph';
 import { loadCastleArt } from '../src/game/castle-graph';
 
 await loadCastleArt();
@@ -22,4 +22,14 @@ it('matches independent source bounds for low, campaign and maximum Castle tiers
   for (const [level, state, expected] of cases)
     castleBounds(level, state).forEach((value, i) => expect(value).toBeCloseTo(expected[i], 6));
   expect(() => castleBounds(15)).toThrow();
+});
+
+it('adds the three sleep marks above the Castle at each supported level', () => {
+  for (let level = 1; level <= 14; level++) {
+    const guard = castlePoses(level);
+    const sleep = castlePoses(level, 'sleep');
+    expect(sleep.slice(0, guard.length)).toEqual(guard);
+    expect(sleep.length).toBe(guard.length + 3);
+    expect(castleBounds(level, 'sleep')[1]).toBeLessThan(castleBounds(level)[1]);
+  }
 });

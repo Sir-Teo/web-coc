@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -16,9 +17,9 @@ const destinations = {
   pets: 'Army · Companions',
   progression: 'Progress · Town Hall',
   research: 'Army · Research',
-  campaign: 'Attack · Campaign',
-  'campaign-scout': 'Attack · Scout',
-  'practice-cargo': 'Attack · Practice',
+  campaign: 'Battle · Campaign',
+  'campaign-scout': 'Battle · Scout',
+  'practice-cargo': 'Battle · Practice',
   settings: 'Options',
   buildings: 'Village · Buildings',
   achievements: 'Progress · Achievements',
@@ -27,9 +28,9 @@ const destinations = {
   layouts: 'Village · Layout editor',
   'troop-info': 'Army · Troops',
   'spell-info': 'Army · Spells',
-  'army-presets': 'Army · Quick armies',
-  cookbook: 'Army · Quick armies',
-  'battle-log': 'Attack · Battle log',
+  'army-presets': 'Army · Recipes',
+  cookbook: 'Army · Recipes',
+  'battle-log': 'Battle · Battle log',
   'merge-details': 'Village · Defenses',
 } as const;
 
@@ -48,9 +49,7 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     await useDevelopedVillage(page);
     await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
@@ -86,17 +85,19 @@ for (const [width, height] of [
     await expect(drawer.locator('.tab[aria-selected="true"]')).toHaveText('Resources');
     await drawer.locator('[data-action="close-drawer"]').click();
 
-    await page.locator('.train-add').scrollIntoViewIfNeeded();
-    await page.locator('.train-add').click();
+    const editArmy = page.getByRole('button', { name: 'Edit Army', exact: true });
+    await expect(editArmy).toBeInViewport({ ratio: 1 });
+    await editArmy.click();
     const army = page.locator('[data-drawer="army"]');
     await expect(army.locator('.drawer-head')).toHaveCSS('background-image', header);
     const armyShortcuts = army.locator('.army-action-compact');
-    await expect(armyShortcuts).toHaveCount(7);
+    await expect(armyShortcuts).toHaveCount(6);
+    await expect(army.getByRole('tab')).toHaveCount(3);
     if (width <= 700) {
       // Iteration 04 retains captions on narrow landscape and smaller phones,
       // not just tall portrait phones. Check every label, not just the first.
       for (const shortcut of await armyShortcuts.all()) await expect(shortcut).toBeVisible();
-      await expect(army.getByRole('button', { name: 'Quick armies', exact: true })).toBeVisible();
+      await expect(army.getByRole('tab', { name: 'Saved Recipes', exact: true })).toBeVisible();
     } else {
       await expect(armyShortcuts.first()).toBeHidden();
     }
@@ -112,7 +113,42 @@ for (const [width, height] of [
       }, panel);
       const modal = page.locator(`[data-panel="${panel}"]`);
       await expect(modal, panel).toBeVisible();
-      await expect(modal.locator('.modal-header')).toHaveCSS('background-image', header);
+      const nativeFrame: Record<string, string> = {
+        'magic-items': 'inventory-window',
+        treasury: 'inventory-window',
+        pets: 'pets-frame',
+        layouts: 'layout-frame',
+        info: 'info-frame',
+        'battle-log': 'log-frame',
+        settings: 'settings-frame',
+      };
+      if (nativeFrame[panel]) {
+        await expect(modal).toHaveCSS(
+          'border-image-source',
+          new RegExp(nativeFrame[panel] + '[.]png'),
+        );
+      } else if (panel === 'army-presets' || panel === 'cookbook') {
+        await expect(modal.locator('.training-header')).toHaveCSS(
+          'background-image',
+          /army-header[.]png/,
+        );
+      } else if (
+        panel === 'builders' &&
+        (await modal
+          .locator('.modal-header')
+          .evaluate((el) => getComputedStyle(el).backgroundImage === 'none'))
+      ) {
+        expect(
+          await modal.evaluate((el) => getComputedStyle(el, '::after').borderImageSource),
+        ).toContain('queue-frame.png');
+      } else if (panel === 'heroes' || panel === 'journey') {
+        await expect(modal.locator('.modal-header')).toHaveCSS(
+          'background-image',
+          /linear-gradient/,
+        );
+      } else {
+        await expect(modal.locator('.modal-header')).toHaveCSS('background-image', header);
+      }
       await expect(modal.locator('.window-location')).toHaveText(section);
       await expect(modal.locator('#modal-title')).not.toBeEmpty();
       const close = modal.getByRole('button', { name: 'Close dialog' });
@@ -140,6 +176,14 @@ for (const [width, height] of [
           ),
           footerOverflow: Math.max(0, (footer?.scrollWidth ?? 0) - (footer?.clientWidth ?? 0)),
           closeUsable: !!hit?.closest('.close-btn'),
+          frameFits: [
+            ...element.querySelectorAll<HTMLElement>(
+              '.modal-header, .modal-header:not(:has(.hall-tabs)) .panel-heading, .modal-header:not(:has(.hall-tabs)) h1, .hall-tabs button, .training-tab',
+            ),
+          ].every((el) => el.scrollWidth <= el.clientWidth + 1),
+          targets: [...element.querySelectorAll<HTMLElement>('.modal-header button')].every(
+            (el) => el.offsetWidth >= 44 && el.offsetHeight >= 44,
+          ),
         };
       });
       expect(layout, `${panel} at ${width}×${height}`).toEqual({
@@ -148,6 +192,8 @@ for (const [width, height] of [
         bodyOverflow: 0,
         footerOverflow: 0,
         closeUsable: true,
+        frameFits: true,
+        targets: true,
       });
       if (panel === 'research') {
         expect(

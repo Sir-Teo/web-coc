@@ -1,12 +1,11 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function setup(page: Page, level: number, version: number, width: number) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(
     async ({ level, version }) => {
       const { superHogRecallBattle } = await import('/tests/fixtures/super-hog-recall.ts'),

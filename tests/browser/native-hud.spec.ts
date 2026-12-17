@@ -1,65 +1,62 @@
+import controls from '../../reference/hud/v19.json' with { type: 'json' };
+import { openVillage } from './open-village';
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1440]) {
-  test(`retained HUD icons and themed controls keep Attack, Shop and Settings usable at ${width}px`, async ({
+  test(`retained HUD icons and themed controls keep Battle, Build and Settings usable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
-    const attack = page.getByRole('button', { name: 'Attack! BATTLE MODES', exact: true });
+    await openVillage(page);
+    const attack = page.getByRole('button', { name: 'Battle', exact: true });
     await expect(attack).toBeVisible();
-    for (const [selector, dimensions] of [
-      ['.native-shop-icon', [104, 83]],
-      ['.native-settings-art', [67, 69]],
-    ] as const) {
-      const image = page.locator(selector);
+    const build = page.getByRole('button', { name: 'Build', exact: true });
+    const { width: w, height: h, y } = (await attack.boundingBox())!;
+    expect(await build.boundingBox()).toMatchObject({ width: w, height: h, y });
+    expect(w).toBe(h);
+    expect(h).toBe(width === 390 ? 75 : 114);
+    for (const face of controls.controls) {
+      const image = page.locator(`[data-hud-face="${face.role}"]`);
       await expect(image).toHaveAttribute('alt', '');
+      await expect(image).toHaveAttribute('src', '/' + face.path);
+      await expect(image).toHaveCSS('object-fit', 'contain');
       expect(
         await image.evaluate(async (el: HTMLImageElement) => {
           await el.decode();
           return [el.naturalWidth, el.naturalHeight];
         }),
-      ).toEqual(dimensions);
-      const fits = await image.evaluate((el) => {
-        const image = el.getBoundingClientRect(),
-          button = el.closest('button')!.getBoundingClientRect();
-        return (
-          image.left >= button.left &&
-          image.top >= button.top &&
-          image.right <= button.right &&
-          image.bottom <= button.bottom
-        );
-      });
-      expect(fits).toBe(true);
+      ).toEqual([face.width, face.height]);
+      if (width === 390 && face.role === 'shop') {
+        await expect(image).toBeHidden();
+        continue;
+      }
+      await expect(image).toBeVisible();
+      expect(
+        await image.evaluate((el) => {
+          const box = el.getBoundingClientRect(),
+            parent = el.closest('button')!,
+            button = parent.getBoundingClientRect();
+          return (
+            box.left >= button.left &&
+            box.top >= button.top &&
+            box.right <= button.right &&
+            box.bottom <= button.bottom &&
+            parent.contains(
+              document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
+            )
+          );
+        }),
+      ).toBe(true);
     }
-    // The Settings texture has asymmetric source bounds. Keep its proportions inside
-    // the responsive button, including when the button has a square touch target.
-    await expect(page.locator('.native-settings-art')).toHaveCSS('object-fit', 'contain');
-    const image = attack.locator('img');
-    await expect
-      .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
-      .toBe(90);
-    // The installed map icon stays; the interactive face now shares the authored
-    // battle action theme with campaign and result buttons.
-    await expect(attack).toHaveCSS('border-image-source', 'none');
-    await expect(attack).toHaveCSS('background-image', /linear-gradient/);
-    const layout = await attack.evaluate((button) => {
-      const box = button.getBoundingClientRect();
-      const image = button.querySelector('img')!.getBoundingClientRect();
-      const label = button.querySelector('span')!.getBoundingClientRect();
-      return {
-        target: Math.min(box.width, box.height),
-        overlap: image.bottom > label.top,
-        imageVisible: image.top >= 0 && image.left >= 0 && image.right <= innerWidth,
-      };
-    });
-    expect(layout).toEqual({
-      target: width === 390 ? 75 : 114,
-      overlap: false,
-      imageVisible: true,
-    });
+    if (width === 1440) {
+      await expect(page.locator('.village-portrait')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Zoom out' })).toHaveCount(0);
+    }
+    for (const action of [attack, build]) {
+      const label = await action.locator('span').boundingBox();
+      expect(label!.y).toBeGreaterThanOrEqual(y + 0.63 * h);
+      expect(label!.y + label!.height).toBeLessThanOrEqual(y + h);
+    }
     await page.addStyleTag({
       content: '* { animation: none !important; transition: none !important; }',
     });
@@ -68,10 +65,78 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Scout Payback' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Shop', exact: true }).click();
+    await build.click();
     await expect(page.locator('.drawer-sheet')).toBeVisible();
     await page.locator('[data-action="close-drawer"]').click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Settings', exact: true })).toBeVisible();
   });
 }
+
+test('Battle tracks the unlocked Star Bonus and carries extra stars after payout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await openVillage(page);
+  const attack = page.getByRole('button', { name: 'Battle', exact: true });
+  const counter = attack.locator('.battle-bonus-counter');
+  await expect(counter).toHaveCount(0);
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { model: m } = window.__game;
+    m.townhall!.level = 7;
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'clancastle', 26, 20, 1));
+    m.state.starBonus = { stars: 0, readyAt: 0 };
+    m.changed();
+  });
+  await expect(counter).toBeVisible();
+  await expect(counter).toHaveCSS('background-image', /battle-stars.png/);
+  await attack.focus();
+  for (const count of [0, 1, 2, 3, 4, 5, 7]) {
+    await page.evaluate((stars) => {
+      const { model: m } = window.__game;
+      m.state.starBonus!.stars = stars;
+      m.changed(true);
+    }, count);
+    const shown = Math.min(5, count);
+    await expect(counter).toHaveCSS('background-position-y', `${shown * 20}%`);
+    await expect(attack).toHaveAttribute('aria-description', `Star Bonus · ${shown} of 5 stars`);
+    await expect(attack).toBeFocused();
+  }
+  await page.evaluate(() => window.__game.model.collectStarBonus());
+  await expect(counter).toHaveAttribute('data-stars', '2');
+  await expect(page.locator('#toast')).not.toHaveClass(/\bshow\b/);
+  await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
+  for (const [width, height] of [
+    [844, 390],
+    [390, 844],
+    [568, 320],
+    [320, 480],
+    [667, 361],
+    [700, 381],
+    [1200, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const box = (await counter.boundingBox())!;
+    const face = (await attack.boundingBox())!;
+    expect(Math.abs(box.y - (face.y - (33 / 126) * face.height))).toBeLessThan(1);
+    const edit = (await page.locator('.left-tools [data-action="edit"]').boundingBox())!;
+    const manage = (await page.locator('.army-label button').boundingBox())!;
+    expect(edit.x + edit.width <= manage.x || edit.y + edit.height <= manage.y).toBeTruthy();
+    const blocked = await counter.evaluate((el) => {
+      const c = el.getBoundingClientRect();
+      return Array.from(document.querySelectorAll('#hud button:not(.attack-btn)')).flatMap(
+        (button) => {
+          const b = button.getBoundingClientRect();
+          return b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top
+            ? [button.getAttribute('data-action')]
+            : [];
+        },
+      );
+    });
+    expect(blocked, `${width} × ${height} counter`).toEqual([]);
+    await page.screenshot({ path: `output/menu-evidence/wallet/battle-${width}.png` });
+  }
+  await attack.click();
+  await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible();
+});

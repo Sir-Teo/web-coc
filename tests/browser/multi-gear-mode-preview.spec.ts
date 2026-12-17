@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import catalog from '../../reference/full-client/catalog.json' with { type: 'json' };
 
@@ -16,9 +17,7 @@ for (const width of [1440, 390]) {
       await graph;
       await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { model, scene } = window.__game;

@@ -56,7 +56,7 @@ describe('actual battle receipts across the full shipped campaign', () => {
         expect(v.result).toEqual(preview.settlement);
         expect(v.title).toBe(v.result.stars ? 'Victory!' : 'Defeat');
         expect(v.duration).toBe(25.75);
-        expect(v.guided).toBe(!!m.battle!.fixedArmy);
+        expect(v.mode === 'provided').toBe(!!m.battle!.fixedArmy);
         expect(v.campaign).toMatchObject({ bestBefore: 1, bestAfter: Math.max(1, v.result.stars) });
         for (const row of v.loot) {
           expect(row.received).toBe(campaignAmount(v.result, row.kind));
@@ -68,12 +68,8 @@ describe('actual battle receipts across the full shipped campaign', () => {
             campaignAmount(m.state.nativeCampaign!.remaining[i], row.kind),
           );
         }
-        expect(v.bonus).toMatchObject({
-          before: 2,
-          earned: v.result.stars,
-          after: 2 + v.result.stars,
-        });
-        expect(v.bonus!.payout).toBeUndefined();
+        expect(v.bonus).toBeUndefined();
+        expect(m.starBonus.stars).toBe(2);
         expect(v.xp).toBe(m.state.xp - initial.xp);
         expect(v.usage.army).toEqual(m.state.raidLog![0].deployed);
         expect(v.usage.spells).toEqual(m.state.raidLog![0].spells);
@@ -122,10 +118,18 @@ it('the Ladder result preserves the actual settled trophy band, and banked/rejec
           beforeLeague: leagueFor(before.trophies).name,
           afterLeague: leagueFor(m.state.trophies).name,
         });
-        expect(!!v.bonus!.payout).toBe(ready && win);
+        expect(v.bonus!.locked).toBe(!castle);
+        expect(quote.bonus!.locked).toBe(!castle);
+        if (!castle) {
+          expect(v.bonus!.earned).toBe(0);
+          expect(m.starBonus.stars).toBe(STAR_BONUS_STARS - 1);
+          expect(m.ores).toEqual(before.ores);
+          for (const k of TREASURY_RESOURCES) expect(m.state[k]).toBe(before.resources[k] + (quote.leagueReward?.rows.find(r => r.kind === k)?.received ?? 0));
+        }
+        expect(!!v.bonus!.payout).toBe(castle && ready && win);
         if (v.bonus!.payout) {
           const payout = v.bonus!.payout;
-          expect(payout.destination).toBe(castle ? 'treasury' : 'village');
+          expect(payout.destination).toBe('treasury');
           for (const k of TREASURY_RESOURCES) {
             expect(payout.taken[k]).toBe(
               (castle ? m.treasury[k] : m.state[k]) - before.resources[k],
@@ -208,6 +212,25 @@ it('Replay identity is tied to the actual result, not the newest arbitrary histo
   while (m.replay?.seeking) m.step(0.05);
   m.returnHome();
   expect(m.state).toEqual(home);
+});
+
+it('Next Level follows the Practice list across stage IDs and respects stars and access', () => {
+  for (const [index, hall, outcome, next] of [
+    [90, 4, 'clear', undefined],
+    [90, 5, 'defeat', undefined],
+    [90, 5, 'hall', 91],
+    [96, 13, 'clear', 152],
+    [152, 13, 'clear', 97],
+    [155, 18, 'clear', undefined],
+  ] as const) {
+    const m = village();
+    m.townhall!.level = hall;
+    m.startCampaign(index, false);
+    score(m, outcome);
+    m.finishBattle();
+    expect(battleResultView(m)?.nextLesson, String(index)).toBe(next);
+    expect(nextResultScout(m)).toBeUndefined();
+  }
 });
 
 it('next Scout is offered only after a qualifying clear to an accessible unstarred Goblin stage', () => {

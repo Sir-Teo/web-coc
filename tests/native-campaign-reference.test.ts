@@ -23,16 +23,15 @@ it('keeps every native village and its source-verified opening, branches and bos
   const goblin = catalog.stages.filter((s: any) => s.family === 'goblin');
   const challenges = catalog.stages.filter((s: any) => s.family === 'challenge');
   expect(goblin).toHaveLength(90);
-  // All six withheld Challenges exceeded the legacy 48-cell board. Three also need defender
-  // captures or behavior; the pinned readiness audit records the combined blockers.
-  expect(challenges).toHaveLength(17);
-  expect(Object.keys(catalog.withheld)).toHaveLength(2);
+  expect(challenges).toHaveLength(19);
   expect(catalog.stages.map((s: any) => s.stage)).toEqual([
     ...Array.from({ length: 103 }, (_, i) => i + 1),
     151,
     152,
     153,
     154,
+    155,
+    156,
   ]);
   // The Challenge tail is ordered by the Town Hall its record name states.
   expect(challenges.slice(0, 13).map((s: any) => s.recommendedTownHall)).toEqual([
@@ -70,7 +69,7 @@ it('keeps every native village and its source-verified opening, branches and bos
 
 it('detects reference drift offline against the committed source manifest', () => {
   const provenance = JSON.parse(read('provenance.json'));
-  expect(Object.keys(provenance.sources)).toHaveLength(114);
+  expect(Object.keys(provenance.sources)).toHaveLength(116);
   for (const [file, sha] of Object.entries(provenance.outputs)) {
     expect(createHash('sha256').update(read(file)).digest('hex'), file).toBe(sha);
   }
@@ -118,13 +117,13 @@ it('uses a retained portrait only when the source export and footprint both matc
       placements++;
     }
   }
-  expect(registered).toBe(5292);
-  expect({ matched, placements }).toEqual({ matched: 5498, placements: 6214 });
+  expect(registered).toBe(5293);
+  expect({ matched, placements }).toEqual({ matched: 5502, placements: 6218 });
 });
 
 it('preserves the pinned campaign names, stage order, and unlock graph in the runtime', () => {
   const runtime = JSON.parse(read('runtime.json')).stages;
-  expect(runtime).toHaveLength(107);
+  expect(runtime).toHaveLength(109);
   expect(runtime.map(({ name, stage, dependencies, alwaysUnlocked }: {
     name: string; stage: number; dependencies: number[]; alwaysUnlocked: boolean;
   }) => ({ name, stage, dependencies, alwaysUnlocked }))).toEqual(
@@ -145,7 +144,7 @@ it('uses the retained active aim angle for every Campaign Air Sweeper', () => {
     );
     placements += sweepers.length;
   }
-  expect(placements).toBe(71);
+  expect(placements).toBe(75);
 });
 
 it('covers the authored approach to Burning Sensation but leaves the opposite lane open', () => {
@@ -214,5 +213,5 @@ it('retains every supported X-Bow, Inferno, Skeleton Trap and active gear select
       }
     }
   }
-  expect(counts).toEqual({ xbows: 154, infernos: 197, skeletonTraps: 664, geared: 5, standardGear: 16 });
+  expect(counts).toEqual({ xbows: 161, infernos: 202, skeletonTraps: 670, geared: 5, standardGear: 22 });
 });

@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { SPELL_TOWER_ART } from '../../src/game/spell-tower-art';
 
@@ -20,9 +21,7 @@ for (const width of [1440, 390]) {
       await nativeGraph;
       await route.continue();
     });
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const id = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { iso } = await import('/src/game/scene.ts');

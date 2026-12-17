@@ -76,6 +76,14 @@ test('every shipped live battle header keeps its mode, exact loot settlement col
       )
         problems.push(`${i}: clock`);
       for (const row of view.loot) {
+        const meter = top.querySelector(`[data-attack-storage="${row.kind}"]`);
+        const projected = Math.floor(m.state[row.kind] + row.keep);
+        if (
+          meter?.querySelector('b')?.textContent !== projected.toLocaleString('en-US') ||
+          Number(meter.getAttribute('aria-valuenow')) !==
+            Math.min(projected, m.resourceCap(row.kind))
+        )
+          problems.push(`${i}: ${row.kind} storage projection`);
         const el = top.querySelector<HTMLElement>(`.loot-row.${row.kind}`)!;
         if (
           Number(el.querySelector('[data-loot]')?.textContent?.replace(/,/g, '')) !==
@@ -193,6 +201,7 @@ test('live siege action and disabled reserve share one current gate, and live lo
   await expect(page.locator('[data-live-overflow]')).toContainText('Excess loot lost');
   await action(page, 'spell:lightning').tap();
   const initial = await page.evaluate(() => window.__game.model.battle!.spells.lightning);
+  await page.locator('.attack-wallet').tap();
   await page.locator('.battle-clock').tap();
   expect(await page.evaluate(() => window.__game.model.battle!.spells.lightning)).toBe(initial);
   await page.screenshot({ path: info.outputPath('loaded-live-390.png') });
@@ -201,4 +210,75 @@ test('live siege action and disabled reserve share one current gate, and live lo
   await action(page, 'surrender').tap();
   await expect(page.locator('[data-panel="surrender"]')).toBeVisible();
   expect(await page.evaluate(() => window.__game.model.battle?.finished)).toBe(false);
+});
+
+test('long opponent names and seven-digit loot keep both edges clear on phones', async ({
+  page,
+}, info) => {
+  await boot(page, false);
+  await page.evaluate(async () => {
+    const { model: m, scene, hud } = window.__game;
+    const { NATIVE_CAMPAIGN } = await import('/src/game/native-campaign.ts');
+    scene.paused = true;
+    const index = NATIVE_CAMPAIGN.findIndex((v) => v.name === 'Underground Workaround');
+    m.startCampaign(index, false);
+    Object.assign(m.state, { gold: 12345678, elixir: 23456789, dark: 345678 });
+    const b = m.battle!;
+    b.availableLoot = { gold: 2500000, elixir: 2500000, dark: 25000 };
+    b.lootRoom = { ...b.availableLoot };
+    scene.sync();
+    hud.render();
+  });
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  await expect(page.locator('.scouting-hud-top')).toHaveAttribute('data-scout-art', 'ready');
+  for (const started of [false, true]) {
+    if (started)
+      await page.evaluate(() => {
+        const { model: m, hud } = window.__game;
+        const b = m.battle!;
+        m.state.gold = 0;
+        m.state.elixir = 0;
+        b.started = true;
+        b.lootTaken = { gold: 1250000, elixir: 1250000, dark: 12500 };
+        b.loot = { ...b.lootTaken };
+        hud.render();
+      });
+    if (started) await expect(page.locator('[data-live-loot-keep="gold"]')).toHaveText('1,250,000');
+    for (const [width, height] of [
+      [320, 480],
+      [568, 320],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const issues = await page.evaluate(() => {
+        const wallet = document.querySelector('.attack-wallet')!;
+        const enemy = document.querySelector('.battle-enemy')!;
+        const faults: string[] = [];
+        const left = enemy.getBoundingClientRect();
+        const right = wallet.getBoundingClientRect();
+        if (left.right > right.left) faults.push('opponent overlaps storage');
+        for (const box of [wallet, enemy]) {
+          const r = box.getBoundingClientRect();
+          if (box.scrollWidth > box.clientWidth + 1 || r.left < 0 || r.right > innerWidth)
+            faults.push(box.className);
+          for (const obstacle of document.querySelectorAll(
+            '.battle-clock,.prep-banner,.battle-bottom,.destruction',
+          )) {
+            const o = obstacle.getBoundingClientRect();
+            if (r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top)
+              faults.push(`${box.className} overlaps ${obstacle.className}`);
+          }
+        }
+        for (const el of wallet.querySelectorAll('b')) {
+          if (el.getBoundingClientRect().left < el.parentElement!.getBoundingClientRect().left)
+            faults.push(el.textContent!);
+        }
+        return faults;
+      });
+      await page.screenshot({
+        path: info.outputPath(`edge-${started ? 'live' : 'scout'}-${width}.png`),
+      });
+      expect.soft(issues, `${width} / live=${started}`).toEqual([]);
+    }
+  }
 });

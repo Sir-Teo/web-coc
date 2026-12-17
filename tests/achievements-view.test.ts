@@ -3,6 +3,7 @@ import { GameModel, makeBuilding } from '../src/game/model';
 import { ACHIEVEMENTS } from '../src/game/achievements';
 import {
   LEAGUES,
+  STAR_BONUS_TIERS,
   STAR_BONUS_COOLDOWN,
   STAR_BONUS_STARS,
   TREASURY_RESOURCES,
@@ -90,12 +91,13 @@ describe('achievement tiers and claims', () => {
 });
 
 describe('Star Bonus actual destination and preview', () => {
-  for (const [index, league] of LEAGUES.entries())
+  for (const [index, tier] of STAR_BONUS_TIERS.entries())
     for (const castle of [false, true])
       for (const boosted of [false, true])
-        it(`${index} ${league.name}: ${castle ? 'Treasury' : 'village'} ${boosted ? 'boosted' : 'ordinary'} deposit matches the preview`, () => {
+        it(`Town Hall ${index + 1}: ${castle ? 'Treasury' : 'locked'} ${boosted ? 'boosted' : 'ordinary'} deposit matches the preview`, () => {
           const m = village(castle);
-          m.state.trophies = league.trophies;
+          m.townhall!.level = index + 1;
+          m.state.trophies = LEAGUES[index].trophies;
           m.state.starBonus = {
             stars: 7,
             readyAt: 0,
@@ -113,11 +115,19 @@ describe('Star Bonus actual destination and preview', () => {
           const before = structuredClone(m.state),
             view = starBonusView(m),
             quote = view.review.deposit;
+          if (!castle) {
+            expect(view.state).toBe('locked');
+            expect(view.canCollect).toBe(false);
+            expect(quote.destination).toBe('locked');
+            expect(m.collectStarBonus(view.review)).toBe(false);
+            expect(m.state).toEqual(before);
+            return;
+          }
           expect(view.state).toBe('ready');
           expect(view.carried).toBe(2);
-          expect(quote.destination).toBe(castle ? 'treasury' : 'village');
+          expect(quote.destination).toBe('treasury');
           expect(quote.reward).toEqual(
-            Object.fromEntries(keys.map((k) => [k, league.reward[k] * (boosted ? 4 : 1)])),
+            Object.fromEntries(keys.map((k) => [k, tier[k] * (boosted ? 4 : 1)])),
           );
           for (const r of view.rows) {
             expect(r.reward).toBe(r.fits + r.lost);
@@ -157,12 +167,14 @@ describe('Star Bonus actual destination and preview', () => {
         );
       }
   });
-  it('clamps fractional capacity, over-cap balances, and full ore to whole accepted units', () => {
-    const m = village(false);
+  it('clamps limited Treasury capacity, over-cap balances, and full ore to whole accepted units', () => {
+    const m = village(true);
     m.state.starBonus = { stars: 5, readyAt: 0 };
-    m.state.gold = m.resourceCap('gold') - 0.5;
-    m.state.elixir = m.resourceCap('elixir') - 1.5;
-    m.state.dark = m.resourceCap('dark') + 20;
+    m.state.treasury = {
+      gold: m.treasuryCapacity.gold,
+      elixir: m.treasuryCapacity.elixir - 1,
+      dark: m.treasuryCapacity.dark + 20,
+    };
     m.state.ores = { ...m.oreCapacity };
     const quote = m.starBonusReview;
     expect(quote.deposit.taken).toEqual({
@@ -198,6 +210,8 @@ describe('Star Bonus actual destination and preview', () => {
     m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'clancastle');
     expect(m.collectStarBonus(review)).toBe(false);
     unchanged();
+    expect(m.collectStarBonus()).toBe(false);
+    m.state.buildings.push(makeBuilding(100, 'clancastle', 26, 20, 1));
     review = m.starBonusReview;
     const taken = m.collectStarBonus(review) as StarBonusReward;
     expect(taken).toEqual(review.deposit.taken);

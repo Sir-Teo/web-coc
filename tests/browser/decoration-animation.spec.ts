@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
@@ -77,9 +78,7 @@ test('native decorations animate, freeze, stay selectable and clear when stashed
   const errors: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   expect(requests.some((path) => /decorations-native\/.+\/graph.json$/.test(path))).toBe(false);
   await seedDecorations(page);
   for (let i = 0; i < kinds.length; i++)
@@ -114,7 +113,7 @@ test('native decorations animate, freeze, stay selectable and clear when stashed
     await page.evaluate(() => window.__game.model.decorations.find((d) => d.id === 1001)),
   ).toMatchObject({ x: 20, y: 22 });
   await page.locator('[data-action="decoration-stash:1001"]').click();
-  await page.locator('[data-action="decoration-stash-confirm:1001"]').click();
+  await page.locator('[data-action="object-confirm:stash,1001"]').click();
   await expect.poll(() => drawn(page, 1001)).toBe(0);
   await page.evaluate(() => {
     window.__game.model.startBattle(0, true);
@@ -127,9 +126,7 @@ test('native decorations animate, freeze, stay selectable and clear when stashed
 });
 
 async function boot(page: Page) {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
 }
 
 const portrait = (page: Page) =>

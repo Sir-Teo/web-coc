@@ -149,7 +149,7 @@ for (const [kind, hp, nextHp, cost, seconds, label, townhall] of [
         return [b.level, b.hp, b.maxHp, m.busy];
       }, id),
     ).toEqual([3, nextHp, nextHp, 0]);
-    await expect(page.locator('.context-info > span')).toContainText('Level 3');
+    await expect(page.locator('.building-caption')).toContainText('(Level 3)');
   });
 }
 

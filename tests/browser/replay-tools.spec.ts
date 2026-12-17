@@ -29,9 +29,12 @@ test('playback targets stay reachable at narrow portrait and landscape sizes', a
   await page.locator('[data-action="replay-pause"]').click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   const pause = page.getByRole('button', { name: 'Pause', exact: true });
-  await expect(pause.locator('svg')).toHaveCount(1);
-  await expect(pause.locator('svg circle')).toHaveCount(0);
+  await expect(pause).toHaveCSS('background-image', /replay-pause.png/);
   await pause.click();
+  // The recording starts with 2.5s scouting followed by 60s combat.
+  await page.getByRole('slider', { name: 'Replay position' }).press('Home');
+  await expect(page.locator('#replay-time')).toHaveText('0:00 / 1:02');
+  await expect(page.locator('#battle-timer')).toHaveText('1:02');
   for (const [width, height] of [
     [320, 740],
     [390, 844],
@@ -49,11 +52,23 @@ test('playback targets stay reachable at narrow portrait and landscape sizes', a
       width,
     );
     const controls = page.getByRole('region', { name: 'Replay playback' });
-    for (const name of ['Play', 'Restart', 'First deployment', 'Export replay', 'Back to log']) {
+    for (const name of [
+      'Play',
+      'Restart',
+      'First deployment',
+      'Next event',
+      'Export replay',
+      'Back to log',
+    ]) {
       const button = controls.getByRole('button', { name, exact: true });
       await expect(button).toBeVisible();
-      await expect(button.locator('svg')).toHaveCount(1);
-      await expect(button.locator('svg circle')).toHaveCount(0);
+      if (name === 'Play') await expect(button).toHaveCSS('background-image', /replay-play.png/);
+      else if (name === 'Back to log')
+        await expect(button).toHaveCSS('background-image', /result-home.png/);
+      else {
+        await expect(button.locator('svg')).toHaveCount(1);
+        await expect(button.locator('svg circle')).toHaveCount(0);
+      }
     }
     for (const control of await controls.locator('button, input').all()) {
       await expect(control).toBeInViewport({ ratio: 1 });
@@ -91,7 +106,7 @@ for (const mobile of [false, true])
     const restart = page.locator('[data-action="replay-restart"]');
     await restart.focus();
     await page.keyboard.press('Tab');
-    await expect(page.locator('[data-action="replay-speed:1"]')).toBeFocused();
+    await expect(page.locator('[data-action="replay-speed"]')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(restart).toBeFocused();
     await page.waitForTimeout(450);
@@ -253,12 +268,12 @@ test('phone replay controls refresh when the window blurs during a scrub', async
     pointerType: 'touch',
     isPrimary: true,
   });
-  const speed = page.locator('[data-action="replay-speed:4"]');
+  const speed = page.locator('[data-action="replay-speed"]');
   await speed.dispatchEvent('click');
-  await expect(speed).toHaveAttribute('aria-pressed', 'false');
+  await expect(speed).toHaveText('1×');
 
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed).toHaveText('2×');
   await expect(page.locator('.replay-status')).toContainText('Replay paused');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
@@ -466,6 +481,9 @@ test.describe('phone replay history navigation', () => {
       }
     });
     const log = page.locator('.battle-log-body');
+    // Model changes queue a render. Measure only after all six new rows have mounted.
+    await expect(log.locator('.raid-record')).toHaveCount(7);
+    await expect(log.getByRole('button', { name: 'Watch replay', exact: true })).toHaveCount(5);
     const watch = log.getByRole('button', { name: 'Watch replay', exact: true }).last();
     await watch.evaluate((control) => {
       const body = control.closest<HTMLElement>('.battle-log-body')!;
@@ -481,6 +499,8 @@ test.describe('phone replay history navigation', () => {
     await page.getByRole('button', { name: 'Back to log' }).tap();
     await expect(watch).toBeFocused();
     await expect(watch).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    await expect(watch.locator('..').getByRole('button', { name: 'Stats' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(watch.locator('..').getByRole('button', { name: 'Export replay' })).toBeFocused();
   });

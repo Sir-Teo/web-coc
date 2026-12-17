@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import {
   attackingHogRecording,
@@ -9,9 +10,7 @@ async function open(page: Page, data: unknown, width: number, warm?: number[]) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   if (warm) {
     await page.evaluate(async (data) => {
       const { model, scene } = window.__game,

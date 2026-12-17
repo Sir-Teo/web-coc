@@ -176,7 +176,7 @@ describe('Scout action states and provided-army guide', () => {
   it('represents invalid selection safely and retains legacy valley whole-unit room', () => {
     const m = village();
     expect(scoutView(m, -1)).toBeNull();
-    expect(scoutView(m, 154)).toBeNull();
+    expect(scoutView(m, NATIVE_CAMPAIGN.length)).toBeNull();
     expect(scoutDefenseSummary(-1)).toEqual([]);
     m.state.gold = m.resourceCap('gold') - 0.5;
     expect(m.campaignLootRoom(0).gold).toBe(0);

@@ -169,6 +169,7 @@ test('rotation preserves world focus and zoom, and recenter remains explicit', a
     path: `output/playtest/village-camera-phone-${test.info().project.name}.png`,
   });
   await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole('button', { name: 'Camera controls' }).click();
   await page.locator('[data-action="recenter"]').click();
   const p = await page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

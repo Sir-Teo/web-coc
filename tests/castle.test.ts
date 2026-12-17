@@ -8,8 +8,6 @@ import {
   MAX_TOWNHALL,
   maxCountFor,
   maxLevelFor,
-  upgradeCost,
-  upgradeSeconds,
 } from '../src/game/data';
 import { requiredTownHall } from '../src/game/progression';
 import { GameModel, makeBuilding } from '../src/game/model';
@@ -23,10 +21,6 @@ it('uses every original Castle tier and opens it at the original Town Hall', () 
   for (const row of CASTLE_LEVELS) {
     expect(buildingHp('clancastle', row.level)).toBe(row.hp);
     expect(requiredTownHall('clancastle', row.level)).toBe(row.townhall);
-    if (row.level > 1) {
-      expect(upgradeCost('clancastle', row.level - 1)).toBe(row.cost);
-      expect(upgradeSeconds('clancastle', row.level - 1)).toBe(row.seconds);
-    }
     for (const state of ['guard', 'ruin', 'constructing', 'upgrading'] as const)
       expect(castlePoses(row.level, state).length).toBeGreaterThan(0);
   }

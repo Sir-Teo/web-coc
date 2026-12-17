@@ -125,7 +125,7 @@ test('every troop presentation shows source-based availability, levels, research
           );
           const quote = research.querySelector('.troop-research-quote');
           const checks = {
-            title: hero.querySelector('h2')!.textContent === TROOPS[kind].name,
+            title: dialog.querySelector('#modal-title')!.textContent === TROOPS[kind].name,
             level: hero.querySelector('.eyebrow')!.textContent!.includes(`LEVEL ${shown}`),
             hitpoints: find('Hitpoints') === stats.hp.toLocaleString('en-US'),
             space:
@@ -169,7 +169,7 @@ test('every troop presentation shows source-based availability, levels, research
       }
       return out;
     });
-    expect(samples).toHaveLength(57 * 5);
+    expect(samples).toHaveLength(58 * 5);
     expect(
       samples
         .filter((s) => Object.values(s.checks).some((ok) => !ok))
@@ -233,7 +233,7 @@ test('every troop Info, Train, Research, Back and Close action targets the inten
     }
     return results;
   });
-  expect(results).toHaveLength(57);
+  expect(results).toHaveLength(58);
   expect(results.filter(({ kind, ...checks }) => Object.values(checks).some((ok) => !ok))).toEqual(
     [],
   );

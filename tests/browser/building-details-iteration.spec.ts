@@ -250,6 +250,7 @@ test('upgrade eligibility and Finish price update in place; the selected job fin
   await expect(page.locator('[data-info-job]')).toBeVisible();
   const price = Number(await finish.locator('[data-finish]').textContent());
   await finish.click();
+  await page.locator('[data-action="confirm-finish"]').click();
   await expect(finish).toHaveCount(0);
   await expect(page.locator('.info-hero .eyebrow')).toContainText('LEVEL 2');
   expect(

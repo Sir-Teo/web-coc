@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 const sizes = [
@@ -20,7 +21,7 @@ async function report(page: Page) {
     });
     const overlap = [
       ...document.querySelectorAll(
-        '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,.battle-bottom > button,.deploy-tray,.replay-controls',
+        '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-bottom > button,.deploy-tray,.replay-controls',
       ),
     ].flatMap((element) => {
       const r = element.getBoundingClientRect();
@@ -50,9 +51,7 @@ test('battle notifications stay clear of the countdown, scout guide and controls
   page,
   browserName,
 }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     scene.paused = true;
@@ -99,9 +98,7 @@ test('a visible battle notification follows resize, safe insets and returning ho
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     scene.paused = true;
@@ -143,10 +140,8 @@ test('a visible battle notification follows resize, safe insets and returning ho
   expect(await page.evaluate(() => window.__game.game.renderer.gl.getError())).toBe(0);
 });
 
-test('battle messages keep the Practice guide and its Skip button accessible', async ({ page }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+test('battle messages keep the Practice guide and its Exit Tutorial button accessible', async ({ page }) => {
+  await openVillage(page);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     scene.paused = true;
@@ -171,17 +166,16 @@ test('battle messages keep the Practice guide and its Skip button accessible', a
         return result.fits && result.overlap.length === 0;
       })
       .toBe(true);
-    await expect(page.getByRole('button', { name: 'Skip guide', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exit Tutorial', exact: true })).toBeVisible();
   }
-  await page.getByRole('button', { name: 'Skip guide', exact: true }).click();
+  await page.getByRole('button', { name: 'Exit Tutorial', exact: true }).click();
+  await page.locator('[data-action="practice-restart:off"]').click();
   await expect(page.locator('.practice-guide')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.game.renderer.gl.getError())).toBe(0);
 });
 
 test('replay notifications stay clear of playback controls after rotation', async ({ page }) => {
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
     scene.paused = true;

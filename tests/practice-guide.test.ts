@@ -34,9 +34,8 @@ function follow(m: GameModel) {
 }
 
 describe('Practice Mode guide', () => {
-  it('imports the client’s steps for every fielded level, in its words', () => {
-    const fielded = PRACTICE_LEVELS.filter((level) => level.stage);
-    expect(fielded.every((level) => level.steps.length > 0)).toBe(true);
+  it('imports the client’s steps for every level, in its words', () => {
+    expect(PRACTICE_LEVELS.every((level) => level.steps.length > 0)).toBe(true);
     const smash = practiceLevelAt(GIANT_SMASH)!.steps;
     expect(smash.map((s) => s.name)).toEqual([
       'TH4_Giant_Giants1',
@@ -108,8 +107,7 @@ describe('Practice Mode guide', () => {
     expect(b.elapsed).toBe(before);
     for (let i = 0; i < 12; i++) expect(follow(m)).toBe(true);
     expect(m.guideStep!.name).toBe('Wait_5000ms');
-    // Skipping leaves the player free.
-    m.skipPracticeGuide();
+    expect(m.restartPractice(b, false)).toBe(true);
     expect(m.practiceGuide).toBeNull();
     m.activeTroop = 'goblin';
     expect(m.deploy(2, 2)).toBe(true);
@@ -208,7 +206,6 @@ describe('Practice Mode guide', () => {
     expect(m.activateNativeHeroAbility('king')).toBe(true);
     m.step(0.05);
     expect(m.guideStep?.name).toBe('Wait_1000ms');
-    m.skipPracticeGuide();
     expect(m.activateNativeHeroAbility('queen')).toBe(true);
     m.finishBattle();
     const record = m.state.raidLog![0];
@@ -224,10 +221,26 @@ describe('Practice Mode guide', () => {
     expect(m.battle!.nativeHeroes!.find((hero) => hero.kind === 'queen')?.abilityUsed).toBe(true);
   });
 
-  it('plays every fielded level’s guide through to its end', { timeout: 120_000 }, () => {
-    for (const level of PRACTICE_LEVELS.filter((l) => l.stage)) {
+  it.each([
+    [154, 500000234, 'TH10_Miner_Wizards1'],
+    [155, 500000108, 'TH13_Hybrid_WallBreakers2'],
+  ] as const)('advances past the absent wait at index %i without consuming a deploy', (index, id, next) => {
+    const m = village();
+    m.startCampaign(index);
+    const guide = m.practiceGuide!;
+    guide.index = guide.steps.findIndex((s) => s.absentWaitId === id);
+    expect(m.guideStep?.absentWaitId).toBe(id);
+    expect(m.guideStep?.waitFor).toBeUndefined();
+    const before = { ...m.battle!.remaining };
+    m.step(0.05);
+    expect(m.guideStep?.name).toBe(next);
+    expect(m.battle!.remaining).toEqual(before);
+  });
+
+  it('plays every level’s guide through to its end', { timeout: 120_000 }, () => {
+    for (const level of PRACTICE_LEVELS) {
       const m = village();
-      m.startCampaign(level.stage! - 1);
+      m.startCampaign(level.stage - 1);
       m.discardRecording();
       expect(m.practiceGuide, level.name).not.toBeNull();
       let ticks = 0;
@@ -259,6 +272,52 @@ describe('Practice Mode guide', () => {
     // The Goblin map's villages have no guide.
     m.startCampaign(0, true);
     expect(m.practiceGuide).toBeNull();
+  });
+
+  it('restarts the supplied army and drops unfinished orders, loot and tutorial progress', () => {
+    const m = village();
+    m.startCampaign(GIANT_SMASH);
+    const first = m.battle!;
+    const before = structuredClone(m.state);
+    expect(follow(m)).toBe(true);
+    for (const building of first.buildings) m.damage(building, building.hp);
+    expect(first.remaining.giant).toBe(12);
+    expect(m.restartPractice(first, false)).toBe(true);
+    const free = m.battle!;
+    expect(free).not.toBe(first);
+    expect(free.remaining.giant).toBe(13);
+    expect(free.elapsed).toBe(0);
+    expect(m.practiceGuide).toBeNull();
+    // The discarded Giant still consumed one unique entity ID.
+    expect(m.state).toEqual({ ...before, nextId: before.nextId + 1 });
+    expect(m.restartPractice(first, true)).toBe(false);
+    m.activeTroop = 'giant';
+    expect(m.deploy(3, 3)).toBe(true);
+    expect(m.canPlayPracticeGuide).toBe(true);
+    expect(m.restartPractice(free, true)).toBe(true);
+    expect(m.guideStep?.name).toBe('TH4_Giant_Giants1');
+    expect(m.battle!.remaining.giant).toBe(13);
+    expect(follow(m)).toBe(true);
+    m.finishBattle();
+    const record = m.state.raidLog![0];
+    expect(validateReplay(record.replay!)).toBe(true);
+    expect(record.replay!.actions.filter((a) => a.type === 'troop')).toHaveLength(1);
+    const settled = structuredClone(m.state);
+    expect(m.restartPractice(m.battle!, false)).toBe(true);
+    expect(m.state).toEqual(settled);
+    m.returnHome();
+    expect(m.startReplay(record.id)).toBe(true);
+    expect(m.restartPractice(m.battle!, true)).toBe(false);
+    expect(m.canPlayPracticeGuide).toBe(false);
+  });
+
+  it('rejects Practice restarts on regular attacks', () => {
+    const m = village();
+    m.startCampaign(0);
+    const b = m.battle!;
+    expect(m.restartPractice(b, true)).toBe(false);
+    expect(m.battle).toBe(b);
+    expect(m.canPlayPracticeGuide).toBe(false);
   });
 
   it('records only the time fought: frozen moments are not in the replay', () => {

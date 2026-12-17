@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import hud from '../reference/hud/native.json';
+import village from '../reference/hud/v19.json';
+import army from '../reference/hud/army-19.json';
+import wallet from '../reference/hud/wallet-19.json';
 import client from '../reference/full-client/manifest.json';
 
 it('retains the pinned original campaign map pose and decoded RGBA pixels', async () => {
@@ -17,7 +20,6 @@ it('retains the pinned original campaign map pose and decoded RGBA pixels', asyn
     hud.frame,
     hud.label,
   ]).toEqual(['hud_button_fight', 217, 2, 'icon', 201, 0, 'no_stars']);
-  const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
   expect([hud.background.childSlot, hud.background.childName, hud.background.shapeId]).toEqual([
     0,
     '',
@@ -49,7 +51,53 @@ it('retains the pinned original campaign map pose and decoded RGBA pixels', asyn
     expect(control.source).toBe('sc/ui.sc');
     expect(Object.keys(control.graph.shapes).length).toBe(control.role === 'shop' ? 1 : 2);
   }
-  for (const asset of [hud, hud.background, ...hud.controls]) {
+});
+
+it('keeps the chief badge, player name and Town Hall in their supplied slots', () => {
+  const { slots, assets, leaderboard, levels } = village.profile;
+  expect(levels).toBe(500);
+  expect([assets.frame.width, assets.frame.height]).toEqual([90, 90]);
+  expect(slots.image.bounds).toEqual([-30.15, -41.3, 39.85, 28.7]);
+  expect(slots.xp_badge.x).toBeLessThan(slots.button_area.x);
+  expect(slots.xp_badge.y).toBeLessThan(slots.button_area.y);
+  expect(slots.TID_HUD_PLAYER_NAME.y).toBeLessThan(slots.TID_HUD_TOWNHALL_LEVEL.y);
+  expect(slots.TID_HUD_PLAYER_NAME.x).toBe(slots.TID_HUD_TOWNHALL_LEVEL.x);
+  expect(leaderboard.trophy.id).toBe(554);
+  expect(leaderboard.notification.id).toBe(slots.notification.id);
+});
+
+it('keeps the troop-and-spell button separate from its optional train notice', () => {
+  const { train, fight, notice, assets, label } = village.army;
+  expect(label).toBe('Edit Army');
+  expect(train.x).toBeLessThan(fight.x);
+  expect(train.y).toBeLessThan(fight.y);
+  expect(assets.edit.clip).toBe(train.id);
+  expect(assets.edit.layers).toEqual([654]);
+  expect(assets.edit.layers).not.toContain(notice.id);
+  expect([assets.open.clip, assets.close.clip]).toEqual([462, 464]);
+});
+
+it('checks decoded pixels of the current village controls and retained panel artwork', async () => {
+  expect(village.controls.map((entry) => entry.role)).toEqual([
+    'battle',
+    'build',
+    'shop',
+    'settings',
+    'items',
+    'edit',
+    'awards',
+  ]);
+  const hash = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+  for (const asset of [
+    hud,
+    hud.background,
+    ...hud.controls,
+    ...village.controls,
+    village.utility,
+    village.battleStars,
+    ...Object.values(village.profile.assets),
+    ...Object.values(village.army.assets),
+  ]) {
     const png = readFileSync(new URL('../public/' + asset.path, import.meta.url));
     expect(png.length).toBe(asset.bytes);
     expect(hash(png)).toBe(asset.sha256);
@@ -60,4 +108,78 @@ it('retains the pinned original campaign map pose and decoded RGBA pixels', asyn
     expect([info.width, info.height, info.channels]).toEqual([asset.width, asset.height, 4]);
     expect(hash(data)).toBe(asset.rgbaSha256);
   }
+});
+
+it('retains the wallet artwork and the two Treasury entrances from the same HUD atlas', async () => {
+  expect(wallet.displaySha256).toBe(village.displaySha256);
+  expect(wallet.textures['hud_0.sctx']).toBe(village.textureSha256);
+  expect(wallet.tray.motion.fps).toBe(60);
+  const { poses } = wallet.tray.motion;
+  expect(poses).toHaveLength(47);
+  expect(poses[0]).toEqual([283.7, -1.45, 0]);
+  expect(poses.at(-1)).toEqual([-21.35, -1.45, 1]);
+  expect(poses[44][0]).toBeLessThan(poses[46][0]);
+  for (const asset of Object.values(wallet.assets)) {
+    const png = readFileSync(new URL('../public/' + asset.path, import.meta.url));
+    expect(createHash('sha256').update(png).digest('hex')).toBe(asset.sha256);
+    const { width, height } = await sharp(png).metadata();
+    expect([width, height]).toEqual(asset.size);
+  }
+});
+
+it('keeps the Army overview actions and editable troop stack geometry', async () => {
+  const { assets, slots, troop, controls } = army;
+  expect(assets['troop-card'].source.clip).toBe(troop);
+  expect(assets['troop-card'].size).toEqual([64, 66]);
+  expect(assets.level.source.clip).toBe(slots.lvlbadge.id);
+  expect(slots.level.bounds[3]).toBeLessThan(slots.troop_donate_count.bounds[1]);
+  expect(assets.troops.source.clip).toBe(controls.title_troops);
+  expect(assets.spells.source.clip).toBe(controls.title_spells);
+  expect(assets.clear.source.clip).toBe(controls.trash_troops);
+  for (const asset of Object.values(assets)) {
+    const png = readFileSync(new URL('../public/' + asset.path, import.meta.url));
+    expect(createHash('sha256').update(png).digest('hex')).toBe(asset.sha256);
+    const { width, height } = await sharp(png).metadata();
+    expect([width, height]).toEqual(asset.size);
+  }
+});
+
+it('keeps the training window tab order, captions and shared recipe poses from the APK', () => {
+  const { navigation, assets } = army;
+  expect(navigation.root).toBe(22592);
+  expect(army.recipe.handle.id).toBe(assets.reorder.source.clip);
+  expect(army.recipe.hint).toBe('Tap and hold to reorder your Army Recipes');
+  expect(navigation.textsSha256).toBe(village.profile.textsSha256);
+  expect(navigation.tabs.map((t) => [t.id, t.label])).toEqual([
+    [22584, 'Army'],
+    [22586, 'Saved Recipes'],
+    [22587, 'Cookbook'],
+  ]);
+  expect(navigation.tabs[0].x).toBeLessThan(navigation.tabs[1].x);
+  expect(navigation.tabs[1].x).toBeLessThan(navigation.tabs[2].x);
+  expect(navigation.close.x).toBeGreaterThan(navigation.tabs[2].x);
+  expect(navigation.save.id).toBe(assets.save.source.clip);
+  expect(assets['tab-active'].size).toEqual([392, 77]);
+  expect(assets['recipes-active'].size).toEqual([348, 77]);
+  expect(assets['recipes-inactive'].source.frame).toBe(1);
+});
+
+
+it('keeps the separate vacant card, the saved action column and the delete prompt from ui.sc', () => {
+  const { slots, vacant, labels } = army.recipe;
+  const { assets } = army;
+  expect(army.recipe.item).toBe(22472);
+  expect(army.recipe.empty).toBe(22467);
+  const actions = [slots.button_load, slots.button_edit, slots.button_share];
+  expect(actions.map(a => a.id)).toEqual(Array(3).fill(assets['recipe-action'].source.clip));
+  expect(new Set(actions.map(a => a.x)).size).toBe(1);
+  expect(actions[0].y).toBeLessThan(actions[1].y);
+  expect(actions[1].y).toBeLessThan(actions[2].y);
+  expect(slots.trash_preset.y).toBeLessThan(actions[0].y);
+  expect(slots.scroll_area_army.bounds[2]).toBeLessThan(actions[0].x);
+  expect(vacant.button_create.id).toBe(assets.create.source.clip);
+  expect(vacant.button_save_army.id).toBe(assets.store.source.clip);
+  expect(slots.button_save_army.id).toBe(assets.replace.source.clip);
+  expect(labels.remove).toBe('Delete recipe?');
+  expect(labels.confirm).toBe('Are you sure you want to delete this recipe?');
 });

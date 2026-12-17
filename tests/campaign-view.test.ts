@@ -34,14 +34,14 @@ describe('campaign catalog and navigation', () => {
   it('covers every stage in consecutive ranges, including the practice levels after the forged tail', () => {
     const m = village(),
       v = campaignView(m);
-    expect(v.familyCounts).toEqual({ goblin: 90, challenge: 17, forged: 47 });
-    expect(v.total).toBe(154);
-    expect(v.maxStars).toBe(462);
+    expect(v.familyCounts).toEqual({ goblin: 90, challenge: 19, forged: 47 });
+    expect(v.total).toBe(156);
+    expect(v.maxStars).toBe(468);
     expect(CAMPAIGN_RANGES).toEqual([
       { family: 'goblin', first: 0, last: 89 },
       { family: 'challenge', first: 90, last: 102 },
       { family: 'forged', first: 103, last: 149 },
-      { family: 'challenge', first: 150, last: 153 },
+      { family: 'challenge', first: 150, last: 155 },
     ]);
     expect(
       CAMPAIGN_RANGES.flatMap((r) =>
@@ -106,7 +106,7 @@ describe('campaign catalog and navigation', () => {
     expect(campaignView(m).next).toBeNull();
     expect(campaignView(m, 'open').visible).toHaveLength(0);
     expect(campaignView(m, 'stars').visible).toHaveLength(0);
-    expect(campaignView(m, 'done').visible).toHaveLength(154);
+    expect(campaignView(m, 'done').visible).toHaveLength(156);
     expect(campaignGate(m, -1)).toMatchObject({ open: false, pending: true });
   });
 });

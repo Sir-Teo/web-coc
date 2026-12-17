@@ -1,11 +1,10 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeDarkOrbRecording } from '../fixtures/native-dark-orb';
 
 async function open(page: Page, level = 1, recall = false, version?: number) {
   const r = nativeDarkOrbRecording(level, recall, version);
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.evaluate(async (r) => {
     window.__darkOrb = r;
     const { model, scene } = window.__game;

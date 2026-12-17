@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { BattleFeedback } from '../src/ui/battle-score';
+import type { Battle, GameModel } from '../src/game/model';
 import { buildingPortrait } from '../src/ui/building-portrait-art';
 import {
   deployedArmySummary,
@@ -69,7 +71,33 @@ describe('REA Clash 18.400.21 UI/UX fidelity invariants', () => {
     expect(reaCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(reaCss).toContain('.reduce-motion .resource-bar.resource-bump');
     expect(reaCss).toContain('.reduce-motion .cloud-veil.parting .cloud-bank');
-    expect(reaCss).toContain('.reduce-motion .star-callout.show');
+  });
+
+  it('shows static feedback in reduced motion and suppresses awards crossed while seeking', () => {
+    const box = { hidden: true, dataset: {}, innerHTML: '', replaceChildren() {} } as unknown as HTMLElement;
+    const stars = { dataset: {}, setAttribute() {} } as unknown as HTMLElement;
+    const feedback = new BattleFeedback(box);
+    const battle = { stars: 1 } as Battle;
+    const replay = { seekRevision: 0, seeking: false } as GameModel['replay'];
+    try {
+      expect(feedback.update(stars, battle, replay, true)).toBe(true);
+      expect(box.innerHTML).toContain('Awesome!');
+      expect(stars.innerHTML).not.toContain('score-flash');
+      expect(feedback.update(stars, battle, replay, true)).toBe(false);
+      battle.stars = 2;
+      replay!.seekRevision = 1;
+      expect(feedback.update(stars, battle, replay, true)).toBe(false);
+      expect(box.hidden).toBe(true);
+      replay!.seeking = true;
+      replay!.seekRevision = 2;
+      expect(feedback.update(stars, battle, replay, true)).toBe(false);
+      battle.stars = 3;
+      replay!.seeking = false;
+      expect(feedback.update(stars, battle, replay, true)).toBe(false);
+      expect(stars.innerHTML.match(/score-earned/g)).toHaveLength(3);
+    } finally {
+      feedback.reset();
+    }
   });
 
   it('maps Wall levels to native catalog portraits in the HUD while preserving Builder Hut tiers', () => {

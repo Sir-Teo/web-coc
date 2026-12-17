@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
 test('a settings gesture retries interrupted audio after an unsuccessful resume', async ({
@@ -5,9 +6,7 @@ test('a settings gesture retries interrupted audio after an unsuccessful resume'
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('[data-action="settings"]').first().click();
   await page.evaluate(async () => {
     const ctx = window.__game.audio.context;
@@ -57,9 +56,7 @@ test('returning to the page starts a fresh resume while the old attempt is pendi
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?lazyart');
-  await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('[data-action="skip-tutorial"]').click();
+  await openVillage(page);
   await page.locator('[data-action="settings"]').first().click();
   await page.evaluate(async () => {
     const ctx = window.__game.audio.context;

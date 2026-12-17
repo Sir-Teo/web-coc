@@ -1,3 +1,4 @@
+import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
@@ -45,9 +46,7 @@ for (const { mode, width } of [
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?lazyart');
-    await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('[data-action="skip-tutorial"]').click();
+    await openVillage(page);
     const times = await page.evaluate(async (mode) => {
       const { diggyMasterRecording } = await import('/tests/fixtures/diggy-master-target.ts');
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
