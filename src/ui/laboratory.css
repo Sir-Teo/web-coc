@@ -348,6 +348,8 @@
     color: #302c28;
     label {
       min-width: 0;
+      display: grid;
+      gap: 6px;
     }
     input,
     select {

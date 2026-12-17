@@ -100,3 +100,72 @@ test('train, inspect and deploy a mixed squad from the barracks', async ({ page 
   await expect(page.locator('.result-army-list .result-unit[aria-label*="Barch Squad"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('research a squad through both ranks and preview the upgraded formation on a phone', async ({ page }) => {
+  const evidence = 'output/menu-evidence/townhall-19/squads-';
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await openVillage(page, 'tap');
+  await page.evaluate(async () => {
+    const { model, scene, hud } = window.__game;
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { emptyArmy } = await import('/src/game/army.ts');
+    model.state.army = emptyArmy();
+    model.state.obstacles = [];
+    model.state.buildings = [
+      makeBuilding(1, 'townhall', 29, 29, 19),
+      makeBuilding(2, 'squadbarracks', 19, 19, 12),
+      makeBuilding(3, 'camp', 14, 20, 12),
+      makeBuilding(4, 'builder', 34, 29),
+      makeBuilding(5, 'laboratory', 24, 20, 17),
+      ...[8, 14, 20, 26].map((x, i) => makeBuilding(6 + i, 'elixirstorage', x, 12, 20)),
+    ];
+    model.state.nextId = 10;
+    model.selected = 2;
+    model.state.elixir = 33_000_000;
+    model.changed();
+    scene.sync();
+    hud.render();
+  });
+  const action = (key: string) => page.locator(`[data-action="${key}"]`);
+  await page.getByRole('button', { name: 'Train squads' }).tap();
+  await action('squad-info:barchersquad').tap();
+  await action('research-view:barchersquad').tap();
+  await expect(action('research-review:barchersquad')).toBeInViewport();
+  await action('research-filter').tap();
+  await page.locator('#research-family').selectOption('squads');
+  await expect(page.locator('.research-grid .training-card:visible')).toHaveCount(12);
+  await page.screenshot({ path: evidence + 'lab.png', animations: 'disabled' });
+  await action('research-review:barchersquad').tap();
+  for (const [level, cost, cap] of [[2, '23,500,000', 6], [3, '32,500,000', 5]] as const) {
+    await expect(page.locator('.lab-benefits')).toContainText(`Up to ${cap} troops per blast`);
+    await expect(action('research-start:barchersquad')).toContainText(cost);
+    await page.locator('.research-review img').evaluateAll(images =>
+      Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await expect(page.locator('#toast.show')).toHaveCount(0);
+    await page.screenshot({ path: evidence + 'research-' + level + '.png', animations: 'disabled' });
+    await action('research-start:barchersquad').tap();
+    await expect(action('research-finish')).toBeVisible();
+    await page.evaluate(() => {
+      const { model } = window.__game;
+      model.tick(model.state.research!.end);
+      model.state.elixir = 33_000_000;
+      model.changed();
+    });
+    await expect.poll(() => page.evaluate(() => window.__game.model.squadLevel('barchersquad'))).toBe(level);
+  }
+  await expect(action('research-start:barchersquad')).toBeDisabled();
+  await action('panel-back').tap();
+  await page.keyboard.press('Escape');
+  await action('squad-info:barchersquad').tap();
+  await expect(page.locator('.troop-stats')).toContainText('Up to 5 troops per blast');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
+  await page.screenshot({ path: evidence + 'level3.png', animations: 'disabled' });
+  await action('unit-preview:barchersquad').tap();
+  await expect(page.locator('.battle-enemy')).toContainText('Barch Squad · Level 3');
+  await page.waitForFunction(() => window.__game.model.battle?.units.some(u => u.squad?.splash === 5));
+  await page.getByRole('button', { name: 'Back to details' }).tap();
+  expect(errors).toEqual([]);
+});
