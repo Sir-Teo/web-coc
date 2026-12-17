@@ -1,0 +1,172 @@
+/* Both button_boost variants contain their own Gem. Keep the amount, time
+   and caption over their authored slots and leave the hit area square. */
+#context .building-menu .game-btn[data-collector-boost] {
+  height: var(--tile);
+  padding: 0;
+  opacity: 1;
+  filter: none;
+  &::before {
+    background: var(--standard) center / contain no-repeat;
+    filter: none;
+    @media (max-width: 700px), (max-height: 550px) {
+      background-image: var(--phone);
+    }
+  }
+  > span {
+    position: absolute;
+    inset-inline: 0;
+    text-align: center;
+    translate: 0 -50%;
+    line-height: 1;
+  }
+  .boost-cost {
+    top: 14%;
+    right: 17%;
+    justify-content: flex-end;
+    padding-right: 3%;
+  }
+  .boost-duration {
+    top: 57.5%;
+    font-size: calc(var(--tile) * 0.132);
+  }
+  .boost-label {
+    top: 77.2%;
+  }
+  &[data-collector-boost='all'] .boost-label {
+    font-size: calc(var(--tile) * 0.128);
+  }
+  &[data-collector-boost='active'] {
+    .boost-label {
+      top: 19%;
+      font-size: calc(var(--tile) * 0.118);
+    }
+    .boost-duration {
+      top: 78%;
+    }
+  }
+}
+
+/* Six actions include the single and group boost offers. */
+#context .building-menu:has([data-collector-boost]):has(.context-actions > :nth-child(6)) {
+  --tile: clamp(44px, min(20vh, (var(--available) - 21px) / 6), 100px);
+  .game-btn.context-collect {
+    padding-inline: 0;
+    > small[data-context-collect-label] {
+      font-size: clamp(8px, calc(var(--tile) * 0.175), 11px);
+      overflow-wrap: normal;
+    }
+  }
+  @media (max-height: 519px) and (aspect-ratio < 4/3) {
+    --base: calc(var(--hud-bottom) + 76px);
+  }
+  .game-btn .upgrade-facts > span:not(:first-child) {
+    font-size: clamp(9px, calc(var(--tile) * 0.18), 11px);
+  }
+}
+
+/* pop_up_boost spans (-238,-182) to (238,140). The original pay button
+   is 175 by 80 with its center at (3,73.5) in that coordinate system. */
+#modal-root .modal[data-panel='collector-boost'] {
+  position: relative;
+  width: min(476px, 142dvh);
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 476 / 322;
+  container: collector-boost / inline-size;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: url('/assets/hud-native/v19/collector-boost-frame.png') center / 100% 100% no-repeat;
+  .modal-header {
+    container-type: normal;
+    min-height: 0;
+    height: 19.25%;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    justify-content: center;
+  }
+  .panel-badge,
+  .window-location,
+  #modal-description,
+  .close-btn svg {
+    display: none;
+  }
+  .panel-heading {
+    flex: none;
+    width: 74%;
+    text-align: center;
+    h1 {
+      font: clamp(13px, 4.75cqi, 23px)/1.08 var(--heading);
+    }
+  }
+  .close-btn {
+    position: absolute;
+    right: 1.8%;
+    top: 50%;
+    translate: 0 -50%;
+    width: max(44px, 10.5%);
+    height: auto;
+    min-width: 44px;
+    aspect-ratio: 1;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: url('/assets/hud-native/v19/collector-boost-close.png') center / contain no-repeat;
+  }
+  .collector-boost-review {
+    position: absolute;
+    inset: 19.25% 0 0;
+    color: #372f2a;
+    text-shadow: none;
+    text-align: center;
+    p {
+      position: absolute;
+      inset: 4% 6% 40%;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font:
+        700 clamp(13px, 4.55cqi, 22px)/1.23 'Clash Text',
+        sans-serif;
+      text-wrap: balance;
+    }
+    &:has(#boost-issue:not(:empty)) p {
+      bottom: 51%;
+    }
+  }
+  #boost-issue {
+    position: absolute;
+    bottom: 41%;
+    width: 100%;
+    padding-inline: 6%;
+    font:
+      700 clamp(11px, 3cqi, 14px)/1.1 'Clash Text',
+      sans-serif;
+    color: #9d2210;
+  }
+  .boost-pay {
+    position: absolute;
+    width: 36.77%;
+    min-height: 44px;
+    height: 30.77%;
+    top: 59%;
+    left: 32.14%;
+    padding: 0 13% 0 3%;
+    border: 0;
+    box-shadow: none;
+    color: white;
+    font: clamp(16px, 5.3cqi, 25px)/1 var(--heading);
+    -webkit-text-stroke: 3px #31220c;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #31220c;
+    background: url('/assets/hud-native/v19/collector-boost-pay.png') center / 100% 100% no-repeat;
+    &:disabled {
+      filter: grayscale(1);
+    }
+    &:active:enabled {
+      scale: 0.96;
+    }
+  }
+}

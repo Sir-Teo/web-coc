@@ -64,6 +64,8 @@ import {
 import {
   villageWallet, ResourceDetails, patchStorageMeter, storageMeter, walletAmountClass,
 } from './village-wallet';
+import { localBoostEnd, purchaseCollectorBoost, reviewCollectorBoost, type CollectorBoostReview } from '../game/collector-boost';
+import { collectorBoostActions, collectorBoostDialog, updateCollectorBoost } from './collector-boost';
 import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait } from './building-portrait-art';
@@ -1099,6 +1101,7 @@ export class HUD {
   /** Element references used by updateLive(); dropped whenever a region is rebuilt. */
   private liveRefs: LiveRefs | null = null;
   private pendingUpgrade?: UpgradeReview;
+  private collectorBoost?: CollectorBoostReview;
   private potion?: { review: PotionReview; origin: PanelReturn };
   private pendingStop?: UpgradeCancellation;
   private speedup?: { review: SpeedupReview; displayed: SpeedupQuote; origin?: PanelReturn };
@@ -1967,6 +1970,7 @@ export class HUD {
       returning ||
       panel === 'info' ||
       panel === 'stop-upgrade' ||
+      panel === 'collector-boost' ||
       panel === 'speedup' ||
       panel === 'guardians' ||
       panel === 'guardian-guide' ||
@@ -1978,6 +1982,7 @@ export class HUD {
     const selected = this.model.selected;
     if (panel !== 'building-upgrade' && this.shortfallReturn?.panel !== 'building-upgrade')
       this.pendingUpgrade = undefined;
+    if (panel !== 'collector-boost') this.collectorBoost = undefined;
     if (panel !== 'work-potion') this.potion = undefined;
     if (panel !== 'magic-items') this.inventoryReview = undefined;
     if (panel === 'magic-items' && this.panel !== panel && !returning) this.magicSelection = undefined;
@@ -2033,6 +2038,7 @@ export class HUD {
       }
     }
     this.pendingStop = undefined;
+    this.collectorBoost = undefined;
     const closingBuildings = this.panel === 'buildings';
     this.boostReview = undefined;
     this.stopBoostReview = undefined;
@@ -3190,6 +3196,26 @@ export class HUD {
         if (row?.status === 'ready' && m.claimStarterTier(index, row.grant)) this.starterReceipt = row.grant;
         this.render();
         if (m.starterActive) this.focusStarterTier(index);
+        break;
+      }
+      case 'collector-boost-single':
+      case 'collector-boost-all': {
+        if (this.panel || m.selected !== Number(arg)) break;
+        const b = m.state.buildings.find(v => v.id === m.selected);
+        if (!b) break;
+        const review = reviewCollectorBoost(m, b, verb === 'collector-boost-all');
+        if (!review) break;
+        this.collectorBoost = review;
+        this.show('collector-boost');
+        break;
+      }
+      case 'confirm-collector-boost': {
+        const review = this.collectorBoost;
+        if (this.panel !== 'collector-boost' || !review) break;
+        if (m.selected === review.source.id && purchaseCollectorBoost(m, review)) {
+          this.closePanel();
+          this.contextEl.querySelector<HTMLElement>('[data-context-collect]')?.focus({ preventScroll: true });
+        } else updateCollectorBoost(this.modalEl, m, review);
         break;
       }
       case 'work-potion': {
@@ -5167,7 +5193,10 @@ export class HUD {
         const b = m.state.buildings.find((v) => v.id === Number(arg));
         if (!b || b.id !== m.selected || b.kind === 'wall' || b.upgradeEnd) break;
         // Building details already display both levels and the full price.
-        if (this.panel === 'info') {
+        if (this.panel === 'info' && localBoostEnd(b, m.clock, m.state.boosts?.resources) && producedResource(b.kind)) {
+          this.pendingUpgrade = reviewUpgrade(m, b);
+          this.show('building-upgrade');
+        } else if (this.panel === 'info') {
           m.upgrade(b.id);
           if (b.upgradeEnd) this.audio.play('build');
         } else if (!this.panel && buildingUpgradeQuote(m, b).canPurchase) {
@@ -7514,7 +7543,7 @@ export class HUD {
       this.guardianButtons(b),
       this.craftingButton(b),
       this.contextArmyButton(b),
-      production ? contextCollectButton(m, b) : '',
+      production ? collectorBoostActions(m, b) + contextCollectButton(m, b) : '',
     ];
     return `<section class="building-context selected-building building-menu" data-anchor="${b.id}" data-building-kind="${b.kind}" data-building-state="${state}" aria-label="${html(d.name)} controls">
       <img class="context-art" src="${art}" alt="${n(b.maxHp)} HP" title="${n(b.maxHp)} HP">
@@ -9480,6 +9509,7 @@ export class HUD {
     treasure: () => this.treasureBody(),
     builders: () => this.builderMenu(),
     'research-queue': () => this.laboratoryMenu(),
+    'collector-boost': () => collectorBoostDialog(this.collectorBoost!),
     'work-potion': () => potionDialog(this.potion!.review),
     'build-filter': () => filterPanel(this.draftFilter, buildCatalog(this.model, this.tab, this.draftFilter).length),
     trader: () => this.trader(),
@@ -10804,6 +10834,8 @@ export class HUD {
       refs = this.liveRefs = this.collectLiveRefs();
     if (this.panel === 'stop-upgrade' && this.pendingStop)
       updateStopUpgrade(this.modalEl, m, this.pendingStop);
+    if (this.panel === 'collector-boost' && this.collectorBoost)
+      updateCollectorBoost(this.modalEl, m, this.collectorBoost);
     if (this.panel === 'work-potion' && this.potion)
       updatePotionDialog(this.modalEl, m, this.potion.review);
     if (this.panel === 'guardians')

@@ -1,3 +1,4 @@
+import { collectorBoostTexts } from '../game/collector-boost';
 import guideData from '../../reference/hud/battle-guides-19.json' with { type: 'json' };
 import modes from '../../reference/hud/battle-modes-19.json' with { type: 'json' };
 import superBoost from '../../reference/hud/super-boost-19.json' with { type: 'json' };
@@ -71,6 +72,10 @@ export const PANELS = {
     (s) => s.treasure(),
     'Buy resources for your village storages.',
     { src: 'treasure-native/gold-50.png' },
+  ),
+  'collector-boost': panel(
+    'Village', collectorBoostTexts.title, 'Review the production boost and Gem cost.',
+    { src: 'hud-native/v19/collector-boost-single.png' },
   ),
   'work-potion': panel(
     'Village · Magic items',

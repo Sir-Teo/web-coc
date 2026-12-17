@@ -232,6 +232,30 @@ Town Hall storage contributes to each resource cap. A fully upgraded Town Hall 1
 
 A new village starts with 750 gold, 750 elixir and 250 gems. The simulation and Info panel share hourly rates and producer capacities from [the APK profile](../reference/shop/README.md). Each floating collection indicator appears at the level’s own resource threshold and changes to its full frame when the producer reaches capacity. Old saves keep excess produce until collected.
 
+### Production boosts bought with Gems
+
+The [production boost record](../reference/hud/collector-boost-19.json) captures
+`BoostCost` for all 48 producer levels, the multiplier and duration, prompts,
+and the separate phone and standard controls. Run
+`python3 scripts/import-apk-collector-boost.py "$APK" --check` to verify them.
+The APK sets production to 2× for 1,440 minutes. Its hint places the first
+Gold Mine and Elixir Collector boost at level 5. A level 1 Dark Elixir Drill
+has a 7 Gem price. The group prompt specifies collectors of the same type.
+The upgrade warning says that upgrading ends the boost.
+
+In the web game, Boost All adds up the prices of eligible producers of the
+selected type and appears when at least two qualify. It skips construction,
+upgrades and existing boosts. The review expires if any target, level or
+price changes. A paid boost shares the existing 2× limit with Resource
+Potions and Town Hall bonuses. Only a successful upgrade ends an individual
+paid boost. These pricing, overlap and eligibility details are web rules
+pending verification on a live client.
+
+The [price icon record](../reference/hud/action-prices-19.json) lists the
+currency layers in both upgrade controls. Their 16 × 19 images have identical
+pixels across the two layouts. The building menu importer checks this before
+writing the three shared icons.
+
 ### Collecting from the village
 
 The supplied APK sets `COLLECT_ALL_RESOURCES_AT_ONCE` to true in

@@ -1,3 +1,5 @@
+import { localBoostEnd, collectorBoostTexts } from '../game/collector-boost';
+import { isCollector } from '../game/collector-production';
 import { BUILDINGS, BUILDING_KEYS, type BuildingKind } from '../game/data';
 import { GEM_TEXTS } from '../game/gem-costs';
 import type { Building, GameModel } from '../game/model';
@@ -130,7 +132,9 @@ export function upgradeFooter(m: GameModel, review: UpgradeReview) {
   const warning = merges.length
     ? `This permanently merges ${merges.map((v) => `level ${v.level} ${BUILDINGS[v.kind].name}`).join(', ')} into the Town Hall.`
     : '';
-  const message = [warning, note].filter(Boolean).join(' ');
+  const losesBoost = isCollector(review.kind) &&
+    localBoostEnd(review.building, m.clock, m.state.boosts?.resources);
+  const message = [warning, losesBoost ? collectorBoostTexts.warning : '', note].filter(Boolean).join(' ');
   const name = BUILDINGS[review.kind].name;
   const action = review.charge
     ? `${chargeText.action} ${name} to Charge ${review.charge}`
