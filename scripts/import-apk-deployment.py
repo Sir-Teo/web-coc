@@ -73,6 +73,12 @@ def hero_controls(archive, ui, meta, draw, asset):
     modes = [layer['id'] for layer in ui.instances(warden, 0)
              if layer['id'] in ui.clips and ui.clip(layer['id'])['labels'] == ['mode_0', 'mode_1']]
     require(modes == [9272], 'Review Warden stances')
+    # The village roster bakes the default boot into a single image. Render
+    # its alternate from the same registered layer for noninteractive lists.
+    badge, = [layer for layer in ui.instances(normal, 0) if layer['id'] == modes[0]]
+    air = frame_layers(ui, 'warden', normal, [8717])
+    air.extend(ui.draw_list(modes[0], 1, badge['matrix'], badge['color']))
+    yield asset('warden-air', draw(air), dict(export=export, clip=normal, layers=[8717, modes[0]], mode=1))
     swap = meta['slots']['hero_slot']['swap_button']['id']
     require(ui.clip(swap)['labels'] == ['mode_0', 'mode_1', 'mode_2'], 'Review swap poses')
     for frame, mode in enumerate(['ground', 'air']):

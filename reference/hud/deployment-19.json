@@ -374,6 +374,23 @@
       ],
       "sha256": "cf3e26b0b038039067172fa579bef234987a0fa8b0863e14aff5f81cdc362814"
     },
+    "warden-air": {
+      "source": {
+        "export": "icon_hero_grandwarden",
+        "clip": 9273,
+        "layers": [
+          8717,
+          9272
+        ],
+        "mode": 1
+      },
+      "path": "assets/hud-native/v19/deployment-warden-air.png",
+      "size": [
+        166,
+        220
+      ],
+      "sha256": "9f780ce15f680df699e5c0729465724ed4813dc1db3572f84433dba59321f560"
+    },
     "stance-ground": {
       "source": {
         "clip": 9272,
