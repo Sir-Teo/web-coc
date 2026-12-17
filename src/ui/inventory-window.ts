@@ -86,8 +86,7 @@ export function revealInventoryTile(root: HTMLElement) {
   selected?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-function magicRuneNote(view: ReturnType<typeof magicInventoryView>) {
-  const rune = view.rune!;
+export function magicRuneNote(rune: NonNullable<ReturnType<GameModel['runeFill']>>) {
   return !rune.capacity
     ? `Build storage for ${GEM_TEXTS[rune.resource]} first.`
     : !rune.added
@@ -149,11 +148,11 @@ export function patchInventory(root: HTMLElement, m: GameModel) {
   if (view.rune) {
     setText(card.querySelector('[data-item-rune-balance]'), n(view.rune.balance));
     setText(card.querySelector('[data-item-rune-capacity]'), n(view.rune.capacity));
-    setText(card.querySelector('[data-item-rune-note]'), magicRuneNote(view));
+    setText(card.querySelector('[data-item-rune-note]'), magicRuneNote(view.rune));
     const use = card.querySelector<HTMLButtonElement>('[data-action^="item-rune:"]');
     if (use) {
       use.disabled = !view.rune.added;
-      use.setAttribute('aria-description', magicRuneNote(view));
+      use.setAttribute('aria-description', magicRuneNote(view.rune));
     }
   }
   if (view.boost) {
@@ -189,7 +188,7 @@ function detail(m: GameModel, kind: string) {
   let body = '';
   if (view.rune) {
     const r = view.rune;
-    body = `<div class="inventory-use"><div class="inventory-facts"><span>Available ${resource(r.resource)} <b data-item-rune-balance>${n(r.balance)}</b></span><span>Capacity <b data-item-rune-capacity>${n(r.capacity)}</b></span></div><p class="inventory-note" data-item-rune-note>${html(magicRuneNote(view))}</p>${view.held ? button(`item-rune:${kind}`, 'Use', 'game-btn green', `${r.added ? '' : 'disabled'} aria-label="Use ${html(d.name)}" aria-description="${html(magicRuneNote(view))}"`) : ''}</div>`;
+    body = `<div class="inventory-use"><div class="inventory-facts"><span>Available ${resource(r.resource)} <b data-item-rune-balance>${n(r.balance)}</b></span><span>Capacity <b data-item-rune-capacity>${n(r.capacity)}</b></span></div><p class="inventory-note" data-item-rune-note>${html(magicRuneNote(view.rune))}</p>${view.held ? button(`item-rune:${kind}`, 'Use', 'game-btn green', `${r.added ? '' : 'disabled'} aria-label="Use ${html(d.name)}" aria-description="${html(magicRuneNote(view.rune))}"`) : ''}</div>`;
   } else if (view.boost) {
     const b = view.boost;
     body = `<div class="inventory-use"><div class="inventory-facts"><span>${icon('Clock3', 14)} ${time(b.seconds)}</span><span>${b.multiplier ? `${b.multiplier}× speed` : 'Town Hall combat level'}</span></div><span class="inventory-active" data-item-boost-active ${b.left ? '' : 'hidden'}>${icon('Clock3', 15)} Active · <b data-item-boost-left>${time(b.left)}</b> left</span><p class="inventory-note" data-item-potion-note>${html(magicPotionNote(view))}</p>${view.held ? button(`item-potion:${kind}`, b.left ? 'Extend' : 'Use', 'game-btn green', `${b.issue ? 'disabled' : ''} aria-label="${b.left ? 'Extend' : 'Use'} ${html(d.name)}" aria-description="${html(magicPotionNote(view))}"`) : ''}</div>`;

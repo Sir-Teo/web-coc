@@ -2,7 +2,8 @@ import inventory from '../../reference/hud/inventory-19.json';
 import work from '../../reference/hud/work-potions-19.json';
 import { GEM_TEXTS } from '../game/gem-costs';
 import { MAGIC_ITEMS, validMagicItem } from '../game/magic-items';
-import { formatTime, type GameModel } from '../game/model';
+import { formatTime, type Building, type GameModel } from '../game/model';
+import { selectedItemBuilding } from './building-items';
 import { inventoryIcon, magicInventoryView, type InventoryBookTarget } from './magic-inventory';
 import { button, html, n, setText } from './menu-controls';
 
@@ -12,6 +13,7 @@ type Operation = 'sell' | 'rune' | 'potion' | 'book';
 export interface InventoryReview {
   kind: string;
   held: number;
+  building?: Building;
   operation: Operation;
   action: string;
   title: string;
@@ -100,6 +102,8 @@ export function reviewItem(
 // Check the exact payout and destination again, including Book priority and potion expiry.
 // Work progress can shorten a job without changing the player's chosen target.
 export function itemReviewCurrent(m: GameModel, review: InventoryReview) {
+  const { building } = review;
+  if (building && selectedItemBuilding(m, review.kind, building.id) !== building) return false;
   const next = reviewItem(m, review.kind, review.action, review.target?.key);
   return (
     !!next &&

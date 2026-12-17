@@ -90,15 +90,7 @@ export function magicInventoryView(
   const definition = MAGIC_ITEMS[kind],
     effect = definition.effect;
   const held = m.magicItemCount(kind);
-  const rune =
-    'fill' in effect
-      ? {
-          resource: effect.fill,
-          balance: m.state[effect.fill],
-          capacity: m.resourceCap(effect.fill),
-          added: Math.max(0, m.resourceCap(effect.fill) - m.state[effect.fill]),
-        }
-      : null;
+  const rune = m.runeFill(kind);
   const boost =
     'boost' in effect
       ? {

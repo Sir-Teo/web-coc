@@ -45,6 +45,7 @@ import {
   upgradeTitle,
   type UpgradeReview,
 } from './upgrade-window';
+import { buildingItemActions, selectedItemBuilding } from './building-items';
 import { buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
 import { damageNumber, button, html, n, starCountLabel, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
@@ -1102,7 +1103,7 @@ export class HUD {
   private liveRefs: LiveRefs | null = null;
   private pendingUpgrade?: UpgradeReview;
   private collectorBoost?: CollectorBoostReview;
-  private potion?: { review: PotionReview; origin: PanelReturn };
+  private potion?: { review: PotionReview; origin?: PanelReturn };
   private pendingStop?: UpgradeCancellation;
   private speedup?: { review: SpeedupReview; displayed: SpeedupQuote; origin?: PanelReturn };
   private upgradeFooterMarkup = '';
@@ -3220,10 +3221,14 @@ export class HUD {
         break;
       }
       case 'work-potion': {
-        if (!this.panel || !this.actionSource?.matches('[data-work-boost]')) break;
+        const building = !this.panel && arg === 'builders'
+          ? this.itemLauncher(boostItem('builders'))
+          : undefined;
+        if (!building && (!this.panel || !this.actionSource?.matches('[data-work-boost]'))) break;
         const review = reviewPotion(m, arg as WorkBoost);
         if (!review) break;
-        this.potion = { review, origin: this.capturePanel(this.panel) };
+        review.building = building;
+        this.potion = { review, origin: this.panel ? this.capturePanel(this.panel) : undefined };
         this.show('work-potion');
         break;
       }
@@ -3329,6 +3334,8 @@ export class HUD {
           break;
         }
         const book = m.booksFor(target)[0];
+        const displayed = this.actionSource?.dataset.buildingItem;
+        if (displayed && (displayed !== book || m.selected !== Number(arg))) break;
         const used = book && m.useBook(book, target);
         this.render();
         if (used && verb === 'book-hero' && this.panel === 'heroes')
@@ -7543,7 +7550,7 @@ export class HUD {
             `aria-label="Cancel ${html(d.name)} upgrade" aria-description="Review the refund before stopping"`)
         : '',
       b.upgradeEnd ? this.contextFinishButton(b) : capped || gated ? '' : this.upgradeControl(b),
-      this.itemButtons(b, capped || gated),
+      buildingItemActions(m, b, capped || gated),
       this.buildingShortcuts(b),
       this.mergeButtons(b),
       this.guardianButtons(b),
@@ -7723,54 +7730,6 @@ export class HUD {
     );
   }
 
-  /**
-   * A building's magic items: a Book for its running upgrade, the Hammer of Building for its next
-   * level, and on the Town Hall the inventory itself.
-   */
-  private itemButtons(b: Building, blocked: boolean) {
-    const m = this.model;
-    const book = b.upgradeEnd ? m.booksFor({ building: b.id })[0] : undefined;
-    const hammer =
-      !b.upgradeEnd && !b.constructing && !blocked && m.magicItemCount('hammer-of-building') > 0;
-    const issue = hammer ? m.upgradeIssue(b) : null;
-    const hammerBlocked = !!issue && issue.kind !== 'resources';
-    const controls = [];
-    if (book) {
-      const item = MAGIC_ITEMS[book];
-      controls.push(
-        buildingButton(
-          'magic_item_upgrade',
-          `book-building:${b.id}`,
-          `${item.icon ? `<img src="/${item.icon.path}" alt="">` : icon('BookOpen', 20)}<span>Book</span>`,
-          'game-btn',
-          `aria-label="Finish with the ${item.name}" title="${item.name}"`,
-        ),
-      );
-    }
-    if (hammer) {
-      const art = MAGIC_ITEMS['hammer-of-building'].icon;
-      controls.push(
-        buildingButton(
-          'magic_item_upgrade',
-          `hammer-building:${b.id}`,
-          `${art ? `<img src="/${art.path}" alt="">` : icon('Hammer', 20)}<span>Hammer</span>`,
-          'game-btn',
-          `aria-label="Upgrade instantly with the Hammer of Building" ${hammerBlocked ? `disabled aria-description="${html(issue!.reason)}" title="${html(issue!.reason)}"` : ''}`,
-        ),
-      );
-    }
-    if (b.kind === 'townhall')
-      controls.push(
-        buildingButton(
-          'utility',
-          'magic-items',
-          '<img src="/assets/hud-native/v19/items.png" alt=""><span>Items</span>',
-          'game-btn',
-          'aria-label="Magic items"',
-        ),
-      );
-    return controls.join('');
-  }
   /**
    * Upgrade with everything that decides it in view: cost, duration and free builders, and the
    * exact blocker when there is one (with a way to the building a Town Hall merge needs).
@@ -8618,18 +8577,29 @@ export class HUD {
     target?.focus({ preventScroll: true });
   }
 
+  private itemLauncher(kind: string) {
+    const source = this.actionSource;
+    if (!source || source.dataset.buildingItem !== kind || !this.contextEl.contains(source)) return;
+    return selectedItemBuilding(this.model, kind, Number(source.dataset.itemBuilding));
+  }
+
   private reviewInventory(kind: string, action: string, key?: string) {
-    if (this.panel !== 'magic-items' || this.inventoryReview || !validMagicItem(kind)) return;
-    const source = this.actionSource?.closest<HTMLElement>('[data-item]')?.dataset.item;
-    if (source !== kind) return;
+    if (this.inventoryReview || !validMagicItem(kind)) return;
+    const building = !this.panel && (action === `item-rune:${kind}` || action === `item-potion:${kind}`)
+      ? this.itemLauncher(kind)
+      : undefined;
+    if (!building && (this.panel !== 'magic-items' ||
+      this.actionSource?.closest<HTMLElement>('[data-item]')?.dataset.item !== kind)) return;
     const review = reviewItem(this.model, kind, action, key);
     if (!review) {
-      this.focusMagicCard(kind);
+      if (!building) this.focusMagicCard(kind);
       return;
     }
     if (this.toastScope) this.toast('');
+    review.building = building;
     this.inventoryReview = review;
-    this.render();
+    if (building) this.show('magic-items');
+    else this.render();
     this.modalEl.querySelector<HTMLElement>('.inventory-cancel')?.focus();
   }
 
@@ -8637,7 +8607,8 @@ export class HUD {
     const review = this.inventoryReview;
     if (!review || this.panel !== 'magic-items') return;
     this.inventoryReview = undefined;
-    this.focusMagicCard(review.kind, review.action);
+    if (review.building) this.closePanel();
+    else this.focusMagicCard(review.kind, review.action);
   }
 
   private focusHeroCard(kind: HeroKind, preferredAction?: string) {

@@ -60,7 +60,9 @@ def building_items(archive, sc, meta, rows, labels, draw):
                     digest(image.tobytes()) == base['rgbaSha256'], 'Review background ' + export)
             output['actions'][key][variant] = dict(export=export, clip=root, size=grid['cell'],
                 icon=slots['booster_icon']['bounds'], amount=slots['amount']['bounds'],
-                caption=slots[label]['bounds'])
+                caption=slots[label]['bounds'],
+                countSize=sc.text_field(slots['amount']['id'])['fontSize'],
+                labelSize=sc.text_field(slots[label]['id'])['fontSize'])
     return ROOT / 'reference/hud/building-items-19.json', (json.dumps(output, indent=2)+'\n').encode()
 
 

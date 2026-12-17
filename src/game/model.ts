@@ -3345,22 +3345,12 @@ export class GameModel {
   }
   resourceCap(kind: Resource) {
     // The original counts the Town Hall's own store toward every cap, stores on top of it.
-    const hall = townHallCapacity(this.townhall?.level ?? 1, kind);
-    if (kind === 'dark')
-      return (
-        hall +
-        this.state.buildings
-          .filter((b) => b.kind === 'darkstorage' && !b.constructing)
-          .reduce((n, b) => n + darkStorageCapacity(b.level), 0)
-      );
-    return (
-      hall +
-      this.state.buildings
-        .filter(
-          (b) => b.kind === (kind === 'gold' ? 'goldstorage' : 'elixirstorage') && !b.constructing,
-        )
-        .reduce((n, b) => n + storageCapacity(b.level), 0)
-    );
+    let total = townHallCapacity(this.townhall?.level ?? 1, kind);
+    const storage = kind === 'gold' ? 'goldstorage' : kind === 'dark' ? 'darkstorage' : 'elixirstorage';
+    const capacity = kind === 'dark' ? darkStorageCapacity : storageCapacity;
+    for (const b of this.state.buildings)
+      if (b.kind === storage && !b.constructing) total += capacity(b.level);
+    return total;
   }
   tick(now: number) {
     // A non-finite time would poison the clock and every timer derived from it, turning a
@@ -6514,20 +6504,27 @@ export class GameModel {
       this.itemCoversCost = previousCoverage;
     }
   }
+  runeFill(kind: MagicItemKind) {
+    const effect = MAGIC_ITEMS[kind]?.effect;
+    if (!effect || !('fill' in effect)) return null;
+    const resource = effect.fill,
+      balance = this.state[resource],
+      capacity = this.resourceCap(resource);
+    return { resource, balance, capacity, added: Math.max(0, capacity - balance) };
+  }
   /** Runes fill their resource's storages, and only when they have room. */
   useRune(kind: MagicItemKind) {
-    const effect = MAGIC_ITEMS[kind]?.effect;
-    if (this.battle || !effect || !('fill' in effect) || !this.magicItemCount(kind)) return false;
-    const resource = effect.fill,
-      cap = this.resourceCap(resource);
-    if (this.state[resource] >= cap) {
+    if (this.battle || !this.magicItemCount(kind)) return false;
+    const fill = this.runeFill(kind);
+    if (!fill) return false;
+    const { resource, capacity: cap, added } = fill;
+    if (!added) {
       this.notify(
         cap ? 'Those storages are already full.' : 'Build a storage for this resource first.',
       );
       return false;
     }
     this.spendItem(kind);
-    const added = cap - this.state[resource];
     this.state[resource] = cap;
     this.notify(`${MAGIC_ITEMS[kind].name} used: +${Math.floor(added).toLocaleString()}.`);
     this.changed();

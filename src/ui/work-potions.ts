@@ -2,7 +2,8 @@ import data from '../../reference/hud/work-potions-19.json';
 import { advanceBoostedHelper } from '../game/helper-potion-timing';
 import { advanceHelper } from '../game/helpers';
 import { advanceBoost, MAGIC_ITEMS } from '../game/magic-items';
-import { formatTime, type GameModel } from '../game/model';
+import { formatTime, type Building, type GameModel } from '../game/model';
+import { selectedItemBuilding } from './building-items';
 import { magicBookTargets, type InventoryBookTarget } from './magic-inventory';
 import { button, html, setText } from './menu-controls';
 
@@ -11,6 +12,7 @@ export interface PotionReview {
   boost: WorkBoost;
   jobs: string[];
   held: number;
+  building?: Building;
   until: number;
 }
 
@@ -38,6 +40,8 @@ export function reviewPotion(
 // An earlier deadline from progress is normal. A different job or another
 // potion used while this window was open requires a new review.
 export function potionCurrent(m: GameModel, review: PotionReview, targets = work(m, review.boost)) {
+  const { building } = review;
+  if (building && selectedItemBuilding(m, data.effects[review.boost].item, building.id) !== building) return false;
   const next = reviewPotion(m, review.boost, targets);
   return (
     !!next &&

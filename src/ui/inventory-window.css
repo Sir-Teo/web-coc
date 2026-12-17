@@ -1,3 +1,23 @@
+.inventory-icon {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 1;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .inventory-sheet {
+    position: absolute;
+    width: 700%;
+    height: 300%;
+    max-width: none;
+    max-height: none;
+  }
+}
+
 /* treasury_window and treasury_boosters_content in sc/ui.sc. Five 119px slots
    across the 614px tray. Keep the selected item's actions within thumb reach. */
 #modal-root .modal:is([data-panel='magic-items'], [data-panel='treasury']) {
@@ -78,24 +98,7 @@
     box-shadow: inset 0 2px 4px #24181245;
   }
   .inventory-icon {
-    position: relative;
-    display: block;
-    flex: none;
-    overflow: hidden;
     width: min(26cqi, 24dvh, 100px);
-    aspect-ratio: 1;
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .inventory-sheet {
-      position: absolute;
-      width: 700%;
-      height: 300%;
-      max-width: none;
-      max-height: none;
-    }
   }
   .inventory-tile {
     position: relative;

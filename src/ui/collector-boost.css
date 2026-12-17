@@ -46,24 +46,6 @@
   }
 }
 
-/* Six actions include the single and group boost offers. */
-#context .building-menu:has([data-collector-boost]):has(.context-actions > :nth-child(6)) {
-  --tile: clamp(44px, min(20vh, (var(--available) - 21px) / 6), 100px);
-  .game-btn.context-collect {
-    padding-inline: 0;
-    > small[data-context-collect-label] {
-      font-size: clamp(8px, calc(var(--tile) * 0.175), 11px);
-      overflow-wrap: normal;
-    }
-  }
-  @media (max-height: 519px) and (aspect-ratio < 4/3) {
-    --base: calc(var(--hud-bottom) + 76px);
-  }
-  .game-btn .upgrade-facts > span:not(:first-child) {
-    font-size: clamp(9px, calc(var(--tile) * 0.18), 11px);
-  }
-}
-
 /* pop_up_boost spans (-238,-182) to (238,140). The original pay button
    is 175 by 80 with its center at (3,73.5) in that coordinate system. */
 #modal-root .modal[data-panel='collector-boost'] {

@@ -196,6 +196,47 @@
       display: none;
     }
   }
+  .game-btn.building-item {
+    height: var(--tile);
+    padding: 0;
+    .item-slots {
+      position: absolute;
+      inset: 0;
+      container-type: inline-size;
+      > * {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        line-height: 1.08;
+        overflow-wrap: normal;
+      }
+      .inventory-icon {
+        inset: var(--icon);
+      }
+      b {
+        inset: var(--count);
+        font-size: var(--amount-size);
+        font-weight: inherit;
+      }
+      > span:last-child {
+        inset: var(--caption);
+        font-size: var(--label-size);
+      }
+      @media (max-width: 700px), (max-height: 550px) {
+        .inventory-icon {
+          inset: var(--phone-icon);
+        }
+        b {
+          inset: var(--phone-count);
+          font-size: var(--phone-amount-size);
+        }
+        > span:last-child {
+          inset: var(--phone-caption);
+          font-size: var(--phone-label-size);
+        }
+      }
+    }
+  }
   .game-btn:has(.upgrade-facts, small:not(:empty)) {
     justify-content: flex-start;
     padding-top: calc(var(--tile) * 0.61);
@@ -403,6 +444,57 @@
   }
 }
 
+/* A Hammer and a Potion can sit beside both Gem offers. Allow the
+   strip to wrap once a single row would shrink targets below 44px. */
+#context
+  .building-menu:has([data-collector-boost], .building-item):has(.context-actions > :nth-child(6)) {
+  --slots: 6;
+  &:has(.context-actions > :nth-child(7)) {
+    --slots: 7;
+  }
+  &:has(.context-actions > :nth-child(8)) {
+    --slots: 8;
+  }
+  --tile: clamp(44px, min(20vh, (var(--available) + 3px) / var(--slots) - 4px), 100px);
+  /* Balance wrapped offers, including the last Collect control. */
+  &:has(.context-actions > :nth-child(7)) {
+    @media (max-width: 359px), (max-width: 410px) and (min-height: 520px) {
+      .context-actions {
+        max-width: calc(var(--tile) * 4 + 13px);
+        margin-inline: auto;
+      }
+    }
+    @media (max-width: 410px) and (min-height: 565px) {
+      --tile: clamp(48px, calc((100dvh - 478px) / 2), 64px);
+    }
+  }
+  .game-btn.context-collect {
+    padding-inline: 0;
+    > small[data-context-collect-label] {
+      font-size: clamp(8px, calc(var(--tile) * 0.175), 11px);
+      overflow-wrap: normal;
+    }
+  }
+  @media (max-height: 519px) and (aspect-ratio < 4/3) {
+    --base: calc(var(--hud-bottom) + 76px);
+  }
+  .game-btn .upgrade-facts > span:not(:first-child) {
+    font-size: clamp(9px, calc(var(--tile) * 0.18), 11px);
+  }
+}
+
+@media (max-width: 410px) and (max-height: 564px) {
+  .village-view:has(.building-menu .building-item):has(.context-actions > :nth-child(7)) {
+    /* The two rows occupy the side tools' space until the selection closes. */
+    #hud :is(.left-tools, .right-tools) {
+      visibility: hidden;
+    }
+    #context .building-menu {
+      max-height: max(156px, calc(100dvh - var(--hud-top) - 162px - var(--base)));
+    }
+  }
+}
+
 #context .building-menu.world-object-context {
   .context-art {
     grid-area: 1 / 1;
@@ -521,7 +613,8 @@
     align-items: center;
     flex-wrap: wrap;
   }
-  & h3, & header b {
+  & h3,
+  & header b {
     margin: 0;
     font: 14px var(--heading);
   }
@@ -547,9 +640,16 @@
     font-size: 13px;
     overflow-wrap: anywhere;
   }
-  & li b { text-align: center; }
-  & small { display: block; font-size: 11px; }
-  & img { width: 100%; }
+  & li b {
+    text-align: center;
+  }
+  & small {
+    display: block;
+    font-size: 11px;
+  }
+  & img {
+    width: 100%;
+  }
   & .game-btn {
     min-width: 0;
     min-height: 44px;

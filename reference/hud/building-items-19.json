@@ -46,7 +46,9 @@
           12.0,
           46.0,
           44.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 12
       },
       "phone": {
         "export": "iphone_buildingbutton_magic_item_fill_storage",
@@ -69,7 +71,9 @@
           13.0,
           54.0,
           49.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 14
       }
     },
     "upgrade": {
@@ -96,7 +100,9 @@
           12.0,
           46.0,
           44.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 12
       },
       "phone": {
         "export": "iphone_buildingbutton_magic_item_upgrade",
@@ -119,7 +125,9 @@
           13.0,
           54.0,
           49.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 14
       }
     },
     "finish": {
@@ -146,7 +154,9 @@
           12.0,
           46.0,
           44.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 12
       },
       "phone": {
         "export": "iphone_booster_button_speed_up",
@@ -169,7 +179,9 @@
           13.0,
           55.0,
           49.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 14
       }
     },
     "resources": {
@@ -196,7 +208,9 @@
           12.0,
           46.0,
           44.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 12
       },
       "phone": {
         "export": "iphone_booster_button_boost_all",
@@ -219,7 +233,9 @@
           13.0,
           54.0,
           49.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 14
       }
     },
     "builders": {
@@ -246,7 +262,9 @@
           12.0,
           46.0,
           44.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 12
       },
       "phone": {
         "export": "iphone_booster_button_boost_builders",
@@ -269,7 +287,9 @@
           13.0,
           54.0,
           49.0
-        ]
+        ],
+        "countSize": 20,
+        "labelSize": 14
       }
     }
   }
