@@ -194,3 +194,34 @@ test('every playable unit, squad and spell has one selectable, illustrated attac
     await tray.screenshot({ path: info.outputPath(two ? 'two-rows.png' : 'one-row.png') });
   }
 });
+
+test('canceling or spending the last spell brings the previous squad back into view', async ({
+  page,
+}) => {
+  await stage(page, { barchersquad: 1 }, { rage: 1 });
+  await page.evaluate(async () => {
+    const { SQUAD_KEYS } = await import('/src/game/squads.ts');
+    const { model, hud } = window.__game;
+    const b = model.battle!;
+    for (const k of SQUAD_KEYS) b.remaining[k] = b.carriedArmy[k] = 1;
+    model.state.settings.reducedMotion = true;
+    hud.render();
+  });
+  const squad = page.locator('#deployment-cards [data-action="squad:barchersquad"]');
+  const spell = page.locator('#deployment-cards [data-action="spell:rage"]');
+  await squad.click();
+  await spell.click();
+  await expect(squad).not.toBeInViewport();
+  await spell.click();
+  await expect(squad).toBeInViewport({ ratio: 1 });
+  await expect(squad).toHaveAttribute('data-card-state', 'selected');
+  await spell.click();
+  expect(await page.evaluate(() => window.__game.model.castSpell(8, 8))).toBe(true);
+  await expect(squad).toBeInViewport({ ratio: 1 });
+  await expect(squad).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
+  await expect(squad).toBeDisabled();
+  await expect(squad).toHaveAttribute('data-card-state', 'depleted');
+  await page.evaluate(() => window.__game.hud.render());
+  await expect(squad).toHaveAttribute('data-card-state', 'depleted');
+});

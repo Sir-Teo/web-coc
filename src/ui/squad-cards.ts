@@ -2,6 +2,7 @@ import { TROOPS } from '../game/data';
 import type { GameModel } from '../game/model';
 import { squadAbilityText } from './squad-ability';
 import { SQUADS, squadLabels, squadAbility, squadGroups, squadSize, squadSpace, type SquadKind } from '../game/squads';
+import { battleSquadView } from './battle-live-view';
 import { deploymentLevel } from './deployment-card';
 import { rosterIcon } from './roster-art';
 import { statArt } from './unit-stat-art';
@@ -65,20 +66,20 @@ export function squadInfo(m: GameModel, kind: SquadKind, members = false) {
 }
 
 export function squadCard(m: GameModel, kind: SquadKind) {
-  const battle = m.battle;
-  const count = (battle ? battle.remaining : m.state.army)[kind] ?? 0;
+  const view = m.battle ? battleSquadView(m, kind) : undefined;
+  const count = view?.count ?? m.state.army[kind] ?? 0;
   const name = html(SQUADS[kind].name);
-  const selected = squadSelected(m, kind);
-  const state = battle ? `aria-pressed="${selected}" data-card-state="${count ? 'ready' : 'empty'}"` : '';
+  const enabled = view ? view.canSelect : count > 0;
+  const state = view
+    ? `aria-pressed="${view.selected}" data-card-state="${view.state}" aria-description="Level ${view.level} · ${html(view.reason)}"`
+    : '';
   const face = `<img src="/${SQUADS[kind].icon}" alt="" draggable="false">
     <span class="troop-count">x${count}</span>${deploymentLevel(m.squadLevel(kind))}`;
-  return button(`${battle ? 'squad' : 'squad-catalog'}:${kind}`,
-    (battle ? `<span class="deployment-face" data-slot="unit">${face}</span>` : face) +
-    `<span class="troop-name${battle ? ' visually-hidden' : ''}">${name}</span>`,
-    `troop-card${selected ? ' selected' : ''}${count ? '' : ' empty'}`,
-    `aria-label="${name}, ${count} available" title="${name}" ${state} ${count ? '' : 'disabled'}`);
-}
-
-export function squadSelected(m: GameModel, kind: SquadKind) {
-  return m.activeSquad === kind && !m.activeSpell && !m.activeHero && !m.activeHeroKind;
+  return button(
+    `${view ? 'squad' : 'squad-catalog'}:${kind}`,
+    (view ? `<span class="deployment-face" data-slot="unit">${face}</span>` : face) +
+      `<span class="troop-name${view ? ' visually-hidden' : ''}">${name}</span>`,
+    `troop-card${view?.selected ? ' selected' : ''}${enabled ? '' : ' empty'}`,
+    `aria-label="${view ? html(view.label) : name + ', ' + count + ' available'}" title="${name}" ${state} ${enabled ? '' : 'disabled'}`,
+  );
 }

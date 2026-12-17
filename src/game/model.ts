@@ -1821,7 +1821,7 @@ export class GameModel {
     return isSquad(this.troopSelection) ? this.troopSelection : undefined;
   }
   selectSquad(kind: SquadKind) {
-    if (!this.battle || this.battle.finished || !isSquad(kind) || !this.battle.remaining[kind])
+    if (this.replay || !this.battle || this.battle.finished || !isSquad(kind) || !this.battle.remaining[kind])
       return false;
     this.activeSpell = null;
     this.activeHero = false;

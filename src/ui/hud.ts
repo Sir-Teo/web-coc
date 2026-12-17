@@ -97,7 +97,7 @@ import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
 import { SQUAD_KEYS, SQUADS, isSquad, type SquadKind } from '../game/squads';
-import { squadInfo, squadCard, squadSelected } from './squad-cards';
+import { squadInfo, squadCard } from './squad-cards';
 import { trainingCards, type ArmyFill } from './training-card';
 import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
 import { isSiege } from '../game/special-troops';
@@ -129,6 +129,7 @@ export { campaignMapSource };
 import { battleScoutView } from './battle-scout-view';
 import {
   battleLiveView,
+  battleSquadView,
   battleTroopView,
   battleSpellView,
   recallDeployment,
@@ -1532,14 +1533,14 @@ export class HUD {
       )
         this.toast('');
       if (!spell || model.battle?.spells[spell] !== 0) return;
-      const action = model.activeSpell
-        ? `spell:${model.activeSpell}`
-        : !model.activeHero && !model.activeHeroKind &&
-          model.troopSelected && model.troopRemaining(model.activeTroop) > 0
-          ? `troop:${model.activeTroop}`
-          : null;
-      if (!action) return;
-      this.deploymentPager.reveal(action);
+      // The model changes selection before the HUD patches its button states.
+      if (model.activeSpell) this.deploymentPager.reveal(`spell:${model.activeSpell}`);
+      else if (!model.activeHero && !model.activeHeroKind) {
+        if (model.activeSquad && model.battle.remaining[model.activeSquad])
+          this.deploymentPager.reveal(`squad:${model.activeSquad}`);
+        else if (model.troopSelected && model.troopRemaining(model.activeTroop) > 0)
+          this.deploymentPager.reveal(`troop:${model.activeTroop}`);
+      }
     };
     scene.equipmentViewport = () => {
       const field = this.hudEl.querySelector('[data-equipment-field]')?.getBoundingClientRect();
@@ -5446,7 +5447,7 @@ export class HUD {
         m.activeSpell = m.activeSpell === arg ? null : (arg as SpellKind);
         this.audio.playCardSelect('spell');
         this.updateLive();
-        this.deploymentPager.reveal(`spell:${arg}`);
+        this.deploymentPager.revealSelected();
         break;
       case 'surrender':
         if (m.battle?.started && !m.battle.finished && !m.replay) this.show('surrender');
@@ -11149,9 +11150,7 @@ export class HUD {
           patchRecallFace(el, returning, m);
         }
         const view = returning ?? (isSquad(squad)
-          ? { count: b.remaining[squad] ?? 0, selected: squadSelected(m, squad), level: m.squadLevel(squad),
-              canSelect: !!b.remaining[squad], state: b.remaining[squad] ? 'ready' : 'empty',
-              reason: b.remaining[squad] ? 'Tap to deploy the squad' : 'All deployed' }
+          ? battleSquadView(m, squad)
           : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!));
         const { count, selected, state } = view;
         const unavailable = !view.canSelect;
@@ -11165,8 +11164,7 @@ export class HUD {
         if (el.classList.contains('empty') !== unavailable) el.classList.toggle('empty');
         patchDeploymentSelection(el, selected);
         if (el.disabled !== unavailable) el.disabled = unavailable;
-        const label = isSquad(squad) ? `${SQUADS[squad].name}, ${count} available` :
-          returning?.label ?? deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
+        const label = 'label' in view ? view.label : deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
         if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
       }
       if (siegeCardsChanged) refs = this.liveRefs = this.collectLiveRefs();

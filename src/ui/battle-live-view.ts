@@ -2,6 +2,7 @@ import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { TROOPS, SPELLS, type SpellKind, type TroopKind } from '../game/data';
 import { isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
+import { SQUADS, type SquadKind } from '../game/squads';
 import { isSiege } from '../game/special-troops';
 import { timedBattle, type Battle, type GameModel, type Unit } from '../game/model';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
@@ -44,6 +45,22 @@ export function battleLiveView(model: GameModel) {
     elapsed: b.elapsed,
     timed: timedBattle(b),
     lost: loot.some((r) => r.lost > 0),
+  };
+}
+
+export function battleSquadView(model: GameModel, kind: SquadKind) {
+  const b = model.battle;
+  const count = b?.remaining[kind] ?? 0;
+  const selected =
+    model.activeSquad === kind && !model.activeSpell && !model.activeHero && !model.activeHeroKind;
+  return {
+    count,
+    selected,
+    canSelect: !!b && !b.finished && !model.replay && count > 0,
+    state: deploymentCardState(count, false, selected),
+    level: model.squadLevel(kind),
+    reason: count ? `Select ${SQUADS[kind].name} to deploy` : 'All deployed',
+    label: `${SQUADS[kind].name}, ${count} available`,
   };
 }
 
