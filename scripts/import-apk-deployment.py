@@ -11,6 +11,7 @@ from native_art.apk import attachment_source
 from native_art.deployment_layout import crop, layout_css, shadow_poses
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
+from native_art.recall_slot import recall_controls
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
@@ -250,6 +251,7 @@ def generate(archive):
         yield asset(name, image, info)
     yield from hero_controls(archive, ui, meta, draw, asset)
     yield from gear_controls(ui, meta, draw, asset)
+    yield from recall_controls(ui, meta, draw, asset)
     yield ROOT/'src/ui/deployment-layout.css', layout_css(ui, meta)
     yield ROOT/'src/ui/deployment-motion.css', motion_css(meta)
     yield ROOT/'reference/hud/deployment-19.json', (json.dumps(meta, indent=2)+'\n').encode()

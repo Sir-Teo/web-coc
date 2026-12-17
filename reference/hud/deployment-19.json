@@ -590,6 +590,144 @@
         60
       ],
       "sha256": "40141b4fa782219d7e322c7e9e06d74a96c08a9298af412e44b9bb53a0e16e04"
+    },
+    "recall-used": {
+      "source": {
+        "clip": 24084,
+        "export": "icon_spell_recall_used",
+        "crop": [
+          -83,
+          -83,
+          83,
+          83
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-used.png",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "db521a8a388516d993fd9beb688a500c4f09c73bf3c6d2ef7aea2ac854531e93"
+    },
+    "recall-badge": {
+      "source": {
+        "clip": 5374,
+        "layers": [
+          5222
+        ],
+        "crop": [
+          -16,
+          -17,
+          16,
+          15
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-badge.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "e291d2210d635b97127e40d995992f09d376194cb88aca0962fdc248120f7824"
+    },
+    "recall-arrow": {
+      "source": {
+        "clip": 5376,
+        "layers": [
+          5223
+        ],
+        "crop": [
+          -16,
+          -11,
+          16,
+          11
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-arrow.png",
+      "size": [
+        32,
+        22
+      ],
+      "sha256": "9d91ae2e6f4e0ddb6e9b1c1fa89bcaf5262ac6a0fd0dbafa572081d6ffacab15"
+    },
+    "recall-glow": {
+      "source": {
+        "clip": 5378,
+        "layers": [
+          5224
+        ],
+        "crop": [
+          -40,
+          -53,
+          40,
+          53
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-glow.png",
+      "size": [
+        80,
+        106
+      ],
+      "sha256": "e8c5ea990e4853d2a9ed3e5e332a8fdf57a3fbd28825b103f4768b40ea1f0468"
+    },
+    "recall-5215": {
+      "source": {
+        "clip": 5362,
+        "layers": [
+          5215
+        ],
+        "crop": [
+          -41,
+          -27,
+          41,
+          26
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-5215.png",
+      "size": [
+        82,
+        53
+      ],
+      "sha256": "bf71116bfc40ec5421eef6807c85b6eaec18aba7c416c2d72cd992e99654ce03"
+    },
+    "recall-5216": {
+      "source": {
+        "clip": 5362,
+        "layers": [
+          5216
+        ],
+        "crop": [
+          -47,
+          -24,
+          47,
+          23
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-5216.png",
+      "size": [
+        94,
+        47
+      ],
+      "sha256": "fab3029770d9369c6232d4cd928902c5a9ec5660b813efdf1697f5b4cc820ab7"
+    },
+    "recall-5217": {
+      "source": {
+        "clip": 5362,
+        "layers": [
+          5217
+        ],
+        "crop": [
+          -60,
+          -26,
+          61,
+          26
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-recall-5217.png",
+      "size": [
+        121,
+        52
+      ],
+      "sha256": "31dec5ba1d4e98a4c92d50cf07c2960fb578124e0b680173242359e553725f2d"
     }
   },
   "clips": {
@@ -1470,6 +1608,153 @@
       "clip": 9173,
       "asset": "ability-duke",
       "normalClip": 9174
+    }
+  },
+  "recall": {
+    "export": "spell_slot_recall",
+    "root": 5380,
+    "content": 5379,
+    "fields": {
+      "attack_button": {
+        "id": 5370,
+        "x": 0.0,
+        "y": -0.2
+      },
+      "highlight": {
+        "id": 5337,
+        "x": 0.0,
+        "y": -0.2
+      },
+      "icon": {
+        "id": 5271,
+        "x": -35.5,
+        "y": -37.2,
+        "bounds": [
+          -37.5,
+          -39.2,
+          37.5,
+          57.8
+        ]
+      },
+      "recall_troop_icon": {
+        "id": 5374,
+        "x": -18.55,
+        "y": 26.15
+      },
+      "amount": {
+        "id": 5273,
+        "x": -3.35,
+        "y": 16.7,
+        "bounds": [
+          -5.35,
+          14.7,
+          31.65,
+          38.7
+        ]
+      },
+      "green_arrow": {
+        "id": 5376,
+        "x": 0.0,
+        "y": -43.0
+      },
+      "glow": {
+        "id": 5378,
+        "x": -0.4,
+        "y": 0.1
+      },
+      "hotkey": {
+        "id": 5248,
+        "x": 25.65,
+        "y": 37.7,
+        "bounds": [
+          23.65,
+          35.7,
+          43.65,
+          56.7
+        ]
+      }
+    },
+    "face": [
+      -40.0,
+      -52.2,
+      40.0,
+      53.8
+    ],
+    "icon": [
+      -33.55,
+      10.25,
+      -3.55,
+      40.25
+    ],
+    "amount": {
+      "id": 5273,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        35,
+        22
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 16,
+      "fontSize": 16,
+      "outlineAngle": 0
+    },
+    "timelines": {
+      "slot": {
+        "clip": 5380,
+        "frames": 49,
+        "fps": 60
+      },
+      "arrow": {
+        "clip": 5376,
+        "frames": 150,
+        "fps": 60
+      },
+      "glow": {
+        "clip": 5378,
+        "frames": 47,
+        "fps": 60
+      },
+      "hero-0": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-1": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-2": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-3": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-4": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-5": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      },
+      "hero-6": {
+        "clip": 5362,
+        "frames": 89,
+        "fps": 60
+      }
     }
   },
   "registration": {
