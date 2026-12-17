@@ -536,12 +536,21 @@
     }
   },
   "textures": {
-    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
   },
   "assets": {
+    "upgrade": {
+      "source": 12245,
+      "path": "assets/hud-native/v19/info-upgrade.png",
+      "size": [
+        176,
+        80
+      ],
+      "sha256": "71a39c71ea31e34b1228672c9ca368e4c8713a93f096124329796f8f9ec0bb3d"
+    },
     "extra": {
       "source": 12141,
       "path": "assets/hud-native/v19/info-extra.png",
@@ -677,6 +686,15 @@
       ],
       "sha256": "42548c390523807ec3f68e2a57226c65e8b67558013246cf8d6e897a0b03619a"
     },
+    "elixir": {
+      "source": 6211,
+      "path": "assets/hud-native/v19/info-elixir.png",
+      "size": [
+        44,
+        50
+      ],
+      "sha256": "588dc43d49b9d2a53bd0eeac5f5a8be6204476188c2dd707f42b56cccf3e7ac9"
+    },
     "charges": {
       "source": 12179,
       "path": "assets/hud-native/v19/info-charges.png",
@@ -772,6 +790,35 @@
       "id": 12187,
       "x": 94.85,
       "y": -29.3
+    }
+  },
+  "upgrade": {
+    "text": {
+      "id": 11822,
+      "x": 210.6,
+      "y": -32.55,
+      "bounds": [
+        -80.4,
+        -34.55,
+        79.6,
+        -13.55
+      ]
+    },
+    "cost": {
+      "id": 11749,
+      "x": 210.6,
+      "y": -1.5,
+      "bounds": [
+        -80.4,
+        -3.5,
+        45.6,
+        21.5
+      ]
+    },
+    "currencies": {
+      "id": 6211,
+      "x": 50.15,
+      "y": -7.95
     }
   },
   "progress": {

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import construction from '../../reference/shop/construction-19.json' with { type: 'json' };
 
 test.use({ reducedMotion: 'reduce' });
 const evidence = 'output/ui-page-iterations/10-details';
@@ -43,7 +44,8 @@ test('each building level has coherent stats and every detail control fits five 
   });
   expect(stats.filter((r) => !r.valid || !r.unique || !r.hp)).toEqual([]);
   const families = new Set(stats.map((r) => r.kind));
-  expect(families.size).toBe(52);
+  expect([...families].sort()).toEqual(Object.keys(construction.buildings).sort());
+  expect(stats).toHaveLength(Object.values(construction.buildings).reduce((n, b) => n + b.quotes.length, 0));
   expect(families.has('guardianshrine')).toBe(true);
   const special = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');

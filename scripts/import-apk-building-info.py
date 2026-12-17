@@ -71,6 +71,11 @@ def generate(archive):
     draw, asset = ui_renderer(archive, ui, meta, 'info')
     stat = ui.exports['info_stat_bar_half']
     meta['stat'] = placements(ui, stat)
+    regular = slots['upgrade_button']['id']
+    meta['upgrade'] = placements(ui, regular)
+    require(meta['upgrade']['currencies']['id'] == meta['purchase']['currencies']['id'],
+            'Review upgrade currency frames')
+    yield asset('upgrade', draw(list(layers(ui, regular, [7610]))), regular)
     background = ui.clip(meta['stat']['bar_background']['id'])
     require(background['labels'] == ['not_changed', 'changed', 'changed_mini_level'],
             'Review the stat row states')
@@ -97,7 +102,7 @@ def generate(archive):
     ]:
         yield asset(name, draw(list(layers(ui, clip, parts))), clip)
     currency = meta['purchase']['currencies']['id']
-    for name in ['gold', 'dark_elixir']:
+    for name in ['gold', 'dark_elixir', 'elixir']:
         frame = ui.clip(currency)['labels'].index(name)
         yield asset(name, draw(list(ui.draw_list(currency, frame))), currency)
     sheet = Image.new('RGBA', (64, 32))

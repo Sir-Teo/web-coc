@@ -563,6 +563,14 @@ Info and upgrade review share one 4 × 5 icon sheet with 18 entries,
 including the Castle's spell and Siege Machine storage. Narrow views
 stack the portrait over the comparison table.
 
+The regular `upgrade_button` in `info_screen_new` places the label and
+amount over layer 7610 and puts the currency on the amount line. The
+[importer](../../scripts/import-apk-building-info.py) also samples the
+three currency states and the `upgrade_timer` background. The web view
+uses the 176 × 80 button and 128 × 80 timer beside each other below the
+stats. Builder counts and shortfall messages use the remaining space.
+On narrow screens those messages move above the purchase controls.
+
 The web game uses the next building level, the selected defense mode and
 the same stat calculations as Building details. The review checks the
 building identity, level, price, currency, duration and eligibility again

@@ -35,6 +35,7 @@ import { focusMark, restoreFocusMark, type FocusMark } from './hud-focus';
 import type { PanelId, PanelText } from './panel-catalog';
 import { panelFrame } from './panel-frame';
 import {
+  buildingInfoPurchase,
   buildingUpgradeQuote,
   checkedUpgrade,
   reviewSupercharge,
@@ -9858,10 +9859,10 @@ export class HUD {
       const hall = requiredTownHall(b.kind, b.level + 1);
       return `<span class="max-level locked">${icon('LockKeyhole', 15)} ${hall ? `Requires Town Hall ${hall}` : 'Maximum level for the available Town Hall tiers'}</span>`;
     }
-    const cost = m.upgradeCost(b),
-      free = Math.max(0, m.builders - m.busy);
-    const facts = `<span>${icon('Clock3', 15)} <b>${b.kind === 'wall' ? 'Instant' : projectTime(m.upgradeSeconds(b))}</b></span><span>${icon('Hammer', 15)} <b>${free} ${free === 1 ? 'builder' : 'builders'} free</b></span>`;
     if (b.kind === 'wall') {
+      const cost = m.upgradeCost(b);
+      const free = Math.max(0, m.builders - m.busy);
+      const facts = `<span>${icon('Clock3', 15)} <b>Instant</b></span><span>${icon('Hammer', 15)} <b>${free} ${free === 1 ? 'builder' : 'builders'} free</b></span>`;
       const ids = [b.id];
       const currencies = (b.level >= 4 ? ['gold', 'elixir'] : ['gold']) as ('gold' | 'elixir')[];
       return `<div class="info-cost"><span>${resource('gold')} ${b.level >= 4 ? resource('elixir') : ''} <b>${n(cost)} ${b.level >= 4 ? 'Gold or Elixir' : 'Gold'}</b></span>${facts}</div><div class="info-wall-actions">${currencies
@@ -9873,14 +9874,7 @@ export class HUD {
         })
         .join('')}${this.ringButton([b])}</div>`;
     }
-    const d = BUILDINGS[b.kind];
-    const { issue, state, canPurchase } = buildingUpgradeQuote(m, b);
-    const storage = state === 'storage';
-    const note = storage
-      ? 'This upgrade exceeds your storage capacity.'
-      : (issue?.reason ?? `Upgrade ${d.name} to level ${b.level + 1}.`);
-    const disabled = !canPurchase;
-    return `<div class="info-cost"><span>${resource(d.resource)} <b>${n(cost)} ${GEM_TEXTS[d.resource]}</b></span>${facts}</div><p class="info-action-note" id="info-upgrade-note">${html(note)}</p>${button(`upgrade:${b.id}`, `${icon('ArrowBigUp', 19)} Upgrade to level ${b.level + 1}`, `game-btn ${issue ? 'stone' : 'green'}`, `aria-describedby="info-upgrade-note" data-quote-state="${disabled ? 'blocked' : issue ? 'short' : 'ready'}" ${disabled ? 'disabled' : ''}`)}`;
+    return buildingInfoPurchase(m, b);
   }
   private layoutPanel() {
     const m = this.model;

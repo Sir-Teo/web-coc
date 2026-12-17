@@ -39,6 +39,20 @@ for (const level of [1, 2]) test(`Spiky Tower ${level} loads its counter demo fr
   await expect(play).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.info-table')).toContainText(level === 1 ? '6%' : '9%');
   await expect(page.locator('.info-table')).toContainText('0.6s');
+  if (level === 1) {
+    const purchase = page.locator('.info-purchase .game-btn');
+    await expect(purchase).toContainText('510,000');
+    await expect(purchase.locator('img')).toHaveAttribute('src', '/assets/hud-native/v19/info-dark_elixir.png');
+    const layout = () => page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const action = box('.info-purchase .game-btn');
+      const timer = box('.info-duration');
+      const portrait = box('.info-hero');
+      return [action.width, action.height, timer.width, timer.height,
+        Math.round(timer.bottom - portrait.bottom), Math.round(timer.left - action.right)];
+    });
+    await expect.poll(layout).toEqual([176, 80, 128, 80, 0, 6]);
+  }
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', root + `portrait-${level}.png`);
   await expect(page.locator('#achievement-notice')).toBeEmpty({ timeout: 10000 });
   await page.screenshot({ path: evidence + '-details.png', animations: 'disabled' });
@@ -50,7 +64,7 @@ for (const level of [1, 2]) test(`Spiky Tower ${level} loads its counter demo fr
     const { model, scene } = window.__game;
     const spike = model.battle?.projectiles?.find(p => p.native?.name === 'SpikyTowerProjectile'
       && scene.nativeProjectiles.views.get(p.id)?.view.objects.some(o => o.visible && o.texture?.key !== '__MISSING'));
-    if (!spike) return false;
+    if (!spike || model.battle!.elapsed < 4) return false;
     model.replay!.paused = true;
     return true;
   }, undefined, { timeout: 20000 });

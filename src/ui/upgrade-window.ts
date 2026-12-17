@@ -33,6 +33,28 @@ export function buildingUpgradeQuote(m: GameModel, b: Building) {
   };
 }
 
+// info_screen_new keeps the price and currency on the button, with a
+// separate timer. Use the same live eligibility as the confirmation window.
+export function buildingInfoPurchase(m: GameModel, b: Building) {
+  const { resource, cost, seconds, issue, state, canPurchase } = buildingUpgradeQuote(m, b);
+  const free = Math.max(0, m.builders - m.busy);
+  const available = `${free} ${free === 1 ? 'builder' : 'builders'} free`;
+  const note = state === 'storage' ? 'This upgrade exceeds your storage capacity.' : issue?.reason;
+  const currency = resource === 'dark' ? 'dark_elixir' : resource;
+  const label = `Upgrade to level ${b.level + 1} for ${n(cost)} ${GEM_TEXTS[resource]}`;
+  const action = button(
+    `upgrade:${b.id}`,
+    `<strong>Upgrade to level ${b.level + 1}</strong><span>${n(cost)}<img src="/assets/hud-native/v19/info-${currency}.png" alt=""></span>`,
+    `game-btn ${issue ? 'stone' : 'green'}`,
+    `aria-label="${html(label)}" aria-describedby="info-upgrade-note" data-quote-state="${canPurchase ? state : 'blocked'}" ${canPurchase ? '' : 'disabled'}`,
+  );
+  return `<div class="info-cost info-purchase">
+    <p class="info-action-note" id="info-upgrade-note"><strong>${available}</strong>${note ? html(note) : ''}</p>
+    ${action}
+    <div class="info-duration">${html(chargeText.time)}<strong>${projectTime(seconds)}</strong></div>
+  </div>`;
+}
+
 // A confirmation only authorizes this particular building, level, price and duration.
 export function reviewUpgrade(m: GameModel, b: Building) {
   const { resource, cost, seconds } = buildingUpgradeQuote(m, b);
