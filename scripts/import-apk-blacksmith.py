@@ -24,7 +24,7 @@ def registered_css(ui, card, socket, crops, meta):
                 'Review rotated or reflected equipment')
         return [(m @ [x, y, 1])[axis] for x, y in (crop[:2], crop[2:]) for axis in (0, 1)]
 
-    require(crops['common'] == crops['epic'], 'Review tier registration')
+    require(crops['common'] == crops['epic'] == crops['legendary'], 'Review tier registration')
     require(crops['level-troop'] == crops['level-maxed'], 'Review badge registration')
     face = place(card, 'feature_bg', crops['common'])
     slot = place(socket, 'feature_bg', crops['common'])
@@ -110,10 +110,10 @@ def generate(archive):
     require(tier['labels'] == ['tier1', 'tier2', 'tier3', 'empty'], 'Review rarity states')
     require(pair['slot1']['id'] == pair['slot2']['id'] and
             all(row['id'] == counter for row in counters.values()), 'Review socket or counter')
-    # The scaled-down sockets repeat both card fills. Render each tier only once.
+    # Reuse the base fills for the smaller sockets.
     small = ui.clip(socket['feature_bg']['id'])
     require(small['frames'][:2] == tier['frames'][:2] and
-            small['children'][:4] == tier['children'][:4] and small['bank'] == tier['bank'],
+            small['children'][:5] == tier['children'][:5] and small['bank'] == tier['bank'],
             'Review socket fills')
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), resourcesSha256=digest(data), textures={}, assets={},
@@ -134,6 +134,8 @@ def generate(archive):
         ('tray', root, [17811], 0),
         ('common', bg, [6163, 13038, 3867], 0),
         ('epic', bg, [6164, 13038, 3867], 1),
+        # The third fill and top glint. Omit the separately masked animated shimmer.
+        ('legendary', bg, [6165, 6165, 3867], 2),
         ('empty', bg, [5290], 3),
         ('selected', card, [tile['frame_selected']['id']], 0),
         ('equipped', card, [tile['equipped']['id']], 0),

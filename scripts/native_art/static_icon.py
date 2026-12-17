@@ -26,7 +26,7 @@ class IconTextures(dict):
         return self[index]
 
 
-def static_pose(scene, name, textures, cell=96, *, background=None, omit_glows=False):
+def static_pose(scene, name, textures, cell=96, *, background=None, omit_glows=False, frame=0):
     """Sample one static pose at the final icon resolution, including building shadows."""
     clip = scene.exports[name]
     empty = set()
@@ -40,12 +40,12 @@ def static_pose(scene, name, textures, cell=96, *, background=None, omit_glows=F
 
     visit(clip)
     graph = capture_graph(scene, {name: clip}, empty_bounds=empty, allowed_blends=(0, 3, 4, 8))
-    xy = np.array(coordinates(nodes(graph, clip, 0, np.eye(3))))
+    xy = np.array(coordinates(nodes(graph, clip, frame, np.eye(3))))
     lo, hi = xy.min(0), xy.max(0)
     scale = (cell - 4) / max(hi - lo)
     x, y = cell / 2 - (hi + lo) * scale / 2
     matrix = np.array([[scale, 0, x], [0, scale, y], [0, 0, 1]])
-    layers = nodes(graph, clip, 0, matrix)
+    layers = nodes(graph, clip, frame, matrix)
     if omit_glows:
         # A transparent cutout has no destination color for Screen or Add.
         layers = [layer for layer in layers if layer['blend'] not in (4, 8)]

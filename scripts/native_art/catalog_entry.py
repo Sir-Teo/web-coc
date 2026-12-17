@@ -35,7 +35,7 @@ def verified_tables(archive):
     return table, dict(version=fingerprint['version'], sources=pins)
 
 
-def inventory_art(archive, profile, item, slug, category='equipment'):
+def inventory_art(archive, profile, item, slug, category='equipment', *, pose_label=None):
     pins = profile['sources']
     data = archive.read('assets/localization/texts.csv')
     pins['localization/texts.csv'] = digest(data)
@@ -46,7 +46,8 @@ def inventory_art(archive, profile, item, slug, category='equipment'):
     meta = dict(textures={})
     textures = IconTextures(archive, scene, meta)
     export = item['IconExportName']
-    pose, _ = static_pose(scene, export, textures, 144)
+    frame = scene.clip(scene.exports[export])['labels'].index(pose_label) if pose_label else 0
+    pose, _ = static_pose(scene, export, textures, 144, frame=frame)
     png = BytesIO()
     pose.save(png, format='PNG')
     path = f'assets/catalog-native/roster/{category}-{slug}.png'
@@ -54,6 +55,8 @@ def inventory_art(archive, profile, item, slug, category='equipment'):
                   statBars=item['StatBars'].split(';'),
                   icon=dict(path=path, export=export, clip=scene.exports[export],
                             sha256=digest(png.getvalue())))
+    if pose_label:
+        fields['icon'].update(label=pose_label, frame=frame)
     return fields, png.getvalue(), meta
 
 

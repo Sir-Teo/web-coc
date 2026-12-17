@@ -1,0 +1,364 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/character_items.csv": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+  },
+  "index": 63,
+  "title": "Blizzard Axe",
+  "info": "Summons blizzards that snag troops, boost Barbarian King\u2019s hitpoints, and damage and slow enemies to greater effect at their centers",
+  "statBars": [
+    "HeroAbilityDuration",
+    "AuraDamagePerSecond",
+    "DamageRadius",
+    "FreezePercent",
+    "DamagePerSecond",
+    "HitPoints"
+  ],
+  "icon": {
+    "path": "assets/catalog-native/roster/equipment-blizzard-axe.png",
+    "export": "icon_gear_BK_tornadoaxe_anim",
+    "clip": 11269,
+    "sha256": "d53e00913b17f0b446cff4a170e7e1a40889738965daf182e4801a25304c7b17",
+    "label": "idle",
+    "frame": 72
+  },
+  "items": {
+    "Blizzard Axe": [
+      {
+        "AllowedCharacters": "Barbarian King;",
+        "Rarity": "LEGENDARY",
+        "Claimable": "TRUE",
+        "RequiredBlacksmithLevel": "1",
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "120",
+        "MainAbilities": "BarbarianKingBlizzardAxe",
+        "MainAbilityLevels": "1",
+        "HitPoints": "150",
+        "DPS": "35"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "240;20",
+        "HitPoints": "300",
+        "DPS": "42"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "400",
+        "MainAbilityLevels": "2",
+        "HitPoints": "450",
+        "DPS": "49"
+      },
+      {
+        "UpgradeCosts": "600",
+        "HitPoints": "600",
+        "DPS": "56"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre",
+        "UpgradeCosts": "840;50",
+        "HitPoints": "750",
+        "DPS": "63"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1120",
+        "MainAbilityLevels": "3",
+        "HitPoints": "900",
+        "DPS": "70"
+      },
+      {
+        "UpgradeCosts": "1440",
+        "HitPoints": "1050",
+        "DPS": "77"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "1800;100;10",
+        "HitPoints": "1200",
+        "DPS": "84"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "1900",
+        "MainAbilityLevels": "4",
+        "HitPoints": "1350",
+        "DPS": "91"
+      },
+      {
+        "UpgradeCosts": "2000",
+        "HitPoints": "1500",
+        "DPS": "98"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2100;250;15",
+        "HitPoints": "1650",
+        "DPS": "105"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2200",
+        "MainAbilityLevels": "5",
+        "HitPoints": "1800",
+        "DPS": "112"
+      },
+      {
+        "UpgradeCosts": "2300",
+        "HitPoints": "1950",
+        "DPS": "119"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2400;450;30",
+        "HitPoints": "2100",
+        "DPS": "126"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2500",
+        "MainAbilityLevels": "6",
+        "HitPoints": "2250",
+        "DPS": "133"
+      },
+      {
+        "RequiredBlacksmithLevel": "3",
+        "UpgradeCosts": "2600",
+        "HitPoints": "2400",
+        "DPS": "140"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "2700;600;50",
+        "HitPoints": "2550",
+        "DPS": "147"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "2800",
+        "MainAbilityLevels": "7",
+        "HitPoints": "2700",
+        "DPS": "154"
+      },
+      {
+        "RequiredBlacksmithLevel": "5",
+        "UpgradeCosts": "2900",
+        "HitPoints": "2850",
+        "DPS": "161"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3000;650;90",
+        "HitPoints": "3000",
+        "DPS": "168"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3100",
+        "MainAbilityLevels": "8",
+        "HitPoints": "3150",
+        "DPS": "175"
+      },
+      {
+        "RequiredBlacksmithLevel": "7",
+        "UpgradeCosts": "3200",
+        "HitPoints": "3300",
+        "DPS": "182"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3300;700;110",
+        "HitPoints": "3450",
+        "DPS": "189"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3400",
+        "MainAbilityLevels": "9",
+        "HitPoints": "3600",
+        "DPS": "196"
+      },
+      {
+        "RequiredBlacksmithLevel": "8",
+        "UpgradeCosts": "3500",
+        "HitPoints": "3800",
+        "DPS": "205"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3600;730;125",
+        "HitPoints": "4000",
+        "DPS": "215"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "3700",
+        "MainAbilityLevels": "10",
+        "HitPoints": "4200",
+        "DPS": "224"
+      },
+      {
+        "RequiredBlacksmithLevel": "9",
+        "UpgradeCosts": "3800",
+        "HitPoints": "4400",
+        "DPS": "233"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "3900;760;135",
+        "HitPoints": "4600",
+        "DPS": "243"
+      },
+      {
+        "UpgradeResources": "CommonOre",
+        "UpgradeCosts": "4000",
+        "MainAbilityLevels": "11",
+        "HitPoints": "4800",
+        "DPS": "252"
+      },
+      {
+        "RequiredBlacksmithLevel": "11",
+        "UpgradeCosts": "4100",
+        "HitPoints": "5000",
+        "DPS": "261"
+      },
+      {
+        "UpgradeResources": "CommonOre; RareOre; EpicOre",
+        "UpgradeCosts": "4200;790;140",
+        "HitPoints": "5200",
+        "DPS": "271"
+      },
+      {
+        "MainAbilityLevels": "12",
+        "HitPoints": "5400",
+        "DPS": "280"
+      }
+    ]
+  },
+  "abilities": {
+    "BarbarianKingBlizzardAxe": [
+      {
+        "ActiveAfterPlayerInput": "TRUE",
+        "ActivationCanOverrideActiveAbility": "TRUE",
+        "SimulatePlayerInputOnDeath": "TRUE",
+        "TriggerCooldownOnDeactivation": "TRUE",
+        "BlockActivationWhileActive": "TRUE",
+        "AuraSpell": "Blizzard Axe Aura",
+        "AuraSpellLevel": "1",
+        "DeactivateAfterTime": "4500",
+        "ActivationCooldown": "2000",
+        "MaxActivations": "3"
+      },
+      {
+        "AuraSpellLevel": "2",
+        "DeactivateAfterTime": "5000"
+      },
+      {
+        "AuraSpellLevel": "3"
+      },
+      {
+        "AuraSpellLevel": "4"
+      },
+      {
+        "AuraSpellLevel": "5",
+        "DeactivateAfterTime": "5500"
+      },
+      {
+        "AuraSpellLevel": "6"
+      },
+      {
+        "AuraSpellLevel": "7"
+      },
+      {
+        "AuraSpellLevel": "8",
+        "DeactivateAfterTime": "6000"
+      },
+      {
+        "AuraSpellLevel": "9"
+      },
+      {
+        "AuraSpellLevel": "10"
+      },
+      {
+        "AuraSpellLevel": "11"
+      },
+      {
+        "AuraSpellLevel": "12"
+      }
+    ]
+  },
+  "spells": {
+    "Blizzard Axe Aura": [
+      {
+        "HitTimeMS": "400",
+        "TimeBetweenHitsMS": "200",
+        "NumberOfHits": "22",
+        "Radius": "500",
+        "MinRadius": "300",
+        "Damage": "19",
+        "MinDamage": "8",
+        "FreezeTimeMS": "800",
+        "FreezeOuterTimeMS": "800",
+        "FreezePercent": "40",
+        "MinFreezePercent": "20",
+        "ImmunityWalls": "TRUE",
+        "DoesNotAffectOwner": "TRUE",
+        "TornadoForce1": "600",
+        "TornadoRotationSpeed": "-90",
+        "TornadoSpeedTowardsCenter": "350",
+        "TornadoInnerRadius": "120",
+        "TornadoInnerForcePercent": "100",
+        "TornadoOuterForcePercent": "80"
+      },
+      {
+        "NumberOfHits": "25",
+        "Damage": "25"
+      },
+      {
+        "Damage": "28"
+      },
+      {
+        "Radius": "600",
+        "Damage": "33",
+        "FreezePercent": "45"
+      },
+      {
+        "NumberOfHits": "27",
+        "Damage": "37"
+      },
+      {
+        "Damage": "42"
+      },
+      {
+        "Radius": "700",
+        "Damage": "45",
+        "FreezePercent": "50",
+        "MinFreezePercent": "25"
+      },
+      {
+        "NumberOfHits": "30",
+        "Damage": "51"
+      },
+      {
+        "Damage": "53"
+      },
+      {
+        "Radius": "800",
+        "Damage": "59",
+        "FreezePercent": "55",
+        "MinFreezePercent": "30"
+      },
+      {
+        "Damage": "65"
+      },
+      {
+        "Damage": "70"
+      }
+    ]
+  }
+}

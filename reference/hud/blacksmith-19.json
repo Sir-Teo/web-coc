@@ -105,6 +105,23 @@
       ],
       "sha256": "6f7976234f561a5144fc2f37bb42b7c6952804a8907013ab7e7eb04f564436d3"
     },
+    "legendary": {
+      "source": {
+        "clip": 18775,
+        "frame": 2,
+        "layers": [
+          6165,
+          6165,
+          3867
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-legendary.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "b2c443b796f0f2df7e94805e52dd23f17c0df40bd48a3e6accfff9b1ac2de672"
+    },
     "empty": {
       "source": {
         "clip": 18775,
