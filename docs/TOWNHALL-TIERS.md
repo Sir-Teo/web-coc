@@ -59,7 +59,12 @@ of their maximum health.
 Run [the tier audit](../scripts/audit-apk-townhall.py) with the supplied package and `--tier 19` to compare available levels, gates and quotes. The audit counts individual destination rows. It cannot establish screen layout or battle behavior.
 
 Expand **Squad formations** in the Squad Barracks card for deployment order,
-member counts, housing and ability levels. The report checks the package
+member counts, housing, ability levels and all 24 research quotes.
+Both upgrades of every squad require Laboratory 17. The character table
+lists price and time on the starting level and the Laboratory gate on the
+destination level. For example, researching Barch Squad level 2 costs
+23.5 million elixir and takes 11 days. Level 3 costs 32.5 million elixir
+and takes 15 days 12 hours. The report checks the package
 fingerprint for the character, squad and special ability tables. A single delay
 applies to a group. A list preserves the individual member offsets. At level
 3 the Baby Dragon and P.E.K.K.A. / Electro Titan squads each use two fewer

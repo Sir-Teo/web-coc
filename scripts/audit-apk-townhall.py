@@ -124,6 +124,20 @@ def squad_ability(row, abilities, labels):
     return f'{escape(title)} {int(level)}<br>{escape(value)}'
 
 
+def squad_research(current, target, level):
+    # Upgrade fields quote the transition out of the current level. The
+    # laboratory requirement belongs to the level the player will reach.
+    resource = {'Elixir': 'elixir', 'DarkElixir': 'dark elixir'}[current['UpgradeResource']]
+    cost = int(current['UpgradeCost'])
+    days, hours = divmod(int(current['UpgradeTimeH']), 24)
+    minutes = int(current.get('UpgradeTimeM', 0))
+    duration = ' '.join(f'{n}{unit}' for n, unit in [(days, 'd'), (hours, 'h'), (minutes, 'm')] if n)
+    lab = int(target['LaboratoryLevel'])
+    require(cost > 0 and duration and lab > 0, 'Review squad research quote')
+    return (f'<p class="research">Level {level} · Laboratory {lab}<br>'
+            f'{cost:,} {resource} · {duration}</p>')
+
+
 def squad_table(characters, squads, abilities, labels, gate):
     """Show squads available up to this barracks level, retaining individual delays."""
     entries = []
@@ -152,7 +166,10 @@ def squad_table(characters, squads, abilities, labels, gate):
             waves.append((delay or [0], f'<li>{int(count)} × {escape(label)}{shape}<br>{timing}</li>'))
         lines = ''.join(line for _, line in sorted(waves))
         body = []
-        for number, (character, squad) in enumerate(zip(inherited_levels(rows), formation), 1):
+        levels = inherited_levels(rows)
+        research = ''.join(squad_research(previous, target, number)
+                           for number, (previous, target) in enumerate(zip(levels, levels[1:]), 2))
+        for number, (character, squad) in enumerate(zip(levels, formation), 1):
             ability = squad_ability(squad, abilities, labels)
             body.append(f'<tr><th scope="row">{number}</th><td>{int(character["HousingSpace"])}</td>'
                         f'<td>{ability}</td></tr>')
@@ -160,10 +177,11 @@ def squad_table(characters, squads, abilities, labels, gate):
         title = escape(labels[unit['TID']])
         entries.append((level, f'<section title="{escape(key)}"><b>Barracks {level} · {title}</b>'
                         f'<ul>{lines}</ul><table><thead><tr><th>Lv</th><th>Housing</th>'
-                        f'<th>Ability</th></tr></thead><tbody>{"".join(body)}</tbody></table></section>'))
+                        f'<th>Ability</th></tr></thead><tbody>{"".join(body)}</tbody></table>{research}</section>'))
     content = ''.join(entry for _, entry in sorted(entries, reverse=True))
     return (f'<details class="squads"><summary>Squad formations · {len(entries)}</summary>'
-            f'<p>Deployment delays and abilities from the APK. Squad members use your troop levels.</p>'
+            f'<p>Deployment delays and abilities from the APK. Squad members use your troop levels. '
+            'Research costs and timers show the package values for reaching each level.</p>'
             f'{content}</details>')
 
 
@@ -297,6 +315,7 @@ th:first-child{{text-align:left}}tbody th{{font-weight:400}}
 .squads section{{margin-top:12px;padding:10px;background:#f7f6f1;border-radius:8px}}
 .squads ul{{padding-left:18px;margin:6px 0}}
 .squads td:last-child{{font-size:.82rem}}
+.squads .research{{font-size:.85rem;margin:6px 0 0;padding-top:6px;border-top:1px solid #dfd8ca}}
 img{{width:100%}}h1,h2,p{{margin:0}}h2{{font-size:1.15rem;margin-bottom:8px}}
 strong,small{{color:#23596c}}b{{display:block;color:#8b481b;font-size:.9rem}}
 footer{{grid-column:span 2;border-top:1px solid #eee;padding-top:8px;display:grid;gap:6px}}
