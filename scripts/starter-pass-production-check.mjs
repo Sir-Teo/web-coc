@@ -144,8 +144,12 @@ try {
     }
     await shot('town-hall-1');
     await tap('close');
-    await fieldTap(24, 23);
+    // Collect overlaps the center of this saved Town Hall in short portrait.
+    // Hit the upper tile of the footprint through the canvas.
+    await fieldTap(22.5, 21.5);
+    await expect(page.locator('.building-context h2')).toHaveText('Town Hall');
     await tap('upgrade:1');
+    if (!baselineDist) await tap('confirm-upgrade');
     const hall = await read();
     expect(hall.hall).toBe(1);
     expect(hall.hallEnd).toBeGreaterThan(0);
@@ -165,6 +169,7 @@ try {
     await tap('close');
     await fieldTap(17.5, 21.5);
     await tap('upgrade:2');
+    if (!baselineDist) await tap('confirm-upgrade');
     const storage = await read();
     await advance(storage.storageEnd, 'storageEnd');
     expect((await read()).points).toBe(25);
@@ -187,6 +192,15 @@ try {
     const claim = tier.getByRole('button', { name: 'Claim' });
     await expect(claim).toBeVisible();
     await tier.scrollIntoViewIfNeeded();
+    if (!baselineDist) {
+      const plate = tier.locator('.starter-amount');
+      await expect(plate).toHaveText('2,000');
+      await expect(plate).toHaveCSS('background-image', /starter-amount\.webp/);
+      await expect(panel.locator('[data-action="starter-move:right"] img')).toHaveAttribute(
+        'src',
+        /starter-right-drop\.webp$/,
+      );
+    }
     await shot('ready');
     const before = await read();
     await claim.tap();
