@@ -140,6 +140,15 @@ async function checkLaboratory(page, name) {
   await review.click();
   const benefits = page.locator('[data-panel="research-review"]');
   await expect(benefits.locator('.lab-stats')).toContainText('45 → 54');
+  const info = JSON.parse(await fs.readFile('reference/hud/building-info-19.json', 'utf8'));
+  const reviewArt = await checkArmyArtwork(
+    benefits, [...Object.values(queue.assets), ...Object.values(info.assets)],
+    '.lab-portrait, .lab-dial, .lab-price, .lab-stat, .stat-bar, .stat-now, .stat-gain',
+  );
+  expect(reviewArt).toBe(7);
+  await expect(benefits.locator('.lab-stat img')).toHaveCount(2);
+  await benefits.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  await page.screenshot({ path: `output/playtest/production-benefits-${name}.png` });
   await benefits.locator('[data-action="research-start:swordsman"]').click();
   await expect(benefits.locator('[data-action="research-finish"]')).toBeVisible();
   await benefits.locator('[data-action="panel-back"]').click();
