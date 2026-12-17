@@ -296,3 +296,27 @@ test('level-one walls share the base upload and restore it after context loss on
   await expect.poll(resident).toEqual(expected);
   expect(errors).toEqual([]);
 });
+
+test('lifting one wall disconnects its old neighbors until cancelled', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { model, scene } = window.__game;
+    model.state.buildings = [
+      model.townhall!,
+      ...[0, 1, 2].map((i) => makeBuilding(model.state.nextId++, 'wall', 12 + i, 12, 12)),
+    ];
+    const walls = model.state.buildings.slice(1);
+    const fields = () => {
+      scene.sync();
+      return walls.map((b) => scene.wallBodies.get(b.id)?.[0] ?? null);
+    };
+    const before = fields();
+    model.move(walls[1].id);
+    const moving = fields();
+    model.cancel();
+    return { before, moving, after: fields() };
+  });
+  expect(result.moving).toEqual(['ExportName', null, 'ExportName']);
+  expect(result.before).not.toEqual(result.moving);
+  expect(result.after).toEqual(result.before);
+});

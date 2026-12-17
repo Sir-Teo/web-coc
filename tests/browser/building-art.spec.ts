@@ -76,7 +76,7 @@ test('moving previews preserve artwork and geometry across the building catalog'
     const source = construction.buildings[kind as keyof typeof construction.buildings];
     expect(comparisons, kind).toHaveLength(source.gates.length);
     for (const { requestedLevel, placed, moving } of comparisons) {
-      if (placed.texture === '__MISSING') missing.push(`${kind}/${requestedLevel}`);
+      if (placed.texture.startsWith('__')) missing.push(`${kind}/${requestedLevel}`);
       expect(moving, `${kind} at level ${requestedLevel}`).toEqual(placed);
     }
   }
@@ -261,4 +261,101 @@ test.describe('Eagle Artillery move preview', () => {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     });
   }
+});
+
+test('all defense settings and crafted tiers have a ready, matching move preview', async ({
+  page,
+}) => {
+  const checked = await page.evaluate(async () => {
+    const { BUILDINGS, buildingTexture } = await import('/src/game/data.ts');
+    const { CRAFTED_KINDS } = await import('/src/game/crafted-defenses.ts');
+    const { spellTowerModes } = await import('/src/game/native-defense-stats.ts');
+    const { skeletonTrapFrame } = await import('/src/game/skeleton-art.ts');
+    const { model: m, scene } = window.__game;
+    m.state.settings.reducedMotion = true;
+    m.state.obstacles = [];
+    const base = { ...m.townhall!, x: 12, y: 12 };
+    const cases = [];
+    for (const kind of [
+      'xbow',
+      'inferno',
+      'multigeartower',
+      'spelltower',
+      'skeletontrap',
+      'airsweeper',
+      'firespitter',
+    ] as const) {
+      for (let level = 1; level <= BUILDINGS[kind].maxLevel; level++) {
+        const options =
+          kind === 'airsweeper'
+            ? Array.from({ length: 8 }, (_, direction) => ({ direction }))
+            : kind === 'firespitter'
+              ? [0, 2, 4, 6].map((direction) => ({ direction }))
+              : kind === 'xbow'
+                ? ['ground', 'both'].map((xbowMode) => ({ xbowMode }))
+                : kind === 'inferno'
+                  ? ['single', 'multi'].map((infernoMode) => ({ infernoMode }))
+                  : kind === 'multigeartower'
+                    ? ['fast', 'long'].map((gearMode) => ({ gearMode }))
+                    : kind === 'skeletontrap'
+                      ? ['air', 'ground'].map((skeletonMode) => ({ skeletonMode }))
+                      : spellTowerModes(level).map((spellMode) => ({ spellMode }));
+        for (const option of options) cases.push({ ...base, kind, level, ...option });
+      }
+    }
+    for (const crafted of CRAFTED_KINDS)
+      for (const [index, value] of [1, 3, 6, 9].entries())
+        cases.push({
+          ...base,
+          kind: 'craftingstation',
+          level: 1,
+          crafted,
+          craftedModules: { [crafted]: [value, value, value] },
+          tier: index + 1,
+        });
+    await scene.prefetchDeferredArt(cases);
+    const failures = [];
+    const pose = (im) => [
+      im.texture.key,
+      im.frame.name,
+      im.displayWidth,
+      im.displayHeight,
+      im.originX,
+      im.originY,
+    ];
+    for (const b of cases) {
+      m.cancel();
+      m.state.buildings = [b];
+      m.changed();
+      scene.sync();
+      const placed = pose(scene.sprites.get(b.id));
+      m.move(b.id);
+      scene.sync();
+      const preview = pose(scene.ghost);
+      const expected = b.crafted
+        ? `crafted-${b.crafted}-tier-${b.tier}`
+        : buildingTexture(
+            b.kind,
+            b.level,
+            b.direction,
+            b.xbowMode,
+            b.infernoMode,
+            b.spellMode,
+            b.gearMode,
+          );
+      const correct =
+        b.kind === 'skeletontrap'
+          ? placed[1] === skeletonTrapFrame(b.level, b.skeletonMode, undefined, 0)
+          : placed[0] === expected;
+      if (
+        !correct ||
+        placed[0].startsWith('__') ||
+        JSON.stringify(placed) !== JSON.stringify(preview)
+      )
+        failures.push({ kind: b.kind, level: b.level, expected, placed, preview });
+    }
+    return { count: cases.length, failures };
+  });
+  expect(checked.count).toBeGreaterThan(100);
+  expect(checked.failures).toEqual([]);
 });

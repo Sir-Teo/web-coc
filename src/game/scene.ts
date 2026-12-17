@@ -99,7 +99,8 @@ import {
 } from './archer-tower-scene';
 import { DarkDrillPresentation, preloadDarkDrills } from './dark-drill-scene';
 import type { LateCampaignPresentation } from './late-campaign-scene';
-import { hasLateArt, lateArt, lateAsset, lateTexture } from './late-campaign-art';
+import { multiGearAsset } from './multi-gear-art';
+import { hasLateArt, lateArt, lateAsset } from './late-campaign-art';
 import { isLateBuilding, isLateCampaignBuilding, lateUnitTimeLost } from './late-campaign';
 import { usesDrillBody } from './dark-drill-stats';
 import { darkDrillArtLoaded, darkDrillBounds, loadDarkDrillArt } from './dark-drill-art';
@@ -305,6 +306,13 @@ type BuildingAppearance = Readonly<
     | 'gearMode'
   >
 >;
+function appearanceTexture(kind: BuildingKind, level: number, appearance: BuildingAppearance) {
+  return buildingTexture(
+    kind, level, appearance.direction, appearance.xbowMode, appearance.infernoMode,
+    appearance.spellMode ?? appearance.spellTowerWeapon, appearance.gearMode,
+  );
+}
+
 /** Screen height a flying troop floats above its ground position. */
 const AIR_LIFT = 46;
 /** Fixed simulation step, seconds. */
@@ -1038,7 +1046,7 @@ export class VillageScene extends Phaser.Scene {
     this.deferredBases = new Set();
     for (const k of Object.keys(BUILDINGS)) {
       // Late campaign kinds render from their own per-level art, loaded with the late families.
-      if (hasLateArt(k)) continue;
+      if (hasLateArt(k) || k === 'multigeartower') continue;
       // The per-level wall preload already owns its shared Level 1/base texture.
       if (k !== 'mortar' && k !== 'cannon' && k !== 'wall') {
         if (ownedKinds.has(k)) this.load.image(k, asset(k));
@@ -4217,21 +4225,28 @@ export class VillageScene extends Phaser.Scene {
     return Promise.all(
       buildings.flatMap((b) => {
         if (b.npc) return [];
-        if (hasLateArt(b.kind)) {
-          const weapon = b.spellMode ?? b.spellTowerWeapon;
-          return [
-            this.deferredArt.request(
-              lateTexture(b.kind, b.level, weapon),
-              lateAsset(b.kind, b.level, weapon),
-            ),
-          ];
+        const { kind, level, crafted } = b;
+        if (kind === 'craftingstation' && crafted) {
+          const tier = craftedArtTier(crafted, b.craftedModules?.[crafted]);
+          return [this.deferredArt.request(craftedTexture(crafted, tier), craftedArt(crafted, tier))];
         }
-        // A higher level draws as its kind's Level 1 until its own sprite is in.
-        return [...new Set([buildingTexture(b.kind, b.level), buildingTexture(b.kind, 1)])]
-          .filter((texture, i) => this.deferrable(b.kind, i ? 1 : b.level, texture))
-          .map((texture, i) =>
-            this.deferredArt.request(texture, this.textureUrl(b.kind, i ? 1 : b.level, texture)),
-          );
+        const wanted = appearanceTexture(kind, level, b);
+        if (kind === 'multigeartower')
+          return [this.deferredArt.request(wanted, multiGearAsset(level, b.gearMode))];
+        const requests: Promise<void>[] = [];
+        const request = (key: string, atLevel: number) => {
+          if (this.deferrable(kind, atLevel, key))
+            requests.push(this.deferredArt.request(
+              key, this.textureUrl(kind, atLevel, key, b.spellMode ?? b.spellTowerWeapon),
+            ));
+        };
+        request(wanted, level);
+        // Keep the key and level paired even when the higher level was loaded at boot.
+        if (!hasLateArt(kind) && level > 1) {
+          const base = appearanceTexture(kind, 1, b);
+          if (base !== wanted) request(base, 1);
+        }
+        return requests;
       }),
     ).then(() => undefined);
   }
@@ -4248,10 +4263,8 @@ export class VillageScene extends Phaser.Scene {
     appearance: BuildingAppearance = {},
   ): Phaser.GameObjects.Image {
     const {
-      direction = 0,
       skeletonMode = 'ground',
       npc,
-      xbowMode = 'ground',
       crafted,
       infernoMode = 'single',
       gearMode = 'long',
@@ -4323,30 +4336,15 @@ export class VillageScene extends Phaser.Scene {
         .setOrigin(npcVisual.originX, npcVisual.originY)
         .setFlipX(false)
         .setDisplaySize(npcVisual.width, (npcVisual.width * im.height) / im.width);
-    const texture = buildingTexture(
-      kind,
-      level,
-      direction,
-      xbowMode,
-      infernoMode,
-      spellTowerWeapon,
-      gearMode,
-    );
-    if (
-      kind === 'multigeartower' &&
-      !this.deferredArt.has(
-        texture,
-        asset(kind, level, skeletonMode, xbowMode, infernoMode, spellTowerWeapon, gearMode),
-      )
-    )
+    const texture = appearanceTexture(kind, level, appearance);
+    if (kind === 'multigeartower' && !this.deferredArt.has(texture, multiGearAsset(level, gearMode)))
       return this.blankBuilding(im, kind);
     // A level the boot did not load draws as Level 1 until its
     // sprite arrives; a kind whose base sprite has not arrived yet draws nothing.
     if (!this.deferredTexture(kind, level, texture, spellTowerWeapon) && kind !== 'cannon') {
       if (
         !hasLateArt(kind) &&
-        buildingTexture(kind, 1, direction, xbowMode, infernoMode, spellTowerWeapon, gearMode) !==
-          texture
+        appearanceTexture(kind, 1, appearance) !== texture
       )
         return this.styleBuilding(im, kind, 1, appearance);
       return this.blankBuilding(im, kind);
@@ -4742,7 +4740,8 @@ export class VillageScene extends Phaser.Scene {
       : undefined;
     const tiles = new Map<number, Building>();
     for (const b of this.model.buildings)
-      if (b.kind === 'wall' && b.hp > 0 && !moving?.has(b.id)) tiles.set(b.x * 4096 + b.y, b);
+      if (b.kind === 'wall' && b.hp > 0 && b.id !== this.model.moving && !moving?.has(b.id))
+        tiles.set(b.x * 4096 + b.y, b);
     this.wallBodies.clear();
     this.connectWalls(tiles);
   }
