@@ -75,7 +75,7 @@ test('supports on-canvas floating placement buttons and Edit Mode Scout View + P
   expect(afterWalls).toBe(beforeWalls + 1);
 
   // Cancel any remaining wall-chain placement and enter Village Edit Mode -> toggle Scout View and Photo Mode.
-  const discardBtn = page.getByRole('button', { name: 'Discard placement' });
+  const discardBtn = page.getByRole('button', { name: 'Cancel placement' });
   if (await discardBtn.isVisible()) await discardBtn.click();
   await page.locator('[data-action="edit"]').click();
   await page.locator('[data-action="edit-scout"]').click();

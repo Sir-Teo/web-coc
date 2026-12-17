@@ -111,7 +111,9 @@ test('every single-object placement banner has a reachable Cancel, correct quote
               scene.keyCursor = { x, y };
               hud.render();
               const card = document.querySelector<HTMLElement>('.placement-banner')!;
-              const button = card.querySelector('button')!;
+              const pair = document.querySelector<HTMLElement>('#canvas-place-actions')!;
+              const cancels = document.querySelectorAll<HTMLButtonElement>('[aria-label="Cancel placement"]');
+              const button = cancels[0];
               const label = card.querySelector<HTMLElement>('.placement-status')!;
               const r = card.getBoundingClientRect(),
                 b = button.getBoundingClientRect();
@@ -121,6 +123,7 @@ test('every single-object placement banner has a reachable Cancel, correct quote
                   return (
                     a.width &&
                     a.height &&
+                    getComputedStyle(el).visibility === 'visible' &&
                     r.left < a.right - 0.5 &&
                     r.right > a.left + 0.5 &&
                     r.top < a.bottom - 0.5 &&
@@ -154,8 +157,12 @@ test('every single-object placement banner has a reachable Cancel, correct quote
                   r.bottom <= innerHeight &&
                   card.scrollWidth <= card.clientWidth + 2 &&
                   card.scrollHeight <= card.clientHeight + 2 &&
-                  b.left >= r.left &&
-                  b.right <= r.right,
+                  cancels.length === 1 &&
+                  (pair.hidden ? card : pair).contains(button) &&
+                  b.left >= 0 &&
+                  b.right <= innerWidth &&
+                  b.top >= 0 &&
+                  b.bottom <= innerHeight,
                 touch: b.width >= 44 && b.height >= 44,
                 hit: button.contains(
                   document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2),
@@ -291,7 +298,7 @@ test('floating placement confirmation uses the ghost tile, respects live funds, 
   await page.locator('[data-action="build:goldmine"]').click();
   const floating = page.locator('#canvas-place-actions');
   const confirm = floating.getByRole('button', { name: 'Place here' });
-  const discard = floating.getByRole('button', { name: 'Discard placement' });
+  const discard = floating.getByRole('button', { name: 'Cancel placement' });
   const occupied = await mapPoint(page, false);
   await page.mouse.move(occupied.x, occupied.y);
   await expect(confirm).toBeVisible();
@@ -392,7 +399,7 @@ test('floating placement actions never cover the instruction or fixed controls a
           const blockers = [...document.querySelectorAll('#hud button, .placement-banner')].flatMap(
             (el) => {
               const r = el.getBoundingClientRect();
-              if (!r.width || !r.height) return [];
+              if (!r.width || !r.height || getComputedStyle(el).visibility !== 'visible') return [];
               return box.left < r.right &&
                 box.right > r.left &&
                 box.top < r.bottom &&

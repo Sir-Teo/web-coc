@@ -409,6 +409,19 @@
     }
   }
 }
+/* A second row plus upgrade facts can clip the active defender on short
+   phones. Give long selections the full bottom strip until dismissal. */
+@media (min-width: 568px) and (max-height: 360px) and (min-aspect-ratio: 4/3) {
+  .village-view:has(.building-menu .context-actions > :nth-child(6)) {
+    #hud :is(.bottom-left, .bottom-right, .collect-btn, [data-action='inventory'], .camera-toggle, .camera-tools) {
+      visibility: hidden;
+    }
+    #context .building-menu {
+      --corner: 0px;
+      --tile: clamp(44px, min(16.5vh, (var(--available) - 25px) / 7), 72px);
+    }
+  }
+}
 /* Selecting a building clears the army tray. Reuse its space for the
    corner controls so the action strip never sits on top of them. */
 @media (max-width: 567px), (aspect-ratio < 4/3) {

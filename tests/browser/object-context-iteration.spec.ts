@@ -284,7 +284,7 @@ test('obstacle offers return to the selection, cancel refunds, and an unavailabl
   );
   await card.locator(`[data-action="obstacle-move:${setup.id}"]`).tap();
   await expect(page.locator('.placement-banner')).toContainText('Move');
-  await page.getByRole('button', { name: 'Cancel moving' }).tap();
+  await page.getByRole('button', { name: 'Cancel placement' }).tap();
   expect(
     await page.evaluate(
       (id) => window.__game.model.obstacles.find((o) => o.id === id)!.movable,
@@ -594,7 +594,7 @@ test('a stashed obstacle returns from the layout editor after reload and cancel'
   await page.screenshot({ path: dir + '/inventory390.png' });
   await restore.tap();
   await expect(page.locator('.placement-banner')).toContainText('Free from stash');
-  await page.locator('.placement-cancel').tap();
+  await page.getByRole('button', { name: 'Cancel placement' }).tap();
   await action('layouts').tap();
   await restore.tap();
   const target = await page.evaluate(async (id) => {

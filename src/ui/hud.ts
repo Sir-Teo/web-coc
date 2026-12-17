@@ -1132,6 +1132,7 @@ export class HUD {
   private readonly battleFeedback: BattleFeedback;
   private readonly achievementNotice: AchievementNotice;
   private readonly canvasPlaceEl: HTMLElement;
+  private readonly placementCancel: HTMLButtonElement;
   private canvasPlacementBoxes: PlacementBox[] | null = null;
   private placementViewportWidth = 0;
   private placementViewportHeight = 0;
@@ -1144,7 +1145,7 @@ export class HUD {
   ) {
     this.root = document.querySelector('#ui')!;
     this.root.innerHTML = `<div id="hud"></div><div id="achievement-notice" role="status" aria-atomic="true"></div><div id="star-callout" class="star-callout" aria-hidden="true" hidden></div><div id="canvas-place-actions" class="canvas-place-actions" hidden>
-      <button class="canvas-place-btn cancel" data-action="cancel" aria-label="Discard placement"></button>
+      <button class="canvas-place-btn cancel" data-action="cancel" aria-label="Cancel placement" title="Cancel · Escape"></button>
       <button class="canvas-place-btn confirm" data-action="confirm-place" aria-label="Place here"></button>
     </div><div id="coach-ring" aria-hidden="true" hidden></div><div id="coach-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div><div id="context"></div><div id="drawer"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div id="save-state" role="status" aria-live="polite" aria-atomic="true"></div><div id="map-announcer" class="visually-hidden" aria-live="polite"></div><button class="skip-link" data-action="buildings" aria-label="Open Buildings list (B)" aria-description="Press M separately to enter map cursor mode">Building list (B) · Map cursor: M</button><div id="safe-probe" aria-hidden="true"></div><input id="import-file" type="file" accept="application/json,.json" hidden><input id="import-replay-file" type="file" accept="application/json,.json" hidden>`;
     this.hudEl = this.root.querySelector<HTMLElement>('#hud')!;
@@ -1154,6 +1155,7 @@ export class HUD {
     this.achievementNotice = new AchievementNotice(this.root.querySelector<HTMLElement>('#achievement-notice')!);
     this.battleFeedback = new BattleFeedback(this.root.querySelector<HTMLElement>('#star-callout')!);
     this.canvasPlaceEl = this.root.querySelector<HTMLElement>('#canvas-place-actions')!;
+    this.placementCancel = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.cancel')!;
     bindPracticeArrow(this.root, model, scene);
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
@@ -1600,9 +1602,22 @@ export class HUD {
     this.clouds.destroy();
     this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.positionContext, this);
   }
+  // Keep a single tap target as the first ghost appears or leaves the viewport.
+  private showPlacementPair(show: boolean) {
+    const pair = this.canvasPlaceEl;
+    const cancel = this.placementCancel;
+    const banner = show ? null : this.contextEl.querySelector('.placement-banner[data-placement-kind]');
+    const parent = banner ?? pair;
+    const focused = document.activeElement === cancel;
+    if (pair.hidden === show) pair.hidden = !show;
+    if (cancel.parentElement !== parent) {
+      parent.insertBefore(cancel, banner ? banner.querySelector('.placement-status') : pair.firstChild);
+      if (focused) cancel.focus({ preventScroll: true });
+    }
+  }
   private positionCanvasPlaceActions(point: GhostScreenPoint | null) {
     if (!point || this.model.battle || this.panel || this.drawerPanel || this.dragging) {
-      if (!this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = true;
+      this.showPlacementPair(false);
       return;
     }
     this.patchPlacementStatus();
@@ -1630,7 +1645,7 @@ export class HUD {
     }, [...this.canvasPlacementBoxes, point.footprint], point);
     if (!next) {
       // Tap/drop, keyboard placement and the main Cancel action remain usable.
-      this.canvasPlaceEl.hidden = true;
+      this.showPlacementPair(false);
       return;
     }
     this.canvasPlaceEl.style.width = `${next.width}px`;
@@ -1638,7 +1653,7 @@ export class HUD {
     this.canvasPlaceEl.style.top = `${Math.round(next.y)}px`;
     const confirmBtn = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.confirm');
     if (confirmBtn) confirmBtn.disabled = !point.valid || !!this.placementBlocker();
-    if (this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = false;
+    this.showPlacementPair(true);
   }
   private scheduleRender() {
     if (this.raf) return;
@@ -7405,7 +7420,7 @@ export class HUD {
         : price
           ? `${n(price.cost)} ${priceResource(price.resource)}${m.placement === 'wall' ? ' each' : ' on placement'}`
           : '';
-    return `<section class="placement-banner${m.editing ? ' placement-in-editor' : ''}" aria-label="Placement controls" data-placement-kind="${m.placement || m.decorationPlacement || movingObstacle?.kind}" data-placement-mode="${moving ? 'move' : stashed ? 'stash' : 'buy'}"><div class="placement-copy"><b>${moving ? 'Move' : 'Place'} ${html(d.name)}</b><small class="placement-quote">${d.size}×${d.size} ${d.size === 1 ? 'tile' : 'tiles'} · ${html(quote)}</small></div>${button('cancel', 'Cancel', 'game-btn stone placement-cancel', `aria-label="${movingObstacle && !restoring ? 'Cancel moving' : 'Cancel placement'}" title="Cancel · Escape"`)}<small class="placement-status" data-placement-state="aim">Choose a tile on the map</small></section>`;
+    return `<section class="placement-banner${m.editing ? ' placement-in-editor' : ''}" aria-label="Placement controls" data-placement-kind="${m.placement || m.decorationPlacement || movingObstacle?.kind}" data-placement-mode="${moving ? 'move' : stashed ? 'stash' : 'buy'}"><div class="placement-copy"><b>${moving ? 'Move' : 'Place'} ${html(d.name)}</b><small class="placement-quote">${d.size}×${d.size} ${d.size === 1 ? 'tile' : 'tiles'} · ${html(quote)}</small></div><small class="placement-status" data-placement-state="aim">Choose a tile on the map</small></section>`;
   }
   private placementBlocker(): string | null {
     const m = this.model;

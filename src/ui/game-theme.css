@@ -930,6 +930,14 @@
 .placement-status[data-placement-state='blocked'] {
   color: #ffd6b9;
 }
+/* Reserve the second column only when the X needs to dock in the banner. */
+.placement-banner[data-placement-kind]:not(:has(.canvas-place-btn)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.placement-banner .canvas-place-btn.cancel {
+  width: 47.25px;
+  height: 48px;
+}
 .placement-banner .placement-cancel {
   min-width: 58px;
   min-height: 44px;

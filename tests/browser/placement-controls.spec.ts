@@ -11,7 +11,7 @@ test('the exported red X cancels and the green check buys exactly one building',
 }) => {
   await openShopWithClearGround(page);
   const pair = page.locator('#canvas-place-actions');
-  const cancel = pair.getByRole('button', { name: 'Discard placement' });
+  const cancel = pair.getByRole('button', { name: 'Cancel placement' });
   const accept = pair.getByRole('button', { name: 'Place here' });
   const inventory = () =>
     page.evaluate(() => {

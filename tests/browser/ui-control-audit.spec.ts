@@ -557,6 +557,22 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         page.locator('#context .building-context, #context .wall-context'),
         kind,
       ).toHaveCount(1);
+      if (kind === 'townhall' && profile.width >= 568 && profile.height <= 360) {
+        const menu = page.locator('#context .building-menu');
+        expect(await menu.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+        const covered = await menu.locator('.context-actions button').evaluateAll((actions) =>
+          actions.filter((action) => {
+            const rect = action.getBoundingClientRect();
+            const hits = [0.25, 0.5, 0.75];
+            return hits.some((x) => hits.some((y) =>
+              !action.contains(document.elementFromPoint(
+                rect.left + rect.width * x, rect.top + rect.height * y,
+              )),
+            ));
+          }).map((action) => action.getAttribute('data-action')),
+        );
+        expect(covered, 'Town Hall actions covered by HUD controls').toEqual([]);
+      }
       await audit(`context ${kind}`, '#context');
       if (extended) await capture(`context-${kind}`);
       await page.evaluate(() => {
@@ -622,6 +638,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         'data-placement-state',
         'clear',
       );
+      await expect(page.getByRole('button', { name: 'Cancel placement' })).toHaveCount(1);
       await audit('clear placement', '#ui');
       await capture('placement-clear');
       await page.evaluate(() => {
@@ -635,7 +652,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
       );
       await audit('blocked placement', '#ui');
       await capture('placement-blocked');
-      await activate(page.getByRole('button', { name: 'Discard placement' }));
+      await activate(page.getByRole('button', { name: 'Cancel placement' }));
       await expect(page.locator('.placement-banner')).toHaveCount(0);
       await page.evaluate(() => window.__game.scene.toggleKeyCursor(false));
     }

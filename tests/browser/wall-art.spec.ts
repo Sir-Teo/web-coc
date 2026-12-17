@@ -212,7 +212,7 @@ test('moving one high-level wall retains its artwork while new wall placement us
       ),
     )
     .toBe('wall-level-20');
-  await page.locator('[aria-label="Cancel placement"]').click();
+  await page.getByRole('button', { name: 'Cancel placement' }).click();
   await page.evaluate(() => {
     const m = window.__game.model;
     m.townhall!.level = 8;
