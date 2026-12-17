@@ -19,7 +19,7 @@ decides when a badge is visible.
 
 ## Shared buttons
 
-`python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Windows with their own exported controls retain their own artwork.
+`python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. Shared navigation uses the Settings back arrow and the Treasury close control. The latter is byte-identical to the upgrade close image. Windows with dedicated controls retain their own artwork.
 
 The shared player reads the 60 fps `Down` and `Clicked` segments from `button_animation`. It uses the source scale and additive color values, omits subpixel translation and skips playback with reduced motion. Color assignments and use of this timeline across the web controls are presentation choices. The package does not establish which controls the native executable binds to this animation.
 

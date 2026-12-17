@@ -51,6 +51,7 @@
     height: 100%;
     object-fit: contain;
   }
+  .panel-back-btn::before,
   .panel-back-btn svg {
     display: none;
   }

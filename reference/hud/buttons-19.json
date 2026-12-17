@@ -3,7 +3,8 @@
   "scene": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
   "textures": {
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
-    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
   },
   "assets": {
     "green": {
@@ -205,6 +206,32 @@
         110
       ],
       "sha256": "533a7c017a2543c5b4782691100215a9fd642718ab5f4a58409dde940f2c7c00"
+    },
+    "back": {
+      "source": {
+        "window": "settings_window",
+        "clip": 19253,
+        "shape": 7639
+      },
+      "path": "assets/hud-native/v19/button-back.png",
+      "size": [
+        95,
+        49
+      ],
+      "sha256": "d7c43559924285d1bd6c9032f4d345dbd7fc5c5de448842735e60d9d03b056b9"
+    },
+    "close": {
+      "source": {
+        "window": "treasury_window",
+        "clip": 8167,
+        "shape": 7963
+      },
+      "path": "assets/hud-native/v19/upgrade-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "3caed8152db9fddfeae561975f7ebcb18613fdf22923dcf588b7712b40f20b5c"
     }
   },
   "generic": {

@@ -54,6 +54,21 @@ test('shared button grids retain their corners, press frames and original click 
   await page.screenshot({ path: evidence + '/settings.png', animations: 'disabled' });
   await panel.locator('.close-btn').click();
   await expect(panel).toBeHidden();
+
+  await page.locator('.attack-btn').click();
+  const navigation = page.locator('.campaign-modal .close-btn');
+  const face = (el: Element) => getComputedStyle(el, '::before').backgroundImage;
+  expect(await navigation.evaluate(face)).toContain(buttons.assets.close.path);
+  await page.locator('[data-action="campaign-log"]').click();
+  const back = page.locator('.panel-back-btn');
+  await expect(back).toHaveAccessibleName(/^Back to /);
+  expect(await back.evaluate(face)).toContain(buttons.assets.back.path);
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('.modal-header').screenshot({ path: evidence + '/navigation.png' });
+  await back.press('Enter');
+  await expect(navigation).toBeVisible();
+  await navigation.click();
+  await expect(navigation).toBeHidden();
 });
 
 test('reduced motion leaves the native village controls stationary', async ({ page }) => {

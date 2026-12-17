@@ -72,6 +72,7 @@
   .panel-badge,
   .window-location,
   #modal-description,
+  .close-btn::before,
   .close-btn svg {
     display: none;
   }

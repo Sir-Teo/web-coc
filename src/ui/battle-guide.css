@@ -51,6 +51,7 @@
     background: transparent url('/assets/hud-native/v19/battle-guide-close.png') center / contain
       no-repeat;
     svg,
+    &::before,
     &::after {
       display: none;
     }

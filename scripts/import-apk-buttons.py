@@ -8,7 +8,8 @@ import numpy as np
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import SC6, require
-from native_art.ui_atlas import ui_renderer
+from native_art.layout import placements
+from native_art.ui_atlas import frame_layers, ui_renderer
 
 
 # Which action uses a color is a web UI decision. The grids and pixels are authored.
@@ -56,11 +57,30 @@ def generate(archive):
         yield asset(name, image, dict(clip=clip, shape=shape, grid=grid, cuts=cuts, slices=slices))
         path = meta['assets'][name]['path']
         selector = {'green': '.game-btn', 'disabled': '.game-btn:disabled'}.get(name, '.game-btn.'+name)
+        if name == 'blue':
+            styles.append('.frame-button,')
+        if name == 'green':
+            styles.append(".research-filter-btn[aria-expanded='true'],")
         styles.append(selector + ' {')
         if name == 'green':
             styles.extend([f"  --button-height: {size[1]}px;", f"  --button-label: {field['fontSize']}px;"])
         styles.extend([f"  --button-face: url('/{path}') {' '.join(map(str, slices))} fill",
                        f'    / {top:g}% {right/2:g}px {bottom:g}% {left/2:g}px stretch;', '}'])
+
+    # These controls include a nonpainting hit area in addition to the visible shape.
+    for name, window, clip, shape in [('back', 'settings_window', 19253, 7639),
+                                      ('close', 'treasury_window', 8167, 7963)]:
+        control = placements(ui, ui.exports[window])[name+'_button']
+        require(control['id'] == clip, f'Review {window} navigation')
+        image = draw(frame_layers(ui, name, clip, [shape]))
+        path, data = asset(name, image, dict(window=window, clip=clip, shape=shape))
+        if name == 'close':
+            # The upgrade exporter already publishes the identical 50px face.
+            path = path.with_name('upgrade-close.png')
+            require(path.read_bytes() == data, 'Review shared close artwork')
+            meta['assets'][name]['path'] = str(path.relative_to(ROOT/'public'))
+        else:
+            yield path, data
 
     animation = ui.exports['button_animation']
     clip = ui.clip(animation)

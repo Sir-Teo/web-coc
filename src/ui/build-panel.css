@@ -65,6 +65,7 @@
     width: clamp(44px, 10vh, 60px);
     height: clamp(44px, 10vh, 60px);
   }
+  .close-btn::before,
   .close-btn svg {
     display: none;
   }

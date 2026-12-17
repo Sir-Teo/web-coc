@@ -33,6 +33,7 @@
   border: 0;
   box-shadow: none;
 }
+.blacksmith-modal .close-btn::before,
 .blacksmith-modal .close-btn svg {
   display: none;
 }
