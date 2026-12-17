@@ -738,12 +738,13 @@ the detailed review. Defense opens a description of the Practice rules because
 the web village has no editable hero banners. These are browser adaptations.
 The Android app did not reach this screen during emulator startup.
 
-[Hero upgrade changes](../full-client/hero-upgrades-19.json) uses the current
-hero level as the key for each payable step in `heroes.csv`. Of 474 steps
-through Town Hall 18, 40 have new durations and 26 have new prices. The King
-uses this same quote for his panel, payment and refund. The 30 additional
-destination levels are recorded separately with their Town Hall 19 and Hero
-Hall 13 requirements. The web village currently stops at Town Hall 18.
+[Hero upgrade changes](../full-client/hero-upgrades-19.json) applies the
+`heroes.csv` changes after each archived row. The price and time on a row
+pay for the next level. Of 474 steps through Town Hall 18, 40 have new
+durations and 26 have new prices. The 30 additional levels require both
+Town Hall 19 and Hero Hall 13. The importer checks existing activation
+heals against `special_abilities.csv` and follows the final ability tiers,
+including the Dragon Duke’s second slot, for the six new recovery values.
 
 ```sh
 python3 scripts/import-apk-hero-hall.py "/path/to/Clash of Clans 19.32.21.apk" --check

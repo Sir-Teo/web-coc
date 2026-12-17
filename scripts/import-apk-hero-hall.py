@@ -12,39 +12,59 @@ from native_art.source_csv import decoded_rows, inherited_levels, records
 from native_art.ui_atlas import frame_layers, ui_renderer
 
 
-def quotes(archive, version):
-    base = json.loads((ROOT / 'reference/full-client/combat.json').read_bytes())
+def progression(archive, version):
+    combat = (ROOT / 'reference/full-client/combat.json').read_bytes()
+    base = json.loads(combat)
     data = archive.read('assets/logic/heroes.csv')
+    abilities = archive.read('assets/logic/special_abilities.csv')
     heroes = records(decoded_rows(data))
-    result = dict(version=version, base=base['clientVersion'], heroesSha256=digest(data),
-                  changes={}, laterLevels={})
+    effects = records(decoded_rows(abilities))
+    result = dict(version=version, base=base['clientVersion'], combatSha256=digest(combat),
+                  heroesSha256=digest(data), abilitiesSha256=digest(abilities),
+                  heroes={}, abilities={})
     for name in base['roster']['heroes']:
-        old = inherited_levels(base['heroes'][name])
+        original = base['heroes'][name]
         rows = inherited_levels(heroes[name])
-        require(len(rows) >= len(old), 'Review removed levels for ' + name)
-        changes = {}
-        for i, previous in enumerate(old, 1):
-            row = rows[i-1]
-            diff = {k for k in previous if previous[k] != row[k]}
-            require(diff <= {'UpgradeCost', 'UpgradeTimeH'}, 'Review hero combat or gate: ' + name)
-            if diff and i < len(old):
-                changes[i] = dict(cost=int(row['UpgradeCost']), seconds=int(row['UpgradeTimeH'])*3600)
-        result['changes'][name] = changes
-        # Preserve the gates and rows for the next village tier without extending
-        # the playable range independently of its buildings, storage and abilities.
-        result['laterLevels'][name] = [
-            dict(level=i+1, townhall=int(row['RequiredTownHallLevel']),
-                 hall=int(row['RequiredHeroTavernLevel']), hp=int(row['Hitpoints']),
-                 dps=int(row['DPS']), cost=int(rows[i-1]['UpgradeCost']),
-                 seconds=int(rows[i-1]['UpgradeTimeH'])*3600)
-            for i, row in enumerate(rows[len(old):], len(old))
-        ]
+        require(len(rows) == len(original) + 5, 'Review hero levels for ' + name)
+        # Apply each archived declaration before emitting the fields still needed
+        # to reconstruct the APK row. An omitted value inherits the last change.
+        keys = sorted(inherited_levels(original)[-1])
+        changes = result['heroes'][name] = []
+        current = {}
+        for i, row in enumerate(rows):
+            require(int(row['VisualLevel']) == i+1, 'Review level order for ' + name)
+            if i < len(original):
+                current.update(original[i])
+            else:
+                require(row['RequiredTownHallLevel'] == '19' and
+                        row['RequiredHeroTavernLevel'] == '13', 'Review hero gate for ' + name)
+            delta = {k: row[k] for k in keys if row.get(k) != current.get(k)}
+            if i < len(original):
+                require(delta.keys() <= {'UpgradeCost', 'UpgradeTimeH'},
+                        'Review archived combat or gate for ' + name)
+            changes.append(delta)
+            current.update(delta)
+
+        # Dragon Duke has a separate passive in slot one. Keep both references.
+        slots = [s.strip() for s in rows[-1]['SpecialAbilities'].split(';') if s.strip()]
+        tiers = [int(s) for s in rows[-1]['SpecialAbilitiesLevel'].split(';') if s.strip()]
+        require(len(slots) == len(tiers), 'Review hero abilities for ' + name)
+        for key, tier in zip(slots, tiers):
+            old = inherited_levels(base['abilities'][key])
+            if tier <= len(old):
+                continue
+            new = inherited_levels(effects[key])
+            require(tier == len(old)+1 == len(new) and 'HealOnActivation' in new[-1] and
+                    all(r['HealOnActivation'] == new[i]['HealOnActivation']
+                        for i, r in enumerate(old)), 'Review healing for ' + key)
+            result['abilities'][key] = {k: new[-1][k] for k in ('Level', 'HealOnActivation')}
+    require(len(result['abilities']) == 6, 'Review hero recovery tiers')
     return result
 
 
 def generate(archive):
     version = json.loads(archive.read('assets/fingerprint.json'))['version']
-    changes = quotes(archive, version)
+    changes = progression(archive, version)
     yield ROOT / 'reference/full-client/hero-upgrades-19.json', (json.dumps(changes, indent=2)+'\n').encode()
     _, data = attachment_source(archive, 'sc/hero_tavern.sc')
     sc = SC6(data)

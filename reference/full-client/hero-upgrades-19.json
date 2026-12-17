@@ -1,567 +1,782 @@
 {
   "version": "19.32.20",
   "base": "18.400.21",
+  "combatSha256": "c5aeca91da96603356dcac5d203eb8253d961bd6aad5e3575cb0b9dc72fecbc2",
   "heroesSha256": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
-  "changes": {
-    "Barbarian King": {
-      "95": {
-        "cost": 340000,
-        "seconds": 604800
-      },
-      "96": {
-        "cost": 350000,
-        "seconds": 604800
-      },
-      "97": {
-        "cost": 360000,
-        "seconds": 604800
-      },
-      "98": {
-        "cost": 370000,
-        "seconds": 604800
-      },
-      "99": {
-        "cost": 380000,
-        "seconds": 604800
-      },
-      "104": {
-        "cost": 440000,
-        "seconds": 691200
-      },
-      "105": {
-        "cost": 445000,
-        "seconds": 691200
-      },
-      "106": {
-        "cost": 450000,
-        "seconds": 691200
-      },
-      "107": {
-        "cost": 455000,
-        "seconds": 691200
-      },
-      "108": {
-        "cost": 460000,
-        "seconds": 691200
-      },
-      "109": {
-        "cost": 465000,
-        "seconds": 691200
-      }
-    },
-    "Archer Queen": {
-      "95": {
-        "cost": 340000,
-        "seconds": 604800
-      },
-      "96": {
-        "cost": 350000,
-        "seconds": 604800
-      },
-      "97": {
-        "cost": 360000,
-        "seconds": 604800
-      },
-      "98": {
-        "cost": 370000,
-        "seconds": 604800
-      },
-      "99": {
-        "cost": 380000,
-        "seconds": 604800
-      },
-      "104": {
-        "cost": 440000,
-        "seconds": 691200
-      },
-      "105": {
-        "cost": 445000,
-        "seconds": 691200
-      },
-      "106": {
-        "cost": 450000,
-        "seconds": 691200
-      },
-      "107": {
-        "cost": 455000,
-        "seconds": 691200
-      },
-      "108": {
-        "cost": 460000,
-        "seconds": 691200
-      },
-      "109": {
-        "cost": 465000,
-        "seconds": 691200
-      }
-    },
-    "Grand Warden": {
-      "69": {
-        "cost": 20000000,
-        "seconds": 604800
-      },
-      "70": {
-        "cost": 20500000,
-        "seconds": 604800
-      },
-      "71": {
-        "cost": 21000000,
-        "seconds": 604800
-      },
-      "72": {
-        "cost": 21500000,
-        "seconds": 604800
-      },
-      "73": {
-        "cost": 22000000,
-        "seconds": 604800
-      },
-      "74": {
-        "cost": 22500000,
-        "seconds": 604800
-      },
-      "75": {
-        "cost": 23000000,
-        "seconds": 691200
-      },
-      "76": {
-        "cost": 23500000,
-        "seconds": 691200
-      },
-      "77": {
-        "cost": 24000000,
-        "seconds": 691200
-      },
-      "78": {
-        "cost": 24500000,
-        "seconds": 691200
-      },
-      "79": {
-        "cost": 25500000,
-        "seconds": 691200
-      },
-      "80": {
-        "cost": 26500000,
-        "seconds": 691200
-      },
-      "81": {
-        "cost": 27500000,
-        "seconds": 691200
-      },
-      "82": {
-        "cost": 28500000,
-        "seconds": 691200
-      },
-      "83": {
-        "cost": 29000000,
-        "seconds": 691200
-      },
-      "84": {
-        "cost": 29500000,
-        "seconds": 691200
-      }
-    },
-    "Royal Champion": {
-      "44": {
-        "cost": 320000,
-        "seconds": 604800
-      },
-      "45": {
-        "cost": 340000,
-        "seconds": 604800
-      },
-      "46": {
-        "cost": 350000,
-        "seconds": 604800
-      },
-      "47": {
-        "cost": 360000,
-        "seconds": 604800
-      },
-      "48": {
-        "cost": 370000,
-        "seconds": 604800
-      },
-      "49": {
-        "cost": 380000,
-        "seconds": 604800
-      }
-    },
-    "Minion Prince": {
-      "75": {
-        "cost": 240000,
-        "seconds": 604800
-      },
-      "76": {
-        "cost": 250000,
-        "seconds": 604800
-      },
-      "77": {
-        "cost": 260000,
-        "seconds": 604800
-      },
-      "78": {
-        "cost": 270000,
-        "seconds": 604800
-      },
-      "79": {
-        "cost": 280000,
-        "seconds": 604800
-      },
-      "80": {
-        "cost": 290000,
-        "seconds": 604800
-      },
-      "81": {
-        "cost": 300000,
-        "seconds": 604800
-      },
-      "82": {
-        "cost": 310000,
-        "seconds": 604800
-      },
-      "83": {
-        "cost": 320000,
-        "seconds": 604800
-      },
-      "84": {
-        "cost": 330000,
-        "seconds": 604800
-      },
-      "85": {
-        "cost": 340000,
-        "seconds": 604800
-      },
-      "86": {
-        "cost": 350000,
-        "seconds": 604800
-      },
-      "87": {
-        "cost": 360000,
-        "seconds": 604800
-      },
-      "88": {
-        "cost": 370000,
-        "seconds": 604800
-      },
-      "89": {
-        "cost": 380000,
-        "seconds": 604800
-      }
-    },
-    "Dragon Duke": {
-      "17": {
-        "cost": 325000,
-        "seconds": 604800
-      },
-      "18": {
-        "cost": 350000,
-        "seconds": 604800
-      },
-      "19": {
-        "cost": 375000,
-        "seconds": 604800
-      },
-      "21": {
-        "cost": 415000,
-        "seconds": 691200
-      },
-      "22": {
-        "cost": 430000,
-        "seconds": 691200
-      },
-      "23": {
-        "cost": 445000,
-        "seconds": 691200
-      },
-      "24": {
-        "cost": 460000,
-        "seconds": 691200
-      }
-    }
-  },
-  "laterLevels": {
+  "abilitiesSha256": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+  "heroes": {
     "Barbarian King": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 111,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 13475,
-        "dps": 720,
-        "cost": 500000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "192"
+      },
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "440000"
       },
       {
-        "level": 112,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 13600,
-        "dps": 727,
-        "cost": 505000,
-        "seconds": 691200
+        "UpgradeCost": "445000"
       },
       {
-        "level": 113,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 13725,
-        "dps": 734,
-        "cost": 510000,
-        "seconds": 691200
+        "UpgradeCost": "450000"
       },
       {
-        "level": 114,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 13850,
-        "dps": 741,
-        "cost": 515000,
-        "seconds": 691200
+        "UpgradeCost": "455000"
       },
       {
-        "level": 115,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 13975,
-        "dps": 748,
-        "cost": 520000,
-        "seconds": 691200
+        "UpgradeCost": "460000"
+      },
+      {
+        "UpgradeCost": "465000"
+      },
+      {
+        "UpgradeCost": "500000"
+      },
+      {
+        "DPS": "720",
+        "Hitpoints": "13475",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "505000"
+      },
+      {
+        "DPS": "727",
+        "Hitpoints": "13600",
+        "UpgradeCost": "510000"
+      },
+      {
+        "DPS": "734",
+        "Hitpoints": "13725",
+        "UpgradeCost": "515000"
+      },
+      {
+        "DPS": "741",
+        "Hitpoints": "13850",
+        "UpgradeCost": "520000"
+      },
+      {
+        "DPS": "748",
+        "Hitpoints": "13975",
+        "SpecialAbilitiesLevel": "24"
       }
     ],
     "Archer Queen": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 111,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 3600,
-        "dps": 813,
-        "cost": 500000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "192"
+      },
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "440000"
       },
       {
-        "level": 112,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 3624,
-        "dps": 816,
-        "cost": 505000,
-        "seconds": 691200
+        "UpgradeCost": "445000"
       },
       {
-        "level": 113,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 3648,
-        "dps": 819,
-        "cost": 510000,
-        "seconds": 691200
+        "UpgradeCost": "450000"
       },
       {
-        "level": 114,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 3672,
-        "dps": 822,
-        "cost": 515000,
-        "seconds": 691200
+        "UpgradeCost": "455000"
       },
       {
-        "level": 115,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 3696,
-        "dps": 825,
-        "cost": 520000,
-        "seconds": 691200
+        "UpgradeCost": "460000"
+      },
+      {
+        "UpgradeCost": "465000"
+      },
+      {
+        "UpgradeCost": "500000"
+      },
+      {
+        "DPS": "813",
+        "Hitpoints": "3600",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "505000"
+      },
+      {
+        "DPS": "816",
+        "Hitpoints": "3624",
+        "UpgradeCost": "510000"
+      },
+      {
+        "DPS": "819",
+        "Hitpoints": "3648",
+        "UpgradeCost": "515000"
+      },
+      {
+        "DPS": "822",
+        "Hitpoints": "3672",
+        "UpgradeCost": "520000"
+      },
+      {
+        "DPS": "825",
+        "Hitpoints": "3696",
+        "SpecialAbilitiesLevel": "24"
       }
     ],
     "Grand Warden": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 86,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 2686,
-        "dps": 357,
-        "cost": 31000000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
       },
       {
-        "level": 87,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 2703,
-        "dps": 360,
-        "cost": 31250000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "23000000",
+        "UpgradeTimeH": "192"
       },
       {
-        "level": 88,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 2720,
-        "dps": 363,
-        "cost": 31500000,
-        "seconds": 691200
+        "UpgradeCost": "23500000"
       },
       {
-        "level": 89,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 2737,
-        "dps": 366,
-        "cost": 31750000,
-        "seconds": 691200
+        "UpgradeCost": "24000000"
       },
       {
-        "level": 90,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 2754,
-        "dps": 369,
-        "cost": 32000000,
-        "seconds": 691200
+        "UpgradeCost": "24500000"
+      },
+      {
+        "UpgradeCost": "25500000"
+      },
+      {
+        "UpgradeCost": "26500000"
+      },
+      {
+        "UpgradeCost": "27500000"
+      },
+      {
+        "UpgradeCost": "28500000"
+      },
+      {
+        "UpgradeCost": "29000000"
+      },
+      {
+        "UpgradeCost": "29500000"
+      },
+      {
+        "UpgradeCost": "31000000"
+      },
+      {
+        "DPS": "357",
+        "Hitpoints": "2686",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "31250000"
+      },
+      {
+        "DPS": "360",
+        "Hitpoints": "2703",
+        "UpgradeCost": "31500000"
+      },
+      {
+        "DPS": "363",
+        "Hitpoints": "2720",
+        "UpgradeCost": "31750000"
+      },
+      {
+        "DPS": "366",
+        "Hitpoints": "2737",
+        "UpgradeCost": "32000000"
+      },
+      {
+        "DPS": "369",
+        "Hitpoints": "2754",
+        "SpecialAbilitiesLevel": "19"
       }
     ],
     "Royal Champion": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 56,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4324,
-        "dps": 578,
-        "cost": 500000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
       },
       {
-        "level": 57,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4350,
-        "dps": 581,
-        "cost": 505000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "192"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "500000"
       },
       {
-        "level": 58,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4376,
-        "dps": 584,
-        "cost": 510000,
-        "seconds": 691200
+        "DPS": "578",
+        "Hitpoints": "4324",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "505000"
       },
       {
-        "level": 59,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4402,
-        "dps": 587,
-        "cost": 515000,
-        "seconds": 691200
+        "DPS": "581",
+        "Hitpoints": "4350",
+        "UpgradeCost": "510000"
       },
       {
-        "level": 60,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4428,
-        "dps": 590,
-        "cost": 520000,
-        "seconds": 691200
+        "DPS": "584",
+        "Hitpoints": "4376",
+        "UpgradeCost": "515000"
+      },
+      {
+        "DPS": "587",
+        "Hitpoints": "4402",
+        "UpgradeCost": "520000"
+      },
+      {
+        "DPS": "590",
+        "Hitpoints": "4428",
+        "SpecialAbilitiesLevel": "13"
       }
     ],
     "Minion Prince": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 96,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4540,
-        "dps": 768,
-        "cost": 500000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeTimeH": "192"
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        "UpgradeCost": "500000"
       },
       {
-        "level": 97,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4570,
-        "dps": 771,
-        "cost": 505000,
-        "seconds": 691200
+        "DPS": "768",
+        "Hitpoints": "4540",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "505000"
       },
       {
-        "level": 98,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4600,
-        "dps": 774,
-        "cost": 510000,
-        "seconds": 691200
+        "DPS": "771",
+        "Hitpoints": "4570",
+        "UpgradeCost": "510000"
       },
       {
-        "level": 99,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4630,
-        "dps": 777,
-        "cost": 515000,
-        "seconds": 691200
+        "DPS": "774",
+        "Hitpoints": "4600",
+        "UpgradeCost": "515000"
       },
       {
-        "level": 100,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 4660,
-        "dps": 780,
-        "cost": 520000,
-        "seconds": 691200
+        "DPS": "777",
+        "Hitpoints": "4630",
+        "UpgradeCost": "520000"
+      },
+      {
+        "DPS": "780",
+        "Hitpoints": "4660",
+        "SpecialAbilitiesLevel": "21"
       }
     ],
     "Dragon Duke": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
-        "level": 26,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 10975,
-        "dps": 404,
-        "cost": 500000,
-        "seconds": 691200
+        "UpgradeTimeH": "168"
+      },
+      {},
+      {},
+      {
+        "UpgradeTimeH": "192"
       },
       {
-        "level": 27,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 11050,
-        "dps": 408,
-        "cost": 505000,
-        "seconds": 691200
+        "UpgradeCost": "415000"
       },
       {
-        "level": 28,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 11125,
-        "dps": 412,
-        "cost": 510000,
-        "seconds": 691200
+        "UpgradeCost": "430000"
       },
       {
-        "level": 29,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 11200,
-        "dps": 416,
-        "cost": 515000,
-        "seconds": 691200
+        "UpgradeCost": "445000"
       },
       {
-        "level": 30,
-        "townhall": 19,
-        "hall": 13,
-        "hp": 11275,
-        "dps": 420,
-        "cost": 520000,
-        "seconds": 691200
+        "UpgradeCost": "460000"
+      },
+      {
+        "UpgradeCost": "500000"
+      },
+      {
+        "DPS": "404",
+        "Hitpoints": "10975",
+        "RequiredHeroTavernLevel": "13",
+        "RequiredTownHallLevel": "19",
+        "UpgradeCost": "505000"
+      },
+      {
+        "DPS": "408",
+        "Hitpoints": "11050",
+        "UpgradeCost": "510000"
+      },
+      {
+        "DPS": "412",
+        "Hitpoints": "11125",
+        "UpgradeCost": "515000"
+      },
+      {
+        "DPS": "416",
+        "Hitpoints": "11200",
+        "UpgradeCost": "520000"
+      },
+      {
+        "DPS": "420",
+        "Hitpoints": "11275",
+        "SpecialAbilitiesLevel": "1;7"
       }
     ]
+  },
+  "abilities": {
+    "BarbarianKingAbilityHeal": {
+      "Level": "24",
+      "HealOnActivation": "3400"
+    },
+    "ArcherQueenAbilityHeal": {
+      "Level": "24",
+      "HealOnActivation": "460"
+    },
+    "GrandWardenAbilityHeal": {
+      "Level": "19",
+      "HealOnActivation": "295"
+    },
+    "RoyalChampionAbilityHeal": {
+      "Level": "13",
+      "HealOnActivation": "1600"
+    },
+    "MinionPrinceAbilityHeal": {
+      "Level": "21",
+      "HealOnActivation": "1100"
+    },
+    "DragonDukeAbilityHeal": {
+      "Level": "7",
+      "HealOnActivation": "5000"
+    }
   }
 }
