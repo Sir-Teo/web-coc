@@ -39,7 +39,12 @@
     "csv/particle_effects_3d.csv": "e48c9c206984148d7b896d534621dac2385081a4f6fc185a55023c8da8da290c",
     "data/particle_emitters_3d.zflex": "3868af7b2e7226cd8098876720124974c37a3a8965245215e4c5bb12138edad4",
     "sc/vfx_env.sc": "ef98ba3854453aa4ae5e714acd3605e56e0c3c29ef2321775ec2d868844bcc90",
-    "sc/vfx_env_5.sctx": "41e9e21b9cba21ebe1556229b064e8c72120bdd5128087561bafb2ebc673587f"
+    "sc/vfx_env_5.sctx": "41e9e21b9cba21ebe1556229b064e8c72120bdd5128087561bafb2ebc673587f",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "csv/preview_scenarios.csv": "66c9162b55c6b457a5b6420bc98d19ecc824851513c52580e26b4456b070a6e8",
+    "sc/buildings_15.sctx": "bd0c3b2eece3e9c43b2b3d61463e5b12ff4d274ae6adcc0ce33ceed63df58ffa",
+    "sc/buildings_29.sctx": "e4ffcf077eedd5d1601a7bc37e435f2775c38707ab607a91827ac15e8858e92c",
+    "sc/vfx_env_3.sctx": "2534eb6cfeeb8b83ec2ee152364fd5b6eb88cb81f29ce728af989197a94178f9"
   },
   "levels": {
     "townhall": {
@@ -897,6 +902,55 @@
           "SpellsBoostedByParent": "TRUE",
           "HitSpellEffectAtAirTargetHeight": "TRUE"
         }
+      ],
+      "SpikyTowerProjectile": [
+        {
+          "Name": "SpikyTowerProjectile",
+          "SWF": "sc/vfx_env.sc",
+          "ExportName": "vfx_env_building_logspinner_Projectile",
+          "ScaleTimeline": "FALSE",
+          "DirectionCount": "0",
+          "RotateEmitter": "FALSE",
+          "RotateEffect": "FALSE",
+          "Speed": "3500",
+          "StartHeight": "90",
+          "StartOffset": "0",
+          "IsBallistic": "FALSE",
+          "RandomHitPositionOnCharacters": "FALSE",
+          "SmallRandomHitPositionOnBuildings": "FALSE",
+          "UseRotate": "TRUE",
+          "DirectionFrame": "FALSE",
+          "PlayOnce": "FALSE",
+          "UseTopLayer": "FALSE",
+          "Scale": "50",
+          "HitSpellLevel": "0",
+          "HitSpellInheritAffectType": "FALSE",
+          "DontTrackTarget": "FALSE",
+          "BallisticHeight": "0",
+          "TrajectoryStyle": "0",
+          "FixedTravelTime": "0",
+          "MaxTravelTime": "0",
+          "DamageDelay": "0",
+          "TargetPosRandomRadius": "0",
+          "SlowdownDefencePercent": "0",
+          "UseNormalizeLenghtFix": "FALSE",
+          "MaxBounceDistance": "0",
+          "StopToTargetTime": "0",
+          "SmoothDamage": "FALSE",
+          "StartOffsetFromGunBone": "FALSE",
+          "PenetratingHitBoxWidth": "0",
+          "MaxHitBuildings": "0",
+          "MaxHitObjects": "0",
+          "ReturningProjectile": "FALSE",
+          "RetargetRadius": "0",
+          "RetargetTimer": "0",
+          "UseParentAnimation3D": "FALSE",
+          "DepthBiasFront": "0",
+          "DepthBiasBack": "0",
+          "PullTarget": "FALSE",
+          "ProjectileEffectOffset": "0",
+          "SpellsBoostedByParent": "TRUE"
+        }
       ]
     },
     "families": {
@@ -968,6 +1022,71 @@
           "StrengthWeight": "31000",
           "AnimationActionFrame": "8"
         }
+      ],
+      "Spiky Tower": [
+        {
+          "Name": "Spiky Tower",
+          "GlobalID": "1000107",
+          "BuildingLevel": "1",
+          "TID": "TID_BUILDING_SPIKY_TOWER",
+          "InfoTID": "TID_BUILDING_SPIKY_TOWER_INFO",
+          "BuildingClass": "Defense",
+          "SWF": "sc/buildings.sc",
+          "ExportName": "log_spinner_lvl1_home",
+          "ExportNameConstruction": "tower_turret_const",
+          "BuildTimeD": "15",
+          "BuildTimeH": "0",
+          "BuildTimeM": "0",
+          "BuildTimeS": "0",
+          "BuildResource": "DarkElixir",
+          "BuildCost": "500000",
+          "TownHallLevel": "19",
+          "CapitalHallLevel": "19",
+          "Width": "3",
+          "Height": "3",
+          "ExportNameBuildAnim": "tower_turret_upg",
+          "Hitpoints": "5959",
+          "RegenTime": "25",
+          "DestroyEffect": "Building Destroyed",
+          "HitEffect": "ps_env_spikytower_Hit",
+          "Projectile": "SpikyTowerProjectile",
+          "ExportNameDamaged": "destroyedBuilding_3m_pit_rockwood",
+          "BuildingW": "2",
+          "BuildingH": "2",
+          "ExportNameBase": "defense_tower_turret_base",
+          "AirTargets": "TRUE",
+          "GroundTargets": "TRUE",
+          "PickUpEffect": "Generic Pick Up",
+          "PlacingEffect": "Generic Placing",
+          "StrengthWeight": "24000",
+          "CombatActivationEffect": "ps_env",
+          "HintPriority": "150",
+          "PreviewScenario": "SpikyTowerLVL1",
+          "StatBars": "HitPoints;SpikeDamagePercent;TargetType",
+          "SpecialAbilities": "SpikyTowerBattleClip",
+          "SpecialAbilitiesLevel": "1",
+          "CombatActiveLoopEffect": "sfx_def_spikytower_lp",
+          "ReflectsDamage": "TRUE",
+          "SpikeCooldownMS": "600",
+          "SpikeDamagePermilHp": "60"
+        },
+        {
+          "BuildingLevel": "2",
+          "ExportName": "log_spinner_lvl2_home",
+          "BuildTimeD": "15",
+          "BuildTimeH": "12",
+          "BuildTimeM": "0",
+          "BuildTimeS": "0",
+          "BuildCost": "510000",
+          "TownHallLevel": "19",
+          "CapitalHallLevel": "19",
+          "Hitpoints": "6363",
+          "StrengthWeight": "25000",
+          "PreviewScenario": "SpikyTower",
+          "SpecialAbilities": "SpikyTowerBattleClip",
+          "SpecialAbilitiesLevel": "2",
+          "SpikeDamagePermilHp": "90"
+        }
       ]
     },
     "spells": {
@@ -1005,7 +1124,8 @@
     "AirTrapBalloon_lvl14": "assets/home-19/airbomb/flight/graph.json",
     "merged_cat_archer_projectile_lvl4": "assets/home-19/multigeartower/flight/graph.json",
     "Firecracker Tower Projectile": "assets/home-19/firecrackertower/flight/graph.json",
-    "Firecracker Tower Projectile 2": "assets/home-19/firecrackertower/flight/graph.json"
+    "Firecracker Tower Projectile 2": "assets/home-19/firecrackertower/flight/graph.json",
+    "SpikyTowerProjectile": "assets/home-19/spikytower/flight/graph.json"
   },
   "families": {
     "firecrackertower": {
@@ -1029,6 +1149,122 @@
           "size": 3,
           "export": "merged_archer_scattershot_lvl2",
           "portrait": "assets/home-19/firecrackertower/portrait-2.png"
+        }
+      ]
+    },
+    "spikytower": {
+      "name": "Spiky Tower",
+      "title": "Spiky Tower",
+      "levels": [
+        {
+          "name": "Spiky Tower",
+          "level": 1,
+          "townhall": 19,
+          "hp": 5959,
+          "size": 3,
+          "export": "log_spinner_lvl1_home",
+          "portrait": "assets/home-19/spikytower/portrait-1.png"
+        },
+        {
+          "name": "Spiky Tower",
+          "level": 2,
+          "townhall": 19,
+          "hp": 6363,
+          "size": 3,
+          "export": "log_spinner_lvl2_home",
+          "portrait": "assets/home-19/spikytower/portrait-2.png"
+        }
+      ],
+      "battle": "assets/home-19/spikytower/battle/scene.json",
+      "description": "Spins, spikes, and skewered troops.\\n\\nAttack this dizzy defense, and its whirring gears will muster a storm of sharp edges. The spikes are whisper-quiet, outrageously accurate, and inclined to damage targets based on their maximum hit points. Builder calls them Smart Spikes.",
+      "ability": "Smart Spikes",
+      "note": "Freeze effects and invisible enemies won't stall its sharp counters",
+      "previews": [
+        {
+          "x": 24,
+          "y": 24,
+          "scale": 100,
+          "troops": [
+            {
+              "name": "Barbarian",
+              "ms": 500,
+              "x": 29,
+              "y": 29
+            },
+            {
+              "name": "Barbarian",
+              "ms": 1000,
+              "x": 29,
+              "y": 26
+            },
+            {
+              "name": "Barbarian",
+              "ms": 1500,
+              "x": 26,
+              "y": 29
+            },
+            {
+              "name": "Archer",
+              "ms": 2300,
+              "x": 31,
+              "y": 26
+            },
+            {
+              "name": "Archer",
+              "ms": 2600,
+              "x": 28,
+              "y": 32
+            }
+          ]
+        },
+        {
+          "x": 24,
+          "y": 24,
+          "scale": 100,
+          "troops": [
+            {
+              "name": "Barbarian",
+              "ms": 500,
+              "x": 29,
+              "y": 29
+            },
+            {
+              "name": "Barbarian",
+              "ms": 1000,
+              "x": 29,
+              "y": 26
+            },
+            {
+              "name": "Barbarian",
+              "ms": 1500,
+              "x": 26,
+              "y": 29
+            },
+            {
+              "name": "Archer",
+              "ms": 2000,
+              "x": 31,
+              "y": 30
+            },
+            {
+              "name": "Archer",
+              "ms": 2300,
+              "x": 31,
+              "y": 26
+            },
+            {
+              "name": "Archer",
+              "ms": 2600,
+              "x": 28,
+              "y": 32
+            },
+            {
+              "name": "Archer",
+              "ms": 2900,
+              "x": 25,
+              "y": 31
+            }
+          ]
         }
       ]
     }

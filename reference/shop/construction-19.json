@@ -103,6 +103,7 @@
     "helperhut": {"resource":"elixir","gates":[9],"counts":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],"quotes":[[1000000,0]]},
     "craftingstation": {"resource":"gold","gates":[19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"quotes":[[0,0]]},
     "guardianshrine": {"resource":"gold","gates":[19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"quotes":[[0,0]]},
-    "firecrackertower": {"resource":"gold","gates":[19,19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],"quotes":[[31000000,1252800],[32000000,1296000]]}
+    "firecrackertower": {"resource":"gold","gates":[19,19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],"quotes":[[31000000,1252800],[32000000,1296000]]},
+    "spikytower": {"resource":"dark","gates":[19,19],"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],"quotes":[[500000,1296000],[510000,1339200]]}
   }
 }

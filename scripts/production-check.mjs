@@ -44,13 +44,19 @@ for (const [kind, row] of homeRows) {
     }
     collectPages(residents);
   }
+  if (home.families[kind]?.battle) {
+    const combat = JSON.parse(await fs.readFile('dist/' + home.families[kind].battle, 'utf8'));
+    const ref = combat.levels.find((entry) => entry.level === row.level).refs.CombatExportName;
+    expect(combat.scenes[ref.scene].exports[ref.export]).toBeDefined();
+    collectPages(combat);
+  }
   collectPages(pack, bundled);
 }
 await fs.access('dist/assets/home-19/skeletontrap/air.webp');
 for (const [name, path] of Object.entries(home.projectiles)) {
   const pack = JSON.parse(await fs.readFile('dist/' + path, 'utf8'));
   for (const root of pack.projectiles[name].exports)
-    expect(pack.scenes.buildings.exports[root]).toBeDefined();
+    expect(pack.scenes[pack.projectiles[name].SWF.split('/').pop().split('.')[0]].exports[root]).toBeDefined();
   collectPages(pack);
 }
 function collectPages(pack, bundled = false) {

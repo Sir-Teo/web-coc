@@ -261,38 +261,46 @@ def generate(archive):
             stats.update(title=labels[row['TID']], description=labels[row['InfoTID']])
         result['levels'][kind] = stats
 
-    # A new family has no archived levels. Both levels share the same base,
-    # ruin, ammunition and rocket. Do not pack those pages once per level.
+    # New families share pages across levels. Only load the extra shapes for
+    # a level when that level is actually present in the village.
+    result['families'] = {}
+    result['combat']['families'] = {}
+    def family(kind, name, rows):
+        root = 'assets/home-19/' + kind
+        fields = ['ExportNameBase', 'ExportName', 'ExportNameDamaged',
+                  'ExportNameConstruction', 'ExportNameBuildAnim']
+        data = yield from building_pack(rows, fields, root)
+        yield 'public/'+root+'/scene.json', json.dumps(data, separators=(',', ':')).encode()
+        textures = IconTextures(archive, scenes['buildings'], dict(textures={}))
+        entries, shots = [], {}
+        for level, row in enumerate(rows, 1):
+            require(int(row['BuildingLevel']) == level, 'Review ' + name)
+            pose, _ = static_pose(scenes['buildings'], row['ExportName'], textures, 256, omit_glows=True)
+            portrait = root+f'/portrait-{level}.png'
+            yield 'public/'+portrait, png(pose)
+            entries.append(dict(name=name, level=level, townhall=int(row['TownHallLevel']),
+                                hp=int(row['Hitpoints']), size=int(row['Width']), export=row['ExportName'],
+                                portrait=portrait))
+            shot, = projectiles[row['Projectile']]
+            shots[shot['Name']] = shot
+        result['families'][kind] = dict(name=name, title=labels[rows[0]['TID']], levels=entries)
+        result['combat']['families'][name] = buildings[name]
+        result['combat']['projectiles'].update({key: [shot] for key, shot in shots.items()})
+        return shots, root+'/flight'
+
     kind, name = 'firecrackertower', 'Firecracker Tower'
     rows = inherited_levels(buildings[name])
-    require(len(rows) == 2 and [r['BuildingLevel'] for r in rows] == ['1', '2'], 'Review Firecracker levels')
-    root = 'assets/home-19/' + kind
-    data = yield from building_pack(rows, ['ExportNameBase', 'ExportName', 'ExportNameDamaged',
-                                          'ExportNameConstruction', 'ExportNameBuildAnim'], root)
-    yield 'public/'+root+'/scene.json', json.dumps(data, separators=(',', ':')).encode()
-    textures = IconTextures(archive, scenes['buildings'], dict(textures={}))
-    entries, shots = [], {}
-    for row in rows:
-        level = int(row['BuildingLevel'])
-        pose, _ = static_pose(scenes['buildings'], row['ExportName'], textures, 256, omit_glows=True)
-        portrait = root+f'/portrait-{level}.png'
-        yield 'public/'+portrait, png(pose)
-        entries.append(dict(name=name, level=level, townhall=int(row['TownHallLevel']),
-                            hp=int(row['Hitpoints']), size=int(row['Width']), export=row['ExportName'],
-                            portrait=portrait))
-        shot, = projectiles[row['Projectile']]
+    require(len(rows) == 2, 'Review Firecracker levels')
+    shots, flight = yield from family(kind, name, rows)
+    for level, row in enumerate(rows, 1):
+        shot = shots[row['Projectile']]
         require(shot['SWF'] == shot['ShadowSWF'] == 'sc/buildings.sc' and
                 int(shot['HitSpellLevel']) == level and shot['UseRotate'] == 'TRUE', 'Review rocket')
-        shots[shot['Name']] = shot
-    result['families'] = {kind: dict(name=name, title=labels[rows[0]['TID']], levels=entries)}
-    result['combat']['families'] = {name: buildings[name]}
-    result['combat']['projectiles'].update({key: [shot] for key, shot in shots.items()})
     spell, = {shot['HitSpell'] for shot in shots.values()}
     result['combat']['spells'] = {spell: records(decoded_rows(source('logic/spells.csv')))[spell]}
     model, = {shot['3D'] for shot in shots.values()}
     export, = {shot['ExportName'] for shot in shots.values()}
     shadow, = {shot['ShadowExportName'] for shot in shots.values()}
-    flight = root+'/flight'
     graph = yield from pack('buildings', [shadow], flight)
     image, vertices = rocket_pose(source, model)
     path = flight+'/rocket.png'
@@ -312,6 +320,44 @@ def generate(archive):
     path = flight+'/graph.json'
     yield 'public/'+path, json.dumps(flight_data, separators=(',', ':')).encode()
     result['projectiles'].update({key: path for key in shots})
+    kind, name = 'spikytower', 'Spiky Tower'
+    rows = inherited_levels(buildings[name])
+    abilities = records(decoded_rows(source('logic/special_abilities.csv')))
+    scenarios = records(decoded_rows(source('csv/preview_scenarios.csv')))
+    previews = []
+    for row in rows:
+        ability = inherited_levels(abilities[row['SpecialAbilities']])[int(row['SpecialAbilitiesLevel'])-1]
+        require(row['ReflectsDamage'] == row['AirTargets'] == row['GroundTargets'] ==
+                ability['ActiveOnAttackBegin'] == 'TRUE', 'Review reflection')
+        row['CombatExportName'] = ability['OverrideExportName']
+        scenario = scenarios[row['PreviewScenario']]
+        require(scenario[0]['Buildings'] == '<selected>' and all(r['Character'] in
+                ('Barbarian', 'Archer') for r in scenario), 'Review Spiky Tower preview')
+        previews.append(dict(x=int(scenario[0]['BuildingX']), y=int(scenario[0]['BuildingY']),
+            scale=int(scenario[0]['CameraScale']),
+            troops=[dict(name=r['Character'], ms=int(r['CharacterTimeMS']),
+                         x=int(r['CharacterX']), y=int(r['CharacterY'])) for r in scenario]))
+    shots, flight = yield from family(kind, name, rows)
+    root = 'assets/home-19/'+kind+'/battle'
+    data = yield from building_pack(rows, ['CombatExportName'], root)
+    path = root+'/scene.json'
+    result['families'][kind]['battle'] = path
+    yield 'public/'+path, json.dumps(data, separators=(',', ':')).encode()
+    graph = data['scenes']['buildings']
+    for entry in data['levels']:
+        clip = graph['clips'][str(graph['exports'][entry['refs']['CombatExportName']['export']])]
+        require([label for _, label in clip['labels']] ==
+                ['deactive_idle', 'active_start', 'active_idle', 'activate_end'], 'Review spinner animation')
+    result['families'][kind].update(description=labels[rows[0]['InfoTID']],
+        ability=labels[ability['TID']], note=labels[ability['InfoTID']], previews=previews)
+    shot, = shots.values()
+    require(shot['SWF'] == 'sc/vfx_env.sc' and shot['DontTrackTarget'] == 'FALSE', 'Review counter shot')
+    graph = yield from pack('vfx_env', [shot['ExportName']], flight)
+    path = flight+'/graph.json'
+    result['projectiles'][shot['Name']] = path
+    flight_data = dict(kind=kind, scenes=dict(vfx_env=graph), effects={}, emitters={},
+                       projectiles={shot['Name']: dict(shot, exports=[shot['ExportName']])})
+    yield 'public/'+path, json.dumps(flight_data, separators=(',', ':')).encode()
     yield 'reference/full-client/home-19.json', (json.dumps(result, indent=2)+'\n').encode()
 
 
