@@ -13,7 +13,7 @@ from native_art.bundle import ROOT, digest
 from native_art.scene_graph import crop_textures, graph_for
 from native_art.reveal_mask import RevealMaskScene
 from native_art.sc6 import SC6, require
-from native_art.source_csv import decoded_rows, inherited_levels, records
+from native_art.source_csv import animation_blocks, decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
 from native_art.ui_atlas import Atlas
 
@@ -197,6 +197,31 @@ def generate(archive):
             stats.update(base=row['ExportNameBase'], ruin=row['ExportNameDamaged'])
         if kind == 'wall':
             stats['upgradeLimit'] = int(row['AmountCanBeUpgraded'])
+        if kind == 'multiarchertower':
+            # Each block has its own column header. Read only the named rooftop unit.
+            unit = row['DefenderCharacter']
+            animations = decoded_rows(source('csv/animations.csv'))
+            start = next(i for i, line in enumerate(animations) if line and line[0] == unit)
+            end = next(i for i in range(start+1, len(animations)) if animations[i] and animations[i][0])
+            events = animation_blocks(animations[start:end])[unit]['rows']
+            states, roots = {}, []
+            for state in ('idle', 'attack'):
+                event = next(e for e in events if e['Name'] == state)
+                require(event['SWF'] == 'sc/chr_archer.sc' and event['HasDirections'] == 'TRUE',
+                        'Review rooftop unit')
+                names = [event['ExportName']+'_'+str(d) for d in (1, 2, 3)]
+                roots.extend(names)
+                states[state] = dict(scene='chr_archer', exports=names, scale=float(event.get('Scale') or 100)/100,
+                                     actionFrame=int(event['ActionFrame'] or 0), loop=event['Looping'] == 'TRUE')
+            scenes['chr_archer'] = SC6(source('sc/chr_archer.sc'))
+            graph = yield from pack('chr_archer', roots, root+'/residents')
+            level_row = {key: value for key, value in row.items() if key.startswith('Defender')
+                         or 'Effect' in key or key == 'Projectile'}
+            defense = dict(kind=kind, levels=[dict(level_row, level=level)], defenders={unit: states},
+                           weapons={}, abilities={}, beams={}, spells={}, effects={}, emitters={},
+                           scenes=dict(chr_archer=graph))
+            stats['residents'] = root+'/residents/graph.json'
+            yield 'public/'+stats['residents'], json.dumps(defense, separators=(',', ':')).encode()
         if kind == 'guardianshrine':
             stats.update(title=labels[row['TID']], description=labels[row['InfoTID']])
         result['levels'][kind] = stats
