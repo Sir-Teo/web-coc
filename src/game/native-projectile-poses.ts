@@ -1,3 +1,4 @@
+import { homeProjectiles } from './home-expansion';
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import projectileArt from '../../reference/full-client/projectile-art.json' with { type: 'json' };
 import darkOrbArt from '../../reference/dark-orb/effects.json' with { type: 'json' };
@@ -49,6 +50,7 @@ const index = projectileArt as unknown as {
 /** Flight pack of a client projectile row, when the row has retained original art. */
 export const nativeProjectilePack = (name: string | undefined) => {
   if (!name) return undefined;
+  if (Object.hasOwn(homeProjectiles, name)) return homeProjectiles[name];
   if (Object.hasOwn(wagon.projectiles, name)) return 'assets/projectiles-native/skywagon/graph.json';
   const own = darkOrbArt as unknown as typeof index;
   if (Object.hasOwn(own.projectiles, name)) return own.packs[own.projectiles[name]].path;
@@ -61,7 +63,7 @@ export const nativeProjectilePack = (name: string | undefined) => {
 export const airDefenseProjectileName = (level: number) =>
   nativeRow('buildings', 'Air Defense', level).Projectile;
 
-/** The pinned trap levels share seven Air Bomb projectile exports. */
+/** Each Air Bomb uses the projectile specified by its level. */
 export const airBombProjectileName = (level: number) =>
   nativeRow('traps', 'Air Bomb', level).Projectile;
 

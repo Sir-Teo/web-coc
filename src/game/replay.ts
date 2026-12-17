@@ -10,7 +10,8 @@ import { isSplitHog, type SplitHogKind } from './recalled-split-troops';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { validGearMode, validSpellTowerMode, validWeaponLevel } from './native-defense-stats';
 import { superchargeCount } from './native-supercharge';
-import { expandedLevel } from './home-expansion';
+import { expandedDefense, expandedLevel } from './home-expansion';
+import { remainingWallUpgrades } from './wall-stats';
 import { guardianLevels, housesGuardians, validGuardian, validGuardianHousing } from './native-guardians';
 import {
   heroMaxLevel,
@@ -74,7 +75,8 @@ const GUARDIAN_VERSION = 308;
 const TROOP_BALANCE_VERSION = 309;
 const BAT_SWARM_VERSION = 310;
 const HOME_19_VERSION = 311;
-export const REPLAY_VERSION = HOME_19_VERSION;
+const DEFENSE_19_VERSION = 312;
+export const REPLAY_VERSION = DEFENSE_19_VERSION;
 const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
 
 /** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
@@ -1499,6 +1501,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       (b.kind === 'craftingstation' && value.version < 54) ||
       (b.kind === 'helperhut' && value.version < 55) ||
       (value.version < HOME_19_VERSION && !!expandedLevel(b.kind, b.level)) ||
+      (value.version < DEFENSE_19_VERSION && expandedDefense(b.kind, b.level)) ||
       (b.kind === 'builder' && b.level > 4 && value.version < 56) ||
       ((b.spellMode !== undefined ||
         b.gearMode !== undefined ||
@@ -1560,7 +1563,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       return false;
     ids.add(b.id);
   }
-  if (!validGuardianHousing(s.buildings)) return false;
+  if (!validGuardianHousing(s.buildings) || remainingWallUpgrades(s.buildings) < 0) return false;
   if (
     !Array.isArray(value.steps) ||
     value.steps.length > (value.version >= 25 ? MAX_REPLAY_STEPS : 6000) ||

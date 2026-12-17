@@ -1,3 +1,4 @@
+import { homeCombat } from './home-expansion';
 import native from '../../reference/skeleton-trap/native.json' with { type: 'json' };
 
 /** Immutable public client 18.400.21 values; see docs/SKELETON-TRAP.md. */
@@ -12,10 +13,10 @@ export type SkeletonMode = 'ground' | 'air';
 export const validSkeletonMode = (value: unknown): value is SkeletonMode | undefined =>
   value === undefined || value === 'ground' || value === 'air';
 /** Coffin tiers this game reconstructs; the source's own ceiling. */
-export const SKELETON_TRAP_LEVELS = native.supportedLevels.length;
-const SUPPORTED = SKELETON_TRAP_LEVELS;
-const row = (level: number) => native.rows[Math.min(SUPPORTED, Math.max(1, level)) - 1];
-/** Which skeleton a coffin tier releases. Only its last tier releases the level 2. */
+const rows = [...native.rows, homeCombat.traps['Skeleton Trap']];
+export const SKELETON_TRAP_LEVELS = rows.length;
+const row = (level: number) => rows[Math.min(rows.length, Math.max(1, level)) - 1];
+/** Which skeleton a coffin tier releases. */
 export const skeletonSpawnLevel = (trapLevel: number) => +row(trapLevel).SpawnLvl;
 export const skeletonStats = (mode: SkeletonMode, spawnLevel = 1) => {
   const table = native.spawned[mode];
@@ -31,6 +32,6 @@ export const skeletonStats = (mode: SkeletonMode, spawnLevel = 1) => {
   };
 };
 export const skeletonCount = (level: number) =>
-  level >= 1 && level <= SUPPORTED && Number.isInteger(level) ? +row(level).NumSpawns : 0;
+  level >= 1 && level <= rows.length && Number.isInteger(level) ? +row(level).NumSpawns : 0;
 /** Finish the full native trigger clip; spawn timing uses the separate explicit delays. */
 export const SKELETON_COFFIN_SECONDS = native.tiers[1].clips['ground-trigger'].count / 24;

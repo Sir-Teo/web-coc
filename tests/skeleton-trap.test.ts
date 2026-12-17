@@ -111,13 +111,14 @@ it('supports later native levels without granting a TH8 home upgrade past level 
 });
 
 for (const mode of ['ground', 'air'] as const)
-  it.each([3, 4])(
+  it.each([3, 4, 5, 6])(
     `level %i ${mode} trap completes every scheduled spawn once with distinct origins`,
     (level) => {
       const { m, b, trap } = arena(mode, level);
       const trigger = unit(m, mode === 'air' ? 'balloon' : 'giant', 10.5);
       stepTraps(b, 0.05, m.onEffect);
-      for (let i = 0; i < level + 1; i++) {
+      const count = level === 6 ? 6 : Math.min(5, level + 1);
+      for (let i = 0; i < count; i++) {
         const at = 0.6 + i * 0.15;
         b.elapsed = at - 0.0001;
         stepTraps(b, 0.0001, m.onEffect);
@@ -125,13 +126,13 @@ for (const mode of ['ground', 'air'] as const)
         b.elapsed = at;
         stepTraps(b, 0.0001, m.onEffect);
         expect(b.defenders).toHaveLength(i + 1);
-        expect(b.defenders![i]).toMatchObject({ sourceId: trap.id, spawnedAt: at, hp: 30, mode });
+        expect(b.defenders![i]).toMatchObject({ sourceId: trap.id, spawnedAt: at, hp: skeletonStats(mode, level >= 5 ? 2 : 1).hp, mode });
         if (i === 0) trigger.hp = 0;
       }
-      expect(new Set(b.defenders!.map((d) => `${d.x},${d.y}`)).size).toBe(level + 1);
+      expect(new Set(b.defenders!.map((d) => `${d.x},${d.y}`)).size).toBe(count);
       expect(b.traps[trap.id].resolved).toBe(true);
       stepTraps(b, 3, m.onEffect);
-      expect(b.defenders).toHaveLength(level + 1);
+      expect(b.defenders).toHaveLength(count);
     },
   );
 
@@ -153,7 +154,10 @@ it('preserves all twenty Obsidian Tower defenders through native replay and reje
   old.version = 28;
   expect(validateReplay(old)).toBe(false);
   const bad = structuredClone(record.replay!);
-  bad.initial.buildings.find((b) => b.kind === 'skeletontrap')!.level = 6;
+  const coffin = bad.initial.buildings.find((b) => b.kind === 'skeletontrap')!;
+  coffin.level = 6;
+  expect(validateReplay({ ...bad, version: 311 })).toBe(false);
+  coffin.level = 7;
   expect(validateReplay(bad)).toBe(false);
   // The fifth coffin tier arrived with version 47, so no earlier recording may hold one.
   const fifth = structuredClone(record.replay!);

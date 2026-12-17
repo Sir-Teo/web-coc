@@ -185,10 +185,12 @@ for (const kind of kinds)
 
 function arena(kind: (typeof kinds)[number], level: number, troop: TroopKind = 'giant') {
   const m = new GameModel();
+  // Practice records targeting and ejection rules when it snapshots the village.
+  m.state.buildings = [makeBuilding(9000, kind, 10, 10, level), makeBuilding(9001, 'townhall', 22, 22, 19)];
+  m.state.nextId = 9002;
   m.startBattle(0, true);
   const b = m.battle!;
-  const trap = makeBuilding(9000, kind, 10, 10, level);
-  b.buildings = [trap, makeBuilding(9001, 'townhall', 22, 22)];
+  const trap = b.buildings.find(b => b.id === 9000)!;
   b.started = true;
   const center = 10 + BUILDINGS[kind].size / 2;
   const u: Unit = {
@@ -488,4 +490,25 @@ it('ending a battle prevents a pending Bomb from damaging troops later', () => {
   m.finishBattle();
   m.step(2);
   expect(u.hp).toBe(u.maxHp);
+});
+
+it('applies the level 14 Air Bomb once at its recorded target point', () => {
+  const { b, u } = arena('airbomb', 14, 'balloon');
+  const edge = { ...u, id: u.id+1, x: u.x+3, path: [] };
+  b.units.push(edge);
+  stepTraps(b, 0.05, () => {});
+  u.x += 4;
+  b.elapsed += trapStats('airbomb', 14)!.delay;
+  stepTraps(b, 0.05, () => {});
+  stepTraps(b, 0.05, () => {});
+  expect(u.hp).toBe(10000);
+  expect(edge.hp).toBe(9550);
+});
+
+it.each([18, 19])('applies level 14 Spring Trap capacity before damage at %i housing', (housing) => {
+  const { b, u } = arena('springtrap', 14);
+  u.housing = housing;
+  stepTraps(b, 0.05, () => {});
+  expect(u.hp).toBe(housing === 18 ? 0 : 8500);
+  expect(!!u.ejected).toBe(housing === 18);
 });

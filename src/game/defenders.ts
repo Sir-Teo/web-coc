@@ -207,7 +207,7 @@ export function spawnSkeleton(battle: Battle, source: Building, at: number, inde
     kind: 'skeleton',
     sourceId: source.id,
     mode,
-    // Only the fifth coffin tier releases anything but the level 1 skeleton; leaving the
+    // Coffin tiers five and six release level 2 skeletons. Leaving the
     // default off keeps every archived battle state byte-identical.
     ...(spawnLevel > 1 ? { spawnLevel } : {}),
     x: source.x + 0.5 + Math.cos(angle) * 0.18,

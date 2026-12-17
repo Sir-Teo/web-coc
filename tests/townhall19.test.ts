@@ -143,3 +143,57 @@ it('keeps earned levels through the move, a save, training and a practice replay
   viewer.step(0.05);
   expect(viewer.battle.defenders!.filter((d) => d.kind === 'guardian')).toEqual(guards);
 });
+
+it.each([
+  ['airdefense', 17, 28_500_000, 14, 2150],
+  ['airbomb', 14, 17_500_000, 8.5, 1],
+  ['springtrap', 14, 17_000_000, 8, 1],
+  ['skeletontrap', 6, 18_000_000, 9, 1],
+  ['wall', 20, 10_000_000, 0, 15000],
+] as const)(
+  'upgrades %s, reloads it and gates its practice replay at version 312',
+  (kind, level, cost, days, hp) => {
+    const m = village();
+    const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
+    m.state.buildings.push(item);
+    m.state.gold = cost;
+    expect(m.upgradeIssue(item)?.kind).toBe('townhall');
+    m.townhall!.level = 19;
+    m.upgrade(item.id);
+    expect(m.state.gold).toBe(0);
+    if (days) expect(item.upgradeEnd).toBe(m.clock + days * 86400000);
+    else expect(item.upgradeEnd).toBeUndefined();
+    const restored = new GameModel(structuredClone(m.state), item.upgradeEnd ?? m.clock);
+    expect(restored.state.buildings.find((b) => b.id === item.id)).toMatchObject({
+      level,
+      hp,
+      maxHp: hp,
+    });
+    expect(validateSave(restored.state)).toBe(true);
+    restored.startBattle(0, true);
+    restored.activeTroop = 'swordsman';
+    expect(restored.deploy(46, 46)).toBe(true);
+    restored.step(0.05);
+    restored.finishBattle();
+    const replay = restored.state.raidLog![0].replay!;
+    expect(validateReplay(replay)).toBe(true);
+    expect(validateReplay({ ...replay, version: 311 })).toBe(false);
+  },
+);
+
+it('fires a 790 damage rocket against an airborne target in practice', () => {
+  const m = new GameModel();
+  m.state.buildings = [
+    makeBuilding(1, 'townhall', 22, 22, 19),
+    makeBuilding(2, 'airdefense', 10, 10, 17),
+  ];
+  m.state.nextId = 3;
+  m.state.army = { ...emptyArmy(), balloon: 2 };
+  m.startBattle(0, true);
+  m.activeTroop = 'balloon';
+  expect(m.deploy(16, 11)).toBe(true);
+  for (let i = 0; i < 20 && !m.battle!.projectiles?.length; i++) m.step(0.05);
+  expect(m.battle!.projectiles).toContainEqual(
+    expect.objectContaining({ weapon: 'rocket', damage: 790, sourceId: 2 }),
+  );
+});

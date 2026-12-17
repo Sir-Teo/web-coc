@@ -1,3 +1,4 @@
+import { LIMITED_WALL_LEVEL, remainingWallUpgrades, WALL_UPGRADE_LIMIT } from './wall-stats';
 import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
 import { occupancy, validArrangement } from './layout-migration';
@@ -3735,6 +3736,8 @@ export class GameModel {
     if (count < 1) return false;
     if (delta < 0) return true;
     if (anchor.level >= this.maxLevel('wall')) return false;
+    if (anchor.level + 1 === LIMITED_WALL_LEVEL && count > remainingWallUpgrades(this.state.buildings))
+      return false;
     const capacity = Math.max(
       this.resourceCap('gold'),
       anchor.level >= 4 ? this.resourceCap('elixir') : 0,
@@ -3754,6 +3757,15 @@ export class GameModel {
     this.changed();
     return true;
   }
+  private wallLimitIssue(walls: readonly Building[]) {
+    const requested = walls.reduce((n, b) => n + Number(b.level + 1 === LIMITED_WALL_LEVEL), 0);
+    if (!requested) return null;
+    const remaining = Math.max(0, remainingWallUpgrades(this.state.buildings));
+    if (requested <= remaining) return null;
+    return remaining
+      ? `Only ${remaining} more ${remaining === 1 ? 'wall' : 'walls'} can reach level ${LIMITED_WALL_LEVEL}. Select fewer walls.`
+      : `All ${WALL_UPGRADE_LIMIT} level ${LIMITED_WALL_LEVEL} walls are built.`;
+  }
   private wallUpgradeTargets(ids: readonly number[]) {
     const selected = ids.map((id) => this.placedBuildings.find((b) => b.id === id));
     if (
@@ -3763,10 +3775,8 @@ export class GameModel {
     )
       return null;
     const cap = this.maxLevel('wall');
-    return {
-      selected,
-      walls: selected.filter((b) => !b.constructing && !b.upgradeEnd && b.level < cap),
-    };
+    const walls = selected.filter((b) => !b.constructing && !b.upgradeEnd && b.level < cap);
+    return { selected, walls, limitIssue: this.wallLimitIssue(walls) };
   }
   wallUpgradeQuote(ids: readonly number[], resource: WallResource) {
     const targets =
@@ -3779,7 +3789,7 @@ export class GameModel {
         ? 'Select walls in your village.'
         : !walls.length
           ? 'These walls are at the maximum for your Town Hall.'
-          : resource === 'elixir' && targets.selected.some((b) => b.level < 4)
+          : targets.limitIssue ?? (resource === 'elixir' && targets.selected.some((b) => b.level < 4)
             ? 'Elixir upgrades start at wall level 4 → 5. Upgrade lower-level walls with gold first.'
             : this.busy >= this.builders
               ? 'A free builder is needed for instant wall upgrades.'
@@ -3787,10 +3797,10 @@ export class GameModel {
                 ? null
                 : cost > this.resourceCap(resource)
                   ? `This upgrade exceeds your ${resource} storage capacity.`
-                  : `You need ${cost.toLocaleString()} ${resource}.`;
+                  : `You need ${cost.toLocaleString()} ${resource}.`);
     // Only resources are missing, which gems can buy while the price fits the storages.
     const short = !!issue && this.state[resource] < cost && issue.startsWith('You need');
-    return { walls, cost, skipped: ids.length - walls.length, issue, short };
+    return { walls, cost, skipped: ids.length - walls.length, issue, short, limitIssue: targets?.limitIssue };
   }
   upgradeWalls(ids: readonly number[], resource: WallResource) {
     const quote = this.wallUpgradeQuote(ids, resource);
@@ -3949,6 +3959,10 @@ export class GameModel {
     if (b.upgradeEnd) return { kind: 'running', reason: 'Already upgrading.' };
     if (b.level >= BUILDINGS[b.kind].maxLevel)
       return { kind: 'maximum', reason: 'This building is at its maximum level.' };
+    if (b.kind === 'wall' && b.level + 1 === LIMITED_WALL_LEVEL) {
+      const reason = this.wallLimitIssue([b]);
+      if (reason) return { kind: 'maximum', reason };
+    }
     if (b.level >= this.maxLevel(b.kind))
       return {
         kind: 'townhall',
@@ -6466,8 +6480,9 @@ export class GameModel {
     return this.wallRingQuote([id])?.rings;
   }
   wallRingQuote(ids: readonly number[]) {
-    const walls = this.wallUpgradeTargets(ids)?.walls;
-    if (!walls?.length) return null;
+    const targets = this.wallUpgradeTargets(ids);
+    if (!targets?.walls.length || targets.limitIssue) return null;
+    const { walls } = targets;
     return {
       walls,
       rings: walls.reduce((total, wall) => total + wallRings(this.upgradeCost(wall)), 0),

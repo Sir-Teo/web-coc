@@ -7,6 +7,7 @@ import { nativeTrailBirths, nativeTrailPoses } from '../src/game/native-effects'
 import type { NativeScenePose, NativeMeshPose } from '../src/game/native-mesh';
 import {
   airDefenseProjectileName,
+  airBombProjectileName,
   nativeProjectileFlight,
   nativeProjectilePack,
   nativeProjectilePoses,
@@ -32,6 +33,25 @@ describe('retained projectile references', () => {
       expect(flight.end).toBe(shot.impact);
       expect(leaves(nativeProjectilePoses(pack, row, flight, 2.1, 2).poses).length).toBeGreaterThan(0);
     }
+  });
+
+  it.each([
+    [airDefenseProjectileName(17), 'Firework17', 'fw_ammo17'],
+    [airBombProjectileName(14), 'AirTrapBalloon_lvl14', 'air_trap_projectile_lvl14'],
+  ])('draws the new %s flight from its own scene', (name, key, root) => {
+    expect(name).toBe(key);
+    const pack = read<NativeProjectilePack>(nativeProjectilePack(name)!);
+    const row = pack.projectiles[name];
+    expect(row.exports).toEqual([root]);
+    const bomb = key === 'AirTrapBalloon_lvl14';
+    const shot = { fromX: 10, fromY: 10, x: 14, y: 12, launched: 2, impact: bomb ? 2.9 : 2.2, toAir: true };
+    const poses = (at: number) => {
+      const flight = nativeProjectileFlight(row, shot, at, { iso, airLift: 46 });
+      return leaves(nativeProjectilePoses(pack, row, flight, at, 2).poses);
+    };
+    // First three 24 fps frames are empty while the balloon releases.
+    if (bomb) expect(poses(2.1)).toHaveLength(0);
+    expect(poses(bomb ? 2.45 : 2.1).length).toBeGreaterThan(0);
   });
 
   it('closes every projectile reference across all compiled source tables', () => {

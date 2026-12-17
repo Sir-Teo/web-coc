@@ -7,6 +7,8 @@ import { XBOW_LEVELS, XBOW } from './xbow-stats';
 import { TESLA_LEVELS, TESLA } from './tesla-stats';
 import { BOMB_TOWER_LEVELS, BOMB_TOWER } from './bomb-tower-stats';
 import { WIZARD_TOWER_LEVELS, WIZARD_TOWER } from './wizard-tower-stats';
+import { homeCombat, homeLevels } from './home-expansion';
+import construction from '../../reference/shop/construction-19.json' with { type: 'json' };
 import { namedLevels } from './townhall-catalog';
 
 /** Undiscounted original Air Defense rows; pinned in reference/townhall. */
@@ -16,6 +18,13 @@ export const AIR_DEFENSE_LEVELS = namedLevels('Air Defense').map((row) => ({
   cost: row.cost,
   seconds: row.seconds,
 }));
+const [cost, seconds] = construction.buildings.airdefense.quotes[homeLevels.airdefense.level - 1];
+AIR_DEFENSE_LEVELS.push({
+  hp: homeLevels.airdefense.hp,
+  dps: Number(homeCombat.buildings['Air Defense'].DPS),
+  cost,
+  seconds,
+});
 
 /** Undiscounted destination-level values. See the defense progression audits in docs/. */
 export const DEFENSE_PROGRESSION = {

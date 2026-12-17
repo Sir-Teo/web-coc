@@ -29,7 +29,7 @@ describe('late single-player campaign levels', () => {
   it('uses the pinned source hitpoints and damage for every added level', () => {
     // Campaign placements read hitpoints from the pinned combat table.
     // The home catalog now carries every original wall level; 13-16 are the campaign rows.
-    expect(BUILDINGS.wall.maxLevel).toBe(19);
+    expect(BUILDINGS.wall.maxLevel).toBe(20);
     expect(WALL_LEVELS.slice(12, 16).map((row) => row.hp)).toEqual(
       NATIVE_COMBAT[1000010].hp.slice(12, 16),
     );
@@ -45,8 +45,8 @@ describe('late single-player campaign levels', () => {
     expect([7, 8, 9, 10].map((level) => trapStats('airbomb', level)!.damage)).toEqual([
       252, 280, 325, 350,
     ]);
-    expect(BUILDINGS.goldstorage.maxLevel).toBe(19);
-    expect(BUILDINGS.elixirstorage.maxLevel).toBe(19);
+    expect(BUILDINGS.goldstorage.maxLevel).toBe(20);
+    expect(BUILDINGS.elixirstorage.maxLevel).toBe(20);
     expect(BUILDINGS.goldmine.maxLevel).toBe(17);
     expect(BUILDINGS.collector.maxLevel).toBe(17);
   });

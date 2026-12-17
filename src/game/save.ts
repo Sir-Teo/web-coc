@@ -26,6 +26,7 @@ import { isGearable } from './native-merges';
 import { superchargeCount } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
+import { remainingWallUpgrades } from './wall-stats';
 import { guardianLevels, housesGuardians, retainsGuardians, validGuardian, validGuardianHousing, validGuardianProgress } from './native-guardians';
 import { validInfernoMode } from './inferno-weapon';
 import { validSpellTowerWeapon } from './late-campaign';
@@ -515,7 +516,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   }
   // Inventory entries are owned and validated above, but their former
   // coordinates can be reused in the draft. Only an editor session can have them.
-  if (!validGuardianHousing(s.buildings)) return false;
+  if (!validGuardianHousing(s.buildings) || remainingWallUpgrades(s.buildings) < 0) return false;
   let onMap = s.buildings;
   if (s.editorStored !== undefined) {
     if (

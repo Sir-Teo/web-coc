@@ -6,6 +6,7 @@ import {
   MAX_TOWNHALL,
   type BuildingKind,
 } from '../game/data';
+import { LIMITED_WALL_LEVEL, WALL_UPGRADE_LIMIT } from '../game/wall-stats';
 import { BUILD_MAX, BUILD_MIN } from '../game/grid';
 
 /** One entry of a Town Hall's complete roster: how many of a kind, at which level. */
@@ -162,7 +163,8 @@ function wallRings(placements: readonly Placement[], ground: Ground, walls: numb
       if (ring.length >= walls) break;
       if (!ground.free(tile.x, tile.y, 1, 0)) continue;
       ground.occupy(tile.x, tile.y, 1);
-      ring.push({ kind: 'wall', level, x: BUILD_MIN + tile.x, y: BUILD_MIN + tile.y });
+      const capped = level === LIMITED_WALL_LEVEL && ring.length >= WALL_UPGRADE_LIMIT;
+      ring.push({ kind: 'wall', level: capped ? level - 1 : level, x: BUILD_MIN + tile.x, y: BUILD_MIN + tile.y });
     }
   }
   return ring;

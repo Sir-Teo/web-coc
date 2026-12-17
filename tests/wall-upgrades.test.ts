@@ -202,3 +202,35 @@ describe('wall selection and instant upgrades', () => {
     expect(m.selectedWalls).toEqual([]);
   });
 });
+
+it('respects the shared 150-piece limit without partially charging a row or rings', () => {
+  const m = village();
+  m.townhall!.level = 19;
+  m.state.obstacles = [];
+  const walls = Array.from({ length: 152 }, (_, i) =>
+    makeBuilding(m.state.nextId++, 'wall', 2 + i % 38, 2 + Math.floor(i / 38), i < 149 ? 20 : i === 151 ? 18 : 19),
+  );
+  m.state.buildings = [...m.state.buildings.filter(b => b.kind === 'townhall' || b.kind === 'builder'), ...walls];
+  const ids = walls.slice(149, 151).map(w => w.id);
+  m.state.gold = m.state.elixir = 30_000_000;
+  m.addMagicItem('wall-ring', 20);
+  m.selected = ids[0];
+  expect(m.canAdjustWallSelection(1)).toBe(false);
+  expect(m.wallUpgradeQuote(ids, 'gold').limitIssue).toContain('Only 1 more wall');
+  expect(m.upgradeWalls(ids, 'elixir')).toBe(false);
+  expect(m.state.elixir).toBe(30_000_000);
+  expect(m.useWallRings(ids)).toBe(false);
+  expect(m.magicItemCount('wall-ring')).toBe(20);
+  expect(m.wallRingsFor(ids[0])).toBe(10);
+  expect(m.useWallRing(ids[0])).toBe(true);
+  expect(walls[149]).toMatchObject({ level: 20, hp: 15000, maxHp: 15000 });
+  expect(m.wallRingQuote([ids[1]])).toBeNull();
+  expect(m.upgradeWalls([ids[1]], 'gold')).toBe(false);
+  expect(m.state.gold).toBe(30_000_000);
+  expect(m.upgradeIssue(walls[150])?.reason).toContain('150');
+  expect(m.upgradeWalls([walls[151].id], 'gold')).toBe(true);
+  expect(walls[151].level).toBe(19);
+  expect(validateSave(m.state)).toBe(true);
+  Object.assign(walls[150], { level: 20, hp: 15000, maxHp: 15000 });
+  expect(validateSave(m.state)).toBe(false);
+});

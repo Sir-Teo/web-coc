@@ -84,6 +84,12 @@ it('builds a valid maxed village at every Town Hall, with troops in the camps', 
     expect(m.townhallLevel).toBe(townhall);
     for (const { kind, count, level } of maxVillagePlan(townhall)) {
       expect(m.countOf(kind), `${kind} count at TH${townhall}`).toBe(count);
+      if (kind === 'wall' && townhall === 19) {
+        const walls = m.state.buildings.filter((b) => b.kind === kind);
+        expect(walls.filter((b) => b.level === 20)).toHaveLength(150);
+        expect(walls.filter((b) => b.level === 19)).toHaveLength(200);
+        continue;
+      }
       expect(
         m.state.buildings.filter((b) => b.kind === kind).every((b) => b.level === level),
         `${kind} level at TH${townhall}`,

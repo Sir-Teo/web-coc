@@ -1410,7 +1410,7 @@ export const asset = (
   spellTowerWeapon?: string,
   gearMode: GearMode = 'long',
 ) => {
-  const portrait = expandedPortrait(kind, level);
+  const portrait = expandedPortrait(kind, level, skeletonMode);
   if (portrait) return portrait;
   if (kind === 'multigeartower') return multiGearAsset(level, gearMode);
   if (kind === 'builder' && level >= 5) return builderHutAsset(level);

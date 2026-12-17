@@ -1,3 +1,4 @@
+import { homeCombat } from './home-expansion';
 import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import petChanges from '../../reference/full-client/pets-19.json' with { type: 'json' };
@@ -36,12 +37,20 @@ interface CombatTables {
 // Only add the new Workshop tables. Keep the original roster and saved army keys intact.
 const combat = {
   ...source,
+  buildings: { ...source.buildings },
+  traps: { ...source.traps },
   characters: { ...source.characters, ...wagon.characters },
   projectiles: { ...source.projectiles, ...wagon.projectiles },
   abilities: { ...source.abilities, ...wagon.abilities },
   spells: { ...source.spells, ...wagon.spells },
 } as unknown as CombatTables &
   Record<NativeTable, Record<string, Record<string, string>[]>>;
+
+// The extra destination is the only row that changes. Preserve every earlier recording.
+for (const table of ['buildings', 'traps'] as const) {
+  for (const [name, row] of Object.entries(homeCombat[table]))
+    combat[table][name] = [...combat[table][name], row];
+}
 
 // Sparse changes relative to the declared combat rows, including additional pet levels.
 const updates: Partial<Record<NativeTable, Record<string, NativeRow[]>>> = {
