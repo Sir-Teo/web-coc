@@ -25,7 +25,8 @@ export class NativeRecallPresentation {
   ) {
     this.layer.begin();
     this.prefetch(battle);
-    if (battle && !battle.finished && this.hasArt(battle, reduced))
+    // status() starts a download. Let prefetch handle equipped spells before the first cast.
+    if (battle?.nativeRecallEvents?.length && !battle.finished && this.hasArt(battle, reduced))
       for (const event of recallEffectEvents(battle, false, iso, (name) =>
         this.layer.duration(name, Infinity),
       ))

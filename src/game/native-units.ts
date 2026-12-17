@@ -23,6 +23,7 @@ export const TROOP_SOURCE = {
   flameflinger: 'Flame Flinger',
   battledrill: 'Battle Drill',
   trooplauncher: 'Troop Launcher',
+  skywagon: 'Air Troop Launcher',
   superbarbarian: 'Super Barbarian',
   superarcher: 'Super Archer',
   supergiant: 'Super Giant',

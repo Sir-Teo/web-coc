@@ -54,7 +54,7 @@ export class NativeSpellCastPresentation {
               ? (battle.remaining[carried.troop as keyof typeof battle.remaining] ?? 0) > 0 ||
                 battle.units.some((unit) => unit.kind === carried.troop && unit.hp > 0)
               : battle.garrisons?.some((reserve) =>
-                  reserve.troops.some((troop) => troop.kind === carried.troop && troop.count > 0),
+                  reserve.mode === 'guard' && reserve.troops.some((troop) => troop.kind === carried.troop && troop.count > 0),
                 ) ||
                 battle.defenders?.some(
                   (defender) => defender.kind === carried.troop && defender.hp > 0,

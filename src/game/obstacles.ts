@@ -1,4 +1,5 @@
 import catalog from '../../reference/obstacles/catalog.json' with { type: 'json' };
+import rules from '../../reference/obstacles/shovel-19.json' with { type: 'json' };
 import { MAP_SIZE, gridSize, footprintSize, SAVE_VERSION, type GridVersion } from './grid';
 import { BUILDINGS } from './data';
 import type { Building } from './model';
@@ -65,6 +66,39 @@ export interface Obstacle {
   removeEnd?: number;
   /** A Shovel of Obstacles made it movable, for good. */
   movable?: true;
+  chargeEffect?: boolean;
+}
+export type StashedObstacle = Pick<Obstacle, 'id' | 'kind' | 'chargeEffect'> & { movable: true };
+export const SHOVEL_LIMIT = rules.shovelLimit;
+export const SHOVEL_FULL = rules.full;
+
+export function validObstacleStash(value: unknown, placed: Obstacle[], growth?: ObstacleGrowth) {
+  if (!Array.isArray(value) || value.length + placed.filter((o) => o.movable).length > SHOVEL_LIMIT)
+    return false;
+  const ids = new Set(placed.map((o) => o.id));
+  let hasBox = placed.some((o) => o.kind === GEM_BOX);
+  for (const item of value) {
+    if (
+      !item ||
+      !growth ||
+      !Number.isSafeInteger(item.id) ||
+      item.id < 1 ||
+      item.id >= growth.nextId ||
+      ids.has(item.id) ||
+      item.movable !== true ||
+      typeof item.kind !== 'string' ||
+      !Object.hasOwn(OBSTACLES, item.kind) ||
+      (item.chargeEffect !== undefined && typeof item.chargeEffect !== 'boolean') ||
+      Object.keys(item).some((key) => !['id', 'kind', 'movable', 'chargeEffect'].includes(key))
+    )
+      return false;
+    if (item.kind === GEM_BOX) {
+      if (hasBox) return false;
+      hasBox = true;
+    }
+    ids.add(item.id);
+  }
+  return true;
 }
 export function overlapsObstacle(
   obstacles: readonly Obstacle[],
@@ -103,7 +137,9 @@ export function validObstacles(
   buildings: readonly Building[],
   version: GridVersion = SAVE_VERSION,
 ): value is Obstacle[] {
-  if (!Array.isArray(value) || value.length > OBSTACLE_LIMIT) return false;
+  if (!Array.isArray(value) || value.length > OBSTACLE_LIMIT + SHOVEL_LIMIT) return false;
+  const movable = value.filter((o) => o?.movable).length;
+  if (movable > SHOVEL_LIMIT || value.length - movable > OBSTACLE_LIMIT) return false;
   const ids = new Set<number>();
   for (const o of value) {
     if (
@@ -119,6 +155,7 @@ export function validObstacles(
       o.y < 0 ||
       o.x + OBSTACLES[o.kind].size > gridSize(version) ||
       o.y + OBSTACLES[o.kind].size > gridSize(version) ||
+      (o.chargeEffect !== undefined && (!o.movable || typeof o.chargeEffect !== 'boolean')) ||
       (o.movable !== undefined && o.movable !== true)
     )
       return false;
@@ -153,7 +190,7 @@ export function validObstacles(
 }
 
 export const OBSTACLE_GROWTH_INTERVAL = 8 * 3600000;
-export const OBSTACLE_LIMIT = 45;
+export const OBSTACLE_LIMIT = rules.growthLimit;
 export interface ObstacleGrowth {
   nextAt: number;
   seed: number;
@@ -243,6 +280,7 @@ export function advanceObstacles(
   growth: ObstacleGrowth,
   now: number,
   blockers: readonly { x: number; y: number; size: number }[] = [],
+  stash: readonly StashedObstacle[] = [],
 ) {
   const removed: Obstacle[] = [];
   const grown: Obstacle[] = [];
@@ -263,7 +301,9 @@ export function advanceObstacles(
         // One Gem Box at a time, once per period.
         const at = growth.gemBoxAt!;
         const sites =
-          room() && !obstacles.some((o) => o.kind === GEM_BOX)
+          room() &&
+          !stash.some((o) => o.kind === GEM_BOX) &&
+          !obstacles.some((o) => o.kind === GEM_BOX)
             ? treeGrowthSites(buildings, obstacles, OBSTACLES[GEM_BOX].size, blockers)
             : [];
         if (!sites.length) {

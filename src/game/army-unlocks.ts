@@ -1,4 +1,4 @@
-import source from '../../reference/full-client/progression.json' with { type: 'json' };
+import source from './home-progression';
 import type { Building } from './model';
 import { SPELL_KEYS, TROOP_KEYS, type TroopKind, type SpellKind } from './data';
 import { superOriginal } from './special-troops';

@@ -1,4 +1,5 @@
-import { decodeNativeArmyCode, type NativeArmyCode } from './native-army-code';
+import { counts, readCastlePlan } from './army-counts';
+import { decodeNativeArmyCode } from './native-army-code';
 import { emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
 import { TROOP_KEYS, SPELL_KEYS } from './data';
 import { isSiege } from './special-troops';
@@ -13,31 +14,11 @@ interface Composition {
   troops: Entry[];
   spells: Entry[];
   heroes?: PresetHero[];
+  castle?: ArmyPreset['castle'];
 }
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-function counts(value: unknown, keys: readonly string[]) {
-  if (!Array.isArray(value) || value.length > keys.length) return null;
-  const seen = new Set<string>(),
-    result: Entry[] = [];
-  for (const entry of value) {
-    if (!Array.isArray(entry) || entry.length !== 2) return null;
-    const [kind, count] = entry;
-    if (
-      typeof kind !== 'string' ||
-      !keys.includes(kind) ||
-      seen.has(kind) ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > 1000
-    )
-      return null;
-    seen.add(kind);
-    result.push([kind, count]);
-  }
-  return result;
-}
 function composition(value: unknown): Composition | null {
   if (
     !record(value) ||
@@ -55,6 +36,11 @@ function composition(value: unknown): Composition | null {
   )
     return null;
   const result: Composition = { name: value.name.trim(), troops, spells };
+  if (value.castle !== undefined) {
+    const castle = readCastlePlan(value.castle);
+    if (!castle) return null;
+    if (castle.troops.length || castle.spells.length) result.castle = castle;
+  }
   if (value.heroes !== undefined) {
     if (!Array.isArray(value.heroes) || value.heroes.length > HERO_KINDS.length) return null;
     const heroes: PresetHero[] = [],
@@ -99,6 +85,7 @@ export function encodeArmy(preset: ArmyPreset): string | null {
       kind,
       preset.spells[kind],
     ]),
+    ...(preset.castle ? { castle: preset.castle } : {}),
     ...(preset.heroes ? { heroes: preset.heroes } : {}),
   });
   if (!data) return null;
@@ -123,7 +110,13 @@ export function decodeArmy(code: string): ArmyPreset | null {
       spells = emptySpells();
     for (const [kind, count] of data.troops) army[kind as keyof typeof army] = count;
     for (const [kind, count] of data.spells) spells[kind as keyof typeof spells] = count;
-    return { name: data.name, army, spells, ...(data.heroes ? { heroes: data.heroes } : {}) };
+    return {
+      name: data.name,
+      army,
+      spells,
+      ...(data.castle ? { castle: data.castle } : {}),
+      ...(data.heroes ? { heroes: data.heroes } : {}),
+    };
   } catch {
     return null;
   }
@@ -147,16 +140,16 @@ export function armyLink(base: string, code: string) {
 }
 
 /** Both local links and pinned original-game codes share one preview/apply boundary. */
-export function decodeSharedArmy(
-  code: string,
-): { preset: ArmyPreset; notes: string[]; castle?: NativeArmyCode['castle'] } | null {
+export function decodeSharedArmy(code: string): { preset: ArmyPreset; notes: string[] } | null {
   const local = decodeArmy(code);
-  if (local) return { preset: local, notes: [] };
-  const native = decodeNativeArmyCode(code);
-  if (!native) return null;
+  const native = local ? null : decodeNativeArmyCode(code);
+  const preset = local ?? native?.preset;
+  if (!preset) return null;
+  if (native && (native.castle.troops.length || native.castle.spells.length))
+    preset.castle = native.castle;
   const notes: string[] = [];
-  if (native.castle.troops.length || native.castle.spells.length)
-    notes.push('Clan Castle troops and spells are not used here');
-  if (native.modes.length) notes.push("Grand Warden's ground/air mode is not changed by this link");
-  return { preset: native.preset, notes, castle: native.castle };
+  if (preset.castle) notes.push('Clan Castle troops and spells are not used here');
+  if (native?.modes.length)
+    notes.push("Grand Warden's ground/air mode is not changed by this link");
+  return { preset, notes };
 }

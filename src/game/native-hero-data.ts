@@ -1,3 +1,4 @@
+import upgrades from '../../reference/full-client/hero-upgrades-19.json' with { type: 'json' };
 import {
   flag,
   list,
@@ -11,12 +12,14 @@ import {
   text,
   type NativeRow,
 } from './native-data';
+import { equipmentItemRow, type EquipmentVersion } from './equipment-profile';
 import type { Resource } from './data';
 
 /**
  * Heroes, hero equipment and pets from client 18.400.21 (heroes.csv, character_items.csv,
  * pets.csv, special_abilities.csv, buildings.csv Hero Hall / Pet House / Blacksmith, globals),
- * cross-checked with reference/official-wiki/heroes-pets. Upgrade prices follow the client
+ * cross-checked with reference/official-wiki/heroes-pets. The 19.32.20 pet and ability
+ * changes are applied in native-data.ts. Upgrade prices follow the client
  * convention: the row of the current level stores the price of the next level.
  */
 export const HERO_SOURCE = {
@@ -67,14 +70,19 @@ export function heroLevelCap(kind: HeroKind, townhall: number, hall: number) {
   }
   return cap;
 }
+// Only the current village pays upgrade costs. The original combat rows
+// remain available to historical replays and the King stat catalog.
+const heroPrices: Record<string, Record<number, { cost: number; seconds: number }>> =
+  upgrades.changes;
 /** Price of the next level, stored on the current level's row. */
 export function heroUpgradeQuote(kind: HeroKind, level: number) {
-  if (level >= heroMaxLevel(kind)) return null;
+  if (level < 1 || level >= heroMaxLevel(kind)) return null;
   const row = heroRow(kind, level);
+  const change = heroPrices[HERO_SOURCE[kind]]?.[level];
   return {
     level: level + 1,
-    cost: num(row, 'UpgradeCost'),
-    seconds: num(row, 'UpgradeTimeH') * 3600,
+    cost: change?.cost ?? num(row, 'UpgradeCost'),
+    seconds: change?.seconds ?? num(row, 'UpgradeTimeH') * 3600,
     resource: RESOURCE[text(row, 'UpgradeResource')] ?? 'dark',
   };
 }
@@ -115,8 +123,8 @@ export const itemName = (slug: string) => {
 };
 export const validItem = (slug: unknown): slug is string =>
   typeof slug === 'string' && ITEM_BY_SLUG.has(slug);
-export const itemRow = (slug: string, level: number): NativeRow =>
-  nativeRow('items', ITEM_BY_SLUG.get(slug)!, level);
+export const itemRow = (slug: string, level: number, version?: EquipmentVersion): NativeRow =>
+  equipmentItemRow(ITEM_BY_SLUG.get(slug)!, level, version);
 export const itemMaxLevel = (slug: string) => nativeLevelCount('items', ITEM_BY_SLUG.get(slug)!);
 export const itemRarity = (slug: string) => text(itemRow(slug, 1), 'Rarity') as ItemRarity;
 export function itemHero(slug: string): HeroKind {
@@ -174,8 +182,8 @@ const TRIGGERED = (row: NativeRow) =>
   list(row, 'MainAbilities').some((name) =>
     flag(nativeRow('abilities', name, 1), 'ActiveAfterPlayerInput'),
   );
-export function itemStats(slug: string, level: number): ItemStats {
-  const row = itemRow(slug, level);
+export function itemStats(slug: string, level: number, version?: EquipmentVersion): ItemStats {
+  const row = itemRow(slug, level, version);
   const main = list(row, 'MainAbilities');
   const mainLevels = numbers(row, 'MainAbilityLevels');
   const extra = list(row, 'ExtraAbilities');

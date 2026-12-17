@@ -1,6 +1,6 @@
 import index from '../../reference/army-codes/index.json' with { type: 'json' };
-import { emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
-import { TROOP_KEYS, SPELL_KEYS, type TroopKind, type SpellKind } from './data';
+import { emptyArmy, emptySpells, type ArmyPreset, type CastlePlan, type PresetHero } from './army';
+import { TROOP_KEYS, SPELL_KEYS, type TroopKind } from './data';
 import { TROOP_SOURCE } from './native-units';
 import { SPELL_NAMES } from './troop-progression';
 import {
@@ -23,7 +23,7 @@ const troops = inverse(TROOP_SOURCE as Record<TroopKind, string>),
 
 export interface NativeArmyCode {
   preset: ArmyPreset;
-  castle: { troops: [TroopKind, number][]; spells: [SpellKind, number][] };
+  castle: CastlePlan;
   modes: { hero: HeroKind; mode: number }[];
 }
 

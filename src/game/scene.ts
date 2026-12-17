@@ -1,3 +1,6 @@
+import { BuildingTimer, preloadBuildingTimer } from './building-timer';
+import indicators from '../../reference/hud/collection-19.json' with { type: 'json' };
+import { collectionIndicator, isCollector } from './collector-production';
 import { setStartupState, startupProgress, startupActions, startupReloadButton } from '../ui/startup-view';
 import { isRecoverableBootImage, markRecoverableBootImage } from './image-decode';
 import { HEADING_FONT } from '../ui/fonts';
@@ -128,7 +131,7 @@ import {
   commonDeathArt,
   loadCharacterArt,
 } from './character-art';
-import { preloadCastles, CastlePresentation } from './castle-scene';
+import { preloadCastles, CastlePresentation, castleSleeping } from './castle-scene';
 import { CASTLE_ART } from './castle-art';
 import { castleArtLoaded, castleBounds, loadCastleArt } from './castle-graph';
 import { CANNON_ART } from './cannon-art';
@@ -200,6 +203,9 @@ import { SWEEPER, sweeperAngle } from './air-control-stats';
 import { CAMERA_KEYS, type SpellKind, type TroopKind } from './data';
 import { campTexture, campArt } from './camp-art';
 import { MAP_SIZE, FULL_MAP_SIZE, battleMapSize, BUILD_MIN, BUILD_MAX } from './grid';
+import { cameraBounds, guideArrowSize, guideFrame, GUIDE_PULSE, GUIDE_STROKE } from './practice-framing';
+import { WORLD, FULL_MAP_WORLD, TERRAIN_SCALE, isoInto } from './village-projection';
+export { WORLD, isoInto };
 import { MORTAR_ART, MORTAR_ART_LEVELS, mortarTexture } from './mortar-art';
 import { preloadMortars, MortarPresentation } from './mortar-scene';
 import { loadMortarArt, mortarArtLoaded, mortarBounds } from './mortar-poses';
@@ -208,6 +214,8 @@ import { infernoShake } from './inferno-shake';
 import { infernoDragonShake } from './inferno-dragon-effects';
 import { SPRING_AIRTIME } from './trap-stats';
 import { wallArt, wallTexture } from './wall-art';
+import { chargeTargets, type ChargeTarget } from './charge-effects';
+import { SPARKY } from './sparky-stones';
 import { LazyTextures } from './lazy-textures';
 import { OBSTACLES, obstacleArtPlacement } from './obstacles';
 import {
@@ -236,7 +244,7 @@ import {
   walkAsset,
   type BuildingKind,
 } from './data';
-import { GameModel, formatTime, makeBuilding, type Battle, type Building, type FX } from './model';
+import { GameModel, makeBuilding, type Battle, type Building, type FX } from './model';
 import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio';
 import { ShapeAtlas, ShapePool, applyShape, type BakedShape } from './shape-atlas';
 import { RenderInterpolation } from './render-interpolation';
@@ -371,9 +379,6 @@ const NATIVE_SPELL_COLOR: Record<string, number> = {
   IceGolemFreeze: 0x9fe3ff,
   IceGolemFreeze_DEF: 0x9fe3ff,
 };
-// The painted surround covers the full supported zoom-out view beyond the playable grid.
-const TERRAIN_SCALE = 1.35;
-const CAMERA_MARGIN = 224;
 /** Live spark cap: heavy fights previously held ~1,900 Arc tweens at once. */
 const MAX_SPARKS = 240;
 /**
@@ -487,7 +492,7 @@ const GARRISON_SHARED_FAMILY: ArtFamily = {
   draws: () => false,
   needed: (model) =>
     !!model.battle &&
-    (!!model.battle.garrisons?.length ||
+    (model.battle.garrisons?.some((reserve) => reserve.mode === 'guard') ||
       !!model.battle.defenders?.some((defender) => isGarrisonKind(defender.kind))),
   prepare: () => loadCharacterArt(new Set()),
   prepared: characterArtLoaded,
@@ -645,29 +650,8 @@ export async function prepareHomeArt(buildings: Building[]) {
 /** A kind's base (Level 1) fallback sprite, keyed by the kind itself. */
 const baseAsset = (kind: string) =>
   kind === 'darkdrill' ? '/assets/buildings/darkdrill.webp' : asset(kind);
-export const WORLD = {
-  left: 896 - MAP_SIZE * 32,
-  width: MAP_SIZE * 64,
-  height: MAP_SIZE * 32 + 299,
-  ox: 896,
-  oy: 112,
-  tw: 64,
-  th: 32,
-};
-const FULL_MAP_WORLD = {
-  ...WORLD,
-  left: 896 - FULL_MAP_SIZE * 32,
-  width: FULL_MAP_SIZE * 64,
-  height: FULL_MAP_SIZE * 32 + 299,
-};
 export const iso = (x: number, y: number) =>
   new Phaser.Math.Vector2(WORLD.ox + (x - y) * 32, WORLD.oy + (x + y) * 16);
-/** Non-allocating `iso` for hot loops: writes into and returns `out`. */
-export const isoInto = <T extends { x: number; y: number }>(out: T, x: number, y: number) => {
-  out.x = WORLD.ox + (x - y) * 32;
-  out.y = WORLD.oy + (x + y) * 16;
-  return out;
-};
 export { typingTarget } from '../ui/keyboard';
 export const uniso = (x: number, y: number) => ({
   x: ((x - WORLD.ox) / 32 + (y - WORLD.oy) / 16) / 2,
@@ -687,6 +671,8 @@ const walkSheetUrl = (kind: string) =>
 export class VillageScene extends Phaser.Scene {
   model: GameModel;
   audio: AudioManager;
+  readonly chargeEffects = new Map<number, Phaser.GameObjects.Image>();
+  private chargeCandidates: ChargeTarget[] = [];
   obstacleSprites = new Map<number, Phaser.GameObjects.Image>();
   decorationSprites = new Map<number, Phaser.GameObjects.Image>();
   /** Battle traps with a state when the scene last synced in full (see syncTraps). */
@@ -698,7 +684,7 @@ export class VillageScene extends Phaser.Scene {
   private obstacleGhost?: Phaser.GameObjects.Image;
   sprites = new Map<number, Phaser.GameObjects.Image>();
   unitSprites = new Map<number, Phaser.GameObjects.Image>();
-  bubbles = new Map<number, Phaser.GameObjects.Container>();
+  bubbles = new Map<number, Phaser.GameObjects.Image>();
   /** Ground-level markings that buildings must sit on top of. */
   private groundMarks!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -792,15 +778,38 @@ export class VillageScene extends Phaser.Scene {
   /** Download of the home village's native building art, started in `preload`. */
   private homeArt: Promise<void> = Promise.resolve();
   onSelect = () => {};
+  /** CSS pixel bounds of the field between the scouting HUD and the roster. */
+  scoutViewport?: () => { top: number; bottom: number } | undefined;
+  private scoutCamera?: { x: number; y: number; zoom: number };
+  private get canFrameScout() {
+    const b = this.model.battle;
+    return b?.catalog === 'goblin-v1' && !b.started && !b.finished &&
+      !this.model.replay && !this.model.practiceGuide;
+  }
+  private atOpeningView(x: number, y: number, zoom: number) {
+    const view = this.scoutCamera;
+    return this.canFrameScout && view &&
+      Math.abs(x - view.x) < 0.01 && Math.abs(y - view.y) < 0.01 &&
+      Math.abs(zoom - view.zoom) < 0.0001;
+  }
+  /** Scene sync and HUD mount can run in either order on the first frame. */
+  scoutHudReady() {
+    if (!this.canFrameScout || this.renderedBattle !== this.model.battle) return;
+    const c = this.cameras.main;
+    if (this.atOpeningView(c.scrollX + c.width / 2, c.scrollY + c.height / 2, this.viewZoom))
+      this.resetCamera();
+  }
   /** A tap on the Trader's camp or the Super Troop building, for the HUD to open what it opens. */
   onVillageObject: (opens: VillageObjectDef['opens']) => void = () => {};
   /** Notifies the HUD when the placement ghost's viewport anchor changes. */
   onGhostScreen: (point: { x: number; y: number; valid: boolean } | null) => void = () => {};
+  /** Called on changes to the illustrated Practice step or its camera. */
+  onGuideScreen?: (point: { x: number; y: number } | null) => void;
   /** Pooled world-space nameplate centered above the selected building. */
   private nameplate?: Phaser.GameObjects.Text;
   private nameplateText = '';
   /** Pooled world-space upgrade countdown labels keyed by building id. */
-  private upgradeTimers = new Map<number, Phaser.GameObjects.Text>();
+  private upgradeTimers = new Map<number, BuildingTimer>();
   /** Recent invalid-deploy world tap marker + timestamp for red X & border flash. */
   private invalidDrop?: { x: number; y: number; at: number };
   /** Short-lived expanding deploy chevrons/ripples on troop/hero drop. */
@@ -815,8 +824,6 @@ export class VillageScene extends Phaser.Scene {
     dark: number;
     lastAt: number;
   };
-  /** Cached home-village Scout View no-deploy boundary. */
-  private scoutBoundary = { signature: NaN, edges: [] as number[][] };
   /** Callbacks waiting for Phaser to inject `events` (the HUD is built before the game boots). */
   private bootWaiters: (() => void)[] = [];
   /** Attribute boot errors to their family; release File references once the scene is created. */
@@ -977,6 +984,11 @@ export class VillageScene extends Phaser.Scene {
         for (const file of this.load.list)
           if (!queued.has(file)) this.bootFamilyFiles.set(file, family);
       } else this.deferredFamilies.push(family);
+    preloadBuildingTimer(this);
+    this.load.spritesheet('collection', '/' + indicators.path, {
+      frameWidth: indicators.frameWidth,
+      frameHeight: indicators.frameHeight,
+    });
     this.load.image('cannon', '/assets/buildings/cannon.webp');
     // Level 1 too: a tower bought from the Shop draws natively from its first frame.
     preloadVillageArcherTowers(this, [
@@ -1423,7 +1435,7 @@ export class VillageScene extends Phaser.Scene {
       )
         this.wallDragOffset = { x: move.x - Math.floor(grid.x), y: move.y - Math.floor(grid.y) };
       const held =
-        this.model.editing &&
+        this.model.editing && !this.model.editErase && !this.model.editPhotoMode && !this.model.moveAll &&
         !this.model.placement &&
         !this.model.decorationPlacement &&
         this.model.movingObstacle === null &&
@@ -2595,9 +2607,11 @@ export class VillageScene extends Phaser.Scene {
     this.rememberViewport();
     this.setZoom(this.baseZoom);
     const battle = this.model.battle;
+    this.scoutCamera = undefined;
     if (battle?.catalog === 'goblin-v1') {
+      // Concealed placements cannot influence the camera's center or scale.
       const points = battle.buildings
-        .filter((b) => !isTrap(b.kind))
+        .filter((b) => b.kind !== 'tesla' && !isTrap(b.kind))
         .flatMap((b) => {
           const size = BUILDINGS[b.kind].size;
           return [
@@ -2607,15 +2621,33 @@ export class VillageScene extends Phaser.Scene {
             iso(b.x + size, b.y + size),
           ];
         });
-      const span = Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x));
-      this.setZoom(Math.min(this.baseZoom, (this.scale.canvasBounds.width - 48) / (span + 64)));
-      const x = (Math.min(...points.map((p) => p.x)) + Math.max(...points.map((p) => p.x))) / 2;
-      const y =
-        (Math.min(...points.map((p) => p.y)) + Math.max(...points.map((p) => p.y))) / 2 - 45;
-      const portrait = this.scale.canvasBounds.width < 700;
-      this.cameras.main.centerOn(x, y - (portrait ? 50 / this.viewZoom : 0));
+      if (!points.length) points.push(iso(MAP_SIZE / 2, MAP_SIZE / 2));
+      const left = Math.min(...points.map((p) => p.x));
+      const right = Math.max(...points.map((p) => p.x));
+      const top = Math.min(...points.map((p) => p.y));
+      const bottom = Math.max(...points.map((p) => p.y));
+      const { width, height } = this.scale.canvasBounds;
+      const field = this.canFrameScout ? this.scoutViewport?.() : undefined;
+      const fitWidth = (width - 48) / (right - left + 64);
+      // Leave room for the art above each footprint. Do not shrink a dense
+      // village past the terrain limit enforced by setZoom.
+      const fitHeight = field ? (field.bottom - field.top) / (bottom - top + 64) : this.baseZoom;
+      this.setZoom(Math.min(this.baseZoom, fitWidth, fitHeight));
+      const offset = field ? (height - field.top - field.bottom) / 2 : width < 700 ? -50 : 0;
+      this.cameras.main.centerOn(
+        (left + right) / 2,
+        (top + bottom) / 2 - (field ? 24 : 45) + offset / this.viewZoom,
+      );
     } else this.cameras.main.centerOn(896, 570);
     this.clampCamera();
+    if (this.canFrameScout) {
+      const c = this.cameras.main;
+      this.scoutCamera = {
+        x: c.scrollX + c.width / 2,
+        y: c.scrollY + c.height / 2,
+        zoom: this.viewZoom,
+      };
+    }
   }
   /** Keyboard map cursor: the tile the arrow keys move and Enter acts on; null when hidden. */
   keyCursor: { x: number; y: number } | null = null;
@@ -2685,14 +2717,17 @@ export class VillageScene extends Phaser.Scene {
     g.lineStyle(3, 0xffe066, 1).strokePoints(corners, true, true);
     g.fillStyle(0xffe066, 0.18).fillPoints(corners, true, true);
   }
-  /** What stands on a tile: the building or obstacle covering it, if any. */
-  private occupant(x: number, y: number) {
-    const building = this.model.buildings.find((b) => {
+  private buildingAt(x: number, y: number) {
+    return this.model.buildings.find((b) => {
       const size = BUILDINGS[b.kind].size;
       return (
         this.model.visibleBuilding(b) && x >= b.x && x < b.x + size && y >= b.y && y < b.y + size
       );
     });
+  }
+  /** What stands on a tile: the building or obstacle covering it, if any. */
+  private occupant(x: number, y: number) {
+    const building = this.buildingAt(x, y);
     if (building) return { building };
     const obstacle = this.model.obstacles.find((o) => {
       const size = OBSTACLES[o.kind].size;
@@ -2753,6 +2788,10 @@ export class VillageScene extends Phaser.Scene {
     }
     if (this.model.battle) {
       if (this.battleArtPending()) return void this.model.notify(this.battleArtWaitMessage());
+      if (this.model.replay) {
+        this.inspectReplayDefense(this.occupant(x, y).building);
+        return;
+      }
       if (this.model.activeSpell) {
         if (this.model.castSpell(x + 0.5, y + 0.5)) this.castFeedback();
         return;
@@ -2767,11 +2806,24 @@ export class VillageScene extends Phaser.Scene {
         this.deployFeedback();
       return;
     }
+    if (this.pickChargeTarget(x, y)) return;
     const { building, obstacle, decoration } = this.occupant(x, y);
+    if (this.model.editErase) {
+      if (building) this.model.storeBuildings(building.id);
+      return;
+    }
     if (decoration) this.model.selectDecoration(decoration.id);
     else this.model.selected = building?.id ?? (obstacle ? -obstacle.id : null);
     this.model.changed();
     this.onSelect();
+  }
+  // Replay inspection is independent of deployment zones and the recorded
+  // player's selection. Empty ground dismisses the viewer's range overlay.
+  private inspectReplayDefense(building?: Building) {
+    if (this.model.replay?.seeking || this.model.goblinRaid) return;
+    if (this.inspectBattleDefense(building) || this.model.selected === null) return;
+    this.model.selected = null;
+    this.model.changed();
   }
   private inspectBattleDefense(building?: Building) {
     const inspection = battleDefenseInspection(this.model, building);
@@ -2798,7 +2850,9 @@ export class VillageScene extends Phaser.Scene {
   focusObstacle(id: number, alignCursor = false) {
     const obstacle = this.model.obstacles.find((o) => o.id === id);
     if (!obstacle) return;
-    const size = OBSTACLES[obstacle.kind].size;
+    this.focusVillageObject(obstacle, OBSTACLES[obstacle.kind].size, alignCursor);
+  }
+  focusVillageObject(obstacle: { x: number; y: number }, size: number, alignCursor = false) {
     const p = iso(obstacle.x + size / 2, obstacle.y + size / 2);
     this.cameras.main.centerOn(p.x, p.y);
     this.clampCamera();
@@ -2830,6 +2884,9 @@ export class VillageScene extends Phaser.Scene {
       // Nothing to frame yet; keep the last view.
     } else if (this.mode === 'home' && this.homeCamera) {
       this.restoreHomeCamera();
+    } else if (this.atOpeningView(x, y, zoom)) {
+      // Keep automatic framing through rotation only until the player moves the camera.
+      this.resetCamera();
     } else if (!this.cameraFramed || ![x, y, zoom].every(Number.isFinite) || !(zoom > 0)) {
       // The canvas had no area when the camera was last framed: frame it now.
       this.resetCamera();
@@ -2871,18 +2928,26 @@ export class VillageScene extends Phaser.Scene {
     const c = this.cameras.main,
       vw = c.width / c.zoomX,
       vh = c.height / c.zoomY;
-    const centerX = Phaser.Math.Clamp(
-        c.scrollX + c.width / 2,
-        this.worldBounds.left + Math.min(vw / 2 - CAMERA_MARGIN, this.worldBounds.width / 2),
-        this.worldBounds.left +
-          Math.max(this.worldBounds.width - vw / 2 + CAMERA_MARGIN, this.worldBounds.width / 2),
-      ),
-      centerY = Phaser.Math.Clamp(
-        c.scrollY + c.height / 2,
-        Math.min(vh / 2 - CAMERA_MARGIN, this.worldBounds.height / 2),
-        Math.max(this.worldBounds.height - vh / 2 + CAMERA_MARGIN, this.worldBounds.height / 2),
-      );
-    c.centerOn(centerX, centerY);
+    const bounds = cameraBounds(this.worldBounds, vw, vh, !!this.model.practiceGuide);
+    c.centerOn(
+      Phaser.Math.Clamp(c.scrollX + c.width / 2, bounds.left, bounds.right),
+      Phaser.Math.Clamp(c.scrollY + c.height / 2, bounds.top, bounds.bottom),
+    );
+  }
+  /** A touch may round a legal half-tile center onto the blocked side of
+   * the line. Only recover that center if it projects to the same CSS pixel
+   * and passes the unchanged placement check. Never move an already legal hit. */
+  private deploymentPoint(pointer: Phaser.Input.Pointer, grid = this.gridAtPointer(pointer)) {
+    if (!pointer.wasTouch || !this.model.deployBlocked(grid.x, grid.y)) return grid;
+    const x = Math.round(grid.x * 2) / 2;
+    const y = Math.round(grid.y * 2) / 2;
+    const dx = x - grid.x;
+    const dy = y - grid.y;
+    const screenX = Math.abs(dx - dy) * (WORLD.tw / 2) * this.viewZoom;
+    const screenY = Math.abs(dx + dy) * (WORLD.th / 2) * this.viewZoom;
+    return Math.max(screenX, screenY) <= 0.501 && !this.model.deployBlocked(x, y)
+      ? { x, y }
+      : grid;
   }
   /** Decides once per gesture whether a drag pans, deploys, or moves a building. */
   private classifyDrag(p: Phaser.Input.Pointer): 'pan' | 'deploy' | 'drag-building' | 'drag-wall' {
@@ -2891,7 +2956,7 @@ export class VillageScene extends Phaser.Scene {
     if (this.canHoldDeploy()) {
       // A deliberate press then drag paints troops; a quick flick still pans.
       const deliberate = performance.now() - (this.down?.t ?? 0) >= 160;
-      const grid = this.gridAtPointer(p);
+      const grid = this.deploymentPoint(p);
       if (deliberate && !this.model.deployBlocked(grid.x, grid.y)) return 'deploy';
     }
     return 'pan';
@@ -2935,7 +3000,7 @@ export class VillageScene extends Phaser.Scene {
     this.holdNext =
       now + Math.max(HOLD_DEPLOY_FASTEST_MS, HOLD_DEPLOY_FIRST_MS - held * HOLD_DEPLOY_RAMP);
     if (!this.pointerOverCanvas(pointer)) return;
-    const grid = this.gridAtPointer(pointer);
+    const grid = this.deploymentPoint(pointer);
     if (this.model.deployBlocked(grid.x, grid.y)) return;
     if (this.model.deploy(grid.x, grid.y)) {
       this.lastDeploy = { x: grid.x, y: grid.y };
@@ -2946,7 +3011,7 @@ export class VillageScene extends Phaser.Scene {
   }
   private dragDeploy(p: Phaser.Input.Pointer) {
     if (this.down?.guideStep !== this.model.guideStep || !this.pointerOverCanvas(p)) return;
-    const grid = this.gridAtPointer(p);
+    const grid = this.deploymentPoint(p);
     if (Math.hypot(grid.x - this.lastDeploy.x, grid.y - this.lastDeploy.y) < 0.75) return;
     if (this.model.deployBlocked(grid.x, grid.y)) return;
     if (this.model.deploy(grid.x, grid.y)) {
@@ -2968,8 +3033,10 @@ export class VillageScene extends Phaser.Scene {
     );
   }
   private tap(p: Phaser.Input.Pointer) {
-    const world = this.cameras.main.getWorldPoint(p.x, p.y),
-      grid = uniso(world.x, world.y);
+    if (this.model.editPhotoMode || this.model.moveAll) return;
+    const world = this.cameras.main.getWorldPoint(p.x, p.y);
+    let grid = uniso(world.x, world.y);
+    if (this.pickChargeTarget(grid.x, grid.y, world)) return;
     if (this.model.wallMove) {
       this.model.previewWallMove(Math.floor(grid.x), Math.floor(grid.y));
       return;
@@ -2993,8 +3060,11 @@ export class VillageScene extends Phaser.Scene {
         this.model.notify(this.battleArtWaitMessage());
         return;
       }
-      const reviveHero =
-        !this.model.replay && this.reviveTargets.pick(world.x, world.y, this.cameras.main.zoom);
+      if (this.model.replay) {
+        this.inspectReplayDefense(this.pickBuilding(world.x, world.y, grid));
+        return;
+      }
+      const reviveHero = this.reviveTargets.pick(world.x, world.y, this.cameras.main.zoom);
       if (reviveHero) {
         if (this.model.castReviveOnHero(reviveHero)) this.castFeedback();
         return;
@@ -3003,6 +3073,7 @@ export class VillageScene extends Phaser.Scene {
         if (this.model.castSpell(grid.x, grid.y)) this.castFeedback();
         return;
       }
+      if (this.model.deploymentSelected) grid = this.deploymentPoint(p, grid);
       const hit = this.pickBuilding(world.x, world.y, grid);
       if (this.model.deployBlocked(grid.x, grid.y) && this.inspectBattleDefense(hit)) return;
       if (!this.model.deploymentSelected) return;
@@ -3030,6 +3101,10 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     const hit = this.pickBuilding(world.x, world.y, grid);
+    if (this.model.editErase) {
+      if (hit && this.model.storeBuildings(hit.id)) this.audio.playBuilding(hit.kind, 'pickup');
+      return;
+    }
     // The Trader's camp and the Super Troop building stand beside the field, clear of it.
     const object = hit ? undefined : this.villageObjectAt(world.x, world.y);
     if (object) {
@@ -3240,17 +3315,10 @@ export class VillageScene extends Phaser.Scene {
     return sample(b.level, state);
   }
   pickBuilding(wx: number, wy: number, grid: { x: number; y: number }) {
-    // A small ground trap must remain selectable beneath a neighbouring roof.
-    const groundTrap = this.model.buildings.find(
-      (b) =>
-        isTrap(b.kind) &&
-        this.model.visibleBuilding(b) &&
-        grid.x >= b.x &&
-        grid.y >= b.y &&
-        grid.x < b.x + BUILDINGS[b.kind].size &&
-        grid.y < b.y + BUILDINGS[b.kind].size,
-    );
-    if (groundTrap) return groundTrap;
+    // In a dense layout a neighboring roof can extend over the center of
+    // another building. Prefer the occupied tile in Edit and for ground traps.
+    const ground = this.buildingAt(grid.x, grid.y);
+    if (ground && (this.model.editing || isTrap(ground.kind))) return ground;
     const sorted = this.model.buildings
       .filter((b) => b.kind !== 'wall' && this.model.visibleBuilding(b))
       .sort((a, b) => b.x + b.y - (a.x + a.y));
@@ -3281,14 +3349,7 @@ export class VillageScene extends Phaser.Scene {
       )
         return b;
     }
-    return this.model.buildings.find(
-      (b) =>
-        this.model.visibleBuilding(b) &&
-        grid.x >= b.x &&
-        grid.y >= b.y &&
-        grid.x < b.x + BUILDINGS[b.kind].size &&
-        grid.y < b.y + BUILDINGS[b.kind].size,
-    );
+    return ground;
   }
   private heroSummonArt() {
     return heroSummonLevels(this.model.battle?.nativeHeroes ?? this.model.heroSetups(), (kind) =>
@@ -3530,6 +3591,8 @@ export class VillageScene extends Phaser.Scene {
     }
     this.reducedCombatMotion = reduced;
     if (this.model.reducedMotion) this.resourceFlights.clear();
+    for (const im of this.homeDecorations)
+      im.setVisible(!this.model.editing && this.model.battle?.catalog !== 'goblin-v1');
     const mode = this.model.battle ? 'battle' : 'home';
     if (mode !== this.mode || this.renderedBattle !== this.model.battle) {
       if (this.mode === 'home' && mode === 'battle' && this.cameraFramed && !this.homeCamera) {
@@ -3543,6 +3606,7 @@ export class VillageScene extends Phaser.Scene {
       this.lastTap = undefined;
       // A retry starts on the same guide step, but its camera has been framed afresh.
       this.guideFocus = '';
+      this.onGuideScreen?.(null);
       this.combatEffects.clear();
       this.clearBuildingPresentations();
       this.garrisonPresentation.clear();
@@ -3629,8 +3693,6 @@ export class VillageScene extends Phaser.Scene {
       }
       for (const im of this.campaignScenery) im.destroy();
       this.campaignScenery = [];
-      for (const im of this.homeDecorations)
-        im.setVisible(mode === 'home' || this.model.battle?.catalog !== 'goblin-v1');
       for (const o of this.model.battle?.scenery ?? []) {
         const art = sceneryArt(o.data),
           p = iso(o.x + art.size / 2, o.y + art.size / 2);
@@ -3689,6 +3751,7 @@ export class VillageScene extends Phaser.Scene {
       im.setAlpha(o.removeEnd ? 0.65 : this.model.movingObstacle === o.id ? 0.4 : 1);
     }
     this.syncDecorations();
+    this.syncChargeEffects();
     this.syncVillageObjects();
     const ids = new Set(this.model.buildings.map((b) => b.id));
     for (const [id, s] of this.sprites) {
@@ -3734,7 +3797,7 @@ export class VillageScene extends Phaser.Scene {
       this.decorationGhost?.destroy();
       this.decorationGhost = undefined;
     }
-    const moving = this.model.obstacles.find((o) => o.id === this.model.movingObstacle);
+    const moving = this.model.obstaclePreview;
     if (moving) {
       const d = OBSTACLES[moving.kind];
       this.obstacleGhost ??= this.add.image(0, 0, '__DEFAULT').setDepth(6600);
@@ -3838,97 +3901,51 @@ export class VillageScene extends Phaser.Scene {
     else this.ruinSynced.delete(b.id);
   }
   private syncBubble(b: Building, p: { x: number; y: number }, im: Phaser.GameObjects.Image) {
-    const shouldBubble =
-      !this.model.battle &&
-      b.id !== this.model.moving &&
-      (b.kind === 'goldmine' || b.kind === 'collector' || b.kind === 'darkdrill') &&
-      b.stored >= 100 &&
-      !b.upgradeEnd;
-    if (shouldBubble && !this.bubbles.has(b.id)) {
-      const c = this.add.container(p.x, p.y - im.displayHeight * 0.86 - 13).setDepth(p.y + 300);
-      const bg = this.add.graphics();
-      // Soft ground-facing shadow behind the speech plaque
-      bg.fillStyle(0x162112, 0.34);
-      bg.fillRoundedRect(-17, -13, 34, 28, 9);
-      bg.fillTriangle(-5, 13, 5, 13, 0, 21);
-      // Warm Clash parchment speech plaque with bronze border
-      bg.fillStyle(0xfff9e4, 1);
-      bg.lineStyle(2, 0x6b5230, 1);
-      bg.fillRoundedRect(-18, -16, 36, 29, 9);
-      bg.strokeRoundedRect(-18, -16, 36, 29, 9);
-      bg.fillStyle(0xfff9e4, 1);
-      bg.fillTriangle(-6, 12, 6, 12, 0, 19);
-      bg.lineStyle(2, 0x6b5230, 1);
-      bg.beginPath();
-      bg.moveTo(-6, 13);
-      bg.lineTo(0, 19);
-      bg.lineTo(6, 13);
-      bg.strokePath();
-      // Glossy Clash resource emblem (Gold coin / Elixir droplet / Dark Elixir droplet)
-      if (b.kind === 'goldmine') {
-        bg.fillStyle(0xb56d09, 1);
-        bg.fillCircle(1, -1, 10);
-        bg.fillStyle(0xf5b91d, 1);
-        bg.fillCircle(0, -2, 10);
-        bg.lineStyle(1.5, 0xffe875, 1);
-        bg.strokeCircle(0, -2, 8.5);
-        bg.fillStyle(0xfff8c4, 0.85);
-        bg.fillEllipse(-3, -5.5, 6, 3.5);
-        bg.fillStyle(0xc2770c, 0.85);
-        bg.fillCircle(0, -2, 3);
-      } else if (b.kind === 'darkdrill') {
-        bg.fillStyle(0x190d2b, 1);
-        bg.fillCircle(0, 1, 8.5);
-        bg.fillTriangle(-7.5, -1, 7.5, -1, 0, -12);
-        bg.fillStyle(0x4b3173, 1);
-        bg.fillCircle(0, 1, 7);
-        bg.fillTriangle(-6, -1, 6, -1, 0, -10);
-        bg.fillStyle(0xd9c7f7, 0.85);
-        bg.fillEllipse(-2.5, -2.5, 3.5, 5);
-      } else {
-        bg.fillStyle(0x781794, 1);
-        bg.fillCircle(0, 1, 8.5);
-        bg.fillTriangle(-7.5, -1, 7.5, -1, 0, -12);
-        bg.fillStyle(0xe354f2, 1);
-        bg.fillCircle(0, 1, 7);
-        bg.fillTriangle(-6, -1, 6, -1, 0, -10);
-        bg.fillStyle(0xffe6ff, 0.9);
-        bg.fillEllipse(-2.5, -2.5, 3.5, 5);
-      }
-      c.add([bg]);
-      c.setSize(38, 40).setInteractive();
+    if (
+      this.model.battle ||
+      this.model.editPhotoMode || this.model.editErase || this.model.editWallsOnly || this.model.moveAll ||
+      b.id === this.model.moving ||
+      !isCollector(b.kind) ||
+      b.constructing ||
+      b.upgradeEnd ||
+      b.hp <= 0
+    )
+      return this.removeBubble(b.id);
+
+    const state = collectionIndicator(b.kind, b.level, b.stored, b.supercharge);
+    if (!state) return this.removeBubble(b.id);
+    const frame = indicators.frames[b.kind][state === 'full' ? 1 : 0].index;
+    let c = this.bubbles.get(b.id);
+    if (!c) {
+      c = this.add.image(p.x, p.y, 'collection', frame).setInteractive();
       c.on('pointerup', () => {
-        if (this.dragged || this.uiBlocked || this.model.placement) return;
-        // The collect effect plays the resource's own sound.
+        if (this.dragged || this.uiBlocked || this.model.placement || this.model.editPhotoMode || this.model.moveAll) return;
         this.model.collect(b.id);
       });
       this.bubbles.set(b.id, c);
+    } else if (Number(c.frame.name) !== frame) {
+      c.setFrame(frame);
     }
-    if (shouldBubble) {
-      const c = this.bubbles.get(b.id)!;
-      const y =
-        b.kind === 'darkdrill'
-          ? p.y + darkDrillBounds(b, 0)[1] - 13
-          : p.y - im.displayHeight * 0.86 - 13;
-      const reduced = this.model.reducedMotion;
-      const anchor = `${p.x},${y},${reduced}`;
-      if (c.getData('anchor') !== anchor) {
-        this.tweens.killTweensOf(c);
-        c.setPosition(p.x, y)
-          .setDepth(p.y + 300)
-          .setData('anchor', anchor);
-        if (!reduced)
-          this.tweens.add({
-            targets: c,
-            y: y - 5,
-            duration: 1100,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.easeInOut',
-          });
-      }
-    } else {
-      this.removeBubble(b.id);
+    const y =
+      b.kind === 'darkdrill'
+        ? p.y + darkDrillBounds(b, 0)[1] - 13
+        : p.y - im.displayHeight * 0.86 - 13;
+    const reduced = this.model.reducedMotion;
+    const anchor = `${p.x},${y},${reduced}`;
+    if (c.getData('anchor') !== anchor) {
+      this.tweens.killTweensOf(c);
+      c.setPosition(p.x, y)
+        .setDepth(p.y + 300)
+        .setData('anchor', anchor);
+      if (!reduced)
+        this.tweens.add({
+          targets: c,
+          y: y - 5,
+          duration: 1100,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
     }
   }
   /** Standing height of a building's body, for projectile anchors; one bounds call per kind. */
@@ -3953,6 +3970,7 @@ export class VillageScene extends Phaser.Scene {
    */
   private passiveSync() {
     for (const b of this.model.state.buildings) {
+      if (!isCollector(b.kind)) continue;
       const im = this.sprites.get(b.id);
       if (!im) continue;
       const d = BUILDINGS[b.kind];
@@ -4352,7 +4370,7 @@ export class VillageScene extends Phaser.Scene {
       .setDisplaySize(width, wall ? wall.height : (width * im.height) / im.width);
   }
   private syncCampUnits() {
-    if (this.model.battle) {
+    if (this.model.battle || this.model.editWallsOnly || this.model.moveAll) {
       // Off the display list, not just hidden: a big army's camp sprites otherwise sit in
       // every battle frame's depth sort and visibility scan.
       for (const im of this.ambientUnits) {
@@ -4362,7 +4380,8 @@ export class VillageScene extends Phaser.Scene {
       this.campShadows.clear();
       return;
     }
-    const { army, buildings } = this.model.state;
+    const { army } = this.model.state;
+    const buildings = this.model.buildings;
     const obstacles = this.model.obstacles;
     const signature =
       TROOP_KEYS.map((k) => army[k]).join(',') +
@@ -4406,7 +4425,7 @@ export class VillageScene extends Phaser.Scene {
   }
   private drawCampUnits() {
     this.campShadows.clear();
-    if (this.model.battle) return;
+    if (this.model.battle || this.model.editWallsOnly || this.model.moveAll) return;
     const reduced = this.model.reducedMotion;
     this.campShadows.fillStyle(0x1f2a16, 0.26);
     for (let i = 0; i < this.campActors.length; i++) {
@@ -4873,6 +4892,51 @@ export class VillageScene extends Phaser.Scene {
       .setDisplaySize(art.width * DECORATION_SCALE, art.height * DECORATION_SCALE)
       .setVisible(ready);
   }
+  private syncChargeEffects() {
+    const m = this.model;
+    const targets = m.battle ? [] : chargeTargets(m);
+    this.chargeCandidates = m.chargeSelection === 'pick'
+      ? targets.filter(t => t.item.chargeEffect === undefined) : [];
+    const active = new Set<number>();
+    for (const { item, key, def } of targets) {
+      if (!item.chargeEffect || key === m.movingDecoration || -key === m.movingObstacle) continue;
+      if (!this.deferredArt.has('charge-effect', '/' + SPARKY.assets.effect.path, SPARKY.animation))
+        break;
+      active.add(key);
+      let effect = this.chargeEffects.get(key);
+      if (!effect) {
+        effect = this.add.image(0, 0, 'charge-effect', 0);
+        this.chargeEffects.set(key, effect);
+      }
+      const p = iso(item.x + def.size / 2, item.y + def.size / 2);
+      const width = def.size * 68;
+      effect.setOrigin(0.5, 0.49).setPosition(p.x, p.y).setDepth(p.y - 0.5)
+        .setDisplaySize(width, width * SPARKY.animation.frameHeight / SPARKY.animation.frameWidth);
+    }
+    for (const [key, effect] of this.chargeEffects) {
+      if (active.has(key)) continue;
+      effect.destroy();
+      this.chargeEffects.delete(key);
+    }
+  }
+  private pickChargeTarget(x: number, y: number, world?: { x: number; y: number }) {
+    if (this.model.chargeSelection !== 'pick') return false;
+    let chosen: ChargeTarget | undefined;
+    for (const target of this.chargeCandidates) {
+      const { key, item, def } = target;
+      if (x >= item.x && x < item.x + def.size && y >= item.y && y < item.y + def.size) {
+        chosen = target;
+        break;
+      }
+      const art = key > 0 ? this.decorationSprites.get(key) : this.obstacleSprites.get(-key);
+      if (world && art?.visible && art.getBounds().contains(world.x, world.y)) chosen = target;
+    }
+    if (chosen && this.model.reviewChargeEffect(chosen.key)) {
+      this.audio.play('click');
+      this.onSelect();
+    }
+    return true;
+  }
   private syncDecorations() {
     const placed = this.model.decorations;
     const ids = new Set(placed.map((d) => d.id));
@@ -4947,8 +5011,7 @@ export class VillageScene extends Phaser.Scene {
   /** Shared snapped footprint for the ghost, its grid highlight and the HUD status. */
   placementTarget(p = this.pointerScreen()) {
     const m = this.model;
-    const obstacle =
-      m.movingObstacle === null ? undefined : m.obstacles.find((o) => o.id === m.movingObstacle);
+    const obstacle = m.obstaclePreview;
     const building = m.placement;
     const decoration = m.decorationPlacement;
     if (!building && !obstacle && !decoration) return undefined;
@@ -5062,7 +5125,13 @@ export class VillageScene extends Phaser.Scene {
     const unchanged = live && !!battle && this.sameBattleFrame(battle);
     this.fxDrained = false;
     if (unchanged) this.renderSanta(this.lastCues);
-    else this.drawWorld();
+    else {
+      this.drawWorld();
+      const spot = this.model.practiceGuide?.spot;
+      if (spot && this.onGuideScreen) {
+        this.onGuideScreen(this.projectScreen(spot.x, spot.y));
+      } else if (battle?.fixedArmy) this.onGuideScreen?.(null);
+    }
     const troopArt = this.troopNativePresentation.artRevision;
     if (!unchanged || !live || this.interpolation.moved || this.troopArtSeen !== troopArt) {
       this.troopArtSeen = troopArt;
@@ -5085,6 +5154,7 @@ export class VillageScene extends Phaser.Scene {
     elapsed: NaN,
     finished: false,
     grace: false,
+    guideBlocked: false,
     revision: -1,
     synced: -1,
     selected: null as number | null,
@@ -5106,7 +5176,8 @@ export class VillageScene extends Phaser.Scene {
   private sameBattleFrame(battle: NonNullable<GameModel['battle']>) {
     const key = this.frameKey,
       cam = this.cameras.main,
-      grace = battle.finished && presentationLive(battle);
+      grace = battle.finished && presentationLive(battle),
+      guideBlocked = !!this.model.practiceGuide && (this.uiBlocked || !!this.down);
     const art = `${this.heavyArtReady}:${this.deferredArtSettled}:${this.lateAssetsReady}:${this.cannonPresentation.artRevision}:${this.villageArcherTowers.artRevision}:${this.archerTowerProjectiles.artReady}:${this.villageNativePresentation.artRevision}:${this.nativeEffectPacks.revision}:${this.nativeProjectiles?.artRevision ?? 0}`;
     const same =
       !this.fxDrained &&
@@ -5117,6 +5188,8 @@ export class VillageScene extends Phaser.Scene {
       key.finished === battle.finished &&
       // Draw once when grace expires, retiring transient views before the idle memo resumes.
       key.grace === grace &&
+      // A guided step can freeze the clock while a pending touch defers framing.
+      key.guideBlocked === guideBlocked &&
       key.revision === this.model.revision &&
       key.synced === this.syncCount &&
       key.selected === this.model.selected &&
@@ -5132,6 +5205,7 @@ export class VillageScene extends Phaser.Scene {
     key.elapsed = battle.elapsed;
     key.finished = battle.finished;
     key.grace = grace;
+    key.guideBlocked = guideBlocked;
     key.revision = this.model.revision;
     key.synced = this.syncCount;
     key.selected = this.model.selected;
@@ -5534,6 +5608,12 @@ export class VillageScene extends Phaser.Scene {
     const battle = this.model.battle;
     const reduced = this.model.reducedMotion;
     const clock = battle?.elapsed ?? this.renderClock / 1000;
+    if (this.chargeEffects.size) {
+      const { fps, count } = SPARKY.animation;
+      const frame = reduced ? 0 : Math.floor(clock * fps) % count;
+      for (const effect of this.chargeEffects.values())
+        if (effect.frame.name !== String(frame)) effect.setFrame(frame);
+    }
     this.decorationNativePresentation.render(
       battle ? [] : this.model.decorations,
       clock,
@@ -5575,9 +5655,9 @@ export class VillageScene extends Phaser.Scene {
     this.drawGroundMarks(battle);
     this.drawBuildingDetail(battle, reduced);
     const teslaCues = this.teslaPresentation.render(visible, battle, clock, reduced, iso, AIR_LIFT);
-    this.goblinBuildingPresentation.render(this.model.buildings, clock, reduced, iso);
+    this.goblinBuildingPresentation.render(visible, clock, reduced, iso);
     this.darkStoragePresentation.render(
-      this.model.buildings,
+      visible,
       battle,
       this.model.state.dark,
       this.darkCap(),
@@ -5633,7 +5713,7 @@ export class VillageScene extends Phaser.Scene {
       battle?.drillDestructions,
     );
     this.infernoPresentation.render(visible, reduced ? 0 : clock, battle ?? null, reduced, iso);
-    this.castlePresentation.render(visible, iso);
+    this.castlePresentation.render(visible, iso, this.model);
     const cannonCues = this.cannonPresentation.render(visible, battle, clock, reduced, iso);
     const mortarCues = this.mortarPresentation.render(visible, battle, clock, reduced, iso);
     const sweeperCues = this.sweeperPresentation.render(visible, battle, clock, reduced, iso);
@@ -5695,6 +5775,8 @@ export class VillageScene extends Phaser.Scene {
   private drawSelection() {
     const g = this.overlay;
     g.clear();
+    for (const { item, def } of this.chargeCandidates)
+      this.diamond(g, item.x, item.y, def.size, 0x63eeff, 0.4);
     const b =
       this.model.selected === null
         ? undefined
@@ -5783,7 +5865,7 @@ export class VillageScene extends Phaser.Scene {
       !!this.model.placement ||
       !!this.model.decorationPlacement ||
       this.model.movingObstacle !== null ||
-      (this.model.editing && !this.model.placement && !this.model.wallMove);
+      (this.model.editing && !this.model.editPhotoMode && !this.model.placement && !this.model.wallMove);
     this.showGrid(grid);
     const drag = this.model.editDragPreview;
     if (drag && !this.model.battle && drag.issue !== 'hud')
@@ -5871,7 +5953,8 @@ export class VillageScene extends Phaser.Scene {
     }
     if (!this.gridLayer.visible) this.gridLayer.setVisible(true);
   }
-  private boundarySignature = NaN;
+  private drawnBoundary?: number[][];
+  private markedGaps = false;
   /**
    * The red deploy boundary, painted on the grass under the base. It is re-recorded only when
    * its outline changes (a structure falls or a Tesla is revealed). Collinear edges are merged.
@@ -5879,20 +5962,20 @@ export class VillageScene extends Phaser.Scene {
    */
   private drawGroundMarks(battle: GameModel['battle']) {
     const active = battle && !battle.finished;
-    const scoutEdit = !battle && this.model.editing && this.model.editScoutView;
-    const edges = active
-      ? this.battleBoundary()
-      : scoutEdit
-        ? this.homeScoutBoundary()
-        : undefined;
-    const signature = active
-      ? this.boundary.signature
-      : scoutEdit
-        ? this.scoutBoundary.signature
-        : NaN;
-    if (!Object.is(signature, this.boundarySignature)) {
-      this.boundarySignature = signature;
+    const scoutEdit =
+      !battle && this.model.editing && this.model.editScoutView && !this.model.editPhotoMode;
+    const preview = scoutEdit ? this.model.scoutBoundary : undefined;
+    const edges = active ? this.battleBoundary() : preview?.edges;
+    const markGaps = !!preview && this.model.editCheckGaps;
+    if (edges !== this.drawnBoundary || markGaps !== this.markedGaps) {
+      this.drawnBoundary = edges;
+      this.markedGaps = markGaps;
       const g = this.groundMarks.clear();
+      if (markGaps && preview) {
+        for (const gap of preview.gaps)
+          for (const { x, y } of gap)
+            this.diamond(g, x, y, 1 / DEPLOY_CELLS_PER_TILE, 0xffdc42, 0.8);
+      }
       if (edges) {
         // Clash translucent red danger band beneath a crisp red perimeter line.
         g.lineStyle(8, 0xff362e, 0.24);
@@ -5977,15 +6060,18 @@ export class VillageScene extends Phaser.Scene {
   ) {
     const guide = this.model.practiceGuide,
       step = this.model.guideStep;
-    if (!guide || !step) return;
+    if (!guide || !step) {
+      this.guideFocus = '';
+      return;
+    }
     const p = this.auraPoint;
-    const pulse = reduced ? 1 : 1 + Math.sin(performance.now() / 180) * 0.06;
+    const pulse = reduced ? 1 : 1 + Math.sin(performance.now() / 180) * GUIDE_PULSE;
     const ring = (x: number, y: number, radius: number, alpha: number) => {
       isoInto(p, x, y);
       const w = radius * 64 * Math.SQRT2 * pulse,
         h = radius * 32 * Math.SQRT2 * pulse;
       fills.put(ellipse, p.x, p.y, w / 64, h / 32, GUIDE_COLOR, alpha);
-      g.lineStyle(3, GUIDE_COLOR, 0.95);
+      g.lineStyle(GUIDE_STROKE, GUIDE_COLOR, 0.95);
       g.strokeEllipse(p.x, p.y, w, h);
     };
     const deployment = step.unit && !step.ability ? guide.spot : undefined;
@@ -6006,7 +6092,13 @@ export class VillageScene extends Phaser.Scene {
       : step.show ? indicated : undefined;
     if (!marker) return;
     const key = `${guide.index}:${marker.x},${marker.y}:${this.scale.width},${this.scale.height}`;
-    if (key === this.guideFocus) return;
+    if (key === this.guideFocus || this.uiBlocked) return;
+    // A wait can finish under a held touch. Defer framing until release, but
+    // respect an intentional pan instead of snapping back when it ends.
+    if (this.down) {
+      if (this.gesture === 'pan') this.guideFocus = key;
+      return;
+    }
     this.guideFocus = key;
     const at = iso(marker.x, marker.y),
       view = this.cameras.main.worldView,
@@ -6021,12 +6113,16 @@ export class VillageScene extends Phaser.Scene {
       this.clampCamera();
     }
     requestAnimationFrame(() => {
-      if (
-        !this.down &&
-        this.guideFocus === key &&
-        this.model.practiceGuide === guide &&
-        this.model.guideStep === step
-      ) this.keepGuideSpotClear(marker);
+      if (this.guideFocus !== key || this.model.practiceGuide !== guide || this.model.guideStep !== step) return;
+      if (this.down || this.uiBlocked) {
+        if (this.gesture !== 'pan') {
+          this.guideFocus = '';
+          // The press may start and end between two battle frames.
+          this.frameKey.guideBlocked = true;
+        }
+        return;
+      }
+      this.keepGuideSpotClear(marker);
     });
   }
   /** Frame a new guide spot outside the DOM HUD, while leaving manual panning intact. */
@@ -6034,64 +6130,26 @@ export class VillageScene extends Phaser.Scene {
     const canvas = this.game.canvas.getBoundingClientRect();
     const blockers = Array.from(
       document.querySelectorAll(
-        '.practice-guide,.battle-enemy,.battle-clock,.destruction,.battle-bottom > button,.deploy-label,.army-tray',
+        '.practice-guide,.battle-enemy,.battle-clock,.attack-wallet,.destruction,.battle-bottom > button,.deployment-shortcut button,.deploy-label,.army-tray',
       ),
       (element) => element.getBoundingClientRect(),
     ).filter((rect) => rect.width && rect.height);
-    const point = this.screenFor(spot.x, spot.y);
-    const camera = this.cameras.main;
-    const { scrollX, scrollY } = camera;
-    // Allow for the ring's largest pulse and its stroke. When the whole
-    // ring cannot fit, keep the center reachable using the usual margins.
-    const extent = spot.radius * 32 * Math.SQRT2 * 1.06 + 1.5;
-    const gaps = [
-      {
-        x: Math.max(14, (extent * camera.zoomX) / this.scale.displayScale.x + 1),
-        y: Math.max(14, (extent * camera.zoomY) / (2 * this.scale.displayScale.y) + 1),
-      },
-      { x: 14, y: 14 },
-      { x: 6, y: 6 },
-    ];
-    for (const { x: padX, y: padY } of gaps) {
-      const clear = (x: number, y: number) =>
-        x >= canvas.left + padX &&
-        x <= canvas.right - padX &&
-        y >= canvas.top + padY &&
-        y <= canvas.bottom - padY &&
-        !blockers.some(
-          (r) =>
-            x > r.left - padX &&
-            x < r.right + padX &&
-            y > r.top - padY &&
-            y < r.bottom + padY,
-        );
-      const tappable = ({ x, y }: { x: number; y: number }) =>
-        clear(x, y) && document.elementFromPoint(x, y) === this.game.canvas;
-      if (tappable(point)) return;
-      const xs = [
-        point.x, canvas.left + padX + 1, canvas.right - padX - 1,
-        ...blockers.flatMap((r) => [r.left - padX - 1, r.right + padX + 1]),
-      ];
-      const ys = [
-        point.y, canvas.top + padY + 1, canvas.bottom - padY - 1,
-        ...blockers.flatMap((r) => [r.top - padY - 1, r.bottom + padY + 1]),
-      ];
-      const candidates = xs
-        .flatMap((x) => ys.map((y) => ({ x, y })))
-        .filter(({ x, y }) => clear(x, y))
-        .sort(
-          (a, b) =>
-            Math.hypot(a.x - point.x, a.y - point.y) - Math.hypot(b.x - point.x, b.y - point.y),
-        );
-      for (const target of candidates) {
-        camera.scrollX = scrollX + ((point.x - target.x) * this.scale.displayScale.x) / camera.zoomX;
-        camera.scrollY = scrollY + ((point.y - target.y) * this.scale.displayScale.y) / camera.zoomY;
-        this.clampCamera();
-        if (tappable(this.screenFor(spot.x, spot.y))) return;
-      }
-      camera.scrollX = scrollX;
-      camera.scrollY = scrollY;
-    }
+    const screen = this.screenFor(spot.x, spot.y);
+    const target = iso(spot.x, spot.y);
+    const frame = guideFrame({
+      canvas, blockers, screen, target, radius: spot.radius,
+      arrow: this.model.practiceGuide?.spot && !this.model.guideStep?.ability
+        ? guideArrowSize(canvas.width, canvas.height) : undefined,
+      world: this.worldBounds, zoom: this.viewZoom,
+      minZoom: this.minZoom, maxZoom: this.baseZoom * 2,
+    });
+    if (!frame || (frame.x === screen.x && frame.y === screen.y && frame.zoom === this.viewZoom)) return;
+    if (frame.zoom !== this.viewZoom) this.setZoom(frame.zoom);
+    this.cameras.main.centerOn(
+      target.x + (canvas.left + canvas.width / 2 - frame.x) / frame.zoom,
+      target.y + (canvas.top + canvas.height / 2 - frame.y) / frame.zoom,
+    );
+    this.clampCamera();
   }
   private auraPoint = { x: 0, y: 0 };
   /** The guide step whose spot the camera last brought into view. */
@@ -6134,18 +6192,18 @@ export class VillageScene extends Phaser.Scene {
       // Bounds need the full pose (Archer Towers especially); only bars pay for them.
       const nativeBounds = this.nativeBuildingBounds(v);
       if (v.upgradeEnd) {
-        const start = v.upgradeStart ?? v.upgradeEnd - 15000,
-          duration = Math.max(1, v.upgradeEnd - start),
-          progress = (this.model.clock - start) / duration,
-          barY = nativeBounds
-            ? im.y + nativeBounds[1] - 6
-            : im.y -
-              im.displayHeight *
-                (['camp', 'xbow', 'darkstorage'].includes(v.kind) ? im.originY : 0.87);
-        this.bar(im.x, barY, 56, progress, 0x46d8ff);
-        if (!battle && !this.model.editPhotoMode) {
-          const left = Math.max(0, Math.ceil((v.upgradeEnd - this.model.clock) / 1000));
-          this.syncUpgradeTimer(v.id, im.x, barY - 12, formatTime(left));
+        const barY = nativeBounds
+          ? im.y + nativeBounds[1] - 6
+          : im.y - im.displayHeight *
+            (['camp', 'xbow', 'darkstorage'].includes(v.kind) ? im.originY : 0.87);
+        if (!battle && !this.model.editPhotoMode && !this.model.moveAll) {
+          let timer = this.upgradeTimers.get(v.id);
+          if (!timer) {
+            timer = new BuildingTimer(this);
+            this.upgradeTimers.set(v.id, timer);
+          }
+          const start = v.upgradeStart ?? v.upgradeEnd - 15000;
+          timer.update(im.x, barY, v.upgradeEnd - this.model.clock, v.upgradeEnd - start);
           if (!reduced && this.detailLevel === 0) {
             // Subtle warm wooden-gold builder hammer sparks pulsing over active build sites.
             const phase = ((performance.now() * 0.0024 + v.id * 0.37) % 1 + 1) % 1;
@@ -6189,7 +6247,13 @@ export class VillageScene extends Phaser.Scene {
         );
       }
     }
-    this.pruneUpgradeTimers(battle);
+    // Track the jobs we actually drew without rescanning every building.
+    for (const [id, timer] of this.upgradeTimers) {
+      if (!timer.seen) {
+        timer.group.destroy();
+        this.upgradeTimers.delete(id);
+      } else timer.seen = false;
+    }
     this.drawCombatLootPopups(battle, reduced);
     if (battle?.buildingEffects && !battle.finished)
       for (const v of this.model.buildings) {
@@ -6459,7 +6523,7 @@ export class VillageScene extends Phaser.Scene {
                   Math.PI,
               ) * 45
             : 0;
-        if (flying || sprung)
+        if ((flying || sprung) && u.kind !== 'skywagon')
           marks.put(
             shadow,
             p.x,
@@ -7967,20 +8031,6 @@ export class VillageScene extends Phaser.Scene {
     });
     if (this.deployRipples.length > 14) this.deployRipples.shift();
   }
-  /** Home village Edit Mode Scout View no-deploy outline (traps and Hidden Teslas excluded). */
-  private homeScoutBoundary() {
-    let signature = 0x5c07 ^ MAP_SIZE;
-    const footprints: { x: number; y: number; size: number }[] = [];
-    for (const v of this.model.buildings) {
-      if (v.hp <= 0 || v.kind === 'wall' || isTrap(v.kind) || v.kind === 'tesla') continue;
-      signature = ((signature * 31 + v.id * 17 + v.x * 3 + v.y) | 0) ^ (v.level << 2);
-      footprints.push({ x: v.x, y: v.y, size: BUILDINGS[v.kind].size });
-    }
-    if (signature === this.scoutBoundary.signature) return this.scoutBoundary.edges;
-    const edges = deploymentBoundary(footprints, MAP_SIZE, this.blockedGrid);
-    this.scoutBoundary = { signature, edges };
-    return edges;
-  }
   private drawDragSwapHighlight(g: Phaser.GameObjects.Graphics) {
     if (!this.model.editing || this.model.dragSwapTarget === null) return;
     const byId = this.buildingMap(this.model.buildings);
@@ -8108,7 +8158,10 @@ export class VillageScene extends Phaser.Scene {
       this.nameplate.setText(text);
       this.nameplateText = text;
     }
-    const nativeBounds = this.nativeBuildingBounds(b);
+    // Keep the caption above the sleep marks without extending the hitbox.
+    const nativeBounds = b.kind === 'clancastle' && !b.npc && !b.upgradeEnd && castleSleeping(this.model, b.id)
+      ? castleBounds(b.level, 'sleep')
+      : this.nativeBuildingBounds(b);
     const topY = nativeBounds
       ? im.y + nativeBounds[1] - 10
       : im.y - im.displayHeight * (['camp', 'xbow', 'darkstorage'].includes(b.kind) ? im.originY : 0.88) - 8;
@@ -8116,27 +8169,8 @@ export class VillageScene extends Phaser.Scene {
       this.selectAt > 0 && !this.model.reducedMotion
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
-    this.nameplate.setPosition(im.x, topY - bounce - (b.upgradeEnd ? 18 : 0)).setVisible(true);
-  }
-  private syncUpgradeTimer(id: number, x: number, y: number, label: string) {
-    let text = this.upgradeTimers.get(id);
-    if (!text) {
-      text = this.add
-        .text(x, y, label, {
-          fontFamily: HEADING_FONT,
-          fontSize: '13px',
-          fontStyle: 'bold',
-          color: '#e6f9ff',
-          stroke: '#0d2638',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5, 1)
-        .setDepth(8950);
-      this.upgradeTimers.set(id, text);
-    } else {
-      if (text.text !== label) text.setText(label);
-      text.setPosition(x, y).setVisible(true);
-    }
+    const timer = this.upgradeTimers.get(b.id);
+    this.nameplate.setPosition(im.x, topY - bounce - (timer?.height ?? 0)).setVisible(true);
   }
   /** Dramatic golden-crimson shockwave & world banner when the enemy Town Hall falls. */
   private showTownHallDestroyed(p: { x: number; y: number }) {
@@ -8186,19 +8220,6 @@ export class VillageScene extends Phaser.Scene {
       duration: reduced ? 1050 : 1450,
       onComplete: () => callout.destroy(),
     });
-  }
-  private pruneUpgradeTimers(battle: GameModel['battle']) {
-    if (!this.upgradeTimers.size) return;
-    const active = new Set<number>();
-    if (!battle && !this.model.editPhotoMode) {
-      for (const v of this.model.buildings) if (v.upgradeEnd && v.hp > 0) active.add(v.id);
-    }
-    for (const [id, text] of this.upgradeTimers) {
-      if (!active.has(id)) {
-        text.destroy();
-        this.upgradeTimers.delete(id);
-      }
-    }
   }
   private drawCombatLootPopups(battle: GameModel['battle'], reduced: boolean) {
     const loot = battle?.lootTaken;
@@ -8281,11 +8302,14 @@ export class VillageScene extends Phaser.Scene {
     emit(dDark, 'dark', ['darkstorage', 'darkdrill', 'townhall'], (dGold > 0 ? 20 : 0) + (dElixir > 0 ? 20 : 0));
   }
   screenFor(x: number, y: number) {
+    // Refresh after programmatic pan/zoom and use the same shaken transform as picking.
+    this.cameras.main.preRender();
+    return this.projectScreen(x, y);
+  }
+  private projectScreen(x: number, y: number) {
     const p = iso(x, y),
       c = this.cameras.main,
       rect = this.scale.canvasBounds;
-    // Refresh after programmatic pan/zoom and use the same shaken transform as picking.
-    c.preRender();
     const projected = c.matrixCombined.transformPoint(p.x, p.y);
     return {
       x: rect.left + projected.x / this.scale.displayScale.x,

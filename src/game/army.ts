@@ -1,5 +1,5 @@
 import { isSiege } from './special-troops';
-import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, LATE_TROOP_KEYS } from './data';
+import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, LATE_TROOP_KEYS, type TroopKind, type SpellKind } from './data';
 import { EXTRA_TROOP_KINDS } from './extra-troops';
 import type { Army, SpellBook, Save } from './model';
 import type { HeroKind, PetKind, WardenMode } from './native-hero-data';
@@ -11,13 +11,32 @@ export interface PresetHero {
   pet?: PetKind;
   wardenMode?: WardenMode;
 }
+/** Requested reinforcements, separate from the troops owned by a village. */
+export interface CastlePlan {
+  troops: [TroopKind, number][];
+  spells: [SpellKind, number][];
+}
 export interface ArmyPreset {
+  castle?: CastlePlan;
   name: string;
   army: Army;
   spells: SpellBook;
   /** The hero lineup, in slot order (absent in presets saved before heroes were kept). */
   heroes?: PresetHero[];
 }
+/** Apply the same insertion to per-slot metadata as to the saved recipes.
+ * Empty slots can have unsaved name drafts. Keep missing entries sparse. */
+export function moveSlotEntries<T>(map: Map<number, T>, from: number, to: number) {
+  if (from === to || !Number.isInteger(from) || !Number.isInteger(to)) return;
+  const step = Math.sign(to - from);
+  const previous = new Map(map);
+  map.clear();
+  for (const [slot, value] of previous) {
+    const shifted = slot >= Math.min(from, to) && slot <= Math.max(from, to);
+    map.set(slot === from ? to : shifted ? slot - step : slot, value);
+  }
+}
+
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army) =>
   TROOP_KEYS.reduce((n, k) => n + (isSiege(k) ? 0 : (army[k] ?? 0) * TROOPS[k].space), 0);

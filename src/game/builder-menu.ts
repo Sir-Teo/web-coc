@@ -1,4 +1,4 @@
-import catalog from '../../reference/builder-menu/catalog.json' with { type: 'json' };
+import catalog from '../../reference/builder-menu/queue-19.json' with { type: 'json' };
 import { craftedModules } from './crafted-defenses';
 import { BUILDINGS, buildPrice, needsBuilder, type BuildingKind, type Payment } from './data';
 import { isMergedKind } from './native-merges';
@@ -21,6 +21,8 @@ export interface BuilderOption {
   kind: BuildingKind;
   /** The level the buildings are at (0 for a new one from the Shop). */
   level: number;
+  /** The next Supercharge stage, distinct from a regular level upgrade. */
+  charge?: number;
   /** The buildings of this kind at this level that could start the upgrade, by id. */
   ids: number[];
   cost: number;
@@ -35,6 +37,10 @@ export interface BuilderOption {
 export const BUILDER_MENU_TEXTS = catalog.texts;
 /** How many affordable options the menu suggests; the rest are "Other upgrades". */
 export const SUGGESTED = 5;
+
+export function builderOptionKey(option: Pick<BuilderOption, 'kind' | 'level' | 'charge'>) {
+  return [option.kind, option.level, ...(option.charge ? [option.charge] : [])].join(',');
+}
 
 export function buildingJobDetail(b: Building) {
   if (b.constructing) return 'Construction';
@@ -109,6 +115,24 @@ export function builderMenu(m: GameModel) {
   for (const b of m.state.buildings) {
     // Walls finish instantly and do not reserve a timed builder job.
     if (b.npc || b.upgradeEnd || b.constructing || b.kind === 'wall') continue;
+    const charge = m.superchargeOffer(b);
+    if (charge && charge.issue?.kind !== 'locked') {
+      const key = builderOptionKey({ kind: b.kind, level: b.level, charge: charge.charge });
+      const group = groups.get(key);
+      if (group) group.ids.push(b.id);
+      else
+        groups.set(key, {
+          kind: b.kind,
+          level: b.level,
+          ids: [b.id],
+          charge: charge.charge,
+          cost: charge.cost,
+          resource: charge.resource,
+          seconds: charge.seconds,
+          ...quote(charge.resource, charge.cost),
+        });
+      continue;
+    }
     const issue = m.upgradeIssue(b);
     // Only resources or busy builders may stand in the way: those clear with time.
     if (issue && issue.kind !== 'builders' && issue.kind !== 'resources') continue;

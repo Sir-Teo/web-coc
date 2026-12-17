@@ -1,14 +1,19 @@
 import catalog from '../../reference/leagues/catalog.json' with { type: 'json' };
+import bonus from '../../reference/leagues/star-bonus-19.json' with { type: 'json' };
 import type { OreKind } from './equipment';
 import type { Resource } from './data';
 
-/** Pinned client 18.400.21 league bands and Star Bonus. See reference/leagues/README.md. */
-export const LEAGUES = catalog.leagues;
+/** Pinned trophy bands. Daily payouts use the separate 19.32.20 Town Hall table. See reference/leagues/README.md. */
+export const LEAGUES = catalog.leagues.map(({ name, trophies, until }) => ({
+  name,
+  trophies,
+  until,
+}));
 export type League = (typeof LEAGUES)[number];
 export type StarBonusReward = Record<Resource | OreKind, number>;
 /** The current gross reward and the whole units accepted or lost at each destination. */
 export interface StarBonusDeposit {
-  destination: 'treasury' | 'village';
+  destination: 'treasury' | 'locked';
   reward: StarBonusReward;
   taken: StarBonusReward;
   lost: StarBonusReward;
@@ -20,8 +25,9 @@ export interface StarBonusReview {
 }
 
 /** Five stars buy the bonus and it returns a day later, both from the client's own globals. */
-export const STAR_BONUS_STARS = catalog.starBonus.stars;
-export const STAR_BONUS_COOLDOWN = catalog.starBonus.cooldownMinutes * 60_000;
+export const SMALL_PACK_STARS = bonus.smallChestStars;
+export const STAR_BONUS_STARS = bonus.stars;
+export const STAR_BONUS_COOLDOWN = bonus.cooldownMinutes * 60_000;
 
 /** The league a trophy count sits in. The bands are contiguous and start at zero. */
 export function leagueFor(trophies: number): League {
@@ -29,10 +35,21 @@ export function leagueFor(trophies: number): League {
   for (const league of LEAGUES) if (count <= league.until) return league;
   return LEAGUES[LEAGUES.length - 1];
 }
-export const starBonusReward = (trophies: number): StarBonusReward =>
-  leagueFor(trophies).reward as StarBonusReward;
+
+// StarBonusLarge supplies the five-star payout. The two-star chest has no
+// resource or ore payout. Keep unreleased levels out of the in-game overview.
+export const STAR_BONUS_TIERS: readonly Readonly<StarBonusReward>[] = bonus.tiers.slice(
+  0,
+  bonus.playable,
+);
+export const townHallStarBonus = (level: number): Readonly<StarBonusReward> =>
+  STAR_BONUS_TIERS[Math.min(STAR_BONUS_TIERS.length, Math.max(1, Math.floor(level) || 1)) - 1];
 
 export interface StarBonus {
+  /** Paid once per cycle, independently of stars carried into the next one. */
+  smallClaimed?: true;
+  /** A Star Bonus Snack used while a cycle was already open. */
+  extra?: true;
   /** Stars banked toward the next bonus; the original lets them overflow past five. */
   stars: number;
   /** When the bonus can next be taken. Zero until one has been taken at all. */
@@ -45,6 +62,8 @@ export const validStarBonus = (value: unknown): value is StarBonus => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const bonus = value as Record<string, unknown>;
   return (
+    (bonus.smallClaimed === undefined || bonus.smallClaimed === true) &&
+    (bonus.extra === undefined || bonus.extra === true) &&
     Number.isInteger(bonus.stars) &&
     (bonus.stars as number) >= 0 &&
     (bonus.stars as number) <= 10000 &&
@@ -59,7 +78,7 @@ export const validStarBonus = (value: unknown): value is StarBonus => {
  * A Town Hall upgrade to level 4 or higher multiplies the Star Bonus (the client's
  * TH_UPGRADE_STAR_BONUS_BOOST_MULTIPLIER) for its level's `StarBonusBoostHours`.
  */
-export const TOWN_HALL_BOOST_MULTIPLIER = catalog.townHallBoostMultiplier;
+export const TOWN_HALL_BOOST_MULTIPLIER = bonus.multiplier;
 export const townHallBoostHours = (townhall: number) =>
   catalog.treasury[Math.floor(townhall) - 1]?.boostHours ?? 0;
 
@@ -68,6 +87,13 @@ export const TREASURY_RESOURCES = ['gold', 'elixir', 'dark'] as const;
 export type TreasuryResource = (typeof TREASURY_RESOURCES)[number];
 export type Treasury = Record<TreasuryResource, number>;
 export const emptyTreasury = (): Treasury => ({ gold: 0, elixir: 0, dark: 0 });
+/** Ore is settled separately and cannot make a full Treasury look credited. */
+export function treasuryOutcome(deposit: StarBonusDeposit) {
+  if (deposit.destination === 'locked') return 'locked';
+  if (!TREASURY_RESOURCES.some((k) => deposit.taken[k] > 0)) return 'full';
+  return TREASURY_RESOURCES.some((k) => deposit.lost[k] > 0) ? 'partial' : 'banked';
+}
+
 /** What a Town Hall's Treasury holds outside a clan (the client's `TreasuryWar*` columns). */
 export function treasuryCapacity(townhall: number): Treasury {
   const tiers = catalog.treasury,

@@ -4,10 +4,9 @@ import type { BuildingKind } from './data';
 /**
  * The pinned client's own Home Village tier tables. See reference/townhall/README.md.
  *
- * Prices, durations and the per-level rows below are original values. Hitpoints are original
- * for every entity whose table this reference owns outright; the eight buildings that never
- * had a source table in this game keep their local hitpoint curve so that recorded battles,
- * campaign results and destruction percentages are unaffected. See docs/TOWNHALL-TIERS.md.
+ * Archived prices and durations belong to this snapshot. Live quotes come from construction.ts.
+ * Some buildings retain their original local health curves for campaign and replay compatibility.
+ * See docs/TOWNHALL-TIERS.md.
  */
 export interface SourceLevel {
   level: number;
@@ -32,10 +31,7 @@ export const TOWNHALL_TIERS = catalog.townHalls;
 export const TOWNHALL_GATES = catalog.gates as Readonly<Record<string, readonly number[]>>;
 const LEVELS = catalog.levels as unknown as Readonly<Record<string, readonly SourceLevel[]>>;
 export const KING_SOURCE = catalog.heroes.barbarianKing;
-/** Gem price of the 2nd through 5th Builder's Hut; the first ships with the village. */
-export const WORKER_GEMS = catalog.workers as readonly number[];
-/** What the original grants a new village. Its gems were already this game's allowance. */
-export const STARTING_GRANT = catalog.starting;
+export { STARTING_GRANT, WORKER_GEMS } from './construction';
 
 /** Original record name for every home kind the tier tables name. */
 export const SOURCE_NAME: Partial<Record<BuildingKind, string>> = {

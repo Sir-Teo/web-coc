@@ -23,7 +23,7 @@ export const castleArtLoaded = () => CASTLE_SOURCE.loaded;
 export const castleGraph = () => CASTLE_SOURCE.get();
 export function castlePoses(
   level: number,
-  state: 'guard' | 'ruin' | 'constructing' | 'upgrading' = 'guard',
+  state: 'guard' | 'sleep' | 'ruin' | 'constructing' | 'upgrading' = 'guard',
 ) {
   const row = castleStats(level);
   if (!row) throw Error(`Unsupported Clan Castle level: ${level}`);
@@ -39,8 +39,16 @@ export function castlePoses(
     alliance_name: false,
     shadow_edit: false,
   } as const;
-  // The 94-frame body timeline is sleep animation. A guarding Castle holds frame zero.
-  const sample = (name: string) => nativeScenePoses(castleGraph(), name, 0, controls, root);
+  // Frame 35 of the 24 fps body clip has all three Zs visible at every tier.
+  // Hold that pose so changing modes costs one redraw, even with motion enabled.
+  const sample = (name: string) =>
+    nativeScenePoses(
+      castleGraph(),
+      name,
+      state === 'sleep' && name === row.body ? 35 / 24 : 0,
+      controls,
+      root,
+    );
   if (state === 'ruin') return sample(row.rubble);
   return [
     ...sample(row.base),
@@ -53,7 +61,7 @@ const boundsCache = new Map<string, [number, number, number, number]>();
 /** Bounds of the exact displayed source pose, including construction/scaffold/ruin variants. */
 export function castleBounds(
   level: number,
-  state: 'setup' | 'ruin' | 'constructing' | 'upgrading' = 'setup',
+  state: 'setup' | 'sleep' | 'ruin' | 'constructing' | 'upgrading' = 'setup',
 ): [number, number, number, number] {
   if (!CASTLE_SOURCE.loaded) return artBoxBounds(CASTLE_ART);
   const key = `${level}:${state}`;

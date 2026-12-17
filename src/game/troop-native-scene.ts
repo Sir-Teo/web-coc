@@ -375,6 +375,8 @@ export class TroopNativePresentation {
         point = scratch;
       } else point = iso(u.x, u.y);
       const air = !!TROOPS[u.kind].flying;
+      // The Sky Wagon clip already includes altitude and a shadow at local ground.
+      const altitude = air && u.kind !== 'skywagon' ? lift : 0;
       if (culling) {
         const kept = this.views.get(u.id);
         const margin = kept ? CULL_MARGIN_KEPT : CULL_MARGIN;
@@ -398,7 +400,7 @@ export class TroopNativePresentation {
             if (u.hp <= 0 && deathAge >= deathDuration(kept.sample?.name)) {
               for (const object of kept.view.objects) if (object.visible) object.setVisible(false);
             } else
-              follow(kept, point.x, point.y - (air ? lift : 0), unitDepth(point.y, u.id, air, 1));
+              follow(kept, point.x, point.y - altitude, unitDepth(point.y, u.id, air, 1));
             continue;
           }
         }
@@ -475,6 +477,7 @@ export class TroopNativePresentation {
               (battle?.nativeDragonRiderWindup && u.kind === 'dragonrider') ||
               (battle?.nativeRocketBalloonWindup && u.kind === 'rocketballoon') ||
               (battle?.nativeBalloonWindup && u.kind === 'balloon') ||
+              u.kind === 'skywagon' ||
               (battle?.nativeStoneSlammerAttacks && u.kind === 'stoneslammer') ||
               (battle?.nativeWallWreckerWindup && u.kind === 'wallwrecker') ||
               (battle?.nativeBattleDrillWindup && u.kind === 'battledrill') ||
@@ -643,7 +646,7 @@ export class TroopNativePresentation {
       wanted.add(u.id);
       sprites.get(u.id)?.setVisible(false);
       owned.x = point.x;
-      owned.y = point.y - (air ? lift : 0);
+      owned.y = point.y - altitude;
       // Unique per-unit depth: parts of overlapping units never interleave.
       owned.depth = unitDepth(point.y, u.id, air, 1);
       owned.view.render(

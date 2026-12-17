@@ -1,3 +1,4 @@
+import profile from '../../reference/shop/construction-19.json' with { type: 'json' };
 import { buildingHp, type BuildingKind } from './data';
 import { craftedStats, type CraftedKind, type ModuleLevels } from './crafted-defenses';
 import {
@@ -9,35 +10,24 @@ import {
   type NativeRow,
 } from './native-data';
 
-/**
- * Supercharges (client mini_levels.csv linked through buildings.csv MiniLevels). Charges are only
- * available at a building's maximum level; their bonuses are cumulative because each charge row
- * inherits the previous one: DPS (also added to Alt DPS), Inferno ramp DPS, hitpoints, collector
- * production and capacity, and Revenge Tower ability levels. Scattershot's
- * ProjectileSpellDamageBoost has no effect on the official wiki's splash values and is not applied.
- * The Monolith and Builder's Hut charges the wiki lists from August 31, 2026 are newer than
- * client 18.400.21 (their mini rows are unlinked) and are not offered.
- */
-export const SUPERCHARGE_SOURCE: Partial<Record<BuildingKind, string>> = {
-  goldmine: 'Gold Mine',
-  collector: 'Elixir Collector',
-  darkdrill: 'Dark Elixir Drill',
-  mortar: 'Mortar',
-  airdefense: 'Air Defense',
-  tesla: 'Hidden Tesla',
-  bombtower: 'Bomb Tower',
-  xbow: 'X-Bow',
-  inferno: 'Inferno Tower',
-  scattershot: 'Scattershot',
-  multiarchertower: 'Multi Archer Tower',
-  ricochetcannon: 'Ricochet Cannon',
-  multigeartower: 'Multi Gear Tower',
-  firespitter: 'Firespitter',
-  revengetower: 'Revenge Tower',
-  superwizardtower: 'Super Wizard Tower',
+// Only buildings linked to mini_levels in the supplied release can start a job.
+const offers: Partial<Record<BuildingKind, readonly NativeRow[]>> = profile.supercharges;
+
+// Existing saves and battle recordings may carry completed or running charges
+// that the current client no longer sells. Preserve their original bonuses.
+const retained: Partial<Record<BuildingKind, readonly NativeRow[]>> = {
+  goldmine: nativeSupercharges('Gold Mine'),
+  collector: nativeSupercharges('Elixir Collector'),
+  darkdrill: nativeSupercharges('Dark Elixir Drill'),
+  airdefense: nativeSupercharges('Air Defense'),
+  tesla: nativeSupercharges('Hidden Tesla'),
+  xbow: nativeSupercharges('X-Bow'),
+  scattershot: nativeSupercharges('Scattershot'),
+  multiarchertower: nativeSupercharges('Multi Archer Tower'),
+  ricochetcannon: nativeSupercharges('Ricochet Cannon'),
+  multigeartower: nativeSupercharges('Multi Gear Tower'),
 };
-const rows = (kind: BuildingKind): readonly NativeRow[] =>
-  SUPERCHARGE_SOURCE[kind] ? nativeSupercharges(SUPERCHARGE_SOURCE[kind]!) : [];
+const rows = (kind: BuildingKind) => offers[kind] ?? retained[kind] ?? [];
 export const superchargeCount = (kind: BuildingKind) => rows(kind).length;
 
 export interface SuperchargeBonus {
@@ -62,7 +52,8 @@ const NONE: SuperchargeBonus = Object.freeze({
 }) as SuperchargeBonus;
 export function superchargeBonus(kind: BuildingKind, charges = 0): SuperchargeBonus {
   if (!charges) return NONE;
-  const row = rows(kind)[Math.min(charges, superchargeCount(kind)) - 1];
+  const stages = rows(kind);
+  const row = stages[Math.min(charges, stages.length) - 1];
   if (!row) return NONE;
   return {
     dps: num(row, 'DPS'),
@@ -76,7 +67,7 @@ export function superchargeBonus(kind: BuildingKind, charges = 0): SuperchargeBo
 }
 /** Price, time and Town Hall requirement of the next charge, or null when fully charged. */
 export function superchargeQuote(kind: BuildingKind, charges = 0) {
-  const row = rows(kind)[charges];
+  const row = offers[kind]?.[charges];
   if (!row) return null;
   return {
     charge: charges + 1,

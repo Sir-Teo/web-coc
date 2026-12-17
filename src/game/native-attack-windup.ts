@@ -227,7 +227,7 @@ export function stepNativeAttackWindup(
       ctx.isTargetable ?? ((building) => targetableBuilding(ctx.battle, building)),
     );
   const candidate =
-    target && 'building' in target && !wantsBuilding
+    target && 'building' in target && !wantsBuilding && unit.kind !== 'skywagon'
       ? nearestAlertedDefender(ctx.battle, unit, traits)
       : undefined;
   const committedWall =

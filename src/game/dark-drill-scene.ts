@@ -12,7 +12,12 @@ import type { Building, Battle } from './model';
 import { NativeSceneView, quantizedDensity } from './native-scene-view';
 import { NativeEffectViews } from './native-effect-views';
 import { preloadNativeMeshes } from './native-mesh-scene';
-import { darkDrillArtLoaded, darkDrillGraph, darkDrillBuildingPoses } from './dark-drill-art';
+import {
+  darkDrillArtLoaded,
+  darkDrillGraph,
+  darkDrillBuildingPoses,
+  drillReservoir,
+} from './dark-drill-art';
 import { darkDrillStats } from './dark-drill-stats';
 import { registerCachedSample } from './sample-audio';
 import { presentationLive, presentationTime } from './presentation-clock';
@@ -26,23 +31,11 @@ const PREVIEW_DEPTH = 6601;
  * animates (the `ExportName` clip on the body clock); every other state is a still pose.
  */
 function drillSignature(building: Building, seconds: number) {
-  const { art, production } = darkDrillStats(building.level);
-  const capacity = production.capacity;
-  const state =
-    building.hp <= 0
-      ? 'ruin'
-      : building.constructing
-        ? 'constructing'
-        : building.upgradeEnd
-          ? 'upgrading'
-          : building.stored >= capacity
-            ? 'idle'
-            : 'working';
-  const reservoir = Math.min(99, Math.floor((Math.max(0, building.stored) / capacity) * 100));
+  const { state, frame: reservoir } = drillReservoir(building);
   let frame = 0;
   if (state === 'working') {
     const graph = darkDrillGraph();
-    const id = graph.exports[art.ExportName];
+    const id = graph.exports[darkDrillStats(building.level).art.ExportName];
     const fps = (id === undefined ? undefined : graph.clips[id]?.fps) ?? 1;
     frame = Math.floor(Math.max(0, seconds) * fps + 1e-9);
   }

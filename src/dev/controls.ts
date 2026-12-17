@@ -245,6 +245,7 @@ export class DeveloperControls {
       hall.level = level;
       delete hall.upgradeEnd;
       delete hall.upgradeStart;
+      delete hall.upgradePayment;
       hall.maxHp = hall.hp = BUILDINGS.townhall.hp * (1 + (level - 1) * 0.25);
     });
   }
@@ -255,6 +256,7 @@ export class DeveloperControls {
         b.hp = b.maxHp = buildingHp(b.kind, b.level);
         delete b.upgradeEnd;
         delete b.upgradeStart;
+        delete b.upgradePayment;
         delete b.constructing;
       }
     });
@@ -271,6 +273,7 @@ export class DeveloperControls {
         b.hp = b.maxHp = buildingHp(kind, level);
         delete b.upgradeEnd;
         delete b.upgradeStart;
+        delete b.upgradePayment;
         delete b.constructing;
         // A supercharge only exists at the catalog ceiling, and a weapon level with it.
         if (level !== BUILDINGS[kind].maxLevel) delete b.supercharge;
@@ -381,6 +384,7 @@ export class DeveloperControls {
         hall.hp = hall.maxHp = BUILDINGS.townhall.hp * 1.75;
         delete hall.upgradeEnd;
         delete hall.upgradeStart;
+        delete hall.upgradePayment;
       }
       let hall = m.state.buildings.find((b) => b.kind === 'herohall');
       if (!hall) {
@@ -396,6 +400,7 @@ export class DeveloperControls {
       delete hall.constructing;
       delete hall.upgradeEnd;
       delete hall.upgradeStart;
+      delete hall.upgradePayment;
       m.tick(Date.now());
     });
   }

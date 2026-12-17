@@ -1,4 +1,4 @@
-import source from '../../reference/full-client/progression.json' with { type: 'json' };
+import source, { skyWagonTitle } from './home-progression';
 import type { TroopDef } from './data';
 export const EXTRA_TROOP_KINDS = [
   'babydragon',
@@ -48,6 +48,7 @@ export const EXTRA_TROOP_KINDS = [
   'superwitch',
   'icehound',
   'superbowler',
+  'skywagon',
 ] as const;
 export type ExtraTroopKind = (typeof EXTRA_TROOP_KINDS)[number];
 export const EXTRA_TROOPS = Object.fromEntries(
@@ -59,7 +60,7 @@ export const EXTRA_TROOPS = Object.fromEntries(
     return [
       kind,
       {
-        name: row.Name,
+        name: kind === 'skywagon' ? skyWagonTitle : row.Name,
         role:
           num('DPS') < 0
             ? 'SUPPORT'

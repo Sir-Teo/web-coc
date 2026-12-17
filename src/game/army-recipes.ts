@@ -1,5 +1,5 @@
 import catalog from '../../reference/army-recipes/catalog.json' with { type: 'json' };
-import { emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
+import { emptyArmy, emptySpells, type ArmyPreset, type CastlePlan, type PresetHero } from './army';
 import { TROOP_KEYS, SPELL_KEYS, type SpellKind, type TroopKind } from './data';
 import {
   HERO_SOURCE,
@@ -25,7 +25,7 @@ export interface ArmyRecipe extends ArmyPreset {
   /** The creator's video guide, if the row has one. */
   guide: string | null;
   heroes: PresetHero[];
-  castle: { troops: [TroopKind, number][]; spells: [SpellKind, number][] };
+  castle: CastlePlan;
 }
 /** The client's Cookbook strings: tab names, tooltip and messages. */
 export const ARMY_RECIPE_TEXTS = catalog.texts;

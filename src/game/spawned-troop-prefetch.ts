@@ -1,3 +1,4 @@
+import { barrelStats } from './barrel-stats';
 import type { TroopKind } from './data';
 import { num } from './native-data';
 import { SIEGE_BARRACKS_KINDS } from './native-siege-barracks';
@@ -35,6 +36,8 @@ export function spawnedTroopArtLevels(
   for (let index = 0; index < pending.length; index++) {
     const { kind, level } = pending[index],
       stats = nativeUnitStats(kind, level);
+    if (kind === 'skywagon' || kind === 'trooplauncher')
+      for (const unit of barrelStats(kind, level).payload) named(unit.name, unit.level);
     // spawnSecondaries inherits its parent's tier; spawnNativeUnit clamps the child.
     if (stats.secondaryCount > 0) named(stats.secondary, stats.level);
     // stepSummons uses the explicit SummonLevel, independently of the parent's tier.

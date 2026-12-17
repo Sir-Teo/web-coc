@@ -1,4 +1,6 @@
+import { TROOP_SOURCE } from './native-units';
 import catalog from '../../reference/troops/catalog.json' with { type: 'json' };
+import research from '../../reference/troops/research-19.json' with { type: 'json' };
 import type { SpellKind, TroopKind } from './data';
 
 /**
@@ -31,66 +33,32 @@ export interface RosterEntry {
   townhall: number;
   levels: readonly TroopLevel[];
 }
-/** Every producible troop the source defines, by its original name. */
-export const TROOP_ROSTER = catalog.roster as unknown as Readonly<Record<string, RosterEntry>>;
-/** The original record behind each local troop key. */
-/**
- * The ten original troops come from the catalog map; the native roster added the rest, whose
- * rows the same pinned source already carries under their client names.
- */
-const NATIVE_TROOP_NAMES = {
-  wallwrecker: 'Wall Wrecker',
-  battleblimp: 'Battle Blimp',
-  stoneslammer: 'Stone Slammer',
-  siegebarracks: 'Siege Barracks',
-  loglauncher: 'Log Launcher',
-  flameflinger: 'Flame Flinger',
-  battledrill: 'Battle Drill',
-  trooplauncher: 'Troop Launcher',
-  superbarbarian: 'Super Barbarian',
-  superarcher: 'Super Archer',
-  supergiant: 'Super Giant',
-  sneakygoblin: 'Sneaky Goblin',
-  superwallbreaker: 'Super Wall Breaker',
-  rocketballoon: 'Rocket Balloon',
-  superwizard: 'Super Wizard',
-  superdragon: 'Super Dragon',
-  infernodragon: 'Inferno Dragon',
-  superminer: 'Super Miner',
-  superyeti: 'Super Yeti',
-  superminion: 'Super Minion',
-  superhogrider: 'Super Hog Rider',
-  supervalkyrie: 'Super Valkyrie',
-  superwitch: 'Super Witch',
-  icehound: 'Ice Hound',
-  superbowler: 'Super Bowler',
+// The installed package revises prices for existing levels. Leave combat
+// statistics and level limits pinned so recorded battles retain their rules.
+function withResearch<T extends { levels: readonly { level: number }[] }>(
+  roster: Record<string, T>,
+  prices: Record<string, Record<number, { cost: number; seconds: number }>>,
+): Readonly<Record<string, T>> {
+  const updated = { ...roster };
+  for (const [name, changes] of Object.entries(prices)) {
+    const entry = roster[name];
+    updated[name] = {
+      ...entry,
+      levels: entry.levels.map((row) =>
+        changes[row.level] ? { ...row, ...changes[row.level] } : row,
+      ),
+    };
+  }
+  return updated;
+}
 
-  babydragon: 'Baby Dragon',
-  miner: 'Miner',
-  electrodragon: 'Electro Dragon',
-  yeti: 'Yeti',
-  dragonrider: 'Dragon Rider',
-  electrotitan: 'Electro Titan',
-  rootrider: 'Root Rider',
-  thrower: 'Thrower',
-  meteorgolem: 'Meteor Golem',
-  minion: 'Minion',
-  hogrider: 'Hog Rider',
-  valkyrie: 'Valkyrie',
-  golem: 'Golem',
-  witch: 'Witch',
-  lavahound: 'Lava Hound',
-  bowler: 'Bowler',
-  icegolem: 'Ice Golem',
-  headhunter: 'Headhunter',
-  apprenticewarden: 'Apprentice Warden',
-  druid: 'Druid',
-  furnace: 'Furnace',
-  ruinwitch: 'Ruin Witch',
-} as const;
-export const TROOP_NAMES = { ...catalog.troops, ...NATIVE_TROOP_NAMES } as Readonly<
-  Record<TroopKind, string>
->;
+/** Every producible troop the source defines, by its original name. */
+export const TROOP_ROSTER = withResearch(
+  catalog.roster as unknown as Record<string, RosterEntry>,
+  research.roster,
+);
+// The combat roster and the Laboratory use the same client character keys.
+export const TROOP_NAMES: Readonly<Record<TroopKind, string>> = TROOP_SOURCE;
 export const TROOP_LEVELS = Object.fromEntries(
   Object.entries(TROOP_NAMES).map(([kind, name]) => [kind, TROOP_ROSTER[name].levels]),
 ) as Readonly<Record<TroopKind, readonly TroopLevel[]>>;
@@ -154,9 +122,10 @@ export interface SpellRosterEntry {
   levels: readonly SpellLevel[];
 }
 /** Every producible spell the source defines, by its original name. */
-export const SPELL_ROSTER = catalog.spellRoster as unknown as Readonly<
-  Record<string, SpellRosterEntry>
->;
+export const SPELL_ROSTER = withResearch(
+  catalog.spellRoster as unknown as Record<string, SpellRosterEntry>,
+  research.spellRoster,
+);
 /** The original record behind each local spell key. */
 /**
  * The nine released spells come from the catalog map; the native roster added the rest, whose

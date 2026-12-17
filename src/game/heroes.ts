@@ -1,3 +1,4 @@
+import { heroUpgradeQuote } from './native-hero-data';
 import { KING_LEVELS } from './king-progression';
 import { equipmentBonuses, type KingEquipment } from './equipment';
 
@@ -27,8 +28,8 @@ export const heroNextRequirement = (level: number) => {
   const next = KING_LEVELS[level];
   return next && { townhall: next.townhall, hall: next.hall };
 };
-export const heroUpgradeCost = (level: number) => KING_LEVELS[level]?.cost ?? 0;
-export const heroUpgradeSeconds = (level: number) => KING_LEVELS[level]?.seconds ?? 0;
+export const heroUpgradeCost = (level: number) => heroUpgradeQuote('king', level)?.cost ?? 0;
+export const heroUpgradeSeconds = (level: number) => heroUpgradeQuote('king', level)?.seconds ?? 0;
 export const heroTownHallScale = (townhall: number) =>
   townhall <= 4 ? 0.5 : townhall === 5 ? 0.75 : 1;
 export const kingLevel = (level: number) =>

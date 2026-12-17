@@ -38,7 +38,7 @@ Chromium and WebKit each pass desktop (1440 px) and phone (390 px) checks for al
 
 ## Source production and reservoir capacity
 
-`dark-drill-production.ts` converts the captured `ResourcePer100Hours` to per-hour production and exposes the original reservoir capacities for all eleven levels. Home ticks and the building-info table now use this source: level 1 produces 20/hour and holds 160, while level 11 produces 200/hour and holds 4,600. Upgrade completion continues to produce only for the elapsed interval after completion, at the new tier's rate.
+`collector-production.ts` converts the captured `ResourcePer100Hours` to per-hour production and exposes the original reservoir capacities for all eleven levels. Home ticks and the building-info table now use this source: level 1 produces 20/hour and holds 160, while level 11 produces 200/hour and holds 4,600. Upgrade completion continues to produce only for the elapsed interval after completion, at the new tier's rate.
 
 Already-earned amounts above the newly applied capacity are preserved through save restoration and remain collectible; new production resumes once collection creates space. This is a local migration policy, not native overflow behavior. The shared home tick's existing eight-hour offline cap remains, and HP, build cost/time and progression still need source-backed integration. Battle/replay combat behavior is unchanged by this home-production update.
 

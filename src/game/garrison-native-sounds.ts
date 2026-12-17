@@ -123,8 +123,10 @@ export function garrisonSoundEffects(battle: Battle): Set<string> {
       if (child && childLevel !== undefined) collect(child, childLevel);
     }
   };
-  for (const reserve of battle.garrisons ?? [])
+  for (const reserve of battle.garrisons ?? []) {
+    if (reserve.mode === 'sleep') continue;
     for (const troop of reserve.troops) collect(troop.kind, troop.level);
+  }
   for (const defender of battle.defenders ?? [])
     if (isGarrisonDefender(defender)) collect(defender.kind, defender.level);
   if (battle.buildings.some((building) => building.npc === 'ghost-trap')) collect('royalghost', 7);

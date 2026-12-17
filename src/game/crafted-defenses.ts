@@ -1,11 +1,12 @@
 import catalog from '../../reference/crafted-defenses/catalog.json' with { type: 'json' };
 import artwork from '../../reference/crafted-defenses/art.json' with { type: 'json' };
 import type { Resource } from './data';
+import { unlockTownHall } from './tiers';
 
 /**
  * The Crafting Station and its Crafted Defenses (reference/crafted-defenses, from the wiki pages
- * that were checked against client 18.400.21). The station is one free 3x3 building at Town
- * Hall 18. Its owner picks one of three defenses and may switch at any time; each defense keeps
+ * that were checked against client 18.400.21).
+ * A station's owner picks one of three defenses and may switch at any time; each defense keeps
  * three modules (hitpoints, damage and an effect) at levels 1-10, upgraded with a builder.
  */
 export type CraftedKind = 'candle' | 'hunter' | 'cake';
@@ -49,7 +50,8 @@ const DEFENSES = Object.fromEntries(
   (catalog.defenses as unknown as CraftedSource[]).map((d) => [d.key, d]),
 ) as Record<CraftedKind, CraftedSource>;
 
-export const CRAFTING_STATION = catalog.station;
+// Existing stations remain usable when a newer package moves the placement gate.
+export const CRAFTING_STATION = { ...catalog.station, townHall: unlockTownHall('craftingstation') };
 export const MODULE_MAX_LEVEL = 10;
 export const craftedName = (kind: CraftedKind) => DEFENSES[kind].name;
 export const craftedModules = (kind: CraftedKind) => DEFENSES[kind].modules;

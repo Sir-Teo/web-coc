@@ -13,27 +13,33 @@ import type { Obstacle } from './obstacles';
 
 /** Reject overlapping input before any migration attempts to rearrange it. */
 export function validArrangement(
-  buildings: readonly Building[],
+  buildings: readonly Pick<Building, 'kind' | 'x' | 'y'>[],
   obstacles: readonly Obstacle[] = [],
   version: GridVersion = SAVE_VERSION,
 ) {
   const side = gridSize(version);
   const occupied = new Uint8Array(side * side);
-  const objects = [
-    ...buildings.map((b) => ({
-      ...b,
-      size: footprintSize(b.kind, BUILDINGS[b.kind].size, version),
-    })),
-    ...obstacles.map((o) => ({ ...o, size: 2 })),
-  ];
-  for (const o of objects) {
-    if (o.x < 0 || o.y < 0 || o.x + o.size > side || o.y + o.size > side) return false;
-    for (let y = o.y; y < o.y + o.size; y++)
-      for (let x = o.x; x < o.x + o.size; x++) {
-        if (occupied[y * side + x]) return false;
-        occupied[y * side + x] = 1;
+  const mark = (x: number, y: number, size: number) => {
+    if (
+      !Number.isInteger(x) ||
+      !Number.isInteger(y) ||
+      x < 0 ||
+      y < 0 ||
+      x + size > side ||
+      y + size > side
+    )
+      return false;
+    for (let row = y; row < y + size; row++) {
+      for (let i = row * side + x, end = i + size; i < end; i++) {
+        if (occupied[i]) return false;
+        occupied[i] = 1;
       }
-  }
+    }
+    return true;
+  };
+  for (const b of buildings)
+    if (!mark(b.x, b.y, footprintSize(b.kind, BUILDINGS[b.kind].size, version))) return false;
+  for (const o of obstacles) if (!mark(o.x, o.y, 2)) return false;
   return true;
 }
 
@@ -43,7 +49,7 @@ const spread = <T extends { x: number; y: number }>(o: T): T => ({
   y: Math.floor(o.y * 1.5) + BUILD_MIN,
 });
 
-function occupancy() {
+export function occupancy() {
   const cells = new Uint8Array(MAP_SIZE * MAP_SIZE);
   return {
     occupy(x: number, y: number, size: number) {
@@ -158,12 +164,14 @@ export function migrateFootprints(save: Save, version: GridVersion) {
       ? buildings.map(spread)
       : arrange(buildings, result.obstacles, version)?.buildings;
     if (migrated && validArrangement(migrated, result.obstacles))
-      layout.slots = migrated.map(({ id, x, y, direction, skeletonMode, xbowMode, spellTowerWeapon, infernoMode }) => ({
-        id,
-        x,
-        y,
-        ...pickSlotModes({ direction, skeletonMode, xbowMode, spellTowerWeapon, infernoMode }),
-      }));
+      layout.slots = migrated.map(
+        ({ id, x, y, direction, skeletonMode, xbowMode, spellTowerWeapon, infernoMode }) => ({
+          id,
+          x,
+          y,
+          ...pickSlotModes({ direction, skeletonMode, xbowMode, spellTowerWeapon, infernoMode }),
+        }),
+      );
   }
   return result.buildings.filter((b, i) => b.x !== original[i].x || b.y !== original[i].y).length;
 }

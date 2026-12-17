@@ -1,6 +1,6 @@
 import source from '../../reference/full-client/progression.json' with { type: 'json' };
 import combat from '../../reference/full-client/combat.json' with { type: 'json' };
-import type { BuildingDef } from './data';
+import type { BuildingSpec } from './data';
 /**
  * Families this game gained with the native roster. The Eagle Artillery, Scattershot, Spell
  * Tower, Monolith and Tornado Trap are not here: they already shipped as campaign families,
@@ -53,9 +53,6 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
           size: row.size,
           width: row.size * 54,
           hp: 1,
-          cost: row.cost,
-          resource: row.resource as BuildingDef['resource'],
-          build: row.seconds,
           maxLevel: family.levels.length,
           category: 'Traps',
           singleArtwork: true,
@@ -67,7 +64,7 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
             targets: 'both',
             minHousing: +trap.MinTriggerHousingLimit,
           },
-        } satisfies BuildingDef,
+        } satisfies BuildingSpec,
       ];
     }
     const defense = [
@@ -86,9 +83,6 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
         size: row.size,
         width: row.size * 60,
         hp: row.hp,
-        cost: row.cost,
-        resource: row.resource,
-        build: row.seconds,
         maxLevel: family.levels.length,
         category: defense ? 'Defenses' : 'Army',
         singleArtwork: true,
@@ -105,4 +99,4 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
       },
     ];
   }),
-) as unknown as Record<ExtraBuildingKind, BuildingDef>;
+) as unknown as Record<ExtraBuildingKind, BuildingSpec>;

@@ -22,8 +22,10 @@ export function bowlerImpactArtNeeded(battle: Battle | null): string[] {
     if (unit.kind === 'bowler') levels.add(unit.level ?? battle.troopLevels?.bowler ?? 1);
   for (const shot of battle.nativeBowlerFlights ?? []) if (shot.native) add(shot.native.level);
   for (const level of levels) add(level);
-  for (const reserve of battle.garrisons ?? [])
+  for (const reserve of battle.garrisons ?? []) {
+    if (reserve.mode === 'sleep') continue;
     for (const troop of reserve.troops) if (troop.kind === 'bowler') add(troop.level, true);
+  }
   for (const defender of battle.defenders ?? [])
     if (isGarrisonDefender(defender) && defender.kind === 'bowler') add(defender.level, true);
   return [...effects];

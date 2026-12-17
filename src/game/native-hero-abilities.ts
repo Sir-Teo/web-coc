@@ -50,7 +50,8 @@ export function activateHero(
   const heal = heroAbilityHeal(hero, townhall);
   if (heal > 0 && (unit.native?.effects?.phoenixRevive?.until ?? 0) <= at + 1e-9)
     unit.hp = Math.min(unit.maxHp, unit.hp + heal);
-  for (const ability of activeAbilities(hero)) applyAbility(ctx, hero, unit, ability, at, knockout);
+  for (const ability of activeAbilities(hero, ctx.battle.equipmentVersion))
+    applyAbility(ctx, hero, unit, ability, at, knockout);
   const cast =
     ctx.battle.nativeFrostFlakeCasts?.find(
       (entry) => entry.sourceId === unit.id && entry.at === at,
@@ -85,7 +86,7 @@ function applyAbility(
   launchSpikyBall(ctx, unit, ability, at);
   launchDarkOrb(ctx, unit, ability, at);
   launchSeekingShield(ctx, unit, ability, at, knockout);
-  startEquipmentDash(ctx, unit, ability);
+  startEquipmentDash(ctx, unit, ability, at);
   const row = ability.row;
   const battle = ctx.battle;
   const duration = seconds(row, 'DeactivateAfterTime');
@@ -231,7 +232,8 @@ export function releaseSpawns(
 function summonAim(ctx: NativeTroopContext, unit: Unit) {
   const target = ctx.buildingsById.get(unit.native?.wallTarget ?? unit.target ?? -1);
   const half = target ? BUILDINGS[target.kind].size / 2 : 0;
-  const aim = ctx.battle.defenders?.find((d) => d.id === unit.defenderTarget) ??
+  const aim =
+    ctx.battle.defenders?.find((d) => d.id === unit.defenderTarget) ??
     (target ? { x: target.x + half, y: target.y + half } : unit.path[0]);
   const dx = aim ? aim.x - unit.x : 1;
   const dy = aim ? aim.y - unit.y : 1;
@@ -303,7 +305,7 @@ export function stepHeroAbilities(
   const at = ctx.battle.elapsed;
   refreshHeroPassives(ctx, hero, unit);
   stepEquipmentEffects(ctx, hero, unit);
-  for (const ability of heroAbilities(hero)) {
+  for (const ability of heroAbilities(hero, ctx.battle.equipmentVersion)) {
     if (!ability.passive && hero.abilityUsed && text(ability.row, 'SpawnedTroop'))
       releaseSpawns(ctx, hero, unit, ability, at);
     if (!ability.passive) continue;
@@ -316,7 +318,7 @@ export function refreshHeroPassives(ctx: NativeTroopContext, hero: NativeBattleH
     return;
   const at = ctx.battle.elapsed;
   let activationId: string | undefined;
-  for (const ability of heroAbilities(hero)) {
+  for (const ability of heroAbilities(hero, ctx.battle.equipmentVersion)) {
     if (!ability.passive) continue;
     const row = ability.row;
     if (
@@ -454,7 +456,7 @@ export function spendHeroCharge(unit: Unit, at: number) {
 /** Vampstache-style life steal: SelfDamagePerHit is negative for healing. */
 export function heroLifeSteal(battle: Battle, hero: NativeBattleHero, unit: Unit) {
   let heal = 0;
-  for (const ability of heroAbilities(hero)) {
+  for (const ability of heroAbilities(hero, battle.equipmentVersion)) {
     const value = num(ability.row, 'SelfDamagePerHit');
     if (value < 0) heal -= value;
   }

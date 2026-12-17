@@ -1,11 +1,28 @@
+import snacks from '../../reference/hud/snacks-19.json' with { type: 'json' };
 import catalog from '../../reference/magic-items/catalog.json' with { type: 'json' };
 
-/**
- * Magic items held in the village: the client's Home Village items from logic/boosters.csv
- * (reference/magic-items, scripts/import-native-magic-items.py), with each item's stack limit,
- * the gems it sells for and its effect. Hero's Journey also hands out the Mighty Morsel, a treat
- * the client tables do not describe; it is kept, not used. See docs/MAGIC-ITEMS.md.
- */
+import morsel from '../../reference/hud/morsel-19.json' with { type: 'json' };
+
+// The package's consumables.csv calls the Mighty Morsel "Hero Honey".
+export const MORSEL = 'mighty-morsel';
+export const MORSEL_RULES = morsel;
+export interface MorselState {
+  battles: number;
+  autoAt: number[];
+}
+export function validMorsels(value: unknown, held: number): value is MorselState {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const { battles, autoAt } = value as MorselState;
+  return (
+    Number.isSafeInteger(battles) &&
+    battles >= 0 &&
+    battles <= MAX_MAGIC_ITEMS * morsel.battles &&
+    Array.isArray(autoAt) &&
+    autoAt.length <= held &&
+    autoAt.every((t, i) => Number.isFinite(t) && t >= 0 && (!i || t >= autoAt[i - 1]))
+  );
+}
+
 export type MagicTarget = 'troop' | 'building' | 'spell' | 'hero';
 export type BoostKind = 'builders' | 'laboratory' | 'pets' | 'resources' | 'army' | 'heroes';
 export type MagicEffect =
@@ -22,7 +39,7 @@ export type MagicEffect =
   /** Super Potion: boosts a troop into its Super Troop, as the Dark Elixir boost does. */
   | { super: true }
   | { shovel: true }
-  | { kept: true };
+  | { snack: true };
 export interface MagicItemDef {
   name: string;
   description: string;
@@ -36,13 +53,29 @@ export interface MagicItemDef {
 }
 export const MAGIC_ITEMS: Record<string, MagicItemDef> = {
   ...Object.fromEntries(catalog.items.map((item) => [item.id, item as unknown as MagicItemDef])),
-  'mighty-morsel': {
-    name: 'Mighty Morsel',
-    description: 'A Hero’s Journey treat. Kept until its effect arrives with the client data.',
+  ...Object.fromEntries(Object.entries(snacks.items).filter(([id])=>id!==MORSEL).map(([id,row],i) => {
+    const asset = snacks.assets[id as keyof typeof snacks.assets];
+    const def: MagicItemDef = {
+      name: row.name,
+      description: row.description.replace('<num>', String(row.rate)).replace('<time>', '1h')
+        .replace('<battles>',String(row.battles)).replace('<defenses>',String(row.defenses)),
+      icon: {path: asset.path, width: asset.size[0],height: asset.size[1]},
+      max: row.unique ? 1 : 99, gemValue: 0, order: 100+i, effect:{snack:true},
+    };
+    return [id,def];
+  })),
+  [MORSEL]: {
+    name: morsel.name,
+    description: morsel.description.replace('<battles>', String(morsel.battles)),
+    icon: {
+      path: morsel.assets.morsel.path,
+      width: morsel.assets.morsel.size[0],
+      height: morsel.assets.morsel.size[1],
+    },
     max: 99,
     gemValue: 0,
     order: 99,
-    effect: { kept: true },
+    effect: { snack: true },
   },
 };
 export type MagicItemKind = string;
@@ -75,7 +108,7 @@ export const validMagicItems = (value: unknown): value is MagicItems =>
   !Array.isArray(value) &&
   Object.entries(value).every(
     ([kind, count]) =>
-      validMagicItem(kind) && Number.isInteger(count) && count >= 0 && count <= MAX_MAGIC_ITEMS,
+      validMagicItem(kind) && Number.isInteger(count) && count >= 0 && count <= (kind === 'star-snack' ? 1 : MAX_MAGIC_ITEMS),
   );
 const BOOST_KINDS: readonly BoostKind[] = [
   'builders',

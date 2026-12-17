@@ -1,10 +1,16 @@
 import type Phaser from 'phaser';
-import type { Building } from './model';
+import type { Building, GameModel } from './model';
 import { NativeSceneView, quantizedDensity } from './native-scene-view';
 import { guardRender } from './render-guard';
 import { preloadNativeMeshes } from './native-mesh-scene';
 import { CASTLE_LEVELS, castleAsset, castleTexture } from './castle-art';
 import { castleArtLoaded, castleGraph, castlePoses } from './castle-graph';
+
+export function castleSleeping(model: GameModel, id: number) {
+  return model.battle
+    ? model.battle.garrisons?.some((g) => g.castleId === id && g.mode === 'sleep')
+    : model.state.practiceDefense?.mode === 'sleep';
+}
 
 export function preloadCastles(scene: Phaser.Scene) {
   preloadNativeMeshes(scene, castleGraph(), 'clancastle');
@@ -13,7 +19,7 @@ export function preloadCastles(scene: Phaser.Scene) {
 }
 export class CastlePresentation {
   readonly castles = new Map<number, NativeSceneView>();
-  /** Castle poses are stills (frame zero): redraw only when one of these inputs changes. */
+  /** Castle poses are stills: redraw only when one of these inputs changes. */
   private signatures = new Map<number, string>();
   constructor(private scene: Phaser.Scene) {}
   clear() {
@@ -21,7 +27,11 @@ export class CastlePresentation {
     this.castles.clear();
     this.signatures.clear();
   }
-  render(buildings: Building[], iso: (x: number, y: number) => { x: number; y: number }) {
+  render(
+    buildings: Building[],
+    iso: (x: number, y: number) => { x: number; y: number },
+    model: GameModel,
+  ) {
     // Nothing draws until the Clan Castle family (graph first) has loaded.
     if (!castleArtLoaded()) return;
     const wanted = new Set<number>();
@@ -42,7 +52,9 @@ export class CastlePresentation {
             ? 'constructing'
             : building.upgradeEnd
               ? 'upgrading'
-              : 'guard';
+              : castleSleeping(model, building.id)
+                ? 'sleep'
+                : 'guard';
       const signature = `${building.level}:${state}:${point.x}:${point.y}:${zoom}`;
       if (this.signatures.get(building.id) === signature) continue;
       this.signatures.set(building.id, signature);

@@ -53,7 +53,7 @@ export function stepGarrisonReleases(battle: Battle) {
   // garrison copied every unit every tick even when the loop below never fired.
   let due = false;
   for (const reserve of garrisons)
-    if (searchTime(reserve.nextSearch) <= battle.elapsed + 1e-9) {
+    if (reserve.mode === 'guard' && searchTime(reserve.nextSearch) <= battle.elapsed + 1e-9) {
       due = true;
       break;
     }
@@ -84,6 +84,7 @@ export function stepGarrisonReleases(battle: Battle) {
     )
       targets.push({ ...unit, flying: !!TROOPS[unit.kind].flying });
   for (const reserve of garrisons) {
+    if (reserve.mode === 'sleep') continue;
     const castle = bunkers.get(reserve.castleId);
     if (!castle) continue;
     const size = BUILDINGS[castle.kind].size;

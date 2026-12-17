@@ -32,8 +32,10 @@ export function defenderAnimations(battle: Battle): ReadonlySet<string> {
       if (child && childLevel !== undefined) visit(child, childLevel);
     }
   };
-  for (const reserve of battle.garrisons ?? [])
+  for (const reserve of battle.garrisons ?? []) {
+    if (reserve.mode === 'sleep') continue;
     for (const troop of reserve.troops) visit(troop.kind, troop.level);
+  }
   for (const defender of battle.defenders ?? [])
     if (isGarrisonKind(defender.kind) && 'level' in defender) visit(defender.kind, defender.level);
   for (const building of battle.buildings) {

@@ -1,10 +1,18 @@
+import { occupancy, validArrangement } from './layout-migration';
+import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
+import layoutSource from '../../reference/hud/layouts-19.json' with { type: 'json' };
+import editorSource from '../../reference/hud/editor-views-19.json' with { type: 'json' };
+import { EditorRoster, type EditorStep, EditorBoundary, SHIFT_DIRECTIONS, shiftIssue, VILLAGE_EDGE, type ShiftDirection } from './editor-layout';
+import { activateSnack, BAKES, isSnack, rollSnack, SNACKS, winBonus, type SnackState, type Snack, type Pack, type SnackDrop } from './snacks';
+import { availableTargets, chargeTargets, hasStashedTarget, takeStashedEffect, type ChargeTarget } from './charge-effects';
 import {
   startJellyBrainwash,
   stepJellyAttachments,
   updateJellyAttachment,
 } from './native-angry-jelly';
 import { stepSpiritFox } from './native-spirit-fox';
-import { historyPracticeCargo, prepareSiegeCargo, type SiegeCargoEntry, type SiegeCargoSetup } from './siege-cargo';
+import { deployedLevels, discardRaidReplay, type RaidLevels } from './raid-history';
+import { prepareSiegeCargo, type SiegeCargoEntry, type SiegeCargoSetup } from './siege-cargo';
 import { nativeGlobal, nativeRow, num } from './native-data';
 import { advanceBoostedHelper } from './helper-potion-timing';
 import { encodeArmy, decodeSharedArmy } from './army-share';
@@ -21,6 +29,7 @@ import {
   retireInfernoDragonTransitions,
   type InfernoDragonTransition,
 } from './inferno-dragon-transitions';
+import { currentCancellation, type UpgradeCancellation, type UpgradePayment } from './building-job';
 import { chiefProgress, completionXp, finishTimerNow } from './experience';
 import {
   ACHIEVEMENTS,
@@ -42,7 +51,7 @@ import {
   JOURNEY_TOWN_HALL,
   journeyMagicItem,
   nextJourneyEpic,
-  questChests,
+  journeyChestContents,
   questTarget,
   type JourneyState,
 } from './heroes-journey';
@@ -57,6 +66,9 @@ import {
 import {
   MAGIC_ITEMS,
   MAGIC_ITEM_KINDS,
+  MORSEL,
+  MORSEL_RULES,
+  type MorselState,
   advanceBoost,
   boostItem,
   wallRings,
@@ -161,6 +173,7 @@ import {
 import { distance2D } from './distance';
 import { stepGarrisonReleases, type GarrisonState } from './garrison-release';
 import { garrisonUnitScales } from './garrison-status';
+import { editPracticeDefense, practiceGarrisons, type PracticeDefense } from './practice-defense';
 import { campaignGarrisonSetup } from './garrison-campaign';
 import {
   recordWizardTowerShot,
@@ -180,10 +193,12 @@ import {
   leagueFor,
   STAR_BONUS_COOLDOWN,
   STAR_BONUS_STARS,
-  starBonusReward,
+  townHallStarBonus,
+  SMALL_PACK_STARS,
   TOWN_HALL_BOOST_MULTIPLIER,
   townHallBoostHours,
   TREASURY_RESOURCES,
+  treasuryOutcome,
   treasuryCapacity,
   treasuryTransfer,
   type StarBonus,
@@ -306,6 +321,9 @@ import { wallRow, matchingWalls, type WallAxis, type WallResource } from './wall
 import {
   OBSTACLES,
   OBSTACLE_GEMS,
+  SHOVEL_LIMIT,
+  SHOVEL_FULL,
+  type StashedObstacle,
   GEM_BOX_PERIOD,
   initialObstacles,
   overlapsObstacle,
@@ -327,6 +345,7 @@ import {
   type StashedDecorations,
 } from './decorations';
 import { villageObjectFootprints } from './village-objects';
+import { SPARKY, awardStones, previousStones } from './sparky-stones';
 import {
   GEM_TEXTS,
   isGemResource,
@@ -354,8 +373,6 @@ import {
   heroStats,
   heroRecovery,
   heroLevelCap,
-  heroUpgradeCost,
-  heroUpgradeSeconds,
   type HeroProgress,
   type BattleHero,
 } from './heroes';
@@ -375,6 +392,7 @@ import {
   emptySpells,
   defaultSpellLevels,
   expandArmyRoster,
+  moveSlotEntries,
   type ArmyPreset,
   type PresetHero,
 } from './army';
@@ -473,7 +491,9 @@ import {
   type NativePiercingShot,
 } from './native-defenses';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
-import { isCollector, produceCollector } from './collector-production';
+import {
+  collectorProduction, isCollector, produceCollector, resourceBoostStart, resourcePotionMultiplier,
+} from './collector-production';
 import {
   MERGED_KINDS,
   consumedByMerges,
@@ -517,6 +537,7 @@ import {
   type HeroKind,
   type PetKind,
 } from './native-hero-data';
+import petHouseData from '../../reference/hud/pet-house-19.json' with { type: 'json' };
 import {
   gearFromLegacy,
   mergeLegacyEquipment,
@@ -588,6 +609,8 @@ export interface Building {
   upgradeEnd?: number;
   /** Set alongside upgradeEnd so progress bars are exact for any timer length. */
   upgradeStart?: number;
+  /** Actual resource debit of the running upgrade, kept across saves and timer boosts. */
+  upgradePayment?: UpgradePayment;
   resourceBoostCanceledUntil?: number;
   constructing?: boolean;
   stored: number;
@@ -633,6 +656,8 @@ export interface SpellQueueItem {
 }
 export interface Layout {
   name: string;
+  /** Finish later keeps modes and last coordinates, but these ids occupy no tiles. */
+  unplaced?: readonly number[];
   slots: {
     id: number;
     x: number;
@@ -667,7 +692,9 @@ export interface BattleReceipt {
   trophiesAfter: number;
   xp: number;
   campaign?: { bestBefore: number; bestAfter: number; remaining: CampaignResources };
-  bonus?: { before: number; earned: number; after: number; readyAt: number; deposit?: StarBonusDeposit };
+  leagueReward?: ReturnType<typeof winBonus>;
+  drops?: SnackDrop[];
+  bonus?: { locked: boolean; before: number; earned: number; after: number; readyAt: number; deposit?: StarBonusDeposit };
 }
 export interface RaidRecord {
   catalog?: CampaignCatalog;
@@ -686,6 +713,7 @@ export interface RaidRecord {
   /** Every hero deployed in a roster battle, in lineup order. */
   heroes?: RaidHero[];
   replay?: ReplayData;
+  levels?: RaidLevels;
   /** Local Practice cargo remains part of its history even after replay retention expires. */
   practiceCargo?: SiegeCargoSetup;
   replayUnavailable?: 'limit';
@@ -716,6 +744,8 @@ export interface Save {
   starBonus?: StarBonus;
   /** The Clan Castle's Treasury: Star Bonus loot waiting to be collected. */
   treasury?: Treasury;
+  /** Missing only on saves from before the Fancy Shop. */
+  sparkyStones?: number;
   gold: number;
   elixir: number;
   gems: number;
@@ -723,17 +753,21 @@ export interface Save {
   xp: number;
   buildings: Building[];
   obstacles?: Obstacle[];
+  stashedObstacles?: StashedObstacle[];
   obstacleGemIndex?: number;
   obstacleGrowth?: ObstacleGrowth;
   /** Placed decorations, and the bought ones held in the Shop; see decorations.ts. */
   decorations?: Decoration[];
   stashedDecorations?: StashedDecorations;
+  stashedEffects?: Record<string, boolean[]>;
   /** Ladder matches played; seeds the next opponent. */
   ladderSeed?: number;
   /** Hero's Journey: tiers taken and the running Hero Quest. */
   journey?: JourneyState;
   /** Magic items held, by kind. */
   magicItems?: MagicItems;
+  morsels?: MorselState;
+  snacks?: SnackState;
   /** Running potions; see magic-items.ts. */
   boosts?: Boosts;
   /** This week's Trader purchases; see trader.ts. */
@@ -768,7 +802,16 @@ export interface Save {
   lastArmy?: Army;
   lastSpells?: SpellBook;
   layouts?: Layout[];
+  /** Break ties between identical slots across reloads. */
+  activeLayout?: number;
+  /** A named draft writes back to its slot. Other editor sessions edit the village directly. */
+  editorSlot?: number;
+  /** While editing, buildings hold the draft. Cancel restores these slots only. */
+  editorOrigin?: Layout['slots'];
+  /** Unplaced buildings retain their last coordinates, which no longer occupy tiles. */
+  editorStored?: readonly number[];
   armyPresets?: (ArmyPreset | null)[];
+  practiceDefense?: PracticeDefense;
   raidLog?: RaidRecord[];
   settings: {
     sound: boolean;
@@ -776,6 +819,10 @@ export interface Save {
     reducedMotion: boolean;
     /** Disable automatic Hero abilities on lethal damage. Absent means automatic. */
     manualHeroAbilities?: boolean;
+    /** Use a second row in the live attack tray. Older saves keep a single row. */
+    twoRowDeployment?: boolean;
+    /** Live card size as a percentage. Missing means normal size. */
+    deploymentSize?: number;
     /** Effects channel volume, 0–1; absent keeps the original full effects mix. */
     effectsVolume?: number;
     /** Music channel volume, 0–1; absent keeps the original half-volume mix. */
@@ -859,6 +906,12 @@ export interface MortarShell {
   radius: number;
 }
 export interface Battle {
+  /** Set only on a real raid that started with boosted setups. Replays carry levels directly. */
+  usesMorsel?: boolean;
+  /** Checkpoint settlement and actual settlement must open the same packs. */
+  packRolls?: Record<Pack, number>;
+  bake?: Snack;
+  pancakes?: boolean;
   /** Version 248: the attacking player disabled automatic Hero abilities at entry. */
   manualHeroAbilities?: true;
   /** Version 45+: native troop abilities, spawned units, statuses and delayed death effects. */
@@ -958,6 +1011,8 @@ export interface Battle {
   /** Version 96: waiting/recalled allies and native healing immunity share eligibility rules. */
   nativeFriendlyEligibility?: true;
   nativeDefenderQuakeFalloff?: true;
+  /** Replays before version 305 retain the original equipment balance. */
+  equipmentVersion?: import('./equipment-profile').EquipmentVersion;
   /** Version 97: Mighty Yak uses its source BoostSelf once when its own Hero falls. */
   nativeYakMasterRage?: true;
   /** Version 98: Healer pulses capture their source level's Hero healing ratio. */
@@ -1597,15 +1652,20 @@ export type FX = {
   /** A landmark loss — the Town Hall — worth shaking the screen for. */
   major?: boolean;
 };
-export const PREP_SECONDS = 30;
-export const BATTLE_SECONDS = 180;
-export const DEPLOYMENT_BOUNDARY_WARNING = 'Deploy on the grass outside the red boundary.';
+export const PREP_SECONDS = attackControls.prepSeconds;
+export const BATTLE_SECONDS = attackControls.battleSeconds;
+export const DEPLOYMENT_BOUNDARY_WARNING = attackControls.labels.INVALID_PLACEMENT;
 export const SPELL_BOUNDARY_WARNING = 'Tap inside the battlefield to cast.';
 /** The opening Goblin raid: how many goblins, and the step its recording advances by. */
 export const GOBLIN_RAID_SIZE = 10;
 const GOBLIN_RAID_TICK = 0.05;
+// The minimum keeps the smallest 52px landscape cards above the 44px touch target.
+export const DEPLOYMENT_SIZE = { min: 85, normal: 100, max: 115 } as const;
+
 export const BATTLE_SPEEDS = [1, 2, 4] as const;
 export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
+export const nextBattleSpeed = (speed: BattleSpeed) =>
+  BATTLE_SPEEDS[(BATTLE_SPEEDS.indexOf(speed) + 1) % BATTLE_SPEEDS.length];
 /** Practice and ladder matches scout for 30 seconds and fight for three minutes. */
 /** The longest a Practice guide waits for a building to fall, in battle seconds. */
 export const GUIDE_WAIT_LIMIT = 60;
@@ -1663,7 +1723,9 @@ export class GameModel {
   get selected() {
     return this.selection;
   }
+  chargeSelection: 'pick' | ChargeTarget | null = null;
   set selected(value: number | null) {
+    this.chargeSelection = null;
     this.selection = value;
     this.decorationSelection = null;
     this.wallMove = null;
@@ -1739,12 +1801,31 @@ export class GameModel {
     spot?: { x: number; y: number };
   } | null = null;
   editing = false;
-  /** Edit Mode Scout View: conceals traps/Teslas and previews the red no-deploy border. */
-  editScoutView = false;
-  /** Edit Mode Photo Mode: hides HUD overlays for clean village inspection/screenshots. */
+  private editorView: 'normal' | 'walls' | 'scout' | 'gaps' = 'normal';
+  private editorBoundary?: EditorBoundary;
   editPhotoMode = false;
-  private undoStack: Layout['slots'][] = [];
-  private redoStack: Layout['slots'][] = [];
+  moveAll: { dx: number; dy: number; buildings: Building[]; issue: string } | null = null;
+  get editScoutView() {
+    return this.editorView === 'scout' || this.editorView === 'gaps';
+  }
+  get editWallsOnly() {
+    return this.editorView === 'walls';
+  }
+  get editCheckGaps() {
+    return this.editorView === 'gaps';
+  }
+  get scoutBoundary() {
+    return (this.editorBoundary ??= new EditorBoundary()).read(this.buildings);
+  }
+  private resetEditorViews() {
+    this.editErase = false;
+    this.editorView = 'normal';
+    this.editorBoundary = undefined;
+    this.editPhotoMode = false;
+    this.moveAll = null;
+  }
+  private undoStack: EditorStep[] = [];
+  private redoStack: EditorStep[] = [];
   /** True after the current drag first moves a building. */
   private dragOpen = false;
   private draggedBuilding: number | null = null;
@@ -1776,12 +1857,13 @@ export class GameModel {
   }
   onChange = (_passive = false) => {};
   onEffect = (_fx: FX) => {};
-  onToast = (_message: string) => {};
+  onToast = (_message: string, _step?: PracticeStep) => {};
   onBattlePlacement: (spell?: SpellKind) => void = () => {};
   revision = 0;
   clock = Date.now();
   constructor(saved?: Save, now = Date.now()) {
     this.state = saved ?? initialSave(now);
+    if (this.state.editorOrigin) this.resumeEditor();
     expandArmyRoster(this.state);
     this.migrateLegacyEquipment();
     // Saves from before victories were counted apart from attempts: every village holding a
@@ -1828,6 +1910,11 @@ export class GameModel {
       delete s.fullMotion;
     }
     this.changed();
+  }
+  /** Slider input already patched its DOM. Include it in autosave without rebuilding the dialog. */
+  settingAdjusted() {
+    this.structuralRevision++;
+    this.changed(true);
   }
   changed(passive = false) {
     this.revision++;
@@ -1964,13 +2051,16 @@ export class GameModel {
     if (!o || o.removeEnd) return false;
     const d = OBSTACLES[o.kind];
     if (this.state[d.resource] < d.cost) {
+      const movable = o.movable;
+      const kind = o.kind;
       this.lacking(
         d.resource,
         d.cost,
         `Not enough ${d.resource}.`,
         () => this.removeObstacle(id),
         () =>
-          this.obstacles.find((obstacle) => obstacle.id === id) !== o || o.removeEnd
+          this.obstacles.find((obstacle) => obstacle.id === id) !== o || o.removeEnd ||
+          o.movable !== movable || o.kind !== kind
             ? 'This obstacle is no longer available to clear.'
             : null,
         `Clear ${d.name}`,
@@ -2027,6 +2117,60 @@ export class GameModel {
     this.decorationSelection = id;
     this.changed();
   }
+  beginChargeEffect() {
+    if (this.battle || this.editing) return false;
+    if (!availableTargets(this).length) {
+      this.notify(hasStashedTarget(this.state) ? SPARKY.texts.stashed : SPARKY.texts.empty);
+      return false;
+    }
+    if ((this.state.sparkyStones ?? 0) < SPARKY.effectCost) {
+      this.notify(SPARKY.texts.short);
+      return false;
+    }
+    this.cancel();
+    this.chargeSelection = 'pick';
+    this.changed();
+    return true;
+  }
+  private chargeSelected(key: number) {
+    return key > 0 ? this.selectedDecoration?.id === key : this.selected === key;
+  }
+  reviewChargeEffect(key: number) {
+    if (this.battle || this.editing || (this.chargeSelection !== 'pick' && !this.chargeSelected(key)))
+      return false;
+    const target = availableTargets(this).find(t => t.key === key);
+    if (!target) return false;
+    if (key > 0) this.selectDecoration(key);
+    else this.selected = key;
+    this.chargeSelection = target;
+    this.changed();
+    return true;
+  }
+  confirmChargeEffect(key: number) {
+    const review = this.chargeSelection;
+    if (!review || review === 'pick' || review.key !== key || this.battle || this.editing ||
+        !this.chargeSelected(key)) return false;
+    const target = availableTargets(this).find(t => t.key === key);
+    if (!target || target.item !== review.item || target.def !== review.def) return false;
+    const balance = this.state.sparkyStones ?? 0;
+    if (balance < SPARKY.effectCost) {
+      this.notify(SPARKY.texts.short);
+      return false;
+    }
+    this.state.sparkyStones = balance - SPARKY.effectCost;
+    target.item.chargeEffect = true;
+    this.chargeSelection = null;
+    this.changed();
+    return true;
+  }
+  toggleChargeEffect(key: number) {
+    if (this.battle || this.editing || !this.chargeSelected(key)) return false;
+    const target = chargeTargets(this).find(t => t.key === key);
+    if (!target || target.item.chargeEffect === undefined) return false;
+    target.item.chargeEffect = !target.item.chargeEffect;
+    this.changed();
+    return true;
+  }
   /** Placed and stashed together, as the Shop counts them. */
   decorationCount(kind: DecorationKind) {
     return ownedDecorations(this.decorations, this.stashedDecorations, kind);
@@ -2037,12 +2181,18 @@ export class GameModel {
       (o) => x < o.x + o.size && x + size > o.x && y < o.y + o.size && y + size > o.y,
     );
   }
+  private coversHomeTile(x: number, y: number, size: number) {
+    return this.state.editorSlot !== undefined && this.editorTiles.some(
+      (b) => x < b.x + b.size && x + size > b.x && y < b.y + b.size && y + size > b.y,
+    );
+  }
   canPlaceDecoration(kind: DecorationKind, x: number, y: number, ignore?: number) {
     const size = DECORATIONS[kind].size;
     return (
       insideMap(kind, x, y) &&
       !overlapsObstacle(this.obstacles, x, y, size) &&
       !overlapsDecoration(this.decorations, x, y, size, ignore) &&
+      !this.coversHomeTile(x, y, size) &&
       !this.overlapsVillageObject(x, y, size) &&
       !this.state.buildings.some(
         (b) =>
@@ -2062,7 +2212,9 @@ export class GameModel {
         return this.notify(`Reach experience level ${d.chiefLevel} to buy the ${d.name}.`);
       if (this.decorationCount(kind) >= d.max)
         return this.notify(`Your village already has its maximum number of ${d.name}.`);
-      if (this.state[d.resource] < d.cost)
+      if (d.resource === 'sparkyStones') {
+        if ((this.state.sparkyStones ?? 0) < d.cost) return this.notify(SPARKY.texts.short);
+      } else if (this.state[d.resource] < d.cost)
         return this.lacking(
           d.resource,
           d.cost,
@@ -2120,14 +2272,16 @@ export class GameModel {
         if (
           this.chiefLevel < d.chiefLevel ||
           this.decorationCount(kind) >= d.max ||
-          this.state[d.resource] < d.cost
+          (this.state[d.resource] ?? 0) < d.cost
         ) {
           this.notify('Unable to buy. Check your resources and the Shop limit.');
           return false;
         }
-        this.state[d.resource] -= d.cost;
+        this.state[d.resource] = (this.state[d.resource] ?? 0) - d.cost;
       }
       placed = { id: this.state.nextId++, kind, x, y };
+      const effect = stashed ? takeStashedEffect(this.state, kind) : undefined;
+      if (effect !== undefined) placed.chargeEffect = effect;
       (this.state.decorations ??= []).push(placed);
       this.notify(`${d.name} placed.`);
     }
@@ -2143,6 +2297,10 @@ export class GameModel {
     const [d] = this.state.decorations!.splice(i, 1);
     const stash = (this.state.stashedDecorations ??= {});
     stash[d.kind] = (stash[d.kind] ?? 0) + 1;
+    if (d.chargeEffect !== undefined) {
+      const effects = (this.state.stashedEffects ??= {});
+      (effects[d.kind] ??= []).push(d.chargeEffect);
+    }
     if (this.decorationSelection === id) this.decorationSelection = null;
     if (this.movingDecoration === id) {
       this.movingDecoration = null;
@@ -2159,7 +2317,7 @@ export class GameModel {
   /** Buildings a layout, undo or redo moved onto decorations send those to the Shop. */
   private stashCoveredDecorations() {
     const covered = this.decorations.filter((d) =>
-      this.state.buildings.some(
+      this.placedBuildings.some(
         (b) =>
           d.x < b.x + BUILDINGS[b.kind].size &&
           d.x + DECORATIONS[d.kind].size > b.x &&
@@ -2174,6 +2332,37 @@ export class GameModel {
       );
     return covered.length;
   }
+  get shovelLimitReached() {
+    return (this.state.stashedObstacles?.length ?? 0) + this.obstacles.filter(o => o.movable).length >= SHOVEL_LIMIT;
+  }
+  stashObstacle(id: number) {
+    const o = this.selectedObstacle;
+    if (!o || o.id !== id || !o.movable || o.removeEnd || this.movingObstacle !== null) return false;
+    (this.state.stashedObstacles ??= []).push({
+      id, kind: o.kind, movable: true,
+      ...(o.chargeEffect !== undefined ? { chargeEffect: o.chargeEffect } : {}),
+    });
+    this.obstacles.splice(this.obstacles.indexOf(o), 1);
+    this.selected = null;
+    this.notify(`${OBSTACLES[o.kind].name} stashed. Place it from Edit → Layouts.`);
+    this.changed();
+    return true;
+  }
+  /** A preview leaves the saved stash intact until a valid placement commits. */
+  previewStashedObstacle(id: number) {
+    if (this.battle || !this.editing || this.holdingBuildingForEdit || this.wallMove ||
+        !this.state.stashedObstacles?.some(o => o.id === id)) return false;
+    this.cancel();
+    this.movingObstacle = id;
+    this.changed();
+    return true;
+  }
+  get obstaclePreview() {
+    const id = this.movingObstacle;
+    if (id === null || this.battle) return;
+    return this.obstacles.find(o => o.id === id) ??
+      (this.editing ? this.state.stashedObstacles?.find(o => o.id === id) : undefined);
+  }
   /** Shovel of Obstacles: this obstacle becomes movable, like a decoration, for good. */
   shovelObstacle(id: number) {
     const o = this.obstacles.find((v) => v.id === id);
@@ -2185,6 +2374,10 @@ export class GameModel {
       !this.magicItemCount('shovel-of-obstacles')
     )
       return false;
+    if (this.shovelLimitReached) {
+      this.notify(SHOVEL_FULL);
+      return false;
+    }
     o.movable = true;
     this.spendItem('shovel-of-obstacles');
     this.notify(`${OBSTACLES[o.kind].name} can now be moved.`);
@@ -2207,7 +2400,7 @@ export class GameModel {
   }
   /** Anywhere on the map clear of buildings, decorations and other obstacles. */
   canPlaceObstacle(id: number, x: number, y: number) {
-    const o = this.obstacles.find((v) => v.id === id);
+    const o = this.movingObstacle === id ? this.obstaclePreview : this.obstacles.find(v => v.id === id);
     if (!o || !Number.isInteger(x) || !Number.isInteger(y)) return false;
     const size = OBSTACLES[o.kind].size;
     return (
@@ -2222,6 +2415,7 @@ export class GameModel {
         size,
       ) &&
       !overlapsDecoration(this.decorations, x, y, size) &&
+      !this.coversHomeTile(x, y, size) &&
       !this.overlapsVillageObject(x, y, size) &&
       !this.state.buildings.some(
         (b) =>
@@ -2233,22 +2427,37 @@ export class GameModel {
     );
   }
   placeObstacle(x: number, y: number) {
-    const o = this.obstacles.find((v) => v.id === this.movingObstacle);
-    if (this.battle || !o) return false;
+    const o = this.obstaclePreview;
+    if (!o?.movable || ('removeEnd' in o && o.removeEnd)) return false;
     if (!this.canPlaceObstacle(o.id, x, y)) {
       this.notify('Choose a clear space on the map.');
       return false;
     }
-    o.x = x;
-    o.y = y;
+    if ('x' in o) {
+      o.x = x;
+      o.y = y;
+    } else {
+      const stash = this.state.stashedObstacles!;
+      stash.splice(stash.indexOf(o), 1);
+      this.obstacles.push({ ...o, x, y });
+    }
     this.movingObstacle = null;
     this.selected = -o.id;
     this.notify('');
     this.changed();
     return true;
   }
+  private readonly editorRoster = new EditorRoster();
+  private get placedBuildings() {
+    return this.state.editorStored
+      ? this.editorRoster.read(this.state.buildings, this.state.editorStored).onMap
+      : this.state.buildings;
+  }
+  get editorInventory() {
+    return this.editorRoster.read(this.state.buildings, this.state.editorStored).inventory;
+  }
   get buildings() {
-    return this.battle ? this.battle.buildings : this.state.buildings;
+    return this.battle?.buildings ?? this.moveAll?.buildings ?? this.placedBuildings;
   }
   get townhall() {
     return this.state.buildings.find((b) => b.kind === 'townhall');
@@ -2306,7 +2515,7 @@ export class GameModel {
   }
   /** Merge two maxed defenses into one merged defense at the first input's position. */
   merge(result: MergedKind, anchor?: number, reviewed?: readonly number[]) {
-    if (this.battle) return false;
+    if (this.battle || this.state.editorSlot !== undefined) return false;
     const candidates = this.mergeCandidates(result, anchor, reviewed);
     if (!candidates.inputs) {
       this.notify(candidates.issue!);
@@ -2407,10 +2616,8 @@ export class GameModel {
       );
       return false;
     }
-    this.state[quote.resource] -= quote.cost;
+    this.startBuildingUpgrade(b, quote);
     b.improving = 'gearup';
-    b.upgradeStart = this.clock;
-    b.upgradeEnd = this.clock + quote.seconds * 1000;
     this.notify(`Gearing up ${BUILDINGS[b.kind].name} — ${formatTime(quote.seconds)}.`);
     this.changed();
     return true;
@@ -2543,6 +2750,7 @@ export class GameModel {
           hero,
           battle.townhall ?? this.townhallLevel,
           !!battle.nativeHeroPassiveSpeedDamage,
+          battle.equipmentVersion,
         );
       const owner = petOwner(battle, { id: u.id });
       if (owner?.pet) return petTroopStats(owner.pet);
@@ -2915,9 +3123,7 @@ export class GameModel {
     const state = (this.state.achievements ??= emptyAchievements());
     state.claimed[id] = entry.claimed + 1;
     this.state.gems += entry.next.gems;
-    this.notify(
-      `${entry.def.title} ${'★'.repeat(entry.claimed + 1)} · +${entry.next.gems} gems · +${entry.next.xp} XP`,
-    );
+    // The profile keeps the payout receipt on the row. Level-ups still get their own notice.
     this.gainXp(entry.next.xp);
     this.changed();
     return true;
@@ -2965,6 +3171,22 @@ export class GameModel {
       Object.values(this.state.heroes ?? {}).filter((hero) => hero?.upgradeEnd).length
     );
   }
+  /** Current hourly pace, before the next collector fills or a potion expires. */
+  productionPerHour(kind: GemResource) {
+    const potion = this.state.boosts?.resources;
+    let total = 0;
+    for (const b of this.state.buildings) {
+      if (!isCollector(b.kind) || producedResource(b.kind) !== kind || b.upgradeEnd || b.constructing)
+        continue;
+      const { perHour, capacity } = collectorProduction(b.kind, b.level, b.supercharge);
+      if (b.stored >= capacity) continue;
+      const boosted =
+        potion && this.clock < potion.end &&
+        this.clock >= resourceBoostStart(potion, b.resourceBoostCanceledUntil);
+      total += perHour * (boosted ? resourcePotionMultiplier : 1);
+    }
+    return total;
+  }
   resourceCap(kind: Resource) {
     // The original counts the Town Hall's own store toward every cap, stores on top of it.
     const hall = townHallCapacity(this.townhall?.level ?? 1, kind);
@@ -2992,6 +3214,8 @@ export class GameModel {
     // Keep the saved watermark so returning to the same timestamp cannot earn it again.
     now = Math.max(now, this.state.lastTick);
     this.clock = now;
+    // Initialize before offline jobs increment the same achievement counters.
+    this.state.sparkyStones ??= previousStones(this.state);
     // Home production accrues during raids but stays silent: the battle HUD
     // shows raid state, and flagging it would resync the whole scene every
     // second mid-raid. Amounts flush on return.
@@ -3012,6 +3236,9 @@ export class GameModel {
       this.state.obstacleGrowth ??= initialObstacleGrowth(this.obstacles, now);
       structural = changed = true;
     }
+    const snackChange = this.advanceSnacks(now);
+    if (snackChange) changed = true;
+    if (snackChange === 'state') structural = true;
     // Shared potion/helper jobs advance together before any timer completes this tick.
     const helperResults = new Map<HelperKind, ReturnType<typeof advanceHelper>>();
     for (const kind of ['builders', 'laboratory', 'pets'] as const) {
@@ -3086,11 +3313,13 @@ export class GameModel {
         : elapsedHomeSeconds;
       if (b.upgradeEnd && b.upgradeEnd <= now) {
         const xp = completionXp(b.upgradeStart, b.upgradeEnd);
+        let stones = 0;
         if (b.improving === 'weapon') b.weaponLevel = (b.weaponLevel ?? 1) + 1;
         else if (b.improving === 'gearup') b.geared = true;
         else if (b.improving === 'supercharge') {
           b.supercharge = (b.supercharge ?? 0) + 1;
           this.countAchievements('supercharge');
+          stones = awardStones(this.state, 'supercharge');
         } else if (b.improving === 'guardian') b.guardianLevel = (b.guardianLevel ?? 1) + 1;
         else if (b.improving === 'module' && b.moduleUpgrade) {
           const { kind, module } = b.moduleUpgrade;
@@ -3098,6 +3327,7 @@ export class GameModel {
           levels[module]++;
           b.craftedModules = { ...b.craftedModules, [kind]: levels };
           this.countAchievements('seasonal_defense');
+          stones = awardStones(this.state, 'module');
         } else if (b.improving !== 'module' && !b.constructing) {
           b.level++;
           if (b.kind === 'townhall') {
@@ -3106,15 +3336,12 @@ export class GameModel {
             if (b.level === STARTER_END_TOWN_HALL) this.endStarter();
           }
         }
-        delete b.improving;
-        delete b.moduleUpgrade;
+        this.clearBuildingJob(b);
         b.constructing = false;
-        b.upgradeEnd = undefined;
-        b.upgradeStart = undefined;
         b.maxHp = buildingMaxHp(b);
         b.hp = b.maxHp;
         structural = true;
-        completed.push(`${BUILDINGS[b.kind].name} is ready!${xp ? ` +${xp} XP` : ''}`);
+        completed.push(`${BUILDINGS[b.kind].name} is ready!${xp ? ` +${xp} XP` : ''}${stones ? ` +${stones} ${SPARKY.texts.name}` : ''}`);
         this.gainXp(xp, completed);
         this.finishedAt(b);
         changed = true;
@@ -3129,11 +3356,10 @@ export class GameModel {
               Math.min(now, potion.end) / 1000 -
                 Math.max(
                   now / 1000 - productionSeconds,
-                  potion.start / 1000,
-                  (b.resourceBoostCanceledUntil ?? 0) / 1000,
+                  resourceBoostStart(potion, b.resourceBoostCanceledUntil) / 1000,
                 ),
             ) *
-            ((MAGIC_ITEMS[boostItem('resources')].effect as { multiplier: number }).multiplier - 1)
+            (resourcePotionMultiplier - 1)
           : 0;
         b.stored = produceCollector(
           b.kind,
@@ -3159,11 +3385,12 @@ export class GameModel {
       changed = true;
     }
     const nextGrowth = growth.nextAt;
-    const obstacleEvents = advanceObstacles(this.obstacles, this.state.buildings, growth, now, [
+    const obstacleEvents = advanceObstacles(this.obstacles, this.placedBuildings, growth, now, [
       ...decorationFootprints(this.decorations),
       ...villageObjectFootprints(this.townhallLevel),
+      ...this.editorTiles,
       ...(this.dragOrigin ? [this.dragOrigin] : []),
-    ]);
+    ], this.state.stashedObstacles);
     if (growth.nextAt !== nextGrowth) changed = true;
     if (obstacleEvents.grown.length) structural = changed = true;
     for (const o of obstacleEvents.removed) {
@@ -3204,6 +3431,12 @@ export class GameModel {
       this.gainXp(xp);
     }
     if (this.advanceHeroRoster(now)) structural = changed = true;
+    const pending = this.state.morsels?.autoAt;
+    if (pending?.length && pending[0] <= now) {
+      this.activateMorsels(pending.filter(end => end <= now).length);
+      structural = changed = true;
+      this.notify('Mighty Morsel activated automatically.');
+    }
     const quest = this.state.journey?.quest;
     if (quest && now >= quest.ends) {
       delete this.state.journey!.quest;
@@ -3313,7 +3546,7 @@ export class GameModel {
       return false;
     if (overlapsObstacle(this.obstacles, x, y, size)) return false;
     if (overlapsDecoration(this.decorations, x, y, size)) return false;
-    return !this.state.buildings.some(
+    return !this.placedBuildings.some(
       (b) =>
         b.id !== ignore &&
         x < b.x + BUILDINGS[b.kind].size &&
@@ -3323,7 +3556,7 @@ export class GameModel {
     );
   }
   beginBuild(kind: BuildingKind, offer = true): void {
-    if (this.battle) return;
+    if (this.battle || this.state.editorSlot !== undefined) return;
     const d = BUILDINGS[kind];
     if (isMergedKind(kind))
       return this.notify(
@@ -3381,7 +3614,9 @@ export class GameModel {
       if (this.editing) this.recordPositions();
       b.x = x;
       b.y = y;
-      this.selected = b.id;
+      const fromTray = this.state.editorStored?.includes(b.id);
+      if (fromTray) this.setInventory(this.state.editorStored!.filter(id => id !== b.id));
+      this.selected = fromTray ? null : b.id;
       this.moving = null;
       this.placement = null;
       this.notify('');
@@ -3441,13 +3676,13 @@ export class GameModel {
   }
   get selectedWalls(): Building[] {
     if (this.battle || this.placement || this.wallMove) return [];
-    const anchor = this.state.buildings.find((b) => b.id === this.selected && b.kind === 'wall');
+    const anchor = this.placedBuildings.find((b) => b.id === this.selected && b.kind === 'wall');
     if (!anchor) return [];
     const ids = new Set(this.wallGroup.length ? this.wallGroup : [anchor.id]);
-    return this.state.buildings.filter((b) => b.kind === 'wall' && ids.has(b.id));
+    return this.placedBuildings.filter((b) => b.kind === 'wall' && ids.has(b.id));
   }
   selectedWallRow(axis: WallAxis) {
-    return this.selected === null ? [] : wallRow(this.state.buildings, this.selected, axis);
+    return this.selected === null ? [] : wallRow(this.placedBuildings, this.selected, axis);
   }
   selectWallRow() {
     if (!this.selectedWalls.length) return false;
@@ -3481,21 +3716,21 @@ export class GameModel {
     );
     const cost = this.upgradeCost(anchor);
     return (
-      count <= matchingWalls(this.state.buildings, anchor.id).length &&
+      count <= matchingWalls(this.placedBuildings, anchor.id).length &&
       (count * cost <= capacity || count * wallRings(cost) <= this.magicItemCount('wall-ring'))
     );
   }
   adjustWallSelection(delta: number) {
     if (!this.canAdjustWallSelection(delta)) return false;
     const count = this.selectedWalls.length + delta;
-    this.wallGroup = matchingWalls(this.state.buildings, this.selected!)
+    this.wallGroup = matchingWalls(this.placedBuildings, this.selected!)
       .slice(0, count)
       .map((b) => b.id);
     this.changed();
     return true;
   }
   private wallUpgradeTargets(ids: readonly number[]) {
-    const selected = ids.map((id) => this.state.buildings.find((b) => b.id === id));
+    const selected = ids.map((id) => this.placedBuildings.find((b) => b.id === id));
     if (
       !ids.length ||
       new Set(ids).size !== ids.length ||
@@ -3596,7 +3831,7 @@ export class GameModel {
   }
   get wallPlacementIssue() {
     if (this.battle || !this.wallMove) return 'Select a wall row at home.';
-    return wallMoveIssue(this.wallMove, this.state.buildings, this.obstacles, this.decorations);
+    return wallMoveIssue(this.wallMove, this.placedBuildings, this.obstacles, this.decorations);
   }
   previewWallMove(x: number, y: number) {
     if (this.battle || !this.wallMove || !Number.isInteger(x) || !Number.isInteger(y)) return false;
@@ -3635,6 +3870,35 @@ export class GameModel {
     this.changed();
     return true;
   }
+  private startBuildingUpgrade(b: Building, price: UpgradePayment & { seconds: number }) {
+    const { cost, resource, seconds } = price;
+    if (!this.itemCoversCost) {
+      this.state[resource] -= cost;
+      b.upgradePayment = { resource, cost };
+    }
+    b.upgradeStart = this.clock;
+    b.upgradeEnd = this.clock + seconds * 1000;
+  }
+  private clearBuildingJob(b: Building) {
+    delete b.upgradeStart;
+    delete b.upgradeEnd;
+    delete b.upgradePayment;
+    delete b.improving;
+    delete b.moduleUpgrade;
+  }
+  cancelBuildingUpgrade(review: UpgradeCancellation) {
+    if (this.itemCoversCost || !currentCancellation(this, review)) return false;
+    const { building, resource, refund } = review;
+    this.clearBuildingJob(building);
+    const apprentice = this.state.helpers?.builder;
+    const target = apprentice?.job?.target;
+    if (apprentice && target && 'building' in target && target.building === building.id)
+      delete apprentice.job;
+    this.state[resource] += refund;
+    this.notify(`${review.name} upgrade canceled. ${refund.toLocaleString()} ${GEM_TEXTS[resource]} refunded.`);
+    this.changed();
+    return true;
+  }
   upgradeCost(b: Building) {
     return upgradeCost(b.kind, b.level);
   }
@@ -3642,8 +3906,8 @@ export class GameModel {
     return upgradeSeconds(b.kind, b.level);
   }
   /** Gems to skip whatever is left of this building's timer. */
-  finishCost(b: Building) {
-    return b.upgradeEnd ? gemCost((b.upgradeEnd - this.clock) / 1000) : 0;
+  finishCost(b: Pick<Building, 'upgradeEnd'>) {
+    return b.upgradeEnd && b.upgradeEnd > this.clock ? gemCost((b.upgradeEnd - this.clock) / 1000) : 0;
   }
   /**
    * Why a building cannot start its next level now, in the order `upgrade` checks, or null when
@@ -3707,6 +3971,8 @@ export class GameModel {
     if (b.level >= this.maxLevel(b.kind))
       return this.notify(`Upgrade your Town Hall to raise this past level ${b.level}.`);
     if (b.kind === 'townhall') {
+      if (this.state.editorSlot !== undefined && townHallMergeInputs(b.level + 1).length)
+        return this.notify('Finish editing before merging buildings into the Town Hall.');
       const reason = this.townHallHeroHallIssue(b.level);
       if (reason) return this.notify(reason);
     }
@@ -3737,7 +4003,7 @@ export class GameModel {
         },
         `Upgrade ${d.name} to level ${reviewedLevel + 1}`,
       );
-    if (!this.itemCoversCost) this.state[d.resource] -= cost;
+    this.startBuildingUpgrade(b, { resource: d.resource, cost, seconds: this.upgradeSeconds(b) });
     if (b.kind === 'townhall') {
       // The Town Hall 17 upgrade merges the level 7 Eagle Artillery into the Inferno Artillery.
       for (const input of townHallMergeInputs(b.level + 1)) {
@@ -3751,8 +4017,6 @@ export class GameModel {
     if (isCollector(b.kind) && resourceBoost && resourceBoost.end > this.clock) {
       b.resourceBoostCanceledUntil = resourceBoost.end;
     }
-    b.upgradeStart = this.clock;
-    b.upgradeEnd = this.clock + this.upgradeSeconds(b) * 1000;
     this.starterEvent({ type: 'StartUpgradeHome', amount: 1 });
     this.notify(`Upgrading ${d.name} to level ${b.level + 1}.`);
     this.changed();
@@ -3831,11 +4095,9 @@ export class GameModel {
       );
       return false;
     }
-    this.state[next.resource] -= next.cost;
+    this.startBuildingUpgrade(b, next);
     b.improving = 'module';
     b.moduleUpgrade = { kind, module };
-    b.upgradeStart = this.clock;
-    b.upgradeEnd = this.clock + next.seconds * 1000;
     this.notify(
       `Upgrading ${craftedName(kind)} ${craftedModules(kind)[module].name} to level ${next.level}.`,
     );
@@ -3877,28 +4139,34 @@ export class GameModel {
       );
       return false;
     }
-    this.state[next.resource] -= next.cost;
+    this.startBuildingUpgrade(th, next);
     th.improving = 'guardian';
-    th.upgradeStart = this.clock;
-    th.upgradeEnd = this.clock + next.seconds * 1000;
     this.notify(`Upgrading ${GUARDIAN_NAMES[th.guardian ?? 'longshot']} to level ${next.level}.`);
     this.changed();
     return true;
   }
-  /** Supercharge a building at its maximum level with a builder (client mini levels). */
+  /** A Supercharge improves a fully upgraded building without changing its level. */
+  superchargeOffer(b: Building) {
+    if (this.battle || b.upgradeEnd || b.constructing || b.level !== BUILDINGS[b.kind].maxLevel)
+      return null;
+    const quote = superchargeQuote(b.kind, b.supercharge);
+    if (!quote) return null;
+    const issue = this.townhallLevel < quote.townhall
+      ? { kind: 'locked' as const, reason: `Supercharges need Town Hall ${quote.townhall}.` }
+      : this.busy >= this.builders
+        ? { kind: 'busy' as const, reason: 'All builders are busy.' }
+        : null;
+    return { ...quote, issue };
+  }
+
   supercharge(id: number) {
-    if (this.battle) return false;
     const b = this.state.buildings.find((v) => v.id === id);
-    if (!b || b.upgradeEnd || b.constructing || b.level < BUILDINGS[b.kind].maxLevel) return false;
-    const reviewedLevel = b.supercharge ?? 0;
-    const quote = superchargeQuote(b.kind, reviewedLevel);
+    if (!b) return false;
+    const kind = b.kind;
+    const quote = this.superchargeOffer(b);
     if (!quote) return false;
-    if (this.townhallLevel < quote.townhall) {
-      this.notify(`Supercharges need Town Hall ${quote.townhall}.`);
-      return false;
-    }
-    if (this.busy >= this.builders) {
-      this.notify('All builders are busy.');
+    if (quote.issue) {
+      this.notify(quote.issue.reason);
       return false;
     }
     if (this.state[quote.resource] < quote.cost) {
@@ -3908,25 +4176,26 @@ export class GameModel {
         `You need ${quote.cost.toLocaleString()} ${quote.resource}.`,
         () => this.supercharge(id),
         () => {
+          const live = this.superchargeOffer(b);
           if (
             this.state.buildings.find((v) => v.id === id) !== b ||
-            b.upgradeEnd ||
-            b.constructing ||
-            b.level < BUILDINGS[b.kind].maxLevel ||
-            (b.supercharge ?? 0) !== reviewedLevel ||
-            this.townhallLevel < quote.townhall
+            b.kind !== kind ||
+            !live ||
+            live.charge !== quote.charge ||
+            live.resource !== quote.resource ||
+            live.seconds !== quote.seconds ||
+            live.cost !== quote.cost ||
+            live.issue?.kind === 'locked'
           )
             return 'The reviewed supercharge is no longer available.';
-          return this.busy >= this.builders ? 'All builders are busy.' : null;
+          return live.issue?.reason ?? null;
         },
         `Supercharge ${BUILDINGS[b.kind].name}`,
       );
       return false;
     }
-    this.state[quote.resource] -= quote.cost;
+    this.startBuildingUpgrade(b, quote);
     b.improving = 'supercharge';
-    b.upgradeStart = this.clock;
-    b.upgradeEnd = this.clock + quote.seconds * 1000;
     this.notify(`Supercharging ${BUILDINGS[b.kind].name} — ${formatTime(quote.seconds)}.`);
     this.changed();
     return true;
@@ -3965,10 +4234,8 @@ export class GameModel {
       );
       return false;
     }
-    this.state[next.resource] -= next.cost;
+    this.startBuildingUpgrade(b, next);
     b.improving = 'weapon';
-    b.upgradeStart = this.clock;
-    b.upgradeEnd = this.clock + next.seconds * 1000;
     this.notify(`Upgrading the Inferno Artillery to level ${next.level}.`);
     this.changed();
     return true;
@@ -3980,7 +4247,7 @@ export class GameModel {
     const cost = this.finishCost(b);
     if (this.state.gems < cost) return this.notify('Not enough gems.');
     this.state.gems -= cost;
-    finishTimerNow(b, this.clock);
+    if (b.upgradeEnd > this.clock) finishTimerNow(b, this.clock);
     this.tick(this.clock);
     this.changed();
   }
@@ -4147,7 +4414,10 @@ export class GameModel {
     return true;
   }
   private recordPositions(positions = this.positions()) {
-    this.undoStack.push(positions);
+    this.pushEditorStep({ slots: positions, stored: this.state.editorStored });
+  }
+  private pushEditorStep(step: EditorStep) {
+    this.undoStack.push(step);
     if (this.undoStack.length > 60) this.undoStack.shift();
     this.redoStack = [];
   }
@@ -4156,33 +4426,32 @@ export class GameModel {
    * about buildings raised since it was saved, so applying it blindly can stack two
    * structures on the same tiles — a corruption that survives saving and reloading.
    */
-  private layoutPositions(slots: Layout['slots']) {
+  private layoutPositions(slots: Layout['slots'], stored?: readonly number[]) {
+    const held = new Set(stored);
     const moved = new Map(slots.map((s) => [s.id, s]));
     const placed = this.state.buildings.map((b) => {
       const slot = moved.get(b.id);
-      return { kind: b.kind, x: slot?.x ?? b.x, y: slot?.y ?? b.y };
+      return { held: held.has(b.id), kind: b.kind, x: slot?.x ?? b.x, y: slot?.y ?? b.y };
     });
-    for (let i = 0; i < placed.length; i++) {
-      const v = placed[i],
-        size = BUILDINGS[v.kind].size;
-      if (v.x < 0 || v.y < 0 || v.x + size > MAP_SIZE || v.y + size > MAP_SIZE) return false;
-      for (let j = i + 1; j < placed.length; j++) {
-        const o = placed[j];
-        if (
-          v.x < o.x + BUILDINGS[o.kind].size &&
-          v.x + size > o.x &&
-          v.y < o.y + BUILDINGS[o.kind].size &&
-          v.y + size > o.y
-        )
-          return false;
-      }
-    }
+    // Reuse the save validator's tile grid, including for large wall inventories.
+    if (!validArrangement(held.size ? placed.filter((b) => !b.held) : placed)) return false;
     return { moved, placed };
   }
-  private applyPositions(slots: Layout['slots']) {
-    const fit = this.layoutPositions(slots);
+  private applyPositions(
+    slots: Layout['slots'],
+    keepDecorations = false,
+    stored?: readonly number[],
+  ) {
+    const fit = this.layoutPositions(slots, stored);
     if (!fit) return false;
     const { moved, placed } = fit;
+    if (
+      keepDecorations &&
+      placed.some(({ kind, x, y }) =>
+        overlapsDecoration(this.decorations, x, y, BUILDINGS[kind].size),
+      )
+    )
+      return false;
     for (const [i, b] of this.state.buildings.entries()) {
       b.x = placed[i].x;
       b.y = placed[i].y;
@@ -4204,6 +4473,7 @@ export class GameModel {
         if (gear) b.gearMode = gear;
       }
     }
+    this.setInventory(stored);
     return true;
   }
   get canUndo() {
@@ -4278,12 +4548,92 @@ export class GameModel {
   get canRedo() {
     return this.redoStack.length > 0;
   }
+  // Regrowth must leave room to cancel even after an offline interval.
+  private editorTiles: { x: number; y: number; size: number }[] = [];
+  private reserveEditorTiles(slots: Layout['slots']) {
+    const sizes = new Map(this.state.buildings.map((b) => [b.id, BUILDINGS[b.kind].size]));
+    this.editorTiles = slots.flatMap(({ id, x, y }) => {
+      const size = sizes.get(id);
+      return size ? [{ x, y, size }] : [];
+    });
+  }
+  resumeEditor() {
+    this.endDrag(true);
+    this.undoStack = [];
+    this.redoStack = [];
+    this.editing = !!this.state.editorOrigin;
+    this.resetEditorViews();
+    this.reserveEditorTiles(this.state.editorOrigin ?? []);
+  }
+  private ensureEditorOrigin() {
+    // Buildings added since entry also need a recovery slot before removal.
+    const origin = this.state.editorOrigin;
+    if (!origin) return false;
+    if (origin.length !== this.state.buildings.length) {
+      const known = new Set(origin.map((slot) => slot.id));
+      const expanded = [...origin, ...this.positions().filter((slot) => !known.has(slot.id))];
+      if (!this.layoutPositions(expanded)) return false;
+      this.state.editorOrigin = expanded;
+      this.reserveEditorTiles(expanded);
+    }
+    return true;
+  }
+  private setInventory(ids?: readonly number[]) {
+    if (ids?.length) this.state.editorStored = ids;
+    else delete this.state.editorStored;
+  }
+  editErase = false;
+  toggleErase() {
+    if (!this.editing || this.editorPlacementPending || this.editPhotoMode || this.moveAll) return;
+    this.selected = null;
+    this.editErase = !this.editErase;
+    this.notify(this.editErase ? 'Tap buildings to move them into inventory.' : '');
+    this.changed();
+  }
+  storeBuildings(id?: number) {
+    if (
+      !this.editing ||
+      this.battle ||
+      this.editorPlacementPending ||
+      this.editPhotoMode ||
+      this.moveAll
+    )
+      return false;
+    const placed = this.placedBuildings;
+    if (!placed.length || (id !== undefined && !placed.some((b) => b.id === id))) return false;
+    if (!this.ensureEditorOrigin()) return false;
+    this.recordPositions();
+    this.selected = null;
+    if (id === undefined) {
+      this.setInventory(this.state.buildings.map((b) => b.id));
+      this.editorView = 'normal';
+      this.editErase = false;
+    } else this.setInventory([...(this.state.editorStored ?? []), id]);
+    this.changed();
+    return true;
+  }
+  pickStored(id: number) {
+    if (
+      !this.editing ||
+      this.battle ||
+      this.editorPlacementPending ||
+      this.moveAll ||
+      this.editPhotoMode ||
+      !this.state.editorStored?.includes(id)
+    )
+      return false;
+    this.editErase = false;
+    this.editorView = 'normal';
+    this.move(id);
+    return this.moving === id;
+  }
   beginEdit() {
-    if (this.battle) return;
+    if (this.battle || this.editing) return;
+    this.state.editorOrigin = this.positions();
+    this.reserveEditorTiles(this.state.editorOrigin);
     this.cancelNativeHandling();
     this.editing = true;
-    this.editScoutView = false;
-    this.editPhotoMode = false;
+    this.resetEditorViews();
     this.dragOpen = false;
     this.dragSwapTarget = null;
     this.selected = null;
@@ -4296,30 +4646,175 @@ export class GameModel {
     this.notify('Edit mode — drag buildings to move or drop onto a matching size to swap.');
     this.changed();
   }
-  endEdit() {
+  private clearEditor() {
+    if (this.editing) {
+      this.undoStack = [];
+      this.redoStack = [];
+    }
+    this.editing = false;
+    delete this.state.editorOrigin;
+    delete this.state.editorSlot;
+    this.setInventory();
+    this.editorTiles = [];
+    this.resetEditorViews();
+  }
+  get editingInactiveSlot() {
+    return this.state.editorSlot !== undefined && this.state.editorSlot !== this.state.activeLayout;
+  }
+  get canFinishLater() {
+    return this.editingInactiveSlot && !!this.state.editorStored;
+  }
+  private restoreEditorOrigin() {
+    const origin = this.state.editorOrigin;
+    if (!origin) return false;
+    if (this.layoutOverlapsObstacles(origin)) {
+      this.notify('Move the obstacle on the original layout before canceling.');
+      return false;
+    }
+    if (!this.applyPositions(origin, true)) {
+      this.notify('Clear the original building spaces before canceling.');
+      return false;
+    }
+    return true;
+  }
+  /** Snapshot the draft before returning to the home grid. Write only after the return succeeds. */
+  endEdit(finishLater = false) {
+    const { editorSlot, editorStored } = this.state;
+    if (editorStored && !(finishLater && this.canFinishLater)) {
+      this.notify(
+        editorSlot === undefined
+          ? editorSource.unfinished
+          : layoutSource.labels.TID_EDIT_MODE_CANNOT_SAVE,
+      );
+      return false;
+    }
+    if (editorSlot !== undefined) {
+      if (this.battle || this.moveAll || this.editorPlacementPending) return false;
+      const slots = this.positions();
+      if (this.editingInactiveSlot && !this.restoreEditorOrigin()) return false;
+      this.writeLayout(editorSlot, slots, editorStored);
+      this.notify(
+        `${this.layouts[editorSlot].name} saved.${editorStored ? ' Finish placing buildings before activating it.' : ''}`,
+      );
+    }
+    this.closeEditor();
+    return true;
+  }
+  private closeEditor() {
     this.endDrag(true);
     this.wallMove = null;
-    this.editing = false;
-    this.editScoutView = false;
-    this.editPhotoMode = false;
-    this.undoStack = [];
-    this.redoStack = [];
+    this.clearEditor();
     this.changed();
   }
-  toggleEditScoutView() {
-    if (!this.editing || this.battle) return;
-    this.editScoutView = !this.editScoutView;
-    this.notify(
-      this.editScoutView
-        ? 'Scout View — traps hidden & red no-deploy border shown.'
-        : 'Scout View off.',
+  /** Keep construction progress, inventory, production and rewards earned during editing. */
+  discardEdit() {
+    if (!this.editing || this.battle || this.moveAll || this.editorPlacementPending) return false;
+    if (!this.restoreEditorOrigin()) return false;
+    this.cancel();
+    this.closeEditor();
+    return true;
+  }
+  get editorPlacementPending() {
+    return (
+      this.holdingBuildingForEdit ||
+      !!this.wallMove ||
+      !!this.placement ||
+      !!this.decorationPlacement ||
+      this.movingObstacle !== null
     );
+  }
+  toggleEditScoutView() {
+    this.toggleEditorView('scout');
+  }
+  toggleEditorView(view: 'walls' | 'scout' | 'gaps') {
+    if (
+      !this.editing ||
+      this.battle ||
+      this.moveAll ||
+      this.editPhotoMode ||
+      this.editorPlacementPending
+    )
+      return;
+    this.selected = null;
+    this.editorView = this.editorView === view ? 'normal' : view;
+    if (this.editCheckGaps) {
+      const n = this.scoutBoundary.gaps.length;
+      this.notify(
+        n
+          ? `${n} enclosed deployment ${n === 1 ? 'gap' : 'gaps'} highlighted.`
+          : 'No enclosed deployment gaps.',
+      );
+    } else if (this.editWallsOnly) {
+      this.notify('View Walls · Only wall segments are shown.');
+    } else if (this.editScoutView) {
+      this.notify('Scout View — traps hidden & red no-deploy border shown.');
+    } else this.notify('');
     this.changed();
   }
   toggleEditPhotoMode() {
-    if (!this.editing || this.battle) return;
+    if (!this.editing || this.battle || this.moveAll || this.editorPlacementPending) return;
     this.editPhotoMode = !this.editPhotoMode;
     this.changed();
+  }
+
+  beginMoveAll() {
+    if (
+      !this.editing ||
+      this.battle ||
+      this.editPhotoMode ||
+      this.moveAll ||
+      this.editorPlacementPending
+    )
+      return false;
+    this.selected = null;
+    this.editorView = 'normal';
+    if (!this.placedBuildings.length) return false;
+    this.editErase = false;
+    this.moveAll = { dx: 0, dy: 0, buildings: this.placedBuildings, issue: '' };
+    this.changed();
+    return true;
+  }
+  shiftVillage(direction: ShiftDirection) {
+    const preview = this.moveAll;
+    if (!preview || !Object.hasOwn(SHIFT_DIRECTIONS, direction)) return false;
+    const [x, y] = SHIFT_DIRECTIONS[direction];
+    const dx = preview.dx + x,
+      dy = preview.dy + y;
+    const issue = shiftIssue(this.placedBuildings, dx, dy, this.obstacles, this.decorations);
+    if (issue === VILLAGE_EDGE) {
+      this.notify('The village cannot move farther in this direction.');
+      return false;
+    }
+    // Only the display list moves. Saves and the history stack keep the
+    // original layout even if the app is suspended during a preview.
+    const buildings = this.placedBuildings.map((b) => ({ ...b, x: b.x + dx, y: b.y + dy }));
+    this.moveAll = { dx, dy, buildings, issue };
+    this.changed();
+    return true;
+  }
+  finishMoveAll(confirm: boolean) {
+    const preview = this.moveAll;
+    if (!preview) return false;
+    const { dx, dy } = preview;
+    if (confirm) {
+      if (!dx && !dy) return false;
+      const issue = shiftIssue(this.placedBuildings, dx, dy, this.obstacles, this.decorations);
+      if (issue) {
+        preview.issue = issue;
+        this.notify(issue);
+        this.changed();
+        return false;
+      }
+      this.recordPositions();
+      for (const b of this.placedBuildings) {
+        b.x += dx;
+        b.y += dy;
+      }
+    }
+    this.moveAll = null;
+    this.notify(confirm ? 'Village moved.' : '');
+    this.changed();
+    return true;
   }
   /** Finds a single same-size building eligible for Drag-to-Swap at (x, y). */
   private findSwapTarget(b: Building, x: number, y: number): Building | null {
@@ -4327,7 +4822,7 @@ export class GameModel {
     if (x < BUILD_MIN || y < BUILD_MIN || x + size > BUILD_MAX || y + size > BUILD_MAX)
       return null;
     if (overlapsObstacle(this.obstacles, x, y, size)) return null;
-    const hits = this.state.buildings.filter((v) => {
+    const hits = this.placedBuildings.filter((v) => {
       if (v.id === b.id) return false;
       const vs = BUILDINGS[v.kind].size;
       return x < v.x + vs && x + size > v.x && y < v.y + vs && y + size > v.y;
@@ -4339,7 +4834,7 @@ export class GameModel {
     const oy = this.dragOrigin ? this.dragOrigin.y : b.y;
     if (overlapsObstacle(this.obstacles, ox, oy, size)) return null;
     // Target must also clear every third building at the dragged building's origin.
-    const originBlocked = this.state.buildings.some((v) => {
+    const originBlocked = this.placedBuildings.some((v) => {
       if (v.id === b.id || v.id === target.id) return false;
       const vs = BUILDINGS[v.kind].size;
       return ox < v.x + vs && ox + size > v.x && oy < v.y + vs && oy + size > v.y;
@@ -4348,7 +4843,7 @@ export class GameModel {
   }
   /** Relocates a building during edit mode. Returns false when the ground is taken. */
   dragTo(id: number, x: number, y: number, overHud = false) {
-    const b = this.state.buildings.find((v) => v.id === id);
+    const b = this.placedBuildings.find((v) => v.id === id);
     if (!b || !this.editing || this.battle) return false;
     const size = BUILDINGS[b.kind].size;
     const issue = overHud
@@ -4396,48 +4891,42 @@ export class GameModel {
     return true;
   }
   private layoutOverlapsObstacles(slots: Layout['slots']) {
+    if (!this.obstacles.length || !slots.length) return false;
+    const buildings = new Map(this.state.buildings.map((b) => [b.id, b]));
     return slots.some((v) => {
-      const b = this.state.buildings.find((b) => b.id === v.id);
+      const b = buildings.get(v.id);
       return b && overlapsObstacle(this.obstacles, v.x, v.y, BUILDINGS[b.kind].size);
     });
   }
-  undo() {
-    if (this.hasBuildingDrag) this.endDrag();
-    if (this.layoutOverlapsObstacles(this.undoStack.at(-1) ?? []))
-      return this.notify('Clear the obstacles beneath this layout before undoing.');
-    const previous = this.undoStack.pop();
-    if (!previous) return this.notify('Nothing left to undo.');
-    const current = this.positions();
-    if (!this.applyPositions(previous)) {
-      this.undoStack.push(previous);
-      return this.notify('That step cannot be undone around the buildings you have added.');
-    }
-    this.redoStack.push(current);
-    this.selected = this.selected;
+  private restoreStep(from: EditorStep[], to: EditorStep[], action: 'undo' | 'redo') {
+    if (this.moveAll || this.placement || this.wallMove) return;
+    if (this.hasBuildingDrag) this.endDrag(action === 'redo');
+    const step = from.at(-1);
+    if (!step) return this.notify(`Nothing left to ${action}.`);
+    const held = new Set(step.stored);
+    if (this.layoutOverlapsObstacles(step.slots.filter((s) => !held.has(s.id))))
+      return this.notify(`Clear the obstacles beneath this layout before ${action}ing.`);
+    const current = { slots: this.positions(), stored: this.state.editorStored };
+    if (!this.applyPositions(step.slots, false, step.stored))
+      return this.notify(
+        `That step cannot be ${action === 'undo' ? 'undone' : 'redone'} around the buildings you have added.`,
+      );
+    from.pop();
+    to.push(current);
+    this.selected = this.selected !== null && held.has(this.selected) ? null : this.selected;
     this.stashCoveredDecorations();
     this.changed();
   }
+  undo() {
+    this.restoreStep(this.undoStack, this.redoStack, 'undo');
+  }
   redo() {
-    if (this.hasBuildingDrag) this.endDrag(true);
-    if (this.layoutOverlapsObstacles(this.redoStack.at(-1) ?? []))
-      return this.notify('Clear the obstacles beneath this layout before redoing.');
-    const next = this.redoStack.pop();
-    if (!next) return this.notify('Nothing left to redo.');
-    const current = this.positions();
-    if (!this.applyPositions(next)) {
-      this.redoStack.push(next);
-      return this.notify('That step cannot be redone around the buildings you have added.');
-    }
-    this.undoStack.push(current);
-    this.selected = this.selected;
-    this.stashCoveredDecorations();
-    this.changed();
+    this.restoreStep(this.redoStack, this.undoStack, 'redo');
   }
   get layouts() {
     return this.state.layouts ?? [];
   }
-  saveLayout(slot: number) {
-    if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2) return;
+  private writeLayout(slot: number, slots: Layout['slots'], unplaced?: readonly number[]) {
     this.state.layouts ??= [];
     while (this.state.layouts.length < 3)
       this.state.layouts.push({
@@ -4448,9 +4937,37 @@ export class GameModel {
       this.overwritten.layouts.set(slot, structuredClone(this.state.layouts[slot]));
     this.state.layouts[slot] = {
       name: this.state.layouts[slot].name,
-      slots: this.positions(),
+      slots,
+      ...(unplaced?.length ? { unplaced: [...unplaced] } : {}),
     };
-    this.notify(`Saved to ${this.state.layouts[slot].name}.`);
+  }
+  copyLayout(source: number, target: number) {
+    if (
+      this.battle ||
+      !Number.isInteger(target) ||
+      target < 0 ||
+      target > 2 ||
+      this.state.editorSlot !== undefined ||
+      this.layouts[source]?.unplaced ||
+      source === target ||
+      !this.layouts[source]?.slots.length
+    )
+      return false;
+    if (target === this.currentLayoutSlot()) {
+      this.notify(layoutSource.labels.TID_LAYOUTS_CANT_REPLACE_ACTIVE);
+      return false;
+    }
+    this.writeLayout(target, structuredClone(this.layouts[source].slots));
+    this.notify(`Copied to ${this.layouts[target].name}.`);
+    this.changed();
+    return true;
+  }
+  saveLayout(slot: number) {
+    if (this.state.editorSlot !== undefined) return;
+    if (this.state.editorStored) return this.notify(editorSource.unfinished);
+    if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2) return;
+    this.writeLayout(slot, this.positions());
+    this.notify(`Saved to ${this.layouts[slot].name}.`);
     this.changed();
   }
   /**
@@ -4472,8 +4989,10 @@ export class GameModel {
   undoSlot(kind: 'layout' | 'preset', slot: number) {
     if (this.battle) return false;
     if (kind === 'layout') {
+      if (this.state.editorSlot !== undefined) return false;
       const layout = this.overwritten.layouts.get(slot);
       if (!layout || !this.state.layouts?.[slot]) return false;
+      if (layout.unplaced && this.state.activeLayout === slot) delete this.state.activeLayout;
       this.state.layouts[slot] = layout;
       this.overwritten.layouts.delete(slot);
       this.notify(`${layout.name} restored.`);
@@ -4492,8 +5011,9 @@ export class GameModel {
    * place by kind (see layout-share.ts).
    */
   layoutShareCode(slot?: number) {
+    if (this.state.editorStored && slot === undefined) return null;
     const saved = slot === undefined ? undefined : this.state.layouts?.[slot];
-    if (slot !== undefined && !saved?.slots.length) return null;
+    if (slot !== undefined && (!saved?.slots.length || saved.unplaced)) return null;
     const at = new Map((saved?.slots ?? this.positions()).map((s) => [s.id, s]));
     const placed = this.state.buildings.flatMap((b) => {
       const slotted = at.get(b.id);
@@ -4515,6 +5035,7 @@ export class GameModel {
    * Restore, which can be undone. Returns how many buildings it had no place for, or false.
    */
   importLayout(code: string, slot: number) {
+    if (this.state.editorSlot !== undefined) return false;
     if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2) return false;
     const shared = decodeLayout(code);
     if (!shared) {
@@ -4526,28 +5047,123 @@ export class GameModel {
       this.notify('This layout has no room for every building of your village.');
       return false;
     }
-    this.state.layouts ??= [];
-    while (this.state.layouts.length < 3)
-      this.state.layouts.push({ name: `Layout ${this.state.layouts.length + 1}`, slots: [] });
-    if (this.state.layouts[slot].slots.length)
-      this.overwritten.layouts.set(slot, structuredClone(this.state.layouts[slot]));
+    // Shared codes carry coordinates only. Keep local defense settings.
     const kept = new Map(this.positions().map((p) => [p.id, p]));
-    this.state.layouts[slot] = {
-      name: this.state.layouts[slot].name,
-      // Modes (an X-Bow's target, an Inferno's mode) stay as this village has them.
-      slots: fitted.slots.map((s) => ({ ...kept.get(s.id)!, x: s.x, y: s.y })),
-    };
+    this.writeLayout(slot, fitted.slots.map((s) => ({ ...kept.get(s.id)!, x: s.x, y: s.y })));
     this.notify(
-      `Shared layout copied to ${this.state.layouts[slot].name}${fitted.setAside ? `; ${fitted.setAside} building${fitted.setAside === 1 ? '' : 's'} it had no place for set aside` : ''}. Restore it to use it.`,
+      `Shared layout copied to ${this.layouts[slot].name}${fitted.setAside ? `; ${fitted.setAside} building${fitted.setAside === 1 ? '' : 's'} it had no place for set aside` : ''}. Choose Set as active to use it.`,
     );
     this.changed();
     return fitted.setAside;
   }
+  /** Old saves have no active-slot pointer. Match coordinates and defense modes by id. */
+  currentLayoutSlot() {
+    const preferred = this.state.activeLayout ?? 0;
+    if (this.state.editorSlot !== undefined) return this.state.activeLayout ?? -1;
+    if (this.state.editorStored || !this.layouts.length) return -1;
+    const current = new Map(this.positions().map((p) => [p.id, p]));
+    const matches = (layout?: Layout) =>
+      layout?.slots.length === current.size &&
+      !layout.unplaced &&
+      new Set(layout.slots.map((p) => p.id)).size === current.size &&
+      layout.slots.every((slot) => {
+        const live = current.get(slot.id);
+        return (
+          live &&
+          (Object.keys(slot) as (keyof typeof slot)[]).every(
+            (key) => slot[key] === undefined || live[key] === slot[key],
+          )
+        );
+      });
+    return matches(this.layouts[preferred]) ? preferred : this.layouts.findIndex(matches);
+  }
+  /** A draft can hold missing or obstructed buildings. Direct restore stays atomic. */
+  layoutEditPlan(slot: number) {
+    const saved = new Map(this.layouts[slot]?.slots.map((p) => [p.id, p]));
+    const unplaced = new Set(this.layouts[slot]?.unplaced);
+    const grid = occupancy();
+    const stored: number[] = [];
+    let obstacle = false;
+    let missing = false;
+    const slots: Layout['slots'] = [];
+    for (const b of this.state.buildings) {
+      const p = saved.get(b.id);
+      if (!p) {
+        missing = true;
+        stored.push(b.id);
+        continue;
+      }
+      const { x, y } = p;
+      const size = BUILDINGS[b.kind].size;
+      const blocked = !unplaced.has(b.id) && overlapsObstacle(this.obstacles, x, y, size);
+      obstacle ||= blocked;
+      if (
+        unplaced.has(b.id) ||
+        blocked ||
+        overlapsDecoration(this.decorations, x, y, size) ||
+        !grid.free(x, y, size) ||
+        ((b.x !== x || b.y !== y) && this.overlapsVillageObject(x, y, size))
+      ) {
+        stored.push(b.id);
+        // Keep a valid fallback coordinate for held buildings and retain saved modes.
+        slots.push({ ...p, x: b.x, y: b.y });
+      } else {
+        grid.occupy(x, y, size);
+        slots.push(p);
+      }
+    }
+    return { slots, stored, obstacle, missing };
+  }
+  editLayout(slot: number) {
+    if (
+      this.battle ||
+      this.editorPlacementPending ||
+      this.moveAll ||
+      this.state.editorSlot !== undefined ||
+      !this.layouts[slot]?.slots.length
+    )
+      return false;
+    if (this.state.editorStored) {
+      this.notify(editorSource.unfinished);
+      return false;
+    }
+    const plan = this.layoutEditPlan(slot);
+    const active = this.currentLayoutSlot();
+    const before = this.positions();
+    this.beginEdit();
+    if (!this.applyPositions(plan.slots, false, plan.stored)) return false;
+    // The active village is the arrangement immediately before entering the named slot.
+    this.state.editorOrigin = before;
+    this.reserveEditorTiles(before);
+    this.state.editorSlot = slot;
+    if (active >= 0) this.state.activeLayout = active;
+    else delete this.state.activeLayout;
+    this.undoStack = [];
+    this.pushEditorStep({ slots: before });
+    this.selected = null;
+    this.resetEditorViews();
+    this.notify(
+      plan.stored.length
+        ? plan.missing
+          ? layoutSource.labels.TID_EDIT_MODE_BLOCKED_COPY
+          : plan.obstacle
+            ? layoutSource.labels.TID_EDIT_MODE_BLOCKED
+            : this.layouts[slot].unplaced
+              ? layoutSource.labels.TID_LAYOUTS_UNPLACED_BUILDINGS_OR_TRAPS
+              : 'Buildings that did not fit have been moved to your inventory.'
+        : `Editing ${this.layouts[slot].name}.`,
+    );
+    this.changed();
+    return true;
+  }
   /** Check the saved layout against today's village without moving a building. */
   layoutRestoreIssue(slot: number): string | null {
+    if (this.state.editorStored) return editorSource.unfinished;
     if (this.battle) return 'Return to your village to restore a layout.';
     const layout = this.state.layouts?.[slot];
     if (!layout?.slots.length) return 'That layout slot is still empty.';
+    if (this.state.editorSlot !== undefined) return editorSource.unfinished;
+    if (layout.unplaced) return layoutSource.labels.TID_LAYOUTS_INCOMPLETE;
     if (this.layoutOverlapsObstacles(layout.slots))
       return 'Clear the obstacles beneath this layout before restoring it.';
     const buildings = new Map(this.state.buildings.map((b) => [b.id, b]));
@@ -4562,21 +5178,20 @@ export class GameModel {
   loadLayout(slot: number) {
     const issue = this.layoutRestoreIssue(slot);
     if (issue) return this.notify(issue);
+    if (slot === this.currentLayoutSlot())
+      return this.notify(layoutSource.labels.TID_LAYOUTS_ALREADY_ACTIVE);
     const layout = this.state.layouts![slot];
-    const before = this.positions();
+    const before = { slots: this.positions(), stored: this.state.editorStored };
     if (!this.applyPositions(layout.slots))
       return this.notify(
         `${layout.name} does not fit your village any more. Save it again to update it.`,
       );
-    this.undoStack.push(before);
-    if (this.undoStack.length > 60) this.undoStack.shift();
-    this.redoStack = [];
-    this.selected = this.selected;
+    this.state.activeLayout = slot;
+    this.pushEditorStep(before);
     this.notify(`${layout.name} restored.`);
     this.stashCoveredDecorations();
     this.changed();
   }
-
   // ----------------------------------------------------------------- training
   trainingTime(_kind: TroopKind) {
     return 0;
@@ -4863,17 +5478,55 @@ export class GameModel {
   get canSaveArmyPreset() {
     return this.armySize > 0 || this.siegeCount > 0;
   }
+  moveArmyPreset(from: number, to: number) {
+    const slots = this.state.armyPresets;
+    if (this.battle || !slots || from === to || !Number.isInteger(from) ||
+        !Number.isInteger(to) || from < 0 || from >= slots.length || !slots[from] ||
+        to < 0 || to > 2) return false;
+    while (slots.length < 3) slots.push(null);
+    const [moved] = slots.splice(from, 1);
+    slots.splice(to, 0, moved);
+    moveSlotEntries(this.overwritten.presets, from, to);
+    this.changed();
+    return true;
+  }
+  /** Keep a fixed three-slot array, including on older saves with fewer entries. */
+  private writeArmyPreset(slot: number, next: ArmyPreset | null, message: string) {
+    const slots = (this.state.armyPresets ??= []);
+    while (slots.length < 3) slots.push(null);
+    const previous = slots[slot];
+    if (previous) this.overwritten.presets.set(slot, structuredClone(previous));
+    else this.overwritten.presets.delete(slot);
+    slots[slot] = next;
+    this.notify(message);
+    this.changed();
+    return true;
+  }
   saveArmyPreset(slot: number, name?: string) {
     if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2) return;
     if (!this.canSaveArmyPreset) return this.notify('Add troops before saving an army.');
-    this.state.armyPresets ??= [null, null, null];
-    const previous = this.state.armyPresets[slot];
-    if (previous) this.overwritten.presets.set(slot, structuredClone(previous));
-    this.state.armyPresets[slot] = this.currentArmyComposition(
-      name?.trim() || previous?.name || `Army ${slot + 1}`,
-    );
-    this.notify('Army saved.');
-    this.changed();
+    const title = name?.trim() || this.state.armyPresets?.[slot]?.name || `Army ${slot + 1}`;
+    this.writeArmyPreset(slot, this.currentArmyComposition(title), 'Army saved.');
+  }
+  /** A review applies only to the same recipe that opened it. A replacement,
+   * reorder or imported village invalidates a pending destructive action. */
+  deleteArmyPreset(slot: number, source: ArmyPreset) {
+    if (this.battle || !source || !Number.isInteger(slot) || slot < 0 || slot > 2 ||
+        this.state.armyPresets?.[slot] !== source) return false;
+    return this.writeArmyPreset(slot, null, `${source.name} deleted.`);
+  }
+  saveEditedArmyPreset(slot: number, source: ArmyPreset | null, name: string, army: Army, spells: SpellBook) {
+    if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2 ||
+        (this.state.armyPresets?.[slot] ?? null) !== source) return false;
+    if (TROOP_KEYS.some(k => !Number.isInteger(army[k]) || army[k] < 0 || army[k] >= 10000) ||
+        SPELL_KEYS.some(k => !Number.isInteger(spells[k]) || spells[k] < 0 || spells[k] >= 1000) ||
+        !TROOP_KEYS.some(k => army[k] > 0) || this.armyPreparationIssue(army, spells)) return false;
+    const title = (name.trim() || source?.name || `Army ${slot + 1}`).slice(0, 32);
+    const next = source ? structuredClone(source) : this.currentArmyComposition(title);
+    next.name = title;
+    next.army = { ...army };
+    next.spells = { ...spells };
+    return this.writeArmyPreset(slot, next, `${title} saved.`);
   }
   /** A fresh composition snapshot excludes research, balances and other village state. */
   currentArmyComposition(name: string): ArmyPreset {
@@ -5038,35 +5691,60 @@ export class GameModel {
   saveArmyRecipe(id: string, slot?: number) {
     const recipe = this.armyRecipes.find((r) => r.id === id);
     if (this.battle || !recipe) return false;
-    const presets = (this.state.armyPresets ??= [null, null, null]);
-    const target = slot ?? presets.findIndex((p) => !p);
+    const target = slot ?? this.freeRecipeSlot;
     if (!Number.isInteger(target) || target < 0 || target > 2) {
-      this.notify('All three Quick army slots are full. Choose one to save over.');
+      this.notify('All three recipe slots are full. Choose one to save over.');
       return false;
     }
-    const previous = presets[target];
-    if (previous) this.overwritten.presets.set(target, structuredClone(previous));
-    presets[target] = {
+    return this.writeArmyPreset(target, {
       name: recipe.name.slice(0, 32),
       army: { ...recipe.army },
       spells: { ...recipe.spells },
-      ...(recipe.heroes.length
-        ? { heroes: recipe.heroes.map((hero) => ({ ...hero, items: [...hero.items] })) }
-        : {}),
-    };
-    this.notify(`${recipe.name} saved as Quick army ${target + 1}.`);
-    this.changed();
-    return true;
+      castle: structuredClone(recipe.castle),
+      ...(recipe.heroes.length ? { heroes: structuredClone(recipe.heroes) } : {}),
+    }, `${recipe.name} saved in recipe slot ${target + 1}.`);
   }
-  retrain() {
+  get freeRecipeSlot() {
+    return [0, 1, 2].findIndex(i => !this.state.armyPresets?.[i]);
+  }
+  /** A shared plan can be filed even before this village can train it. */
+  saveSharedArmy(code: string, slot = this.freeRecipeSlot) {
+    if (this.battle || !Number.isInteger(slot) || slot < 0 || slot > 2) return false;
+    const preset = decodeSharedArmy(code)?.preset;
+    if (!preset || SPELL_KEYS.some(k => preset.spells[k] >= 1000)) return false;
+    return this.writeArmyPreset(slot, preset, `${preset.name} saved in recipe slot ${slot + 1}.`);
+  }
+  /** A refill preserves extras already trained. An exact restore can remove
+   * those extras, so only offer it for explicit review in the Army drawer. */
+  private lastLoadout(exact: boolean) {
+    const army = { ...emptyArmy(), ...this.state.lastArmy };
+    const spells = { ...emptySpells(), ...this.state.lastSpells };
+    if (!exact) {
+      for (const k of TROOP_KEYS) army[k] = Math.max(army[k], this.state.army[k]);
+      for (const k of SPELL_KEYS) spells[k] = Math.max(spells[k], this.state.spells[k]);
+    }
+    return { army, spells };
+  }
+  lastArmyReplacement() {
+    if (!this.state.lastArmy || this.battle) return null;
+    const refill = this.lastLoadout(false);
+    const reason = this.armyPreparationIssue(refill.army, refill.spells);
+    if (!reason) return null;
+    const { army, spells } = this.lastLoadout(true);
+    if (!TROOP_KEYS.some(k => army[k]) || this.armyPreparationIssue(army, spells)) return null;
+    const removed = emptyArmy(), removedSpells = emptySpells();
+    for (const k of TROOP_KEYS) removed[k] = Math.max(0, this.state.army[k] - army[k]);
+    for (const k of SPELL_KEYS) removedSpells[k] = Math.max(0, this.state.spells[k] - spells[k]);
+    return { army, spells, removed, removedSpells, reason };
+  }
+  retrain(mode: 'refill' | 'replace' = 'refill') {
     if (!this.state.lastArmy) {
       this.notify('Complete a raid to save an army composition.');
       return false;
     }
-    const army = { ...this.state.army },
-      spells = { ...this.state.spells };
-    for (const k of TROOP_KEYS) army[k] = Math.max(army[k], this.state.lastArmy[k]);
-    for (const k of SPELL_KEYS) spells[k] = Math.max(spells[k], this.state.lastSpells?.[k] ?? 0);
+    const plan = mode === 'replace' ? this.lastArmyReplacement() : this.lastLoadout(false);
+    if (!plan) return false;
+    const { army, spells } = plan;
     if (!this.prepareArmy(army, spells)) return false;
     this.notify('Your last army is ready.');
     return true;
@@ -5104,10 +5782,28 @@ export class GameModel {
   get league() {
     return leagueFor(this.state.trophies);
   }
+  /** Rebuilding unlocks the bonus. Later castle upgrades keep it available. */
+  get starBonusUnlocked() {
+    return !!this.clanCastle;
+  }
+  /** Surrender and settlement quote the same Ladder stars before changing the bank. */
+  get battleStarBonus() {
+    const battle = this.battle;
+    if (!battle?.ladder || battle.practice) return null;
+    const { stars: before, readyAt } = this.starBonus;
+    const locked = !this.starBonusUnlocked;
+    const earned = locked ? 0 : battle.stars;
+    const total = before + earned;
+    return {
+      locked, before, earned, total, full: STAR_BONUS_STARS,
+      cooldownSeconds: Math.max(0, Math.ceil((readyAt - this.clock) / 1000)),
+      auto: earned > 0 && total >= STAR_BONUS_STARS && this.clock >= readyAt,
+    };
+  }
   /** Whether the daily bonus is both paid for and off cooldown. */
   get starBonusReady() {
     const bonus = this.starBonus;
-    return bonus.stars >= STAR_BONUS_STARS && this.clock >= bonus.readyAt;
+    return this.starBonusUnlocked && bonus.stars >= STAR_BONUS_STARS && this.clock >= bonus.readyAt;
   }
   /** One more daily bonus waits after the current one has been available for a full day. */
   get starBonusStacked() {
@@ -5117,6 +5813,12 @@ export class GameModel {
   /** The Clan Castle that holds the Treasury, once built. */
   get clanCastle() {
     return this.state.buildings.find((b) => b.kind === 'clancastle' && !b.constructing);
+  }
+  setCastleDefense(action: 'guard' | 'sleep' | 'add' | 'remove', troop?: string) {
+    if (this.battle || this.editing || !this.clanCastle?.hp ||
+        !editPracticeDefense(this.state, action, troop)) return false;
+    this.changed();
+    return true;
   }
   /** What the Treasury holds; without a clan, its size follows the Town Hall alone. */
   get treasury(): Treasury {
@@ -5129,24 +5831,28 @@ export class GameModel {
   get starBonusBoosted() {
     return this.clock < (this.starBonus.boostUntil ?? 0);
   }
-  /** The bonus the league pays now, boost included. */
+  /** The Town Hall payout, including any active upgrade boost. */
   get starBonusPayout(): StarBonusReward {
-    const reward = starBonusReward(this.state.trophies),
-      multiplier = this.starBonusBoosted ? TOWN_HALL_BOOST_MULTIPLIER : 1;
-    return Object.fromEntries(
-      Object.entries(reward).map(([k, v]) => [k, v * multiplier]),
-    ) as StarBonusReward;
+    const reward = { ...townHallStarBonus(this.townhallLevel) };
+    if (this.starBonusBoosted) {
+      for (const k of TREASURY_RESOURCES) reward[k] *= TOWN_HALL_BOOST_MULTIPLIER;
+      for (const k of ORE_KEYS) reward[k] *= TOWN_HALL_BOOST_MULTIPLIER;
+    }
+    return reward;
   }
   /** The same whole-unit deposit calculation used for both previews and settlement. */
   get starBonusDeposit(): StarBonusDeposit {
     const reward = this.starBonusPayout;
-    const castle = !!this.clanCastle;
-    const held = castle ? this.treasury : this.state;
+    if (!this.starBonusUnlocked) {
+      const empty = { gold: 0, elixir: 0, dark: 0, shiny: 0, glowy: 0, starry: 0 };
+      return { destination: 'locked', reward, taken: empty, lost: { ...empty } };
+    }
+    const held = this.treasury;
     const treasuryCap = this.treasuryCapacity;
     const taken = {} as StarBonusReward;
     const lost = {} as StarBonusReward;
     for (const k of TREASURY_RESOURCES) {
-      const cap = castle ? treasuryCap[k] : this.resourceCap(k);
+      const cap = treasuryCap[k];
       taken[k] = Math.min(reward[k], Math.max(0, Math.floor(cap - held[k])));
       lost[k] = reward[k] - taken[k];
     }
@@ -5156,7 +5862,7 @@ export class GameModel {
       taken[k] = Math.min(reward[k], Math.max(0, Math.floor(capacity[k] - ores[k])));
       lost[k] = reward[k] - taken[k];
     }
-    return { destination: castle ? 'treasury' : 'village', reward, taken, lost };
+    return { destination: 'treasury', reward, taken, lost };
   }
   /** The displayed cycle and effective reward terms; not saved, and not needed by automatic settlement. */
   get starBonusReview(): StarBonusReview {
@@ -5167,13 +5873,12 @@ export class GameModel {
     };
   }
   /**
-   * The league's own reward. Village resources go to the Treasury when available; ore
-   * goes to the ore balance. The manual action must still match the displayed cycle and deposit.
+   * The manual action must still match the displayed cycle and Treasury deposit.
    */
   collectStarBonus(reviewed?: StarBonusReview) {
     if (this.battle || !this.starBonusReady) return false;
+    const current = this.starBonusReview;
     if (reviewed) {
-      const current = this.starBonusReview;
       if (
         current.stars !== reviewed.stars ||
         current.readyAt !== reviewed.readyAt ||
@@ -5190,35 +5895,48 @@ export class GameModel {
         return false;
       }
     }
-    const taken = this.bankStarBonus();
+    this.claimedSnacks = [];
+    const taken = this.bankStarBonus(current.deposit, this.claimedSnacks);
     this.changed();
     return taken;
   }
-  private bankStarBonus(deposit: StarBonusDeposit = this.starBonusDeposit) {
-    const { taken, destination } = deposit;
-    const bonus = (this.state.starBonus ??= emptyStarBonus());
-    const castle = destination === 'treasury';
-    if (castle) {
-      const treasury = { ...this.treasury };
-      for (const k of TREASURY_RESOURCES) treasury[k] += taken[k];
-      this.state.treasury = treasury;
-    } else {
-      for (const k of TREASURY_RESOURCES) this.state[k] += taken[k];
+  claimedSnacks: SnackDrop[] = [];
+  private awardSmallPack(cycle: StarBonus, drops: SnackDrop[]) {
+    if (cycle.smallClaimed || cycle.stars < SMALL_PACK_STARS || cycle.readyAt > this.clock) return;
+    const drop = this.grantPack('pack-2');
+    if (drop) {
+      drops.push(drop);
+      cycle.smallClaimed = true;
     }
+  }
+  private bankStarBonus(deposit: StarBonusDeposit, drops: SnackDrop[]) {
+    const { taken } = deposit;
+    const bonus = (this.state.starBonus ??= emptyStarBonus());
+    const treasury = { ...this.treasury };
+    for (const k of TREASURY_RESOURCES) treasury[k] += taken[k];
+    this.state.treasury = treasury;
     const ores = { ...this.ores };
     for (const k of ORE_KEYS) ores[k] += taken[k];
     this.state.ores = ores;
+    // Also cover saves that crossed the threshold during cooldown.
+    this.awardSmallPack(bonus, drops);
     bonus.stars -= STAR_BONUS_STARS;
+    delete bonus.smallClaimed;
+    const snack = this.grantPack('pack-5');
+    if (snack) drops.push(snack);
     // The first timer starts on payout. Later timers start when a bonus becomes available.
     if (this.starBonusStacked) bonus.readyAt = this.clock;
-    else bonus.readyAt = (bonus.readyAt || this.clock) + STAR_BONUS_COOLDOWN;
-    // 'Resources collected' counts gold, elixir and dark elixir as collectors do, when they
-    // reach the storages; ore is not a village resource and has its own balance.
-    if (!castle)
-      this.state.stats.collected =
-        (this.state.stats.collected ?? 0) + taken.gold! + taken.elixir! + taken.dark!;
+    else if (bonus.extra) {
+      delete bonus.extra;
+      bonus.readyAt = this.clock;
+    } else bonus.readyAt = (bonus.readyAt || this.clock) + STAR_BONUS_COOLDOWN;
+    const outcome = treasuryOutcome(deposit);
     this.notify(
-      `${this.league.name} Star Bonus ${castle ? 'banked in the Treasury' : 'collected'}.`,
+      outcome === 'full'
+        ? 'Star Bonus collected. The Treasury was full.'
+        : outcome === 'partial'
+          ? 'Star Bonus collected. Only part fit in the Treasury.'
+          : `Town Hall ${this.townhallLevel} Star Bonus banked in the Treasury.`,
     );
     return taken;
   }
@@ -5293,16 +6011,58 @@ export class GameModel {
   get journey(): JourneyState {
     return this.state.journey ?? { claimed: [] };
   }
-  /** Tiers reached and not yet taken; a quest tier waits while another quest runs. */
+  /** Direct ore, or the Starry Ore fallback when every Epic for this hero is owned. */
+  journeyOreReward(tier: number) {
+    const reward = JOURNEY_TIERS[tier]?.reward;
+    if (reward?.type === 'ore') return reward;
+    if (reward?.type !== 'equipment') return;
+    const levels = this.gear.levels;
+    if (!nextJourneyEpic(reward.hero, slug => levels[slug] !== undefined))
+      return { ore: 'starry' as const, amount: JOURNEY_ALL_OWNED_STARRY };
+  }
   get journeyClaimable() {
-    const j = this.journey;
+    const j = this.journey, points = this.journeyPoints, smith = this.blacksmith;
+    const claimed = new Set(j.claimed);
     return JOURNEY_TIERS.flatMap((tier, i) =>
-      tier.level <= this.journeyPoints &&
-      !j.claimed.includes(i) &&
-      !(tier.reward.type === 'quest' && (j.quest || !questTarget(i)))
-        ? [i]
-        : [],
+      tier.level <= points && !claimed.has(i) &&
+      !(tier.reward.type === 'quest' && (j.quest || !questTarget(i))) &&
+      (smith || !this.journeyOreReward(i)) ? [i] : [],
     );
+  }
+  /** Preview and payment share the same rounding, including overfilled storage. */
+  journeyOreReceipt(tier: number) {
+    const pending = this.journey.pendingChests?.find(roll => roll.tier === tier);
+    const offer = pending ? undefined : this.journeyOreReward(tier);
+    if (!pending && !offer) return;
+    const amount = pending ? journeyChestContents(pending) : emptyOres();
+    if (offer) amount[offer.ore] = offer.amount;
+    return { tier, pending: !!pending, ...this.journeyOreFit(amount) };
+  }
+  private journeyOreFit(amount: Ores) {
+    const held = this.ores, cap = this.oreCapacity, smith = !!this.blacksmith;
+    const kept = emptyOres(), lost = emptyOres();
+    for (const k of ORE_KEYS) {
+      kept[k] = smith ? Math.min(amount[k], Math.max(0, cap[k] - held[k])) : 0;
+      lost[k] = amount[k] - kept[k];
+    }
+    return { smith, kept, lost, overflow: ORE_KEYS.some(k => lost[k]) };
+  }
+  private depositJourneyOre(kept: Ores) {
+    const ores = { ...this.ores };
+    for (const k of ORE_KEYS) ores[k] += kept[k];
+    this.state.ores = ores;
+  }
+  collectJourneyChests(tier: number, allowOverflow = false) {
+    if (this.battle || !this.journeyOpen) return false;
+    const receipt = this.journeyOreReceipt(tier);
+    if (!receipt?.pending || !receipt.smith || (receipt.overflow && !allowOverflow)) return false;
+    const journey = this.journey;
+    journey.pendingChests = journey.pendingChests!.filter(roll => roll.tier !== tier);
+    if (!journey.pendingChests.length) delete journey.pendingChests;
+    this.depositJourneyOre(receipt.kept);
+    this.notify(ORE_KEYS.map(k => `+${receipt.kept[k]} ${ORES[k].name}`).join(' · '));
+    this.changed();
+    return true;
   }
   /** Take a reached tier's reward, or start its Hero Quest. */
   claimJourney(tier: number) {
@@ -5323,14 +6083,10 @@ export class GameModel {
         break;
       }
       case 'ore': {
-        const ores = { ...this.ores };
-        const taken = Math.min(
-          reward.amount,
-          Math.max(0, this.oreCapacity[reward.ore] - ores[reward.ore]),
-        );
-        ores[reward.ore] += taken;
-        this.state.ores = ores;
-        note = `+${taken.toLocaleString()} ${ORES[reward.ore].name}${taken < reward.amount ? ` · ${(reward.amount - taken).toLocaleString()} did not fit` : ''}`;
+        const receipt = this.journeyOreReceipt(tier)!;
+        this.depositJourneyOre(receipt.kept);
+        const taken = receipt.kept[reward.ore];
+        note = `+${taken.toLocaleString()} ${ORES[reward.ore].name}${receipt.overflow ? ` · ${receipt.lost[reward.ore].toLocaleString()} did not fit` : ''}`;
         break;
       }
       case 'item': {
@@ -5348,13 +6104,9 @@ export class GameModel {
           this.state.gear = gear;
           note = `${itemName(slug)} level ${gear.levels[slug]} unlocked`;
         } else {
-          const ores = { ...this.ores };
-          const taken = Math.min(
-            JOURNEY_ALL_OWNED_STARRY,
-            Math.max(0, this.oreCapacity.starry - ores.starry),
-          );
-          ores.starry += taken;
-          this.state.ores = ores;
+          const receipt = this.journeyOreReceipt(tier)!;
+          this.depositJourneyOre(receipt.kept);
+          const taken = receipt.kept.starry;
           note = `Every Epic item is owned: +${taken} Starry Ore${taken < JOURNEY_ALL_OWNED_STARRY ? ` · ${JOURNEY_ALL_OWNED_STARRY - taken} did not fit` : ''}`;
         }
         break;
@@ -5387,23 +6139,20 @@ export class GameModel {
     if (!hero || (item && !hero.items.some((carried) => carried.slug === item))) return;
     quest.stars = Math.min(JOURNEY_QUEST_STARS, quest.stars + b.stars);
     if (quest.stars < JOURNEY_QUEST_STARS) return;
-    const chests = questChests(
-      this.townhallLevel,
-      quest.tier * 7919 + Math.floor(quest.ends / 1000),
-    );
-    const ores = { ...this.ores },
-      capacity = this.oreCapacity;
-    const accepted = { shiny: 0, glowy: 0, starry: 0 };
-    for (const k of ORE_KEYS) {
-      accepted[k] = Math.min(chests[k], Math.max(0, capacity[k] - ores[k]));
-      ores[k] += accepted[k];
-    }
-    this.state.ores = ores;
     const j = this.state.journey!;
     (j.completed ??= []).push(quest.tier);
+    const roll = { tier: quest.tier, townHall: this.townhallLevel, ends: quest.ends };
     delete j.quest;
+    const receipt = this.journeyOreFit(journeyChestContents(roll));
+    if (!receipt.smith || receipt.overflow) {
+      (j.pendingChests ??= []).push(roll);
+      this.notify('Hero Quest complete! Collect your Ore Chests in Hero’s Journey.');
+      return;
+    }
+    this.depositJourneyOre(receipt.kept);
+    const accepted = receipt.kept;
     this.notify(
-      `Hero Quest complete! Ore received: ${accepted.shiny} Shiny, ${accepted.glowy} Glowy, ${accepted.starry} Starry${ORE_KEYS.some((k) => accepted[k] < chests[k]) ? ' · Excess ore did not fit' : ''}`,
+      `Hero Quest complete! Ore received: ${accepted.shiny} Shiny, ${accepted.glowy} Glowy, ${accepted.starry} Starry`,
     );
   }
   // ------------------------------------------------------------ magic items
@@ -5419,9 +6168,105 @@ export class GameModel {
     const held = items[kind] ?? 0;
     const kept = Math.max(0, Math.min(count, MAGIC_ITEMS[kind].max - held));
     items[kind] = held + kept;
+    if (kind === MORSEL && kept > 0) {
+      const snack = (this.state.morsels ??= { battles: 0, autoAt: [] });
+      const deadline = this.clock + MORSEL_RULES.activationSeconds * 1000;
+      for (let i = 0; i < kept; i++) snack.autoAt.push(deadline);
+    } else if (kept > 0 && isSnack(kind)) {
+      const timer = this.snackTimer(kind);
+      const deadline = this.clock + SNACKS[kind].activation * 1000;
+      for (let i = 0; i < kept; i++) timer.autoAt.push(deadline);
+    }
     const sold = count - kept;
     this.state.gems += sold * MAGIC_ITEMS[kind].gemValue;
     return sold;
+  }
+  private grantPack(pack: Pack): SnackDrop | undefined {
+    const kind = rollSnack(pack, this.townhallLevel, id =>
+      this.magicItemCount(id) < MAGIC_ITEMS[id].max && !(id === 'star-snack' && this.starBonus.extra),
+      this.battle?.packRolls?.[pack] ?? Math.random());
+    if (!kind) return;
+    this.addMagicItem(kind);
+    return {pack, kind};
+  }
+
+  /** Only the live village pays out. A replay never starts or consumes an effect. */
+  get ladderReward() {
+    const b = this.battle;
+    if (!b?.ladder || !b.stars || !this.recordBattles || b.practice || this.replay) return;
+    if (b.result) return this.battleReceipt?.leagueReward;
+    return winBonus(this.townhallLevel, b.destruction, b.bake, this.state, {
+      gold: this.resourceCap('gold'), elixir: this.resourceCap('elixir'), dark:this.resourceCap('dark')
+    });
+  }
+  snackActive(kind: string) {
+    if (kind === MORSEL) return !!this.morselBattles;
+    if (!isSnack(kind)) return false;
+    const timer = this.state.snacks?.[kind];
+    return !!timer?.uses || (timer?.end ?? 0) > this.clock || (kind === 'star-snack' && !!this.starBonus.extra);
+  }
+  private snackTimer(kind: Snack) {
+    return ((this.state.snacks ??= {})[kind] ??= {autoAt:[]});
+  }
+  useSnack(kind:string) {
+    if (this.battle || !isSnack(kind) || kind === MORSEL || !this.magicItemCount(kind) ||
+      this.snackActive(kind) || (SNACKS[kind].loot && BAKES.some(k => this.snackActive(k)))) return false;
+    this.spendItem(kind);
+    activateSnack(kind, this.snackTimer(kind), this.clock, this.state);
+    this.changed();
+    return true;
+  }
+  private advanceSnacks(now: number) {
+    const snacks = this.state.snacks;
+    if (!snacks) return false;
+    let changed: false | 'state' | 'time' = false;
+    for (const kind of Object.keys(snacks) as Snack[]) {
+      const timer = snacks[kind]!;
+      if (!timer.end && (timer.autoAt[0] > now || (!timer.autoAt.length && timer.uses))) continue;
+      const work = (to: number) => {
+        if (timer.start === undefined || !timer.end) return;
+        const applied = Math.max(this.state.lastTick, timer.start);
+        if (applied < Math.min(timer.end,to)) {
+          const targets = kind === 'builder-bite' ? this.boostTimers('builders') :
+            [...this.boostTimers('laboratory'), ...this.boostTimers('pets')];
+          if (advanceBoost({start:timer.start, end:timer.end, applied}, SNACKS[kind].rate, targets, to))
+            changed ||= 'time';
+          timer.start = Math.min(to, timer.end);
+        }
+        if (to >= timer.end) {
+          delete timer.start;
+          delete timer.end;
+          changed = 'state';
+        }
+      };
+      while (timer.autoAt.length && timer.autoAt[0] <= now) {
+        const when = timer.autoAt[0];
+        work(when);
+        this.spendItem(kind);
+        activateSnack(kind, timer, when, this.state);
+        changed = 'state';
+      }
+      work(now);
+      if (!timer.autoAt.length && !timer.uses && !timer.end) delete snacks[kind];
+    }
+    if (!Object.keys(snacks).length) delete this.state.snacks;
+    return changed;
+  }
+
+  get morselBattles() {
+    return this.state.morsels?.battles ?? 0;
+  }
+  private activateMorsels(count: number) {
+    const snack = (this.state.morsels ??= { battles: 0, autoAt: [] });
+    this.spendItem(MORSEL, count);
+    snack.autoAt.splice(0, count);
+    snack.battles += count * MORSEL_RULES.battles;
+  }
+  useMorsel() {
+    if (this.battle || this.morselBattles || !this.magicItemCount(MORSEL)) return false;
+    this.activateMorsels(1);
+    this.changed();
+    return true;
   }
   /** Cash one item in for its gems. */
   sellMagicItem(kind: MagicItemKind) {
@@ -5566,6 +6411,8 @@ export class GameModel {
       const pets = this.state.pets,
         level = pets?.levels[target.pet];
       if (!effect.upgrade.includes('hero') || !this.petHouse || level === undefined) return false;
+      if (this.petHouse.upgradeEnd)
+        return (this.notify(petHouseData.labels.PET_SHOP_UPGRADING), false);
       if (pets!.research?.kind === target.pet)
         return (this.notify('This pet is already upgrading.'), false);
       if (level >= petLevelCap(target.pet, this.petHouse.level))
@@ -5689,11 +6536,11 @@ export class GameModel {
   /** Power Potion: troops, spells and siege machines fight at their Town Hall maximum. */
   armyLevel(kind: TroopKind) {
     const level = this.troopLevel(kind);
-    return this.boostLeft('army') ? Math.max(level, this.townHallTroopLevel(kind)) : level;
+    return this.snackActive('power-pancakes') || this.boostLeft('army') ? Math.max(level, this.townHallTroopLevel(kind)) : level;
   }
   armySpellLevel(kind: SpellKind) {
     const level = this.spellLevel(kind);
-    return this.boostLeft('army') ? Math.max(level, this.townHallSpellLevel(kind)) : level;
+    return this.snackActive('power-pancakes') || this.boostLeft('army') ? Math.max(level, this.townHallSpellLevel(kind)) : level;
   }
   /** The highest level a hero reaches at this Town Hall, with its Hero Hall fully upgraded. */
   townHallHeroLevel(kind: HeroKind) {
@@ -5705,14 +6552,14 @@ export class GameModel {
   townHallPetLevel(kind: PetKind) {
     return petLevelCap(kind, this.maxLevel('pethouse'));
   }
-  /** Hero Potion: heroes and pets fight at their Town Hall maximum. */
+  /** Timed Hero Potion or battle-limited Mighty Morsel. Permanent levels stay untouched. */
   battleHeroLevel(kind: HeroKind) {
     const level = this.heroProgress(kind)?.level ?? 1;
-    return this.boostLeft('heroes') ? Math.max(level, this.townHallHeroLevel(kind)) : level;
+    return this.morselBattles || this.boostLeft('heroes') ? Math.max(level, this.townHallHeroLevel(kind)) : level;
   }
   battlePetLevel(kind: PetKind) {
     const level = this.petProgress.levels[kind] ?? 1;
-    return this.boostLeft('heroes') ? Math.max(level, this.townHallPetLevel(kind)) : level;
+    return this.morselBattles || this.boostLeft('heroes') ? Math.max(level, this.townHallPetLevel(kind)) : level;
   }
   /** Whether a Power or Hero Potion would raise anything the village fields. */
   private potionRaises(kind: 'army' | 'heroes') {
@@ -6144,8 +6991,7 @@ export class GameModel {
   }
   /** Upgrade any hero with a builder (the King keeps its original progress record). */
   upgradeRosterHero(kind: HeroKind) {
-    if (kind === 'king') return this.upgradeHero();
-    const hero = this.state.heroes?.[kind];
+    const hero = this.heroProgress(kind);
     if (this.battle || !hero || !this.heroHall || hero.upgradeEnd) return false;
     if (hero.level >= this.heroLevelMax(kind)) {
       this.notify('Upgrade your Town Hall and Hero Hall to unlock more hero levels.');
@@ -6157,6 +7003,10 @@ export class GameModel {
     }
     const quote = heroUpgradeQuote(kind, hero.level)!;
     if (!this.itemCoversCost && this.state[quote.resource] < quote.cost) {
+      if (kind === 'king') {
+        this.notify('Collect more dark elixir from your drills.');
+        return false;
+      }
       const reviewedLevel = hero.level;
       this.lacking(
         quote.resource,
@@ -6197,10 +7047,7 @@ export class GameModel {
     const hero = this.heroProgress(kind);
     if (this.battle || this.itemCoversCost || !hero?.upgradeEnd || hero.upgradeEnd <= this.clock)
       return null;
-    const quote =
-      kind === 'king'
-        ? { resource: 'dark' as const, cost: heroUpgradeCost(hero.level) }
-        : heroUpgradeQuote(kind, hero.level);
+    const quote = heroUpgradeQuote(kind, hero.level);
     if (!quote) return null;
     return {
       resource: quote.resource,
@@ -6327,6 +7174,8 @@ export class GameModel {
   /** Pet House upgrade: Dark Elixir, one pet at a time, no builder. */
   researchPet(kind: PetKind) {
     if (this.battle || !this.petHouse) return false;
+    if (this.petHouse.upgradeEnd)
+      return (this.notify(petHouseData.labels.PET_SHOP_UPGRADING), false);
     const pets = structuredClone(this.petProgress);
     const level = pets.levels[kind];
     if (level === undefined || pets.research) return false;
@@ -6352,6 +7201,7 @@ export class GameModel {
             reviewedLevel >= petLevelCap(kind, this.petHouse.level)
           )
             return 'The reviewed pet upgrade is no longer available.';
+          if (this.petHouse.upgradeEnd) return petHouseData.labels.PET_SHOP_UPGRADING;
           if (current.research) return 'Another pet is already researching.';
           if (
             this.state[quote.resource] < quote.cost &&
@@ -6406,26 +7256,7 @@ export class GameModel {
     return heroLevelCap(this.townhallLevel, this.heroHall?.level ?? 0);
   }
   upgradeHero() {
-    const king = this.state.king;
-    if (this.battle || !king || !this.heroHall || king.upgradeEnd) return false;
-    if (king.level >= this.heroMaxLevel) {
-      this.notify('Upgrade your Town Hall and Hero Hall to unlock more hero levels.');
-      return false;
-    }
-    if (this.busy >= this.builders) {
-      this.notify('All builders are busy.');
-      return false;
-    }
-    const cost = heroUpgradeCost(king.level);
-    if (!this.itemCoversCost && this.state.dark < cost) {
-      this.notify('Collect more dark elixir from your drills.');
-      return false;
-    }
-    if (!this.itemCoversCost) this.state.dark -= cost;
-    king.upgradeStart = this.clock;
-    king.upgradeEnd = this.clock + heroUpgradeSeconds(king.level) * 1000;
-    this.changed();
-    return true;
+    return this.upgradeRosterHero('king');
   }
   finishHero() {
     const king = this.state.king;
@@ -6453,6 +7284,7 @@ export class GameModel {
   heroSetups(): HeroSetup[] {
     const gear = this.gear;
     const pets = this.petProgress;
+    const smith = this.morselBattles ? this.maxLevel('blacksmith') : 0;
     return this.heroLineup
       .filter((kind) => {
         const hero = this.heroProgress(kind);
@@ -6462,7 +7294,10 @@ export class GameModel {
         const items = (gear.loadouts[kind] ?? [])
           .filter((slug) => gear.levels[slug] !== undefined)
           .slice(0, 2)
-          .map((slug) => ({ slug, level: gear.levels[slug] }));
+          .map((slug) => ({
+            slug,
+            level: smith ? Math.max(gear.levels[slug], itemLevelCap(slug, smith)) : gear.levels[slug],
+          }));
         const pet = pets.assigned[kind];
         const level = pet && pets.research?.kind !== pet ? this.battlePetLevel(pet) : undefined;
         return {
@@ -6491,6 +7326,7 @@ export class GameModel {
       hero,
       b.townhall ?? this.townhallLevel,
       !!b.nativeHeroPassiveSpeedDamage,
+      b.equipmentVersion,
     );
     hero.unitId = this.state.nextId++;
     const recalled = hero.recalledHp;
@@ -6742,6 +7578,7 @@ export class GameModel {
   }
   visibleBuilding(building: Building) {
     if (!this.battle) {
+      if (this.editing && this.editWallsOnly) return building.kind === 'wall';
       if (this.editing && this.editScoutView)
         return !isTrap(building.kind) && building.kind !== 'tesla';
       return true;
@@ -6798,14 +7635,32 @@ export class GameModel {
    * by step, as in the original; `guided` asks for the guide again, or goes without it.
    */
   startCampaign(index: number, guided?: boolean) {
+    if (this.battle) return;
     this.startBattle(index, false, 'goblin-v1');
-    const drill = practiceLevelAt(index),
-      b = this.battle as Battle | null;
-    if (!drill?.steps.length || !b?.fixedArmy || b.index !== index || b.started) return;
-    if (!(guided ?? !(this.state.nativeCampaign?.stars[index] ?? 0))) return;
-    this.practiceGuide = { steps: drill.steps, index: 0, placed: 0, elapsed: 0 };
+    const lesson = practiceLevelAt(index);
+    const showGuide = guided ?? !(this.state.nativeCampaign?.stars[index] ?? 0);
+    if (!showGuide || !lesson?.steps.length || !this.canPlayPracticeGuide) return;
+    this.practiceGuide = { steps: lesson.steps, index: 0, placed: 0, elapsed: 0 };
     this.beginGuideStep();
     this.changed();
+  }
+  get canPlayPracticeGuide() {
+    const b = this.battle;
+    return !!(
+      b?.fixedArmy && !b.finished && !this.replay && !this.practiceGuide &&
+      practiceLevelAt(b.index)?.steps.length
+    );
+  }
+  /** Restart discards an unfinished recording without settling a raid or touching home troops. */
+  restartPractice(expected: Battle, guided: boolean) {
+    if (
+      this.battle !== expected || !expected.fixedArmy || this.replay ||
+      !practiceLevelAt(expected.index) || !this.campaignOpen(expected.index) ||
+      nativeCampaignIssues(expected.index).length
+    ) return false;
+    this.returnHome();
+    this.startCampaign(expected.index, guided);
+    return !!this.battle;
   }
   /** The guide's current step, if one is showing. */
   get guideStep(): PracticeStep | null {
@@ -6818,12 +7673,6 @@ export class GameModel {
     if (!g) return null;
     for (let i = g.index; i >= 0; i--) if (g.steps[i]?.text) return g.steps[i].text!;
     return null;
-  }
-  /** The original lets the player skip a level's guide and play on freely. */
-  skipPracticeGuide() {
-    if (!this.practiceGuide) return;
-    this.practiceGuide = null;
-    this.changed();
   }
   /** The building a guide step names by its tile: to wait for, or to point out. */
   guideBuilding(at: { x: number; y: number }) {
@@ -6865,6 +7714,8 @@ export class GameModel {
       );
     // A wait also ends when nothing is left fighting, or after a minute: the original's
     // scripted attack always brings the building down, a player's may not.
+    // These source layouts already lack the target. Never wait on a substitute tile.
+    if (step.absentWaitId !== undefined) return true;
     if (step.waitFor)
       return (
         !(this.guideBuilding(step.waitFor)?.hp ?? 0) ||
@@ -6939,17 +7790,18 @@ export class GameModel {
     if (!step) return { x, y };
     const own = !!step.unit && !step.ability && sameUnit(step.unit, unit);
     if (step.forceType && !own) {
-      this.notify(
+      this.onToast(
         step.unit && !step.ability
           ? `Follow the guide: deploy ${practiceUnitName(step.unit)} now.`
           : 'Wait for the guide’s next step.',
+        step,
       );
       return null;
     }
     const spot = this.practiceGuide?.spot;
     if (!own || !spot) return { x, y };
     if (step.forceLocation && Math.hypot(x - spot.x, y - spot.y) > step.radius) {
-      this.notify('Deploy inside the marked circle.');
+      this.onToast('Deploy inside the marked circle.', step);
       return null;
     }
     if (step.exact && ('spell' in unit || !this.deployBlocked(spot.x, spot.y))) return { ...spot };
@@ -6965,15 +7817,15 @@ export class GameModel {
   private guideAllowsAbility(unit: PracticeUnit) {
     const issue = this.guideAbilityIssue(unit);
     if (!issue) return true;
-    this.notify(issue);
+    this.onToast(issue, this.guideStep ?? undefined);
     return false;
   }
   /** Counts a deploy toward the guide's step and moves on when it is met. */
   private guidePlaced(unit: PracticeUnit) {
-    const g = this.practiceGuide,
-      step = this.guideStep;
-    if (!g || !step) return;
-    if (step.unit && !step.ability && sameUnit(step.unit, unit)) g.placed++;
+    const g = this.practiceGuide;
+    if (!g) return;
+    const step = g.steps[g.index];
+    if (step?.unit && !step.ability && sameUnit(step.unit, unit)) g.placed++;
     this.advanceGuide();
   }
   /** The next ladder opponent: a native layout near your Town Hall and trophies near yours. */
@@ -7015,6 +7867,7 @@ export class GameModel {
     ladder?: LadderMatch,
     practiceCargo?: readonly SiegeCargoEntry[],
   ) {
+    if (this.state.editorStored || this.state.editorSlot !== undefined) return this.notify(editorSource.unfinished);
     if (this.battle) return;
     if (
       !validCampaignCatalog(catalog) ||
@@ -7056,9 +7909,7 @@ export class GameModel {
       return this.notify('Prepare an army or a hero before attacking.');
     this.endDrag(true);
     this.cancel();
-    this.editing = false;
-    this.editScoutView = false;
-    this.editPhotoMode = false;
+    this.clearEditor();
     this.practiceGuide = null;
     const heroes = drill ? structuredClone(drill.heroes) : this.heroSetups();
     const buildings = practice
@@ -7066,8 +7917,9 @@ export class GameModel {
       : catalog === 'goblin-v1'
         ? nativeBuildings(index)
         : enemyBase(index);
-    const garrisons =
-      !practice && catalog === 'goblin-v1' ? campaignGarrisonSetup(index, buildings) : undefined;
+    const garrisons = practice
+      ? practiceGarrisons(this.state)
+      : catalog === 'goblin-v1' ? campaignGarrisonSetup(index, buildings) : undefined;
     const home =
       buildings.find((b) => b.kind === 'herohall') ?? buildings.find((b) => b.kind === 'townhall')!;
     // The early King has an attack-only slot. From Town Hall 7, local Practice uses the
@@ -7135,6 +7987,12 @@ export class GameModel {
         : {}),
     };
     this.battle = replayBattle(initial);
+    if (!practice && !drill && this.morselBattles) this.battle.usesMorsel = true;
+    if (!practice && !drill && this.snackActive('power-pancakes')) this.battle.pancakes = true;
+    if (ladder) {
+      this.battle.bake = BAKES.find(k => this.snackActive(k));
+      this.battle.packRolls = { 'pack-2': Math.random(), 'pack-5': Math.random() };
+    }
     if (siegeCargo) this.battleCargoSetups.set(this.battle, structuredClone(siegeCargo));
     resetPathCaches();
     this.recordingLimitReached = false;
@@ -8858,13 +9716,27 @@ export class GameModel {
       this.changed();
       return;
     }
+    if (b.started && b.usesMorsel && this.state.morsels) {
+      const snack = this.state.morsels;
+      if (--snack.battles === 0 && !snack.autoAt.length) delete this.state.morsels;
+    }
+    const leagueReward = this.ladderReward;
+    const drops: SnackDrop[] = [];
+    if (b.started || b.stars) {
+      for (const id of [b.bake, b.pancakes ? 'power-pancakes' as const : undefined]) {
+        const timer = id && this.state.snacks?.[id];
+        if (timer?.uses && !--timer.uses) delete timer.uses;
+      }
+    }
+    if (leagueReward) for (const {kind, received} of leagueReward.rows) this.state[kind] += received;
     const trophiesBefore = this.state.trophies,
-      bonusBefore = this.starBonus.stars;
+      bonus = this.battleStarBonus;
     let campaign: BattleReceipt['campaign'],
       deposit: StarBonusDeposit | undefined,
       xp = 0;
     if (!b.practice && !b.fixedArmy) {
-      this.state.lastArmy = { ...b.carriedArmy };
+      // A battle using an older roster may omit newly introduced troop keys.
+      this.state.lastArmy = { ...emptyArmy(), ...b.carriedArmy };
       this.state.lastSpells = { ...b.carried };
     }
     this.state.gold += quote.gold;
@@ -8910,7 +9782,8 @@ export class GameModel {
         const best = achievementById('victory_points');
         if (best) {
           const counts = (this.state.achievements ??= emptyAchievements()).counts;
-          counts[best.id] = Math.max(counts[best.id] ?? 0, this.state.trophies);
+          // An older save may have a current trophy total but no recorded peak.
+          counts[best.id] = Math.max(counts[best.id] ?? 0, trophiesBefore, this.state.trophies);
         }
       }
       if (b.catalog === 'goblin-v1')
@@ -8920,22 +9793,22 @@ export class GameModel {
             ? 1
             : 0,
         );
-      // Stars bank toward the daily bonus and are allowed to overflow past its price.
-      if (b.stars > 0) {
-        const bonus = (this.state.starBonus ??= emptyStarBonus());
-        bonus.stars += b.stars;
-        // A completed ladder bonus pays out with the battle result.
-        if (b.ladder && this.starBonusReady) {
+      // Only Ladder attacks contribute. Overflow remains available for the next cycle.
+      if (bonus?.earned) {
+        const cycle = (this.state.starBonus ??= emptyStarBonus());
+        cycle.stars = bonus.total;
+        if (bonus.auto) {
           deposit = this.starBonusDeposit;
-          this.bankStarBonus(deposit);
-        }
+          this.bankStarBonus(deposit, drops);
+        } else this.awardSmallPack(cycle, drops);
       }
     }
     b.result = quote;
     const deployed = emptyArmy(),
       spells = emptySpells();
-    for (const k of TROOP_KEYS) deployed[k] = b.carriedArmy[k] - b.remaining[k];
+    for (const k of TROOP_KEYS) deployed[k] = (b.carriedArmy[k] ?? 0) - (b.remaining[k] ?? 0);
     for (const k of SPELL_KEYS) spells[k] = b.carried[k] - b.spells[k];
+    const levels = deployedLevels({deployed,spells}, b);
     if (!b.practice) this.starterBattle(b, deployed, spells);
     const recordId = this.state.nextId++;
     this.battleReceipts.set(b, {
@@ -8943,13 +9816,16 @@ export class GameModel {
       at: this.clock,
       trophiesBefore,
       trophiesAfter: this.state.trophies,
+      ...(leagueReward ? {leagueReward} : {}),
+      ...(drops.length ? {drops} : {}),
       xp,
       ...(campaign ? { campaign } : {}),
-      ...(!b.practice
+      ...(bonus
         ? {
             bonus: {
-              before: bonusBefore,
-              earned: b.stars,
+              locked: bonus.locked,
+              before: bonus.before,
+              earned: bonus.earned,
               after: this.starBonus.stars,
               readyAt: this.starBonus.readyAt,
               ...(deposit ? { deposit } : {}),
@@ -8973,17 +9849,14 @@ export class GameModel {
         ...(this.recording && validateReplay(this.recording) ? { replay: this.recording } : {}),
         deployed,
         spells,
+        ...(Object.keys(levels).length ? {levels} : {}),
         ...(b.hero?.unitId != null
           ? { hero: { level: b.hero.level, abilityUsed: b.hero.abilityUsed } }
           : nativeHeroRecord(b)),
       },
       ...(this.state.raidLog ?? []),
     ].slice(0, 20);
-    for (const old of this.state.raidLog.slice(REPLAY_LIMIT)) {
-      const cargo = !old.practiceCargo && old.replay ? historyPracticeCargo(old) : undefined;
-      if (cargo) old.practiceCargo = cargo;
-      delete old.replay;
-    }
+    for (const old of this.state.raidLog.slice(REPLAY_LIMIT)) discardRaidReplay(old);
     this.advanceJourneyQuest(b);
     this.recording = null;
     this.changed();
@@ -9136,6 +10009,7 @@ export class GameModel {
   }
   /** Imported recordings are transient and never enter the home result log. */
   openReplay(data: ReplayData, recordId: number | null = null) {
+    if (this.state.editorStored || this.state.editorSlot !== undefined) return false;
     if (
       (this.battle && !this.battle.finished && !this.replay) ||
       !validateReplay(data) ||
@@ -9143,9 +10017,7 @@ export class GameModel {
     )
       return false;
     this.cancel();
-    this.editing = false;
-    this.editScoutView = false;
-    this.editPhotoMode = false;
+    this.clearEditor();
     this.recording = null;
     this.replayData = structuredClone(data);
     const firstDeployment = data.actions.find(a =>
@@ -9215,6 +10087,8 @@ export class GameModel {
     const r = this.replay;
     if (!r || !Number.isFinite(seconds)) return false;
     if (!r.seeking) this.replaySeekPaused = r.paused;
+    // The selected defense may be hidden or destroyed in the target frame.
+    this.selected = null;
     r.seekRevision = (r.seekRevision ?? 0) + 1;
     r.seekTarget = Math.max(0, Math.min(r.duration, seconds));
     r.seeking = true;
@@ -9325,8 +10199,7 @@ export class GameModel {
   }
   /** Steps through 1×, 2× and 4×. The choice is kept for the next attack. */
   cycleBattleSpeed() {
-    const at = BATTLE_SPEEDS.indexOf(this.state.settings.battleSpeed ?? 1);
-    this.state.settings.battleSpeed = BATTLE_SPEEDS[(at + 1) % BATTLE_SPEEDS.length];
+    this.state.settings.battleSpeed = nextBattleSpeed(this.state.settings.battleSpeed ?? 1);
     this.changed();
   }
   setReplaySpeed(speed: number) {
@@ -9476,14 +10349,11 @@ export function initialSave(now = Date.now()): Save {
   add('archertower', 15, 15, 2);
   add('barracks', 4, 15, 2);
   add('camp', 10, 21, 2);
+  // Start with one producer per resource so the first Build task has a free TH2 slot.
   add('goldmine', 3, 8, 2);
-  add('goldmine', 5, 4);
   add('collector', 17, 4, 2);
-  add('collector', 21, 7);
   add('builder', 16, 23);
   add('builder', 21, 19);
-  add('goldstorage', 6, 20);
-  add('elixirstorage', 9, 4);
   add('cannon', 5, 11);
   for (let n = 8; n <= 19; n++) {
     if (n <= 12) add('wall', n, 8, 2);
@@ -9515,6 +10385,7 @@ export function initialSave(now = Date.now()): Save {
     gold: STARTING_GRANT.gold,
     elixir: STARTING_GRANT.elixir,
     gems: STARTING_GRANT.gems,
+    sparkyStones: 0,
     trophies: 1248,
     xp: 1850,
     buildings,

@@ -1,8 +1,14 @@
-import { historyPracticeCargo, prepareSiegeCargo } from './siege-cargo';
+import { practiceDefense } from './practice-defense';
+import { readCastlePlan } from './army-counts';
+import { validSnacks } from './snacks';
+import { validStashedEffects } from './charge-effects';
+import { discardRaidReplay, validRaidLevels } from './raid-history';
+import { prepareSiegeCargo } from './siege-cargo';
 import { validLadderMatch } from './ladder';
 import { validJourney } from './heroes-journey';
 import { validAchievements } from './achievements';
-import { validBoosts, validMagicItems } from './magic-items';
+import { SPARKY } from './sparky-stones';
+import { MORSEL, validBoosts, validMagicItems, validMorsels } from './magic-items';
 import { validTrader } from './trader';
 import { validStarter } from './starter-challenges';
 import { validHelpers } from './helpers';
@@ -30,9 +36,10 @@ import { validSkeletonMode } from './skeleton-stats';
 import { validXbowMode } from './xbow-stats';
 import { gridSize, footprintSize, SAVE_VERSION, type GridVersion } from './grid';
 import { migrateFootprints, validArrangement } from './layout-migration';
-import { validObstacles, validObstacleGrowth, OBSTACLE_GEMS, overlapsObstacle } from './obstacles';
+import { validObstacles, validObstacleGrowth, validObstacleStash, OBSTACLE_GEMS, overlapsObstacle } from './obstacles';
 import {
   DECORATIONS,
+  overlapsDecoration,
   validDecorations,
   validStashedDecorations,
   withinDecorationLimits,
@@ -44,7 +51,7 @@ import { validStarBonus, validTreasury } from './leagues';
 import { BUILDINGS, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
 import { emptySpells, expandArmyRoster } from './army';
 import { maxSpellLevelFor } from './spell-progression';
-import { BATTLE_SPEEDS, type Save } from './model';
+import { BATTLE_SPEEDS, DEPLOYMENT_SIZE, type Layout, type Save } from './model';
 const KEY = 'crown-clan-save-v1';
 /**
  * Ceiling on stored buildings, and on the slots of a saved layout. A maxed Town Hall 18 village
@@ -152,6 +159,8 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     (s.version as number) !== version ||
     typeof s.tutorial !== 'boolean' ||
     !Number.isInteger(s.nextId) ||
+    (s.sparkyStones !== undefined &&
+      (!Number.isSafeInteger(s.sparkyStones) || s.sparkyStones < 0 || s.sparkyStones > SPARKY.limit)) ||
     !['gold', 'elixir', 'gems', 'trophies', 'xp', 'lastTick', 'nextId'].every((k) =>
       finite(s[k as keyof Save]),
     ) ||
@@ -200,6 +209,11 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       typeof s.settings.manualHeroAbilities !== 'boolean') ||
     (s.wardenMode !== undefined && s.wardenMode !== 'ground' && s.wardenMode !== 'air') ||
     (s.settings.fullMotion !== undefined && typeof s.settings.fullMotion !== 'boolean') ||
+    (s.settings.deploymentSize !== undefined &&
+      (!Number.isInteger(s.settings.deploymentSize) ||
+        s.settings.deploymentSize < DEPLOYMENT_SIZE.min ||
+        s.settings.deploymentSize > DEPLOYMENT_SIZE.max)) ||
+    (s.settings.twoRowDeployment !== undefined && typeof s.settings.twoRowDeployment !== 'boolean') ||
     (s.settings.batterySaver !== undefined && typeof s.settings.batterySaver !== 'boolean') ||
     (s.settings.haptics !== undefined && typeof s.settings.haptics !== 'boolean') ||
     (['effectsVolume', 'musicVolume'] as const).some((key) => {
@@ -302,6 +316,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
             p.name.length > 32 ||
             !armyRecord(p.army) ||
             !spellRecord(p.spells) ||
+            (p.castle !== undefined && !readCastlePlan(p.castle)) ||
             (p.heroes !== undefined && !validPresetHeroes(p.heroes))),
       ))
   )
@@ -360,6 +375,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
               r.practice !== r.replay.initial.practice ||
               JSON.stringify(r.ladder) !== JSON.stringify(r.replay.initial.ladder) ||
               (r.catalog ?? 'valley-v1') !== (r.replay.initial.catalog ?? 'valley-v1'))) ||
+          !validRaidLevels(r) ||
           !r.result ||
           (r.result.lostLoot !== undefined &&
             !validCampaignResources(r.result.lostLoot, campaignStage(r.index, r.catalog))) ||
@@ -474,18 +490,49 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       (b.resourceBoostCanceledUntil !== undefined && !finite(b.resourceBoostCanceledUntil)) ||
       !finite(b.cooldown) ||
       (b.upgradeEnd !== undefined && !finite(b.upgradeEnd)) ||
+      (b.upgradePayment !== undefined &&
+        (!b.upgradePayment ||
+          b.constructing ||
+          b.upgradeEnd === undefined ||
+          b.upgradeStart === undefined ||
+          b.upgradeStart >= b.upgradeEnd ||
+          !['gold', 'elixir', 'dark'].includes(b.upgradePayment.resource) ||
+          !Number.isSafeInteger(b.upgradePayment.cost) ||
+          b.upgradePayment.cost < 0)) ||
       (b.upgradeStart !== undefined && !finite(b.upgradeStart))
     )
       return false;
     ids.add(b.id);
   }
-  if (!validArrangement(s.buildings, [], version)) return false;
-  if (s.obstacles !== undefined && !validObstacles(s.obstacles, s.buildings, version)) return false;
+  // Inventory entries are owned and validated above, but their former
+  // coordinates can be reused in the draft. Only an editor session can have them.
+  let onMap = s.buildings;
+  if (s.editorStored !== undefined) {
+    if (
+      version !== SAVE_VERSION ||
+      !Array.isArray(s.editorOrigin) ||
+      !Array.isArray(s.editorStored) ||
+      !s.editorStored.length ||
+      s.editorStored.length > ids.size
+    )
+      return false;
+    const held = new Set(s.editorStored);
+    if (held.size !== s.editorStored.length || s.editorStored.some((id) => !ids.has(id)))
+      return false;
+    onMap = s.buildings.filter((b) => !held.has(b.id));
+  }
+  if (!validArrangement(onMap, [], version)) return false;
+  if (s.obstacles !== undefined && !validObstacles(s.obstacles, onMap, version)) return false;
   if (
     s.obstacleGrowth !== undefined &&
     (!Array.isArray(s.obstacles) || !validObstacleGrowth(s.obstacleGrowth, s.obstacles))
   )
     return false;
+  if (s.stashedObstacles !== undefined &&
+      (!s.obstacles || !validObstacleStash(s.stashedObstacles, s.obstacles, s.obstacleGrowth)))
+    return false;
+  if (s.practiceDefense !== undefined && !practiceDefense(s)) return false;
+  if (!validStashedEffects(s)) return false;
   if (s.decorations !== undefined || s.stashedDecorations !== undefined) {
     // Decorations arrived with the current grid; older villages never held any.
     const placed = s.decorations ?? [],
@@ -498,7 +545,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       placed.some(
         (d) =>
           overlapsObstacle(s.obstacles ?? [], d.x, d.y, DECORATIONS[d.kind].size) ||
-          s.buildings!.some(
+          onMap.some(
             (b) =>
               d.x < b.x + BUILDINGS[b.kind].size &&
               d.x + DECORATIONS[d.kind].size > b.x &&
@@ -514,6 +561,8 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.journey !== undefined && !validJourney(s.journey)) return false;
   if (s.goblinRaidSeen !== undefined && typeof s.goblinRaidSeen !== 'boolean') return false;
   if (s.magicItems !== undefined && !validMagicItems(s.magicItems)) return false;
+  if (s.snacks !== undefined && !validSnacks(s.snacks, s.magicItems ?? {})) return false;
+  if (s.morsels !== undefined && !validMorsels(s.morsels, s.magicItems?.[MORSEL] ?? 0)) return false;
   if (s.boosts !== undefined && !validBoosts(s.boosts)) return false;
   if (s.trader !== undefined && !validTrader(s.trader)) return false;
   if (s.starter !== undefined && !validStarter(s.starter)) return false;
@@ -525,38 +574,92 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       s.obstacleGemIndex >= OBSTACLE_GEMS.length)
   )
     return false;
+  const validSlots = (slots: Layout['slots']) =>
+    Array.isArray(slots) &&
+    slots.length <= MAX_SAVED_BUILDINGS &&
+    !slots.some(
+      (v) =>
+        !v ||
+        !validDirection(v.direction) ||
+        !validSkeletonMode(v.skeletonMode) ||
+        !validXbowMode(v.xbowMode) ||
+        !validInfernoMode(v.infernoMode) ||
+        !validSpellTowerWeapon(v.spellTowerWeapon) ||
+        (v.spellMode !== undefined && !SPELL_TOWER_MODES.includes(v.spellMode)) ||
+        (v.gearMode !== undefined && v.gearMode !== 'long' && v.gearMode !== 'fast') ||
+        !Number.isInteger(v.id) ||
+        !Number.isInteger(v.x) ||
+        !Number.isInteger(v.y) ||
+        v.x < 0 ||
+        v.y < 0 ||
+        v.x >= gridSize(version) ||
+        v.y >= gridSize(version),
+    );
+  if (
+    s.editorOrigin !== undefined &&
+    (!validSlots(s.editorOrigin) ||
+      new Set(s.editorOrigin.map((v) => v.id)).size !== s.editorOrigin.length)
+  )
+    return false;
+  if ((s.editorStored || s.editorSlot !== undefined) && s.editorOrigin) {
+    const origin = new Map(s.editorOrigin.map((slot) => [slot.id, slot]));
+    if (s.editorStored?.some((id) => !origin.has(id))) return false;
+    if (
+      s.editorSlot !== undefined &&
+      (origin.size !== ids.size || s.buildings.some((b) => !origin.has(b.id)))
+    )
+      return false;
+    const before = s.buildings.map((b) => {
+      const slot = origin.get(b.id);
+      return slot ? { kind: b.kind, x: slot.x, y: slot.y } : b;
+    });
+    if (!validArrangement(before, [], version)) return false;
+    if (
+      s.editorSlot !== undefined &&
+      before.some(
+        ({ kind, x, y }) =>
+          overlapsObstacle(s.obstacles ?? [], x, y, BUILDINGS[kind].size) ||
+          overlapsDecoration(s.decorations ?? [], x, y, BUILDINGS[kind].size),
+      )
+    )
+      return false;
+  }
   if (
     s.layouts !== undefined &&
     (!Array.isArray(s.layouts) ||
       s.layouts.length > 3 ||
       s.layouts.some(
-        (l) =>
-          !l ||
-          typeof l.name !== 'string' ||
-          l.name.length > 40 ||
-          !Array.isArray(l.slots) ||
-          l.slots.length > MAX_SAVED_BUILDINGS ||
-          l.slots.some(
-            (v) =>
-              !v ||
-              !validDirection(v.direction) ||
-              !validSkeletonMode(v.skeletonMode) ||
-              !validXbowMode(v.xbowMode) ||
-              !validInfernoMode(v.infernoMode) ||
-              !validSpellTowerWeapon(v.spellTowerWeapon) ||
-              (v.spellMode !== undefined && !SPELL_TOWER_MODES.includes(v.spellMode)) ||
-              (v.gearMode !== undefined && v.gearMode !== 'long' && v.gearMode !== 'fast') ||
-              !Number.isInteger(v.id) ||
-              !Number.isInteger(v.x) ||
-              !Number.isInteger(v.y) ||
-              v.x < 0 ||
-              v.y < 0 ||
-              v.x >= gridSize(version) ||
-              v.y >= gridSize(version),
-          ),
+        (l) => !l || typeof l.name !== 'string' || l.name.length > 40 || !validSlots(l.slots),
       ))
   )
     return false;
+  // A stored draft may outlive one of its buildings. Validate against its own roster.
+  for (const layout of s.layouts ?? []) {
+    if (layout.unplaced === undefined) continue;
+    const held = layout.unplaced;
+    if (
+      version !== SAVE_VERSION ||
+      !Array.isArray(held) ||
+      !held.length ||
+      held.length > layout.slots.length
+    )
+      return false;
+    const saved = new Set(layout.slots.map((p) => p.id));
+    if (
+      saved.size !== layout.slots.length ||
+      new Set(held).size !== held.length ||
+      held.some((id) => !saved.has(id))
+    )
+      return false;
+  }
+  const filledSlot = (index: number) =>
+    version === SAVE_VERSION && Number.isInteger(index) && !!s.layouts?.[index]?.slots.length;
+  if (
+    s.activeLayout !== undefined &&
+    (!filledSlot(s.activeLayout) || s.layouts![s.activeLayout].unplaced)
+  )
+    return false;
+  if (s.editorSlot !== undefined && (!filledSlot(s.editorSlot) || !s.editorOrigin)) return false;
   return (
     s.buildings.some((b) => b.kind === 'townhall') &&
     s.buildings.some((b) => b.kind === 'builder') &&
@@ -578,11 +681,10 @@ const REPLAY_KEY = (record: { id: number; at: number }) => `replay:${record.id}:
 /** Committed recordings, or a key whose recording has not been loaded into memory yet. */
 const storedReplays = new Map<string, ReplayData | undefined>();
 const pendingReplayChanges = new Set<{ added: string[]; dropped: string[] }>();
-/** Older cargo recordings also keep their history when the recording is removed. */
 function raidSummaryWithoutReplay(record: NonNullable<Save['raidLog']>[number]) {
-  const { replay: _, ...summary } = record;
-  const cargo = summary.practiceCargo ?? historyPracticeCargo(record);
-  return cargo ? { ...summary, practiceCargo: cargo } : summary;
+  const summary = { ...record };
+  discardRaidReplay(summary);
+  return summary;
 }
 /** The village without its recordings; the in-memory state keeps them. */
 export function villageSnapshot(state: Save): Save {
@@ -855,9 +957,7 @@ export function saveFileText(state: Save, recordings = true): SaveFile {
     const trimmed = structuredClone(copy);
     for (const record of [...(trimmed.raidLog ?? [])].reverse()) {
       if (!record.replay) continue;
-      const cargo = !record.practiceCargo ? historyPracticeCargo(record) : undefined;
-      if (cargo) record.practiceCargo = cargo;
-      delete record.replay;
+      discardRaidReplay(record);
       dropped++;
       text = JSON.stringify(trimmed);
       if (byteLength(text) <= MAX_SAVE_FILE_BYTES) break;

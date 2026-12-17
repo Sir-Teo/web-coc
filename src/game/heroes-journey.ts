@@ -3,7 +3,8 @@ import { ITEM_NAMES, itemHero, itemName, itemSlug, type HeroKind } from './nativ
 import { validMagicItem, type MagicItemKind, magicItemKind } from './magic-items';
 
 /**
- * Hero's Journey (reference/heroes-journey, from the wiki; the client has no table for it).
+ * Milestones and ore ranges use reference/heroes-journey. The supplied package
+ * identifies the chest types and their storage rules in reference/hud/journey-19.
  * From Town Hall 7 the sum of every hero's level walks a fixed track of rewards: resources,
  * ore, magic items, Epic equipment, cosmetic skins and Hero Quests. A quest asks for 15 stars
  * within 14 days using the named hero or item and pays three Ore Chests.
@@ -53,8 +54,20 @@ export interface JourneyState {
   /** Tier indices whose reward was taken (a quest tier counts once its quest starts). */
   claimed: number[];
   quest?: JourneyQuest;
-  /** Quest tiers finished with their Ore Chests paid. */
+  /** Finished quest tiers, including any with a pending payout. */
   completed?: number[];
+  /** Hold the original roll inputs when the Blacksmith cannot receive a quest payout. */
+  pendingChests?: JourneyChestRoll[];
+}
+
+export interface JourneyChestRoll {
+  tier: number;
+  townHall: number;
+  ends: number;
+}
+
+export function journeyChestContents(roll: JourneyChestRoll) {
+  return questChests(roll.townHall, roll.tier * 7919 + Math.floor(roll.ends / 1000));
 }
 
 /** What a quest tier asks for: a hero, or an item on its hero. */
@@ -97,6 +110,26 @@ export function validJourney(value: unknown): value is JourneyState {
   const j = value as Record<string, unknown>;
   if (!uniqueTiers(j.claimed) || (j.completed !== undefined && !uniqueTiers(j.completed)))
     return false;
+  if (j.pendingChests !== undefined) {
+    if (!Array.isArray(j.pendingChests) || j.pendingChests.length > JOURNEY_TIERS.length)
+      return false;
+    const seen = new Set<number>();
+    for (const roll of j.pendingChests) {
+      if (
+        !roll ||
+        !tierIndex(roll.tier) ||
+        !questTarget(roll.tier) ||
+        !integer(roll.townHall, JOURNEY_TOWN_HALL, 18) ||
+        !Number.isFinite(roll.ends) ||
+        !(j.claimed as number[]).includes(roll.tier) ||
+        !(j.completed as number[] | undefined)?.includes(roll.tier) ||
+        seen.has(roll.tier) ||
+        (j.quest as JourneyQuest | undefined)?.tier === roll.tier
+      )
+        return false;
+      seen.add(roll.tier);
+    }
+  }
   if (j.quest === undefined) return true;
   const q = j.quest as Record<string, unknown>;
   if (!q || typeof q !== 'object' || !tierIndex(q.tier)) return false;

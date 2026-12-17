@@ -2,9 +2,9 @@ import type { Battle, Unit } from './model';
 import type { NativeTroopContext } from './native-troops';
 import { statsFor } from './native-troops';
 import { nativeUnitRow, nativeUnitStats, type NativeUnitStats } from './native-units';
-import { nativeRow, num, seconds, text, tiles } from './native-data';
+import { nativeRow, num, tiles } from './native-data';
 import { friendlyCombatant, healingEligible } from './friendly-unit';
-import { splitTiming } from './garrison-kinds';
+import { barrelStats } from './barrel-stats';
 import { distance2D } from './distance';
 import { healUnit } from './native-status';
 import { castNativeSpell } from './native-spells';
@@ -28,33 +28,7 @@ const excluded = new Set([
   'furnace',
   'firemite',
 ]);
-const cache = new Map<number, ReturnType<typeof resolveStats>>();
-function resolveStats(level: number) {
-  const stats = nativeUnitStats('trooplauncher', level),
-    row = nativeUnitRow('trooplauncher', stats.level),
-    projectile = nativeRow('projectiles', stats.projectile),
-    spell = text(projectile, 'HitSpell'),
-    spellLevel = num(projectile, 'HitSpellLevel', 1),
-    payload = nativeRow('spells', spell, spellLevel),
-    names = text(payload, 'SummonTroop').split(';'),
-    counts = text(payload, 'UnitsToSpawn').split(';').map(Number),
-    levels = text(payload, 'SpawnUpgradeLevel').split(';').map(Number);
-  return {
-    count: stats.attackCount,
-    spawnIdle: seconds(row, 'SpawnIdle'),
-    charge: splitTiming(row).firstHit,
-    flight: seconds(projectile, 'FixedTravelTime'),
-    spell,
-    spellLevel,
-    payload: names.map((name, i) => ({ name, count: counts[i], level: levels[i] })),
-    healthLoss: stats.loseHp / stats.loseHpInterval,
-  };
-}
-export function troopLauncherStats(level: number) {
-  let result = cache.get(level);
-  if (!result) cache.set(level, (result = resolveStats(level)));
-  return result;
-}
+export const troopLauncherStats = (level: number) => barrelStats('trooplauncher', level);
 
 function friendlyWeight(battle: Battle, unit: Unit) {
   if (excluded.has(unit.kind) || !friendlyCombatant(unit, battle.elapsed)) return 0;

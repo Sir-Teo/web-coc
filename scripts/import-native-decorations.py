@@ -9,8 +9,8 @@ the client's stash dialog. Portraits draw the row's `ExportNameBase` (its plinth
 ground) under its `ExportName`, both from `sc/buildings.sc`, by the same compositor as
 scripts/native-full-catalog.py, at frame 0, and are written to public/assets/decorations-native.
 
-Rows the Shop does not sell are left out: event and pass rewards (`NotInShop`), the removed
-national flags, the two statues bought with Sparky Stones (this game has none) and the Eagle
+This importer leaves out event and pass rewards (`NotInShop`), the removed
+national flags, the Sparky Stone statues (see import-apk-sparky-stones.py) and the Eagle
 Monument (a Town Hall 17 gift whose art uses masks the compositor does not draw).
 
 Every source is downloaded from the pinned bundle into output/native-campaign-source and must

@@ -1,3 +1,4 @@
+import { equipmentAbilityRow, type EquipmentVersion } from './equipment-profile';
 import { distance2D } from './distance';
 import { type UnitKind } from './data';
 import {
@@ -15,9 +16,8 @@ import type { Battle, Unit } from './model';
 
 /**
  * Version 46 hero battles. Every hero deploys with its own level, two equipment items and an
- * optional pet, all read from client 18.400.21 (heroes.csv, character_items.csv, pets.csv,
- * special_abilities.csv). Passive item stats apply all battle; the single ability activation
- * triggers the hero's heal plus both items' active abilities (official wiki: Heroes).
+ * optional pet. The menu and current battles share an equipment profile. Older recordings
+ * use the original balance. A single activation triggers both items and the hero's heal.
  */
 export interface HeroItemSetup {
   slug: string;
@@ -83,13 +83,13 @@ export const petOwner = (battle: Battle, unit: Pick<Unit, 'id'>) =>
   battle.nativeHeroes?.find((hero) => hero.petId === unit.id);
 
 /** Sum of the passive stats of the equipped items. */
-export function itemBonuses(hero: HeroSetup) {
+export function itemBonuses(hero: HeroSetup, version?: EquipmentVersion) {
   let hp = 0,
     dps = 0,
     heal = 0,
     attackSpeed = 0;
   for (const item of hero.items) {
-    const stats = itemStats(item.slug, item.level);
+    const stats = itemStats(item.slug, item.level, version);
     hp += stats.hp;
     dps += stats.dps;
     heal += stats.heal;
@@ -102,9 +102,10 @@ export function heroStatsFor(
   hero: HeroSetup,
   townhall: number,
   preserveHitDamage = true,
+  version?: EquipmentVersion,
 ): NativeUnitStats {
   const base = nativeUnitStats(heroBattleUnitKind(hero), hero.level);
-  const bonus = itemBonuses(hero);
+  const bonus = itemBonuses(hero, version);
   const scale = heroTownHallScale(hero.kind, townhall);
   const rate = base.rate / (1 + bonus.attackSpeed);
   const dps = (base.dps + bonus.dps) * scale;
@@ -114,15 +115,15 @@ export function heroStatsFor(
     dps: preserveHitDamage ? dps * (1 + bonus.attackSpeed) : dps,
     damage: dps * (preserveHitDamage ? base.rate : rate),
     rate,
-    ...heroItemTraits(hero),
+    ...heroItemTraits(hero, version),
   };
 }
 /** Passive item columns that change how the hero fights (frost, %-hitpoint bonus, jumping). */
-function heroItemTraits(hero: HeroSetup): Partial<NativeUnitStats> {
+function heroItemTraits(hero: HeroSetup, version?: EquipmentVersion): Partial<NativeUnitStats> {
   const traits: Partial<NativeUnitStats> = {};
   for (const item of hero.items)
-    for (const ability of itemStats(item.slug, item.level).abilities) {
-      const row = nativeRow('abilities', ability.name, ability.level);
+    for (const ability of itemStats(item.slug, item.level, version).abilities) {
+      const row = equipmentAbilityRow(ability.name, ability.level, version);
       if (num(row, 'FrostOnHitTime') && !flag(row, 'ActiveAfterPlayerInput')) {
         traits.frostTime = seconds(row, 'FrostOnHitTime');
         traits.frostPercent = num(row, 'FrostOnHitPercent') / 100;
@@ -157,7 +158,7 @@ export interface HeroAbility {
   passive: boolean;
 }
 /** The hero's own ability plus every item ability, with its client row. */
-export function heroAbilities(hero: HeroSetup): HeroAbility[] {
+export function heroAbilities(hero: HeroSetup, version?: EquipmentVersion): HeroAbility[] {
   const base = nativeUnitStats(heroUnitKind(hero.kind), hero.level);
   const own = base.abilities.map((a) => ({
     name: a.name,
@@ -166,25 +167,28 @@ export function heroAbilities(hero: HeroSetup): HeroAbility[] {
     passive: !flag(nativeRow('abilities', a.name, a.level), 'ActiveAfterPlayerInput'),
   }));
   const items = hero.items.flatMap((item) =>
-    itemStats(item.slug, item.level).abilities.map((a) => ({
-      name: a.name,
-      level: a.level,
-      row: nativeRow('abilities', a.name, a.level),
-      item: item.slug,
-      passive: !flag(nativeRow('abilities', a.name, a.level), 'ActiveAfterPlayerInput'),
-    })),
+    itemStats(item.slug, item.level, version).abilities.map((a) => {
+      const row = equipmentAbilityRow(a.name, a.level, version);
+      return { ...a, row, item: item.slug, passive: !flag(row, 'ActiveAfterPlayerInput') };
+    }),
   );
   return [...own, ...items];
 }
 /** Abilities the player's single activation triggers. */
-export const activeAbilities = (hero: HeroSetup) => heroAbilities(hero).filter((a) => !a.passive);
+export const activeAbilities = (hero: HeroSetup, version?: EquipmentVersion) =>
+  heroAbilities(hero, version).filter((a) => !a.passive);
 
 /** Pet stats at its own level. */
 export const petStatsFor = (pet: { kind: PetKind; level: number }) =>
   nativeUnitStats(petUnitKind(pet.kind), pet.level);
 /** TroopDef-shaped stats the shared battle loop reads (hero equipment included). */
-export function heroTroopStats(hero: HeroSetup, townhall: number, preserveHitDamage = true) {
-  const stats = heroStatsFor(hero, townhall, preserveHitDamage);
+export function heroTroopStats(
+  hero: HeroSetup,
+  townhall: number,
+  preserveHitDamage = true,
+  version?: EquipmentVersion,
+) {
+  const stats = heroStatsFor(hero, townhall, preserveHitDamage, version);
   return {
     ...spawnStatsAt(heroBattleUnitKind(hero), hero.level),
     hp: stats.hp,

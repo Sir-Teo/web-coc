@@ -68,7 +68,16 @@ import {
 } from './equipment';
 
 // Bump when combat rules change; old results remain readable even if playback expires.
-export const REPLAY_VERSION = 304;
+const SKY_WAGON_VERSION = 307;
+export const REPLAY_VERSION = SKY_WAGON_VERSION;
+const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
+
+/** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
+function armyAt(army: Army, version: number): Army {
+  const result = { ...army };
+  if (version < SKY_WAGON_VERSION) delete (result as Partial<Army>).skywagon;
+  return result;
+}
 const ELECTRO_SURGERY_CARGO_VERSION = 286;
 /**
  * Version 51 runs the battle from the client's own tables: the native troop roster with its
@@ -227,277 +236,11 @@ export const NATIVE_HERO_VERSION = NATIVE_VERSION;
  * Version 190 gives Balloon source phases, self-centered bombs and delayed crash damage.
  * Version 191 gives ordinary and Puppet Archers source charges and native arrows. */
 export const compatibleReplayVersion = (version: unknown) =>
-  version === 34 ||
-  version === 35 ||
-  version === 36 ||
-  version === 37 ||
-  version === 38 ||
-  version === 39 ||
-  version === 40 ||
-  version === 41 ||
-  version === 42 ||
-  version === 43 ||
-  version === 44 ||
-  version === 45 ||
-  version === 46 ||
-  version === 47 ||
-  version === 48 ||
-  version === 49 ||
-  version === 50 ||
-  version === 51 ||
-  version === 52 ||
-  version === 53 ||
-  version === 54 ||
-  version === 55 ||
-  version === 56 ||
-  version === 57 ||
-  version === 58 ||
-  version === 59 ||
-  version === 60 ||
-  version === 61 ||
-  version === 62 ||
-  version === 63 ||
-  version === 64 ||
-  version === 65 ||
-  version === 66 ||
-  version === 67 ||
-  version === 68 ||
-  version === 69 ||
-  version === 70 ||
-  version === 71 ||
-  version === 72 ||
-  version === 73 ||
-  version === 74 ||
-  version === 75 ||
-  version === 76 ||
-  version === 77 ||
-  version === 78 ||
-  version === 79 ||
-  version === 80 ||
-  version === 81 ||
-  version === 82 ||
-  version === 83 ||
-  version === 84 ||
-  version === 85 ||
-  version === 86 ||
-  version === 87 ||
-  version === 88 ||
-  version === 89 ||
-  version === 90 ||
-  version === 91 ||
-  version === 92 ||
-  version === 93 ||
-  version === 94 ||
-  version === 95 ||
-  version === 96 ||
-  version === 97 ||
-  version === 98 ||
-  version === 99 ||
-  version === 100 ||
-  version === 101 ||
-  version === 102 ||
-  version === 103 ||
-  version === 104 ||
-  version === 105 ||
-  version === 106 ||
-  version === 107 ||
-  version === 108 ||
-  version === 109 ||
-  version === 110 ||
-  version === 111 ||
-  version === 112 ||
-  version === 113 ||
-  version === 114 ||
-  version === 115 ||
-  version === 116 ||
-  version === 117 ||
-  version === 118 ||
-  version === 119 ||
-  version === 120 ||
-  version === 121 ||
-  version === 122 ||
-  version === 123 ||
-  version === 124 ||
-  version === 125 ||
-  version === 126 ||
-  version === 127 ||
-  version === 128 ||
-  version === 129 ||
-  version === 130 ||
-  version === 131 ||
-  version === 132 ||
-  version === 133 ||
-  version === 134 ||
-  version === 135 ||
-  version === 136 ||
-  version === 137 ||
-  version === 138 ||
-  version === 139 ||
-  version === 140 ||
-  version === 141 ||
-  version === 142 ||
-  version === 143 ||
-  version === 144 ||
-  version === 145 ||
-  version === 146 ||
-  version === 147 ||
-  version === 148 ||
-  version === 149 ||
-  version === 150 ||
-  version === 151 ||
-  version === 152 ||
-  version === 153 ||
-  version === 154 ||
-  version === 155 ||
-  version === 156 ||
-  version === 157 ||
-  version === 158 ||
-  version === 159 ||
-  version === 160 ||
-  version === 161 ||
-  version === 162 ||
-  version === 163 ||
-  version === 164 ||
-  version === 165 ||
-  version === 166 ||
-  version === 167 ||
-  version === 168 ||
-  version === 169 ||
-  version === 170 ||
-  version === 171 ||
-  version === 172 ||
-  version === 173 ||
-  version === 174 ||
-  version === 175 ||
-  version === 176 ||
-  version === 177 ||
-  version === 178 ||
-  version === 179 ||
-  version === 180 ||
-  version === 181 ||
-  version === 182 ||
-  version === 183 ||
-  version === 184 ||
-  version === 185 ||
-  version === 186 ||
-  version === 187 ||
-  version === 188 ||
-  version === 189 ||
-  version === 190 ||
-  version === 191 ||
-  version === 192 ||
-  version === 193 ||
-  version === 194 ||
-  version === 195 ||
-  version === 196 ||
-  version === 197 ||
-  version === 198 ||
-  version === 199 ||
-  version === 200 ||
-  version === 201 ||
-  version === 202 ||
-  version === 203 ||
-  version === 204 ||
-  version === 205 ||
-  version === 206 ||
-  version === 207 ||
-  version === 208 ||
-  version === 209 ||
-  version === 210 ||
-  version === 211 ||
-  version === 212 ||
-  version === 213 ||
-  version === 214 ||
-  version === 215 ||
-  version === 216 ||
-  version === 217 ||
-  version === 218 ||
-  version === 219 ||
-  version === 220 ||
-  version === 221 ||
-  version === 222 ||
-  version === 223 ||
-  version === 224 ||
-  version === 225 ||
-  version === 226 ||
-  version === 227 ||
-  version === 228 ||
-  version === 229 ||
-  version === 230 ||
-  version === 231 ||
-  version === 232 ||
-  version === 233 ||
-  version === 234 ||
-  version === 235 ||
-  version === 236 ||
-  version === 237 ||
-  version === 238 ||
-  version === 239 ||
-  version === 240 ||
-  version === 241 ||
-  version === 242 ||
-  version === 243 ||
-  version === 244 ||
-  version === 245 ||
-  version === 246 ||
-  version === 247 ||
-  version === 248 ||
-  version === 249 ||
-  version === 250 ||
-  version === 251 ||
-  version === 252 ||
-  version === 253 ||
-  version === SIEGE_CARGO_REPLAY_VERSION ||
-  version === 255 ||
-  version === 256 ||
-  version === 257 ||
-  version === 258 ||
-  version === 259 ||
-  version === 260 ||
-  version === 261 ||
-  version === 262 ||
-  version === 263 ||
-  version === 264 ||
-  version === 265 ||
-  version === 266 ||
-  version === 267 ||
-  version === 268 ||
-  version === 269 ||
-  version === 270 ||
-  version === 271 ||
-  version === 272 ||
-  version === 273 ||
-  version === 274 ||
-  version === 275 ||
-  version === 276 ||
-  version === 277 ||
-  version === 278 ||
-  version === 279 ||
-  version === 280 ||
-  version === 281 ||
-  version === 282 ||
-  version === 283 ||
-  version === 284 ||
-  version === 285 ||
-  version === 286 ||
-  version === 287 ||
-  version === 288 ||
-  version === 289 ||
-  version === 290 ||
-  version === 291 ||
-  version === 292 ||
-  version === 293 ||
-  version === 294 ||
-  version === 295 ||
-  version === 296 ||
-  version === 297 ||
-  version === 298 ||
-  version === 299 ||
-  version === 300 ||
-  version === 301 ||
-  version === 302 ||
-  version === 303 ||
-  version === REPLAY_VERSION;
+  typeof version === 'number' &&
+  Number.isInteger(version) &&
+  version >= 34 &&
+  version <= REPLAY_VERSION;
+
 /** Roster ceilings before version 47 took every troop and spell to its own original last level. */
 export const PRE_ROSTER_TROOP_LEVELS: Readonly<Record<string, number>> = Object.fromEntries(
   TROOP_KEYS.map((kind) => [
@@ -672,16 +415,25 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     version >= SIEGE_CARGO_REPLAY_VERSION && setup.practice
       ? prepareSiegeCargo(setup.siegeCargo)?.troops
       : undefined;
-  const lessonCargo =
-    version >= ELECTRO_SURGERY_CARGO_VERSION &&
-    setup.catalog === 'goblin-v1' &&
-    setup.fixedArmy &&
-    setup.army.battleblimp > 0
-      ? practiceLevelAt(setup.index)?.siegeCargo
-      : undefined;
+  // Earlier lessons merged reinforcements into the recorded army. Only attach cargo
+  // when the recorded machine matches this lesson and its version carried passengers.
+  const lesson = setup.catalog === 'goblin-v1' && setup.fixedArmy ? practiceLevelAt(setup.index) : undefined;
+  const carrier = lesson?.siegeCargo && TROOP_KEYS.find((kind) => lesson.army[kind] && isSiege(kind));
+  const cargoVersion = carrier === 'battleblimp' ? ELECTRO_SURGERY_CARGO_VERSION
+    : carrier === 'siegebarracks' ? 305 : 306;
+  const lessonCargo = carrier && setup.army[carrier] && version >= cargoVersion
+    ? lesson?.siegeCargo
+    : undefined;
   const cargo = practiceCargo ?? lessonCargo;
   // Cargo enables the same per-troop combat rules as the army without adding deployable stock.
-  const s = cargo ? { ...setup, army: { ...setup.army } } : setup;
+  const wagon = version >= SKY_WAGON_VERSION && setup.army.skywagon > 0;
+  const s = cargo || wagon ? { ...setup, army: { ...setup.army } } : setup;
+  // Barrel occupants use the same combat rules as deployed units, without tray stock.
+  if (wagon) {
+    s.army.minion++;
+    s.army.balloon++;
+    s.army.babydragon++;
+  }
   if (cargo) for (const { kind, count } of cargo) s.army[kind] += count;
   const launcher = version >= 223 && s.army.trooplauncher > 0;
   const homeSpring =
@@ -694,6 +446,10 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
+    // Keep historical snapshots byte-identical when there is no equipment to resolve.
+    ...(version >= NATIVE_HERO_VERSION && version < 305 && s.heroes?.some(h => h.items.length)
+      ? { equipmentVersion: '18.400.21' as const }
+      : {}),
     ...(version >= 304 &&
     ((s.spells.earthquake > 0 && (s.spellLevels?.earthquake ?? 1) >= 6) ||
       s.hero?.equipment?.loadout.includes('boots') ||
@@ -1418,11 +1174,11 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(s.fixedArmy ? { fixedArmy: true } : {}),
     buildings: structuredClone(s.buildings),
     ...(cargo ? { siegeCargo: { troops: cargo } } : {}),
-    carriedArmy: { ...setup.army },
-    remaining: { ...setup.army },
+    carriedArmy: armyAt(setup.army, version),
+    remaining: armyAt(setup.army, version),
     carried: { ...s.spells },
     spells: { ...s.spells },
-    troopLevels: { ...s.troopLevels },
+    troopLevels: armyAt(s.troopLevels, version),
     // A spell added after a recording was written has no level in it, and adding one would
     // change that recording's archived battle state.
     spellLevels: { ...spellLevelsAt(version), ...s.spellLevels },
@@ -1469,13 +1225,15 @@ export function validateReplay(value: unknown): value is ReplayData {
   const fullMapSize = fullMapPractice(s as ReplaySetup, value.version) ? FULL_MAP_SIZE : MAP_SIZE;
   // The native roster arrived with version 51; earlier recordings carry the ten original troops.
   const troopKeys =
-    value.version >= 52
+    value.version >= SKY_WAGON_VERSION
       ? TROOP_KEYS
-      : value.version >= NATIVE_VERSION
-        ? TROOP_KEYS.filter((k) => !isSiege(k) && !superOriginal(k))
-        : value.version >= 18
-          ? PRE_EXPANSION_TROOP_KEYS
-          : LEGACY_TROOP_KEYS;
+      : value.version >= 52
+        ? beforeSkyWagon
+        : value.version >= NATIVE_VERSION
+          ? TROOP_KEYS.filter((k) => !isSiege(k) && !superOriginal(k))
+          : value.version >= 18
+            ? PRE_EXPANSION_TROOP_KEYS
+            : LEGACY_TROOP_KEYS;
   // A recording is checked against the book it was written with, not today's.
   const spellKeys = spellKeysAt(value.version);
   const equipmentCeiling = value.version < 47 ? EQUIPMENT_LEVEL_BEFORE_47 : EQUIPMENT_MAX_LEVEL;
@@ -1508,6 +1266,7 @@ export function validateReplay(value: unknown): value is ReplayData {
     typeof s.practice !== 'boolean' ||
     !integer(s.nextId, 1, Number.MAX_SAFE_INTEGER - 10000) ||
     !counts(s.army, troopKeys, 0, 9999) ||
+    (value.version < SKY_WAGON_VERSION && s.army.skywagon !== undefined && s.army.skywagon !== 0) ||
     !counts(s.spells, spellKeys, 0, 999) ||
     !counts(s.troopLevels, troopKeys, 1, MAX_TROOP_LEVEL) ||
     // The roster reached each troop's own original ceiling in version 47; before that every

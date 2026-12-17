@@ -153,7 +153,12 @@ export function stepEquipmentEffects(ctx: NativeTroopContext, hero: NativeBattle
       : boost;
   }
 }
-export function startEquipmentDash(ctx: NativeTroopContext, unit: Unit, ability: HeroAbility) {
+export function startEquipmentDash(
+  ctx: NativeTroopContext,
+  unit: Unit,
+  ability: HeroAbility,
+  at: number,
+) {
   if (!ctx.battle.nativeContentExpansion || !flag(ability.row, 'ActAsPenetratingProjectile'))
     return;
   const row = ability.row,
@@ -162,7 +167,9 @@ export function startEquipmentDash(ctx: NativeTroopContext, unit: Unit, ability:
     // Explicit operation order (see distance.ts): Math.hypot may differ by ulp
     // across browser engines, which desyncs replays.
     length = distance2D(dx, dy) || 1;
+  const delay = seconds(row, 'PreActivationDelayTime');
   (unit.native ??= {}).dash = {
+    ...(delay > 0 ? { startsAt: at + delay } : {}),
     dx: dx / length,
     dy: dy / length,
     remaining: num(row, 'MovementOverrideDistance'),
@@ -175,6 +182,13 @@ export function startEquipmentDash(ctx: NativeTroopContext, unit: Unit, ability:
 export function stepEquipmentDash(ctx: NativeTroopContext, unit: Unit, dt: number) {
   const dash = unit.native?.dash;
   if (!dash) return false;
+  // Only the part of this step after the windup counts toward movement.
+  if (dash.startsAt !== undefined) {
+    const active = ctx.battle.elapsed - dash.startsAt;
+    if (active <= 1e-9) return true;
+    dt = Math.min(dt, active);
+    delete dash.startsAt;
+  }
   let travel = Math.min(dash.remaining, dash.speed * dt);
   // Substeps prevent fast dashes tunnelling through small footprints.
   while (travel > 1e-9) {

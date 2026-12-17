@@ -178,6 +178,7 @@ export interface NativeUnitState {
   /** Version 94: heat belongs to one building or defender, never to a previous target. */
   damageRamp?: NativeDamageRamp;
   dash?: {
+    startsAt?: number;
     dx: number;
     dy: number;
     remaining: number;
@@ -333,7 +334,12 @@ export function statsFor(battle: Battle, u: Pick<Unit, 'kind' | 'level' | 'id'>)
   if (battle.nativeHeroes && u.id !== undefined) {
     const hero = battle.nativeHeroes.find((entry) => entry.unitId === u.id);
     if (hero) {
-      const base = heroStatsFor(hero, battle.townhall ?? 18, !!battle.nativeHeroPassiveSpeedDamage);
+      const base = heroStatsFor(
+        hero,
+        battle.townhall ?? 18,
+        !!battle.nativeHeroPassiveSpeedDamage,
+        battle.equipmentVersion,
+      );
       return jellyHeroStats(battle, hero, base);
     }
   }
@@ -1088,6 +1094,7 @@ export function stepNativeUnit(
     battle.nativeHoundPupWindup
   );
   const splitAttack =
+    u.kind === 'skywagon' ||
     bowler ||
     golem ||
     bear ||
@@ -1332,7 +1339,7 @@ export function stepNativeUnit(
   let fightingDefender = false;
   // A stale defender target still takes the shared cleanup path, even when all defenders
   // have died. Otherwise an empty defender phase needs no options or route preparation.
-  if (!masterBuilding && (u.defenderTarget !== undefined || hasDefenderCandidates(battle))) {
+  if (u.kind !== 'skywagon' && !masterBuilding && (u.defenderTarget !== undefined || hasDefenderCandidates(battle))) {
     // Build only the applicable callbacks, without temporary spread objects for every unit
     // on every tick. Assignment order retains the original callback override precedence.
     const traits: DefenderFightTraits = {
@@ -1967,6 +1974,7 @@ function strike(
     u.hp = 0;
     // The shared casualty pass resolves the source death effect exactly once.
     if (!(
+      u.kind === 'skywagon' ||
       (battle.nativeSuperWallBreakerDeath && u.kind === 'superwallbreaker') ||
       (battle.nativeWallBreakerWindup && u.kind === 'wallbreaker')
     ))

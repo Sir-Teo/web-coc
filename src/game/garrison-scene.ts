@@ -42,7 +42,7 @@ const BOOT_CHARACTERS = new Set<string>(BOOT_GARRISON_CHARACTERS);
 /** Portable garrisons can need later characters without owning a late campaign building. */
 export const garrisonNeedsLateArt = (garrisons: Battle['garrisons']) =>
   !!garrisons?.some((reserve) =>
-    reserve.troops.some(
+    reserve.mode === 'guard' && reserve.troops.some(
       (troop) => !BOOT_CHARACTERS.has(garrisonStats(troop.kind, troop.level).animation),
     ),
   );

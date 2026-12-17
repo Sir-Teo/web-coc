@@ -12,7 +12,7 @@ import type { Army, SpellBook } from './model';
 /**
  * Practice Mode: the client's single-player Practice levels, each fought with the army it
  * provides instead of the player's own (logic/npcs.csv, imported by
- * scripts/import-native-practice.py). The villages are campaign stages 91 to 103 and 151 to 154. See
+ * scripts/import-native-practice.py). The villages are campaign stages 91 to 103 and 151 to 156. See
  * docs/PRACTICE-MODE.md.
  */
 export interface PracticeLevel {
@@ -20,8 +20,8 @@ export interface PracticeLevel {
   name: string;
   /** The Town Hall that opens the level. */
   townHall: number;
-  /** Its campaign stage, or null for the withheld Challenges this game withholds. */
-  stage: number | null;
+  /** The stable one-based campaign stage. */
+  stage: number;
   gold: number;
   elixir: number;
   /** Troops and siege machines deployable directly from the tray. */
@@ -30,9 +30,9 @@ export interface PracticeLevel {
   troopLevels: Army;
   spellLevels: SpellBook;
   heroes: HeroSetup[];
-  /** The units the client sends in the Clan Castle (they join `army` here). */
-  castle: [TroopKind, number][];
-  /** Cargo explicitly assigned to the Battle Blimp by Electro Surgery’s guide. */
+  /** Directly selectable cards in the order of the NPC's fixed army rows. */
+  lineup: readonly PracticeUnit[];
+  /** Clan Castle reinforcements carried by this lesson’s siege machine. */
   siegeCargo?: SiegeCargoEntry[];
   /** The first attempt's step-by-step guide (csv/deploy_steps.csv). */
   steps: PracticeStep[];
@@ -64,6 +64,7 @@ export interface PracticeStep {
   ability: boolean;
   duration?: number;
   /** A building's top-left tile: the one to wait for, or the one to point out. */
+  absentWaitId?: number;
   waitFor?: { x: number; y: number };
   show?: { x: number; y: number };
 }
@@ -72,7 +73,6 @@ export const PRACTICE_TEXTS = catalog.texts;
 
 interface CatalogUnit {
   unit: string;
-  kind: string;
   level: number;
   count: number;
   castle?: boolean;
@@ -97,6 +97,7 @@ interface CatalogStep {
   exact?: boolean;
   ability?: boolean;
   duration?: number;
+  absentWaitId?: number;
   waitFor?: { x: number; y: number };
   show?: { x: number; y: number };
 }
@@ -128,6 +129,7 @@ function step(row: CatalogStep): PracticeStep {
     exact: !!row.exact,
     ability: !!row.ability,
     ...(row.duration ? { duration: row.duration / 1000 } : {}),
+    ...(row.absentWaitId ? { absentWaitId: row.absentWaitId } : {}),
     ...(row.waitFor ? { waitFor: tile(row.waitFor) } : {}),
     ...(row.show ? { show: tile(row.show) } : {}),
   };
@@ -139,29 +141,24 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
   const troopLevels: Partial<Record<TroopKind, number>> = {},
     spellLevels: Partial<Record<SpellKind, number>> = {};
   const heroes: HeroSetup[] = [],
-    castle: [TroopKind, number][] = [],
+    lineup: PracticeUnit[] = [],
     siegeCargo: SiegeCargoEntry[] = [];
-  // The army's own units set a kind's level before the Clan Castle's (Bowling with Bats sends
-  // P.E.K.K.A 6 in the army and P.E.K.K.A 8 in the castle).
-  const units = [...(row.army as CatalogUnit[])].sort((a, b) => +!!a.castle - +!!b.castle);
-  for (const unit of units) {
-    if (unit.kind === 'hero') {
-      const kind = HEROES.get(unit.unit)!;
-      const items = heroDefaultItems(kind).map((slug) => ({ slug, level: 1 }));
-      heroes.push({ kind, level: unit.level, items });
-    } else if (unit.kind === 'spell') {
-      const kind = SPELLS.get(unit.unit)!;
-      spells[kind] += unit.count;
-      spellLevels[kind] ??= unit.level;
+  for (const unit of row.army as CatalogUnit[]) {
+    const card = unitOf(unit.unit);
+    if (unit.castle && 'troop' in card) {
+      siegeCargo.push({ kind: card.troop, count: unit.count, level: unit.level });
+      continue;
+    }
+    lineup.push(card);
+    if ('hero' in card) {
+      const items = heroDefaultItems(card.hero).map((slug) => ({ slug, level: 1 }));
+      heroes.push({ kind: card.hero, level: unit.level, items });
+    } else if ('spell' in card) {
+      spells[card.spell] += unit.count;
+      spellLevels[card.spell] ??= unit.level;
     } else {
-      const kind = TROOPS.get(unit.unit)!;
-      if (unit.castle && row.id === 'CHALLENGE_TH11_EDRAG') {
-        siegeCargo.push({ kind, count: unit.count, level: unit.level });
-        continue;
-      }
-      army[kind] += unit.count;
-      troopLevels[kind] ??= unit.level;
-      if (unit.castle) castle.push([kind, unit.count]);
+      army[card.troop] += unit.count;
+      troopLevels[card.troop] ??= unit.level;
     }
   }
   return {
@@ -176,7 +173,7 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
     troopLevels: Object.fromEntries(TROOP_KEYS.map((k) => [k, troopLevels[k] ?? 1])) as Army,
     spellLevels: Object.fromEntries(SPELL_KEYS.map((k) => [k, spellLevels[k] ?? 1])) as SpellBook,
     heroes,
-    castle,
+    lineup,
     ...(siegeCargo.length
       ? {
           siegeCargo: siegeCargo.sort(
@@ -192,7 +189,7 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
     })),
   };
 }
-/** All 19 Practice levels, by Town Hall, the withheld ones included (stage null). */
+/** All 19 Practice levels in Town Hall order. */
 export const PRACTICE_LEVELS: readonly PracticeLevel[] = catalog.levels.map(level);
 /** The Practice level a campaign village is, by its index on the Goblin map, if any. */
 export const practiceLevelAt = (index: number) =>

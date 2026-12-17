@@ -2,11 +2,11 @@ import { NATIVE_CAMPAIGN, nativeCampaignPending } from './native-campaign';
 
 /**
  * Ladder matches: this project's own stand-in for multiplayer, so trophies and leagues can
- * move in a village with no server. Nothing here comes from the client. An opponent is a
+ * move in a village with no server. An opponent is a
  * native Goblin or Challenge layout near the attacker's Town Hall, given a trophy count near
  * the attacker's; the offer shrinks against weaker opponents and grows against stronger
- * ones. Stars pay thirds of the win, and a zero-star attack loses the stake. There is no
- * loot, and campaign stars and inventory are untouched.
+ * ones. Stars pay thirds of the win, and a zero-star attack loses the stake. Victory rewards are
+ * settled separately from raid loot, leaving the campaign map unchanged.
  */
 export interface LadderMatch {
   /** The opponent's invented trophy count. */

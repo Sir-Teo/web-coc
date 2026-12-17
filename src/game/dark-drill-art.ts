@@ -1,3 +1,4 @@
+import { collectorProduction } from './collector-production';
 import type { Building } from './model';
 import { nativeVertices } from './native-mesh';
 import { darkDrillStats } from './dark-drill-stats';
@@ -49,8 +50,8 @@ export function darkDrillPoses(
 /** Local world registration shared by the other three-tile native buildings. */
 export const DARK_DRILL_ROOT: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
 
-export function darkDrillBuildingPoses(building: Building, seconds: number) {
-  const capacity = darkDrillStats(building.level).production.capacity;
+export function drillReservoir(building: Building) {
+  const { capacity } = collectorProduction('darkdrill', building.level, building.supercharge);
   const state: DarkDrillArtState =
     building.hp <= 0
       ? 'ruin'
@@ -63,6 +64,11 @@ export function darkDrillBuildingPoses(building: Building, seconds: number) {
             : 'working';
   // Local linear storage-to-source-frame interpretation, clamped below timeline wrap.
   const frame = Math.min(99, Math.floor((Math.max(0, building.stored) / capacity) * 100));
+  return { state, frame };
+}
+
+export function darkDrillBuildingPoses(building: Building, seconds: number) {
+  const { state, frame } = drillReservoir(building);
   return darkDrillPoses(building.level, state, seconds, frame, DARK_DRILL_ROOT);
 }
 /** Screen box of the fallback Drill sprite, used until the native graph has loaded. */

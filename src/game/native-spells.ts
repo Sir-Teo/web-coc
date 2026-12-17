@@ -909,37 +909,60 @@ function reviveHero(
   });
 }
 
-/** Skeleton/Bat spells: a first group at the first hit, the remainder evenly over the spawn time. */
-function stepSpellSummons(ctx: NativeSpellContext, cast: NativeSpellCast, row: NativeRow) {
-  const names = text(row, 'SummonTroop').split(';');
-  if (names.length > 1) {
-    cast.summonGroups ??= names.map(() => 0);
-    names.forEach((name, i) => {
-      const groupRow: Record<string, string> = { ...row, SummonTroop: name };
-      for (const key of [
-        'UnitsToSpawn',
-        'SpawnUpgradeLevel',
-        'SpawnDuration',
-        'SpawnFirstGroupSize',
-      ])
-        groupRow[key] = text(row, key).split(';')[i] ?? text(row, key).split(';')[0];
-      const group = { ...cast, released: cast.summonGroups![i] };
-      stepSpellSummons(ctx, group, groupRow);
-      cast.summonGroups![i] = group.released ?? 0;
+// Native level rows are immutable. Split the launcher's parallel columns once per
+// level, keeping release counts on each cast so concurrent barrels stay independent.
+const summonRows = new WeakMap<NativeRow, NativeRow[]>();
+function splitSummons(row: NativeRow) {
+  const cached = summonRows.get(row);
+  if (cached) return cached;
+  const groups = text(row, 'SummonTroop')
+    .split(';')
+    .map((name): Record<string, string> => ({
+      SummonTroop: name,
+      Radius: text(row, 'Radius'),
+      RandomRadius: text(row, 'RandomRadius'),
+    }));
+  for (const key of ['UnitsToSpawn', 'SpawnUpgradeLevel', 'SpawnDuration', 'SpawnFirstGroupSize']) {
+    const values = text(row, key).split(';');
+    groups.forEach((group, i) => {
+      group[key] = values[i] ?? values[0];
     });
-    cast.released = cast.summonGroups.reduce((sum, n) => sum + n, 0);
-    return;
   }
+  summonRows.set(row, groups);
+  return groups;
+}
+
+function stepSpellSummons(ctx: NativeSpellContext, cast: NativeSpellCast, row: NativeRow) {
+  if (text(row, 'SummonTroop').includes(';')) {
+    const groups = splitSummons(row);
+    const counts = (cast.summonGroups ??= groups.map(() => 0));
+    groups.forEach((group, i) => {
+      counts[i] = releaseSummons(ctx, cast, group, counts[i]);
+    });
+    cast.released = counts.reduce((sum, n) => sum + n, 0);
+  } else if (text(row, 'SummonTroop') && cast.hits && ctx.spawn) {
+    cast.released = releaseSummons(ctx, cast, row, cast.released ?? 0);
+  }
+}
+
+function releaseSummons(
+  ctx: NativeSpellContext,
+  cast: NativeSpellCast,
+  row: NativeRow,
+  released: number,
+) {
   const troop = text(row, 'SummonTroop');
   const count = num(row, 'UnitsToSpawn');
-  if (!troop || !count || !ctx.spawn || cast.hits === 0) return;
+  if (!troop || !count || !ctx.spawn || cast.hits === 0) return released;
   const kind = unitKindForName(troop) as UnitKind | undefined;
-  if (!kind) return;
-  const first = Math.min(count, num(row, 'SpawnFirstGroupSize') || count);
+  if (!kind) return released;
+  // An explicit zero delays the whole group across SpawnDuration. Missing means
+  // an immediate group. Zero duration releases everything at impact either way.
+  const first = Math.min(count, num(row, 'SpawnFirstGroupSize', count));
   const duration = seconds(row, 'SpawnDuration');
   const radius = tiles(row, 'Radius') + tiles(row, 'RandomRadius');
-  while ((cast.released ?? 0) < count) {
-    const index = cast.released ?? 0;
+  while (released < count) {
+    const index = released;
     const due =
       index < first || count === first || duration <= 0
         ? cast.firstHit
@@ -947,8 +970,9 @@ function stepSpellSummons(ctx: NativeSpellContext, cast: NativeSpellCast, row: N
     if (due > ctx.battle.elapsed + 1e-9) break;
     const p = randomPoint(cast, 5000 + index, radius);
     ctx.spawn(kind, num(row, 'SpawnUpgradeLevel', 1) || 1, p.x, p.y, due);
-    cast.released = index + 1;
+    released++;
   }
+  return released;
 }
 const pendingSummons = (cast: NativeSpellCast, row: NativeRow) =>
   !!text(row, 'SummonTroop') &&

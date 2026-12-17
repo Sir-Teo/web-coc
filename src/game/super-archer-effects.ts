@@ -9,11 +9,12 @@ export function superArcherEffectEvents(
   airLift: number,
   duration?: (name: string) => number | undefined,
 ): NativeEffectEvent[] {
-  if (!battle?.nativeArcherPiercing) return [];
+  // Duration lookup loads the effect pack. Only active shots need it here.
+  if (!battle?.nativeArcherPiercing || !battle.nativeArcherShots?.length) return [];
   const events: NativeEffectEvent[] = [],
     attackLife = duration?.(source.character.AttackEffect) ?? 10,
     hitLife = duration?.(source.character.HitEffect) ?? 10;
-  for (const shot of battle.nativeArcherShots ?? []) {
+  for (const shot of battle.nativeArcherShots) {
     const age = battle.elapsed - shot.launched;
     if (age >= 0 && age <= attackLife) {
       const caster = battle.units.find((u) => u.id === shot.sourceId && u.hp > 0);

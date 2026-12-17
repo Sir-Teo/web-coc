@@ -11,7 +11,7 @@ import {
   type SpawnKind,
 } from './native-units';
 import { EXTRA_BUILDINGS, type ExtraBuildingKind } from './extra-buildings';
-import nativeProgressionSource from '../../reference/full-client/progression.json' with { type: 'json' };
+import nativeProgressionSource from './home-progression';
 /** Every family shares one row shape, so one index signature serves the whole table. */
 const nativeProgression = nativeProgressionSource as unknown as {
   buildings: Record<string, (typeof nativeProgressionSource.buildings)['townhall']>;
@@ -75,14 +75,14 @@ import {
 } from './spell-progression';
 import { nativeRow, num, seconds as nativeSeconds, tiles as nativeTiles } from './native-data';
 import { FACILITY_LEVELS, facilityProgression } from './facility-progression';
-import { sourceLevel, sourceLevels, WORKER_GEMS } from './townhall-catalog';
+import { sourceLevel, sourceLevels } from './townhall-catalog';
+import { construction, WORKER_GEMS } from './construction';
+export { upgradeCost, upgradeSeconds } from './construction';
 import { SKELETON_TRAP_LEVELS } from './skeleton-stats';
 import { BUILDER_HUT_LEVELS } from './builder-hut-stats';
 import { builderHutAsset, builderHutTexture } from './builder-hut-art';
 import { CRAFTING_STATION, craftedArt, type CraftedKind } from './crafted-defenses';
 import { BLACKSMITH_MAX_LEVEL } from './equipment';
-/** Original level-one construction rows for the buildings that had no source table. */
-const sourceBuild = (kind: BuildingKind) => sourceLevel(kind, 1)!;
 /** Original row counts for the buildings whose ceiling is simply the end of their table. */
 const SOURCE_ROWS = {
   goldmine: sourceLevels('goldmine')!.length,
@@ -90,13 +90,6 @@ const SOURCE_ROWS = {
   goldstorage: sourceLevels('goldstorage')!.length,
   elixirstorage: sourceLevels('elixirstorage')!.length,
   herohall: sourceLevels('herohall')!.length,
-};
-const SOURCE_BUILD = {
-  goldmine: sourceBuild('goldmine'),
-  collector: sourceBuild('collector'),
-  goldstorage: sourceBuild('goldstorage'),
-  elixirstorage: sourceBuild('elixirstorage'),
-  herohall: sourceBuild('herohall'),
 };
 export type BuildingKind = LegacyBuildingKind | ExtraBuildingKind;
 export type LegacyBuildingKind =
@@ -182,19 +175,15 @@ export type Resource = 'gold' | 'elixir' | 'dark';
 export type Payment = Resource | 'gems';
 /** Which layer a defence can shoot at. Troops without `flying` are ground units. */
 export type Targets = 'ground' | 'air' | 'both';
-export interface BuildingDef {
+export interface BuildingSpec {
   name: string;
   description: string;
   size: number;
   width: number;
   hp: number;
-  cost: number;
-  resource: Resource;
   category: 'Army' | 'Resources' | 'Defenses' | 'Traps';
   /** Highest level this building can ever reach, before the Town Hall gate. */
   maxLevel: number;
-  /** Seconds to build the first level. Later levels scale from this. */
-  build: number;
   damage?: number;
   range?: number;
   minRange?: number;
@@ -214,7 +203,13 @@ export interface BuildingDef {
   };
   singleArtwork?: boolean;
 }
-export { MAX_TOWNHALL, BUILDING_COUNTS } from './tiers';
+export interface BuildingDef extends BuildingSpec {
+  cost: number;
+  resource: Resource;
+  /** Seconds to build the first level. */
+  build: number;
+}
+export { MAX_TOWNHALL, BUILDING_COUNTS, unlockTownHall } from './tiers';
 /** Progression key of a family the client names differently from its building kind. */
 const SOURCE_KIND: Partial<Record<BuildingKind, string>> = { eagleartillery: 'eagle' };
 /** Progression and artwork key of a family whose client name differs from its building kind. */
@@ -236,11 +231,8 @@ export const maxTroopLevel = (kind: TroopKind) =>
   (PRE_EXPANSION_TROOP_KEYS as readonly string[]).includes(kind)
     ? maxTroopLevelFor(kind as LegacyTroopKind)
     : nativeProgression.troops[kind].length;
-const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
-  // Late single-player campaign defenses. Their weapons are owned by their family modules;
-  // omitting `damage` keeps them out of the ordinary defense loop.
-  // Late single-player campaign defenses. Their weapons are owned by their family modules;
-  // omitting `damage` keeps them out of the ordinary defense loop.
+const specs: Record<BuildingKind, BuildingSpec> = {
+  // These campaign defenses run their own weapon logic outside the ordinary defense loop.
   eagleartillery: {
     name: 'Eagle Artillery',
     description:
@@ -248,11 +240,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 4,
     width: 200,
     hp: 4000,
-    cost: 5000000,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: 7,
-    build: 345600,
     range: 50,
     minRange: 7,
     rate: 10,
@@ -266,11 +255,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 180,
     hp: 3600,
-    cost: 8000000,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: 7,
-    build: 432000,
     range: 10,
     minRange: 3,
     rate: 3.228,
@@ -283,11 +269,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 160,
     hp: 4747,
-    cost: 200000,
-    resource: 'dark',
     category: 'Defenses',
     maxLevel: 5,
-    build: 604800,
     range: 11,
     rate: 1.5,
     targets: 'both',
@@ -300,11 +283,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: 120,
     hp: 2500,
-    cost: 9000000,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: 4,
-    build: 604800,
     range: 9,
     targets: 'both',
     singleArtwork: true,
@@ -315,11 +295,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 52,
     hp: 1,
-    cost: 1000000,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: 3,
-    build: 0,
     singleArtwork: true,
     trap: { trigger: 3, radius: 3, delay: 0, damage: 0, targets: 'ground' },
   },
@@ -329,11 +306,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: 180,
     hp: infernoStats(1).hp,
-    cost: infernoStats(1).cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: 12,
-    build: infernoStats(1).seconds,
     damage: infernoStats(1).weapon.dps[0] * 0.128,
     range: 9,
     rate: 0.128,
@@ -347,12 +321,9 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: CASTLE_ART.width,
     hp: CASTLE_LEVELS[0].hp,
-    cost: CASTLE_LEVELS[0].cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: CASTLE_LEVELS.length,
     // Enemy support first. Home repair and donations require their own complete flow.
-    build: 0,
     singleArtwork: true,
   },
   xbow: {
@@ -362,11 +333,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 240,
     hp: XBOW_LEVELS[0].hp,
-    cost: XBOW_LEVELS[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: XBOW_LEVELS.length,
-    build: XBOW_LEVELS[0].seconds,
     damage: xbowDamage(1),
     range: XBOW.groundRange,
     rate: XBOW.interval,
@@ -380,11 +348,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: CRAFTING_STATION.size,
     width: 162,
     hp: CRAFTING_STATION.hp,
-    cost: 0,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: 1,
-    build: 0,
     singleArtwork: true,
   },
   // logic/buildings.csv `Helper Hut`: Town Hall 9, one level, built instantly. Its helpers
@@ -396,11 +361,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 134,
     hp: 500,
-    cost: 1000000,
-    resource: 'elixir',
     category: 'Resources',
     maxLevel: 1,
-    build: 0,
     singleArtwork: true,
   },
   blacksmith: {
@@ -410,11 +372,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 162,
     hp: 700,
-    cost: 600000,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: BLACKSMITH_MAX_LEVEL,
-    build: 43200,
     singleArtwork: true,
   },
   skeletontrap: {
@@ -424,11 +383,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 54,
     hp: 1,
-    cost: 6000,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: SKELETON_TRAP_LEVELS,
-    build: 0,
     singleArtwork: true,
     trap: { trigger: 5, radius: 0, delay: 0.6, damage: 0, targets: 'ground', minHousing: 1 },
   },
@@ -439,11 +395,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 4,
     width: 187,
     hp: 1500,
-    cost: SOURCE_BUILD.herohall.cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: SOURCE_ROWS.herohall,
-    build: SOURCE_BUILD.herohall.seconds,
     singleArtwork: true,
   },
   darkdrill: {
@@ -453,12 +406,9 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 110,
     hp: darkDrillStats(1).hp,
-    cost: darkDrillStats(1).cost,
-    resource: 'elixir',
     category: 'Resources',
     // Source levels 4-6 arrive together at Town Hall 9; level 7 belongs to Town Hall 10.
     maxLevel: MAX_DARK_DRILL_LEVEL,
-    build: darkDrillStats(1).seconds,
     singleArtwork: true,
   },
   darkstorage: {
@@ -468,11 +418,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 240,
     hp: DARK_STORAGE_LEVELS[0].hp,
-    cost: DARK_STORAGE_LEVELS[0].cost,
-    resource: 'elixir',
     category: 'Resources',
     maxLevel: DARK_STORAGE_LEVELS.length,
-    build: DARK_STORAGE_LEVELS[0].seconds,
     singleArtwork: true,
   },
   townhall: {
@@ -482,11 +429,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 4,
     width: 174,
     hp: 2100,
-    cost: 45000,
-    resource: 'gold',
     category: 'Resources',
     maxLevel: MAX_TOWNHALL,
-    build: 300,
   },
   goldmine: {
     name: 'Gold Mine',
@@ -494,12 +438,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 122,
     hp: 650,
-    cost: SOURCE_BUILD.goldmine.cost,
-    resource: 'elixir',
     category: 'Resources',
-    // Levels 13–14 appear only in late native campaign villages.
     maxLevel: SOURCE_ROWS.goldmine,
-    build: SOURCE_BUILD.goldmine.seconds,
   },
   collector: {
     name: 'Elixir Collector',
@@ -507,12 +447,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 115,
     hp: 650,
-    cost: SOURCE_BUILD.collector.cost,
-    resource: 'gold',
     category: 'Resources',
-    // Levels 13–14 appear only in late native campaign villages.
     maxLevel: SOURCE_ROWS.collector,
-    build: SOURCE_BUILD.collector.seconds,
   },
   goldstorage: {
     name: 'Gold Storage',
@@ -520,12 +456,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 115,
     hp: 1200,
-    cost: SOURCE_BUILD.goldstorage.cost,
-    resource: 'elixir',
     category: 'Resources',
-    // Levels 12–16 appear only in late native campaign villages.
     maxLevel: SOURCE_ROWS.goldstorage,
-    build: SOURCE_BUILD.goldstorage.seconds,
   },
   elixirstorage: {
     name: 'Elixir Storage',
@@ -533,12 +465,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 114,
     hp: 1200,
-    cost: SOURCE_BUILD.elixirstorage.cost,
-    resource: 'gold',
     category: 'Resources',
-    // Levels 12–16 appear only in late native campaign villages.
     maxLevel: SOURCE_ROWS.elixirstorage,
-    build: SOURCE_BUILD.elixirstorage.seconds,
   },
   barracks: {
     name: 'Barracks',
@@ -546,11 +474,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 134,
     hp: FACILITY_LEVELS.barracks[0].hp,
-    cost: FACILITY_LEVELS.barracks[0].cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: FACILITY_LEVELS.barracks.length,
-    build: FACILITY_LEVELS.barracks[0].seconds,
   },
   cannon: {
     name: 'Cannon',
@@ -558,11 +483,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 94,
     hp: DEFENSE_PROGRESSION.cannon[0].hp,
-    cost: DEFENSE_PROGRESSION.cannon[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: DEFENSE_PROGRESSION.cannon.length,
-    build: DEFENSE_PROGRESSION.cannon[0].seconds,
     damage: 5.6,
     ...DEFENSE_WEAPONS.cannon,
     targets: 'ground',
@@ -573,11 +495,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 90,
     hp: DEFENSE_PROGRESSION.archertower[0].hp,
-    cost: DEFENSE_PROGRESSION.archertower[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: MAX_ARCHER_TOWER_LEVEL,
-    build: DEFENSE_PROGRESSION.archertower[0].seconds,
     damage: 5.5,
     ...DEFENSE_WEAPONS.archertower,
     targets: 'both',
@@ -589,11 +508,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 4,
     width: campArt(1).width,
     hp: CAMP_LEVELS[0].hp,
-    cost: CAMP_LEVELS[0].cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: CAMP_LEVELS.length,
-    build: CAMP_LEVELS[0].seconds,
   },
   builder: {
     name: 'Builder’s Hut',
@@ -601,14 +517,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: 92,
     hp: 500,
-    // Huts are sold for gems, dearer each time: buildPrice quotes the next one. This price
-    // is never charged, and `resource` names the gold the hut's own upgrades are bought with.
-    cost: 0,
-    resource: 'gold',
     category: 'Army',
     maxLevel: BUILDER_HUT_LEVELS.length,
-    // The client builds a hut instantly (Builders Hut level 1 BuildTime is zero).
-    build: 0,
   },
   mortar: {
     name: 'Mortar',
@@ -617,11 +527,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 104,
     hp: DEFENSE_PROGRESSION.mortar[0].hp,
-    cost: DEFENSE_PROGRESSION.mortar[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: DEFENSE_PROGRESSION.mortar.length,
-    build: DEFENSE_PROGRESSION.mortar[0].seconds,
     damage: 20,
     ...DEFENSE_WEAPONS.mortar,
     targets: 'ground',
@@ -632,11 +539,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 104,
     hp: DEFENSE_PROGRESSION.airdefense[0].hp,
-    cost: DEFENSE_PROGRESSION.airdefense[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: DEFENSE_PROGRESSION.airdefense.length,
-    build: DEFENSE_PROGRESSION.airdefense[0].seconds,
     damage: 80,
     ...DEFENSE_WEAPONS.airdefense,
     targets: 'air',
@@ -648,11 +552,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: 94,
     hp: SWEEPER_LEVELS[0].hp,
-    cost: SWEEPER_LEVELS[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: SWEEPER_LEVELS.length,
-    build: SWEEPER_LEVELS[0].seconds,
     range: SWEEPER.range,
     minRange: SWEEPER.minRange,
     rate: SWEEPER.rate,
@@ -666,11 +567,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: BOMB_TOWER_ART.width,
     hp: DEFENSE_PROGRESSION.bombtower[0].hp,
-    cost: DEFENSE_PROGRESSION.bombtower[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: DEFENSE_PROGRESSION.bombtower.length,
-    build: DEFENSE_PROGRESSION.bombtower[0].seconds,
     damage: 26.4,
     ...DEFENSE_WEAPONS.bombtower,
     targets: 'ground',
@@ -683,11 +581,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: TESLA_ART.width,
     hp: DEFENSE_PROGRESSION.tesla[0].hp,
-    cost: DEFENSE_PROGRESSION.tesla[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: TESLA_ART_LEVELS.length,
-    build: DEFENSE_PROGRESSION.tesla[0].seconds,
     damage: 20.4,
     ...DEFENSE_WEAPONS.tesla,
     targets: 'both',
@@ -700,11 +595,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 44,
     hp: 1,
-    cost: SEEKING_MINE_LEVELS[0].cost,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: SEEKING_MINE_LEVELS.length,
-    build: SEEKING_MINE_LEVELS[0].seconds,
     singleArtwork: true,
     trap: {
       trigger: SEEKING_MINE.trigger,
@@ -722,11 +614,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 122,
     hp: FACILITY_LEVELS.laboratory[0].hp,
-    cost: FACILITY_LEVELS.laboratory[0].cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: FACILITY_LEVELS.laboratory.length,
-    build: FACILITY_LEVELS.laboratory[0].seconds,
   },
   spellfactory: {
     name: 'Spell Factory',
@@ -735,11 +624,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: 122,
     hp: FACILITY_LEVELS.spellfactory[0].hp,
-    cost: FACILITY_LEVELS.spellfactory[0].cost,
-    resource: 'elixir',
     category: 'Army',
     maxLevel: FACILITY_LEVELS.spellfactory.length,
-    build: FACILITY_LEVELS.spellfactory[0].seconds,
   },
   wizardtower: {
     name: 'Wizard Tower',
@@ -748,11 +634,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 3,
     width: WIZARD_TOWER_ART.width,
     hp: DEFENSE_PROGRESSION.wizardtower[0].hp,
-    cost: DEFENSE_PROGRESSION.wizardtower[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: DEFENSE_PROGRESSION.wizardtower.length,
-    build: DEFENSE_PROGRESSION.wizardtower[0].seconds,
     damage: 14.3,
     ...DEFENSE_WEAPONS.wizardtower,
     targets: 'both',
@@ -765,11 +648,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 39,
     hp: 1,
-    cost: TRAP_LEVELS.bomb[0].cost,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: TRAP_LEVELS.bomb.length,
-    build: 0,
     singleArtwork: true,
     trap: {
       trigger: 1.5,
@@ -786,11 +666,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 2,
     width: 70,
     hp: 1,
-    cost: TRAP_LEVELS.giantbomb[0].cost,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: TRAP_LEVELS.giantbomb.length,
-    build: 0,
     singleArtwork: true,
     trap: {
       trigger: 2,
@@ -807,11 +684,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 44,
     hp: 1,
-    cost: TRAP_LEVELS.airbomb[0].cost,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: TRAP_LEVELS.airbomb.length,
-    build: 0,
     singleArtwork: true,
     trap: {
       trigger: 4,
@@ -828,11 +702,8 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 44,
     hp: 1,
-    cost: TRAP_LEVELS.springtrap[0].cost,
-    resource: 'gold',
     category: 'Traps',
     maxLevel: TRAP_LEVELS.springtrap.length,
-    build: 0,
     singleArtwork: true,
     trap: {
       trigger: 1,
@@ -849,18 +720,18 @@ const BASE_BUILDINGS: Record<LegacyBuildingKind, BuildingDef> = {
     size: 1,
     width: 47,
     hp: WALL_LEVELS[0].hp,
-    cost: WALL_LEVELS[0].cost,
-    resource: 'gold',
     category: 'Defenses',
     maxLevel: WALL_LEVELS.length,
-    build: 0,
   },
-};
-/** The classic families keep their released definitions; the native ones bring their own. */
-export const BUILDINGS: Record<BuildingKind, BuildingDef> = {
-  ...BASE_BUILDINGS,
   ...EXTRA_BUILDINGS,
 };
+
+// Join by the catalog key once. A definition cannot quote another family's prices.
+export const BUILDING_KEYS = Object.keys(specs) as BuildingKind[];
+export const BUILDINGS = Object.fromEntries(
+  BUILDING_KEYS.map((kind) => [kind, { ...specs[kind], ...construction(kind) }]),
+) as Record<BuildingKind, BuildingDef>;
+
 export interface TroopDef {
   name: string;
   role: string;
@@ -1444,7 +1315,6 @@ export const SPELL_KEYS: SpellKind[] = [
 export { spellFactory };
 export const isSpellKind = (kind: unknown): kind is SpellKind =>
   typeof kind === 'string' && Object.hasOwn(SPELLS, kind);
-export const BUILDING_KEYS = Object.keys(BUILDINGS) as BuildingKind[];
 export const isDefense = (kind: BuildingKind) =>
   !!BUILDINGS[kind].damage ||
   kind === 'airsweeper' ||
@@ -1462,11 +1332,6 @@ export const isTrap = (kind: BuildingKind) => !!BUILDINGS[kind].trap;
  */
 export const needsBuilder = (kind: BuildingKind) =>
   !isTrap(kind) && kind !== 'builder' && kind !== 'craftingstation' && kind !== 'helperhut' && kind !== 'clancastle';
-/** First tier that permits one. A withheld building still shows its original requirement. */
-export const unlockTownHall = (kind: BuildingKind) =>
-  kind === 'clancastle'
-    ? CASTLE_LEVELS[0].townhall
-    : BUILDING_COUNTS[kind].findIndex((n) => n > 0) + 1;
 export const trapDamage = (kind: BuildingKind, level: number) =>
   trapProgression(kind, level)?.damage ?? 0;
 export const springCapacity = (level: number) =>
@@ -1597,11 +1462,7 @@ export const asset = (
     kind in TROOPS ? 'characters' : ENVIRONMENT.has(kind) ? 'environment' : 'buildings';
   return `/assets/${folder}/${artName(kind)}.webp`;
 };
-/**
- * What one more of a building costs, given how many the village already has. Every building
- * but the Builder's Hut charges a flat price; the original sells huts for gems, dearer each
- * time, and hands the second one over free.
- */
+/** The second hut is free. Later worker purchases have increasing gem prices. */
 export const buildPrice = (
   kind: BuildingKind,
   owned: number,
@@ -1617,20 +1478,6 @@ export const maxLevelFor = (kind: BuildingKind, townhall: number) =>
   );
 export const maxCountFor = (kind: BuildingKind, townhall: number) =>
   BUILDING_COUNTS[kind][Math.min(MAX_TOWNHALL, Math.max(1, townhall)) - 1];
-/** Seconds to take a building from `level` to `level + 1`. */
-export const upgradeSeconds = (kind: BuildingKind, level: number) =>
-  extendedBuildingStats(kind, level + 1)?.seconds ??
-  (kind === 'darkdrill' ? darkDrillStats(level + 1).seconds : undefined) ??
-  (kind === 'clancastle' ? castleStats(level + 1)?.seconds : undefined) ??
-  (kind === 'darkstorage' ? darkStorageStats(level + 1)?.seconds : undefined) ??
-  (kind === 'airsweeper' ? SWEEPER_LEVELS[level]?.seconds : undefined) ??
-  facilityProgression(kind, level + 1)?.seconds ??
-  campProgression(kind, level + 1)?.seconds ??
-  trapProgression(kind, level + 1)?.seconds ??
-  defenseProgression(kind, level + 1)?.seconds ??
-  // Every remaining home building takes its original destination duration.
-  sourceLevel(kind, level + 1)?.seconds ??
-  Math.round(BUILDINGS[kind].build * Math.pow(2.1, level - 1));
 /** One store's original allowance. Gold and Elixir Storage share a table level for level. */
 export const storageCapacity = (level: number) =>
   sourceLevel('goldstorage', Math.max(1, level))?.storedGold ??
@@ -1664,23 +1511,6 @@ export const buildingHp = (kind: BuildingKind, level: number) =>
     : // Every remaining home building takes its original hitpoints. The local curve it
       // replaces only still covers a level no original table reaches.
       (sourceLevel(kind, level)?.hp ?? BUILDINGS[kind].hp * (1 + (level - 1) * 0.25)));
-/** Cost of the destination level; audited buildings use undiscounted Home Village tables. */
-export const upgradeCost = (kind: BuildingKind, level: number) =>
-  extendedBuildingStats(kind, level + 1)?.cost ??
-  (kind === 'darkdrill' ? darkDrillStats(level + 1).cost : undefined) ??
-  (kind === 'clancastle' ? castleStats(level + 1)?.cost : undefined) ??
-  (kind === 'darkstorage' ? darkStorageStats(level + 1)?.cost : undefined) ??
-  (kind === 'airsweeper' ? SWEEPER_LEVELS[level]?.cost : undefined) ??
-  facilityProgression(kind, level + 1)?.cost ??
-  campProgression(kind, level + 1)?.cost ??
-  trapProgression(kind, level + 1)?.cost ??
-  defenseProgression(kind, level + 1)?.cost ??
-  (kind === 'wall'
-    ? (WALL_LEVELS[level]?.cost ?? 0)
-    : // Every remaining home building takes its original destination price. The prototype
-      // curve it replaces outgrew storage capacity and stalled the ladder around Town Hall 13.
-      (sourceLevel(kind, level + 1)?.cost ??
-      Math.floor(BUILDINGS[kind].cost * Math.pow(1.85, level))));
 /** Shared native current/preview stats for every supported troop level. */
 export const troopStatsAt = (kind: TroopKind, level: number) => {
   const safeLevel = Math.min(maxTroopLevel(kind), Math.max(1, Math.floor(level) || 1));

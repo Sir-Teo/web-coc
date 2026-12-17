@@ -1,9 +1,10 @@
 import catalog from '../../reference/decorations/catalog.json' with { type: 'json' };
 import { MAP_SIZE } from './grid';
+import { SPARKY } from './sparky-stones';
 
 /**
  * The decorations the client's Shop sells (reference/decorations, logic/decos.csv): purely
- * ornamental objects bought for Elixir, Gold or Gems, placed anywhere on the map including the
+ * ornamental objects bought for Elixir, Gold, Gems or Sparky Stones, placed anywhere including the
  * outer edge that only obstacles and decorations may use, and stashed back into the Shop to be
  * placed again for free. See docs/DECORATIONS.md.
  */
@@ -11,7 +12,8 @@ export interface DecorationDef {
   id: string;
   name: string;
   size: number;
-  resource: 'gold' | 'elixir' | 'gems';
+  resource: 'gold' | 'elixir' | 'gems' | 'sparkyStones';
+  description?: string;
   cost: number;
   /** Experience level the Shop asks for. */
   chiefLevel: number;
@@ -22,10 +24,15 @@ export interface DecorationDef {
 }
 export type DecorationKind = string;
 export const DECORATIONS: Record<DecorationKind, DecorationDef> = Object.fromEntries(
-  catalog.decorations.map((d) => [d.id, { ...d, texture: `decoration-${d.id}` } as DecorationDef]),
+  [
+    ...catalog.decorations,
+    ...SPARKY.decorations.map((d) => ({ ...d, resource: 'sparkyStones' })),
+  ].map((d) => [d.id, { ...d, texture: `decoration-${d.id}` } as DecorationDef]),
 );
 /** The Shop's order. */
 export const DECORATION_KINDS: readonly DecorationKind[] = catalog.decorations.map((d) => d.id);
+export const FANCY_KINDS: readonly DecorationKind[] = SPARKY.decorations.map((d) => d.id);
+const ALL_KINDS = [...DECORATION_KINDS, ...FANCY_KINDS];
 /** The client's own Shop tab name and stash dialog. */
 export const DECORATION_TEXTS = catalog.texts;
 /**
@@ -37,6 +44,8 @@ export const DECORATION_GROUND = 40;
 export const DECORATION_SCALE = 1.2;
 
 export interface Decoration {
+  /** Absent until purchased, false when the owner hides the effect. */
+  chargeEffect?: boolean;
   id: number;
   kind: DecorationKind;
   x: number;
@@ -86,6 +95,7 @@ export function validDecorations(value: unknown): value is Decoration[] {
       !d ||
       typeof d !== 'object' ||
       !Object.hasOwn(DECORATIONS, d.kind) ||
+      (d.chargeEffect !== undefined && typeof d.chargeEffect !== 'boolean') ||
       !Number.isSafeInteger(d.id) ||
       d.id < 1 ||
       ids.has(d.id) ||
@@ -111,4 +121,4 @@ export function validStashedDecorations(value: unknown): value is StashedDecorat
 export const withinDecorationLimits = (
   decorations: readonly Decoration[],
   stashed: StashedDecorations,
-) => DECORATION_KINDS.every((k) => ownedDecorations(decorations, stashed, k) <= DECORATIONS[k].max);
+) => ALL_KINDS.every((k) => ownedDecorations(decorations, stashed, k) <= DECORATIONS[k].max);

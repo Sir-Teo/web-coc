@@ -1,3 +1,5 @@
+import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
+import petChanges from '../../reference/full-client/pets-19.json' with { type: 'json' };
 import source from '../../reference/full-client/combat.json' with { type: 'json' };
 
 /**
@@ -30,9 +32,21 @@ interface CombatTables {
   superLicences: Record<string, Record<string, string>[]>;
   superchargeRows: Record<string, Record<string, string>[]>;
 }
-const combat = source as unknown as CombatTables &
+// Only add the new Workshop tables. Keep the original roster and saved army keys intact.
+const combat = {
+  ...source,
+  characters: { ...source.characters, ...wagon.characters },
+  projectiles: { ...source.projectiles, ...wagon.projectiles },
+  abilities: { ...source.abilities, ...wagon.abilities },
+  spells: { ...source.spells, ...wagon.spells },
+} as unknown as CombatTables &
   Record<NativeTable, Record<string, Record<string, string>[]>>;
 
+// Sparse changes relative to the declared combat rows, including additional pet levels.
+const updates: Partial<Record<NativeTable, Record<string, NativeRow[]>>> = {
+  pets: petChanges.pets as unknown as Record<string, NativeRow[]>,
+  abilities: petChanges.abilities as unknown as Record<string, NativeRow[]>,
+};
 const cache: Partial<Record<NativeTable, Map<string, readonly NativeRow[]>>> = {};
 export const hasNative = (table: NativeTable, name: string) => Object.hasOwn(combat[table], name);
 export function nativeLevels(table: NativeTable, name: string): readonly NativeRow[] {
@@ -42,8 +56,11 @@ export function nativeLevels(table: NativeTable, name: string): readonly NativeR
     const declared = combat[table][name];
     if (!declared) throw Error(`Missing native ${table} record: ${name}`);
     let inherited: Record<string, string> = {};
+    const changes = updates[table]?.[name];
     rows = Object.freeze(
-      declared.map((row) => Object.freeze((inherited = { ...inherited, ...row }))),
+      (changes ?? declared).map((_, i) =>
+        Object.freeze((inherited = { ...inherited, ...declared[i], ...changes?.[i] })),
+      ),
     );
     tableCache.set(name, rows);
   }
