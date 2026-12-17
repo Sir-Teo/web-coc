@@ -76,9 +76,20 @@ function deployed(m: GameModel, v: Result) {
 
 function actions(v: Result) {
   const controls = [
-    button('raid-again', html(v.repeatLabel), 'result-retry', `aria-description="${html(v.rematchNote)}"`),
-    button('home', v.mode === 'provided' ? html(labels.BUTTON_HOME) : 'Return to village', 'result-home',
-      'aria-description="Return home with the settled result"'),
+    button(
+      'raid-again',
+      html(v.repeatLabel),
+      'result-retry',
+      `aria-description="${html(v.rematchNote)}"`,
+    ),
+    v.mode === 'trial'
+      ? button('home', 'Back to details', 'result-home')
+      : button(
+          'home',
+          v.mode === 'provided' ? html(labels.BUTTON_HOME) : 'Return to village',
+          'result-home',
+          'aria-description="Return home with the settled result"',
+        ),
   ];
   if (v.replay.id !== null)
     controls.push(button(`replay:${v.replay.id}`, v.mode === 'provided' ? html(labels.BUTTON_WATCH_REPLAY) : 'Watch replay',

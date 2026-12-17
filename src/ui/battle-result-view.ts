@@ -43,7 +43,7 @@ export function nextResultScout(model: GameModel) {
 // Follow the Practice menu order. Later lessons are interleaved with older stage IDs.
 function nextPracticeLevel(model: GameModel) {
   const b = model.battle;
-  if (!b?.fixedArmy || !b.result?.stars) return;
+  if (!b?.fixedArmy || b.trial || !b.result?.stars) return;
   const current = PRACTICE_LEVELS.findIndex((level) => level.stage === b.index + 1);
   if (current < 0) return;
   const next = PRACTICE_LEVELS[current + 1];
@@ -72,7 +72,7 @@ export function battleResultView(model: GameModel) {
             : 'No recording was saved for this attack.',
       };
   const loot =
-    b.practice || b.ladder
+    b.trial || b.practice || b.ladder
       ? []
       : campaignResourceKeys(r).map((kind) => ({
           kind,
@@ -103,9 +103,7 @@ export function battleResultView(model: GameModel) {
     : [];
   const army =
     record?.deployed ??
-    (Object.fromEntries(
-      TROOP_KEYS.map((k) => [k, Math.max(0, deployedCount(b, k))]),
-    ) as Army);
+    (Object.fromEntries(TROOP_KEYS.map((k) => [k, Math.max(0, deployedCount(b, k))])) as Army);
   const spells =
     record?.spells ??
     (Object.fromEntries(
@@ -162,7 +160,7 @@ export function battleResultView(model: GameModel) {
           cooldownAtEnd: Math.max(0, Math.ceil((bonus.readyAt - receipt!.at) / 1000)),
         }
       : undefined,
-    replay,
+    replay: b.trial ? { id: null, reason: '' } : replay,
     next,
     nextLesson: nextPracticeLevel(model),
     repeatLabel: b.fixedArmy
@@ -172,14 +170,16 @@ export function battleResultView(model: GameModel) {
         : b.ladder
           ? 'Next ladder match'
           : 'Prepare & attack again',
-    rematchNote: b.fixedArmy
-      ? 'This lesson supplies its army again without spending your home troops or spells.'
-      : b.practice
-        ? b.siegeCargo
-          ? 'Repeat practice with the same local siege cargo and home loadout.'
-          : 'Repeat practice with your home army; practice never consumes it.'
-        : b.ladder
-          ? 'Prepare your last army, then meet a new opponent. If the army cannot be restored, open the Army drawer.'
-          : 'Restore your last army or open the Army drawer if it no longer fits.',
+    rematchNote: b.trial
+      ? 'Try the same troop again with a fresh army.'
+      : b.fixedArmy
+        ? 'This lesson supplies its army again without spending your home troops or spells.'
+        : b.practice
+          ? b.siegeCargo
+            ? 'Repeat practice with the same local siege cargo and home loadout.'
+            : 'Repeat practice with your home army; practice never consumes it.'
+          : b.ladder
+            ? 'Prepare your last army, then meet a new opponent. If the army cannot be restored, open the Army drawer.'
+            : 'Restore your last army or open the Army drawer if it no longer fits.',
   };
 }

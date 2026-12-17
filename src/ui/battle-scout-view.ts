@@ -1,11 +1,18 @@
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
-import { SPELLS } from '../game/data';
+import { PLAYGROUND } from '../game/practice-mode';
+import { SPELLS, TROOPS } from '../game/data';
 import { timedBattle, type Battle, type GameModel } from '../game/model';
 import { NATIVE_CAMPAIGN } from '../game/native-campaign';
 import { battleDefenseInspection } from '../game/battle-inspection';
 
 export function battleModeInfo(battle: Battle) {
+  if (battle.trial)
+    return {
+      mode: 'trial' as const,
+      modeLabel: PLAYGROUND.title.toUpperCase(),
+      name: TROOPS[battle.trial.kind].name,
+    };
   const mode = battle.ladder
     ? 'ladder'
     : battle.practice
@@ -45,7 +52,7 @@ export function battleScoutView(model: GameModel, artNotice: string | null = nul
   );
   const { mode, modeLabel, name } = battleModeInfo(battle);
   const loot =
-    battle.practice || battle.ladder
+    battle.trial || battle.practice || battle.ladder
       ? []
       : campaignResourceKeys(
           battle.availableLoot ?? campaignStage(battle.index, battle.catalog),

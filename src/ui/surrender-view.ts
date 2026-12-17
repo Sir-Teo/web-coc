@@ -35,17 +35,19 @@ export function surrenderView(model: GameModel, live = battleLiveView(model)) {
     },
   ] as const;
   const best =
-    !battle.practice && !battle.ladder
+    !battle.trial && !battle.practice && !battle.ladder
       ? battle.catalog === 'goblin-v1'
         ? (model.state.nativeCampaign?.stars[battle.index] ?? 0)
         : (model.state.stars[battle.index] ?? 0)
       : null;
   const bonus = model.battleStarBonus;
-  const armyNote = battle.practice
-    ? 'Practice does not spend your home army or resources.'
-    : battle.fixedArmy
-      ? 'This lesson supplies its own army. Your home troops and spells are unchanged.'
-      : 'Deployment and spell casts have already changed your home army. Ending adds no further army cost; unused and normally recalled troops remain.';
+  const armyNote = battle.trial
+    ? 'Playground troops and spells are free. Your army, boosts and campaign progress stay unchanged.'
+    : battle.practice
+      ? 'Practice does not spend your home army or resources.'
+      : battle.fixedArmy
+        ? 'This lesson supplies its own army. Your home troops and spells are unchanged.'
+        : 'Deployment and spell casts have already changed your home army. Ending adds no further army cost; unused and normally recalled troops remain.';
   return {
     ...live,
     homeUnchanged,

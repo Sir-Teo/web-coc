@@ -2759,6 +2759,17 @@ export class HUD {
         }
         break;
       }
+      case 'super-trial': {
+        const kind = this.inspectedTroop;
+        if (m.battle || this.panel !== 'troop-info' || !kind || arg !== kind) break;
+        const origin = this.capturePanel(this.panel);
+        if (!m.startSuperTrial(kind)) break;
+        this.previewReturn = origin;
+        this.panel = null;
+        this.render();
+        this.hudEl.querySelector<HTMLElement>('#battle-exit')?.focus({ preventScroll: true });
+        break;
+      }
       case 'unit-preview': {
         if (m.battle || !this.panel) break;
         const kind = this.panel === 'troop-info' ? this.inspectedTroop
@@ -4439,6 +4450,12 @@ export class HUD {
         const battle = m.battle;
         if (!battle?.finished || m.replay || this.resultBattle !== battle || this.panel === 'practice-restart') break;
         this.panel = null;
+        if (battle.trial) {
+          m.returnHome();
+          m.startSuperTrial(battle.trial.kind);
+          this.render();
+          break;
+        }
         if (battle.fixedArmy) {
           if (practiceRestartAvailable(m, battle, 'perfect')) {
             this.practiceReview = { battle, mode: 'perfect' };
@@ -5136,6 +5153,14 @@ export class HUD {
         // A held Return home button can outlive the scouting phase that rendered it.
         if (m.battle?.started && !m.battle.finished && !m.replay) {
           this.show('surrender');
+          break;
+        }
+        if (m.battle?.trial && this.previewReturn) {
+          const origin = this.previewReturn;
+          this.previewReturn = undefined;
+          m.returnHome();
+          this.resultShown = false;
+          this.restorePanel(origin);
           break;
         }
         m.returnHome();
@@ -6395,7 +6420,7 @@ export class HUD {
   }
 
   private deploymentCards(b: Battle) {
-    const lesson = b.fixedArmy && !this.model.replay && practiceLevelAt(b.index);
+    const lesson = b.fixedArmy && !this.model.replay && (b.trial ?? practiceLevelAt(b.index));
     if (lesson) return lesson.lineup.map((card) => {
       if ('hero' in card) return this.nativeHeroCard(card.hero, this.nativeHeroHotkey(card.hero));
       if ('troop' in card) return this.carriedTroop(card.troop);

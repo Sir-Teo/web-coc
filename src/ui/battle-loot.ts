@@ -1,3 +1,4 @@
+import { campaignStage } from '../game/campaign-catalog';
 import source from '../../reference/hud/battle-loot-19.json' with { type: 'json' };
 import type { Battle, GameModel } from '../game/model';
 import type { CampaignResource } from '../game/campaign-loot';
@@ -46,6 +47,8 @@ export function battleReadout(b: Battle, scout: Scout | null, live: Live | null)
   const kinds = view?.loot.map((row) => row.kind) ?? [];
   let content = '';
   if (b.ladder) content = stakes(b.ladder, !!live);
+  else if (b.trial)
+    content = `<small class="practice-note">TH13 · ${html(campaignStage(b.index, b.catalog).name)}<br>Army provided · No loot</small>`;
   else if (b.practice)
     content =
       '<small class="practice-note">Your village and army are safe.<br>No loot or trophies at stake.</small>';

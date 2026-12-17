@@ -4,6 +4,7 @@ import { TROOP_SOURCE, unitKindForName } from '../game/native-units';
 import { SPELL_NAMES } from '../game/troop-progression';
 import { isSpellKind, SPELLS, TROOPS, type ResearchKind } from '../game/data';
 import { formatTime, type GameModel } from '../game/model';
+import { PLAYGROUND } from '../game/practice-mode';
 import { superOriginal } from '../game/special-troops';
 import { button, html, n } from './menu-controls';
 import { rosterIcon, unitPortrait } from './roster-art';
@@ -227,7 +228,21 @@ export function unitWindow(m: GameModel, view: UnitView) {
     preview: !m.battle,
     facts: stats(view, spell),
     summary: boostNote + availability(view.availability, type, m.clock) + research,
-    actions: `${button('army', spell ? 'Brew spells' : 'Train troops', 'unit-barracks', `title="Return to ${name} in the Army catalog" aria-description="Opens the Army catalog at this ${type}"`)}
+    actions: `${
+      base && !m.battle
+        ? button(
+            `super-trial:${kind}`,
+            html(PLAYGROUND.action),
+            'unit-barracks',
+            `aria-label="Try ${name}" aria-description="Use a provided army in the Playground without activating a boost."`,
+          )
+        : button(
+            'army',
+            spell ? 'Brew spells' : 'Train troops',
+            'unit-barracks',
+            `title="Return to ${name} in the Army catalog" aria-description="Opens the Army catalog at this ${type}"`,
+          )
+    }
       ${m.battle ? '' : button(`research-view:${base ?? kind}`, researchText, 'unit-upgrade', spell ? `title="Review ${name} research"` : `aria-label="${researchText}: ${researchName}"`)}`,
   });
 }

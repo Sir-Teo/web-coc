@@ -402,6 +402,7 @@ import { ARMY_RECIPE_TEXTS, armyRecipesFor } from './army-recipes';
 import {
   PRACTICE_LEVELS,
   practiceLevelAt,
+  superTrial,
   practiceUnitName,
   sameUnit,
   type PracticeStep,
@@ -1487,6 +1488,8 @@ export interface Battle {
   ladder?: LadderMatch;
   /** A Practice Mode level: fought with the army it provides, not the player's own. */
   fixedArmy?: boolean;
+  /** Interactive Playground. Ids are local and never advance the home save. */
+  trial?: { kind: TroopKind; lineup: readonly PracticeUnit[]; nextId: number };
   carriedArmy: Army;
   buildings: Building[];
   units: Unit[];
@@ -7347,7 +7350,7 @@ export class GameModel {
       !!b.nativeHeroPassiveSpeedDamage,
       b.equipmentVersion,
     );
-    hero.unitId = this.state.nextId++;
+    hero.unitId = this.nextCombatId();
     const recalled = hero.recalledHp;
     delete hero.recalledHp;
     if (recalled === undefined) {
@@ -7387,7 +7390,7 @@ export class GameModel {
       const pet = petTroopStats(hero.pet);
       const recalledPet = hero.recalledPetHp;
       delete hero.recalledPetHp;
-      hero.petId = this.state.nextId++;
+      hero.petId = this.nextCombatId();
       b.units.push({
         id: hero.petId,
         kind: petUnitKind(hero.pet.kind),
@@ -7502,7 +7505,7 @@ export class GameModel {
     const starting = !b.started;
     this.beginFight();
     const stats = heroStats(h.level, h.townhall, h.equipment);
-    h.unitId = this.state.nextId++;
+    h.unitId = this.nextCombatId();
     const recalled = h.recalledHp;
     delete h.recalledHp;
     if (recalled === undefined) {
@@ -7576,7 +7579,7 @@ export class GameModel {
         Math.floor((h.summonsSpawned ?? 0) / HERO_ABILITY.spawnBatch) * HERO_ABILITY.spawnInterval;
       const stats = this.troopStats('swordsman');
       b.units.push({
-        id: this.state.nextId++,
+        id: this.nextCombatId(),
         kind: 'swordsman',
         summoned: true,
         spawnedAt,
@@ -7666,14 +7669,14 @@ export class GameModel {
   get canPlayPracticeGuide() {
     const b = this.battle;
     return !!(
-      b?.fixedArmy && !b.finished && !this.replay && !this.practiceGuide &&
+      b?.fixedArmy && !b.trial && !b.finished && !this.replay && !this.practiceGuide &&
       practiceLevelAt(b.index)?.steps.length
     );
   }
   /** Restart discards an unfinished recording without settling a raid or touching home troops. */
   restartPractice(expected: Battle, guided: boolean) {
     if (
-      this.battle !== expected || !expected.fixedArmy || this.replay ||
+      this.battle !== expected || !expected.fixedArmy || expected.trial || this.replay ||
       !practiceLevelAt(expected.index) || !this.campaignOpen(expected.index) ||
       nativeCampaignIssues(expected.index).length
     ) return false;
@@ -7879,12 +7882,29 @@ export class GameModel {
     this.startLadder();
     return Boolean(this.battle);
   }
+  startSuperTrial(kind: TroopKind) {
+    if (this.battle) return false;
+    const trial = superTrial(kind);
+    if (!trial) return false;
+    this.prepareBattle(trial.index, false, 'goblin-v1', undefined, undefined, trial);
+    return !!this.battle;
+  }
   startBattle(
     index: number,
     practice = false,
     catalog: CampaignCatalog = 'valley-v1',
     ladder?: LadderMatch,
     practiceCargo?: readonly SiegeCargoEntry[],
+  ) {
+    this.prepareBattle(index, practice, catalog, ladder, practiceCargo);
+  }
+  private prepareBattle(
+    index: number,
+    practice: boolean,
+    catalog: CampaignCatalog,
+    ladder?: LadderMatch,
+    practiceCargo?: readonly SiegeCargoEntry[],
+    trial?: ReturnType<typeof superTrial>,
   ) {
     if (this.state.editorStored || this.state.editorSlot !== undefined) return this.notify(editorSource.unfinished);
     if (this.battle) return;
@@ -7907,14 +7927,15 @@ export class GameModel {
     )
       return;
     // A Practice level brings its own army and opens at its Town Hall.
-    const drill =
-      !practice && !ladder && catalog === 'goblin-v1' ? practiceLevelAt(index) : undefined;
-    if (drill && this.townhallLevel < drill.townHall)
-      return this.notify(`${drill.name} opens at Town Hall ${drill.townHall}.`);
+    const lesson =
+      !practice && !ladder && !trial && catalog === 'goblin-v1' ? practiceLevelAt(index) : undefined;
+    if (lesson && this.townhallLevel < lesson.townHall)
+      return this.notify(`${lesson.name} opens at Town Hall ${lesson.townHall}.`);
+    const drill = trial ?? lesson;
     if (!practice && catalog === 'goblin-v1') {
       const issues = nativeCampaignIssues(index);
       if (issues.length) return this.notify('This village is still being prepared.');
-      if (!ladder && !nativeUnlocked(index, this.state.nativeCampaign?.stars ?? []))
+      if (!ladder && !trial && !nativeUnlocked(index, this.state.nativeCampaign?.stars ?? []))
         return this.notify('Earn a star along the path to unlock this village.');
     }
     if (!practice && catalog === 'valley-v1' && index > 0 && !this.state.stars[index - 1])
@@ -7998,21 +8019,22 @@ export class GameModel {
         ? { ...drill.spellLevels }
         : (Object.fromEntries(SPELL_KEYS.map((k) => [k, this.armySpellLevel(k)])) as SpellBook),
       nextId: this.state.nextId,
-      ...(ladder ? { availableLoot: noLoot, lootRoom: { ...noLoot } } : {}),
-      ...(!practice && !ladder
+      ...(ladder || trial ? { availableLoot: noLoot, lootRoom: { ...noLoot } } : {}),
+      ...(!practice && !ladder && !trial
         ? {
             availableLoot: this.campaignLoot(index, catalog),
             lootRoom: this.campaignLootRoom(index, catalog),
           }
         : {}),
       ...(siegeCargo ? { siegeCargo } : {}),
-      townhall: this.townhallLevel,
+      townhall: trial?.townHall ?? this.townhallLevel,
       ...(heroes.length ? { heroes } : {}),
       ...(heroes.length && this.state.settings.manualHeroAbilities
         ? { manualHeroAbilities: true as const }
         : {}),
     };
     this.battle = replayBattle(initial);
+    if (trial) this.battle.trial = { kind: trial.kind, lineup: trial.lineup, nextId: initial.nextId };
     if (!practice && !drill && this.morselBattles) this.battle.usesMorsel = true;
     if (!practice && !drill && this.snackActive('power-pancakes')) this.battle.pancakes = true;
     if (ladder) {
@@ -8022,7 +8044,7 @@ export class GameModel {
     if (siegeCargo) this.battleCargoSetups.set(this.battle, structuredClone(siegeCargo));
     resetPathCaches();
     this.recordingLimitReached = false;
-    this.recording = this.recordBattles
+    this.recording = this.recordBattles && !trial
       ? {
           version: REPLAY_VERSION,
           initial: structuredClone(initial),
@@ -8030,7 +8052,7 @@ export class GameModel {
           actions: [],
         }
       : null;
-    this.initialTroop = TROOP_KEYS.find((k) => initial.army[k] > 0) ?? 'swordsman';
+    this.initialTroop = trial?.kind ?? TROOP_KEYS.find((k) => initial.army[k] > 0) ?? 'swordsman';
     this.troopSelection = practice || drill ? this.initialTroop : undefined;
     this.activeSpell = null;
     this.activeHero = false;
@@ -8109,7 +8131,7 @@ export class GameModel {
         b.nativeMonolithHousing += isSiege(k) ? 1 : TROOPS[k].space;
     }
     b.units.push({
-      id: this.state.nextId++,
+      id: this.nextCombatId(),
       kind: k,
       x,
       y,
@@ -8366,7 +8388,7 @@ export class GameModel {
         room -= space;
         const stats = this.troopStats(original.kind as TroopKind);
         b.units.push({
-          id: this.state.nextId++,
+          id: this.nextCombatId(),
           kind: original.kind,
           x: original.x,
           y: original.y,
@@ -8489,7 +8511,7 @@ export class GameModel {
       wallTile: shared.wallTile,
       damageBuilding: (target, amount, at, spell) => this.damage(target, amount, at, spell),
       effect: (fx) => this.onEffect(fx),
-      nextId: () => this.state.nextId++,
+      nextId: () => this.nextCombatId(),
       troopLevel: (kind) => this.troopLevel(kind),
       passableWalls: new Set(),
       recall: (u, at) => this.recallUnit(b, u, at),
@@ -8569,6 +8591,10 @@ export class GameModel {
         ? { type: 'recall-unit', sourceId: u.id, text: 'disappear', x: u.x, y: u.y }
         : { type: 'spawn', x: u.x, y: u.y },
     );
+  }
+  private nextCombatId() {
+    const trial = this.battle?.trial;
+    return trial ? trial.nextId++ : this.state.nextId++;
   }
   private beginFight() {
     const b = this.battle!;
@@ -9739,7 +9765,7 @@ export class GameModel {
     b.projectiles = [];
     b.shells = [];
     for (const bomb of Object.values(b.deathBombs ?? {})) if (!bomb.resolved) bomb.cancelled = true;
-    if (!this.recordBattles) {
+    if (!this.recordBattles || b.trial) {
       b.result = quote;
       this.changed();
       return;

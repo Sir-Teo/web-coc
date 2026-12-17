@@ -20,7 +20,7 @@ export function battleLiveView(model: GameModel) {
   const settlement = model.battleSettlementQuote()!;
   const available = b.availableLoot ?? campaignStage(b.index, b.catalog);
   const loot =
-    b.practice || b.ladder
+    b.trial || b.practice || b.ladder
       ? []
       : campaignResourceKeys(available).map((kind) => {
           const total = campaignAmount(available, kind);

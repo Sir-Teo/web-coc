@@ -1,6 +1,14 @@
+import playground from '../../reference/hud/super-trials-19.json' with { type: 'json' };
+import { superLevelOffset, superOriginal } from './special-troops';
 import catalog from '../../reference/practice/catalog.json' with { type: 'json' };
 import { emptyArmy, emptySpells } from './army';
-import { SPELL_KEYS, TROOPS as TROOP_DEFINITIONS, TROOP_KEYS, type SpellKind, type TroopKind } from './data';
+import {
+  SPELL_KEYS,
+  TROOPS as TROOP_DEFINITIONS,
+  TROOP_KEYS,
+  type SpellKind,
+  type TroopKind,
+} from './data';
 import { HERO_SOURCE, heroDefaultItems, type HeroKind } from './native-hero-data';
 import type { HeroSetup } from './native-heroes';
 import { TROOP_SOURCE } from './native-units';
@@ -135,7 +143,7 @@ function step(row: CatalogStep): PracticeStep {
   };
 }
 
-function level(row: (typeof catalog.levels)[number]): PracticeLevel {
+function providedArmy(units: CatalogUnit[]) {
   const army = emptyArmy(),
     spells = emptySpells();
   const troopLevels: Partial<Record<TroopKind, number>> = {},
@@ -143,7 +151,7 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
   const heroes: HeroSetup[] = [],
     lineup: PracticeUnit[] = [],
     siegeCargo: SiegeCargoEntry[] = [];
-  for (const unit of row.army as CatalogUnit[]) {
+  for (const unit of units) {
     const card = unitOf(unit.unit);
     if (unit.castle && 'troop' in card) {
       siegeCargo.push({ kind: card.troop, count: unit.count, level: unit.level });
@@ -162,12 +170,6 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
     }
   }
   return {
-    id: row.id,
-    name: row.name,
-    townHall: row.townHall,
-    stage: row.stage,
-    gold: row.gold,
-    elixir: row.elixir,
     army,
     spells,
     troopLevels: Object.fromEntries(TROOP_KEYS.map((k) => [k, troopLevels[k] ?? 1])) as Army,
@@ -181,6 +183,18 @@ function level(row: (typeof catalog.levels)[number]): PracticeLevel {
           ),
         }
       : {}),
+  };
+}
+
+function level(row: (typeof catalog.levels)[number]): PracticeLevel {
+  return {
+    id: row.id,
+    name: row.name,
+    townHall: row.townHall,
+    stage: row.stage,
+    gold: row.gold,
+    elixir: row.elixir,
+    ...providedArmy(row.army as CatalogUnit[]),
     steps: (row.steps as CatalogStep[]).map(step),
     heroFlags: (row.heroFlags as { hero: string; x: number; y: number }[]).map((flag) => ({
       kind: HEROES.get(flag.hero)!,
@@ -208,3 +222,20 @@ export const practiceUnitName = (unit: PracticeUnit) =>
     : 'spell' in unit
       ? `${SPELL_NAMES[unit.spell]}${SPELL_NAMES[unit.spell].endsWith('Spell') ? '' : ' Spell'}`
       : HERO_SOURCE[unit.hero];
+
+export const PLAYGROUND = { title: playground.title, action: playground.button.text };
+
+/** The package supplies the army but omits its level file. Use the existing
+ * full-size Town Hall 13 board without opening or advancing its lesson. */
+export function superTrial(kind: TroopKind) {
+  if (!Object.hasOwn(TROOP_SOURCE, kind) || !superOriginal(kind)) return;
+  const name = TROOP_SOURCE[kind];
+  const trial = playground.trials[name as keyof typeof playground.trials];
+  const layout = PRACTICE_LEVELS.find((p) => p.id === 'CHALLENGE_TH13_HYBRID');
+  if (!trial || !layout || layout.townHall !== playground.townHall) return;
+  // NPC rows give displayed levels. The simulator indexes Super Troop
+  // combat rows starting at one, even when the first displayed tier is five.
+  const supply = providedArmy(trial.army);
+  supply.troopLevels[kind] -= superLevelOffset(kind);
+  return { ...supply, kind, index: layout.stage - 1, townHall: playground.townHall };
+}

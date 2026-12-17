@@ -27,7 +27,13 @@ export const exitCopy = (stars: number) => (stars > 0 ? finish : retreat);
 export function battleControls(battle: Battle, exitNote?: string) {
   const exit = button(
     battle.started ? 'surrender' : 'home',
-    html(battle.started ? exitCopy(battle.stars).button : labels.BUTTON_HOME),
+    html(
+      battle.started
+        ? exitCopy(battle.stars).button
+        : battle.trial
+          ? 'Back to details'
+          : labels.BUTTON_HOME,
+    ),
     'end-battle',
     `id="battle-exit" aria-description="${html(exitNote ?? 'Review the current attack before ending it')}"`,
   );
@@ -78,7 +84,7 @@ export function playTutorialButton(model: GameModel) {
 export type PracticeRestart = 'on' | 'off' | 'perfect';
 
 export function practiceRestartAvailable(model: GameModel, battle: Battle, mode: PracticeRestart) {
-  if (battle !== model.battle || !battle.fixedArmy || model.replay) return false;
+  if (battle !== model.battle || !battle.fixedArmy || battle.trial || model.replay) return false;
   if (mode === 'perfect')
     return data.threeStarWarning && battle.finished && battle.result?.stars === 3;
   return !battle.finished && (mode === 'on' ? model.canPlayPracticeGuide : !!model.practiceGuide);
