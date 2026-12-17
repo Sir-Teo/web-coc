@@ -12,7 +12,7 @@ export function prepareDecisionArt(selection: HTMLElement) {
   if (
     requested ||
     !selection.querySelector(
-      '[data-action^="stop-upgrade:"], [data-action^="decoration-stash:"], [data-action^="obstacle-shovel:"], [data-action^="obstacle-move:"]',
+      '[data-action^="stop-upgrade:"], .building-menu:has([data-collector-boost="active"]) [data-action^="hammer-building:"], [data-action^="decoration-stash:"], [data-action^="obstacle-shovel:"], [data-action^="obstacle-move:"]',
     )
   )
     return;

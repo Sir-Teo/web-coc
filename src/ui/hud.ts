@@ -2940,7 +2940,8 @@ export class HUD {
         }
         const id = review.target.id;
         this.closePanel();
-        if (review.action === 'remove') this.clearObstacle(id);
+        if (review.action === 'hammer') m.useHammer('hammer-of-building', { building: id });
+        else if (review.action === 'remove') this.clearObstacle(id);
         else if ((review.action === 'stash' && m.stashDecoration(id)) ||
                  (review.action === 'store' && m.stashObstacle(id))) {
           this.render();
@@ -3335,9 +3336,14 @@ export class HUD {
         if (used && pet && this.panel === 'pets') this.focusPetCard(pet, `pet-research:${pet}`);
         break;
       }
-      case 'hammer-building':
-        m.useHammer('hammer-of-building', { building: Number(arg) });
+      case 'hammer-building': {
+        const id = Number(arg);
+        if (this.panel || m.selected !== id) break;
+        this.objectReview = reviewObject(m, 'hammer', id);
+        if (this.objectReview) this.show('object-decision');
+        else m.useHammer('hammer-of-building', { building: id });
         break;
+      }
       case 'hammer-research':
         m.useHammer(isSpellKind(arg) ? 'hammer-of-spells' : 'hammer-of-fighting', {
           research: arg as LabKind,

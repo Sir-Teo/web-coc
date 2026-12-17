@@ -236,3 +236,34 @@ test('the level gate applies to mines and pumps, and the first drill shows its o
     });
   }
 });
+
+test('the Hammer asks before ending a boost and consumes nothing on cancel', async ({
+  page,
+  browserName,
+}) => {
+  await prepare(page);
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.addMagicItem('hammer-of-building');
+    m.changed();
+  });
+  const status = () =>
+    page.evaluate(() => {
+      const m = window.__game.model;
+      const b = m.state.buildings.find((v) => v.id === m.selected)!;
+      return [b.level, !!b.gemBoostUntil, m.magicItemCount('hammer-of-building')];
+    });
+  await page.locator('[data-collector-boost="single"]').tap();
+  await page.getByRole('button', { name: 'Spend 4 Gems' }).tap();
+  const hammer = page.locator('.building-menu [data-action^="hammer-building:"]');
+  await hammer.tap();
+  const decision = page.getByRole('dialog', { name: 'End Boost?' });
+  await expect(decision).toContainText('Upgrading the building will end the boost.');
+  await page.screenshot({ path: `${proof}/hammer-${browserName}.png` });
+  await decision.getByRole('button', { name: 'Cancel' }).tap();
+  expect(await status()).toEqual([5, true, 1]);
+  await hammer.tap();
+  await decision.getByRole('button', { name: 'Use Hammer of Building' }).tap();
+  await expect(decision).toBeHidden();
+  expect(await status()).toEqual([6, false, 0]);
+});
