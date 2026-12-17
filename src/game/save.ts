@@ -221,17 +221,18 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     !['sound', 'music', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof Save['settings']] === 'boolean',
     ) ||
-    (s.settings.manualHeroAbilities !== undefined &&
-      typeof s.settings.manualHeroAbilities !== 'boolean') ||
+    ([
+      'manualHeroAbilities', 'fullMotion', 'twoRowDeployment', 'batterySaver',
+      'haptics', 'battleFastForward', 'screenShake', 'hideBattleDecorations',
+    ] as const).some((key) => {
+      const value = s.settings[key];
+      return value !== undefined && typeof value !== 'boolean';
+    }) ||
     (s.wardenMode !== undefined && s.wardenMode !== 'ground' && s.wardenMode !== 'air') ||
-    (s.settings.fullMotion !== undefined && typeof s.settings.fullMotion !== 'boolean') ||
     (s.settings.deploymentSize !== undefined &&
       (!Number.isInteger(s.settings.deploymentSize) ||
         s.settings.deploymentSize < DEPLOYMENT_SIZE.min ||
         s.settings.deploymentSize > DEPLOYMENT_SIZE.max)) ||
-    (s.settings.twoRowDeployment !== undefined && typeof s.settings.twoRowDeployment !== 'boolean') ||
-    (s.settings.batterySaver !== undefined && typeof s.settings.batterySaver !== 'boolean') ||
-    (s.settings.haptics !== undefined && typeof s.settings.haptics !== 'boolean') ||
     (['effectsVolume', 'musicVolume'] as const).some((key) => {
       const value = s.settings[key];
       return value !== undefined && (!finite(value) || value > 1);

@@ -56,6 +56,9 @@ for (const width of [1440, 390])
           (p.y - rect.top) * scene.scale.displayScale.y,
         );
         const withShake = [...c.matrixCombined.matrix];
+        m.state.settings.screenShake = false;
+        const muted = scene.screenFor(7, 11);
+        delete m.state.settings.screenShake;
         m.state.settings.reducedMotion = true;
         const still = scene.screenFor(7, 11);
         m.state.settings.reducedMotion = false;
@@ -63,6 +66,7 @@ for (const width of [1440, 390])
         return {
           elapsed: m.battle.elapsed,
           withShake,
+          muted, still,
           scroll: [c.scrollX, c.scrollY],
           delta: [p.x - still.x, p.y - still.y],
           zoom: scene.viewZoom,
@@ -71,6 +75,7 @@ for (const width of [1440, 390])
         };
       });
     const first = await sample();
+    expect(first.muted).toEqual(first.still);
     expect(Math.hypot(...first.delta)).toBeGreaterThan(0.1);
     expect(first.roundtrip[0]).toBeCloseTo(first.expected[0], 4);
     expect(first.roundtrip[1]).toBeCloseTo(first.expected[1], 4);
@@ -86,9 +91,12 @@ for (const width of [1440, 390])
         m.battle.buildings.find((b) => b.kind === 'tesla'),
         9999,
       );
-      scene.cameras.main.shakeEffect.reset(); // Remove the unrelated destruction shake.
+      // drawOverlay drains the queued destruction effect. Muting it must leave
+      // the time-based reveal unchanged when camera motion is restored.
+      m.state.settings.screenShake = false;
       scene.sync();
       scene.drawOverlay();
+      delete m.state.settings.screenShake;
     });
     expect(await sample()).toEqual(first);
     await page.evaluate(() => {

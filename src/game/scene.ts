@@ -714,6 +714,12 @@ export class VillageScene extends Phaser.Scene {
   private wallDragOffset?: { x: number; y: number };
   private mode = '';
   private homeCamera?: { x: number; y: number; zoom: number };
+  // Only local practice has matching village scenery. Keep it out of simulation and recordings.
+  get visibleObstacles() {
+    return this.model.battle ? this.practiceObstacles : this.model.obstacles;
+  }
+  private practiceObstacles: GameModel['obstacles'] = [];
+  private practiceDecorations: GameModel['decorations'] = [];
   private renderedBattle: GameModel['battle'] = null;
   private renderedReplay: GameModel['replay'] = null;
   private lastRevision = -1;
@@ -1332,37 +1338,37 @@ export class VillageScene extends Phaser.Scene {
     const shakeMemo = {
       battle: null as GameModel['battle'],
       elapsed: NaN,
-      reduced: false,
       replay: false,
       offset: { x: 0, y: 0 },
     };
     this.cameraShake = new CameraShakeLayer(this.cameras.main, () => {
+      if (!this.model.screenShake) {
+        this.cameraShake.clear();
+        return ZERO;
+      }
       const battle = this.model.battle,
-        reduced = this.model.reducedMotion,
         replay = !!this.model.replay;
       if (!battle) return ZERO;
       const elapsed = battle.finished ? this.effectClock(battle, true) : battle.elapsed;
       if (
         shakeMemo.battle !== battle ||
         shakeMemo.elapsed !== elapsed ||
-        shakeMemo.reduced !== reduced ||
         shakeMemo.replay !== replay
       ) {
         shakeMemo.battle = battle;
         shakeMemo.elapsed = elapsed;
-        shakeMemo.reduced = reduced;
         shakeMemo.replay = replay;
         combineShakes(
           [
-            teslaRevealShake(battle, reduced, replay),
-            bombTowerShake(battle, reduced, replay),
-            seekingMineShake(battle, reduced, replay),
-            mortarShake(battle, reduced, replay),
-            infernoShake(battle, reduced, replay),
-            infernoDragonShake(battle, reduced, replay),
-            fireballShake(battle, reduced, replay, elapsed),
-            electroBootsShake(battle, reduced, replay, elapsed),
-            meteorStaffShake(battle, reduced, replay, elapsed),
+            teslaRevealShake(battle, false, replay),
+            bombTowerShake(battle, false, replay),
+            seekingMineShake(battle, false, replay),
+            mortarShake(battle, false, replay),
+            infernoShake(battle, false, replay),
+            infernoDragonShake(battle, false, replay),
+            fireballShake(battle, false, replay, elapsed),
+            electroBootsShake(battle, false, replay, elapsed),
+            meteorStaffShake(battle, false, replay, elapsed),
           ],
           shakeMemo.offset,
         );
@@ -3755,6 +3761,13 @@ export class VillageScene extends Phaser.Scene {
       const keepCamera = !!this.model.replay && this.renderedReplay === this.model.replay;
       this.renderedReplay = this.model.replay;
       this.renderedBattle = this.model.battle;
+      const showScenery = this.renderedBattle?.practice && !this.renderedReplay &&
+        this.model.state.settings.hideBattleDecorations === false;
+      this.practiceObstacles = showScenery ? this.model.obstacles.map(o => ({ ...o })) : [];
+      this.practiceDecorations = showScenery
+        ? this.model.decorations.filter(d => !PLACED_OBJECTS[d.kind].defender).map(d => ({ ...d }))
+        : [];
+      this.cameraShake.clear();
       // Short-lived combat effects must not survive a jump to an earlier timeline.
       const troops = new Set(this.unitSprites.values());
       for (const object of [...this.children.list]) {
@@ -3809,14 +3822,15 @@ export class VillageScene extends Phaser.Scene {
       else if (!keepCamera) this.resetCamera();
     }
     this.prefetchArmyArt();
-    const obstacleIds = new Set(this.model.obstacles.map((o) => o.id));
+    const obstacles = this.visibleObstacles;
+    const obstacleIds = new Set(obstacles.map((o) => o.id));
     for (const [id, im] of this.obstacleSprites) {
       if (!obstacleIds.has(id)) {
         im.destroy();
         this.obstacleSprites.delete(id);
       }
     }
-    for (const o of this.model.obstacles) {
+    for (const o of obstacles) {
       const d = OBSTACLES[o.kind],
         p = iso(o.x + d.size / 2, o.y + d.size / 2);
       let im = this.obstacleSprites.get(o.id);
@@ -3825,7 +3839,6 @@ export class VillageScene extends Phaser.Scene {
         this.obstacleSprites.set(o.id, im);
       }
       this.styleObstacle(im, d).setPosition(p.x, p.y).setDepth(p.y);
-      if (this.model.battle) im.setVisible(false);
       im.setAlpha(o.removeEnd ? 0.65 : this.model.movingObstacle === o.id ? 0.4 : 1);
     }
     this.syncDecorations();
@@ -5028,7 +5041,10 @@ export class VillageScene extends Phaser.Scene {
     this.bannerSprites.clear();
     const battle = this.model.battle;
     const placed = battle
-      ? (battle.heroBanners ?? []).map(({ kind, x, y }, i) => ({ id: -i-1, kind: bannerKey(kind), x, y }))
+      ? [
+          ...this.practiceDecorations,
+          ...(battle.heroBanners ?? []).map(({ kind, x, y }, i) => ({ id: -i-1, kind: bannerKey(kind), x, y })),
+        ]
       : this.model.decorations;
     const ids = new Set(placed.map((d) => d.id));
     for (const [id, im] of this.decorationSprites)
@@ -5724,7 +5740,7 @@ export class VillageScene extends Phaser.Scene {
       }
     }
     this.decorationNativePresentation.render(
-      battle ? [] : this.model.decorations,
+      battle ? this.practiceDecorations : this.model.decorations,
       clock,
       reduced,
       this.model.movingDecoration,
@@ -7627,7 +7643,7 @@ export class VillageScene extends Phaser.Scene {
       }
       if (!ring.getData('nativeSpellFallback')) this.sparks(p.x, p.y - 20, color, 16);
       if (!this.fxSounded) this.audio.play(fx.spell === 'lightning' ? 'destroy' : 'collect');
-      if (fx.spell === 'lightning' && !this.model.reducedMotion) this.shakeCamera(140, 0.0022);
+      if (fx.spell === 'lightning') this.shakeCamera(140, 0.0022);
       return;
     }
     if (fx.type === 'blast' && fx.weapon === 'cannonball') return;
@@ -7660,7 +7676,7 @@ export class VillageScene extends Phaser.Scene {
       )
         this.audio.feedback('destroy');
       else this.audio.play('destroy');
-      if (!this.model.reducedMotion) this.shakeCamera(80, 0.0016);
+      this.shakeCamera(80, 0.0016);
       return;
     }
     if (fx.type === 'mortar-fire') return;
@@ -7762,8 +7778,7 @@ export class VillageScene extends Phaser.Scene {
         this.darkStoragePresentation.coversDestruction()
       ) return;
       this.sparks(p.x, p.y - 15, 0xd9be8a, fx.major ? 34 : 16);
-      if (!this.model.reducedMotion)
-        this.shakeCamera(fx.major ? 340 : 80, fx.major ? 0.006 : 0.001);
+      this.shakeCamera(fx.major ? 340 : 80, fx.major ? 0.006 : 0.001);
       const smoke = this.add.circle(p.x, p.y - 20, 18, 0xe4d3a8, 0.6).setDepth(8000);
       this.animateEffect({
         targets: smoke,
@@ -7804,6 +7819,7 @@ export class VillageScene extends Phaser.Scene {
    * square of the device pixel ratio.
    */
   private shakeCamera(duration: number, intensity: number) {
+    if (!this.model.screenShake) return;
     this.cameraShake.shake(duration, intensity * this.scale.canvasBounds.width * this.viewZoom);
   }
   /**
@@ -8389,7 +8405,7 @@ export class VillageScene extends Phaser.Scene {
     const reduced = this.model.reducedMotion;
     this.audio.duckMusic(0.32, 950, 600);
     if (!reduced) {
-      this.cameras.main.shake(220, 0.0045);
+      this.shakeCamera(220, 0.0045);
       this.sparks(p.x, p.y - 36, 0xffd654, 24);
       const outer = this.add
         .ellipse(p.x, p.y, 130, 65)

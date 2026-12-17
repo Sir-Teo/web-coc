@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import './app.css';
 import './game/import-retry';
 import { GameModel } from './game/model';
+import { OBSTACLES } from './game/obstacles';
 import { VillageScene, prepareHomeArt } from './game/scene';
 import { AudioManager } from './game/audio';
 import { MUSIC_VOLUME } from './game/music';
@@ -289,19 +290,17 @@ async function boot() {
           hero: model.state.king,
           selectedWalls: model.selectedWalls.map((b) => b.id),
           wallPreview: model.wallPreview,
-          obstacles: model.battle
-            ? []
-            : model.obstacles.map((o) => ({
-                id: o.id,
-                type: o.kind,
-                x: o.x,
-                y: o.y,
-                size: 2,
-                removalSeconds:
-                  o.removeEnd === undefined
-                    ? null
-                    : Math.max(0, (o.removeEnd - model.clock) / 1000),
-              })),
+          obstacles: scene.visibleObstacles.map((o) => ({
+            id: o.id,
+            type: o.kind,
+            x: o.x,
+            y: o.y,
+            size: OBSTACLES[o.kind].size,
+            removalSeconds:
+              o.removeEnd === undefined
+                ? null
+                : Math.max(0, (o.removeEnd - model.clock) / 1000),
+          })),
           buildings: model.buildings
             .filter((b) => model.visibleBuilding(b))
             .map((b) => ({

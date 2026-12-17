@@ -9,14 +9,13 @@ async function selectTree(page: Page, id: number) {
     const { OBSTACLES } = await import('/src/game/obstacles.ts');
     const o = model.obstacles.find((o) => o.id === id);
     const size = OBSTACLES[o.kind].size;
-    scene.cameras.main.centerOn(896 + (o.x - o.y) * 32, 112 + (o.x + o.y + 2) * 16);
-    scene.clampCamera();
+    scene.focusObstacle(id);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const p = scene.screenFor(o.x + size / 2, o.y + size / 2);
     const im = scene.obstacleSprites.get(id);
     return {
       x: p.x,
-      y: p.y - im.displayHeight * scene.cameras.main.zoom * 0.4,
+      y: p.y - im.displayHeight * scene.viewZoom * (im.originY - 0.5),
       name: OBSTACLES[o.kind].name,
     };
   }, id);
@@ -241,7 +240,7 @@ test('trees grow at home during an attack and appear only when returning home', 
     return id;
   });
   await expect
-    .poll(() => page.evaluate((id) => window.__game.scene.obstacleSprites.get(id)?.visible, id))
+    .poll(() => page.evaluate((id) => window.__game.scene.obstacleSprites.has(id), id))
     .toBe(false);
   expect(await page.evaluate(() => JSON.parse(window.render_game_to_text()).obstacles)).toEqual([]);
   await page.locator('[data-action="home"]').click();

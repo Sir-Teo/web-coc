@@ -863,6 +863,9 @@ export interface Save {
     musicVolume?: number;
     /** Live attack speed (1×, 2× or 4×); absent means 1×. Replays keep their own speed. */
     battleSpeed?: BattleSpeed;
+    battleFastForward?: boolean;
+    screenShake?: boolean;
+    hideBattleDecorations?: boolean;
     /** Full motion although the operating system asks to reduce it (an explicit override). */
     fullMotion?: boolean;
     /** Battery saver: 30 FPS in play and at most 2× canvas density; absent means off. */
@@ -1954,11 +1957,20 @@ export class GameModel {
     const s = this.state.settings;
     return s.reducedMotion || (this.systemReducedMotion && !s.fullMotion);
   }
-  /** The Vibration switch; on is stored as absent. */
+  get screenShake() {
+    return this.state.settings.screenShake !== false && !this.reducedMotion;
+  }
+  get battleFastForward() {
+    return this.state.settings.battleFastForward !== false;
+  }
   toggleHaptics() {
+    this.toggleDefaultOnSetting('haptics');
+  }
+  /** Keep existing saves and the initial web behavior when a switch is absent. */
+  toggleDefaultOnSetting(key: 'haptics' | 'battleFastForward' | 'screenShake' | 'hideBattleDecorations') {
     const s = this.state.settings;
-    if (s.haptics === false) delete s.haptics;
-    else s.haptics = false;
+    if (s[key] === false) delete s[key];
+    else s[key] = false;
     this.changed();
   }
   /** The Battery saver switch; off is stored as absent. */
@@ -10623,10 +10635,11 @@ export class GameModel {
   }
   /** How fast a live attack runs: more fixed steps per frame, never longer steps. */
   get battleSpeed(): BattleSpeed {
-    return this.replay ? 1 : (this.state.settings.battleSpeed ?? 1);
+    return this.replay || !this.battleFastForward ? 1 : (this.state.settings.battleSpeed ?? 1);
   }
   /** Steps through 1×, 2× and 4×. The choice is kept for the next attack. */
   cycleBattleSpeed() {
+    if (this.replay || !this.battleFastForward) return;
     this.state.settings.battleSpeed = nextBattleSpeed(this.state.settings.battleSpeed ?? 1);
     this.changed();
   }
