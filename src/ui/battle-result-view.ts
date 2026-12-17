@@ -1,3 +1,4 @@
+import { deployedCount } from '../game/army';
 import { raidHeroes, type Army, type GameModel, type SpellBook } from '../game/model';
 import { TROOP_KEYS, SPELL_KEYS } from '../game/data';
 import { isSiege } from '../game/special-troops';
@@ -103,7 +104,7 @@ export function battleResultView(model: GameModel) {
   const army =
     record?.deployed ??
     (Object.fromEntries(
-      TROOP_KEYS.map((k) => [k, Math.max(0, b.carriedArmy[k] - b.remaining[k])]),
+      TROOP_KEYS.map((k) => [k, Math.max(0, deployedCount(b, k))]),
     ) as Army);
   const spells =
     record?.spells ??

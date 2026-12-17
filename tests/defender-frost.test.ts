@@ -37,13 +37,16 @@ const unit = (kind: Unit['kind'] = 'giant', x = 14, y = 10): Unit => ({
   native: {},
 });
 
-function arena(version?: number) {
+function arena(version?: number, items?: HeroItemSetup[]) {
   const model = new GameModel();
   model.startBattle(0, true);
+  const setup = (model as unknown as { recording: ReplayData }).recording.initial;
+  // Replay equipment rules are chosen when the recorded army is loaded.
+  if (items) setup.heroes = [{ kind: 'queen', level: 100, items }];
   const battle =
     version === undefined
       ? model.battle!
-      : replayBattle((model as unknown as { recording: ReplayData }).recording.initial, version);
+      : replayBattle(setup, version);
   battle.buildings = [makeBuilding(1, 'townhall', 36, 36, 18)];
   const ctx: NativeTroopContext = {
     battle,
@@ -63,12 +66,11 @@ function shot(
   items: HeroItemSetup[] = [{ slug: 'frozen-arrow', level: 1 }],
   version = REPLAY_VERSION,
 ) {
-  const { battle, ctx } = arena(version);
+  const { battle, ctx } = arena(version, kind === 'archerqueen' ? items : undefined);
   const actor = unit(kind, kind === 'icehoundpup' ? 5.5 : 5, 5);
   actor.cooldown = 0;
   battle.units = [actor];
-  battle.nativeHeroes =
-    kind === 'archerqueen' ? [{ kind: 'queen', level: 100, items, unitId: actor.id }] : [];
+  if (kind === 'archerqueen') battle.nativeHeroes![0].unitId = actor.id;
   const target = defendingHero({ kind: 'king', level: 110, x: 7.5, y: 5 }, 0);
   target.alerted = true;
   battle.defenders = [target];

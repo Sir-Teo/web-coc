@@ -76,10 +76,11 @@ describe("armed Builder's Hut source", () => {
     expect(lateCampaignIssues([[1000015, 0, 0, 1]])).toEqual([]);
   });
 
-  it('counts battle-log housing with the pinned troop, spell and hero multipliers', () => {
+  it.each([306, 307])('counts troop, spell and hero housing in replay %i', (version) => {
     const b = replayBattle(
       lateGoblinReplay(84, [], { buildings: [hut(1000, 20, 20, 4)], steps: 1, scenery: false })
         .initial,
+      version,
     );
     expect(deployedHousingSpace(b)).toBe(0);
     b.carriedArmy.giant = 3;

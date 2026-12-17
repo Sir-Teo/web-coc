@@ -15,15 +15,15 @@ export function surrenderView(model: GameModel, live = battleLiveView(model)) {
     {
       kind: 'troops',
       label: 'Troops',
-      carried: troops.reduce((n, k) => n + battle.carriedArmy[k], 0),
-      retained: troops.reduce((n, k) => n + battle.remaining[k], 0),
+      carried: troops.reduce((n, k) => n + (battle.carriedArmy[k] ?? 0), 0),
+      retained: troops.reduce((n, k) => n + (battle.remaining[k] ?? 0), 0),
       home: troops.reduce((n, k) => n + model.state.army[k], 0),
     },
     {
       kind: 'siege',
       label: 'Siege machines',
-      carried: siege.reduce((n, k) => n + battle.carriedArmy[k], 0),
-      retained: siege.reduce((n, k) => n + battle.remaining[k], 0),
+      carried: siege.reduce((n, k) => n + (battle.carriedArmy[k] ?? 0), 0),
+      retained: siege.reduce((n, k) => n + (battle.remaining[k] ?? 0), 0),
       home: model.siegeCount,
     },
     {

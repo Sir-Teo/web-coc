@@ -1,7 +1,7 @@
 import { isSiege } from './special-troops';
 import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, LATE_TROOP_KEYS, type TroopKind, type SpellKind } from './data';
 import { EXTRA_TROOP_KINDS } from './extra-troops';
-import type { Army, SpellBook, Save } from './model';
+import type { Army, Battle, SpellBook, Save } from './model';
 import type { HeroKind, PetKind, WardenMode } from './native-hero-data';
 
 /** A hero a Quick army attacks with: its two items and its pet, as they were saved. */
@@ -36,6 +36,11 @@ export function moveSlotEntries<T>(map: Map<number, T>, from: number, to: number
     map.set(slot === from ? to : shifted ? slot - step : slot, value);
   }
 }
+
+/** Replays keep the original roster for deterministic state hashes. Later units
+ * count as zero. Recall can return troops, so callers apply their own adjustment. */
+export const deployedCount = (battle: Pick<Battle, 'carriedArmy' | 'remaining'>, kind: TroopKind) =>
+  (battle.carriedArmy[kind] ?? 0) - (battle.remaining[kind] ?? 0);
 
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army) =>

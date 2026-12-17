@@ -1,3 +1,4 @@
+import { deployedCount } from './army';
 import source from '../../reference/eagle-artillery/combat.json' with { type: 'json' };
 import { TROOPS, SPELLS, SPELL_KEYS, TROOP_KEYS, type SpellKind, type UnitKind } from './data';
 import type { Battle } from './model';
@@ -79,7 +80,7 @@ export function eagleArtilleryDeployedHousing(battle: Battle) {
     total += Math.trunc(
       (g.UNIT_HOUSING_COST_MULTIPLIER *
         eagleArtilleryTroopHousing(kind) *
-        (battle.carriedArmy[kind] - battle.remaining[kind] + recalled)) /
+        (deployedCount(battle, kind) + recalled)) /
         100,
     );
   }

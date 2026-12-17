@@ -1,3 +1,4 @@
+import { deployedCount } from './army';
 import { BUILDINGS, SPELL_KEYS, SPELLS, TROOP_KEYS, TROOPS } from './data';
 import type { LateCombatContext } from './late-campaign';
 import type { Battle, Building } from './model';
@@ -83,7 +84,7 @@ export function deployedHousingSpace(battle: Battle) {
     total +=
       (BUILDER_HUT_HOUSING.unit *
         TROOPS[kind].space *
-        Math.max(0, battle.carriedArmy[kind] - battle.remaining[kind])) /
+        Math.max(0, deployedCount(battle, kind))) /
       100;
   for (const kind of SPELL_KEYS)
     total +=

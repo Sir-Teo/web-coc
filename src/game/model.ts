@@ -386,6 +386,7 @@ import {
 import { campaignBlueprint, CAMPAIGN_LAYOUTS } from './campaign';
 import {
   armySpace,
+  deployedCount,
   unitsThatFit,
   spellSpace,
   emptyArmy,
@@ -9806,7 +9807,7 @@ export class GameModel {
     b.result = quote;
     const deployed = emptyArmy(),
       spells = emptySpells();
-    for (const k of TROOP_KEYS) deployed[k] = (b.carriedArmy[k] ?? 0) - (b.remaining[k] ?? 0);
+    for (const k of TROOP_KEYS) deployed[k] = deployedCount(b, k);
     for (const k of SPELL_KEYS) spells[k] = b.carried[k] - b.spells[k];
     const levels = deployedLevels({deployed,spells}, b);
     if (!b.practice) this.starterBattle(b, deployed, spells);
