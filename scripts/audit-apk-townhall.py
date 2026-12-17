@@ -23,7 +23,12 @@ STATS = [
     ('MaxStoredDarkElixir', 'Dark elixir capacity'), ('HousingSpace', 'Housing'),
     ('HousingSpaceAlt', 'Alternate housing'), ('HousingSpaceSiege', 'Siege housing'),
     ('DPS', 'DPS'), ('AltDPS', 'Alternate DPS'), ('Damage', 'Damage'),
-    ('SpikeDamagePermilHp', 'Spike damage (‰ HP)'), ('AttackRange', 'Range (tiles)'),
+    ('ReflectsDamage', 'Reflects damage'), ('SpikeCooldownMS', 'Spike cooldown (ms)'),
+    ('SpikeDamagePermilHp', 'Spike damage (‰ HP)'), ('NumMultiTargets', 'Targets per volley'),
+    ('AttackSpeed', 'Attack timer (ms)'), ('AltAttackSpeed', 'Alt. attack timer (ms)'),
+    ('BurstCount', 'Shots per burst'), ('BurstDelay', 'Shot delay (ms)'),
+    ('AltBurstCount', 'Alt. shots per burst'), ('AltBurstDelay', 'Alt. shot delay (ms)'),
+    ('AttackRange', 'Range (tiles)'),
     ('AltAttackRange', 'Alternate range (tiles)'), ('DamageRadius', 'Blast radius (tiles)'),
     ('TriggerRadius', 'Trigger radius (tiles)'), ('EjectHousingLimit', 'Ejection limit'),
     ('NumSpawns', 'Spawn count'), ('SpawnLvl', 'Spawn level'),
@@ -34,6 +39,8 @@ STATS = [
 def stat_comparison(previous, row, level):
     def cell(source, field):
         value = source.get(field)
+        if field == 'ReflectsDamage':
+            return 'Yes' if value == 'TRUE' else '—'
         if not value or (field == 'AmountCanBeUpgraded' and value == '0'):
             return '—'
         if not value.isdecimal():
@@ -110,8 +117,10 @@ def report(archive, tier):
                             if int(row.get('BuildTime'+u, 0))) or 'Instant'
             # Merge inputs and weapon links do not carry into later rows.
             merge = rows[i-1].get('MergeRequirement', '')
-            inputs = ' + '.join(f'{name} L{level}' for name, level, _ in
-                                (part.split(':') for part in merge.split(';') if part))
+            inputs = ' + '.join(
+                f'{name} L{level}' + (' (geared)' if geared == '1' else '')
+                for name, level, geared in (part.split(':') for part in merge.split(';') if part)
+            )
             note = f'<b>Merge {escape(inputs)}</b>' if inputs else ''
             if row.get('HousesGuardians') == 'TRUE':
                 note += '<b>Houses Guardians</b>'
@@ -166,6 +175,7 @@ header p{{max-width:76ch;margin:10px 0 22px}}
 <p><strong>{matched} of {len(cards)} records match the web construction catalog.</strong>
 This checks placement slots, price and duration for new levels and first placements before merges.
 Expand a card to compare package stats across levels. Highlighted values changed.
+Attack timers are raw package values. A full burst also includes shot delays and combat timing steps.
 The catalog check excludes combat and animation. Artwork shows the first pose from {sheet}.</p>
 <label><input type="checkbox"> Show only the {len(cards)-matched} records that need work</label>
 </header><main>{content}</main></html>"""
