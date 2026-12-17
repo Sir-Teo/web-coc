@@ -37,7 +37,9 @@ function routeLayout() {
     );
     for (const [x, y] of source.pins.slice(start, end)) {
       positions.push(
-        `--route-row:${row};--pin-x:${(100 * x) / source.width}%;--pin-y:${percent(y - top)}`,
+        // Relative top percentages collapse to zero on WebKit's max-content rows.
+        // Derive both axes from the strip's known source width and the map container.
+        `--route-row:${row};--pin-x:${(100 * x) / source.width}%;--pin-y:${(100 * (y - top)) / source.width}cqw`,
       );
     }
     start = end;
@@ -47,19 +49,62 @@ function routeLayout() {
 }
 export const goblinRoute = routeLayout();
 
-export function routeLoot(row: CampaignStageView) {
-  const amounts = (['gold', 'elixir', 'dark'] as const)
-    .filter((kind) => row.loot[kind] !== undefined)
-    .map(
-      (kind) =>
-        `<span data-route-loot="${kind}">${n(row.loot[kind]!)}<img alt="${html(GEM_TEXTS[kind])}" src="/${source.assets[kind].path}"></span>`,
-    )
-    .join('');
+// Place live text and icons in the local coordinates of each map.sc plate.
+const pct = (v: number, size: number) => ((v * 100) / size).toFixed(4) + '%';
+function slot([x, y, right, bottom]: number[], [l, t, r, b]: number[]) {
+  return `right:${pct(right - r, right - x)};top:${pct(t - y, bottom - y)};width:${pct(r - l, right - x)};height:${pct(b - t, bottom - y)}`;
+}
+
+export function routeHeading(stars: number) {
+  const { heading, layout, labels, stars: total } = source;
+  const { plate, fields } = total;
+  const [start, , end] = layout.content_area.bounds;
+  const origin = layout.singleplayer_header.x;
+  const x = origin + heading.stars_asset.x;
+  const track = [start, plate[1], end, plate[3]];
+  const [left, , right] = heading.TID_SINGLEPLAYER.bounds;
+  const title = slot(track, [origin + left, plate[1], origin + right, plate[3]]);
+  const counter = slot(track, [x + plate[0], plate[1], x + plate[2], plate[3]]);
+  return `<div class="goblin-heading">
+    <strong style="${title}">${html(labels.SINGLEPLAYER)}</strong>
+    <div class="goblin-total" style="${counter}">
+      <span style="${slot(plate, fields.TID_STARS_TOTAL.bounds)}">${html(labels.STARS_TOTAL)}</span>
+      <b style="${slot(plate, fields.star_amount.bounds)}">${stars} / ${source.pins.length * 3}</b>
+    </div>
+  </div>`;
+}
+
+function levelWarning(level: number) {
+  const { labels, warning } = source;
+  const text = labels.SINGLE_PLAYER_LEVEL_WARNING.replace('<number>', String(level));
+  const [l, , r] = warning.plate;
+  const [left, , right] = warning.fields.warning_text.bounds;
+  // Keep the line box beside the portrait, allowing it to wrap on narrow screens.
+  return `<div class="goblin-warning" style="padding-inline:${pct(left - l, r - l)} ${pct(r - right, r - l)}">
+    <strong>${html(labels.SINGLE_PLAYER_LEVEL_WARNING_HEADER)}</strong>
+    <span>${html(text)}</span>
+  </div>`;
+}
+
+export function routeLoot(row: CampaignStageView, townHall: number) {
+  const { regular, dark } = source.available;
+  const panel = row.loot.dark === undefined ? regular : dark;
+  const { fields, plate, icons } = panel;
+  const amount = (kind: 'gold' | 'elixir' | 'dark', bounds: number[], icon: number[]) =>
+    `<span data-route-loot="${kind}" style="${slot(plate, bounds)}">${n(row.loot[kind]!)}</span>` +
+    `<img alt="${html(GEM_TEXTS[kind])}" style="${slot(plate, icon)}" src="/${source.assets[kind].path}">`;
+  const recommendation = row.stage.recommendedTownHall;
   const scout = button(
     `route-scout:${row.index}`,
     'Scout',
     'game-btn blue',
-    `aria-label="Scout selected village"`,
+    `aria-label="Scout selected village" aria-description="${html(row.stage.name)}"`,
   );
-  return `<div><strong>${html(row.stage.name)} · ${html(source.labels.SINGLE_PLAYER_AVAILABLE_LOOT)}</strong><div>${amounts}</div></div>${scout}`;
+  return `${recommendation && townHall < recommendation ? levelWarning(recommendation) : ''}
+    <div class="goblin-rewards">
+      <strong style="${slot(plate, fields.TID_SINGLE_PLAYER_AVAILABLE_LOOT.bounds)}">${html(row.stage.name)} · ${html(source.labels.SINGLE_PLAYER_AVAILABLE_LOOT)}</strong>
+      ${amount('gold', fields.single_player_loot_gold.bounds, icons.gold)}
+      ${amount('elixir', fields.single_player_loot_elixir.bounds, icons.elixir)}
+      ${panel === dark ? amount('dark', dark.fields.single_player_loot_dark_elixir.bounds, dark.icons.dark) : ''}
+    </div>${scout}`;
 }

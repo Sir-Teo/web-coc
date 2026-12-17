@@ -17,7 +17,7 @@ import {
   type AttackNavigation,
   type AttackPage,
 } from './attack-menu';
-import { goblinAttack, goblinRoute, routeLoot } from './goblin-route';
+import { goblinAttack, goblinRoute, routeHeading, routeLoot } from './goblin-route';
 import { icon } from './icons';
 import { button, html, n } from './menu-controls';
 import { campaignBiome } from './rea-helpers';
@@ -82,6 +82,17 @@ const sections = CAMPAIGN_RANGES.map(
       .join('')}</optgroup>`,
 ).join('');
 
+// The Attack control sits below an open pin. Leave enough room for its whole hit
+// area when a short viewport cannot fit it below a centered pin.
+export function centerRoutePin(route: HTMLElement, pin: HTMLElement) {
+  const box = pin.getBoundingClientRect();
+  const middle = (box.top + box.bottom) / 2;
+  const attack = pin.querySelector<HTMLElement>('[data-action^="attack:"]:enabled');
+  const below = attack?.getClientRects()[0]?.bottom ?? box.bottom;
+  const center = Math.min(route.clientHeight / 2, route.clientHeight - (below - middle) - 2);
+  route.scrollTop += middle - route.getBoundingClientRect().top - Math.max(box.height / 2, center);
+}
+
 export class CampaignPanel {
   private page: AttackPage = 'list';
   navigation?: AttackNavigation;
@@ -93,6 +104,7 @@ export class CampaignPanel {
     return this.page === 'trail';
   }
   private selectedPin: number | null = null;
+  private pinMarkup = '';
   // Only the selected village and reward strip change when tapping a map pin.
   selectPin(root: HTMLElement, model: GameModel, index: number | null, center = true) {
     const route = root.querySelector<HTMLElement>('.goblin-route');
@@ -114,14 +126,18 @@ export class CampaignPanel {
       return;
     }
     this.selectedPin = index;
-    pin.dataset.routeSelected = '';
-    footer.hidden = false;
-    const markup = routeLoot(row);
-    if (footer.innerHTML !== markup) footer.innerHTML = markup;
-    if (center) {
-      const middle = pin.getBoundingClientRect().top + pin.offsetHeight / 2;
-      route.scrollTop += middle - route.getBoundingClientRect().top - route.clientHeight / 2;
+    if (previous !== pin) pin.dataset.routeSelected = '';
+    if (footer.hidden) footer.hidden = false;
+    const markup = routeLoot(row, model.townhallLevel);
+    // The DOM serializes quoted village names differently. Compare the original
+    // strings to preserve the focused Scout button during unrelated HUD updates.
+    if (!footer.firstElementChild || this.pinMarkup !== markup) {
+      const restore = previous === pin && footer.contains(document.activeElement);
+      footer.innerHTML = markup;
+      this.pinMarkup = markup;
+      if (restore) footer.querySelector('button')?.focus({ preventScroll: true });
     }
+    if (center) centerRoutePin(route, pin);
   }
   refreshPin(root: HTMLElement, model: GameModel) {
     if (this.selectedPin !== null) this.selectPin(root, model, this.selectedPin, false);
@@ -290,14 +306,14 @@ export class CampaignPanel {
       const terrain = route ? goblinRoute.terrain.get(row.index) : undefined;
       return (banners?.get(row.index) ?? '') + (terrain ?? '') + this.campaignRow(row);
     });
-    return `<div class="campaign-summary">
+    const summary = this.onMap ? routeHeading(this.navigation.stars) : `
       <div class="campaign-mode-actions">${actions.join('')}</div>
       <div class="campaign-counts">
         <span>${view.total} villages · ${view.familyCounts.forged} fan-made</span>
         <b>${n(view.stars)} / ${n(view.maxStars)} ${icon('Star', 15)}</b>
         <small>Showing ${view.visible.length} / ${view.total}</small>
-      </div>
-    </div>
+      </div>`;
+    return `<div class="campaign-summary">${summary}</div>
     <div class="campaign-nav">${next}
       <select id="campaign-filter" aria-label="Show villages">${filterOptions}</select>
       <select id="campaign-section" aria-label="Jump to"><option value="">Jump to village…</option>${sections}</select>
@@ -358,9 +374,8 @@ export class CampaignPanel {
     if (anchor?.isConnected) {
       const pin =
         list.classList.contains('goblin-route') && anchor.dataset.campaignFamily === 'goblin';
-      const offset = pin ? (list.clientHeight - anchor.offsetHeight) / 2 : 8;
-      list.scrollTop +=
-        anchor.getBoundingClientRect().top - list.getBoundingClientRect().top - offset;
+      if (pin) centerRoutePin(list, anchor);
+      else list.scrollTop += anchor.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
     } else list.scrollTop = 0;
     focus();
   }

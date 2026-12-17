@@ -68,6 +68,11 @@
   &[aria-selected='true'] .practice-score {
     display: none;
   }
+  @media (min-height: 451px) {
+    &[aria-selected='true'] .goblin-score {
+      display: none;
+    }
+  }
   .goblin-score img {
     filter: sepia(1) saturate(5);
   }

@@ -467,7 +467,11 @@
 }
 .campaign-modal:has(.campaign-trail-map) {
   width: 552px;
-  .campaign-summary,
+  .campaign-summary {
+    display: block;
+    padding: 4px var(--gutter);
+    background: #513629;
+  }
   .campaign-rules {
     display: none;
   }
@@ -608,42 +612,122 @@
   }
 }
 
-.goblin-available:not([hidden]) {
-  flex: none;
+/* content_singleplayer_2025. The plate is part of the artwork and scales with
+   the fields. Short phones still need space below a pin for the Attack action. */
+.goblin-heading,
+.goblin-available {
+  color: white;
+  font: bold 14px/1 'Clash Text', sans-serif;
+  text-shadow: 0 1px 2px #1e1713;
+}
+.goblin-heading {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 659/35;
+  min-height: 25px;
+  > strong {
+    color: #ffffcc;
+    font: clamp(13px, 3.3cqw, 18px)/1 var(--heading);
+  }
+}
+.goblin-heading > *,
+.goblin-total > *,
+.goblin-rewards > * {
+  position: absolute;
   display: flex;
   align-items: center;
-  color: white;
-  padding: 4px 7px;
-  background: #625a51 url('/assets/hud-native/v19/goblin-loot.png') center/100% 100% no-repeat;
-  text-shadow: 0 1px 2px #1e1713;
-  text-align: center;
-  font:
-    bold clamp(11px, 2.4vw, 14px)/1.2 'Clash Text',
-    sans-serif;
-  > div {
-    flex: 1;
-    min-width: 0;
+  white-space: nowrap;
+}
+.goblin-total {
+  min-width: 148px;
+  background: url('/assets/hud-native/v19/goblin-total.png') center/100% 100% no-repeat;
+  font-size: clamp(10px, 2.7cqw, 15px);
+  b {
+    color: #fff1b9;
+    font: clamp(10px, 3cqw, 16px)/1 var(--heading);
+    justify-content: flex-end;
   }
+}
+.goblin-available:not([hidden]) {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 4px 6px;
+  gap: 3px;
+  background: #513629;
+}
+.goblin-rewards {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 599/73;
+  min-height: 44px;
+  width: 100%;
+  background: url('/assets/hud-native/v19/goblin-loot.png') center/100% 100% no-repeat;
   strong {
-    display: block;
-  }
-  div div,
-  span {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    gap: 3px;
+    justify-content: center;
+    font-size: clamp(11px, 3cqw, 16px);
   }
   span {
-    font-family: var(--heading);
-    font-size: clamp(10px, 2vw, 13px);
+    color: white;
+    font: clamp(10px, 2.58cqw, 14px)/1 var(--heading);
+    justify-content: flex-end;
   }
   img {
-    width: clamp(17px, 4vw, 24px);
-    height: auto;
+    object-fit: contain;
+  }
+}
+.goblin-warning {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-block: 2px;
+  gap: 2px;
+  aspect-ratio: 599 / 75;
+  width: 100%;
+  min-height: 46px;
+  background: url('/assets/hud-native/v19/goblin-warning.png') center/100% 100% no-repeat;
+  font-size: clamp(11px, 2.7vw, 15px);
+  strong {
+    font: clamp(11px, 2.7vw, 15px)/1 var(--heading);
   }
 }
 
+@media (max-height: 450px) {
+  .campaign-modal:has(.campaign-trail-map) .campaign-summary {
+    display: none;
+  }
+  .goblin-available:not([hidden]) {
+    padding-block: 3px;
+    &:has(.goblin-warning) {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+    }
+    .goblin-rewards, .goblin-warning {
+      grid-column: auto;
+      aspect-ratio: auto;
+      height: 48px;
+      min-height: 0;
+    }
+    .goblin-warning {
+      font-size: 11px;
+      strong {
+        font-size: 10px;
+      }
+    }
+  }
+}
+@container (max-width: 285px) {
+  .goblin-rewards span {
+    font: bold 10px/1 'Clash Text', sans-serif;
+    letter-spacing: -0.35px;
+  }
+  .goblin-rewards strong {
+    font-size: 10px;
+  }
+}
 @media (max-height: 380px) {
   .modal-backdrop:has(.goblin-route) {
     --backdrop-pad: 3px;

@@ -117,7 +117,7 @@ import {
 } from '../game/native-campaign';
 import { CAMPAIGN_FILTERS, type CampaignFilter } from './campaign-view';
 import { attackPage } from './attack-menu';
-import { CampaignPanel } from './campaign-panel';
+import { CampaignPanel, centerRoutePin } from './campaign-panel';
 import { scoutView } from './scout-view';
 import { campaignMapSource, scoutMap, highlightScoutGroup, scoutDefenders } from './scout-map';
 export { campaignMapSource };
@@ -1825,8 +1825,8 @@ export class HUD {
     const pin = list.classList.contains('goblin-route') && card.dataset.campaignFamily === 'goblin';
     if (focus && list.classList.contains('goblin-route'))
       this.campaignPanel.selectPin(this.modalEl, this.model, index, false);
-    const inset = pin ? Math.max(0, (list.clientHeight - card.offsetHeight) / 2) : 8;
-    list.scrollTop += card.getBoundingClientRect().top - list.getBoundingClientRect().top - inset;
+    if (pin) centerRoutePin(list, card);
+    else list.scrollTop += card.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
     if (!focus) return;
     const attack =
       (!pin ? card.querySelector<HTMLButtonElement>('[data-action^="attack:"]:enabled') : null) ??
@@ -6245,6 +6245,9 @@ export class HUD {
         this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollTo(trackScroll, 0);
       rebuilt = true;
     }
+    // A Town Hall upgrade can change the selected pin's warning even when the
+    // rest of the campaign markup is unchanged.
+    if (this.panel === 'campaign') this.campaignPanel.refreshPin(this.modalEl, m);
     if (rebuilt) this.liveRefs = null;
     const armyTray = this.hudEl.querySelector('.army-tray');
     if (armyTray && armyTray.scrollLeft !== armyScroll) armyTray.scrollLeft = armyScroll;
@@ -10230,7 +10233,6 @@ export class HUD {
     this.campaignMapObserver?.disconnect();
     const list = this.modalEl.querySelector('.campaign-list');
     if (!list) return;
-    this.campaignPanel.refreshPin(this.modalEl, this.model);
     const images = list.querySelectorAll<HTMLImageElement>(
       'img[data-campaign-map]:not([src]), img[data-route-src]:not([src])',
     );

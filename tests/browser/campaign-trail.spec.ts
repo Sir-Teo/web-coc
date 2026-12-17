@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openVillage } from './open-village';
+import goblinMap from '../../reference/hud/goblin-map-19.json' with { type: 'json' };
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
 
@@ -136,7 +137,7 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
       );
     });
     await page.screenshot({ path: info.outputPath(`route-${width}.png`) });
-    const report = await pins.evaluateAll((nodes) => {
+    const report = await pins.evaluateAll((nodes, map) => {
       const boxes = nodes.map((node) => node.querySelector('button')!.getBoundingClientRect());
       const names = nodes.map((node) => node.querySelector('h3')!.getBoundingClientRect());
       const pane = nodes[0].closest('.campaign-list')!.getBoundingClientRect();
@@ -144,9 +145,25 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
         ...nodes[0].closest('.campaign-list')!.querySelectorAll('.trail-biome-banner'),
       ].map((el) => el.getBoundingClientRect());
       const errors: string[] = [];
+      // The biome headings interrupt the vertical route. Accumulate only the
+      // terrain underneath them before comparing each center to sc/map.sc.
+      const region = new Map<string, { rect: DOMRect; offset: number }>();
+      let offset = 0;
+      for (const strip of nodes[0].closest('.campaign-list')!.querySelectorAll<HTMLElement>('.goblin-terrain')) {
+        const rect = strip.getBoundingClientRect();
+        region.set(strip.style.gridRowStart, { rect, offset });
+        offset += rect.height;
+      }
       const hits = (a: DOMRect, b: DOMRect) =>
         a.left < b.right && a.top < b.bottom && a.right > b.left && a.bottom > b.top;
       boxes.forEach((box, i) => {
+        const row = (nodes[i] as HTMLElement).style.getPropertyValue('--route-row').trim();
+        const strip = region.get(row)!;
+        const scale = strip.rect.width / map.width;
+        const x = box.left + box.width / 2 - strip.rect.left;
+        const y = box.top + box.height / 2 - strip.rect.top + strip.offset;
+        if (Math.abs(x - map.pins[i][0] * scale) > 1 || Math.abs(y - map.pins[i][1] * scale) > 1)
+          errors.push(`pin ${i + 1} misplaced`);
         if (box.width < 44 || box.height < 44 || box.left < pane.left || box.right > pane.right)
           errors.push(`pin ${i + 1} clipped`);
         if (names[i].left < pane.left || names[i].right > pane.right)
@@ -158,7 +175,7 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
           errors.push(`name ${i + 1} overlap`);
       });
       return errors;
-    });
+    }, { width: goblinMap.width, pins: goblinMap.pins });
     expect.soft(report, String(width)).toEqual([]);
   }
   const picker = page.locator('#campaign-section');
@@ -167,6 +184,8 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
   await page.locator('[data-action="campaign-scout:0"]').tap();
   await expect(page.locator('[data-route-loot="gold"]')).toHaveText('500');
   await expect(page.locator('[data-route-loot="dark"]')).toHaveCount(0);
+  await expect(page.locator('.goblin-warning')).toHaveCount(0);
+  await expect(page.locator('.goblin-total b')).toHaveText('0 / 270');
   await page.screenshot({ path: info.outputPath('payback.png') });
   await page.getByRole('button', { name: 'Scout selected village' }).tap();
   await expect(page.locator('.campaign-scout h2')).toHaveText('Payback');
@@ -188,6 +207,7 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
     'src',
     /route-14/,
   );
+  await expect(page.locator('.goblin-warning')).toContainText('At least Town Hall level 15');
   await page.screenshot({ path: info.outputPath('last-goblin.png') });
   await picker.selectOption('90');
   await expect(page.locator('#campaign-stage-90')).toBeInViewport();
@@ -210,4 +230,73 @@ test('Goblin map uses the recorded route, loads nearby strips and supports direc
   await expect(attack).toBeInViewport({ ratio: 0.99 });
   await attack.tap();
   await expect(page.locator('.battle-enemy h2')).toHaveText('Payback');
+});
+
+test('Single Player displays the recommended level without locking the raid', async ({ page, browserName }) => {
+  const out = 'output/menu-evidence/goblin-map';
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openVillage(page, 'tap');
+  await page.evaluate(async () => {
+    const { freshNativeCampaign } = await import('/src/game/native-campaign.ts');
+    const { model } = window.__game;
+    model.townhall!.level = 14;
+    model.state.nativeCampaign = freshNativeCampaign();
+    model.state.nativeCampaign.stars.fill(3);
+    model.state.army.swordsman = 8;
+    model.changed();
+  });
+  await page.locator('.attack-btn').tap();
+  await page.getByRole('tab', { name: 'Single Player' }).tap();
+  const picker = page.locator('#campaign-section');
+  const warning = page.locator('.goblin-warning');
+  const scout = page.getByRole('button', { name: 'Scout selected village' });
+  const attack = page.locator('[data-action="attack:89"]');
+  await expect(page.locator('.goblin-total b')).toHaveText('270 / 270');
+  for (const [width, height] of [[320, 480], [568, 320], [844, 390], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await picker.selectOption('89');
+    await expect(warning).toContainText('At least Town Hall level 15 is recommended for this fight.');
+    await expect(page.locator('[data-route-loot="gold"]')).toHaveText('2,500,000');
+    await expect(page.locator('[data-route-loot="dark"]')).toHaveText('25,000');
+    await expect(attack).toBeEnabled();
+    await expect(attack).toBeInViewport({ ratio: 0.99 });
+    await expect(scout).toBeInViewport({ ratio: 0.99 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${out}/level-15-${width}-${browserName}.png` });
+    const failures = await page.locator('.campaign-modal').evaluate((el) => {
+      const errors: string[] = [];
+      for (const item of el.querySelectorAll<HTMLElement>(
+        '.goblin-heading,.goblin-available,.goblin-warning,.goblin-rewards strong,[data-route-loot]',
+      )) {
+        if (item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1)
+          errors.push(item.textContent!.trim());
+      }
+      const title = el.querySelector('.goblin-total span')!;
+      const amount = el.querySelector('.goblin-total b')!;
+      if (title.getClientRects().length) {
+        const label = document.createRange(), value = document.createRange();
+        label.selectNodeContents(title);
+        value.selectNodeContents(amount);
+        if (label.getBoundingClientRect().right + 1 > value.getBoundingClientRect().left)
+          errors.push('star count overlap');
+      }
+      return errors;
+    });
+    expect.soft(failures, String(width)).toEqual([]);
+  }
+  await scout.focus();
+  const original = await scout.elementHandle();
+  await page.evaluate(() => window.__game.hud.render());
+  expect(await original!.evaluate(el => el.isConnected)).toBe(true);
+  await expect(scout).toBeFocused();
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.townhall!.level = 15;
+    hud.render();
+  });
+  await expect(warning).toHaveCount(0);
+  await expect(scout).toBeFocused();
+  await expect(attack).toBeEnabled();
+  await attack.tap();
+  await expect(page.locator('.battle-enemy h2')).toHaveText("M.O.M.M.A's Madhouse");
 });
