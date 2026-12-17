@@ -585,6 +585,16 @@ npx playwright test tests/browser/upgrade-window.spec.ts --workers=1
 
 The browser checks write previews to `output/menu-evidence/upgrade-window-19`.
 
+## Maximum building level
+
+The `max_level` control in `info_screen_new` uses a 475 × 77 background.
+Its two frames position a single title or a title plus a Supercharge note.
+The web game aligns this banner under the stats and extends the portrait
+alongside it. Narrow screens stack the panels. Buildings with extra controls
+keep the banner after those controls in reading order. The English heading
+is local. Air Defense 16 retains earlier charges and can finish a pending charge.
+The web game removes them when level 17 completes.
+
 ## Supercharge review
 
 The [building information manifest](building-info-19.json) records the

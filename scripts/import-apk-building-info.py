@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the static controls for the supplied info_screen_new Supercharge variant."""
+"""Extract the static controls for the supplied info_screen_new building and Supercharge views."""
 import argparse
 import json
 from zipfile import ZipFile
@@ -51,6 +51,9 @@ def generate(archive):
                 hint='TID_INFO_SCREEN_MINI_LEVEL_DEFAULT_INFO',
                 helpTitle='TID_MINI_LEVEL_INFO_TITLE',
                 **{f'item{i}': f'TID_MINI_LEVEL_INFO_ITEM{i}' for i in (1, 2, 3)})
+    maximum = slots['max_level']['id']
+    require(ui.clip(maximum)['labels'] == ['maxed_out', 'maxed_out_mini_level_info'],
+            'Review the maximum-level states')
     purchase = slots['upgrade_mini_level_button']['id']
     timer = slots['upgrade_timer']['id']
     area = slots['info_area']['id']
@@ -63,6 +66,7 @@ def generate(archive):
                 texts={k: labels[v].replace('\\n', '\n') for k, v in keys.items()},
                 slots=slots, purchase=placements(ui, purchase), timer=placements(ui, timer),
                 portrait=placements(ui, portrait), stats=placements(ui, area), charges=charges,
+                maximum=placements(ui, maximum), maximumWithCharge=placements(ui, maximum, 1),
                 textures={}, assets={})
     draw, asset = ui_renderer(archive, ui, meta, 'info')
     stat = ui.exports['info_stat_bar_half']
@@ -85,6 +89,7 @@ def generate(archive):
         ('frame', root, [8677, 3831]),
         ('portrait', portrait, [11974, 12209]),
         ('stats', area, [11974]),
+        ('maximum', maximum, [12223]),
         ('buy', purchase, [7610, 12088]),
         ('time', timer, [12071]),
         ('help', slots['button_info']['id'], [8546]),

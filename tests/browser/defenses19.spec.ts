@@ -98,8 +98,19 @@ test('level 20 walls join and the level 6 coffin changes mode without a second s
         .map((a) => a.finished.catch(() => {})) ?? [],
     );
   });
-  await expect(page.locator('.info-upgrade .max-level')).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('#toast.show')).toHaveCount(0);
+  const banner = page.locator('.info-upgrade');
+  await expect(banner).toBeInViewport({ ratio: 1 });
+  await expect(banner).toHaveCSS('background-image', /info-maximum/);
+  const stats = await page.locator('.info-table').boundingBox();
+  const status = await banner.boundingBox();
+  expect(status!.x).toBeCloseTo(stats!.x, 0);
+  expect(status!.width).toBeCloseTo(stats!.width, 0);
+  expect(status!.y).toBeGreaterThan(stats!.y + stats!.height);
+  await expect(page.locator('#toast')).toHaveCSS('opacity', '0');
   await page.screenshot({ path: evidence + 'air-coffin.png' });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await banner.scrollIntoViewIfNeeded();
+  await expect(banner).toBeInViewport({ ratio: 1 });
+  expect(await banner.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

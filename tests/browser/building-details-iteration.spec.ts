@@ -42,11 +42,12 @@ test('each building level has coherent stats and every detail control fits five 
     return rows;
   });
   expect(stats.filter((r) => !r.valid || !r.unique || !r.hp)).toEqual([]);
-  expect(new Set(stats.map((r) => r.kind)).size).toBe(50);
+  const families = new Set(stats.map((r) => r.kind));
+  expect(families.size).toBe(51);
+  expect(families.has('guardianshrine')).toBe(true);
   const special = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { statRows } = await import('/src/ui/hud.ts');
-    const { BUILDINGS } = await import('/src/game/data.ts');
     const { superchargeBonus, buildingMaxHp } = await import('/src/game/native-supercharge.ts');
     const { defenseDps } = await import('/src/game/data.ts');
     const get = (kind, level, extra = {}) =>
@@ -55,7 +56,7 @@ test('each building level has coherent stats and every detail control fits five 
           ([, label, value]) => [label, value],
         ),
       );
-    const charged = makeBuilding(1000, 'airdefense', 10, 10, BUILDINGS.airdefense.maxLevel);
+    const charged = makeBuilding(1000, 'airdefense', 10, 10, 16);
     charged.supercharge = 1;
     return {
       eagle: get('eagleartillery', 1),
@@ -180,7 +181,7 @@ test('each building level has coherent stats and every detail control fits five 
       scene.paused = false;
       return results;
     });
-    expect(sheets).toHaveLength(250);
+    expect(sheets).toHaveLength(families.size * 5);
     expect(
       sheets.filter(
         (s) =>
@@ -326,10 +327,9 @@ test('mode controls and special-job comparisons reflect the active configured we
   await expect(page.locator('.info-table')).toContainText('14 tiles');
   const examples = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
-    const { BUILDINGS } = await import('/src/game/data.ts');
     const { model: m, hud } = window.__game;
     const cases = [
-      { kind: 'airdefense', level: BUILDINGS.airdefense.maxLevel, improving: 'supercharge' },
+      { kind: 'airdefense', level: 16, improving: 'supercharge' },
       { kind: 'cannon', level: 8, improving: 'gearup' },
       { kind: 'townhall', level: 17, improving: 'weapon', weaponLevel: 1 },
       { kind: 'townhall', level: 18, improving: 'guardian', guardian: 'logger', guardianLevel: 1 },

@@ -493,11 +493,36 @@
   > svg {flex: none;}
   > span {min-width: 0;}
 }
-/* Leave room below the profile for the maximum-level status on tablets. */
+/* info_screen_new places max_level on the same left edge as info_area.
+   Its second frame makes room for a Supercharge requirement. */
+.info-upgrade:has(.building-maximum) {
+  justify-content: center;
+  min-height: clamp(56px, 8.75cqi, 77px);
+  padding: 8px 10px;
+  background: url('/assets/hud-native/v19/info-maximum.png') center / 100% 100%;
+  text-align: center;
+  .info-action-content { gap: 4px; }
+  .building-maximum {
+    font: clamp(12px, 1.85cqi, 16px)/1.3 var(--heading);
+    color: white;
+    text-shadow: 0 2px 1px #171411;
+    overflow-wrap: anywhere;
+  }
+  .info-action-note { color: white; }
+}
 @container building (width > 630px) {
-  .info-body:has(.max-level) .info-hero {
-    padding-block: 10px;
-    img { height: clamp(94px, 18dvh, 186px); }
+  .info-body:has(> .building-profile + .info-upgrade .building-maximum) {
+    display: grid;
+    grid-template-columns: minmax(0, 405fr) minmax(0, 475fr);
+    grid-template-rows: 1fr auto;
+    gap: 8px;
+    .building-profile { display: contents; }
+    .info-hero { grid-row: 1 / 3; padding-block: 10px; }
+    .info-table {
+      height: 100%;
+      td { padding-block: 6px 9px; }
+    }
+    .info-upgrade { margin-top: 0; }
   }
 }
 @container building (max-width: 630px) {

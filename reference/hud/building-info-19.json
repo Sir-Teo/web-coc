@@ -498,6 +498,43 @@
       "y": 0.0
     }
   },
+  "maximum": {
+    "text": {
+      "id": 11800,
+      "x": 295.35,
+      "y": 26.5,
+      "bounds": [
+        4.35,
+        24.5,
+        469.35,
+        49.5
+      ]
+    }
+  },
+  "maximumWithCharge": {
+    "text": {
+      "id": 11800,
+      "x": 295.35,
+      "y": 14.45,
+      "bounds": [
+        4.35,
+        12.45,
+        469.35,
+        37.45
+      ]
+    },
+    "mini_level_text": {
+      "id": 11801,
+      "x": 382.4,
+      "y": 43.75,
+      "bounds": [
+        91.4,
+        41.75,
+        413.4,
+        66.75
+      ]
+    }
+  },
   "textures": {
     "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
@@ -576,6 +613,15 @@
         386
       ],
       "sha256": "01e6bcfbc9e84ff1d69e3b3e8f5355e67d4e7c3408a379eba134d19535510be0"
+    },
+    "maximum": {
+      "source": 12224,
+      "path": "assets/hud-native/v19/info-maximum.png",
+      "size": [
+        475,
+        77
+      ],
+      "sha256": "8efbeb68a149ddfeb05ee5aa791aa3eb36b8d333fed6bd9b9b5aac07d85e6609"
     },
     "buy": {
       "source": 12244,

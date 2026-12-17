@@ -9813,7 +9813,7 @@ export class HUD {
     }
     if (b.level >= BUILDINGS[b.kind].maxLevel) {
       const charge = superchargeQuote(b.kind, b.supercharge ?? 0);
-      return `<span class="max-level">★ Maximum building level</span>${charge ? `<p class="info-action-note">${m.townhallLevel >= charge.townhall ? 'Supercharge available from the building controls.' : `Supercharge requires Town Hall ${charge.townhall}.`}</p>` : ''}${b.kind === 'craftingstation' ? '<p class="info-action-note">Upgrade the selected defense’s modules from Crafting.</p>' : ''}`;
+      return `<span class="building-maximum">Maximum building level</span>${charge ? `<p class="info-action-note">${m.townhallLevel >= charge.townhall ? 'Supercharge available from the building controls.' : `Supercharge requires Town Hall ${charge.townhall}.`}</p>` : ''}${b.kind === 'craftingstation' ? '<p class="info-action-note">Upgrade the selected defense’s modules from Crafting.</p>' : ''}`;
     }
     if (b.level >= m.maxLevel(b.kind)) {
       const hall = requiredTownHall(b.kind, b.level + 1);
