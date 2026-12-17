@@ -1,0 +1,196 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+  },
+  "assets": {
+    "template": {
+      "source": {
+        "clip": 22802,
+        "frame": 0,
+        "layers": [
+          22791,
+          20414
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-template.png",
+      "size": [
+        900,
+        450
+      ],
+      "sha256": "c8734831a4585c57243493f1c9635ad799073cd3b9dae8eaa452029ad75bed34"
+    },
+    "close": {
+      "source": {
+        "clip": 22795,
+        "frame": 0,
+        "layers": [
+          20415,
+          20414,
+          6716
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-close.png",
+      "size": [
+        51,
+        51
+      ],
+      "sha256": "e2600bed1681875713e4add73bf7050ef8932399939276f45a9ee8ccca448785"
+    },
+    "back": {
+      "source": {
+        "clip": 22793,
+        "frame": 0,
+        "layers": [
+          11607
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-back.png",
+      "size": [
+        94,
+        50
+      ],
+      "sha256": "967a4cd76496fddeb49c59b89551cd24b441e809a731a2d6c28098ec655e8808"
+    },
+    "profile": {
+      "source": {
+        "clip": 18490,
+        "frame": 0,
+        "layers": [
+          15852,
+          16031
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-profile.png",
+      "size": [
+        677,
+        520
+      ],
+      "sha256": "da9b10fe3c7f4fc40d8d1035967b51a29900250dc3331a7f0b3d3a649ed348cd"
+    },
+    "guide": {
+      "source": {
+        "clip": 19230,
+        "frame": 0,
+        "layers": [
+          178,
+          179,
+          179,
+          180,
+          181,
+          181,
+          182,
+          178,
+          183,
+          18910,
+          18910,
+          10418,
+          10418,
+          18910,
+          18910,
+          10418,
+          10418,
+          209,
+          210
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-guide.png",
+      "size": [
+        866,
+        654
+      ],
+      "sha256": "10cb0be638e0f2ef052327148ee90cecd4efe5ae20cb6157f3784cb67e43d052"
+    }
+  },
+  "windows": {
+    "template": {
+      "export": "popup_template_buildingblocks",
+      "clip": 22802,
+      "title": {
+        "id": 22784,
+        "x": 75.3,
+        "y": -273.75,
+        "bounds": [
+          -316.7,
+          -275.75,
+          315.3,
+          -234.75
+        ]
+      },
+      "close": {
+        "id": 22795,
+        "x": 408.55,
+        "y": -258.2
+      },
+      "back": {
+        "id": 22793,
+        "x": -390.0,
+        "y": -257.5
+      },
+      "scroll": {
+        "id": 22787,
+        "x": -421.7,
+        "y": -213.35,
+        "bounds": [
+          -437.7,
+          -215.35,
+          435.3,
+          19.65
+        ]
+      },
+      "confirm": {
+        "id": 22799,
+        "x": 78.2,
+        "y": 84.2
+      },
+      "cancel": {
+        "id": 22801,
+        "x": -84.2,
+        "y": 84.2
+      }
+    },
+    "profile": {
+      "export": "window_achievements",
+      "clip": 18490,
+      "title": {
+        "id": 17088,
+        "x": -325.0,
+        "y": -259.0,
+        "bounds": [
+          -327.0,
+          -261.0,
+          317.0,
+          -217.0
+        ]
+      },
+      "close": {
+        "id": 8167,
+        "x": 294.0,
+        "y": -250.0
+      }
+    },
+    "guide": {
+      "export": "window_faq",
+      "clip": 19230,
+      "title": {
+        "id": 17222,
+        "x": -385.0,
+        "y": -302.0,
+        "bounds": [
+          -387.0,
+          -304.0,
+          379.0,
+          -267.0
+        ]
+      },
+      "close": {
+        "id": 12423,
+        "x": 398.0,
+        "y": -290.0
+      }
+    }
+  }
+}
