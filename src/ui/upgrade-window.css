@@ -195,21 +195,8 @@
     paint-order: stroke fill;
     font: clamp(15px, 3.1cqi, 21px) var(--heading);
     .upgrade-currency {
-      display: grid;
-      place-items: center;
       width: 22%;
       height: 65%;
-      position: relative;
-      svg {
-        width: 65%;
-        height: 65%;
-      }
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: var(--currency) center / contain no-repeat;
-      }
     }
     &[data-quote-state='short'] {
       color: #ff998a;

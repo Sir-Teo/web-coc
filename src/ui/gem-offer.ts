@@ -1,5 +1,5 @@
 import { GEM_TEXTS } from '../game/gem-costs';
-import { resourceEmblemSvg } from './clash-emblems';
+import { currencyImage } from './icons';
 import { button, html, n, setText } from './menu-controls';
 import { shortfallNumber, type shortfallReviewView } from './shortfall-review';
 import type { treasureReviewView } from './treasure-review';
@@ -183,7 +183,7 @@ export function gemFooter(
 ) {
   const buy = button(
     action,
-    `${content}<span class="offer-gem" aria-hidden="true">${resourceEmblemSvg('gem')}</span>`,
+    `${content}<span class="offer-gem" aria-hidden="true">${currencyImage('gem', 'offer-gem')}</span>`,
     'offer-buy',
     `data-${kind}-primary ${disabled ? 'disabled' : ''} ${priced ? 'data-priced' : ''} aria-label="${html(label)}" aria-describedby="offer-status"`,
   );

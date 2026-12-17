@@ -416,7 +416,7 @@ import { starBonusInfo, bonusOverviewButton, showCurrentBonus, starBonusOverview
 import { TreasuryDeposit } from './treasury-deposit';
 import { bonusReceiptSummary, TREASURY_NAMES } from './treasury-view';
 import { patchTreasury, treasuryTabs, treasuryWindow, type TreasuryReceipt } from './treasury-window';
-import { icon, resource, gem } from './icons';
+import { icon, resource, gem, currencyFallback } from './icons';
 import { applyMotionPreference } from './motion';
 import { offlineStatus, retryOfflineWarm, watchOfflineStatus } from '../offline';
 import { AchievementNotice } from './achievement-notice';
@@ -1162,6 +1162,7 @@ export class HUD {
     this.scene.onGhostScreen = (point) => this.positionCanvasPlaceActions(point);
     this.clouds = new CloudTransition(this.root);
     const signal = this.listeners.signal;
+    this.root.addEventListener('error', currencyFallback, { capture: true, signal });
     this.resourceDetails = new ResourceDetails(this.root, this.model, signal);
     this.treasuryDeposit = new TreasuryDeposit(this.root, this.model, signal);
     bindRecipeOrder(this.modalEl, signal, (from, to) => this.moveRecipe(from, to));

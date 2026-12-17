@@ -9,7 +9,7 @@ import { townHallMergeInputs } from '../game/native-merges';
 import { entryAllowance } from './townhall-progression';
 import { compareBuildingStats, type BuildingStat } from './building-details';
 import { button, html, n } from './menu-controls';
-import { resourceEmblemSvg } from './clash-emblems';
+import { currencyImage } from './icons';
 import { statIcon } from './building-stats';
 import { texts as chargeText } from '../../reference/hud/building-info-19.json';
 import { shopPurchasePresentation } from './hud-state';
@@ -147,7 +147,7 @@ export function upgradeFooter(m: GameModel, review: UpgradeReview) {
     button(
       'confirm-upgrade',
       (review.charge ? `<span class="charge-action">${html(chargeText.action)}</span>` : '') +
-        `<span>${n(cost)}</span><span aria-hidden="true" class="upgrade-currency" style="--currency:url('/assets/hud-native/v19/${prefix}-${currency}.png')">${resourceEmblemSvg(resource)}</span>`,
+        `<span>${n(cost)}</span><span aria-hidden="true" class="upgrade-currency">${currencyImage(resource, `${prefix}-${currency}`)}</span>`,
       'upgrade-purchase',
       `aria-label="${html(label)}" data-quote-state="${state}" ${cost >= 1000000 ? 'data-long-price' : ''} aria-describedby="upgrade-note" ${canPurchase ? '' : 'disabled'}`,
     ) +

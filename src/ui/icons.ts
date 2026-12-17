@@ -179,9 +179,29 @@ export function icon(name: string, size = 22) {
 }
 /** Whether a glyph name is registered (used by tests to catch silent fallbacks). */
 export const hasIcon = (name: string) => name in icons;
-export const coin = `<span class="resource-icon coin" aria-hidden="true">${resourceEmblemSvg('gold')}</span>`;
-export const elixir = `<span class="resource-icon elixir" aria-hidden="true">${resourceEmblemSvg('elixir')}</span>`;
-export const darkElixir = `<span class="resource-icon dark" aria-hidden="true">${resourceEmblemSvg('dark')}</span>`;
-export const gem = `<span class="resource-icon gem" aria-hidden="true">${resourceEmblemSvg('gem')}</span>`;
+type Currency = 'gold' | 'elixir' | 'dark' | 'gem';
+
+// Use the control's own export where one exists. General quotes reuse the
+// wallet artwork, which is already loaded on village entry.
+export function currencyImage(kind: Currency, face = `wallet-${kind === 'gem' ? 'gems' : kind}`) {
+  return `<img class="currency-image" data-currency="${kind}" src="/assets/hud-native/v19/${face}.png" alt="" draggable="false">`;
+}
+
+export function currencyFallback(event: Event) {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.matches('.currency-image')) return;
+  const kind = image.dataset.currency;
+  if (kind === 'gold' || kind === 'elixir' || kind === 'dark' || kind === 'gem')
+    image.outerHTML = resourceEmblemSvg(kind);
+}
+
+function emblem(kind: Currency) {
+  return `<span class="resource-icon ${kind === 'gold' ? 'coin' : kind}" aria-hidden="true">${currencyImage(kind)}</span>`;
+}
+
+export const coin = emblem('gold');
+export const elixir = emblem('elixir');
+export const darkElixir = emblem('dark');
+export const gem = emblem('gem');
 export const resource = (k: string) =>
   k === 'gold' ? coin : k === 'elixir' ? elixir : k === 'dark' ? darkElixir : gem;

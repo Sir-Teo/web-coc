@@ -155,20 +155,7 @@
     }
   }
   .offer-gem {
-    display: grid;
-    place-items: center;
-    position: relative;
     width: 40px;
     height: 50px;
-    svg {
-      width: 66%;
-      height: 66%;
-    }
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: url('/assets/hud-native/v19/offer-gem.png') center / contain no-repeat;
-    }
   }
 }

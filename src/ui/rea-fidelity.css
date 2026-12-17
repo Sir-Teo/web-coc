@@ -199,79 +199,6 @@ textarea:focus-visible,
   filter: drop-shadow(0 2px 3px #0c140aa8);
 }
 
-/* Clash-styled glossy resource icons with crisp emblem facets */
-.resource-icon.coin {
-  background: radial-gradient(
-    ellipse at 34% 26%,
-    #fffec9 0%,
-    #ffe566 26%,
-    #f2b31d 60%,
-    #b87108 94%
-  );
-  border: 2px solid #f9dc6a;
-  border-right: 3px solid #9c5b07;
-  border-bottom: 3px solid #8a4e05;
-  color: #8f4f04;
-  text-shadow: 0 1px 0 #fff7b8;
-  box-shadow:
-    inset 0 2px 2px #fffde0b8,
-    inset 0 -2px 2px #a35e0688;
-}
-
-.resource-icon.elixir {
-  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
-  background: radial-gradient(
-    ellipse at 34% 28%,
-    #ffffff 0%,
-    #f9c2ff 18%,
-    #e556f2 46%,
-    #a822bd 78%,
-    #660e7c 100%
-  );
-  border: 2px solid #f7c2f9;
-  border-bottom: 3px solid #520d66;
-  box-shadow:
-    inset 0 2px 3px #ffffffb0,
-    inset -2px -2px 3px #600d7588;
-}
-
-.resource-icon.dark {
-  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
-  background: radial-gradient(
-    ellipse at 34% 28%,
-    #dfd0ff 0%,
-    #775ca3 22%,
-    #362454 54%,
-    #160c26 94%
-  );
-  border: 2px solid #9b84c4;
-  border-bottom: 3px solid #0f071c;
-  box-shadow:
-    inset 0 2px 3px #e6dcff78,
-    inset -2px -2px 3px #0c0518aa;
-}
-
-.resource-icon.gem {
-  border-radius: 5px;
-  background:
-    linear-gradient(135deg, #e8ffc2aa 0%, transparent 45%, #164f1e88 100%),
-    conic-gradient(
-      from 38deg,
-      #dcffa6,
-      #6ad649,
-      #1f6629,
-      #96ed6b,
-      #e6ffb8,
-      #48b532,
-      #dcffa6
-    );
-  border: 2px solid #ccff96;
-  border-bottom: 3px solid #1b5924;
-  box-shadow:
-    inset 0 2px 2px #ffffffb0,
-    inset 0 -2px 2px #164d1f99;
-}
-
 .resource-plus {
   display: grid;
   place-items: center;
@@ -1610,28 +1537,6 @@ textarea:focus-visible,
   vertical-align: middle;
   flex-shrink: 0;
   filter: drop-shadow(0 1.5px 2px #0f160d66);
-}
-
-.resource-icon:has(.resource-svg) {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  border-radius: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-
-.resource-icon:has(.resource-svg)::before,
-.resource-icon:has(.resource-svg)::after {
-  display: none;
-}
-
-.resource-icon .resource-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 /* Sculpted Clash 3-Star Ribbons (Battle HUD, Callout, Result, Campaign) */

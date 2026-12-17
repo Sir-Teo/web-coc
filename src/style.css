@@ -308,47 +308,12 @@ h3 {
   width: 21px;
   height: 23px;
 }
-.coin {
-  background: radial-gradient(ellipse at 35% 25%, #fff7a1 0, #ffe464 23%, #efb323 60%, #c8871c 90%);
-  border: 2px solid #edc348;
-  border-right: 4px solid #b87915;
-  border-bottom: 3px solid #b77b1e;
-  border-radius: 50%;
-  color: #c1831c;
-  font-size: 17px;
-  text-align: center;
-  font-weight: 800;
-  line-height: 17px;
-  text-shadow: 0 1px #fff0a3;
-  transform: rotate(-12deg);
-}
-.elixir.resource-icon {
-  background: radial-gradient(
-    ellipse at 35% 30%,
-    #fff1ff 0,
-    #e994f3 18%,
-    #d85fdf 45%,
-    #8731b4 100%
-  );
-  border: 2px solid #efb0ed;
-  border-bottom: 3px solid #6c318e;
-  border-radius: 55% 55% 55% 55%/70% 70% 40% 40%;
-  clip-path: polygon(50% 0, 87% 44%, 100% 68%, 94% 87%, 75% 100%, 24% 100%, 5% 87%, 0 68%, 13% 44%);
-}
-.gem {
-  background: conic-gradient(
-    from 45deg,
-    #b5f78a,
-    #57b94d,
-    #286d35,
-    #86d45f,
-    #caff92,
-    #54ae42,
-    #b5f78a
-  );
-  clip-path: polygon(25% 0, 80% 0, 100% 38%, 75% 100%, 20% 100%, 0 40%);
-  border: 2px solid #acf07d;
-  transform: rotate(10deg);
+:is(.resource-icon, .offer-gem, .upgrade-currency) > :is(.currency-image, .resource-svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 .square-btn {
   position: relative;
@@ -2167,14 +2132,6 @@ h3 {
   line-height: 1.5;
 }
 
-.resource-icon.dark {
-  width: 23px;
-  height: 28px;
-  border-radius: 50% 50% 48% 48%;
-  background: linear-gradient(135deg, #9987bd, #322041 65%);
-  border: 2px solid #22192c;
-  box-shadow: inset 3px 3px 3px #d3b7ff80;
-}
 .hero-card {
   border-color: #be83dc;
   background: linear-gradient(#faeaff, #baa1cc);

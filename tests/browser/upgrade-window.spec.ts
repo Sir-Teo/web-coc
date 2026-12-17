@@ -181,10 +181,7 @@ test('late building reviews keep the full price, currency and reachable controls
         const currency = BUILDINGS[kind].resource;
         if (
           buy?.innerText.trim() !== price ||
-          !getComputedStyle(
-            buy.querySelector('.upgrade-currency')!,
-            '::after',
-          ).backgroundImage.includes(
+          !buy.querySelector<HTMLImageElement>('.upgrade-currency img')?.src.endsWith(
             'upgrade-' + (currency === 'dark' ? 'dark_elixir' : currency) + '.png',
           )
         )
