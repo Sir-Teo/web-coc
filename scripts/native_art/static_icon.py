@@ -26,7 +26,7 @@ class IconTextures(dict):
         return self[index]
 
 
-def static_pose(scene, name, textures, cell=96):
+def static_pose(scene, name, textures, cell=96, *, background=None):
     """Sample one static pose at the final icon resolution, including building shadows."""
     clip = scene.exports[name]
     empty = set()
@@ -45,7 +45,7 @@ def static_pose(scene, name, textures, cell=96):
     scale = (cell - 4) / max(hi - lo)
     x, y = cell / 2 - (hi + lo) * scale / 2
     matrix = np.array([[scale, 0, x], [0, scale, y], [0, 0, 1]])
-    rgba = compose(nodes(graph, clip, 0, matrix), textures, cell)
+    rgba = compose(nodes(graph, clip, 0, matrix), textures, cell, background=background)
     alpha = rgba[:, :, 3:4]
     rgb = np.divide(rgba[:, :, :3], alpha, out=np.zeros_like(rgba[:, :, :3]), where=alpha > 0)
     image = Image.fromarray(np.round(np.clip(np.concatenate([rgb, alpha], axis=2), 0, 1)*255).astype('uint8'))

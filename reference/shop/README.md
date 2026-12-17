@@ -26,7 +26,15 @@ The [construction profile](construction-19.json) stores the price and duration i
 python3 scripts/import-apk-construction.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
-Omit `--check` to update the profile. The importer reads six tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
+To view the Town Hall 19 source artwork, placement changes and upgrade quotes together, run
+
+```sh
+python3 scripts/audit-apk-townhall.py "/path/to/Clash of Clans 19.32.21.apk" --tier 19
+```
+
+The [tier report generator](../../scripts/audit-apk-townhall.py) saves a self-contained page to `output/menu-evidence/townhall-19-source.html`. It samples a single pose for each building and trap from the package. Dynamic resource fills and combat animation are outside the report. The generated images stay out of the production build.
+
+Omit `--check` from the construction import to update the profile. The importer reads six tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
 
 - Each Town Hall weapon links to one free row. The exporter compares its combat fields with the archived rows and records the unique matching level for practice snapshots. The unlinked `Townhall18` weapon does not grant a weapon to a Guardian Hall.
 - Entry zero supplies the first construction price and time. A building at level N uses entry N for its next upgrade. A timer already in a save retains its deadline.
