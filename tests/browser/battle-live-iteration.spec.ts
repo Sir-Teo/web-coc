@@ -139,6 +139,7 @@ test('hero badge follows H dispatch and a held Deploy card cannot activate an ab
   expect(preserved).toBe(true);
   await page.mouse.up();
   await expect(queen).toHaveAttribute('data-hero-intent', 'ability');
+  await expect(queen.locator('img')).toHaveAttribute('src', /deployment-ability-queen\.png$/);
   expect(await page.evaluate(() => !!window.__game.model.battleHero('queen')?.abilityUsed)).toBe(
     false,
   );

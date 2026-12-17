@@ -7349,7 +7349,8 @@ export class GameModel {
       if (mode === 'air') setup.wardenAir = true;
       else delete setup.wardenAir;
     }
-    this.changed();
+    // Only the live stance changes. Keep the switch mounted under the pointer.
+    this.changed(true);
     return true;
   }
   /** Snapshot the ready lineup, equipment and pets for battle setup and artwork prefetch. */

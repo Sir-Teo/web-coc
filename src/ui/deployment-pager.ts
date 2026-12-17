@@ -101,11 +101,15 @@ export class DeploymentPager {
     if (!tray.clientWidth || tray.scrollWidth <= tray.clientWidth + 1) return;
     const start = tray.getBoundingClientRect().left + tray.clientLeft;
     const end = start + tray.clientWidth;
-    const first = tray.querySelector<HTMLElement>('.troop-card');
-    const last = tray.querySelector<HTMLElement>('.troop-card:last-child');
-    if (!first || !last) return;
+    const cards = tray.querySelectorAll<HTMLElement>('.troop-card');
+    const first = cards[0];
+    const finalCard = cards[cards.length - 1];
+    if (!first || !finalCard) return;
     // WebKit includes trailing padding in scrollWidth even when the cards fit.
-    if (last.getBoundingClientRect().right - first.getBoundingClientRect().left <= tray.clientWidth)
+    if (
+      finalCard.getBoundingClientRect().right - first.getBoundingClientRect().left <=
+      tray.clientWidth
+    )
       return;
     // At the end, a single tap always returns to the first cards, including heroes.
     if (tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 1)
@@ -114,9 +118,7 @@ export class DeploymentPager {
     const jump = spells && spells.getBoundingClientRect().right > end + 1;
     const card = jump
       ? spells
-      : Array.from(tray.querySelectorAll<HTMLElement>('.troop-card')).find(
-          (c) => c.getBoundingClientRect().right > end + 1,
-        );
+      : Array.from(cards).find((c) => c.getBoundingClientRect().right > end + 1);
     if (!card)
       return { card: first, label: 'First', description: 'Show first army cards', offset: 0 };
     const offset = tray.scrollLeft + card.getBoundingClientRect().left - start - 6;

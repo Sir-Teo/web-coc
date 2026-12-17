@@ -14,7 +14,9 @@ import {
 } from '../src/ui/battle-live-view';
 import { battleScoutView } from '../src/ui/battle-scout-view';
 import { ladderTrophies } from '../src/game/ladder';
-import { type HeroKind } from '../src/game/native-hero-data';
+import { type HeroKind, HERO_SOURCE } from '../src/game/native-hero-data';
+import { heroCard, heroDeck } from '../src/ui/hero-deployment';
+import deployment from '../reference/hud/deployment-19.json';
 
 function village() {
   const m = new GameModel();
@@ -158,6 +160,12 @@ it('Hero shortcut points at the actual next action, and deployed, spent, defeate
     expect(battleHeroHotkey(m)).toBe(lineup[0]);
     for (const [idx, h] of heroes.entries()) {
       const kind = h.kind;
+      const render = () => heroCard(heroDeck(m)[idx]);
+      const ability = deployment.abilities[kind];
+      expect(ability.hero).toBe(HERO_SOURCE[kind]);
+      const face = deployment.assets[`ability-${kind}` as const];
+      expect(face.source.clip).toBe(ability.clip);
+      expect(render()).not.toContain(face.path);
       expect(battleHeroView(m, kind)).toMatchObject({
         state: 'ready',
         intent: 'deploy',
@@ -175,11 +183,16 @@ it('Hero shortcut points at the actual next action, and deployed, spent, defeate
         fraction: 0.5,
       });
       expect(battleHeroHotkey(m)).toBe(kind);
+      expect(render()).toContain(face.path);
+      expect(render()).toContain('aria-valuenow="50"');
       h.abilityUsed = true;
+      expect(render()).not.toContain(face.path);
       expect(battleHeroView(m, kind)).toMatchObject({ state: 'ability-used', enabled: false });
       const unitId = h.unitId;
       h.unitId = null;
       h.recalledHp = u.maxHp / 2;
+      expect(heroDeck(m)[idx].canSwitch).toBe(false);
+      expect(render()).not.toContain(face.path);
       expect(battleHeroView(m, kind)).toMatchObject({
         state: 'recalled',
         intent: 'deploy',

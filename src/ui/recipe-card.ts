@@ -31,7 +31,7 @@ function heroTiles(p: ArmyPreset) {
       return `<span data-recipe-gear="${tier}">${slug ? nativeItemImage(slug) : ''}</span>`;
     });
     const pet = hero.pet ? `<img class="recipe-pet" src="${petRosterIcon(hero.pet)}" alt="">` : '';
-    return `<div data-recipe-hero="${hero.kind}"><img class="recipe-portrait" src="${heroPortrait(hero.kind)}" alt="">${gear.join('')}${pet}</div>`;
+    return `<div data-recipe-hero="${hero.kind}"><img class="recipe-portrait" src="${heroPortrait(hero.kind, hero.wardenMode)}" alt="">${gear.join('')}${pet}</div>`;
   });
   return `<div class="recipe-lineup" aria-hidden="true">${tiles?.join('') ?? ''}</div>`;
 }

@@ -60,11 +60,12 @@ function awarded(v: Result) {
 
 function deployed(m: GameModel, v: Result) {
   const u = v.usage;
+  const wardenMode = m.battleHero('warden')?.wardenAir ? 'air' : 'ground';
   const cards = [
     ...TROOP_KEYS.filter((k) => u.army[k]).map((k) =>
       card(TROOPS[k].name, rosterIcon(k), u.army[k], m.troopDisplayLevel(k)),
     ),
-    ...u.heroes.map((h) => card(HERO_SOURCE[h.kind], heroRosterIcon(h.kind), 1, h.level)),
+    ...u.heroes.map((h) => card(HERO_SOURCE[h.kind], heroRosterIcon(h.kind, wardenMode), 1, h.level)),
     ...SPELL_KEYS.filter((k) => u.spells[k]).map((k) =>
       card(SPELLS[k].name, rosterIcon(k), u.spells[k], m.spellLevel(k)),
     ),

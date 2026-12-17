@@ -98,7 +98,7 @@ export function updateLineup(
   drawer: HTMLElement,
   m: GameModel,
   art: (kind: ResearchKind) => string,
-  portrait: (kind: HeroKind) => string,
+  portrait: (kind: HeroKind, mode: 'ground' | 'air') => string,
 ) {
   const rows = drawer.querySelectorAll<HTMLElement>('.army-overview-chips');
   if (!rows.length) return;
@@ -134,7 +134,7 @@ export function updateLineup(
         action: 'lineup-hero:' + hero.kind,
         label: HERO_SOURCE[hero.kind],
         family: 'hero',
-        image: portrait(hero.kind),
+        image: portrait(hero.kind, m.wardenMode),
         count: 1,
         level: hero.level,
       });

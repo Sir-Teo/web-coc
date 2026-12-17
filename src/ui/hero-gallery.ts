@@ -20,7 +20,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
     : '';
   const portrait = button(
     `hero-jump:${kind}`,
-    `<img class="hall-portrait" src="${heroRosterIcon(kind)}" alt="">
+    `<img class="hall-portrait" src="${heroRosterIcon(kind, m.wardenMode)}" alt="">
      <img class="hall-banner" src="${art}${kind}.png" alt="">
      <span class="hall-name">${name}</span>${level}${status}
      ${pet ? `<img class="hall-pet" src="${petRosterIcon(pet)}" alt="">` : ''}

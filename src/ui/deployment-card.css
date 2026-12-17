@@ -175,16 +175,6 @@
       overflow-wrap: anywhere;
       background: none;
     }
-    .hero-health {
-      left: 6%;
-      right: 6%;
-      top: 24%;
-      bottom: auto;
-      height: 5px;
-    }
-    &:has(.slot-pet) .hero-health {
-      left: 48%;
-    }
   }
   .siege-release-card .deployment-face {
     --face: url('/assets/hud-native/v19/deployment-siege-active.png');
@@ -192,7 +182,11 @@
       height: 65%;
       bottom: 3%;
     }
+  }
+  :is(.hero-card, .siege-release-card) .deployment-face {
     .hero-health {
+      top: 24%;
+      bottom: auto;
       height: clamp(5px, 9%, 10px);
       left: 10%;
       right: 10%;
@@ -208,13 +202,79 @@
       }
     }
   }
+  .hero-card .deployment-face:has(.slot-pet) .hero-health {
+    left: 48%;
+  }
   [data-hero-state='ability-ready'] .deployment-face {
     --face: url('/assets/hud-native/v19/deployment-hero-active.png');
+    img {
+      height: 72%;
+      bottom: 1%;
+    }
+  }
+  .warden-slot {
+    --stance: url('/assets/hud-native/v19/deployment-stance-ground.png');
+    --swap: url('/assets/hud-native/v19/deployment-swap-ground.png');
+    &[data-stance='air'] {
+      --stance: url('/assets/hud-native/v19/deployment-stance-air.png');
+      --swap: url('/assets/hud-native/v19/deployment-swap-air.png');
+    }
+    position: relative;
+    display: grid;
+    flex: none;
+    place-self: center;
+    .warden-stance {
+      position: absolute;
+      right: 3%;
+      top: 34%;
+      width: 35%;
+      aspect-ratio: 69/50;
+      background: var(--stance) center / contain no-repeat;
+    }
+    .warden-swap {
+      position: absolute;
+      z-index: 4;
+      right: 1%;
+      bottom: 0;
+      width: 58%;
+      height: 42%;
+      padding: 0;
+      border: none;
+      background: var(--swap) center / contain no-repeat;
+      &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: -2px;
+      }
+      &:active {
+        filter: brightness(1.3);
+      }
+      &[hidden] {
+        display: none;
+      }
+    }
+    &:has(.warden-swap:not([hidden])) .troop-key {
+      bottom: 45%;
+      right: auto;
+      left: 5%;
+    }
+    &:has(.warden-swap[hidden]) .warden-stance {
+      top: auto;
+      bottom: 18%;
+    }
   }
   [data-hero-state='revive-eligible'] .deployment-face {
     box-shadow: 0 0 0 2px #ffbcce;
   }
   @media (max-height: 440px) {
+    &[data-rows='2'] .warden-slot:has(.warden-swap:not([hidden])) {
+      .warden-stance {
+        top: 1px;
+        width: 30%;
+      }
+      .troop-name {
+        right: 33%;
+      }
+    }
     &[data-rows='2'] .deployment-face {
       .troop-level {
         width: 29%;

@@ -212,11 +212,13 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
     reason: guideIssue ?? label,
   };
 }
+export function battleHeroViews(model: GameModel) {
+  return (model.battle?.nativeHeroes ?? []).map((h) => battleHeroView(model, h.kind)!);
+}
+
 /** The badge and H dispatch both resolve the actual next actionable hero. */
-export function battleHeroHotkey(model: GameModel): HeroKind | null {
-  const views = (model.battle?.nativeHeroes ?? [])
-    .map((h) => battleHeroView(model, h.kind)!)
-    .filter((v) => v.enabled);
+export function battleHeroHotkey(model: GameModel, roster = battleHeroViews(model)): HeroKind | null {
+  const views = roster.filter((v) => v.enabled);
   if (!views.length) return null;
   if (model.activeSpell === 'revive' && model.battle?.nativeReviveTargets)
     return views.find((v) => v.intent === 'revive')?.kind ?? null;

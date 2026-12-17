@@ -33,6 +33,7 @@ function heroes(m: GameModel) {
     const items = hero?.items ?? [];
     const pet = hero?.pet;
     const detail = [
+      kind === 'warden' ? m.wardenMode + ' mode' : '',
       hero ? '' : 'Upgrading',
       ...items.map((item) => `${itemName(item.slug)} level ${item.level}`),
       pet ? `${PET_DISPLAY[pet.kind]} level ${pet.level}` : '',
@@ -44,7 +45,7 @@ function heroes(m: GameModel) {
     if (pet) icons.push(`<img src="${petRosterIcon(pet.kind)}" alt="">`);
     return button(
       'heroes:' + kind,
-      `<span class="summary-portrait"><img src="${heroPortrait(kind)}" alt=""><b>${level}</b></span>
+      `<span class="summary-portrait"><img src="${heroPortrait(kind, m.wardenMode)}" alt=""><b>${level}</b></span>
        <span class="summary-name">${html(name)}${hero ? '' : '<small>Upgrading</small>'}</span>
        ${icons.join('')}`,
       hero ? 'summary-hero' : 'summary-hero upgrading',

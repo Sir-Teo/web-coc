@@ -15,7 +15,10 @@ export function rosterIcon(kind: string) {
   return iconPath(spell ? 'spell' : 'troop', name);
 }
 
-export const heroRosterIcon = (kind: HeroKind) => iconPath('hero', HERO_SOURCE[kind]);
+export const heroRosterIcon = (kind: HeroKind, mode?: 'ground' | 'air') =>
+  kind === 'warden' && mode === 'air'
+    ? '/assets/hud-native/v19/deployment-warden-air.png'
+    : iconPath('hero', HERO_SOURCE[kind]);
 export const petRosterIcon = (kind: PetKind) => iconPath('pet', PET_SOURCE[kind]);
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');

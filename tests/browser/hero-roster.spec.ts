@@ -155,12 +155,18 @@ test.describe('phone attack preparation', () => {
     await expect(mode).toHaveText('Ground mode');
     await mode.tap();
     await expect(mode).toHaveText('Air mode');
+    await expect(page.locator('[data-action="hero-jump:warden"] .hall-portrait')).toHaveAttribute(
+      'src', '/assets/hud-native/v19/deployment-warden-air.png',
+    );
     await page.screenshot({ path: 'output/playtest/warden-air-preparation-phone.png' });
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await heroes(page);
     await expect(mode).toHaveText('Air mode');
     await page.locator('.modal [data-action="close"]').tap();
+    await page.locator('[data-action="army-overview"]').tap();
+    await expect(page.locator('.summary-hero[data-action="heroes:warden"] .summary-portrait img'))
+      .toHaveAttribute('src', '/assets/hud-native/v19/deployment-warden-air.png');
     const closeDrawer = page.locator('[data-action="close-drawer"]');
     if (await closeDrawer.isVisible()) await closeDrawer.tap();
     await page.locator('.attack-btn').tap();

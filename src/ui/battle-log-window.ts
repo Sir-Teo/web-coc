@@ -40,6 +40,8 @@ function rewards(view: Row) {
 function lineup(view: Row) {
   const { record: r } = view;
   const levels = raidLevels(r);
+  const warden = r.replay?.initial.heroes?.find((entry) => entry.kind === 'warden');
+  const wardenMode = warden?.wardenAir ? 'air' : 'ground';
   const units = [
     ...TROOP_KEYS.filter((k) => r.deployed[k]).map((k) => ({
       name: TROOPS[k].name,
@@ -49,7 +51,7 @@ function lineup(view: Row) {
     })),
     ...view.heroes.map((h) => ({
       name: HERO_SOURCE[h.kind],
-      image: heroRosterIcon(h.kind),
+      image: heroRosterIcon(h.kind, wardenMode),
       count: 1,
       level: h.level,
       ability: h.abilityUsed ? 'Ability used' : 'Ability unused',
