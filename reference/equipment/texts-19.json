@@ -1,0 +1,190 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/character_items.csv": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c"
+  },
+  "items": {
+    "Barbarian Puppet": {
+      "title": "Barbarian Puppet",
+      "info": "Summons a pack of raged Barbarians"
+    },
+    "Rage Vial": {
+      "title": "Rage Vial",
+      "info": "Casts Rage on Barbarian King"
+    },
+    "Archer Puppet": {
+      "title": "Archer Puppet",
+      "info": "Summons a gang of invisible Archers"
+    },
+    "Invisibility Vial": {
+      "title": "Invisibility Vial",
+      "info": "Turns the Queen invisible and gives her stronger attacks"
+    },
+    "Eternal Tome": {
+      "title": "Eternal Tome",
+      "info": "Grand Warden and all nearby friendly units become immune to damage"
+    },
+    "Life Gem": {
+      "title": "Life Gem",
+      "info": "Nearby friendly units gain extra hitpoints"
+    },
+    "Seeking Shield": {
+      "title": "Seeking Shield",
+      "info": "Throws her shield which bounces between defenses and deals damage"
+    },
+    "Royal Gem": {
+      "title": "Royal Gem",
+      "info": "Massively heals Royal Champion"
+    },
+    "Earthquake Boots": {
+      "title": "Earthquake Boots",
+      "info": "Causes a powerful earthquake that destroys walls and damages ground targets"
+    },
+    "Hog Rider Puppet": {
+      "title": "Hog Rider Puppet",
+      "info": "Summons a stampede of Hog Riders"
+    },
+    "Giant Gauntlet": {
+      "title": "Giant Gauntlet",
+      "info": "Barbarian King becomes gigantic, doing area damage and taking less damage"
+    },
+    "Vampstache": {
+      "title": "Vampstache",
+      "info": "Barbarian King heals himself every time that he attacks"
+    },
+    "Haste Vial": {
+      "title": "Haste Vial",
+      "info": "Casts Haste on Royal Champion"
+    },
+    "Rocket Spear": {
+      "title": "Rocket Spear",
+      "info": "Her next few spear throws are stronger and longer-ranged"
+    },
+    "Spiky Ball": {
+      "title": "Spiky Ball",
+      "info": "Shoots a Spiky Ball which smashes between buildings"
+    },
+    "Frozen Arrow": {
+      "title": "Frozen Arrow",
+      "info": "Icy arrows slow down the targets they hit"
+    },
+    "Monolith Arrow": {
+      "title": "Monolith Arrow",
+      "info": "Monolith Arrow's extra damage decreases when more than 180 and 250 housing spaces of units are deployed"
+    },
+    "Piercing Arrow": {
+      "title": "Giant Arrow",
+      "info": "Shoots a giant piercing arrow that crosses the entire village"
+    },
+    "Heroic Torch": {
+      "title": "Heroic Torch",
+      "info": "Gives nearby Troops a burning desire to walk through Walls, move faster, and take less damage"
+    },
+    "Healer Puppet": {
+      "title": "Healer Puppet",
+      "info": "Summons a flock of Healers"
+    },
+    "Fireball": {
+      "title": "Fireball",
+      "info": "Throws a giant exploding fireball at the closest defense"
+    },
+    "Rage Gem": {
+      "title": "Rage Gem",
+      "info": "Nearby friendly units do extra damage"
+    },
+    "Snake Bracelet": {
+      "title": "Snake Bracelet",
+      "info": "Summon snakes that fight by your side when taking damage"
+    },
+    "Healing Tome": {
+      "title": "Healing Tome",
+      "info": "Heals Grand Warden and all nearby friendly units"
+    },
+    "Dark Crown": {
+      "title": "Dark Crown",
+      "info": "Boosts health and damage a total of 3 times when allies are defeated"
+    },
+    "Magic Mirror": {
+      "title": "Magic Mirror",
+      "info": "Summons clones of the Archer Queen"
+    },
+    "Electro Boots": {
+      "title": "Electro Boots",
+      "info": "Periodically damages everything around the Royal Champion"
+    },
+    "Lavaloon Puppet": {
+      "title": "Lavaloon Puppet",
+      "info": "Summons spooky Lavaloons"
+    },
+    "Henchmen Puppet": {
+      "title": "Henchmen Puppet",
+      "info": "Summons flying bodyguards to support Minion Prince"
+    },
+    "Dark Orb": {
+      "title": "Dark Orb",
+      "info": "Damages and slows down everything it touches"
+    },
+    "Metal Pants": {
+      "title": "Metal Pants",
+      "info": "Creates a protective barrier that reduces damage taken temporarily"
+    },
+    "Noble Iron": {
+      "title": "Noble Iron",
+      "info": "Increases the speed, range, and power of Minion Prince’s first few attacks"
+    },
+    "Action Figure": {
+      "title": "Action Figure",
+      "info": "Summons Giant Giant to fight by the Archer Queen’s side"
+    },
+    "Meteor Staff": {
+      "title": "Meteor Staff",
+      "info": "Summons mysterious meteors that repeatedly strike the nearest Defense"
+    },
+    "Frost Charm": {
+      "title": "Frost Flake",
+      "info": "Flings flakes at the closest Defenses to freeze them"
+    },
+    "Stick Horse": {
+      "title": "Stick Horse",
+      "info": "Gallop over walls and get increased movement and attack speed after being deployed"
+    },
+    "Fire Heart": {
+      "title": "Fire Heart",
+      "info": "Slowly regenerates health and bursts into damaging flames when Dragon Duke falls"
+    },
+    "Rocket Backpack": {
+      "title": "Rocket Backpack",
+      "info": "Dashes across the center of the village breathing fire and avoiding attacks"
+    },
+    "Stun Blaster": {
+      "title": "Stun Blaster",
+      "info": "Blasts a shockwave that stuns and damages nearby enemies and buildings."
+    },
+    "Flame Blower": {
+      "title": "Flame Blower",
+      "info": "Blows scorching fire that damages enemies and buildings"
+    },
+    "ElectroAttack": {
+      "title": "Electro Fangs",
+      "info": "Chomps a chain reaction through buildings surrounding Dragon Duke’s target, the electrickery damage decreases by 20% with each chain"
+    },
+    "Draconic Counter": {
+      "title": "Revenge Deck",
+      "info": "Defenders who strike Dragon Duke are dealt a painful hand"
+    },
+    "Cosmic Portal": {
+      "title": "Portal Pendant",
+      "info": "Pulls Minion Prince and nearby ally units back to the deployment bar to be summoned elsewhere with extra health and Haste"
+    },
+    "Shield Brooch": {
+      "title": "Shield Brooch",
+      "info": "Fashionable and fiery! Completely protects Royal Champion until enough damage blasts its shield asunder"
+    },
+    "Blizzard Axe": {
+      "title": "Blizzard Axe",
+      "info": "Summons blizzards that snag troops, boost Barbarian King’s hitpoints, and damage and slow enemies to greater effect at their centers"
+    }
+  }
+}

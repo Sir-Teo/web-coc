@@ -5,7 +5,7 @@ import numpy as np
 
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
-from native_art.catalog_entry import run
+from native_art.catalog_entry import run, verified_tables
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
@@ -16,6 +16,34 @@ def bounds(draws):
     return list(map(int, pixel_bounds(np.array([extent(d) for d in draws]))))
 
 
+def descriptions(archive, labels):
+    table, meta = verified_tables(archive)
+    items, abilities = table('character_items'), table('special_abilities')
+    previews = json.loads((ROOT/'reference/hud/equipment-previews-19.json').read_bytes())
+
+    def constant(name, key):
+        values = {int(row[key]) for row in abilities[name] if key in row}
+        require(len(values) == 1, f'Review level-dependent description for {name}')
+        return values.pop()
+
+    meta['sources']['localization/texts.csv'] = digest(archive.read('assets/localization/texts.csv'))
+    meta['items'] = {}
+    for name in previews['levels']:
+        row = items['Giant Arrow' if name == 'Piercing Arrow' else name][0]
+        text = labels[row['InfoTID']]
+        if name == 'Monolith Arrow':
+            # "More than N" ends at N. The deactivation check starts at N + 1.
+            for token, ability in zip(('<num>', '<num2>'),
+                                      (row['MainAbilities'], row['ExtraAbilities'].split(';')[0])):
+                text = text.replace(token, str(constant(ability, 'DeactivateAfterHousingSpaceDeployed') - 1))
+        if name == 'ElectroAttack':
+            drop = constant(row['MainAbilities'], 'ChainAttackDamageReductionPercent')
+            text = text.replace('<num>', str(drop))
+        require(text and '<' not in text, 'Review description fields for ' + name)
+        meta['items'][name] = dict(title=labels[row['TID']], info=text)
+    return 'reference/equipment/texts-19.json', (json.dumps(meta, indent=2, ensure_ascii=False)+'\n').encode()
+
+
 def generate(archive):
     _, blob = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(blob)
@@ -24,6 +52,7 @@ def generate(archive):
     require(digest(blob) == shared['displaySha256'] and digest(texts) == shared['textsSha256'],
             'Refresh the shared information screen first')
     labels = {r[0]: r[1] for r in decoded_rows(texts)[2:] if len(r) > 1}
+    yield descriptions(archive, labels)
     root = ui.exports['info_screen_new']
     slots = placements(ui, root)
     area = slots['info_area_small']

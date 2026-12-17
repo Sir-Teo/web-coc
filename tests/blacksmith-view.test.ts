@@ -64,6 +64,12 @@ describe('Blacksmith equipment view', () => {
     expect(m.ores).toEqual({ shiny: 0, glowy: 0, starry: 0 });
     expect(m.gear.levels[slug]).toBe(9);
   });
+  it('fills both housing thresholds and the chain reduction in the packaged descriptions', () => {
+    expect(EQUIPMENT_DESCRIPTIONS['monolith-arrow']).toContain('more than 180 and 250');
+    expect(EQUIPMENT_DESCRIPTIONS.electroattack).toContain('20%');
+    expect(Object.values(EQUIPMENT_DESCRIPTIONS).join('')).not.toMatch(/<[^>]+>/);
+  });
+
   it('has authored, comprehensible ability attributes for every item and every level', () => {
     expect(Object.keys(EQUIPMENT_DESCRIPTIONS).sort()).toEqual([...all].sort());
     for (const slug of all) {

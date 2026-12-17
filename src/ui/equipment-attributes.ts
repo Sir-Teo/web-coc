@@ -1,70 +1,11 @@
-import axe from '../../reference/equipment/blizzard-axe-19.json' with { type: 'json' };
+import texts from '../../reference/equipment/texts-19.json' with { type: 'json' };
 import { equipmentAbilityRow, equipmentStatBars } from '../game/equipment-profile';
-import { ITEM_BY_SLUG, itemStats } from '../game/native-hero-data';
+import { ITEM_BY_SLUG, itemSlug, itemStats } from '../game/native-hero-data';
 import { flag, nativeRow, num, seconds, text, tiles } from '../game/native-data';
 
-/** Authored descriptions of the effects represented by the retained item/ability rows. */
-export const EQUIPMENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  'blizzard-axe': axe.info,
-  'barbarian-puppet':
-    'Calls a group of temporarily strengthened Barbarians to fight beside the King.',
-  'rage-vial': 'Temporarily increases the King’s attack damage and movement speed.',
-  'earthquake-boots':
-    'Creates several earthquake pulses around the King, damaging nearby targets and destroying walls.',
-  vampstache: 'Restores some health each time the King lands an attack.',
-  'giant-gauntlet':
-    'Temporarily enlarges the King, gives his strikes splash damage and reduces damage taken.',
-  'spiky-ball': 'Launches a bouncing ball that damages a series of buildings.',
-  'snake-bracelet': 'Summons snakes as the King takes damage, up to the activation limit.',
-  'stick-horse':
-    'For a limited time after deployment, the King can cross walls and move and attack faster.',
-  'archer-puppet': 'Summons Archers with brief concealment to support the Queen.',
-  'invisibility-vial': 'Temporarily conceals the Queen and increases damage per shot.',
-  'piercing-arrow':
-    'Fires a piercing arrow along a path through buildings and defending units, with extra damage against Air Defenses.',
-  'healer-puppet': 'Calls Healers to support the Queen and provides gradual health recovery.',
-  'frozen-arrow': 'Slows targets struck by the Queen for a short time.',
-  'magic-mirror': 'Creates temporary copies of the Queen and briefly conceals her.',
-  'action-figure': 'Calls a Giant Giant and briefly conceals the Queen.',
-  'monolith-arrow':
-    'Adds damage based on the target’s maximum health; the bonus changes as more army housing is deployed.',
-  'henchmen-puppet': 'Summons two flying Henchmen and briefly conceals the Prince.',
-  'dark-orb': 'Launches a slow-moving projectile that damages and slows targets along its path.',
-  'cosmic-portal':
-    'Returns the Prince and nearby allies to the deployment bar. They recover health and move faster when redeployed.',
-  'metal-pants': 'Temporarily protects the Prince by reducing damage he takes.',
-  'noble-iron': 'The Prince’s first attacks have extra range and damage.',
-  'dark-crown': 'Increases the Prince’s strength in stages as friendly army housing is lost.',
-  'meteor-staff':
-    'Periodically calls a meteor down on a defense, even at long range, dealing area damage.',
-  'eternal-tome': 'Temporarily protects the Warden and nearby allies from damage.',
-  'life-gem': 'Grants additional health to nearby eligible allies up to a fixed bonus per unit.',
-  'rage-gem': 'Raises the damage of nearby eligible allies while deployed.',
-  'healing-tome': 'Creates a traveling healing aura around the Warden for a limited time.',
-  fireball: 'Launches a large area-damage projectile at a defense.',
-  'lavaloon-puppet':
-    'Summons flying Lavaloons that attack and release smaller units when destroyed.',
-  'heroic-torch': 'Temporarily helps nearby allies move faster, cross walls, and take less damage.',
-  'seeking-shield': 'Throws a shield that bounces between targets, prioritizing defenses.',
-  'shield-brooch':
-    'Protects the Royal Champion until the shield fills, then bursts to damage nearby buildings and defenders.',
-  'royal-gem': 'Restores health to the Champion when her ability activates.',
-  'hog-rider-puppet': 'Summons Hog Riders and briefly conceals the Champion.',
-  'haste-vial': 'Temporarily speeds up the Champion’s movement and attack interval.',
-  'rocket-spear':
-    'Empowers a limited number of the Champion’s next throws with extra damage and range.',
-  'electro-boots':
-    'Creates a persistent nearby electric damage aura and adds gradual health recovery.',
-  'frost-charm': 'Sends separate freezing projectiles toward nearby defenses.',
-  'fire-heart': 'Provides gradual health recovery and a burst of area damage when the Duke falls.',
-  'flame-blower': 'Releases a cone of fire ahead of the Duke.',
-  'stun-blaster': 'Releases a nearby blast that damages and temporarily stuns eligible targets.',
-  electroattack: 'Adds lightning that chains from the Duke’s attacks to nearby targets.',
-  'rocket-backpack':
-    'Carries the Duke through a straight dash across the village, damaging targets in his path.',
-  'draconic-counter':
-    'Responds to incoming damage with a counterattack and health recovery, limited by a cooldown per attacker.',
-};
+export const EQUIPMENT_DESCRIPTIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(texts.items).map(([name, item]) => [itemSlug(name), item.info]),
+);
 const f = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const percent = (v: number) => `${f(v)}%`;
 const sec = (v: number) => `${f(v)}s`;

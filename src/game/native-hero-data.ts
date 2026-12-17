@@ -13,7 +13,7 @@ import {
 } from './native-data';
 import { equipmentItemRow, type EquipmentVersion } from './equipment-profile';
 import { emptyOres, oreCapacity } from './equipment';
-import { addedEquipment } from './equipment-additions';
+import equipmentTexts from '../../reference/equipment/texts-19.json' with { type: 'json' };
 import type { Resource } from './data';
 
 /**
@@ -106,14 +106,9 @@ const DEPRECATED = new Set(
 export const ITEM_NAMES = nativeNames('items').filter((name) => !DEPRECATED.has(name));
 export const itemSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const ITEM_BY_SLUG = new Map(ITEM_NAMES.map((name) => [itemSlug(name), name]));
-/** Official display names for the client records that were renamed (wiki dossier README). */
-export const ITEM_DISPLAY: Record<string, string> = {
-  ...Object.fromEntries(addedEquipment.map((e) => [e.name, e.title])),
-  'Piercing Arrow': 'Giant Arrow',
-  'Frost Charm': 'Frost Flake',
-  ElectroAttack: 'Electro Fangs',
-  'Draconic Counter': 'Revenge Deck',
-};
+export const ITEM_DISPLAY: Record<string, string> = Object.fromEntries(
+  Object.entries(equipmentTexts.items).map(([name, item]) => [name, item.title]),
+);
 export const itemName = (slug: string) => {
   const client = ITEM_BY_SLUG.get(slug) ?? slug;
   return ITEM_DISPLAY[client] ?? client;
