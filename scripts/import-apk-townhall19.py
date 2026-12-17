@@ -11,6 +11,7 @@ from PIL import Image
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.scene_graph import crop_textures, graph_for
+from native_art.reveal_mask import RevealMaskScene
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
@@ -27,6 +28,12 @@ LEVELS = {
     'airbomb': ('Air Bomb', 14),
     'springtrap': ('Spring Trap', 14),
     'skeletontrap': ('Skeleton Trap', 6),
+    'builder': ('Builders Hut', 9),
+    'multiarchertower': ('Multi Archer Tower', 5),
+    'ricochetcannon': ('Ricochet Cannon', 5),
+    'multigeartower': ('Multi Gear Tower', 4),
+    'xbow': ('X-Bow', 14),
+    'tesla': ('Hidden Tesla', 18),
 }
 
 
@@ -74,6 +81,8 @@ def generate(archive):
                       [('gold','Gold'), ('elixir','Elixir'), ('dark','DarkElixir')]})
     def pack(key, names, root):
         scene = scenes[key]
+        if 'teslatower_lvl18' in names:
+            scene = RevealMaskScene(scene, 'teslatower_lvl18', IconTextures(archive, scene, dict(textures={})))
         graph = graph_for(scene, names)
         pages = sorted({t for group in graph['shapes'].values() for t, _ in group})
         decoded = {t: Sheet(source('sc/'+scene.textures[t]['external'])) for t in pages}
@@ -82,7 +91,9 @@ def generate(archive):
             yield 'public/'+path, png(image)
         return cropped
 
-    result['combat'] = dict(buildings={}, traps={})
+    worker = 'Defending Builder'
+    builders = records(decoded_rows(source('logic/characters.csv')))[worker]
+    result['combat'] = dict(buildings={}, traps={}, characters={worker: builders[7]}, projectiles={})
     result['projectiles'] = {}
     for kind, (name, level) in LEVELS.items():
         trap = name in traps
@@ -92,6 +103,15 @@ def generate(archive):
         root = 'assets/home-19/' + kind
         refs, packs = {}, {}
         fields = ['ExportNameBase', 'ExportName', 'ExportNameDamaged']
+        if kind == 'builder':
+            require(row['DefenceTroopCharacter'] == worker and
+                    row['DefenceTroopLevel'] == builders[7]['VisualLevel'] == '8', 'Review hut repairs')
+        if kind == 'multigeartower':
+            fields.append('AlternateExportName')
+        if kind == 'xbow':
+            fields = ['ExportName', 'AlternateExportName', 'ExportNameUpgradeAnim', 'AlternateUpgradeExportName']
+        if kind == 'tesla':
+            fields = ['ExportName', 'ExportNameTriggered']
         if trap:
             fields = ['ExportName', 'ExportNameTriggered', 'ExportNameBroken']
             if kind == 'skeletontrap':
@@ -115,8 +135,26 @@ def generate(archive):
             if not names:
                 continue
             packs[key] = yield from pack(key, names, root)
-        data = dict(levels=[dict(level=level, refs=refs)], scenes=packs)
-        yield 'public/'+root+'/scene.json', json.dumps(data, separators=(',', ':')).encode()
+        entry = dict(level=level, refs=refs)
+        if 'AnimationActionFrame' in row:
+            entry['action'] = int(row['AnimationActionFrame'])
+        data = dict(levels=[entry], scenes=packs)
+        # These two renderers keep their own activation and aiming timelines.
+        specialized = kind in ('xbow', 'tesla')
+        if kind == 'builder':
+            tower = packs['buildings']
+            body = tower['clips'][str(tower['exports'][row['ExportName']])]
+            def child(slot):
+                return tower['clips'][str(body['children'][body['names'].index(slot)])]
+            require(len(body['timeline']) == 94 and len(child('turret')['timeline']) == 360
+                    and child('turret_load')['labels'] == [[0, 'idle'], [1, 'activating_start'],
+                        [37, 'activating_end'], [38, 'battleidle']], 'Review armed hut controls')
+        if specialized or kind == 'builder':
+            family = 'builder-hut' if kind == 'builder' else kind
+            path = 'reference/'+family+'/expansion-19.json'
+        else:
+            path = 'public/'+root+'/scene.json'
+        yield path, json.dumps(data, separators=(',', ':')).encode()
         main = scenes['buildings']
         textures = IconTextures(archive, main, dict(textures={}))
         pose, _ = static_pose(main, row['ExportName'], textures, 256, omit_glows=True)
@@ -124,14 +162,20 @@ def generate(archive):
         if kind == 'skeletontrap':
             air, _ = static_pose(main, row['ExportNameAir'], textures, 256, omit_glows=True)
             yield 'public/'+root+'/air.png', png(air)
-        if trap or kind in ('wall', 'airdefense'):
+        if kind in ('multigeartower', 'xbow'):
+            alternate, _ = static_pose(main, row['AlternateExportName'], textures, 256, omit_glows=True)
+            yield 'public/'+root+'/alternate.png', png(alternate)
+        if trap or kind in ('wall', 'airdefense', 'builder', 'multiarchertower',
+                            'ricochetcannon', 'multigeartower', 'xbow', 'tesla'):
             result['combat']['traps' if trap else 'buildings'][name] = {
                 k: v for k, v in row.items() if k not in ('Name', 'TID', 'SWF') and not k.startswith('Export')}
-        if kind in ('airdefense', 'airbomb'):
+        if kind in ('airdefense', 'airbomb', 'multigeartower'):
             shot = row['Projectile']
             projectile, = projectiles[shot]
             require(projectile['SWF'] == 'sc/buildings.sc' and projectile['DirectionCount'] == '0',
                     'Review projectile ' + shot)
+            if kind == 'multigeartower':
+                result['combat']['projectiles'][shot] = [projectile]
             names = [projectile['ExportName']]
             if 'ShadowExportName' in projectile:
                 require(projectile['ShadowSWF'] == projectile['SWF'], 'Review shadow scene')
@@ -147,6 +191,10 @@ def generate(archive):
                      storedGold=int(row.get('MaxStoredGold', 0)),
                      storedElixir=int(row.get('MaxStoredElixir', 0)),
                      storedDark=int(row.get('MaxStoredDarkElixir', 0)))
+        if specialized:
+            stats['specialized'] = True
+        if kind == 'builder':
+            stats.update(base=row['ExportNameBase'], ruin=row['ExportNameDamaged'])
         if kind == 'wall':
             stats['upgradeLimit'] = int(row['AmountCanBeUpgraded'])
         if kind == 'guardianshrine':
