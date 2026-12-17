@@ -3,7 +3,7 @@ import { hallBoostTiles, toggleHallBoost } from './townhall-boosts';
 import { levelBoost } from './level-boost';
 import { castleModeButton, castleDefense } from './castle-defense';
 import { castleCapacityRows, statIcon } from './building-stats';
-import { saveSharedControls } from './recipe-castle';
+import { sharedArmyField, sharedArmyHint, sharedArmyPreview, sharedCode } from './shared-army';
 import { recipeCard } from './recipe-card';
 import { RecipeEditor } from './recipe-editor';
 import { bindRecipeOrder, toggleRecipeDestinations } from './recipe-order';
@@ -81,7 +81,7 @@ import { eternalTomeRemaining } from './eternal-tome-feedback';
 import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
-import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
+import { armyLink } from '../game/army-share';
 import { spikyTowerPreview, unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
@@ -991,6 +991,7 @@ export class HUD {
   private layoutShareTicket = 0;
   private sharedArmyCode = '';
   private sharedArmyCopy = false;
+  private pendingArmyPreview = false;
   private quickArmyOpenCurrent = false;
   private cookbookFilter: CookbookFilter = 'all';
   private cookbookCastleOpen = new Set<string>();
@@ -1993,7 +1994,11 @@ export class HUD {
     this.render();
     if (!this.model.battle) {
       if (panel === 'layouts') this.onSharedPreviewShown('layout');
-      if (panel === 'army-presets') this.onSharedPreviewShown('army');
+      if (panel === 'army-presets' && this.pendingArmyPreview && !this.recipeEditor) {
+        this.modalEl.querySelector('.army-import-preview')?.scrollIntoView({ block: 'start' });
+        this.pendingArmyPreview = false;
+        this.onSharedPreviewShown('army');
+      }
     }
   }
   private closePanel() {
@@ -4267,7 +4272,7 @@ export class HUD {
         break;
       case 'save-shared-recipe': {
         if (this.panel !== 'army-presets' || this.recipeEditor || m.battle) break;
-        const code = armyFromLink(this.sharedArmyCode) ?? this.sharedArmyCode.trim();
+        const code = sharedCode(this.sharedArmyCode);
         const slot = arg === undefined ? m.freeRecipeSlot : Number(arg);
         if (m.saveSharedArmy(code, slot)) {
           this.render();
@@ -4276,7 +4281,7 @@ export class HUD {
         break;
       }
       case 'army-import': {
-        const code = armyFromLink(this.sharedArmyCode) ?? this.sharedArmyCode.trim();
+        const code = sharedCode(this.sharedArmyCode);
         if (m.useSharedArmy(code)) {
           this.sharedArmyCode = '';
           this.sharedArmyCopy = false;
@@ -9544,7 +9549,7 @@ export class HUD {
       const name = isSquad(kind) ? SQUADS[kind].name : isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
       return `<span data-composition-kind="${kind}" role="listitem" title="${html(name)}" aria-label="${count} ${html(name)}"><img src="${isSquad(kind) ? '/' + SQUADS[kind].icon : hudAsset(kind)}" alt=""><b>×${n(count)}</b><small>${html(name)}</small></span>`;
     };
-    const heading = key === 'shared' || key.startsWith('castle') ? 'h5' : 'h4';
+    const heading = key.startsWith('castle') ? 'h5' : 'h4';
     const group = (name: string, family: string, kinds: (ResearchKind | SquadKind)[]) => kinds.length
       ? `<div class="quick-composition-group"><${heading}>${name} · ${family === 'siege' ? `${presetSiege(army)} siege` : `${kinds.length} ${kinds.length === 1 ? 'type' : 'types'}`}${kinds.length > 4 ? ' · Scroll to see all' : ''}</${heading}><div class="composition quick-composition-strip" data-composition-family="${family}" role="list" aria-label="${name} in composition" id="quick-composition-${key}-${family}" tabindex="0">${kinds.map((kind) => tile(kind, isSpellKind(kind) ? spells[kind] : army[kind]!)).join('')}</div></div>`
       : '';
@@ -9592,25 +9597,20 @@ export class HUD {
       p => this.presetHeroes(p),
       hudAsset,
     )).join('');
-    return `${nav}<div class="modal-body preset-body quick-armies-body"><div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}">${slots}${overview}<section class="layout-import army-import" id="quick-shared"><h3 id="quick-shared-heading" tabindex="-1" data-quick-heading>${icon('Download', 18)} Shared army</h3><p class="quick-current-note" data-army-link-hint>${this.sharedArmyCopy ? 'Link ready to copy. Select the field to copy it manually.' : 'Paste an army link or code to preview it before replacing your current army.'}</p><label for="army-code">Army link</label><div class="quick-link-field"><input id="army-code" inputmode="url" autocomplete="off" spellcheck="false" maxlength="8192" placeholder="Paste a Crown &amp; Clan or Clash army link" value="${html(this.sharedArmyCode)}">${button('army-code-clear', 'Clear link', 'game-btn stone', this.sharedArmyCode ? '' : 'disabled')}</div><div class="army-import-preview" aria-live="polite">${this.sharedArmyPreview()}</div></section></div></div>`;
+    return `${nav}<div class="modal-body preset-body quick-armies-body"><div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}">${slots}${overview}${sharedArmyField(this.sharedArmyCode, this.sharedArmyCopy, this.sharedArmyPreview())}</div></div>`;
   }
   private patchSharedArmyPreview() {
     const field = this.modalEl.querySelector<HTMLInputElement>('#army-code');
     if (field && field.value !== this.sharedArmyCode) field.value = this.sharedArmyCode;
     const clear = this.modalEl.querySelector<HTMLButtonElement>('[data-action="army-code-clear"]');
     if (clear) clear.disabled = !this.sharedArmyCode;
-    setText(this.modalEl.querySelector('[data-army-link-hint]'), this.sharedArmyCopy ? 'Link ready to copy. Select the field to copy it manually.' : 'Paste an army link or code to preview it before replacing your current army.');
+    setText(this.modalEl.querySelector('[data-army-link-hint]'), sharedArmyHint(this.sharedArmyCopy));
     const preview = this.modalEl.querySelector('.army-import-preview');
     if (preview) preview.innerHTML = this.sharedArmyPreview();
   }
   private sharedArmyPreview() {
-    const code = armyFromLink(this.sharedArmyCode) ?? this.sharedArmyCode.trim(),
-      decoded = code ? decodeSharedArmy(code) : null,
-      preset = decoded?.preset;
-    if (!preset)
-      return `<p class="layout-import-summary${code ? ' bad' : ''}" data-army-import-state="${code ? 'invalid' : 'empty'}">${code ? 'This army link is damaged or unsupported.' : 'Preview an army link here before using it.'}</p>`;
-    const issue = this.model.armyPreparationIssue(preset.army, preset.spells);
-    return `<div class="quick-shared-result" data-army-import-state="${issue ? 'blocked' : 'ready'}"><h4>${html(preset.name)}</h4><p class="layout-import-summary">${armySpace(preset.army, this.model.state.squadLevels)} troop spaces · ${spellSpace(preset.spells)} spell spaces${presetSiege(preset.army) ? ` · ${presetSiege(preset.army)} siege` : ''}</p>${this.quickCapacity(preset.army, preset.spells)}${issue ? `<p class="layout-import-summary bad">${html(issue)}</p>` : '<p class="quick-status-message">Ready to use. This replaces your current prepared army.</p>'}${button('army-import', `${icon('Check', 16)} Use shared army`, 'game-btn green', issue ? 'disabled' : '')}${saveSharedControls(this.model)}${this.quickArmyComposition(preset.army, preset.spells, 'shared')}${preset.heroes?.length ? this.presetHeroes(preset) : ''}${this.castleComposition(preset.castle, true)}${decoded!.notes.length ? `<p class="preset-empty army-import-notes">${decoded!.notes.map(html).join(' · ')}.</p>` : ''}</div>`;
+    return sharedArmyPreview(this.model, this.sharedArmyCode, hudAsset,
+      preset => this.presetHeroes(preset), plan => this.castleComposition(plan, true));
   }
   private async shareArmy(slot?: number) {
     const code = this.model.armyShareCode(slot);
@@ -9640,6 +9640,7 @@ export class HUD {
     this.model.notify('Copy the army link from the field below.');
   }
   receiveArmy(code: string) {
+    this.pendingArmyPreview = true;
     this.sharedArmyCode = code;
     this.sharedArmyCopy = false;
     if (this.model.battle) {

@@ -1,3 +1,4 @@
+import type { ArmyPreset } from '../game/army';
 import type { GameModel } from '../game/model';
 import { SPELLS, TROOPS, type ResearchKind } from '../game/data';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
@@ -85,6 +86,7 @@ export function lineupBar(fromScout: boolean) {
 }
 
 type Stack = {
+  kind: string;
   action: string;
   label: string;
   family: 'troop' | 'spell' | 'siege' | 'hero';
@@ -92,6 +94,54 @@ type Stack = {
   count: number;
   level: number;
 };
+
+export function lineupStacks(
+  m: GameModel,
+  composition: Pick<ArmyPreset, 'army' | 'spells'>,
+  art: (kind: ResearchKind) => string,
+) {
+  const stacks: Stack[] = [];
+  for (const k of TROOP_ORDER) {
+    const count = composition.army[k];
+    if (count)
+      stacks.push({
+        kind: k,
+        action: 'lineup-troop:' + k,
+        label: TROOPS[k].name,
+        family: isSiege(k) ? 'siege' : 'troop',
+        image: art(k),
+        count,
+        level: m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k),
+      });
+  }
+  for (const k of SQUAD_KEYS) {
+    const count = composition.army[k];
+    if (count)
+      stacks.push({
+        kind: k,
+        action: 'remove-squad:' + k,
+        label: SQUADS[k].name,
+        family: 'troop',
+        image: '/' + SQUADS[k].icon,
+        count,
+        level: m.squadLevel(k),
+      });
+  }
+  for (const k of SPELL_ORDER) {
+    const count = composition.spells[k];
+    if (count)
+      stacks.push({
+        kind: k,
+        action: 'lineup-spell:' + k,
+        label: SPELLS[k].name,
+        family: 'spell',
+        image: art(k),
+        count,
+        level: m.armySpellLevel(k),
+      });
+  }
+  return stacks;
+}
 
 /** Keep this row independent of search, unlocks and catalog order changes.
  * The same stack may be updated repeatedly while the catalog has a held touch. */
@@ -103,42 +153,12 @@ export function updateLineup(
 ) {
   const rows = drawer.querySelectorAll<HTMLElement>('.army-overview-chips');
   if (!rows.length) return;
-  const stacks: Stack[] = [];
-  for (const k of TROOP_ORDER) {
-    const count = m.state.army[k];
-    if (count)
-      stacks.push({
-        action: 'lineup-troop:' + k,
-        label: TROOPS[k].name,
-        family: isSiege(k) ? 'siege' : 'troop',
-        image: art(k),
-        count,
-        level: m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k),
-      });
-  }
-  for (const k of SQUAD_KEYS) {
-    const count = m.state.army[k];
-    if (count) stacks.push({
-      action: 'remove-squad:' + k, label: SQUADS[k].name, family: 'troop',
-      image: '/' + SQUADS[k].icon, count, level: m.squadLevel(k),
-    });
-  }
-  for (const k of SPELL_ORDER) {
-    const count = m.state.spells[k];
-    if (count)
-      stacks.push({
-        action: 'lineup-spell:' + k,
-        label: SPELLS[k].name,
-        family: 'spell',
-        image: art(k),
-        count,
-        level: m.armySpellLevel(k),
-      });
-  }
+  const stacks = lineupStacks(m, m.state, art);
   const grouped = !!rows[0].dataset.group;
   if (!grouped)
     for (const hero of m.heroSetups()) {
       stacks.push({
+        kind: hero.kind,
         action: 'lineup-hero:' + hero.kind,
         label: HERO_SOURCE[hero.kind],
         family: 'hero',

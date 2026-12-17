@@ -243,4 +243,5 @@ test('a link received during an attack waits for return home without changing th
   // Returning restores the Army drawer that was open before this practice attack.
   await page.locator('[data-action="army-presets"]').click();
   await expect(page.locator('.army-import-preview h4')).toHaveText('Travel <army> 🐲');
+  await expect(page.locator('.shared-panel')).toBeInViewport({ ratio: 0.98 });
 });

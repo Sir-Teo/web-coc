@@ -22,7 +22,7 @@ export function castlePlanView(m: GameModel, plan?: CastlePlan) {
   const troopText = `${housing}/${capacity}`;
   const description = `Troops ${troopText} · Spells ${spells}/${limits?.spellHousing ?? 0} · Siege ${siege}/${limits?.siegeHousing ?? 0}`;
   const badge = `<span data-castle-capacity data-amount="${housing}" data-limit="${capacity}" title="${description}" data-capacity-state="${housing > capacity ? 'over-capacity' : 'available'}"><img src="/${army.assets.castle.path}" alt="Clan Castle troops"><b>${troopText}</b></span>`;
-  return { badge, description };
+  return { badge, description, housing, capacity };
 }
 
 export function castlePlanRow(m: GameModel, slot: number, image: (k: ResearchKind) => string) {

@@ -249,6 +249,7 @@ test('all slots, composition names, capacity states and controls fit six Quick a
       expect(sample.overflow).toBe(false);
       expect(
         sample.controls.filter((c) => c.width < 44 || c.height < 44 || !c.fit || !c.hit),
+        `${width} × ${height} · ${sample.profile}`,
       ).toEqual([]);
     }
     audit.push({ width, height, samples });

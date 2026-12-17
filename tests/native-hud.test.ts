@@ -207,3 +207,30 @@ it('keeps the separate vacant card, the saved action column and the delete promp
   expect(labels.remove).toBe('Delete recipe?');
   expect(labels.confirm).toBe('Are you sure you want to delete this recipe?');
 });
+
+it('anchors both shared lineups to the same four counters and Copy button', () => {
+  const { assets, shared } = army;
+  const { singlerow, multirow } = shared.layouts;
+  expect(shared.copy).toBe('Copy');
+  for (const pose of ['singlerow', 'multirow'] as const) {
+    const { slots, contents } = shared.layouts[pose];
+    const inset = assets[`shared-${pose}`];
+    expect(inset.source.clip).toBe(slots.shared_army.id);
+    expect(inset.source.layer).toBe(contents.background.id);
+    expect(slots.button_copy_previous.id).toBe(assets['shared-copy'].source.clip);
+    expect(slots.army_size.id).toBe(singlerow.slots.army_size.id);
+  }
+  const [left, top, right, bottom] = singlerow.contents.container.bounds;
+  const [width, height] = assets['shared-troop'].size;
+  expect(Math.floor((right - left) / width)).toBe(7);
+  expect(bottom - top).toBeLessThan(height * 2);
+  const [, y, , end] = multirow.contents.container.bounds;
+  expect(end - y).toBeGreaterThanOrEqual(2 * height);
+  const counters = (['troops', 'spells', 'siege', 'cc'] as const).map(kind => {
+    const slot = shared.capacities[kind];
+    expect(slot.id).toBe(assets[`shared-${kind}`].source.clip);
+    return slot.x;
+  });
+  expect(counters).toEqual([...counters].sort((a, b) => a - b));
+  expect(counters[3]).toBeLessThan(singlerow.slots.button_copy_previous.x);
+});

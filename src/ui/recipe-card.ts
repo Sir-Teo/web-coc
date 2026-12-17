@@ -23,7 +23,7 @@ export function recipeCapacity(values: ReturnType<typeof quickArmyCapacity>, cas
 }
 
 /** Keep the full names and substitution notes below the artwork. */
-function heroTiles(p: ArmyPreset) {
+export function heroTiles(p: ArmyPreset) {
   const tiles = p.heroes?.map((hero) => {
     const gear = [0, 1].map((i) => {
       const slug = hero.items[i];

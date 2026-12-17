@@ -10,9 +10,12 @@ alone.
 
 Open a local link, or paste a local/original-game army link or raw original-game
 code into **Army link**, to preview its troop and spell
-counts, siege reserves, ordered heroes, equipment and pets. Opening a link does
-not change the army. **Use shared army** replaces the composition after the
-village's normal housing, building unlock and Super Troop checks pass. Locked or
+counts, siege reserves, ordered heroes, equipment and pets. Opening a link
+scrolls to the preview and leaves the current army intact. The four counters
+show troop spaces, spell spaces, Siege Machines and requested Castle troop
+spaces. A long lineup uses two rows and scrolls sideways. **Copy** replaces
+the prepared army after the village's normal housing, building unlock and
+Super Troop checks pass. Locked or
 oversized compositions explain the problem and cannot be used. The current
 research levels remain in effect; links carry no research or potion levels.
 Unavailable heroes, equipment and pets follow the same substitution rules and

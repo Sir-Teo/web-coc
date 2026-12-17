@@ -385,6 +385,19 @@ hero selection. Only Use changes the prepared army. The delete prompt uses
 the two `TID_POPUP_CONFIRM_DELETE_RECIPE` strings. Undo is local to the
 current session and slot.
 
+The [shared army data](army-19.json) records the phone message exports
+`iphone_stream_shared_army_singlerow` (20465, 376 × 153) and
+`iphone_stream_shared_army_multirow` (20463, 376 × 215). The roster insets
+are about 366 × 63 and 367 × 135. Clip 20462 groups four counters beside
+the Copy button (20456). The troop and spell cards use 18480 and 18481.
+
+Saved Recipes reuses those message graphics for the web link preview.
+Seven cards per row, horizontal scrolling beyond two rows and the placement
+of the village checks beside or below the panel are web layout choices.
+The message exports do not establish how the live client opens pasted links.
+`tests/browser/native-army-code.spec.ts` exercises both sizes and the Copy
+action with the receiving village's unlocks and research levels.
+
 ```sh
 python3 scripts/import-apk-army.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
