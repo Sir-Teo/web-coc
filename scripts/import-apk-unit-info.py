@@ -81,15 +81,17 @@ def generate(archive):
             image = portrait(scene, scene.exports[export])
             if name in ('Wizard', 'Archer'):
                 path = 'assets/hud-native/v19/result-' + slug + '.png'
-                with Image.open(ROOT/'public'/path) as old:
+                encoded = (ROOT/'public'/path).read_bytes()
+                with Image.open(BytesIO(encoded)) as old:
                     require(old.size == image.size and old.tobytes() == image.tobytes(), 'Check ' + path)
             else:
                 path = 'assets/hud-native/v19/units/' + slug + '.webp'
                 buf = BytesIO()
                 image.save(buf, 'WEBP', quality=92, method=4)
-                yield ROOT/'public'/path, buf.getvalue()
+                encoded = buf.getvalue()
+                yield ROOT/'public'/path, encoded
             meta['pictures'][name] = dict(source=source, sourceSha256=digest(payload),
-                                          export=export, path=path, size=image.size)
+                                          export=export, path=path, size=image.size, sha256=digest(encoded))
     yield ROOT/'reference/hud/unit-stat-bars-19.json', (json.dumps(bars, indent=2)+'\n').encode()
     yield ROOT/'reference/hud/unit-info-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 

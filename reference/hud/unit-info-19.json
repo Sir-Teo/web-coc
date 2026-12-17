@@ -329,7 +329,8 @@
       "size": [
         314,
         467
-      ]
+      ],
+      "sha256": "ccaece605630dcc4fcc0ff25589d41b67f3f330c3afccd62fc8309a3abacfcfa"
     },
     "Archer": {
       "source": "sc/info_archer.sc",
@@ -339,7 +340,8 @@
       "size": [
         314,
         329
-      ]
+      ],
+      "sha256": "68539722be3b153b5f907e9cca2f6cd7c3ff1f4efaeee064bd4b1adddb3a97d0"
     },
     "Giant": {
       "source": "sc/info_giant.sc",
@@ -349,7 +351,8 @@
       "size": [
         348,
         455
-      ]
+      ],
+      "sha256": "772f13c7e61a572365c4fb302c3c890c531449286842a75253a9a95fb13971e9"
     },
     "Goblin": {
       "source": "sc/info_goblin.sc",
@@ -359,7 +362,8 @@
       "size": [
         313,
         258
-      ]
+      ],
+      "sha256": "8141019847e7882d3fe969f76135006516e390d21749758f7838dd68ce6134b5"
     },
     "Wall Breaker": {
       "source": "sc/info_wallbreaker.sc",
@@ -369,7 +373,8 @@
       "size": [
         313,
         363
-      ]
+      ],
+      "sha256": "98b2ddef2f8b4cef05892d6f4e579ec986f4991c044f49f6b57e8a1586e9d4e8"
     },
     "Balloon": {
       "source": "sc/info_balloon.sc",
@@ -379,7 +384,8 @@
       "size": [
         271,
         432
-      ]
+      ],
+      "sha256": "1d6bdbff9b47094237cc40f0402599e2f3cbb9bc1c5fc82eaa10039868534ee4"
     },
     "Wizard": {
       "source": "sc/info_wizard.sc",
@@ -389,7 +395,8 @@
       "size": [
         314,
         348
-      ]
+      ],
+      "sha256": "a8ccdf9480f4a79e911ac09a24d79b796bcb8204ce2f1419ce68554122ec3275"
     },
     "Healer": {
       "source": "sc/info_healer.sc",
@@ -399,7 +406,8 @@
       "size": [
         425,
         482
-      ]
+      ],
+      "sha256": "77155dbe9dcd9f10fe5bf8fecce4eb4ac86cf8f56589258d7493b723e863f519"
     },
     "Dragon": {
       "source": "sc/info_dragon.sc",
@@ -409,7 +417,8 @@
       "size": [
         441,
         506
-      ]
+      ],
+      "sha256": "5cd82423a1fe940b101a295a20b16581b7121ddca6bcdfa20466bc40b700cddf"
     },
     "PEKKA": {
       "source": "sc/info_pekka.sc",
@@ -419,7 +428,8 @@
       "size": [
         392,
         407
-      ]
+      ],
+      "sha256": "6c0c3ad5a5c114888d78d20cd150ceccec7fb8cffb21b2facb6fb7771d72b1be"
     },
     "Baby Dragon": {
       "source": "sc/info_babydragon.sc",
@@ -429,7 +439,8 @@
       "size": [
         243,
         267
-      ]
+      ],
+      "sha256": "0ac12da18e4ee037de53eeca3a67639745d9886381c9e5bac72b8ad8b5bc5a95"
     },
     "Miner": {
       "source": "sc/info_miner.sc",
@@ -439,7 +450,8 @@
       "size": [
         323,
         290
-      ]
+      ],
+      "sha256": "cde76caa7c1f1bf20614de5e1971fe9748448dedc5c7d13df1ab68244f7b38d0"
     },
     "Electro Dragon": {
       "source": "sc/info_electro_dragon.sc",
@@ -449,7 +461,8 @@
       "size": [
         439,
         480
-      ]
+      ],
+      "sha256": "7bb72681edbb8e44cd3e65b772153d8381b9f80aa3a446006741a84e951eb91b"
     },
     "Yeti": {
       "source": "sc/info_yeti.sc",
@@ -459,7 +472,8 @@
       "size": [
         377,
         434
-      ]
+      ],
+      "sha256": "e963c881e96072231a5f0e988329ae25bc678d193fc3c083fe13107fb12b7ff0"
     },
     "Dragon Rider": {
       "source": "sc/info_dragon_rider.sc",
@@ -469,7 +483,8 @@
       "size": [
         624,
         483
-      ]
+      ],
+      "sha256": "210541a9d902e1c195dddedd8fab1ee4831d1ee87b9cf3a5e6c650c7bf7078af"
     },
     "Electro Titan": {
       "source": "sc/info_electro_titan.sc",
@@ -479,7 +494,8 @@
       "size": [
         508,
         525
-      ]
+      ],
+      "sha256": "41fd83796aae813143ac8c237ad2b5a0be42525faa74bb148938cca8911e6de8"
     },
     "Root Rider": {
       "source": "sc/info_root_rider.sc",
@@ -489,7 +505,8 @@
       "size": [
         282,
         417
-      ]
+      ],
+      "sha256": "786748a5b395b5b1e6736102e2dba7dda73d5e292a4724b7f5a8c730ed12970f"
     },
     "Thrower": {
       "source": "sc/info_thrower.sc",
@@ -499,7 +516,8 @@
       "size": [
         325,
         387
-      ]
+      ],
+      "sha256": "7e25a096fc1ba57fe2a1534e84efb1996d3def298ca5732e01d946ff9f23bf6b"
     },
     "Meteor Golem": {
       "source": "sc/info_meteor_golem.sc",
@@ -509,7 +527,8 @@
       "size": [
         405,
         488
-      ]
+      ],
+      "sha256": "560aef8e18ad8612938deb9345650cc4c01af52de817c7e48f752899a1a30f85"
     },
     "Minion": {
       "source": "sc/info_minion.sc",
@@ -519,7 +538,8 @@
       "size": [
         247,
         234
-      ]
+      ],
+      "sha256": "d4642bab8e6ca3debf23fbde45179e415354bcaafa34b3ecc0c272b6133b8128"
     },
     "Hog Rider": {
       "source": "sc/info_hogrider.sc",
@@ -529,7 +549,8 @@
       "size": [
         313,
         505
-      ]
+      ],
+      "sha256": "8f263b3e9768afaae4d6d951dc1c859217a7462f09910fb7d7d45c5a34fe5513"
     },
     "Valkyrie": {
       "source": "sc/info_valkyrie.sc",
@@ -539,7 +560,8 @@
       "size": [
         313,
         354
-      ]
+      ],
+      "sha256": "6bce50594db710888bf71dee2b65235f926111868a4c61db09aff2dd779d861a"
     },
     "Golem": {
       "source": "sc/info_golem.sc",
@@ -549,7 +571,8 @@
       "size": [
         391,
         331
-      ]
+      ],
+      "sha256": "7cb2bef6990e51317f942d2b15667ae530f975cf02f3e658d84145d0a72a1cd5"
     },
     "Witch": {
       "source": "sc/info_witch.sc",
@@ -559,7 +582,8 @@
       "size": [
         339,
         407
-      ]
+      ],
+      "sha256": "19a8895761341eff24354ccd50857dfbfb151d4580c8e6e5453c7d2bdb563214"
     },
     "Lava Hound": {
       "source": "sc/info_tiny.sc",
@@ -569,7 +593,8 @@
       "size": [
         278,
         326
-      ]
+      ],
+      "sha256": "b56a7971701280158ab8813e66da70a9d47025f5cdff760909f36ce9f800be7f"
     },
     "Bowler": {
       "source": "sc/info_troll.sc",
@@ -579,7 +604,8 @@
       "size": [
         385,
         377
-      ]
+      ],
+      "sha256": "1a203416d73869e940ae602c746bd4bd59ba9bd1fa5ee22f0ccaecf2aa797b1e"
     },
     "Ice Golem": {
       "source": "sc/info_ice_golem.sc",
@@ -589,7 +615,8 @@
       "size": [
         440,
         354
-      ]
+      ],
+      "sha256": "7f3a1809f9e2f12caf2d8d467a362767655f5ce5cffa8632bc33b972a0dbb41b"
     },
     "Headhunter": {
       "source": "sc/info_headhunter.sc",
@@ -599,7 +626,8 @@
       "size": [
         323,
         330
-      ]
+      ],
+      "sha256": "e4265febd24d665c0ca77530a0b0cca0cd038b49e973838d9cc39475e749d022"
     },
     "Apprentice Warden": {
       "source": "sc/info_apprentice.sc",
@@ -609,7 +637,8 @@
       "size": [
         315,
         410
-      ]
+      ],
+      "sha256": "4caaa55e0ca7ba2dff08665f7312878f8ba9e490d84a659b96907b8da407d128"
     },
     "Druid": {
       "source": "sc/info_druid_bear.sc",
@@ -619,7 +648,8 @@
       "size": [
         311,
         344
-      ]
+      ],
+      "sha256": "9f8f804706f7d95c0421a1e0a04af98326471d36f39b2cb6f886b7e09bd8d57c"
     },
     "Furnace": {
       "source": "sc/info_furnace.sc",
@@ -629,7 +659,8 @@
       "size": [
         283,
         406
-      ]
+      ],
+      "sha256": "92f900e65a34e974e0efa3288efa5d9bc00247dc78f98b39c5b7306c822daf3e"
     },
     "Super Barbarian": {
       "source": "sc/info_elite_barbarian.sc",
@@ -639,7 +670,8 @@
       "size": [
         307,
         464
-      ]
+      ],
+      "sha256": "6fb471a120f4db0dfb262d5a7668a311ec66d96d2dfd20354ebe6aefb332223d"
     },
     "Super Archer": {
       "source": "sc/info_elite_archer.sc",
@@ -649,7 +681,8 @@
       "size": [
         300,
         361
-      ]
+      ],
+      "sha256": "7b3b3cfaf202000e252c3048845ca01c2e8c17b78004e25d30ff37225442258b"
     },
     "Super Giant": {
       "source": "sc/info_giant_elite.sc",
@@ -659,7 +692,8 @@
       "size": [
         365,
         468
-      ]
+      ],
+      "sha256": "9b2fb461fa59883b34c5d975c2c55418b8bc765979e9587f9dbfc0dc1c60b07c"
     },
     "Sneaky Goblin": {
       "source": "sc/info_goblin_elite.sc",
@@ -669,7 +703,8 @@
       "size": [
         338,
         384
-      ]
+      ],
+      "sha256": "d1dc9e23c9f261bcb1dbe721e234753d2f98101799e00d09af912e94dffd2453"
     },
     "Super Wall Breaker": {
       "source": "sc/info_wallbreaker_elite.sc",
@@ -679,7 +714,8 @@
       "size": [
         306,
         428
-      ]
+      ],
+      "sha256": "a5779a03cbb247bcdb1dde52aab81039d1318f2ef8126a21cd1ae34435741629"
     },
     "Rocket Balloon": {
       "source": "sc/info_rocket_balloon.sc",
@@ -689,7 +725,8 @@
       "size": [
         400,
         371
-      ]
+      ],
+      "sha256": "49a7ef4277db1b0ca73d93f8b108360401c06165cec8b03057586e844db6e54b"
     },
     "Super Wizard": {
       "source": "sc/info_elite_wizard.sc",
@@ -699,7 +736,8 @@
       "size": [
         302,
         404
-      ]
+      ],
+      "sha256": "86c38f5ac03bce9602369ecf4e90b1d97fb8548a35dd0a31f08d5c7c9454782b"
     },
     "Super Dragon": {
       "source": "sc/info_super_dragon.sc",
@@ -709,7 +747,8 @@
       "size": [
         462,
         514
-      ]
+      ],
+      "sha256": "14ca1e23911c33f2469197834d0ed2f46b86240721ecad7080eb3a3fc91b7c03"
     },
     "Inferno Dragon": {
       "source": "sc/info_elite_infernodragon.sc",
@@ -719,7 +758,8 @@
       "size": [
         300,
         300
-      ]
+      ],
+      "sha256": "a2af22bf89e54776adcf46c799cb1c080bea32fdd969a22d0caab4021740fa08"
     },
     "Super Miner": {
       "source": "sc/info_elite_miner.sc",
@@ -729,7 +769,8 @@
       "size": [
         362,
         392
-      ]
+      ],
+      "sha256": "c5bf6ec0ad4ff4983585c2e590e1f9deaafbbabf1685a12e0e04ddf9f5ec734c"
     },
     "Super Yeti": {
       "source": "sc/info_super_yeti.sc",
@@ -739,7 +780,8 @@
       "size": [
         420,
         454
-      ]
+      ],
+      "sha256": "2e222a6074b73b3075d49ff8d283b20d47204552f74248e420b0fdda37b97242"
     },
     "Super Minion": {
       "source": "sc/info_elite_minion.sc",
@@ -749,7 +791,8 @@
       "size": [
         321,
         293
-      ]
+      ],
+      "sha256": "8611ac49d8fae8732f14781e549abd4df5ea186abc343b7255f92dc1df418a71"
     },
     "Super Hog Rider": {
       "source": "sc/info_elite_hogrider.sc",
@@ -759,7 +802,8 @@
       "size": [
         374,
         448
-      ]
+      ],
+      "sha256": "89e29f9a5a8dd9c351f14fe132800671712eb9206e58ddb0abfbf0b6dcff52cd"
     },
     "Super Valkyrie": {
       "source": "sc/info_elite_valkyrie.sc",
@@ -769,7 +813,8 @@
       "size": [
         377,
         366
-      ]
+      ],
+      "sha256": "39fe59ac16c7b67e5018c0963f4a9e87d62900f6991cbce3cb0a671fea592607"
     },
     "Super Witch": {
       "source": "sc/info_elite_witch.sc",
@@ -779,7 +824,8 @@
       "size": [
         370,
         424
-      ]
+      ],
+      "sha256": "55464471a0461e42caf36be8012cf4608a07422fd8c6229edf9c8b9f6aabff91"
     },
     "Ice Hound": {
       "source": "sc/info_elite_icehound.sc",
@@ -789,7 +835,8 @@
       "size": [
         337,
         383
-      ]
+      ],
+      "sha256": "54f6046ae59773426ff15afe7af86ae7a019a5633c906d5b00ac788075a975fc"
     },
     "Super Bowler": {
       "source": "sc/info_elite_bowler.sc",
@@ -799,7 +846,8 @@
       "size": [
         338,
         525
-      ]
+      ],
+      "sha256": "23d2f00445c78b7b2c65314de0d9035c2c81cf38097d2a6473dc191d4df2a516"
     },
     "Wall Wrecker": {
       "source": "sc/info_siege_machine_ram.sc",
@@ -809,7 +857,8 @@
       "size": [
         382,
         371
-      ]
+      ],
+      "sha256": "70e91bf6fa7f525a4309e419b0d73e5cd607fe6f9dfac4af9b713ee1966f6719"
     },
     "Battle Blimp": {
       "source": "sc/info_siege_machine_flyer.sc",
@@ -819,7 +868,8 @@
       "size": [
         458,
         481
-      ]
+      ],
+      "sha256": "a22fba79425835857bd093c58427b0e22ba5bc6236ec9a92f07a7eef7745efd1"
     },
     "Stone Slammer": {
       "source": "sc/info_siege_machine_balloon.sc",
@@ -829,7 +879,8 @@
       "size": [
         377,
         408
-      ]
+      ],
+      "sha256": "2bc95e9368326e6eb8593ecfbf88566f3241cf7df4973557981cdc842773a1d3"
     },
     "Siege Barracks": {
       "source": "sc/info_siege_clan_carrier.sc",
@@ -839,7 +890,8 @@
       "size": [
         458,
         465
-      ]
+      ],
+      "sha256": "05a74be3ff72117bf2b47ae1fefc9d28b7b8108414e4ed3447316e290cbb356e"
     },
     "Log Launcher": {
       "source": "sc/info_siege_machine_loglauncher.sc",
@@ -849,7 +901,8 @@
       "size": [
         389,
         341
-      ]
+      ],
+      "sha256": "edec9235cd68db84b1ef67962ba97f470147a2f5c70b5d5886015cab96de23d4"
     },
     "Flame Flinger": {
       "source": "sc/info_siege_machine_catapult.sc",
@@ -859,7 +912,8 @@
       "size": [
         388,
         404
-      ]
+      ],
+      "sha256": "d33b801c39b3359467d4992b07f06187876494f7abfa0fc2802f8a9a53ef360c"
     },
     "Battle Drill": {
       "source": "sc/info_siege_machine_battledrill.sc",
@@ -869,7 +923,8 @@
       "size": [
         324,
         308
-      ]
+      ],
+      "sha256": "4c963cf6904a045fcd2fe19254e545f4e0619ba2f04c962848d7c780a65f27fb"
     },
     "Troop Launcher": {
       "source": "sc/info_siege_machine_commandtower.sc",
@@ -879,7 +934,8 @@
       "size": [
         363,
         483
-      ]
+      ],
+      "sha256": "c8a3800404ed35125b298c1a074aed8e9cd2e1feee2adbac002fd164530585a1"
     },
     "Ruin Witch": {
       "source": "sc/info_ruin_witch.sc",
@@ -889,7 +945,8 @@
       "size": [
         502,
         433
-      ]
+      ],
+      "sha256": "b9344892ab49a57ee5e2238a207d29c6098dd0e3fa441852502ca87268c3263f"
     },
     "Air Troop Launcher": {
       "source": "sc/info_siege_machine_air_troop_launcher.sc",
@@ -899,7 +956,8 @@
       "size": [
         389,
         374
-      ]
+      ],
+      "sha256": "1f11701dfb986896b98c9bba445ec680d0a1d7444fee4b4ebcc8f91fbba83f29"
     },
     "Lightning": {
       "export": "icon_spell_lightning",
