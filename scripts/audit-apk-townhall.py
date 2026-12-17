@@ -8,15 +8,23 @@ import json
 from zipfile import ZipFile
 
 from native_art.apk import attachment_source
-from native_art.bundle import ROOT
+from native_art.bundle import ROOT, digest
+from native_art.home_families import home_families
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
 
 
 def report(archive, tier):
+    profile = json.loads((ROOT/'reference/shop/construction-19.json').read_bytes())
+    families = home_families(profile['sources'])
+    catalog = {family['name']: profile['buildings'][key] for key, family in families.items()}
+
     def table(name):
-        return records(decoded_rows(archive.read('assets/logic/' + name + '.csv')))
+        path = 'logic/' + name + '.csv'
+        data = archive.read('assets/' + path)
+        require(digest(data) == profile['sources'][path], 'Construction profile is stale for ' + path)
+        return records(decoded_rows(data))
 
     halls = table('townhall_levels')
     current = tier - 1
@@ -30,6 +38,7 @@ def report(archive, tier):
     scene = SC6(attachment_source(archive, sheet)[1])
     textures = IconTextures(archive, scene, dict(textures={}))
     cards = []
+    matched = 0
     def slots(row, key):
         return 1 if key == 'Town Hall' else int(row.get(key, 0))
 
@@ -65,10 +74,27 @@ def report(archive, tier):
                 note += '<b>Houses Guardians</b>'
             count = (f'{old} → ' if old != new else '') + f'{new} slot' + ('s' if new != 1 else '')
             group = 0 if key == 'Town Hall' else 1 if not old else 2 if old != new else 3
+            family = catalog.get(key)
+            same = False
+            if not family:
+                status = 'No web building'
+            elif len(family['quotes']) < i:
+                status = f"Web limit · Level {len(family['quotes'])}"
+            elif len(family['counts']) < tier or not family['counts'][tier-1] or family['gates'][i-1] > tier:
+                status = 'Locked in web game'
+            else:
+                seconds = sum(int(row.get('BuildTime'+u, 0))*scale
+                              for u, scale in zip('DHMS', (86400, 3600, 60, 1)))
+                resource = {'Gold': 'gold', 'Elixir': 'elixir', 'DarkElixir': 'dark'}.get(row['BuildResource'])
+                same = (family['quotes'][i-1] == [cost, seconds]
+                        and family['resource'] == resource and family['counts'][tier-1] == new)
+                status = 'In web catalog' if same else 'Review quote or slots'
+                matched += int(same)
+            state = 'included' if same else 'missing'
             cards.append((group, title, i, f"""
-<article><img alt="" src="{src}"><div><small>Level {i} · {count}</small>
+<article class="{state}"><img alt="" src="{src}"><div><small>Level {i} · {count}</small>
 <h2>{title}</h2><strong>{price}</strong><p>{time}</p>{note}</div>
-<code>{escape(export)}</code></article>"""))
+<footer><code>{escape(export)}</code><strong>{status}</strong></footer></article>"""))
     content = ''.join(card for *_, card in sorted(cards))
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -80,12 +106,18 @@ article{{border:1px solid #dfd8ca;border-radius:14px;background:white;padding:16
 grid-template-columns:31% 1fr;align-items:center;gap:10px}}
 img{{width:100%}}h1,h2,p{{margin:0}}h2{{font-size:1.15rem;margin-bottom:8px}}
 strong,small{{color:#23596c}}b{{display:block;color:#8b481b;font-size:.9rem}}
-code{{grid-column:span 2;overflow-wrap:anywhere;color:#6d675a;font-size:12px}}
+footer{{grid-column:span 2;border-top:1px solid #eee;padding-top:8px;display:grid;gap:6px}}
+code{{overflow-wrap:anywhere;color:#6d675a;font-size:12px}}
+footer strong{{color:#17623d}}.missing footer strong{{color:#993d0c}}
+label{{display:block;margin-bottom:16px;cursor:pointer}}
+body:has(input:checked) .included{{display:none}}
 header p{{max-width:76ch;margin:10px 0 22px}}
 </style><header><small>APK {escape(version)} · HOME VILLAGE</small>
 <h1>Town Hall {current} → {tier}</h1>
-<p>New building and trap levels and first placements in the package. Slot counts precede merges.
-Artwork shows the first pose from {sheet}. These source records do not indicate whether the web game supports a particular upgrade.</p>
+<p><strong>{matched} of {len(cards)} records match the web construction catalog.</strong>
+This checks placement slots, price and duration for new levels and first placements before merges.
+It does not check combat or animation. Artwork shows the first pose from {sheet}.</p>
+<label><input type="checkbox"> Show only the {len(cards)-matched} records that need work</label>
 </header><main>{content}</main></html>"""
 
 

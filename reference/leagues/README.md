@@ -7,7 +7,7 @@ The supplied APK reports version 19.32.20. Run
 `logic/star_bonus.csv` contains two groups of 19 Town Hall rows. The small
 two-star chest has zero resources and ore. The five-star `StarBonusLarge` row
 sets the payout for the player's Town Hall. The web construction catalog
-enables levels 1–18. The two milestones each draw one snack from a different reward box.
+enables levels 1–19. The two milestones each draw one snack from a different reward box.
 
 Run `python scripts/import-apk-snacks.py "$APK" --check` to reproduce the
 [pack weights, effects, League Bonus table and menu art](../hud/snacks-19.json).

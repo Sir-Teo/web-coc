@@ -1,6 +1,6 @@
 # Town Hall tiers
 
-The playable Home Village covers Town Halls 1 through 18. The supplied 19.32.21 package has content version 19.32.20 and also includes Town Hall 19. Its [construction profile](../reference/shop/README.md) supplies active placement limits, level requirements, prices, timers and production for the supported levels.
+The playable Home Village covers Town Halls 1 through 19. The supplied 19.32.21 package has content version 19.32.20. Its [construction profile](../reference/shop/README.md) supplies active placement limits, level requirements, prices, timers and production for the supported levels.
 
 ## Source
 
@@ -9,6 +9,14 @@ The playable Home Village covers Town Halls 1 through 18. The supplied 19.32.21 
 The Crafting Station’s level row specifies Town Hall 17. The package first allocates its slot at Town Hall 19. An existing station can still be used. New placements wait for that tier. Similarly, a save with more storages or producers than the current tier permits keeps its buildings and resources.
 
 The [18.400.21 reference](../reference/townhall/README.md) remains available for historical comparisons, building stats and artwork. The [content inventory](CONTENT-INVENTORY.md) describes the implemented features and [Replays](REPLAYS.md) covers recording compatibility.
+
+## Town Hall 19
+
+The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town Hall, Guardian Shrine and three storage upgrades from the supplied package. The [manifest](../reference/full-client/home-19.json) records source hashes and export names. Each building uses its own texture pages and scene graph. Older levels retain their original pages.
+
+The upgrade costs 27 million gold and takes 13 days. It moves Guardian housing out of the Town Hall. In the web game, the village keeps the roster on the Hall until the player places the free Shrine. A Guardian can defend or train again as soon as placement succeeds. This timing and the direct placement shortcut are local choices. The package establishes the two housing flags and the Shrine's zero cost and duration.
+
+A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. The playable tier still lacks some new levels and defenses, including Laboratory 17, Hero Hall 13, Spiky Tower and Firecracker Tower.
 
 ## Upgrade boosts
 
@@ -25,7 +33,7 @@ starts at Town Hall 8 and applies to heroes. Hero Potions and Mighty Morsels als
 | 4–6 | 3 days | Power, resources, Star Bonus |
 | 7 | 4 days | Power, resources, Star Bonus |
 | 8–9 | 4 days | Power, heroes, resources, Star Bonus |
-| 10–18 | 5 days | Power, heroes, resources, Star Bonus |
+| 10–19 | 5 days | Power, heroes, resources, Star Bonus |
 
 The package supplies the durations, labels and multipliers. Overlap rules are local choices.
 A later upgrade refreshes the deadline. Resource Potions and the Town Hall boost cover their
@@ -38,12 +46,12 @@ The village, Army drawer, and relevant requirement links open the Town Hall
 progression browser. The current village summary shows its own next-tier Gold
 quote, duration, free builders, funding/storage and prerequisite blockers, or
 its running regular/special Town Hall job with time remaining. At Town Hall
-18, there is no next tier. View Town Hall locates the actual building without
+19, there is no next tier. View Town Hall locates the actual building without
 spending anything. A picker for the overview and each tier plus Current/Next shortcuts scroll to the
 requested section and focus its heading; Back and Close preserve their
 originating routes.
 
-Each of the eighteen cards compares the previous tier with its new **entry
+Each of the nineteen cards compares the previous tier with its new **entry
 allowance** for each building (after earlier required merges), and distinguishes
 count-only changes from higher level ceilings. The base allowance is shown if
 merges also affect the count; current-village deviations are explained in the
@@ -75,6 +83,7 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 | 16   | Gold Mine and Elixir Collector 17, Spell Factory 9, Dark Elixir Drill 11                                                   |
 | 17   | Archer Tower ×9, Seeking Air Mine 9×7, Giant Bomb 8×11, Barracks 19                                                        |
 | 18   | Wizard Tower ×6, Air Bomb 8×13, Wall 19, Laboratory 16, Hero Hall 12, King 110 and **Skeleton Trap 5**                     |
+| 19   | Guardian Shrine, Crafting Station, Wall ×350, Air Defense ×5, Spring Trap ×10, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
 
 Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches **level 110** behind a Hero Hall 12; both the Town Hall and the Hero Hall have to permit a level, so neither alone raises the ceiling.
 
@@ -151,11 +160,11 @@ The one value correction in the Town Hall 18 pass is the Bomb's level-4 build ti
 
 ## Verification
 
-`tests/townhall-tiers.test.ts` checks the whole ladder against `reference/townhall/catalog.json` rather than a transcribed copy: every count and ceiling at all 18 tiers, monotonic columns, a zero ceiling wherever a tier permits none of a building, nothing above what the game implements, the absence of withheld levels, the original Town Hall requirement for a spread of levels, army and spell housing, hero caps, affordability of every purchase within its own tier's storage, and shipped artwork for every reachable level. It also plays the ladder: the Town Hall 8 → 9 → 18 climb, X-Bow construction and its count gate, the Hero Hall 3 path to King 21, building all six late families in a home village and fighting a practice battle that steps their state, the Spell Tower's weapon cycle, and the version-47 recording boundary against real version-44, version-45 and version-46 rejections.
+`tests/townhall-tiers.test.ts` checks the first 18 tiers against `reference/townhall/catalog.json`. `tests/townhall19.test.ts` covers the new slots, prices, capacities, Shrine transfer and replay. The ladder tests check monotonic columns, a zero ceiling wherever a tier permits none of a building, nothing above what the game implements, the absence of withheld levels, the original Town Hall requirement for a spread of levels, army and spell housing, hero caps, affordability of every purchase within its own tier's storage, and shipped artwork for every reachable level. They also cover the Town Hall 8 → 9 → 19 climb, X-Bow construction and its count gate, the Hero Hall 3 path to King 21, building all six late families in a home village and fighting a practice battle that steps their state, the Spell Tower's weapon cycle, and the version-47 recording boundary against real version-44, version-45 and version-46 rejections.
 
 `tests/king-combat.test.ts` compares all 110 King records to the pinned catalog. The Air Sweeper, Bomb Tower, Cannon, Archer Tower, Hidden Tesla, Dark Elixir Storage, Skeleton Trap, Seeking Air Mine, Army Camp, Wall, trap and army-facility suites each derive their expectations from the same reference.
 
-[The tier browser checks](../tests/browser/townhall-tiers.spec.ts) cover all eighteen
+[The tier browser checks](../tests/browser/townhall-tiers.spec.ts) cover all nineteen
 progression cards, late-family shop gates and the original Spell Tower weapon cycle.
 [The current Spell Tower checks](../tests/browser/spell-tower-mode-preview.spec.ts) cover all
 four home spells, their portraits and Move previews on desktop and phone. See

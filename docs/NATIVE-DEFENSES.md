@@ -83,18 +83,19 @@ and Lightning are covered by [the Builder tests](../tests/defending-builder.test
   equivalent to the old level five. New practices record that combat level. Earlier
   recordings retain their own damage. Previously paid jobs may finish or be cancelled.
   The transition to Town Hall 18 clears obsolete weapon levels from the village.
-- **Guardians (TH18).** The selected Guardian waits on the Town Hall (untargetable) until an
+- **Guardians (TH18–19).** Town Hall 18 houses the selected Guardian. At Town Hall 19,
+  [the Guardian Shrine](TOWNHALL-TIERS.md#town-hall-19) takes over. The Guardian waits there untargetable until an
   attacker enters its `AlertRadius` (19/14/15 tiles, matching the wiki; the stale guardians.csv
-  `ActivationRadius` is ignored) or the Town Hall is destroyed, leaps down in 0.75 s, then fights
+  `ActivationRadius` is ignored) or its home is destroyed, leaps down in 0.75 s, then fights
   attackers within `MaxSearchRadiusForDefender` of home. Longshot: 11-tile explosive bolt with a
   1-tile same-layer splash, 1000 death damage. Smasher: 1.25-tile swing with 2.5-tile splash that
-  reaches air, enrages (+60% damage, +1.5 tiles/s) when its Town Hall falls, releases
+  reaches air, enrages (+60% damage, +1.5 tiles/s) when its home falls, releases
   `SmasherRageArea` on death. Logger: 7-tile log that rolls 5–6 tiles past the target, striking and
   pushing every unit within 1.8 tiles of its path by one tile in replay version 308.
   Older replays keep the 1.5-tile push. Poison affects Guardians at the client's 30%.
   Defensive Rage applies fully. [Version 19 upgrade data](../reference/hud/guardians-19.json)
   uses `GuardianSmasher` for Smasher and `GuardianGeneral` for Longshot and Logger.
-  Each Guardian trains separately at the Town Hall. You can change defenders during
+  Each Guardian trains separately at its current home. You can change defenders during
   training, but the Guardian in training cannot defend.
   Longshot search radius is 16 tiles in the client versus
   17 on the wiki.

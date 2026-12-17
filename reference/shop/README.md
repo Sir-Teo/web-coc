@@ -26,13 +26,19 @@ The [construction profile](construction-19.json) stores the price and duration i
 python3 scripts/import-apk-construction.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+The construction importer uses the [Home Village manifest](../full-client/home-19.json) to extend the historical level lists. Check the new portraits, scene graphs and stats before regenerating the construction profile.
+
+```sh
+python3 scripts/import-apk-townhall19.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
 To view the Town Hall 19 source artwork, placement changes and upgrade quotes together, run
 
 ```sh
 python3 scripts/audit-apk-townhall.py "/path/to/Clash of Clans 19.32.21.apk" --tier 19
 ```
 
-The [tier report generator](../../scripts/audit-apk-townhall.py) saves a self-contained page to `output/menu-evidence/townhall-19-source.html`. It samples a single pose for each building and trap from the package. Dynamic resource fills and combat animation are outside the report. The generated images stay out of the production build.
+The [tier report generator](../../scripts/audit-apk-townhall.py) saves a self-contained page to `output/menu-evidence/townhall-19-source.html`. The report compares each new level or first placement with the web catalog and can hide entries whose price, duration and slot count match. It samples a single pose for each building and trap from the package. Dynamic resource fills and combat animation are outside the report. The generated images stay out of the production build.
 
 Omit `--check` from the construction import to update the profile. The importer reads six tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
 

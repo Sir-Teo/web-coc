@@ -6,6 +6,7 @@ import json
 from zipfile import ZipFile
 
 from native_art.bundle import ROOT, digest
+from native_art.home_families import home_families
 from native_art.sc6 import require
 from native_art.source_csv import decoded_rows, inherited_levels, records
 
@@ -50,19 +51,7 @@ def compile_profile(archive):
         hall_weapons[tier] = dict(name=name, dps=int(live['DPS']), combatLevel=int(match['Level']))
     charges = {}
     # Limit live quotes to the levels the game can place, draw, save and replay.
-    families = json.loads((ROOT / 'reference/full-client/progression.json').read_bytes())['buildings']
-    families['eagleartillery'] = families.pop('eagle')
-    families['helperhut'] = dict(name='Helper Hut', levels=[dict(townhall=9)])
-    families['craftingstation'] = dict(name='Crafting Station', levels=[dict(townhall=17)])
-    additions = json.loads((ROOT / 'reference/full-client/home-19.json').read_bytes())
-    require(additions['sources']['logic/buildings.csv'] == pins['logic/buildings.csv']
-            and additions['sources']['logic/townhall_levels.csv'] == pins['logic/townhall_levels.csv'],
-            'Refresh the Town Hall expansion first')
-    for kind, entry in additions['levels'].items():
-        family = families.setdefault(kind, dict(name=entry['name'], levels=[]))
-        require(family['name'] == entry['name'] and len(family['levels']) + 1 == entry['level'],
-                'Noncontiguous expansion for ' + kind)
-        family['levels'].append(entry)
+    families = home_families(pins)
     playable = len(families['townhall']['levels'])
     halls = inherited_levels([tiers[str(i)][0] for i in range(1, len(tiers)+1)])
     require(len(halls) >= playable, 'Missing Town Hall tiers')
