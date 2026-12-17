@@ -8,8 +8,13 @@
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
   },
   "textures": {
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
-    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
   },
   "pictures": {
     "Longshot": {
@@ -46,10 +51,173 @@
       "upgrades": "GuardianGeneral"
     }
   },
+  "assets": {
+    "title": {
+      "source": [
+        9357,
+        9359
+      ],
+      "path": "assets/hud-native/v19/guardian-title.png",
+      "size": [
+        888,
+        89
+      ],
+      "sha256": "deca08ff1fe76c1e216d5cc4454cb6a0a3f186929e838686275727732dd2a209"
+    },
+    "continue": {
+      "source": [
+        4073
+      ],
+      "path": "assets/hud-native/v19/guardian-continue.png",
+      "size": [
+        199,
+        84
+      ],
+      "sha256": "bc93dc996f56a8b2d990f7a235d1eb91440cb9c90971e1562b6bbd11595d6749"
+    },
+    "panel": {
+      "source": [
+        11026
+      ],
+      "path": "assets/hud-native/v19/guardian-panel.png",
+      "size": [
+        286,
+        353
+      ],
+      "sha256": "2d524cdd0e329ada25fcbd1869a2ea83d81c0574b53c584ee5c911153ae05121"
+    },
+    "glow": {
+      "source": 11028,
+      "path": "assets/hud-native/v19/guardian-glow.png",
+      "size": [
+        302,
+        83
+      ],
+      "sha256": "554186e65409b2a39c6adf5b1e8ae8ca032ac6f19416ee0584e115ad952b9794"
+    },
+    "info_item1": {
+      "source": 11013,
+      "path": "assets/hud-native/v19/guardian-info_item1.png",
+      "size": [
+        276,
+        197
+      ],
+      "sha256": "a9b1f3652b884ac531927fa508b01b534d3735dca4e21c7b579e35de8dd59696"
+    },
+    "info_item2": {
+      "source": 11014,
+      "path": "assets/hud-native/v19/guardian-info_item2.png",
+      "size": [
+        320,
+        162
+      ],
+      "sha256": "8c0cb0194b807c436c459a79ce076ebe16cc6145150f78988fde376373deabde"
+    },
+    "info_item3": {
+      "source": 11015,
+      "path": "assets/hud-native/v19/guardian-info_item3.png",
+      "size": [
+        199,
+        173
+      ],
+      "sha256": "6e283894c0a565fd0cd87759b3ba960315acee61e1227edfa6b356b66ad4d380"
+    }
+  },
   "instructions": [
     "<cffcc33>Guardians defend your village</c> when attacked in their own unique ways.",
     "Select and upgrade Guardians. You can <cffcc33>switch between them anytime</c>.",
     "Guardians <cffcc33>cannot defend while upgrading</c>. Choose a free Guardian to defend!",
     "Guardians always spawn from their home building, <cffcc33>so place it wisely</c>."
-  ]
+  ],
+  "guide": {
+    "id": 11034,
+    "fps": 60,
+    "frame": 59,
+    "layout": {
+      "bg": {
+        "id": 11023,
+        "x": -2230.05,
+        "y": -683.0
+      },
+      "button_continue": {
+        "id": 11033,
+        "x": -0.1,
+        "y": 296.65
+      },
+      "info_item1": {
+        "id": 11029,
+        "x": -323.35,
+        "y": 74.0
+      },
+      "info_item2": {
+        "id": 11030,
+        "x": -4.05,
+        "y": 74.0
+      },
+      "info_item3": {
+        "id": 11031,
+        "x": 316.4,
+        "y": 73.0
+      },
+      "title": {
+        "id": 11025,
+        "x": -487.95,
+        "y": -272.85
+      },
+      "bounds": {
+        "id": 11018,
+        "x": -670.0,
+        "y": -473.2,
+        "bounds": [
+          -672.0,
+          -375.2,
+          672.0,
+          437.8
+        ]
+      }
+    },
+    "starts": {
+      "bg": 0,
+      "title": 0,
+      "bounds": 0,
+      "info_item1": 13,
+      "info_item2": 23,
+      "info_item3": 33,
+      "button_continue": 52
+    },
+    "title": "Guardians",
+    "action": "Continue",
+    "items": [
+      {
+        "control": "info_item1",
+        "label": [
+          -127.6,
+          -20.1,
+          124.4,
+          134.9
+        ],
+        "text": "<cffcc33>Guardians defend your village</c> when attacked in their own unique ways."
+      },
+      {
+        "control": "info_item2",
+        "label": [
+          -127.6,
+          -16.25,
+          124.4,
+          133.75
+        ],
+        "text": "Select and upgrade Guardians. You can <cffcc33>switch between them anytime</c>."
+      },
+      {
+        "control": "info_item3",
+        "label": [
+          -127.6,
+          -16.1,
+          124.4,
+          134.9
+        ],
+        "text": "Guardians <cffcc33>cannot defend while upgrading</c>. Choose a free Guardian to defend!"
+      }
+    ]
+  }
 }

@@ -1329,6 +1329,44 @@
         }
       },
       "rgbaSha256": "171afb9ece36c45190c287eefb6f5b28f783380772e82f815fc77b427592c881"
+    },
+    "guardians": {
+      "x": 4,
+      "y": 6,
+      "export": "buildingbutton_guardians",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "icon": {
+          "id": 23836,
+          "x": -37.1,
+          "y": -48.6,
+          "bounds": [
+            -46.51,
+            -48.6,
+            45.39,
+            43.3
+          ]
+        },
+        "text": {
+          "id": 23837,
+          "x": -44.0,
+          "y": 10.35,
+          "bounds": [
+            -46.0,
+            8.35,
+            47.0,
+            40.35
+          ]
+        }
+      },
+      "rgbaSha256": "b8a61cd952a24fcfb368d184bbe397736071479cdda863583c35459ec544218a",
+      "inserts": [
+        "icon_unit_guardian_ranged",
+        "icon_unit_guardian_logger",
+        "icon_unit_guardian_melee"
+      ]
     }
   },
   "castle": {
@@ -1351,7 +1389,7 @@
     "removeTitle": "Confirm removal",
     "removeText": "Are you sure you want to remove movable <obstacle>? Used <booster> won't be refunded."
   },
-  "sha256": "7b7b439077faf2c29e8a873e7748b127eb7648683230122310b15378988e201e",
+  "sha256": "669ffe5f33dce5866db1baf5fa2762f41ef25fb4e49cd9c00ab0eaa4321d7146",
   "charges": {
     "path": "assets/hud-native/v19/building-charges.png",
     "rows": {

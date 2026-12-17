@@ -1,10 +1,14 @@
 {
+  "title": "Guardians",
+  "cycle": "Cycle Guardians",
+  "busy": "Upgrading \u2013 Cannot defend!",
   "select": "Select",
   "active": "On Guard!",
   "upgrading": "Cannot defend while upgrading.",
   "guardians": {
     "InfernoArtillery": {
       "name": "Longshot",
+      "short": "Head full of explosive thoughts",
       "description": "Use your head! Longshot fires explosive bolts from her cranium at long range, peppering attackers with delightful dollops of splash damage.",
       "path": "assets/hud-native/v19/roster/longshot.webp",
       "upgrades": [
@@ -28,6 +32,7 @@
     },
     "MeleeAreaaaa": {
       "name": "Smasher",
+      "short": "Smashing speaks louder than words",
       "description": "This tanky Guardian deals splash damage to ground and air troops. Smasher is a seriously sore loser, raging when the Town Hall is destroyed and leaving a rage aura in his wake when defeated.",
       "path": "assets/hud-native/v19/roster/smasher.webp",
       "upgrades": [
@@ -51,6 +56,7 @@
     },
     "Logger": {
       "name": "Logger",
+      "short": "Loves lobbing logs",
       "description": "A hardened meteorite hunk with a fascination for forestry. When Logger isn\u2019t petting his mustache woodpeckers, he\u2019s lobbing bouncing logs that push and crush all troop types.  The timber may be slow, but it strikes with the full force of nature!",
       "path": "assets/hud-native/v19/roster/logger.webp",
       "upgrades": [

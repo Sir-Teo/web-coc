@@ -137,6 +137,7 @@ def generate(archive):
     defend = placements(sc, sc.exports['button_cc_defend'])
     for state, layer in [('guard', 'icon_patrol'), ('sleep', 'icon_zzz')]:
         controls['castle_' + state] = ('button_cc_defend', [defend[layer]['id']])
+    controls['guardians'] = ('guardians', [])
     rows = (len(controls) + COLUMNS - 1) // COLUMNS
     sheet = Image.new('RGBA', (CELL * COLUMNS, CELL * rows))
     manifest = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
@@ -198,6 +199,14 @@ def generate(archive):
             matrix = np.array([[.4, 0, 0], [0, .4, -12], [0, 0, 1]])
             draws[background_count:background_count] = list(sc.draw_list(shape, 0, matrix))
             inserts.append(portrait)
+        if key == 'guardians':
+            # The menu export leaves the icon slot empty. Group all three portraits
+            # so this action stays distinct from the single-defender cycle control.
+            for who, x, y in [('longshot', -17, -17), ('logger', 17, -17), ('smasher', 0, -8)]:
+                portrait, shape = GUARDIANS[who]
+                matrix = np.array([[.28, 0, x], [0, .28, y], [0, 0, 1]])
+                draws.extend(sc.draw_list(shape, 0, matrix))
+                inserts.append(portrait)
         load_textures(archive, sc, manifest, textures, draws)
         face = rasterize(draws, textures, [-50, -50, 50, 50])
         x, y = index % COLUMNS, index // COLUMNS

@@ -6,15 +6,52 @@ import json
 from zipfile import ZipFile
 
 from native_art.apk import attachment_source
+from native_art.layout import placements
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, inherited_levels, records
 from native_art.ui_atlas import frame_layers, ui_renderer
 
 
+def guide(ui, draw, asset, texts, meta):
+    key = 'guardians_info'
+    root = ui.exports[key]
+    clip = ui.clip(root)
+    stop = clip['labels'].index('anim_stop')
+    layout = placements(ui, root, stop)
+    starts = {name: next(i for i, frame in enumerate(clip['frames'])
+                         if any(s == slot for s, _, _ in frame))
+              for slot, name in enumerate(clip['names'])}
+    meta['guide'] = dict(id=root, fps=clip['fps'], frame=stop, layout=layout, starts=starts,
+                         title=texts['TID_GUARDIANS_INFO_SCREEN_TITLE'],
+                         action=texts['TID_CONTINUE'], items=[])
+    for name, control, layers in [('title', 'title', [9357, 9359]),
+                                  ('continue', 'button_continue', [4073]),
+                                  ('panel', 'info_item1', [11026])]:
+        child = layout[control]['id']
+        yield asset(name, draw(frame_layers(ui, key, child, layers)), layers)
+    for index in range(1, 4):
+        name = 'info_item' + str(index)
+        child = layout[name]['id']
+        plate, glow, art, _ = ui.clip(child)['children']
+        require((plate, glow) == (11026, 11028), 'Review Guardian info background')
+        # Keep the additive glow independent of the solid artwork.
+        if index == 1:
+            slot, transform, tint = ui.clip(child)['frames'][0][1]
+            pulse = ui.clip(glow)
+            require(pulse['blending'] == [8] and pulse['children'] == [168], 'Review glow')
+            bank = ui.clip(child)['bank']
+            matrix = ui.matrix(bank, transform) @ ui.matrix(pulse['bank'], pulse['frames'][0][0][1])
+            yield asset('glow', draw(list(ui.draw_list(168, 0, matrix, ui.color(bank, tint)))), glow)
+        field, = placements(ui, child).values()
+        meta['guide']['items'].append(dict(control=name, label=field['bounds'],
+                                           text=meta['instructions'][index-1]))
+        yield asset(name, draw(frame_layers(ui, key, child, [art])), art)
+
+
 def generate(archive):
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
-                sources={}, textures={}, pictures={})
+                sources={}, textures={}, pictures={}, assets={})
     base = json.loads((ROOT/'reference/full-client/combat.json').read_bytes())
 
     def table(path):
@@ -29,11 +66,15 @@ def generate(archive):
     source = attachment_source(archive, 'sc/ui.sc')[1]
     meta['sources']['sc/ui.sc'] = digest(source)
     ui = SC6(source)
-    draw, _ = ui_renderer(archive, ui, meta, 'guardian')
-    result = dict(select=texts['TID_GUARDIAN_MENU_SELECT_ACTIVATE'],
+    draw, asset = ui_renderer(archive, ui, meta, 'guardian')
+    result = dict(title=texts['TID_BUTTON_GUARDIANS_MENU'],
+                  cycle=texts['TID_BUTTON_GUARDIANS_CYCLE_BUTTON'],
+                  busy=texts['TID_GUARDIAN_MENU_STATUS_UPGRADING'],
+                  select=texts['TID_GUARDIAN_MENU_SELECT_ACTIVATE'],
                   active=texts['TID_GUARDIAN_MENU_SELECT_ACTIVE'],
                   upgrading=texts['TID_GUARDIAN_MENU_SELECT_UPGRADING'], guardians={})
     meta['instructions'] = [texts['TID_GUARDIANS_INFO_SCREEN_ITEM_'+str(i)] for i in range(1, 5)]
+    yield from guide(ui, draw, asset, texts, meta)
     active = {key for key, rows in guardians.items() if rows[0].get('Deprecated') != 'TRUE'}
     require(active == set(base['guardians']), 'Review Guardian roster')
     for key in base['guardians']:
@@ -65,7 +106,8 @@ def generate(archive):
         path = 'assets/hud-native/v19/roster/'+name.lower()+'.webp'
         meta['pictures'][name] = dict(export=export, clip=clip, path=path, size=image.size,
                                      sha256=digest(data), upgrades=row['UpgradeData'])
-        result['guardians'][key] = dict(name=name, description=texts[row['InfoTID']].replace('\\n',' ').strip(),
+        result['guardians'][key] = dict(name=name, short=texts[row['ShortInfoTID']],
+                                       description=texts[row['InfoTID']].replace('\\n',' ').strip(),
                                        path=path, upgrades=upgrades)
         if key == 'Logger':
             push = {int(r['Pushback']) for r in current[:levels]}
