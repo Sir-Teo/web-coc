@@ -23,6 +23,7 @@ import progressionSource from '../../reference/full-client/progression.json' wit
 const progression = progressionSource as unknown as {
   buildings: Record<string, (typeof progressionSource.buildings)['townhall']>;
 };
+import { homeLevels, expandedLevel } from './home-expansion';
 import index from '../../reference/full-client/village-art.json' with { type: 'json' };
 
 interface Reference {
@@ -34,11 +35,18 @@ interface Pack {
   scenes: Record<string, NativeMeshGraph>;
 }
 type Point = { x: number; y: number };
-const packs = index.buildings as unknown as Record<
+const packs = { ...index.buildings } as unknown as Record<
   string,
   { path: string; variants?: Record<string, { path: string }> }
 >;
-export const hasVillageNativeArt = (kind: string) => Object.hasOwn(packs, sourceKind(kind));
+// Versioned families share the normal pack cache and release policy. An
+// older storage and its upgraded neighbor may need both packs at once.
+for (const kind of Object.keys(homeLevels))
+  packs[`home19-${kind}`] = { path: `assets/home-19/${kind}/scene.json` };
+const familyFor = (kind: string, level: number) =>
+  expandedLevel(kind, level) ? `home19-${kind}` : sourceKind(kind);
+export const hasVillageNativeArt = (kind: string, level = 1) =>
+  Object.hasOwn(packs, familyFor(kind, level));
 /** Pack key of one building family, or of one of its per-level battle-mode variant packs. */
 const packKey = (kind: string, variant?: string) =>
   variant ? `${sourceKind(kind)}/${variant}` : sourceKind(kind);
@@ -93,9 +101,10 @@ function fetchLevel(key: string, pack: Pack, level: number) {
 export function prefetchVillageArt(buildings: Iterable<Pick<Building, 'kind' | 'level'>>) {
   const levels = new Map<string, Set<number>>();
   for (const b of buildings) {
-    if (!hasVillageNativeArt(b.kind)) continue;
-    if (!levels.has(b.kind)) levels.set(b.kind, new Set());
-    levels.get(b.kind)!.add(b.level);
+    const family = familyFor(b.kind, b.level);
+    if (!packs[family]) continue;
+    if (!levels.has(family)) levels.set(family, new Set());
+    levels.get(family)!.add(b.level);
   }
   const started: Promise<unknown>[] = [];
   for (const [kind, wanted] of levels) {
@@ -287,13 +296,13 @@ export class VillageNativePresentation {
   private frameSamples = new Map<string, readonly NativeScenePose[]>();
   preview(building?: Building, valid = true) {
     this.placement =
-      building && hasVillageNativeArt(building.kind)
+      building && hasVillageNativeArt(building.kind, building.level)
         ? { building: { ...building, id: -1 }, valid }
         : undefined;
     return (
       !!building &&
-      this.packs.has(packKey(building.kind)) &&
-      this.ready(packKey(building.kind), building.level)
+      this.packs.has(familyFor(building.kind, building.level)) &&
+      this.ready(familyFor(building.kind, building.level), building.level)
     );
   }
   private ready(key: string, level: number) {
@@ -302,7 +311,7 @@ export class VillageNativePresentation {
   constructor(
     private scene: Phaser.Scene,
     private notify: (message: string) => void,
-    private storageFill: (resource: 'gold' | 'elixir') => number,
+    private storageFill: (resource: 'gold' | 'elixir' | 'dark') => number,
   ) {
     if (typeof window !== 'undefined') window.addEventListener('online', this.online);
     // Skipped renders never repaint isolated group buffers: context loss must force them.
@@ -400,8 +409,8 @@ export class VillageNativePresentation {
     this.clear();
     const wanted = new Map<string, Set<number>>();
     for (const b of buildings) {
-      if (!hasVillageNativeArt(b.kind)) continue;
-      const key = packKey(b.kind);
+      const key = familyFor(b.kind, b.level);
+      if (!packs[key]) continue;
       if (!wanted.has(key)) wanted.set(key, new Set());
       wanted.get(key)!.add(b.level);
     }
@@ -500,12 +509,13 @@ export class VillageNativePresentation {
     let remainingBusyHuts = homeBusy;
     for (let i = 0; i < count; i++) {
       const b = i < buildings.length ? buildings[i] : this.placement!.building;
-      if (!hasVillageNativeArt(b.kind) || b.npc) continue;
+      const family = familyFor(b.kind, b.level);
+      if (!packs[family] || b.npc) continue;
       const homeHut = !battle && b.kind === 'builder';
       const builderOut = homeHut && b.id !== -1 && !b.constructing && remainingBusyHuts > 0;
       if (builderOut) remainingBusyHuts--;
       const size = BUILDINGS[b.kind].size;
-      const pack = this.packs.get(packKey(b.kind));
+      const pack = this.packs.get(family);
       const level = pack ? levelRow(pack, b.level) : undefined;
       // Viewport cull before pose sampling; retain hidden views so scrolling
       // back never reallocates their RenderTextures.
@@ -518,7 +528,7 @@ export class VillageNativePresentation {
         // Mode variants may supply another graph. Keep the existing broad margin until
         // their complete geometry is known; ordinary packs include every field/state.
         const bounds =
-          settled && pack && level && !packs[sourceKind(b.kind)]?.variants
+          settled && pack && level && !packs[family]?.variants
             ? levelExtent(pack, level)
             : undefined;
         const margin = 450;
@@ -549,12 +559,12 @@ export class VillageNativePresentation {
         }
       }
       if (!pack) {
-        void this.load(b.kind);
+        void this.load(family);
         continue;
       }
       if (!level) continue;
-      if (!this.ready(packKey(b.kind), b.level)) {
-        void this.loadLevel(b.kind, undefined, b.level);
+      if (!this.ready(family, b.level)) {
+        void this.loadLevel(family, undefined, b.level);
         continue;
       }
       const trap = battle?.traps[b.id];
@@ -619,14 +629,14 @@ export class VillageNativePresentation {
       }
       // Battle bodies (turret aim, attack, activation and mode) of the Town Hall 11-18 defenses.
       const source = (field: string, variant?: string) => {
-        const from = variant ? this.packs.get(packKey(b.kind, variant)) : pack;
+        const from = variant ? this.packs.get(packKey(family, variant)) : pack;
         if (!from) {
-          if (variant) void this.load(b.kind, variant);
+          if (variant) void this.load(family, variant);
           return undefined;
         }
         const row = from.levels.find((r) => r.level === b.level) ?? from.levels[0];
-        if (variant && row && !this.ready(packKey(b.kind, variant), row.level)) {
-          void this.loadLevel(b.kind, variant, row.level);
+        if (variant && row && !this.ready(packKey(family, variant), row.level)) {
+          void this.loadLevel(family, variant, row.level);
           return undefined;
         }
         const ref = row?.refs[field];
@@ -684,11 +694,11 @@ export class VillageNativePresentation {
         const resource = nativeResourceFrames(graph, ref.export);
         if (resource) {
           const storage =
-            b.kind === 'goldstorage' ? 'gold' : b.kind === 'elixirstorage' ? 'elixir' : null;
+            b.kind === 'goldstorage' ? 'gold' : b.kind === 'elixirstorage' ? 'elixir' : b.kind === 'darkstorage' ? 'dark' : null;
           const fraction = storage
             ? goblinBattle
               ? campaignStorageFill(b, goblinBattle, storage)
-              : this.storageFill(storage)
+              : storage === 'dark' && battle?.practice ? 1 : this.storageFill(storage)
             : b.stored /
               Math.max(
                 1,
@@ -696,13 +706,13 @@ export class VillageNativePresentation {
               );
           controls.resource = Math.round(Math.max(0, Math.min(1, fraction)) * (resource - 1));
         }
-        const key = `${packKey(b.kind, variant)}:${ref.scene}`;
+        const key = `${packKey(family, variant)}:${ref.scene}`;
         let group = groups.get(key);
         if (!group)
           groups.set(
             key,
             (group = {
-              prefix: `village:${packKey(b.kind, variant)}:${ref.scene}`,
+              prefix: `village:${packKey(family, variant)}:${ref.scene}`,
               parts: [],
               signature: '',
             }),

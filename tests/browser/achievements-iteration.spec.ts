@@ -265,7 +265,7 @@ test('the Star Bonus overview opens on the current Town Hall and returns to eith
   for (const [width, height, hall] of [
     [1100, 730, 8],
     [844, 390, 7],
-    [390, 844, 18],
+    [390, 844, 19],
     [320, 480, 1],
     [568, 320, 15],
   ]) {
@@ -285,7 +285,7 @@ test('the Star Bonus overview opens on the current Town Hall and returns to eith
     await expect(info.locator('[data-payout="gold"]')).toBeInViewport();
     await page.screenshot({ path: `output/menu-evidence/snack-19/packs-${width}.png` });
     await info.locator('[data-action="bonus-tiers"]').tap();
-    await expect(track.locator('article')).toHaveCount(18);
+    await expect(track.locator('article')).toHaveCount(19);
     const current = track.locator('article[aria-current]');
     await expect(current).toHaveAttribute('data-bonus-level', String(hall));
     await expect(current).toBeInViewport({ ratio: 0.98 });
@@ -296,7 +296,8 @@ test('the Star Bonus overview opens on the current Town Hall and returns to eith
     await expect(track.locator('[data-bonus-level="18"] [data-amount="starry"]')).toHaveText('2');
     await expect(current.locator('.bonus-townhall')).toHaveJSProperty('complete', true);
     await page.screenshot({ path: `output/menu-evidence/star-bonus-19/overview-${width}.png` });
-    for (const level of [1, 18]) {
+    await expect(track.locator('[data-bonus-level="19"] [data-amount="starry"]')).toHaveText('3');
+    for (const level of [1, 19]) {
       const tier = track.locator(`[data-bonus-level="${level}"]`);
       await tier.scrollIntoViewIfNeeded();
       await expect(tier).toBeInViewport({ ratio: 0.98 });

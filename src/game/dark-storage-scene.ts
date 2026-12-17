@@ -81,7 +81,7 @@ export class DarkStoragePresentation {
     this.destruction.begin();
     const elapsed = battle && presentationLive(battle) ? presentationTime(battle) : Infinity;
     for (const storage of buildings) {
-      if (storage.kind !== 'darkstorage') continue;
+      if (storage.kind !== 'darkstorage' || storage.level > DARK_STORAGE_LEVELS.length) continue;
       if (battle && !storage.npc && !reduced && Number.isFinite(elapsed)) {
         // Warm the assigned effect while the intact storage is still visible.
         const duration = this.destruction.duration(DESTROY_EFFECT);

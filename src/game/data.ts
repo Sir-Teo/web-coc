@@ -1,4 +1,4 @@
-import { expandedLevel, homeLevels } from './home-expansion';
+import { expandedLevel, expandedPortrait, homeLevels } from './home-expansion';
 import { currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
@@ -1410,7 +1410,8 @@ export const asset = (
   spellTowerWeapon?: string,
   gearMode: GearMode = 'long',
 ) => {
-  if (expandedLevel(kind, level)) return `/assets/home-19/${kind}/portrait.png`;
+  const portrait = expandedPortrait(kind, level);
+  if (portrait) return portrait;
   if (kind === 'multigeartower') return multiGearAsset(level, gearMode);
   if (kind === 'builder' && level >= 5) return builderHutAsset(level);
   // The empty platform and tiered Crafted Defenses use original source portraits.

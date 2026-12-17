@@ -828,16 +828,19 @@ export function statRows(
       ['Layers', 'Elixir capacity', n(townHallCapacity(level, 'elixir'))],
       ['Layers', 'Dark elixir capacity', n(townHallCapacity(level, 'dark'))],
     );
-    if (level === 18 && building.guardian) {
-      const guardian = guardianStats(building.guardian, building.guardianLevel ?? 1);
-      rows.push(
-        ['ShieldCheck', 'Guardian', GUARDIAN_NAMES[building.guardian]],
-        ['Layers', 'Guardian level', String(guardian.level)],
-        ['Heart', 'Guardian hitpoints', n(guardian.hp)],
-        ['Swords', 'Guardian damage per hit', damageNumber(guardian.damage)],
-        ['Radar', 'Guardian alert range', `${guardian.alert} tiles`],
-      );
-    }
+  }
+  if (kind === 'townhall' && level === 19)
+    rows.push(['ShieldCheck', 'Guardian', BUILDINGS.guardianshrine.name]);
+  if ((kind === 'townhall' && level === 18) || kind === 'guardianshrine') {
+    const selected = building.guardian ?? 'longshot';
+    const guardian = guardianStats(selected, building.guardianLevel ?? 1);
+    rows.push(
+      ['ShieldCheck', 'Guardian', GUARDIAN_NAMES[selected]],
+      ['Layers', 'Guardian level', String(guardian.level)],
+      ['Heart', 'Guardian hitpoints', n(guardian.hp)],
+      ['Swords', 'Guardian damage per hit', damageNumber(guardian.damage)],
+      ['Radar', 'Guardian alert range', `${guardian.alert} tiles`],
+    );
   }
   return rows;
 }
@@ -2725,7 +2728,7 @@ export class HUD {
         break;
       }
       case 'guardians':
-        if (!this.panel && !m.battle && m.townhallLevel >= 18 && m.townhall?.id === m.selected)
+        if (!this.panel && !m.battle && m.guardianHome && m.guardianHome.id === m.selected)
           this.show('guardians');
         break;
       case 'guardian-guide':
@@ -2735,9 +2738,10 @@ export class HUD {
         if (this.panel === 'guardian-guide') this.panelBack();
         break;
       case 'guardian-next': {
-        const current = m.townhall?.guardian ?? 'longshot';
-        if (!m.townhall) break;
-        const training = trainingGuardian(m.townhall);
+        const home = m.guardianHome;
+        if (!home || home.id !== m.selected) break;
+        const current = home.guardian ?? 'longshot';
+        const training = trainingGuardian(home);
         const index = GUARDIAN_KINDS.indexOf(current);
         for (let offset = 1; offset < GUARDIAN_KINDS.length; offset++) {
           const next = GUARDIAN_KINDS[(index + offset) % GUARDIAN_KINDS.length];
@@ -2783,7 +2787,7 @@ export class HUD {
       }
       case 'guardian-upgrade': {
         if (this.panel !== 'roster-info' || this.menuPath.backFrom(this.panel)?.panel !== 'guardians' ||
-            m.selected !== m.townhall?.id || this.inspectedRoster !== arg || !isGuardianKind(arg)) break;
+            m.selected !== m.guardianHome?.id || this.inspectedRoster !== arg || !isGuardianKind(arg)) break;
         const offer = guardianOffer(m, arg);
         if (!offer || offer.issue || offer.action !== a) break;
         if (m.upgradeGuardian(arg)) {
@@ -6508,7 +6512,6 @@ export class HUD {
     const health = Math.max(0, Math.min(100, (unit.hp / unit.maxHp) * 100));
     return `<button class="troop-card siege-release-card" data-action="siege-end" data-siege-kind="${unit.kind}" data-siege-id="${unit.id}" data-card-state="${issue ? 'guide-locked' : loaded ? 'cargo-ready' : 'siege-active'}" aria-label="End ${name}${loaded ? ' and release cargo' : ''}" aria-description="${html(title)}" title="${html(title)}" ${issue ? 'disabled' : ''}><span class="deployment-face" data-slot="siege"><span class="tray-identity">${html(name.split(' ').at(-1)!)}</span><img src="${siegeIcon(unit.kind as TroopKind, 'release')}" alt="" draggable="false">${deploymentLevel(level)}<span class="hero-health" role="progressbar" aria-label="${html(name)} health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(health)}"><i style="width:${pct(health)}"></i></span><span class="troop-name">${issue ? 'Follow guide' : label}</span></span></button>`;
   }
-  /** Town Hall 18: Guardian choice and upgrades. */
   /** The Crafting Station card opens its panel. */
   private craftingButton(b: Building) {
     if (b.kind !== 'craftingstation') return '';
@@ -6878,7 +6881,10 @@ export class HUD {
     return `<div class="helper-toolbar"><div><b>${HELPER_KINDS.filter((k) => m.helper(k)).length} / ${HELPER_KINDS.length} hired</b><span>${gem} <b data-helper-gems>${n(m.state.gems)}</b> gems</span></div><nav aria-label="Jump to helper">${HELPER_KINDS.map((kind) => button(`helper-jump:${kind}`, kind === 'builder' ? 'Apprentice' : kind === 'lab' ? 'Lab Assistant' : 'Alchemist', 'game-btn stone', `aria-label="Jump to ${html(helperName(kind))}"`)).join('')}</nav></div><div class="modal-body helpers-body">${cards.join('')}<p class="crafting-note">Helpers have a daily work and rest cycle. Assignments accelerate existing upgrades; conversions happen immediately.</p></div>`;
   }
   private guardianButtons(b: Building) {
-    if (b.kind !== 'townhall' || b.level < 18) return '';
+    if (b.kind === 'townhall' && b.level === 19 && !this.model.guardianHome)
+      return buildingButton('guardians', 'build:guardianshrine', '<span>Guardian</span><small>Shrine</small>',
+        'game-btn', 'aria-label="Place Guardian Shrine for free"');
+    if (b !== this.model.guardianHome) return '';
     const kind = b.guardian ?? 'longshot';
     const state = trainingGuardian(b) === kind ? 'Upgrading' : `Level ${b.guardianLevel ?? 1}`;
     return buildingButton('guardians', 'guardians', guardianLabels.title) + buildingButton(

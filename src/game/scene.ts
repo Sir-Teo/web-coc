@@ -551,7 +551,7 @@ const ART_FAMILIES: ArtFamily[] = [
   SANTA_FAMILY,
   PUMPKIN_FAMILY,
   {
-    draws: (b) => b.kind === 'darkstorage',
+    draws: (b) => b.kind === 'darkstorage' && !hasVillageNativeArt(b.kind, b.level),
     preload: preloadDarkStorages,
     prepare: loadCastleArt,
     prepared: castleArtLoaded,
@@ -3870,7 +3870,7 @@ export class VillageScene extends Phaser.Scene {
     if (
       (b.kind === 'clancastle' ||
         b.kind === 'xbow' ||
-        b.kind === 'darkstorage' ||
+        (b.kind === 'darkstorage' && !hasVillageNativeArt(b.kind, b.level)) ||
         b.kind === 'tesla' ||
         b.kind === 'bombtower' ||
         b.kind === 'wizardtower' ||
@@ -4119,7 +4119,7 @@ export class VillageScene extends Phaser.Scene {
    * walls, camps, Cannons and tier-3 art, and the base sprite of a kind the village lacks.
    */
   private deferrable(kind: BuildingKind, level: number, texture: string) {
-    if (hasLateArt(kind)) return true;
+    if (hasLateArt(kind) || (kind === 'darkstorage' && hasVillageNativeArt(kind, level))) return true;
     // The first family batch owns its current levels. Later upgrades load just their new
     // portrait, after the family can track and safely release that independent upload.
     if (kind === 'mortar') return level > 1 && this.loadedFamilies.has(MORTAR_FAMILY);
@@ -5095,7 +5095,7 @@ export class VillageScene extends Phaser.Scene {
     this.ghost.setPosition(screen.x, screen.y);
     if (this.model.placement !== 'darkdrill') this.darkDrillPresentation.preview(undefined);
     if (this.model.placement !== 'archertower') this.villageArcherTowers.preview(undefined);
-    if (hasVillageNativeArt(this.model.placement)) {
+    if (this.model.placement === 'darkstorage' || hasVillageNativeArt(this.model.placement)) {
       const original = this.model.state.buildings.find((b) => b.id === this.model.moving);
       const building = original
         ? { ...original, x, y }
@@ -5654,7 +5654,7 @@ export class VillageScene extends Phaser.Scene {
       iso,
       this.decorationSprites,
     );
-    if (!this.model.placement || !hasVillageNativeArt(this.model.placement))
+    if (!this.model.placement || (this.model.placement !== 'darkstorage' && !hasVillageNativeArt(this.model.placement)))
       this.villageNativePresentation.preview();
     this.drawProjectiles();
     this.overgrowthPresentation.render(battle ?? null, reduced, iso);

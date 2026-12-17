@@ -159,7 +159,7 @@ test('late building reviews keep the full price, currency and reachable controls
       const original = structuredClone(m.state);
       let checked = 0;
       m.state.gold = m.state.elixir = m.state.dark = 200_000_000;
-      m.townhall!.level = 18;
+      m.townhall!.level = 19;
       for (const kind of BUILDING_KEYS) {
         if (kind === 'wall' || kind === 'townhall' || BUILDINGS[kind].maxLevel < 2) continue;
         const b = makeBuilding(2000, kind, 22, 22, BUILDINGS[kind].maxLevel - 1);

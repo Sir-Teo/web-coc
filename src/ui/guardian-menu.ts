@@ -16,15 +16,15 @@ import { projectTime } from './project-time';
 export const guardianLabels = data;
 
 export function guardianView(m: GameModel, kind: GuardianKind) {
-  const hall = m.townhall;
-  const owned = !!hall && hall.level >= 18;
+  const hall = m.guardianHome;
+  const owned = !!hall;
   const level = owned ? guardianLevelFor(hall, kind) : 1;
   const training = owned && trainingGuardian(hall) === kind;
   const active = owned && !training && (hall.guardian ?? 'longshot') === kind;
   const next = guardianUpgrade(kind, level);
   const source = data.guardians[GUARDIAN_SOURCE[kind]];
   const destination = !owned
-    ? 'Town Hall 18'
+    ? m.townhallLevel >= 19 ? 'Guardian Shrine' : 'Town Hall 18'
     : training
       ? 'Upgrading'
       : active
@@ -35,8 +35,8 @@ export function guardianView(m: GameModel, kind: GuardianKind) {
 }
 
 export function guardianMenu(m: GameModel) {
-  const hall = m.townhall;
-  if (!hall || hall.level < 18) return '';
+  const hall = m.guardianHome;
+  if (!hall) return '';
   const cards = GUARDIAN_KINDS.map((kind) => {
     const { level, active, training, next, source, destination, disabled } = guardianView(m, kind);
     const name = GUARDIAN_NAMES[kind];
@@ -77,16 +77,16 @@ export function guardianMenu(m: GameModel) {
 
 export function remainingTraining(m: GameModel) {
   return projectTime(
-    Math.max(1, Math.ceil(((m.townhall?.upgradeEnd ?? m.clock) - m.clock) / 1000)),
+    Math.max(1, Math.ceil(((m.guardianHome?.upgradeEnd ?? m.clock) - m.clock) / 1000)),
   );
 }
 
 export function guardianOffer(m: GameModel, kind: GuardianKind) {
   const { owned, training, next } = guardianView(m, kind);
-  const hall = m.townhall;
+  const hall = m.guardianHome;
   if (!owned || !hall || !next || training || m.battle) return null;
   const issue = hall.upgradeEnd
-    ? 'Town Hall busy'
+    ? hall.kind === 'guardianshrine' ? 'Shrine busy' : 'Town Hall busy'
     : m.busy >= m.builders
       ? 'Builders busy'
       : next.cost > m.state.elixir && next.cost > m.resourceCap('elixir')

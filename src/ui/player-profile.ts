@@ -88,11 +88,11 @@ function group(key: keyof typeof profile.labels, tiles: string[], detail = '') {
 const permanent = TROOP_ORDER.filter((kind) => !superOriginal(kind));
 function army(m: GameModel, portrait: string) {
   const pets = m.petProgress.levels;
-  const hall = m.townhall;
+  const hall = m.guardianHome;
   const selected = hall?.guardian ?? 'longshot';
   const defense =
-    !hall || hall.level < 18
-      ? 'Town Hall 18'
+    !hall
+      ? m.townhallLevel >= 19 ? 'Build Guardian Shrine' : 'Town Hall 18'
       : trainingGuardian(hall) === selected
         ? 'Choose a defender'
         : `Defending · ${GUARDIAN_NAMES[selected]}`;
@@ -142,7 +142,7 @@ function army(m: GameModel, portrait: string) {
           tile(
             GUARDIAN_NAMES[kind],
             native(kind),
-            hall && hall.level >= 18 ? guardianLevelFor(hall, kind) : undefined,
+            hall ? guardianLevelFor(hall, kind) : undefined,
             guardianLevels(kind),
             `roster-info:${kind}`,
           ),

@@ -10,7 +10,7 @@ async function boot(page: Page) {
     await page.locator('[data-action="skip-tutorial"]').click();
 }
 
-test('all eighteen tier cards, unlocks, allowances and controls fit five screens', async ({
+test('all nineteen tier cards, unlocks, allowances and controls fit five screens', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -32,7 +32,7 @@ test('all eighteen tier cards, unlocks, allowances and controls fit five screens
       const base = structuredClone(m.state),
         samples = [];
       const ladder = townHallLadder(m);
-      for (const current of [2, 9, 18]) {
+      for (const current of [2, 9, 19]) {
         m.state = structuredClone(base);
         m.townhall!.level = current;
         hud.show('progression');
@@ -136,7 +136,7 @@ test('all eighteen tier cards, unlocks, allowances and controls fit five screens
     expect(
       cases.filter(
         (c) =>
-          c.cards.length !== 18 ||
+          c.cards.length !== 19 ||
           c.bodyOverflow ||
           c.controls.some((b) => !b.fit || !b.hit || b.width < 44 || b.height < 44) ||
           c.cards.some(
@@ -171,7 +171,7 @@ test('every tier selector destination, Current, Next, Locate and Close work on a
     body = page.locator('.progression-body');
   await expect(jump).toHaveValue('0');
   expect(await body.evaluate((el) => el.scrollTop)).toBe(0);
-  for (let tier = 1; tier <= 18; tier++) {
+  for (let tier = 1; tier <= 19; tier++) {
     await jump.selectOption(String(tier));
     const heading = page.locator(`#progression-heading-${tier}`);
     await expect(heading).toBeFocused();
@@ -312,11 +312,19 @@ test('current overview follows the actual funding, builder, prerequisite, runnin
     m.changed();
     hud.render();
   });
-  await expect(overview).toContainText('Maximum Town Hall tier reached');
   await expect(status).toContainText('Guardian level 2');
+  await expect(page.locator('[data-action="progression-next"]')).toBeEnabled();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.townhall!.upgradeEnd! + 1);
+    m.townhall!.level = 19;
+    m.changed();
+    hud.render();
+  });
+  await expect(overview).toContainText('Maximum Town Hall tier reached');
   await expect(page.locator('[data-action="progression-next"]')).toBeDisabled();
   await page.locator('[data-action="progression-current"]').click();
-  await expect(page.locator('#progression-heading-18')).toBeFocused();
+  await expect(page.locator('#progression-heading-19')).toBeFocused();
 });
 
 test.describe('progression touch navigation', () => {

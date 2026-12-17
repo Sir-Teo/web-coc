@@ -153,7 +153,10 @@ export function upgradeBody(
   art: (kind: BuildingKind) => string,
 ) {
   const { kind, level, seconds } = review;
-  const data = compareBuildingStats(current, next);
+  const movingGuardians = kind === 'townhall' && level === 18;
+  const data = compareBuildingStats(current, next).filter(
+    row => !movingGuardians || !row.label.startsWith('Guardian'),
+  );
   const changes = data.filter((row) => row.change !== 'same');
   const shown = review.charge
     ? [...changes, ...data.filter((row) => row.change === 'same')]
@@ -208,6 +211,7 @@ export function upgradeBody(
       </div>
       <ul class="upgrade-stats" aria-label="Level ${level} to level ${level + 1}">${rows}</ul>
     </div>
+    ${movingGuardians ? '<p class="upgrade-description">Guardians keep their levels. Place the free Guardian Shrine to resume defense.</p>' : ''}
     ${kind === 'townhall' ? hallBoostTiles(level + 1) : ''}
     ${additions.length ? `<h3>New buildings and traps</h3><ul class="upgrade-additions">${additions.join('')}</ul>` : ''}
     ${unlocks.length ? `<h3>Unlocks at level ${level + 1}</h3><p class="upgrade-unlocks">${html(unlocks.join(', '))}</p>` : ''}

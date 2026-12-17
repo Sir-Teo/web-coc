@@ -201,6 +201,16 @@
       max-width: 100%;
     }
   }
+  .game-btn[data-face]:is([data-action='guardian-next'], [data-action='build:guardianshrine']) {
+    justify-content: center;
+    padding-top: calc(var(--tile) * 0.57);
+    > span:first-child {
+      min-height: 0;
+    }
+    > small {
+      font-size: calc(var(--tile) * 0.13);
+    }
+  }
   .game-btn:has(.upgrade-facts) {
     display: block;
     padding-inline: 1px;

@@ -1,3 +1,5 @@
+import { expandedPortrait } from '../game/home-expansion';
+
 const portraitFamilies = new Map([
   ['townhall', 'town-hall'],
   ['goldmine', 'gold-mine'],
@@ -19,6 +21,8 @@ const portraitFamilies = new Map([
 
 /** Static source portraits for the HUD. The world renderer owns the animated bodies. */
 export function buildingPortrait(kind: string, level: number) {
+  const current = expandedPortrait(kind, level);
+  if (current) return current;
   if (kind === 'builder' && level >= 1 && level <= 4)
     return `/assets/catalog-native/builders-hut/level-${level}.png`;
   const family = portraitFamilies.get(kind);
