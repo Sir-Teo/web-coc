@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import {
   capacityPresentation,
-  collectionPresentation,
   deploymentCardState,
   shopOrder,
   shopPurchasePresentation,
@@ -38,35 +37,6 @@ it('sorts placeable buildings ahead of permanent restrictions without considerin
   expect(shopOrder(3, 3, true)).toBe(1);
   expect(shopOrder(3, 1, true)).toBe(2);
   expect(shopOrder(0, 0, false)).toBe(3);
-});
-
-it('previews only resources that fit, including partial and missing storage', () => {
-  const stored = { gold: 300, elixir: 450, dark: 50 };
-  expect(
-    collectionPresentation(
-      stored,
-      { gold: 900, elixir: 0, dark: 0 },
-      { gold: 1000, elixir: 500, dark: 0 },
-    ),
-  ).toEqual({
-    amounts: { gold: 100, elixir: 450, dark: 0 },
-    blocked: true,
-    state: 'ready',
-  });
-  expect(
-    collectionPresentation(
-      stored,
-      { gold: 1100, elixir: 500, dark: 0 },
-      { gold: 1000, elixir: 500, dark: 0 },
-    ),
-  ).toMatchObject({ state: 'blocked', blocked: true, amounts: { gold: 0, elixir: 0, dark: 0 } });
-  expect(
-    collectionPresentation(
-      { gold: 0, elixir: 0, dark: 0 },
-      { gold: 0, elixir: 0, dark: 0 },
-      { gold: 1000, elixir: 500, dark: 0 },
-    ),
-  ).toMatchObject({ state: 'waiting', blocked: false });
 });
 
 it('offers only possible resource shortfalls and enables pickup only for ready buildings', () => {

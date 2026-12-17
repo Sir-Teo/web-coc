@@ -509,6 +509,7 @@ import {
   type NativeDefenseState,
   type NativePiercingShot,
 } from './native-defenses';
+import { collectionQuote } from './collection';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
 import {
   collectorProduction, isCollector, produceCollector, productionSeconds, resourceBoostStart, resourcePotionMultiplier,
@@ -3630,32 +3631,29 @@ export class GameModel {
     if (completed.length) this.notify(completed.join(' · '));
     if (changed) this.changed(!structural);
   }
-  /** Collects from one building (`id`), one resource (`only`), or every collector. */
+  /** Producer taps collect their resource group. The village shortcut collects all three. */
   collect(id?: number, only?: Resource) {
-    let gold = 0,
-      elixir = 0,
-      dark = 0;
-    // Track resources left behind so a partial collection can explain the shortfall.
-    const full = new Set<Resource>();
-    let unfinished = false;
-    for (const b of this.state.buildings) {
-      if (id !== undefined && b.id !== id) continue;
-      const k = producedResource(b.kind);
-      if (!k || b.stored < 1 || (only && k !== only)) continue;
-      // A building still being raised or upgraded keeps what it holds.
-      if (b.upgradeEnd) {
-        unfinished = true;
-        continue;
+    if (this.battle) return;
+    const source = id === undefined ? undefined : this.state.buildings.find((b) => b.id === id);
+    if (id !== undefined) {
+      const resource = source && producedResource(source.kind);
+      if (!source || !resource || (only && resource !== only)) return;
+      if (source.upgradeEnd || source.constructing) {
+        this.notify('That building keeps its resources until it is ready.');
+        return;
       }
-      const available = Math.floor(b.stored);
-      const amount = Math.min(available, this.resourceCap(k) - this.state[k]);
-      if (amount < available) full.add(k);
-      if (amount <= 0) continue;
+    }
+    const { producers, amounts, stored, unfinished, caps } = collectionQuote(this, source, only);
+    const { gold, elixir, dark } = amounts;
+    const remaining = { ...amounts };
+    // Keep the existing save order for splitting a partial payout between producers.
+    for (const b of producers) {
+      const k = producedResource(b.kind)!;
+      const amount = Math.min(Math.floor(b.stored), remaining[k]);
+      if (!amount) continue;
+      remaining[k] -= amount;
       this.state[k] += amount;
       b.stored -= amount;
-      if (k === 'gold') gold += amount;
-      else if (k === 'elixir') elixir += amount;
-      else dark += amount;
       this.onEffect({
         type: 'collect',
         x: b.x + BUILDINGS[b.kind].size / 2,
@@ -3664,11 +3662,13 @@ export class GameModel {
         text: `+${amount.toLocaleString()}`,
       });
     }
-    const needsDarkStorage = full.has('dark') && this.resourceCap('dark') === 0;
-    if (needsDarkStorage) full.delete('dark');
+    const needsDarkStorage = stored.dark > 0 && caps.dark === 0;
+    const full = (['gold', 'elixir', 'dark'] as const).filter(
+      (k) => stored[k] > amounts[k] && !(k === 'dark' && needsDarkStorage),
+    );
     const storageNotice = [
-      full.size
-        ? `Your ${[...full].map((k) => (k === 'dark' ? 'dark elixir' : k)).join(' and ')} storages are full.`
+      full.length
+        ? `Your ${full.map((k) => (k === 'dark' ? 'dark elixir' : k)).join(' and ')} storages are full.`
         : '',
       needsDarkStorage ? 'Build a Dark Elixir Storage to hold what your drills bring up.' : '',
     ].filter(Boolean).join(' ');

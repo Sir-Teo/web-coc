@@ -281,10 +281,10 @@ The selected building, Details, and Shop now use the pinned body-and-base
 portraits for Gold Mines, Elixir Collectors, Gold Storage, and Elixir Storage
 at all 72 supported levels. This closes the mismatch between rendered world
 building tiers and the generic low-level portraits previously shown in cards.
-A selected producer's Collect button now uses the corresponding web resource
-glyph. The prior button showed a gold coin for Elixir and Dark Elixir too.
-Resource art and selection behavior remain web presentation, while the
-resource-specific audio mappings are retained separately.
+A selected producer's Collect action uses the corresponding Gold, Elixir
+or Dark Elixir face. The action previews the amount available from
+[eligible producers of the same resource](TOWNHALL-TIERS.md#collecting-from-the-village).
+Resource-specific audio mappings are retained separately.
 The world renderer now reads the fill timeline from each building export.
 Elixir Storage levels 2–4 have 100 fill frames in the retained graph, while
 the other levels have 141. Using the shared atlas's longer range wrapped a

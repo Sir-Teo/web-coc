@@ -232,6 +232,27 @@ Town Hall storage contributes to each resource cap. A fully upgraded Town Hall 1
 
 A new village starts with 750 gold, 750 elixir and 250 gems. The simulation and Info panel share hourly rates and producer capacities from [the APK profile](../reference/shop/README.md). Each floating collection indicator appears at the level’s own resource threshold and changes to its full frame when the producer reaches capacity. Old saves keep excess produce until collected.
 
+### Collecting from the village
+
+The supplied APK sets `COLLECT_ALL_RESOURCES_AT_ONCE` to true in
+`logic/globals.csv`. It gives each producer a `ProducesResource` and exports a
+separate Collect button for each currency. [The collection record](../reference/hud/collection-19.json)
+includes the table hashes, six indicator frames and phone controls.
+Run `python3 scripts/import-apk-collection.py "$APK" --check` to reproduce them.
+
+The flag alone does not specify the grouping. The
+[Gold Mine history](https://clashofclans.fandom.com/hu/wiki/Aranyb%C3%A1nya/Els%C5%91dleges_falu)
+and [Elixir Collector description](https://clashofclans.fandom.com/wiki/Elixir_Collector/Home_Village)
+describe collection across producers of the same resource. The web game
+uses this rule for a bubble or building action, including Dark Elixir Drills.
+The separate village shortcut collects all three currencies. It is a web
+convenience. Live Android behavior remains unverified.
+
+Each eligible producer contributes whole units up to the remaining storage
+limit. A partial payout drains buildings in save order. Fractions, excess
+production and resources in buildings under construction or upgrade stay
+in their reservoirs. The Starter Pass counts only what entered storage.
+
 ### Offline collector catch-up (November 17, 2026)
 
 All three collector families now credit the full elapsed productive interval, stopping

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { collectionAmounts, collectionQuote } from '../src/game/collection';
+import { describe, expect, it, vi } from 'vitest';
 import {
   collectionIndicator,
   collectorProduction,
@@ -12,20 +13,23 @@ describe('collector production', () => {
     ['goldmine', 18, 8190, 455000],
     ['collector', 18, 8190, 455000],
     ['darkdrill', 12, 220, 5060],
-  ] as const)('retains stored %s through a charged upgrade and produces only after completion', (kind, level, perHour, capacity) => {
-    const m = offlineCollector(kind, level - 1);
-    const b = m.state.buildings[0];
-    b.supercharge = 1;
-    b.stored = 100;
-    b.upgradeEnd = m.clock + HOUR;
-    m.tick(m.clock + 2 * HOUR);
-    expect(b.level).toBe(level);
-    expect(b.supercharge).toBeUndefined();
-    expect(b.stored).toBe(100 + perHour);
-    m.tick(m.clock + 100 * HOUR);
-    expect(b.stored).toBe(capacity);
-    expect(collectionIndicator(kind, level, b.stored)).toBe('full');
-  });
+  ] as const)(
+    'retains stored %s through a charged upgrade and produces only after completion',
+    (kind, level, perHour, capacity) => {
+      const m = offlineCollector(kind, level - 1);
+      const b = m.state.buildings[0];
+      b.supercharge = 1;
+      b.stored = 100;
+      b.upgradeEnd = m.clock + HOUR;
+      m.tick(m.clock + 2 * HOUR);
+      expect(b.level).toBe(level);
+      expect(b.supercharge).toBeUndefined();
+      expect(b.stored).toBe(100 + perHour);
+      m.tick(m.clock + 100 * HOUR);
+      expect(b.stored).toBe(capacity);
+      expect(collectionIndicator(kind, level, b.stored)).toBe('full');
+    },
+  );
 
   it('never loses income across an upgrade', () => {
     for (const kind of ['goldmine', 'collector', 'darkdrill'] as const) {
@@ -215,5 +219,112 @@ describe('wallet production per hour', () => {
       drill.stored = stored;
       expect(m.productionPerHour('dark')).toBe(0);
     }
+  });
+});
+
+it('previews only resources that fit, including partial and missing storage', () => {
+  const stored = { gold: 300, elixir: 450, dark: 50 };
+  expect(
+    collectionAmounts(
+      stored,
+      { gold: 900, elixir: 0, dark: 0 },
+      { gold: 1000, elixir: 500, dark: 0 },
+    ),
+  ).toEqual({
+    amounts: { gold: 100, elixir: 450, dark: 0 },
+    blocked: true,
+    state: 'ready',
+  });
+  expect(
+    collectionAmounts(
+      stored,
+      { gold: 1100, elixir: 500, dark: 0 },
+      { gold: 1000, elixir: 500, dark: 0 },
+    ),
+  ).toMatchObject({ state: 'blocked', blocked: true, amounts: { gold: 0, elixir: 0, dark: 0 } });
+  expect(
+    collectionAmounts(
+      { gold: 0, elixir: 0, dark: 0 },
+      { gold: 0, elixir: 0, dark: 0 },
+      { gold: 1000, elixir: 500, dark: 0 },
+    ),
+  ).toMatchObject({ state: 'waiting', blocked: false });
+});
+
+describe('grouped producer collection', () => {
+  it.each([
+    ['goldmine', 'gold'],
+    ['collector', 'elixir'],
+    ['darkdrill', 'dark'],
+  ] as const)(
+    'tapping a %s collects its resource group once and preserves every fractional remainder',
+    (kind, resource) => {
+      const m = new GameModel();
+      const first = makeBuilding(2, kind, 12, 15);
+      const second = makeBuilding(3, kind, 18, 15);
+      const paused = makeBuilding(4, kind, 21, 15);
+      const other = makeBuilding(5, resource === 'gold' ? 'collector' : 'goldmine', 5, 12);
+      m.state.buildings = [makeBuilding(1, 'townhall', 10, 10, 18), first, second, paused, other];
+      m.state.gold = m.state.elixir = m.state.dark = m.state.stats.collected = 0;
+      first.stored = 10.75;
+      second.stored = 22.5;
+      paused.stored = 99;
+      paused.upgradeEnd = m.clock + 1000;
+      other.stored = 75;
+      const transfers: string[] = [];
+      m.onEffect = (fx) => {
+        if (fx.type === 'collect') transfers.push(fx.text!);
+      };
+      const readCap = vi.spyOn(m, 'resourceCap');
+      m.collect(second.id);
+      expect(readCap.mock.calls).toEqual([[resource]]);
+      m.collect(first.id);
+      expect(m.state[resource]).toBe(32);
+      expect(m.state.stats.collected).toBe(32);
+      expect(transfers).toEqual(['+10', '+22']);
+      expect([first.stored, second.stored, paused.stored, other.stored]).toEqual([
+        0.75, 0.5, 99, 75,
+      ]);
+    },
+  );
+
+  it('rechecks the group limit on tap and only credits whole units delivered to the Starter Pass', () => {
+    const m = new GameModel();
+    const first = makeBuilding(2, 'goldmine', 12, 15);
+    const second = makeBuilding(3, 'goldmine', 18, 15);
+    m.state.buildings = [makeBuilding(1, 'townhall', 10, 10, 3), first, second];
+    m.state.starter = { counts: {}, claimed: [] };
+    m.state.gold = 0;
+    first.stored = 10;
+    second.stored = 15;
+    expect(collectionQuote(m, first).amounts.gold).toBe(25);
+    const cap = m.resourceCap('gold');
+    m.state.gold = cap - 12.5;
+    m.collect(first.id);
+    expect([m.state.gold, first.stored, second.stored]).toEqual([cap - 0.5, 0, 13]);
+    expect(collectionQuote(m, first).state).toBe('blocked');
+    m.collect(first.id);
+    expect(m.state.starter.counts.TH3_Home_CollectGold).toBe(12);
+    m.state.gold = 0;
+    m.collect(first.id);
+    expect(m.state.gold).toBe(13);
+    expect(m.state.starter.counts.TH3_Home_CollectGold).toBe(25);
+  });
+
+  it('cannot turn a missing, mismatched or unfinished source into a village-wide collection', () => {
+    const m = new GameModel();
+    const mine = m.state.buildings.find((b) => b.kind === 'goldmine')!;
+    const other = makeBuilding(m.state.nextId++, 'goldmine', 22, 17);
+    m.state.buildings.push(other);
+    mine.stored = other.stored = 99;
+    m.state.gold = m.state.stats.collected = 0;
+    m.collect(999999);
+    m.collect(m.townhall!.id);
+    m.collect(mine.id, 'elixir');
+    mine.upgradeEnd = m.clock + 1000;
+    m.collect(mine.id);
+    expect([m.state.gold, m.state.stats.collected, mine.stored, other.stored]).toEqual([
+      0, 0, 99, 99,
+    ]);
   });
 });

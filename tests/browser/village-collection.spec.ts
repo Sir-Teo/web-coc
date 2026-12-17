@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-test('the building card collects only from the selected mine', async ({ page }, info) => {
+test('the building card collects from all ready mines and leaves Elixir for the village shortcut', async ({ page }, info) => {
   await page.clock.setFixedTime(Date.now());
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
@@ -36,13 +36,16 @@ test('the building card collects only from the selected mine', async ({ page }, 
     .locator('.building-context')
     .getByRole('button', { name: 'Collect', exact: true });
   await expect(collect).toBeVisible();
+  await expect(collect).toContainText('20 ready');
+  await expect(collect).toHaveAttribute('aria-description', /20 Gold from all ready producers/);
   await expect(collect.locator('.resource-icon')).toHaveClass(/coin/);
   await expect(page.locator('.building-context .context-art')).toHaveAttribute(
     'src', '/assets/catalog-native/gold-mine/level-1.png',
   );
   await page.screenshot({ path: info.outputPath('mine-context.png'), animations: 'disabled' });
   await collect.tap();
-  const afterTap = { gold: 12, elixir: 0, stored: [0, 8, 18] };
+  const afterTap = { gold: 20, elixir: 0, stored: [0, 0, 18] };
+  await expect(collect).toHaveAttribute('data-collect-state', 'waiting');
   expect(await balances()).toEqual(afterTap);
 
   await page.reload();
@@ -189,6 +192,12 @@ test('village indicators use each producer threshold, swap in place at capacity 
     const full = read([1000, 1000, 160]);
     const reused = buildings.every((b, i) => scene.bubbles.get(b.id) === before[i]);
     read([1000, 6, 1]);
+    const second = makeBuilding(m.state.nextId++, 'collector', 24, 24);
+    second.stored = 9;
+    m.state.buildings.push(second);
+    m.changed();
+    scene.sync();
+    if (!scene.bubbles.has(second.id)) throw Error('Missing second Elixir indicator');
     const center = scene.bubbles.get(202)!;
     scene.setZoom(scene.baseZoom * 1.8);
     scene.cameras.main.centerOn(center.x, center.y + 35);
@@ -216,6 +225,6 @@ test('village indicators use each producer threshold, swap in place at capacity 
   await page.touchscreen.tap(point.x, point.y);
   await expect.poll(() => page.evaluate(() => {
     const { scene, model: { state } } = window.__game;
-    return [state.gold, state.elixir, state.dark, ...[201, 202, 203].map(id => scene.bubbles.has(id))];
-  })).toEqual([0, 6, 0, true, false, true]);
+    return [state.gold, state.elixir, state.dark, ...[201, 202, 203, 204].map(id => scene.bubbles.has(id))];
+  })).toEqual([0, 15, 0, true, false, true, false]);
 });

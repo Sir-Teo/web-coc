@@ -59,12 +59,12 @@ import {
 } from './building-list';
 import {
   fillScale,
-  collectionPresentation,
   shopPurchasePresentation,
 } from './hud-state';
 import {
   villageWallet, ResourceDetails, patchStorageMeter, storageMeter, walletAmountClass,
 } from './village-wallet';
+import { collectionQuote } from '../game/collection';
 import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait } from './building-portrait-art';
 import { clashStarsMarkup } from './clash-emblems';
@@ -6571,16 +6571,7 @@ export class HUD {
   }
   private collectPresentation() {
     const m = this.model;
-    const stored = { gold: 0, elixir: 0, dark: 0 };
-    for (const b of m.state.buildings) {
-      const kind = producedResource(b.kind);
-      if (kind && !b.upgradeEnd && b.stored >= 1) stored[kind] += Math.floor(b.stored);
-    }
-    const view = collectionPresentation(stored, m.state, {
-      gold: stored.gold ? m.resourceCap('gold') : 0,
-      elixir: stored.elixir ? m.resourceCap('elixir') : 0,
-      dark: stored.dark ? m.resourceCap('dark') : 0,
-    });
+    const view = collectionQuote(m);
     const summary = (['gold', 'elixir', 'dark'] as const)
       .filter((kind) => view.amounts[kind] > 0)
       .map((kind) => `${n(view.amounts[kind])} ${GEM_TEXTS[kind]}`)
@@ -7665,10 +7656,10 @@ export class HUD {
   private contextCollectionView(b: Building) {
     const m = this.model,
       kind = producedResource(b.kind)!;
-    const stored = Math.floor(b.stored),
-      room = Math.max(0, m.resourceCap(kind) - m.state[kind]);
-    const amount = b.upgradeEnd ? 0 : Math.min(stored, room);
-    const state = b.upgradeEnd ? 'paused' : !stored ? 'waiting' : !amount ? 'blocked' : 'ready';
+    const quote = collectionQuote(m, b);
+    const stored = quote.stored[kind];
+    const amount = quote.amounts[kind];
+    const state = b.upgradeEnd || b.constructing ? 'paused' : !stored ? 'waiting' : !amount ? 'blocked' : 'ready';
     const label =
       state === 'paused'
         ? 'Paused'
@@ -7684,7 +7675,7 @@ export class HUD {
           ? 'Nothing to collect yet.'
           : state === 'blocked'
             ? `Storage cannot hold the ${n(stored)} stored ${GEM_TEXTS[kind]}.`
-            : `Collect ${n(amount)} ${GEM_TEXTS[kind]}${amount < stored ? `; ${n(stored - amount)} will remain stored` : ''}.`;
+            : `Collect ${n(amount)} ${GEM_TEXTS[kind]} from all ready producers${amount < stored ? `; ${n(stored - amount)} will remain stored` : ''}.`;
     return { kind, state, label, description };
   }
   private contextCollectButton(b: Building) {
