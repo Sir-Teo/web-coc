@@ -30,7 +30,7 @@ async function boot(page: Page) {
       itemUpgradeCost,
       heroDefaultItems,
     } = await import('/src/game/native-hero-data.ts');
-    const { ORE_KEYS, ORES } = await import('/src/game/equipment.ts');
+    const { oreQuote } = await import('/src/game/equipment.ts');
     const initial = structuredClone(m.state);
     window.__blacksmithFixture = (hero, slug, profile = 'ready', open = true) => {
       m.state = structuredClone(initial);
@@ -88,7 +88,7 @@ async function boot(page: Page) {
       hud.nativeOrePurchase = null;
       if (profile.startsWith('review')) {
         const cost = itemUpgradeCost(slug, gear.levels[slug]),
-          gems = ORE_KEYS.reduce((sum, k) => sum + cost[k] * ORES[k].gems, 0);
+          { gems } = oreQuote(cost, m.ores);
         hud.nativeOrePurchase = { slug, level: gear.levels[slug], gems };
       }
       m.selected = null;
@@ -182,7 +182,7 @@ test('item actions and the quoted total stay on screen without scrolling', async
       return balance;
     });
     await expect(action('native-ore-buy')).toBeInViewport({ ratio: 1 });
-    await expect(dialog.locator('[data-review-gems]')).toHaveText('2,700');
+    await expect(dialog.locator('[data-review-gems]')).toHaveText('1,450');
     await page.keyboard.press('Escape');
     await expect(upgrade).toBeFocused();
     await expect(upgrade).toBeInViewport({ ratio: 1 });
@@ -200,10 +200,10 @@ test('item actions and the quoted total stay on screen without scrolling', async
     });
     await action('native-ore-buy').tap();
     const receipt = dialog.locator('[data-equipment-receipt]');
-    await expect(receipt).toHaveText('Upgraded · 2,450 gems spent');
+    await expect(receipt).toHaveText('Upgraded · 1,325 gems spent');
     await expect(receipt).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#toast')).not.toHaveClass(/show/);
-    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(before - 2450);
+    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(before - 1325);
     await action('equipment-catalog-back').tap();
     await expect(action('native-item:barbarian-puppet')).toBeInViewport({ ratio: 1 });
     await action('close').tap();
@@ -235,7 +235,7 @@ test('all equipment and nine ownership, quote and payment states fit five viewpo
         itemUpgradeCost,
         itemName,
       } = await import('/src/game/native-hero-data.ts');
-      const { ORE_KEYS, ORES } = await import('/src/game/equipment.ts');
+      const { ORE_KEYS, oreQuote } = await import('/src/game/equipment.ts');
       const { equipmentAttributes } = await import('/src/ui/equipment-attributes.ts');
       const out = [];
       for (const hero of HERO_KINDS)
@@ -314,10 +314,7 @@ test('all equipment and nine ownership, quote and payment states fit five viewpo
                 failures.push('epic gate');
             }
             if (review) {
-              const gems = ORE_KEYS.reduce(
-                (sum, k) => sum + Math.max(0, cost[k] - m.ores[k]) * ORES[k].gems,
-                0,
-              );
+              const { gems } = oreQuote(cost, m.ores);
               const buy = detail.querySelector<HTMLButtonElement>(
                 '[data-action="native-ore-buy"]',
               )!;
@@ -511,7 +508,7 @@ test('ore review reprices downward without remounting and blocks increased or st
     hud.updateLive();
   });
   await expect(review.locator('[data-review-gems]')).toHaveText(
-    (initial - 100).toLocaleString('en-US'),
+    (initial - 50).toLocaleString('en-US'),
   );
   expect(await node!.evaluate((el) => el.isConnected)).toBe(true);
   await expect(buy).toBeFocused();

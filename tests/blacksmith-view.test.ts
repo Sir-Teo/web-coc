@@ -12,7 +12,7 @@ import {
   itemUpgradeCost,
   type HeroKind,
 } from '../src/game/native-hero-data';
-import { ORE_KEYS, ORES } from '../src/game/equipment';
+import { ORE_KEYS, oreGems } from '../src/game/equipment';
 import { num } from '../src/game/native-data';
 import { blacksmithView } from '../src/ui/blacksmith-view';
 import { EQUIPMENT_DESCRIPTIONS, equipmentAttributes } from '../src/ui/equipment-attributes';
@@ -41,6 +41,29 @@ function village(smith = 10) {
 const all = HERO_KINDS.flatMap((h) => heroItems(h));
 
 describe('Blacksmith equipment view', () => {
+  it('charges the displayed three-ore price and rejects a smaller ceiling', () => {
+    const m = village(11);
+    const slug = 'shield-brooch';
+    m.gear.levels[slug] = 8;
+    // Level 8 costs 1,800 / 100 / 10. Leave exactly one listed price point for each ore.
+    m.state.ores = { shiny: 1790, glowy: 99, starry: 9 };
+    m.state.gems = 28;
+    const review = blacksmithView(m, slug, { slug, level: 8, gems: 28 });
+    expect(review.reviewRows.map(({ missing, gems }) => [missing, gems])).toEqual([
+      [10, 5],
+      [1, 3],
+      [1, 20],
+    ]);
+    expect(review.reviewGems).toBe(28);
+    expect(review.canConfirm).toBe(true);
+    const original = structuredClone(m.state);
+    expect(m.upgradeItem(slug, 8, 27)).toBe(false);
+    expect(m.state).toEqual(original);
+    expect(m.upgradeItem(slug, 8, review.reviewGems)).toBe(true);
+    expect(m.state.gems).toBe(0);
+    expect(m.ores).toEqual({ shiny: 0, glowy: 0, starry: 0 });
+    expect(m.gear.levels[slug]).toBe(9);
+  });
   it('has authored, comprehensible ability attributes for every item and every level', () => {
     expect(Object.keys(EQUIPMENT_DESCRIPTIONS).sort()).toEqual([...all].sort());
     for (const slug of all) {
@@ -100,7 +123,7 @@ describe('Blacksmith equipment view', () => {
           cost[k],
           Math.min(cost[k], m.ores[k]),
           Math.max(0, cost[k] - m.ores[k]),
-          Math.max(0, cost[k] - m.ores[k]) * ORES[k].gems,
+          oreGems(k, cost[k] - m.ores[k]),
         ]),
       );
       const purchase = { slug, level: 8, gems: view.gems },

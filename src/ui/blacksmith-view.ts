@@ -1,4 +1,4 @@
-import { ORE_KEYS, ORES } from '../game/equipment';
+import { oreQuote } from '../game/equipment';
 import {
   itemLevelCap,
   itemMaxLevel,
@@ -32,17 +32,8 @@ export function blacksmithView(model: GameModel, slug: string, purchase: OreRevi
   const slots = gear.loadouts[hero] ?? [],
     equippedSlot = slots.indexOf(slug);
   const ores = model.ores;
-  const oreRows = (quote: ReturnType<typeof itemUpgradeCost>) =>
-    ORE_KEYS.filter((k) => quote?.[k]).map((k) => {
-      const required = quote![k],
-        held = ores[k],
-        used = Math.min(held, required),
-        missing = Math.max(0, required - held);
-      return { kind: k, required, held, used, missing, gems: missing * ORES[k].gems };
-    });
-  const rows = oreRows(cost);
-  const gems = rows.reduce((a, r) => a + r.gems, 0),
-    wallet = model.state.gems;
+  const { rows, gems } = oreQuote(cost, ores);
+  const wallet = model.state.gems;
   const upgradeIssue = !owned
     ? 'Item is not owned.'
     : !cost
@@ -55,8 +46,10 @@ export function blacksmithView(model: GameModel, slug: string, purchase: OreRevi
             ? 'Return to your village to upgrade equipment.'
             : null;
   const review = purchase?.slug === slug ? purchase : null;
-  const reviewRows = review ? oreRows(itemUpgradeCost(slug, review.level)) : [];
-  const reviewGems = reviewRows.reduce((sum, row) => sum + row.gems, 0);
+  const { rows: reviewRows, gems: reviewGems } = oreQuote(
+    review ? itemUpgradeCost(slug, review.level) : null,
+    ores,
+  );
   const reviewIssue = review
     ? review.level !== level
       ? 'The reviewed item level has changed. Cancel and review again.'

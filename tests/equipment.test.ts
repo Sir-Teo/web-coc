@@ -5,6 +5,7 @@ import {
   equipmentBonuses,
   equipmentCost,
   equipmentQuote,
+  oreGems,
   validEquipment,
   validOres,
   emptyOres,
@@ -44,13 +45,23 @@ describe('native TH8 King equipment', () => {
     for (const level of [0, 1, EQUIPMENT_MAX_LEVEL + 1, 1.5, NaN, Infinity])
       expect(equipmentCost(level)).toBeNull();
   });
-  it('quotes only the shortfall at native 1/5/35 gem rates', () => {
+  it('uses the five ore prices from the supplied globals table', () => {
+    expect([1, 10, 100].map((amount) => oreGems('shiny', amount))).toEqual([1, 5, 50]);
+    expect(oreGems('glowy', 1)).toBe(3);
+    expect(oreGems('starry', 1)).toBe(20);
+  });
+  it('uses the web gem curve for intermediate and larger shortfalls', () => {
+    expect([0, 2, 3, 99, 101, 240].map((amount) => oreGems('shiny', amount))).toEqual([
+      0, 1, 2, 50, 51, 120,
+    ]);
+  });
+  it('charges only the missing ore after applying the stored balance', () => {
     expect(equipmentQuote(3, { shiny: 230, glowy: 18, starry: 200 })).toEqual({
       cost: { shiny: 240, glowy: 20, starry: 0 },
       missing: { shiny: 10, glowy: 2, starry: 0 },
-      gems: 20,
+      gems: 11,
     });
-    expect(equipmentQuote(9, emptyOres())?.gems).toBe(2800);
+    expect(equipmentQuote(9, emptyOres())?.gems).toBe(1500);
     expect(equipmentQuote(2, { shiny: 500, glowy: 0, starry: 0 })?.gems).toBe(0);
   });
   it('preserves level-one gear and changes only the equipped items', () => {

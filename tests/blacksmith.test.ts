@@ -101,17 +101,17 @@ describe('Blacksmith economy and persistence', () => {
       levels: { puppet: 2, vial: 1, boots: 1 },
     });
     m.state.ores = { shiny: 230, glowy: 18, starry: 100 };
-    m.state.gems = 19;
+    m.state.gems = 10;
     const before = structuredClone(m.state);
-    expect(m.upgradeEquipment('puppet', 2, 20)).toBe(false);
+    expect(m.upgradeEquipment('puppet', 2, 11)).toBe(false);
     expect(m.state).toEqual(before);
-    m.state.gems = 20;
+    m.state.gems = 11;
     expect(m.upgradeEquipment('puppet', 2)).toBe(false);
-    expect(m.upgradeEquipment('puppet', 2, 19)).toBe(false);
-    expect(m.upgradeEquipment('puppet', 2, 20)).toBe(true);
+    expect(m.upgradeEquipment('puppet', 2, 10)).toBe(false);
+    expect(m.upgradeEquipment('puppet', 2, 11)).toBe(true);
     expect(m.ores).toEqual({ shiny: 0, glowy: 0, starry: 100 });
     expect(m.state.gems).toBe(0);
-    expect(m.upgradeEquipment('puppet', 2, 20)).toBe(false);
+    expect(m.upgradeEquipment('puppet', 2, 11)).toBe(false);
   });
   it('swaps occupied slots without duplicates and prevents changes during an attack', () => {
     const m = village();

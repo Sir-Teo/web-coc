@@ -78,6 +78,20 @@ To compare the generated profile byte for byte, run the following from the proje
 python3 scripts/inspect-apk-equipment.py "/path/to/Clash of Clans 19.32.21.apk" --profile | cmp - reference/equipment/profile-19.json
 ```
 
+## Missing ore prices in 19.32.20
+
+The equipment profile also records the SHA-256 of `assets/logic/globals.csv` and five values from its `NumberValue` column. The earlier client’s prices below are historical.
+
+| Ore | APK field | Quantity | Gems |
+| --- | --- | ---: | ---: |
+| Shiny | `COMMON_ORE_DIAMOND_COST_1` | 1 | 1 |
+| Shiny | `COMMON_ORE_DIAMOND_COST_10` | 10 | 5 |
+| Shiny | `COMMON_ORE_DIAMOND_COST_100` | 100 | 50 |
+| Glowy | `RARE_ORE_DIAMOND_COST` | 1 | 3 |
+| Starry | `EPIC_ORE_DIAMOND_COST` | 1 | 20 |
+
+The web app applies its existing [resource price curve](../src/game/gem-costs.ts) to Shiny shortfalls, extending the final segment above 100. The table does not establish native rounding or extrapolation. Glowy and Starry use their individual rates. The review, live updates and final debit use one quote. For a Shield Brooch upgrade from level 8 with 1,790 Shiny, 99 Glowy and 9 Starry, the shortfall is exactly 10, 1 and 1. The listed prices sum to 28 gems. A confirmation ceiling of 27 leaves balances and equipment untouched.
+
 ## Primary references
 
 Supercell's [equipment introduction](https://supercell.com/en/games/clashofclans/blog/news/introducing-hero-equipment/) establishes two equipment slots, instant ore upgrades and using gems to cover missing ore. Its original building costs are outdated. The current [support article](https://support.supercell.com/clash-of-clans/en/articles/hero-equipment-ore-5.html) confirms the TH8 unlock and that ore obtained before building a Blacksmith is retained.
@@ -129,7 +143,7 @@ Earthquake graphics are local battle-clock fractures and a fading ring, with red
 ## Full roster UI audit
 
 The [Blacksmith iteration](UI-PAGE-ITERATIONS.md#22--hero-equipment--blacksmith)
-checks all 43 equipment items. Player-facing attributes are projected from the
+checks all 44 playable equipment items. Player-facing attributes are projected from the
 linked level's ability and spell rows, and the UI distinguishes the forge cap
 from the item maximum. The inline ore review retains the quoted item, level
 and approved ceiling, displays the actual current missing ore cost, and

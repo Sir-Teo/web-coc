@@ -80,12 +80,12 @@ try {
       await page.locator('[data-action="native-upgrade:barbarian-puppet,1"]').click();
       await expect(page.locator('.equipment-detail-heading')).toContainText('Level 2');
       await page.locator('[data-action="native-upgrade:barbarian-puppet,2"]').click();
-      await expect(page.locator('[data-action="native-ore-buy"]')).toContainText('340');
+      await expect(page.locator('[data-action="native-ore-buy"]')).toContainText('180');
       await page.locator('[data-action="native-ore-buy"]').click();
       await expect(page.locator('.equipment-detail-heading')).toContainText('Level 3');
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
-      ).toBe(660);
+      ).toBe(820);
       await page.locator('.equipment-card[data-action="native-item:earthquake-boots"]').click();
       await page.locator('[data-action="native-equip:earthquake-boots,1"]').click();
       await expect(page.locator('.equipped-label')).toContainText('slot 2');
@@ -170,7 +170,7 @@ try {
       expect(replayHero.abilityUsed).toBe(true);
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
-      ).toBe(660);
+      ).toBe(820);
       expect(errors).toEqual([]);
       report[name] = {
         density: 2,

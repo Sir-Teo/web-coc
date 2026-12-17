@@ -2,6 +2,25 @@
   "version": "19.32.20",
   "itemTableSha256": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a",
   "abilityTableSha256": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "orePrices": {
+    "shiny": [
+      [
+        1,
+        1
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        100,
+        50
+      ]
+    ],
+    "glowy": 3,
+    "starry": 20
+  },
   "items": {
     "Frozen Arrow": {
       "DPS": [

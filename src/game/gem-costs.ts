@@ -16,7 +16,7 @@ export type GemResource = 'gold' | 'elixir' | 'dark';
 export const isGemResource = (resource: string): resource is GemResource =>
   resource === 'gold' || resource === 'elixir' || resource === 'dark';
 
-function price(points: Points, amount: number) {
+export function gemPrice(points: Points, amount: number) {
   if (amount <= points[0][0]) return points[0][1];
   let i = 1;
   while (i < points.length - 1 && amount > points[i][0]) i++;
@@ -26,10 +26,10 @@ function price(points: Points, amount: number) {
 }
 
 /** Gems to finish `seconds` of building, research or clearing now; a minute or less costs 1. */
-export const timeGems = (seconds: number) => price(TIME, Math.max(0, seconds));
+export const timeGems = (seconds: number) => gemPrice(TIME, Math.max(0, seconds));
 /** Gems for `amount` of a resource: nothing for none, else at least the first point's price. */
 export const resourceGems = (resource: GemResource, amount: number) =>
-  amount > 0 ? price(resource === 'dark' ? DARK : RESOURCE, amount) : 0;
+  amount > 0 ? gemPrice(resource === 'dark' ? DARK : RESOURCE, amount) : 0;
 
 export interface TreasurePack {
   resource: GemResource;
@@ -47,6 +47,7 @@ export const TREASURE_PACKS = catalog.packs as TreasurePack[];
  * are already full).
  */
 export function packAmount(share: TreasurePack['share'], stored: number, capacity: number) {
-  const amount = share === 100 ? Math.floor(capacity - stored) : Math.floor((capacity * share) / 100);
+  const amount =
+    share === 100 ? Math.floor(capacity - stored) : Math.floor((capacity * share) / 100);
   return amount > 0 && stored + amount <= capacity ? amount : 0;
 }

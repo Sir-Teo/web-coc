@@ -46,6 +46,15 @@ def compare_levels(old, current, matches):
 
 def equipment_profile(archive, items, comparison):
     """Export only the reviewed balance fields. Keep the old rows for saved replays."""
+    globals_blob = archive.read('assets/logic/globals.csv')
+    globals_table = records(decoded_rows(globals_blob))
+
+    def ore_price(name):
+        row, = globals_table[name]
+        value = int(row['NumberValue'])
+        require(value > 0, 'Invalid ' + name)
+        return value
+
     ability_blob = archive.read('assets/logic/special_abilities.csv')
     abilities = records(decoded_rows(ability_blob))
     original = json.loads((REFERENCE / 'combat.json').read_text())
@@ -69,6 +78,12 @@ def equipment_profile(archive, items, comparison):
         version=json.loads(archive.read('assets/fingerprint.json'))['version'],
         itemTableSha256=sha256(archive.read('assets/logic/character_items.csv')).hexdigest(),
         abilityTableSha256=sha256(ability_blob).hexdigest(),
+        globalsSha256=sha256(globals_blob).hexdigest(),
+        orePrices=dict(
+            shiny=[[n, ore_price(f'COMMON_ORE_DIAMOND_COST_{n}')] for n in (1, 10, 100)],
+            glowy=ore_price('RARE_ORE_DIAMOND_COST'),
+            starry=ore_price('EPIC_ORE_DIAMOND_COST'),
+        ),
         items=columns(items, original['items'], {
             'Frozen Arrow': ['DPS'], 'Frost Charm': ['DPS'], 'Fire Heart': ['HitPoints', 'DPS'],
         }),

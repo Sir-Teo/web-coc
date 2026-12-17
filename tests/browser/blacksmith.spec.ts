@@ -52,7 +52,7 @@ for (const [width, height] of [
     await page.locator('[data-action="native-upgrade:barbarian-puppet,2"]').click();
     await expect(page.locator('.missing-ores')).toContainText('240');
     await expect(page.locator('.missing-ores')).toContainText('20');
-    await expect(page.locator('[data-action="native-ore-buy"]')).toContainText('340');
+    await expect(page.locator('[data-action="native-ore-buy"]')).toContainText('180');
     await expect(page.locator('#toast')).not.toHaveClass(/show/);
     await page.screenshot({
       animations: 'disabled',
@@ -63,7 +63,7 @@ for (const [width, height] of [
     await page.locator('[data-action="native-upgrade:barbarian-puppet,2"]').click();
     await page.locator('[data-action="native-ore-buy"]').click();
     await expect(page.locator('.equipment-detail-heading')).toContainText('Level 3');
-    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(660);
+    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(820);
     await page.locator('.equipment-card[data-action="native-item:earthquake-boots"]').click();
     await page.locator('[data-action="native-equip:earthquake-boots,0"]').click();
     await expect(page.locator('.equipment-slots')).toContainText('Earthquake Boots');
@@ -103,7 +103,7 @@ for (const [width, height] of [
         window.__game.model.state.gems,
         window.__game.model.ores.starry,
       ]),
-    ).toEqual([3, 660, 4]);
+    ).toEqual([3, 820, 4]);
     expect(errors).toEqual([]);
   });
 

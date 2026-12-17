@@ -260,6 +260,7 @@ import {
   EQUIPMENT_KEYS,
   ORE_KEYS,
   ORES,
+  oreQuote,
   type KingEquipment,
   type Ores,
   type EquipmentKind,
@@ -7258,17 +7259,14 @@ export class GameModel {
     }
     const cost = itemUpgradeCost(slug, level)!;
     const ores = { ...this.ores };
-    const gems = ORE_KEYS.reduce(
-      (sum, k) => sum + Math.max(0, cost[k] - ores[k]) * ORES[k].gems,
-      0,
-    );
+    const { rows, gems } = oreQuote(cost, ores);
     if (gems > maxGems || gems > this.state.gems) {
       this.notify(
         gems > this.state.gems ? 'Not enough gems.' : 'More ore is needed for this upgrade.',
       );
       return false;
     }
-    for (const k of ORE_KEYS) ores[k] -= Math.min(ores[k], cost[k]);
+    for (const { kind, used } of rows) ores[kind] -= used;
     this.state.ores = ores;
     this.state.gems -= gems;
     gear.levels[slug] = level + 1;

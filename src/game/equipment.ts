@@ -1,3 +1,5 @@
+import { gemPrice } from './gem-costs';
+import profile from '../../reference/equipment/profile-19.json' with { type: 'json' };
 import { homeLevels } from './home-expansion';
 import catalog from '../../reference/equipment/catalog.json' with { type: 'json' };
 
@@ -21,9 +23,9 @@ export const oreCapacity = (blacksmith: number): Ores => {
 /** The largest balance any forge can hold, for bounds that name no particular forge. */
 export const ORE_CAP = oreCapacity(BLACKSMITH_MAX_LEVEL);
 export const ORES = {
-  shiny: { name: 'Shiny Ore', gems: 1 },
-  glowy: { name: 'Glowy Ore', gems: 5 },
-  starry: { name: 'Starry Ore', gems: 35 },
+  shiny: { name: 'Shiny Ore' },
+  glowy: { name: 'Glowy Ore' },
+  starry: { name: 'Starry Ore' },
 } as const;
 export const emptyOres = (): Ores => ({ shiny: 0, glowy: 0, starry: 0 });
 export const defaultEquipment = (): KingEquipment => ({
@@ -102,12 +104,38 @@ export function equipmentCost(destination: number): Ores | null {
     return null;
   return { ...itemRow('puppet', destination).cost };
 }
+// The APK lists three Shiny price points. Use the web resource curve between and beyond them.
+const shinyPrices = profile.orePrices.shiny as [number, number][];
+export function oreGems(kind: OreKind, missing: number) {
+  if (missing <= 0) return 0;
+  return kind === 'shiny' ? gemPrice(shinyPrices, missing) : missing * profile.orePrices[kind];
+}
+
+/** The amount shown at review and the ceiling checked at purchase use the same shortfall. */
+export function oreQuote(cost: Ores | null, ores: Ores) {
+  const missing = emptyOres();
+  const rows = [];
+  let gems = 0;
+  if (cost) {
+    for (const kind of ORE_KEYS) {
+      const required = cost[kind];
+      if (!required) continue;
+      const held = ores[kind],
+        used = Math.min(held, required);
+      missing[kind] = required - used;
+      const price = oreGems(kind, missing[kind]);
+      rows.push({ kind, required, held, used, missing: missing[kind], gems: price });
+      gems += price;
+    }
+  }
+  return { rows, missing, gems };
+}
+
 export function equipmentQuote(destination: number, ores: Ores) {
   const cost = equipmentCost(destination);
   if (!cost) return null;
-  const missing = emptyOres();
-  for (const k of ORE_KEYS) missing[k] = Math.max(0, cost[k] - ores[k]);
-  return { cost, missing, gems: ORE_KEYS.reduce((sum, k) => sum + missing[k] * ORES[k].gems, 0) };
+  const { missing, gems } = oreQuote(cost, ores);
+  return { cost, missing, gems };
 }
 export function equipmentStats(kind: EquipmentKind, level: number) {
   const row = itemRow(kind, level),
