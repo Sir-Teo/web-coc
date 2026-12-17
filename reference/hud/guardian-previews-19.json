@@ -1,0 +1,225 @@
+{
+  "levels": {
+    "InfernoArtillery": [
+      "GuardianLongshot1",
+      "GuardianLongshot",
+      "GuardianLongshot",
+      "GuardianLongshot",
+      "GuardianLongshot"
+    ],
+    "MeleeAreaaaa": [
+      "GuardianSmasher",
+      "GuardianSmasher",
+      "GuardianSmasher",
+      "GuardianSmasher",
+      "GuardianSmasher"
+    ],
+    "Logger": [
+      "GuardianLogger",
+      "GuardianLogger",
+      "GuardianLogger",
+      "GuardianLogger",
+      "GuardianLogger"
+    ]
+  },
+  "scenes": {
+    "GuardianLongshot1": {
+      "buildings": [
+        {
+          "name": "Town Hall",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "Gold Storage",
+          "x": 29,
+          "y": 25
+        }
+      ],
+      "entries": [
+        {
+          "name": "Balloon",
+          "ms": 100,
+          "x": 30,
+          "y": 36
+        },
+        {
+          "name": "Giant",
+          "ms": 400,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 6000,
+          "x": 31,
+          "y": 36
+        }
+      ],
+      "camera": [
+        70,
+        150,
+        350
+      ]
+    },
+    "GuardianLongshot": {
+      "buildings": [
+        {
+          "name": "Town Hall",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "Gold Storage",
+          "x": 29,
+          "y": 25
+        }
+      ],
+      "entries": [
+        {
+          "name": "Balloon",
+          "ms": 100,
+          "x": 30,
+          "y": 36
+        },
+        {
+          "name": "Giant",
+          "ms": 400,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 6000,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 6300,
+          "x": 29,
+          "y": 36
+        }
+      ],
+      "camera": [
+        70,
+        150,
+        350
+      ]
+    },
+    "GuardianSmasher": {
+      "buildings": [
+        {
+          "name": "Town Hall",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "Gold Storage",
+          "x": 29,
+          "y": 25
+        }
+      ],
+      "entries": [
+        {
+          "name": "Balloon",
+          "ms": 100,
+          "x": 30,
+          "y": 36
+        },
+        {
+          "name": "Balloon",
+          "ms": 400,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5000,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5300,
+          "x": 30,
+          "y": 35
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 5600,
+          "x": 31,
+          "y": 35
+        }
+      ],
+      "camera": [
+        70,
+        150,
+        350
+      ]
+    },
+    "GuardianLogger": {
+      "buildings": [
+        {
+          "name": "Town Hall",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "Gold Storage",
+          "x": 29,
+          "y": 25
+        }
+      ],
+      "entries": [
+        {
+          "name": "Balloon",
+          "ms": 100,
+          "x": 30,
+          "y": 36
+        },
+        {
+          "name": "Giant",
+          "ms": 100,
+          "x": 31,
+          "y": 38
+        },
+        {
+          "name": "Barbarian",
+          "ms": 3000,
+          "x": 33,
+          "y": 39
+        },
+        {
+          "name": "Minion",
+          "ms": 3300,
+          "x": 32,
+          "y": 38
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 13000,
+          "x": 31,
+          "y": 36
+        },
+        {
+          "name": "Valkyrie",
+          "ms": 13300,
+          "x": 29,
+          "y": 36
+        },
+        {
+          "name": "Healer",
+          "ms": 13600,
+          "x": 30,
+          "y": 36
+        }
+      ],
+      "camera": [
+        70,
+        150,
+        350
+      ]
+    }
+  }
+}

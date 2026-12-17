@@ -5,6 +5,7 @@
     "logic/guardians": "79dc7248fa4d6baf5b588f41aef4c2b597ffaee433cee2ca35f4dd73597bed69",
     "logic/characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
     "logic/upgrade_data": "4f6e0937a02915b2995f3a19e05c2465625bcf8cbd3bc4d409b31628675f6148",
+    "csv/preview_scenarios": "66c9162b55c6b457a5b6420bc98d19ecc824851513c52580e26b4456b070a6e8",
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
   },
   "textures": {

@@ -10030,7 +10030,11 @@ export class GameModel {
     return true;
   }
   /** Imported recordings are transient and never enter the home result log. */
-  openReplay(data: ReplayData, recordId: number | null = null) {
+  openReplay(
+    data: ReplayData,
+    recordId: number | null = null,
+    guardianPreview?: ReplayPlayback['guardianPreview'],
+  ) {
     if (this.state.editorStored || this.state.editorSlot !== undefined) return false;
     if (
       (this.battle && !this.battle.finished && !this.replay) ||
@@ -10049,6 +10053,7 @@ export class GameModel {
       ? data.steps.slice(0, firstDeployment.step).reduce((n, dt) => n + dt, 0)
       : null;
     this.replay = {
+      ...(guardianPreview ? { guardianPreview } : {}),
       recordId,
       paused: false,
       speed: 1,
@@ -10097,8 +10102,8 @@ export class GameModel {
   }
   restartReplay() {
     if (!this.replayData || !this.replay) return false;
-    const { recordId, speed } = this.replay;
-    if (!this.openReplay(this.replayData, recordId)) return false;
+    const { recordId, speed, guardianPreview } = this.replay;
+    if (!this.openReplay(this.replayData, recordId, guardianPreview)) return false;
     if (speed !== 1) this.setReplaySpeed(speed);
     return true;
   }

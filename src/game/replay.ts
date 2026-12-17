@@ -10,7 +10,7 @@ import { isSplitHog, type SplitHogKind } from './recalled-split-troops';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { validGearMode, validSpellTowerMode, validWeaponLevel } from './native-defense-stats';
 import { superchargeCount } from './native-supercharge';
-import { guardianLevels, validGuardian } from './native-guardians';
+import { guardianLevels, validGuardian, type GuardianKind } from './native-guardians';
 import {
   heroMaxLevel,
   itemHero,
@@ -383,6 +383,8 @@ export interface ReplayData {
   actions: ReplayAction[];
 }
 export interface ReplayPlayback {
+  /** Viewer context only. Never serialized in a replay file. */
+  guardianPreview?: { kind: GuardianKind; level: number };
   recordId: number | null;
   seeking: boolean;
   seekTarget: number;

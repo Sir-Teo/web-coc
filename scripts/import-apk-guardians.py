@@ -63,6 +63,8 @@ def generate(archive):
     guardians = records(table('logic/guardians'))
     characters = records(table('logic/characters'))
     prices = records(table('logic/upgrade_data'))
+    scenarios = records(table('csv/preview_scenarios'))
+    previews = dict(levels={}, scenes={})
     source = attachment_source(archive, 'sc/ui.sc')[1]
     meta['sources']['sc/ui.sc'] = digest(source)
     ui = SC6(source)
@@ -81,6 +83,22 @@ def generate(archive):
         row = guardians[key][0]
         name = texts[row['TID']]
         levels = len(base['guardians'][key])
+        scenes = [r['PreviewScenario'] for r in inherited_levels(guardians[key])[:levels]]
+        require(len(scenes) == levels, 'Review Guardian previews')
+        previews['levels'][key] = scenes
+        for scene in dict.fromkeys(scenes):
+            rows = scenarios[scene]
+            structures = [dict(name=r['Buildings'], x=int(r['BuildingX']), y=int(r['BuildingY']))
+                          for r in rows if r.get('Buildings')]
+            require([b['name'] for b in structures] == ['Town Hall', 'Gold Storage'],
+                    'Review preview buildings')
+            entries = [dict(name=r['Character'], ms=int(r['CharacterTimeMS']),
+                            x=int(r['CharacterX']), y=int(r['CharacterY'])) for r in rows]
+            require(entries == sorted(entries, key=lambda e: e['ms']) and
+                    all(not r.get('CharacterDefense') and not r.get('Spell') for r in rows),
+                    'Review preview waves')
+            camera = [int(rows[0]['Camera'+name]) for name in ('Scale', 'OffsetX', 'OffsetY')]
+            previews['scenes'][scene] = dict(buildings=structures, entries=entries, camera=camera)
         character = row['CharacterDatas']
         before = inherited_levels(base['characters'][character])
         current = inherited_levels(characters[character])
@@ -114,7 +132,8 @@ def generate(archive):
             require(len(push)==1, 'Review pushback at each level')
             result['loggerPushback'] = push.pop()/100
         yield ROOT/'public'/path, data
-    for name, value in [('guardians-19', result), ('guardian-sources-19', meta)]:
+    for name, value in [('guardians-19', result), ('guardian-sources-19', meta),
+                        ('guardian-previews-19', previews)]:
         yield ROOT/'reference/hud'/(name+'.json'), (json.dumps(value, indent=2)+'\n').encode()
 
 
