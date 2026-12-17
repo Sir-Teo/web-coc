@@ -16,7 +16,11 @@
     "AttackRange",
     "DamageRadius",
     "CoolDownOverride",
-    "HeroDamageMultiplier"
+    "HeroDamageMultiplier",
+    "SummonLimit",
+    "SummonLifetimeLimit",
+    "LoseHpPerTick",
+    "LoseHpInterval"
   ],
   "changes": {
     "PEKKA": {
@@ -183,6 +187,48 @@
         ]
       }
     },
+    "Ruin Witch": {
+      "1": {
+        "SummonLimit": [
+          8,
+          10
+        ],
+        "SummonLifetimeLimit": [
+          8,
+          10
+        ]
+      },
+      "2": {
+        "SummonLimit": [
+          8,
+          10
+        ],
+        "SummonLifetimeLimit": [
+          8,
+          10
+        ]
+      },
+      "3": {
+        "SummonLimit": [
+          8,
+          10
+        ],
+        "SummonLifetimeLimit": [
+          8,
+          10
+        ]
+      },
+      "4": {
+        "SummonLimit": [
+          8,
+          10
+        ],
+        "SummonLifetimeLimit": [
+          8,
+          10
+        ]
+      }
+    },
     "Super Miner": {
       "11": {
         "Hitpoints": [
@@ -246,7 +292,236 @@
           2500
         ]
       }
+    },
+    "Meteormite": {
+      "1": {
+        "Hitpoints": [
+          7250,
+          7650
+        ]
+      },
+      "2": {
+        "Hitpoints": [
+          8000,
+          8450
+        ]
+      },
+      "3": {
+        "Hitpoints": [
+          8750,
+          9250
+        ]
+      }
+    },
+    "Golemite": {
+      "7": {
+        "Hitpoints": [
+          1380,
+          1400
+        ]
+      },
+      "8": {
+        "Hitpoints": [
+          1440,
+          1500
+        ]
+      },
+      "9": {
+        "Hitpoints": [
+          1500,
+          1580
+        ]
+      },
+      "10": {
+        "Hitpoints": [
+          1600,
+          1640
+        ]
+      },
+      "11": {
+        "Hitpoints": [
+          1680,
+          1700
+        ]
+      },
+      "15": {
+        "Hitpoints": [
+          2040,
+          2120
+        ],
+        "DPS": [
+          22,
+          24
+        ]
+      }
+    },
+    "Ruin Knight": {
+      "1": {
+        "Hitpoints": [
+          3100,
+          2900
+        ],
+        "DPS": [
+          255,
+          240
+        ],
+        "Speed": [
+          200,
+          175
+        ],
+        "HousingSpace": [
+          20,
+          18
+        ],
+        "LoseHpPerTick": [
+          40,
+          0
+        ],
+        "LoseHpInterval": [
+          500,
+          0
+        ]
+      },
+      "2": {
+        "Hitpoints": [
+          3400,
+          3200
+        ],
+        "DPS": [
+          285,
+          270
+        ],
+        "Speed": [
+          200,
+          175
+        ],
+        "HousingSpace": [
+          20,
+          18
+        ],
+        "LoseHpPerTick": [
+          40,
+          0
+        ],
+        "LoseHpInterval": [
+          500,
+          0
+        ]
+      },
+      "3": {
+        "Hitpoints": [
+          3700,
+          3500
+        ],
+        "DPS": [
+          315,
+          300
+        ],
+        "Speed": [
+          200,
+          175
+        ],
+        "HousingSpace": [
+          20,
+          18
+        ],
+        "LoseHpPerTick": [
+          40,
+          0
+        ],
+        "LoseHpInterval": [
+          500,
+          0
+        ]
+      },
+      "4": {
+        "Hitpoints": [
+          4000,
+          3800
+        ],
+        "DPS": [
+          345,
+          330
+        ],
+        "Speed": [
+          200,
+          175
+        ],
+        "HousingSpace": [
+          20,
+          18
+        ],
+        "LoseHpPerTick": [
+          40,
+          0
+        ],
+        "LoseHpInterval": [
+          500,
+          0
+        ]
+      }
+    },
+    "Defensive Super Minion": {
+      "8": {
+        "DPS": [
+          370,
+          360
+        ]
+      },
+      "9": {
+        "DPS": [
+          385,
+          370
+        ]
+      },
+      "10": {
+        "Hitpoints": [
+          2000,
+          2100
+        ],
+        "DPS": [
+          400,
+          385
+        ]
+      },
+      "11": {
+        "DPS": [
+          415,
+          400
+        ]
+      }
+    },
+    "Totem": {
+      "1": {
+        "HousingSpace": [
+          20,
+          1
+        ]
+      },
+      "2": {
+        "HousingSpace": [
+          20,
+          1
+        ]
+      },
+      "3": {
+        "HousingSpace": [
+          20,
+          1
+        ]
+      },
+      "4": {
+        "HousingSpace": [
+          20,
+          1
+        ]
+      }
     }
+  },
+  "removedSpawnLevels": {
+    "Firemite Spawn": [
+      5
+    ]
   },
   "extraLevels": {
     "characters": {

@@ -30,11 +30,13 @@ Hall 19. It adds 30 troop and siege upgrades and six spell upgrades. Another
 17 Super Troops gain a derived level. The web game stops at Town Hall 18.
 
 For common levels the comparison stores the pinned value first and the APK
-value second. The nine character columns listed in the file differ on 33
-levels across P.E.K.K.A, Miner, Thrower, Meteor Golem, Hog Rider, Super Miner
-and Super Hog Rider. These differences remain outside the runtime price
-table. New combat rules need a replay version boundary. The comparison
-does not cover spell effects or summoned units.
+value second. It checks 13 numeric fields. Health, DPS or movement change at
+33 levels across P.E.K.K.A, Miner, Thrower, Meteor Golem, Hog Rider, Super Miner
+and Super Hog Rider. Ruin Witch also gains two summons at all four levels.
+The same comparison covers Meteormites, Golemites, Ruin Knights, Defensive
+Super Minions and Totems. Indices count source rows from one, even for Super
+Troops with higher displayed levels. Firemite Spawn loses row five in the
+package. All four playable Furnace levels still have their matching spawn.
 
 The [Sky Wagon records](../reference/full-client/sky-wagon-19.json) link Workshop level 9 at Town Hall 17 to four character levels, their attack animations, projectiles and the AirTroopSummon spell. The importer checks all three research quotes against the character rows. Sky Wagon uses a siege reserve slot and is playable from replay version 307.
 

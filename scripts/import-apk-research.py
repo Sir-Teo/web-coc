@@ -1,4 +1,4 @@
-"""Keep Laboratory prices current without changing battle or replay statistics."""
+"""Compare Laboratory prices and character mechanics with the supplied package."""
 import argparse
 import json
 from zipfile import ZipFile
@@ -25,22 +25,29 @@ def audit(archive, research):
     buildings = archive.read('assets/logic/buildings.csv')
     labs = inherited_levels(records(decoded_rows(buildings))['Laboratory'])
     cols = ['Hitpoints', 'DPS', 'Speed', 'HousingSpace', 'AttackSpeed', 'AttackRange',
-            'DamageRadius', 'CoolDownOverride', 'HeroDamageMultiplier']
+            'DamageRadius', 'CoolDownOverride', 'HeroDamageMultiplier',
+            'SummonLimit', 'SummonLifetimeLimit', 'LoseHpPerTick', 'LoseHpInterval']
     result = dict(version=research['version'], sources=dict(
         **research['sources'], buildings=digest(buildings), combat=digest(COMBAT.read_bytes()),
-        wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={}, extraLevels={})
-    for table, names, baseline in [('characters', units, characters),
+        wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={}, removedSpawnLevels={}, extraLevels={})
+    for table, names, baseline in [('characters', characters, characters),
                                    ('spells', roster['spells'], pinned['spells'])]:
         rows = records(decoded_rows(archive.read(f'assets/logic/{table}.csv')))
         for name in names:
             old, current = inherited_levels(baseline[name]), inherited_levels(rows[name])
-            require(len(current) >= len(old), 'Removed levels for ' + name)
+            if len(current) < len(old):
+                require(table == 'characters' and name not in units, 'Removed levels for ' + name)
+                result['removedSpawnLevels'][name] = list(range(len(current)+1, len(old)+1))
             if table == 'characters':
                 for level, (before, after) in enumerate(zip(old, current), 1):
                     changes = {k: [int(before.get(k, 0)), int(after.get(k, 0))] for k in cols
                                if int(before.get(k, 0)) != int(after.get(k, 0))}
                     if changes:
                         result['changes'].setdefault(name, {})[level] = changes
+                # Only the training roster consumes a Laboratory level. The other
+                # characters have their own level rules, including visual offsets.
+                if name not in units:
+                    continue
             for i in range(len(old), len(current)):
                 row, price = current[i], current[i-1]
                 entry = dict(level=i+1)
