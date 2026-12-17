@@ -111,6 +111,10 @@ try {
               navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }),
             );
         });
+        expect(await page.evaluate(async () => {
+          const response = await caches.match('/assets/hud-native/v19/defender-health.webp');
+          return response?.ok;
+        })).toBe(true);
         await context.setOffline(true);
         await page.reload();
         await expect(page.locator('.shop-btn')).toBeVisible();

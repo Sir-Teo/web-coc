@@ -9,7 +9,7 @@ import { sneezySpawner, sneezySummon, SNEEZY_SPAWNER_SCALE } from './native-snee
 import { heroGrowthScale, heroKnockoutFadeAt } from './hero-growth';
 import { unitAttackIntervalScale, unitFrozen } from './native-status';
 import type { Battle, Unit } from './model';
-import type { Defender } from './defenders';
+import type { Defender, GuardianDefender, HeroDefender } from './defenders';
 import { buildingIndex, defenderIndex, unitIndex } from './battle-index';
 import { isShrunk } from './shrink-trap';
 import { unitDepth } from './unit-depth';
@@ -51,6 +51,9 @@ export interface BakedState {
   actionFrame?: number | null;
   frames: BakedFrame[][];
 }
+export const defenderArtKey = (d: HeroDefender | GuardianDefender) =>
+  d.kind === 'hero' ? `heroes-native/${d.hero}` : `guardians-native/${d.guardian}`;
+
 interface Atlas {
   states: Record<string, BakedState>;
   scale?: number;
@@ -101,6 +104,23 @@ export class HeroNativePresentation {
   private wanted = new Set<number>();
   private alive = true;
   constructor(private scene: Phaser.Scene) {}
+  private idleHeights = new WeakMap<BakedState, number>();
+  /** Stay above every idle direction without moving the badge on each animation frame. */
+  defenderHeight(d: HeroDefender | GuardianDefender) {
+    const pack = this.packs.get(defenderArtKey(d));
+    if (!pack) return;
+    const idle = (d.mode === 'air' && pack.states.alt_idle) || pack.states.idle;
+    if (!idle) return;
+    let height = this.idleHeights.get(idle);
+    if (height === undefined) {
+      height = 0;
+      for (const row of idle.frames)
+        for (const frame of row) height = Math.max(height, frame.anchorY);
+      height *= pack.scale ?? 0.6;
+      this.idleHeights.set(idle, height);
+    }
+    return height;
+  }
   /** Prefetch hero/pet atlases for the carried army; retries on failure. */
   prefetch(keys: Iterable<string>) {
     for (const key of keys) {
@@ -252,8 +272,7 @@ export class HeroNativePresentation {
         actor.track = d.id;
         actor.unit = undefined;
         actor.defender = d;
-        actor.key =
-          d.kind === 'hero' ? `heroes-native/${d.hero}` : `guardians-native/${d.guardian}`;
+        actor.key = defenderArtKey(d);
         actor.flying = d.mode === 'air';
       }
     }

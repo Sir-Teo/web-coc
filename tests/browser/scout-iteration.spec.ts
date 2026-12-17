@@ -249,6 +249,34 @@ test('Practice banners locate the same four defenders in Scout and battle', asyn
     scene.clampCamera();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
+  await expect.poll(() => page.evaluate(() => {
+    const { scene, model } = window.__game;
+    return model.battle.defenders.filter(d => d.kind === 'hero').map(d => {
+      const bar = scene.defenderBars.get(d.id);
+      return bar?.group.visible && bar.fill.scaleX === 0.699219 &&
+        !scene.defenderSprites.get(d.id)?.texture.key.startsWith('skeleton-')
+        ? bar.label.text : '';
+    }).sort();
+  })).toEqual(['20', '50', '70', '70']);
   await page.screenshot({ path: `${out}/battle-${browserName}.png` });
+  expect(await page.evaluate(() => {
+    const { scene, model } = window.__game;
+    const d = model.battle.defenders.find(d => d.kind === 'hero' && d.hero === 'warden');
+    const bar = scene.defenderBars.get(d.id);
+    const hp = d.hp;
+    d.hp = d.maxHp / 2;
+    scene.drawOverlay(0);
+    const sample = [bar.fill.x, bar.fill.y, bar.fill.scaleX, bar.fill.scaleY];
+    d.hp = 0;
+    scene.drawOverlay(0);
+    const dead = bar.group.visible;
+    d.hp = hp;
+    scene.drawOverlay(0);
+    return { sample, dead, restored: bar.group.visible };
+  })).toEqual({ sample: [-18.25, -24.050001, 0.353516, 0.699219], dead: false, restored: true });
+  await page.locator('#battle-exit').tap();
+  await page.waitForFunction(() => !window.__game.model.battle);
+  // The model exits immediately. Phaser clears the battle objects in its next scene sync.
+  await expect.poll(() => page.evaluate(() => window.__game.scene.defenderBars.size)).toBe(0);
   expect(errors).toEqual([]);
 });

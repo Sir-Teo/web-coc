@@ -26,7 +26,7 @@ import { carriedMiteArt, MITE_SPAWN_PARENTS } from './native-mite-jumps';
 import { expandedLevel } from './home-expansion';
 import { builderHutArt } from './builder-hut-art';
 import { phoenixLifeFraction } from './native-status';
-import { HeroNativePresentation } from './hero-native-scene';
+import { defenderArtKey, HeroNativePresentation } from './hero-native-scene';
 import { typingTarget } from '../ui/keyboard';
 import {
   CRAFTED_PLATFORM_WIDTH,
@@ -196,6 +196,7 @@ import {
 } from './skeleton-art';
 import { skeletonStats } from './skeleton-stats';
 import { isGarrisonDefender } from './defenders';
+import { DefenderBar, defenderBarReady } from './defender-bar';
 import { defenderOpacity } from './defender-opacity';
 import { TESLA_ART } from './tesla-art';
 import { preloadTeslas, TeslaPresentation } from './tesla-scene';
@@ -925,6 +926,7 @@ export class VillageScene extends Phaser.Scene {
   private infernoPresentation!: InfernoPresentation;
   private castlePresentation!: CastlePresentation;
   private cannonPresentation!: CannonPresentation;
+  private defenderBars = new Map<number, DefenderBar>();
   private defenderSprites = new Map<number, Phaser.GameObjects.Image>();
   private ambientUnits: Phaser.GameObjects.Image[] = [];
   private campActors: CampActor[] = [];
@@ -1393,6 +1395,7 @@ export class VillageScene extends Phaser.Scene {
       this.villageNativePresentation.clear();
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
+      this.clearDefenderBars();
       this.villageArcherTowers.clear();
       this.archerTowerProjectiles.clear();
       this.cannonPresentation.destroy();
@@ -3493,9 +3496,8 @@ export class VillageScene extends Phaser.Scene {
         wanted.add('heroes-native/booger');
     }
     for (const defender of this.model.battle?.defenders ?? []) {
-      if (defender.kind === 'hero' && defender.hero) wanted.add(`heroes-native/${defender.hero}`);
-      else if (defender.kind === 'guardian' && defender.guardian)
-        wanted.add(`guardians-native/${defender.guardian}`);
+      if (defender.kind === 'hero' || defender.kind === 'guardian')
+        wanted.add(defenderArtKey(defender));
     }
     return wanted;
   }
@@ -3717,6 +3719,7 @@ export class VillageScene extends Phaser.Scene {
       for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
+      this.clearDefenderBars();
       // Battle art accumulates forever otherwise: drop packs the new mode
       // cannot use (prefetch re-warms the rest before first deploy).
       {
@@ -6852,6 +6855,10 @@ export class VillageScene extends Phaser.Scene {
           this.unitSprites.delete(id);
         }
   }
+  private clearDefenderBars() {
+    for (const bar of this.defenderBars.values()) bar.group.destroy();
+    this.defenderBars.clear();
+  }
   private drawDefenders() {
     const markers = this.defenderMarkers.clear();
     const dots = this.defenderDots;
@@ -6860,7 +6867,7 @@ export class VillageScene extends Phaser.Scene {
       reduced = this.model.reducedMotion;
     this.garrisonPresentation.render(battle, reduced, this.project, AIR_LIFT);
     const defenders = battle?.defenders ?? [];
-    if (!battle || (!defenders.length && !this.defenderSprites.size)) {
+    if (!battle || (!defenders.length && !this.defenderSprites.size && !this.defenderBars.size)) {
       dots.end();
       return;
     }
@@ -6872,6 +6879,11 @@ export class VillageScene extends Phaser.Scene {
       if (!live.has(id)) {
         sprite.destroy();
         this.defenderSprites.delete(id);
+      }
+    for (const [id, bar] of this.defenderBars)
+      if (!live.has(id)) {
+        bar.group.destroy();
+        this.defenderBars.delete(id);
       }
     // Wall tiles for the skeleton jump check, only built when a skeleton walks.
     let wallTiles: Set<number> | undefined;
@@ -6920,6 +6932,48 @@ export class VillageScene extends Phaser.Scene {
             markers,
           );
         }
+        continue;
+      }
+      if (d.kind === 'hero' || d.kind === 'guardian') {
+        let bar = this.defenderBars.get(d.id);
+        let portrait = this.defenderSprites.get(d.id);
+        if (d.hp <= 0 || battle.elapsed < d.spawnedAt) {
+          bar?.group.setVisible(false);
+          portrait?.setVisible(false);
+          continue;
+        }
+        this.interpolation.projectInto(p, d.x, d.y);
+        const flying = d.mode === 'air';
+        const y = p.y - (flying ? AIR_LIFT : 0);
+        const idleHeight = this.heroNativePresentation.defenderHeight(d);
+        // Only request a portrait when the animated body is still loading.
+        if (!portrait && idleHeight === undefined) {
+          const key = d.kind === 'hero' ? heroKey(d.hero) : `guardian-fallback-${d.guardian}`;
+          const url = d.kind === 'hero' ? heroPortraitImage(d.hero)
+            : `/assets/hud-native/v19/roster/${d.guardian}.webp`;
+          if (this.deferredArt.has(key, url)) {
+            portrait = this.add.image(0, 0, key).setOrigin(0.5, 0.9)
+              .setDisplaySize(54, 54).setData('defender', d.id);
+            this.defenderSprites.set(d.id, portrait);
+          }
+        }
+        if (portrait) {
+          portrait.setPosition(p.x, y).setVisible(true).setAlpha(defenderOpacity(battle, d));
+          const depth = unitDepth(p.y, d.id, flying, 1.1);
+          if (portrait.depth !== depth) portrait.setDepth(depth);
+        }
+        // Clear the entire banner at rest. Keep a constant offset as the defender moves.
+        let height = idleHeight ?? KING_ART.healthHeight;
+        if (d.kind === 'hero' && battle.heroBanners?.length) {
+          const { art } = PLACED_OBJECTS[bannerKey(d.hero)];
+          height = Math.max(height, (art.originY * art.height + DECORATION_GROUND) * DECORATION_SCALE);
+        }
+        if (!bar && defenderBarReady(this.deferredArt)) {
+          bar = new DefenderBar(this, d.kind);
+          this.defenderBars.set(d.id, bar);
+        }
+        if (bar) bar.update(p.x, y - height, this.viewZoom, d.level, d.hp / d.maxHp);
+        else this.bar(p.x, y - height, 42, d.hp / d.maxHp, 0xac46dc, markers);
         continue;
       }
       const flying = d.mode === 'air',

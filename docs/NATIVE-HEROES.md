@@ -2413,3 +2413,17 @@ to compare the [manifest](../reference/hud/hero-banners-19.json) and extracted P
 - Replay version 329 stores banner tiles separately from active defenders. Moving a banner later
   leaves recorded attacks unchanged. Older replays and the pinned [Practice lessons](PRACTICE-MODE.md)
   retain their recorded defender positions.
+
+## Defending levels and health
+
+Run `scripts/import-apk-defender-bars.py <apk> --check` against the supplied 19.32.21
+package. Its content version 19.32.20 has two exports in `sc/ui.sc`. Clip 11120
+(`hero_health_bar_enemy`) and clip 11125 (`guardian_health_bar`) each have 194 frames.
+The importer verifies the static layers, the unboosted badge, and a monotonically wider
+strip in each frame. The texture stores five layers. The game reuses the same fill for
+both bars and draws each defender’s current level with the existing CCBackBeat Light font.
+
+The web renderer maps the remaining health fraction to the nearest frame. It positions
+the bar above the tallest idle frame or banner and adjusts the scale at scouting zoom.
+Those placement, sampling and visibility rules are web choices. The package establishes
+the geometry within each clip. Live placement in the Android client is still unverified.

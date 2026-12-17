@@ -89,6 +89,15 @@ for (const { kind, width, poison } of [
       snapshots.push(state);
     }
     await page.screenshot({ path: `output/playtest/guardian-animation-${kind}-${width}.png` });
+    await expect.poll(() => page.evaluate(() => {
+      const { model, scene } = window.__game;
+      scene.drawOverlay(0);
+      const id = window.__guardianAnimation.guardianId;
+      const bar = scene.defenderBars.get(id);
+      return bar?.kind === 'guardian' && bar.group.visible &&
+        bar.label.text === String(model.battle.defenders.find(d => d.id === id).level) &&
+        !scene.defenderSprites.get(id)?.texture.key.startsWith('skeleton-');
+    })).toBe(true);
     expect(await seek(page, 0)).toEqual(snapshots[0]);
     expect(await drawn()).toEqual({ frame: snapshots[0].frame, texture: snapshots[0].texture });
     await page.evaluate(() => window.__game.model.toggleReducedMotion());

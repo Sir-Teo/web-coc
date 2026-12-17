@@ -108,7 +108,7 @@ if (starterArtBytes > 128 * 1024)
 // card faces, ability icons and health bars without blocking install on a
 // missing texture. Full recipe cards and unit art stay on demand.
 const armyArt = Object.keys(hashes).filter((url) =>
-  /^\/assets\/hud-native\/v19\/(?:deployment-.+|siege-track|siege-fill)\.webp$/.test(url) ||
+  /^\/assets\/hud-native\/v19\/(?:deployment-.+|siege-track|siege-fill|defender-health)\.webp$/.test(url) ||
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
 
