@@ -141,3 +141,68 @@ test('Attack snack opens inventory for review and spending it refreshes the same
   await expect(bar.locator('.attack-bonus')).toBeFocused();
   expect(await page.evaluate(() => window.__game.model.magicItemCount('star-snack'))).toBe(0);
 });
+
+test('Attack footer shows the two package reward tips on demand and releases them on exit', async ({
+  page,
+  browserName,
+}) => {
+  await open(page);
+  const bar = footer(page);
+  const bonus = bar.locator('.attack-bonus');
+  const tips = bar.locator('[data-pack-stars]');
+  const army = bar.locator('.attack-army');
+  await bonus.hover();
+  await expect(tips).toHaveCount(0);
+  await army.hover();
+  await unlock(page);
+  await expect(tips).toHaveCount(0);
+  await bonus.hover();
+  await expect(tips).toHaveCount(2);
+  await expect(bar.locator('[data-pack-stars="2"] img').last()).toHaveAttribute(
+    'src',
+    /pack2.png$/,
+  );
+  await expect(bar.locator('[data-pack-stars="5"] img').last()).toHaveAttribute(
+    'src',
+    /pack5.png$/,
+  );
+  expect(await tips.first().evaluate((el) => el.getAnimations().length)).toBe(0);
+  await page.screenshot({ path: `${out}/packs-${browserName}.png` });
+  await army.hover();
+  await expect(tips).toHaveCount(0);
+  await page.evaluate(() => {
+    const { model } = window.__game;
+    model.state.starBonus!.readyAt = model.clock;
+    model.state.starBonus!.smallClaimed = true;
+    model.toggleReducedMotion();
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await army.focus();
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+  );
+  await expect(bonus).toBeFocused();
+  await expect(bar.locator('[data-pack-stars="2"] img')).toHaveAttribute('src', /claimed.png$/);
+  await expect(bar.locator('[data-pack-stars="5"] img').last()).toHaveAttribute(
+    'src',
+    /pack5.png$/,
+  );
+  expect(
+    await tips.first().evaluate((el) => el.getAnimations()[0]?.effect?.getTiming().duration),
+  ).toBe(500);
+  await tips.first().evaluate((el) => el.getAnimations()[0]?.finished);
+  await expect(bonus).toHaveAccessibleDescription(/2-star pack claimed/);
+  for (const count of [2, 5]) {
+    const pack = await bar.locator(`[data-pack-stars="${count}"]`).boundingBox();
+    const star = await bar.locator(`[data-attack-star="${count - 1}"]`).boundingBox();
+    expect(Math.abs(pack!.x + pack!.width / 2 - star!.x - star!.width / 2)).toBeLessThan(3);
+  }
+  await page.screenshot({ path: `${out}/claimed-${browserName}.png` });
+  await army.focus();
+  await expect(tips).toHaveCount(0);
+  await page.evaluate(() => window.__game.model.toggleBatterySaver());
+  await bonus.hover();
+  await expect(tips).toHaveCount(2);
+  expect(await tips.first().evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await page.evaluate(() => window.__game.model.starBonus.stars)).toBe(2);
+});
