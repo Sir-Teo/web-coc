@@ -27,9 +27,8 @@ import { worldOrigin, worldPortrait } from './world-portraits';
 import { infernoStats, type InfernoMode } from './inferno-weapon';
 import { infernoAsset, infernoTexture } from './inferno-art';
 import { cannonAsset, cannonTexture } from './cannon-art';
-import { CASTLE_ART, CASTLE_LEVELS, castleAsset, castleTexture, castleStats } from './castle-art';
+import { CASTLE_ART, CASTLE_LEVELS, castleStats } from './castle-art';
 import { DARK_STORAGE_LEVELS, darkStorageStats } from './dark-storage-stats';
-import { darkStorageAsset, darkStorageTexture } from './dark-storage-art';
 import { TESLA_ART, TESLA_ART_LEVELS, teslaTexture, teslaAsset } from './tesla-art';
 import { XBOW, XBOW_LEVELS, xbowDamage, type XbowMode } from './xbow-stats';
 import { xbowAsset, xbowTexture } from './xbow-art';
@@ -1387,8 +1386,6 @@ export const buildingTexture = (
   if (kind === 'builder' && level >= 5) return builderHutTexture(level);
   if (hasLateArt(kind)) return lateTexture(kind, level, spellTowerWeapon);
   if (kind === 'inferno') return infernoTexture(level, infernoMode);
-  if (kind === 'clancastle') return castleTexture(level);
-  if (kind === 'darkstorage') return darkStorageTexture(level);
   if (kind === 'xbow') return xbowTexture(level, xbowMode);
   if (kind === 'skeletontrap') return skeletonTrapTexture('ground', level);
   if (kind === 'bombtower') return bombTowerTexture(level);
@@ -1432,8 +1429,6 @@ export const asset = (
   const source = worldPortrait(kind, level);
   if (source) return source;
   if (kind === 'inferno') return infernoAsset(level, infernoMode);
-  if (kind === 'clancastle') return castleAsset(level);
-  if (kind === 'darkstorage') return darkStorageAsset(level);
   if (kind === 'xbow') return xbowAsset(level, xbowMode);
   if (kind === 'skeletontrap') return skeletonTrapAsset(skeletonMode, level);
   if (kind === 'bombtower') return bombTowerAsset(level);

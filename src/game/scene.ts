@@ -141,7 +141,6 @@ import {
   loadCharacterArt,
 } from './character-art';
 import { preloadCastles, CastlePresentation, castleSleeping } from './castle-scene';
-import { CASTLE_ART } from './castle-art';
 import { castleArtLoaded, castleBounds, loadCastleArt } from './castle-graph';
 import { CANNON_ART } from './cannon-art';
 import { preloadCannons, CannonPresentation } from './cannon-scene';
@@ -159,7 +158,6 @@ import { bombTowerShake } from './bomb-tower-shake';
 import { preloadGoblinBuildings, GoblinBuildingPresentation } from './goblin-building-scene';
 import { isGoblinBuilding } from './goblin-building-art';
 import { preloadDarkStorages, DarkStoragePresentation } from './dark-storage-scene';
-import { DARK_STORAGE_ART } from './dark-storage-art';
 import { nativeSceneryArt, sceneryAsset, sceneryArt, type ScenerySprite } from './campaign-scenery';
 import { NATIVE_SCENERY } from './native-campaign';
 import { npcArt } from './npc-buildings';
@@ -3937,7 +3935,7 @@ export class VillageScene extends Phaser.Scene {
     // Cannon art bundles in after boot (see loadHeavyArt).
     const deferredNative = b.kind === 'xbow' || (b.kind === 'cannon' && !b.npc);
     if (
-      (b.kind === 'clancastle' ||
+      ((b.kind === 'clancastle' && !hasVillageNativeArt(b.kind, b.level)) ||
         b.kind === 'xbow' ||
         (b.kind === 'darkstorage' && !hasVillageNativeArt(b.kind, b.level)) ||
         b.kind === 'tesla' ||
@@ -3963,7 +3961,8 @@ export class VillageScene extends Phaser.Scene {
     if (b.hp <= 0) {
       this.renderRuin(b, im);
     }
-    if (b.kind === 'clancastle' || b.kind === 'inferno' || usesDrillBody(b)) im.setAlpha(0);
+    if ((b.kind === 'clancastle' && !hasVillageNativeArt(b.kind, b.level)) ||
+        b.kind === 'inferno' || usesDrillBody(b)) im.setAlpha(0);
     // Late campaign families draw their own bodies, foundations and ruins; until their art has
     // loaded (in battle or in a home village that owns one), the fallback sprites have no
     // texture to show either.
@@ -4170,7 +4169,7 @@ export class VillageScene extends Phaser.Scene {
    * walls, camps, Cannons and registered world portraits, and the base sprite of a kind the village lacks.
    */
   private deferrable(kind: BuildingKind, level: number, texture: string) {
-    if (hasLateArt(kind) || (kind === 'darkstorage' && hasVillageNativeArt(kind, level))) return true;
+    if (hasLateArt(kind)) return true;
     // The first family batch owns its current levels. Later upgrades load just their new
     // portrait, after the family can track and safely release that independent upload.
     if (kind === 'mortar') return level > 1 && this.loadedFamilies.has(MORTAR_FAMILY);
@@ -4392,16 +4391,6 @@ export class VillageScene extends Phaser.Scene {
         .setFlipX(false)
         .setDisplaySize(art.width * 1.2, art.height * 1.2);
     }
-    if (kind === 'clancastle')
-      return im
-        .setOrigin(CASTLE_ART.originX, CASTLE_ART.originY)
-        .setFlipX(false)
-        .setDisplaySize(CASTLE_ART.width, CASTLE_ART.height);
-    if (kind === 'darkstorage')
-      return im
-        .setOrigin(DARK_STORAGE_ART.originX, DARK_STORAGE_ART.originY)
-        .setFlipX(false)
-        .setDisplaySize(DARK_STORAGE_ART.width, DARK_STORAGE_ART.height);
     if (kind === 'xbow')
       return im
         .setOrigin(XBOW_ART.originX, XBOW_ART.originY)

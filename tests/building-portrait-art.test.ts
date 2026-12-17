@@ -98,8 +98,8 @@ it('keeps each shared village pose registered under a distinct level key', () =>
       keys.add(key);
     });
   }
-  expect(expansion).toBe(16);
-  expect(keys.size).toBe(370);
+  expect(expansion).toBe(18);
+  expect(keys.size).toBe(399);
 });
 
 it('preserves transparent APK crops and all RGBA pixels for camps and wall posts', async () => {

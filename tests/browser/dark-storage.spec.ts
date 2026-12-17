@@ -1,3 +1,4 @@
+import catalog from '../../reference/full-client/catalog.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -22,7 +23,8 @@ for (const width of [1440, 390])
         makeBuilding(2, 'builder', 26, 26),
         makeBuilding(3, 'darkstorage', 10, 10, 4),
       ];
-      m.state.dark = 37500;
+      // TH8 holds 5,000 Dark Elixir in addition to the storage's 75,000.
+      m.state.dark = 40000;
       m.state.nextId = 4;
       m.selected = 3;
       m.changed();
@@ -35,7 +37,7 @@ for (const width of [1440, 390])
     await expect(page.locator('.info-table')).toContainText('2,600');
     await expect(page.locator('.info-hero img')).toHaveAttribute(
       'src',
-      '/assets/buildings/dark-storage-native/preview-4.png',
+      '/assets/catalog-native/dark-elixir-storage/level-4.png',
     );
     await page.waitForTimeout(250);
     await page.screenshot({
@@ -45,6 +47,7 @@ for (const width of [1440, 390])
     await page.waitForTimeout(1100);
     await page.reload();
     await page.waitForFunction(() => window.__game?.scene.artSettled);
+    const art = catalog.portraits.find((row) => row.id === 'dark-elixir-storage-4')!;
     expect(
       await page.evaluate(() => {
         const { model: m, scene } = window.__game;
@@ -63,18 +66,18 @@ for (const width of [1440, 390])
         };
       }),
     ).toMatchObject({
-      capacity: 75000,
-      dark: 37500,
-      texture: 'dark-storage-4',
+      capacity: 80000,
+      dark: 40000,
+      texture: 'darkstorage-level-4',
       alpha: 0,
-      width: 240,
-      originY: 120 / 170,
+      width: art.width * 1.2,
+      originY: expect.closeTo(art.originY + 96 / (art.height * 1.2), 6),
       picked: 3,
       states: expect.arrayContaining([{ id: 3, level: 4, frame: 79 }]),
     });
     const frames = await page.evaluate(() => {
       const { model: m, scene } = window.__game;
-      return [0, 1, 75000, 0].map((dark) => {
+      return [0, 1, 80000, 0].map((dark) => {
         m.state.dark = dark;
         scene.drawOverlay(0);
         const meshes = [...scene.darkStoragePresentation.storages.get(3).meshes.values()];
@@ -111,6 +114,7 @@ test('native storage drains with its own campaign loot and cleans meshes after d
         'darkStorage',
       ).frame;
     };
+    await scene.prefetchDeferredArt([storage]);
     const start = read();
     m.damage(storage, storage.maxHp / 2);
     const damaged = read();
@@ -119,11 +123,15 @@ test('native storage drains with its own campaign loot and cleans meshes after d
       start,
       damaged,
       textures: Array.from({ length: 13 }, (_, i) =>
-        scene.textures.exists(`dark-storage-${i + 1}`),
+        scene.textures.exists(i ? `darkstorage-level-${i + 1}` : 'darkstorage'),
       ),
     };
   });
-  expect(result).toEqual({ start: 79, damaged: 39, textures: Array(13).fill(true) });
+  expect(result).toEqual({
+    start: 79,
+    damaged: 39,
+    textures: Array.from({ length: 13 }, (_, i) => i === 0 || i === 12),
+  });
   await page.screenshot({ path: `output/playtest/dark-storage-damaged-${browserName}.png` });
   await page.waitForFunction(() => window.__game.scene.darkStoragePresentation.coversDestruction());
   const cleaned = await page.evaluate(() => {

@@ -1,4 +1,4 @@
-import { homeLevels, expandedPortrait } from './home-expansion';
+import { homeLevels } from './home-expansion';
 import catalog from '../../reference/garrison/catalog.json' with { type: 'json' };
 
 export const CASTLE_LEVELS = catalog.castles['Clan Castle'];
@@ -17,8 +17,6 @@ export const CASTLE_CONTROLS = {
   shadow_edit: false,
 } as const;
 
-export const castleTexture = (level = 1) => `clancastle-level-${level}`;
-export const castleAsset = (level = 1) => expandedPortrait('clancastle', level) ?? `/assets/garrison-native/castle/castle-${level}.png`;
 /** Original portrait bounds; local world registration shares the native building anchor. */
 export const CASTLE_ART = {
   width: 199 * 1.2,

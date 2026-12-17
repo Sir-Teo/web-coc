@@ -3,7 +3,7 @@ import type { Battle, Building } from './model';
 import { NativeMeshView, preloadNativeMeshes } from './native-mesh-scene';
 import { DARK_STORAGE_GRAPH, darkStoragePoses } from './dark-storage-poses';
 import { DARK_STORAGE_LEVELS } from './dark-storage-stats';
-import { darkStorageAsset, darkStorageTexture, darkStorageFrame } from './dark-storage-art';
+import { darkStorageFrame } from './dark-storage-art';
 import { darkStorageFill } from './dark-storage-fill';
 import { NativeSceneView, quantizedDensity } from './native-scene-view';
 import { castleGraph } from './castle-graph';
@@ -38,8 +38,6 @@ function sitePoses(state: 'constructing' | 'upgrading') {
 
 export function preloadDarkStorages(scene: Phaser.Scene) {
   preloadNativeMeshes(scene, DARK_STORAGE_GRAPH, 'dark-storage');
-  for (const { level } of DARK_STORAGE_LEVELS)
-    scene.load.image(darkStorageTexture(level), darkStorageAsset(level));
 }
 export class DarkStoragePresentation {
   readonly storages = new Map<number, NativeMeshView>();

@@ -7,9 +7,6 @@ export const DARK_STORAGE_ART = {
   originX: 0.5,
   originY: 120 / 170,
 };
-export const darkStorageAsset = (level: number) =>
-  `/assets/buildings/dark-storage-native/preview-${level}.png`;
-export const darkStorageTexture = (level: number) => `dark-storage-${level}`;
 /** Linear control interpretation, clamped below the source timeline's wrap point. */
 export function darkStorageFrame(fraction: number) {
   if (!(fraction > 0)) return 0;

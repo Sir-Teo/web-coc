@@ -3,7 +3,7 @@ import type { Building, GameModel } from './model';
 import { NativeSceneView, quantizedDensity } from './native-scene-view';
 import { guardRender } from './render-guard';
 import { preloadNativeMeshes } from './native-mesh-scene';
-import { CASTLE_LEVELS, castleAsset, castleTexture } from './castle-art';
+import { CASTLE_LEVELS } from './castle-art';
 import { castleArtLoaded, castleGraph, castlePoses } from './castle-graph';
 
 export function castleSleeping(model: GameModel, id: number) {
@@ -14,8 +14,6 @@ export function castleSleeping(model: GameModel, id: number) {
 
 export function preloadCastles(scene: Phaser.Scene) {
   preloadNativeMeshes(scene, castleGraph(), 'clancastle');
-  for (const row of CASTLE_LEVELS)
-    scene.load.image(castleTexture(row.level), castleAsset(row.level));
 }
 export class CastlePresentation {
   readonly castles = new Map<number, NativeSceneView>();

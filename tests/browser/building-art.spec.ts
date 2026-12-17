@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import construction from '../../reference/shop/construction-19.json' with { type: 'json' };
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -36,6 +37,8 @@ test('moving previews preserve artwork and geometry across the building catalog'
     m.townhall.y = 12;
     return Object.keys(BUILDINGS);
   });
+  expect([...kinds].sort()).toEqual(Object.keys(construction.buildings).sort());
+  const missing: string[] = [];
   for (const kind of kinds) {
     // Compare all levels in one browser call; hundreds of protocol round trips
     // can exhaust the test timeout while another rendering suite is running.
@@ -61,7 +64,7 @@ test('moving previews preserve artwork and geometry across the building catalog'
         m.cancel();
         const b = m.state.buildings[0];
         b.kind = kind;
-        b.level = Math.min(requestedLevel, BUILDINGS[kind].maxLevel);
+        b.level = requestedLevel;
         m.changed();
         scene.sync();
         const placed = snapshot(scene.sprites.get(b.id));
@@ -70,10 +73,14 @@ test('moving previews preserve artwork and geometry across the building catalog'
         return { requestedLevel, placed, moving: snapshot(scene.ghost) };
       });
     }, kind);
+    const source = construction.buildings[kind as keyof typeof construction.buildings];
+    expect(comparisons, kind).toHaveLength(source.gates.length);
     for (const { requestedLevel, placed, moving } of comparisons) {
+      if (placed.texture === '__MISSING') missing.push(`${kind}/${requestedLevel}`);
       expect(moving, `${kind} at level ${requestedLevel}`).toEqual(placed);
     }
   }
+  expect(missing).toEqual([]);
 });
 
 test('a phone move keeps an upgraded Archer Tower through blocked placement, cancellation and reload', async ({

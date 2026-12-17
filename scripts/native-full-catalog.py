@@ -149,7 +149,7 @@ def mode_portraits(source, catalog, check):
 WORLD = '''townhall goldmine collector goldstorage elixirstorage darkdrill barracks
     builder laboratory spellfactory herohall blacksmith archertower airdefense
     darkbarracks darkspellfactory workshop pethouse multiarchertower ricochetcannon
-    firespitter revengetower superwizardtower bomb springtrap airbomb giantbomb gigabomb wall camp'''.split()
+    firespitter revengetower superwizardtower bomb springtrap airbomb giantbomb gigabomb wall camp clancastle darkstorage'''.split()
 
 
 def portrait_components(source, row):
