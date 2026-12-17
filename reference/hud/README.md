@@ -1040,6 +1040,13 @@ covers x = −32 to 5 and y = 42 to 93. Frame 0 is empty.
 | `iphone_attack_menu` | 960 × 123 | 956 × 118 | (376, −135) |
 | `iphone5_attack_menu` | 1136 × 123 | 1120 × 117 | (466, −133.25) |
 
+The strip spans the safe viewport with a 123-pixel height at normal
+single-row desktop size. The web client puts the action buttons above
+the cards and centers rosters that fit. On narrow phones the hint moves
+to a second line. The separate paging shortcut appears on overflow.
+[Browser checks](../../tests/browser/attack-strip.spec.ts) measure the
+tray and hit test visible cards before and after the first deployment.
+
 Only `iphone_attack_menu` includes divider 6254. Its four-pixel crop spans
 the entire strip. The web client places that divider between carried troops
 and spells in the single row. It caps the arrow width in two-row mode.
@@ -1129,8 +1136,7 @@ Run `python3 scripts/import-apk-battle-controls.py "$APK" --check` to verify
 the [attack controls](battle-controls-19.json) against the supplied package.
 The `attack_menu` timeline places `next_match` (6247) at (410, −136.55)
 above the right edge of the tray. Its two fields hold Next and the cost.
-The browser keeps the button in the same corner on phones, moving it into
-the row above the cards in portrait to keep the village tappable.
+The browser keeps the button at the right end of the row above the cards.
 The importer records `AttackCost` by Town Hall level. The table alone
 doesn't establish which matchmaking modes charge it. Local Ladder still
 charges zero gold for a skip.

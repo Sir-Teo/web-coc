@@ -900,6 +900,7 @@ type LiveRefs = {
   petTimers: HTMLElement[];
   petGems: HTMLElement[];
   heroCards: HTMLButtonElement[];
+  tray: HTMLElement | null;
   trayButtons: HTMLButtonElement[];
   deployLabel: HTMLElement | null;
   resources: HTMLElement[];
@@ -7982,12 +7983,21 @@ export class HUD {
       : live
         ? `<div class="battle-live-top" data-live-mode="${live.mode}">${header}</div>`
         : header;
+    if (m.replay) return clockedHeader;
     return `${clockedHeader}
-  ${
-    m.replay
-      ? ''
-      : `<div class="battle-bottom">${scout ? '' : battleScore(b, fillScale(b.destruction))}${battleControls(b, m.searchCost, scout?.exitNote)}${battleSpeedControl(m, scout?.speedNote)}${deploymentShortcut()}<div class="deploy-tray"><div class="deploy-label" role="status">${this.deployHint()}</div><div class="deployment-strip"><div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`
-  }`;
+      <div class="battle-bottom">
+        ${scout ? '' : battleScore(b, fillScale(b.destruction))}
+        ${battleControls(b, m.searchCost, scout?.exitNote)}
+        ${battleSpeedControl(m, scout?.speedNote)}
+        ${deploymentShortcut()}
+        <div class="deployment-message">
+          <div class="deploy-label" role="status">${this.deployHint()}</div>
+          <div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b> · Drag the base to move the camera</span></div>
+        </div>
+        <div class="deploy-tray deployment-strip">
+          <div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div>
+        </div>
+      </div>`;
   }
 
   private liveClockNote(view: NonNullable<ReturnType<typeof battleLiveView>>) {
@@ -10804,7 +10814,7 @@ export class HUD {
       Array.from(this.root.querySelectorAll<T>(selector));
     const one = <T extends HTMLElement = HTMLElement>(selector: string) =>
       this.root.querySelector<T>(selector);
-    const tray = this.hudEl.querySelector('.deploy-tray .army-tray');
+    const tray = this.hudEl.querySelector<HTMLElement>('#deployment-cards');
     return {
       buildingListRows: all<HTMLButtonElement>('[data-building-list-id]').map((button) => ({
         button,
@@ -10820,6 +10830,7 @@ export class HUD {
       petTimers: all('[data-pet-timer]'),
       petGems: all('[data-pet-gems]'),
       heroCards: all<HTMLButtonElement>('.deploy-tray .hero-card'),
+      tray,
       trayButtons: tray
         ? Array.from(
             tray.querySelectorAll<HTMLButtonElement>(
@@ -11035,7 +11046,7 @@ export class HUD {
     // HUD. Mirrors troopCard/spellCard state (count, empty, disabled, selected).
     if (m.battle && !m.replay && refs.trayButtons.length) {
       const b = m.battle;
-      const tray = refs.deployLabel?.closest('.deploy-tray')?.querySelector('.army-tray');
+      const { tray } = refs;
       let added = false;
       if (tray)
         for (const kind of SPLIT_HOG_KINDS) {

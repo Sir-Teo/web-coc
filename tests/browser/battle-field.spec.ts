@@ -128,6 +128,10 @@ test('the shortcut pages a troop-only roster and resets on return', async ({ pag
   });
   await openFort(page);
   const shortcut = action(page, 'deployment-page');
+  // Seven troop cards fit across the full landscape strip.
+  await expect(shortcut).toBeHidden();
+  await expect(action(page, 'troop:wizard')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 568 });
   await expect(shortcut).toHaveAccessibleName('Show next army cards');
   await shortcut.tap();
   await expect(action(page, 'troop:wizard')).toBeInViewport({ ratio: 1 });

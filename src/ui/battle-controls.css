@@ -1,5 +1,4 @@
-/* attack_menu places Next above the right end of the deployment strip.
-   Use the entire side rail as a touch target even on short screens. */
+/* attack_menu places Next above the right end of the strip. */
 #ui .battle-bottom {
   .end-battle,
   .next-match-btn {
@@ -15,21 +14,22 @@
   }
   .end-battle {
     grid-area: exit;
-    justify-self: center;
-    width: 100%;
-    max-width: 135px;
+    justify-self: start;
+    width: clamp(92px, 14vw, 135px);
+    max-width: 100%;
     aspect-ratio: 135/50;
     background-image: url('/assets/hud-native/v19/combat-end.png');
     &[data-action='home'] {
-      max-width: 174px;
+      width: clamp(96px, 15vw, 174px);
       aspect-ratio: 174/80;
       background-image: url('/assets/hud-native/v19/result-home.png');
     }
   }
   .next-match-btn {
-    position: absolute;
-    bottom: calc(100% + 6px);
-    right: 0;
+    position: relative;
+    grid-area: status;
+    justify-self: end;
+    max-width: 100%;
     width: clamp(96px, 16vw, 187px);
     aspect-ratio: 187/90;
     background-image: url('/assets/hud-native/v19/combat-next.png');
@@ -46,40 +46,6 @@
       justify-content: flex-end;
       font-size: clamp(9px, 1.45vw, 18px);
     }
-  }
-}
-
-/* On portrait phones, a floating button would cover the right flank of
-   the base. Keep Next on the right, in the row directly above the cards. */
-@media (orientation: portrait) and (max-width: 700px) {
-  #ui .battle-bottom:has(.next-match-btn) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px minmax(84px, 1.1fr);
-    grid-template-areas: 'exit jump speed next' 'tray tray tray tray';
-    gap: 4px;
-    .next-match-btn {
-      grid-area: next;
-      position: relative;
-      bottom: auto;
-      width: 100%;
-      max-width: 156px;
-      justify-self: end;
-    }
-    &:not(:has(.battle-speed)) {
-      grid-template-columns: 1fr 1fr minmax(84px, 1.1fr);
-      grid-template-areas: 'exit jump next' 'tray tray tray';
-    }
-    .deployment-shortcut button {
-      gap: 1px;
-      padding: 0;
-    }
-    .end-battle {
-      max-height: 62px;
-    }
-  }
-}
-@media (orientation: portrait) and (max-width: 359px) {
-  #ui .battle-bottom:has(.next-match-btn) .deployment-shortcut img {
-    display: none;
   }
 }
 

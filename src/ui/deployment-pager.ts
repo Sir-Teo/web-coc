@@ -1,7 +1,5 @@
-import { icon } from './icons';
-
 export function deploymentShortcut() {
-  return `<div class="deployment-shortcut"><button type="button" class="game-btn" data-action="deployment-page" aria-controls="deployment-cards" hidden><img alt="" draggable="false"><span></span>${icon('ChevronRight', 15)}</button></div>`;
+  return `<div class="deployment-shortcut"><button type="button" data-action="deployment-page" aria-controls="deployment-cards" hidden><img alt="" draggable="false"><span></span></button></div>`;
 }
 
 /** Navigate the horizontal roster without activating a card. Scroll offsets belong
