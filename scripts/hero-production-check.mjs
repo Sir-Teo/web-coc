@@ -136,20 +136,26 @@ try {
           if ((await kingId()) !== null) break;
         }
       }
-      await expect(
-        page.getByRole('button', { name: 'Barbarian King, Activate ability', exact: true }),
-      ).toBeEnabled();
+      const ability = page.getByRole('button', {
+        name: 'Barbarian King, Activate ability',
+        exact: true,
+      });
+      await expect(ability).toBeEnabled();
+      const face = ability.locator('img');
+      await expect(face).toHaveAttribute('src', '/assets/hud-native/v19/deployment-ability-king.webp');
+      await face.evaluate((img) => img.decode());
       await expect(page.locator('.deploy-label')).toContainText(
         'Tap his card or press H to activate',
       );
       await page.keyboard.press('h');
-      await expect(
-        page.getByRole('button', { name: 'Barbarian King, Ability used', exact: true }),
-      ).toBeDisabled();
+      const king = page.locator('[data-action="hero-select:king"]');
+      await expect(king).toBeDisabled();
+      await expect(king).toHaveAccessibleName(/^Barbarian King, Rage Vial active, \d+ seconds remaining$/);
+      await expect(king.locator('img')).not.toHaveAttribute('src', /deployment-ability/);
       // Level-1 Barbarian Puppet summons eight Barbarians (client TroopCount).
       await expect.poll(summoned).toBe(8);
       await expect(page.locator('.deploy-label')).toHaveText(
-        'Barbarian King · Ability used · Fighting',
+        'Barbarian King · Rage Vial active',
       );
       await page.screenshot({
         animations: 'disabled',

@@ -919,7 +919,7 @@ share progression, remaining loot and the scout and attack handlers.
 ## Attack tray
 
 Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
-[the slot and motion data](deployment-19.json) and 16 small images from
+[the slot and motion data](deployment-19.json) and 28 images from
 `sc/ui.sc`. The three attack menu variants share a horizontal item area
 with mirrored edge fades and scroll hints. The standard menu has a
 1020 × 118 item area inside a 1024 × 123 strip. The web strip takes the
@@ -941,6 +941,27 @@ spells. The preview uses the same card renderer with example stock.
 The chosen highlight tint, compact sizes, portrait fit and overflow
 thresholds are inferred. Swiping, scrolling with a mouse and moving
 keyboard focus within the tray leave the current selection untouched.
+
+Each Main Village hero has a separate `AbilityIcon` in `logic/heroes.csv`.
+The importer resolves those six exports, keeps the ordinary layers from
+frame zero, and omits the additive flashes. Clip 9151 is the same live
+health bar used on siege release. The web card displays its ability
+portrait while the ability can be triggered. Revive, Recall, spent and
+defeated states keep the regular portrait. A held deployment tap cannot
+activate an ability that became available mid-press.
+
+The Warden's normal and ability portraits share `alt_mode` (9272), with
+a boot and a wing. The `hero_slot` swap button (5340) has three poses.
+The package does not identify every runtime binding. We use the first
+two for ground and air before the Warden's first deployment and keep
+fixed lesson armies locked. This choice affects the current raid only.
+Replays retain the final pre-deployment stance alongside the Warden's
+equipment. Hero Hall still controls the village default.
+
+The service worker loads the 28 deployment textures and both health-bar
+layers after boot. `npm run test:production` decodes those 30 WebPs
+offline. `npm run test:heroes:production` checks the King's ability
+portrait during a live practice raid and plays the recording back.
 
 ## Scouting and ending an attack
 
