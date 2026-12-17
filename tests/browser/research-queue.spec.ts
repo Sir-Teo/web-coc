@@ -47,6 +47,8 @@ test('research suggestions open the right cards and only starting research spend
   await troop.tap();
   await expect(page.locator('[data-research-kind="swordsman"] h3')).toBeFocused();
   await expect(page.locator('.lab-benefits')).toContainText(queue.research.benefits);
+  await page.locator('.research-review img').evaluateAll(images =>
+    Promise.all(images.map(image => (image as HTMLImageElement).decode())));
   await page.screenshot({ path: evidence + '/review844.png' });
   await expect.poll(() => page.evaluate(() => window.__game.model.state.elixir)).toBe(165000);
   await page.locator('[data-action="research-start:swordsman"]').tap();

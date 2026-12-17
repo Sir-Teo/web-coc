@@ -10,6 +10,12 @@ Select a portrait to compare levels without spending resources. Back returns to 
 
 The desktop catalog has two rows. Use the arrows, wheel or a swipe to browse. Short landscape screens move the current project to the side. On portrait phones the list scrolls vertically. Search covers all 76 entries, including Sky Wagon and 17 Super Troops that follow their original troop's research.
 
+The review reuses the Army's health, damage and healing icons. A bar shows
+the current value and the next upgrade's gain relative to the highest
+playable level. The web layout keeps descriptions and mixed effects in
+text. The package defines the portrait, button, timer and bar area. The
+responsive arrangement and choice of bar scale are local decisions.
+
 ## What the supplied package establishes
 
 The [display manifest](../reference/builder-menu/queue-19.json) records content version 19.32.20, the slot coordinates, asset hashes and English labels. In `ui_top`, the centers of the researcher and worker are 143.9 units apart. The two 119-unit counters compress on small screens to preserve touch targets. The review uses the 786 × 593 frame from `new_research_screen_2`. Its `research_content_2` places a portrait on the left, benefits on the right and time and purchase controls below. The buy button matches the building upgrade button byte for byte.

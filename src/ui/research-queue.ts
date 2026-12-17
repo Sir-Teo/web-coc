@@ -7,8 +7,30 @@ import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { button, html, n } from './menu-controls';
 import { projectTime } from './project-time';
 import { boostedFinish, queuePotion } from './work-potions';
+import { statArt } from './unit-stat-art';
 import { rosterIcon } from './roster-art';
 import { queueArt, queueSection } from './builder-queue';
+
+// Only the two research entry points need the review frame. Let the browser
+// fetch it once while the player chooses a unit, without loading 76 portraits.
+let requestedReview = false;
+export function prepareResearchReview() {
+  if (requestedReview || typeof Image === 'undefined') return;
+  requestedReview = true;
+  const { portrait, dial, buy } = queue.assets;
+  for (const url of [
+    '/' + portrait.path, '/' + dial.path, '/' + buy.path,
+    statArt('hp'), statArt('damage'),
+    '/assets/hud-native/v19/info-stat.png',
+    '/assets/hud-native/v19/info-track.png',
+    '/assets/hud-native/v19/info-fill.png',
+    '/assets/hud-native/v19/info-extra.png',
+  ]) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = url;
+  }
+}
 
 export function researchQuote(m: GameModel, kind: ResearchKind) {
   const spell = isSpellKind(kind);
@@ -159,7 +181,7 @@ export function researchReview(
     <div class="lab-portrait">
       <h3 tabindex="-1">${html(name)}</h3>
       <b>Level ${q.level}${q.max ? '' : ' → ' + q.nextLevel}</b>
-      <img src="${portrait}" alt="">
+      <img src="${portrait}" fetchpriority="high" alt="">
     </div>
     <div class="lab-benefits">
       <h2>${html(queue.research.benefits)}</h2>

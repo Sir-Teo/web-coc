@@ -5,7 +5,10 @@ import { GameModel, makeBuilding } from '../src/game/model';
 import { SPELL_NAMES, TROOP_NAMES } from '../src/game/troop-progression';
 import { SPELL_KEYS, TROOP_KEYS, isSpellKind } from '../src/game/data';
 import { researchQueue, researchQuote } from '../src/ui/research-queue';
-import { researchBenefits } from '../src/ui/research-benefits';
+import { maxSpellLevelFor } from '../src/game/spell-progression';
+import { maxTroopLevel } from '../src/game/data';
+import { existsSync } from 'node:fs';
+import { benefitRows, researchBenefits } from '../src/ui/research-benefits';
 import { developedSave } from './fixtures/developed-village';
 import { defaultSpellLevels, emptyArmy } from '../src/game/army';
 
@@ -82,7 +85,7 @@ it('reuses level comparisons across wallet updates and refreshes them on upgrade
   const m = new GameModel(village());
   const barbarian = () => {
     const q = researchQuote(m, 'swordsman');
-    return { q, benefits: researchBenefits(m, 'swordsman', q.level, q.nextLevel) };
+    return { q, benefits: researchBenefits('swordsman', q.level, q.nextLevel) };
   };
   const before = barbarian();
   expect(before.q.state).toBe('ready');
@@ -97,4 +100,21 @@ it('reuses level comparisons across wallet updates and refreshes them on upgrade
   expect(barbarian().benefits.summary).toContain('Health 54 → 65');
   m.state = village();
   expect(barbarian().benefits.summary).toBe(before.benefits.summary);
+});
+
+it('renders finite comparisons with packaged icons for every playable level', () => {
+  const images = new Set<string>();
+  for (const kind of [...TROOP_KEYS, ...SPELL_KEYS]) {
+    const max = isSpellKind(kind) ? maxSpellLevelFor(kind) : maxTroopLevel(kind);
+    for (let level = 1; level <= max; level++) {
+      const { rows, summary } = researchBenefits(kind, level, Math.min(level + 1, max));
+      const markup = benefitRows(kind, rows);
+      expect(summary + markup, kind + ' ' + level).not.toMatch(/NaN|undefined|Infinity/);
+      if (level === max) expect(markup).not.toContain('stat-gain');
+      for (const [, path] of markup.matchAll(/src="([^"]+)"/g)) images.add(path);
+    }
+  }
+  expect(images).toContain('/assets/hud-native/v19/unit-hp.png');
+  expect(images).toContain('/assets/hud-native/v19/unit-damage.png');
+  for (const path of images) expect(existsSync('public' + path), path).toBe(true);
 });

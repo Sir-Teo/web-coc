@@ -49,12 +49,12 @@ function actions(kind: ResearchKind, q: Quote, review = false) {
 
 export function laboratoryReview(m: GameModel, kind: ResearchKind, finish: () => string) {
   const q = researchQuote(m, kind);
-  const { rows } = researchBenefits(m, kind, q.level, q.nextLevel);
+  const { rows } = researchBenefits(kind, q.level, q.nextLevel);
   return researchReview(
     m,
     kind,
     q,
-    benefitRows(rows),
+    benefitRows(kind, rows),
     q.active ? finish() : actions(kind, q, true),
     unitPortrait(kind),
   );
@@ -77,7 +77,7 @@ function tile(m: GameModel, kind: ResearchKind) {
   const level = q.active
     ? `RESEARCHING · L${q.level} → ${q.nextLevel}`
     : `LEVEL ${q.level} OF ${q.maximum}${q.max ? ' · MAX' : ' → ' + q.nextLevel}`;
-  const { summary } = researchBenefits(m, kind, q.level, q.nextLevel);
+  const { summary } = researchBenefits(kind, q.level, q.nextLevel);
   const duration = q.max ? '' : `${projectTime(m.researchSeconds(kind))} research · ${q.currency}`;
   const review = button(
     'research-review:' + kind,

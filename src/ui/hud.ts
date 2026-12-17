@@ -68,7 +68,7 @@ import {
   type PotionReview, type WorkBoost,
 } from './work-potions';
 import { laboratoryCatalog, laboratoryReview, moveLabPage, updateLabPages } from './laboratory';
-import { researchQueue, researchQuote } from './research-queue';
+import { prepareResearchReview, researchQueue, researchQuote } from './research-queue';
 import { builderJobProgress, builderQueue, workerCounter } from './builder-queue';
 import { CloudTransition } from './cloud-transition';
 import { heroRosterIcon, petRosterIcon, rosterIcon, siegeIcon } from './roster-art';
@@ -1863,6 +1863,7 @@ export class HUD {
     if (panel === 'treasury' && this.panel !== panel && !returning && this.menuPath.backFrom(this.panel)?.panel !== 'treasury')
       this.treasuryReceipt = undefined;
     if (panel === 'progression' && this.panel !== panel && !returning) this.progressionJump = 0;
+    if (panel === 'research' || panel === 'research-queue') prepareResearchReview();
     if (panel === 'research' && this.panel !== panel && !returning)
       this.researchFilter = { open: false, query: '', family: 'all' };
     if (panel === 'buildings' && this.panel !== panel)

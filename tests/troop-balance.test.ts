@@ -48,9 +48,9 @@ it('uses the source row ordinal for each changed tier, including shifted Super T
 it('compares current Laboratory stats even after viewing a historical attack', () => {
   const { model } = attackingPekkaBattle(8, 308);
   expect(model.troopStats('pekka').damage).toBe(1098);
-  expect(researchBenefits(model, 'pekka', 7, 8).summary).toContain('Damage 972 → 1,188');
-  expect(researchBenefits(model, 'thrower', 2, 3).summary).toContain('Health 2350 → 2500');
-  expect(researchBenefits(model, 'thrower', 2, 3).summary).toContain('Damage 525 → 550');
+  expect(researchBenefits('pekka', 7, 8).summary).toContain('Damage 972 → 1,188');
+  expect(researchBenefits('thrower', 2, 3).summary).toContain('Health 2350 → 2500');
+  expect(researchBenefits('thrower', 2, 3).summary).toContain('Damage 525 → 550');
   model.battle = null;
   expect(model.troopStats('pekka', 8).damage).toBe(1188);
   expect(model.troopStats('superhogrider', 5).hp).toBe(1400);

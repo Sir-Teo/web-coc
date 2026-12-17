@@ -39,11 +39,12 @@
     justify-items: center;
     min-height: 0;
     padding: clamp(6px, 2dvh, 17px) 3% 4px;
-    background: url('/assets/hud-native/v19/queue-portrait.png') center / 100% 100%;
+    background: #bfbebf url('/assets/hud-native/v19/queue-portrait.png') center / 100% 100%;
     text-align: center;
     color: white;
     text-shadow: 0 2px #23180e;
-    h3 {
+    h3,
+    b {
       -webkit-text-stroke: 3px #23180e;
       paint-order: stroke fill;
       overflow-wrap: anywhere;
@@ -70,14 +71,28 @@
   .lab-stats {
     display: grid;
     gap: 5px;
-    span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-stat {
+    display: flex;
+    align-items: center;
+    gap: 2.5%;
+    padding: 7px 3% 10px;
+    min-height: clamp(44px, 8cqi, 58px);
+    background: url('/assets/hud-native/v19/info-stat.png') center / 100% 100%;
+    border-radius: 8px;
+    img {
+      width: clamp(24px, 5cqi, 37px);
+      height: auto;
+    }
+    > div {
       display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px;
-      background: #dad6ca;
-      border-radius: 7px;
+      align-items: baseline;
       flex-wrap: wrap;
+      gap: 3px 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     b {
       margin-left: auto;
@@ -85,6 +100,23 @@
     em {
       color: #316810;
       font-style: normal;
+    }
+    .stat-bar {
+      flex-basis: 100%;
+      margin: 0;
+      height: 8px;
+      border: 0;
+      box-shadow: none;
+      background: url('/assets/hud-native/v19/info-track.png') center / 100% 100%;
+      i {
+        box-shadow: none;
+      }
+      .stat-now {
+        background: url('/assets/hud-native/v19/info-fill.png') center / 100% 100%;
+      }
+      .stat-gain {
+        background: url('/assets/hud-native/v19/info-extra.png') center / 100% 100%;
+      }
     }
   }
   .lab-balance {
@@ -105,7 +137,7 @@
       padding: 2px 6px;
       min-height: 44px;
       min-width: 0;
-      font-size: clamp(11px, 2.2cqi, 16px);
+      font-size: clamp(12px, 2.2cqi, 16px);
       line-height: 1.1;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -152,7 +184,7 @@
     place-items: center;
     text-shadow: 0 2px #241708;
     font: clamp(10px, 2cqi, 15px)/1.2 var(--heading);
-    height: min(6cqi, 45px);
+    aspect-ratio: 174 / 45;
     background: url('/assets/hud-native/v19/queue-dial.png') center / 100% 100%;
   }
   @container laboratory (width < 480px) {
@@ -172,7 +204,6 @@
       }
     }
     .lab-dial {
-      height: 29px;
       padding-left: 8%;
     }
   }

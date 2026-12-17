@@ -1,3 +1,4 @@
+import { statArt, statIcons } from './unit-stat-art';
 import trials from '../../reference/hud/super-trials-19.json' with { type: 'json' };
 import order from '../../reference/hud/unit-stat-bars-19.json' with { type: 'json' };
 import { barrelStats } from '../game/barrel-stats';
@@ -48,60 +49,6 @@ interface UnitView extends StatList {
   boostNote: string;
   research: string;
 }
-
-// Match the half-width stat bars and the smaller troop_info_field rows.
-const statIcons: Record<string, string> = {
-  Hitpoints: 'hp',
-  'Damage per second': 'damage',
-  'Direct damage per second': 'damage',
-  'Primary damage per second': 'damage',
-  'Log damage per second': 'damage',
-  'Healing per second': 'heal_troop',
-  'Total troop healing': 'heal_troop',
-  'Movement speed': 'unitSpeed',
-  'Attack range': 'range',
-  'Healing range': 'range',
-  'Attack interval': 'attack_speed',
-  'Burst interval': 'attack_speed',
-  'Healing interval': 'attack_speed',
-  'Attack targets': 'targets',
-  Targets: 'targets',
-  'Effect radius': 'damage_radius',
-  'Housing space': 'capacity_housing',
-  'Siege reserve space': 'capacity_siege',
-  'Total hero healing': 'heal_hero',
-  'Base lifetime': 'stun_duration',
-  'Barrel stock': 'spawntroops',
-  'Firemite stock': 'spawntroops',
-  'Yetimite stock': 'spawntroops',
-  'Electromite stock': 'spawntroops',
-  'Skeleton limit': 'skeleton',
-  'Flames per burst': 'burst_amount',
-  'Shots per burst': 'burst_amount',
-  'Payload troop levels': 'spawntroops',
-  'Lifetime Knight limit': 'spawntroops',
-  'Damage blocked': 'hp',
-  'Movement slow': 'unitSpeed',
-  'Attack slow': 'attack_speed',
-  'Each copy lives': 'stun_duration',
-  Damage: 'damage',
-  'Stun duration': 'stun_duration',
-  'Freeze duration': 'stun_duration',
-  'Damage increase': 'damage',
-  'Spell duration': 'stun_duration',
-  'Root duration': 'stun_duration',
-  'Breach holds for': 'stun_duration',
-  'Maximum DPS': 'poison_damage',
-  'Housing copied': 'capacity_housing',
-  'Housing recalled': 'capacity_housing',
-  'Hero returns with': 'hp_percentage',
-  'Bats summoned': 'capacity_housing',
-  'Skeletons summoned': 'skeleton',
-  'Totem maximum hitpoints': 'hp',
-  'First cast building damage': 'damage',
-  'Defense priority duration': 'stun_duration',
-  'Movement increase': 'unitSpeed',
-};
 
 // The package selects fields by mechanic. Exclude unsupported mechanics and
 // prefer the actual values available under the battle's replay rules.
@@ -179,7 +126,7 @@ export function statRows(
     .map(([label, value], i) => {
       const icon = spell && label === 'Housing space' ? 'capacity_spell' : statIcons[label];
       const cargo = cargoIcons.get(label);
-      const path = cargo ? rosterIcon(cargo) : icon && `/assets/hud-native/v19/unit-${icon}.png`;
+      const path = cargo ? rosterIcon(cargo) : icon && statArt(icon);
       const rank = cards.indexOf(label);
       const index = rankedFields.indexOf(label);
       const artwork =
