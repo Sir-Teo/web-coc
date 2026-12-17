@@ -1,9 +1,5 @@
 {
   "bundle": "7f04bdfdc4124b1f49308423bb8f4aa8b137aae3",
-  "withheld": {
-    "CHALLENGE_TH10_MINER": "Guide TH10_Miner_Wait_For_Rage references absent source object 500000234",
-    "CHALLENGE_TH13_HYBRID": "Guide TH13_Hybrid_Wait_For_Queen references absent source object 500000108"
-  },
   "stages": [
     {
       "stage": 1,
@@ -4588,6 +4584,342 @@
         },
         {
           "DeploySteps": "TH12_Yeti_CleanUp"
+        }
+      ]
+    },
+    {
+      "stage": 155,
+      "id": "CHALLENGE_TH10_MINER",
+      "name": "Miner Mania",
+      "family": "challenge",
+      "dependencies": [],
+      "gold": 400000,
+      "elixir": 400000,
+      "darkElixir": 4000,
+      "recommendedTownHall": 10,
+      "nativeRows": [
+        {
+          "Name": "CHALLENGE_TH10_MINER",
+          "TID": "TID_CHALLENGE_TH10_MINER",
+          "Type": "TUTORIAL",
+          "TutorialUnlockTHLevel": "10",
+          "TutorialTHLevel": "10",
+          "LevelFile": "level/challenge_th10_miner.json",
+          "Gold": "400000",
+          "Elixir": "400000",
+          "DarkElixir": "4000",
+          "SinglePlayer": "TRUE",
+          "FixedArmyUnitType": "Barbarian King",
+          "FixedArmyUnitLevel": "40",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH10_Miner_ArcherQueen",
+          "UseFullMapSize": "TRUE",
+          "DefendingHero": "Barbarian King",
+          "DefendingHeroLevel": "40",
+          "VillageBackground": "60000000"
+        },
+        {
+          "FixedArmyUnitType": "Archer Queen",
+          "FixedArmyUnitLevel": "40",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_1000ms",
+          "DefendingHero": "Archer Queen",
+          "DefendingHeroLevel": "40"
+        },
+        {
+          "FixedArmyUnitType": "Miner",
+          "FixedArmyUnitLevel": "3",
+          "FixedArmyUnitCountOrStage": "23",
+          "DeploySteps": "TH10_Miner_Healers"
+        },
+        {
+          "FixedArmyUnitType": "Healer",
+          "FixedArmyUnitLevel": "4",
+          "FixedArmyUnitCountOrStage": "5",
+          "DeploySteps": "TH10_Miner_Wait_For_Wall_Breakers"
+        },
+        {
+          "FixedArmyUnitType": "Wall Breaker",
+          "FixedArmyUnitLevel": "6",
+          "FixedArmyUnitCountOrStage": "4",
+          "DeploySteps": "TH10_Miner_TestWallBreaker"
+        },
+        {
+          "FixedArmyUnitType": "Wizard",
+          "FixedArmyUnitLevel": "7",
+          "FixedArmyUnitCountOrStage": "6",
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "FixedArmyUnitType": "Healing",
+          "FixedArmyUnitLevel": "7",
+          "FixedArmyUnitCountOrStage": "4",
+          "DeploySteps": "TH10_Miner_WallBreakers"
+        },
+        {
+          "FixedArmyUnitType": "Rage",
+          "FixedArmyUnitLevel": "5",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "FixedArmyUnitType": "Poison",
+          "FixedArmyUnitLevel": "4",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH10_Miner_Wait_For_Rage"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Wizards1"
+        },
+        {
+          "DeploySteps": "Wait_7500ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Poison"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Rage"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Wait_For_Miners"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Miners"
+        },
+        {
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Wizards2"
+        },
+        {
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Wizards3"
+        },
+        {
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_BarbarianKing"
+        },
+        {
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "DeploySteps": "TH10_Miner_Heals"
+        }
+      ]
+    },
+    {
+      "stage": 156,
+      "id": "CHALLENGE_TH13_HYBRID",
+      "name": "Bane of the Ring",
+      "family": "challenge",
+      "dependencies": [],
+      "gold": 700000,
+      "elixir": 700000,
+      "darkElixir": 7000,
+      "recommendedTownHall": 13,
+      "nativeRows": [
+        {
+          "Name": "CHALLENGE_TH13_HYBRID",
+          "TID": "TID_CHALLENGE_TH13_HYBRID",
+          "Type": "TUTORIAL",
+          "TutorialUnlockTHLevel": "13",
+          "TutorialTHLevel": "13",
+          "LevelFile": "level/challenge_th13_hybrid.json",
+          "Gold": "700000",
+          "Elixir": "700000",
+          "DarkElixir": "7000",
+          "SinglePlayer": "TRUE",
+          "AllianceUnitType": "Ice Golem",
+          "AllianceUnitLevel": "5",
+          "AllianceUnitCount": "2",
+          "FixedArmyUnitType": "Barbarian King",
+          "FixedArmyUnitLevel": "70",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH13_Hybrid_Valkyries",
+          "UseFullMapSize": "TRUE",
+          "DefendingHero": "Barbarian King",
+          "DefendingHeroLevel": "70",
+          "VillageBackground": "60000000"
+        },
+        {
+          "FixedArmyUnitType": "Archer Queen",
+          "FixedArmyUnitLevel": "70",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_7500ms",
+          "DefendingHero": "Archer Queen",
+          "DefendingHeroLevel": "70"
+        },
+        {
+          "FixedArmyUnitType": "Grand Warden",
+          "FixedArmyUnitLevel": "50",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH13_Hybrid_ArcherQueen",
+          "DefendingHero": "Grand Warden",
+          "DefendingHeroLevel": "50"
+        },
+        {
+          "FixedArmyUnitType": "Royal Champion",
+          "FixedArmyUnitLevel": "20",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_1000ms",
+          "DefendingHero": "Royal Champion",
+          "DefendingHeroLevel": "20"
+        },
+        {
+          "FixedArmyUnitType": "Wall Breaker",
+          "FixedArmyUnitLevel": "9",
+          "FixedArmyUnitCountOrStage": "4",
+          "DeploySteps": "TH13_Hybrid_Healers"
+        },
+        {
+          "FixedArmyUnitType": "Healer",
+          "FixedArmyUnitLevel": "6",
+          "FixedArmyUnitCountOrStage": "5",
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "FixedArmyUnitType": "Electro Dragon",
+          "FixedArmyUnitLevel": "4",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH13_Hybrid_BabyDragon"
+        },
+        {
+          "FixedArmyUnitType": "Hog Rider",
+          "FixedArmyUnitLevel": "10",
+          "FixedArmyUnitCountOrStage": "10",
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "FixedArmyUnitType": "Miner",
+          "FixedArmyUnitLevel": "7",
+          "FixedArmyUnitCountOrStage": "11",
+          "DeploySteps": "TH13_Hybrid_Poison"
+        },
+        {
+          "FixedArmyUnitType": "Valkyrie",
+          "FixedArmyUnitLevel": "8",
+          "FixedArmyUnitCountOrStage": "2",
+          "DeploySteps": "Wait_7500ms"
+        },
+        {
+          "FixedArmyUnitType": "Baby Dragon",
+          "FixedArmyUnitLevel": "6",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "FixedArmyUnitType": "Golem",
+          "FixedArmyUnitLevel": "9",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "TH13_Hybrid_ElectroDragon"
+        },
+        {
+          "FixedArmyUnitType": "Siege Barracks",
+          "FixedArmyUnitLevel": "4",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "FixedArmyUnitType": "Hog Rider",
+          "FixedArmyUnitLevel": "10",
+          "FixedArmyUnitCountOrStage": "9",
+          "FixedArmyUnitAlliance": "TRUE",
+          "DeploySteps": "TH13_Hybrid_Golem"
+        },
+        {
+          "FixedArmyUnitType": "Poison",
+          "FixedArmyUnitLevel": "7",
+          "FixedArmyUnitCountOrStage": "1",
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "FixedArmyUnitType": "Freeze",
+          "FixedArmyUnitLevel": "7",
+          "FixedArmyUnitCountOrStage": "2",
+          "DeploySteps": "TH13_Hybrid_SiegeBarracks"
+        },
+        {
+          "FixedArmyUnitType": "Rage",
+          "FixedArmyUnitLevel": "6",
+          "FixedArmyUnitCountOrStage": "3",
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "FixedArmyUnitType": "Healing",
+          "FixedArmyUnitLevel": "8",
+          "FixedArmyUnitCountOrStage": "2",
+          "DeploySteps": "TH13_Hybrid_BarbarianKing"
+        },
+        {
+          "DeploySteps": "Wait_5000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Rage1"
+        },
+        {
+          "DeploySteps": "Wait_500ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_WallBreaker"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Wait_For_Queen"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_WallBreakers2"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Rage2"
+        },
+        {
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Miners"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_GrandWarden"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Hogs"
+        },
+        {
+          "DeploySteps": "Wait_1000ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_RoyalChampion"
+        },
+        {
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_Heal"
+        },
+        {
+          "DeploySteps": "Wait_2500ms"
+        },
+        {
+          "DeploySteps": "TH13_Hybrid_CleanUp"
         }
       ]
     }

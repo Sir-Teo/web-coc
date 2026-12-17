@@ -6,7 +6,7 @@
     "mapSize": 48,
     "sourceOffset": 2
   },
-  "coverageCatalogSha256": "3fc08471cd584988308ca076d324d47f44e61779b0fac50d6949507c32b98c82",
+  "coverageCatalogSha256": "f31e1503676a055dbc612d40897149c297d28a46d054bad365e400e622305b57",
   "sources": {
     "csv/deploy_steps.csv": "44b3e684b62a8cd33b9de3b13d245446d02069a3485263448d52dd7c612d8774",
     "level/challenge_th10_bobat.json": "5b7299cdb8ea754ab8a2b71f4465399ea53ce51dbaadf037f6d7f0a4bb8e14e8",
@@ -38,8 +38,7 @@
       "id": "CHALLENGE_TH10_MINER",
       "name": "Miner Mania",
       "sourceLayout": "level/challenge_th10_miner.json",
-      "stage": null,
-      "withheldReason": "Guide TH10_Miner_Wait_For_Rage references absent source object 500000234",
+      "stage": 155,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 47,
@@ -67,7 +66,6 @@
       "name": "Flying Circus",
       "sourceLayout": "level/challenge_th12_dragbat.json",
       "stage": 152,
-      "withheldReason": null,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 49,
@@ -498,7 +496,6 @@
       "name": "Yeti Smash",
       "sourceLayout": "level/challenge_th12_yeti.json",
       "stage": 154,
-      "withheldReason": null,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 49,
@@ -691,8 +688,7 @@
       "id": "CHALLENGE_TH13_HYBRID",
       "name": "Bane of the Ring",
       "sourceLayout": "level/challenge_th13_hybrid.json",
-      "stage": null,
-      "withheldReason": "Guide TH13_Hybrid_Wait_For_Queen references absent source object 500000108",
+      "stage": 156,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 49,
@@ -771,7 +767,6 @@
       "name": "Whirl Power",
       "sourceLayout": "level/challenge_th8_gowiva.json",
       "stage": 153,
-      "withheldReason": null,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 40,
@@ -811,7 +806,6 @@
       "name": "Angry Babies",
       "sourceLayout": "level/challenge_th9_babydqw.json",
       "stage": 151,
-      "withheldReason": null,
       "useFullMapSize": true,
       "minimumBoardAtCurrentOffset": {
         "width": 49,
@@ -1090,7 +1084,7 @@
     {
       "id": "CHALLENGE_TH10_MINER",
       "name": "Miner Mania",
-      "stage": null,
+      "stage": 155,
       "minimumBoardForUnclampedTargets": 51,
       "clampedTargets": [
         {
@@ -1345,7 +1339,7 @@
     {
       "id": "CHALLENGE_TH13_HYBRID",
       "name": "Bane of the Ring",
-      "stage": null,
+      "stage": 156,
       "minimumBoardForUnclampedTargets": 52,
       "clampedTargets": [
         {

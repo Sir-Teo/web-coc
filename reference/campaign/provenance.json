@@ -116,6 +116,8 @@
     "level/challenge_th12_dragbat.json": "0408d834cb35d49afb9d2dddfef5af38befacb4d5b5812d620b619587568c4a6",
     "level/challenge_th8_gowiva.json": "46cd91aaf600acdf9796700037aa31396bdfa551672d689f2cee4dfd752143af",
     "level/challenge_th12_yeti.json": "5dda28a591f971f243e2da5411d9e5b4ef0918fab9d59ee2b62fd4e4609c20da",
+    "level/challenge_th10_miner.json": "586d8256e3e0e312f9e3aa250bc96ea0eee83883c7ab5d2d49d82717559b78c0",
+    "level/challenge_th13_hybrid.json": "60cab4d57544c39db0a4dbd227febd749f90b2236bb9e8f5fb642048cc173639",
     "logic/obstacles.csv": "d79e96e2a973402f1a6b24f5e41c2de9ce2e8143479318a346ba2e299268044f",
     "logic/decos.csv": "b60242541efc630279e7ca2b9d91b66ef752eb054d15f561e53d389886eb8173"
   },
@@ -123,9 +125,9 @@
     "level/npc22.json": "help_opened\":false,\"bool_layout_edit_shown_erase\":false}"
   },
   "outputs": {
-    "catalog.json": "b6654ed8efaefdd8eccf57bb91b426ac5090ec931546330f2e85bb0e096919b4",
-    "layouts.jsonl": "ecf6121c685d45b41a57d783feb2fbe819da75d8f739e7d325024736c79704c8",
+    "catalog.json": "49efb3e18abbcc2ad13556edd3f0e5a0394ac98a8c418f9c7acc09a3b8099a9e",
+    "layouts.jsonl": "7a0b0eb975c3b321019ed2c14ed03ccdce5531cbd7c98ec0c1edf1d20b23f85b",
     "npc-buildings.json": "b5842b5cd783cc4b24d879351d2927aff75aeb77e8aee9c2dab24579e52d4c2d",
-    "runtime.json": "951a90f142592e3c9b8633c1c27ca37514e6eb548879047bb6340f31a19f687a"
+    "runtime.json": "530d2aa161fca57715c4f11cab952cef18ab406b92aca26c7bab0d07555d9263"
   }
 }

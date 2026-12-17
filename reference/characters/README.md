@@ -56,4 +56,4 @@ attack and 108 ground-only death damage after 416 ms. The defensive Lava Hound r
 has 7,600 HP, 36 attack damage, 300 death splash and twelve Lava Pups, rather than
 the attacking row's count or level 6's thirteen. Source graph/texel and combat
 regressions cover these values, damage timing, single death resolution and replay
-version gates. Whirl Power (153) and Yeti Smash (154) retain their source Castle placements and full garrison rosters. The ten Goblin-map rosters remain unchanged.
+version gates. Whirl Power (153), Yeti Smash (154) and Bane of the Ring (156) retain their source Castle placements and full garrison rosters. The ten Goblin-map rosters remain unchanged.

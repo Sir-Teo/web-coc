@@ -22,8 +22,8 @@ waits for it (`PauseGame`, or runs slowed by `SlowdownPercentage`) and what it f
 `WaitUntilDestroyed`), point out a building (`ShowObject`) or ask for a hero's ability
 (`UseAbility`). A building is named by its instance id (`ObjectGID`), which the level file
 gives each building: this importer resolves it to the building's data and tile. Level files are
-read as the campaign importer pinned them (reference/campaign/provenance.json), so only the
-17 fielded levels carry their steps. The same files place each defending hero on a hero flag
+read as the campaign importer pinned them (reference/campaign/provenance.json), including all
+19 lessons. The same files place each defending hero on a hero flag
 (`heroFlags`: the hero's GlobalID, 28000000 plus its heroes.csv row, and the flag's tile).
 
 Every source is downloaded from the pinned bundle into output/native-campaign-source and must
@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -83,7 +84,15 @@ def level_objects(level):
             for key in ('buildings', 'traps') for entity in level.get(key, [])}
 
 
-def step(row, texts, objects, source):
+# Both level files already lack the building required by this wait. Keep the
+# original id for review, and refuse any additional unresolved wait.
+ABSENT_WAITS = {
+    ('CHALLENGE_TH10_MINER', 'TH10_Miner_Wait_For_Rage'): 500000234,
+    ('CHALLENGE_TH13_HYBRID', 'TH13_Hybrid_Wait_For_Queen'): 500000108,
+}
+
+
+def step(row, texts, objects, source, lesson):
     """One tutorial step, in the client's terms; absent fields are false or zero."""
     result = dict(name=row['Name'])
     if row.get('TID'):
@@ -109,14 +118,50 @@ def step(row, texts, objects, source):
         waits = row.get('WaitUntilDestroyed') == 'TRUE'
         # One step points at an id its level file no longer has (TH11_Lavaloon_Info_Queen);
         # pointing out is only a highlight, so it keeps its text and time without one.
-        source.require(target or not waits, f'{row["Name"]}: no object {row["ObjectGID"]}')
+        if waits and not target:
+            gid = int(row['ObjectGID'])
+            source.require(ABSENT_WAITS.get((lesson, row['Name'])) == gid,
+                           f'{lesson}: {row["Name"]}: no object {gid}')
+            result['absentWaitId'] = gid
         if target:
             result['waitFor' if waits else 'show'] = target
     return result
 
 
-def build():
-    from native_art.source_csv import decoded_rows
+def check_apk(path, catalog, pinned_npcs, require):
+    """Compare gameplay rows, wait rules and English prompts without unpacking art."""
+    from native_art.source_csv import decoded_rows, records
+
+    with ZipFile(path) as archive:
+        npcs = records(decoded_rows(archive.read('assets/logic/npcs.csv')))
+        guide = archive.read('assets/csv/deploy_steps.csv')
+        require(hashlib.sha256(guide).hexdigest() == catalog['sources']['csv/deploy_steps.csv'],
+                'APK deployment rules differ')
+        steps = records(decoded_rows(guide))
+        texts = {r[0]: r[1] for r in decoded_rows(archive.read('assets/localization/texts.csv'))[2:]
+                 if len(r) > 1}
+
+    def normalized(rows):
+        # The new CSV writes explicit FALSE on non-Castle units in the Hybrid lesson.
+        return [{k: v for k, v in row.items() if (k, v) != ('FixedArmyUnitAlliance', 'FALSE')}
+                for row in rows]
+
+    lessons = {name for name, rows in npcs.items()
+               if LEVEL.fullmatch(name) and rows[0].get('Type') == 'TUTORIAL'}
+    require(lessons == {level['id'] for level in catalog['levels']}, 'APK lesson list differs')
+    for level in catalog['levels']:
+        name = level['id']
+        require(normalized(npcs[name]) == normalized(pinned_npcs[name]), f'{name}: APK rows differ')
+        require(texts[npcs[name][0]['TID']] == level['name'], f'{name}: APK title differs')
+        for entry in level['steps']:
+            tid = steps[entry['name']][0].get('TID')
+            if tid:
+                require(texts[tid] == entry.get('text'), f'{tid}: APK prompt differs')
+    print(f'Checked {len(lessons)} APK lessons, deployment rules and English prompts.')
+
+
+def build(apk=None):
+    from native_art.source_csv import decoded_rows, records
     source = decorations()
     require = source.require
 
@@ -143,21 +188,20 @@ def build():
             if value.get('Type') == 'TUTORIAL' and LEVEL.match(row[0]):
                 current = dict(id=row[0], name=source.text(texts, value['TID']),
                                townHall=int(value['TutorialUnlockTHLevel']),
-                               stage=stages.get(row[0]), gold=int(value.get('Gold', 0)),
+                               stage=stages[row[0]], gold=int(value.get('Gold', 0)),
                                elixir=int(value.get('Elixir', 0)),
                                dark=int(value.get('DarkElixir', 0)), army=[], steps=[])
-                # Only the fielded levels' files are pinned; the withheld levels are not played.
-                level = level_file(source, value['LevelFile']) if current['stage'] else None
-                objects = level_objects(level) if level else None
+                level = level_file(source, value['LevelFile'])
+                objects = level_objects(level)
                 # A defending hero's post: its hero flag (a 2x2 hero_flags.csv object).
                 current['heroFlags'] = [
                     dict(hero=heroes[flag['m_defendingHero_0'] - 28000000], x=flag['x'],
-                         y=flag['y']) for flag in (level or {}).get('heroFlags', [])]
+                         y=flag['y']) for flag in level.get('heroFlags', [])]
                 levels.append(current)
-        if current and objects is not None and value.get('DeploySteps'):
+        if current and value.get('DeploySteps'):
             name = value['DeploySteps']
             require(name in steps, f'{current["id"]}: unknown step {name}')
-            current['steps'].append(step(steps[name], texts, objects, source))
+            current['steps'].append(step(steps[name], texts, objects, source, current['id']))
         unit = value.get('FixedArmyUnitType')
         if not current or not unit:
             continue
@@ -176,21 +220,24 @@ def build():
         current['army'].append(entry)
     require(len(levels) == 19, f'Expected 19 Practice levels, found {len(levels)}')
     require(all(level['army'] for level in levels), 'A Practice level has no army')
-    require(all(level['steps'] for level in levels if level['stage']),
-            'A fielded Practice level has no tutorial')
-    levels.sort(key=lambda level: (level['townHall'], level['stage'] or 999, level['id']))
+    require(all(level['steps'] for level in levels),
+            'A Practice level has no tutorial')
+    levels.sort(key=lambda level: (level['townHall'], level['stage'], level['id']))
     catalog = dict(clientVersion='18.400.21', bundle=source.BUNDLE, baseUrl=source.BASE,
                    sources=None, texts={k: source.text(texts, tid) for k, tid in TEXTS.items()},
                    levels=levels)
     catalog['sources'] = dict(sorted(source.USED.items()))
+    if apk:
+        check_apk(apk, catalog, records(rows), require)
     return {TARGET: (json.dumps(catalog, indent=2) + '\n').encode()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--apk', type=Path, help='Compare Practice data with a local client package')
     args = parser.parse_args()
-    for path, data in build().items():
+    for path, data in build(args.apk).items():
         if args.check:
             if not (path.exists() and path.read_bytes() == data):
                 raise SystemExit(f'Practice import: {path.relative_to(ROOT)} differs')

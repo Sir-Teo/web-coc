@@ -142,7 +142,7 @@ def build():
                                   ability=ability,
                                   abilityRetained=not ability or ability in coverage['specialAbilities']))
         levels.append(dict(id=name, name=names[name], sourceLayout=path,
-                           stage=stage_ids.get(name), withheldReason=campaign['withheld'].get(name),
+                           stage=stage_ids[name],
                            useFullMapSize=row.get('UseFullMapSize') == 'TRUE',
                            minimumBoardAtCurrentOffset=dict(width=width, height=height),
                            outsideFootprints=outside, defenders=defenders))

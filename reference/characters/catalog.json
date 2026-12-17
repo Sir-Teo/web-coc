@@ -754,6 +754,37 @@
           "graph": "baby_dragon/baby-dragon-6"
         }
       ]
+    },
+    {
+      "stage": 156,
+      "stageIndex": 155,
+      "npc": "CHALLENGE_TH13_HYBRID",
+      "layout": "level/challenge_th13_hybrid.json",
+      "bunkers": [
+        {
+          "globalId": 1000014,
+          "name": "Clan Castle",
+          "sourceId": 500000004,
+          "level": 9,
+          "x": 16,
+          "y": 16,
+          "mode": 0
+        }
+      ],
+      "members": [
+        {
+          "character": "Ice Golem",
+          "sourceLevel": 5,
+          "count": 2,
+          "defensiveCharacter": "Defensive Ice Golem",
+          "row": 5,
+          "animation": "IceGolem_lvl5",
+          "swf": [
+            "sc/chr_ice_golem.sc"
+          ],
+          "graph": "ice_golem/icegolem-lvl5"
+        }
+      ]
     }
   ],
   "characters": {

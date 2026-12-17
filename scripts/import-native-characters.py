@@ -81,6 +81,7 @@ PINS = {
     # The Bowler's trollBoulder_lvl3 views and shadow sample this shared buildings texture.
     'sc/buildings_6.sctx': '68d97a39c2bfbcf94f820f4091c078a9516f41dafe27744e7de26e30864d1ffc',
     'level/challenge_th8_gowiva.json': '46cd91aaf600acdf9796700037aa31396bdfa551672d689f2cee4dfd752143af',
+    'level/challenge_th13_hybrid.json': '60cab4d57544c39db0a4dbd227febd749f90b2236bb9e8f5fb642048cc173639',
     'level/challenge_th12_yeti.json': '5dda28a591f971f243e2da5411d9e5b4ef0918fab9d59ee2b62fd4e4609c20da',
     # Public layout files are absent from this client fingerprint; they carry SHA-256 pins only.
     'level/npc55.json': '1ea0d18c26f39093b1449a7bf1df9c019b8fb640807ac95758eadad3d7f2bc16',
@@ -95,9 +96,8 @@ PINS = {
     'level/npc88.json': '0d95076b27684819a67b2952074495e814e81b86ab182761ce0c56213f156579',
 }
 PREFIX = 'assets/characters-native'
-PRACTICE_STAGES = {'CHALLENGE_TH8_GOWIVA': 153, 'CHALLENGE_TH12_YETI': 154}
-# Portable defender coverage; its Practice guide waits for an absent source object.
-EXTRA_CHARACTERS = ['Ice Golem']
+PRACTICE_STAGES = {'CHALLENGE_TH8_GOWIVA': 153, 'CHALLENGE_TH12_YETI': 154,
+                   'CHALLENGE_TH13_HYBRID': 156}
 # One captured graph per original character file. The first group is animated by the
 # runtime now; MOMMA (pekka9) and Golden Dragon (dragonx) share already-pinned files.
 FAMILIES = {
@@ -251,6 +251,41 @@ def resolve_level(characters, name, level):
     return matches[0] + 1, rows[matches[0]]
 
 
+def campaign_rosters(npcs, buildings, characters):
+    bunker_ids = {int(rows[0]['GlobalID']): name for name, rows in buildings.items()
+                  if any(r.get('Bunker') == 'TRUE' for r in rows)}
+    campaign = sorted((rows for rows in npcs.values() if re.fullmatch(r'npc\d+', rows[0].get('MapInstanceName', ''))),
+                      key=lambda rows: int(rows[0]['MapInstanceName'][3:]))
+    require([rows[0]['MapInstanceName'] for rows in campaign] == [f'npc{i}' for i in range(1, 91)],
+            'Campaign map identity differs')
+    rosters, needed = [], set()
+    for rows in campaign + [npcs[name] for name in PRACTICE_STAGES]:
+        roster = [row for row in rows if row.get('AllianceUnitType')]
+        if not roster:
+            continue
+        first = rows[0]
+        stage = PRACTICE_STAGES.get(first['Name'])
+        if stage is None:
+            stage = int(first['MapInstanceName'][3:])
+        layout = json.loads(source(first['LevelFile'], PINS))
+        bunkers = [dict(globalId=b['data'], name=bunker_ids[b['data']], sourceId=b['id'], level=b['lvl'] + 1,
+                        x=b['x'], y=b['y'], mode=b.get('mode')) for b in layout['buildings'] if b['data'] in bunker_ids]
+        members = []
+        for row in roster:
+            name, level = row['AllianceUnitType'], int(row['AllianceUnitLevel'])
+            ordinal, inherited = resolve_level(characters, name, level)
+            resolved = inherited.get('DefensiveTroop', name)
+            if resolved != name:
+                ordinal, inherited = resolve_level(characters, resolved, level)
+            needed.update([name, resolved])
+            members.append(dict(character=name, sourceLevel=level, count=int(row['AllianceUnitCount']),
+                                defensiveCharacter=resolved, row=ordinal, animation=inherited['Animation']))
+        rosters.append(dict(stage=stage, stageIndex=stage - 1, npc=first['Name'], layout=first['LevelFile'],
+                            bunkers=bunkers, members=members))
+    require([r['stageIndex'] for r in rosters] == [56, 67, 69, 72, 73, 74, 76, 77, 83, 89, 152, 153, 155], 'Garrison stages differ')
+    return bunker_ids, rosters, needed
+
+
 def build():
     fingerprint = json.loads(source('fingerprint.json', PINS))
     require(fingerprint['sha'] == BUNDLE and fingerprint['version'] == '18.400.21', 'Client differs')
@@ -288,37 +323,7 @@ def build():
     require(any(not e['rowOrdinalInRange'] and e['visualLevelResolves'] for e in evidence),
             'Level convention evidence changed')
 
-    bunker_ids = {int(rows[0]['GlobalID']): name for name, rows in buildings.items()
-                  if any(r.get('Bunker') == 'TRUE' for r in rows)}
-    campaign = sorted((rows for rows in npcs.values() if re.fullmatch(r'npc\d+', rows[0].get('MapInstanceName', ''))),
-                      key=lambda rows: int(rows[0]['MapInstanceName'][3:]))
-    require([rows[0]['MapInstanceName'] for rows in campaign] == [f'npc{i}' for i in range(1, 91)],
-            'Campaign map identity differs')
-    rosters, needed = [], set()
-    for rows in campaign + [npcs[name] for name in PRACTICE_STAGES]:
-        roster = [row for row in rows if row.get('AllianceUnitType')]
-        if not roster:
-            continue
-        first = rows[0]
-        stage = PRACTICE_STAGES.get(first['Name'])
-        if stage is None:
-            stage = int(first['MapInstanceName'][3:])
-        layout = json.loads(source(first['LevelFile'], PINS))
-        bunkers = [dict(globalId=b['data'], name=bunker_ids[b['data']], sourceId=b['id'], level=b['lvl'] + 1,
-                        x=b['x'], y=b['y'], mode=b.get('mode')) for b in layout['buildings'] if b['data'] in bunker_ids]
-        members = []
-        for row in roster:
-            name, level = row['AllianceUnitType'], int(row['AllianceUnitLevel'])
-            ordinal, inherited = resolve_level(characters, name, level)
-            resolved = inherited.get('DefensiveTroop', name)
-            if resolved != name:
-                ordinal, inherited = resolve_level(characters, resolved, level)
-            needed.update([name, resolved])
-            members.append(dict(character=name, sourceLevel=level, count=int(row['AllianceUnitCount']),
-                                defensiveCharacter=resolved, row=ordinal, animation=inherited['Animation']))
-        rosters.append(dict(stage=stage, stageIndex=stage - 1, npc=first['Name'], layout=first['LevelFile'],
-                            bunkers=bunkers, members=members))
-    require([r['stageIndex'] for r in rosters] == [56, 67, 69, 72, 73, 74, 76, 77, 83, 89, 152, 153], 'Garrison stages differ')
+    bunker_ids, rosters, needed = campaign_rosters(npcs, buildings, characters)
     # Characters spawned outside rosters: Ghost Trap spawns and armed Builder's Hut defence troops.
     traps = table('logic/traps.csv')
     trap_spawners = {}
@@ -348,7 +353,6 @@ def build():
         else:
             require(len(rows) == 1 and set(rows[0]) == {'Name', 'NumberValue'}, f'Unexpected {name} cells')
             repair_globals[name] = int(rows[0]['NumberValue'])
-    needed.update(EXTRA_CHARACTERS)
     # Summoned, secondary and defensive rows that later garrison families will need.
     for name in list(needed):
         for row in inherited_levels(characters[name]):

@@ -5,11 +5,13 @@
   "sources": {
     "csv/deploy_steps.csv": "44b3e684b62a8cd33b9de3b13d245446d02069a3485263448d52dd7c612d8774",
     "level/challenge_th10_bobat.json": "5b7299cdb8ea754ab8a2b71f4465399ea53ce51dbaadf037f6d7f0a4bb8e14e8",
+    "level/challenge_th10_miner.json": "586d8256e3e0e312f9e3aa250bc96ea0eee83883c7ab5d2d49d82717559b78c0",
     "level/challenge_th11_edrag.json": "61211573fc5a6a7e886365aee7cdf086920f4086cb0dcd854de25827a880fcad",
     "level/challenge_th11_lavaloon.json": "dab1d5da5fe30fdd0ca33a4d3c49f118a50f2d07569591b51d5a2a1b633d3aaf",
     "level/challenge_th12_bowigi.json": "82999c8f11303688405afe92464e59901119b0df89d05b0dcf2913b589917ec5",
     "level/challenge_th12_dragbat.json": "0408d834cb35d49afb9d2dddfef5af38befacb4d5b5812d620b619587568c4a6",
     "level/challenge_th12_yeti.json": "5dda28a591f971f243e2da5411d9e5b4ef0918fab9d59ee2b62fd4e4609c20da",
+    "level/challenge_th13_hybrid.json": "60cab4d57544c39db0a4dbd227febd749f90b2236bb9e8f5fb642048cc173639",
     "level/challenge_th4_giant.json": "a9fe72489b190d8a619bcb96edb5280a7e7279891a09dc2d7fb7af3f6b3233a3",
     "level/challenge_th5_loon.json": "71f1edb8065d043dd9c2d343891fb7bac5c1e3b9f8da67440d0fe9fc635b4805",
     "level/challenge_th6_giwiwa.json": "fafbc0d4f9944a15be65282dc045fb37b78fd002819eaf9da5a507e778e570ab",
@@ -2477,7 +2479,7 @@
       "id": "CHALLENGE_TH10_MINER",
       "name": "Miner Mania",
       "townHall": 10,
-      "stage": null,
+      "stage": 155,
       "gold": 400000,
       "elixir": 400000,
       "dark": 4000,
@@ -2537,8 +2539,250 @@
           "count": 1
         }
       ],
-      "steps": [],
-      "heroFlags": []
+      "steps": [
+        {
+          "name": "TH10_Miner_ArcherQueen",
+          "text": "Deploy <c9916c8>Archer Queen</c>. She should walk counter-clockwise around the base.",
+          "unit": "Archer Queen",
+          "count": 1,
+          "at": [
+            3,
+            11
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH10_Miner_Healers",
+          "text": "Deploy <c54a0fe>Healers</c> to support the <c9916c8>Archer Queen</c>.",
+          "unit": "Healer",
+          "count": 5,
+          "at": [
+            1,
+            16
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "TH10_Miner_Wait_For_Wall_Breakers",
+          "forceType": true,
+          "waitFor": {
+            "data": 1000003,
+            "x": 10,
+            "y": 24
+          }
+        },
+        {
+          "name": "TH10_Miner_TestWallBreaker",
+          "text": "Deploy a <c54a0fe>Wall Breaker</c> to check if there are any <cf70d16>Bombs</c> near the Wall.",
+          "unit": "Wall Breaker",
+          "count": 1,
+          "at": [
+            2,
+            30
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH10_Miner_WallBreakers",
+          "text": "Deploy other <c54a0fe>Wall Breakers</c> to break the Wall and get the <c9916c8>Archer Queen</c> to walk inside.",
+          "unit": "Wall Breaker",
+          "count": 3,
+          "at": [
+            2,
+            30
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH10_Miner_Wait_For_Rage",
+          "forceType": true,
+          "absentWaitId": 500000234
+        },
+        {
+          "name": "TH10_Miner_Wizards1",
+          "text": "Deploy <c54a0fe>Wizards</c> to clear some buildings. This ensures that <c9916c8>Archer Queen</c> stays inside the village.",
+          "unit": "Wizard",
+          "count": 1,
+          "at": [
+            2,
+            35
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_7500ms",
+          "forceType": true,
+          "duration": 7500
+        },
+        {
+          "name": "TH10_Miner_Poison",
+          "text": "Use <ce98714>Poison Spell</c> to slow down <cf70d16>Enemy Queen</c>.",
+          "unit": "Poison",
+          "count": 1,
+          "at": [
+            20,
+            30
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH10_Miner_Rage",
+          "text": "Use <cf07bf8>Rage Spell</c> at the entrance to quickly eliminate <cf70d16>Inferno Tower</c> before it roasts your <c54a0fe>Healers</c>!",
+          "unit": "Rage",
+          "count": 1,
+          "at": [
+            13,
+            29
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "TH10_Miner_Wait_For_Miners",
+          "forceType": true,
+          "waitFor": {
+            "data": 1000001,
+            "x": 23,
+            "y": 23
+          }
+        },
+        {
+          "name": "TH10_Miner_Miners",
+          "text": "Now your <c54a0fe>Miners</c> have a clear path around the base.",
+          "unit": "Miner",
+          "count": 23,
+          "at": [
+            3,
+            41
+          ],
+          "radius": 3.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH10_Miner_Wizards2",
+          "text": "Deploy some <c54a0fe>Wizards</c> to clear buildings from corners and sides to keep the <c54a0fe>Miners</c> focused.",
+          "unit": "Wizard",
+          "count": 1,
+          "at": [
+            40,
+            48
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH10_Miner_Wizards3",
+          "text": "Deploy remaining <c54a0fe>Wizards</c> to ensure that <c54a0fe>Miners</c> stay inside the base.",
+          "unit": "Wizard",
+          "count": 1,
+          "at": [
+            37,
+            2
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH10_Miner_BarbarianKing",
+          "text": "Deploy <c9916c8>Barbarian King</c>. He will distract enemy defenses from attacking the <c54a0fe>Miners</c>.",
+          "unit": "Barbarian King",
+          "count": 1,
+          "at": [
+            48,
+            30
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH10_Miner_Heals",
+          "text": "Use Heal spells to keep <c54a0fe>Miners</c> alive when they are under heavy fire.",
+          "duration": 15000
+        }
+      ],
+      "heroFlags": [
+        {
+          "hero": "Barbarian King",
+          "x": 23,
+          "y": 12
+        },
+        {
+          "hero": "Archer Queen",
+          "x": 23,
+          "y": 28
+        }
+      ]
     },
     {
       "id": "CHALLENGE_TH11_EDRAG",
@@ -4625,7 +4869,7 @@
       "id": "CHALLENGE_TH13_HYBRID",
       "name": "Bane of the Ring",
       "townHall": 13,
-      "stage": null,
+      "stage": 156,
       "gold": 700000,
       "elixir": 700000,
       "dark": 7000,
@@ -4740,8 +4984,395 @@
           "count": 2
         }
       ],
-      "steps": [],
-      "heroFlags": []
+      "steps": [
+        {
+          "name": "TH13_Hybrid_Valkyries",
+          "text": "Start by luring enemy Clan Castle troops with <c54a0fe>Valkyries</c>.",
+          "unit": "Valkyrie",
+          "count": 2,
+          "at": [
+            19,
+            2
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_7500ms",
+          "forceType": true,
+          "duration": 7500
+        },
+        {
+          "name": "TH13_Hybrid_ArcherQueen",
+          "text": "Deploy <c9916c8>Archer Queen</c> to deal with the <cf70d16>Ice Golems</c>.",
+          "unit": "Archer Queen",
+          "count": 1,
+          "at": [
+            40,
+            0
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_Healers",
+          "text": "Deploy <c54a0fe>Healers</c> to support the <c9916c8>Archer Queen</c>.",
+          "unit": "Healer",
+          "count": 5,
+          "at": [
+            45,
+            0
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_BabyDragon",
+          "text": "Deploy <c54a0fe>Baby Dragon</c> to clear the bottom side so that <c9916c8>Archer Queen</c> will walk upwards.",
+          "unit": "Baby Dragon",
+          "count": 1,
+          "at": [
+            48,
+            11
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH13_Hybrid_Poison",
+          "text": "Use <ce98714>Poison Spell</c> to get rid of enemy Clan Castle units.",
+          "unit": "Poison",
+          "count": 1,
+          "at": [
+            34,
+            4
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_7500ms",
+          "forceType": true,
+          "duration": 7500
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH13_Hybrid_ElectroDragon",
+          "text": "While the <c9916c8>Archer Queen</c> is busy, start clearing the other corner with <c54a0fe>Electro Dragon</c>.",
+          "unit": "Electro Dragon",
+          "count": 1,
+          "at": [
+            28,
+            48
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_Golem",
+          "text": "Bottom corner of the base has many powerful defenses. Use <c54a0fe>Golem</c> to soak up most of the damage.",
+          "unit": "Golem",
+          "count": 1,
+          "at": [
+            48,
+            37
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_SiegeBarracks",
+          "text": "Deploy <c54a0fe>Siege Barracks</c> behind the <c54a0fe>Golem</c>.",
+          "unit": "Siege Barracks",
+          "count": 1,
+          "at": [
+            48,
+            42
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_BarbarianKing",
+          "text": "Deploy the <c9916c8>Barbarian King</c>.",
+          "unit": "Barbarian King",
+          "count": 1,
+          "at": [
+            48,
+            28
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_5000ms",
+          "forceType": true,
+          "duration": 5000
+        },
+        {
+          "name": "TH13_Hybrid_Rage1",
+          "text": "Use <cf07bf8>Rage Spell</c> to break into the base quickly!",
+          "unit": "Rage",
+          "count": 1,
+          "at": [
+            43,
+            39
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_500ms",
+          "forceType": true,
+          "duration": 500
+        },
+        {
+          "name": "TH13_Hybrid_WallBreaker",
+          "text": "Use <c54a0fe>Wall Breakers</c> to destroy the Wall while defenses are targeting your other troops.",
+          "unit": "Wall Breaker",
+          "count": 1,
+          "at": [
+            45,
+            45
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_Wait_For_Queen",
+          "forceType": true,
+          "absentWaitId": 500000108
+        },
+        {
+          "name": "TH13_Hybrid_WallBreakers2",
+          "text": "Deploy other <c54a0fe>Wall Breakers</c> to break the Wall and get the <c9916c8>Archer Queen</c> to walk inside.",
+          "unit": "Wall Breaker",
+          "count": 3,
+          "at": [
+            34,
+            2
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_Rage2",
+          "text": "Use <cf07bf8>Rage Spell</c> to boost your <c9916c8>Archer Queen</c> and <c54a0fe>Wall Breakers</c>.",
+          "unit": "Rage",
+          "count": 1,
+          "at": [
+            34,
+            7
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true,
+          "forceLocation": true,
+          "exact": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH13_Hybrid_Miners",
+          "text": "Sides are now cleared. Deploy your <c54a0fe>Miners</c> to the core!",
+          "unit": "Miner",
+          "count": 11,
+          "at": [
+            49,
+            20
+          ],
+          "radius": 3.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_GrandWarden",
+          "text": "Deploy <c9916c8>Grand Warden</c> to follow your <c54a0fe>Miners</c>. Use ground mode!",
+          "unit": "Grand Warden",
+          "count": 1,
+          "at": [
+            49,
+            20
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_Hogs",
+          "text": "Deploy some <c54a0fe>Hog Riders</c> to support the <c54a0fe>Miners</c>.",
+          "unit": "Hog Rider",
+          "count": 10,
+          "at": [
+            49,
+            20
+          ],
+          "radius": 3.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_1000ms",
+          "forceType": true,
+          "duration": 1000
+        },
+        {
+          "name": "TH13_Hybrid_RoyalChampion",
+          "text": "Deploy <c9916c8>Royal Champion</c>. She is very powerful together with <c54a0fe>Hog Riders</c>.",
+          "unit": "Royal Champion",
+          "count": 1,
+          "at": [
+            48,
+            20
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH13_Hybrid_Heal",
+          "text": "Use <cffe346>Heal Spell</c> to keep your <c54a0fe>Miners</c> and <c54a0fe>Hog Riders</c> alive.",
+          "unit": "Healing",
+          "count": 1,
+          "at": [
+            35,
+            23
+          ],
+          "radius": 2.0,
+          "pause": true,
+          "forceType": true
+        },
+        {
+          "name": "Wait_2500ms",
+          "forceType": true,
+          "duration": 2500
+        },
+        {
+          "name": "TH13_Hybrid_CleanUp",
+          "text": "Finish the attack with your remaining spells.",
+          "duration": 20000
+        }
+      ],
+      "heroFlags": [
+        {
+          "hero": "Barbarian King",
+          "x": 37,
+          "y": 33
+        },
+        {
+          "hero": "Archer Queen",
+          "x": 28,
+          "y": 15
+        },
+        {
+          "hero": "Grand Warden",
+          "x": 33,
+          "y": 37
+        },
+        {
+          "hero": "Royal Champion",
+          "x": 15,
+          "y": 28
+        }
+      ]
     }
   ]
 }
