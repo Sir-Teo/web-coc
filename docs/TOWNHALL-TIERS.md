@@ -57,6 +57,14 @@ of their maximum health.
 
 Run [the tier audit](../scripts/audit-apk-townhall.py) with the supplied package and `--tier 19` to compare available levels, gates and quotes. The audit counts individual destination rows. It cannot establish screen layout or battle behavior.
 
+Expand **Squad formations** in the Squad Barracks card for deployment order,
+member counts, housing and ability levels. The report checks the package
+fingerprint for the character, squad and special ability tables. A single delay
+applies to a group. A list preserves the individual member offsets. At level
+3 the Baby Dragon and P.E.K.K.A. / Electro Titan squads each use two fewer
+housing spaces while retaining their level 1 ability. The web game does not
+yet support training or deploying squads.
+
 ## Upgrade boosts
 
 The [boost importer](../scripts/import-apk-townhall-boosts.py) reads the four hours columns in

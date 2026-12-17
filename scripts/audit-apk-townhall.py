@@ -23,6 +23,7 @@ STATS = [
     ('Hitpoints', 'Hitpoints'), ('AmountCanBeUpgraded', 'Upgrade limit'),
     ('MaxStoredGold', 'Gold capacity'), ('MaxStoredElixir', 'Elixir capacity'),
     ('MaxStoredDarkElixir', 'Dark elixir capacity'), ('HousingSpace', 'Housing'),
+    ('UnitProduction', 'Unit production'),
     ('HousingSpaceAlt', 'Alternate housing'), ('HousingSpaceSiege', 'Siege housing'),
     ('DPS', 'DPS'), ('AltDPS', 'Alternate DPS'), ('Damage', 'Damage'),
     ('ReflectsDamage', 'Reflects damage'), ('SpikeCooldownMS', 'Spike cooldown (ms)'),
@@ -70,12 +71,18 @@ def training_requirements(archive, fingerprint, labels):
     # Unit progression is separate from construction. Group consecutive levels
     # by their actual requirement, ignoring summons and defensive copies.
     hashes = {entry['file']: entry['sha'] for entry in fingerprint['files']}
-    grouped = defaultdict(lambda: defaultdict(list))
-    for table in ('heroes', 'characters', 'spells'):
+
+    def logic_table(table):
         path = f'logic/{table}.csv'
         data = archive.read('assets/' + path)
         require(hashlib.sha1(data).hexdigest() == hashes[path], 'Bad fingerprint for ' + path)
-        for name, rows in records(decoded_rows(data)).items():
+        return records(decoded_rows(data))
+
+    grouped = defaultdict(lambda: defaultdict(list))
+    characters = logic_table('characters')
+    for table in ('heroes', 'characters', 'spells'):
+        units = characters if table == 'characters' else logic_table(table)
+        for name, rows in units.items():
             for level, row in enumerate(inherited_levels(rows), 1):
                 if row.get('DisableProduction') == 'TRUE':
                     continue
@@ -92,7 +99,72 @@ def training_requirements(archive, fingerprint, labels):
                     if gate:
                         label = labels.get(row.get('TID'), name)
                         grouped[building, int(gate)][source or 'Heroes', label, name].append(level)
-    return grouped
+    return grouped, (characters, logic_table('squads'), logic_table('special_abilities'))
+
+
+def squad_ability(row, abilities, labels):
+    name = row.get('SquadSpecialAbilities')
+    if not name:
+        return '—'
+    level = row['SquadSpecialAbilitiesLevel']
+    ability = next(a for a in inherited_levels(abilities[name]) if a['Level'] == level)
+    title = labels[ability['TID']]
+    if 'SquadSplashDamageCap' in ability:
+        value = 'max ' + ability['SquadSplashDamageCap'] + ' hit per blast'
+    elif 'TrapShieldProtectionPercent' in ability:
+        value = ability['TrapShieldProtectionPercent'] + '% protection'
+    elif 'DeactivateAfterTime' in ability:
+        value = f"{int(ability['DeactivateAfterTime'])/1000:g} s"
+    elif ability.get('SquadSharedTargeting') == 'TRUE':
+        value = 'one target'
+    elif ability.get('ProximityIgnoreSquadMembers') == 'TRUE':
+        value = '+' + ability['BoostDamagePercentage'] + '% damage · ignores squadmates'
+    else:
+        raise ValueError('Review squad ability ' + name)
+    return f'{escape(title)} {int(level)}<br>{escape(value)}'
+
+
+def squad_table(characters, squads, abilities, labels, gate):
+    """Show squads available up to this barracks level, retaining individual delays."""
+    entries = []
+    for rows in characters.values():
+        unit = rows[0]
+        if unit.get('ProductionBuilding') != 'Squad Barracks' or int(unit['BarrackLevel']) > gate:
+            continue
+        key = unit['Squad']
+        formation = inherited_levels(squads[key])
+        first = formation[0]
+        fields = ('Characters', 'Counts', 'Distances', 'SpawnPatterns', 'SpawnDelays',
+                  'FrontDirection', 'UseAvatarLevels')
+        require(first['UseAvatarLevels'] == 'TRUE' and len(rows) == len(formation) and
+                all(row.get(k) == first.get(k) for row in formation for k in fields),
+                'Review changing formation for ' + key)
+        columns = [first.get(k, '').split(';') for k in
+                   ('Characters', 'Counts', 'SpawnDelays', 'SpawnPatterns')]
+        require(len(set(map(len, columns))) == 1, 'Review squad members for ' + key)
+        waves = []
+        for member, count, delays, pattern in zip(*columns):
+            delay = list(map(int, delays.split(':'))) if delays else []
+            require(len(delay) in (0, 1, int(count)), 'Review member delays for ' + key)
+            label = labels[characters[member][0]['TID']]
+            timing = ', '.join(map(str, delay)) + ' ms' if delay else 'No delay listed'
+            shape = f' · {escape(pattern)}' if pattern else ''
+            waves.append((delay or [0], f'<li>{int(count)} × {escape(label)}{shape}<br>{timing}</li>'))
+        lines = ''.join(line for _, line in sorted(waves))
+        body = []
+        for number, (character, squad) in enumerate(zip(inherited_levels(rows), formation), 1):
+            ability = squad_ability(squad, abilities, labels)
+            body.append(f'<tr><th scope="row">{number}</th><td>{int(character["HousingSpace"])}</td>'
+                        f'<td>{ability}</td></tr>')
+        level = int(unit['BarrackLevel'])
+        title = escape(labels[unit['TID']])
+        entries.append((level, f'<section title="{escape(key)}"><b>Barracks {level} · {title}</b>'
+                        f'<ul>{lines}</ul><table><thead><tr><th>Lv</th><th>Housing</th>'
+                        f'<th>Ability</th></tr></thead><tbody>{"".join(body)}</tbody></table></section>'))
+    content = ''.join(entry for _, entry in sorted(entries, reverse=True))
+    return (f'<details class="squads"><summary>Squad formations · {len(entries)}</summary>'
+            f'<p>Deployment delays and abilities from the APK. Squad members use your troop levels.</p>'
+            f'{content}</details>')
 
 
 def training_table(groups):
@@ -135,7 +207,7 @@ def report(archive, tier):
               if len(r) > 1}
     fingerprint = json.loads(archive.read('assets/fingerprint.json'))
     version = fingerprint['version']
-    training = training_requirements(archive, fingerprint, labels)
+    training, squad_sources = training_requirements(archive, fingerprint, labels)
     sheet = 'sc/buildings.sc'
     scene = SC6(attachment_source(archive, sheet)[1])
     textures = IconTextures(archive, scene, dict(textures={}))
@@ -198,6 +270,8 @@ def report(archive, tier):
             state = 'included' if same else 'missing'
             comparison = stat_comparison(levels[i-2] if i > 1 else {}, row, i)
             comparison += training_table(training.get((key, i)))
+            if key == 'Squad Barracks':
+                comparison += squad_table(*squad_sources, labels, i)
             cards.append((group, title, i, f"""
 <article class="{state}"><img alt="" src="{src}"><div><small>Level {i} · {count}</small>
 <h2>{title}</h2><strong>{price}</strong><p>{time}</p>{note}</div>
@@ -216,6 +290,10 @@ table{{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:
 th,td{{padding:5px 3px;text-align:right;border-top:1px solid #eee}}
 th:first-child{{text-align:left}}tbody th{{font-weight:400}}
 .changed td:last-child{{background:#e5f1ef;font-weight:700}}
+.squads{{overflow-wrap:anywhere;font-size:.95rem}}
+.squads section{{margin-top:12px;padding:10px;background:#f7f6f1;border-radius:8px}}
+.squads ul{{padding-left:18px;margin:6px 0}}
+.squads td:last-child{{font-size:.82rem}}
 img{{width:100%}}h1,h2,p{{margin:0}}h2{{font-size:1.15rem;margin-bottom:8px}}
 strong,small{{color:#23596c}}b{{display:block;color:#8b481b;font-size:.9rem}}
 footer{{grid-column:span 2;border-top:1px solid #eee;padding-top:8px;display:grid;gap:6px}}
