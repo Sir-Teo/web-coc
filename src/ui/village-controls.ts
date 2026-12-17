@@ -45,8 +45,6 @@ export function villageFace(
   return `<img class="village-face" data-hud-face="${role}" src="/${faces.get(role)}" alt="" draggable="false">`;
 }
 
-export const CHIEF_NAME = 'Oakheart';
-
 /** The portrait and both text fields open the same profile. The badge
  * carries the chief level, while the second line follows the Town Hall. */
 export function villageProfile(model: GameModel, portrait: string) {
@@ -56,12 +54,12 @@ export function villageProfile(model: GameModel, portrait: string) {
   const hall = html(townHall.replace('<level>', String(model.townhallLevel)));
   return `<header class="player-hud">
     <button class="village-profile" data-action="achievements" aria-label="Chief level ${level}, ${xp}"
-      aria-description="${CHIEF_NAME} · ${hall} · Open profile" title="${xp}">
+      aria-description="${html(model.chiefName)} · ${hall} · Open profile" title="${xp}">
       <span class="profile-face">
         <img class="village-portrait" alt="" draggable="false" src="${portrait}">
         <span class="level-shield${level >= 100 ? ' three-digits' : ''}"><img alt="" draggable="false" src="/${assets.level.path}"><b>${level}</b></span>
       </span>
-      <span class="player-info"><span class="player-name">${CHIEF_NAME}</span><span class="player-hall">${hall}</span></span>
+      <span class="player-info"><span class="player-name">${html(model.chiefName)}</span><span class="player-hall">${hall}</span></span>
     </button>
   </header>`;
 }

@@ -39,6 +39,7 @@ import {
   type InfernoDragonTransition,
 } from './inferno-dragon-transitions';
 import { currentCancellation, type UpgradeCancellation, type UpgradePayment } from './building-job';
+import { defaultChief, type ChiefIdentity } from './chief-name';
 import { chiefProgress, completionXp, finishTimerNow } from './experience';
 import {
   ACHIEVEMENTS,
@@ -753,6 +754,7 @@ export interface RaidHero {
   abilityUsed: boolean;
 }
 export interface Save {
+  chief?: ChiefIdentity;
   superBoosts?: Partial<Record<TroopKind, number>>;
   nativeCampaign?: NativeCampaignProgress;
   version: 4;
@@ -3294,6 +3296,9 @@ export class GameModel {
       const counts = (this.state.achievements ??= emptyAchievements()).counts;
       counts[def.id] = Math.min(Number.MAX_SAFE_INTEGER, (counts[def.id] ?? 0) + add);
     }
+  }
+  get chiefName() {
+    return this.state.chief?.name ?? defaultChief;
   }
   get chiefLevel() {
     return chiefProgress(this.state.xp).level;

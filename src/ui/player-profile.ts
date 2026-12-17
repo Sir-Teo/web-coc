@@ -25,7 +25,7 @@ import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { leagueBadge, leagueName } from './league-badge';
 import { button, html, n } from './menu-controls';
 import { petRosterIcon, rosterIcon } from './roster-art';
-import { CHIEF_NAME, chiefXpLine } from './village-controls';
+import { chiefXpLine } from './village-controls';
 
 const native = (id: keyof typeof profile.assets) => `/${profile.assets[id].path}`;
 
@@ -49,7 +49,7 @@ function overview(m: GameModel, best: number) {
   return `<header class="chief-summary">
     <div class="chief-identity">
       <span class="chief-level" aria-label="Chief level ${m.chiefLevel}">${m.chiefLevel}</span>
-      <div><h2>${CHIEF_NAME}</h2>${chiefXpLine(m)}</div>
+      <div><h2 dir="auto">${html(m.chiefName)}</h2>${chiefXpLine(m)}</div>
       <span class="chief-gems"><img src="/assets/hud-native/v19/wallet-gems.png" alt="">${n(gems)} gems</span>
     </div>
     <div class="chief-league">

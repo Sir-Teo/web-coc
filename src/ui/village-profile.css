@@ -71,6 +71,10 @@
   background: url('/assets/hud-native/v19/profile-label.png') left center / 100% 100% no-repeat;
 }
 .player-name {
+  min-width: 0;
+  max-width: min(31vw, calc(var(--face) * 1.95));
+  text-overflow: ellipsis;
+  overflow: hidden;
   font: clamp(14px, calc(var(--face) * 0.24), 18px) / 1.2 var(--heading);
 }
 .player-hall {

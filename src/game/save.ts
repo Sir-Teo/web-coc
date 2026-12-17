@@ -1,3 +1,4 @@
+import { validChief } from './chief-name';
 import { collectorBoostCost, collectorBoostMs } from './collector-boost';
 import { practiceDefense } from './practice-defense';
 import { validSquadStock, validSquadLevels, isSquad, SQUADS } from './squads';
@@ -169,6 +170,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     return false;
   if (
     (s.version as number) !== version ||
+    (s.chief !== undefined && !validChief(s.chief, s.lastTick)) ||
     typeof s.tutorial !== 'boolean' ||
     !Number.isInteger(s.nextId) ||
     (s.sparkyStones !== undefined &&
