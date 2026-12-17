@@ -101,7 +101,8 @@ try {
           actions: state.raidLog?.[0]?.replay?.actions,
         };
       });
-    const shot = (name) => page.screenshot({ path: `${artifacts}/${name}.png` });
+    const shot = (name) =>
+      page.screenshot({ path: `${artifacts}/${name}.png`, animations: 'disabled' });
     await page.locator('.train-add').tap();
     await tap('army-presets');
     await page
@@ -109,6 +110,21 @@ try {
       .fill(`https://link.clashofclans.com/en?action=CopyArmy&army=${code}`);
     const preview = page.locator('.army-import-preview');
     await expect(preview).toContainText('1 troop spaces · 0 spell spaces · 1 siege');
+    const panel = preview.locator('.shared-panel');
+    await expect(panel.locator('[data-quick-capacity]')).toHaveText(['1', '0', '1', '8']);
+    await expect(panel.locator('.shared-copy')).toBeEnabled();
+    await panel.evaluate(async (el) => {
+      const backgrounds = ['.shared-strip', '[data-composition-kind]', '.shared-copy'].map(selector => {
+        const url = getComputedStyle(el.querySelector(selector)).backgroundImage;
+        const img = new Image();
+        img.src = url.match(/url\("([^"]+)"\)/)[1];
+        return img;
+      });
+      await Promise.all([...el.querySelectorAll('img'), ...backgrounds].map((img) => img.decode()));
+      el.scrollIntoView({ block: 'start' });
+    });
+    await expect(panel).toBeInViewport({ ratio: 0.98 });
+    await shot('00-lineup');
     const castle = preview.locator('.recipe-castle');
     await castle.locator('summary').tap();
     for (const [name, count] of [
@@ -117,7 +133,9 @@ try {
       ['Giant', 1],
       ['Healing Spell', 1],
     ]) {
-      await expect(castle.locator(`[title="${name}"]`)).toHaveText(`×${count}`);
+      const card = castle.locator(`[title="${name}"]`);
+      await expect(card.locator('b')).toHaveText(`×${count}`);
+      await expect(card.locator('small')).toHaveText(name);
     }
     expect((await read()).army.battledrill).toBe(0);
     await shot('01-preview');
