@@ -86,6 +86,18 @@ try {
       expect(
         await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
       ).toBe(820);
+      const watch = page.getByRole('button', { name: 'Watch Barbarian Puppet in action' });
+      const previewPuppet = async () => {
+        await watch.click();
+        await expect(page.locator('.battle-enemy')).toContainText('Barbarian Puppet · Level 3');
+        await expect(page.locator('[data-action=replay-export]')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Back to details' }).click();
+        await expect(watch).toBeFocused();
+        expect(
+          await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
+        ).toBe(820);
+      };
+      await previewPuppet();
       await page.locator('.equipment-card[data-action="native-item:earthquake-boots"]').click();
       await page.locator('[data-action="native-equip:earthquake-boots,1"]').click();
       await expect(page.locator('.equipped-label')).toContainText('slot 2');
@@ -113,6 +125,9 @@ try {
         'Earthquake Boots',
       );
       await expect(page.locator('[data-hero="king"] .hero-equipment')).toContainText('LEVEL 3');
+      await page.locator('[data-hero="king"] [data-action="native-slot:barbarian-puppet"]').click();
+      await previewPuppet();
+      await page.locator('[data-action="panel-back"]').click();
       await page.locator('[data-action="practice"]').click();
       await page.getByRole('button', { name: 'Barbarian King, Deploy King', exact: true }).click();
       // Native battles carry the roster in `heroes`; the King is found by kind.
@@ -177,6 +192,7 @@ try {
         import: true,
         oreUpgrade: true,
         gemUpgrade: true,
+        equipmentPreview: true,
         savedLoadout: true,
         timedSummons: 16,
         replay: true,
