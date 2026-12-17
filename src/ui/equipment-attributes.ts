@@ -28,6 +28,8 @@ export const EQUIPMENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
     'Adds damage based on the target’s maximum health; the bonus changes as more army housing is deployed.',
   'henchmen-puppet': 'Summons two flying Henchmen and briefly conceals the Prince.',
   'dark-orb': 'Launches a slow-moving projectile that damages and slows targets along its path.',
+  'cosmic-portal':
+    'Returns the Prince and nearby allies to the deployment bar. They recover health and move faster when redeployed.',
   'metal-pants': 'Temporarily protects the Prince by reducing damage he takes.',
   'noble-iron': 'The Prince’s first attacks have extra range and damage.',
   'dark-crown': 'Increases the Prince’s strength in stages as friendly army housing is lost.',
@@ -221,6 +223,16 @@ export function equipmentAttributes(slug: string, level: number, preview = false
         ['Slowdown', percent(value('FrostOnHitPercent'))],
         ['Slow duration', sec(seconds(a, 'FrostOnHitTime'))],
         ['Path radius', tile(tiles(a, 'PenetratingRadius'))],
+      ];
+      break;
+    case 'cosmic-portal':
+      effect = [
+        ['Radius', tile(tiles(a, 'RecallTroopsRadius')), 'Radius'],
+        ['Recall healing', percent(value('RecallHealPercent')), 'Heal'],
+        ['Movement speed', bonus(value('RecallSpeedBoost')), 'MovementSpeedBoost'],
+        ['Recall capacity', f(value('RecallHousing')), 'RecallCapacity'],
+        ['Haste duration', sec(seconds(a, 'RecallSpeedBoostTimeMS'))],
+        ['Activation delay', sec(seconds(a, 'PreActivationDelayTime'))],
       ];
       break;
     case 'metal-pants':

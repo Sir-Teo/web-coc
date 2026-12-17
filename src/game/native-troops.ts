@@ -108,7 +108,7 @@ import {
 import { battleMapSize, type BattleMapSize } from './grid';
 import { presentBuilding, targetableBuilding } from './hidden-tesla';
 import { flag, nativeRow, num, seconds as nativeSeconds, text, tiles } from './native-data';
-import { castNativeSpell, stepNativeSpells, type NativeSpellContext } from './native-spells';
+import { castNativeSpell, recallUnits, stepNativeSpells, type NativeSpellContext } from './native-spells';
 import {
   buildingEffects,
   buildingHidden,
@@ -3198,6 +3198,14 @@ export function stepNativeBattle(ctx: NativeTroopContext) {
     for (const defender of battle.defenders ?? []) tickDefenderHitPoison(defender, battle.elapsed);
   for (const u of battle.units) {
     const effects = u.native?.effects;
+    const portal = effects?.portal;
+    if (effects && portal && portal.at <= battle.elapsed + 1e-9) {
+      delete effects.portal;
+      delete u.native!.untargetable;
+      if (!u.ejected && !u.native?.recalled && u.hp > 0)
+        recallUnits(ctx, { x: u.x, y: u.y, budget: portal.capacity }, portal.at, portal.radius,
+          { prince: u.id, tier: portal.tier });
+    }
     if (effects?.brooch) {
       const barrier = effects.brooch;
       if (u.ejected || u.native?.recalled || u.hp <= 0) {

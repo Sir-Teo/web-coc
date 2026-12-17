@@ -125,6 +125,15 @@ function applyAbility(
             : 1),
       };
   }
+  if (ability.name === 'MPCosmicPortal') {
+    effects.portal = {
+      at: at + seconds(row, 'PreActivationDelayTime'),
+      tier: ability.level,
+      radius: tiles(row, 'RecallTroopsRadius'),
+      capacity: num(row, 'RecallHousing'),
+    };
+    if (flag(row, 'Untargetable')) unit.native!.untargetable = true;
+  }
   if (ability.name === 'ShieldBroochShield') {
     const capacity = num(row, 'AbsorbChargeMax');
     effects.brooch = {

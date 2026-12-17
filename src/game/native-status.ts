@@ -30,6 +30,8 @@ export interface UnitEffects {
   jumpUntil?: number;
   invisibleUntil?: number;
   shield?: { until: number; percent: number };
+  /** The Prince remains protected until the recall pulse. */
+  portal?: { at: number; tier: number; radius: number; capacity: number };
   /** Royal Champion barrier. A full charge protects through its release delay. */
   brooch?: {
     start: number;

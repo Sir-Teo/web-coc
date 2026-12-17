@@ -9,4 +9,5 @@ export interface RecalledSplitTroop {
   level: number;
   hp: number;
   owner?: number;
+  portalTier?: number;
 }

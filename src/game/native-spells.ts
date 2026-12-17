@@ -87,7 +87,7 @@ export interface NativeSpellContext {
   /** Creates a housing-free unit; supplied by the troop context. */
   spawn?(kind: UnitKind, level: number, x: number, y: number, at: number, owner?: number): Unit;
   /** Returns a unit to the deployment bar; supplied by the model. */
-  recall?(unit: Unit, at?: number): void;
+  recall?(unit: Unit, at?: number, portalTier?: number): void;
 }
 
 export { spellRow };
@@ -624,7 +624,7 @@ function supportAttackers(
       cast.name === 'Invisibility' &&
       !flag(row, 'ImmunityTotems'));
   for (const u of battle.units) {
-    if (!liveAttacker(u, at) || (isTotem(u) && !affectsTotems)) continue;
+    if (!liveAttacker(u, at) || u.native?.effects?.portal || (isTotem(u) && !affectsTotems)) continue;
     if (u.native?.siege && immuneSieges) continue;
     if (excludesOwner && u.id === cast.owner) continue;
     if (distance2D(u.x - x, u.y - y) > radius + 1e-9) continue;
@@ -832,13 +832,20 @@ function cloneUnits(
 }
 
 /** Recall prefers heroes, then the largest housing, then the earliest deployment. */
-function recallUnits(ctx: NativeSpellContext, cast: NativeSpellCast, at: number, radius: number) {
+export function recallUnits(
+  ctx: NativeSpellContext,
+  cast: Pick<NativeSpellCast, 'x' | 'y' | 'budget'>,
+  at: number,
+  radius: number,
+  portal?: { prince: number; tier: number },
+) {
   if (!ctx.recall) return;
   const { battle } = ctx;
   const candidates = battle.units
     .filter(
       (u) =>
         liveAttacker(u, at) &&
+        !u.native?.effects?.portal &&
         (deployable(u) || (battle.nativeSplitRecall && isSplitHog(u.kind))) &&
         !isTotem(u) &&
         !u.native?.siege &&
@@ -847,6 +854,7 @@ function recallUnits(ctx: NativeSpellContext, cast: NativeSpellCast, at: number,
     )
     .sort(
       (a, b) =>
+        Number(b.id === portal?.prince) - Number(a.id === portal?.prince) ||
         Number(!!b.hero) - Number(!!a.hero) ||
         combatHousing(b) - combatHousing(a) ||
         (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) ||
@@ -867,7 +875,7 @@ function recallUnits(ctx: NativeSpellContext, cast: NativeSpellCast, at: number,
     const space = combatHousing(u) + (carriesPet ? 20 : 0);
     if (space > (cast.budget ?? 0)) continue;
     cast.budget! -= space;
-    ctx.recall(u, at);
+    ctx.recall(u, at, portal?.tier);
   }
 }
 

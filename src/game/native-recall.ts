@@ -1,6 +1,36 @@
 import source from '../../reference/recall/effects.json' with { type: 'json' };
+import { nativeRow, num, seconds } from './native-data';
+import { mergeBoost } from './native-boost';
+import { unitEffects } from './native-status';
+import { SPELL_SPEED_SCALE } from './spell-progression';
 import type { Battle, Unit } from './model';
 import type { NativeEffectEvent } from './native-effects';
+// Spell recalls retain their original numeric queue. Keep the tier on the same
+// entry as HP so mixed spell and Pendant returns never shift Haste to another unit.
+export type RecallStock = number | { hp: number; portalTier: number };
+
+export function recallHealth(unit: Unit, tier?: number) {
+  if (tier === undefined || unit.hp <= 0 || unit.native?.noHealing) return unit.hp;
+  const heal = num(nativeRow('abilities', 'MPCosmicPortal', tier), 'RecallHealPercent');
+  return Math.min(unit.maxHp, unit.hp + (unit.maxHp * heal) / 100);
+}
+
+export function portalHaste(unit: Unit, tier: number, at: number) {
+  if (unit.hp <= 0) return;
+  const row = nativeRow('abilities', 'MPCosmicPortal', tier);
+  const effects = unitEffects(unit);
+  effects.boost = mergeBoost(
+    effects.boost,
+    'portal',
+    {
+      until: at + seconds(row, 'RecallSpeedBoostTimeMS'),
+      damage: 0,
+      speed: num(row, 'RecallSpeedBoost') / SPELL_SPEED_SCALE,
+    },
+    at,
+  );
+}
+
 export interface RecallEvent {
   key: string;
   unitId: number;
@@ -38,10 +68,12 @@ export function needsRecallPresentation(battle: Battle | null | undefined) {
   return (
     !!battle?.nativeRecallPresentation &&
     (battle.spells.recall > 0 ||
+      battle.nativeHeroes?.some(
+        (hero) => hero.recalledHp !== undefined || hero.items.some((item) => item.slug === 'cosmic-portal'),
+      ) ||
       (battle.nativeRecallEvents?.length ?? 0) > 0 ||
       Object.values(battle.recalledHp ?? {}).some((hp) => (hp?.length ?? 0) > 0) ||
       Object.values(battle.recalledSplits ?? {}).some((stock) => (stock?.length ?? 0) > 0) ||
-      battle.nativeHeroes?.some((hero) => hero.recalledHp !== undefined) ||
       battle.hero?.recalledHp !== undefined)
   );
 }

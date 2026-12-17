@@ -65,6 +65,7 @@ export interface NativeBattleHero extends HeroSetup {
   /** Hitpoints kept by a Recall Spell. */
   recalledHp?: number;
   recalledPetHp?: number;
+  recalledPortalTier?: number;
   /** Version 82: remaining finite-hit equipment retained while the Hero is recalled. */
   recalledAttackExtra?: UnitEffects['extraDamage'];
   /** Version 144: Snake Bracelet's damage total and per-battle summon progress survive Recall. */

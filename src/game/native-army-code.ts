@@ -1,4 +1,4 @@
-import brooch from '../../reference/equipment/shield-brooch-19.json' with { type: 'json' };
+import { addedEquipment } from './equipment-additions';
 import index from '../../reference/army-codes/index.json' with { type: 'json' };
 import { emptyArmy, emptySpells, type ArmyPreset, type CastlePlan, type PresetHero } from './army';
 import { TROOP_KEYS, SPELL_KEYS, type TroopKind } from './data';
@@ -18,6 +18,8 @@ import { isSiege } from './special-troops';
 
 const inverse = <K extends string>(source: Record<K, string>) =>
   new Map(Object.entries(source).map(([kind, name]) => [name as string, kind as K]));
+const itemNames = [...index.items];
+for (const item of addedEquipment) itemNames[item.index] = item.name;
 const heroes = inverse(HERO_SOURCE),
   pets = inverse(PET_SOURCE);
 
@@ -106,7 +108,7 @@ export function decodeNativeArmyCode(code: string): NativeArmyCode | null {
     const items: string[] = [];
     for (const id of itemIds) {
       if (id === undefined) continue;
-      const name = Number(id) === brooch.index ? brooch.title : index.items[Number(id)];
+      const name = itemNames[Number(id)];
       if (!name) return null;
       const slug = itemSlug(name);
       if (!validItem(slug) || itemHero(slug) !== kind || items.includes(slug)) return null;

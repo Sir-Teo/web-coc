@@ -48,8 +48,8 @@ describe('Epic shop uses the permanent source catalogue and Blacksmith rules', (
     const m = village();
     const roster = epicShopRoster(m);
     expect(roster.map((r) => r.hero)).toEqual(HERO_KINDS);
-    expect(roster.flatMap((r) => r.catalog)).toHaveLength(19);
-    expect(new Set(roster.flatMap((r) => r.catalog)).size).toBe(19);
+    expect(roster.flatMap((r) => r.catalog)).toHaveLength(20);
+    expect(new Set(roster.flatMap((r) => r.catalog)).size).toBe(20);
     for (const hero of HERO_KINDS)
       expect(epicShopRoster(village(10, [hero]))).toEqual([
         { hero, catalog: epicItemsFor(hero), owned: 0 },

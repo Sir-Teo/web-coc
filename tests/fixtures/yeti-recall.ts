@@ -81,6 +81,7 @@ export function yetiRecallRecording(
   const recalled = snapshot(),
     damageBefore = r.unit.native!.damageTaken!,
     hp = r.battle.recalledHp![kind]![0];
+  if (typeof hp !== 'number') throw Error('Spell recall unexpectedly granted Portal Haste');
   r.until(r.battle.elapsed + 2);
   const held = snapshot();
   step();

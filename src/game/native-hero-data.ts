@@ -12,6 +12,7 @@ import {
   type NativeRow,
 } from './native-data';
 import { equipmentItemRow, type EquipmentVersion } from './equipment-profile';
+import { addedEquipment } from './equipment-additions';
 import type { Resource } from './data';
 
 /**
@@ -106,6 +107,7 @@ export const itemSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+
 export const ITEM_BY_SLUG = new Map(ITEM_NAMES.map((name) => [itemSlug(name), name]));
 /** Official display names for the client records that were renamed (wiki dossier README). */
 export const ITEM_DISPLAY: Record<string, string> = {
+  ...Object.fromEntries(addedEquipment.map((e) => [e.name, e.title])),
   'Piercing Arrow': 'Giant Arrow',
   'Frost Charm': 'Frost Flake',
   ElectroAttack: 'Electro Fangs',

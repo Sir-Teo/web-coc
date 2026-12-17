@@ -1,4 +1,4 @@
-import brooch from '../../reference/equipment/shield-brooch-19.json' with { type: 'json' };
+import { addedEquipment } from './equipment-additions';
 import profile from '../../reference/equipment/profile-19.json' with { type: 'json' };
 import { nativeLevels, nativeRow, type NativeRow } from './native-data';
 
@@ -30,5 +30,5 @@ export const equipmentItemRow = profiledRows('items', profile.items);
 export const equipmentAbilityRow = profiledRows('abilities', profile.abilities);
 export const equipmentStatBars: Readonly<Record<string, readonly string[]>> = {
   ...profile.statBars,
-  [brooch.title]: brooch.statBars,
+  ...Object.fromEntries(addedEquipment.map((e) => [e.name, e.statBars])),
 };

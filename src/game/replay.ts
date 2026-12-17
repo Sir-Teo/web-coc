@@ -89,7 +89,8 @@ const HERO_HALL_13_VERSION = 319;
 const SHRINE_LEVELS_VERSION = 320;
 const LABORATORY_17_VERSION = 321;
 const SHIELD_BROOCH_VERSION = 322;
-export const REPLAY_VERSION = SHIELD_BROOCH_VERSION;
+const PORTAL_PENDANT_VERSION = 323;
+export const REPLAY_VERSION = PORTAL_PENDANT_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -469,6 +470,11 @@ function fullMapPractice(
     NATIVE_CAMPAIGN[s.index]?.useFullMapSize === true
   );
 }
+function canRecall(spells: ReplaySetup['spells'], heroes: ReplaySetup['heroes'], version: number) {
+  return (spells?.recall ?? 0) > 0 || (version >= PORTAL_PENDANT_VERSION &&
+    !!heroes?.some((hero) => hero.items.some((item) => item.slug === 'cosmic-portal')));
+}
+
 export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Battle {
   const practiceCargo =
     version >= SIEGE_CARGO_REPLAY_VERSION && setup.practice
@@ -503,6 +509,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const homeAirBomb =
     s.catalog !== 'goblin-v1' &&
     s.buildings.some((building) => building.kind === 'airbomb' && !building.npc);
+  const recall = canRecall(s.spells, s.heroes, version);
   const petSpring = version >= 237 && homeSpring && s.heroes?.some((hero) => hero.pet);
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
@@ -547,7 +554,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     s.buildings.some(({ kind }) => kind === 'scattershot')
       ? { nativeCampaignScattershotConcealment: true as const }
       : {}),
-    ...(version >= 298 && s.spells?.recall && s.heroes?.some(({ pet }) => pet)
+    ...(version >= 298 && recall && s.heroes?.some(({ pet }) => pet)
       ? { nativeRecallPetCapacity: true as const }
       : {}),
     ...(version >= 297 && s.spells?.iceblock ? { nativeIceBlockBuildingImmunity: true as const } : {}),
@@ -627,10 +634,10 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= 267 && s.heroes?.some(({ kind }) => kind === 'warden')
       ? { nativeWardenGroupThreshold: true as const }
       : {}),
-    ...(version >= 266 && s.spells.recall > 0 && s.heroes?.some(({ pet }) => pet?.kind === 'crow')
+    ...(version >= 266 && recall && s.heroes?.some(({ pet }) => pet?.kind === 'crow')
       ? { nativeIndependentRavenRecall: true as const }
       : {}),
-    ...(version >= 265 && campaignEagle && s.spells.recall > 0
+    ...(version >= 265 && campaignEagle && recall
       ? { nativeEagleRecallHousing: true as const }
       : {}),
     ...(version >= 264 && campaignEagle && s.heroes?.length
@@ -855,7 +862,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= 180 && s.army.apprenticewarden > 0
       ? { nativeApprenticeWindup: true as const }
       : {}),
-    ...(version >= 179 && s.army.superhogrider > 0 && s.spells.recall > 0
+    ...(version >= 179 && s.army.superhogrider > 0 && recall
       ? { nativeSplitRecall: true as const }
       : {}),
     ...(version >= 178 && s.army.miner > 0 ? { nativeMinerWindup: true as const } : {}),
@@ -1483,6 +1490,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         if (
           !object(item) ||
           !validItem(item.slug) ||
+          (item.slug === 'cosmic-portal' && value.version < PORTAL_PENDANT_VERSION) ||
           (item.slug === 'shield-brooch' && value.version < SHIELD_BROOCH_VERSION) ||
           slugs.has(item.slug) ||
           itemHero(item.slug) !== hero.kind ||
@@ -1684,7 +1692,7 @@ export function validateReplay(value: unknown): value is ReplayData {
         (value.version < 179 ||
           !isSplitHog(a.kind) ||
           s.army.superhogrider <= 0 ||
-          s.spells.recall <= 0)
+          !canRecall(s.spells, s.heroes, value.version))
       )
         return false;
       if (a.type === 'spell' && !spellKeys.includes(a.kind)) return false;

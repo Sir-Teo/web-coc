@@ -15,7 +15,7 @@ The [inspector](../scripts/inspect-apk-equipment.py) reads the first frame of ea
 
 The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The popup's three background grids are 5965 (outer window), 7540 (inventory panel) and 17811 (recessed item tray). The web layout stretches these independently to accommodate the detail view. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
 
-Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch to the original 42 items. Portal Pendant (Cosmic Portal) and Blizzard Axe are still outside the playable roster.
+Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch and Portal Pendant (Cosmic Portal) to the original 42 items. Blizzard Axe remains outside the playable roster.
 
 The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. Comparing the item table alone cannot establish whether an ability's behavior changed.
 
@@ -33,12 +33,19 @@ Replay version 322 allows the Brooch on the Royal Champion. It absorbs 2,650 to 
 
 The shield dome comes from three clips in `vfx_character.sc`. They share one mask and two 60-frame opacity tracks at 30 fps. The web renderer changes color at thirds of the remaining charge and positions the mask over the Champion. Those thresholds and placement are estimates. Reduced motion keeps the color changes and freezes the pulse. The deployment card shows protection separately from health.
 
-### Other item records in the supplied package
+### Minion Prince’s Portal Pendant
 
-The item rows link to `logic/special_abilities.csv` through `MainAbilities` and `MainAbilityLevels`. These two records need different gameplay from the one-use shield. The following are observations from the files, pending runtime verification.
+The item rows link to `logic/special_abilities.csv` through `MainAbilities` and `MainAbilityLevels`. The [Portal Pendant profile](../reference/equipment/portal-pendant-19.json) retains the item name Cosmic Portal for saves. The army link `h6e61u1x0` infers index 61 from row order. The web shop applies the 1,500 gem Epic price. The live price and availability are unconfirmed.
 
-* Portal Pendant links 27 item levels to ten `MPCosmicPortal` tiers. The localized description sends the Minion Prince and nearby allies back to the deployment bar. Recall housing ranges from 160 to 400, healing from 22% to 35%, and the speed boost lasts 3.5 to 8 seconds. The ability table gives a 500 ms activation delay.
-* Blizzard Axe links 33 item levels to twelve `BarbarianKingBlizzardAxe` tiers. It allows three activations, blocks use while active and starts a two-second cooldown on deactivation. The active window lasts 4.5 to 6 seconds. The linked `Blizzard Axe Aura` spell includes a pull, a 200 ms hit interval, separate inner and outer damage and slow values, and immunity for walls.
+`python3 scripts/import-apk-portal-pendant.py "/path/to/Clash of Clans 19.32.21.apk" --check` verifies the item and icon.
+
+Portal Pendant links 27 item levels to ten `MPCosmicPortal` tiers. The localized description sends the Minion Prince and nearby allies back to the deployment bar. Recall housing ranges from 160 to 400, healing from 22% to 35%, and the speed boost lasts 3.5 to 8 seconds. The ability table gives a 500 ms activation delay.
+
+Version 323 replays allow the Pendant. The web simulation protects the Prince during buildup, then samples nearby units at his current position. He gets priority and counts against capacity. The rest follow Recall Spell housing and pet rules. Healing uses each unit’s maximum HP and caps at full health. Time in the deployment bar does not consume Haste. Speed 56 uses the Haste Spell scale of eight units per tile per second. These choices need a live comparison.
+
+### Remaining Legendary equipment
+
+Blizzard Axe links 33 item levels to twelve `BarbarianKingBlizzardAxe` tiers. It allows three activations, blocks use while active and starts a two-second cooldown on deactivation. The active window lasts 4.5 to 6 seconds. The linked `Blizzard Axe Aura` spell includes a pull, a 200 ms hit interval, separate inner and outer damage and slow values, and immunity for walls.
 
 ## Equipment balance and replay compatibility
 

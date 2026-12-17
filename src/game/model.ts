@@ -603,7 +603,7 @@ import {
 import { activateHero, refreshHeroPassives, stepHeroAbilities } from './native-hero-abilities';
 import { stepSeekingShieldLaunches } from './native-seeking-shield';
 import { initializePhoenix, stepPhoenix, hatchPhoenix, recallPhoenix } from './native-phoenix';
-import { recordRecallEvent, type RecallEvent } from './native-recall';
+import { portalHaste, recallHealth, recordRecallEvent, type RecallEvent, type RecallStock } from './native-recall';
 import { revivableHero, pendingHeroRevive, reviveTargetUnit } from './revive-targets';
 
 /** What a Book finishes: a building's running upgrade, the research, a hero's or the pets'. */
@@ -1480,7 +1480,7 @@ export interface Battle {
   /** Town Hall level of the attacker, for hero scaling. */
   townhall?: number;
   /** Health of recalled troops waiting in the deployment bar, first recalled first redeployed. */
-  recalledHp?: Partial<Record<TroopKind, number[]>>;
+  recalledHp?: Partial<Record<TroopKind, RecallStock[]>>;
   /** Version 145: counters in the same FIFO order as each troop kind's recalledHp queue. */
   recalledYeti?: Partial<
     Record<'yeti' | 'superyeti', { damageTaken: number; damageSpawns: number }[]>
@@ -7509,6 +7509,11 @@ export class GameModel {
       spawnedAt: b.elapsed,
       native: initialNativeState(unitKind, hero.level),
     });
+    const portalTier = hero.recalledPortalTier;
+    if (portalTier !== undefined) {
+      portalHaste(b.units.at(-1)!, portalTier, b.elapsed);
+      delete hero.recalledPortalTier;
+    }
     if (b.nativeSnakeBraceletRecall && hero.recalledDamageTaken !== undefined) {
       b.units.at(-1)!.native!.damageTaken = hero.recalledDamageTaken;
       delete hero.recalledDamageTaken;
@@ -7541,6 +7546,8 @@ export class GameModel {
         spawnedAt: b.elapsed,
         native: initialNativeState(petUnitKind(hero.pet.kind), hero.pet.level),
       });
+      if (portalTier !== undefined && recalledPet !== undefined)
+        portalHaste(b.units.at(-1)!, portalTier, b.elapsed);
       if (b.nativePhoenixResurrection && hero.pet.kind === 'phoenix') {
         const native = this.nativeContext(b, this.sharedWalls(b));
         initializePhoenix(
@@ -8347,7 +8354,8 @@ export class GameModel {
       if (b.nativeMonolithHousing !== undefined)
         b.nativeMonolithHousing += isSiege(k) ? 1 : TROOPS[k].space;
     }
-    this.placeTroop(b, k, x, y, recalled);
+    this.placeTroop(b, k, x, y, typeof recalled === 'object' ? recalled.hp : recalled);
+    if (typeof recalled === 'object') portalHaste(b.units.at(-1)!, recalled.portalTier, b.elapsed);
     if (
       recalled === undefined &&
       ((b.nativeSneakyGoblinDeploymentClock && k === 'sneakygoblin') ||
@@ -8409,6 +8417,7 @@ export class GameModel {
         returned.owner,
       );
     unit.hp = Math.min(unit.maxHp, returned.hp);
+    if (returned.portalTier !== undefined) portalHaste(unit, returned.portalTier, battle.elapsed);
     this.onEffect(
       recordRecallEvent(battle, unit, 'redeploy')
         ? { type: 'recall-unit', sourceId: unit.id, text: 'redeploy', x: unit.x, y: unit.y }
@@ -8714,7 +8723,7 @@ export class GameModel {
       nextId: () => this.nextCombatId(),
       troopLevel: (kind) => this.troopLevel(kind),
       passableWalls: new Set(),
-      recall: (u, at) => this.recallUnit(b, u, at),
+      recall: (u, at, tier) => this.recallUnit(b, u, at, tier),
     };
   }
   /** Troops that would divert onto a newly revealed Hidden Tesla. */
@@ -8724,8 +8733,9 @@ export class GameModel {
     const s = statsFor(b, u);
     return s.preferredClass === 'Defense' || !!s.preferredBuilding;
   }
-  /** Recall Spell: the unit leaves the field and its card returns with the same health. */
-  private recallUnit(b: Battle, u: Unit, at = b.elapsed) {
+  /** Return one original body to its card, preserving the source of any redeployment bonus. */
+  private recallUnit(b: Battle, u: Unit, at = b.elapsed, portalTier?: number) {
+    const hp = recallHealth(u, portalTier);
     const original = recordRecallEvent(b, u, 'disappear', at);
     if (b.nativeRevengeDeck && u.native) delete u.native.revengeHits;
     for (const cast of b.nativeSpellCastHistory ?? [])
@@ -8739,7 +8749,8 @@ export class GameModel {
     if (roster) {
       recallPhoenix(b, roster, u);
       roster.unitId = null;
-      roster.recalledHp = u.hp;
+      roster.recalledHp = hp;
+      if (portalTier !== undefined) roster.recalledPortalTier = portalTier;
       if (
         b.nativeSnakeBraceletRecall &&
         roster.kind === 'king' &&
@@ -8757,7 +8768,7 @@ export class GameModel {
       const pet = b.units.find((other) => other.id === roster.petId);
       if (pet && !(b.nativeIndependentRavenRecall && pet.kind === 'greedyraven')) {
         (pet.native ??= {}).recalled = true;
-        roster.recalledPetHp = pet.hp;
+        roster.recalledPetHp = recallHealth(pet, portalTier);
         roster.petId = null;
       }
     } else if (u.hero && b.hero) {
@@ -8766,14 +8777,15 @@ export class GameModel {
     } else if (b.nativeSplitRecall && isSplitHog(u.kind)) {
       ((b.recalledSplits ??= {})[u.kind] ??= []).push({
         level: u.level ?? this.troopLevel('superhogrider'),
-        hp: u.hp,
+        hp,
+        ...(portalTier !== undefined ? { portalTier } : {}),
         ...(u.native?.owner !== undefined ? { owner: u.native.owner } : {}),
       });
     } else if (TROOP_KEYS.includes(u.kind as TroopKind)) {
       const kind = u.kind as TroopKind;
       b.remaining[kind]++;
       if (!b.practice && !b.fixedArmy) this.state.army[kind]++;
-      ((b.recalledHp ??= {})[kind] ??= []).push(u.hp);
+      ((b.recalledHp ??= {})[kind] ??= []).push(portalTier === undefined ? hp : { hp, portalTier });
       if (b.nativeYetiRecall && (kind === 'yeti' || kind === 'superyeti'))
         ((b.recalledYeti ??= {})[kind] ??= []).push({
           damageTaken: u.native?.damageTaken ?? 0,
