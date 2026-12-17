@@ -224,7 +224,7 @@ it('PEKKA hits hard, Valkyrie spins a self-centered ground splash after her new-
   const pekka = spawnGarrisonDefender(battle, 'pekka', 8, 1, 20, 20, 0);
   battle.units = [unit(1, 'giant', 20.5, 20, { hp: 9000, maxHp: 9000 })];
   untilAttacks(battle, pekka, 1);
-  expect(battle.units[0].hp).toBe(7902);
+  expect(battle.units[0].hp).toBe(9000 - 1188);
 
   const second = fixture();
   const valkyrie = spawnGarrisonDefender(second, 'valkyrie', 7, 1, 10, 10, 0);

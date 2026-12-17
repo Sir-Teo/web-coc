@@ -1,6 +1,6 @@
 import { hurtUnit, unitTriggersTraps } from './native-status';
 import { distance2D } from './distance';
-import { BUILDINGS, TROOPS, springCapacity, trapStats } from './data';
+import { BUILDINGS, TROOPS, unitSpace, combatHousing, springCapacity, trapStats } from './data';
 import type { Battle, Building, FX, Unit } from './model';
 import { PUMPKIN_BOMB } from './pumpkin-bomb';
 import { NPC_BUILDINGS } from './npc-buildings';
@@ -200,7 +200,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
     const canHit = (u: Unit) =>
       u.hp > 0 &&
       (trap.npc !== 'shrink-trap' || (!u.ejected && (u.spawnedAt ?? 0) <= battle.elapsed)) &&
-      ((u.hero ? 25 : TROOPS[u.kind].space) >= (d.minHousing ?? 0) ||
+      (combatHousing(u) >= (d.minHousing ?? 0) ||
         (mineTargetsSieges && (u.kind === 'battleblimp' || u.kind === 'stoneslammer'))) &&
       (!d.springCapacity || (u.springUntil ?? 0) <= battle.elapsed) &&
       (mode === 'both' || !!TROOPS[u.kind].flying === (mode === 'air'));
@@ -216,7 +216,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
         if (!eligible(u)) continue;
         const dist = distance2D(u.x - center.x, u.y - center.y);
         if (dist > d.trigger) continue;
-        const space = u.hero ? 25 : TROOPS[u.kind].space;
+        const space = combatHousing(u);
         const lead = d.springCapacity ? space - pickSpace : 0;
         if (
           pick === undefined ||
@@ -382,7 +382,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
           ? { ejected: false, hp: Math.max(0, target.hp - power * 0.5), bounce: true }
           : {
               ...springOutcome(
-                TROOPS[target.kind].space,
+                unitSpace(target),
                 target.hp,
                 springCapacity(trap.level),
                 damage,
@@ -418,7 +418,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
             'pushback' in d &&
             d.pushback &&
             u.hp > 0 &&
-            (u.hero ? 25 : TROOPS[u.kind].space) <=
+            combatHousing(u) <=
               ((d as { pushbackHousing?: number }).pushbackHousing ?? 0)
           ) {
             fling(battle, u, state.x, state.y, d.pushback as number);

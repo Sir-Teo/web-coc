@@ -413,6 +413,7 @@ import { shrinkStepTime, type ShrinkStatus } from './shrink-trap';
 import {
   BUILDINGS,
   TROOPS,
+  unitSpace,
   SPELLS,
   TROOP_KEYS,
   SPELL_KEYS,
@@ -862,6 +863,8 @@ export interface Unit {
   level?: number;
   /** Native roster state created only by version 45+ battles. */
   native?: NativeUnitState;
+  /** Housing override for summons whose source value changed between clients. */
+  housing?: number;
   /** Legacy battles mark the King; version 46 battles name the hero kind. */
   hero?: HeroKind;
   summoned?: boolean;
@@ -953,6 +956,8 @@ export interface Battle {
   nativeGuardianActivationFreeze?: true;
   /** Version 308 uses the version 19 Logger displacement. */
   nativeLoggerPushback?: true;
+  /** Version 309 uses package 19.32.20 character attributes and summons. */
+  nativeTroopBalance19?: true;
   /** Version 69: penetrating equipment damages each spawned defender directly once. */
   nativeEquipmentDashHits?: true;
   /** Version 69: defending heroes act only for the unfrozen/unstunned part of a step. */
@@ -2751,7 +2756,7 @@ export class GameModel {
       const source = nativeUnitStats(kind, level);
       return { ...troopStatsAt(kind, level), speed: source.speed, range: source.range };
     }
-    return isSplitHog(kind) ? spawnStatsAt(kind, level) : troopStatsAt(kind, level);
+    return isSplitHog(kind) ? spawnStatsAt(kind, level) : troopStatsAt(kind, level, this.battle);
   }
   troopRemaining(kind: DeployTroopKind) {
     return isSplitHog(kind)
@@ -2774,7 +2779,7 @@ export class GameModel {
       if (owner?.pet) return petTroopStats(owner.pet);
     }
     if (isHeroUnitKind(u.kind) || isPetUnitKind(u.kind) || isSpawnKind(u.kind))
-      return spawnStatsAt(u.kind, u.level ?? 1);
+      return spawnStatsAt(u.kind, u.level ?? 1, battle);
     return this.troopStats(u.kind as TroopKind, u.level ?? this.troopLevel(u.kind as TroopKind));
   }
   spellLevel(kind: SpellKind) {
@@ -8434,7 +8439,7 @@ export class GameModel {
         if (original.hp <= 0 || original.hero || original.summoned) continue;
         if (!(original.kind in b.remaining)) continue;
         if (distance2D(original.x - x, original.y - y) > d.radius) continue;
-        const space = TROOPS[original.kind].space;
+        const space = unitSpace(original);
         if (space > room) continue;
         room -= space;
         const stats = this.troopStats(original.kind as TroopKind);
@@ -8465,7 +8470,7 @@ export class GameModel {
         .sort((a, c) => distance2D(a.x - x, a.y - y) - distance2D(c.x - x, c.y - y) || a.id - c.id);
       const taken = new Set<number>();
       for (const unit of inside) {
-        const space = TROOPS[unit.kind].space;
+        const space = unitSpace(unit);
         if (space > room) continue;
         room -= space;
         taken.add(unit.id);

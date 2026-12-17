@@ -1,4 +1,4 @@
-import { BUILDINGS, TROOPS, isDefense, isTrap } from './data';
+import { BUILDINGS, TROOPS, unitSpace, isDefense, isTrap } from './data';
 import { num, text, seconds, tiles, flag } from './native-data';
 import { heroAbilities, type NativeBattleHero, type HeroAbility } from './native-heroes';
 import { castNativeSpell } from './native-spells';
@@ -119,7 +119,7 @@ export function stepEquipmentEffects(ctx: NativeTroopContext, hero: NativeBattle
   }
   const fallen = battle.units
     .filter((u) => u.hp <= 0 && !u.summoned && !u.hero)
-    .reduce((n, u) => n + TROOPS[u.kind].space, 0);
+    .reduce((n, u) => n + unitSpace(u), 0);
   const crown = heroAbilities(hero)
     .filter(
       (a) =>
@@ -239,7 +239,7 @@ export function monolithArrow(ctx: NativeTroopContext, unit: Unit) {
     ctx.battle.nativeMonolithHousing ??
     ctx.battle.units
       .filter((u) => !u.summoned && !u.hero)
-      .reduce((n, u) => n + TROOPS[u.kind].space, 0);
+      .reduce((n, u) => n + unitSpace(u), 0);
   return heroAbilities(hero)
     .filter(
       (a) =>

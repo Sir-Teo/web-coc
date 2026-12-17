@@ -1,8 +1,11 @@
+import { currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
 import { multiGearAsset, multiGearTexture } from './multi-gear-art';
 import type { GearMode } from './native-defense-stats';
 import {
+  combatUnitStats,
+  TROOP_SOURCE,
   HERO_TROOPS,
   PET_TROOPS,
   SPAWN_TROOPS,
@@ -1511,15 +1514,23 @@ export const buildingHp = (kind: BuildingKind, level: number) =>
     : // Every remaining home building takes its original hitpoints. The local curve it
       // replaces only still covers a level no original table reaches.
       (sourceLevel(kind, level)?.hp ?? BUILDINGS[kind].hp * (1 + (level - 1) * 0.25)));
+type UnitSpace = { kind: UnitKind; housing?: number; hero?: string };
+/** Spawned units may have a different housing cost in earlier recordings. */
+export const unitSpace = (unit: UnitSpace) => unit.housing ?? TROOPS[unit.kind].space;
+export const combatHousing = (unit: UnitSpace) => unit.hero ? 25 : unitSpace(unit);
+
 /** Shared native current/preview stats for every supported troop level. */
-export const troopStatsAt = (kind: TroopKind, level: number) => {
+export const troopStatsAt = (kind: TroopKind, level: number, battle?: TroopRules | null) => {
   const safeLevel = Math.min(maxTroopLevel(kind), Math.max(1, Math.floor(level) || 1));
-  const d = TROOPS[kind],
-    audited = troopProgression(kind, safeLevel)!;
+  const d = TROOPS[kind];
+  const audited = troopProgression(kind, safeLevel)!;
+  const source = currentTroops(battle) && revisedCharacter(TROOP_SOURCE[kind])
+    ? combatUnitStats(kind, safeLevel, battle) : undefined;
   return {
     ...d,
-    hp: audited.hp,
-    damage: audited.dps * d.rate,
+    hp: source?.hp ?? audited.hp,
+    speed: source?.speed ?? d.speed,
+    damage: (source?.dps ?? audited.dps) * d.rate,
     heal: audited.heal === undefined ? undefined : audited.heal * d.rate,
     deathDamage: audited.deathDamage,
   };

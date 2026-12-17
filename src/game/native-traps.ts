@@ -1,5 +1,5 @@
 import { distance2D } from './distance';
-import { BUILDINGS, TROOPS, type BuildingKind } from './data';
+import { BUILDINGS, TROOPS, combatHousing, type BuildingKind } from './data';
 import { battleMapSize } from './grid';
 import { flag, nativeGlobal, nativeRow, num, seconds, text, tiles } from './native-data';
 import { castNativeSpell, type NativeSpellCast } from './native-spells';
@@ -51,7 +51,6 @@ export function nativeTrapValues(kind: BuildingKind, level: number) {
   };
 }
 
-const housing = (u: Unit) => (u.hero ? 25 : TROOPS[u.kind].space);
 const center = (b: Building) => ({
   x: b.x + BUILDINGS[b.kind].size / 2,
   y: b.y + BUILDINGS[b.kind].size / 2,
@@ -86,7 +85,7 @@ export function stepNativeTrap(battle: Battle, trap: Building, effect: (fx: FX) 
     for (const u of battle.units) {
       if (!eligible(u)) continue;
       count++;
-      total += housing(u);
+      total += combatHousing(u);
       if (firstId === undefined || u.id < firstId) firstId = u.id;
     }
     const needed = trap.kind === 'gigabomb' ? values.minHousing : 1;
@@ -208,7 +207,7 @@ export function tornadoPulse(
       ? siegeTier
       : u.hero
         ? 5
-        : Math.max(1, Math.min(5, Math.ceil(housing(u) / 3)));
+        : Math.max(1, Math.min(5, Math.ceil(combatHousing(u) / 3)));
     const flying = !!TROOPS[u.kind].flying;
     const force = num(row, `${flying ? 'TornadoForceAir' : 'TornadoForce'}${tier}`) / 100;
     const scale =

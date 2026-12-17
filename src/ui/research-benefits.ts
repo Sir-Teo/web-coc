@@ -1,6 +1,6 @@
-import { isSpellKind, type ResearchKind } from '../game/data';
+import { troopStatsAt, isSpellKind, type ResearchKind } from '../game/data';
 import type { GameModel } from '../game/model';
-import { nativeUnitStats } from '../game/native-units';
+import { combatUnitStats } from '../game/native-units';
 import {
   HEAL_PULSES,
   freezeSeconds,
@@ -18,7 +18,7 @@ type Benefit = [glyph: string, label: string, current: string, next: string];
 
 // Only level changes affect village research stats. Keep one comparison per unit,
 // so changing balances or another project's timer doesn't rebuild all the guides.
-const cache = new Map<ResearchKind, { level: number; rows: Benefit[]; summary: string }>();
+const cache = new Map<ResearchKind, { level: number; nextLevel: number; rows: Benefit[]; summary: string }>();
 export function researchBenefits(
   m: GameModel,
   kind: ResearchKind,
@@ -26,7 +26,7 @@ export function researchBenefits(
   nextLevel: number,
 ) {
   const old = cache.get(kind);
-  if (old?.level === level) return old;
+  if (old?.level === level && old.nextLevel === nextLevel) return old;
   let rows: Benefit[];
   if (isSpellKind(kind)) {
     const d = m.spellStats(kind, level),
@@ -106,11 +106,11 @@ export function researchBenefits(
     if (changes.length && rows[0]?.[1] === 'Effect' && kind !== 'poison') rows = changes;
     else rows.push(...changes);
   } else {
-    const d = m.troopStats(kind, level),
-      next = m.troopStats(kind, nextLevel);
+    const d = troopStatsAt(kind, level),
+      next = troopStatsAt(kind, nextLevel);
     // Damage scaled by a rate can carry float noise (209.00000000000003): print it rounded,
     // or a narrow phone card overflows.
-    const source = nativeUnitStats(kind, level);
+    const source = combatUnitStats(kind, level);
     rows = [
       ['Heart', 'Health', `${d.hp}`, `${next.hp}`],
       troopSummonsOnly(source)
@@ -125,7 +125,7 @@ export function researchBenefits(
           : ['Swords', 'Damage', damageNumber(d.damage), damageNumber(next.damage)],
     ];
     const currentFacts = troopCombatGuide(kind, source).facts;
-    const nextFacts = new Map(troopCombatGuide(kind, nativeUnitStats(kind, nextLevel)).facts);
+    const nextFacts = new Map(troopCombatGuide(kind, combatUnitStats(kind, nextLevel)).facts);
     rows.push(
       ...currentFacts
         .filter(([label, value]) => nextFacts.has(label) && nextFacts.get(label) !== value)
@@ -141,7 +141,7 @@ export function researchBenefits(
   const summary = rows
     .map(([, label, value, next]) => `${label} ${value}${value === next ? '' : ' → ' + next}`)
     .join(' · ');
-  const benefits = { level, rows, summary };
+  const benefits = { level, nextLevel, rows, summary };
   cache.set(kind, benefits);
   return benefits;
 }

@@ -5,7 +5,7 @@ import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { replayBattle } from '../src/game/replay';
 import { nativeDirectBattle, nativeDirectRecording } from './fixtures/native-direct-attacks';
 
-const damage = [475, 525, 575, 600];
+const damage = [475, 525, 550, 575];
 for (let level = 1; level <= 4; level++)
   for (const x of [11.4, 1.2])
     it(`Thrower ${level} honors its 1.25 s override phases after approaching from ${x}`, () => {

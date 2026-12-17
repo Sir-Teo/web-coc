@@ -1,3 +1,4 @@
+import { characterRow19 } from './troop-balance';
 import {
   characterRows,
   defendingCharacterLevel,
@@ -106,10 +107,11 @@ const textField = (row: SourceRow, key: string) =>
   typeof row[key] === 'string' && row[key] ? (row[key] as string) : undefined;
 
 const statsCache = new Map<string, ReturnType<typeof resolveStats>>();
-function resolveStats(kind: GarrisonKind, level: number, splitMelee = false) {
+function resolveStats(kind: GarrisonKind, level: number, splitMelee: boolean, revised: boolean) {
   const resolved = defendingCharacterLevel(GARRISON_KINDS[kind].character, level);
   if (!resolved) throw new Error(`Unsupported garrison troop: ${kind} ${level}`);
-  const { character, row } = resolved;
+  const { character, row: source } = resolved;
+  const row = revised ? characterRow19(character, sourceNumber(source,'row'), source) : source;
   const interval = sourceNumber(row, 'AttackSpeed');
   const newTarget = sourceNumber(row, 'NewTargetAttackDelay');
   const ability = specialAbilityFor(row);
@@ -221,13 +223,13 @@ function resolveStats(kind: GarrisonKind, level: number, splitMelee = false) {
  * Only resolved source levels; never apply home troop caps or clamp a level.
  * Versioned battles opt PEKKA/Valkyrie into split timing with the third argument.
  */
-export function garrisonStats(kind: GarrisonKind, level: number, splitMelee = false) {
+export function garrisonStats(kind: GarrisonKind, level: number, splitMelee = false, revised = false) {
   if (garrisonTroopVersion(kind, level) === undefined)
     throw new Error(`Unsupported garrison troop: ${kind} ${level}`);
   const melee = splitMelee && (kind === 'pekka' || kind === 'valkyrie');
-  const key = `${kind}:${level}${melee ? ':split' : ''}`;
+  const key = `${kind}:${level}${melee ? ':split' : ''}${revised ? ':19' : ''}`;
   let stats = statsCache.get(key);
-  if (!stats) statsCache.set(key, (stats = resolveStats(kind, level, melee)));
+  if (!stats) statsCache.set(key, (stats = resolveStats(kind, level, melee, revised)));
   return stats;
 }
 export type GarrisonStats = ReturnType<typeof garrisonStats>;

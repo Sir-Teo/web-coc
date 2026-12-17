@@ -99,7 +99,7 @@ export function spawnGarrisonDefender(
   y: number,
   at: number,
 ): GarrisonDefender {
-  const stats = garrisonStats(kind, level);
+  const stats = garrisonStats(kind, level, false, battle.nativeTroopBalance19);
   const defender: GarrisonDefender = {
     id: Math.min(0, ...(battle.defenders ?? []).map((d) => d.id)) - 1,
     kind,
@@ -301,7 +301,7 @@ export function stepGarrisonDefender(
   const stats = defenderRageStats(
     battle,
     defender,
-    garrisonStats(defender.kind, defender.level, splitMelee),
+    garrisonStats(defender.kind, defender.level, splitMelee, battle.nativeTroopBalance19),
   );
   stepShots(battle, defender, effect);
   // Later families: effects already in progress resolve even if the defender dies or is stunned.

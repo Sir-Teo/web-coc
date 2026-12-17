@@ -12,7 +12,7 @@ import {
 import { formatTime as time, type GameModel } from '../game/model';
 import { TROOP_UNLOCK, troopFacility } from '../game/army-unlocks';
 import { isSiege, superMinimum, superOriginal } from '../game/special-troops';
-import { nativeUnitStats } from '../game/native-units';
+import { combatUnitStats } from '../game/native-units';
 import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { nativeRow, num } from '../game/native-data';
@@ -78,7 +78,7 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
   const level = m.battle ? m.troopLevel(kind) : m.armyLevel(kind),
     displayLevel = m.troopDisplayLevel(kind) + level - m.troopLevel(kind),
     d = m.troopStats(kind, level),
-    native = nativeUnitStats(kind, level),
+    native = combatUnitStats(kind, level, m.battle),
     direct = !troopSummonsOnly(native),
     burst =
       kind === 'superdragon' && (!m.battle || m.battle.nativeSuperDragonBurst)
@@ -92,6 +92,7 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
     rollingLog = kind === 'loglauncher' && (!m.battle || !!m.battle.nativeLogLauncherPiercing),
     launcher = kind === 'trooplauncher' && (!m.battle || !!m.battle.nativeTroopLauncherFriendly),
     guide = troopCombatGuide(kind, native, {
+      battle: m.battle,
       superDragonBurst: !m.battle || !!m.battle.nativeSuperDragonBurst,
       stoneSlammerAttacks: !m.battle || !!m.battle.nativeStoneSlammerAttacks,
       troopLauncherFriendly: !m.battle || !!m.battle.nativeTroopLauncherFriendly,

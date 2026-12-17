@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { TROOP_KEYS, maxTroopLevel, type BuildingKind, type TroopKind } from '../src/game/data';
 import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { emptyArmy, emptySpells } from '../src/game/army';
-import { nativeUnitStats } from '../src/game/native-units';
+import { combatUnitStats } from '../src/game/native-units';
 import {
   nativeGroupLifecycleWitness,
   nativeGroupHousingWitness,
@@ -105,7 +105,7 @@ describe('version 45 native roster battles', () => {
     m.activeTroop = 'golem';
     expect(m.deploy(9, 13)).toBe(true);
     const golem = m.battle!.units[0];
-    const stats = nativeUnitStats('golem', maxTroopLevel('golem'));
+    const stats = combatUnitStats('golem', maxTroopLevel('golem'));
     golem.x = 11.6;
     golem.hp = 1;
     m.step(0.05);
@@ -134,7 +134,7 @@ describe('version 45 native roster battles', () => {
     expect(hound.target).toBe(11);
     hound.hp = 0;
     m.step(0.05);
-    const stats = nativeUnitStats('lavahound', maxTroopLevel('lavahound'));
+    const stats = combatUnitStats('lavahound', maxTroopLevel('lavahound'));
     expect(m.battle!.units.filter((u) => u.kind === 'lavapup')).toHaveLength(stats.secondaryCount);
   });
 
@@ -142,7 +142,7 @@ describe('version 45 native roster battles', () => {
     const m = arena([['goldstorage', 30, 30, 1]], { witch: 1 });
     m.activeTroop = 'witch';
     m.deploy(3, 3);
-    const stats = nativeUnitStats('witch', maxTroopLevel('witch'));
+    const stats = combatUnitStats('witch', maxTroopLevel('witch'));
     run(m, stats.summonCooldown * 4);
     const skeletons = m.battle!.units.filter((u) => u.kind === 'skeleton' && u.hp > 0);
     expect(skeletons.length).toBeGreaterThan(0);
@@ -217,7 +217,7 @@ describe('version 45 native roster battles', () => {
     expect(m.deploy(4, 13)).toBe(true);
     const golem = m.battle!.units[0];
     const level = maxTroopLevel('meteorgolem');
-    const mite = nativeUnitStats('meteormite', level);
+    const mite = combatUnitStats('meteormite', level);
     for (let i = 0; i < 400 && golem.kind === 'meteorgolem'; i++) m.step(0.05);
     expect(golem.kind).toBe('meteormite');
     const step = mite.hp / 100;
@@ -233,7 +233,7 @@ describe('version 45 native roster battles', () => {
     m.deploy(2, 2);
     const b = m.battle!;
     const level = 3;
-    const mite = nativeUnitStats('meteormite', level);
+    const mite = combatUnitStats('meteormite', level);
     for (const [id, x] of [
       [9001, 10],
       [9002, 12],
@@ -266,7 +266,7 @@ describe('version 45 native roster battles', () => {
     m.activeTroop = 'furnace';
     m.deploy(6, 6);
     const furnace = m.battle!.units[0];
-    const stats = nativeUnitStats('furnace', maxTroopLevel('furnace'));
+    const stats = combatUnitStats('furnace', maxTroopLevel('furnace'));
     run(m, stats.bunkerDecay / 2);
     expect(furnace.hp).toBeCloseTo(furnace.maxHp / 2, 0);
     expect(furnace.attacking).toBe(false);
@@ -283,7 +283,7 @@ describe('version 45 native roster battles', () => {
     run(m, 2);
     expect(m.battle!.units[0].x).toBe(6);
     m.damage(mine, mine.maxHp);
-    const stats = nativeUnitStats('ruinwitch', maxTroopLevel('ruinwitch'));
+    const stats = combatUnitStats('ruinwitch', maxTroopLevel('ruinwitch'));
     const vacuum = 4;
     run(m, 4 + vacuum + stats.summonDelay + 0.5);
     expect(m.battle!.units.some((u) => u.kind === 'ruinknight')).toBe(true);

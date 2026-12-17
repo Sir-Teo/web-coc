@@ -59,8 +59,8 @@ export function tornadoTrapStats(level: number) {
  * Heroes use the local trap housing value of 25 (tier 5). Source: Clash of Clans Wiki and the
  * 1337wiki copy, see reference/tornado-trap/README.md. Siege Machines (global tier 1) are absent.
  */
-export function tornadoForceTier(kind: UnitKind, hero = false) {
-  const housing = hero ? 25 : TROOPS[kind].space;
+export function tornadoForceTier(kind: UnitKind, hero = false, space = TROOPS[kind].space) {
+  const housing = hero ? 25 : space;
   return Math.min(5, Math.max(1, Math.ceil(housing / 3)));
 }
 
@@ -85,8 +85,9 @@ export function tornadoDrag(
   kind: UnitKind,
   hero: boolean,
   distance: number,
+  space?: number,
 ) {
-  const tier = tornadoForceTier(kind, hero);
+  const tier = tornadoForceTier(kind, hero, space);
   const force = (TROOPS[kind].flying ? stats.airForce : stats.groundForce)[tier - 1];
   const limit = ((force / 100) * tornadoForcePercent(stats, distance)) / 100;
   const inward = distance > stats.innerRadius ? stats.towardsCenter / 100 : 0,

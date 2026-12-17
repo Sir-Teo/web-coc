@@ -1,5 +1,5 @@
 import { distance2D } from './distance';
-import { BUILDINGS, TROOPS, isDefense, isTrap } from './data';
+import { BUILDINGS, TROOPS, combatHousing, isDefense, isTrap } from './data';
 import { battleMapSize } from './grid';
 import { concealedTesla } from './hidden-tesla';
 import { flag, nativeRow, num, text, tiles } from './native-data';
@@ -95,7 +95,6 @@ const center = (b: Building) => ({
   y: b.y + BUILDINGS[b.kind].size / 2,
 });
 const air = (u: Unit) => !!TROOPS[u.kind].flying;
-const housing = (u: Unit) => (u.hero ? 25 : TROOPS[u.kind].space);
 const liveAttacker = (u: Unit, at: number) =>
   u.hp > 0 && !u.ejected && (u.spawnedAt ?? 0) <= at + EPS;
 const liveTarget = (u: Unit, at: number) => liveAttacker(u, at) && !unitHidden(u, at);
@@ -1038,7 +1037,7 @@ export function resolveDefenseImpact(ctx: NativeTroopContext, p: CombatProjectil
       const d = distance2D(u.x - p.x, u.y - p.y);
       if (d <= shot.shock.inner + EPS || d > shot.shock.outer + EPS) continue;
       hurtUnit(battle, u, shot.shock.damage, at, p.sourceId, false, true);
-      if (shot.shock.pushback > 0 && housing(u) <= shot.shock.housing && !u.native?.siege)
+      if (shot.shock.pushback > 0 && combatHousing(u) <= shot.shock.housing && !u.native?.siege)
         knockback(ctx, u, p.x, p.y, shot.shock.pushback);
     }
     ctx.effect({ type: 'blast', x: p.x, y: p.y, radius: shot.shock.outer, color: 0xffc04a });

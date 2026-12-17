@@ -4,7 +4,7 @@ import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { replayBattle } from '../src/game/replay';
 import { nativeTroopFacingTarget } from '../src/game/native-troop-facing';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
-import { nativeUnitRow, nativeUnitStats } from '../src/game/native-units';
+import { nativeUnitRow, combatUnitStats } from '../src/game/native-units';
 import { splitTiming } from '../src/game/garrison-kinds';
 import {
   attackingGolemBattle,
@@ -17,7 +17,7 @@ for (let level = 1; level <= 15; level++)
     it(`${child ? 'Golemite' : 'Golem'} ${level} spends a full fresh windup and preserves its source period`, () => {
       const r = attackingGolemBattle(level, undefined, 11.4, child),
         kind = child ? 'golemite' : 'golem',
-        stats = nativeUnitStats(kind, level),
+        stats = combatUnitStats(kind, level),
         timing = splitTiming(nativeUnitRow(kind, level));
       expect(timing).toMatchObject({
         period: child ? 3 : 2.4,
@@ -126,7 +126,7 @@ it('a wall blocking defender pursuit receives a full Golem windup before damage'
   expect(wall.hp).toBe(wall.maxHp);
   r.untilAttacks(1);
   expect(r.battle.elapsed - engaged + 0.05).toBeCloseTo(1.5, 8);
-  expect(wall.hp).toBeCloseTo(wall.maxHp - nativeUnitStats('golem', 1).damage, 8);
+  expect(wall.hp).toBeCloseTo(wall.maxHp - combatUnitStats('golem', 1).damage, 8);
 });
 
 for (const child of [false, true])
@@ -196,5 +196,5 @@ it('a pursued defender entering melee range interrupts the blocking-wall windup'
   r.untilAttacks(1);
   expect(r.battle.elapsed - engaged + 0.05).toBeCloseTo(1.5, 8);
   expect(wall.hp).toBe(wall.maxHp);
-  expect(guard.hp).toBeCloseTo(guard.maxHp - nativeUnitStats('golem', 1).damage, 8);
+  expect(guard.hp).toBeCloseTo(guard.maxHp - combatUnitStats('golem', 1).damage, 8);
 });

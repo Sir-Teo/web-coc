@@ -1,5 +1,5 @@
 import { groundCollision, type GroundCollision } from './subtile-path';
-import { BUILDINGS, TROOPS } from './data';
+import { BUILDINGS, TROOPS, combatHousing } from './data';
 import { distance2D } from './distance';
 import { MAP_SIZE, type BattleMapSize } from './grid';
 import { concealedTesla } from './hidden-tesla';
@@ -66,7 +66,7 @@ function triggerTornadoTraps(battle: Battle) {
     const nearby = battle.units.filter(
       (u) =>
         eligible(u, battle.elapsed) &&
-        (u.hero ? 25 : TROOPS[u.kind].space) >= stats.minHousing &&
+        combatHousing(u) >= stats.minHousing &&
         (TROOPS[u.kind].flying ? stats.air : stats.ground) &&
         distance2D(u.x - c.x, u.y - c.y) <= stats.trigger,
     );
@@ -161,7 +161,7 @@ function stepVortices(battle: Battle, dt: number) {
 export function tornadoCarryPoint(
   stats: TornadoTrapLevel,
   center: { x: number; y: number },
-  u: Pick<Unit, 'x' | 'y' | 'kind' | 'hero'>,
+  u: Pick<Unit, 'x' | 'y' | 'kind' | 'hero' | 'housing'>,
   time: number,
   mapSize: BattleMapSize = MAP_SIZE,
 ) {
@@ -169,7 +169,7 @@ export function tornadoCarryPoint(
     dy = u.y - center.y,
     r = distance2D(dx, dy);
   if (r <= EPSILON) return { x: u.x, y: u.y };
-  const drag = tornadoDrag(stats, u.kind, !!u.hero, r);
+  const drag = tornadoDrag(stats, u.kind, !!u.hero, r, u.housing);
   // The inflow settles on the inner radius; units already inside it only turn.
   const radius = r > stats.innerRadius ? Math.max(stats.innerRadius, r - drag.inward * time) : r;
   // Negative source rotation is the clockwise swirl of the original art: +x toward +y on screen.

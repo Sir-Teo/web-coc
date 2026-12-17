@@ -37,6 +37,8 @@ The same comparison covers Meteormites, Golemites, Ruin Knights, Defensive
 Super Minions and Totems. Indices count source rows from one, even for Super
 Troops with higher displayed levels. Firemite Spawn loses row five in the
 package. All four playable Furnace levels still have their matching spawn.
+Village previews and [new battles](REPLAYS.md#version-309-and-character-stats)
+use these changes. The price table remains independent of battle versions.
 
 The [Sky Wagon records](../reference/full-client/sky-wagon-19.json) link Workshop level 9 at Town Hall 17 to four character levels, their attack animations, projectiles and the AirTroopSummon spell. The importer checks all three research quotes against the character rows. Sky Wagon uses a siege reserve slot and is playable from replay version 307.
 

@@ -9,7 +9,7 @@ const cases = [
     facts: {
       'Wall damage multiplier': '5×',
       'Damage per throw vs walls': '2,400',
-      'Meteormite maximum hitpoints': '7,250',
+      'Meteormite maximum hitpoints': '7,650',
       'Meteormite DPS': '190',
       'Meteormite damage per hit': '285',
       'Meteormite targets': 'Ground only',
@@ -381,7 +381,7 @@ const upgrades = [
     facts: {
       'Wall damage multiplier': '5×',
       'Damage per throw vs walls': '2,900',
-      'Meteormite maximum hitpoints': '8,750',
+      'Meteormite maximum hitpoints': '9,250',
       'Meteormite DPS': '230',
       'Meteormite damage per hit': '345',
       'Meteormite targets': 'Ground only',
@@ -537,8 +537,8 @@ const upgrades = [
     level: 15,
     facts: {
       'Golemites on defeat': '4',
-      'Golemite hitpoints': '2,040',
-      'Golemite DPS': '22',
+      'Golemite hitpoints': '2,120',
+      'Golemite DPS': '24',
       'Golemite targets': 'Ground only',
     },
   },

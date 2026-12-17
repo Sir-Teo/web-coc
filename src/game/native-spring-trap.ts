@@ -19,7 +19,7 @@ export function nativeSpringTrapOutcome(unit: Unit, level: number, power: number
   if (
     source.attemptEjectBeforeDamage &&
     !protectedFromEjection &&
-    stats.housing <= source.ejectHousing
+    (unit.housing ?? stats.housing) <= source.ejectHousing
   )
     return { hp: 0, ejected: true, bounce: false };
 

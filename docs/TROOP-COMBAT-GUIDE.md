@@ -166,9 +166,10 @@ Furnace lists 19–22 Firemites, a 60-second base lifetime and fixed 25.5–30 H
 drain. Its Firemite preview follows the Furnace's own tier, ending at 325 HP and
 80 damage per jump at Furnace 4. The extra fifth Firemite source tier is not
 substituted for that child. Health auras can extend the parent's lifetime while
-its stock stays finite. Ruin Witch shows one Knight per pile and the pinned
-client's eight-summon lifetime limit, four-second vacuum and two-second summon.
-Its Knight preview includes threefold Wall damage and the pinned 80 HP/s drain.
+its stock stays finite. Ruin Witch summons one Knight per pile with a
+four-second vacuum and two-second summon. Her current limit is ten. The
+Knight preview shows triple Wall damage and no passive health loss.
+Recordings through version 308 keep eight summons and an 80 HP/s drain.
 Siege Barracks lists its 30-second base lifetime and 1.3-second first release.
 
 `tests/browser/summoner-army-preview.spec.ts` separately checks these three
@@ -181,7 +182,7 @@ maximum HP, DPS, hit damage, ground targets and wall crossing. Advice explains
 the thrown/staying split, health inheritance, re-merging by nearby idle halves,
 clone restrictions and the below-1%-health exception. Merge search uses the
 source five-tile radius. At Meteor Golem 3, the readout shows 2,900 Wall damage
-and a maximum 8,750-HP Meteormite with 230 DPS and 345 damage per hit.
+and a maximum 9,250-HP Meteormite with 230 DPS and 345 damage per hit.
 
 Super Valkyrie's Farewell Gift uses its linked ability/spell rows and the same
 Rage modifier adapter as combat: radius four, +160% troop damage, +80% Hero

@@ -82,13 +82,15 @@ it('Shrink doubles Ruin Knight charge time without reducing its hit damage', () 
   const r = attackingRuinKnightBattle();
   applyShrink(r.unit, r.battle.elapsed);
   while (!r.unit.attacking) r.step();
+  // Refresh on contact so the slower approach cannot use up the attack's slow.
+  applyShrink(r.unit, r.battle.elapsed);
   const engaged = r.battle.elapsed,
     active = r.unit.native!.attackWindup!.actionDt,
     target = r.battle.buildings.find((b) => b.id === r.unit.target)!,
     hp = target.hp;
   r.untilAttacks(1);
   expect(r.battle.elapsed - engaged + active * 2).toBeCloseTo(2, 8);
-  expect(target.hp).toBeCloseTo(hp - 255, 8);
+  expect(target.hp).toBeCloseTo(hp - 240, 8);
 });
 
 it('Ruin Knight charges direct ground-defender hits and ignores nearby air defenders', () => {
@@ -105,7 +107,7 @@ it('Ruin Knight charges direct ground-defender hits and ignores nearby air defen
   expect(guard.hp).toBe(guard.maxHp);
   expect(r.unit.native!.attacks ?? 0).toBe(0);
   r.untilAttacks(1);
-  expect(guard.hp).toBe(guard.maxHp - 255);
+  expect(guard.hp).toBe(guard.maxHp - 240);
   expect(air.hp).toBe(air.maxHp);
   expect(events.find((fx) => fx.type === 'hit' && fx.sourceId === r.unit.id)).toMatchObject({
     targetId: guard.id,
@@ -121,7 +123,7 @@ it('Ruin Knight retains threefold damage against a committed wall', () => {
     hp = target.hp;
   target.kind = 'wall';
   r.untilAttacks(1);
-  expect(target.hp).toBeCloseTo(hp - 765, 8);
+  expect(target.hp).toBeCloseTo(hp - 720, 8);
 });
 
 it('Ruin Knight faces a committed wall ahead of its defender target', () => {

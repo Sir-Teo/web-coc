@@ -1,5 +1,5 @@
 import { distance2D, distanceSquared2D } from './distance';
-import { TROOPS } from './data';
+import { TROOPS, unitSpace } from './data';
 import type { Battle, Unit } from './model';
 import { launchProjectile } from './projectiles';
 import type { FX } from './model';
@@ -64,7 +64,7 @@ export function prepareHealerTargets(battle: Battle) {
         if (!bucket) continue;
         for (const u of bucket)
           if (distanceSquared2D(u.x - target.x, u.y - target.y) <= HEALER_RADIUS_SQ)
-            space += TROOPS[u.kind].space;
+            space += unitSpace(u);
       }
     clusterSpace.set(target.id, space);
     return space;

@@ -10,7 +10,7 @@ import {
   retireOvergrowthCasts,
 } from './native-overgrowth';
 import { distance2D } from './distance';
-import { BUILDINGS, TROOPS, isTrap, type BuildingKind, type UnitKind } from './data';
+import { BUILDINGS, TROOPS, combatHousing, isTrap, type BuildingKind, type UnitKind } from './data';
 import { damageDefenders, hurtDefender, isGarrisonDefender, type Defender } from './defenders';
 import { mergeBoost } from './native-boost';
 import { rageModifiers } from './native-rage';
@@ -205,7 +205,6 @@ const liveAttacker = (u: Unit, at: number) =>
   (u.spawnedAt ?? 0) <= at + 1e-9;
 /** Normal deployment-card eligibility; versioned split reserves are handled separately. */
 const deployable = (u: Unit) => !!u.hero || u.level === undefined;
-const housing = (u: Unit) => (u.hero ? 25 : TROOPS[u.kind].space);
 
 const fixedFlamePool = (cast: NativeSpellCast) =>
   cast.name === 'FireSpiritExplosion' && cast.side === 'attack' && cast.follow === undefined;
@@ -811,7 +810,7 @@ function cloneUnits(
     )
     .sort((a, b) => (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) || a.id - b.id);
   for (const source of inside) {
-    const space = housing(source);
+    const space = combatHousing(source);
     if (space > (cast.budget ?? 0)) continue;
     cast.budget! -= space;
     const p = randomPoint(cast, 1000 + cast.hits * 17 + source.id, radius);
@@ -848,7 +847,7 @@ function recallUnits(ctx: NativeSpellContext, cast: NativeSpellCast, at: number,
     .sort(
       (a, b) =>
         Number(!!b.hero) - Number(!!a.hero) ||
-        housing(b) - housing(a) ||
+        combatHousing(b) - combatHousing(a) ||
         (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) ||
         a.id - b.id,
     );
@@ -864,7 +863,7 @@ function recallUnits(ctx: NativeSpellContext, cast: NativeSpellCast, at: number,
       liveAttacker(pet, at) &&
       !(battle.nativeIndependentRavenRecall && pet.kind === 'greedyraven') &&
       pet.native?.jellyAttachedRange === undefined;
-    const space = housing(u) + (carriesPet ? 20 : 0);
+    const space = combatHousing(u) + (carriesPet ? 20 : 0);
     if (space > (cast.budget ?? 0)) continue;
     cast.budget! -= space;
     ctx.recall(u, at);

@@ -59,6 +59,7 @@ import {
 import {
   BUILDINGS,
   TROOPS,
+  unitSpace,
   isResourceBuilding,
   isTrap,
   type BuildingKind,
@@ -129,7 +130,7 @@ import {
   isHeroUnitKind,
   isPetUnitKind,
   isSpawnKind,
-  nativeUnitLevels,
+  combatUnitStats,
   nativeUnitRow,
   nativeUnitStats,
   unitKindForName,
@@ -343,7 +344,7 @@ export function statsFor(battle: Battle, u: Pick<Unit, 'kind' | 'level' | 'id'>)
       return jellyHeroStats(battle, hero, base);
     }
   }
-  return sneezyCombatStats(battle, u, nativeUnitStats(u.kind, unitLevel(battle, u)));
+  return sneezyCombatStats(battle, u, combatUnitStats(u.kind, unitLevel(battle, u), battle));
 }
 
 function completeHeroAttack(battle: Battle, unit: Unit) {
@@ -457,8 +458,7 @@ export function spawnNativeUnit(
   owner?: number,
 ) {
   const battle = ctx.battle;
-  const count = nativeUnitLevels(kind);
-  const s = nativeUnitStats(kind, Math.max(1, Math.min(count, level)));
+  const s = combatUnitStats(kind, level, battle);
   const spot = s.flying
     ? clampToMap(x, y, battleMapSize(battle))
     : openGround(ctx.buildings, x, y, battleMapSize(battle));
@@ -466,6 +466,7 @@ export function spawnNativeUnit(
     id: ctx.nextId(),
     kind,
     level: s.level,
+    ...(battle.nativeTroopBalance19 && s.housing !== TROOPS[kind].space ? { housing: s.housing } : {}),
     x: spot.x,
     y: spot.y,
     hp: s.hp,
@@ -740,7 +741,7 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
         continue;
       cached.x[i] = other.x;
       cached.y[i] = other.y;
-      cached.space[i] = TROOPS[other.kind].space;
+      cached.space[i] = unitSpace(other);
       cached.index.set(other.id, i);
       const key = groupCell(Math.floor(other.x / cell), Math.floor(other.y / cell));
       let bucket = cached.grid.get(key);
@@ -2033,7 +2034,7 @@ function splitOnThrow(
   const cloneUntil = u.native?.cloneUntil;
   const angryUntil = u.native?.angryUntil ?? 0;
   if (!kind || (cloneUntil !== undefined && !battle.nativeMeteorThrows)) return;
-  const mite = nativeUnitStats(kind, s.level);
+  const mite = combatUnitStats(kind, s.level, battle);
   const step = mite.hp / 100;
   const half = Math.floor(u.hp / 2 / step) * step;
   const travel = distance2D(landing.x - u.x, landing.y - u.y);
@@ -2126,7 +2127,7 @@ function stepMerge(
   if (u.id > partner.id) return true;
   const golemKind = unitKindForName(s.mergeTo) as UnitKind | undefined;
   if (!golemKind) return false;
-  const golem = nativeUnitStats(golemKind, s.level);
+  const golem = combatUnitStats(golemKind, s.level, battle);
   const step = golem.hp / 200;
   const hp = Math.max(1, Math.floor((u.hp + partner.hp) / step) * step);
   for (const half of [u, partner]) {
@@ -2294,7 +2295,7 @@ export function resolveNativeImpact(ctx: NativeTroopContext, p: CombatProjectile
   if (resolveNativeHealing(ctx, p)) return;
   const battle = ctx.battle;
   const source = p.native!;
-  const s = nativeUnitStats(source.kind, source.level);
+  const s = combatUnitStats(source.kind, source.level, battle);
   const rocketSplash = !!(
     battle.nativeChampionRocketSpears && source.name === 'RocketSpearProjectile'
   );
@@ -2840,7 +2841,7 @@ function evolve(ctx: NativeTroopContext, u: Unit, s: NativeUnitStats) {
   const kind = unitKindForName(s.evolveTo) as UnitKind | undefined;
   if (!kind) return;
   const fraction = u.maxHp > 0 ? u.hp / u.maxHp : 1;
-  const next = nativeUnitStats(kind, s.level);
+  const next = combatUnitStats(kind, s.level, ctx.battle);
   u.kind = kind;
   u.level = next.level;
   u.maxHp = next.hp;

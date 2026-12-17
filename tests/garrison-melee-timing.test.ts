@@ -40,9 +40,9 @@ function arena(kind: MeleeGarrisonKind, modern = true, distance = 0.4) {
   };
   return { battle, target, defender, step, untilAttacks };
 }
-for (const [kind, level, first, oldFirst, damage, freshAfterHit] of [
-  ['pekka', 8, 1.5, 1.8, 1098, 1.8],
-  ['valkyrie', 7, 0.3, 1.2, 333, 0.6],
+for (const [kind, level, first, oldFirst, referenceDamage, damage, freshAfterHit] of [
+  ['pekka', 8, 1.5, 1.8, 1098, 1188, 1.8],
+  ['valkyrie', 7, 0.3, 1.2, 333, 333, 0.6],
 ] as const) {
   it(`${kind} uses the source split timer while the unversioned reference remains frozen`, () => {
     expect(garrisonStats(kind, level)).toMatchObject({
@@ -50,14 +50,14 @@ for (const [kind, level, first, oldFirst, damage, freshAfterHit] of [
       firstAttackDelay: oldFirst,
       recovery: 0,
       rate: 1.8,
-      damage,
+      damage: referenceDamage,
     });
     expect(garrisonStats(kind, level, true)).toMatchObject({
       split: true,
       firstAttackDelay: first,
       recovery: 0.3,
       rate: 1.8,
-      damage,
+      damage: referenceDamage,
     });
   });
   it(`${kind} strikes at ${first}s, retains its 1.8s period and exact source damage`, () => {

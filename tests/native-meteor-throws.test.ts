@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 import { GameModel, makeBuilding, type FX } from '../src/game/model';
 import { emptyArmy } from '../src/game/army';
 import { replayBattle, REPLAY_VERSION, type ReplayData } from '../src/game/replay';
-import { nativeUnitStats } from '../src/game/native-units';
+import { combatUnitStats } from '../src/game/native-units';
 import {
   spawnNativeUnit,
   stepNativeUnit,
@@ -45,8 +45,8 @@ function arena(level = 1, version = REPLAY_VERSION, mode: 'ground' | 'air' = 'gr
     effect: (fx) => events.push(fx),
   };
   const unit = spawnNativeUnit(ctx, 'meteorgolem', level, 5, 6.5, 0),
-    stats = nativeUnitStats('meteorgolem', level),
-    mite = nativeUnitStats('meteormite', level);
+    stats = combatUnitStats('meteorgolem', level, battle),
+    mite = combatUnitStats('meteormite', level, battle);
   const defender = (id: number, x: number, y: number, mode: 'ground' | 'air' = 'ground') => {
     const d = {
       kind: 'skeleton',
@@ -139,7 +139,7 @@ it('a sub-one-percent Meteor Golem leaves only one thrown 1-HP half', () => {
   expect(a.unit).toMatchObject({ kind: 'meteorgolem', hp: 0, spent: true });
   a.impact(p.impact);
   expect(a.battle.units.filter((u) => u.kind === 'meteormite')).toMatchObject([
-    { hp: 1, maxHp: 7250 },
+    { hp: 1, maxHp: 7650 },
   ]);
 });
 it.each(['ground', 'air'] as const)(
@@ -267,7 +267,7 @@ it('cloned halves cannot merge and the cast/hit effects retain the original sour
   a.battle.elapsed = 3;
   for (const u of a.battle.units) {
     u.native!.lastAttackAt = -10;
-    stepNativeUnit(a.ctx, u, nativeUnitStats(u.kind, u.level ?? 1), 0.05);
+    stepNativeUnit(a.ctx, u, combatUnitStats(u.kind, u.level ?? 1), 0.05);
   }
   expect(a.battle.units.filter((u) => u.hp > 0 && u.kind === 'meteorgolem')).toHaveLength(0);
   const attack = a.events.find((e) => e.type === 'projectile' && e.projectileId === p.id),

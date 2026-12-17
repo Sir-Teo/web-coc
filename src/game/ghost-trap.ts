@@ -1,5 +1,5 @@
 import { trapSpawnerLevel } from './character-catalog';
-import { BUILDINGS, TROOPS } from './data';
+import { BUILDINGS, TROOPS, combatHousing } from './data';
 import { distance2D } from './distance';
 import { nearestPassable, sourceCos, sourceSin } from './garrison-abilities';
 import { groundCollision } from './subtile-path';
@@ -63,7 +63,7 @@ const eligible = (u: Unit, at: number) =>
   u.hp > 0 &&
   !u.ejected &&
   (u.spawnedAt ?? 0) <= at &&
-  (u.hero ? 25 : TROOPS[u.kind].space) >= SOURCE.minHousing &&
+  combatHousing(u) >= SOURCE.minHousing &&
   (TROOPS[u.kind].flying ? SOURCE.air : SOURCE.ground);
 
 export function stepGhostTrap(context: LateCombatContext) {

@@ -1,3 +1,4 @@
+import { characterRow19, currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import {
   flag,
   hasNative,
@@ -266,23 +267,33 @@ const statsCache = new Map<string, NativeUnitStats>();
 /** Parsed once per character level; values keep client units converted to tiles and seconds. */
 /** Per (kind, requested level) front of statsCache: no key string or table lookup per call. */
 const statsByKind = new Map<string, Map<number, NativeUnitStats>>();
-export function nativeUnitStats(kind: string, level = 1): NativeUnitStats {
-  let byLevel = statsByKind.get(kind);
-  if (!byLevel) statsByKind.set(kind, (byLevel = new Map()));
+const revisedStatsByKind = new Map<string, Map<number, NativeUnitStats>>();
+const revisedKinds = new Set(Object.keys(SOURCE).filter(kind => revisedCharacter(SOURCE[kind])));
+
+/** Historical tables remain accessible to the original client reference checks. */
+export function nativeUnitStats(kind: string, level = 1, current = false): NativeUnitStats {
+  const revised = current && revisedKinds.has(kind);
+  const cache = revised ? revisedStatsByKind : statsByKind;
+  let byLevel = cache.get(kind);
+  if (!byLevel) cache.set(kind, (byLevel = new Map()));
   let stats = byLevel.get(level);
-  if (!stats) byLevel.set(level, (stats = computeUnitStats(kind, level)));
+  if (!stats) byLevel.set(level, (stats = computeUnitStats(kind, level, revised)));
   return stats;
 }
-function computeUnitStats(kind: string, level: number): NativeUnitStats {
+export function combatUnitStats(kind: string, level: number, battle?: TroopRules | null) {
+  return nativeUnitStats(kind, level, currentTroops(battle));
+}
+function computeUnitStats(kind: string, level: number, revised: boolean): NativeUnitStats {
   const name = SOURCE[kind];
   if (!name) throw Error(`Unsupported native unit: ${kind}`);
   const table = UNIT_TABLE(kind);
   const count = nativeLevelCount(table, name);
   const safe = Math.max(1, Math.min(count, Math.floor(level) || 1));
-  const key = `${kind}:${safe}`;
+  const key = `${kind}:${safe}${revised ? ':19' : ''}`;
   const cached = statsCache.get(key);
   if (cached) return cached;
-  const row = nativeRow(table, name, safe);
+  const source = nativeRow(table, name, safe);
+  const row = revised ? characterRow19(name, safe, source) : source;
   const rate = seconds(row, 'AttackSpeed') || 1;
   const dps = num(row, 'DPS');
   const stats: NativeUnitStats = {
@@ -440,13 +451,15 @@ export const PET_TROOPS = Object.fromEntries(
 ) as Record<PetUnitKey, TroopDef>;
 
 /** TroopDef-shaped stats at a spawned, hero or pet unit's own level. */
-export function spawnStatsAt(kind: SpawnKind | HeroUnitKey | PetUnitKey, level: number) {
-  const s = nativeUnitStats(kind, level);
+export function spawnStatsAt(kind: SpawnKind | HeroUnitKey | PetUnitKey, level: number, battle?: TroopRules | null) {
+  const s = combatUnitStats(kind, level, battle);
   return {
     ...(SPAWN_TROOPS[kind as SpawnKind] ??
       HERO_TROOPS[kind as HeroUnitKey] ??
       PET_TROOPS[kind as PetUnitKey]),
     hp: s.hp,
+    speed: s.speed,
+    space: s.housing,
     damage: s.damage,
     heal: s.heal > 0 ? s.heal : undefined,
     deathDamage: s.deathDamage || undefined,

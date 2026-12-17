@@ -5,7 +5,8 @@ import { barrelStats } from '../game/barrel-stats';
 import { stoneSlammerSecondaryStats } from '../game/native-stone-slammer';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import type { TroopKind } from '../game/data';
-import { nativeUnitRow, nativeUnitStats, type NativeUnitStats } from '../game/native-units';
+import type { TroopRules } from '../game/troop-balance';
+import { combatUnitStats, nativeUnitRow, nativeUnitStats, type NativeUnitStats } from '../game/native-units';
 import { nativeGlobalArray, nativeRow, num, seconds, text, tiles } from '../game/native-data';
 import { superHogSplitStats } from '../game/native-super-hog';
 import { superMinionLongShot } from '../game/native-super-minion';
@@ -49,6 +50,7 @@ export function troopCombatGuide(
   kind: TroopKind,
   stats: NativeUnitStats,
   rules: {
+    battle?: TroopRules | null;
     superDragonBurst?: boolean;
     stoneSlammerAttacks?: boolean;
     troopLauncherFriendly?: boolean;
@@ -249,8 +251,7 @@ export function troopCombatGuide(
       tactic +=
         ' It releases its P.E.K.K.As first, followed by Wizards using your own troop levels.';
   } else if (kind === 'ruinwitch') {
-    const knight = nativeUnitStats('ruinknight', stats.summonLevel),
-      row = nativeUnitRow('ruinknight', stats.summonLevel),
+    const knight = combatUnitStats('ruinknight', stats.summonLevel, rules.battle),
       limit = stats.summonLifetimeLimit || stats.summonLimit;
     facts.push(
       ['Knights per rubble pile', `${stats.summonCount}`],
@@ -264,9 +265,10 @@ export function troopCombatGuide(
       ['Knight DPS', `${knight.dps}`],
       ['Knight targets', troopAttackTargets(knight)],
       ['Knight damage vs walls', (knight.damage * knight.damageMultiplier).toLocaleString('en-US')],
-      ['Knight health loss', `${num(row, 'LoseHpPerTick') / seconds(row, 'LoseHpInterval')} HP/s`],
+      ['Knight health loss', knight.loseHpInterval ? `${knight.loseHp / knight.loseHpInterval} HP/s` : 'None'],
     );
-    tactic = `Destroy buildings first to provide rubble. Each pile creates one Ruin Knight; after ${limit} summons the Witch disappears. Knights attack ground targets, deal extra damage to walls and lose health over time.`;
+    tactic = `Destroy buildings first to provide rubble. Each pile creates one Ruin Knight. After ${limit} summons the Witch disappears. Knights attack ground targets and deal extra damage to walls.`;
+    if (knight.loseHp) tactic += ' Knights lose health over time.';
   } else if (kind === 'healer') {
     const stacking = nativeGlobalArray('HEAL_STACK_PERCENT');
     facts.push(
@@ -411,7 +413,7 @@ export function troopCombatGuide(
         'Let it draw fire to release Electromites. Each Electromite chains through nearby buildings or ground and air defenders, briefly stunning them. Damage falls with each hop; remaining stock is released on defeat.';
     }
   } else if (kind === 'golem') {
-    const golemite = nativeUnitStats('golemite', stats.level);
+    const golemite = combatUnitStats('golemite', stats.level, rules.battle);
     facts.push(
       ['Golemites on defeat', `${stats.secondaryCount}`],
       ['Golemite hitpoints', golemite.hp.toLocaleString('en-US')],
@@ -468,7 +470,7 @@ export function troopCombatGuide(
     tactic =
       'Let a frontline draw fire while it opens walls. Its bomb explodes when it attacks or is defeated; both attack and death damage receive the Wall bonus.';
   } else if (kind === 'meteorgolem') {
-    const mite = nativeUnitStats('meteormite', stats.level);
+    const mite = combatUnitStats('meteormite', stats.level, rules.battle);
     facts.push(
       ['Wall damage multiplier', `${stats.damageMultiplier}×`],
       [

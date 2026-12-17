@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
-import { nativeUnitStats, nativeUnitRow } from '../src/game/native-units';
+import { combatUnitStats, nativeUnitRow } from '../src/game/native-units';
 import { nativeTroopFacingTarget } from '../src/game/native-troop-facing';
 import { splitTiming } from '../src/game/garrison-kinds';
 import { replayBattle } from '../src/game/replay';
@@ -12,7 +12,7 @@ for (let level = 1; level <= 13; level++)
   for (const x of [11.4, 6.9])
     it(`Pekka ${level} uses full source windup and period from x=${x}`, () => {
       const r = attackingPekkaBattle(level, undefined, x),
-        stats = nativeUnitStats('pekka', level),
+        stats = combatUnitStats('pekka', level),
         timing = splitTiming(nativeUnitRow('pekka', level));
       expect(timing).toMatchObject({ period: 1.8, recovery: 0.3, firstHit: 1.5 });
       while (!r.unit.attacking) r.step();
@@ -65,7 +65,7 @@ it('Pekka can interrupt a building windup for an alerted defender', () => {
   r.untilAttacks(1);
   expect(r.battle.elapsed - engaged + 0.05).toBeCloseTo(1.5, 8);
   expect(target.hp).toBe(hp);
-  expect(guard.hp).toBeCloseTo(guard.maxHp - nativeUnitStats('pekka', 1).damage, 8);
+  expect(guard.hp).toBeCloseTo(guard.maxHp - combatUnitStats('pekka', 1).damage, 8);
 });
 for (const slowed of [false, true])
   it(`Pekka scales both phases, slowed=${slowed}`, () => {
@@ -88,7 +88,7 @@ for (const x of [11.4, 6.9])
       hp = r.battle.buildings.find((b) => b.id === 2)!.hp;
     while (!r.unit.attacking) r.step();
     expect(r.battle.buildings.find((b) => b.id === 2)!.hp).toBeCloseTo(
-      hp - nativeUnitStats('pekka', 1).damage,
+      hp - combatUnitStats('pekka', 1).damage,
       8,
     );
     expect(r.unit.native?.attackWindup).toBeUndefined();
@@ -136,7 +136,7 @@ for (const interrupt of [false, true])
       expect(r.unit.native!.attackWindup!.target).toEqual({ id: guard.id, building: false });
     }
     r.untilAttacks(1);
-    const damage = nativeUnitStats('pekka', 1).damage;
+    const damage = combatUnitStats('pekka', 1).damage;
     expect(wall.hp).toBeCloseTo(wall.maxHp - (interrupt ? 0 : damage), 8);
     expect(guard.hp).toBeCloseTo(guard.maxHp - (interrupt ? damage : 0), 8);
     const first = r.battle.elapsed;
