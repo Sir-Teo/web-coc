@@ -5,14 +5,13 @@ import json
 import math
 from zipfile import ZipFile
 
-import numpy as np
-
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
+from native_art.deployment_layout import crop
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, ui_renderer
 
 
 def tutorial_arrow(ui, draw, asset):
@@ -75,6 +74,8 @@ def generate(archive):
     controls = dict(next=attack['next_match']['id'], end=ui.exports['end_button'],
                     home=ui.exports['go_home_button'])
     require(controls == dict(next=6247, end=6340, home=6028), 'Review attack button artwork')
+    end = placements(ui, ui.exports['end_battle_item'])['end_battle']
+    require(end['id'] == controls['end'], 'Review End Battle placement')
     forward = placements(ui, ui.exports['fast_forward_item'])['fast_forward_button']
     controls['speed'] = forward['id']
     speed_label = placements(ui, forward['id'])['Text']
@@ -124,19 +125,24 @@ def generate(archive):
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
                 spellCastMargin=spell_margin, applyActiveSpellsForDeployedTroops=active_spells == 'TRUE',
                 levelsSha256=digest(table), attackCost=prices,
-                threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'], tutorial=tutorial,
+                threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'],
+                endPlacement=end, tutorial=tutorial,
                 speedPlacement=forward, speedFont=ui.text_field(speed_label['id'])['fontSize'],
                 hint=dict(**hint, fontSize=ui.text_field(hint['id'])['fontSize']),
                 slots={key: placements(ui, clip) for key, clip in controls.items()},
                 labels={key: labels['TID_' + key] for key in keys})
+    slots = meta['slots']
+    meta['fonts'] = {name: ui.text_field(field['id'])['fontSize'] for name, field in (
+        ('next', slots['next']['TID_NEXT_MATCH']), ('cost', slots['next']['cost']),
+        ('home', slots['home']['TID_BUTTON_HOME']), ('end', slots['end']['Text']))}
     draw, asset = ui_renderer(archive, ui, meta, 'combat')
     for name, parts in [('next', [6243, 6244, 5537, 743, 5538]), ('end', [5546, 249, 249]),
                         ('home', [96, 97, 96]), ('play', [5472, 5473, 5473]),
                         ('exit', [5474, 5475, 5475]), ('speed', [5586])]:
         clip = controls[name]
         layers = frame_layers(ui, name, clip, parts, 0)
-        if name in ('next', 'speed'):
-            meta[name+'Bounds'] = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+        if name in ('next', 'speed', 'end', 'home'):
+            meta[name+'Bounds'] = crop(layers)
         image = draw(layers)
         path, data = asset(name, image, dict(clip=clip, layers=parts))
         if name == 'home':

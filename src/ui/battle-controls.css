@@ -49,6 +49,57 @@
   }
 }
 
+/* The full-size artwork is registered to the top of the strip. Keep the
+   same gaps when a second row or a larger card size raises the strip. */
+@media (min-width: 960px) and (min-height: 561px) {
+  #ui .battle-bottom {
+    row-gap: 0;
+    .end-battle,
+    .next-match-btn,
+    .destruction {
+      align-self: end;
+    }
+    .end-battle {
+      position: relative;
+      padding: 0;
+      width: 135px;
+      margin: 0 0 13px 1.85px;
+      &[data-action='home'] {
+        width: 174px;
+      }
+      span {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        paint-order: stroke fill;
+      }
+    }
+    .next-match-btn {
+      width: 187px;
+      max-width: none;
+      margin-right: max(-4px, calc(env(safe-area-inset-right) - var(--hud-right)));
+      margin-bottom: 15.55px;
+      @media (width < 1024px) {
+        margin-right: max(-2px, calc(env(safe-area-inset-right) - var(--hud-right)));
+        margin-bottom: 14px;
+      }
+      @media (min-width: 1136px) {
+        margin-bottom: 12.25px;
+      }
+    }
+    .end-battle span,
+    .next-match-btn :is(span, b) {
+      font-size: var(--label-size);
+    }
+    .destruction {
+      width: 181px;
+    }
+    .destruction-milestones {
+      height: 13px;
+    }
+  }
+}
+
 #modal-root [data-panel='surrender'] {
   &:has(details[open]) {
     height: min(580px, 100%);

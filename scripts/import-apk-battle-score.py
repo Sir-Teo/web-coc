@@ -9,6 +9,7 @@ from PIL import Image
 
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
+from native_art.deployment_layout import crop
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
@@ -59,6 +60,8 @@ def generate(archive):
             ('empty', star, 5440, 0), ('earned', star, 5440, 23),
             ('feedback', feedback, 5393, 0)]:
         layers = frame_layers(ui, name, parent, [shape], frame)
+        if name == 'progress':
+            meta['progressBounds'] = crop(layers)
         yield asset(name, draw(layers), [parent, shape])
     # Clip 6052 first shows an empty socket, then a blank separator. Keep
     # the flash, scale and tint on the star itself. Omit the additive flare.

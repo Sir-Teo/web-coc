@@ -644,6 +644,11 @@
     "x": 410.0,
     "y": -136.55
   },
+  "endPlacement": {
+    "id": 6340,
+    "x": 81.85,
+    "y": -162.0
+  },
   "tutorial": {
     "enable_tutorial": {
       "id": 6104,
@@ -787,11 +792,29 @@
     "INVALID_PLACEMENT": "You cannot deploy troops on the red area!",
     "BATTLE_FAST_FORWARD_COOLDOWN": "Wait %d seconds"
   },
+  "fonts": {
+    "next": 20,
+    "cost": 18,
+    "home": 16,
+    "end": 13
+  },
   "nextBounds": [
     -93,
     -92,
     94,
     -2
+  ],
+  "endBounds": [
+    -68,
+    -24,
+    67,
+    26
+  ],
+  "homeBounds": [
+    -87,
+    -40,
+    87,
+    40
   ],
   "speedBounds": [
     -37,

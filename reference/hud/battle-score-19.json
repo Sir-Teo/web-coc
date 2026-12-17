@@ -320,6 +320,12 @@
     "titleSize": 16,
     "timeSize": 24
   },
+  "progressBounds": [
+    -193,
+    -210,
+    -12,
+    -137
+  ],
   "flash": {
     "frames": 22,
     "fps": 60,

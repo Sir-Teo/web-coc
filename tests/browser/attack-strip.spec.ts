@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import controls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
+import score from '../../reference/hud/battle-score-19.json' with { type: 'json' };
+import deployment from '../../reference/hud/deployment-19.json' with { type: 'json' };
 import { openVillage } from './open-village';
 import { useDevelopedVillage } from './developed-village';
 
@@ -61,7 +64,62 @@ test('the attack strip uses the available width without crossing the controls', 
     });
     expect.soft(info.width).toBeCloseTo(width, 0);
     expect.soft(info.bottom).toBeCloseTo(height, 0);
-    if (width === 1024) expect.soft(info.height).toBe(123);
+    if (width >= 960) {
+      const name =
+        width === 960
+          ? 'iphone_attack_menu'
+          : width === 1136
+            ? 'iphone5_attack_menu'
+            : 'attack_menu';
+      const { bounds } = deployment.strips[name];
+      expect.soft(info.height).toBe(-bounds[1]);
+      const checkBounds = async (
+        selector: string,
+        [l, t, r, b]: number[],
+        x: number,
+        y: number,
+      ) => {
+        const rect = (await page.locator(selector).boundingBox())!;
+        for (const [actual, expected] of [
+          [rect.x, x + l],
+          [rect.y, y + t],
+          [rect.width, r - l],
+          [rect.height, b - t],
+        ])
+          expect.soft(actual, `${stage} ${width} ${selector}`).toBeCloseTo(expected, 0);
+      };
+      if (stage === 'scout') {
+        const next = deployment.slots[name].next_match;
+        await checkBounds(
+          '.next-match-btn',
+          controls.nextBounds,
+          width / 2 + next.x,
+          height + next.y,
+        );
+        await expect(page.locator('.next-match-btn span')).toHaveCSS(
+          'font-size',
+          `${controls.fonts.next}px`,
+        );
+        await expect(page.locator('.next-match-btn b')).toHaveCSS(
+          'font-size',
+          `${controls.fonts.cost}px`,
+        );
+      } else {
+        const end = controls.endPlacement;
+        await checkBounds('#battle-exit', controls.endBounds, end.x, height + end.y);
+        await checkBounds(
+          '#battle-exit span',
+          controls.slots.end.Text.bounds,
+          end.x,
+          height + end.y,
+        );
+        await checkBounds('.score-plate', score.progressBounds, width, height);
+      }
+      await expect(page.locator('#battle-exit span')).toHaveCSS(
+        'font-size',
+        `${stage === 'scout' ? controls.fonts.home : controls.fonts.end}px`,
+      );
+    }
     expect.soft(info.overlap).toEqual([]);
     expect.soft(info.usable).toBe(true);
     if (width >= 844) expect.soft(info.count).toBe(9);
@@ -70,6 +128,8 @@ test('the attack strip uses the available width without crossing the controls', 
     [844, 390],
     [568, 320],
     [390, 844],
+    [960, 640],
+    [1136, 640],
     [1024, 768],
   ])
     await check(w, h, 'scout');
@@ -84,6 +144,8 @@ test('the attack strip uses the available width without crossing the controls', 
   for (const [w, h] of [
     [568, 320],
     [844, 390],
+    [960, 640],
+    [1136, 640],
     [1024, 768],
   ])
     await check(w, h, 'live');

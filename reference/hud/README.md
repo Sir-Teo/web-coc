@@ -1136,7 +1136,21 @@ Run `python3 scripts/import-apk-battle-controls.py "$APK" --check` to verify
 the [attack controls](battle-controls-19.json) against the supplied package.
 The `attack_menu` timeline places `next_match` (6247) at (410, −136.55)
 above the right edge of the tray. Its two fields hold Next and the cost.
-The browser keeps the button at the right end of the row above the cards.
+The button crop extends from (−93, −92) to (94, −2). Its two text fields
+use sizes 20 and 18. The `end_battle_item` timeline places `end_battle`
+at (81.85, −162), with a 135 × 50 face and size 13 text. The 174 × 80
+Return Home face has size 16 text. The damage plate spans (−193, −210)
+to (−12, −137) in `overall_damage_progress`.
+
+At full size the browser registers Next to the strip center, End Battle
+to the lower left and the score to the lower right. It uses the 960,
+1024 and 1136 layouts starting at their respective CSS widths, with a
+minimum height of 561 pixels. These breakpoints, screen anchors and the
+Home position are web layout choices. The exports establish local offsets
+but do not establish runtime device selection. Compact phones scale the
+art and preserve touch targets. Short guided lessons omit the redundant
+deployment hint so the pointer and ring fit between the controls.
+
 The importer records `AttackCost` by Town Hall level. The table alone
 doesn't establish which matchmaking modes charge it. Local Ladder still
 charges zero gold for a skip.

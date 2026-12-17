@@ -40,30 +40,30 @@ export function battleSpeedControl(model: GameModel, scoutNote?: string) {
 }
 
 export function battleControls(battle: Battle, searchCost: number, exitNote?: string) {
+  const { endBounds, homeBounds, fonts, slots, nextBounds } = data;
+  const label = battle.started
+    ? exitCopy(battle.stars).button
+    : battle.trial
+      ? 'Back to details'
+      : labels.BUTTON_HOME;
+  const field = battle.started
+    ? slot(endBounds, slots.end.Text.bounds)
+    : slot(homeBounds, slots.home.TID_BUTTON_HOME.bounds);
   const exit = button(
     battle.started ? 'surrender' : 'home',
-    html(
-      battle.started
-        ? exitCopy(battle.stars).button
-        : battle.trial
-          ? 'Back to details'
-          : labels.BUTTON_HOME,
-    ),
+    `<span style="${field};--label-size:${battle.started ? fonts.end : fonts.home}px">${html(label)}</span>`,
     'end-battle',
     `id="battle-exit" aria-description="${html(exitNote ?? 'Review the current attack before ending it')}"`,
   );
   if (battle.started || !battle.ladder) return exit;
   const cost = battle.ladder.casual ? searchCost : 0;
-  const {
-    nextBounds,
-    slots: { next },
-  } = data;
+  const { next } = slots;
   return (
     exit +
     button(
       'next-ladder',
-      `<span style="${slot(nextBounds, next.TID_NEXT_MATCH.bounds)}">${html(labels.NEXT_MATCH)}</span>
-       <b style="${slot(nextBounds, next.cost.bounds)}">${n(cost)}</b>`,
+      `<span style="${slot(nextBounds, next.TID_NEXT_MATCH.bounds)};--label-size:${fonts.next}px">${html(labels.NEXT_MATCH)}</span>
+       <b style="${slot(nextBounds, next.cost.bounds)};--label-size:${fonts.cost}px">${n(cost)}</b>`,
       'next-match-btn',
       `${cost ? `data-search-cost="${cost}"` : ''} aria-label="Next opponent" aria-description="Skip this opponent for ${cost} gold before the attack starts"`,
     )

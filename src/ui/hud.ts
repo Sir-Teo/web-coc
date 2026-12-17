@@ -10861,7 +10861,7 @@ export class HUD {
       battlePrepFill: one('#battle-prep-fill'),
       destructionValue: one('#destruction-value'),
       destructionFill: one('#destruction-fill'),
-      battleExit: one('#battle-exit[data-action="surrender"]'),
+      battleExit: one('#battle-exit[data-action="surrender"] span'),
       battleStars: one('#battle-stars'),
       battleGoals: one('.destruction-milestones'),
     };
