@@ -111,3 +111,92 @@ test('missing Elixir returns to the same Guardian and charges only on confirmati
   await page.locator('[data-action=panel-back]').tap();
   await expect(page.locator('[data-guardian-end]')).toBeVisible();
 });
+
+test('battle previews return to the exact Guardian with the village and its roster intact', async ({
+  page,
+}, info) => {
+  await openGuardians(page);
+  await page.locator('[data-action="roster-info:logger"]').tap();
+  const launch = page.getByRole('button', { name: 'Watch Logger defend' });
+  await expect(launch).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.waitForFunction(() =>
+    performance.getEntriesByType('resource').some((r) => r.name.endsWith('replay-play.png')),
+  );
+  await page.screenshot({ path: info.outputPath('logger.png') });
+  // Collectors continue producing while the viewer is open. Account for that
+  // elapsed home time separately from the replay's accelerated clock.
+  const snapshot = () =>
+    page.evaluate(() => {
+      const { lastTick, saveRevision, buildings, ...state } = window.__game.model.state;
+      return {
+        state,
+        saveRevision,
+        buildings: buildings.map(({ stored, ...building }) => building),
+        lastTick,
+        stored: buildings.map((b) => b.stored),
+      };
+    });
+  const before = await snapshot();
+  await launch.tap();
+  await expect(page.locator('.battle-enemy')).toContainText('Logger · Level 5');
+  await page.evaluate(() => {
+    const { model: m, scene, game } = window.__game;
+    scene.paused = false;
+    game.loop.wake();
+    m.setReplaySpeed(2);
+  });
+  await page.waitForFunction(() => (window.__game.model.replay?.time ?? 0) > 2);
+  await page.locator('[data-action="replay-pause"]').tap();
+  for (const [width, height] of [
+    [844, 390],
+    [390, 844],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(
+      (width) => Math.abs(window.__game.scene.scale.canvasBounds.width - width) < 2,
+      width,
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const { scene, model } = window.__game;
+          const { iso } = await import('/src/game/scene.ts');
+          const c = scene.cameras.main;
+          const bar = document.querySelector('.replay-controls')!.getBoundingClientRect();
+          const hall = model.battle!.buildings.find((b) => b.kind === 'townhall')!;
+          const defender = model.battle!.defenders?.find((d) => d.kind === 'guardian');
+          if (!defender) return false;
+          const actor = scene.heroNativePresentation.sprites.get(defender.id);
+          if (!actor?.visible || !actor.texture.key.startsWith('baked:guardians-native/logger/'))
+            return false;
+          const points = [
+            iso(defender.x, defender.y),
+            iso(hall.x + 2, hall.y + 2),
+            ...model.battle!.units.map((u) => iso(u.x, u.y)),
+          ];
+          return points.every((p) => {
+            const x = ((p.x - c.worldView.left) * c.zoomX) / scene.scale.displayScale.x;
+            const y = ((p.y - c.worldView.top) * c.zoomY) / scene.scale.displayScale.y;
+            return x > 10 && x < innerWidth - 10 && y > 35 && y < bar.top;
+          });
+        }),
+      )
+      .toBe(true);
+    await page.screenshot({ path: info.outputPath(`logger-fight-${width}.png`) });
+  }
+  await page.locator('[data-action="replay-restart"]').tap();
+  await expect(page.locator('.battle-enemy')).toContainText('Logger · Level 5');
+  await page.getByRole('button', { name: 'Back to details' }).tap();
+  await expect(launch).toBeFocused();
+  await page.locator('[data-action=panel-back]').tap();
+  await expect(page.locator('[data-action="roster-info:logger"]')).toBeFocused();
+  const after = await snapshot();
+  expect(after.state).toEqual(before.state);
+  expect(after.buildings).toEqual(before.buildings);
+  expect(after.saveRevision ?? 0).toBeGreaterThanOrEqual(before.saveRevision ?? 0);
+  expect(after.lastTick).toBeGreaterThanOrEqual(before.lastTick);
+  for (const [i, value] of before.stored.entries())
+    if (value !== undefined) expect(after.stored[i]).toBeGreaterThanOrEqual(value);
+});

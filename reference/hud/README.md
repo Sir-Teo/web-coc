@@ -91,6 +91,14 @@ instruction string exists in the language file but has no card in this export.
 The browser approximates the fades, stacks the cards on narrow screens and
 keeps the glow still to avoid continuous repaints.
 
+The importer follows inherited `PreviewScenario` references into
+`assets/csv/preview_scenarios.csv`. The [four scenes](guardian-previews-19.json)
+retain the camera values as reference data. Web playback frames the actual
+projected buildings and spawn points to allow for the replay controls.
+[Simulation tests](../../tests/guardian-preview.test.ts) compare all 15
+level combinations to the source waves. A preview is created on demand
+in an isolated village. Its replay has no persistent raid log entry.
+
 ```sh
 python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```

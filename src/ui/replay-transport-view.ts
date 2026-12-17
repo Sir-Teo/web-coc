@@ -1,3 +1,4 @@
+import { GUARDIAN_NAMES } from '../game/native-guardians';
 import type { GameModel } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
@@ -34,7 +35,8 @@ export function replayTransportView(
     b = model.battle;
   if (!r || !b) return null;
   const opening = model.goblinRaid;
-  const origin = opening ? 'opening' : r.recordId === null ? 'shared' : 'local';
+  const preview = r.guardianPreview;
+  const origin = preview ? 'guardian' : opening ? 'opening' : r.recordId === null ? 'shared' : 'local';
   const modeInfo = battleModeInfo(b);
   const mode = !b.practice && !b.ladder && b.catalog !== 'goblin-v1' ? 'legacy' : modeInfo.mode;
   const modeLabel = opening
@@ -42,7 +44,8 @@ export function replayTransportView(
     : mode === 'legacy'
       ? 'LEGACY VALLEY RAID'
       : modeInfo.modeLabel;
-  const name = b.practice && origin === 'shared' ? 'Shared village' : modeInfo.name;
+  const name = preview ? `${GUARDIAN_NAMES[preview.kind]} · Level ${preview.level}`
+    : b.practice && origin === 'shared' ? 'Shared village' : modeInfo.name;
   const scrubbing = scrub !== undefined;
   const position = Math.max(0, Math.min(r.duration, scrub ?? (r.seeking ? r.seekTarget : r.time)));
   const phase =
@@ -118,9 +121,9 @@ export function replayTransportView(
     : undefined;
   return {
     origin,
-    originLabel: opening ? 'GOBLIN RAID' : origin === 'shared' ? 'SHARED REPLAY' : 'ATTACK REPLAY',
+    originLabel: preview ? 'GUARDIAN PREVIEW' : opening ? 'GOBLIN RAID' : origin === 'shared' ? 'SHARED REPLAY' : 'ATTACK REPLAY',
     mode,
-    modeLabel,
+    modeLabel: preview ? 'TOWN HALL 18' : modeLabel,
     name,
     phase,
     status,

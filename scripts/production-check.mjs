@@ -69,6 +69,15 @@ async function checkUnitPortraits(page) {
     const picture = page.locator('.troop-info-hero img');
     await expect(picture).toHaveAttribute('src', path);
     await picture.evaluate((image) => image.decode());
+    if (action === 'roster-info:logger') {
+      const launch = page.getByRole('button', { name: 'Watch Logger defend' });
+      await launch.click();
+      await expect(page.locator('.battle-enemy')).toContainText('Logger · Level 1');
+      await page.waitForFunction(() => Number(document.querySelector('#replay-progress')?.value) > 0,
+        undefined, { timeout: 30000 });
+      await page.getByRole('button', { name: 'Back to details' }).click();
+      await expect(launch).toBeFocused();
+    }
     await page.locator('[data-action="panel-back"]').click();
     await expect(opener).toBeFocused();
   }

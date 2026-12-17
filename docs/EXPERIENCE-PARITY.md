@@ -16,6 +16,17 @@ and payload timing, and [version 307 replay support](REPLAYS.md). The [Practice 
 includes Miner Mania and Bane of the Ring. The simulation sweep covers 156 stages
 with ground, air and resource-focused armies, including the armies supplied by Practice.
 
+The [Town Hall Guardian menu](../reference/hud/README.md#guardian-details)
+supports selection, separate upgrade levels and replacement during training.
+The Play button on a Guardian portrait runs one of four
+[demonstrations](../reference/hud/guardian-previews-19.json) in the battle
+simulator. They use the package's two buildings, unit choices, spawn points
+and deployment times. Longshot's first level has one fewer Valkyrie.
+The package leaves troop levels and duration unspecified. The web game
+uses maximum supported attackers and Gold Storage, a Town Hall 18 and
+up to 30 seconds of combat after the last deployment. The viewer fits
+the scene above the replay controls and restores the previous panel.
+
 ## September 15 asset and progression expansion
 
 The [complete pinned official asset library](../reference/full-client/README.md) is present: 9,075 archived files, 552 building/trap portraits, 271 roster icons, plus runtime timelines for 348 building levels and 305 troop levels. The asset catalog covers all Town Hall levels through 18. The village exposes TH18 upgrade ceilings, 46 building kinds, 32 regular troops, 9 siege machines and 17 super troop variants, full per-type research tables and King levels through 110. High-level gold/elixir storage and collector artwork is source-specific; Dark Spell Factory housing is included. Old TH1–8 economy and combat tables remain compatibility baselines.

@@ -172,12 +172,13 @@ function shortcuts() {
 }
 
 export function replayHUD(model: GameModel, v: View) {
-  const back = v.opening ? 'Back to village' : 'Back to log';
+  const preview = v.origin === 'guardian';
+  const back = preview ? 'Back to details' : v.opening ? 'Back to village' : 'Back to log';
   const exit = button(
     'replay-exit',
     back,
     'replay-exit',
-    v.opening ? '' : 'aria-description="Return to the Battle Log without changing the village."',
+    v.opening || preview ? '' : 'aria-description="Return to the Battle Log without changing the village."',
   );
   const pause = button(
     'replay-pause',

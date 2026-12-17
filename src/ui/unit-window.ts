@@ -16,6 +16,7 @@ interface Details {
   type: 'troop' | 'spell' | 'hero' | 'pet' | 'guardian';
   name: string;
   portrait: string;
+  preview?: string;
   aria: string;
   summary: string;
   actions: string;
@@ -252,6 +253,7 @@ export function detailWindow(details: Details) {
       <div class="unit-summary">
         <div class="troop-info-hero${superUnit ? ' super-unit' : ''}">
           <img src="${portrait}" alt="${name}" draggable="false">
+          ${details.preview ?? ''}
           <div><span class="eyebrow">${html(role)} · LEVEL ${level}</span>
           <p>${html(description)}</p></div>
         </div>

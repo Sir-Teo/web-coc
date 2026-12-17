@@ -78,7 +78,8 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { barrelStats } from '../game/barrel-stats';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
-import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, remainingTraining } from './guardian-menu';
+import { guardianPreview } from '../game/guardian-preview';
+import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
 import { quickArmyCapacity, quickArmyNameNote } from './quick-armies';
@@ -942,6 +943,7 @@ export class HUD {
       };
   private repeatAttack?: RepeatAttack;
   private replayLogReturn?: BattleLogReturn;
+  private guardianReturn?: PanelReturn;
   private tab = 'All';
   private buildFilter: BuildFilter = defaultBuildFilter;
   private draftFilter: BuildFilter = defaultBuildFilter;
@@ -2755,6 +2757,21 @@ export class HUD {
         }
         break;
       }
+      case 'guardian-preview': {
+        if (this.panel !== 'roster-info' || m.battle || arg !== this.inspectedRoster || !isGuardianKind(arg)) break;
+        const origin = this.capturePanel(this.panel);
+        const { level } = guardianView(m, arg);
+        const data = guardianPreview(arg, level);
+        if (!data || !m.openReplay(data, null, { kind: arg, level })) {
+          this.toast('This preview is unavailable.');
+          break;
+        }
+        this.guardianReturn = origin;
+        this.panel = null;
+        this.render();
+        this.hudEl.querySelector<HTMLElement>('[data-action="replay-exit"]')?.focus({ preventScroll: true });
+        break;
+      }
       case 'guardian-upgrade': {
         if (this.panel !== 'roster-info' || this.menuPath.backFrom(this.panel)?.panel !== 'guardians' ||
             m.selected !== m.townhall?.id || this.inspectedRoster !== arg || !isGuardianKind(arg)) break;
@@ -4266,9 +4283,15 @@ export class HUD {
         const raid = m.goblinRaid;
         const recordId = m.replay?.recordId;
         const previous = this.replayLogReturn;
+        const details = m.replay.guardianPreview && this.guardianReturn;
+        this.guardianReturn = undefined;
         this.replayLogReturn = undefined;
         m.returnHome();
         this.resultShown = false;
+        if (details) {
+          this.restorePanel(details);
+          break;
+        }
         // The opening raid hands back to the coach; other replays return to the log.
         if (raid) {
           this.panel = null;
