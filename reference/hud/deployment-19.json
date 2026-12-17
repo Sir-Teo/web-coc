@@ -252,6 +252,189 @@
         42
       ],
       "sha256": "73239f175f54ffd28bd83c436bb1c3cafffa1c99baa7e2eb5bea13a9ced15c2a"
+    },
+    "ability-king": {
+      "source": {
+        "clip": 9290,
+        "layers": [
+          8875,
+          8875,
+          8876
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-king.png",
+      "size": [
+        176,
+        271
+      ],
+      "sha256": "195e5c02ef922305b3b0750382ae221e01cc0a1a0fa0e54a560261bead24095f"
+    },
+    "ability-queen": {
+      "source": {
+        "clip": 9278,
+        "layers": [
+          8860,
+          8860,
+          8861,
+          8862
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-queen.png",
+      "size": [
+        174,
+        271
+      ],
+      "sha256": "55f27a1569125875959b9c7945fafedc20a78bf87540fdd7ea41a221b2b50676"
+    },
+    "ability-warden": {
+      "source": {
+        "clip": 9284,
+        "layers": [
+          8717,
+          8870
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-warden.png",
+      "size": [
+        166,
+        266
+      ],
+      "sha256": "29fea8aa6bcf885c09a5575a9f749e9355d0f6a4d6987ed19fc4dbcc154bfe5d"
+    },
+    "ability-prince": {
+      "source": {
+        "clip": 9203,
+        "layers": [
+          8782,
+          8782,
+          8783
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-prince.png",
+      "size": [
+        176,
+        268
+      ],
+      "sha256": "79eeb18d937425553000f0dee6d5e6f5d5e636b773b5535a243a7e10b6a867b9"
+    },
+    "ability-champion": {
+      "source": {
+        "clip": 9288,
+        "layers": [
+          8859,
+          8859,
+          8873
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-champion.png",
+      "size": [
+        176,
+        263
+      ],
+      "sha256": "8dd4996bf505276d0183c8ed98f55ce97ac5298aa5851bc490c5ec02612ef2e3"
+    },
+    "ability-duke": {
+      "source": {
+        "clip": 9173,
+        "layers": [
+          8754,
+          8755
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-ability-duke.png",
+      "size": [
+        166,
+        258
+      ],
+      "sha256": "729d3fe5c64d3b84f6adf9a1d2cb4cff12f8cf9d971ff690d05e4b1ed173c80b"
+    },
+    "warden": {
+      "source": {
+        "export": "icon_hero_grandwarden",
+        "clip": 9273,
+        "layers": [
+          8717
+        ],
+        "mode": {
+          "id": 9272,
+          "x": 45.0,
+          "y": 51.0
+        }
+      },
+      "path": "assets/hud-native/v19/deployment-warden.png",
+      "size": [
+        166,
+        220
+      ],
+      "sha256": "cf3e26b0b038039067172fa579bef234987a0fa8b0863e14aff5f81cdc362814"
+    },
+    "stance-ground": {
+      "source": {
+        "clip": 9272,
+        "layers": [
+          8857
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-stance-ground.png",
+      "size": [
+        69,
+        50
+      ],
+      "sha256": "a941f6bc317323fe3da35f1c81ab8dd86e58e390403bda4f0c8def405895c816"
+    },
+    "swap-ground": {
+      "source": {
+        "clip": 5340,
+        "layers": [
+          5200,
+          5201
+        ],
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/deployment-swap-ground.png",
+      "size": [
+        47,
+        30
+      ],
+      "sha256": "bf06eb007588d5e38a85c19361618d733862ee8bcb456d5806203fbc2eecec21"
+    },
+    "stance-air": {
+      "source": {
+        "clip": 9272,
+        "layers": [
+          8858
+        ],
+        "frame": 1
+      },
+      "path": "assets/hud-native/v19/deployment-stance-air.png",
+      "size": [
+        69,
+        50
+      ],
+      "sha256": "fc1fc785bca372865866a9c0a786ef3c8bec039b94e525e44557327da2f5319d"
+    },
+    "swap-air": {
+      "source": {
+        "clip": 5340,
+        "layers": [
+          5200,
+          5202
+        ],
+        "frame": 1
+      },
+      "path": "assets/hud-native/v19/deployment-swap-air.png",
+      "size": [
+        47,
+        30
+      ],
+      "sha256": "73928205a1c646bcc52f9f1f9101232afb79ab02db9a711999fb08979f66064f"
     }
   },
   "clips": {
@@ -970,6 +1153,45 @@
       "align": 1,
       "fontSize": 15,
       "outlineAngle": 0
+    }
+  },
+  "heroesSha256": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+  "abilities": {
+    "king": {
+      "hero": "Barbarian King",
+      "export": "icon_hero_barbarianKing_ability1",
+      "clip": 9290,
+      "asset": "ability-king"
+    },
+    "queen": {
+      "hero": "Archer Queen",
+      "export": "icon_hero_archerQueen_ability1",
+      "clip": 9278,
+      "asset": "ability-queen"
+    },
+    "warden": {
+      "hero": "Grand Warden",
+      "export": "icon_hero_grandwarden_ability1",
+      "clip": 9284,
+      "asset": "ability-warden"
+    },
+    "prince": {
+      "hero": "Minion Prince",
+      "export": "icon_hero_minionprince_ability1",
+      "clip": 9203,
+      "asset": "ability-prince"
+    },
+    "champion": {
+      "hero": "Royal Champion",
+      "export": "icon_hero_warriorPrincess_ability1",
+      "clip": 9288,
+      "asset": "ability-champion"
+    },
+    "duke": {
+      "hero": "Dragon Duke",
+      "export": "icon_hero_dragonDuke_ability1",
+      "clip": 9173,
+      "asset": "ability-duke"
     }
   }
 }

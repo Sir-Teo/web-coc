@@ -8,6 +8,7 @@ from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
+from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import extent, frame_layers, ui_renderer
 
 
@@ -34,6 +35,52 @@ def motion_css(meta):
             lines.extend([f'  {percent:.5f}% {{', f'    transform: {pose(frame)};', '  }'])
         lines.append('}')
     return ('\n'.join(lines) + '\n').encode()
+
+
+def hero_controls(archive, ui, meta, draw, asset):
+    table = archive.read('assets/logic/heroes.csv')
+    meta['heroesSha256'] = digest(table)
+    meta['abilities'] = {}
+    roster = records(decoded_rows(table))
+    heroes = dict(king='Barbarian King', queen='Archer Queen', warden='Grand Warden',
+                  prince='Minion Prince', champion='Royal Champion', duke='Dragon Duke')
+    for kind, name in heroes.items():
+        row = roster[name][0]
+        require(row['IconSWF'] == 'sc/ui.sc', 'Review '+name+' ability source')
+        export = row['AbilityIcon']
+        clip = ui.exports[export]
+        layers = list(ui.instances(clip, 0))
+        # Health is shared with siege release. Draw the static portrait once
+        # and keep the Warden stance and the live health fill independent.
+        require(sum(layer['id'] == 9151 for layer in layers) == 1, 'Review ability health')
+        parts = [layer['id'] for layer in layers if layer['id'] not in (9151, 9272)]
+        require(all(not layer['blend'] for layer in layers), 'Review ability blending')
+        key = 'ability-'+kind
+        meta['abilities'][kind] = dict(hero=name, export=export, clip=clip, asset=key)
+        yield asset(key, draw(frame_layers(ui, key, clip, parts)),
+                    dict(clip=clip, layers=parts, frame=0))
+
+    warden = meta['abilities']['warden']['clip']
+    export = roster[heroes['warden']][0]['IconExportName']
+    normal = ui.exports[export]
+    slots = placements(ui, normal)
+    require(slots['alt_mode']['id'] == placements(ui, warden)['alt_mode']['id'],
+            'Review shared mode emblem')
+    # The roster portrait already includes the boot. Keep that overlay
+    # separate so air mode cannot show both emblems.
+    yield asset('warden', draw(frame_layers(ui, 'warden', normal, [8717])),
+                dict(export=export, clip=normal, layers=[8717], mode=slots['alt_mode']))
+    modes = [layer['id'] for layer in ui.instances(warden, 0)
+             if layer['id'] in ui.clips and ui.clip(layer['id'])['labels'] == ['mode_0', 'mode_1']]
+    require(modes == [9272], 'Review Warden stances')
+    swap = meta['slots']['hero_slot']['swap_button']['id']
+    require(ui.clip(swap)['labels'] == ['mode_0', 'mode_1', 'mode_2'], 'Review swap poses')
+    for frame, mode in enumerate(['ground', 'air']):
+        for prefix, clip, parts in [('stance', modes[0], [8857+frame]),
+                                    ('swap', swap, [5200, 5201+frame])]:
+            key = prefix+'-'+mode
+            yield asset(key, draw(frame_layers(ui, key, clip, parts, frame)),
+                        dict(clip=clip, layers=parts, frame=frame))
 
 
 def generate(archive):
@@ -93,6 +140,7 @@ def generate(archive):
             require(bounds == [-40, -52, 40, 54], f'Review {name} slot pivot')
         image = draw(commands)
         yield asset(name, image, dict(clip=root, frame=frame, layers=parts))
+    yield from hero_controls(archive, ui, meta, draw, asset)
     yield ROOT/'src/ui/deployment-motion.css', motion_css(meta)
     yield ROOT/'reference/hud/deployment-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
