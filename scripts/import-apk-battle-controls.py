@@ -89,6 +89,8 @@ def generate(archive):
     warning = next(r[columns.index('BooleanValue')] for r in rows
                    if r[0] == 'USE_DEPLOY_STEP_3STARS_WARNING_POPUP')
     require(warning in ('TRUE', 'FALSE'), 'Review perfect Practice restart prompt')
+    spell_margin = int(numbers['SPELL_CAST_MAX_TILES_OUTSIDE_MAP'])
+    require(spell_margin == 8, 'Review spell placement and recording bounds')
     prep = int(numbers['ATTACK_PREPARATION_LENGTH_SEC'])
     duration = int(numbers['ATTACK_LENGTH_SEC'])
     # Changing these values affects saved recordings and fixed-step simulation.
@@ -109,7 +111,7 @@ def generate(archive):
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
-                levelsSha256=digest(table), attackCost=prices,
+                spellCastMargin=spell_margin, levelsSha256=digest(table), attackCost=prices,
                 threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'], tutorial=tutorial,
                 speedPlacement=forward, speedFont=ui.text_field(speed_label['id'])['fontSize'],
                 hint=dict(**hint, fontSize=ui.text_field(hint['id'])['fontSize']),

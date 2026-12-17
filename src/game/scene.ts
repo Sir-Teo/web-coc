@@ -210,7 +210,7 @@ import { loadSweeperArt, sweeperArtLoaded, sweeperBounds } from './air-sweeper-p
 import { SWEEPER, sweeperAngle } from './air-control-stats';
 import { CAMERA_KEYS, type SpellKind, type TroopKind } from './data';
 import { campTexture, campArt } from './camp-art';
-import { MAP_SIZE, FULL_MAP_SIZE, battleMapSize, BUILD_MIN, BUILD_MAX } from './grid';
+import { MAP_SIZE, FULL_MAP_SIZE, battleMapSize, spellTargetInBounds, BUILD_MIN, BUILD_MAX } from './grid';
 import { cameraBounds, guideArrowSize, guideFrame, GUIDE_PULSE, GUIDE_STROKE } from './practice-framing';
 import { WORLD, FULL_MAP_WORLD, TERRAIN_SCALE, isoInto } from './village-projection';
 export { WORLD, isoInto };
@@ -2732,19 +2732,26 @@ export class VillageScene extends Phaser.Scene {
     }
     const c = this.cameras.main;
     const centre = uniso(c.worldView.centerX, c.worldView.centerY);
-    const clamp = (v: number) =>
-      Math.min(battleMapSize(this.model.battle) - 1, Math.max(0, Math.floor(v)));
     const row = this.model.wallMove;
-    this.keyCursor = { x: clamp(row?.x ?? centre.x), y: clamp(row?.y ?? centre.y) };
+    this.keyCursor = this.cursorTile(Math.floor(row?.x ?? centre.x), Math.floor(row?.y ?? centre.y));
     this.afterCursorMove();
     return this.keyCursor;
   }
   moveKeyCursor(dx: number, dy: number) {
     if (!this.keyCursor) return null;
-    const clamp = (v: number) => Math.min(battleMapSize(this.model.battle) - 1, Math.max(0, v));
-    this.keyCursor = { x: clamp(this.keyCursor.x + dx), y: clamp(this.keyCursor.y + dy) };
+    this.keyCursor = this.cursorTile(this.keyCursor.x + dx, this.keyCursor.y + dy, this.keyCursor);
     this.afterCursorMove();
     return this.keyCursor;
+  }
+  private cursorTile(x: number, y: number, previous?: { x: number; y: number }) {
+    const battle = this.model.battle;
+    const size = battleMapSize(battle);
+    if (battle?.spellCastMargin && this.model.activeSpell && !this.model.replay) {
+      if (spellTargetInBounds(x + 0.5, y + 0.5, size, battle.spellCastMargin)) return { x, y };
+      if (previous) return previous;
+    }
+    const clamp = (v: number) => Math.min(size - 1, Math.max(0, v));
+    return { x: clamp(x), y: clamp(y) };
   }
   private afterCursorMove() {
     const cursor = this.keyCursor!;
@@ -2821,6 +2828,10 @@ export class VillageScene extends Phaser.Scene {
     const target = this.placementTarget();
     if (target)
       return `Tile ${cursor.x + 1}, ${cursor.y + 1}: ${target.valid ? 'clear ground' : target.issue === 'edge' ? 'outside placement area' : 'blocked'}`;
+    const battle = this.model.battle;
+    const spell = battle && !this.model.replay && this.model.activeSpell;
+    if (spell && !spellTargetInBounds(cursor.x + 0.5, cursor.y + 0.5, battleMapSize(battle)))
+      return `${SPELLS[spell].name} target outside the battlefield at ${cursor.x + 0.5}, ${cursor.y + 0.5}`;
     const { building, obstacle, decoration } = this.occupant(cursor.x, cursor.y);
     const what = building
       ? `${BUILDINGS[building.kind].name} level ${building.level}`
@@ -2828,11 +2839,11 @@ export class VillageScene extends Phaser.Scene {
         ? OBSTACLES[obstacle.kind].name
         : decoration
           ? PLACED_OBJECTS[decoration.kind].name
-          : this.model.battle
-            ? this.model.deployBlocked(cursor.x + 0.5, cursor.y + 0.5)
+          : spell
+            ? `${SPELLS[spell].name} target`
+            : battle && this.model.deployBlocked(cursor.x + 0.5, cursor.y + 0.5)
               ? 'no deploying here'
-              : 'open ground'
-            : 'open ground';
+              : 'open ground';
     return `Tile ${cursor.x + 1}, ${cursor.y + 1}: ${what}`;
   }
   /**
@@ -8327,8 +8338,7 @@ export class VillageScene extends Phaser.Scene {
     const grid = this.keyCursor
       ? { x: this.keyCursor.x + 0.5, y: this.keyCursor.y + 0.5 }
       : this.gridAtPointer(ptr);
-    const maxCoord = battleMapSize(battle);
-    if (grid.x < 0 || grid.y < 0 || grid.x > maxCoord || grid.y > maxCoord) return;
+    if (!spellTargetInBounds(grid.x, grid.y, battleMapSize(battle), battle.spellCastMargin)) return;
     const source = SPELL_SOURCE[spell];
     const row = source ? nativeRow('spells', source, this.model.spellLevel(spell)) : undefined;
     const radius =

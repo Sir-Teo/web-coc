@@ -1125,6 +1125,10 @@ The importer records `AttackCost` by Town Hall level. The table alone
 doesn't establish which matchmaking modes charge it. Local Ladder still
 charges zero gold for a skip.
 
+`SPELL_CAST_MAX_TILES_OUTSIDE_MAP` in `logic/globals.csv` supplies the
+[eight-tile spell margin](../../docs/REPLAYS.md#spell-targets-beyond-the-field).
+The live targeting ring and cast handler share that limit.
+
 The `fast_forward_item` clip places `fast_forward_button` (6325) at
 (−45.35, −272.95) in local coordinates. Its 73 × 79 face has one `Text`
 field (5921) at font size 23. The package does not establish the screen

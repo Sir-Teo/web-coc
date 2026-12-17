@@ -609,6 +609,7 @@
   "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
   "prepSeconds": 30,
   "battleSeconds": 180,
+  "spellCastMargin": 8,
   "levelsSha256": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
   "attackCost": {
     "1": 5,

@@ -1,3 +1,4 @@
+import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import { SQUAD_KEYS, isSquad, squadUnits, withSquadMembers, validSquadStock, validSquadLevels, type SquadLevels, type SquadKind } from './squads';
 import type { TroopKind } from './data';
 import { practiceLevelAt } from './practice-mode';
@@ -51,7 +52,7 @@ import { initializeGarrison, isGarrisonBunker, type GarrisonSetup } from './garr
 import { createGarrisonReserve, MAX_GARRISON_TROOPS } from './garrison-reserve';
 import { garrisonStats, garrisonTroopVersion } from './garrison-kinds';
 import { BANNER_SIZE, bannerAtCenter, type HeroBanner } from './decorations';
-import { BUILD_MIN, BUILD_MAX, FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, type GridVersion } from './grid';
+import { BUILD_MIN, BUILD_MAX, FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, spellTargetInBounds, type GridVersion } from './grid';
 import {
   BUILDINGS,
   MAX_TOWNHALL,
@@ -98,7 +99,11 @@ const HEROIC_SPELL_VERSION = 327;
 const BLIZZARD_AXE_VERSION = 328;
 const HERO_BANNER_VERSION = 329;
 const LESSON_BANNER_VERSION = 330;
-export const REPLAY_VERSION = LESSON_BANNER_VERSION;
+const SPELL_CAST_MARGIN_VERSION = 331;
+export const REPLAY_VERSION = SPELL_CAST_MARGIN_VERSION;
+
+const spellCastMargin = (version: number) =>
+  version >= SPELL_CAST_MARGIN_VERSION ? attackControls.spellCastMargin : 0;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -500,6 +505,7 @@ function canRecall(spells: ReplaySetup['spells'], heroes: ReplaySetup['heroes'],
 
 export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Battle {
   const spells = recordedSpellBook(version, setup.spells, 0);
+  const margin = spellCastMargin(version);
   const practiceCargo =
     version >= SIEGE_CARGO_REPLAY_VERSION && setup.practice
       ? prepareSiegeCargo(setup.siegeCargo)?.troops
@@ -772,6 +778,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= 238 && homeSpring ? { nativeSpringEjection: true as const } : {}),
     ...(petSpring ? { nativeSpringPetDamage: true as const } : {}),
     ...(fullMapPractice(s, version) ? { boardSize: FULL_MAP_SIZE } : {}),
+    ...(margin ? { spellCastMargin: margin } : {}),
     ...(version >= 232 && TROOP_KEYS.some((kind) => isSiege(kind) && s.army[kind] > 0)
       ? { nativeSiegeManualRelease: true as const }
       : {}),
@@ -1734,7 +1741,10 @@ export function validateReplay(value: unknown): value is ReplayData {
       a.type === 'spell' ||
       a.type === 'hero'
     ) {
-      if (!number(a.x, 0, mapSize) || !number(a.y, 0, mapSize)) return false;
+      if (a.type === 'spell') {
+        if (!spellKeys.includes(a.kind) ||
+            !spellTargetInBounds(a.x, a.y, mapSize, spellCastMargin(value.version))) return false;
+      } else if (!number(a.x, 0, mapSize) || !number(a.y, 0, mapSize)) return false;
       if (a.type === 'troop' && !troopKeys.includes(a.kind)) return false;
       if (a.type === 'squad') {
         if (value.version < SQUADS_VERSION || !isSquad(a.kind)) return false;
@@ -1750,7 +1760,6 @@ export function validateReplay(value: unknown): value is ReplayData {
           !canRecall(s.spells, s.heroes, value.version))
       )
         return false;
-      if (a.type === 'spell' && !spellKeys.includes(a.kind)) return false;
       if (a.type === 'hero' && !s.hero && !s.heroes?.some((h: HeroSetup) => h.kind === a.hero))
         return false;
     } else return false;

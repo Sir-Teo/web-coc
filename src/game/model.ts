@@ -323,6 +323,7 @@ import {
   MAP_SIZE,
   FULL_MAP_SIZE,
   battleMapSize,
+  spellTargetInBounds,
   DEPLOY_MARGIN,
   BUILD_MIN,
   BUILD_MAX,
@@ -1517,6 +1518,8 @@ export interface Battle {
   catalog?: CampaignCatalog;
   /** Explicit battle bounds; absent on historical recordings and home battles. */
   boardSize?: BattleMapSize;
+  /** Version 331. Only cast centers can extend past the edge. */
+  spellCastMargin?: number;
   scenery?: CampaignScenery[];
   heroBanners?: HeroBanner[];
   squadLevels?: SquadLevels;
@@ -1709,7 +1712,7 @@ export type FX = {
 export const PREP_SECONDS = attackControls.prepSeconds;
 export const BATTLE_SECONDS = attackControls.battleSeconds;
 export const DEPLOYMENT_BOUNDARY_WARNING = attackControls.labels.INVALID_PLACEMENT;
-export const SPELL_BOUNDARY_WARNING = 'Tap inside the battlefield to cast.';
+export const SPELL_BOUNDARY_WARNING = `Cast within ${attackControls.spellCastMargin} tiles of the battlefield.`;
 /** The opening Goblin raid: how many goblins, and the step its recording advances by. */
 export const GOBLIN_RAID_SIZE = 10;
 const GOBLIN_RAID_TICK = 0.05;
@@ -8637,14 +8640,7 @@ export class GameModel {
         distance2D(reviveTarget.x - x, reviveTarget.y - y) > REVIVE_RADIUS + 1e-9)
     )
       return false;
-    if (
-      !Number.isFinite(x) ||
-      !Number.isFinite(y) ||
-      x < 0 ||
-      y < 0 ||
-      x > battleMapSize(b) ||
-      y > battleMapSize(b)
-    ) {
+    if (!spellTargetInBounds(x, y, battleMapSize(b), b.spellCastMargin)) {
       this.notify(SPELL_BOUNDARY_WARNING);
       return false;
     }

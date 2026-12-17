@@ -5,6 +5,16 @@ export const FULL_MAP_SIZE = 52;
 export type BattleMapSize = typeof MAP_SIZE | typeof FULL_MAP_SIZE;
 export const battleMapSize = (battle?: { boardSize?: BattleMapSize } | null): BattleMapSize =>
   battle?.boardSize === FULL_MAP_SIZE ? FULL_MAP_SIZE : MAP_SIZE;
+// Measure from the nearest point on the board, including at a corner.
+// A legal aim retains its original coordinates for both impacts and playback.
+export function spellTargetInBounds(x: number, y: number, size: number, margin = 0) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const dx = Math.max(0, -x, x - size);
+  const dy = Math.max(0, -y, y - size);
+  if (!dx || !dy) return dx + dy <= margin;
+  return Math.hypot(dx, dy) <= margin;
+}
+
 export const DEPLOY_MARGIN = 1.5;
 export const BUILD_MIN = 2;
 export const BUILD_MAX = MAP_SIZE - 2;

@@ -13,6 +13,27 @@ short landscape, leaving more of the recorded battlefield visible. Desktop contr
 retain their text labels. This presentation change adds no recording version.
 
 
+## Spell targets beyond the field
+
+Version 331 reads `SPELL_CAST_MAX_TILES_OUTSIDE_MAP` from the supplied
+`logic/globals.csv`. The [battle controls](../reference/hud/battle-controls-19.json)
+record eight tiles. The pointer preview, keyboard cursor, cast handler and
+replay validator use the same [distance check](../src/game/grid.ts).
+Aim coordinates stay intact through playback and backward seeks. The ring
+can overlap the field from outside. Summoned units still enter at legal
+map positions. Units, squads, heroes and building footprints have no extra
+margin. Recordings through version 330 retain their original spell bounds.
+
+The package specifies the limit. The web implementation measures from the
+nearest point of the 48- or 52-tile board, including the corner when both
+coordinates lie outside. It rejects farther targets before starting battle
+or spending a spell. The native corner rule and warning are unverified.
+Run `python3 scripts/import-apk-battle-controls.py "$APK" --check` to
+compare the source values. The [model tests](../tests/spell-cast-bounds.test.ts)
+exercise the limit, a Rage hit and miss, summons and file imports. The
+[browser tests](../tests/browser/spell-cast-bounds.spec.ts) check keyboard,
+touch and mouse targeting.
+
 ## Battle Log receipts and archived cargo
 
 The [Battle Log audit](UI-PAGE-ITERATIONS.md#42--battle-log) distinguishes the
