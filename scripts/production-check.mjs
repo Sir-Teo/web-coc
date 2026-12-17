@@ -130,7 +130,19 @@ try {
     makeBuilding(towerSave.nextId++, 'herohall', 22, 26, 13),
     makeBuilding(towerSave.nextId++, 'spikytower', 14, 26, 1),
     makeBuilding(towerSave.nextId++, 'squadbarracks', 26, 26, 12),
+    {
+      ...makeBuilding(towerSave.nextId++, 'guardianshrine', 30, 24, 1),
+      guardian: 'smasher',
+      guardianLevel: 10,
+      guardianRoster: { longshot: 5, smasher: 10, logger: 5 },
+    },
   );
+  towerSave.king = { level: 115 };
+  towerSave.heroes = {
+    queen: { level: 115 }, prince: { level: 100 }, warden: { level: 90 },
+    champion: { level: 60 }, duke: { level: 30 },
+  };
+  towerSave.heroLineup = ['king', 'queen', 'prince', 'warden'];
   towerSave.squadLevels = { barchersquad: 2 };
   expect(validateSave(towerSave)).toBe(true);
 } finally {
@@ -162,8 +174,33 @@ async function checkTowerLoad(browser, save) {
     paths.push('/assets/home-19/multiarchertower/residents/');
     await expect.poll(() => paths.filter((prefix) => ![...loaded].some((url) => url.startsWith(prefix))),
       { timeout: 20000 }).toEqual([]);
-    // The lower-tier research fixture cannot exercise the squad shelf.
+    await page.locator('.village-profile').click();
+    const smasher = page.locator('.profile-overview [data-action="roster-info:smasher"]');
+    await expect(smasher.locator('b')).toHaveText('10');
+    await smasher.click();
+    await expect(page.locator('.troop-stats')).toContainText('6 tiles');
+    await page.locator('[data-action="panel-back"]').click();
+    await page.locator('.modal [data-action="close"]').click();
     await page.locator('.train-add').click();
+    await page.locator('[data-action="heroes"]').first().click();
+    const hall = page.locator('.hall-gallery');
+    await expect(hall.locator('[data-level-state=max]')).toHaveText(['115', '115', '100', '90', '60', '30']);
+    const sword = hall.locator('[data-action="hall-swap:duke"]');
+    await sword.click();
+    await hall.evaluate(async (root) => {
+      const pictures = [...root.querySelectorAll('img')];
+      for (const selector of ['#hall-swap', '.hall-attacking', '.hall-level', '.hall-cap']) {
+        const sprite = new Image();
+        sprite.src = getComputedStyle(root.querySelector(selector)).backgroundImage.slice(5, -2);
+        pictures.push(sprite);
+      }
+      await Promise.all(pictures.map((image) => image.decode()));
+    });
+    await hall.getByRole('button', { name: 'Replace Archer Queen with Dragon Duke' }).click();
+    await expect(sword).toHaveAttribute('aria-pressed', 'true');
+    await expect(hall.locator('[data-action="hall-swap:queen"]')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('[data-panel="heroes"] [data-action="close"]').click();
+    // The lower-tier research fixture cannot exercise the squad shelf.
     await page.locator('#army-family').selectOption('squads');
     await expect(page.locator('.army-tile')).toHaveCount(12);
     await page.locator('[data-action="squad-info:barchersquad"]').click();
