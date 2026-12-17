@@ -320,6 +320,16 @@
     }
   }
 }
+/* A live notice and safe insets can take a row out of the training strip.
+   Keep editing buttons above the stats even when the notice disappears. */
+@media (max-height: 400px), (max-width: 350px) and (max-height: 600px) {
+  .army-tile .shop-count {
+    order: 1;
+  }
+  .army-tile {
+    row-gap: 2px;
+  }
+}
 @media (max-height: 355px) {
   .army-tile {
     @media (pointer: fine) {
@@ -332,9 +342,6 @@
     }
     .shop-count {
       font-size: 9px;
-      /* Keep both 44px editing rows immediately below the name when
-         the home indicator reduces the visible training strip. */
-      order: 1;
     }
   }
   #ui:has(#toast.show) .army-tile {
