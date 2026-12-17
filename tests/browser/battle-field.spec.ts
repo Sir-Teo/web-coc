@@ -76,6 +76,7 @@ test('the first view fits Fort Knobs between the HUD and tray until the player m
 
 test('the shortcut moves between troops and spells without deploying or changing selection', async ({
   page,
+  browserName,
 }) => {
   await openFort(page);
   const shortcut = action(page, 'deployment-page');
@@ -97,10 +98,15 @@ test('the shortcut moves between troops and spells without deploying or changing
   const before = await snapshot();
   const tray = page.locator('#deployment-cards');
   await tray.hover();
-  await page.mouse.wheel(0, 100);
+  // Playwright has no mouse.wheel transport on mobile WebKit.
+  const wheel = (deltaY: number) =>
+    browserName === 'webkit'
+      ? tray.dispatchEvent('wheel', { deltaY, bubbles: true, cancelable: true })
+      : page.mouse.wheel(0, deltaY);
+  await wheel(100);
   await expect.poll(() => tray.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   expect(await snapshot()).toEqual(before);
-  await page.mouse.wheel(0, -200);
+  await wheel(-200);
   await expect.poll(() => tray.evaluate((el) => el.scrollLeft)).toBe(0);
   expect(await snapshot()).toEqual(before);
   await shortcut.tap();

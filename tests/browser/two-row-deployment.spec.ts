@@ -205,11 +205,14 @@ test('Use Two Rows persists, keeps both ranks playable and pages to spells', asy
     const { scene, game } = window.__game;
     for (let x = 10; x < 25; x++)
       for (let y = 10; y < 25; y++) {
-        const p = scene.screenFor(x + 0.5, y + 0.5);
+        // Mobile WebKit sends integer touch coordinates. Leave room for
+        // rounding and contact near the lower edge of the scout banner.
+        const position = scene.screenFor(x + 0.5, y + 0.5);
+        const p = { x: Math.round(position.x), y: Math.round(position.y) };
         if (
           p.y > innerHeight * 0.3 &&
           p.y < innerHeight * 0.55 &&
-          document.elementFromPoint(p.x, p.y) === game.canvas
+          [-12, 0, 12].every((dy) => document.elementFromPoint(p.x, p.y + dy) === game.canvas)
         )
           return p;
       }
