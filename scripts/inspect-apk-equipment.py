@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 from native_art.apk import attachment_source
 from native_art.layout import placements
+from native_art.ui_atlas import placed_layer, ui_renderer
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
 
@@ -107,10 +108,35 @@ def compare_icons(icons, items):
                 levels=compare_levels(old, items, matches))
 
 
-def inspect(archive):
+def panel_layers(ui, root, omitted, path=()):
+    """Frame zero in display order. Leave runtime text, items and hero slots unfilled."""
+    require(len(path) < 8, 'Unexpected panel nesting')
+    clip = ui.clip(root)
+    for slot, transform, tint in clip['frames'][0]:
+        name, child = clip['names'][slot], clip['children'][slot]
+        key = (*path, name or str(child))
+        if child in ui.textfields or name in ('slot1', 'slot2', 'warning', 'resources_1', 'resources_2'):
+            omitted['/'.join(key)] = child
+            continue
+        require(not clip['blending'][slot], 'Unsupported panel blend')
+        matrix = ui.matrix(clip['bank'], transform)
+        color = ui.color(clip['bank'], tint)
+        if name in ('', 'slot_bg'):
+            yield from placed_layer(ui, child, matrix, color)
+        else:
+            require(child in ui.clips and tint == 65535, 'Review ' + '/'.join(key))
+            for idx, vertices, local, rgba in panel_layers(ui, child, omitted, key):
+                yield idx, vertices, matrix @ local, rgba
+
+
+def inspect(archive, panels=None):
     key, blob = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(blob, max_decompressed_bytes=512 * 1024 ** 2)
     variants = {}
+    if panels:
+        panels.mkdir(parents=True, exist_ok=True)
+        sources = dict(textures={})
+        draw, _ = ui_renderer(archive, ui, sources, 'smith')
     for suffix in ('', '_02', '_03'):
         name = 'blacksmith_inventory_popup' + suffix
         root = placements(ui, ui.exports[name])
@@ -121,7 +147,16 @@ def inspect(archive):
             row['assignment'] = placements(ui, heroes['hero1']['id'])
         resources = root.get('resources_3') or root['resources']
         row['counters'] = placements(ui, resources['id'])
+        if panels:
+            omitted = {}
+            image = draw(list(panel_layers(ui, row['id'], omitted)))
+            image.save(panels / (name + '.png'))
+            row['staticPanel'] = dict(frame=0, size=image.size, omitted=omitted)
         variants[name] = row
+    if panels:
+        (panels / 'panels.json').write_text(json.dumps(dict(
+            attachment=key, uiSha256=sha256(blob).hexdigest(), textures=sources['textures'],
+            variants=variants), indent=2) + '\n')
     tile = placements(ui, ui.exports['gear_selection_item'])
     _, gear_blob = attachment_source(archive, 'sc/hero_gear.sc')
     gear = SC6(gear_blob)
@@ -151,8 +186,10 @@ def inspect(archive):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk')
+    parser.add_argument('--panels', type=Path, metavar='DIRECTORY',
+                        help='Render the three static window frames with empty controls')
     parser.add_argument('--profile', action='store_true', help='Emit the web equipment profile only')
     args = parser.parse_args()
     with ZipFile(args.apk) as source:
-        report = inspect(source)
+        report = inspect(source, args.panels)
         print(json.dumps(report['profile'] if args.profile else report, indent=2, ensure_ascii=False))

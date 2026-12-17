@@ -101,6 +101,19 @@ def ui_renderer(archive, ui, meta, prefix, *, directory='sc/'):
 
 
 
+def placed_layer(sc, child, matrix, color):
+    """Draw one placement, stretching its grid locally before ancestor transforms."""
+    if child in sc.clips and sc.clips[child][0].field(sc.clips[child][1], 11):
+        fields, table = sc.clips[child]
+        shape, = fields.values(table, 5, 'H')
+        commands = list(sc.commands(shape))
+        matrix = matrix.copy()
+        stretch(commands, matrix)
+        yield from ((idx, verts, matrix, color) for idx, verts in commands)
+    else:
+        yield from sc.draw_list(child, 0, matrix, color)
+
+
 def frame_layers(sc, name, clip_id, layers, frame=0):
     """Resolve selected static layers in display order, including direct nine-slice children."""
     clip = sc.clip(clip_id)
@@ -112,13 +125,6 @@ def frame_layers(sc, name, clip_id, layers, frame=0):
         used.append(child)
         matrix = sc.matrix(clip['bank'], transform)
         color = sc.color(clip['bank'], tint)
-        if child in sc.clips and sc.clips[child][0].field(sc.clips[child][1], 11):
-            fields, table = sc.clips[child]
-            shape, = fields.values(table, 5, 'H')
-            commands = list(sc.commands(shape))
-            stretch(commands, matrix)
-            draws.extend((idx, verts, matrix, color) for idx, verts in commands)
-        else:
-            draws.extend(sc.draw_list(child, 0, matrix, color))
+        draws.extend(placed_layer(sc, child, matrix, color))
     require(used == layers, 'Review ' + name + ' layers')
     return draws

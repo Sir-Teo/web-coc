@@ -13,11 +13,13 @@ Run `scripts/import-apk-townhall19.py` before `scripts/import-apk-construction.p
 The 19.32.21 APK reports content version 19.32.20. To repeat the static inspection from the repository root, use Python 3.11 in a virtual environment with the dependencies in [requirements.txt](../scripts/native_art/requirements.txt).
 
 ```sh
-python3 scripts/inspect-apk-equipment.py "/path/to/Clash of Clans 19.32.21.apk" > equipment-layout.json
+python3 scripts/inspect-apk-equipment.py "/path/to/Clash of Clans 19.32.21.apk" --panels output/menu-evidence/apk-native > equipment-layout.json
 python3 scripts/import-apk-blacksmith.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
 The [inspector](../scripts/inspect-apk-equipment.py) reads the first frame of each inventory export in the embedded `sc/ui.sc`. The SHA-256 of that file is `173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4`. The package includes three layouts. The unnumbered version has four counters, `_02` has four hero positions, and `_03` has six. Both numbered versions have a pair of slots per hero and three ore counters.
+
+The optional `--panels` directory receives three PNGs and `panels.json` with the source hashes, the control coordinates and every excluded instance path. These are static renders of frame zero. The numbered panels include the three-counter branch and omit the overlapping one- and two-counter alternatives. The renderer leaves text fields, dynamic gear slots and warnings empty. The purple placeholders are in the source. A device capture is still needed to establish the selected layout, populated icons and runtime scaling.
 
 The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The popup's three background grids are 5965 (outer window), 7540 (inventory panel) and 17811 (recessed item tray). The web layout stretches these independently to accommodate the detail view. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
 
