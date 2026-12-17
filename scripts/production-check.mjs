@@ -53,6 +53,13 @@ for (const [kind, row] of homeRows) {
   collectPages(pack, bundled);
 }
 await fs.access('dist/assets/home-19/skeletontrap/air.webp');
+const squadData = JSON.parse(await fs.readFile('reference/full-client/squads-19.json', 'utf8'));
+for (const { icon, portrait } of Object.values(squadData.squads)) {
+  for (const path of [icon.replace(/\.png$/, '.webp'), portrait]) {
+    const file = await fs.readFile('dist/' + path);
+    expect(file.toString('ascii', 8, 12)).toBe('WEBP');
+  }
+}
 for (const [name, path] of Object.entries(home.projectiles)) {
   const pack = JSON.parse(await fs.readFile('dist/' + path, 'utf8'));
   for (const root of pack.projectiles[name].exports)

@@ -277,6 +277,9 @@ def report(archive, tier):
 <h2>{title}</h2><strong>{price}</strong><p>{time}</p>{note}</div>
 <footer>{comparison}<code>{escape(export)}</code><strong>{status}</strong></footer></article>"""))
     content = ''.join(card for *_, card in sorted(cards))
+    remaining = len(cards) - matched
+    review = (f'<label><input type="checkbox"> Show only the {remaining} records that need work</label>'
+              if remaining else '')
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Town Hall {tier} · APK {escape(version)}</title>
@@ -311,7 +314,7 @@ Package requirements list the unit and spell levels that name this building leve
 They do not count toward the construction match or confirm web availability.
 Attack timers are raw package values. A full burst also includes shot delays and combat timing steps.
 The catalog check excludes combat and animation. Artwork shows the first pose from {sheet}.</p>
-<label><input type="checkbox"> Show only the {len(cards)-matched} records that need work</label>
+{review}
 </header><main>{content}</main></html>"""
 
 

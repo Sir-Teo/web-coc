@@ -16,12 +16,13 @@ The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town 
 
 The upgrade costs 27 million gold and takes 13 days. It moves Guardian housing out of the Town Hall. In the web game, the village keeps the roster on the Hall until the player places the free Shrine. A Guardian can defend or train again as soon as placement succeeds. This timing and the direct placement shortcut are local choices. The package establishes the two housing flags and the Shrine's zero cost and duration.
 
-A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. The remaining missing Town Hall 19 construction row is Squad Barracks 12.
+A village with all upgraded stores holds 33 million each of gold and elixir plus 530,000 dark elixir. The Treasury holds 6.4 million each of gold and elixir plus 34,000 dark elixir. Squad Barracks 12 unlocks the Baby Dragon Squad.
 
 ### Army buildings
 
 | Upgrade | Elixir | Duration | Hitpoints |
 | --- | ---: | --- | ---: |
+| Squad Barracks 12 | 32,000,000 | 16 days | 1,160 |
 | Laboratory 17 | 30,500,000 | 15 days | 1,550 |
 | Hero Hall 13 | 30,500,000 | 15 days 12 hours | 6,200 |
 | Clan Castle 15 | 31,500,000 | 16 days | 6,200 |
@@ -62,8 +63,27 @@ member counts, housing and ability levels. The report checks the package
 fingerprint for the character, squad and special ability tables. A single delay
 applies to a group. A list preserves the individual member offsets. At level
 3 the Baby Dragon and P.E.K.K.A. / Electro Titan squads each use two fewer
-housing spaces while retaining their level 1 ability. The web game does not
-yet support training or deploying squads.
+housing spaces while retaining their level 1 ability.
+
+### Squad training and deployment
+
+The [squad importer](../scripts/import-apk-squads.py) reads the character
+and squad tables, the training icons and the dedicated detail portraits.
+Town Halls 8–19 allow one Squad Barracks. Each building level unlocks one
+new squad. The [Army drawer](../tests/browser/squads.spec.ts) offers all
+twelve at squad level 1. Each member uses its own troop level. The play
+button in squad details runs the package demonstration without spending
+troops. The local simulation uses level 1 defenses as a baseline for
+relative levels and allows 15 seconds after the final deployment. Higher squad
+research, special abilities and their housing discounts remain unimplemented.
+
+The game uses shared camp housing and counts one command against the
+squad's listed housing cost. The package distinguishes `UnitProduction`
+from `HousingSpace`. Live housing rules still need verification. Formations
+face the center of the map. The [placement code](../src/game/squads.ts)
+interprets distances as line widths or arc diameters and pulls blocked
+members back toward the legal drop point. Exact offsets and arc angles are
+estimates. Delays are relative to the command and resolve on simulation steps.
 
 ## Upgrade boosts
 
