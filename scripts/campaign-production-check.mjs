@@ -6,6 +6,17 @@ async function openCampaign(page) {
   await page.locator('.attack-btn').click();
   await expect(page.locator('.attack-footer')).toHaveAttribute('data-pose', 'locked');
   await expect(page.locator('[data-action="campaign-army"]')).toHaveText('Edit Army');
+  await page.locator('.attack-footer').evaluate(async (bar) => {
+    const sources = ['.attack-army', '.attack-bonus'].map((selector) => {
+      const css = getComputedStyle(bar.querySelector(selector)).backgroundImage;
+      const url = css.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+      if (!url?.endsWith('.webp')) throw Error('Missing footer image ' + css);
+      const image = new Image();
+      image.src = url;
+      return image;
+    });
+    await Promise.all([...sources, bar.querySelector('.attack-bonus img')].map((img) => img.decode()));
+  });
   await page.locator('.attack-bonus').click();
   await expect(page.locator('[data-panel="castle-repair"]')).toBeVisible();
   await page.locator('[data-action="panel-back"]').click();
