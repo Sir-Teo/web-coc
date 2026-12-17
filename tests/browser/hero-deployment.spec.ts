@@ -210,6 +210,7 @@ test('Portal Pendant pulls nearby troops back and starts Haste on redeployment',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await prepare(page, ['prince']);
   expect(await page.evaluate(() => window.__game.scene.textures.exists('portal-pendant'))).toBe(
     false,
@@ -251,9 +252,19 @@ test('Portal Pendant pulls nearby troops back and starts Haste on redeployment',
       scene.cameras.main.setZoom(1.35).centerOn(p.x, p.y + 8);
       scene.drawWorld();
       scene.drawOverlay(0);
-      hud.render();
+      hud.updateLive();
+      const effect = document.querySelector('.hero-recall');
+      const tracks = effect?.getAnimations({ subtree: true }) ?? [];
+      for (const track of tracks) {
+        track.pause();
+        track.currentTime = 570;
+      }
+      hud.updateLive();
       const ring = scene.recallPresentation.portal;
       return {
+        tracks: tracks.length,
+        stable: effect?.isConnected,
+        opacity: effect && Array.from(effect.children, (p) => Number(getComputedStyle(p).opacity)),
         visible: ring?.visible,
         pose: ring?.frame.name,
         archers: model.battle!.remaining.archer,
@@ -269,10 +280,17 @@ test('Portal Pendant pulls nearby troops back and starts Haste on redeployment',
   await page.screenshot({ path: `output/menu-evidence/portal-pendant/open-${browserName}.png` });
   const pulled = await advance(5);
   expect(pulled.archers).toBe(open.archers + 1);
+  expect(pulled.tracks).toBe(7);
+  expect(pulled.stable).toBe(true);
+  // Frame 34 in child-index order. Two tracks share the same sprite with different tints.
+  [20, 18, 100, 115, 77, 0, 0].forEach((alpha, i) =>
+    expect(pulled.opacity![i]).toBeCloseTo(alpha / 255, 3),
+  );
+  await shot(page, `recall-${browserName}`);
   await expect(hero).toHaveAccessibleName(/Redeploy Prince.*Haste/);
   await expect(hero).toBeEnabled();
   await deploy(2, 2);
-  expect((await advance(15)).visible).toBe(false);
+  expect(await advance(15)).toMatchObject({ visible: false, tracks: 0 });
   await expect(hero.locator('.troop-name')).toHaveText('Haste 3s');
   await expect(hero).toBeDisabled();
   await advance(60);

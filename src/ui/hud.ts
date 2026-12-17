@@ -14,7 +14,7 @@ import { replayHUD, patchReplayHUD, mountReplayHints } from './replay-hud';
 import { snackReceipt } from './snacks';
 import { battleResultWindow, presentResult } from './battle-result-window';
 import { BattleFeedback, battleScore, scoreGoals } from './battle-score';
-import { deploymentCard, deploymentLabel, deploymentLevel, patchDeploymentSelection, RECALL_CARD_ART, villageCard } from './deployment-card';
+import { deploymentCard, deploymentLabel, deploymentLevel, patchDeploymentSelection, patchRecallFace, RECALL_CARD_ART, villageCard } from './deployment-card';
 import { heroCard, heroDeck, patchHeroCard } from './hero-deployment';
 import { DeploymentPager, deploymentShortcut } from './deployment-pager';
 import { armyOverview } from './army-overview';
@@ -132,6 +132,7 @@ import {
   battleLiveView,
   battleTroopView,
   battleSpellView,
+  recallDeployment,
   battleHeroView,
   portalFeedback,
   axeFeedback,
@@ -2438,8 +2439,16 @@ export class HUD {
     this.render();
   }
   private action(a: string) {
-    const [verb, arg] = a.split(':');
     const m = this.model;
+    if (a === 'spell:recall') {
+      const target = recallDeployment(m)?.kind;
+      if (this.actionSource && this.actionSource.dataset.returnKind !== target) {
+        this.updateLive();
+        return;
+      }
+      if (target) a = `troop:${target}`;
+    }
+    const [verb, arg] = a.split(':');
     if (m.moveAll && !verb.startsWith('shift-') && !['zoom-in', 'zoom-out', 'recenter', 'center'].includes(verb)) return;
     if (
       this.actionSource?.closest('.result-modal') &&
@@ -11101,11 +11110,19 @@ export class HUD {
           continue;
         }
         const spell = troop ? null : (action.slice('spell:'.length) as SpellKind);
-        const view = isSquad(squad)
+        const returning = spell === 'recall' ? recallDeployment(m) : undefined;
+        if (spell === 'recall' && el.dataset.returnKind !== returning?.kind) {
+          if (this.pressedActions.size) {
+            this.renderPending = true;
+            continue;
+          }
+          patchRecallFace(el, returning, m);
+        }
+        const view = returning ?? (isSquad(squad)
           ? { count: b.remaining[squad] ?? 0, selected: squadSelected(m, squad), level: m.squadLevel(squad),
               canSelect: !!b.remaining[squad], state: b.remaining[squad] ? 'ready' : 'empty',
               reason: b.remaining[squad] ? 'Tap to deploy the squad' : 'All deployed' }
-          : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!);
+          : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!));
         const { count, selected, state } = view;
         const unavailable = !view.canSelect;
         setText(el.querySelector('.slot-rank'), String(view.level));
@@ -11119,7 +11136,7 @@ export class HUD {
         patchDeploymentSelection(el, selected);
         if (el.disabled !== unavailable) el.disabled = unavailable;
         const label = isSquad(squad) ? `${SQUADS[squad].name}, ${count} available` :
-          deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
+          returning?.label ?? deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
         if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
       }
       if (siegeCardsChanged) refs = this.liveRefs = this.collectLiveRefs();

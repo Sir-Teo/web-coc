@@ -1,3 +1,4 @@
+import { assets } from '../../reference/hud/deployment-19.json';
 import { levelBoost } from './level-boost';
 import {
   TROOPS,
@@ -15,7 +16,7 @@ import { isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops'
 import { isSiege, superLevelOffset, superOriginal } from '../game/special-troops';
 import type { GameModel } from '../game/model';
 import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
-import { battleTroopView, battleSpellView } from './battle-live-view';
+import { battleTroopView, battleSpellView, recallDeployment } from './battle-live-view';
 import { html } from './menu-controls';
 import { rosterIcon, petRosterIcon } from './roster-art';
 
@@ -80,15 +81,50 @@ export function deploymentLabel(kind: Kind, count: number, level: number, restri
   return `${TROOPS[kind].name}, ${count} ${restricted && count > 0 ? 'in reserve, siege machine already deployed' : 'available'}`;
 }
 
+type ReturnView = NonNullable<ReturnType<typeof recallDeployment>>;
+const recallKey = SPELL_HOTKEYS[SPELL_ORDER.indexOf('recall')];
+
+function recallFace({ kind, count }: ReturnView, enter = false) {
+  const icon = isSplitHog(kind) ? RECALL_CARD_ART[kind] : rosterIcon(kind)!;
+  return `<span class="deployment-face${enter ? ' recall-enter' : ''}" data-slot="recall">
+    <img src="/${assets['recall-used'].path}" alt="" draggable="false">
+    <span class="recall-badge"></span>
+    <span class="recall-portrait" style="background-image:url('${icon}')"></span>
+    <span class="troop-count">x${count}</span>
+    <span class="recall-arrow"></span><span class="recall-glow"></span>
+    ${recallKey ? `<kbd class="troop-key">${recallKey}</kbd>` : ''}
+  </span>`;
+}
+
+/** Keep the button, focus and pointer capture through both transitions. */
+export function patchRecallFace(el: HTMLElement, next: ReturnView | undefined, model: GameModel) {
+  if (next) el.dataset.returnKind = next.kind;
+  else delete el.dataset.returnKind;
+  el.title = next?.reason ?? SPELLS.recall.name;
+  const level = model.spellLevel('recall');
+  el.querySelector('.deployment-face')!.outerHTML = next
+    ? recallFace(next, true)
+    : face(
+        'recall',
+        rosterIcon('recall')!,
+        0,
+        level,
+        recallKey,
+        spellBoosted(model, 'recall', level),
+      );
+}
+
+function spellBoosted(model: GameModel, kind: SpellKind, level: number) {
+  return !model.battle?.fixedArmy && level > (model.state.spellLevels?.[kind] ?? 1);
+}
+
 export function deploymentCard(model: GameModel, kind: Kind, image: string) {
   const spell = isSpellKind(kind);
-  const view = spell ? battleSpellView(model, kind) : battleTroopView(model, kind);
-  const label = deploymentLabel(
-    kind,
-    view.count,
-    view.level,
-    'restricted' in view && view.restricted,
-  );
+  const returning = kind === 'recall' ? recallDeployment(model) : undefined;
+  const view = returning ?? (spell ? battleSpellView(model, kind) : battleTroopView(model, kind));
+  const label =
+    returning?.label ??
+    deploymentLabel(kind, view.count, view.level, 'restricted' in view && view.restricted);
   const key = spell
     ? SPELL_HOTKEYS[SPELL_ORDER.indexOf(kind)]
     : isSplitHog(kind)
@@ -96,23 +132,20 @@ export function deploymentCard(model: GameModel, kind: Kind, image: string) {
       : TROOP_HOTKEYS[TROOP_ORDER.indexOf(kind)]?.toUpperCase();
   // Use the levels carried into this attack, even if the potion expires mid-battle.
   // Fixed armies have scenario levels unrelated to the player's research.
-  const boosted =
-    !model.battle?.fixedArmy &&
-    (spell
-      ? view.level > (model.state.spellLevels?.[kind] ?? 1)
-      : !isSplitHog(kind) &&
-        view.level > (model.state.troopLevels?.[superOriginal(kind) ?? kind] ?? 1));
+  const boosted = spell
+    ? spellBoosted(model, kind, view.level)
+    : !model.battle?.fixedArmy &&
+      !isSplitHog(kind) &&
+      view.level > (model.state.troopLevels?.[superOriginal(kind) ?? kind] ?? 1);
   const recalled = !spell && isSplitHog(kind);
-  const title = recalled
-    ? 'Recalled unit · this attack'
-    : spell
-      ? SPELLS[kind].name
-      : TROOPS[kind].name;
+  const title =
+    returning?.reason ??
+    (recalled ? 'Recalled unit · this attack' : spell ? SPELLS[kind].name : TROOPS[kind].name);
   return `<button class="troop-card${spell ? ' spell-card' : ''}${recalled ? ' recalled-card' : ''}${view.selected ? ' selected' : ''}${view.canSelect ? '' : ' empty'}"
-    data-action="${spell ? 'spell' : 'troop'}:${kind}" data-card-state="${view.state}"
+    data-action="${spell ? 'spell' : 'troop'}:${kind}" data-card-state="${view.state}"${returning ? ` data-return-kind="${returning.kind}"` : ''}
     aria-pressed="${view.selected}" aria-label="${html(label)}" title="${html(title)}"
     aria-description="Level ${view.level} · ${html(view.reason)}" ${key ? `aria-keyshortcuts="${key}"` : ''} ${view.canSelect ? '' : 'disabled'}>
-    ${face(kind, image, view.count, view.level, key, boosted)}
+    ${returning ? recallFace(returning) : face(kind, image, view.count, view.level, key, boosted)}
     <span class="troop-name visually-hidden">${html(spell ? SPELLS[kind].name : TROOPS[kind].name)}</span>
   </button>`;
 }

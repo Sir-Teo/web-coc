@@ -1028,7 +1028,7 @@ share progression, remaining loot and the scout and attack handlers.
 ## Attack tray
 
 Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
-[the slot and motion data](deployment-19.json) and 31 images from
+[the slot and motion data](deployment-19.json) and 38 images from
 `sc/ui.sc`. The three attack menu variants share a horizontal item area
 with mirrored edge fades and scroll hints. The standard menu has a
 1020 × 118 item area inside a 1024 × 123 strip. The web strip takes the
@@ -1088,8 +1088,28 @@ its own offset from the image crop and uses the fill bounds inside the
 Two-row mode keeps equal row heights. This fit, the activation hints,
 and the local status captions are web choices.
 
-The service worker loads the 31 deployment textures and both health-bar
-layers after boot. `npm run test:production` decodes those 33 WebPs
+The [Recall layers](../../src/ui/deployment-recall.css) come from
+`spell_slot_recall` (5380) and `hero_slot.recall_anim` (5363). The former
+has a 49-frame bounce around a spell backing offset by −0.2 vertically.
+The badge holds a 30 × 30 portrait next to a 37 × 24 amount field. The
+green arrow and glow have 150 and 47 frames respectively. The hero clip
+has seven additive layers sharing three sprites over 89 frames. Each
+timeline runs at 60 fps. The browser plays them once on a live transition
+and skips them when motion is reduced or the tray is rebuilt.
+
+The supplied `preview_scenarios.csv` row `SpellRecall` places an Electro
+Dragon at (32, 24) at 100 ms. It schedules two `<selected>` spell markers
+at 2000 and 4000 ms at (30, 26) and (21, 24). The preview uses the second
+marker to redeploy the dragon. The package supplies `icon_spell_recall_used`
+and the slot fields. It does not establish which live inputs activate them.
+As a web control, the spent spell offers a shortcut to one unambiguous troop
+type. Its count stops before the first Portal Pendant return in that queue.
+Multiple types retain separate cards, heroes retain their own controls, and
+unused spells remain selectable. Deployment still consumes the ordinary
+queue and records a troop action. No extra spell or unit is created.
+
+The service worker loads the 38 deployment textures and both health-bar
+layers after boot. `npm run test:production` decodes those 40 WebPs
 offline. `npm run test:heroes:production` checks the King's ability
 portrait during a live practice raid and plays the recording back.
 

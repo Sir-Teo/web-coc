@@ -99,6 +99,16 @@ export function patchHeroCard(el: HTMLButtonElement, card: Card, held: boolean) 
   const { view, hotkey, health, mode } = card;
   if (held && (el.dataset.heroIntent !== view.intent || el.dataset.heroState !== view.state))
     return false;
+  if (el.dataset.heroState !== view.state) {
+    el.querySelector('.hero-recall')?.remove();
+    if (view.state === 'recalled' && el.dataset.heroIntent !== 'deploy') {
+      const effect = document.createElement('span');
+      effect.className = 'hero-recall';
+      effect.setAttribute('aria-hidden', 'true');
+      effect.innerHTML = '<i></i>'.repeat(7);
+      el.querySelector('.deployment-face')!.append(effect);
+    }
+  }
   attr(el, 'data-hero-state', view.state);
   attr(el, 'data-card-state', view.state);
   attr(el, 'data-hero-intent', view.intent);

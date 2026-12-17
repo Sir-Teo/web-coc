@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GameModel } from '../src/game/model';
 import { maxTroopLevel } from '../src/game/data';
 import { superOriginal, superLevelOffset } from '../src/game/special-troops';
+import { recallDeployment } from '../src/ui/battle-live-view';
 import { deploymentCard, villageCard, sampleCard } from '../src/ui/deployment-card';
 
 describe('attack roster artwork and state', () => {
@@ -32,6 +33,31 @@ describe('attack roster artwork and state', () => {
       expect(sample).not.toContain('data-action');
       expect(sample).not.toContain('undefined');
     }
+  });
+  it('routes spent Recall only to unambiguous spell stock at the head of its queue', () => {
+    const model = new GameModel();
+    model.state.spells!.recall = 2;
+    model.startBattle(0, true);
+    const b = model.battle!;
+    b.remaining.giant = 5;
+    const portal = { hp: 57, portalTier: 1 };
+    const queue = [12, 18, portal, 22];
+    b.recalledHp = { giant: queue };
+    b.spells.recall = 1;
+    expect(recallDeployment(model)).toBeUndefined();
+    b.spells.recall = 0;
+    expect(recallDeployment(model)).toMatchObject({ kind: 'giant', count: 2 });
+    expect(deploymentCard(model, 'recall', 'test')).toContain('data-return-kind="giant"');
+    b.recalledSplits = { superhog: [{ hp: 40, level: 5 }] };
+    expect(recallDeployment(model)).toBeUndefined();
+    queue.splice(0, 2);
+    expect(recallDeployment(model)).toMatchObject({ kind: 'superhog', count: 1 });
+    b.recalledSplits.superhog![0].portalTier = 2;
+    expect(recallDeployment(model)).toBeUndefined();
+    queue.shift();
+    expect(recallDeployment(model)).toMatchObject({ kind: 'giant', count: 1 });
+    b.finished = true;
+    expect(recallDeployment(model)).toBeUndefined();
   });
   it('distinguishes a boosted army from assigned scenario levels', () => {
     const m = new GameModel();

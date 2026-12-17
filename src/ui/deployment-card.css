@@ -1,6 +1,7 @@
 @import './deployment-layout.css';
 @import './deployment-motion.css';
 @import './deployment-gear.css';
+@import './deployment-recall.css';
 
 /* ui.sc unit_slot, spell_slot, hero_slot and siege_slot share an 80 × 106 base.
    Zoom the cards and leave the tray in CSS pixels for scrolling and hit testing. */
@@ -59,8 +60,36 @@
     &[data-slot='siege'] {
       --face: url('/assets/hud-native/v19/deployment-siege.png');
     }
-    &[data-slot='spell'] {
+    &[data-slot='spell'],
+    &[data-slot='recall'] {
       --face: url('/assets/hud-native/v19/deployment-spell.png');
+    }
+    &[data-slot='recall'] {
+      overflow: visible;
+      .recall-badge, .recall-portrait, .recall-arrow, .recall-glow {
+        position: absolute;
+        background: center / 100% 100% no-repeat;
+      }
+      .recall-badge {
+        background-image: url('/assets/hud-native/v19/deployment-recall-badge.png');
+      }
+      .recall-portrait {
+        background-size: contain;
+      }
+      .recall-arrow {
+        background-image: url('/assets/hud-native/v19/deployment-recall-arrow.png');
+      }
+      .recall-glow {
+        opacity: 0;
+        background-image: url('/assets/hud-native/v19/deployment-recall-glow.png');
+      }
+    }
+    .hero-recall > i {
+      position: absolute;
+      opacity: 0;
+      background-size: 100% 100%;
+      transform-origin: 0 0;
+      mix-blend-mode: plus-lighter;
     }
     > img {
       position: absolute;

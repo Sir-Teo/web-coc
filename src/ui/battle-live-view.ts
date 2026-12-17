@@ -1,7 +1,7 @@
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
-import { TROOPS, SPELLS, type SpellKind } from '../game/data';
-import type { DeployTroopKind } from '../game/recalled-split-troops';
+import { TROOPS, SPELLS, type SpellKind, type TroopKind } from '../game/data';
+import { isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
 import { isSiege } from '../game/special-troops';
 import { timedBattle, type Battle, type GameModel, type Unit } from '../game/model';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
@@ -73,6 +73,45 @@ export function battleTroopView(model: GameModel, kind: DeployTroopKind) {
         : `Select ${TROOPS[kind].name} to deploy`,
   };
 }
+// The APK's SpellRecall preview uses its second spell marker for a returned
+// Electro Dragon. Offer that shortcut only when there is one clear troop
+// choice. Keep the original cards and their FIFO queues as the authority.
+export function recallDeployment(model: GameModel) {
+  const b = model.battle;
+  if (!b?.carried.recall || b.spells.recall || b.finished || model.replay) return;
+  let kind: DeployTroopKind | undefined;
+  let count = 0;
+  // Only count the contiguous spell returns. A Portal Pendant return in
+  // either queue must be deployed with its own healing and haste.
+  for (const queues of [b.recalledHp, b.recalledSplits]) {
+    for (const key in queues) {
+      const queue = isSplitHog(key) ? b.recalledSplits?.[key] : b.recalledHp?.[key as TroopKind];
+      if (!queue?.length) continue;
+      let available = 0;
+      for (const stock of queue) {
+        if (typeof stock !== 'number' && stock.portalTier !== undefined) break;
+        available++;
+      }
+      if (!available) continue;
+      if (kind) return;
+      kind = key as DeployTroopKind;
+      count = available;
+    }
+  }
+  if (!kind) return;
+  const view = battleTroopView(model, kind);
+  if (!view.canSelect) return;
+  return {
+    ...view,
+    // This action jumps to the troop. Keep one selected card for paging and keyboard navigation.
+    selected: false,
+    state: 'ready' as const,
+    count,
+    label: `${SPELLS.recall.name}, ${TROOPS[kind].name}, ${count} recalled`,
+    reason: `Select ${TROOPS[kind].name} to redeploy`,
+  };
+}
+
 export function battleSpellView(model: GameModel, kind: SpellKind) {
   const b = model.battle;
   const count = b?.spells[kind] ?? 0,
