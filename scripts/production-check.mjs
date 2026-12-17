@@ -5,6 +5,7 @@ const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
+const laboratory = JSON.parse(await fs.readFile('reference/hud/laboratory-19.json', 'utf8'));
 const deployment = JSON.parse(await fs.readFile('reference/hud/deployment-19.json', 'utf8'));
 const trayImages = [
   ...Object.values(deployment.assets).map(({ path }) => '/' + path),
@@ -44,7 +45,7 @@ try {
   const { default: roster } = await modules.ssrLoadModule('/reference/hud/roster-info-19.json');
   const { default: defense } = await modules.ssrLoadModule('/reference/hud/guardians-19.json');
   const details = [...Object.values(roster), ...Object.values(defense.guardians)];
-  for (const { path } of details) pictures.add('/' + path);
+  for (const { path } of [...details, ...Object.values(laboratory.assets)]) pictures.add('/' + path);
   for (const url of trayImages) pictures.add(url);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
@@ -117,6 +118,34 @@ async function checkArmyArtwork(surface, assets, selector) {
     }
     return seen.size;
   }, { assets, selector });
+}
+
+async function checkLaboratory(page, name) {
+  const catalog = page.locator('[data-panel="research"]');
+  await expect(catalog.locator('[data-research-kind]')).toHaveCount(catalogSize);
+  const artwork = await checkArmyArtwork(
+    catalog, laboratory.assets, '.research-banner, .lab-shelf, .lab-arrow, .training-card, .lab-inspect b',
+  );
+  // Guide backing, shelf, arrow, badge and two different card frames.
+  expect(artwork).toBe(6);
+  await catalog.locator('.lab-illustration').evaluate((image) => image.decode());
+  const review = catalog.locator('[data-action="research-review:swordsman"]');
+  await review.locator('.lab-unit').evaluate((image) => image.decode());
+  await page.screenshot({ path: `output/playtest/production-research-${name}.png` });
+  await review.click();
+  const benefits = page.locator('[data-panel="research-review"]');
+  await expect(benefits.locator('.lab-stats')).toContainText('45 → 54');
+  await benefits.locator('[data-action="research-start:swordsman"]').click();
+  await expect(benefits.locator('[data-action="research-finish"]')).toBeVisible();
+  await benefits.locator('[data-action="panel-back"]').click();
+  await expect(review).toBeFocused();
+  await expect(catalog.locator('[data-research-kind="swordsman"]')).toHaveAttribute(
+    'data-research-state',
+    'active',
+  );
+  await expect(catalog.locator('[data-action="research-start:archer"]')).toBeDisabled();
+  await catalog.locator('.lab-illustration').evaluate((image) => image.decode());
+  return { entries: catalogSize, artwork };
 }
 
 async function checkArmyOverview(page) {
@@ -741,7 +770,7 @@ for (const [name, engine] of Object.entries(engines)) {
     report[name].superTrial = true;
     await research.locator('[data-action="research"]').click();
     await expect(research.locator('.research-banner')).toContainText('LABORATORY LEVEL 1');
-    await research.screenshot({ path: `output/playtest/production-research-${name}.png` });
+    report[name].researchCatalog = await checkLaboratory(research, name);
   } finally {
     await researchContext.close();
   }
