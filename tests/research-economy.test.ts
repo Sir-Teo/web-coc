@@ -4,7 +4,8 @@ import research from '../reference/troops/research-19.json';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { SPELL_NAMES, TROOP_NAMES } from '../src/game/troop-progression';
 import { SPELL_KEYS, TROOP_KEYS, isSpellKind } from '../src/game/data';
-import { researchQueue } from '../src/ui/research-queue';
+import { researchQueue, researchQuote } from '../src/ui/research-queue';
+import { researchBenefits } from '../src/ui/research-benefits';
 import { developedSave } from './fixtures/developed-village';
 import { defaultSpellLevels, emptyArmy } from '../src/game/army';
 
@@ -75,4 +76,25 @@ it('distinguishes a completed roster from missing unlocks', () => {
   expect(researchQueue(m)).toContain('All Upgrades Complete');
   m.state.troopLevels!.swordsman = 2;
   expect(researchQueue(m)).toContain('Upgrade the Laboratory');
+});
+
+it('reuses level comparisons across wallet updates and refreshes them on upgrades and save changes', () => {
+  const m = new GameModel(village());
+  const barbarian = () => {
+    const q = researchQuote(m, 'swordsman');
+    return { q, benefits: researchBenefits(m, 'swordsman', q.level, q.nextLevel) };
+  };
+  const before = barbarian();
+  expect(before.q.state).toBe('ready');
+  expect(before.benefits.summary).toContain('Health 45 → 54');
+  m.state.elixir = 0;
+  const short = barbarian();
+  expect(short.q.short).toBe(true);
+  expect(short.benefits).toBe(before.benefits);
+  m.state.elixir = 10000;
+  m.research('swordsman');
+  m.tick(m.state.research!.end);
+  expect(barbarian().benefits.summary).toContain('Health 54 → 65');
+  m.state = village();
+  expect(barbarian().benefits.summary).toBe(before.benefits.summary);
 });

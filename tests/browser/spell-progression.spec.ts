@@ -120,7 +120,8 @@ for (const viewport of [
     ] as const) {
       const about = page.getByRole('button', { name: `About ${name}`, exact: true });
       await about.scrollIntoViewIfNeeded();
-      await expect(about.locator('..')).toContainText('★5');
+      const tile = page.locator('.army-tile').filter({ has: about });
+      await expect(tile.locator('h3 small')).toHaveText('★5');
       await about.click();
       for (const value of expected)
         await expect(page.locator('.spell-info-body')).toContainText(value);
