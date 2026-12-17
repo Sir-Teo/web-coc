@@ -1,11 +1,12 @@
+import trials from '../../reference/hud/super-trials-19.json' with { type: 'json' };
 import order from '../../reference/hud/unit-stat-bars-19.json' with { type: 'json' };
 import { barrelStats } from '../game/barrel-stats';
 import { TROOP_SOURCE, unitKindForName } from '../game/native-units';
 import { SPELL_NAMES } from '../game/troop-progression';
-import { isSpellKind, SPELLS, TROOPS, type ResearchKind } from '../game/data';
+import { isSpellKind, SPELLS, TROOPS, type ResearchKind, type TroopKind } from '../game/data';
 import { formatTime, type GameModel } from '../game/model';
-import { PLAYGROUND } from '../game/practice-mode';
-import { superOriginal } from '../game/special-troops';
+import { PLAYGROUND, trialFor } from '../game/practice-mode';
+import { superOriginal, superMinimum } from '../game/special-troops';
 import { button, html, n } from './menu-controls';
 import { rosterIcon, unitPortrait } from './roster-art';
 import { fillScale } from './hud-state';
@@ -22,6 +23,7 @@ interface Details {
   summary: string;
   actions: string;
   superUnit?: boolean;
+  comparison?: string;
   facts: string;
   level: number;
   role: string;
@@ -205,6 +207,31 @@ function availability(v: UnitView['availability'], type: string, clock: number) 
     <small>${n(v.prepared)} prepared${boost}</small></div>`;
 }
 
+function superComparison(m: GameModel, kind: TroopKind, base: TroopKind) {
+  const trial = trialFor(kind)?.army[0];
+  if (!trial) return '';
+  const current = m.troopLevel(base);
+  const minimum = superMinimum(kind);
+  const note =
+    current < minimum
+      ? trials.unlock
+          .replace('<num>', String(minimum))
+          .replace('<troop>', TROOPS[base].name)
+          .replace(/\.$/, ' to boost.')
+      : trials.matches
+          .replace('<super>', TROOPS[kind].name)
+          .replace('<original>', TROOPS[base].name);
+  const tile = (troop: TroopKind, level: number) => `<span class="super-tile">
+    <img src="${rosterIcon(troop)}" alt="${html(TROOPS[troop].name)}">
+    <b aria-label="Level ${level}">${level}</b>
+  </span>`;
+  return `<section class="super-comparison" aria-label="Super Troop levels">
+    <img class="super-emblem" src="/${trials.comparison.assets.emblem.path}" alt="">
+    ${tile(base, current)}${tile(kind, m.troopDisplayLevel(kind))}
+    <div><p>${html(note)}</p><strong>Free trial · ${trial.count} × Level ${trial.level}</strong></div>
+    </section>`;
+}
+
 export function unitWindow(m: GameModel, view: UnitView) {
   const { kind, role, level, description, tactic, research, boostNote } = view;
   const spell = isSpellKind(kind);
@@ -224,6 +251,7 @@ export function unitWindow(m: GameModel, view: UnitView) {
     name,
     aria,
     superUnit: !!base,
+    comparison: !spell && base && !m.battle ? superComparison(m, kind, base) : undefined,
     portrait: unitPortrait(kind),
     preview: !m.battle,
     facts: stats(view, spell),
@@ -276,6 +304,7 @@ export function detailWindow(details: Details) {
         ${summary}
       </div>
       <div class="unit-facts">
+        ${details.comparison ?? ''}
         <dl class="troop-stats">${facts}</dl>
         <p class="troop-tactic">${html(tactic)}</p>
       </div>

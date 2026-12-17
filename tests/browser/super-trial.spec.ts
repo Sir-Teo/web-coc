@@ -47,6 +47,8 @@ test('a locked Super Troop can be tried, deployed and retried without purchasing
   await tile.tap();
   const start = page.getByRole('button', { name: 'Try Super Barbarian', exact: true });
   await expect(start).toBeInViewport();
+  await expect(page.locator('.super-tile b')).toHaveText(['1', '5']);
+  await expect(page.locator('.super-comparison')).toContainText('Free trial · 56 × Level 9');
   await page.screenshot({ path: info.outputPath('details.png') });
   await start.tap();
   const title = page.locator('.battle-enemy');
@@ -103,4 +105,58 @@ test('a locked Super Troop can be tried, deployed and retried without purchasing
   await expect(page.locator('#army-search')).toHaveValue('Super Barbarian');
   expect(await stock()).toEqual(before);
   expect(errors).toEqual([]);
+});
+
+test('all Super Troop comparisons fit and show the two loaded roster icons', async ({
+  page,
+}, info) => {
+  await openVillage(page, 'tap');
+  await page.locator('.train-add').tap();
+  await page.locator('#army-family').selectOption('super');
+  const tiles = page.locator('.army-tile .troop-info-button');
+  await expect(tiles).toHaveCount(17);
+  const sizes = [
+    [320, 480],
+    [568, 320],
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+  ];
+  for (let i = 0; i < 17; i++) {
+    const [width, height] = sizes[i % sizes.length];
+    await page.setViewportSize({ width, height });
+    const opener = tiles.nth(i);
+    await opener.tap();
+    const comparison = page.locator('.super-comparison');
+    await expect(comparison.locator('.super-tile')).toHaveCount(2);
+    await expect(comparison.locator('strong')).toBeInViewport({ ratio: 1 });
+    const dry = await comparison.evaluate(async (el) => {
+      const pics = [...el.querySelectorAll('img')];
+      await Promise.all(pics.map((p) => p.decode()));
+      const text = el.querySelector('div')!;
+      const bounds = el.getBoundingClientRect();
+      return {
+        count: pics.length,
+        unique: new Set(pics.map((p) => p.src)).size,
+        overflow:
+          text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1,
+        outside: pics.some(
+          (p) =>
+            p.getBoundingClientRect().left < bounds.left ||
+            p.getBoundingClientRect().right > bounds.right,
+        ),
+      };
+    });
+    expect(dry, String(width) + 'px, troop ' + i).toEqual({
+      count: 3,
+      unique: 3,
+      overflow: false,
+      outside: false,
+    });
+    if (i < sizes.length)
+      await page.screenshot({ path: info.outputPath('comparison-' + width + '.png') });
+    await expect(page.locator('[data-action^="super-trial:"]')).toBeInViewport({ ratio: 1 });
+    await page.locator('[data-panel=troop-info] [data-action=close]').tap();
+    await expect(opener).toBeFocused();
+  }
 });

@@ -225,12 +225,15 @@ export const practiceUnitName = (unit: PracticeUnit) =>
 
 export const PLAYGROUND = { title: playground.title, action: playground.button.text };
 
+export function trialFor(kind: TroopKind) {
+  if (!Object.hasOwn(TROOP_SOURCE, kind) || !superOriginal(kind)) return;
+  return playground.trials[TROOP_SOURCE[kind] as keyof typeof playground.trials];
+}
+
 /** The package supplies the army but omits its level file. Use the existing
  * full-size Town Hall 13 board without opening or advancing its lesson. */
 export function superTrial(kind: TroopKind) {
-  if (!Object.hasOwn(TROOP_SOURCE, kind) || !superOriginal(kind)) return;
-  const name = TROOP_SOURCE[kind];
-  const trial = playground.trials[name as keyof typeof playground.trials];
+  const trial = trialFor(kind);
   const layout = PRACTICE_LEVELS.find((p) => p.id === 'CHALLENGE_TH13_HYBRID');
   if (!trial || !layout || layout.townHall !== playground.townHall) return;
   // NPC rows give displayed levels. The simulator indexes Super Troop

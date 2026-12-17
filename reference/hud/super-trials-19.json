@@ -16,6 +16,118 @@
   "title": "Playground",
   "levelFile": "level/challenge_super_troop_tryout.json",
   "townHall": 13,
+  "comparison": {
+    "clip": 18869,
+    "fields": {
+      "super_troop_info_text": {
+        "id": 17516,
+        "x": 32.95,
+        "y": 179.5,
+        "bounds": [
+          19.95,
+          177.5,
+          364.95,
+          301.5
+        ]
+      },
+      "basic_icon_bounds": {
+        "id": 11901,
+        "x": 82.5,
+        "y": 81.15,
+        "bounds": [
+          80.9,
+          79.55,
+          155.28,
+          153.93
+        ]
+      },
+      "super_troop_icon_bounds": {
+        "id": 11901,
+        "x": 236.7,
+        "y": 81.0,
+        "bounds": [
+          235.1,
+          79.4,
+          309.48,
+          153.78
+        ]
+      },
+      "basic_troop_level": {
+        "id": 18185,
+        "x": 82.75,
+        "y": 126.7
+      },
+      "super_troop_level": {
+        "id": 18185,
+        "x": 236.15,
+        "y": 126.7
+      },
+      "supertroop_icon": {
+        "id": 18868,
+        "x": 162.65,
+        "y": -8.1
+      }
+    },
+    "textures": {
+      "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+      "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+      "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+      "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+    },
+    "assets": {
+      "comparison": {
+        "source": {
+          "clip": 18869,
+          "layers": [
+            17877,
+            16231,
+            8665,
+            8665,
+            12027,
+            12308
+          ]
+        },
+        "path": "assets/hud-native/v19/super-comparison.png",
+        "size": [
+          385,
+          326
+        ],
+        "sha256": "c94e1fb0a66b4739b9cbf8199d81618bf36e4d569f93c8452d7902915fdca9d7"
+      },
+      "emblem": {
+        "source": {
+          "clip": 18868,
+          "frame": 0,
+          "layers": [
+            11598,
+            11599
+          ]
+        },
+        "path": "assets/hud-native/v19/super-emblem.png",
+        "size": [
+          66,
+          67
+        ],
+        "sha256": "d31f296ff5f877c4e8e0ca9b720da03f323fedf6e09923f06ec3e9dd5967ffc6"
+      },
+      "badge": {
+        "source": {
+          "clip": 17862,
+          "layers": [
+            562
+          ]
+        },
+        "path": "assets/hud-native/v19/army-level.png",
+        "size": [
+          42,
+          42
+        ],
+        "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
+      }
+    }
+  },
+  "matches": "<super> level matches <original> upgrade level.",
+  "unlock": "Level <num> <troop> is needed.",
   "trials": {
     "Super Barbarian": {
       "npc": "SUPER_BARB_INTRO_TH13",
