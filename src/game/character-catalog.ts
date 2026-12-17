@@ -1,3 +1,4 @@
+import { homeCombat } from './home-expansion';
 import raw from '../../reference/characters/catalog.json' with { type: 'json' };
 
 /** Source cells are retained as strings; parse each field explicitly where it is used. */
@@ -32,7 +33,7 @@ interface CatalogRoster {
     graph: string | null;
   }[];
 }
-const catalog = raw as unknown as {
+const archived = raw as unknown as {
   characters: Record<string, SourceRow[]>;
   animations: Record<string, AnimationBlock>;
   projectiles: Record<string, Record<string, string>[]>;
@@ -47,6 +48,22 @@ const catalog = raw as unknown as {
   defenceTroops: Record<string, Record<string, string>[]>;
   absentGlobals: string[];
   repairGlobals: { HEAL_STACK_PERCENT: number[]; ALLOW_REPAIR_AFTER_DAMAGE_TICKS: number };
+};
+const worker = 'Defending Builder';
+const hut = 'Builders Hut';
+const workerRows = archived.characters[worker];
+const catalog: typeof archived = {
+  ...archived,
+  characters: {
+    ...archived.characters,
+    [worker]: [...workerRows, {
+      ...workerRows.at(-1), ...homeCombat.characters[worker], row: workerRows.length + 1,
+    }],
+  },
+  defenceTroops: {
+    ...archived.defenceTroops,
+    [hut]: [...archived.defenceTroops[hut], homeCombat.buildings[hut]],
+  },
 };
 export const CHARACTER_ROSTERS = catalog.rosters;
 export const CHARACTER_GRAPHS = catalog.graphs;

@@ -78,8 +78,8 @@ it('uses native TH7–8 counts, ceilings, damage, HP, costs and destination time
   });
 });
 
-it('uses every imported Tesla level in combat without changing the home progression ceiling', () => {
-  expect(BUILDINGS.tesla.maxLevel).toBe(17);
+it('uses every imported Tesla level in combat and retains the TH8 ceiling', () => {
+  expect(BUILDINGS.tesla.maxLevel).toBe(18);
   for (const row of TESLA_LEVELS) {
     expect(buildingHp('tesla', row.level)).toBe(row.hp);
     expect(defenseDps('tesla', row.level)).toBe(row.dps);

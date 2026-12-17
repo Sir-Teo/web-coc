@@ -150,9 +150,15 @@ it.each([
   ['springtrap', 14, 17_000_000, 8, 1],
   ['skeletontrap', 6, 18_000_000, 9, 1],
   ['wall', 20, 10_000_000, 0, 15000],
+  ['builder', 9, 26_000_000, 14, 2200, 313],
+  ['tesla', 18, 27_500_000, 14, 1950, 313],
+  ['xbow', 14, 28_000_000, 14, 5450, 313],
+  ['multiarchertower', 5, 29_000_000, 14.5, 5900, 313],
+  ['multigeartower', 4, 30_000_000, 14.5, 4700, 313],
+  ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
 ] as const)(
-  'upgrades %s, reloads it and gates its practice replay at version 312',
-  (kind, level, cost, days, hp) => {
+  'upgrades %s, reloads it and gates its practice replay at the first compatible version',
+  (kind, level, cost, days, hp, version = 312) => {
     const m = village();
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
@@ -177,9 +183,30 @@ it.each([
     restored.finishBattle();
     const replay = restored.state.raidLog![0].replay!;
     expect(validateReplay(replay)).toBe(true);
-    expect(validateReplay({ ...replay, version: 311 })).toBe(false);
+    expect(validateReplay({ ...replay, version })).toBe(true);
+    expect(validateReplay({ ...replay, version: version - 1 })).toBe(false);
   },
 );
+
+it.each([
+  ['tesla', 17], ['xbow', 13], ['multigeartower', 3], ['ricochetcannon', 4], ['multiarchertower', 4],
+] as const)('retains a charged %s at the previous cap through a version 312 replay', (kind, level) => {
+  const m = village();
+  const tower = makeBuilding(m.state.nextId++, kind, 30, 24, level);
+  m.state.buildings.push(tower);
+  tower.supercharge = 1;
+  expect(validateSave(m.state)).toBe(true);
+  m.startBattle(0, true);
+  m.activeTroop = 'swordsman';
+  expect(m.deploy(46, 46)).toBe(true);
+  m.step(0.05);
+  m.finishBattle();
+  const replay = m.state.raidLog![0].replay!;
+  expect(validateReplay({ ...replay, version: 312 })).toBe(true);
+  m.returnHome();
+  tower.level++;
+  expect(validateSave(m.state)).toBe(false);
+});
 
 it('keeps charged Air Defense 16 saves and replays until the level 17 upgrade completes', () => {
   const m = village();

@@ -214,12 +214,11 @@ describe('native defense combat', () => {
       expect(m.battle!.nativeDefenses![10].target).toBe(closer.id);
     });
 
-  it('ricochets a Ricochet Cannon shot to a second ground unit for 70%', () => {
-    const m = arena([['ricochetcannon', 20, 20, 1]], { giant: 2 });
+  it.each([[1, 288], [5, 352]])('ricochets a level %i shot to a second ground unit for 70%', (level, primary) => {
+    const m = arena([['ricochetcannon', 20, 20, level]], { giant: 2 }, { troopLevel: 10 });
     const [a] = deploy(m, 'giant', 21.5, 14);
     const [b] = deploy(m, 'giant', 21.5, 12);
     run(m, 1.2);
-    const primary = 288;
     const hitA = lost(a),
       hitB = lost(b);
     expect([hitA, hitB].sort((x, y) => x - y)).toEqual(
@@ -227,13 +226,13 @@ describe('native defense combat', () => {
     );
   });
 
-  it('splits Multi-Archer Tower arrows across up to three units and doubles up on fewer', () => {
-    const one = arena([['multiarchertower', 20, 20, 1]], { giant: 1 });
+  it.each([[1, 60], [5, 82]])('splits level %i Multi-Archer arrows across up to three units', (level, damage) => {
+    const one = arena([['multiarchertower', 20, 20, level]], { giant: 1 }, { troopLevel: 10 });
     const giant = deploy(one, 'giant', 21.5, 13)[0];
     run(one, 1.5);
-    expect(lost(giant) % 180).toBeLessThan(1e-6);
-    expect(lost(giant)).toBeGreaterThanOrEqual(180 - 1e-6);
-    const three = arena([['multiarchertower', 20, 20, 1]], { giant: 3 });
+    expect(lost(giant) % (3 * damage)).toBeLessThan(1e-6);
+    expect(lost(giant)).toBeGreaterThanOrEqual(3 * damage - 1e-6);
+    const three = arena([['multiarchertower', 20, 20, level]], { giant: 3 });
     const giants = [
       deploy(three, 'giant', 21.5, 13)[0],
       deploy(three, 'giant', 13, 21.5)[0],
@@ -453,6 +452,20 @@ describe('native defense combat', () => {
       num(spell, 'Damage') + ((num(spell, 'MinDamage') - num(spell, 'Damage')) * (d - 1)) / 4;
     expect(lost(behind)).toBeCloseTo(fragment, 6);
     expect(lost(front)).toBe(0);
+  });
+
+  it('uses the level 4 Multi-Gear projectile and independent firing profiles', () => {
+    const m = arena([['multigeartower', 20, 20, 4]], { golem: 1 }, { troopLevel: 10 });
+    const target = deploy(m, 'golem', 21.5, 12)[0];
+    run(m, 0.05);
+    expect(m.battle!.projectiles).toContainEqual(expect.objectContaining({
+      damage: 430, native: expect.objectContaining({ name: 'merged_cat_archer_projectile_lvl4' }),
+    }));
+    run(m, 1.25);
+    expect(lost(target)).toBe(430);
+    const fast = nativeWeapon('multigeartower', 4, { mode: 'fast' })!;
+    expect(fast).toMatchObject({ range: 8, burst: 4, burstDelay: 0.192 });
+    expect(fast.damage * fast.burst / fast.interval).toBeCloseTo(770);
   });
 
   it('fires Multi-Gear Fast Attack bursts of four balls 0.192 s apart', () => {

@@ -48,7 +48,7 @@ function arena(mode: XbowMode = 'ground', level = 1, kind: Unit['kind'] = 'giant
   return { m, b, tower, u, shots };
 }
 
-it('uses all 13 native levels without rounding fractional shot damage or unlocking TH9 content early', () => {
+it('uses all 14 native levels without rounding fractional shot damage or unlocking TH9 content early', () => {
   for (const row of XBOW_LEVELS) {
     expect(buildingHp('xbow', row.level)).toBe(row.hp);
     expect(defenseDps('xbow', row.level)).toBe(row.dps);

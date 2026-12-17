@@ -5,19 +5,24 @@ export const homeProjectiles: Readonly<Record<string, string>> = additions.proje
 export const homeLevels = additions.levels;
 export const expandedTreasury = additions.treasury;
 
+export function portraitMode(kind: string, skeleton?: string, xbow?: string, gear?: string) {
+  return kind === 'multigeartower' ? gear : kind === 'xbow' ? xbow : skeleton;
+}
+
 export function expandedPortrait(kind: string, level: number, mode?: string) {
   if (!expandedLevel(kind, level)) return undefined;
+  if ((kind === 'multigeartower' && mode === 'fast') || (kind === 'xbow' && mode === 'both'))
+    return `/assets/home-19/${kind}/alternate.png`;
   if (kind === 'skeletontrap' && mode === 'air') return '/assets/home-19/skeletontrap/air.png';
   return `/assets/home-19/${kind}/portrait.png`;
 }
 
-export const expandedDefense = (kind: string, level: number) => {
-  const row = expandedLevel(kind, level);
-  return (
-    !!row &&
-    (Object.hasOwn(homeCombat.traps, row.name) || Object.hasOwn(homeCombat.buildings, row.name))
-  );
-};
+// The last level of each retired Supercharge line keeps its historical bonus.
+export function retiredChargeLevel(kind: string) {
+  const row = homeLevels[kind as keyof typeof homeLevels];
+  if (row && Object.hasOwn(homeCombat.buildings, row.name)) return row.level - 1;
+  return undefined;
+}
 
 // A family can have older levels in the archived art and combat tables.
 // Only the exact added row uses this level's portrait, scene and stats.

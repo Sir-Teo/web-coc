@@ -1,4 +1,4 @@
-import { expandedLevel, expandedPortrait, homeLevels } from './home-expansion';
+import { expandedLevel, expandedPortrait, portraitMode, homeLevels, homeCombat } from './home-expansion';
 import { currentTroops, revisedCharacter, type TroopRules } from './troop-balance';
 import { EXTRA_TROOPS, EXTRA_TROOP_KINDS, type ExtraTroopKind } from './extra-troops';
 import { timeGems } from './gem-costs';
@@ -1410,7 +1410,7 @@ export const asset = (
   spellTowerWeapon?: string,
   gearMode: GearMode = 'long',
 ) => {
-  const portrait = expandedPortrait(kind, level, skeletonMode);
+  const portrait = expandedPortrait(kind, level, portraitMode(kind, skeletonMode, xbowMode, gearMode));
   if (portrait) return portrait;
   if (kind === 'multigeartower') return multiGearAsset(level, gearMode);
   if (kind === 'builder' && level >= 5) return builderHutAsset(level);
@@ -1563,6 +1563,12 @@ export const researchSeconds = (kind: TroopKind, level: number) =>
   troopProgression(kind, level + 1)?.seconds ?? 0;
 /** Audited normal-mode damage per hit; other defenses retain their prototype scaling. */
 export const defenseDamage = (kind: BuildingKind, level: number) => {
+  if (expandedLevel(kind, level) && kind in EXTRA_BUILDINGS) {
+    const name = homeLevels[kind as keyof typeof homeLevels].name;
+    const row = homeCombat.buildings[name as keyof typeof homeCombat.buildings];
+    if ('Damage' in row) return Number(row.Damage);
+    if ('DPS' in row) return Number(row.DPS) * Number(row.AttackSpeed) / 1000;
+  }
   const native = extendedBuildingStats(kind, level);
   if (
     native &&

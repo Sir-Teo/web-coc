@@ -114,7 +114,8 @@ describe('Town Hall tier catalog', () => {
     for (const [kind, level, townhall] of added)
       expect(requiredTownHall(kind, level), `${kind} ${level}`).toBe(townhall);
     expect(unlockTownHall('xbow')).toBe(9);
-    expect(requiredTownHall('builder', 9)).toBeNull();
+    expect(requiredTownHall('builder', 9)).toBe(19);
+    expect(requiredTownHall('builder', 10)).toBeNull();
     // The Blacksmith and the Clan Castle now report theirs: both reach their own last level.
     expect(requiredTownHall('blacksmith', 2)).toBe(9);
     expect(unlockTownHall('clancastle')).toBe(3);

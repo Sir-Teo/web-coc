@@ -10,7 +10,7 @@ import { isSplitHog, type SplitHogKind } from './recalled-split-troops';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { validGearMode, validSpellTowerMode, validWeaponLevel } from './native-defense-stats';
 import { superchargeCount, superchargeLevel } from './native-supercharge';
-import { expandedDefense, expandedLevel } from './home-expansion';
+import { expandedLevel } from './home-expansion';
 import { remainingWallUpgrades } from './wall-stats';
 import { guardianLevels, housesGuardians, validGuardian, validGuardianHousing } from './native-guardians';
 import {
@@ -76,7 +76,27 @@ const TROOP_BALANCE_VERSION = 309;
 const BAT_SWARM_VERSION = 310;
 const HOME_19_VERSION = 311;
 const DEFENSE_19_VERSION = 312;
-export const REPLAY_VERSION = DEFENSE_19_VERSION;
+const TOWER_19_VERSION = 313;
+export const REPLAY_VERSION = TOWER_19_VERSION;
+function firstExpandedVersion(kind: string, level: number) {
+  if (!expandedLevel(kind, level)) return 0;
+  switch (kind) {
+    case 'townhall':
+    case 'guardianshrine':
+    case 'goldstorage':
+    case 'elixirstorage':
+    case 'darkstorage':
+      return HOME_19_VERSION;
+    case 'airdefense':
+    case 'wall':
+    case 'airbomb':
+    case 'springtrap':
+    case 'skeletontrap':
+      return DEFENSE_19_VERSION;
+    default:
+      return TOWER_19_VERSION;
+  }
+}
 const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
 
 /** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
@@ -1500,8 +1520,7 @@ export function validateReplay(value: unknown): value is ReplayData {
       // The Crafting Station arrived in version 54 recordings, the Helper Hut in version 55.
       (b.kind === 'craftingstation' && value.version < 54) ||
       (b.kind === 'helperhut' && value.version < 55) ||
-      (value.version < HOME_19_VERSION && !!expandedLevel(b.kind, b.level)) ||
-      (value.version < DEFENSE_19_VERSION && expandedDefense(b.kind, b.level)) ||
+      value.version < firstExpandedVersion(b.kind, b.level) ||
       (b.kind === 'builder' && b.level > 4 && value.version < 56) ||
       ((b.spellMode !== undefined ||
         b.gearMode !== undefined ||

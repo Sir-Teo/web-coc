@@ -1,9 +1,17 @@
+import { homeCombat, homeLevels } from './home-expansion';
+import construction from '../../reference/shop/construction-19.json' with { type: 'json' };
 import source from '../../reference/xbow/combat.json' with { type: 'json' };
 
 export type XbowMode = 'ground' | 'both';
 export const validXbowMode = (v: unknown): v is XbowMode | undefined =>
   v === undefined || v === 'ground' || v === 'both';
-export const XBOW_LEVELS = source.levels;
+const { level, townhall, hp } = homeLevels.xbow;
+const row = homeCombat.buildings['X-Bow'];
+const [cost, seconds] = construction.buildings.xbow.quotes[level - 1];
+export const XBOW_LEVELS = [...source.levels, {
+  level, townhall, hp, cost, seconds, dps: Number(row.DPS),
+  projectile: Number(row.Projectile.split(' ').at(-1)),
+}];
 export const XBOW = {
   interval: source.intervalMs / 1000,
   ammunition: source.ammunition,

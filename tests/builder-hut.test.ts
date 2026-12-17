@@ -26,7 +26,7 @@ const hut = (id: number, x: number, y: number, level: number): Building => {
 
 describe("armed Builder's Hut source", () => {
   it('uses the pinned armed tiers, turret weapon and Defending Builder references', () => {
-    expect(BUILDER_HUT_LEVELS.map((row) => row.hp)).toEqual(NATIVE_COMBAT[1000015].hp);
+    expect(BUILDER_HUT_LEVELS.map((row) => row.hp)).toEqual([...NATIVE_COMBAT[1000015].hp, 2200]);
     expect(BUILDER_HUT_LEVELS.map((row) => row.body)).toEqual([
       'worker_building',
       'worker_building_armed_lvl1',
@@ -36,10 +36,11 @@ describe("armed Builder's Hut source", () => {
       'worker_building_armed_lvl5',
       'worker_building_armed_lvl6',
       'worker_building_armed_lvl7',
+      'worker_building_armed_lvl8',
     ]);
     expect(builderHutWeapon(1)).toBeUndefined();
-    expect([2, 3, 4, 5, 6, 7, 8].map((level) => builderHutWeapon(level)!.damage)).toEqual([
-      32, 40, 48, 54, 60, 66, 72,
+    expect([2, 3, 4, 5, 6, 7, 8, 9].map((level) => builderHutWeapon(level)!.damage)).toEqual([
+      32, 40, 48, 54, 60, 66, 72, 78,
     ]);
     expect([2, 3, 4].map((level) => builderHutWeapon(level)!.projectile.export)).toEqual([
       'nail_ammo',
@@ -65,6 +66,7 @@ describe("armed Builder's Hut source", () => {
       ['Defending Builder', 5],
       ['Defending Builder', 6],
       ['Defending Builder', 7],
+      ['Defending Builder', 8],
     ]);
     const levels = new Map<number, Set<number>>();
     nativeLayout(84)

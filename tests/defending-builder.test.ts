@@ -50,6 +50,10 @@ function arena(extra: Building[] = []) {
 const builders = (b: Battle) => b.late!.defendingBuilder!.builders;
 
 it("reads the pinned Defending Builder rows, armed Builder's Hut levels and repair globals", () => {
+  expect(hutBuilderLevel(9)).toBe(8);
+  expect(defendingBuilderStats(8)).toMatchObject({
+    hp: 101900, repair: 75, rate: 0.75, repairPerSecond: 100,
+  });
   expect([1, 2, 3].map(defendingBuilderStats)).toEqual([
     expect.objectContaining({
       level: 1,
@@ -163,6 +167,18 @@ it('ranks damaged non-Wall buildings within four tiles, most damaged first', () 
   // Equal fractions fall back to distance: the storage touches his spawn point, the Cannon is 3 away.
   expect(defendingBuilderCandidates(b, builder).map((v) => v.id)).toEqual([502, 503, 501]);
   expect(DEFENDING_BUILDER_REPAIR_RADIUS).toBe(4);
+});
+
+it('repairs from a level 9 hut at 75 HP per swing and stops at full health', () => {
+  const { b, hut } = arena([makeBuilding(501, 'cannon', 23, 20, 5)]);
+  hut.level = 9;
+  const target = b.buildings.find(v => v.id === 501)!;
+  target.hp -= 190;
+  const worker = spawnDefendingBuilder(b, hut, 0);
+  advance(b, 6);
+  expect(worker.level).toBe(8);
+  expect(worker.repairs.map(hit => hit.amount)).toEqual([75, 75, 40]);
+  expect(target.hp).toBe(target.maxHp);
 });
 
 it('walks to the target, repairs at the source rate without overheal, and commits to it', () => {

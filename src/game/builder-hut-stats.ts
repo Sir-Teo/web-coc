@@ -1,11 +1,18 @@
+import { homeLevels, homeCombat } from './home-expansion';
 import source from '../../reference/builder-hut/combat.json' with { type: 'json' };
 import type { WeaponProfile } from './late-goblin-weapon';
 
 /** Pinned client 18.400.21 Builder's Hut rows 1-8, from scripts/import-native-late-goblin-buildings.py. */
 export const BUILDER_HUT_SOURCE = source;
-export const BUILDER_HUT_LEVELS = source.levels;
+const hut = homeLevels.builder;
+const row = homeCombat.buildings['Builders Hut'];
+export const BUILDER_HUT_LEVELS = [...source.levels, {
+  level: hut.level, hp: hut.hp, dps: Number(row.DPS), body: hut.export, base: hut.base, ruin: hut.ruin,
+  destroyEffect: row.DestroyEffect, projectile: row.Projectile,
+  defenceTroop: row.DefenceTroopCharacter, defenceTroopLevel: Number(row.DefenceTroopLevel),
+}];
 export const builderHutLevel = (level: number) => {
-  const row = source.levels[level - 1];
+  const row = BUILDER_HUT_LEVELS[level - 1];
   if (!row) throw Error(`Unsupported campaign Builder's Hut level: ${level}`);
   return row;
 };
@@ -21,7 +28,7 @@ export interface BuilderHutWeapon extends WeaponProfile {
 }
 /** Source levels 2+ carry DPS; level 1 is the passive hut. */
 export function builderHutWeapon(level: number): BuilderHutWeapon | undefined {
-  const row = source.levels[level - 1];
+  const row = BUILDER_HUT_LEVELS[level - 1];
   if (!row?.dps || !row.projectile) return undefined;
   const projectile =
     source.weapon.projectiles[row.projectile as keyof typeof source.weapon.projectiles];

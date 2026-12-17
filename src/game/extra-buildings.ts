@@ -1,3 +1,4 @@
+import { homeLevels } from './home-expansion';
 import source from '../../reference/full-client/progression.json' with { type: 'json' };
 import combat from '../../reference/full-client/combat.json' with { type: 'json' };
 import type { BuildingSpec } from './data';
@@ -83,7 +84,7 @@ export const EXTRA_BUILDINGS = Object.fromEntries(
         size: row.size,
         width: row.size * 60,
         hp: row.hp,
-        maxLevel: family.levels.length,
+        maxLevel: homeLevels[kind as keyof typeof homeLevels]?.level ?? family.levels.length,
         category: defense ? 'Defenses' : 'Army',
         singleArtwork: true,
         ...(defense
