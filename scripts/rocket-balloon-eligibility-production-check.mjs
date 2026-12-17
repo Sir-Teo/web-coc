@@ -93,14 +93,21 @@ try {
     };
     const read = () =>
       page.evaluate(() => {
-        const { battle, replay } = window.qa.model;
-        const { state } = window.qa.model;
+        const { model } = window.qa;
+        const { battle, replay, state } = model;
         const unit = battle?.units.find((u) => u.kind === 'rocketballoon');
         return {
           dark: state.dark,
           boost: state.superBoosts?.rocketballoon,
           prepared: state.army.rocketballoon,
-          unit: unit && { id: unit.id, level: unit.level },
+          unit: unit && {
+            id: unit.id,
+            level: model.troopDisplayLevel(unit.kind),
+            maxHp: unit.maxHp,
+            hp: unit.hp,
+            x: unit.x,
+            y: unit.y,
+          },
           replay: replay && { time: replay.time, paused: replay.paused },
         };
       });
@@ -168,16 +175,21 @@ try {
       await expect(page.locator('.prep-banner [role="status"]')).toContainText('Deploy to start');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());
       await page.evaluate(() => { window.qa.scene.paused = true; });
+      // Keep deployment off frame zero so rewinding has a pre-deployment state.
+      await steps(6);
       await tap('troop:rocketballoon');
       await fieldTap(17.5, 21.5);
       await steps(30);
       const live = await read();
-      expect(live.unit).toBeDefined();
+      expect(live.unit?.level).toBe(8);
+      expect(live.unit.maxHp).toBeGreaterThan(0);
       await shot('deployed');
 
       await tap('surrender');
       await tap('end');
       await expect(page.locator('.result-modal')).toBeVisible();
+      const finished = await read();
+      expect(finished.unit?.level).toBe(8);
       await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
       // The scene clock is frozen for touch playback. Back is disabled at the origin.
       await steps(10);
@@ -187,12 +199,14 @@ try {
         await pause.tap();
       await tap('replay-jump:-10');
       await steps(3);
-      expect((await read()).unit).toBeUndefined();
+      const start = await read();
+      expect(start.replay.time).toBe(0);
+      expect(start.unit).toBeUndefined();
       await tap('replay-jump:10');
       await steps(90);
       await expect(page.locator('.replay-status')).toContainText('Replay complete');
       const replay = await read();
-      expect(replay.unit).toEqual(live.unit);
+      expect(replay.unit).toEqual(finished.unit);
       await shot('replay');
       console.log(JSON.stringify({ label, townHall, prepared, live, replay }));
     }
