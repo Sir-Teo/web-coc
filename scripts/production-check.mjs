@@ -131,6 +131,11 @@ async function checkLaboratory(page, name) {
   await catalog.locator('.lab-illustration').evaluate((image) => image.decode());
   const review = catalog.locator('[data-action="research-review:swordsman"]');
   await review.locator('.lab-unit').evaluate((image) => image.decode());
+  // The Playground exit notice is dismissed on the way to the Laboratory.
+  // Never paint an empty message box on top of the new panel.
+  expect(await page.locator('#toast').evaluate((el) =>
+    el.textContent !== '' || getComputedStyle(el).opacity === '0',
+  )).toBe(true);
   await page.screenshot({ path: `output/playtest/production-research-${name}.png` });
   await review.click();
   const benefits = page.locator('[data-panel="research-review"]');

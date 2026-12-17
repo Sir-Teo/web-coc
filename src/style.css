@@ -787,6 +787,10 @@ h3 {
   text-align: center;
   z-index: 30;
 }
+/* Explicit dismissal clears the message before the fade would finish. */
+#toast:empty {
+  transition: none;
+}
 #toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
