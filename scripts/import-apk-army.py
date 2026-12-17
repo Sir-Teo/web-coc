@@ -187,6 +187,39 @@ def castle_plans(archive):
     return dict(sources=sources, codes=len(codes), capacities=capacities)
 
 
+def overview(ui, layout, meta, draw, asset):
+    # Each watermark precedes its own nine-slice recess in the display list.
+    # Split the recesses so each lane can scroll without moving its artwork.
+    meta['areas'] = {}
+    names = ['troops', 'spells', 'siege', 'clan_castle']
+    for mode in ('default', 'wide'):
+        clip = layout['scroll_areas_'+mode]['id']
+        slots = placements(ui, clip)
+        meta['areas'][mode] = dict(clip=clip, bounds=slots['bounds']['bounds'],
+            **{k: slots[k+'_area']['bounds'] for k in names+['hero']})
+        layers = frame_layers(ui, mode, clip, [20910, 20911, 20912, 20913]+[22222]*4)
+        require(len(layers) == 4+4*9, 'Review Army lane slices')
+        for index, name in enumerate(names):
+            if mode == 'wide' and name == 'siege':
+                continue  # The siege column retains its width.
+            start = 4+9*index
+            lane = [layers[index], *layers[start:start+9]]
+            x0, y0, x1, y1 = slots[name+'_area']['bounds']
+            for layer in lane:
+                (left, top), (right, bottom) = extent(layer)
+                require(left >= x0-6 and right <= x1+6 and top >= y0-6 and bottom <= y1+6,
+                        'Review Army lane order')
+            key = 'area-'+name.replace('_', '-')+('-wide' if mode == 'wide' else '')
+            yield asset(key, draw(lane), dict(clip=clip, watermark=20910+index, frame=22222))
+    clip = layout['button_attack']['id']
+    layers = [13170, 20907]
+    yield asset('attack', draw(frame_layers(ui, 'attack', clip, layers)), dict(clip=clip, layers=layers))
+    slots = placements(ui, meta['areas']['default']['clip'])
+    for name, layer in [('siege', 20914), ('heroes', 11351)]:
+        clip = slots['title_'+name]['id']
+        yield asset('title-'+name, draw(frame_layers(ui, name, clip, [layer])), dict(clip=clip, layer=layer))
+
+
 def generate(archive):
     _, data = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(data)
@@ -222,6 +255,7 @@ def generate(archive):
         frame = ui.clip(clip)['labels'].index(pose) if pose else 0
         image = draw(frame_layers(ui, name, clip, [layer], frame))
         yield asset(name, image, dict(clip=clip, frame=frame, layer=layer))
+    yield from overview(ui, layout, meta, draw, asset)
     yield from navigation(archive, ui, meta, draw, asset)
     meta['castlePlans'] = castle_plans(archive)
     yield ROOT/'reference/hud/army-19.json', (json.dumps(meta, indent=2)+'\n').encode()

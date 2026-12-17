@@ -46,9 +46,10 @@
     "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
-    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
-    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
   },
   "assets": {
     "troops": {
@@ -167,6 +168,136 @@
         42
       ],
       "sha256": "18757dae3fd909c69bb4adf035952eb4d7b300383b5232059317542e8a324e4c"
+    },
+    "area-troops": {
+      "source": {
+        "clip": 22256,
+        "watermark": 20910,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-troops.png",
+      "size": [
+        700,
+        119
+      ],
+      "sha256": "f9b36fd7a6591bc0b9b1e1b54e7a7ae788223e4e892740ec23cca1cd613c056e"
+    },
+    "area-spells": {
+      "source": {
+        "clip": 22256,
+        "watermark": 20911,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-spells.png",
+      "size": [
+        441,
+        119
+      ],
+      "sha256": "d3749888dc45bfe4f2692af5f1503cf13b9aefdb201ef71f89ac849ee9e5124e"
+    },
+    "area-siege": {
+      "source": {
+        "clip": 22256,
+        "watermark": 20912,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-siege.png",
+      "size": [
+        243,
+        119
+      ],
+      "sha256": "1e19987b08dd0198be45d57fb6bd5eb13aee9c673302670dab4f4b9aa412cc8c"
+    },
+    "area-clan-castle": {
+      "source": {
+        "clip": 22256,
+        "watermark": 20913,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-clan-castle.png",
+      "size": [
+        441,
+        119
+      ],
+      "sha256": "12c72fcd9280f2fd0c0301e988871867ea18deecc38986e8737bbaa425f63af6"
+    },
+    "area-troops-wide": {
+      "source": {
+        "clip": 22264,
+        "watermark": 20910,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-troops-wide.png",
+      "size": [
+        875,
+        119
+      ],
+      "sha256": "e256c67ab47041e122d7621174cc0e61bddfaf589f48f10326d85ec49fbdbe9c"
+    },
+    "area-spells-wide": {
+      "source": {
+        "clip": 22264,
+        "watermark": 20911,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-spells-wide.png",
+      "size": [
+        618,
+        119
+      ],
+      "sha256": "3583a0a4d78621c2c1b33a0768e157a0ca9e427b0b6da287fc5c16dd90e694bb"
+    },
+    "area-clan-castle-wide": {
+      "source": {
+        "clip": 22264,
+        "watermark": 20913,
+        "frame": 22222
+      },
+      "path": "assets/hud-native/v19/army-area-clan-castle-wide.png",
+      "size": [
+        616,
+        119
+      ],
+      "sha256": "f0b6ee67d8e3a68f443174204e2e1b4af1c5964964c03a144388c2b7e5ce8b2f"
+    },
+    "attack": {
+      "source": {
+        "clip": 22233,
+        "layers": [
+          13170,
+          20907
+        ]
+      },
+      "path": "assets/hud-native/v19/army-attack.png",
+      "size": [
+        244,
+        58
+      ],
+      "sha256": "d7d40eb1c73bf3a4d47ea68dc7ee6899a7778ed6413420caec79a03a051847d9"
+    },
+    "title-siege": {
+      "source": {
+        "clip": 22243,
+        "layer": 20914
+      },
+      "path": "assets/hud-native/v19/army-title-siege.png",
+      "size": [
+        27,
+        23
+      ],
+      "sha256": "1e86a4987f933abfe5886cf1f3f17eac89efd0a2dba7107414ad0dc6ffc4113a"
+    },
+    "title-heroes": {
+      "source": {
+        "clip": 22249,
+        "layer": 11351
+      },
+      "path": "assets/hud-native/v19/army-title-heroes.png",
+      "size": [
+        22,
+        21
+      ],
+      "sha256": "f9e5141fceca4ef12740cf1076191aa0affa0ed43d1b39ea0670e6fe455a0af1"
     },
     "recipe-hero": {
       "source": {
@@ -559,6 +690,86 @@
         63
       ],
       "sha256": "2e3f711af76995132bbf213976d0e4f0977f4d99c162822c5edde7898de38c25"
+    }
+  },
+  "areas": {
+    "default": {
+      "clip": 22256,
+      "bounds": [
+        -616.45,
+        -263.3,
+        614.55,
+        257.7
+      ],
+      "troops": [
+        -80.85,
+        -223.9,
+        613.15,
+        -108.9
+      ],
+      "spells": [
+        -80.17,
+        -46.8,
+        355.56,
+        69.2
+      ],
+      "siege": [
+        373.95,
+        -47.05,
+        611.95,
+        68.95
+      ],
+      "clan_castle": [
+        -81.18,
+        140.95,
+        352.55,
+        256.95
+      ],
+      "hero": [
+        -606.95,
+        -223.9,
+        -92.95,
+        258.1
+      ]
+    },
+    "wide": {
+      "clip": 22264,
+      "bounds": [
+        -616.65,
+        -261.6,
+        614.35,
+        259.4
+      ],
+      "troops": [
+        -257.35,
+        -223.05,
+        613.65,
+        -108.05
+      ],
+      "spells": [
+        -257.48,
+        -45.75,
+        354.43,
+        69.25
+      ],
+      "siege": [
+        375.45,
+        -45.65,
+        610.45,
+        69.35
+      ],
+      "clan_castle": [
+        -257.66,
+        141.85,
+        351.01,
+        256.85
+      ],
+      "hero": [
+        -607.45,
+        -221.65,
+        -270.45,
+        260.35
+      ]
     }
   },
   "recipe": {
