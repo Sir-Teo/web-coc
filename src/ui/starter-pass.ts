@@ -1,7 +1,7 @@
 import pass from '../../reference/starter-challenges/ui-19.json';
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../game/magic-items';
 import type { StarterGrant } from '../game/starter-challenges';
-import { html, n, button } from './menu-controls';
+import { html, n, button, setText } from './menu-controls';
 import {
   starterRewardName,
   starterChallengeScope,
@@ -28,14 +28,14 @@ function starterGrantText(grant: StarterGrant) {
     return `${n(grant.kept)}× ${name} kept${grant.sold ? ` · ${n(grant.sold)} sold for ${n(grant.gems)} gems` : ''}.`;
   return `${n(grant.kept)} ${name} received${grant.lost ? ` · ${n(grant.lost)} did not fit` : ''}.`;
 }
-export function starterTierStatus(row: Tier) {
+function starterTierStatus(row: Tier) {
   if (row.status === 'claimed') return 'Claimed';
   if (row.status === 'ready') return 'Ready to claim';
   if (row.status === 'points') return `Need ${n(row.needed)} more points`;
   if (row.status === 'storage') return `Storage Full · Need ${n(row.missingRoom)} more room`;
   return 'Unavailable';
 }
-export function starterTierNote(row: Tier) {
+function starterTierNote(row: Tier) {
   const grant = row.grant;
   if (row.status === 'claimed' || row.status === 'inactive') return '';
   if (grant.reward.kind === 'gold' || grant.reward.kind === 'elixir') {
@@ -62,7 +62,7 @@ function rewardFace(grant: StarterGrant) {
   </span>`;
 }
 
-export function starterTierCard(row: Tier, receipt?: StarterGrant) {
+function starterTierCard(row: Tier, receipt?: StarterGrant) {
   const status = starterTierStatus(row),
     note = starterTierNote(row);
   const name = html(starterRewardName(row.grant));
@@ -132,7 +132,7 @@ function starterGroups(groups: Pass['groups']) {
     .join('');
 }
 
-export function starterSummaries(view: Pass) {
+function starterSummaries(view: Pass) {
   return {
     rewards: `${view.claimed} / ${view.tiers.length} rewards claimed${view.active ? ` · ${view.ready} ready · ${view.blocked} waiting for storage` : ''}`,
     challenges: `${view.completed} / ${view.revealed} revealed challenges complete · ${view.unrevealed} at later Town Halls · ${view.unavailable} unavailable here`,
@@ -209,18 +209,53 @@ export function focusStarterReward(root: HTMLElement, index: number) {
   updateStarterArrows(root);
 }
 
+function starterStatus(view: Pass) {
+  if (view.state === 'locked') return 'Complete the Town Hall 2 upgrade to unlock the pass.';
+  if (view.state === 'ended')
+    return view.claimed === view.tiers.length
+      ? 'The Starter Pass has ended. All remaining reward tiers were granted at Town Hall 7, subject to storage room and item limits.'
+      : 'This saved pass is marked complete. No more claims are available.';
+  if (view.state === 'past')
+    return 'This village is past the Starter Pass Town Hall range. No additional rewards are available.';
+  if (view.state === 'battle') return 'Return to the village to claim rewards.';
+  return 'Complete challenges at your own pace. Town Hall 7 grants the remaining rewards.';
+}
+function starterSummaryTitle(view: Pass) {
+  return view.state === 'ended'
+    ? 'Starter Pass complete'
+    : view.state === 'active'
+      ? 'Your progress'
+      : 'Starter Pass unavailable';
+}
+
+function starterFinalReceipt(grants?: StarterGrant[] | null) {
+  if (!grants) return '';
+  const gold = grants.filter((g) => g.reward.kind === 'gold'),
+    elixir = grants.filter((g) => g.reward.kind === 'elixir');
+  const sum = (rows: StarterGrant[], key: 'kept' | 'lost' | 'gems') =>
+    rows.reduce((a, g) => a + g[key], 0);
+  return `<section class="starter-final-receipt"><h3 tabindex="-1" id="starter-final-heading">Automatic grant · ${n(grants.length)} remaining tiers</h3><p>Rewards received on the Town Hall 7 upgrade exclude earlier claims.</p><dl><div><dt>Gold</dt><dd data-final-kept="gold">${n(sum(gold, 'kept'))}</dd><small>${n(sum(gold, 'lost'))} did not fit</small></div><div><dt>Elixir</dt><dd data-final-kept="elixir">${n(sum(elixir, 'kept'))}</dd><small>${n(sum(elixir, 'lost'))} did not fit</small></div><div><dt>Gems (including sales)</dt><dd data-final-kept="gems">${n(sum(grants, 'gems'))}</dd></div>${grants
+    .filter((g) => g.reward.kind === 'item')
+    .map(
+      (g) =>
+        `<div data-final-item="${g.index}"><dt>${html(starterRewardName(g))}</dt><dd>${n(g.kept)} kept</dd><small>${g.sold ? `${n(g.sold)} sold for ${n(g.gems)} gems` : 'No items sold'}</small></div>`,
+    )
+    .join('')}</dl></section>`;
+}
+
 export function starterPassBody(
   view: Pass,
   options: {
-    summaryTitle: string;
-    status: string;
-    receipt: string;
-    tiers: string;
+    finalGrants: StarterGrant[] | null;
+    receipt?: StarterGrant;
     selectedTier: number;
     selectedGroup: number;
   },
 ) {
   const summary = starterSummaries(view);
+  const receipts = new Map(options.finalGrants?.map((grant) => [grant.index, grant]));
+  if (options.receipt) receipts.set(options.receipt.index, options.receipt);
+  const tiers = view.tiers.map((row) => starterTierCard(row, receipts.get(row.index))).join('');
   const rewards = view.tiers
     .map(
       (
@@ -238,7 +273,7 @@ export function starterPassBody(
     .join('');
   return `<div class="modal-body starter-body" data-starter-state="${view.state}">
     <section class="starter-overview">
-      <h2 tabindex="-1" id="starter-summary-heading">${options.summaryTitle}</h2>
+      <h2 tabindex="-1" id="starter-summary-heading">${starterSummaryTitle(view)}</h2>
       ${
         view.active
           ? `<div class="starter-summary">
@@ -250,16 +285,16 @@ export function starterPassBody(
       }
       <p data-starter-reward-summary>${summary.rewards}</p>
       ${view.active ? `<p data-starter-next>${summary.next}</p>` : ''}
-      <p data-starter-status>${html(options.status)}</p>
+      <p data-starter-status>${html(starterStatus(view))}</p>
     </section>
-    ${options.receipt}
+    ${starterFinalReceipt(options.finalGrants)}
     <section class="starter-reward-panel">
       <div class="starter-track-tools">
         ${trackArrow('left')}
         <select id="starter-reward-jump" aria-label="Go to reward tier">${rewards}</select>
         ${trackArrow('right')}
       </div>
-      <ol id="starter-rewards" class="starter-track" aria-label="Rewards" tabindex="0">${options.tiers}</ol>
+      <ol id="starter-rewards" class="starter-track" aria-label="Rewards" tabindex="0">${tiers}</ol>
       <div class="starter-track-foot">
         <p class="starter-track-hint">Excess magic items convert to gems.</p>
         ${button('starter-next-ready', 'Find ready reward', `game-btn ${view.ready ? 'blue' : 'stone'}`, view.ready ? '' : 'disabled')}
@@ -276,4 +311,99 @@ export function starterPassBody(
         : ''
     }
   </div>`;
+}
+
+function setMeter(root: HTMLElement, value: number, total: number) {
+  const meter = root.querySelector<HTMLElement>('[role="progressbar"]');
+  if (!meter) return;
+  meter.setAttribute('aria-valuenow', String(value));
+  meter.querySelector('i')!.style.width = `${(value / total) * 100}%`;
+}
+
+/** Keep held controls and scroll positions stable while the village ticks. */
+export function patchStarterPass(body: HTMLElement, previous: Pass, view: Pass) {
+  if (view.points !== previous.points) {
+    setText(body.querySelector('[data-starter-points]'), n(view.points));
+    setMeter(body.querySelector<HTMLElement>('.starter-overview')!, view.progress, view.target);
+  }
+  if (
+    view.points !== previous.points ||
+    view.completed !== previous.completed ||
+    view.claimed !== previous.claimed ||
+    view.ready !== previous.ready ||
+    view.blocked !== previous.blocked
+  ) {
+    const summary = starterSummaries(view);
+    setText(body.querySelector('[data-starter-reward-summary]'), summary.rewards);
+    setText(body.querySelector('[data-starter-challenge-summary]'), summary.challenges);
+    setText(body.querySelector('[data-starter-next]'), summary.next);
+  }
+  if (!!view.ready !== !!previous.ready) {
+    const next = body.querySelector<HTMLButtonElement>('[data-action="starter-next-ready"]')!;
+    const focused = next === document.activeElement;
+    next.disabled = !view.ready;
+    next.classList.toggle('blue', !!view.ready);
+    next.classList.toggle('stone', !view.ready);
+    if (focused && next.disabled)
+      body.querySelector<HTMLElement>('#starter-reward-jump')?.focus({ preventScroll: true });
+  }
+  let tierChanged = false;
+  for (const row of view.tiers) {
+    const before = previous.tiers[row.index];
+    if (
+      row.status === before.status &&
+      row.needed === before.needed &&
+      row.grant.held === before.grant.held &&
+      row.grant.capacity === before.grant.capacity
+    )
+      continue;
+    const tile = body.querySelector<HTMLElement>(`[data-tier="${row.index}"]`)!;
+    const control = tile.querySelector<HTMLButtonElement>('[data-starter-claim]')!;
+    if (before.status !== row.status) {
+      tile.classList.replace(before.status, row.status);
+      tile.dataset.starterTierState = row.status;
+      tierChanged = true;
+      const focused = control === document.activeElement;
+      control.hidden = row.status === 'claimed' || row.status === 'inactive';
+      control.disabled = row.status !== 'ready';
+      if (focused && control.disabled)
+        tile
+          .querySelector<HTMLElement>('[data-starter-tier-heading]')
+          ?.focus({ preventScroll: true });
+    }
+    const status = starterTierStatus(row),
+      note = starterTierNote(row);
+    setText(tile.querySelector('[data-starter-tier-status]'), status);
+    const noteEl = tile.querySelector<HTMLElement>('[data-starter-tier-note]')!;
+    if (noteEl.hidden !== !note) noteEl.hidden = !note;
+    setText(noteEl, note);
+    const description = status + (note ? ' · ' + note : '');
+    if (control.getAttribute('aria-description') !== description)
+      control.setAttribute('aria-description', description);
+  }
+  if (tierChanged) updateStarterArrows(body);
+  if (!view.active) return;
+  for (const [i, group] of view.groups.entries()) {
+    if (group.done !== previous.groups[i].done)
+      setText(
+        body.querySelector(`[data-starter-group="${group.th}"] [data-starter-group-count]`),
+        `${group.done} / ${group.total} complete`,
+      );
+  }
+  // Compare in immutable catalog order. The on-screen groups sort completed tasks last.
+  for (const [i, { def, progress, done }] of view.challenges.entries()) {
+    if (progress === previous.challenges[i].progress) continue;
+    const el = body.querySelector<HTMLElement>(`[data-challenge="${def.id}"]`)!;
+    el.classList.toggle('done', done);
+    el.dataset.starterChallengeState = done ? 'done' : 'progress';
+    setMeter(el, progress, def.quantity);
+    setText(
+      el.querySelector('[data-starter-challenge-progress]'),
+      `${n(progress)} / ${n(def.quantity)}${done ? ' · Complete' : ''}`,
+    );
+    setText(
+      el.querySelector('[data-starter-challenge-points]'),
+      `${done ? 'Earned ' : ''}${n(def.score)} pts`,
+    );
+  }
 }

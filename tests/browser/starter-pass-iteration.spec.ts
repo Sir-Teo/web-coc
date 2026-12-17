@@ -156,6 +156,15 @@ test('live storage and item conversion recheck mounted controls and reject stale
   await open(page);
   const first = tile(page, 0),
     control = first.locator('[data-starter-claim]');
+  const idleWrites = await panel(page).locator('.starter-body').evaluate((body) => {
+    const observer = new MutationObserver(() => {});
+    observer.observe(body, { attributes: true, childList: true, characterData: true, subtree: true });
+    for (let i = 0; i < 5; i++) window.__game.hud.updateLive();
+    const writes = observer.takeRecords().length;
+    observer.disconnect();
+    return writes;
+  });
+  expect(idleWrites).toBe(0);
   await expect(first).toHaveAttribute('data-starter-tier-state', 'storage');
   await expect(first.locator('[data-starter-tier-status]')).toContainText('Need 1 more room');
   await expect(control).toBeDisabled();

@@ -74,6 +74,7 @@ export function starterPassView(model: GameModel) {
     progress: Math.min(points, STARTER_MAX_POINTS),
     target: STARTER_MAX_POINTS,
     tiers,
+    challenges,
     groups: rows,
     claimed: claimed.size,
     ready: tiers.filter((t) => t.status === 'ready').length,
