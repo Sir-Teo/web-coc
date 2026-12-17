@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
-import { dome } from '../../reference/equipment/shield-brooch-19.json';
+import profile from '../../reference/equipment/shield-brooch-19.json' with { type: 'json' };
 import type { LazyTextures } from './lazy-textures';
 import type { UnitEffects } from './native-status';
 
 type Barrier = NonNullable<UnitEffects['brooch']>;
+const { dome } = profile;
 const texture = 'shield-brooch-dome';
 const path = '/' + dome.path;
 

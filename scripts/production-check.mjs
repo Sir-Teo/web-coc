@@ -111,10 +111,18 @@ try {
   const { default: defense } = await modules.ssrLoadModule('/reference/hud/guardians-19.json');
   const details = [...Object.values(roster), ...Object.values(defense.guardians)];
   for (const { path } of [...details, ...Object.values(laboratory.assets)]) pictures.add('/' + path);
+  // Inventory icon URLs are assembled by slug, outside the static roster table.
+  const { HERO_KINDS, heroItems } = await modules.ssrLoadModule('/src/game/native-hero-data.ts');
+  const { default: smith } = await modules.ssrLoadModule('/reference/hud/blacksmith-19.json');
+  const { default: brooch } = await modules.ssrLoadModule('/reference/equipment/shield-brooch-19.json');
+  const equipment = HERO_KINDS.flatMap(heroItems);
+  for (const slug of equipment) pictures.add(`/assets/catalog-native/roster/equipment-${slug}.png`);
+  for (const { path } of Object.values(smith.assets)) pictures.add('/' + path);
+  pictures.add('/' + brooch.dome.path);
   for (const url of trayImages) pictures.add(url);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
-    `Verified ${pictures.size} production images for ${kinds.length + details.length} roster entries`,
+    `Verified ${pictures.size} production images for ${kinds.length + details.length} roster entries and ${equipment.length} equipment items`,
   );
   const save = developedSave();
   save.tutorial = true;
