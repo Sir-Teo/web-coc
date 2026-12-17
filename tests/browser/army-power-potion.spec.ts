@@ -79,7 +79,8 @@ for (const viewport of [
         name: 'Super Hog Rider',
         level: 15,
         research: 'Researched Hog Rider level 1',
-        facts: { Hitpoints: '2,350' },
+        // APK 19.32.20 Super Hog Rider row 12 maps to displayed Hog Rider level 15.
+        facts: { Hitpoints: '2,500' },
       },
       {
         name: 'Super Dragon',
