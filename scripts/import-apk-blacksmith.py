@@ -57,6 +57,39 @@ def registered_css(ui, card, socket, crops, meta):
     return ROOT/'src/ui/blacksmith-geometry.css', css.encode()
 
 
+def detail_assets(archive, meta):
+    _, data = attachment_source(archive, 'sc/hero_gear.sc')
+    gear = SC6(data)
+    root = gear.exports['popup_gear_select_02']
+    preview = placements(gear, root)['item_preview']['id']
+    controls = placements(gear, preview)
+    equip = controls['button_equip']['id']
+    info = controls['button_info']['id']
+    cancel = placements(gear, equip, 1)['button_cancel']['id']
+    stat = gear.exports['info_stat_bar_half']
+    background = placements(gear, stat)['bar_background']['id']
+    require(gear.clip(equip)['labels'] == ['equip', 'cancel'] and
+            'TID_BUTTON_UPGRADE' in placements(gear, info, 1), 'Review equipment buttons')
+    require(gear.clip(background)['labels'] == ['not_changed', 'changed'], 'Review stat states')
+    changed = gear.clip(background)
+    slot, _, _ = changed['frames'][1][0]
+    highlight = changed['children'][slot]
+    meta['detail'] = dict(displaySha256=digest(data), root=root, preview=preview,
+                          controls=controls, stat=stat, fields=placements(gear, stat))
+    draw, asset = ui_renderer(archive, gear, meta, 'smith')
+    # Keep the changed state's first pose. Later frames include a separate additive glint.
+    for name, clip, frame, layers in [
+        ('action-equip', equip, 0, [84]),
+        ('action-upgrade', info, 1, [88]),
+        ('action-cancel', cancel, 0, [85]),
+        ('stat', background, 0, [96]),
+        ('stat-changed', highlight, 0, [102]),
+        ('stat-well', stat, 0, [98]),
+    ]:
+        image = draw(frame_layers(gear, name, clip, layers, frame))
+        yield asset(name, image, dict(clip=clip, frame=frame, layers=layers))
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(display)
@@ -132,6 +165,11 @@ def generate(archive):
         clip = ui.exports[export]
         image = draw(list(ui.draw_list(clip, 0)))
         yield asset(name, image, dict(clip=clip, resource=resource, export=export))
+    for suffix in ('freeze_percentage', 'invisibility', 'troop_ability'):
+        export = 'info_icon_' + suffix
+        clip = ui.exports[export]
+        yield asset(suffix, draw(list(ui.draw_list(clip, 0))), dict(clip=clip, export=export))
+    yield from detail_assets(archive, meta)
     yield ROOT/'reference/hud/blacksmith-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 

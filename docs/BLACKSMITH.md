@@ -89,6 +89,8 @@ The [equipment profile](../reference/equipment/profile-19.json) contains the sel
 
 The inspector also reports the preview and stat fields in `sc/hero_gear.sc`. Ten shared items provide explicit stat ordering. The Blacksmith puts those values first and retains the other useful details beneath them. Green and gold bars compare the current value and next upgrade to the item's maximum for increasing numeric attributes.
 
+The [Blacksmith art manifest](../reference/hud/blacksmith-19.json) traces the blue Equip and green Upgrade controls to grids 84 and 88 in `sc/hero_gear.sc`. Cancel uses grid 85. The stat backgrounds use 96 and 102 and the icon well uses 98. The web panel uses frame zero of the changed background. Later frames carry a separate additive glint. The `stat_icon` field has bounds but no assigned texture. The web mapping selects named `info_icon_*` exports shared with unit details and uses the generic troop ability symbol for unmatched attributes. The play button and its position are web controls.
+
 To compare the generated profile byte for byte, run the following from the project root.
 
 ```sh

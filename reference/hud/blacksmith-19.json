@@ -7,7 +7,8 @@
     "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
-    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "hero_gear_0.sctx": "ab40c91efe9aa2c1dd93a0d9ae390da68e19bb460b3d1d102b7b367802fe509f"
   },
   "assets": {
     "window": {
@@ -277,6 +278,132 @@
         63
       ],
       "sha256": "0be22c5a072b357cec0fb620e3a7c21b26cc45a5f2dc37b010fd872ca512bc0d"
+    },
+    "freeze_percentage": {
+      "source": {
+        "clip": 18636,
+        "export": "info_icon_freeze_percentage"
+      },
+      "path": "assets/hud-native/v19/smith-freeze_percentage.png",
+      "size": [
+        32,
+        34
+      ],
+      "sha256": "cbf29e63d6f7e6d7480295927b4354d06f5ec24853588ce3cab6f63a463263ac"
+    },
+    "invisibility": {
+      "source": {
+        "clip": 18766,
+        "export": "info_icon_invisibility"
+      },
+      "path": "assets/hud-native/v19/smith-invisibility.png",
+      "size": [
+        38,
+        32
+      ],
+      "sha256": "482ea7bb5607844b4ef6a4be16ec84de34d4c3ae592241754cb8544c1f0eb23b"
+    },
+    "troop_ability": {
+      "source": {
+        "clip": 18285,
+        "export": "info_icon_troop_ability"
+      },
+      "path": "assets/hud-native/v19/smith-troop_ability.png",
+      "size": [
+        34,
+        48
+      ],
+      "sha256": "055b4d712ee59b183c849c67d66d36bfeb62ba1f3cd0cdf78496adec4f881b94"
+    },
+    "action-equip": {
+      "source": {
+        "clip": 87,
+        "frame": 0,
+        "layers": [
+          84
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-action-equip.png",
+      "size": [
+        130,
+        56
+      ],
+      "sha256": "f4d6b37f5360bf9ea9c532541c9bdcc09ed6022acd547f4b31f0b2904c31827b"
+    },
+    "action-upgrade": {
+      "source": {
+        "clip": 89,
+        "frame": 1,
+        "layers": [
+          88
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-action-upgrade.png",
+      "size": [
+        134,
+        56
+      ],
+      "sha256": "102823cb43d46e0b1f3ebb58f93e6224a989ffb49870896bcaf9f467d7091236"
+    },
+    "action-cancel": {
+      "source": {
+        "clip": 86,
+        "frame": 0,
+        "layers": [
+          85
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-action-cancel.png",
+      "size": [
+        138,
+        70
+      ],
+      "sha256": "26a6e3400efaac2070c6b437e2ae5dd214375213caa5d41106515ec1085e06dc"
+    },
+    "stat": {
+      "source": {
+        "clip": 105,
+        "frame": 0,
+        "layers": [
+          96
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-stat.png",
+      "size": [
+        215,
+        58
+      ],
+      "sha256": "f03196a57c7f08d42965de62fb774a13e7376c9b4f0e4668fc98817e34cbf4c0"
+    },
+    "stat-changed": {
+      "source": {
+        "clip": 104,
+        "frame": 0,
+        "layers": [
+          102
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-stat-changed.png",
+      "size": [
+        215,
+        58
+      ],
+      "sha256": "d1f4f2834f7e38255b89311ee637ad735e0480e32600fa4857922653bd53b9dc"
+    },
+    "stat-well": {
+      "source": {
+        "clip": 108,
+        "frame": 0,
+        "layers": [
+          98
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-stat-well.png",
+      "size": [
+        44,
+        43
+      ],
+      "sha256": "4a180681d30be234773410819f681ada988e5283e75a91f2c9292e4c11e8cf3d"
     }
   },
   "root": 17901,
@@ -449,6 +576,112 @@
       "id": 4306,
       "x": 86.8,
       "y": -17.35
+    }
+  },
+  "detail": {
+    "displaySha256": "5224074e92a70cc3d5af2a4eaba2e2193370ee57c9cf6b01bf996ab97a258d49",
+    "root": 101,
+    "preview": 100,
+    "controls": {
+      "button_equip": {
+        "id": 87,
+        "x": -59.5,
+        "y": 169.7
+      },
+      "button_info": {
+        "id": 89,
+        "x": 76.0,
+        "y": 169.7
+      },
+      "bg": {
+        "id": 95,
+        "x": -95.85,
+        "y": -127.05
+      },
+      "icon": {
+        "id": 43,
+        "x": -52.0,
+        "y": -94.7,
+        "bounds": [
+          -54.0,
+          -96.7,
+          52.0,
+          10.3
+        ]
+      },
+      "gear_name": {
+        "id": 38,
+        "x": 179.8,
+        "y": 64.2,
+        "bounds": [
+          -127.2,
+          62.2,
+          136.8,
+          88.2
+        ]
+      },
+      "rarity_type": {
+        "id": 99,
+        "x": 9.7,
+        "y": 115.05
+      }
+    },
+    "stat": 108,
+    "fields": {
+      "bar_background": {
+        "id": 105,
+        "x": -138.15,
+        "y": -31.85
+      },
+      "stat_icon": {
+        "id": 49,
+        "x": -123.9,
+        "y": -16.6,
+        "bounds": [
+          -125.9,
+          -18.6,
+          -90.9,
+          16.4
+        ]
+      },
+      "stat_text_changed": {
+        "id": 50,
+        "x": 209.55,
+        "y": 2.65,
+        "bounds": [
+          -81.45,
+          0.65,
+          71.55,
+          21.65
+        ]
+      },
+      "stat_text": {
+        "id": 51,
+        "x": 209.55,
+        "y": 2.65,
+        "bounds": [
+          -81.45,
+          0.65,
+          130.55,
+          21.65
+        ]
+      },
+      "stat_title": {
+        "id": 52,
+        "x": 209.55,
+        "y": -22.7,
+        "bounds": [
+          -81.45,
+          -24.7,
+          129.55,
+          -1.7
+        ]
+      },
+      "info": {
+        "id": 106,
+        "x": 130.7,
+        "y": -34.35
+      }
     }
   }
 }

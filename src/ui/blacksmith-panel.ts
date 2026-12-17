@@ -15,7 +15,7 @@ import {
 } from '../game/native-hero-data';
 import type { blacksmithView } from './blacksmith-view';
 import { equipmentAttributes, EQUIPMENT_DESCRIPTIONS } from './equipment-attributes';
-import { oreImage, heroPortrait, nativeItemImage } from './equipment-art';
+import { equipmentStatIcon, oreImage, heroPortrait, nativeItemImage } from './equipment-art';
 import { statBarMarkup } from './rea-helpers';
 import { gem, icon } from './icons';
 import { button, html, n, setText } from './menu-controls';
@@ -193,29 +193,6 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
   </section>`;
 }
 
-const statIcons: Record<string, string> = {
-  'Recall healing': 'HeartPulse',
-  'Recall capacity': 'Users',
-  'Movement speed': 'Gauge',
-  'Haste duration': 'Timer',
-  'Damage absorbed': 'ShieldCheck',
-  'Burst damage': 'Zap',
-  'Burst radius': 'Radar',
-  'Hitpoint increase': 'Heart',
-  'Hitpoint recovery': 'HeartPulse',
-  'Damage per second': 'Swords',
-  'Attack speed': 'Gauge',
-  'Regeneration per pulse': 'HeartPulse',
-  'Damage reduction': 'ShieldCheck',
-  'Target slowdown': 'Wind',
-  'Activation delay': 'Timer',
-  'Slow duration': 'Timer',
-  'Freeze duration': 'Timer',
-  'Dash speed': 'FastForward',
-  'Aura radius': 'Radar',
-  Radius: 'Radar',
-};
-
 function statsTable(view: View) {
   const { slug, owned, level, cost } = view;
   const next = owned && cost ? new Map(equipmentAttributes(slug, level + 1)) : null;
@@ -224,12 +201,13 @@ function statsTable(view: View) {
     .map(([label, value]) => {
       const after = next?.get(label) ?? value;
       const bar = after !== value ? statBarMarkup(value, after, maximum.get(label)) : '';
-      const glyph = icon(statIcons[label] ?? 'Sparkles', 16);
-      return `<tr><td><span class="equipment-stat-name">${glyph}${html(label)}</span>${bar}</td><td>${html(value)}</td>${next ? `<td class="${after !== value ? 'better' : ''}">${html(after)}</td>` : ''}</tr>`;
+      const glyph = `<img src="${equipmentStatIcon(label)}" alt="">`;
+      return `<tr data-changed="${after !== value}"><td><span class="equipment-stat-name">${glyph}${html(label)}</span>${bar}</td><td>${html(value)}</td>${next ? `<td class="${after !== value ? 'better' : 'visually-hidden'}">${html(after)}</td>` : ''}</tr>`;
     })
     .join('');
   return `<table class="equipment-stats">
-    <thead><tr><th>Attribute</th><th>Level ${level ?? 1}</th>${next ? `<th>Level ${level + 1}</th>` : ''}</tr></thead>
+    <caption>Level ${level ?? 1}${next ? ` → Level ${level + 1}` : ''}</caption>
+    <thead class="visually-hidden"><tr><th>Attribute</th><th>Level ${level ?? 1}</th>${next ? `<th>Level ${level + 1}</th>` : ''}</tr></thead>
     <tbody>${entries}</tbody>
   </table>`;
 }

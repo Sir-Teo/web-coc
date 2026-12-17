@@ -501,44 +501,84 @@ button.equipment-slot:active {
   }
 }
 [data-equipment-receipt],
-.equipped-label,
-.equipment-stats .better {
+.equipped-label {
   color: #366511;
   font-weight: bold;
 }
+/* hero_gear.sc, info_stat_bar_half. Unchanged values occupy the full text line. */
 .equipment-stats {
-  table-layout: fixed;
-  width: 100%;
-  border-collapse: collapse;
-}
-.equipment-stats :is(th, td) {
-  padding: 6px 4px;
-  text-align: right;
-}
-.equipment-stats :is(th, td):first-child {
+  display: block;
   text-align: left;
-  width: 46%;
+  color: #202020;
 }
-.equipment-stat-name {
-  display: flex;
+.equipment-stats caption {
+  display: block;
+  text-align: left;
+  margin-bottom: 4px;
+}
+.equipment-stats tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
   gap: 5px;
-  align-items: center;
 }
-.equipment-stat-name svg {
-  flex: none;
-  color: #79491a;
-  stroke-width: 2.5px;
+.equipment-stats tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-content: center;
+  min-height: 53px;
+  border-image: url('/assets/hud-native/v19/smith-stat.png') 21 17 fill / 16px 13px stretch;
+  padding: 5px 8px 8px 46px;
+  line-height: 1.25;
+}
+.equipment-stats tbody tr[data-changed='true'] {
+  border-image: url('/assets/hud-native/v19/smith-stat-changed.png') 21 16 23 fill / 16px 13px 18px
+    stretch;
+}
+.equipment-stats tr:has(.stat-bar) {
+  padding-bottom: 13px;
+}
+.equipment-stats td {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  color: white;
+  font-size: 13px;
+  -webkit-text-stroke: 2px #312c28;
+  paint-order: stroke fill;
+  text-shadow: 0 1px #312c28;
+}
+.equipment-stats td:first-child {
+  grid-column: 1 / -1;
+  font:
+    bold 13px/1.2 'Clash Text',
+    sans-serif;
+  color: #202020;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.equipment-stats .better {
+  color: #e8ffaf;
+}
+.equipment-stats .better::before {
+  content: '→';
+  margin-inline: 4px;
+}
+.equipment-stat-name img {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 37px;
+  height: 37px;
+  padding: 4px;
+  object-fit: contain;
+  background: url('/assets/hud-native/v19/smith-stat-well.png') center / contain no-repeat;
 }
 .equipment-stats .stat-bar {
-  margin-left: 21px;
-  height: 6px;
-}
-.equipment-stats th {
-  background: #574938;
-  color: white;
-}
-.equipment-stats tbody tr:nth-child(odd) {
-  background: #d4cdc1;
+  position: absolute;
+  inset: auto 10px 6px 46px;
+  height: 5px;
 }
 .equipment-scroll > h3 {
   margin-top: 10px;
@@ -579,6 +619,27 @@ button.equipment-slot:active {
 .equipment-actions button {
   flex: 1;
   max-width: 280px;
+}
+.equipment-actions .game-btn {
+  --action-art: url('/assets/hud-native/v19/smith-action-equip.png');
+  border: none;
+  border-image: var(--action-art) 32 14 14 fill / 26px 12px 12px stretch;
+  color: white;
+  background: none;
+  box-shadow: none;
+  -webkit-text-stroke: 2px #26211e;
+  paint-order: stroke fill;
+  text-shadow: 0 2px #26211e;
+}
+.equipment-actions .game-btn.green {
+  --action-art: url('/assets/hud-native/v19/smith-action-upgrade.png');
+}
+.equipment-actions .game-btn[data-action='native-ore-cancel'] {
+  border-image: url('/assets/hud-native/v19/smith-action-cancel.png') 41 18 23 fill / 26px 12px 15px
+    stretch;
+}
+.equipment-actions .game-btn:disabled {
+  filter: grayscale(1);
 }
 .equipment-actions .blacksmith-upgrade {
   display: flex;
@@ -693,9 +754,6 @@ button.equipment-slot:active {
   .equipment-detail-heading > img {
     width: 40px;
     height: 40px;
-  }
-  .equipment-stats :is(th, td) {
-    padding: 4px 3px;
   }
 }
 @media (max-height: 550px) {

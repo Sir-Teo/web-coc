@@ -5,7 +5,9 @@ import sharp from 'sharp';
 import art from '../reference/hud/blacksmith-19.json' with { type: 'json' };
 import { asset } from '../src/game/data';
 import { ORE_KEYS } from '../src/game/equipment';
-import { oreImage } from '../src/ui/equipment-art';
+import { ITEM_BY_SLUG } from '../src/game/native-hero-data';
+import { equipmentAttributes } from '../src/ui/equipment-attributes';
+import { equipmentStatIcon, oreImage } from '../src/ui/equipment-art';
 
 it('keeps the full Blacksmith building registered inside a transparent border', async () => {
   const { data, info } = await sharp(`public${asset('blacksmith')}`)
@@ -33,4 +35,17 @@ it('ships the inspected tile, socket, shared level badges and ore exports', asyn
     expect([width, height, hasAlpha], path).toEqual([...size, true]);
   }
   for (const ore of ORE_KEYS) expect(oreImage(ore)).toContain('/' + art.assets[ore].path);
+});
+
+it('resolves every equipment stat icon to a shipped PNG', async () => {
+  const paths = new Set(
+    [...ITEM_BY_SLUG.keys()].flatMap((slug) =>
+      equipmentAttributes(slug, 1).map(([label]) => equipmentStatIcon(label)),
+    ),
+  );
+  for (const path of paths) {
+    const image = await sharp('public' + path).metadata();
+    expect(image.format, path).toBe('png');
+    expect(image.hasAlpha, path).toBe(true);
+  }
 });
