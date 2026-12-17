@@ -105,10 +105,16 @@ for (const profile of [
             const p = s.screenFor(x + 0.2, y + 0.2);
             s.trackGhost(p.x, p.y);
             const grid = s.gridAtScreen(p.x, p.y);
-            return { id: mine.id, x, y, p, grid, ghost: [s.ghost.x, s.ghost.y] };
+            return {
+              id: mine.id, x, y, p, grid, ghost: [s.ghost.x, s.ghost.y],
+              unobstructed: s.isMapScreenPoint(p.x, p.y),
+              confirmable: s.ghostScreenPoint()?.valid,
+            };
           }
         throw Error('No valid destination');
       });
+      // Check before another frame can move a stale Cancel button out of the way.
+      expect(placement).toMatchObject({ unobstructed: true, confirmable: true });
       expect(placement.grid.x).toBeCloseTo(placement.x + 0.2, 4);
       expect(placement.grid.y).toBeCloseTo(placement.y + 0.2, 4);
       expect(placement.ghost).toEqual([

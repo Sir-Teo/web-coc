@@ -3296,11 +3296,23 @@ export class VillageScene extends Phaser.Scene {
   }
   /** Drives the placement ghost from a DOM drag that Phaser never sees. */
   trackGhost(clientX: number, clientY: number) {
+    // A DOM drag owns the next target. Remove the old pair before hit
+    // testing so its Cancel button cannot intercept the new drop point.
+    if (!this.ghostPoint && this.lastGhostTile) {
+      this.lastGhostTile = undefined;
+      this.notifyGhostScreen();
+    }
     this.ghostPoint = this.canvasPoint(clientX, clientY);
-    this.updateGhost(this.ghostPoint);
+    this.updatePlacementPreview(this.ghostPoint);
   }
   releaseGhost() {
     this.ghostPoint = undefined;
+  }
+  private updatePlacementPreview(p: { x: number; y: number }) {
+    const preview = this.updateGhost(p);
+    if (preview && preview.issue !== 'hud') this.lastGhostTile = preview;
+    this.notifyGhostScreen();
+    return preview;
   }
   private ghostPoint?: { x: number; y: number };
   private lastGhostTile?: { x: number; y: number; size: number; valid: boolean };
@@ -6036,15 +6048,12 @@ export class VillageScene extends Phaser.Scene {
     ) {
       // Camera motion and DOM drags can change the tile without a Phaser pointer event.
       // Resolve it once per frame for both the sprite and its placement footprint.
-      const ptr = this.pointerScreen();
-      const preview = this.updateGhost(ptr);
+      const preview = this.updatePlacementPreview(this.pointerScreen());
       if (preview) {
-        if (this.keyCursor || this.pointerOverCanvas(ptr)) this.lastGhostTile = preview;
         const color = preview.valid ? 0x8fff73 : 0xff6464;
         this.diamond(g, preview.x, preview.y, preview.size, color, 0.28);
         this.drawPlacementArrows(g, preview.x, preview.y, preview.size, color);
       }
-      this.notifyGhostScreen();
     } else {
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
