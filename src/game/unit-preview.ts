@@ -1,3 +1,4 @@
+import equipment from '../../reference/hud/equipment-previews-19.json' with { type: 'json' };
 import source from '../../reference/hud/unit-previews-19.json' with { type: 'json' };
 import { SQUADS, isSquad, type SquadKind } from './squads';
 import { homeFamilies } from './home-expansion';
@@ -23,6 +24,10 @@ import {
   validHero,
   validPet,
   heroMaxLevel,
+  ITEM_BY_SLUG,
+  itemHero,
+  itemMaxLevel,
+  itemName,
   petMaxLevel,
   type HeroKind,
   type PetKind,
@@ -37,7 +42,7 @@ import type { SiegeCargoSetup } from './siege-cargo';
 
 export type PreviewKind = SquadKind | ResearchKind | HeroKind | PetKind | GuardianKind;
 export interface PreviewContext {
-  family: 'squad' | 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
+  family: 'equipment' | 'squad' | 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
   title: string;
   level: number;
   cameraScale?: number;
@@ -48,7 +53,7 @@ export interface PreviewContext {
 interface Scene {
   camera: [number, number, number][];
   buildings: [string, number, number, boolean, number][];
-  actors: [string, number, number, number, boolean, string][];
+  actors: [string, number, number, number, boolean, string, string?, (number | null)?][];
   spells: [string, number, number, number][];
   passengers: [string, string][];
 }
@@ -63,6 +68,7 @@ const structures: Record<string, BuildingKind> = {
   Barracks: 'barracks',
   Cannon: 'cannon',
   'Clan Castle': 'clancastle',
+  'Dark Barracks': 'darkbarracks',
   'Dark Elixir Drill': 'darkdrill',
   'Dark Elixir Storage': 'darkstorage',
   'Eagle Artillery': 'eagleartillery',
@@ -77,6 +83,7 @@ const structures: Record<string, BuildingKind> = {
   Mortar: 'mortar',
   'Multi Gear Tower': 'multigeartower',
   'Ricochet Cannon': 'ricochetcannon',
+  Scattershot: 'scattershot',
   'Seeking Air Mine': 'seekingairmine',
   'Skeleton Trap': 'skeletontrap',
   'Town Hall': 'townhall',
@@ -121,14 +128,15 @@ function subject(kind: Exclude<PreviewKind, GuardianKind>, level: number) {
   };
 }
 
-export function previewScene(name: string, level: number): Scene | undefined {
-  const changes = source.levels[name as keyof typeof source.levels] as
-    [number, string][] | undefined;
-  const entry = changes
-    ?.slice()
-    .reverse()
-    .find(([from]) => level >= from);
-  if (entry) return source.scenes[entry[1] as keyof typeof source.scenes] as unknown as Scene;
+interface ScenarioTable {
+  levels: Record<string, (string | number)[][]>;
+  scenes: Record<string, unknown>;
+}
+
+export function previewScene(name: string, level: number, table: ScenarioTable = source): Scene | undefined {
+  if (!Object.hasOwn(table.levels, name)) return;
+  const entry = table.levels[name].slice().reverse().find(([from]) => level >= Number(from));
+  if (entry) return table.scenes[entry[1]] as Scene;
 }
 
 export function unitPreview(
@@ -143,7 +151,26 @@ export function unitPreview(
   }
   const unit = subject(kind, level);
   if (level > unit.max) return null;
-  const scene = previewScene(unit.name, level);
+  return scenarioPreview(unit, level, kind, squadMemberLevel);
+}
+
+export function equipmentPreview(slug: string, level: number) {
+  const name = ITEM_BY_SLUG.get(slug);
+  if (!name || !Number.isInteger(level) || level < 1 || level > itemMaxLevel(slug)) return null;
+  return scenarioPreview({
+    name, level, slug, title: itemName(slug), family: 'equipment', max: itemMaxLevel(slug),
+  }, level);
+}
+
+function scenarioPreview(
+  unit: ReturnType<typeof subject> | {
+    name: string; title: string; slug: string; family: 'equipment'; max: number; level: number;
+  },
+  level: number,
+  kind?: PreviewKind,
+  squadMemberLevel?: (troop: TroopKind) => number,
+) {
+  const scene = previewScene(unit.name, level, unit.family === 'equipment' ? equipment : source);
   if (!scene) return null;
   const context: PreviewContext = {
     family: unit.family,
@@ -175,14 +202,15 @@ export function unitPreview(
     const id = structures[name];
     if (!id) return null;
     const max = BUILDINGS[id].maxLevel;
-    const b = makeBuilding(initial.nextId++, id, x, y, Math.min(max, scale(max) + offset));
+    const b = makeBuilding(initial.nextId++, id, x, y, Math.max(1, Math.min(max, scale(max) + offset)));
     if (id === 'xbow') b.xbowMode = alt ? 'both' : 'ground';
+    if (id === 'skeletontrap' && unit.family === 'equipment') b.skeletonMode = alt ? 'air' : 'ground';
     if (id === 'inferno') b.infernoMode = alt ? 'multi' : 'single';
     initial.buildings.push(b);
   }
   const events: { ms: number; action: ReplayAction }[] = [];
   const balloons: { x: number; y: number; ms: number }[] = [];
-  for (const [raw, ms, x, y, defense, master] of scene.actors) {
+  for (const [raw, ms, x, y, defense, master, item, activation] of scene.actors) {
     const name = raw === '<selected>' ? unit.name : raw;
     if (master) {
       if (!validPet(kind) || master !== 'Barbarian King') return null;
@@ -203,13 +231,22 @@ export function unitPreview(
         (initial.defendingHeroes ??= []).push({ kind: hero, level: tier, x, y });
         continue;
       }
-      (initial.heroes ??= []).push({
-        kind: hero,
-        level: tier,
-        items: [],
-        ...(validPet(kind) ? { pet: { kind, level } } : {}),
-      });
+      // Portal Pendant schedules the same Prince twice. The second marker deploys
+      // the recalled hero and must keep his original item, ability state and HP.
+      if (!initial.heroes?.some(h => h.kind === hero)) {
+        const featured = unit.family === 'equipment' && item;
+        if (featured && itemHero(unit.slug) !== hero) return null;
+        (initial.heroes ??= []).push({
+          kind: hero,
+          level: tier,
+          items: featured ? [{ slug: unit.slug, level }] : [],
+          ...(validPet(kind) ? { pet: { kind, level } } : {}),
+        });
+      }
       events.push({ ms, action: { step: 0, type: 'hero', hero, x, y } });
+      if (activation != null && activation >= 0) {
+        events.push({ ms: activation, action: { step: 0, type: 'ability', hero } });
+      }
     } else if (defense) {
       if (name !== 'Balloon') return null;
       balloons.push({ x, y, ms });
