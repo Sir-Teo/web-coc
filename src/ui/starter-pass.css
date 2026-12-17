@@ -213,7 +213,7 @@
   position: relative;
 }
 .starter-tier {
-  flex: 0 0 clamp(162px, 21vw, 190px);
+  flex: 0 0 clamp(162px, (100% - 6px) / 3, 190px);
   text-align: center;
   color: #51432d;
 }

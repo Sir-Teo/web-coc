@@ -43,6 +43,22 @@
       ],
       "sha256": "52d48239d992a34de3d835478249779cb59a7ffeedd734f4a78a95ab5df39547"
     },
+    "emblem": {
+      "source": {
+        "clip": 551,
+        "export": "hud_icon_season_pass",
+        "frame": 1,
+        "layers": [
+          143
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-emblem.png",
+      "size": [
+        54,
+        54
+      ],
+      "sha256": "5c92081691d308982db62dde6afe84a2df3b127ce5ab95cef2bafd7366efabe5"
+    },
     "card": {
       "source": {
         "clip": 751,

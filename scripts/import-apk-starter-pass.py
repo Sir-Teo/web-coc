@@ -126,6 +126,10 @@ def generate(archive):
     meta.update(placement=placement, button=placements(hud, button, 1))
     yield asset('silver', draw(frame_layers(hud, 'silver', button, [624, 176], 1)),
                 dict(clip=button, frame=1, layers=[624, 176]))
+    emblem = hud.exports['hud_icon_season_pass']
+    require(hud.clip(emblem)['labels'] == ['gold', 'silver'], 'Review pass emblem')
+    yield asset('emblem', draw(frame_layers(hud, 'emblem', emblem, [143], 1)),
+                dict(clip=emblem, export='hud_icon_season_pass', frame=1, layers=[143]))
     panel = source('ui/sc/goldpass_ui.sc')
     draw, asset = ui_renderer(archive, panel, meta, 'starter', directory='ui/sc/')
     card = panel.exports['sp_reward_component']

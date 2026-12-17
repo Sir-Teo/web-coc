@@ -429,13 +429,11 @@ import { deploymentAttributes, deploymentSizeWindow, settingsWindow, updateDeplo
 import { backupReviewView } from './backup-review-view';
 import { GUIDE_TOPICS, GUIDE_VILLAGE, GUIDE_TOUCH, GUIDE_KEYS, guideBattleModes } from './guide-view';
 import {
-  STARTER_MAX_POINTS,
   STARTER_TIERS,
-  STARTER_TITLE,
   type StarterGrant,
 } from '../game/starter-challenges';
 import { starterPassView } from './starter-pass-view';
-import { starterLauncher, starterPassBody, patchStarterPass, updateStarterArrows, focusStarterReward } from './starter-pass';
+import { starterLauncher, starterProfileCard, starterPassBody, patchStarterPass, updateStarterArrows, focusStarterReward } from './starter-pass';
 // A facility gate and its destination share the same catalog key.
 const FACILITIES: Partial<Record<NonNullable<Panel>, BuildingKind>> = {
   research: 'laboratory',
@@ -10741,15 +10739,6 @@ export class HUD {
   private starterView?: ReturnType<typeof starterPassView>;
   private starterRewardJump = 0;
   private starterGroupJump = 2;
-  /** The Starter Pass summary in the profile, while it runs (Town Halls below 7). */
-  private starterCard() {
-    const m = this.model;
-    if (!m.starterActive) return '';
-    const points = m.starterPoints,
-      ready = m.starterClaimable,
-      claimed = m.state.starter?.claimed.length ?? 0;
-    return `<div class="starter-card"><div class="star-bonus-head">${icon('Flag', 20)}<b>${STARTER_TITLE}</b><small>${n(points)} / ${n(STARTER_MAX_POINTS)} points</small></div><span class="journey-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${STARTER_MAX_POINTS}" aria-valuenow="${Math.min(points, STARTER_MAX_POINTS)}"><i style="width:${Math.min(100, (points / STARTER_MAX_POINTS) * 100)}%"></i></span><p class="starter-profile-status">${claimed} / ${STARTER_TIERS.length} rewards claimed · ${ready} ready</p>${button('starter', `${icon('ListChecks', 16)} Challenges${ready ? `<span class="notification">${ready}</span>` : ''}`, 'game-btn blue')}</div>`;
-  }
   private focusStarterTier(index: number) {
     if (!Number.isInteger(index) || index < 0 || index >= STARTER_TIERS.length) return;
     this.starterRewardJump = index;
@@ -10788,7 +10777,7 @@ export class HUD {
     return playerProfile(
       this.model,
       hudAsset('townhall', this.model.townhallLevel),
-      this.starterCard() + this.starBonusCard(),
+      starterProfileCard(this.model) + this.starBonusCard(),
       this.achievementReceipt,
     );
   }

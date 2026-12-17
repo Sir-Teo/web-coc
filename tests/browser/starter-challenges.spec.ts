@@ -27,16 +27,38 @@ for (const [width, height] of [
     await awards.click();
     const card = page.locator('.starter-card');
     await expect(card).toContainText('Starter Pass');
+    await expect(card.locator('.star-bonus-head img')).toHaveAttribute(
+      'src',
+      /starter-emblem\.png$/,
+    );
+    await expect(card.locator('.starter-bar')).toHaveCSS(
+      'background-image',
+      /starter-bar-empty\.png/,
+    );
     await card.locator('[data-action="starter"]').click();
     const panel = page.locator('.starter-body');
     await expect(page.locator('#modal-title')).toHaveText('Starter Pass');
+    await expect(page.locator('[data-panel="starter"] .panel-badge img')).toHaveAttribute(
+      'src',
+      /starter-emblem\.png$/,
+    );
     await expect(panel.locator('[data-challenge="TH2_Battle_LootGold"]')).toContainText(
       'Gold Grabber',
     );
     await expect(panel.locator('[data-challenge="Social_JoinClan"]')).toHaveCount(0);
     const claim = panel.locator('[data-action="starter-claim:0"]');
     await expect(claim).toBeVisible();
-    expect((await claim.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+    expect((await claim.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (width === 1440) await expect(panel.locator('[data-tier="2"]')).toBeInViewport({ ratio: 1 });
+    await page.locator('[data-panel="starter"]').evaluate(async (el) => {
+      await Promise.all(Array.from(el.querySelectorAll('img'), (img) => img.decode()));
+      await Promise.all(
+        el
+          .getAnimations({ subtree: true })
+          .filter((anim) => anim.effect?.getTiming().iterations === 1)
+          .map((anim) => anim.finished.catch(() => {})),
+      );
+    });
     await page.screenshot({ path: `output/playtest/starter-pass-${width}-${browserName}.png` });
     await claim.click();
     await expect(panel.locator('[data-tier="0"]')).toContainText('Claimed');

@@ -22,7 +22,8 @@ Omit `--check` to regenerate the images and the record.
 - The package places `button_battle_pass` beside Battle in `ui_bottom_left_02`.
   The web village uses the silver frame of `hud_button_seasonpass` for the free
   track. In narrow portrait layouts it sits below Battle to clear Edit.
-  Awards remains a second entry point.
+  Awards remains a second entry point. The profile and dialog reuse the
+  silver frame of `hud_icon_season_pass` for the pass emblem.
 - In `ui/sc/goldpass_ui.sc`, `sp_reward_component` supplies a 250 × 270 slot,
   the reward frame, claim button, reward name and checkmark. Its quantity
   plate scales from 100 × 30 to 120 × 36 and sits at (0, 14.75). The text

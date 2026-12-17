@@ -129,7 +129,7 @@ export const PANELS = {
     'Star Bonus loot, kept safe in your Clan Castle.',
     'collect',
   ),
-  starter: panel('Progress · Rewards', STARTER_TITLE, STARTER_END_TEXT, 'awards'),
+  starter: panel('Progress · Rewards', STARTER_TITLE, STARTER_END_TEXT, { src: 'hud-native/v19/starter-emblem.png' }),
   blacksmith: panel(
     'Army · Equipment',
     'Hero Equipment',

@@ -156,14 +156,21 @@ test('live storage and item conversion recheck mounted controls and reject stale
   await open(page);
   const first = tile(page, 0),
     control = first.locator('[data-starter-claim]');
-  const idleWrites = await panel(page).locator('.starter-body').evaluate((body) => {
-    const observer = new MutationObserver(() => {});
-    observer.observe(body, { attributes: true, childList: true, characterData: true, subtree: true });
-    for (let i = 0; i < 5; i++) window.__game.hud.updateLive();
-    const writes = observer.takeRecords().length;
-    observer.disconnect();
-    return writes;
-  });
+  const idleWrites = await panel(page)
+    .locator('.starter-body')
+    .evaluate((body) => {
+      const observer = new MutationObserver(() => {});
+      observer.observe(body, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+      for (let i = 0; i < 5; i++) window.__game.hud.updateLive();
+      const writes = observer.takeRecords().length;
+      observer.disconnect();
+      return writes;
+    });
   expect(idleWrites).toBe(0);
   await expect(first).toHaveAttribute('data-starter-tier-state', 'storage');
   await expect(first.locator('[data-starter-tier-status]')).toContainText('Need 1 more room');
@@ -265,9 +272,14 @@ test('every revealed Town Hall group, challenge and navigation control remains r
   ]) {
     await page.setViewportSize({ width, height });
     await panel(page).locator('#starter-reward-jump').selectOption('25');
-    const box = await tile(page, 25).locator('[data-starter-claim]').boundingBox();
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    const target = tile(page, 25).locator('[data-starter-claim]');
+    await expect(target).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(async () => {
+        const box = await target.boundingBox();
+        return box ? Math.min(box.width, box.height) : 0;
+      })
+      .toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: info.outputPath(`starter-${width}x${height}.png`) });
   }
 });

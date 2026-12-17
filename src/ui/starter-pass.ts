@@ -1,6 +1,7 @@
 import pass from '../../reference/starter-challenges/ui-19.json';
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../game/magic-items';
-import type { StarterGrant } from '../game/starter-challenges';
+import { STARTER_MAX_POINTS, STARTER_TITLE, type StarterGrant } from '../game/starter-challenges';
+import type { GameModel } from '../game/model';
 import { html, n, button, setText } from './menu-controls';
 import {
   starterRewardName,
@@ -20,6 +21,29 @@ export function starterLauncher(ready: number) {
     <img src="/${pass.assets.silver.path}" alt="" draggable="false">
     ${ready ? `<span class="notification" aria-hidden="true">${ready}</span>` : ''}
   </button>`;
+}
+
+function pointsBar(points: number) {
+  const value = Math.min(points, STARTER_MAX_POINTS);
+  return `<span class="starter-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${STARTER_MAX_POINTS}" aria-valuenow="${value}" data-starter-progress>
+    <i style="width:${(value / STARTER_MAX_POINTS) * 100}%"></i></span>`;
+}
+
+export function starterProfileCard(model: GameModel) {
+  if (!model.starterActive) return '';
+  const { points, rewards } = model.starterPassPreview;
+  const ready = rewards.filter((row) => row.issue === null).length;
+  const claimed = model.state.starter?.claimed.length ?? 0;
+  const badge = ready ? `<span class="notification">${ready}</span>` : '';
+  return `<div class="starter-card">
+    <div class="star-bonus-head">
+      <img src="/${pass.assets.emblem.path}" alt="" width="32" height="32" draggable="false">
+      <b>${STARTER_TITLE}</b><small>${n(points)} / ${n(STARTER_MAX_POINTS)} points</small>
+    </div>
+    ${pointsBar(points)}
+    <p class="starter-profile-status">${claimed} / ${rewards.length} rewards claimed · ${ready} ready</p>
+    ${button('starter', `Challenges${badge}`, 'game-btn blue')}
+  </div>`;
 }
 
 function starterGrantText(grant: StarterGrant) {
@@ -278,8 +302,7 @@ export function starterPassBody(
         view.active
           ? `<div class="starter-summary">
         <b data-starter-points>${n(view.points)}</b><small>of ${n(view.target)} points</small>
-        <span class="starter-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${view.target}" aria-valuenow="${view.progress}" data-starter-progress>
-          <i style="width:${(view.progress / view.target) * 100}%"></i></span>
+        ${pointsBar(view.progress)}
       </div>`
           : ''
       }
