@@ -1,0 +1,303 @@
+/* content_army_2025. The 1231-unit frames exchange 177 units between
+   heroes and the long lanes. Siege stays anchored to the right edge. */
+#drawer .army-summary {
+  --gap: clamp(6px, 1.25vw, 16px);
+  --bar: 44px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 514fr) minmax(0, 436fr) minmax(180px, 238fr);
+  grid-template-rows: repeat(3, minmax(105px, 1fr));
+  grid-template-areas: 'heroes troops troops' 'heroes spells siege' 'heroes castle actions';
+  margin: 0;
+  gap: var(--gap);
+  padding: var(--gap);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(#795641, #5e412f 48%, #533829);
+  color: white;
+  text-shadow: 0 2px #241611;
+  font-size: clamp(12px, 1.5vw, 17px);
+  font-weight: 700;
+  [data-area='heroes'] {
+    grid-area: heroes;
+    --lane: url('/assets/hud-native/v19/army-lane.png');
+  }
+  [data-area='troops'] {
+    grid-area: troops;
+    --lane: url('/assets/hud-native/v19/army-area-troops.png');
+  }
+  [data-area='spells'] {
+    grid-area: spells;
+    --lane: url('/assets/hud-native/v19/army-area-spells.png');
+  }
+  [data-area='siege'] {
+    grid-area: siege;
+    --lane: url('/assets/hud-native/v19/army-area-siege.png');
+  }
+  [data-area='castle'] {
+    grid-area: castle;
+    --lane: url('/assets/hud-native/v19/army-area-clan-castle.png');
+  }
+  .summary-group {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: var(--bar) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header,
+  .summary-title {
+    display: flex;
+    align-items: center;
+  }
+  .summary-title,
+  .summary-clear,
+  .summary-empty,
+  .summary-attack,
+  .summary-hero {
+    color: inherit;
+    text-shadow: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+  }
+  .summary-title {
+    flex: 1;
+    gap: 5px;
+    min-width: 0;
+    text-align: left;
+    height: 100%;
+    font: clamp(11px, 1.35vw, 16px)/1.14 var(--heading);
+  }
+  .summary-title b {
+    margin-left: auto;
+    color: #ffe297;
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+  .summary-clear {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: var(--bar);
+  }
+  .summary-clear:disabled {
+    opacity: 0.4;
+  }
+  .army-glyph {
+    width: clamp(17px, 2.4vw, 28px);
+    height: 29px;
+  }
+  .summary-lane {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    padding: 4px 7px;
+    background: var(--lane) center/100% 100% no-repeat;
+    border-radius: 10px;
+    color: #f4d6ab;
+  }
+  .army-overview-chips {
+    container-type: size;
+    min-height: 0;
+    height: 100%;
+    padding: 4px;
+    gap: 7px;
+    touch-action: pan-x pan-y;
+    &:empty,
+    &:not(:empty) + .summary-empty {
+      display: none;
+    }
+  }
+  /* overview_item_troop_2024 and overview_item_spell_2024 are 84×112. */
+  .army-chip {
+    width: clamp(44px, 75cqh, 84px);
+    height: clamp(44px, 100cqh, 112px);
+    background-image: url('/assets/hud-native/v19/army-summary-troop.png');
+    &.spell {
+      background-image: url('/assets/hud-native/v19/army-summary-spell.png');
+    }
+    &.siege {
+      background: url('/assets/hud-native/v19/army-summary-silver.png') center/100% 100% no-repeat;
+    }
+    img {
+      top: 20%;
+      height: 76%;
+    }
+    b {
+      inset: 1% auto auto 6%;
+      font-size: clamp(10px, 16cqh, 18px);
+    }
+    small {
+      inset: auto auto 3% 2%;
+      height: 30%;
+      font-size: clamp(10px, 13cqh, 14px);
+    }
+  }
+  .army-chip-minus {
+    inset: 0 -1% auto auto;
+    width: 31%;
+    height: 25%;
+    min-width: 15px;
+    min-height: 14px;
+    background-image: url('/assets/hud-native/v19/army-summary-minus.png');
+  }
+  .summary-empty {
+    width: 100%;
+    height: 100%;
+  }
+  [data-area='heroes'] .summary-lane {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .summary-hero {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    flex: 1 0 54px;
+    max-height: 116px;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    background: linear-gradient(#886648, #5c3e2c);
+    color: white;
+    text-align: left;
+    img {
+      width: 13%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .summary-portrait {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 3/4;
+      max-width: 26%;
+      background: url('/assets/hud-native/v19/army-summary-hero.png') center/100% 100% no-repeat;
+      img {
+        width: 100%;
+      }
+      b {
+        position: absolute;
+        inset: auto auto 2% 0;
+        display: grid;
+        place-items: center;
+        width: 48%;
+        min-width: 18px;
+        aspect-ratio: 1;
+        font: clamp(9px, 1vw, 14px) var(--heading);
+        background: url('/assets/hud-native/v19/army-hero-level.png') center/contain no-repeat;
+      }
+    }
+    &.upgrading .summary-portrait::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto auto;
+      width: 22px;
+      height: 24px;
+      background: url('/assets/hud-native/v19/army-summary-upgrade.png') center/contain no-repeat;
+    }
+    .summary-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    small {
+      display: block;
+      color: #ffe69c;
+    }
+  }
+  .summary-actions {
+    grid-area: actions;
+    display: grid;
+    align-content: end;
+    gap: 6px;
+    button {
+      min-height: clamp(44px, 7vh, 58px);
+    }
+  }
+  .summary-attack {
+    padding-left: 20%;
+    font: clamp(12px, 1.5vw, 18px) var(--heading);
+    background: url('/assets/hud-native/v19/army-attack.png') center / 100% 100% no-repeat;
+  }
+  button:enabled:hover {
+    filter: brightness(1.16);
+  }
+  button:focus-visible {
+    outline: 3px solid #ffdc58;
+    outline-offset: -3px;
+  }
+  @media (min-aspect-ratio: 8/5), (max-width: 970px) {
+    grid-template-columns: minmax(0, 337fr) minmax(0, 612fr) minmax(162px, 235fr);
+    [data-area='troops'] {
+      --lane: url('/assets/hud-native/v19/army-area-troops-wide.png');
+    }
+    [data-area='spells'] {
+      --lane: url('/assets/hud-native/v19/army-area-spells-wide.png');
+    }
+    [data-area='castle'] {
+      --lane: url('/assets/hud-native/v19/army-area-clan-castle-wide.png');
+    }
+  }
+  @media (max-height: 480px) {
+    --gap: 5px;
+    --bar: 35px;
+    grid-template-rows: repeat(3, minmax(95px, 1fr));
+  }
+  @media (max-height: 389px) and (min-width: 540px) {
+    --bar: clamp(28px, 9vh, 35px);
+    --gap: 3px;
+    grid-template-rows: repeat(3, minmax(76px, 1fr));
+    .summary-lane,
+    .army-overview-chips {
+      padding-block: 1px;
+    }
+    .summary-actions {
+      gap: 3px;
+      button {
+        min-height: clamp(36px, 11.4vh, 44px);
+        padding-block: 0;
+      }
+    }
+    .army-glyph {
+      height: 20px;
+    }
+  }
+  @media (min-width: 540px) and (max-width: 780px) and (orientation: landscape) {
+    .summary-hero {
+      max-height: 76px;
+      flex-basis: 48px;
+      gap: 3px;
+      .summary-name {
+        display: none;
+      }
+      .summary-portrait {
+        max-width: 34%;
+      }
+      > img {
+        width: 19%;
+      }
+    }
+  }
+  @media (max-width: 539px), (max-width: 700px) and (orientation: portrait) {
+    grid-template-columns: minmax(0, 1fr) minmax(146px, 0.8fr);
+    grid-template-areas: 'troops troops' 'spells siege' 'castle actions' 'heroes heroes';
+    grid-template-rows: repeat(3, minmax(103px, 1fr)) minmax(130px, 1.6fr);
+    .summary-title {
+      gap: 3px;
+    }
+    .summary-clear {
+      flex-basis: 38px;
+    }
+    .summary-hero img {
+      max-width: 60px;
+    }
+  }
+}

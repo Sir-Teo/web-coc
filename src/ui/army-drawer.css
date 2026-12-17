@@ -110,17 +110,21 @@
       0 1px #fff4;
   }
   .army-overview-meta {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     flex: none;
-    gap: 3px;
-    text-align: center;
-    min-width: 80px;
+    height: 44px;
+    padding: 0 10px;
+    background: linear-gradient(#98795b, #684d38);
+    box-shadow:
+      inset 0 2px #ffd99d88,
+      inset 0 -3px #38261b;
+    border: 1px solid #221912;
+    border-radius: 8px;
     font-size: 13px;
-    color: #ffdf82;
-  }
-  .army-overview-meta small {
-    color: #eee5d7;
-    font-size: 10px;
+    color: white;
   }
   .army-overview-empty {
     font-size: 12px;
@@ -333,6 +337,9 @@
       height: 20px;
     }
     .army-overview-meta {
+      width: 44px;
+    }
+    .army-overview-meta b {
       display: none;
     }
   }
@@ -368,9 +375,6 @@
     }
     .army-overview-bar {
       padding-block: 0;
-    }
-    .army-overview-meta small {
-      font-size: 9px;
     }
   }
   @media (max-height: 400px) and (min-width: 701px) {

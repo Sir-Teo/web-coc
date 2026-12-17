@@ -13,6 +13,7 @@ import { battleResultWindow, presentResult } from './battle-result-window';
 import { BattleFeedback, battleScore, scoreGoals } from './battle-score';
 import { deploymentCard, deploymentLabel, deploymentLevel, patchDeploymentSelection, heroBadges, RECALL_CARD_ART, villageCard } from './deployment-card';
 import { DeploymentPager, deploymentShortcut } from './deployment-pager';
+import { armyOverview } from './army-overview';
 import { armyGlyph, armyCapacityButton, lineupBar, updateArmyCapacity, updateLineup } from './army-lineup';
 import { projectTime } from './project-time';
 import { priceResource, shopCards } from './shop-cards';
@@ -923,6 +924,7 @@ export class HUD {
   private researchWalletKey = '';
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
   private drawerPanel: Drawer = null;
+  private armyOverviewReturn?: { left: number; top: number };
   private armyReturn?:
     | { panel: 'building'; selected: number }
     | {
@@ -1527,6 +1529,7 @@ export class HUD {
       if (opens === 'trader') return this.show('trader');
       // The Super Troop building lists the boosts: the army's Super troops.
       this.panel = null;
+      this.armyOverviewReturn = undefined;
       this.armyFilter = { query: '', show: 'all', family: 'super' };
       if (this.drawerPanel === 'army') {
         this.render();
@@ -2165,6 +2168,7 @@ export class HUD {
       this.shopTabScroll.clear();
       this.buildFilter = defaultBuildFilter;
     }
+    this.armyOverviewReturn = undefined;
     this.armyReturn = drawer === 'army' ? this.captureArmyReturn() : undefined;
     // Preparation from a raid or log cannot strand an empty army behind an old search.
     if (drawer === 'army' && !this.model.armyReady &&
@@ -2196,6 +2200,7 @@ export class HUD {
       this.stopRepeat();
     }
     const previous = this.drawerPanel === 'army' ? this.armyReturn : undefined;
+    this.armyOverviewReturn = undefined;
     this.armyReturn = undefined;
     this.repeatAttack = undefined;
     this.drawerPanel = null;
@@ -3862,6 +3867,35 @@ export class HUD {
       case 'army-filter-clear':
         this.clearArmyFilters();
         break;
+      case 'army-overview': {
+        const strip = this.drawerEl.querySelector('.army-strip');
+        if (!strip || this.panel || this.drawerPanel !== 'army' || m.battle) break;
+        this.armyOverviewReturn = { left: strip.scrollLeft, top: strip.scrollTop };
+        this.render();
+        this.drawerEl.querySelector('.army-summary')?.scrollTo(0, 0);
+        this.focusPresetTab();
+        break;
+      }
+      case 'army-catalog': {
+        if (!this.armyOverviewReturn || this.drawerPanel !== 'army' || this.panel || m.battle) break;
+        const { left, top } = this.armyOverviewReturn;
+        this.armyOverviewReturn = undefined;
+        if (arg) {
+          const family = arg === 'siege' || arg === 'spells' ? arg : 'all';
+          this.armyFilter = { query: '', show: 'all', family };
+        }
+        this.render();
+        this.drawerEl.querySelector('.army-strip')?.scrollTo(arg ? 0 : left, arg ? 0 : top);
+        this.drawerEl.querySelector<HTMLElement>('[data-action="army-overview"]')?.focus({ preventScroll: true });
+        break;
+      }
+      case 'clear-group': {
+        if (this.drawerPanel !== 'army' || !this.armyOverviewReturn || this.panel || m.battle) break;
+        if (arg !== 'troops' && arg !== 'spells' && arg !== 'siege') break;
+        m.clearArmy(arg);
+        this.drawerEl.querySelector<HTMLElement>(`[data-area="${arg}"] .summary-title`)?.focus({ preventScroll: true });
+        break;
+      }
       case 'army-jump': {
         if (arg !== 'troops' && arg !== 'spells') break;
         let body = document.querySelector<HTMLElement>('.army-strip');
@@ -4362,8 +4396,10 @@ export class HUD {
         this.show('practice-cargo');
         break;
       }
+      case 'army-cargo':
       case 'practice-cargo':
-        if (this.panel !== 'campaign' || !canOpenPracticeCargo(m)) break;
+        if (verb === 'army-cargo' ? this.drawerPanel !== 'army' || !this.armyOverviewReturn : this.panel !== 'campaign') break;
+        if (!canOpenPracticeCargo(m)) break;
         this.cargoLogReturn = undefined;
         this.practiceCargo = [];
         this.show('practice-cargo');
@@ -5717,6 +5753,8 @@ export class HUD {
         this.action('native-ore-cancel');
       } else if (this.panel) {
         this.closePanel();
+      } else if (this.drawerPanel === 'army' && this.armyOverviewReturn) {
+        this.action('army-catalog');
       } else if (this.drawerPanel) {
         this.closeDrawer();
       } else if (
@@ -5953,8 +5991,8 @@ export class HUD {
       rebuilt = true;
     }
     this.renderedShopTab = drawerMarkup ? nextShopTab : null;
-    if (drawerMarkup && this.drawerParts?.fills) {
-      this.updateArmyFill(this.drawerParts.fills);
+    if (drawerMarkup && armyDrawer) {
+      if (this.drawerParts?.fills) this.updateArmyFill(this.drawerParts.fills);
       updateLineup(this.drawerEl, m, hudAsset, heroPortrait);
     }
     this.drawerEl.classList.toggle('dragging', this.dragging);
@@ -6192,7 +6230,8 @@ export class HUD {
       !sheet ||
       prev.open !== next.open ||
       prev.body !== next.body ||
-      sheet.children.length !== 3
+      sheet.children.length !== (prev.foot ? 3 : 2) ||
+      !!prev.foot !== !!next.foot
     )
       return false;
     const [head, body, foot] = Array.from(sheet.children);
@@ -9211,7 +9250,9 @@ export class HUD {
   }
   private drawer() {
     if (!this.drawerPanel || this.model.battle) return '';
-    const titles = { shop: 'Build', army: 'Army' };
+    const summary = this.drawerPanel === 'army' && !!this.armyOverviewReturn;
+    const scouting = this.armyReturn?.panel === 'campaign-scout';
+    const titles = { shop: 'Build', army: summary ? 'Army Overview' : 'Army' };
     const body: Pick<DrawerParts, 'body' | 'items' | 'foot' | 'fills'> =
       this.drawerPanel === 'shop'
         ? {
@@ -9219,7 +9260,8 @@ export class HUD {
             items: shopCards(this.model, this.tab, this.buildFilter, hudAsset),
             foot: buildTools(),
           }
-        : this.army();
+        : summary ? armyOverview(this.model, scouting) : this.army();
+    const catalog = () => `<nav class="army-categories" aria-label="Army catalog">${armyCapacityButton(this.model, 'troops')}${armyCapacityButton(this.model, 'spells')}</nav>${this.armyFilters()}${lineupBar(scouting)}`;
     const head =
       this.drawerPanel === 'shop'
         ? buildHeader(
@@ -9230,7 +9272,7 @@ export class HUD {
             { free: this.model.builders - this.model.busy, total: this.model.builders },
             this.model.state.sparkyStones ?? 0,
           )
-        : `<header class="drawer-head army-head"><h2 tabindex="-1">Army</h2>${armyNavigation('training-army', this.model.canSaveArmyPreset)}<nav class="army-categories" aria-label="Army catalog">${armyCapacityButton(this.model, 'troops')}${armyCapacityButton(this.model, 'spells')}</nav>${this.armyFilters()}${lineupBar(this.armyReturn?.panel === 'campaign-scout')}</header>`;
+        : `<header class="drawer-head army-head"><h2 tabindex="-1">${titles.army}</h2>${armyNavigation('training-army', this.model.canSaveArmyPreset)}${summary ? '' : catalog()}</header>`;
     const open = `<section class="drawer-sheet" data-drawer="${this.drawerPanel}" aria-label="${titles[this.drawerPanel]}">`;
     this.drawerParts = {
       open,
@@ -9699,6 +9741,7 @@ export class HUD {
   }
   /** Reveal a roster or detail selection, preserving a compatible catalog filter and scroll. */
   private openUnitInArmy(kind: ResearchKind) {
+    this.armyOverviewReturn = undefined;
     const spell = isSpellKind(kind);
     if (this.menuPath.drawer?.panel === 'army' && !this.model.battle) this.closePanel();
     else this.showDrawer('army');
@@ -10451,9 +10494,13 @@ export class HUD {
     setText(body.querySelector('[data-scout-loot-note]'), this.scoutLootNote(view));
   }
   private practiceCargo: SiegeCargoEntry[] = [];
+  private get cargoFromOverview() {
+    return this.menuPath.drawer?.panel === 'army' && this.menuPath.launcher?.action === 'army-cargo';
+  }
   private cargoLogReturn?: BattleLogReturn;
   private cargoRecipeReturn?: PanelReturn;
   private returnFromPracticeCargo() {
+    if (this.cargoFromOverview) return this.closePanel();
     const previous = this.cargoLogReturn;
     const recipe = this.cargoRecipeReturn;
     this.cargoLogReturn = undefined;
@@ -10500,7 +10547,7 @@ export class HUD {
       const note = this.cargoRowNote(view, row);
       return `<li data-cargo-row="${row.kind}" data-cargo-selected="${row.count > 0}" data-cargo-available="${row.available}"><img src="${hudAsset(row.kind)}" alt="" width="40" height="40"><span class="cargo-troop-copy"><b>${html(row.name)}</b><small data-cargo-level>Level ${row.level} · ${row.space} housing each</small><small data-cargo-note ${note ? '' : 'hidden'}>${html(note)}</small></span>${button(`practice-cargo-remove:${row.kind}`, '−', 'game-btn stone', `aria-label="Remove ${html(row.name)}" ${attrs(row.canRemove, row.canRemove ? `Remove one ${row.name} from cargo` : 'None selected')}`)}<output aria-label="${html(row.name)} in cargo" data-cargo-count>${row.count}</output>${button(`practice-cargo-add:${row.kind}`, '+', 'game-btn green', `aria-label="Add ${html(row.name)}" ${attrs(row.canAdd, row.addReason || `Add one ${row.name} · ${row.space} housing`)}`)}</li>`;
     });
-    return `<section class="practice-cargo-summary" data-capacity-state="${view.capacityState}"><div class="cargo-summary-main"><div><p role="status" class="practice-cargo-capacity">${view.housing} / ${view.capacity} troop housing</p><small data-cargo-room>${html(this.cargoRoomLabel(view))}</small></div>${button('practice-cargo-clear', `${icon('RotateCcw', 16)} Clear cargo`, 'game-btn stone', attrs(view.canClear, view.canClear ? 'Empty this practice cargo only' : 'Cargo is empty'))}</div><div class="cargo-meter" role="progressbar" aria-label="Cargo housing" aria-valuemin="0" aria-valuemax="${Math.max(1, view.capacity)}" aria-valuenow="${Math.min(view.capacity, view.housing)}" aria-valuetext="${view.housing} of ${view.capacity} troop housing"><i style="width:${view.percent}%"></i></div><small class="cargo-status" data-cargo-status role="status">${html(view.status)}</small></section><div class="modal-body practice-cargo-body"><section class="cargo-context"><small data-cargo-castle>${html(this.cargoCastleLabel(view))}</small><p data-cargo-sieges>${html(this.cargoSiegeLabel(view))}</p><p class="cargo-note">One prepared siege carries these troops. End it or let it fall to release them. Practice against your village without spending your army or resources.</p></section><ul class="practice-cargo-rows" data-cargo-keys="${view.rows.map((row) => row.kind).join(',')}">${rows.join('')}</ul>${rows.length ? '' : '<p class="cargo-empty">No regular troops are available. Complete a Barracks or Dark Barracks to unlock troops.</p>'}</div><footer class="modal-footer practice-cargo-footer">${button('practice-cargo-back', 'Back', 'game-btn stone', this.cargoRecipeReturn ? 'aria-description="Discard this draft and return to Saved Recipes"' : this.cargoLogReturn ? 'aria-description="Discard this draft and return to Battle Log"' : 'aria-description="Discard this draft and return to Campaign"')}${button('practice-cargo-start', 'Start practice', 'game-btn green', attrs(view.canStart, view.status))}</footer>`;
+    return `<section class="practice-cargo-summary" data-capacity-state="${view.capacityState}"><div class="cargo-summary-main"><div><p role="status" class="practice-cargo-capacity">${view.housing} / ${view.capacity} troop housing</p><small data-cargo-room>${html(this.cargoRoomLabel(view))}</small></div>${button('practice-cargo-clear', `${icon('RotateCcw', 16)} Clear cargo`, 'game-btn stone', attrs(view.canClear, view.canClear ? 'Empty this practice cargo only' : 'Cargo is empty'))}</div><div class="cargo-meter" role="progressbar" aria-label="Cargo housing" aria-valuemin="0" aria-valuemax="${Math.max(1, view.capacity)}" aria-valuenow="${Math.min(view.capacity, view.housing)}" aria-valuetext="${view.housing} of ${view.capacity} troop housing"><i style="width:${view.percent}%"></i></div><small class="cargo-status" data-cargo-status role="status">${html(view.status)}</small></section><div class="modal-body practice-cargo-body"><section class="cargo-context"><small data-cargo-castle>${html(this.cargoCastleLabel(view))}</small><p data-cargo-sieges>${html(this.cargoSiegeLabel(view))}</p><p class="cargo-note">One prepared siege carries these troops. End it or let it fall to release them. Practice against your village without spending your army or resources.</p></section><ul class="practice-cargo-rows" data-cargo-keys="${view.rows.map((row) => row.kind).join(',')}">${rows.join('')}</ul>${rows.length ? '' : '<p class="cargo-empty">No regular troops are available. Complete a Barracks or Dark Barracks to unlock troops.</p>'}</div><footer class="modal-footer practice-cargo-footer">${button('practice-cargo-back', 'Back', 'game-btn stone', this.cargoFromOverview ? 'aria-description="Discard this draft and return to Army Overview"' : this.cargoRecipeReturn ? 'aria-description="Discard this draft and return to Saved Recipes"' : this.cargoLogReturn ? 'aria-description="Discard this draft and return to Battle Log"' : 'aria-description="Discard this draft and return to Campaign"')}${button('practice-cargo-start', 'Start practice', 'game-btn green', attrs(view.canStart, view.status))}</footer>`;
   }
   /** Patch the mounted controls so repeated selection does not recreate the troop list. */
   private patchPracticeCargo(): boolean {

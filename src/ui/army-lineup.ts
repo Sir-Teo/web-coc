@@ -8,14 +8,19 @@ import army from '../../reference/hud/army-19.json';
 import { capacityPresentation } from './hud-state';
 import { button, setText } from './menu-controls';
 
-export function armyGlyph(kind: 'troops' | 'spells' | 'clear' | 'info') {
+export function armyGlyph(kind: keyof typeof army.assets) {
   return `<img class="army-glyph" src="/${army.assets[kind].path}" draggable="false" alt="">`;
 }
 
-export function armyCapacityView(m: GameModel, kind: 'troops' | 'spells') {
+function armyHousing(m: GameModel, kind: 'troops' | 'spells') {
   const amount =
     kind === 'troops' ? m.armySize + m.queuedSize : m.spellHousing + m.queuedSpellHousing;
   const limit = kind === 'troops' ? m.capacity : m.spellCapacity;
+  return { amount, limit };
+}
+
+export function armyCapacityView(m: GameModel, kind: 'troops' | 'spells') {
+  const { amount, limit } = armyHousing(m, kind);
   const meter = capacityPresentation(amount, limit);
   const spaces = (count: number) => `${count} ${count === 1 ? 'space' : 'spaces'}`;
   const description =
@@ -71,8 +76,9 @@ export function lineupBar(fromScout: boolean) {
     ${
       fromScout
         ? `<button class="army-scout-return" data-action="back-to-scout" aria-label="Back to scout">${icon('ArrowLeft', 16)}Scout</button>`
-        : '<div class="army-overview-meta"><b>Lineup</b><small>Tap to remove</small></div>'
+        : ''
     }
+    ${button('army-overview', `${icon('LayoutGrid', 20)}<b>Overview</b>`, 'army-overview-meta', 'aria-label="Army Overview" title="Army Overview"')}
     <div class="army-overview-chips" role="group" aria-label="Prepared army"></div>
   </div>`;
 }
@@ -94,8 +100,8 @@ export function updateLineup(
   art: (kind: ResearchKind) => string,
   portrait: (kind: HeroKind) => string,
 ) {
-  const row = drawer.querySelector<HTMLElement>('.army-overview-chips');
-  if (!row) return;
+  const rows = drawer.querySelectorAll<HTMLElement>('.army-overview-chips');
+  if (!rows.length) return;
   const stacks: Stack[] = [];
   for (const k of TROOP_ORDER) {
     const count = m.state.army[k];
@@ -121,21 +127,49 @@ export function updateLineup(
         level: m.armySpellLevel(k),
       });
   }
-  for (const hero of m.heroSetups()) {
-    stacks.push({
-      action: 'lineup-hero:' + hero.kind,
-      label: HERO_SOURCE[hero.kind],
-      family: 'hero',
-      image: portrait(hero.kind),
-      count: 1,
-      level: hero.level,
-    });
-  }
+  const grouped = !!rows[0].dataset.group;
+  if (!grouped)
+    for (const hero of m.heroSetups()) {
+      stacks.push({
+        action: 'lineup-hero:' + hero.kind,
+        label: HERO_SOURCE[hero.kind],
+        family: 'hero',
+        image: portrait(hero.kind),
+        count: 1,
+        level: hero.level,
+      });
+    }
+  rows.forEach((row) => {
+    const group = row.dataset.group;
+    const entries = group ? stacks.filter((s) => s.family === group) : stacks;
+    if (group) {
+      const section = row.closest('section')!;
+      const clear = section.querySelector<HTMLButtonElement>('.summary-clear')!;
+      if (clear.disabled !== !entries.length) clear.disabled = !entries.length;
+      const { amount, limit } =
+        group === 'siege'
+          ? { amount: m.siegeCount, limit: m.siegeCapacity }
+          : armyHousing(m, group === 'spell' ? 'spells' : 'troops');
+      setText(section.querySelector('.summary-capacity'), `${amount}/${limit}`);
+    }
+    updateRow(row, entries, drawer);
+  });
+}
+
+function updateRow(row: HTMLElement, stacks: Stack[], drawer: HTMLElement) {
   if (!stacks.length) {
-    if (!row.querySelector('.army-overview-empty')) {
+    if (
+      !row.querySelector('.army-overview-empty') &&
+      (row.childElementCount || !row.dataset.group)
+    ) {
       if (row.contains(document.activeElement))
-        drawer.querySelector<HTMLElement>('#army-search')?.focus({ preventScroll: true });
-      row.innerHTML = '<span class="army-overview-empty">Add units below</span>';
+        (
+          row.closest('section')?.querySelector<HTMLElement>('.summary-title') ??
+          drawer.querySelector<HTMLElement>('#army-search')
+        )?.focus({ preventScroll: true });
+      row.innerHTML = row.dataset.group
+        ? ''
+        : '<span class="army-overview-empty">Add units below</span>';
     }
     return;
   }
