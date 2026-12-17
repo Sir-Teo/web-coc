@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build a local, self-contained comparison for a Home Village tier."""
 import argparse
+import hashlib
+from collections import defaultdict
 from base64 import b64encode
 from html import escape
 from io import BytesIO
@@ -64,6 +66,55 @@ def stat_comparison(previous, row, level):
             f'<th>Lv {level}</th></tr></thead><tbody>{"".join(body)}</tbody></table></details>')
 
 
+def training_requirements(archive, fingerprint, labels):
+    # Unit progression is separate from construction. Group consecutive levels
+    # by their actual requirement, ignoring summons and defensive copies.
+    hashes = {entry['file']: entry['sha'] for entry in fingerprint['files']}
+    grouped = defaultdict(lambda: defaultdict(list))
+    for table in ('heroes', 'characters', 'spells'):
+        path = f'logic/{table}.csv'
+        data = archive.read('assets/' + path)
+        require(hashlib.sha1(data).hexdigest() == hashes[path], 'Bad fingerprint for ' + path)
+        for name, rows in records(decoded_rows(data)).items():
+            for level, row in enumerate(inherited_levels(rows), 1):
+                if row.get('DisableProduction') == 'TRUE':
+                    continue
+                source = row.get('ProductionBuilding')
+                gates = []
+                if table == 'heroes':
+                    gates.append(('Hero Hall', row.get('RequiredHeroTavernLevel')))
+                elif source:
+                    if row.get('UpgradeResource'):
+                        gates.append(('Laboratory', row.get('LaboratoryLevel')))
+                    if source == 'Squad Barracks':
+                        gates.append((source, row.get('BarrackLevel')))
+                for building, gate in gates:
+                    if gate:
+                        label = labels.get(row.get('TID'), name)
+                        grouped[building, int(gate)][source or 'Heroes', label, name].append(level)
+    return grouped
+
+
+def training_table(groups):
+    if not groups:
+        return ''
+    body = []
+    last = None
+    for (source, label, name), levels in sorted(groups.items()):
+        if source != last:
+            body.append(f'<tr><th colspan="2"><b>{escape(source)}</b></th></tr>')
+            last = source
+        start, end = levels[0], levels[-1]
+        if levels == list(range(start, end+1)):
+            span = str(start) if start == end else f'{start}–{end}'
+        else:
+            span = ', '.join(map(str, levels))
+        body.append(f'<tr><th scope="row" title="{escape(name)}">{escape(label)}</th><td>{span}</td></tr>')
+    return (f'<details class="training"><summary>Package requirements · {len(groups)}</summary>'
+            '<table><thead><tr><th>Unit or spell</th><th>Levels</th></tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></details>')
+
+
 def report(archive, tier):
     profile = json.loads((ROOT/'reference/shop/construction-19.json').read_bytes())
     families = home_families(profile['sources'])
@@ -82,7 +133,9 @@ def report(archive, tier):
     buildings = {**table('buildings'), **table('traps')}
     labels = {r[0]: r[1] for r in decoded_rows(archive.read('assets/localization/texts.csv'))[2:]
               if len(r) > 1}
-    version = json.loads(archive.read('assets/fingerprint.json'))['version']
+    fingerprint = json.loads(archive.read('assets/fingerprint.json'))
+    version = fingerprint['version']
+    training = training_requirements(archive, fingerprint, labels)
     sheet = 'sc/buildings.sc'
     scene = SC6(attachment_source(archive, sheet)[1])
     textures = IconTextures(archive, scene, dict(textures={}))
@@ -144,6 +197,7 @@ def report(archive, tier):
                 matched += int(same)
             state = 'included' if same else 'missing'
             comparison = stat_comparison(levels[i-2] if i > 1 else {}, row, i)
+            comparison += training_table(training.get((key, i)))
             cards.append((group, title, i, f"""
 <article class="{state}"><img alt="" src="{src}"><div><small>Level {i} · {count}</small>
 <h2>{title}</h2><strong>{price}</strong><p>{time}</p>{note}</div>
@@ -175,6 +229,8 @@ header p{{max-width:76ch;margin:10px 0 22px}}
 <p><strong>{matched} of {len(cards)} records match the web construction catalog.</strong>
 This checks placement slots, price and duration for new levels and first placements before merges.
 Expand a card to compare package stats across levels. Highlighted values changed.
+Package requirements list the unit and spell levels that name this building level in the APK.
+They do not count toward the construction match or confirm web availability.
 Attack timers are raw package values. A full burst also includes shot delays and combat timing steps.
 The catalog check excludes combat and animation. Artwork shows the first pose from {sheet}.</p>
 <label><input type="checkbox"> Show only the {len(cards)-matched} records that need work</label>
