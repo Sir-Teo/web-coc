@@ -1,0 +1,298 @@
+/* guardians_info at anim_stop. The title spans 888px above three cards
+   on 320px centers. The launcher uses the same art for its selection view. */
+#modal-root .modal-backdrop:has(.guardian-cards) {
+  background: #060719e8;
+  --backdrop-pad: 6px;
+}
+#modal-root .modal:is([data-panel='guardians'], [data-panel='guardian-guide']) {
+  width: min(980px, 100%);
+  height: auto;
+  max-height: 100%;
+  color: white;
+  background: none;
+  border: none;
+  box-shadow: none;
+  .modal-header {
+    background: url('/assets/hud-native/v19/guardian-title.png') center/90% 100% no-repeat;
+    border: none;
+    box-shadow: none;
+    justify-content: center;
+    min-height: clamp(50px, min(10dvh, 11vw), 89px);
+    padding: 0 2px;
+  }
+  .panel-heading {
+    text-align: center;
+    padding-bottom: 1.4%;
+  }
+  .panel-heading h1 {
+    font: clamp(19px, 4.4cqi, 35px)/1.2 var(--heading);
+    text-shadow: var(--coc-outline-sm);
+  }
+  .panel-badge,
+  .window-location,
+  .panel-heading p {
+    display: none;
+  }
+  .guardian-help,
+  .panel-back-btn {
+    order: -1;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: url('/assets/hud-native/v19/unit-back.png') center/contain no-repeat;
+    border: none;
+    box-shadow: none;
+  }
+  .guardian-help {
+    background: none;
+  }
+  .guardian-help img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .panel-back-btn svg {
+    display: none;
+  }
+  .modal-body {
+    padding: 4px 12px 10px;
+    text-align: center;
+    background: none;
+    color: white;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+    scrollbar-width: thin;
+  }
+}
+.guardian-line {
+  color: #ffcc33;
+  font: clamp(12px, 2.8dvh, 19px)/1.35 var(--heading);
+  margin: 0 0 8px;
+}
+.guardian-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3%;
+  padding: 5px 0;
+  article {
+    position: relative;
+    min-width: 0;
+    background: url('/assets/hud-native/v19/guardian-panel.png') center/100% 100% no-repeat;
+    border-radius: 15px;
+    isolation: isolate;
+    &::before {
+      position: absolute;
+      content: '';
+      inset: 69% 0 1%;
+      background: url('/assets/hud-native/v19/guardian-glow.png') center/100% 100% no-repeat;
+      mix-blend-mode: screen;
+      z-index: -1;
+    }
+  }
+}
+.guardian-menu [data-guard-state='active'] {
+  box-shadow:
+    inset 0 0 0 3px #ffcc33,
+    inset 0 0 40px #ffb01c42;
+}
+.guardian-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 8px 6px 0;
+  color: white;
+  background: none;
+  font: clamp(14px, 2.3vw, 23px)/1.3 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+  img {
+    width: 100%;
+    height: clamp(86px, min(24vw, 34dvh), 230px);
+    object-fit: contain;
+    pointer-events: none;
+  }
+  strong {
+    position: relative;
+  }
+  b {
+    display: inline-block;
+    min-width: 1.55em;
+    background: #080818;
+    border: 1px solid #999;
+    border-radius: 5px;
+    font-size: 0.76em;
+    vertical-align: middle;
+  }
+  small {
+    font:
+      600 clamp(12px, 1.65vw, 16px)/1.24 system-ui,
+      sans-serif;
+    min-height: 2.55em;
+    padding: 0 6px;
+    display: grid;
+    align-items: center;
+    text-wrap: balance;
+    color: #efeaff;
+    text-shadow: 0 2px 1px #080518;
+  }
+}
+[data-defender='logger'] .guardian-picture img {
+  width: 81%;
+  justify-self: center;
+  transform: translate(-3%, 12%) scale(1.27);
+}
+[data-guard-state='training'] .guardian-picture img {
+  filter: grayscale(0.85);
+}
+[data-guard-state='training'] small {
+  color: #ffcc33;
+}
+.guardian-options {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 9px 13px;
+}
+.guardian-options button,
+.guardian-continue {
+  background: url('/assets/hud-native/v19/guardian-continue.png') center/100% 100% no-repeat;
+  font: clamp(10px, 1.4vw, 14px)/1.2 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+  color: white;
+  padding: 4px 3px 8px;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 9px;
+}
+.guardian-options .guardian-details {
+  background-image: url('/assets/hud-native/v19/unit-barracks.png');
+}
+.guardian-options button:disabled {
+  background: none;
+  color: #ffcc33;
+  opacity: 1;
+  cursor: default;
+}
+.guardian-payment span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.guardian-payment img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+.guardian-guide .guardian-cards {
+  margin: clamp(10px, 4dvh, 36px) auto;
+  article {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  img {
+    width: 100%;
+    height: clamp(82px, 24dvh, 199px);
+    object-fit: contain;
+    transform: translateY(-3%);
+  }
+  p {
+    align-self: center;
+    font:
+      700 clamp(13px, 2vw, 20px)/1.2 system-ui,
+      sans-serif;
+    color: white;
+    text-shadow: 0 2px 1px black;
+    margin: 0;
+    padding: 4% 6% 9%;
+    text-wrap: balance;
+  }
+  strong {
+    color: #ffcc33;
+  }
+}
+.guardian-continue {
+  width: clamp(126px, 22%, 199px);
+  min-height: clamp(46px, 9dvh, 82px);
+  font-size: clamp(15px, 2.5vw, 21px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ui:not(.reduce-motion) .guardian-guide :is(article, .guardian-continue) {
+    animation: guardian-appear 0.15s ease-out var(--arrival) backwards;
+  }
+}
+@keyframes guardian-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (min-width: 541px) and (max-height: 485px) {
+  .guardian-picture img {
+    height: clamp(84px, calc(100dvh - 230px), 154px);
+  }
+  .guardian-picture small {
+    font-size: 12px;
+    min-height: 2.5em;
+  }
+  .guardian-options {
+    padding: 3px 5px 7px;
+  }
+  .guardian-guide .guardian-cards {
+    margin: 4px 0;
+    img {
+      height: clamp(70px, calc(100dvh - 218px), 145px);
+    }
+    p {
+      font-size: clamp(12px, 3.8dvh, 16px);
+      padding: 1px 5% 8px;
+    }
+  }
+}
+@media (max-width: 540px) {
+  .guardian-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .guardian-picture {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    padding: 9px 8px 2px;
+    img {
+      grid-row: span 2;
+      height: clamp(76px, 12dvh, 120px);
+    }
+    strong {
+      align-self: end;
+      font-size: 17px;
+    }
+    small {
+      align-self: start;
+      font-size: 13px;
+    }
+  }
+  .guardian-options {
+    padding: 2px 10px 9px;
+  }
+  .guardian-options button {
+    font-size: 13px;
+  }
+  .guardian-guide .guardian-cards {
+    margin: 8px 0;
+    article {
+      grid-template-columns: 38% 1fr;
+      grid-template-rows: auto;
+      align-items: center;
+      padding: 4% 0;
+    }
+    img {
+      height: clamp(82px, 14dvh, 138px);
+    }
+    p {
+      font-size: clamp(14px, 4vw, 18px);
+      padding: 4%;
+    }
+  }
+}

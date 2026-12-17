@@ -9,6 +9,7 @@ export type Panel = PanelId | null;
 const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
   campaign: ['battle-log'],
   settings: ['deployment-size'],
+  guardians: ['roster-info', 'guardian-guide'],
   'roster-info': ['heroes', 'pets'],
   'spell-info': ['research'],
   'troop-info': ['research'],

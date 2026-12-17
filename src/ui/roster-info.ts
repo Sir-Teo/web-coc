@@ -2,16 +2,13 @@ import pictures from '../../reference/hud/roster-info-19.json';
 import guardians from '../../reference/hud/guardians-19.json' with { type: 'json' };
 import {
   GUARDIAN_NAMES,
-  GUARDIAN_SOURCE,
-  guardianLevelFor,
   guardianLevels,
   guardianStats,
-  guardianUpgrade,
   isGuardianKind,
-  trainingGuardian,
   type GuardianKind,
 } from '../game/native-guardians';
 import type { GameModel } from '../game/model';
+import { guardianPayment, guardianView } from './guardian-menu';
 import { projectTime } from './project-time';
 import {
   HERO_SOURCE,
@@ -144,15 +141,13 @@ function petDetails(m: GameModel, kind: PetKind) {
 }
 
 function guardianDetails(m: GameModel, kind: GuardianKind) {
-  const hall = m.townhall;
-  const owned = !!hall && hall.level >= 18;
-  const level = owned ? guardianLevelFor(hall, kind) : 1;
-  const training = owned && trainingGuardian(hall) === kind;
-  const active = owned && !training && (hall.guardian ?? 'longshot') === kind;
+  const { owned, level, training, active, next, source, destination, disabled } = guardianView(
+    m,
+    kind,
+  );
   const current = guardianStats(kind, level);
   const max = guardianLevels(kind);
   const ceiling = guardianStats(kind, max);
-  const next = guardianUpgrade(kind, level);
   const dps = current.damage / current.interval;
   const stats: StatList = {
     core: 7,
@@ -184,17 +179,11 @@ function guardianDetails(m: GameModel, kind: GuardianKind) {
     stats,
     level,
     owned,
-    source: guardians.guardians[GUARDIAN_SOURCE[kind]],
+    source,
     status: training ? 'Upgrading' : active ? 'Defending' : 'Available',
     action: `guardian-select:${kind}`,
-    destination: !owned
-      ? 'Town Hall 18'
-      : training
-        ? 'Upgrading'
-        : active
-          ? guardians.active
-          : guardians.select,
-    disabled: !owned || training || active || !!m.battle,
+    destination,
+    disabled,
     detail: !owned
       ? 'Guardians defend your village starting at Town Hall 18.'
       : training
@@ -207,7 +196,7 @@ function guardianDetails(m: GameModel, kind: GuardianKind) {
   };
 }
 
-export function rosterInfo(m: GameModel, kind: RosterKind) {
+export function rosterInfo(m: GameModel, kind: RosterKind, manage = false) {
   const view = validHero(kind)
     ? heroDetails(m, kind)
     : validPet(kind)
@@ -220,6 +209,8 @@ export function rosterInfo(m: GameModel, kind: RosterKind) {
     const index = stats.rows.findIndex(([label]) => label === 'Unlock requirement');
     if (index >= 0) stats.rows.unshift(...stats.rows.splice(index, 1));
   }
+  const payment = manage && isGuardianKind(kind) ? guardianPayment(m, kind) : '';
+  const hint = payment ? guardians.upgrading : view.detail;
   return detailWindow({
     kind,
     type,
@@ -236,12 +227,13 @@ export function rosterInfo(m: GameModel, kind: RosterKind) {
       'Attack interval',
       'Healing interval',
     ]),
-    tactic: view.owned ? `${status} · ${view.detail}` : view.detail,
-    actions: button(
-      action,
-      destination,
-      'unit-upgrade',
-      view.type === 'guardian' && view.disabled ? 'disabled' : '',
-    ),
+    tactic: view.owned ? `${status} · ${hint}` : hint,
+    actions:
+      button(
+        action,
+        destination,
+        'unit-upgrade',
+        view.type === 'guardian' && view.disabled ? 'disabled' : '',
+      ) + payment,
   });
 }

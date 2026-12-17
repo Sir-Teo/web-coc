@@ -1,3 +1,4 @@
+import guardianData from '../../reference/hud/guardians-19.json' with { type: 'json' };
 import profile from '../../reference/hud/player-profile-19.json' with { type: 'json' };
 import settingsData from '../../reference/hud/settings-19.json' with { type: 'json' };
 import battleLog from '../../reference/hud/battle-log-19.json' with { type: 'json' };
@@ -253,6 +254,8 @@ export const PANELS = {
   surrender: panel('Battle · Confirm', (state) => state.surrender(), 'This review does not pause combat.', {
     src: 'hud-native/campaign.png',
   }),
+  guardians: panel('Town Hall', guardianData.title, 'Select a Guardian or review an upgrade.', buildBadge),
+  'guardian-guide': panel('Town Hall', guardianData.title, 'How Guardians defend your village.', buildBadge),
   'roster-info': panel(
     'Army',
     (s) => s.roster(),

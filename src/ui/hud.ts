@@ -78,6 +78,7 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { barrelStats } from '../game/barrel-stats';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
+import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
 import { quickArmyCapacity, quickArmyNameNote } from './quick-armies';
@@ -382,7 +383,6 @@ import {
   guardianStats,
   trainingGuardian,
   isGuardianKind,
-  guardianUpgrade,
 } from '../game/native-guardians';
 
 const SPELL_TOWER_LABEL: Record<SpellTowerMode, string> = {
@@ -451,6 +451,7 @@ const SHORTFALL_RETURN_PANELS = new Set<NonNullable<Panel>>([
   'castle-repair',
   'info',
   'building-upgrade',
+  'roster-info',
   'research',
   'research-review',
   'heroes',
@@ -1934,6 +1935,10 @@ export class HUD {
       panel === 'info' ||
       panel === 'stop-upgrade' ||
       panel === 'speedup' ||
+      panel === 'guardians' ||
+      panel === 'guardian-guide' ||
+      (panel === 'roster-info' && this.menuPath.backFrom(panel)?.panel === 'guardians') ||
+      this.shortfallReturn?.panel === 'roster-info' ||
       panel === 'building-upgrade' ||
       this.shortfallReturn?.panel === 'building-upgrade' ||
       (panel === 'heroes' && this.actionSource?.id === 'hero-hall-heroes');
@@ -2726,6 +2731,16 @@ export class HUD {
         else if (this.panel === 'merge-confirm') this.render();
         break;
       }
+      case 'guardians':
+        if (!this.panel && !m.battle && m.townhallLevel >= 18 && m.townhall?.id === m.selected)
+          this.show('guardians');
+        break;
+      case 'guardian-guide':
+        if (this.panel === 'guardians') this.show('guardian-guide');
+        break;
+      case 'guardian-continue':
+        if (this.panel === 'guardian-guide') this.panelBack();
+        break;
       case 'guardian-next': {
         const current = m.townhall?.guardian ?? 'longshot';
         if (!m.townhall) break;
@@ -2740,9 +2755,17 @@ export class HUD {
         }
         break;
       }
-      case 'guardian-upgrade':
-        if (m.upgradeGuardian()) this.audio.play('build');
+      case 'guardian-upgrade': {
+        if (this.panel !== 'roster-info' || this.menuPath.backFrom(this.panel)?.panel !== 'guardians' ||
+            m.selected !== m.townhall?.id || this.inspectedRoster !== arg || !isGuardianKind(arg)) break;
+        const offer = guardianOffer(m, arg);
+        if (!offer || offer.issue || offer.action !== a) break;
+        if (m.upgradeGuardian(arg)) {
+          this.audio.play('build');
+          this.panelBack();
+        }
         break;
+      }
       case 'supercharge': {
         const b = m.state.buildings.find((v) => v.id === Number(arg));
         if (!b || b.id !== m.selected || this.panel || m.editing) break;
@@ -3836,9 +3859,10 @@ export class HUD {
         break;
       }
       case 'guardian-select':
-        if (this.panel === 'roster-info' && this.inspectedRoster === arg && isGuardianKind(arg))
+        if ((this.panel === 'guardians' || (this.panel === 'roster-info' && this.inspectedRoster === arg)) && isGuardianKind(arg))
           m.selectGuardian(arg);
         break;
+      case 'guardian-details':
       case 'roster-info':
         if (isRosterKind(arg)) {
           this.inspectedRoster = arg;
@@ -6741,18 +6765,14 @@ export class HUD {
   private guardianButtons(b: Building) {
     if (b.kind !== 'townhall' || b.level < 18) return '';
     const kind = b.guardian ?? 'longshot';
-    const next = b.upgradeEnd ? null : guardianUpgrade(kind, b.guardianLevel ?? 1);
-    return `${buildingButton(
+    const state = trainingGuardian(b) === kind ? 'Upgrading' : `Level ${b.guardianLevel ?? 1}`;
+    return buildingButton('guardians', 'guardians', guardianLabels.title) + buildingButton(
       kind,
       'guardian-next',
-      `<span>${GUARDIAN_NAMES[kind]}</span><small>Level ${b.guardianLevel ?? 1}</small>`,
+      `<span>${GUARDIAN_NAMES[kind]}</span><small>${state}</small>`,
       'game-btn',
-      `aria-label="Switch Town Hall Guardian (currently ${GUARDIAN_NAMES[kind]})"`,
-    )}${
-      next
-        ? this.contextPaidButton('upgrade', 'guardian-upgrade', `Guardian ${next.level}`, next)
-        : ''
-    }`;
+      `aria-label="${guardianLabels.cycle} (currently ${GUARDIAN_NAMES[kind]}, ${state})"`,
+    );
   }
   private inspectedMerge: MergedKind = 'ricochetcannon';
   private pendingMerge?: PendingMergeReview;
@@ -9392,7 +9412,9 @@ export class HUD {
     'restore-army': () => this.restoreArmyReview(),
     cookbook: () => this.cookbook(),
     'battle-log': () => battleLogWindow(this.model, clock),
-    'roster-info': () => rosterInfo(this.model, this.inspectedRoster),
+    guardians: () => guardianMenu(this.model),
+    'guardian-guide': guardianGuide,
+    'roster-info': () => rosterInfo(this.model, this.inspectedRoster, this.menuPath.backFrom(this.panel)?.panel === 'guardians'),
     'spell-info': () => this.spellInfo(),
     'troop-info': () => this.troopInfo(),
     campaign: () => this.campaignPanel.render(this.model, this.campaignFilter),
@@ -9451,7 +9473,9 @@ export class HUD {
     return panelFrame(panel, typeof content === 'string' ? content : content.body, this.panelText, {
       attack: panel === 'campaign' ? this.campaignPanel.navigation : undefined,
       parent: this.inventoryReview ? undefined : this.menuPath.backFrom(panel)?.panel,
-      tabs: (panel === 'heroes' || panel === 'journey') && this.model.journeyOpen ? hallTabs(panel) : undefined,
+      tabs: panel === 'guardians'
+        ? button('guardian-guide', '<img src="/assets/hud-native/v19/info-help.png" alt="">', 'guardian-help', 'aria-label="How Guardians work"')
+        : (panel === 'heroes' || panel === 'journey') && this.model.journeyOpen ? hallTabs(panel) : undefined,
       upgrade: this.pendingUpgrade,
       decision: typeof content === 'string' ? undefined : content,
       applying: this.applyingVillage,
@@ -10975,6 +10999,8 @@ export class HUD {
       updateStopUpgrade(this.modalEl, m, this.pendingStop);
     if (this.panel === 'work-potion' && this.potion)
       updatePotionDialog(this.modalEl, m, this.potion.review);
+    if (this.panel === 'guardians')
+      setText(this.modalEl.querySelector('[data-guardian-end]'), remainingTraining(m));
     if (this.panel === 'speedup') this.updateSpeedup();
     if (this.panel === 'building-upgrade') this.updateUpgradeFooter();
     if (this.panel === 'info') {

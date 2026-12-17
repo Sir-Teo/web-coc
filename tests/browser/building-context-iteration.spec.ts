@@ -432,7 +432,11 @@ test('special upgrade jobs preserve their identities and guardian mode remains c
   const old = await guardian.getAttribute('aria-label');
   await guardian.tap();
   await expect(guardian).not.toHaveAttribute('aria-label', old!);
-  await card.locator('[data-action="guardian-upgrade"]').tap();
+  await card.locator('[data-action="guardians"]').tap();
+  await page.locator('[data-action="guardian-details:smasher"]').tap();
+  await page.locator('[data-action="guardian-upgrade:smasher:2"]').tap();
+  await expect(page.locator('[data-defender="smasher"]')).toHaveAttribute('data-guard-state','training');
+  await page.locator('[data-panel="guardians"] [data-action="close"]').tap();
   await expect(card).toHaveAttribute('data-building-state', 'guardian');
   await expect(card.locator('.context-job-label')).toContainText('Guardian level 2');
   await expect(guardian).toBeEnabled();

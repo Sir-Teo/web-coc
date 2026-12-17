@@ -80,7 +80,16 @@ Each Guardian has its own level. Existing saves retain their earned level
 for all three until the first separate upgrade finishes. The profile offers
 a preview at level one before unlock. Select changes the defender, including
 while a different Guardian trains. Training starts at the Town Hall.
-The shared detail panel is a web adaptation.
+The three-column selection menu and shared detail panel are web adaptations.
+The Town Hall can start training a named Guardian without changing defenders.
+An upgrade is confirmed on that Guardian's detail panel.
+
+Help uses `guardians_info` at frame 59, the named `anim_stop`. Its title,
+card background, glow, three pictures and Continue button are separate artwork.
+The three cards appear at frames 13, 23 and 33 on a 60 fps timeline. A fourth
+instruction string exists in the language file but has no card in this export.
+The browser approximates the fades, stacks the cards on narrow screens and
+keeps the glow still to avoid continuous repaints.
 
 ```sh
 python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
@@ -338,9 +347,11 @@ source hashes, named slots and frame-zero layers from `sc/ui.sc`. The standard
 `building_menu` places `selected_name` above a centered 800 × 117 `button_area`.
 Its Upgrade face has the price and currency above the hammer and the caption below.
 The 500 × 700 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
-contains 29 static button faces and five adaptations. A plain frame supports web
+contains 29 static button faces and six adaptations. A plain frame supports web
 shortcuts, Move combines the four placement arrows, and the three guardian
-portraits use the switch control. Dynamic text, costs and eligibility come from
+portraits use the switch control. The separate `buildingbutton_guardians`
+launcher groups the three portraits in its empty icon slot.
+Dynamic text, costs and eligibility come from
 the selected building. Magic items reuse the inventory images.
 
 The Clan Castle control selects either `icon_patrol` or `icon_zzz` in
