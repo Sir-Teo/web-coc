@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { hurtUnit } from './native-status';
 import { distance2D } from './distance';
 import native from '../../reference/santa-trap/runtime.json' with { type: 'json' };
@@ -69,13 +70,14 @@ export function stepSanta(battle: Battle, state: TrapState) {
   while (santa.hits < santa.strikes.length) {
     const strike = santa.strikes[santa.hits];
     if (strike.hitAt > battle.elapsed + 1e-9) break;
+    const canDamage = splashFilter(battle);
     // Spell allegiance belongs to the defending trap; both attacking layers are hit.
     for (const unit of battle.units)
       if (
         unit.hp > 0 &&
         !unit.ejected &&
         (unit.spawnedAt ?? 0) <= strike.hitAt + 1e-9 &&
-        distance2D(unit.x - strike.x, unit.y - strike.y) <= SANTA_SPELL.radius
+        distance2D(unit.x - strike.x, unit.y - strike.y) <= SANTA_SPELL.radius && canDamage(unit)
       )
         hurtUnit(battle, unit, SANTA_SPELL.damage, battle.elapsed, undefined, true);
     santa.hits++;

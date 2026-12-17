@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { distance2D } from './distance';
 import { BUILDINGS, TROOPS, combatHousing, isDefense, isTrap } from './data';
 import { battleMapSize } from './grid';
@@ -250,11 +251,12 @@ function stepCraftedEffects(ctx: NativeDefenseContext, tower: Building, state: N
   if (!due.length) return;
   state.bombs = state.bombs.filter((bomb) => bomb.at > at + EPS);
   for (const bomb of due) {
+    const canDamage = splashFilter(battle);
     for (const u of battle.units)
       if (
         liveTarget(u, bomb.at) &&
         !u.native?.burrowed &&
-        distance2D(u.x - bomb.x, u.y - bomb.y) <= bomb.radius + EPS
+        distance2D(u.x - bomb.x, u.y - bomb.y) <= bomb.radius + EPS && canDamage(u)
       )
         hurtUnit(battle, u, bomb.damage * ctx.defenseScale, bomb.at, tower.id, false, true);
     ctx.effect({ type: 'blast', x: bomb.x, y: bomb.y, radius: bomb.radius, color: 0xff8fc4 });
@@ -1059,12 +1061,13 @@ export function resolveDefenseImpact(ctx: NativeTroopContext, p: CombatProjectil
       at,
       immediate: true,
     });
+  const canDamage = splashFilter(battle, struck ? target : undefined);
   if (shot.shock) {
     for (const u of battle.units) {
       if (!liveTarget(u, at) || u.native?.burrowed) continue;
       const d = distance2D(u.x - p.x, u.y - p.y);
       if (d <= shot.shock.inner + EPS || d > shot.shock.outer + EPS) continue;
-      hurtUnit(battle, u, shot.shock.damage, at, p.sourceId, false, true);
+      if (canDamage(u)) hurtUnit(battle, u, shot.shock.damage, at, p.sourceId, false, true);
       if (shot.shock.pushback > 0 && combatHousing(u) <= shot.shock.housing && !u.native?.siege)
         knockback(ctx, u, p.x, p.y, shot.shock.pushback);
     }
@@ -1088,7 +1091,7 @@ export function resolveDefenseImpact(ctx: NativeTroopContext, p: CombatProjectil
         liveTarget(u, at) &&
         air(u) === layer &&
         !u.native?.burrowed &&
-        distance2D(u.x - p.x, u.y - p.y) <= shot.layerSplash + EPS
+        distance2D(u.x - p.x, u.y - p.y) <= shot.layerSplash + EPS && canDamage(u)
       )
         hurtUnit(battle, u, p.damage, at, p.sourceId, false, true);
   }
@@ -1100,7 +1103,7 @@ export function resolveDefenseImpact(ctx: NativeTroopContext, p: CombatProjectil
         !air(u) &&
         !u.native?.burrowed &&
         u.id !== (struck ? target!.id : -1) &&
-        distance2D(u.x - p.x, u.y - p.y) <= shot.splash + EPS
+        distance2D(u.x - p.x, u.y - p.y) <= shot.splash + EPS && canDamage(u)
       )
         hurtUnit(battle, u, p.damage, at, p.sourceId, false, true);
   }
@@ -1152,6 +1155,7 @@ function scatter(
   at: number,
 ) {
   const level = shot.scatter!.level;
+  const canDamage = splashFilter(battle, target);
   const { inner, outer, angle, near, far } = fragmentProfile(p.native!.name, level);
   const half = ((angle / 2) * Math.PI) / 180;
   const dx = p.x - p.fromX,
@@ -1170,7 +1174,7 @@ function scatter(
       d <= inner
         ? p.damage + (near - p.damage) * (inner ? d / inner : 1)
         : near + (far - near) * ((d - inner) / Math.max(EPS, outer - inner));
-    hurtUnit(battle, u, Math.max(0, fragment), at);
+    if (canDamage(u)) hurtUnit(battle, u, Math.max(0, fragment), at);
   }
 }
 
@@ -1342,13 +1346,14 @@ function stepDeathBomb(ctx: NativeDefenseContext, tower: Building, state: Native
   const weapon = weaponFor(tower);
   const death = weapon?.death;
   if (!death) return;
+  const canDamage = splashFilter(ctx.battle);
   const c = center(tower);
   for (const u of ctx.battle.units)
     if (
       (ctx.battle.nativeTownHallDeathSplash ? liveAttacker(u, at) : liveTarget(u, at)) &&
       !u.native?.recalled &&
       !u.native?.burrowed &&
-      distance2D(u.x - c.x, u.y - c.y) <= death.radius + EPS
+      distance2D(u.x - c.x, u.y - c.y) <= death.radius + EPS && canDamage(u)
     )
       hurtUnit(ctx.battle, u, death.damage * ctx.defenseScale, at);
   ctx.effect({ type: 'blast', x: c.x, y: c.y, radius: death.radius, color: 0xff5a2a, major: true });

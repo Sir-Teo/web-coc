@@ -178,6 +178,7 @@ export type SpellKind =
   | 'iceblock'
   | 'angry';
 export type ResearchKind = TroopKind | SpellKind;
+export type LabKind = ResearchKind | import('./squads').SquadKind;
 export type Resource = 'gold' | 'elixir' | 'dark';
 /** What a purchase is paid in. Gems buy Builder's Huts and nothing else is priced in them. */
 export type Payment = Resource | 'gems';

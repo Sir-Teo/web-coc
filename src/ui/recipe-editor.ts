@@ -96,11 +96,11 @@ export class RecipeEditor {
       kinds
         .flatMap((k) => {
           const count = this.count(k);
-          const available = isSquad(k) ? m.squadBarracksLevel >= SQUADS[k].unlock : isSpellKind(k) ? m.spellUnlocked(k) : m.troopUnlocked(k);
+          const available = isSquad(k) ? !m.squadTrainingIssue(k) : isSpellKind(k) ? m.spellUnlocked(k) : m.troopUnlocked(k);
           if (!count && !available) return [];
           const name = html(isSquad(k) ? SQUADS[k].name : isSpellKind(k) ? SPELLS[k].name : TROOPS[k].name);
           const meter = meters[isSpellKind(k) ? 1 : isSiege(k) ? 2 : 0];
-          const space = isSquad(k) ? squadSpace(k) : isSpellKind(k) ? SPELLS[k].space : isSiege(k) ? 1 : TROOPS[k].space;
+          const space = isSquad(k) ? squadSpace(k, m.squadLevel(k)) : isSpellKind(k) ? SPELLS[k].space : isSiege(k) ? 1 : TROOPS[k].space;
           const room = available ? `data-room="${meter.kind}" data-space="${space}"` : '';
           return `<div class="recipe-unit" data-recipe-unit="${k}"><img src="${isSquad(k) ? '/' + SQUADS[k].icon : image(k)}" alt=""><strong>${name}</strong>
         ${button(`recipe-adjust:${k},-1`, '−', 'game-btn stone', `data-minus data-repeat aria-label="Remove one ${name}" ${count ? '' : 'disabled'}`)}

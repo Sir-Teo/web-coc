@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { hurtUnit, unitTriggersTraps } from './native-status';
 import { distance2D } from './distance';
 import { BUILDINGS, TROOPS, unitSpace, combatHousing, springCapacity, trapStats } from './data';
@@ -363,7 +364,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
         battle.nativeRoster &&
         !trap.npc &&
         battle.catalog !== 'goblin-v1';
-      let damage = power;
+      let damage = power * (1 - (target.squad?.trap ?? 0));
       if (
         !nativeSpring &&
         battle.nativeSpringPetDamage &&
@@ -377,7 +378,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
         damage = Math.trunc((power * Math.max(0, Math.min(100, 100 - reduction))) / 100);
       }
       const outcome = nativeSpring
-        ? nativeSpringTrapOutcome(target, trap.level, power)
+        ? nativeSpringTrapOutcome(target, trap.level, damage)
         : target.hero
           ? { ejected: false, hp: Math.max(0, target.hp - power * 0.5), bounce: true }
           : {
@@ -407,12 +408,13 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
         ((trap.kind === 'airbomb' && battle.nativeAirBombSplashEligibility) ||
           (trap.kind === 'bomb' && battle.nativeBombSplashEligibility) ||
           (trap.kind === 'giantbomb' && battle.nativeGiantBombSplashEligibility));
+      const canDamage = splashFilter(battle);
       const splashEligible = splashWithoutTrigger
         ? (u: Unit) => canHit(u) && !u.native?.burrowed
         : eligible;
       for (const u of battle.units)
         if (splashEligible(u) && distance2D(u.x - state.x, u.y - state.y) <= d.radius) {
-          hurtUnit(battle, u, power, battle.elapsed, undefined, true);
+          if (canDamage(u)) hurtUnit(battle, u, power, battle.elapsed, undefined, true);
           // Version 45: bombs push small troops (Pushback / PushbackHousingLimit).
           if (
             'pushback' in d &&

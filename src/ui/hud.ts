@@ -336,6 +336,7 @@ import {
   type TroopKind,
   type SpellKind,
   type ResearchKind,
+  type LabKind,
 } from '../game/data';
 import {
   GameModel,
@@ -927,7 +928,7 @@ export class HUD {
   private surrenderBattle?: Battle;
   private practiceReview?: { battle: Battle; mode: PracticeRestart };
   private buildingListFilter = { query: '', category: 'All' as BuildingListCategory };
-  private reviewedResearch: ResearchKind = 'swordsman';
+  private reviewedResearch: LabKind = 'swordsman';
   private researchFilter = { open: false, query: '', family: 'all' as ArmyFamily };
   private researchWalletKey = '';
   onSharedPreviewShown: (kind: 'layout' | 'army') => void = () => {};
@@ -2798,7 +2799,7 @@ export class HUD {
           preview = spikyTowerPreview(tower.level);
         } else if (this.panel === 'squad-info') {
           if (arg !== this.inspectedSquad) break;
-          preview = unitPreview(this.inspectedSquad, 1, k => m.armyLevel(k));
+          preview = unitPreview(this.inspectedSquad, m.squadLevel(this.inspectedSquad), k => m.armyLevel(k));
         } else {
           const kind = this.panel === 'troop-info' ? this.inspectedTroop
             : this.panel === 'spell-info' ? this.inspectedSpell
@@ -3228,7 +3229,7 @@ export class HUD {
         break;
       case 'hammer-research':
         m.useHammer(isSpellKind(arg) ? 'hammer-of-spells' : 'hammer-of-fighting', {
-          research: arg as ResearchKind,
+          research: arg as LabKind,
         });
         this.render();
         break;
@@ -3989,7 +3990,7 @@ export class HUD {
         break;
       case 'research-review': {
         if ((this.panel !== 'research-queue' && this.panel !== 'research') || m.battle) break;
-        this.reviewedResearch = arg as ResearchKind;
+        this.reviewedResearch = arg as LabKind;
         this.show('research-review');
         this.modalEl.querySelector<HTMLElement>('.lab-portrait h3')?.focus({ preventScroll: true });
         break;
@@ -4034,7 +4035,7 @@ export class HUD {
         break;
       case 'research-start': {
         const idle = !m.state.research;
-        m.research(arg as ResearchKind);
+        m.research(arg as LabKind);
         if (idle && m.state.research) {
           if (this.panel === 'research-review') this.toast('');
           this.audio.effect('Troop Upgrade Start', 'build');
@@ -4301,7 +4302,7 @@ export class HUD {
         break;
       case 'train-fill':
         if (isSquad(arg))
-          m.trainSquad(arg, Math.floor((m.capacity - m.armySize - m.queuedSize) / squadSpace(arg)));
+          m.trainSquad(arg, Math.floor((m.capacity - m.armySize - m.queuedSize) / squadSpace(arg, m.squadLevel(arg))));
         else m.fillTroop(arg as TroopKind);
         break;
       case 'brew-fill':
@@ -9215,7 +9216,7 @@ export class HUD {
       if (!key(name).includes(key(f.query))) return false;
     }
     if (isSquad(kind)) {
-      if (f.show === 'unlocked') return m.squadBarracksLevel >= SQUADS[kind].unlock;
+      if (f.show === 'unlocked') return !m.squadTrainingIssue(kind);
       if (f.show === 'ready') return !!m.state.army[kind];
       return true;
     }
@@ -9479,7 +9480,7 @@ export class HUD {
     const spell = (k: SpellKind) => stack(k, SPELLS[k].name, spells[k], levels?.spellLevels[k]);
     const cards = levels?.lineup
       ? levels.lineup.map((card) => 'troop' in card ? troop(card.troop) : 'spell' in card ? spell(card.spell) : '')
-      : [...TROOP_ORDER.filter((k) => army[k]).map(troop), ...SQUAD_KEYS.filter(k => army[k]).map(k => stack(k, SQUADS[k].name, army[k]!, 1)), ...SPELL_ORDER.filter((k) => spells[k]).map(spell)];
+      : [...TROOP_ORDER.filter((k) => army[k]).map(troop), ...SQUAD_KEYS.filter(k => army[k]).map(k => stack(k, SQUADS[k].name, army[k]!, this.model.squadLevel(k))), ...SPELL_ORDER.filter((k) => spells[k]).map(spell)];
     return `<div class="composition">${cards.join('')}</div>`;
   }
   private castleComposition(castle?: ArmyRecipe['castle'], named = false, key = 'castle') {
@@ -9577,7 +9578,7 @@ export class HUD {
     if (!preset)
       return `<p class="layout-import-summary${code ? ' bad' : ''}" data-army-import-state="${code ? 'invalid' : 'empty'}">${code ? 'This army link is damaged or unsupported.' : 'Preview an army link here before using it.'}</p>`;
     const issue = this.model.armyPreparationIssue(preset.army, preset.spells);
-    return `<div class="quick-shared-result" data-army-import-state="${issue ? 'blocked' : 'ready'}"><h4>${html(preset.name)}</h4><p class="layout-import-summary">${armySpace(preset.army)} troop spaces · ${spellSpace(preset.spells)} spell spaces${presetSiege(preset.army) ? ` · ${presetSiege(preset.army)} siege` : ''}</p>${this.quickCapacity(preset.army, preset.spells)}${issue ? `<p class="layout-import-summary bad">${html(issue)}</p>` : '<p class="quick-status-message">Ready to use. This replaces your current prepared army.</p>'}${button('army-import', `${icon('Check', 16)} Use shared army`, 'game-btn green', issue ? 'disabled' : '')}${saveSharedControls(this.model)}${this.quickArmyComposition(preset.army, preset.spells, 'shared')}${preset.heroes?.length ? this.presetHeroes(preset) : ''}${this.castleComposition(preset.castle, true)}${decoded!.notes.length ? `<p class="preset-empty army-import-notes">${decoded!.notes.map(html).join(' · ')}.</p>` : ''}</div>`;
+    return `<div class="quick-shared-result" data-army-import-state="${issue ? 'blocked' : 'ready'}"><h4>${html(preset.name)}</h4><p class="layout-import-summary">${armySpace(preset.army, this.model.state.squadLevels)} troop spaces · ${spellSpace(preset.spells)} spell spaces${presetSiege(preset.army) ? ` · ${presetSiege(preset.army)} siege` : ''}</p>${this.quickCapacity(preset.army, preset.spells)}${issue ? `<p class="layout-import-summary bad">${html(issue)}</p>` : '<p class="quick-status-message">Ready to use. This replaces your current prepared army.</p>'}${button('army-import', `${icon('Check', 16)} Use shared army`, 'game-btn green', issue ? 'disabled' : '')}${saveSharedControls(this.model)}${this.quickArmyComposition(preset.army, preset.spells, 'shared')}${preset.heroes?.length ? this.presetHeroes(preset) : ''}${this.castleComposition(preset.castle, true)}${decoded!.notes.length ? `<p class="preset-empty army-import-notes">${decoded!.notes.map(html).join(' · ')}.</p>` : ''}</div>`;
   }
   private async shareArmy(slot?: number) {
     const code = this.model.armyShareCode(slot);
@@ -9725,7 +9726,7 @@ export class HUD {
     const save = free >= 0
       ? `<div class="recipe-save-choice">${button(`recipe-save:${recipe.id}`, `${icon('Save',16)} ${ARMY_RECIPE_TEXTS.save}`, 'game-btn stone', `title="Save recipe in slot ${free+1}" aria-description="Save recipe in slot ${free+1}"`)}<small>Save to slot ${free+1}</small></div>`
       : `<div class="cookbook-overwrite"><p>Replace a saved recipe · Undo available in Saved Recipes</p><div class="recipe-slots">${[0,1,2].map(slot => `<div class="recipe-slot-choice">${button(`recipe-save:${recipe.id},${slot}`, String(slot+1), 'game-btn stone', `aria-label="Save over ${html(presets[slot]!.name)}" title="Replace recipe in slot ${slot+1}"`)}<small>${html(presets[slot]!.name)}</small></div>`).join('')}</div></div>`;
-    return `<article class="preset-card recipe-card" data-recipe="${recipe.id}" data-recipe-state="${view.state}" data-recipe-guide="${!!recipe.guide}" aria-labelledby="recipe-heading-${recipe.id}"><div class="recipe-head"><h3 id="recipe-heading-${recipe.id}" tabindex="-1">${html(recipe.name)}</h3><small>${html(creator)} · ${armySpace(recipe.army)} troop · ${spellSpace(recipe.spells)} spell spaces${siege ? ` · ${siege} siege` : ''}</small></div><div class="recipe-state-row"><strong class="recipe-state-label">${html(stateLabel)}</strong>${view.savedSlots.length ? `<span class="recipe-saved-note">Saved in slot${view.savedSlots.length === 1 ? '' : 's'} ${view.savedSlots.map(slot => slot+1).join(', ')}</span>` : ''}</div>${this.quickCapacity(recipe.army,recipe.spells)}${view.issue ? `<p class="quick-status-message bad">${html(view.issue)} You can still save this recipe for later.</p>` : view.changes.length ? `<p class="quick-status-message">${view.changes.length} lineup or loadout ${view.changes.length === 1 ? 'note' : 'notes'} to review before using this army.</p>` : '<p class="quick-status-message">All preparation and lineup requirements are met.</p>'}<div class="preset-actions cookbook-card-actions">${button(`recipe-use:${recipe.id}`, `${icon('Check',16)} ${view.issue ? ARMY_RECIPE_TEXTS.cannotTrain : 'Use army'}`, 'game-btn green', `${view.issue ? 'disabled' : ''} aria-description="${html(view.issue ?? (view.changes.length ? 'Review lineup changes before replacing your army' : 'Replace the current prepared army'))}"`)}${recipe.guide ? `<a class="game-btn stone" href="${html(recipe.guide)}" target="_blank" rel="noopener noreferrer" title="Opens the creator’s video in a new tab">${icon('Play',16)} Watch guide</a>` : ''}${save}</div>${this.quickArmyComposition(recipe.army,recipe.spells,`recipe-${recipe.id}`)}${recipe.heroes.length ? this.presetHeroes(recipe,ARMY_RECIPE_TEXTS.autofix) : ''}${this.castleComposition(recipe.castle,true,`castle-${recipe.id}`)}</article>`;
+    return `<article class="preset-card recipe-card" data-recipe="${recipe.id}" data-recipe-state="${view.state}" data-recipe-guide="${!!recipe.guide}" aria-labelledby="recipe-heading-${recipe.id}"><div class="recipe-head"><h3 id="recipe-heading-${recipe.id}" tabindex="-1">${html(recipe.name)}</h3><small>${html(creator)} · ${armySpace(recipe.army, this.model.state.squadLevels)} troop · ${spellSpace(recipe.spells)} spell spaces${siege ? ` · ${siege} siege` : ''}</small></div><div class="recipe-state-row"><strong class="recipe-state-label">${html(stateLabel)}</strong>${view.savedSlots.length ? `<span class="recipe-saved-note">Saved in slot${view.savedSlots.length === 1 ? '' : 's'} ${view.savedSlots.map(slot => slot+1).join(', ')}</span>` : ''}</div>${this.quickCapacity(recipe.army,recipe.spells)}${view.issue ? `<p class="quick-status-message bad">${html(view.issue)} You can still save this recipe for later.</p>` : view.changes.length ? `<p class="quick-status-message">${view.changes.length} lineup or loadout ${view.changes.length === 1 ? 'note' : 'notes'} to review before using this army.</p>` : '<p class="quick-status-message">All preparation and lineup requirements are met.</p>'}<div class="preset-actions cookbook-card-actions">${button(`recipe-use:${recipe.id}`, `${icon('Check',16)} ${view.issue ? ARMY_RECIPE_TEXTS.cannotTrain : 'Use army'}`, 'game-btn green', `${view.issue ? 'disabled' : ''} aria-description="${html(view.issue ?? (view.changes.length ? 'Review lineup changes before replacing your army' : 'Replace the current prepared army'))}"`)}${recipe.guide ? `<a class="game-btn stone" href="${html(recipe.guide)}" target="_blank" rel="noopener noreferrer" title="Opens the creator’s video in a new tab">${icon('Play',16)} Watch guide</a>` : ''}${save}</div>${this.quickArmyComposition(recipe.army,recipe.spells,`recipe-${recipe.id}`)}${recipe.heroes.length ? this.presetHeroes(recipe,ARMY_RECIPE_TEXTS.autofix) : ''}${this.castleComposition(recipe.castle,true,`castle-${recipe.id}`)}</article>`;
   }
   /** Reveal a roster or detail selection, preserving a compatible catalog filter and scroll. */
   private openUnitInArmy(kind: ResearchKind) {
@@ -10053,7 +10054,7 @@ export class HUD {
     for (const card of Array.from(this.modalEl.querySelectorAll<HTMLElement>('[data-research-kind]'))) {
       const start = card.querySelector<HTMLButtonElement>('[data-action^="research-start:"]');
       if (!start) continue;
-      const q = researchQuote(this.model, card.dataset.researchKind as ResearchKind);
+      const q = researchQuote(this.model, card.dataset.researchKind as LabKind);
       card.dataset.researchState = q.state;
       start.disabled = q.disabled;
       start.classList.toggle('stone', q.disabled || q.short);
@@ -11071,7 +11072,7 @@ export class HUD {
         }
         const spell = troop ? null : (action.slice('spell:'.length) as SpellKind);
         const view = isSquad(squad)
-          ? { count: b.remaining[squad] ?? 0, selected: squadSelected(m, squad), level: 1,
+          ? { count: b.remaining[squad] ?? 0, selected: squadSelected(m, squad), level: m.squadLevel(squad),
               canSelect: !!b.remaining[squad], state: b.remaining[squad] ? 'ready' : 'empty',
               reason: b.remaining[squad] ? 'Tap to deploy the squad' : 'All deployed' }
           : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!);

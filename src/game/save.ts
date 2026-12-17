@@ -1,5 +1,5 @@
 import { practiceDefense } from './practice-defense';
-import { validSquadStock } from './squads';
+import { validSquadStock, validSquadLevels, isSquad, SQUADS } from './squads';
 import { readCastlePlan } from './army-counts';
 import { validSnacks } from './snacks';
 import { validStashedEffects } from './charge-effects';
@@ -180,6 +180,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
     s.buildings.length === 0 ||
     !s.army ||
     !validSquadStock(s.army) ||
+    (s.squadLevels !== undefined && !validSquadLevels(s.squadLevels)) ||
     !s.spells ||
     !s.settings ||
     !s.stats ||
@@ -430,11 +431,13 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (
     s.research !== undefined &&
     (!s.research ||
-      !(isSpellKind(s.research.kind) || TROOP_KEYS.includes(s.research.kind)) ||
+      !(isSquad(s.research.kind) || isSpellKind(s.research.kind) || TROOP_KEYS.includes(s.research.kind)) ||
       !finite(s.research.end) ||
       (isSpellKind(s.research.kind)
         ? (s.spellLevels?.[s.research.kind] ?? 1) >= maxSpellLevelFor(s.research.kind)
-        : (s.troopLevels?.[s.research.kind] ?? 1) >= maxTroopLevel(s.research.kind)))
+        : isSquad(s.research.kind)
+          ? (s.squadLevels?.[s.research.kind] ?? 1) >= SQUADS[s.research.kind].housing.length
+          : (s.troopLevels?.[s.research.kind] ?? 1) >= maxTroopLevel(s.research.kind)))
   )
     return false;
   if (

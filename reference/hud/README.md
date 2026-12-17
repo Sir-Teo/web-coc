@@ -148,8 +148,8 @@ The [importer](../../scripts/import-apk-unit-previews.py) follows the
 `PreviewScenario` column in the supplied character, spell, hero, pet
 and squad tables. The [manifest](unit-previews-19.json) lists the level at which
 each reference first appears. A blank cell inherits the preceding value.
-The 106 entries share 95 scenes. Guardians have their own four scenes above.
-The twelve level 1 squads share eleven scenes. The Miner and Hog Rider
+The 106 entries share 103 scenes. Guardians have their own four scenes above.
+All 36 squad levels share nineteen scenes. The Miner and Hog Rider
 squads attack the same layout. The details screen supplies the player's
 member levels to the preview. The preview issues the same timed squad
 command used in raids and leaves the player's prepared army intact.

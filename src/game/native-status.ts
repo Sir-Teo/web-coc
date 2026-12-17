@@ -192,6 +192,7 @@ export function hurtUnit(
   secondary = false,
 ) {
   if (!(amount > 0) || unit.hp <= 0) return 0;
+  if (trap && unit.squad?.trap) amount *= 1 - unit.squad.trap;
   const state = battle.nativeRoster ? unit.native : undefined;
   // Burrowed and recalled units cannot be damaged at all.
   if (state?.burrowed || state?.recalled || state?.untargetable) return 0;

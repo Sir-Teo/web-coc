@@ -1,3 +1,4 @@
+import { hurtUnit } from './native-status';
 import { BUILDINGS, TROOPS, type TroopDef } from './data';
 import { distance2D } from './distance';
 import type { LateCombatContext, SpellTowerWeapon } from './late-campaign';
@@ -307,7 +308,7 @@ function applyPulse(
   }
 }
 
-function poisonTick(battle: Battle) {
+function poisonTick(battle: Battle, at: number) {
   for (const unit of battle.units) {
     const status = unit.late?.spellTower;
     if (!status || (status.poisonTime <= 0 && status.poisonHold <= 0) || unit.hp <= 0) continue;
@@ -319,8 +320,11 @@ function poisonTick(battle: Battle) {
         status.poisonDps = 0;
       }
     }
-    if (status.poisonTime > 0)
-      unit.hp -= (status.poisonDps * status.poisonTime * POISON_TICK) / 1000;
+    if (status.poisonTime > 0) {
+      const damage = (status.poisonDps * status.poisonTime * POISON_TICK) / 1000;
+      if (unit.squad) hurtUnit(battle, unit, damage, at);
+      else unit.hp -= damage;
+    }
   }
 }
 
@@ -345,7 +349,7 @@ function stepAuras({ battle }: LateCombatContext) {
       applyPulse(battle, family, next, nextAt);
       next.applied++;
     } else if (tickAt <= battle.elapsed + 1e-9) {
-      poisonTick(battle);
+      poisonTick(battle, tickAt);
       family.poisonTick++;
     } else break;
   }

@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { hurtUnit } from './native-status';
 import type { Battle, Building, MortarShell, FX } from './model';
 import { TROOPS } from './data';
@@ -62,12 +63,13 @@ export function launchMortarShell(
 export function stepMortarShells(battle: Battle, emit: (fx: FX) => void) {
   for (const shell of [...battle.shells].sort((a, b) => a.impact - b.impact)) {
     if (shell.impact > battle.elapsed + 1e-9) continue;
+    const canDamage = splashFilter(battle);
     for (const unit of battle.units)
       if (
         unit.hp > 0 &&
         !TROOPS[unit.kind].flying &&
         (unit.spawnedAt ?? 0) <= shell.impact + 1e-9 &&
-        distance2D(unit.x - shell.x, unit.y - shell.y) <= shell.radius
+        distance2D(unit.x - shell.x, unit.y - shell.y) <= shell.radius && canDamage(unit)
       )
         hurtUnit(battle, unit, shell.damage, shell.impact);
     const state = battle.mortars?.[shell.sourceId];

@@ -76,11 +76,30 @@ The [squad importer](../scripts/import-apk-squads.py) reads the character
 and squad tables, the training icons and the dedicated detail portraits.
 Town Halls 8–19 allow one Squad Barracks. Each building level unlocks one
 new squad. The [Army drawer](../tests/browser/squads.spec.ts) offers all
-twelve at squad level 1. Each member uses its own troop level. The play
+twelve at three levels. Each member uses its own troop level. The play
 button in squad details runs the package demonstration without spending
-troops. The local simulation uses level 1 defenses as a baseline for
-relative levels and allows 15 seconds after the final deployment. Higher squad
-research, special abilities and their housing discounts remain unimplemented.
+troops. The simulation scales defense levels from the squad's progress,
+applies the package offsets and allows 15 seconds after the last command.
+
+The [Laboratory](RESEARCH-QUEUE.md) upgrades one squad at a time using
+the shared research slot. The Baby Dragon and P.E.K.K.A. / Electro Titan
+housing reductions apply to prepared armies and saved recipes as soon as
+research completes. A live battle keeps its starting levels.
+
+| Ability | Behavior |
+| --- | --- |
+| Splash Resistance | Limits the number of squad members damaged by one blast. Each command has its own limit. |
+| Trap Sense | Reduces trap damage. Spring ejection still depends on housing. |
+| Stealthy Start | Hides Wall Breakers for 3 or 4 seconds from the command, including delayed members. |
+| Shielded Start | Protects the group for 2 or 3 seconds from the command. |
+| Focus Attack | The P.E.K.K.A. and Electro Titan follow a squadmate's valid building target. |
+| Tantrum | Baby Dragons ignore only their own squad when checking for other nearby air units. |
+
+The [combat rules](../src/game/squad-combat.ts) use the selected victim
+first and simulation order for the remaining blast slots. This ordering,
+the handling of separate damage pulses and the choice of the first valid
+shared target are local interpretations. The package supplies the limits,
+timers and multipliers.
 
 The game uses shared camp housing and counts one command against the
 squad's listed housing cost. The package distinguishes `UnitProduction`

@@ -1,3 +1,4 @@
+import { squadTarget } from './squad-combat';
 import { resolveFlameFlingerImpact } from './native-flame-flinger-impact';
 import {
   beginFlameFlingerBurst,
@@ -593,6 +594,10 @@ function followPetMaster(ctx: NativeTroopContext, unit: Unit, s: NativeUnitStats
 /** Choose the nearest eligible building, honoring the unit's native favorite target. */
 function chooseTarget(ctx: NativeTroopContext, u: Unit, base: NativeUnitStats) {
   const battle = ctx.battle;
+  if (u.squad?.focus) {
+    const shared = ctx.buildingsById.get(squadTarget(battle, u) ?? -1);
+    if (shared && (ctx.isTargetable?.(shared) ?? targetableBuilding(battle, shared))) return shared;
+  }
   const angry = (u.native?.angryUntil ?? 0) > battle.elapsed + 1e-9 && base.heal <= 0;
   const s = angry ? { ...base, preferredClass: 'Defense', preferredBuilding: '' } : base;
   const siegeRow = isSiege(u.kind) ? nativeRow('characters', s.name, s.level) : undefined;
@@ -1142,8 +1147,7 @@ export function stepNativeUnit(
     babyDragon && state.alone
       ? actionDt *
         (1 +
-          num(nativeRow('abilities', s.ability, s.abilityLevel), 'BoostAttackSpeedPercentage') /
-            100)
+          (u.squad?.rage?.attack ?? num(nativeRow('abilities', s.ability, s.abilityLevel), 'BoostAttackSpeedPercentage') / 100))
       : actionDt;
   const burstRate =
     (superDragon || flameFlinger) && dt > 0 ? phaseDt / dt / unitAttackIntervalScale(u, at) : 0;
@@ -1710,11 +1714,13 @@ function aloneScale(battle: Battle, u: Unit, s: NativeUnitStats, state: NativeUn
   // Keep the original path for Baby Dragons and historical recordings.
   if (battle.nativeHeroPassives && u.hero) return 1;
   if (!s.ability) return 1;
-  const radius = aloneRadius(s.ability, s.abilityLevel);
+  const rage = u.squad?.rage;
+  const radius = rage?.radius ?? aloneRadius(s.ability, s.abilityLevel);
   if (radius <= 0) return 1;
   const alone = !battle.units.some(
     (other) =>
       other.id !== u.id &&
+      (!rage || other.squad?.id !== u.squad?.id) &&
       other.hp > 0 &&
       (!battle.nativeFriendlyEligibility || friendlyCombatant(other, battle.elapsed)) &&
       !other.ejected &&
@@ -1724,6 +1730,7 @@ function aloneScale(battle: Battle, u: Unit, s: NativeUnitStats, state: NativeUn
   );
   state.alone = alone;
   if (!alone) return 1;
+  if (rage) return 1 + rage.damage;
   const row = nativeRow('abilities', s.ability, s.abilityLevel);
   const attackBoost = num(row, 'BoostAttackSpeedPercentage') / 100;
   // Attack speed shortens the interval; damage per hit rises separately.

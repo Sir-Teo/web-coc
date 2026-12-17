@@ -1,9 +1,10 @@
+import { splashFilter } from './squad-combat';
 import type { LateCombatContext } from './late-campaign';
 import type { Battle, Building, Unit } from './model';
 import { TROOPS } from './data';
 import { spellTowerDefenseBoost } from './spell-tower';
 import { nativeOwned } from './native-ownership';
-import { unitInvisible } from './native-status';
+import { hurtUnit, unitInvisible } from './native-status';
 import {
   SCATTERSHOT,
   SCATTERSHOT_NATIVE_TILE,
@@ -238,8 +239,10 @@ function tick(
   s.hitMs = Math.min(s.hitMs - SCATTERSHOT.chargeMs, SCATTERSHOT.chargeMs);
 }
 
-function damageUnit(u: Unit, damage: number, at: number) {
-  u.hp = Math.max(0, u.hp - damage);
+function damageUnit(battle: Battle, u: Unit, damage: number, at: number) {
+  if (u.squad) hurtUnit(battle, u, damage, at);
+  else u.hp -= damage;
+  u.hp = Math.max(0, u.hp);
   if (u.hp <= 0) u.defeatedAt ??= at;
 }
 
@@ -279,6 +282,7 @@ function stepProjectiles(battle: Battle, state: ScattershotBattleState, at: numb
         dirX = 1;
         dirY = 0;
       }
+      const canDamage = splashFilter(battle, alive);
       let primaryHits = 0;
       const cx = native(hitX),
         cy = native(hitY);
@@ -287,7 +291,8 @@ function stepProjectiles(battle: Battle, state: ScattershotBattleState, at: numb
         const ux = cx - native(u.x),
           uy = cy - native(u.y);
         if (ux * ux + uy * uy >= SCATTERSHOT.damageRadius * SCATTERSHOT.damageRadius) continue;
-        damageUnit(u, p.damage, at);
+        if (!canDamage(u)) continue;
+        damageUnit(battle, u, p.damage, at);
         primaryHits++;
       }
       state.impacts.push({
@@ -310,6 +315,7 @@ function stepProjectiles(battle: Battle, state: ScattershotBattleState, at: numb
       continue;
     }
     if (at + 1e-9 < p.spellAt!) continue;
+    const canDamage = splashFilter(battle);
     // Shard cone: target layer only, between MinRadius and Radius behind the impact, linear falloff.
     const impact = state.impacts.find((row) => row.id === p.id)!;
     const ax = native(p.x),
@@ -330,7 +336,8 @@ function stepProjectiles(battle: Battle, state: ScattershotBattleState, at: numb
         1,
         Math.max(0, (d - SCATTERSHOT.coneMinRadius) / Math.max(1e-9, span)),
       );
-      damageUnit(u, p.spellDamage + (p.spellMinDamage - p.spellDamage) * falloff, at);
+      if (!canDamage(u)) continue;
+      damageUnit(battle, u, p.spellDamage + (p.spellMinDamage - p.spellDamage) * falloff, at);
       impact.shardHits++;
     }
     p.arrivedAt = -1;

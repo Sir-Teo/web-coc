@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import profile from '../../reference/hud/guardians-19.json' with { type: 'json' };
 import { battleMapSize } from './grid';
 import { nonWallBuildings } from './building-lists';
@@ -270,11 +271,12 @@ export function stepGuardian(ctx: NativeTroopContext, g: GuardianDefender, dt: n
     g.deathResolved = true;
     const when = g.defeatedAt + stats.death.delay;
     if (stats.death.damage > 0) {
+      const canDamage = splashFilter(battle);
       for (const u of battle.units)
         if (
           live(u, when) &&
           (stats.death.air || !air(u)) &&
-          distance2D(u.x - g.x, u.y - g.y) <= stats.death.radius + EPS
+          distance2D(u.x - g.x, u.y - g.y) <= stats.death.radius + EPS && canDamage(u)
         )
           hurtUnit(battle, u, stats.death.damage, when);
       ctx.effect({ type: 'blast', x: g.x, y: g.y, radius: stats.death.radius, color: 0xff7a3c });
@@ -474,11 +476,12 @@ function attack(
     return;
   }
   if (!stats.projectile) {
+    const canDamage = splashFilter(battle, target);
     // Smasher: melee swing with splash that reaches ground and air units.
     for (const u of battle.units)
       if (
         live(u, at) &&
-        (u.id === target.id || distance2D(u.x - target.x, u.y - target.y) <= stats.splash + EPS)
+        (u.id === target.id || distance2D(u.x - target.x, u.y - target.y) <= stats.splash + EPS) && canDamage(u)
       )
         hurtUnit(
           battle,

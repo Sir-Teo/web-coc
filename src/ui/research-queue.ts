@@ -1,8 +1,9 @@
 import queue from '../../reference/builder-menu/queue-19.json';
-import { isSpellKind, maxTroopLevel, SPELLS, TROOPS, type ResearchKind } from '../game/data';
+import { isSpellKind, type LabKind } from '../game/data';
 import { formatTime, type GameModel } from '../game/model';
 import { superOriginal } from '../game/special-troops';
-import { maxSpellLevelFor } from '../game/spell-progression';
+import { isSquad, SQUAD_KEYS } from '../game/squads';
+import { researchName, researchMaximum } from '../game/laboratory';
 import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { button, html, n } from './menu-controls';
 import { projectTime } from './project-time';
@@ -32,13 +33,13 @@ export function prepareResearchReview() {
   }
 }
 
-export function researchQuote(m: GameModel, kind: ResearchKind) {
+export function researchQuote(m: GameModel, kind: LabKind) {
   const spell = isSpellKind(kind);
   const level = m.researchLevel(kind);
-  const maximum = spell ? maxSpellLevelFor(kind) : maxTroopLevel(kind);
+  const maximum = researchMaximum(kind);
   const max = level >= maximum;
   const nextLevel = Math.min(level + 1, maximum);
-  const unlockIssue = spell ? m.spellTrainingIssue(kind) : m.troopTrainingIssue(kind);
+  const unlockIssue = m.researchUnlockIssue(kind);
   const requiredLab = m.researchLaboratory(kind);
   const lab = m.laboratory;
   const gated = !!unlockIssue || !lab || lab.level < requiredLab;
@@ -102,10 +103,10 @@ export function researchQuote(m: GameModel, kind: ResearchKind) {
   };
 }
 
-const kinds = [...TROOP_ORDER.filter((kind) => !superOriginal(kind)), ...SPELL_ORDER];
+const kinds = [...TROOP_ORDER.filter((kind) => !superOriginal(kind)), ...SPELL_ORDER, ...SQUAD_KEYS];
 
-function researchRow(m: GameModel, kind: ResearchKind, q: ReturnType<typeof researchQuote>) {
-  const name = html(isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name);
+function researchRow(m: GameModel, kind: LabKind, q: ReturnType<typeof researchQuote>) {
+  const name = html(researchName(kind));
   const level = `Level ${q.level} → ${q.nextLevel}`;
   const duration = projectTime(m.researchSeconds(kind));
   const details = q.active ? 'Research in progress' : duration;
@@ -136,6 +137,7 @@ export function researchQueue(m: GameModel) {
     other: string[] = [];
   let locked = false;
   for (const kind of kinds) {
+    if (isSquad(kind) && !m.squadBarracksLevel && m.state.research?.kind !== kind) continue;
     const q = researchQuote(m, kind);
     if (q.max) continue;
     if (!q.active && q.gated) {
@@ -163,13 +165,13 @@ export function researchQueue(m: GameModel) {
 
 export function researchReview(
   m: GameModel,
-  kind: ResearchKind,
+  kind: LabKind,
   q: ReturnType<typeof researchQuote>,
   stats: string,
   actions: string,
   portrait: string,
 ) {
-  const name = isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
+  const name = researchName(kind);
   const duration =
     q.active && m.state.research
       ? `<strong data-research>${formatTime((m.state.research.end - m.clock) / 1000)}</strong>`

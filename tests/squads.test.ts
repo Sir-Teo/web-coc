@@ -6,7 +6,11 @@ import { quickArmySlot } from '../src/ui/quick-armies';
 import { battleResultView } from '../src/ui/battle-result-view';
 import { battleLogRow } from '../src/ui/battle-log-view';
 import { emptyArmy } from '../src/game/army';
-import { SQUAD_KEYS, SQUADS, squadGroups, formationAt } from '../src/game/squads';
+import { stepMortarShells } from '../src/game/mortar-attack';
+import { hurtUnit, unitHidden } from '../src/game/native-status';
+import { researchQuote } from '../src/ui/research-queue';
+import { researchBenefits } from '../src/ui/research-benefits';
+import { type SquadKind, SQUAD_KEYS, SQUADS, squadGroups, formationAt } from '../src/game/squads';
 import { validateSave } from '../src/game/save';
 import { validateReplay } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -156,4 +160,202 @@ it('retains squad-only recipes through edits, links, reloads and preparation gat
   const restored = new GameModel(structuredClone(m.state));
   restored.loadArmyPreset(0);
   expect(restored.armySize).toBe(140);
+});
+
+function laboratory(level = 17) {
+  const m = village();
+  m.state.buildings.push(makeBuilding(m.state.nextId++, 'laboratory', 14, 20, level));
+  m.state.elixir = 33_000_000;
+  m.state.dark = 530_000;
+  return m;
+}
+
+it.each(SQUAD_KEYS)('researches both %s levels, charging the outgoing row and gating on the destination', kind => {
+  let m = laboratory(16);
+  const { research, housing } = SQUADS[kind];
+  expect(researchQuote(m, kind).reason).toContain('Laboratory level 17');
+  m.research(kind);
+  expect(m.state.research).toBeUndefined();
+  m.laboratory!.level = 17;
+  m.state.buildings[1].constructing = true;
+  m.research(kind);
+  expect(m.state.research).toBeUndefined();
+  delete m.state.buildings[1].constructing;
+  expect(m.trainSquad(kind)).toBe(true);
+  for (const level of [1, 2]) {
+    const quote = research[level - 1];
+    const currency = m.researchResource(kind);
+    expect(currency).toBe(quote.resource);
+    m.state[currency] = quote.cost;
+    expect(researchQuote(m, kind).state).toBe('ready');
+    m.research(kind);
+    expect(m.state[currency]).toBe(0);
+    const end = m.clock + quote.seconds * 1000;
+    expect(m.state.research).toEqual({ kind, end });
+    expect(validateSave(m.state)).toBe(true);
+    m = new GameModel(structuredClone(m.state));
+    m.tick(end - 1);
+    expect(m.squadLevel(kind)).toBe(level);
+    m.tick(end);
+    expect(m.squadLevel(kind)).toBe(level + 1);
+    expect(m.armySize).toBe(housing[level]);
+    expect(m.state.research).toBeUndefined();
+  }
+  expect(researchQuote(m, kind).state).toBe('max');
+  m.research(kind);
+  expect(m.state.research).toBeUndefined();
+  expect(validateSave(m.state)).toBe(true);
+});
+
+it('quotes exact times, resources and housing savings and rejects invalid ranks', () => {
+  const m = laboratory();
+  expect(m.researchSeconds('barchersquad')).toBe(11 * 86400);
+  expect(m.researchCost('barchersquad')).toBe(23_500_000);
+  expect(m.researchResource('minionsquad')).toBe('dark');
+  expect(m.researchCost('minionsquad')).toBe(370_000);
+  m.state.squadLevels = { babydragonsquad: 3, pekkaetitansquad: 3 };
+  expect(m.trainSquad('babydragonsquad', 3)).toBe(true);
+  expect(m.trainSquad('pekkaetitansquad', 2)).toBe(true);
+  expect(m.armySize).toBe(160);
+  expect(researchBenefits('babydragonsquad', 2, 3).summary).toContain('26 → 24');
+  for (const squadLevels of [{ barchersquad: 0 }, { barchersquad: 4 }, { barchersquad: 2.5 }, { archer: 2 }, null, []])
+    expect(validateSave({ ...m.state, squadLevels })).toBe(false);
+});
+
+function deployResearched(kind: SquadKind, level = 3, count = 1) {
+  const m = village();
+  m.state.squadLevels = { [kind]: level };
+  expect(m.trainSquad(kind, count)).toBe(true);
+  m.startBattle(0, true);
+  for (let i = 0; i < count; i++) expect(m.deploy(6, 6)).toBe(true);
+  return m;
+}
+
+it('counts each blast separately for overlapping Barch squads, without protecting ordinary troops', () => {
+  const m = deployResearched('barchersquad', 3, 2);
+  const b = m.battle!;
+  for (let i = 0; i < 9; i++) m.step(0.05);
+  expect(b.units).toHaveLength(60);
+  b.units.push({ ...b.units[0], id: 1000, squad: undefined });
+  const shell = { sourceId: 1, x: 6, y: 6, fromX: 20, fromY: 20, launched: 0, radius: 5, impact: b.elapsed, damage: 1 };
+  b.shells.push(shell, { ...shell });
+  stepMortarShells(b, () => {});
+  for (const id of [1, 2]) {
+    const members = b.units.filter(u => u.squad?.id === id);
+    expect(members).toHaveLength(30);
+    expect(members.reduce((sum, u) => sum + u.maxHp - u.hp, 0)).toBe(10);
+  }
+  expect(b.units.at(-1)!.hp).toBe(b.units.at(-1)!.maxHp - 2);
+});
+
+it('measures Stealthy Start from the command for the fifth Wall Breaker', () => {
+  const m = deployResearched('wallbreakersquad', 2);
+  for (let i = 0; i < 53; i++) m.step(0.05);
+  expect(m.battle!.units).toHaveLength(5);
+  for (const unit of m.battle!.units) {
+    expect(unitHidden(unit, 2.999)).toBe(true);
+    expect(unitHidden(unit, 3)).toBe(false);
+  }
+});
+
+it('uses separate shield and trap protection rules at impact', () => {
+  const b = deployResearched('healersquad').battle!;
+  expect(hurtUnit(b, b.units[0], 100, 2.999)).toBe(0);
+  expect(hurtUnit(b, b.units[0], 100, 3)).toBe(100);
+  const hogs = deployResearched('hogridersquad').battle!;
+  expect(hurtUnit(hogs, hogs.units[0], 100, 0, undefined, true)).toBe(60);
+  expect(hurtUnit(hogs, hogs.units[0], 100)).toBe(100);
+});
+
+it('ignores squadmates for Tantrum while nearby independent air units end it', () => {
+  const m = deployResearched('babydragonsquad');
+  m.step(0.05);
+  const b = m.battle!;
+  expect(b.units.map(u => u.native?.alone)).toEqual([true, true, true]);
+  b.units.push({ ...structuredClone(b.units[0]), id: 500, squad: undefined });
+  m.step(0.05);
+  // The far end is five tiles away, beyond the package radius of 4.5.
+  expect(b.units.map(u => u.native?.alone)).toEqual([false, false, true, false]);
+  b.units[3].x = b.units[1].x;
+  b.units[3].y = b.units[1].y;
+  m.step(0.05);
+  expect(b.units.map(u => u.native?.alone)).toEqual([false, false, false, false]);
+});
+
+it('makes the Titan follow the first target even from another side of the village', () => {
+  const m = deployResearched('pekkaetitansquad');
+  const b = m.battle!;
+  m.step(0.05);
+  expect(b.units).toHaveLength(1);
+  m.step(0.05);
+  expect(b.units).toHaveLength(2);
+  b.units[1].target = null;
+  b.units[1].x = b.units[1].y = 38;
+  m.step(0.05);
+  expect(b.units[0].target).toBeTruthy();
+  expect(b.units[1].target).toBe(b.units[0].target);
+  b.units[0].target = null;
+  b.units[1].target = 5;
+  m.step(0.05);
+  expect(b.units[0].target).toBe(5);
+});
+
+it('keeps mid-raid research out of the recording and uses recorded ranks on a different village', () => {
+  const m = laboratory();
+  m.state.squadLevels = { wallbreakersquad: 2 };
+  m.trainSquad('wallbreakersquad');
+  m.research('wallbreakersquad');
+  const end = m.state.research!.end;
+  m.startBattle(0, true);
+  m.tick(end);
+  expect(m.state.squadLevels.wallbreakersquad).toBe(3);
+  expect(m.squadLevel('wallbreakersquad')).toBe(2);
+  m.deploy(3, 3);
+  for (let i = 0; i < 53; i++) m.step(0.05);
+  m.finishBattle();
+  const record = m.state.raidLog![0];
+  expect(record.levels?.wallbreakersquad).toBe(2);
+  const data = parseReplayFile(JSON.stringify(makeReplayFile(record.replay!)));
+  expect(validateReplay({ ...data, version: 317 })).toBe(false);
+  expect(validateReplay({ ...data, initial: { ...data.initial, squadLevels: { wallbreakersquad: 4 } } })).toBe(false);
+  const viewer = new GameModel();
+  expect(viewer.openReplay(data)).toBe(true);
+  for (let i = 0; i < 55; i++) viewer.step(0.05);
+  expect(viewer.battle!.units).toEqual(m.battle!.units);
+  m.returnHome();
+  expect(m.squadLevel('wallbreakersquad')).toBe(3);
+});
+
+it('uses the existing troop Book and Hammer without spending spell items', () => {
+  const m = laboratory();
+  m.addMagicItem('book-of-fighting');
+  m.addMagicItem('hammer-of-fighting');
+  m.addMagicItem('hammer-of-spells');
+  m.research('minionsquad');
+  expect(m.state.dark).toBe(160_000);
+  expect(m.useHammer('hammer-of-fighting', { research: 'minionsquad' })).toBe(false);
+  expect(m.useBook('book-of-fighting', { research: true })).toBe(true);
+  expect(m.squadLevel('minionsquad')).toBe(2);
+  expect(m.useHammer('hammer-of-spells', { research: 'minionsquad' })).toBe(false);
+  expect(m.useHammer('hammer-of-fighting', { research: 'minionsquad' })).toBe(true);
+  expect(m.squadLevel('minionsquad')).toBe(3);
+  expect(m.state.dark).toBe(160_000);
+  expect(m.magicItemCount('hammer-of-spells')).toBe(1);
+});
+
+it('keeps version 317 formations at level one on a fully researched viewer', () => {
+  const source = village();
+  source.trainSquad('barchersquad');
+  source.startBattle(0, true);
+  source.deploy(3, 3);
+  for (let i = 0; i < 10; i++) source.step(0.05);
+  source.finishBattle();
+  const old = { ...source.state.raidLog![0].replay!, version: 317 };
+  const viewer = village();
+  viewer.state.squadLevels = { barchersquad: 3 };
+  expect(viewer.openReplay(old)).toBe(true);
+  for (let i = 0; i < 12; i++) viewer.step(0.05);
+  expect(viewer.squadLevel('barchersquad')).toBe(1);
+  expect(viewer.battle!.units).toEqual(source.battle!.units);
+  expect(viewer.battle!.squadSerial).toBeUndefined();
 });

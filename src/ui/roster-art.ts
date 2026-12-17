@@ -1,3 +1,4 @@
+import { isSquad, SQUADS, type SquadKind } from '../game/squads';
 import { isSpellKind, type TroopKind, type SpellKind } from '../game/data';
 import { TROOP_SOURCE } from '../game/native-units';
 import { HERO_SOURCE, PET_SOURCE, type HeroKind, type PetKind } from '../game/native-hero-data';
@@ -5,6 +6,7 @@ import { SPELL_NAMES } from '../game/troop-progression';
 
 /** Roster cards use the source table's standalone UI icon, separate from world art. */
 export function rosterIcon(kind: string) {
+  if (isSquad(kind)) return '/' + SQUADS[kind].icon;
   const spell = isSpellKind(kind);
   const name = spell
     ? SPELL_NAMES[kind]
@@ -24,7 +26,8 @@ export const petRosterIcon = (kind: PetKind) => iconPath('pet', PET_SOURCE[kind]
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /** The info screen uses BigPicture. Two exports are also present on the results screen. */
-export function unitPortrait(kind: TroopKind | SpellKind) {
+export function unitPortrait(kind: TroopKind | SpellKind | SquadKind) {
+  if (isSquad(kind)) return '/' + SQUADS[kind].portrait;
   if (isSpellKind(kind)) return rosterIcon(kind)!;
   const picture =
     kind === 'archer' || kind === 'wizard'

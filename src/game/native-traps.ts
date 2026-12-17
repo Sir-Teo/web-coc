@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { distance2D } from './distance';
 import { BUILDINGS, TROOPS, combatHousing, type BuildingKind } from './data';
 import { battleMapSize } from './grid';
@@ -114,11 +115,12 @@ export function stepNativeTrap(battle: Battle, trap: Building, effect: (fx: FX) 
   if (at + 1e-9 < state.activatedAt + delay) return false;
   state.resolved = true;
   const when = state.activatedAt + delay;
+  const canDamage = splashFilter(battle);
   for (const u of battle.units) {
     if (!live(u, when) || u.native?.burrowed) continue;
     const d = distance2D(u.x - c.x, u.y - c.y);
     if (d > values.radius + 1e-9) continue;
-    hurtUnit(battle, u, values.damage, when, undefined, true);
+    if (canDamage(u)) hurtUnit(battle, u, values.damage, when, undefined, true);
     if (d <= values.throwRadius + 1e-9 && !u.native?.siege && u.hp > 0)
       fling(battle, u, c.x, c.y, values.throwDistance);
     u.target = null;
@@ -187,6 +189,7 @@ export function tornadoPulse(
 ) {
   const interval = cast.interval || 0.128;
   const inner = tiles(row, 'TornadoInnerRadius');
+  const canDamage = splashFilter(battle);
   const siegeTier = nativeGlobal('TORNADO_SIEGE_FORCE_TIER', 1);
   // Solid footprints once per pulse; buildings do not move mid-pulse.
   const solids: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -201,7 +204,7 @@ export function tornadoPulse(
       dy = u.y - cast.y,
       d = distance2D(dx, dy);
     if (d > radius + 1e-9) continue;
-    if (num(row, 'Damage') > 0) hurtUnit(battle, u, num(row, 'Damage'), at, undefined, true);
+    if (num(row, 'Damage') > 0 && canDamage(u)) hurtUnit(battle, u, num(row, 'Damage'), at, undefined, true);
     if (u.native?.burrowed || u.hp <= 0 || d < 1e-6) continue;
     const tier = u.native?.siege
       ? siegeTier

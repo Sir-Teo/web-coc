@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { flameFlingerPoisonDamage } from './native-flame-flinger-poison';
 import { fieldSpellHistoryUntil } from './field-spell-effects';
 import { cancelNativeAttackWindup } from './native-attack-windup';
@@ -999,6 +1000,7 @@ function harmAttackers(
   const poison = num(row, 'PoisonDPS');
   const quake = num(row, 'TroopDamagePermil') / 1000;
   const interval = seconds(row, 'TimeBetweenHitsMS') || 0.4;
+  const canDamage = splashFilter(battle);
   const townHallPoison =
     battle.nativeTownHallHeroPoison && (cast.name === 'TH14 Poison' || cast.name === 'TH15 Poison');
   const groundOnly =
@@ -1012,7 +1014,7 @@ function harmAttackers(
     if (groundOnly && flying) continue;
     if (!inRange(distance2D(u.x - x, u.y - y))) continue;
     const scale = u.hero ? heroScale : 1;
-    if (damage > 0) hurtUnit(battle, u, damage * scale, at);
+    if (damage > 0 && canDamage(u)) hurtUnit(battle, u, damage * scale, at);
     if (quake > 0) {
       // Repeated Spell Tower quakes on one unit deal 1/(2n-1) of the damage (official wiki).
       const e = unitEffects(u);

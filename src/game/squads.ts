@@ -11,9 +11,16 @@ export const SQUAD_KEYS = (Object.keys(SQUADS) as SquadKind[]).sort(
 );
 export const isSquad = (key: unknown): key is SquadKind =>
   typeof key === 'string' && Object.hasOwn(SQUADS, key);
-export const squadSpace = (kind: SquadKind) => SQUADS[kind].housing[0];
-export const squadHousing = (army: SquadStock) =>
-  SQUAD_KEYS.reduce((n, k) => n + (army[k] ?? 0) * squadSpace(k), 0);
+export type SquadLevels = Partial<Record<SquadKind, number>>;
+export const validSquadLevels = (levels: unknown): levels is SquadLevels =>
+  !!levels && typeof levels === 'object' && !Array.isArray(levels) &&
+  Object.entries(levels).every(([k, n]) =>
+    isSquad(k) && Number.isInteger(n) && n >= 1 && n <= SQUADS[k].housing.length);
+export const squadAbility = (kind: SquadKind, level: number) =>
+  level > 1 ? SQUADS[kind].abilities[level - 2] : undefined;
+export const squadSpace = (kind: SquadKind, level = 1) => SQUADS[kind].housing[level - 1];
+export const squadHousing = (army: SquadStock, levels?: SquadLevels) =>
+  SQUAD_KEYS.reduce((n, k) => n + (army[k] ?? 0) * squadSpace(k, levels?.[k]), 0);
 export const hasSquads = (army: SquadStock) => SQUAD_KEYS.some(k => (army[k] ?? 0) > 0);
 export const validSquadStock = (army: SquadStock) =>
   SQUAD_KEYS.every(k => !Object.hasOwn(army, k) ||
@@ -55,7 +62,7 @@ export function* armyBodies(army: Record<string, number>) {
   }
 }
 
-export type SquadArrival = { kind: TroopKind; x: number; y: number; at: number };
+export type SquadArrival = { command?: import('./squad-combat').SquadCommand; kind: TroopKind; x: number; y: number; at: number };
 
 /** Position a whole command once. Later waves retain its heading and legal drop area. */
 export function formationAt(

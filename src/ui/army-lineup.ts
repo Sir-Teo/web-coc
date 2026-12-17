@@ -120,7 +120,7 @@ export function updateLineup(
     const count = m.state.army[k];
     if (count) stacks.push({
       action: 'remove-squad:' + k, label: SQUADS[k].name, family: 'troop',
-      image: '/' + SQUADS[k].icon, count, level: 1,
+      image: '/' + SQUADS[k].icon, count, level: m.squadLevel(k),
     });
   }
   for (const k of SPELL_ORDER) {

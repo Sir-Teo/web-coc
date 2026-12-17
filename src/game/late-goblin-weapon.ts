@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { TROOPS } from './data';
 import { hurtUnit } from './native-status';
 import { distance2D } from './distance';
@@ -174,13 +175,14 @@ export function stepLateProjectiles(battle: Battle, projectiles: LateProjectile[
   )) {
     const struck: Unit[] = [];
     if (p.splash > 0) {
+      const canDamage = splashFilter(battle);
       for (const unit of battle.units)
         if (
           unit.hp > 0 &&
           !unit.ejected &&
           (unit.spawnedAt ?? 0) <= p.impact + 1e-9 &&
           !!TROOPS[unit.kind].flying === p.toAir &&
-          distance2D(unit.x - p.x, unit.y - p.y) <= p.splash
+          distance2D(unit.x - p.x, unit.y - p.y) <= p.splash && canDamage(unit)
         ) {
           applyLateImpact(battle, unit, p);
           struck.push(unit);

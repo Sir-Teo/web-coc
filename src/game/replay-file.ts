@@ -53,6 +53,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
           SQUAD_KEYS.filter(k => s.army[k] !== undefined).map(k => [k, s.army[k]]),
         ) },
         spells,
+        ...(s.squadLevels ? { squadLevels: { ...s.squadLevels } } : {}),
         troopLevels: army(s.troopLevels),
         // Pre-v17 recordings carry no spell levels: default each of the
         // version's own spells to 1. Keep the version's key set so JSON

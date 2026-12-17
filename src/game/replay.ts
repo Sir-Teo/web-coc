@@ -1,4 +1,4 @@
-import { SQUAD_KEYS, isSquad, squadUnits, withSquadMembers, validSquadStock, type SquadKind } from './squads';
+import { SQUAD_KEYS, isSquad, squadUnits, withSquadMembers, validSquadStock, validSquadLevels, type SquadLevels, type SquadKind } from './squads';
 import type { TroopKind } from './data';
 import { practiceLevelAt } from './practice-mode';
 import { prepareSiegeCargo, SIEGE_CARGO_REPLAY_VERSION, type SiegeCargoSetup } from './siege-cargo';
@@ -83,7 +83,8 @@ const FIRECRACKER_VERSION = 314;
 const ARMY_BUILDINGS_19_VERSION = 315;
 const SPIKY_TOWER_VERSION = 316;
 const SQUADS_VERSION = 317;
-export const REPLAY_VERSION = SQUADS_VERSION;
+const SQUAD_RESEARCH_VERSION = 318;
+export const REPLAY_VERSION = SQUAD_RESEARCH_VERSION;
 function firstExpandedVersion(kind: string, level: number) {
   if (!expandedLevel(kind, level)) return 0;
   if (kind === 'squadbarracks') return SQUADS_VERSION;
@@ -407,6 +408,7 @@ export interface ReplaySetup {
   /** Version 46+: every hero that may be deployed, with its items and pet. */
   heroes?: HeroSetup[];
   townhall?: number;
+  squadLevels?: SquadLevels;
   troopLevels: Army;
   spellLevels?: SpellBook;
   nextId: number;
@@ -1232,6 +1234,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     remaining: armyAt(setup.army, version),
     carried: { ...s.spells },
     spells: { ...s.spells },
+    ...(version >= SQUAD_RESEARCH_VERSION && s.squadLevels ? { squadLevels: { ...s.squadLevels } } : {}),
     troopLevels: armyAt(s.troopLevels, version),
     // A spell added after a recording was written has no level in it, and adding one would
     // change that recording's archived battle state.
@@ -1321,6 +1324,7 @@ export function validateReplay(value: unknown): value is ReplayData {
     !integer(s.nextId, 1, Number.MAX_SAFE_INTEGER - 10000) ||
     !counts(s.army, troopKeys, 0, 9999) ||
     !validSquadStock(s.army) ||
+    (s.squadLevels !== undefined && (value.version < SQUAD_RESEARCH_VERSION || !validSquadLevels(s.squadLevels))) ||
     (value.version < SQUADS_VERSION && SQUAD_KEYS.some(k => s.army[k] !== undefined)) ||
     (value.version < SKY_WAGON_VERSION && s.army.skywagon !== undefined && s.army.skywagon !== 0) ||
     !counts(s.spells, spellKeys, 0, 999) ||

@@ -1,3 +1,5 @@
+import { splashFilter } from './squad-combat';
+import { hurtUnit } from './native-status';
 import { groundCollision, type GroundCollision } from './subtile-path';
 import type { LateCombatContext } from './late-campaign';
 import type { Battle, Building, Unit } from './model';
@@ -465,14 +467,19 @@ function areaDamage(
   const cx = native(x),
     cy = native(y);
   let hits = 0;
+  const canDamage = splashFilter(battle);
   for (const u of battle.units) {
     if (!available(u, at)) continue;
     if (layer !== 'both' && flying(u) !== (layer === 'air')) continue;
     const dx = cx - native(u.x),
       dy = cy - native(u.y);
     if (dx * dx + dy * dy >= radius * radius) continue;
-    hits++;
-    u.hp = Math.max(0, u.hp - damage);
+    if (canDamage(u)) {
+      hits++;
+      if (u.squad) hurtUnit(battle, u, damage, at);
+      else u.hp -= damage;
+      u.hp = Math.max(0, u.hp);
+    }
     if (u.hp <= 0) u.defeatedAt ??= at;
     if (!pushback || u.hp <= 0 || u.hero || u.late?.eagleArtillery?.push) continue;
     const housing = eagleArtilleryTroopHousing(u.kind);

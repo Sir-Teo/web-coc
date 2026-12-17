@@ -40,10 +40,11 @@ def generate(apk):
         character = groups['characters'][name][0]
         require(int(character['GlobalID']) == squad['id'] and character['Squad'] == name,
                 'Review squad scenario ' + name)
-        # The additional links at squad research levels 2 and 3 need ability simulation.
-        scene = character['PreviewScenario']
-        links[name] = [[1, scene]]
-        used.add(scene)
+        links[name] = [[level, row['PreviewScenario']]
+                       for level, row in enumerate(groups['characters'][name], 1)
+                       if row.get('PreviewScenario')]
+        require(links[name][0][0] == 1, 'Missing squad demonstration ' + name)
+        used.update(key for _, key in links[name])
     scenes = {}
     for key in sorted(used):
         buildings, actors, spells, passengers, camera = [], [], [], [], []

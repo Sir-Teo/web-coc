@@ -8,7 +8,7 @@ Each row opens a single upgrade review. Compare the level, stats, currency, bala
 
 Select a portrait to compare levels without spending resources. Back returns to the same filter, position and portrait. Selecting a price starts research or opens the resource offer. The level badge shows the current level. A green project panel tracks the next level. The project timer and the building upgrade timer run independently.
 
-The desktop catalog has two rows. Use the arrows, wheel or a swipe to browse. Short landscape screens move the current project to the side. On portrait phones the list scrolls vertically. Search covers all 76 entries, including Sky Wagon and 17 Super Troops that follow their original troop's research.
+The desktop catalog has two rows. Use the arrows, wheel or a swipe to browse. Short landscape screens move the current project to the side. On portrait phones the list scrolls vertically. Search covers 76 troop and spell entries, including Sky Wagon and 17 Super Troops that follow their original troop's research. Town Hall 8 adds the Squads category with 12 more entries. Each squad needs its own Squad Barracks unlock and Laboratory 17 for levels 2 and 3. The review lists housing and the effect of each ability. The [package comparison](TOWNHALL-TIERS.md#squad-training-and-deployment) covers all 24 upgrades.
 
 The review reuses the Army's health, damage and healing icons. A bar shows
 the current value and the next upgrade's gain relative to the highest

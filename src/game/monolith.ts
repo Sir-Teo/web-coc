@@ -1,3 +1,4 @@
+import { hurtUnit } from './native-status';
 import { TROOPS } from './data';
 import { distance2D } from './distance';
 import type { LateCombatContext } from './late-campaign';
@@ -244,7 +245,10 @@ function stepProjectiles({ battle }: LateCombatContext) {
     }
     const target = battle.units.find((u) => u.id === p.targetId);
     const struck = !!target && active(target, p.impact);
-    if (struck) target.hp -= p.base + p.bonus;
+    if (struck) {
+      if (target.squad) hurtUnit(battle, target, p.base + p.bonus, p.impact);
+      else target.hp -= p.base + p.bonus;
+    }
     const tower = family.towers[p.sourceId];
     if (tower) {
       tower.hits.push({

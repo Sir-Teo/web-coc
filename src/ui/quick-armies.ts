@@ -11,7 +11,7 @@ export function quickArmyCapacity(model: GameModel, army: Army, spells: SpellBoo
     {
       kind: 'troops',
       label: 'Troop spaces',
-      ...capacityPresentation(armySpace(army), model.capacity),
+      ...capacityPresentation(armySpace(army, model.state.squadLevels), model.capacity),
     },
     {
       kind: 'spells',

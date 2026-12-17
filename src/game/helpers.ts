@@ -1,5 +1,6 @@
 import catalog from '../../reference/helpers/catalog.json' with { type: 'json' };
-import { isSpellKind, TROOP_KEYS, type ResearchKind } from './data';
+import { isSquad } from './squads';
+import { isSpellKind, TROOP_KEYS, type LabKind } from './data';
 import { HERO_KINDS, type HeroKind } from './native-hero-data';
 
 /**
@@ -83,7 +84,7 @@ export const alchemistOutput = (
 export type HelperTarget =
   | { building: number; level: number }
   | { hero: HeroKind; level: number }
-  | { research: ResearchKind; level: number };
+  | { research: LabKind; level: number };
 export interface HelperJob {
   target: HelperTarget;
   /** When today's work began. */
@@ -195,7 +196,7 @@ const validTarget = (t: unknown): t is HelperTarget => {
   if (keys === 'level,research')
     return (
       typeof v.research === 'string' &&
-      (isSpellKind(v.research) || (TROOP_KEYS as readonly string[]).includes(v.research))
+      (isSquad(v.research) || isSpellKind(v.research) || (TROOP_KEYS as readonly string[]).includes(v.research))
     );
   return false;
 };

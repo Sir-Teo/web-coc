@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { nativeMiteJump } from './native-mite-jumps';
 import { recordNativeProjectileAim, type NativeProjectileAim } from './native-projectile-aim';
 import { archerTowerProjectileRow } from './archer-tower-stats';
@@ -536,13 +537,14 @@ export function stepProjectiles(
           if (distance <= p.splash) damage(b, p.damage, p.impact, false, p.sourceId);
         }
     } else if (p.splash) {
+      const canDamage = splashFilter(battle, target as Unit | undefined);
       for (const u of battle.units)
         if (
           u.hp > 0 &&
           (u.spawnedAt ?? 0) <= p.impact + 1e-9 &&
           !!TROOPS[u.kind].flying === !!p.toAir &&
           distance2D(u.x - p.x, u.y - p.y) <= p.splash &&
-          !u.native?.burrowed
+          !u.native?.burrowed && canDamage(u)
         )
           hurtUnit(battle, u, p.damage, p.impact, p.sourceId, false, u.id !== p.targetId);
     } else if (

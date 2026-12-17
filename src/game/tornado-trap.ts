@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { groundCollision, type GroundCollision } from './subtile-path';
 import { BUILDINGS, TROOPS, combatHousing } from './data';
 import { distance2D } from './distance';
@@ -117,9 +118,10 @@ function stepVortices(battle: Battle, dt: number) {
       const at = vortex.firstHitAt + vortex.hits * stats.interval;
       if (at > battle.elapsed + EPSILON) break;
       vortex.caught = [];
+      const canDamage = splashFilter(battle);
       for (const u of battle.units) {
         if (!eligible(u, at) || distance2D(u.x - vortex.x, u.y - vortex.y) > stats.radius) continue;
-        hurtUnit(battle, u, stats.damage, at, undefined, true);
+        if (canDamage(u)) hurtUnit(battle, u, stats.damage, at, undefined, true);
         // A Spring Trap survivor is airborne for its local toss; it is hit but not carried.
         if (u.hp <= 0 || (u.springUntil ?? 0) > at) continue;
         vortex.caught.push(u.id);

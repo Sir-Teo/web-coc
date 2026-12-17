@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { TROOPS } from './data';
 import { hurtGarrisonUnit } from './garrison-damage';
 import { distance2D } from './distance';
@@ -521,8 +522,9 @@ export function stepDeathBolts(battle: Battle, defender: GarrisonDefender, stats
     if (bolt.done || bolt.at > battle.elapsed + EPSILON) continue;
     bolt.done = true;
     resolved.push(bolt);
+    const canDamage = splashFilter(battle);
     for (const unit of battle.units)
-      if (active(unit, bolt.at) && distance2D(unit.x - bolt.x, unit.y - bolt.y) <= spell.radius)
+      if (active(unit, bolt.at) && distance2D(unit.x - bolt.x, unit.y - bolt.y) <= spell.radius && canDamage(unit))
         hurtGarrisonUnit(
           battle,
           unit,
@@ -549,8 +551,9 @@ export function stepAura(battle: Battle, defender: GarrisonDefender, stats: Garr
     if (index >= aura.hits || at > end + EPSILON) break;
     defender.auraHits = index + 1;
     pulses++;
+    const canDamage = splashFilter(battle);
     for (const unit of battle.units)
-      if (active(unit, at) && distance2D(unit.x - defender.x, unit.y - defender.y) <= aura.radius)
+      if (active(unit, at) && distance2D(unit.x - defender.x, unit.y - defender.y) <= aura.radius && canDamage(unit))
         hurtGarrisonUnit(
           battle,
           unit,

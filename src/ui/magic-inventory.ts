@@ -1,5 +1,6 @@
+import { researchName } from '../game/laboratory';
 import inventory from '../../reference/hud/inventory-19.json';
-import { BUILDINGS, isSpellKind, SPELLS, TROOPS } from '../game/data';
+import { BUILDINGS, isSpellKind } from '../game/data';
 import { buildingJobDetail } from '../game/builder-menu';
 import { craftedName } from '../game/crafted-defenses';
 import {
@@ -47,7 +48,7 @@ export function magicBookTargets(m: GameModel): InventoryBookTarget[] {
       category: spell ? 'spell' : 'troop',
       action: 'book-research',
       key: `research.${research.kind}.${level}`,
-      name: isSpellKind(research.kind) ? SPELLS[research.kind].name : TROOPS[research.kind].name,
+      name: researchName(research.kind),
       detail: `Research · Level ${level} → ${level + 1}`,
       end: research.end,
     });

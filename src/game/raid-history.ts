@@ -1,20 +1,23 @@
-import { TROOP_KEYS, SPELL_KEYS, maxTroopLevel, type ResearchKind } from './data';
+import { SQUADS, SQUAD_KEYS, isSquad } from './squads';
+import { TROOP_KEYS, SPELL_KEYS, maxTroopLevel, type LabKind } from './data';
 import { maxSpellLevelFor } from './spell-progression';
 import type { Battle, RaidRecord } from './model';
 import { historyPracticeCargo } from './siege-cargo';
 
 /** Internal levels of units actually deployed. Super Troop display offsets belong in the UI. */
-export type RaidLevels = Partial<Record<ResearchKind, number>>;
+export type RaidLevels = Partial<Record<LabKind, number>>;
 
 export function deployedLevels(
   used: Pick<RaidRecord, 'deployed' | 'spells'>,
-  source: Pick<Battle, 'troopLevels' | 'spellLevels'>,
+  source: Pick<Battle, 'troopLevels' | 'squadLevels' | 'spellLevels'>,
 ): RaidLevels {
   const levels: RaidLevels = {};
   for (const k of TROOP_KEYS) {
     const level = source.troopLevels?.[k];
     if (used.deployed[k] && level && level <= maxTroopLevel(k)) levels[k] = level;
   }
+  for (const k of SQUAD_KEYS)
+    if (used.deployed[k]) levels[k] = source.squadLevels?.[k] ?? 1;
   for (const k of SPELL_KEYS) {
     const level = source.spellLevels?.[k];
     if (used.spells[k] && level && level <= maxSpellLevelFor(k)) levels[k] = level;
@@ -33,6 +36,8 @@ export function validRaidLevels(record: RaidRecord) {
   const recorded = record.replay && deployedLevels(record, record.replay.initial);
   return Object.entries(levels).every(([key, level]) => {
     if (!Number.isInteger(level) || level < 1) return false;
+    if (isSquad(key))
+      return !!record.deployed[key] && level <= SQUADS[key].housing.length && (!recorded || recorded[key] === level);
     const troop = TROOP_KEYS.find((k) => k === key);
     if (troop)
       return (

@@ -53,6 +53,8 @@ interface Scene {
   passengers: [string, string][];
 }
 const structures: Record<string, BuildingKind> = {
+  Bomb: 'bomb',
+  'Air Bomb': 'airbomb',
   'Bomb Tower': 'bombtower',
   'Air Defense': 'airdefense',
   'Air Sweeper': 'airsweeper',
@@ -84,7 +86,7 @@ const structures: Record<string, BuildingKind> = {
 
 function subject(kind: Exclude<PreviewKind, GuardianKind>, level: number) {
   if (isSquad(kind))
-    return { name: SQUADS[kind].source, title: SQUADS[kind].name, family: 'squad' as const, max: 1, level };
+    return { name: SQUADS[kind].source, title: SQUADS[kind].name, family: 'squad' as const, max: SQUADS[kind].housing.length, level };
   if (validHero(kind))
     return {
       name: HERO_SOURCE[kind],
@@ -160,6 +162,7 @@ export function unitPreview(
     townhall: 18,
     army: emptyArmy(),
     spells: emptySpells(),
+    ...(isSquad(kind) ? { squadLevels: { [kind]: level } } : {}),
     troopLevels: emptyArmy(),
     spellLevels: emptySpells(),
   };

@@ -9,7 +9,7 @@ import { validateReplay } from '../src/game/replay';
 import source from '../reference/hud/unit-previews-19.json';
 
 const roster: [PreviewKind, number][] = [
-  ...SQUAD_KEYS.map(k => [k, 1] as [PreviewKind, number]),
+  ...SQUAD_KEYS.map(k => [k, 3] as [PreviewKind, number]),
   ...TROOP_KEYS.map((k) => [k, maxTroopLevel(k)] as [PreviewKind, number]),
   ...SPELL_KEYS.map((k) => [k, maxSpellLevelFor(k)] as [PreviewKind, number]),
   ...HERO_KINDS.map((k) => [k, heroMaxLevel(k)] as [PreviewKind, number]),
@@ -17,7 +17,7 @@ const roster: [PreviewKind, number][] = [
 ];
 it('resolves all level changes and keeps each selected combat tier', () => {
   expect(roster.length).toBe(106);
-  expect(Object.keys(source.scenes)).toHaveLength(95);
+  expect(Object.keys(source.scenes)).toHaveLength(103);
   for (const [name, changes] of Object.entries(source.levels)) {
     for (const [level, id] of changes)
       expect(previewScene(name, Number(level))).toBe(source.scenes[id]);
@@ -31,6 +31,10 @@ it('resolves all level changes and keeps each selected combat tier', () => {
       const { data, context } = preview!;
       expect(validateReplay(data), kind + ' ' + level).toBe(true);
       const setup = data.initial;
+      if (context.family === 'squad') {
+        expect(setup.squadLevels).toEqual({ [kind]: level });
+        expect(data.actions.some(a => a.type === 'squad' && a.kind === kind)).toBe(true);
+      }
       if (context.family === 'troop') expect(setup.troopLevels[kind]).toBe(level);
       if (context.family === 'spell') expect(setup.spellLevels![kind]).toBe(level);
       if (context.family === 'hero')

@@ -1,7 +1,9 @@
 import {
   SQUADS, SQUAD_KEYS, squadSpace, hasSquads, isSquad, validSquadStock, formationAt,
-  type SquadKind, type SquadStock, type SquadArrival,
+  type SquadLevels, type SquadKind, type SquadStock, type SquadArrival,
 } from './squads';
+import { squadCommand, squadTarget, type SquadCommand } from './squad-combat';
+import { researchName, researchMaximum } from './laboratory';
 import { LIMITED_WALL_LEVEL, remainingWallUpgrades, WALL_UPGRADE_LIMIT } from './wall-stats';
 import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
@@ -453,7 +455,7 @@ import {
   type TroopKind,
   type UnitKind,
   type SpellKind,
-  type ResearchKind,
+  type LabKind,
   type Resource,
 } from './data';
 import {
@@ -610,7 +612,7 @@ export type BookTarget =
   { building: number } | { research: true } | { hero: HeroKind } | { pet: true };
 /** What a Hammer upgrades. */
 export type HammerTarget =
-  { building: number } | { research: ResearchKind } | { hero: HeroKind } | { pet: PetKind };
+  { building: number } | { research: LabKind } | { hero: HeroKind } | { pet: PetKind };
 export interface Building {
   /** Campaign-only identity; the kind remains a geometry/targeting archetype. */
   npc?: NpcBuildingKind;
@@ -812,9 +814,10 @@ export interface Save {
   /** Retired local quests; kept so older saves still load. */
   claimedQuests?: string[];
   achievements?: AchievementState;
+  squadLevels?: SquadLevels;
   troopLevels?: Record<TroopKind, number>;
   spellLevels?: Record<SpellKind, number>;
-  research?: { kind: ResearchKind; end: number };
+  research?: { kind: LabKind; end: number };
   wardenMode?: 'ground' | 'air';
   lastArmy?: Army;
   lastSpells?: SpellBook;
@@ -865,6 +868,7 @@ export interface Save {
   };
 }
 export interface Unit {
+  squad?: SquadCommand;
   id: number;
   kind: UnitKind;
   /** Explicit level for units without an army research entry (spawned units). */
@@ -1495,6 +1499,7 @@ export interface Battle {
   /** Explicit battle bounds; absent on historical recordings and home battles. */
   boardSize?: BattleMapSize;
   scenery?: CampaignScenery[];
+  squadLevels?: SquadLevels;
   troopLevels?: Army;
   spellLevels?: SpellBook;
   index: number;
@@ -1505,6 +1510,7 @@ export interface Battle {
   fixedArmy?: boolean;
   /** Interactive Playground. Ids are local and never advance the home save. */
   trial?: { kind: TroopKind; lineup: readonly PracticeUnit[]; nextId: number };
+  squadSerial?: number;
   squadArrivals?: SquadArrival[];
   carriedArmy: Army;
   buildings: Building[];
@@ -2717,7 +2723,7 @@ export class GameModel {
       );
   }
   get armySize() {
-    return armySpace(this.state.army);
+    return armySpace(this.state.army, this.state.squadLevels);
   }
   get siegeCount() {
     return TROOP_KEYS.filter(isSiege).reduce((n, kind) => n + (this.state.army[kind] ?? 0), 0);
@@ -2811,26 +2817,44 @@ export class GameModel {
   spellStats(kind: SpellKind, level = this.spellLevel(kind)) {
     return spellStatsAt(kind, level, this.battle);
   }
-  researchLevel(kind: ResearchKind) {
+  squadLevel(kind: SquadKind) {
+    const source = this.battle ?? this.state;
+    return source.squadLevels?.[kind] ?? 1;
+  }
+  squadTrainingIssue(kind: SquadKind) {
+    const level = SQUADS[kind].unlock;
+    if (this.squadBarracksLevel >= level) return null;
+    return { label: `Squad Barracks ${level}`, message: `Requires Squad Barracks level ${level}.` };
+  }
+  researchUnlockIssue(kind: LabKind) {
+    if (isSquad(kind)) return this.squadTrainingIssue(kind);
+    return isSpellKind(kind) ? this.spellTrainingIssue(kind) : this.troopTrainingIssue(kind);
+  }
+  researchLevel(kind: LabKind) {
+    if (isSquad(kind)) return this.squadLevel(kind);
     return isSpellKind(kind) ? this.spellLevel(kind) : this.troopLevel(kind);
   }
-  researchCost(kind: ResearchKind) {
+  researchCost(kind: LabKind) {
+    if (isSquad(kind)) return SQUADS[kind].research[this.squadLevel(kind) - 1]?.cost ?? 0;
     return isSpellKind(kind)
       ? (spellProgression(kind, this.spellLevel(kind) + 1)?.cost ?? 0)
       : researchCost(kind, this.troopLevel(kind));
   }
-  researchResource(kind: ResearchKind): 'dark' | 'elixir' {
+  researchResource(kind: LabKind): 'dark' | 'elixir' {
+    if (isSquad(kind)) return SQUADS[kind].research[0].resource === 'dark' ? 'dark' : 'elixir';
     const dark = isSpellKind(kind)
       ? spellFactory(kind) === 'darkspellfactory'
       : troopFacility(kind) === 'darkbarracks';
     return dark ? 'dark' : 'elixir';
   }
-  researchSeconds(kind: ResearchKind) {
+  researchSeconds(kind: LabKind) {
+    if (isSquad(kind)) return SQUADS[kind].research[this.squadLevel(kind) - 1]?.seconds ?? 0;
     return isSpellKind(kind)
       ? (spellProgression(kind, this.spellLevel(kind) + 1)?.seconds ?? 0)
       : researchSeconds(kind, this.troopLevel(kind));
   }
-  researchLaboratory(kind: ResearchKind) {
+  researchLaboratory(kind: LabKind) {
+    if (isSquad(kind)) return SQUADS[kind].research[this.squadLevel(kind) - 1]?.laboratory ?? Infinity;
     return isSpellKind(kind)
       ? (spellProgression(kind, this.spellLevel(kind) + 1)?.laboratory ?? Infinity)
       : researchLaboratory(kind, this.troopLevel(kind));
@@ -2839,22 +2863,27 @@ export class GameModel {
     this.research(kind);
   }
   /** Why `kind` cannot be researched one level further, apart from the lab being busy. */
-  private researchIssue(kind: ResearchKind): string | null {
+  private researchIssue(kind: LabKind): string | null {
     const lab = this.laboratory;
     if (!lab) return 'Complete a laboratory before starting research.';
     const spell = isSpellKind(kind);
-    if (!spell && superOriginal(kind))
+    if (!spell && !isSquad(kind) && superOriginal(kind))
       return 'Research the original troop to upgrade its super variant.';
-    const unlock = spell ? this.spellTrainingIssue(kind) : this.troopTrainingIssue(kind);
+    const unlock = this.researchUnlockIssue(kind);
     if (unlock) return unlock.message;
-    if (this.researchLevel(kind) >= (spell ? maxSpellLevelFor(kind) : maxTroopLevel(kind)))
-      return `This ${spell ? 'spell' : 'troop'} is at its maximum level.`;
+    if (this.researchLevel(kind) >= researchMaximum(kind))
+      return `This ${isSquad(kind) ? 'squad' : spell ? 'spell' : 'troop'} is at its maximum level.`;
     const requiredLab = this.researchLaboratory(kind);
     if (lab.level < requiredLab) return `Upgrade your laboratory to level ${requiredLab}.`;
     return null;
   }
   /** One research level gained, by the lab or a Hammer. */
-  private raiseResearch(kind: ResearchKind) {
+  private raiseResearch(kind: LabKind) {
+    if (isSquad(kind)) {
+      const level = Math.min(SQUADS[kind].housing.length, (this.state.squadLevels?.[kind] ?? 1) + 1);
+      (this.state.squadLevels ??= {})[kind] = level;
+      return { name: SQUADS[kind].name, level };
+    }
     if (isSpellKind(kind)) {
       this.state.spellLevels ??= defaultSpellLevels();
       const level = (this.state.spellLevels[kind] = Math.min(
@@ -2873,13 +2902,12 @@ export class GameModel {
     ));
     return { name: TROOPS[kind].name, level };
   }
-  research(kind: ResearchKind): void {
+  research(kind: LabKind): void {
     if (this.battle) return;
     const issue = this.researchIssue(kind);
     if (issue) return this.notify(issue);
     if (this.state.research) return this.notify('Research is already in progress.');
-    const spell = isSpellKind(kind);
-    const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
+    const name = researchName(kind);
     const cost = this.researchCost(kind);
     const researchResource = this.researchResource(kind);
     const reviewedLevel = this.researchLevel(kind);
@@ -5370,9 +5398,9 @@ export class GameModel {
     return facilityLevel(this.state.buildings, 'squadbarracks');
   }
   trainSquad(kind: SquadKind, count = 1) {
-    if (this.battle || !isSquad(kind) || this.squadBarracksLevel < SQUADS[kind].unlock) return false;
+    if (this.battle || !isSquad(kind) || this.squadTrainingIssue(kind)) return false;
     if (!Number.isInteger(count) || count < 1) return false;
-    if (this.armySize + this.queuedSize + squadSpace(kind) * count > this.capacity) {
+    if (this.armySize + this.queuedSize + squadSpace(kind, this.squadLevel(kind)) * count > this.capacity) {
       this.notify('Army camps are full. Remove troops or upgrade a camp.');
       return false;
     }
@@ -5517,7 +5545,7 @@ export class GameModel {
     if (this.battle) return 'Return home before preparing an army.';
     if (!validSquadStock(army)) return 'Invalid squad count.';
     for (const k of SQUAD_KEYS)
-      if ((army[k] ?? 0) > (this.state.army[k] ?? 0) && this.squadBarracksLevel < SQUADS[k].unlock)
+      if ((army[k] ?? 0) > (this.state.army[k] ?? 0) && this.squadTrainingIssue(k))
         return `${SQUADS[k].name} requires Squad Barracks level ${SQUADS[k].unlock}.`;
     const siege = TROOP_KEYS.filter(isSiege);
     const capacity = this.siegeCapacity;
@@ -5526,7 +5554,7 @@ export class GameModel {
       siege.some((kind) => army[kind] > this.state.army[kind])
     )
       return this.siegeCapacityMessage(capacity);
-    const troopHousing = armySpace(army);
+    const troopHousing = armySpace(army, this.state.squadLevels);
     const spellHousing = spellSpace(spells);
     const troopCapacity = this.capacity;
     const spellCapacity = this.spellCapacity;
@@ -6448,7 +6476,7 @@ export class GameModel {
     } else if ('research' in target) {
       const r = this.state.research!;
       r.end = this.clock;
-      name = isSpellKind(r.kind) ? SPELLS[r.kind].name : TROOPS[r.kind].name;
+      name = researchName(r.kind);
     } else if ('pet' in target) {
       const r = this.state.pets!.research!;
       r.end = this.clock;
@@ -6874,7 +6902,7 @@ export class GameModel {
     if (kind === 'lab') {
       const r = this.state.research;
       if (!r || r.end <= now) return [];
-      const name = isSpellKind(r.kind) ? SPELLS[r.kind].name : TROOPS[r.kind].name;
+      const name = researchName(r.kind);
       return [
         { target: { research: r.kind, level: this.researchLevel(r.kind) }, name, end: r.end },
       ];
@@ -8131,6 +8159,8 @@ export class GameModel {
       buildings,
       army: { ...emptyArmy(), ...(drill?.army ?? this.state.army) },
       spells: { ...emptySpells(), ...(drill?.spells ?? this.state.spells) },
+      ...(!drill && this.state.squadLevels && hasSquads(this.state.army)
+        ? { squadLevels: { ...this.state.squadLevels } } : {}),
       troopLevels: drill
         ? { ...drill.troopLevels }
         : (Object.fromEntries(TROOP_KEYS.map((k) => [k, this.armyLevel(k)])) as Army),
@@ -8247,8 +8277,13 @@ export class GameModel {
     const queue = b.squadArrivals!;
     let released = 0;
     while (released < queue.length && queue[released].at <= b.elapsed + 1e-9) {
-      const { kind, x, y, at } = queue[released++];
+      const { kind, x, y, at, command } = queue[released++];
       const unit = this.placeTroop(b, kind, x, y, undefined, at);
+      if (command) {
+        unit.squad = command;
+        if (command.invisibleUntil) unitEffects(unit).invisibleUntil = command.invisibleUntil;
+        if (command.shieldUntil) unitEffects(unit).shield = { until: command.shieldUntil, percent: 1 };
+      }
       this.onEffect({ type: 'spawn', sourceId: unit.id, x, y });
     }
     if (released === queue.length) delete b.squadArrivals;
@@ -8272,9 +8307,11 @@ export class GameModel {
       if (stock <= 1) delete this.state.army[kind];
       else this.state.army[kind] = stock - 1;
     }
-    const housing = squadSpace(kind);
+    const housing = squadSpace(kind, this.squadLevel(kind));
     recordWakeSpace(b, troopWakeSpace(housing));
     if (b.nativeMonolithHousing !== undefined) b.nativeMonolithHousing += housing;
+    const command = squadCommand(b, kind);
+    if (command) for (const arrival of arrivals) arrival.command = command;
     (b.squadArrivals ??= []).push(...arrivals);
     b.squadArrivals.sort((a, b) => a.at - b.at);
     this.releaseSquadMembers(b);
@@ -9163,6 +9200,7 @@ export class GameModel {
       let target = typeof u.target === 'number' ? buildingById.get(u.target) : undefined;
       if (!target || !isTargetableLive(target)) target = undefined;
       if (!target) {
+        const shared = u.squad?.focus ? buildingById.get(squadTarget(b, u) ?? -1) : undefined;
         // Min-scan instead of filter-sort over the whole building list.
         let best: (typeof b.buildings)[number] | undefined;
         let bestPreferred: (typeof b.buildings)[number] | undefined;
@@ -9189,6 +9227,7 @@ export class GameModel {
           }
         }
         target =
+          (shared && isTargetableLive(shared) ? shared : undefined) ??
           (troop.wallBreaker
             ? breachTarget(u, knownBuildings, !!b.nativeSubtiles, battleMapSize(b))
             : undefined) ??

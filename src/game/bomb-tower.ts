@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { hurtUnit } from './native-status';
 import { distance2D } from './distance';
 import { TROOPS } from './data';
@@ -49,12 +50,13 @@ export function stepDeathBombs(battle: Battle, effect: (fx: FX) => void) {
   )) {
     if (bomb.resolved || bomb.cancelled || bomb.impact > battle.elapsed + 1e-9) continue;
     bomb.resolved = true;
+    const canDamage = splashFilter(battle);
     for (const unit of battle.units)
       if (
         unit.hp > 0 &&
         (unit.spawnedAt ?? 0) <= bomb.impact + 1e-9 &&
         !TROOPS[unit.kind].flying &&
-        distance2D(unit.x - bomb.x, unit.y - bomb.y) <= BOMB_TOWER.deathRadius
+        distance2D(unit.x - bomb.x, unit.y - bomb.y) <= BOMB_TOWER.deathRadius && canDamage(unit)
       )
         hurtUnit(battle, unit, bomb.damage, bomb.impact);
     effect({

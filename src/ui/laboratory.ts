@@ -1,5 +1,7 @@
+import { isSquad, SQUAD_KEYS } from '../game/squads';
+import { researchName } from '../game/laboratory';
 import lab from '../../reference/hud/laboratory-19.json';
-import { isSpellKind, SPELLS, TROOPS, type ResearchKind } from '../game/data';
+import { isSpellKind, TROOPS, type LabKind } from '../game/data';
 import { formatTime, type GameModel } from '../game/model';
 import { superMinimum, superOriginal } from '../game/special-troops';
 import { SPELL_ORDER, TROOP_ORDER, troopFamily } from './army-roster';
@@ -12,10 +14,9 @@ import { rosterIcon, unitPortrait } from './roster-art';
 
 type Quote = ReturnType<typeof researchQuote>;
 const art = (key: keyof typeof lab.assets) => '/' + lab.assets[key].path;
-const nameOf = (kind: ResearchKind) => (isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name);
 
-function actions(kind: ResearchKind, q: Quote, review = false) {
-  const name = html(nameOf(kind));
+function actions(kind: LabKind, q: Quote, review = false) {
+  const name = html(researchName(kind));
   const price = review
     ? `<span class="research-action-label">Research</span> <span class="research-price">${resource(q.researchResource)} <span>${n(q.cost)}</span></span>`
     : `<span class="research-price"><img src="${art(q.researchResource === 'dark' ? 'dark_elixir' : 'elixir')}" alt=""><span>${n(q.cost)}</span></span>`;
@@ -47,7 +48,7 @@ function actions(kind: ResearchKind, q: Quote, review = false) {
   return start + instant;
 }
 
-export function laboratoryReview(m: GameModel, kind: ResearchKind, finish: () => string) {
+export function laboratoryReview(m: GameModel, kind: LabKind, finish: () => string) {
   const q = researchQuote(m, kind);
   const { rows } = researchBenefits(kind, q.level, q.nextLevel);
   return researchReview(
@@ -60,13 +61,13 @@ export function laboratoryReview(m: GameModel, kind: ResearchKind, finish: () =>
   );
 }
 
-function tile(m: GameModel, kind: ResearchKind) {
-  const name = html(nameOf(kind));
-  const family = isSpellKind(kind) ? 'spells' : troopFamily(kind);
+function tile(m: GameModel, kind: LabKind) {
+  const name = html(researchName(kind));
+  const family = isSquad(kind) ? 'squads' : isSpellKind(kind) ? 'spells' : troopFamily(kind);
   const identity = `class="training-card" data-research-kind="${kind}" data-research-family="${family}" data-research-name="${name}"`;
   const icon = `<img class="lab-unit" src="${rosterIcon(kind)}" loading="lazy" draggable="false" alt="">`;
   const heading = `<h3 tabindex="-1">${name.replace(' Spell', '')}</h3>`;
-  if (!isSpellKind(kind)) {
+  if (!isSpellKind(kind) && !isSquad(kind)) {
     const base = superOriginal(kind);
     if (base) {
       const explanation = `Research ${html(TROOPS[base].name)} to upgrade this Super Troop. Boost requires level ${superMinimum(kind)} of the original troop.`;
@@ -97,8 +98,8 @@ function tile(m: GameModel, kind: ResearchKind) {
 }
 
 const filters = `<div class="research-filters">
-  <label for="research-search">Find research<input id="research-search" type="text" inputmode="search" autocomplete="off" maxlength="64" placeholder="Troop or spell"></label>
-  <label for="research-family">Category<select id="research-family"><option value="all">All</option><option value="elixir">Elixir troops</option><option value="dark">Dark troops</option><option value="siege">Siege machines</option><option value="super">Super troops</option><option value="spells">Spells</option></select></label>
+  <label for="research-search">Find research<input id="research-search" type="text" inputmode="search" autocomplete="off" maxlength="64" placeholder="Troop, squad or spell"></label>
+  <label for="research-family">Category<select id="research-family"><option value="all">All</option><option value="elixir">Elixir troops</option><option value="dark">Dark troops</option><option value="siege">Siege machines</option><option value="super">Super troops</option><option value="spells">Spells</option><option value="squads">Squads</option></select></label>
   ${button('research-filter-reset', 'Reset', 'game-btn stone', 'aria-label="Reset research filters"')}
   <small role="status" data-research-count></small></div>`;
 
@@ -107,7 +108,7 @@ function status(m: GameModel, finish: string) {
     labLevel = m.laboratory?.level ?? 0;
   const image = r ? unitPortrait(r.kind) : art('guide');
   const heading = r
-    ? `${html(nameOf(r.kind))} · Level ${m.researchLevel(r.kind) + 1}`
+    ? `${html(researchName(r.kind))} · Level ${m.researchLevel(r.kind) + 1}`
     : html(lab.labels.LABORATORY_HINT);
   const timer = r
     ? `<strong><img src="${art('timer')}" alt=""><span data-research>${formatTime((r.end - m.clock) / 1000)}</span></strong>`
@@ -139,7 +140,7 @@ export function laboratoryCatalog(m: GameModel, filterOpen: boolean, finish: str
     <div class="lab-shelf">
       ${arrow('previous')}
       <div class="research-grid" id="lab-units" role="group" aria-label="Research upgrades">
-        ${[...TROOP_ORDER, ...SPELL_ORDER].map((kind) => tile(m, kind)).join('')}
+        ${[...TROOP_ORDER, ...SPELL_ORDER, ...(m.townhallLevel >= 8 ? SQUAD_KEYS : [])].map((kind) => tile(m, kind)).join('')}
         <p class="research-empty" hidden>No matching research. Change your search or reset the filters.</p>
       </div>
       ${arrow('next')}

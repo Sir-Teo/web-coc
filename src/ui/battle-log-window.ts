@@ -51,7 +51,7 @@ function lineup(view: Row) {
       level: levels[k] ? levels[k]! + (superOriginal(k) ? superLevelOffset(k) : 0) : undefined,
     })),
     ...SQUAD_KEYS.filter(k => r.deployed[k]).map(k => ({
-      name: SQUADS[k].name, image: '/' + SQUADS[k].icon, count: r.deployed[k]!, level: 1,
+      name: SQUADS[k].name, image: '/' + SQUADS[k].icon, count: r.deployed[k]!, level: levels[k] ?? 1,
     })),
     ...view.heroes.map((h) => ({
       name: HERO_SOURCE[h.kind],

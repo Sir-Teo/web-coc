@@ -1,3 +1,4 @@
+import { splashFilter } from './squad-combat';
 import { battleMapSize } from './grid';
 import { poisonAvoidanceTarget } from './poison-avoidance';
 import { defenderPoisonScales } from './defender-poison';
@@ -174,12 +175,13 @@ function resolveHit(
   at: number,
 ) {
   if (stats.splash > 0) {
+    const canDamage = splashFilter(battle, target);
     for (const unit of battle.units)
       if (
         active(unit, at) &&
         flyingUnit(unit) === air &&
         (air ? stats.airTargets : stats.groundTargets) &&
-        distance2D(unit.x - center.x, unit.y - center.y) <= stats.splash
+        distance2D(unit.x - center.x, unit.y - center.y) <= stats.splash && canDamage(unit)
       )
         hurtGarrisonUnit(
           battle,
@@ -334,11 +336,12 @@ export function stepGarrisonDefender(
       battle.elapsed + 1e-9 >= defender.defeatedAt + stats.deathDelay
     ) {
       defender.deathResolved = true;
+      const canDamage = splashFilter(battle);
       for (const unit of battle.units)
         if (
           active(unit, defender.defeatedAt + stats.deathDelay) &&
           !TROOPS[unit.kind].flying &&
-          distance2D(unit.x - defender.x, unit.y - defender.y) <= stats.deathRadius
+          distance2D(unit.x - defender.x, unit.y - defender.y) <= stats.deathRadius && canDamage(unit)
         )
           hurtGarrisonUnit(battle, unit, stats.deathDamage, defender.defeatedAt + stats.deathDelay);
       effect({
@@ -549,10 +552,11 @@ export function stepGarrisonDefender(
       n,
     });
     const center = stats.selfAsAoeCenter ? defender : target;
+    const canDamage = splashFilter(battle, target);
     for (const unit of eligible)
       if (
         !!TROOPS[unit.kind].flying === !!TROOPS[target.kind].flying &&
-        distance2D(unit.x - center.x, unit.y - center.y) <= stats.splash
+        distance2D(unit.x - center.x, unit.y - center.y) <= stats.splash && canDamage(unit)
       )
         hurtGarrisonUnit(
           battle,

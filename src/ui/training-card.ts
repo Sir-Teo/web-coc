@@ -158,14 +158,13 @@ export function trainingCards(
   return {
     fills,
     squad(kind: SquadKind) {
-      const { name, icon, unlock } = SQUADS[kind];
+      const { name, icon } = SQUADS[kind];
+      const level = m.squadLevel(kind);
       const total = squadGroups(kind).reduce((n, g) => n + g.count, 0);
       return trainingCard({
-        type: 'squad', kind, name, level: 1, art: '/' + icon,
-        space: squadSpace(kind), prepared: m.state.army[kind] ?? 0, available: troopSpace,
-        issue: m.squadBarracksLevel >= unlock ? null : {
-          label: `Squad Barracks ${unlock}`, message: `Requires Squad Barracks level ${unlock}`,
-        },
+        type: 'squad', kind, name, level, art: '/' + icon,
+        space: squadSpace(kind, level), prepared: m.state.army[kind] ?? 0, available: troopSpace,
+        issue: m.squadTrainingIssue(kind),
         stats: `${total} troops`, role: 'Squad',
       }, fills);
     },
