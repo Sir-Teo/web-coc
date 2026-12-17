@@ -149,6 +149,18 @@ try {
     if (baselineDist) await fieldTap(22.5, 21.5);
     else await fieldTap(24, 23);
     await expect(page.locator('.building-context h2')).toHaveText('Town Hall');
+    if (!baselineDist) {
+      const size = await page.locator('.building-context [data-face="info"]').evaluate(async (el) => {
+        const url = getComputedStyle(el, '::before').backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+        if (!url || !url.endsWith('/phone-building-menu.webp')) throw Error(`Missing phone sheet: ${url}`);
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      });
+      expect(size).toEqual([570, 798]);
+      await shot('townhall-actions');
+    }
     await tap('upgrade:1');
     if (!baselineDist) await tap('confirm-upgrade');
     const hall = await read();

@@ -26,7 +26,7 @@ async function boot(page: Page) {
     await page.locator('[data-action="skip-tutorial"]').tap();
 }
 
-test('all 50 building kinds, every quote state and every contextual control fit at five sizes', async ({
+test('all building kinds, every quote state and every contextual control fit at five sizes', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -212,7 +212,13 @@ test('all 50 building kinds, every quote state and every contextual control fit 
       },
       { profiles },
     );
-    expect(samples).toHaveLength(300);
+    const catalog = await page.evaluate(async () => {
+      const { BUILDINGS } = await import('/src/game/data.ts');
+      return Object.keys(BUILDINGS).sort();
+    });
+    expect(catalog.length).toBeGreaterThanOrEqual(54);
+    for (const profile of profiles)
+      expect(samples.filter((s) => s.profile === profile).map((s) => s.kind).sort()).toEqual(catalog);
     const errors = samples
       .filter((x) => x.issues.length)
       .map((x) => ({ kind: x.kind, profile: x.profile, issues: x.issues }));
@@ -633,11 +639,7 @@ test('building menu keeps the title and action faces centered as the camera move
 }) => {
   await boot(page);
   const menu = page.locator('#context .building-menu');
-  const sheet = '/assets/hud-native/v19/building-menu.png';
-  await page.evaluate(async (sheet) => {
-    const img = new Image();
-    img.src = sheet;
-    await img.decode();
+  await page.evaluate(() => {
     const { model: m } = window.__game;
     m.state.settings.reducedMotion = true;
     m.state.gold = m.state.elixir = 500;
@@ -645,7 +647,7 @@ test('building menu keeps the title and action faces centered as the camera move
     mine.stored = 75;
     m.selected = mine.id;
     m.changed();
-  }, sheet);
+  });
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await expect(menu.locator('[data-face="collect_gold"]')).toBeVisible();
@@ -679,7 +681,15 @@ test('building menu keeps the title and action faces centered as the camera move
         face: getComputedStyle(first, '::before').backgroundImage,
       };
     });
-    expect(geometry.face).toContain(sheet);
+    const sheet = width <= 700 || height <= 550 ? 'phone-building-menu' : 'building-menu';
+    expect(geometry.face).toContain(`/assets/hud-native/v19/${sheet}.png`);
+    const cell = await page.evaluate(async (name) => {
+      const img = new Image();
+      img.src = `/assets/hud-native/v19/${name}.png`;
+      await img.decode();
+      return [img.naturalWidth / 5, img.naturalHeight / 7];
+    }, sheet);
+    expect(cell).toEqual(sheet === 'phone-building-menu' ? [114, 114] : [100, 100]);
     expect(geometry.overlaps, String(width)).toEqual([]);
     expect(geometry.titleBottom).toBeLessThan(geometry.top);
     expect(Math.abs(geometry.center - width / 2)).toBeLessThan(2);

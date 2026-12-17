@@ -13,7 +13,7 @@ from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, rasterize, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import Atlas, stretch, ui_renderer
+from native_art.ui_atlas import Atlas, extent, frame_layers, pixel_bounds, ui_renderer
 
 # Only static children. Resource choices, timers, notifications and text stay live.
 FACES = {
@@ -32,7 +32,14 @@ GUARDIANS = {
     'logger': ('icon_unit_guardian_logger', 8736),
 }
 ARROWS = ['move_arrow_' + direction for direction in ('up_left', 'up_right', 'down_left', 'down_right')]
+# iPhone exports sometimes use a different static symbol, even for
+# controls sharing a label and a background. Preserve repeated placements.
+PHONE_LAYERS = {
+    'rotate': [23149], 'collect_gold': [24221, 24221], 'collect_elixir': [24222],
+    'pets': [23151], 'chiefs_journey': [23157], 'upgrade_weapon': [23134], 'gearup': [23076],
+}
 CELL = 100
+PHONE_CELL = 114
 COLUMNS = 5
 
 
@@ -41,8 +48,9 @@ def load_textures(archive, sc, manifest, textures, draws):
         if texture not in textures:
             name = sc.textures[texture]['external']
             _, data = attachment_source(archive, 'sc/' + name)
-            manifest['textures'][name] = digest(data)
             textures[texture] = Atlas(data)
+            textures[texture].source_digest = digest(data)
+        manifest['textures'][sc.textures[texture]['external']] = textures[texture].source_digest
 
 
 def charge_markers(archive, sc, manifest, textures):
@@ -118,6 +126,62 @@ def gameplay_rules(archive, sc, manifest, labels):
     yield ROOT/'reference/hud/building-cancellation-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 
+def action_sheet(archive, sc, manifest, textures, controls, cell, prefix=''):
+    sheet = Image.new('RGBA', (cell * COLUMNS, cell * manifest['rows']))
+    bounds = [-cell // 2, -cell // 2, cell // 2, cell // 2]
+    scale = np.diag([cell / CELL, cell / CELL, 1])
+    for index, (key, (base, layers)) in enumerate(controls.items()):
+        export = base if base == 'button_cc_defend' else 'buildingbutton_' + base
+        if prefix:
+            export = prefix + export
+            layers = PHONE_LAYERS.get(key, layers)
+        root = sc.exports[export]
+        used = [24218, *layers]
+        draws = frame_layers(sc, export, root, used)
+        background = frame_layers(sc, export, root, [24218])
+        # Five backgrounds have an authored left offset. Preserve the clip origin
+        # so the symbols and text stay registered with the rest of the strip.
+        shifted = key in ('blacksmith', 'villager', 'chiefs_journey', 'spelltower', 'seasonal_defence')
+        expected = ([-59, -57, 56, 57] if prefix else [-51, -50, 49, 50]) if shifted else bounds
+        require(list(pixel_bounds(np.array([extent(d) for d in background]))) == expected,
+                'Review action registration ' + export)
+        background_count = len(background)
+        inserts = []
+        if key == 'move':
+            # Reuse the four directional placement arrows as the web Move glyph.
+            for arrow in ARROWS:
+                draws.extend(sc.draw_list(sc.exports[arrow], 0, scale @ np.array([[1, 0, 0], [0, 1, -10], [0, 0, 1]])))
+                inserts.append(arrow)
+        if key in GUARDIANS:
+            portrait, shape = GUARDIANS[key]
+            require(sc.clip(sc.exports[portrait])['children'] == [8422, shape], 'Guardian portrait changed')
+            # Exclude the text field. Place the portrait beneath the switch symbol.
+            matrix = np.array([[.4, 0, 0], [0, .4, -12], [0, 0, 1]])
+            draws[background_count:background_count] = list(sc.draw_list(shape, 0, scale @ matrix))
+            inserts.append(portrait)
+        if key == 'guardians':
+            # The menu export leaves the icon slot empty. Group all three portraits
+            # so this action stays distinct from the single-defender cycle control.
+            for who, x, y in [('longshot', -17, -17), ('logger', 17, -17), ('smasher', 0, -8)]:
+                portrait, shape = GUARDIANS[who]
+                matrix = np.array([[.28, 0, x], [0, .28, y], [0, 0, 1]])
+                draws.extend(sc.draw_list(shape, 0, scale @ matrix))
+                inserts.append(portrait)
+        load_textures(archive, sc, manifest, textures, draws)
+        face = rasterize(draws, textures, bounds)
+        x, y = index % COLUMNS, index // COLUMNS
+        sheet.paste(face, (x * cell, y * cell))
+        manifest['faces'][key] = dict(x=x, y=y, export=export, layers=used,
+                                      slots=placements(sc, root), rgbaSha256=digest(face.tobytes()))
+        if inserts:
+            manifest['faces'][key]['inserts'] = inserts
+    encoded = BytesIO()
+    sheet.save(encoded, format='PNG')
+    png = encoded.getvalue()
+    manifest.update(sha256=digest(png))
+    return png
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     sc = SC6(display)
@@ -139,7 +203,6 @@ def generate(archive):
         controls['castle_' + state] = ('button_cc_defend', [defend[layer]['id']])
     controls['guardians'] = ('guardians', [])
     rows = (len(controls) + COLUMNS - 1) // COLUMNS
-    sheet = Image.new('RGBA', (CELL * COLUMNS, CELL * rows))
     manifest = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                     textsSha256=digest(source), title=labels['TID_ITEM_LEVEL'],
                     chargeAction=labels['TID_BUTTON_UPGRADE_MINI_LEVEL'],
@@ -162,82 +225,61 @@ def generate(archive):
                        removeText='TID_CLEAR_SHOVELED_OBSTACLE_CONFIRM')
     manifest['objects'] = {k: labels[v] for k, v in object_keys.items()}
     textures = {}
-    for index, (key, (base, layers)) in enumerate(controls.items()):
-        export = base if base == 'button_cc_defend' else 'buildingbutton_' + base
-        root = sc.exports[export]
-        clip = sc.clip(root)
-        draws, used = [], []
-        background_count = 0
-        for slot, transform, tint in clip['frames'][0]:
-            child = clip['children'][slot]
-            if child != 24218 and child not in layers:
-                continue
-            used.append(child)
-            matrix = sc.matrix(clip['bank'], transform)
-            color = sc.color(clip['bank'], tint)
-            if child == 24218:
-                f, t = sc.clips[child]
-                require(f.field(t, 11) is not None and f.values(t, 5, 'H') == [14696],
-                        'Unexpected building action grid')
-                commands = list(sc.commands(14696))
-                stretch(commands, matrix)
-                draws.extend((i, v, matrix, color) for i, v in commands)
-                background_count = len(draws)
-            else:
-                draws.extend(sc.draw_list(child, 0, matrix, color))
-        require(used == [24218, *layers], 'Check static layers for ' + export)
-        inserts = []
-        if key == 'move':
-            # Reuse the four directional placement arrows as the web Move glyph.
-            for arrow in ARROWS:
-                draws.extend(sc.draw_list(sc.exports[arrow], 0, np.array([[1, 0, 0], [0, 1, -10], [0, 0, 1]])))
-                inserts.append(arrow)
-        if key in GUARDIANS:
-            portrait, shape = GUARDIANS[key]
-            require(sc.clip(sc.exports[portrait])['children'] == [8422, shape], 'Guardian portrait changed')
-            # Exclude the text field. Place the portrait beneath the switch symbol.
-            matrix = np.array([[.4, 0, 0], [0, .4, -12], [0, 0, 1]])
-            draws[background_count:background_count] = list(sc.draw_list(shape, 0, matrix))
-            inserts.append(portrait)
-        if key == 'guardians':
-            # The menu export leaves the icon slot empty. Group all three portraits
-            # so this action stays distinct from the single-defender cycle control.
-            for who, x, y in [('longshot', -17, -17), ('logger', 17, -17), ('smasher', 0, -8)]:
-                portrait, shape = GUARDIANS[who]
-                matrix = np.array([[.28, 0, x], [0, .28, y], [0, 0, 1]])
-                draws.extend(sc.draw_list(shape, 0, matrix))
-                inserts.append(portrait)
-        load_textures(archive, sc, manifest, textures, draws)
-        face = rasterize(draws, textures, [-50, -50, 50, 50])
-        x, y = index % COLUMNS, index // COLUMNS
-        sheet.paste(face, (x * CELL, y * CELL))
-        manifest['faces'][key] = dict(x=x, y=y, export=export, layers=used,
-                                      slots=placements(sc, root), rgbaSha256=digest(face.tobytes()))
-        if inserts:
-            manifest['faces'][key]['inserts'] = inserts
-    encoded = BytesIO()
-    sheet.save(encoded, format='PNG')
-    png = encoded.getvalue()
-    manifest.update(sha256=digest(png))
+    png = action_sheet(archive, sc, manifest, textures, controls, CELL)
     markers = charge_markers(archive, sc, manifest, textures)
     yield ROOT / 'public' / path, png
     yield ROOT / 'reference/hud/building-menu-19.json', (json.dumps(manifest, indent=2)+'\n').encode()
+    # Keep the same grid and keys, so switching device sheets does not rebuild the menu.
+    phone = dict(version=manifest['version'], displaySha256=manifest['displaySha256'],
+                 textures={}, path='assets/hud-native/v19/phone-building-menu.png',
+                 cell=PHONE_CELL, columns=COLUMNS, rows=rows, faces={})
+    # Use a common texture cache and record the texture digests used by the second sheet.
+    data = action_sheet(archive, sc, phone, textures, controls, PHONE_CELL, 'iphone_')
+    for name, face in phone['faces'].items():
+        standard = manifest['faces'][name]
+        require(face['export'] == 'iphone_' + standard['export']
+                and (face['x'], face['y']) == (standard['x'], standard['y']),
+                'Review phone export ' + name)
+        if name.startswith('collect_'):
+            require(face['slots']['TID_BUTTON_COLLECT']['bounds'] == [-50, 13, 53, 49]
+                    and standard['slots']['TID_BUTTON_COLLECT']['bounds'] == [-44, 12, 46, 44],
+                    'Review Collect label ' + name)
+    yield ROOT / 'public' / phone['path'], data
+    yield ROOT / 'reference/hud/phone-building-menu-19.json', (json.dumps(phone, indent=2)+'\n').encode()
     yield markers
     yield from gameplay_rules(archive, sc, manifest, labels)
+
+
+def check_shipped_actions(manifest):
+    path = (ROOT / 'dist' / manifest['path']).with_suffix('.webp')
+    size = manifest['cell']
+    with Image.open(path) as image:
+        require(image.size == (manifest['columns'] * size, manifest['rows'] * size),
+                f'Unexpected sheet dimensions: {path}')
+        sheet = image.convert('RGBA')
+    for name, face in manifest['faces'].items():
+        x, y = face['x'] * size, face['y'] * size
+        pixels = sheet.crop((x, y, x + size, y + size)).tobytes()
+        require(digest(pixels) == face['rgbaSha256'], f'Shipped pixels differ: {path.name} {name}')
+    print(path.name, len(manifest['faces']), 'shipped actions verified')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--check-dist', action='store_true',
+                        help='Check source files and compare each built WebP cell to the APK render')
     args = parser.parse_args()
     with ZipFile(args.apk) as archive:
         outputs = list(generate(archive))
     for path, data in outputs:
-        if args.check:
+        if args.check or args.check_dist:
             require(path.read_bytes() == data, f'Building action differs: {path}')
+            if args.check_dist and path.name.endswith('building-menu-19.json'):
+                check_shipped_actions(json.loads(data))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print(len(json.loads(outputs[1][1])['faces']), 'actions and upgrade confirmation,',
+    print(len(json.loads(outputs[1][1])['faces']), 'actions per sheet and upgrade confirmation,',
           sum(len(data) for path, data in outputs if path.suffix == '.png'), 'PNG bytes')

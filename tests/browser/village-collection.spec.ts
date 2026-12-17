@@ -1,14 +1,14 @@
 import { expect, test, type Locator } from '@playwright/test';
 import controls from '../../reference/hud/collection-19.json' with { type: 'json' };
 import menu from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+import compactMenu from '../../reference/hud/phone-building-menu-19.json' with { type: 'json' };
 
 async function checkFace(button: Locator, key: 'gold' | 'elixir' | 'dark_elixir', phone = true) {
   const face = `collect_${key}` as const;
   await expect(button).toHaveAttribute('data-face', face);
   await expect(button.locator('span')).toHaveText(controls.label);
-  const { path, source, size } = controls.assets[key];
-  const [left, top, right, bottom] = phone ? source.label : menu.faces[face].slots.TID_BUTTON_COLLECT.bounds;
-  const unit = phone ? size[0] : 100;
+  const { path, cell: unit, faces } = phone ? compactMenu : menu;
+  const [left, top, right, bottom] = faces[face].slots.TID_BUTTON_COLLECT.bounds;
   const { image, box } = await button.evaluate((el) => {
     const rect = el.getBoundingClientRect();
     const label = el.querySelector('span')!.getBoundingClientRect();
@@ -18,7 +18,7 @@ async function checkFace(button: Locator, key: 'gold' | 'elixir' | 'dark_elixir'
         .map((v) => v / rect.width - 0.5),
     };
   });
-  expect(image).toContain(phone ? path : 'building-menu.png');
+  expect(image).toContain(path);
   [left, top, right, bottom].forEach((v, i) => expect(box[i]).toBeCloseTo(v / unit, 2));
 }
 

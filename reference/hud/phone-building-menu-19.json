@@ -1,0 +1,1326 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+  },
+  "path": "assets/hud-native/v19/phone-building-menu.png",
+  "cell": 114,
+  "columns": 5,
+  "rows": 7,
+  "faces": {
+    "magic_item_upgrade": {
+      "x": 0,
+      "y": 0,
+      "export": "iphone_buildingbutton_magic_item_upgrade",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "booster_icon": {
+          "id": 23645,
+          "x": -38.0,
+          "y": -41.1,
+          "bounds": [
+            -39.8,
+            -42.9,
+            41.15,
+            38.05
+          ]
+        },
+        "amount": {
+          "id": 23646,
+          "x": -43.0,
+          "y": -49.0,
+          "bounds": [
+            -52.0,
+            -51.0,
+            54.0,
+            -25.0
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 23647,
+          "x": -42.0,
+          "y": 15.0,
+          "bounds": [
+            -51.0,
+            13.0,
+            54.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "d7a9a25899cdb5848bb0f51b32c33ea75b47f33015d35c019cd3f8eada9fb9bb"
+    },
+    "info": {
+      "x": 1,
+      "y": 0,
+      "export": "iphone_buildingbutton_info",
+      "layers": [
+        24218,
+        23154
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "95febafe631bb522b84feeb3097ce0ead5b7b50e53c2b9ffab2039998e5779b3"
+    },
+    "upgrade": {
+      "x": 2,
+      "y": 0,
+      "export": "iphone_buildingbutton_upgrade",
+      "layers": [
+        24218,
+        23114
+      ],
+      "slots": {
+        "amount": {
+          "id": 23848,
+          "x": -50.25,
+          "y": -47.25,
+          "bounds": [
+            -44.25,
+            -49.25,
+            34.75,
+            -32.25
+          ]
+        },
+        "amountbig": {
+          "id": 23849,
+          "x": -50.5,
+          "y": -45.6,
+          "bounds": [
+            -43.5,
+            -47.6,
+            34.5,
+            -30.6
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 36.0,
+          "y": -49.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23529,
+          "x": -51.25,
+          "y": -47.5,
+          "bounds": [
+            -53.25,
+            -49.5,
+            55.75,
+            -32.5
+          ]
+        },
+        "discount_icon": {
+          "id": 24618,
+          "x": -52.0,
+          "y": -51.8
+        }
+      },
+      "rgbaSha256": "c4647abfec7c027e81fb5547b11e33322a3cc3835c3f381d0963ca78051ab468"
+    },
+    "speed_up": {
+      "x": 3,
+      "y": 0,
+      "export": "iphone_buildingbutton_speed_up",
+      "layers": [
+        24218,
+        23144
+      ],
+      "slots": {
+        "amount": {
+          "id": 23629,
+          "x": -47.5,
+          "y": -50.5,
+          "bounds": [
+            -49.5,
+            -52.5,
+            52.5,
+            -26.5
+          ]
+        },
+        "TID_BUTTON_SPEEDUP": {
+          "id": 23539,
+          "x": -49.0,
+          "y": 15.0,
+          "bounds": [
+            -51.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "a198ea2f4e5e8fafe2d1af888a84010cc965a3e8fcc997a36fb6af8af1e445ad"
+    },
+    "train": {
+      "x": 4,
+      "y": 0,
+      "export": "iphone_buildingbutton_train",
+      "layers": [
+        24218,
+        23115
+      ],
+      "slots": {
+        "TID_BUTTON_TRAIN": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "7edf25d50eb8273b79c2d4dd61a80786bdbbc25c4239a15d0352b90176e02f0c"
+    },
+    "upgrade_troop": {
+      "x": 0,
+      "y": 1,
+      "export": "iphone_buildingbutton_upgrade_troop",
+      "layers": [
+        24218,
+        23107,
+        23135
+      ],
+      "slots": {
+        "TID_BUTTON_UPGRADE_TROOPS": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "591da72ab0134b9a25d8ca87cb8fd9442b362e3a4bb2948938f2a6ed89367e2b"
+    },
+    "treasury": {
+      "x": 1,
+      "y": 1,
+      "export": "iphone_buildingbutton_treasury",
+      "layers": [
+        24218,
+        16140
+      ],
+      "slots": {
+        "TID_BUTTON_TREASURY": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "eda2ddef2878a492a46fa766db75316b2bd803a3cc77f5fd46bcd4cf2f9781f8"
+    },
+    "rotate": {
+      "x": 2,
+      "y": 1,
+      "export": "iphone_buildingbutton_rotate",
+      "layers": [
+        24218,
+        23149
+      ],
+      "slots": {
+        "TID_BUTTON_ROTATE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "ef96dfd97f9a42d8f9e30da5635cbad94065d8cf3c8105961f67ef4a4ee12ee8"
+    },
+    "collect_gold": {
+      "x": 3,
+      "y": 1,
+      "export": "iphone_buildingbutton_collect_gold",
+      "layers": [
+        24218,
+        24221,
+        24221
+      ],
+      "slots": {
+        "gold2": {
+          "id": 24221,
+          "x": -21.95,
+          "y": -33.05
+        },
+        "gold": {
+          "id": 24221,
+          "x": -21.95,
+          "y": -33.05
+        },
+        "TID_BUTTON_COLLECT": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "45ea97241727ea1dcbccd7b5eb1d807e9168b8db8462e5b9729a731d14ea66af"
+    },
+    "collect_elixir": {
+      "x": 4,
+      "y": 1,
+      "export": "iphone_buildingbutton_collect_elixir",
+      "layers": [
+        24218,
+        24222
+      ],
+      "slots": {
+        "elixir": {
+          "id": 24222,
+          "x": -19.4,
+          "y": -31.25
+        },
+        "TID_BUTTON_COLLECT": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "797bffa92b380f1b05872b88b359e90f3eb23662ea3c47fc282ce22a62110113"
+    },
+    "collect_dark_elixir": {
+      "x": 0,
+      "y": 2,
+      "export": "iphone_buildingbutton_collect_dark_elixir",
+      "layers": [
+        24218,
+        23031
+      ],
+      "slots": {
+        "TID_BUTTON_COLLECT": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "283e2e82a6618251ec3c19aa9ae4261a4f320faf4e92be352ca45293adf42b52"
+    },
+    "blacksmith": {
+      "x": 1,
+      "y": 2,
+      "export": "iphone_buildingbutton_blacksmith",
+      "layers": [
+        24218,
+        7930
+      ],
+      "slots": {
+        "TID_FEATURE_HERO_GEAR": {
+          "id": 23668,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -55.5,
+            14.95,
+            54.5,
+            47.95
+          ]
+        }
+      },
+      "rgbaSha256": "3718c18c63dd953ac0d90cf507fc4b7dfb8de3a0f0d04285dcc97c1d52550818"
+    },
+    "pets": {
+      "x": 2,
+      "y": 2,
+      "export": "iphone_buildingbutton_pets",
+      "layers": [
+        24218,
+        23151
+      ],
+      "slots": {
+        "TID_BUTTON_PET_SHOP": {
+          "id": 23613,
+          "x": -42.0,
+          "y": 14.5,
+          "bounds": [
+            -50.0,
+            12.5,
+            53.0,
+            48.5
+          ]
+        }
+      },
+      "rgbaSha256": "30b2187fa8e94fb01a25e8fb6e0ddf1e71d0a36af81e0714426597f1d593ba59"
+    },
+    "villager": {
+      "x": 3,
+      "y": 2,
+      "export": "iphone_buildingbutton_villager",
+      "layers": [
+        24218,
+        7971
+      ],
+      "slots": {
+        "text": {
+          "id": 23598,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 45.85,
+          "y": -47.8
+        },
+        "ready": {
+          "id": 12201,
+          "x": 32.5,
+          "y": -60.3
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 46.15,
+          "y": -47.1
+        }
+      },
+      "rgbaSha256": "b84d6f15aac7d181fc07b14a0e149aa0e5ab00e0f2284d83a44729457dcda582"
+    },
+    "chiefs_journey": {
+      "x": 4,
+      "y": 2,
+      "export": "iphone_buildingbutton_chiefs_journey",
+      "layers": [
+        24218,
+        23157
+      ],
+      "slots": {
+        "text": {
+          "id": 23598,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        }
+      },
+      "rgbaSha256": "fbf0bd505fa9db80887b31f922b2fbe6f1fbb66e3fafc0c883812a23dbf984f9"
+    },
+    "upgrade_weapon": {
+      "x": 0,
+      "y": 3,
+      "export": "iphone_buildingbutton_upgrade_weapon",
+      "layers": [
+        24218,
+        23134
+      ],
+      "slots": {
+        "amount": {
+          "id": 23614,
+          "x": -48.5,
+          "y": -50.5,
+          "bounds": [
+            -43.5,
+            -52.5,
+            33.5,
+            -35.5
+          ]
+        },
+        "amountbig": {
+          "id": 23615,
+          "x": -48.5,
+          "y": -50.5,
+          "bounds": [
+            -42.5,
+            -52.5,
+            33.5,
+            -35.5
+          ]
+        },
+        "TID_BUTTON_UPGRADE_WEAPON": {
+          "id": 23616,
+          "x": -42.0,
+          "y": 13.0,
+          "bounds": [
+            -51.0,
+            11.0,
+            54.0,
+            50.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 35.5,
+          "y": -52.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 35.5,
+          "y": -52.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 34.5,
+          "y": -52.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23617,
+          "x": -50.75,
+          "y": -50.5,
+          "bounds": [
+            -49.75,
+            -52.5,
+            51.25,
+            -33.5
+          ]
+        }
+      },
+      "rgbaSha256": "30a888cf6f58d3afa19e5d646d2ee1c04a85085e14749559b2208f897d8fe3e4"
+    },
+    "upgrade_mini_level": {
+      "x": 1,
+      "y": 3,
+      "export": "iphone_buildingbutton_upgrade_mini_level",
+      "layers": [
+        24218,
+        23114,
+        10451
+      ],
+      "slots": {
+        "amount": {
+          "id": 23848,
+          "x": -50.25,
+          "y": -47.25,
+          "bounds": [
+            -44.25,
+            -49.25,
+            34.75,
+            -32.25
+          ]
+        },
+        "amountbig": {
+          "id": 23849,
+          "x": -50.5,
+          "y": -45.6,
+          "bounds": [
+            -43.5,
+            -47.6,
+            34.5,
+            -30.6
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 36.0,
+          "y": -49.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23529,
+          "x": -51.25,
+          "y": -47.5,
+          "bounds": [
+            -53.25,
+            -49.5,
+            55.75,
+            -32.5
+          ]
+        }
+      },
+      "rgbaSha256": "88013aa55a78d09a5325046dd3a8f3c20891a0dcc541709c27da6c5c621561c5"
+    },
+    "gearup": {
+      "x": 2,
+      "y": 3,
+      "export": "iphone_buildingbutton_gearup",
+      "layers": [
+        24218,
+        23076
+      ],
+      "slots": {
+        "amount": {
+          "id": 23547,
+          "x": -50.25,
+          "y": -47.25,
+          "bounds": [
+            -52.25,
+            -49.25,
+            35.75,
+            -32.25
+          ]
+        },
+        "amountbig": {
+          "id": 23658,
+          "x": -50.5,
+          "y": -45.6,
+          "bounds": [
+            -52.5,
+            -47.6,
+            35.5,
+            -30.6
+          ]
+        },
+        "TID_BUTTON_GEAR_UP": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 36.0,
+          "y": -49.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23660,
+          "x": -51.25,
+          "y": -47.0,
+          "bounds": [
+            -53.25,
+            -49.0,
+            53.75,
+            -32.0
+          ]
+        }
+      },
+      "rgbaSha256": "9324c56e3a21291eeabfb0d6cbab55c97ed963342686d84c48151a388ec7e2d2"
+    },
+    "spelltower": {
+      "x": 3,
+      "y": 3,
+      "export": "iphone_buildingbutton_spelltower",
+      "layers": [
+        24218,
+        23143
+      ],
+      "slots": {
+        "text": {
+          "id": 23625,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        }
+      },
+      "rgbaSha256": "7f927fdba261c37e0d5d13eb31d9d4540152435e4a21dad3bac63efc83ff4e60"
+    },
+    "seasonal_defence": {
+      "x": 4,
+      "y": 3,
+      "export": "iphone_buildingbutton_seasonal_defence",
+      "layers": [
+        24218,
+        11562
+      ],
+      "slots": {
+        "text": {
+          "id": 23768,
+          "x": -47.0,
+          "y": 14.0,
+          "bounds": [
+            -49.0,
+            12.0,
+            49.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "9e231306e31720319274c9991c2101b8beb7a7d6296a6789c29933f0979b8db8"
+    },
+    "cancel": {
+      "x": 0,
+      "y": 4,
+      "export": "iphone_buildingbutton_cancel",
+      "layers": [
+        24218,
+        11560
+      ],
+      "slots": {
+        "TID_BUTTON_CANCEL": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "03c9238008b17461e4d317efc013b9fcd3de6a20a9d377157d3956ce16650eaa"
+    },
+    "utility": {
+      "x": 1,
+      "y": 4,
+      "export": "iphone_buildingbutton_info",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "59ef13842b63ee36a615bbd851192fc4a1e3e049f3f1d46ca2388b13f7e67408"
+    },
+    "move": {
+      "x": 2,
+      "y": 4,
+      "export": "iphone_buildingbutton_info",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "TID_BUTTON_INFO": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "ea40a09e339615636cbebd3a3ad64fe27a2946811410fc917ea0b759fb2457f4",
+      "inserts": [
+        "move_arrow_up_left",
+        "move_arrow_up_right",
+        "move_arrow_down_left",
+        "move_arrow_down_right"
+      ]
+    },
+    "longshot": {
+      "x": 3,
+      "y": 4,
+      "export": "iphone_buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23838,
+          "x": -46.15,
+          "y": -56.7,
+          "bounds": [
+            -52.66,
+            -55.25,
+            52.26,
+            49.67
+          ]
+        },
+        "text": {
+          "id": 23839,
+          "x": -48.0,
+          "y": 11.3,
+          "bounds": [
+            -50.0,
+            9.3,
+            53.0,
+            45.3
+          ]
+        }
+      },
+      "rgbaSha256": "dc12a5c2585846cb4125c7bb76f739b1e5b269371dcb7712f6220884752be1b0",
+      "inserts": [
+        "icon_unit_guardian_ranged"
+      ]
+    },
+    "smasher": {
+      "x": 4,
+      "y": 4,
+      "export": "iphone_buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23838,
+          "x": -46.15,
+          "y": -56.7,
+          "bounds": [
+            -52.66,
+            -55.25,
+            52.26,
+            49.67
+          ]
+        },
+        "text": {
+          "id": 23839,
+          "x": -48.0,
+          "y": 11.3,
+          "bounds": [
+            -50.0,
+            9.3,
+            53.0,
+            45.3
+          ]
+        }
+      },
+      "rgbaSha256": "0c03166b1807f798f4b3ff534ba32d120f5b7534b8e740a6c9d2a46b46d99633",
+      "inserts": [
+        "icon_unit_guardian_melee"
+      ]
+    },
+    "logger": {
+      "x": 0,
+      "y": 5,
+      "export": "iphone_buildingbutton_cycle_guardians",
+      "layers": [
+        24218,
+        23199
+      ],
+      "slots": {
+        "icon": {
+          "id": 23838,
+          "x": -46.15,
+          "y": -56.7,
+          "bounds": [
+            -52.66,
+            -55.25,
+            52.26,
+            49.67
+          ]
+        },
+        "text": {
+          "id": 23839,
+          "x": -48.0,
+          "y": 11.3,
+          "bounds": [
+            -50.0,
+            9.3,
+            53.0,
+            45.3
+          ]
+        }
+      },
+      "rgbaSha256": "88254d50182b70159e92a5cde81c6d7dc2f6f6f0b2983d192d74d927345bf546",
+      "inserts": [
+        "icon_unit_guardian_logger"
+      ]
+    },
+    "store": {
+      "x": 1,
+      "y": 5,
+      "export": "iphone_buildingbutton_store",
+      "layers": [
+        24218,
+        23142
+      ],
+      "slots": {
+        "TID_BUTTON_STORE_DECO": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "f02bcd1ea1a14c221555fa7ce22403081fd168a0dde10a2937db32c0a784e640"
+    },
+    "clear_gold": {
+      "x": 2,
+      "y": 5,
+      "export": "iphone_buildingbutton_clear",
+      "layers": [
+        24218,
+        24221
+      ],
+      "slots": {
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.05
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "amount": {
+          "id": 23907,
+          "x": -46.5,
+          "y": -40.0,
+          "bounds": [
+            -48.5,
+            -42.0,
+            50.5,
+            -23.0
+          ]
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23909,
+          "x": -55.25,
+          "y": -39.0,
+          "bounds": [
+            -51.25,
+            -41.0,
+            52.75,
+            -24.0
+          ]
+        }
+      },
+      "rgbaSha256": "ff50c22e6eed58ddf841c87191ce808b89ec6e4a918ff5b49264c7d98a93ea02"
+    },
+    "clear_elixir": {
+      "x": 3,
+      "y": 5,
+      "export": "iphone_buildingbutton_clear",
+      "layers": [
+        24218,
+        24222
+      ],
+      "slots": {
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.05
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "amount": {
+          "id": 23907,
+          "x": -46.5,
+          "y": -40.0,
+          "bounds": [
+            -48.5,
+            -42.0,
+            50.5,
+            -23.0
+          ]
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23909,
+          "x": -55.25,
+          "y": -39.0,
+          "bounds": [
+            -51.25,
+            -41.0,
+            52.75,
+            -24.0
+          ]
+        }
+      },
+      "rgbaSha256": "348ff858a4ee9008875417165d80a2d692c91266c2b5150c3cf43b929457b40f"
+    },
+    "clear_dark": {
+      "x": 4,
+      "y": 5,
+      "export": "iphone_buildingbutton_clear",
+      "layers": [
+        24218,
+        24220
+      ],
+      "slots": {
+        "dark_elixir": {
+          "id": 24220,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "gold": {
+          "id": 24221,
+          "x": -15.55,
+          "y": -18.05
+        },
+        "elixir": {
+          "id": 24222,
+          "x": -14.35,
+          "y": -18.85
+        },
+        "amount": {
+          "id": 23907,
+          "x": -46.5,
+          "y": -40.0,
+          "bounds": [
+            -48.5,
+            -42.0,
+            50.5,
+            -23.0
+          ]
+        },
+        "TID_BUTTON_CLEAR": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23909,
+          "x": -55.25,
+          "y": -39.0,
+          "bounds": [
+            -51.25,
+            -41.0,
+            52.75,
+            -24.0
+          ]
+        }
+      },
+      "rgbaSha256": "900d84993683dd855929173019508da8799a02cc722436e5a9386fc28c994b22"
+    },
+    "deco_vfx": {
+      "x": 0,
+      "y": 6,
+      "export": "iphone_buildingbutton_deco_vfx",
+      "layers": [
+        24218,
+        23198
+      ],
+      "slots": {
+        "amount": {
+          "id": 23848,
+          "x": -50.25,
+          "y": -47.25,
+          "bounds": [
+            -44.25,
+            -49.25,
+            34.75,
+            -32.25
+          ]
+        },
+        "amountbig": {
+          "id": 23849,
+          "x": -50.5,
+          "y": -45.6,
+          "bounds": [
+            -43.5,
+            -47.6,
+            34.5,
+            -30.6
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 36.0,
+          "y": -49.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23529,
+          "x": -51.25,
+          "y": -47.5,
+          "bounds": [
+            -53.25,
+            -49.5,
+            55.75,
+            -32.5
+          ]
+        }
+      },
+      "rgbaSha256": "72af80438923a055c3f04819768fc059dd611d41f6e792c6e04b1570e5ae8d7b"
+    },
+    "deco_vfx_toggle": {
+      "x": 1,
+      "y": 6,
+      "export": "iphone_buildingbutton_deco_vfx_toggle",
+      "layers": [
+        24218,
+        23198
+      ],
+      "slots": {
+        "TID_BUTTON_UPGRADE": {
+          "id": 23835,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "061623712c18c3e066219b5ea252c6ecb04e2c07bef93b18421c1405ec1a507e"
+    },
+    "castle_guard": {
+      "x": 2,
+      "y": 6,
+      "export": "iphone_button_cc_defend",
+      "layers": [
+        24218,
+        24395
+      ],
+      "slots": {
+        "icon_patrol": {
+          "id": 24395,
+          "x": 0.0,
+          "y": -18.0
+        },
+        "icon_zzz": {
+          "id": 24396,
+          "x": 1.0,
+          "y": -16.0
+        },
+        "Text": {
+          "id": 23539,
+          "x": -49.0,
+          "y": 15.0,
+          "bounds": [
+            -51.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "6fe97ea85420dbf969f5e1517c72d6bbad8012bcf4b0e21bfbb20134ed623423"
+    },
+    "castle_sleep": {
+      "x": 3,
+      "y": 6,
+      "export": "iphone_button_cc_defend",
+      "layers": [
+        24218,
+        24396
+      ],
+      "slots": {
+        "icon_patrol": {
+          "id": 24395,
+          "x": 0.0,
+          "y": -18.0
+        },
+        "icon_zzz": {
+          "id": 24396,
+          "x": 1.0,
+          "y": -16.0
+        },
+        "Text": {
+          "id": 23539,
+          "x": -49.0,
+          "y": 15.0,
+          "bounds": [
+            -51.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "d45c3532c8aa1a7a7addc06a6151398d2e43e553f17315a5a7baceca77a076ad"
+    },
+    "guardians": {
+      "x": 4,
+      "y": 6,
+      "export": "iphone_buildingbutton_guardians",
+      "layers": [
+        24218
+      ],
+      "slots": {
+        "icon": {
+          "id": 23838,
+          "x": -45.15,
+          "y": -56.55,
+          "bounds": [
+            -51.66,
+            -55.1,
+            53.26,
+            49.82
+          ]
+        },
+        "text": {
+          "id": 23839,
+          "x": -48.0,
+          "y": 11.3,
+          "bounds": [
+            -50.0,
+            9.3,
+            53.0,
+            45.3
+          ]
+        }
+      },
+      "rgbaSha256": "47fd674d11378fc3fc9165a30df65563d444c284ee0bc0c91a80fccb9d93a2e6",
+      "inserts": [
+        "icon_unit_guardian_ranged",
+        "icon_unit_guardian_logger",
+        "icon_unit_guardian_melee"
+      ]
+    }
+  },
+  "sha256": "4d345647c70fc80ef4467d93b17fa918f103c99b0714a51f283896fea3d72583"
+}

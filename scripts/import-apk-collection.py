@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify village collection rules and pack resource indicators and Collect buttons."""
+"""Verify village collection rules and pack resource indicators."""
 import argparse
 from io import BytesIO
 import json
@@ -11,12 +11,11 @@ from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.hud import capture
 from native_art.sc6 import SC6, require
-from native_art.layout import placements
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import Atlas, frame_layers, ui_renderer
+from native_art.ui_atlas import Atlas
 
 
-def controls(archive, sc, metadata):
+def collection_rules(archive, metadata):
     table = archive.read('assets/logic/globals.csv')
     resources = archive.read('assets/logic/buildings.csv')
     texts = archive.read('assets/localization/texts.csv')
@@ -27,7 +26,7 @@ def controls(archive, sc, metadata):
     definitions = records(decoded_rows(resources))
     metadata.update(globalsSha256=digest(table), buildingsSha256=digest(resources),
                     textsSha256=digest(texts), rule=rule, collectAll=True,
-                    label=labels['TID_BUTTON_COLLECT'], producers={}, assets={})
+                    label=labels['TID_BUTTON_COLLECT'], producers={})
     for name, key, resource in [('Gold Mine', 'goldmine', 'Gold'),
                                 ('Elixir Collector', 'collector', 'Elixir'),
                                 ('Dark Elixir Drill', 'darkdrill', 'DarkElixir')]:
@@ -35,20 +34,6 @@ def controls(archive, sc, metadata):
         require({r.get('ProducesResource') for r in rows if r.get('ProducesResource')} == {resource},
                 'Review resource type for ' + name)
         metadata['producers'][key] = resource
-
-    draw, asset = ui_renderer(archive, sc, metadata, 'collect')
-    for key, layers in [('gold', [24221, 24221]), ('elixir', [24222]), ('dark_elixir', [23031]),
-                        ('cart', [23153])]:
-        export = 'iphone_buildingbutton_' + ('lootcart' if key == 'cart' else 'collect_' + key)
-        root = sc.exports[export]
-        slots = placements(sc, root)
-        label = slots['TID_BUTTON_COLLECT']['bounds']
-        require(label == [-50, 13, 53, 49], 'Review phone Collect label')
-        # Both gold layers have the same ID and position. Preserve the authored display order.
-        layers = [24218, *layers]
-        face = draw(frame_layers(sc, export, root, layers))
-        require(face.size == (114, 114), 'Review phone Collect face')
-        yield asset(key, face, dict(export=export, clip=root, layers=layers, label=label))
 
 
 def generate(archive):
@@ -91,7 +76,7 @@ def generate(archive):
     data = encoded.getvalue()
     metadata.update(frameWidth=w, frameHeight=h, sha256=digest(data))
     yield ROOT / 'public' / path, data
-    yield from controls(archive, sc, metadata)
+    collection_rules(archive, metadata)
     yield ROOT / 'reference/hud/collection-19.json', (json.dumps(metadata, indent=2)+'\n').encode()
 
 
@@ -108,4 +93,4 @@ if __name__ == '__main__':
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print('6 indicators, 4 actions,', sum(len(data) for _, data in outputs[:-1]), 'PNG bytes')
+    print('6 indicators and collection rules,', sum(len(data) for _, data in outputs[:-1]), 'PNG bytes')

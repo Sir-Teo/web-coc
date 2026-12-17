@@ -237,12 +237,24 @@ A new village starts with 750 gold, 750 elixir and 250 gems. The simulation and 
 The supplied APK sets `COLLECT_ALL_RESOURCES_AT_ONCE` to true in
 `logic/globals.csv`. It gives each producer a `ProducesResource` and exports a
 separate Collect button for each currency. [The collection record](../reference/hud/collection-19.json)
-includes the table hashes, six indicator frames and phone controls.
-Run `python3 scripts/import-apk-collection.py "$APK" --check` to reproduce them.
+includes the table hashes and six indicator frames. Run
+`python3 scripts/import-apk-collection.py "$APK" --check` to reproduce them.
+
+The [phone action sheet](../reference/hud/phone-building-menu-19.json) uses
+114-pixel cells. The [standard sheet](../reference/hud/building-menu-19.json)
+uses 100-pixel cells. Both record the static layers and live text slots of
+each export. Run `python3 scripts/import-apk-building-menu.py "$APK" --check`
+to verify both. After a production build, `--check-dist` also compares the
+decoded pixels of every WebP cell to its freshly generated APK render.
+The web layout switches to the phone sheet at widths up to
+700 CSS pixels or heights up to 550. That breakpoint is a web choice.
+The web Move button and the portraits inserted in Guardian placeholders
+are adaptations. The separate Loot Cart export is unused.
 
 The flag alone does not specify the grouping. The
-[Gold Mine history](https://clashofclans.fandom.com/hu/wiki/Aranyb%C3%A1nya/Els%C5%91dleges_falu)
-and [Elixir Collector description](https://clashofclans.fandom.com/wiki/Elixir_Collector/Home_Village)
+[Gold Mine history](https://clashofclans.fandom.com/hu/wiki/Aranyb%C3%A1nya/Els%C5%91dleges_falu),
+[Elixir Collector description](https://clashofclans.fandom.com/wiki/Elixir_Collector/Home_Village)
+and [Dark Elixir Drill guide](https://clash-of-clans.1337wiki.com/dark-elixir-drill/)
 describe collection across producers of the same resource. The web game
 uses this rule for a bubble or building action, including Dark Elixir Drills.
 The separate village shortcut collects all three currencies. It is a web

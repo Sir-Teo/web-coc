@@ -148,6 +148,9 @@
       z-index: -1;
       background: url('/assets/hud-native/v19/building-menu.png') var(--face) / var(--sheet)
         no-repeat;
+      @media (max-width: 700px), (max-height: 550px) {
+        background-image: url('/assets/hud-native/v19/phone-building-menu.png');
+      }
     }
     &:disabled::before,
     &[data-collect-state]:not([data-collect-state='ready'])::before {
@@ -295,19 +298,6 @@
       min-height: calc(var(--tile) * 0.32);
     }
     @media (max-width: 700px), (max-height: 550px) {
-      &[data-face='collect_gold']::before {
-        background-image: url('/assets/hud-native/v19/collect-gold.png');
-      }
-      &[data-face='collect_elixir']::before {
-        background-image: url('/assets/hud-native/v19/collect-elixir.png');
-      }
-      &[data-face='collect_dark_elixir']::before {
-        background-image: url('/assets/hud-native/v19/collect-dark_elixir.png');
-      }
-      &::before {
-        background-position: center;
-        background-size: contain;
-      }
       > span:first-child {
         left: calc(100% * 7 / 114);
         width: calc(100% * 103 / 114);
