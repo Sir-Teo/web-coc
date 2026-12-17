@@ -203,7 +203,7 @@ import {
 import { deliverFile } from './share-file';
 import { Fullscreen, safariTab } from './fullscreen';
 import { trapDialogTab, typingTarget } from './keyboard';
-import { heroGallery, hallTabs, scrollHeroes, patchHeroTile, returnToHeroTile, toggleHallDefence } from './hero-gallery';
+import { heroGallery, showHeroSwap, hallTabs, scrollHeroes, patchHeroTile, returnToHeroTile, toggleHallDefence } from './hero-gallery';
 import { heroDisplaySetup, heroHallState, heroHallUpgradeView } from './hero-hall';
 import { journeyTrack, scrollJourney, dismissJourneyReview, requestJourneyReward } from './journey-track';
 import { journeyView, journeyRewardPreview, journeySnapshot } from './journey-view';
@@ -2950,6 +2950,13 @@ export class HUD {
         if (this.panel === 'heroes')
           this.jumpToHero(HERO_KINDS.includes(arg as HeroKind) ? arg as HeroKind : this.heroHallJump);
         break;
+      case 'hall-swap':
+        if (this.panel === 'heroes' && HERO_KINDS.includes(arg as HeroKind)) {
+          this.heroHallJump = arg as HeroKind;
+          this.actionSource?.focus({ preventScroll: true });
+          showHeroSwap(this.modalEl, m, this.heroHallJump);
+        }
+        break;
       case 'hall-home':
         if (this.panel === 'heroes') returnToHeroTile(this.modalEl, this.heroHallJump);
         break;
@@ -3505,20 +3512,27 @@ export class HUD {
       case 'warden-mode':
         m.toggleWardenMode();
         break;
+      case 'hall-pick':
       case 'hero-lineup': {
         if (!(HERO_KINDS as string[]).includes(arg)) break;
+        const fromCard = verb === 'hall-pick';
+        if (fromCard && !this.actionSource?.closest('#hall-swap:popover-open')) break;
         const kind = arg as HeroKind;
         if (!m.heroProgress(kind)) break;
         const current = m.heroLineup;
         if (current.includes(kind)) break;
-        const replace = this.heroSwapTarget(current, kind);
+        const replace = fromCard
+          ? this.actionSource?.dataset.outgoing as HeroKind | undefined
+          : this.heroSwapTarget(current, kind);
+        if (fromCard && (!replace || !current.includes(replace))) break;
         const next = replace
           ? current.map((hero) => (hero === replace ? kind : hero))
           : [...current, kind];
         if (!m.setHeroLineup(next)) m.notify('That hero cannot join the lineup right now.');
         else if (this.panel === 'heroes') {
           this.render();
-          this.focusHeroCard(kind);
+          if (fromCard) returnToHeroTile(this.modalEl, this.heroHallJump);
+          else this.focusHeroCard(kind);
         }
         break;
       }
@@ -5742,6 +5756,14 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert) return;
+    if (e.key === 'Escape' && this.panel === 'heroes') {
+      const picker = this.modalEl.querySelector<HTMLElement>('#hall-swap:popover-open');
+      if (picker) {
+        picker.hidePopover();
+        e.preventDefault();
+        return;
+      }
+    }
     if (e.key === 'Escape' && (this.resourceDetails.close() ||
       (!this.panel && !this.model.battle && this.treasuryDeposit.dismiss()))) {
       e.preventDefault();
@@ -8611,13 +8633,13 @@ export class HUD {
               ),
             )
           : 0;
-      return `<section class="hero-upgrade hero-hall-upgrade" tabindex="-1" data-hero-upgrade-state="working"><h3>Upgrading to level ${hero.level + 1}</h3><p>${html(HERO_SOURCE[kind])} upgrade completes in <b data-hero-timer="${kind}">${time((hero.upgradeEnd! - m.clock) / 1000)}</b></p><progress data-hero-job-progress="${kind}" max="100" value="${progress}" aria-label="${html(HERO_SOURCE[kind])} upgrade progress"></progress><p class="hero-hall-job-note">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-finish:${kind}`, `Finish ${gem} <span data-hero-gems="${kind}">${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this upgrade now' : `Need ${n(view.finishCost - m.state.gems)} more gems`}"`)}${book ? button(`book-hero:${kind}`, `${icon('BookOpen', 17)} ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}${cancel}</div><p class="hero-hall-job-note" data-hero-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
+      return `<section class="hero-upgrade hero-hall-upgrade" tabindex="-1" data-hero-upgrade-state="working"><h3>Upgrading to level ${hero.level + 1}</h3><p>${html(HERO_SOURCE[kind])} upgrade completes in <b data-hero-timer="${kind}">${time((hero.upgradeEnd! - m.clock) / 1000)}</b></p><progress data-hero-job-progress="${kind}" max="100" value="${progress}" aria-label="${html(HERO_SOURCE[kind])} upgrade progress"></progress><p class="hero-hall-job-note">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-finish:${kind}`, `Finish ${gem} <span data-hero-gems="${kind}">${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this upgrade now' : `Need ${n(view.finishCost - m.state.gems)} more gems`}"`)}${book ? button(`book-hero:${kind}`, `<img class="hall-item" src="/assets/magic-items-native/${book}.png" alt=""> ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}${cancel}</div><p class="hero-hall-job-note" data-hero-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
     }
     if (view.capped || !quote)
       return `<section class="hero-upgrade hero-hall-upgrade" tabindex="-1" data-hero-upgrade-state="${view.state}"><h3>Hero level</h3><p class="max-level">${html(this.heroUpgradeMessage(view, kind))}</p></section>`;
     const upgradeLabel =
       view.state === 'offer' ? 'Review missing resources' : `Upgrade to ${quote.level}`;
-    return `<section class="hero-upgrade hero-hall-upgrade" tabindex="-1" data-hero-upgrade-state="${view.state}"><h3>Upgrade to level ${quote.level}</h3><div class="hero-hall-quote"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${currency}</b></div><div><small>Time</small><b>${time(quote.seconds)}</b></div><div><small>Builder needed</small><b data-hero-builders>1 · ${freeBuilders} of ${m.builders} free</b></div></div><p class="hero-hall-wallet">Available ${currency}: <b data-resource="${quote.resource}">${n(view.balance)}</b> · Storage: <b data-hero-storage>${n(view.capacity)}</b></p><p data-hero-upgrade-note role="status">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-upgrade:${kind}`, `<span data-hero-upgrade-label>${upgradeLabel}</span> ${resource(quote.resource)} ${n(quote.cost)}`, `game-btn ${view.state === 'offer' ? 'blue' : view.canUpgrade ? 'green' : 'stone'}`, `${view.canUpgrade ? '' : 'disabled'} aria-description="${html(this.heroUpgradeMessage(view, kind))}"`)}${view.hammer ? button(`hammer-hero:${kind}`, `${icon('Hammer', 17)} Hammer of Heroes`, 'game-btn blue', `${view.canHammer ? '' : 'disabled'} aria-description="Instant upgrade without spending resources; requires a free builder"`) : ''}</div></section>`;
+    return `<section class="hero-upgrade hero-hall-upgrade" tabindex="-1" data-hero-upgrade-state="${view.state}"><h3>Upgrade to level ${quote.level}</h3><div class="hero-hall-quote"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${currency}</b></div><div><small>Time</small><b>${projectTime(quote.seconds)}</b></div><div><small>Builder needed</small><b data-hero-builders>1 · ${freeBuilders} of ${m.builders} free</b></div></div><p class="hero-hall-wallet">Available ${currency}: <b data-resource="${quote.resource}">${n(view.balance)}</b> · Storage: <b data-hero-storage>${n(view.capacity)}</b></p><p data-hero-upgrade-note role="status">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-upgrade:${kind}`, `<span data-hero-upgrade-label>${upgradeLabel}</span><span class="hall-cost">${n(quote.cost)} ${resource(quote.resource)}</span>`, `game-btn ${view.state === 'offer' ? 'blue' : view.canUpgrade ? 'green' : 'stone'}`, `${view.canUpgrade ? '' : 'disabled'} aria-description="${html(this.heroUpgradeMessage(view, kind))}"`)}${view.hammer ? button(`hammer-hero:${kind}`, '<img class="hall-item" src="/assets/magic-items-native/hammer-of-heroes.png" alt=""> Hammer of Heroes', 'game-btn blue', `${view.canHammer ? '' : 'disabled'} aria-description="Instant upgrade without spending resources; requires a free builder"`) : ''}</div></section>`;
   }
   /** One roster entry: unlock gate, native stats, equipment, pet, upgrade and lineup. */
   private heroRosterCard(
@@ -8647,15 +8669,16 @@ export class HUD {
         ? null
         : heroStatsFor({ ...setup, level: progress.level + 1 }, m.townhallLevel),
       heal = heroAbilityHeal(setup, m.townhallLevel),
+      nextHeal = upcoming ? heroAbilityHeal({ ...setup, level: progress.level + 1 }, m.townhallLevel) : undefined,
       scale = heroTownHallScale(kind, m.townhallLevel);
     const stat = (label: string, value: number, next?: number, suffix = '') =>
-      `<div><small>${label}</small><b>${damageNumber(value)}${suffix}${next === undefined || damageNumber(next) === damageNumber(value) ? '' : ` <span class="hero-stat-next">→ ${damageNumber(next)}${suffix}</span>`}</b></div>`;
+      `<div><small>${label}</small><b>${damageNumber(value)}${suffix}${next === undefined || damageNumber(next) === damageNumber(value) ? '' : ` <span class="hero-stat-next"><span class="hall-stat-arrow">→</span> ${damageNumber(next)}${suffix}</span>`}</b></div>`;
     const pets = m.petProgress,
       pet = pets.assigned[kind],
       petStatus = pet
         ? `${PET_DISPLAY[pet]}${pets.research?.kind === pet ? ' (unavailable while upgrading)' : ''}`
         : 'None';
-    return `<section class="hero-section" data-hero="${kind}" data-hero-roster-state="${progress.upgradeEnd ? 'upgrading' : inLineup ? 'selected' : 'benched'}">${back}<article class="hero-overview"><div class="hero-portrait"><img src="${kind === 'king' ? hudAsset('king') : heroPortrait(kind, m.wardenMode)}" alt=""></div><div><span class="eyebrow">HERO HALL ${hall.level}${inLineup ? ` · SLOT ${lineup.indexOf(kind) + 1} OF ${m.heroSlotCount}` : ' · BENCHED'}</span><h2 ${heading}>${html(name)}</h2><p>Level ${progress.level} / ${view.max} · ${progress.upgradeEnd ? 'Upgrading · unavailable for attacks' : inLineup ? 'In battle lineup' : 'Benched'}</p>${battleLevel !== undefined && battleLevel > progress.level ? `<p class="hero-battle-level">Deploys at level ${battleLevel} with ${levelBoost(m, 'heroes')?.name ?? 'a boost'}</p>` : ''}${!inLineup ? button(`hero-lineup:${kind}`, replace ? `Swap in for ${html(HERO_SOURCE[replace])}` : 'Add to lineup', 'game-btn blue') : ''}${kind === 'warden' ? button('warden-mode', m.wardenMode === 'air' ? 'Air mode' : 'Ground mode', 'game-btn stone', `aria-label="Grand Warden mode: ${m.wardenMode}" aria-description="Switch between air and ground attack mode"`) : ''}</div></article><h3>Combat stats${upcoming ? ` · Level ${progress.level} → ${progress.level + 1}` : ''}</h3><div class="hero-stat-grid">${stat('Hitpoints', native.hp, upcoming?.hp)}${stat('Damage per second', native.dps, upcoming?.dps)}${stat('Damage per hit', native.damage, upcoming?.damage)}${stat('Attack interval', native.rate, undefined, 's')}${stat('Attack range', native.range, undefined, native.range === 1 ? ' tile' : ' tiles')}${stat('Movement', native.speed, undefined, ' tiles/s')}</div>${scale < 1 ? `<p class="hero-scaling">Town Hall ${m.townhallLevel} strength: ${scale * 100}% health, damage and recovery. Full strength at Town Hall 6.</p>` : ''}<p class="hero-stats-note">Stats include equipped items. ${upcoming ? 'Arrows preview the next hero level.' : ''}</p>${this.heroUpgradeMarkup(kind, view)}<h3>Equipment</h3><p class="hero-activation"><b>Recover ${damageNumber(heal)} hitpoints on activation.</b> Tap a deployed hero’s card to use their active ability once per attack. Passive equipment works automatically.</p>${loadout.length ? `<div class="hero-equipment">${loadout.map(({ slug, level }) => `<article class="hero-ability">${nativeItemImage(slug, 'hero-gear-icon')}<div><span class="eyebrow">EQUIPPED · LEVEL ${level}</span><h3>${html(nativeItemName(slug))}</h3>${button(`native-slot:${slug}`, 'View equipment', 'replay-link')}</div></article>`).join('')}</div>` : '<p class="hero-stats-note">No equipment assigned.</p>'}<div class="hero-hall-pet"><div><b>Pet</b><p>${html(petStatus)}</p></div>${button('pets', 'Manage pets', 'replay-link')}</div></section>`;
+    return `<section class="hero-section" data-hero="${kind}" data-hero-roster-state="${progress.upgradeEnd ? 'upgrading' : inLineup ? 'selected' : 'benched'}">${back}<article class="hero-overview"><div class="hero-portrait"><img src="${kind === 'king' ? hudAsset('king') : heroPortrait(kind, m.wardenMode)}" alt=""></div><div><span class="eyebrow">HERO HALL ${hall.level}${inLineup ? ` · SLOT ${lineup.indexOf(kind) + 1} OF ${m.heroSlotCount}` : ' · BENCHED'}</span><h2 ${heading}>${html(name)}</h2><p>Level ${progress.level} / ${view.max} · ${progress.upgradeEnd ? 'Upgrading · unavailable for attacks' : inLineup ? 'In battle lineup' : 'Benched'}</p>${battleLevel !== undefined && battleLevel > progress.level ? `<p class="hero-battle-level">Deploys at level ${battleLevel} with ${levelBoost(m, 'heroes')?.name ?? 'a boost'}</p>` : ''}${!inLineup ? button(`hero-lineup:${kind}`, replace ? `Swap in for ${html(HERO_SOURCE[replace])}` : 'Add to lineup', 'game-btn blue') : ''}${kind === 'warden' ? button('warden-mode', m.wardenMode === 'air' ? 'Air mode' : 'Ground mode', 'game-btn stone', `aria-label="Grand Warden mode: ${m.wardenMode}" aria-description="Switch between air and ground attack mode"`) : ''}</div></article><h3>Combat stats${upcoming ? ` · Level ${progress.level} → ${progress.level + 1}` : ''}</h3><div class="hero-stat-grid">${stat('Hitpoints', native.hp, upcoming?.hp)}${stat('Damage per second', native.dps, upcoming?.dps)}${stat('Damage per hit', native.damage, upcoming?.damage)}${stat('Attack interval', native.rate, undefined, 's')}${stat('Attack range', native.range, undefined, native.range === 1 ? ' tile' : ' tiles')}${stat('Movement', native.speed, undefined, ' tiles/s')}${stat('Health on activation', heal, nextHeal)}</div>${scale < 1 ? `<p class="hero-scaling">Town Hall ${m.townhallLevel} strength: ${scale * 100}% health, damage and recovery. Full strength at Town Hall 6.</p>` : ''}<p class="hero-stats-note">Stats include equipped items. ${upcoming ? 'Arrows preview the next hero level.' : ''}</p>${this.heroUpgradeMarkup(kind, view)}<h3>Equipment</h3><p class="hero-activation"><b>Recover ${damageNumber(heal)} hitpoints on activation.</b> Tap a deployed hero’s card to use their active ability once per attack. Passive equipment works automatically.</p>${loadout.length ? `<div class="hero-equipment">${loadout.map(({ slug, level }) => `<article class="hero-ability">${nativeItemImage(slug, 'hero-gear-icon')}<div><span class="eyebrow">EQUIPPED · LEVEL ${level}</span><h3>${html(nativeItemName(slug))}</h3>${button(`native-slot:${slug}`, 'View equipment', 'replay-link')}</div></article>`).join('')}</div>` : '<p class="hero-stats-note">No equipment assigned.</p>'}<div class="hero-hall-pet"><div><b>Pet</b><p>${html(petStatus)}</p></div>${button('pets', 'Manage pets', 'replay-link')}</div></section>`;
   }
   private patchHeroHall() {
     const m = this.model;

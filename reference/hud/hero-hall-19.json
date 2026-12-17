@@ -398,6 +398,67 @@
         "x": 50.95,
         "y": -2.6
       }
+    },
+    "swap": {
+      "bubble_base": {
+        "id": 427,
+        "x": -70.0,
+        "y": -117.0
+      },
+      "bubble_end_piece": {
+        "id": 428,
+        "x": 0.0,
+        "y": 16.5
+      },
+      "scroll_area": {
+        "id": 227,
+        "x": -51.0,
+        "y": -100.3,
+        "bounds": [
+          -53.0,
+          -102.3,
+          53.0,
+          -7.3
+        ]
+      }
+    },
+    "candidate": {
+      "hero_icon": {
+        "id": 206,
+        "x": -45.5,
+        "y": -45.5,
+        "bounds": [
+          -47.5,
+          -47.5,
+          47.5,
+          45.5
+        ]
+      },
+      "icon_lock": {
+        "id": 352,
+        "x": 0.0,
+        "y": -2.4
+      },
+      "icon_empty": {
+        "id": 389,
+        "x": 0.0,
+        "y": -0.6
+      },
+      "hero_level": {
+        "id": 257,
+        "x": -43.95,
+        "y": 18.15
+      },
+      "defending": {
+        "id": 390,
+        "x": 30.2,
+        "y": 28.05
+      },
+      "upgrading": {
+        "id": 308,
+        "x": 32.9,
+        "y": -30.35
+      }
     }
   },
   "labels": {
@@ -602,6 +663,153 @@
         42
       ],
       "sha256": "bc20d609612b6b7cfb6de4ae12948c2820c8e2e287e04ddfe80a3e4cc07e7feb"
+    },
+    "attacking": {
+      "source": {
+        "clip": 419,
+        "frame": 1,
+        "label": "attacking",
+        "layers": [
+          417,
+          132
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-attacking.png",
+      "size": [
+        42,
+        46
+      ],
+      "sha256": "6dbb43315d5bf77407c2864e178015bfd8a850600f8ac4c54d34056d4ba1e0b6"
+    },
+    "level": {
+      "source": {
+        "clip": 256,
+        "frame": 2,
+        "label": "hero",
+        "layers": [
+          13
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-level.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "570e5c42cea3d3233a3b85253b803dba960433000f20b4293b8df811a5e7adea"
+    },
+    "max": {
+      "source": {
+        "clip": 256,
+        "frame": 3,
+        "label": "hero_max",
+        "layers": [
+          11,
+          253
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-max.png",
+      "size": [
+        42,
+        47
+      ],
+      "sha256": "935e00a1e03fb95d7c4503222fd3475ca6cd1cfe03ceb0de733dc240b51733e2"
+    },
+    "boost": {
+      "source": {
+        "clip": 256,
+        "frame": 5,
+        "label": "hero_boost",
+        "layers": [
+          13,
+          255
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-boost.png",
+      "size": [
+        46,
+        42
+      ],
+      "sha256": "e69553563956c635f026576aa1cc71be59a6ba510c976449663e1456dbcad398"
+    },
+    "cap": {
+      "source": {
+        "clip": 413,
+        "frame": 5,
+        "label": "max_level_no_heart",
+        "layers": [
+          402
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-cap.png",
+      "size": [
+        228,
+        68
+      ],
+      "sha256": "2a1867ec9738c3380a797167c3f859008aa50d0fb3488345d3ccc4622d57af4b"
+    },
+    "stat-arrow": {
+      "source": {
+        "clip": 432,
+        "frame": 0,
+        "label": "",
+        "layers": [
+          138
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-stat-arrow.png",
+      "size": [
+        76,
+        62
+      ],
+      "sha256": "99279c82113463d88154ce40e13feec179faceb82a223ec10be693899ceb9072"
+    },
+    "swap": {
+      "source": {
+        "clip": 429,
+        "frame": 3,
+        "label": "4_hero",
+        "layers": [
+          427
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-swap.png",
+      "size": [
+        440,
+        130
+      ],
+      "sha256": "21a0067f1e1f81856fd0958045f199a063788b7aa59e4237de794162bf62c63b"
+    },
+    "pointer": {
+      "source": {
+        "clip": 429,
+        "frame": 3,
+        "label": "4_hero",
+        "layers": [
+          428
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-pointer.png",
+      "size": [
+        36,
+        27
+      ],
+      "sha256": "366e7e63f357be695f79b211889c50e6ded8c9075cfee45a7593e2d1cd35214f"
+    },
+    "busy": {
+      "source": {
+        "clip": 391,
+        "frame": 0,
+        "label": "",
+        "layers": [
+          308
+        ]
+      },
+      "path": "assets/hud-native/v19/hall-busy.png",
+      "size": [
+        23,
+        26
+      ],
+      "sha256": "3387ea7c80e14b0b9bd75d6fb86e484f68ce36fdeef6eddd21d671928363aa66"
     },
     "tab-current": {
       "source": [

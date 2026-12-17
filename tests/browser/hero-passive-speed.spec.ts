@@ -137,6 +137,9 @@ for (const { width, index } of [
         levels: Object.fromEntries(source.items.map((i) => [i.slug, i.level])),
         loadouts: { [source.kind]: source.items.map((i) => i.slug) },
       };
+      // Resolve the other Hero Hall unlocks before measuring the panel. Otherwise
+      // the next village tick replaces the roster during the scroll.
+      model.tick(model.clock);
       model.changed();
       scene.sync();
     });

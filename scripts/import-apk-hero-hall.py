@@ -101,6 +101,25 @@ def generate(archive):
         ('smith', 309, [43]),
     ]:
         yield asset(name, draw(frame_layers(sc, name, clip, layers)), [clip, *layers])
+    badge = placements(sc, slots['card']['hero_level']['id'])['lvlbadge']['id']
+    attack = slots['card']['attacking_button']['id']
+    swap = sc.exports['hero_swap']
+    slots['swap'] = placements(sc, swap)
+    slots['candidate'] = placements(sc, sc.exports['hero_container_small'])
+    for name, clip, state, layers in [
+        ('attacking', attack, 'attacking', [417, 132]),
+        ('level', badge, 'hero', [13]),
+        ('max', badge, 'hero_max', [11, 253]),
+        ('boost', badge, 'hero_boost', [13, 255]),
+        ('cap', slots['card']['button_states']['id'], 'max_level_no_heart', [402]),
+        ('stat-arrow', sc.exports['stat_arrow'], '', [138]),
+        ('swap', swap, '4_hero', [427]),
+        ('pointer', swap, '4_hero', [428]),
+        ('busy', sc.exports['hero_container_small'], '', [308]),
+    ]:
+        frame = sc.clip(clip)['labels'].index(state)
+        image = draw(frame_layers(sc, name, clip, layers, frame))
+        yield asset(name, image, dict(clip=clip, frame=frame, label=state, layers=layers))
     for frame, name, plate in [(0, 'tab-current', 382), (1, 'tab', 384)]:
         layers = [plate, 98, 98]
         yield asset(name, draw(frame_layers(sc, name, 385, layers, frame)), [385, *layers])

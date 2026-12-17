@@ -734,7 +734,14 @@ layouts share a wooden track and four shortcuts. The two tabs come from
 `hero_hall_popup`. The importer follows the six labeled banner frames in the
 card nested inside `hero_card_unlock`. The web view uses existing roster
 portraits in the dynamic hero areas. It keeps payment and cancellation in
-the detailed review. Defense opens a description of the Practice rules because
+the detailed review. The sword on the right follows the `attacking_button`
+position and frame in clip 419. The attack lineup can be changed from either
+side of a swap. The chooser uses `hero_swap` (429) with its pointer separated
+so it can stay on the button at screen edges. On a short screen the web game
+can open the chooser below the button. The card and candidate share the
+`hero`, `hero_max` and `hero_boost` frames of clip 256. Purple shows the
+deployment level during a temporary boost. The upgrade still applies to the
+permanent level. Defense opens a description of the Practice rules because
 the web village has no editable hero banners. These are browser adaptations.
 The Android app did not reach this screen during emulator startup.
 

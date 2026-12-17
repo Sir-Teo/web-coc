@@ -72,7 +72,7 @@ async function boot(page: Page) {
           }
         }
       if (['short', 'offer'].includes(profile)) m.state.gold = m.state.elixir = m.state.dark = 0;
-      if (profile === 'offer')
+      if (profile === 'offer' || (profile === 'cap' && th === 19))
         for (const kind of ['goldstorage', 'elixirstorage', 'darkstorage'])
           for (let i = 0; i < m.maxCount(kind); i++)
             m.state.buildings.push(
@@ -140,10 +140,10 @@ test('all Town Hall tiers, roster states, quotes and Hero Hall controls fit five
       const { HERO_KINDS, heroUnlockHall, heroUnlockTownHall } =
         await import('/src/game/native-hero-data.ts');
       const { heroHallState, heroHallUpgradeView } = await import('/src/ui/hero-hall.ts');
-      const { formatTime } = await import('/src/game/model.ts');
+      const { projectTime } = await import('/src/ui/project-time.ts');
       const out = [],
         cases = [];
-      for (let th = 1; th <= 18; th++) {
+      for (let th = 1; th <= 19; th++) {
         cases.push([th, 'normal']);
         if (th >= 4)
           for (const p of ['cap', 'short', 'busy', 'working', 'finish-short', 'boosted', 'cancel'])
@@ -218,7 +218,7 @@ test('all Town Hall tiers, roster states, quotes and Hero Hall controls fit five
                 !btn ||
                 btn.disabled === view.canUpgrade ||
                 !upgrade.innerText.includes(view.quote.cost.toLocaleString('en-US')) ||
-                !upgrade.innerText.includes(formatTime(view.quote.seconds))
+                !upgrade.innerText.includes(projectTime(view.quote.seconds))
               )
                 failures.push(`${kind} quote`);
             }
@@ -536,4 +536,63 @@ test('APK Hero Hall cards navigate to the named review and shortcuts without spe
   await panel.locator('.hall-shortcuts [data-action="army"]').tap();
   await expect(page.locator('.drawer-sheet')).toBeVisible();
   await expect(panel).toHaveCount(0);
+});
+
+test('Hero Hall 13 lets a player choose any attack slot and review the last upgrade', async ({ page }, info) => {
+  await boot(page);
+  const panel = hall(page);
+  const gallery = panel.locator('.hall-gallery');
+  const lineup = () => page.evaluate(() => window.__game.model.heroLineup);
+  const picker = gallery.locator('#hall-swap');
+  for (const [width, height] of [[320, 568], [568, 320], [1200, 800]]) {
+    await page.setViewportSize({ width, height });
+    await setup(page, 19, 'cap');
+    await expect(gallery.locator('[data-level-state=max]')).toHaveText(['115', '115', '100', '90', '60', '30']);
+    const open = gallery.locator('[data-action="hall-swap:duke"]');
+    await open.tap();
+    await expect(picker).toBeInViewport({ ratio: 1 });
+    await expect(picker.locator('button')).toHaveCount(4);
+    await picker.evaluate(async el => { await Promise.all([...el.querySelectorAll('img')].map(im => im.decode())); });
+    expect(await picker.locator('.hall-level').evaluateAll(badges => badges.every(b => {
+      const rect = b.getBoundingClientRect();
+      const card = b.parentElement!.getBoundingClientRect();
+      return rect.left >= card.left && rect.top >= card.top + card.height / 2 && rect.bottom <= card.bottom + 1;
+    }))).toBe(true);
+    await page.screenshot({ path: info.outputPath(`swap-${width}.png`) });
+    await page.keyboard.press('Escape');
+    await expect(picker).toBeHidden();
+    await expect(open).toBeFocused();
+    await open.tap();
+    await picker.getByRole('button', { name: 'Replace Archer Queen with Dragon Duke' }).tap();
+    expect(await lineup()).toEqual(['king', 'duke', 'prince', 'warden']);
+    await expect(gallery.locator('[data-action="hero-jump:duke"]')).toBeFocused();
+    await open.tap();
+    await expect(picker.locator('button')).toHaveCount(2);
+    await picker.getByRole('button', { name: 'Replace Dragon Duke with Royal Champion' }).tap();
+    expect(await lineup()).toEqual(['king', 'champion', 'prince', 'warden']);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, 19, 'cap');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.king!.level = 114;
+    m.state.dark = 520_000;
+    m.state.elixir = 32_000_000;
+    hud.render();
+  });
+  await gallery.getByRole('button', { name: /Review Barbarian King level 115, 520,000/ }).tap();
+  const card = panel.locator('[data-hero="king"]');
+  await expect(card.locator('.hero-stat-grid > div').filter({ hasText: 'Health on activation' })).toContainText('→');
+  await expect(card.locator('.hero-hall-quote')).toContainText('8d');
+  await expect(card.locator('.hall-cost')).toHaveText('520,000');
+  await page.screenshot({ path: info.outputPath('king-review.png') });
+  await card.locator('[data-action="hero-upgrade:king"]').tap();
+  expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(0);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.state.king!.upgradeEnd! + 1);
+    hud.render();
+  });
+  await expect(gallery.locator('[data-hall-tile="king"] [data-level-state=max]')).toHaveText('115');
+  await expect(card.locator('[data-hero-upgrade-state=maximum]')).toBeVisible();
 });

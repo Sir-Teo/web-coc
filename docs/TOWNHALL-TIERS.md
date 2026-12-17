@@ -198,7 +198,7 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 | 18   | Wizard Tower ×6, Air Bomb 8×13, Wall 19, Laboratory 16, Hero Hall 12, King 110 and **Skeleton Trap 5**                     |
 | 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Builder's Hut 9, Hidden Tesla 18, X-Bow 14, Ricochet Cannon 5, Multi-Archer Tower 5, Multi-Gear Tower 4, Firecracker Tower ×2 at level 2, Spiky Tower ×2 at level 2, Clan Castle 15, Hero Hall 13, Laboratory 17, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
 
-Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches **level 110** behind a Hero Hall 12; both the Town Hall and the Hero Hall have to permit a level, so neither alone raises the ceiling.
+Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches level 110 at Town Hall 18 with Hero Hall 12. Level 115 requires Town Hall 19 and Hero Hall 13.
 
 ## Supported levels
 
@@ -275,7 +275,7 @@ The one value correction in the Town Hall 18 pass is the Bomb's level-4 build ti
 
 `tests/townhall-tiers.test.ts` checks the first 18 tiers against `reference/townhall/catalog.json`. `tests/townhall19.test.ts` covers the new slots, prices, capacities, Shrine transfer and replay. The ladder tests check monotonic columns, a zero ceiling wherever a tier permits none of a building, nothing above what the game implements, the absence of withheld levels, the original Town Hall requirement for a spread of levels, army and spell housing, hero caps, affordability of every purchase within its own tier's storage, and shipped artwork for every reachable level. They also cover the Town Hall 8 → 9 → 19 climb, X-Bow construction and its count gate, the Hero Hall 3 path to King 21, building all six late families in a home village and fighting a practice battle that steps their state, the Spell Tower's weapon cycle, and the version-47 recording boundary against real version-44, version-45 and version-46 rejections.
 
-`tests/king-combat.test.ts` compares all 110 King records to the pinned catalog. The Air Sweeper, Bomb Tower, Cannon, Archer Tower, Hidden Tesla, Dark Elixir Storage, Skeleton Trap, Seeking Air Mine, Army Camp, Wall, trap and army-facility suites each derive their expectations from the same reference.
+`tests/king-combat.test.ts` compares the first 110 King levels to the pinned catalog. `tests/native-hero-village.test.ts` verifies all 30 additional hero upgrades. The Air Sweeper, Bomb Tower, Cannon, Archer Tower, Hidden Tesla, Dark Elixir Storage, Skeleton Trap, Seeking Air Mine, Army Camp, Wall, trap and army-facility suites each derive their expectations from the same reference.
 
 [The tier browser checks](../tests/browser/townhall-tiers.spec.ts) cover all nineteen
 progression cards, late-family shop gates and the original Spell Tower weapon cycle.

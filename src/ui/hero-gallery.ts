@@ -10,19 +10,26 @@ const art = '/assets/hud-native/v19/hall-';
 const labels = hall.labels;
 type HeroView = ReturnType<typeof heroHallUpgradeView>;
 
-function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolean) {
+function badge(m: GameModel, kind: HeroKind, view: NonNullable<HeroView>) {
+  const level = m.battleHeroLevel(kind);
+  const state = level > view.hero.level ? 'boost' : view.state === 'maximum' ? 'max' : 'level';
+  return `<b class="hall-level" data-level-state="${state}">${level}</b>`;
+}
+
+function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolean, canSwap: boolean) {
   const name = html(HERO_SOURCE[kind]);
   const owned = m.heroUnlocked(kind) ? view : null;
-  const level = owned ? `<b class="hall-level">${owned.hero.level}</b>` : '';
+  const level = owned ? badge(m, kind, owned) : '';
   const pet = owned && m.petProgress.assigned[kind];
-  const status = selected
-    ? `<img class="hall-selected" src="${art}attack.png" alt="In lineup">`
+  const status = owned && (selected || canSwap)
+    ? button(`hall-swap:${kind}`, '', 'hall-attacking',
+        `aria-label="Change attack lineup for ${name}" aria-pressed="${selected}"${canSwap ? ' aria-controls="hall-swap"' : ' disabled'}`)
     : '';
   const portrait = button(
     `hero-jump:${kind}`,
     `<img class="hall-portrait" src="${heroRosterIcon(kind, m.wardenMode)}" alt="">
      <img class="hall-banner" src="${art}${kind}.png" alt="">
-     <span class="hall-name">${name}</span>${level}${status}
+     <span class="hall-name">${name}</span>${level}
      ${pet ? `<img class="hall-pet" src="${petRosterIcon(pet)}" alt="">` : ''}
      <img class="hall-info" src="${art}info.png" alt="">`,
     'hall-face',
@@ -43,7 +50,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
       )}
     </div>`;
   } else if (owned.capped || !owned.quote) {
-    action = `<span class="hall-cap">${owned.missingGates.at(-1) ?? 'Max level'}</span>`;
+    action = `<span class="hall-cap${owned.state === 'maximum' ? ' hall-max' : ' hall-locked'}">${owned.missingGates.at(-1) ?? 'Max level'}</span>`;
   } else {
     const { quote } = owned;
     action = button(
@@ -53,10 +60,11 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
       `aria-label="Review ${name} level ${quote.level}, ${n(quote.cost)} ${owned.currency}"`,
     );
   }
-  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}${action}</div>`;
+  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}${status}${action}</div>`;
 }
 
 export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKind, HeroView>) {
+  const canSwap = HERO_KINDS.some((kind) => m.heroProgress(kind) && !lineup.includes(kind));
   const shortcut = (action: string, image: string, label: string, extra = '') =>
     button(
       action,
@@ -82,14 +90,50 @@ export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKin
   return `<section class="hall-gallery">
     ${button('hall-scroll:left', '', 'hall-arrow hall-left', 'aria-label="Previous heroes"')}
     <div class="hall-track" role="group" aria-label="Heroes">
-      ${HERO_KINDS.map((k) => heroCard(m, k, views.get(k) ?? null, lineup.includes(k))).join('')}
+      ${HERO_KINDS.map((k) => heroCard(m, k, views.get(k) ?? null, lineup.includes(k), canSwap)).join('')}
     </div>
     ${button('hall-scroll:right', '', 'hall-arrow', 'aria-label="Next heroes"')}
+    <div id="hall-swap" popover="auto" role="group"></div>
     <div class="hall-dock"><div class="hall-wallet">${wallet}</div>
       ${controls}
 
     </div>
   </section>`;
+}
+
+// Build just the open chooser. Card order always follows the current attack slots.
+export function showHeroSwap(root: HTMLElement, m: GameModel, kind: HeroKind) {
+  const popup = root.querySelector<HTMLElement>('#hall-swap');
+  const trigger = root.querySelector<HTMLButtonElement>(`[data-action="hall-swap:${kind}"]`);
+  if (!popup || !trigger || trigger.disabled || !m.heroProgress(kind)) return;
+  const lineup = m.heroLineup;
+  const selected = lineup.includes(kind);
+  const choices = selected
+    ? HERO_KINDS.filter((k) => m.heroProgress(k) && !lineup.includes(k))
+    : lineup;
+  if (!choices.length) return;
+  popup.setAttribute('aria-label', `Swap ${HERO_SOURCE[kind]} with`);
+  popup.innerHTML = choices.map((other) => {
+    const incoming = selected ? other : kind;
+    const outgoing = selected ? kind : other;
+    const view = heroHallUpgradeView(m, other)!;
+    const title = `Replace ${HERO_SOURCE[outgoing]} with ${HERO_SOURCE[incoming]}`;
+    const busy = view.hero.upgradeEnd;
+    return button(`hall-pick:${incoming}`,
+      `<img src="${heroRosterIcon(other, m.wardenMode)}" alt="">${badge(m, other, view)}
+       ${busy ? `<img class="hall-busy" src="${art}busy.png" alt="">` : ''}`,
+      'hall-choice', `data-outgoing="${outgoing}" aria-label="${title}${busy ? ', upgrading' : ''}" title="${title}"`);
+  }).join('');
+  popup.showPopover();
+  const box = trigger.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const left = Math.max(8, Math.min(innerWidth - popup.offsetWidth - 8, x - popup.offsetWidth / 2));
+  popup.style.left = `${left}px`;
+  popup.style.setProperty('--tip', `${x - left}px`);
+  const below = box.top < popup.offsetHeight + 12;
+  popup.classList.toggle('below', below);
+  popup.style.top = `${below ? box.bottom + 6 : box.top - popup.offsetHeight - 6}px`;
+  popup.querySelector('button')?.focus({ preventScroll: true });
 }
 
 export function patchHeroTile(

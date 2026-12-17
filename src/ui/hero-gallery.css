@@ -182,23 +182,114 @@
     top: 17%;
     font-size: max(11px, 7.7cqi);
   }
-  .hall-level {
+  .hall-face .hall-level {
     top: 24%;
-    left: 42%;
-    width: 16%;
-    padding: 1% 0 2%;
-    font-size: max(11px, 8cqi);
-    background: url('/assets/hud-native/v19/pets-level.png') center / 100% 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: max(31px, 19cqi);
+    line-height: 1.7;
+    font-size: max(11px, 7cqi);
   }
   .hall-info {
     width: 15%;
     top: 2%;
     right: 4%;
   }
-  .hall-selected {
-    left: 6%;
-    top: 32%;
-    width: 18%;
+  .hall-level {
+    text-align: center;
+    color: white;
+    background: url('/assets/hud-native/v19/hall-level.png') center / 100% 100%;
+    &[data-level-state='max'] {
+      background-image: url('/assets/hud-native/v19/hall-max.png');
+    }
+    &[data-level-state='boost'] {
+      background-image: url('/assets/hud-native/v19/hall-boost.png');
+    }
+  }
+  .hall-attacking {
+    position: absolute;
+    right: 6%;
+    top: 31%;
+    transform: translateY(-50%);
+    width: max(44px, 18%);
+    aspect-ratio: 1;
+    background: url('/assets/hud-native/v19/hall-attacking.png') right center / 82% auto no-repeat;
+    &[aria-pressed='false'] {
+      filter: grayscale(1) brightness(.7);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+  }
+  .hall-max {
+    background: url('/assets/hud-native/v19/hall-cap.png') center / 100% 100%;
+  }
+  .hall-stat-arrow {
+    display: inline-block;
+    vertical-align: middle;
+    width: 1.25em;
+    height: 1em;
+    color: transparent;
+    background: url('/assets/hud-native/v19/hall-stat-arrow.png') center / contain no-repeat;
+  }
+  #hall-swap {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+    padding: 12px;
+    background: url('/assets/hud-native/v19/hall-swap.png') center / 100% 100%;
+    &:popover-open {
+      display: flex;
+      gap: 4px;
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(100% - 7px);
+      left: clamp(24px, var(--tip), 100% - 24px);
+      width: 32px;
+      height: 18px;
+      transform: translateX(-50%);
+      background: url('/assets/hud-native/v19/hall-pointer.png') center / 100% 100%;
+    }
+    &.below::before {
+      top: -10px;
+      transform: translateX(-50%) scaleY(-1);
+    }
+  }
+  .hall-choice {
+    position: relative;
+    width: clamp(44px, min(20vw, 21dvh), 94px);
+    aspect-ratio: 1;
+    border-radius: 14%;
+    background: #73503b;
+    box-shadow: inset 0 0 0 2px #2d211d;
+    & > img:first-child {
+      width: 93%;
+      height: 95%;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+    .hall-busy {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 28%;
+    }
+    .hall-level {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 42%;
+      min-width: 30px;
+      font-size: clamp(11px, 3vw, 14px);
+      line-height: 1.7;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2px #21170f;
+    }
   }
   .hall-pet {
     bottom: 3%;
@@ -341,6 +432,37 @@
     min-height: 44px;
     padding: 6px;
     font-size: 12px;
+  }
+  .hero-hall-action-grid {
+    .game-btn:has([data-hero-upgrade-label]) {
+      flex-direction: column;
+      gap: 2px;
+      &.green {
+        color: white;
+        border: 0;
+        box-shadow: none;
+        background: url('/assets/hud-native/v19/hall-upgrade.png') center / 100% 100%;
+        -webkit-text-stroke: 2px #24200d;
+        paint-order: stroke fill;
+        font-family: var(--heading);
+      }
+    }
+    .hall-cost {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      gap: 4px;
+      .resource-icon {
+        width: 16px;
+        height: 18px;
+      }
+    }
+    .hall-item {
+      width: 25px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
   }
   .hero-hall-upgrade:focus {
     outline: 3px solid #267dbc;
