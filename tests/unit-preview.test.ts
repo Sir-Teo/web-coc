@@ -137,3 +137,35 @@ it('keeps the same timed waves and duration across a seek, finish and restart', 
   expect(m.replay!.duration).toBeCloseTo(duration);
   expect(m.replay!.complete).toBe(true);
 });
+
+it('keeps siege passengers out of deployable stock and places the Unicorn beside its King', () => {
+  for (const carrier of [
+    'battleblimp',
+    'stoneslammer',
+    'siegebarracks',
+    'wallwrecker',
+    'battledrill',
+    'loglauncher',
+    'flameflinger',
+  ] as const) {
+    const { at } = watch(carrier);
+    const b = at(0.1);
+    const kind = carrier === 'battleblimp' || carrier === 'stoneslammer' ? 'dragon' : 'pekka';
+    expect(b.siegeCargo?.troops, carrier).toEqual([{ kind, level: 1, count: 2 }]);
+    expect(b.siegeCargo?.carrierId, carrier).toBe(b.units[0]?.id);
+    expect(b.remaining[kind], carrier).toBe(0);
+  }
+  const { at } = watch('unicorn');
+  const battle = at(0.1);
+  const king = battle.nativeHeroes![0];
+  expect(battle.units.find((u) => u.id === king.unitId)).toMatchObject({
+    hero: 'king',
+    x: 20,
+    y: 15,
+  });
+  expect(battle.units.find((u) => u.id === king.petId)).toMatchObject({
+    kind: 'unicorn',
+    x: 20,
+    y: 16,
+  });
+});

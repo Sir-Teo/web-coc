@@ -103,6 +103,47 @@ in an isolated village. Its replay has no persistent raid log entry.
 python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+### Unit demonstrations
+
+The [importer](../../scripts/import-apk-unit-previews.py) follows the
+`PreviewScenario` column in the supplied character, spell, hero and pet
+tables. The [manifest](unit-previews-19.json) lists the level at which
+each reference first appears. A blank cell inherits the preceding value.
+The 94 entries share 84 scenes. Guardians have their own four scenes above.
+
+```sh
+python3 scripts/import-apk-unit-previews.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+[Playback](../../src/game/unit-preview.ts) uses the authored buildings,
+alternate modes, placements, supporting units, passengers and timings.
+Only the requested demonstration is assembled. A local simulation can
+deploy inside the village and wait for another wave. Installed villages
+and imported replay files keep their ordinary deployment rules. The
+demonstrations have no file export because those extra instructions
+are local to the viewer.
+
+The web game makes the following choices where the table leaves room
+for interpretation.
+
+- The inspected unit uses its displayed tier. Other actors and defenses
+  scale within their supported ranges, with the supplied building offsets.
+  Heroes use no equipment. Revive limits the supporting Queen to level 50
+  so she falls before the spell resolves. Poison uses the supported
+  defensive Balloon tiers 5 and 8.
+- Recall uses the second spell location to redeploy the Electro Dragon.
+  The [tests](../../tests/unit-preview.test.ts) check that its health
+  carries over and that Revive restores the Queen at every spell level.
+- The starting scale limits zoom. The browser centers projected roofs and
+  spawn points above the controls. It does not reproduce the client camera
+  offsets or scripted camera changes. Playback ends when the fight settles
+  or 15 seconds after the last event. The viewer trims unused time when
+  the simulation finishes early.
+- The [touch test](../../tests/browser/unit-preview.spec.ts) covers both
+  orientations, visible defending Balloons and navigation back through
+  the original detail panel. These checks measure the web simulation.
+  The supplied Android client has not reached the village in the emulator.
+
 ### Hero and pet details
 
 The [portrait records](roster-sources-19.json) trace the six default hero
