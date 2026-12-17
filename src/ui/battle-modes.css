@@ -1,7 +1,6 @@
 /* The two 491-unit tall card slots sit between the wooden tabs and the bonus strip. */
 .campaign-modal:has(.battle-modes) {
   width: min(680px, 128dvh);
-  background: #51342a;
   color: white;
 }
 .battle-modes {
@@ -11,7 +10,6 @@
   min-height: 0;
   padding: 6px;
   container: modes / inline-size;
-  background: linear-gradient(#3c291f, #604335 60%, #412c22);
   button {
     padding: 0;
     min-width: 44px;

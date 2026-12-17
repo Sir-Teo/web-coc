@@ -15,6 +15,7 @@ import {
 } from '../game/campaign-loot';
 import { GEM_TEXTS } from '../game/gem-costs';
 import { button, html, n, starCountLabel } from './menu-controls';
+import { slot } from './map-layout';
 import { goblinBadge, goblinScore, goblinRoute } from './goblin-route';
 import { heroRosterIcon, rosterIcon } from './roster-art';
 
@@ -40,25 +41,47 @@ export function attackNavigation(page: AttackPage, model: GameModel) {
   return { page, stars, cleared };
 }
 
+// The source header extends left of the three controls. Fit just their
+// span into the space between the web window's back and close buttons.
+const { header, tabLayout } = source;
+const tabArea = [
+  header.tab_1.x + tabLayout.battle.active.face[0],
+  source.assets.header.source.bounds[1],
+  header.tab_3.x + tabLayout.practice.active.face[2],
+  header.tab_3.y + tabLayout.practice.active.face[3],
+];
+const tabArt = {
+  battle: [header.tab_1, assets['battle-small'].path, assets.battle.path],
+  trail: [header.tab_2, assets['single-small'].path, goblinBadge],
+  practice: [header.tab_3, assets['practice-small'].path, assets.practice.path],
+} as const;
+
 export function attackTabs({ page, stars, cleared }: AttackNavigation) {
-  const faces = {
-    battle: [assets['battle-small'].path, assets.battle.path],
-    trail: [assets['single-small'].path, goblinBadge],
-    practice: [assets.practice.path, assets.practice.path],
-  };
   const progress = {
     battle: '',
     trail: goblinScore(stars),
-    practice: `<span class="practice-score"><img alt="" src="/${assets.check.path}">${cleared} / ${PRACTICE_LEVELS.length}</span>`,
+    practice: `${cleared} / ${PRACTICE_LEVELS.length}`,
   };
-  return `<nav role="tablist" class="attack-tabs" aria-label="Attack modes">${tabs
+  const aspect = (tabArea[2] - tabArea[0]) / (tabArea[3] - tabArea[1]);
+  return `<nav role="tablist" class="attack-tabs" aria-label="Attack modes" style="aspect-ratio:${aspect}">${tabs
     .map((key) => {
       const active = attackTab(page) === key;
+      const [point, small, large] = tabArt[key];
+      const { active: selected, inactive } = tabLayout[key];
+      const pose = active ? selected : inactive;
+      // Keep the whole selected face tappable, including on the shorter inactive frame.
+      const box = selected.face;
+      const size = (font: number) => (100 * font) / (box[2] - box[0]) + 'cqw';
+      const counter = 'count' in inactive
+        ? `<span class="tab-progress ${key === 'trail' ? 'goblin-score' : 'practice-score'}" style="${slot(box, inactive.count)};--count-size:${size(inactive.countFont)};color:${inactive.countColor}">${progress[key]}</span>`
+        : '';
       return button(
         `campaign-view:${key}`,
-        `<img class="attack-tab-icon" src="/${faces[key][+active]}" alt=""><span>${html(attackTitle[key])}${progress[key]}</span>`,
+        `<span class="attack-tab-face" style="${slot(box, pose.face)}"></span>
+         <img class="attack-tab-icon" style="${slot(box, pose.icon)}" src="/${active ? large : small}" alt="">
+         <span class="attack-tab-title" style="${slot(box, pose.title)};--title-size:${size(pose.font)}">${html(attackTitle[key])}</span>${counter}`,
         'attack-tab',
-        `id="attack-tab-${key}" role="tab" aria-label="${html(attackTitle[key])}" aria-selected="${active}" tabindex="${active ? 0 : -1}" aria-controls="attack-content"`,
+        `style="${slot(tabArea, box, point)}" id="attack-tab-${key}" role="tab" aria-label="${html(attackTitle[key])}" aria-selected="${active}" tabindex="${active ? 0 : -1}" aria-controls="attack-content"`,
       );
     })
     .join('')}</nav>`;

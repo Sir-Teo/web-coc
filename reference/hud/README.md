@@ -981,12 +981,27 @@ pixels high. Reset restores 100% and leaves the row preference unchanged.
 ## Attack modes and Practice
 
 Run `python scripts/import-apk-attack-menu.py "$APK" --check` to verify
-[attack-menu-19.json](attack-menu-19.json) and its 19 PNGs against
-`sc/map.sc`. The `attack_menu_2025_header` clip positions three tabs in
-order. Each has an active and an inactive frame. The package names them
-Multiplayer, Single Player and Practice. The first web tab stays **Campaign**
-because its Ladder opponents are local. **Test defense** uses your own
-army against your village. **Practice** opens the provided-army lessons.
+[attack-menu-19.json](attack-menu-19.json) and its 22 PNGs against
+`sc/map.sc`. The `attack_menu_2025_header` clip positions Multiplayer,
+Single Player and Practice from left to right. Its six background pieces,
+highlights and lower trim form a 952 × 84 plate. The importer reads the
+horizontal scale grids, including mirrored instances. It keeps the affine
+transform of the thin rotated edge when there is less room than the two
+caps need. The wooden panel comes from `attack_menu_2025.background`.
+
+Each selected tab has a 218 × 77 face. The inactive face measures 218 × 55.
+The inactive Single Player and Practice frames place a progress field
+beneath the icon. The Practice icon shrinks from 39 × 40 to 32 × 33. Both
+local font sources match the package byte for byte. The web header scales
+the span of the three tabs into the space beside its window controls.
+Below 440 CSS pixels of available tab width, labels stack under the icons.
+Short landscape layouts retain the map total on the selected tab when the
+map heading is hidden. The [browser checks](../../tests/browser/attack-header.spec.ts)
+compare both poses, tap targets and counters at five sizes.
+
+Multiplayer offers local opponents and **Test defense** uses your own
+army against your village. Single Player opens the map with the campaign
+list available from its header. Practice opens the provided-army lessons.
 
 `content_practice_2025` and `attack_menu_2025` reference the same
 659 × 554 content field. The Practice title and cleared counter occupy
@@ -1052,7 +1067,10 @@ The strip spans the safe viewport with a 123-pixel height at normal
 single-row desktop size. The web client puts the action buttons above
 the cards and centers rosters that fit. On narrow phones the hint moves
 to a second line. All three clips have a shared item area and left and
-right indicators. None contains a separate Spells action. The web client
+right indicators. None contains a separate Spells action. The package
+references `Deploy_Spells_Icon` in `logic/pass_tasks.csv` (DeploySpellsRegular)
+and `logic/starter_pass_tasks.csv` (TH5_Battle_DeploySpells). Both are
+`DeploySpellHousingSpace` challenges. The web client
 lets players tap the indicators to scroll by one viewport with a column
 of overlap. This interaction is a web choice. Swiping and keyboard
 navigation use the same strip and preserve the selected unit or spell.

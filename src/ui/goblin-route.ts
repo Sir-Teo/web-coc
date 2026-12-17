@@ -7,8 +7,7 @@ import { campaignBiome } from './rea-helpers';
 
 export const goblinAttack = source.labels.NPC_ATTACK_BUTTON;
 export const goblinBadge = source.assets.tab.path;
-export const goblinScore = (count: number) =>
-  `<span class="goblin-score" aria-label="${source.labels.STARS_TOTAL} ${count} / ${source.pins.length * 3}"><img alt="" src="/${source.assets.star.path}">${count} / ${source.pins.length * 3}</span>`;
+export const goblinScore = (count: number) => `${count} / ${source.pins.length * 3}`;
 
 // The exported strip is continuous. Cut between the last and first pin of
 // adjacent regions to retain the web game's regional star counters.

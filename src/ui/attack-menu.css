@@ -1,116 +1,122 @@
-/* attack_menu_2025_header uses three adjacent wooden tabs and two art states. */
+/* The wooden plate belongs to the window. The raised edge and the six
+   textured pieces behind the tabs belong to attack_menu_2025_header. */
+.campaign-modal:is(:has(.practice-lessons), :has(.battle-modes)) {
+  background: #54372b url('/assets/hud-native/v19/attack-menu-wood.png') center / 100% 100%;
+}
 .attack-header {
-  background: linear-gradient(#5c3f32, #362017);
-  padding: 4px 6px 0;
-  border-color: #392315;
+  background: #604132 url('/assets/hud-native/v19/attack-menu-header.png') right top / 100%
+    calc(100% * 84 / 96.35) no-repeat;
+  padding: 0 6px;
   gap: 4px;
-  /* The edge extension used by standalone dialogs would cover part of Log. */
+  border: none;
+  box-shadow: none;
   .close-btn::after {
     inset: 0;
   }
-  .campaign-log {
-    img {
-      width: 32px;
-      height: 32px;
-      object-fit: contain;
-    }
+  .campaign-log img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
   }
   .frame-button {
     margin-bottom: 4px;
   }
 }
 .attack-tabs {
+  position: relative;
   flex: 1;
   min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
+  min-height: 56px;
+  container: attack-tabs / inline-size;
 }
 .attack-tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: clamp(50px, 8.8cqi, 66px);
-  color: #f8ebe0;
-  font: clamp(12px, 2cqi, 17px)/1.08 var(--heading);
-  background: transparent url('/assets/hud-native/v19/attack-menu-inactive.png') center/100% 100%
-    no-repeat;
-  padding: 4px 3px 1px;
-  -webkit-text-stroke: 0.18em #281409;
+  container-type: inline-size;
+  position: absolute;
+  color: white;
+  background: none;
+  border: none;
+  padding: 0;
   text-shadow: 0 2px #281409;
-  paint-order: stroke fill;
-  &[aria-selected='true'] {
+  white-space: nowrap;
+  > * {
+    position: absolute;
+    pointer-events: none;
+  }
+  .attack-tab-face {
+    background: url('/assets/hud-native/v19/attack-menu-inactive.png') center / 100% 100%;
+  }
+  &[aria-selected='true'] .attack-tab-face {
     background-image: url('/assets/hud-native/v19/attack-menu-active.png');
-    color: white;
-    padding-bottom: 5px;
   }
-  .attack-tab-icon {
-    width: clamp(25px, 5.4cqi, 43px);
-    height: auto;
-    flex: none;
-  }
-  .practice-score,
-  .goblin-score {
+  .attack-tab-title,
+  .tab-progress {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    font:
-      bold clamp(11px, 1.9cqi, 15px)/1.1 'Clash Text',
-      sans-serif;
-    color: white;
-    white-space: nowrap;
-    img {
-      width: 1.1em;
-    }
+    paint-order: stroke fill;
+    -webkit-text-stroke: .18em #281409;
   }
-  &[aria-selected='true'] .practice-score {
+  .attack-tab-title {
+    /* Undo the global 72% headline size adjustment for measured text fields. */
+    font: calc(var(--title-size) / .72) / 1.08 var(--heading);
+  }
+  .tab-progress {
+    font: bold var(--count-size) / 1 'Clash Text', sans-serif;
+    word-spacing: -.17em;
+    text-shadow: 0 1px #281409;
+  }
+  &[aria-selected='true'] .tab-progress {
     display: none;
-  }
-  @media (min-height: 451px) {
-    &[aria-selected='true'] .goblin-score {
-      display: none;
-    }
-  }
-  .goblin-score img {
-    filter: sepia(1) saturate(5);
   }
   &:focus-visible {
     outline-offset: -3px;
   }
 }
-@container heading (max-width:510px) {
+/* Short landscape hides the separate map heading. Keep the total in its tab. */
+@media (max-height: 450px) {
+  .attack-tab[aria-selected='true'] .goblin-score {
+    display: flex;
+  }
+}
+/* At narrow widths the source side-by-side fields would be too small to read. */
+@container attack-tabs (width < 440px) {
   .attack-tab {
-    font-size: clamp(10px, 2.8cqi, 13px);
-    gap: 2px;
-    .attack-tab-icon {
-      width: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1px;
+    padding-bottom: 4px;
+    top: 0 !important;
+    height: 100% !important;
+    > * {
+      width: auto !important;
+      height: auto !important;
+      position: static;
+      z-index: 1;
     }
-    .practice-score,
-    .goblin-score {
+    .attack-tab-face {
+      position: absolute;
+      inset: 0 !important;
+      z-index: 0;
+    }
+    &[aria-selected='false'] .attack-tab-face {
+      bottom: 10% !important;
+    }
+    .attack-tab-icon {
+      height: 20px !important;
+    }
+    .attack-tab-title {
+      font: bold clamp(10px, 13cqw, 13px)/1 'Clash Text', sans-serif;
+    }
+    .tab-progress {
       font-size: 10px;
     }
   }
 }
-@container heading (max-width:396px) {
-  .attack-tab {
-    flex-direction: column;
-    font:
-      bold 11px/1 'Clash Text',
-      sans-serif;
-    padding-inline: 1px;
-    gap: 1px;
-    height: 61px;
-    .attack-tab-icon {
-      width: 22px;
-      height: 20px;
-      object-fit: contain;
-    }
-    .goblin-score img,
-    .practice-score img {
-      display: none;
-    }
+@media (max-height: 530px) {
+  .attack-tabs {
+    max-height: 56px;
   }
 }
 #attack-content {
@@ -123,7 +129,6 @@
 .campaign-modal:has(.practice-lessons) {
   width: 680px;
   height: 100%;
-  background: #54372b;
 }
 /* content_practice_2025 places the 656 × 414 scroll area between two fixed bands. */
 #attack-content:has(.practice-lessons) {
