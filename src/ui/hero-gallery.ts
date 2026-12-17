@@ -10,6 +10,25 @@ import { heroHallUpgradeView } from './hero-hall';
 
 const art = '/assets/hud-native/v19/hall-';
 const labels = hall.labels;
+
+// Card bounds use an off-center origin. Register both states of clip 419 and the
+// cropped wood against that origin, independently of the minimum touch area.
+const [left, top, right, bottom] = hall.slots.card.bounds.bounds;
+const width = right - left;
+const height = bottom - top;
+const xPercent = (x: number) => (100 * (x - left)) / width;
+const yPercent = (y: number) => (100 * (y - top)) / height;
+const [woodWidth, woodHeight] = hall.assets.card.size;
+const cardMetrics = [
+  `--card-ratio:${width}/${height}`,
+  `--wood-inset:${yPercent(-woodHeight / 2)}% ${100 - xPercent(woodWidth / 2)}% ` +
+    `${100 - yPercent(woodHeight / 2)}% ${xPercent(-woodWidth / 2)}%`,
+  `--info-inset:${yPercent(flags.infoButton.y)}% auto auto ${xPercent(flags.infoButton.x)}%`,
+  `--info-width:${(100 * hall.assets.info.size[0] * flags.infoButton.scale) / width}%`,
+  `--role-size:${(100 * flags.assets.defend.size[0]) / width}cqi`,
+  ...Object.entries(flags.buttons).map(([key, anchor]) =>
+    `--${key}:${yPercent(anchor.y)}% auto auto ${xPercent(anchor.x)}%`),
+].join(';');
 type HeroView = ReturnType<typeof heroHallUpgradeView>;
 
 function badge(m: GameModel, kind: HeroKind, view: NonNullable<HeroView>) {
@@ -37,8 +56,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
     `<img class="hall-portrait" src="${heroRosterIcon(kind, m.wardenMode)}" alt="">
      <img class="hall-banner" src="${art}${kind}.png" alt="">
      <span class="hall-name">${name}</span>${level}
-     ${pet ? `<img class="hall-pet" src="${petRosterIcon(pet)}" alt="">` : ''}
-     <img class="hall-info" src="${art}info.png" alt="">`,
+     ${pet ? `<img class="hall-pet" src="${petRosterIcon(pet)}" alt="">` : ''}`,
     'hall-face',
     `aria-label="View ${name}${owned ? ', level ' + owned.hero.level : ', locked'}${selected ? ', in lineup' : ''}"`,
   );
@@ -67,7 +85,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
       `aria-label="Review ${name} level ${quote.level}, ${n(quote.cost)} ${owned.currency}"`,
     );
   }
-  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}${defense}${status}${action}</div>`;
+  return `<div class="hall-tile${owned?.missing ? ' hall-short' : ''}" data-hall-tile="${kind}" data-owned="${!!owned}">${portrait}<img class="hall-info" src="${art}info.png" alt="">${defense}${status}${action}</div>`;
 }
 
 export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKind, HeroView>) {
@@ -91,7 +109,7 @@ export function heroGallery(m: GameModel, lineup: HeroKind[], views: Map<HeroKin
   const wallet = (['elixir', 'dark'] as const)
     .map((key) => `<div>${resource(key)}<b data-resource="${key}">${n(m.state[key])}</b></div>`)
     .join('');
-  return `<section class="hall-gallery">
+  return `<section class="hall-gallery" style="${cardMetrics}">
     ${button('hall-scroll:left', '', 'hall-arrow hall-left', 'aria-label="Previous heroes"')}
     <div class="hall-track" role="group" aria-label="Heroes">
       ${HERO_KINDS.map((k) => heroCard(m, k, views.get(k) ?? null, lineup.includes(k), canSwap)).join('')}
@@ -192,10 +210,28 @@ export function toggleHallDefence(root: HTMLElement, m: GameModel, choice?: Hero
     ${button('hall-defence-close', '×', 'hall-post-close', 'aria-label="Close defending heroes"')}</header>
     ${status ? `<p>${html(status)}</p>` : ''}
     <div class="hall-posts">${rows || `<p>${empty}</p>`}</div>`;
+  note.dataset.choice = String(choice ?? '');
   note.hidden = false;
   launcher.setAttribute('aria-expanded', 'true');
   note.scrollTop = 0;
   note.focus({ preventScroll: true });
+}
+
+// A live change to a quote or hero can rebuild the roster during a touch interaction.
+export function rememberHeroGallery(root: HTMLElement, model: GameModel) {
+  const scroll = root.querySelector('.hall-track')?.scrollLeft;
+  const note = root.querySelector<HTMLElement>('#hall-defence:not([hidden])');
+  const choice = note?.dataset.choice;
+  const top = note?.scrollTop ?? 0;
+  return () => {
+    if (scroll) root.querySelector('.hall-track')?.scrollTo(scroll, 0);
+    if (choice === undefined || !model.bannerSlots) return;
+    const hero = HERO_KINDS.find(kind => kind === choice);
+    const post = model.heroBanners.find(d => String(d.id) === choice);
+    if (choice && !hero && !post) return;
+    toggleHallDefence(root, model, hero ?? post?.id);
+    root.querySelector('#hall-defence')?.scrollTo(0, top);
+  };
 }
 
 export function returnToHeroTile(root: HTMLElement, kind: HeroKind) {

@@ -495,13 +495,48 @@ test('APK Hero Hall cards navigate to the named review and shortcuts without spe
     await expect(gallery.locator('.hall-face:focus')).toBeInViewport();
     await gallery.locator('[data-action="hall-scroll:left"]').tap();
     if (th >= 7) {
+      const positions = await gallery.locator('[data-hall-tile="king"]').evaluate(tile => {
+        const card = tile.getBoundingClientRect();
+        return ['.hall-defending', '.hall-attacking', '.hall-info'].map(selector => {
+          const rect = tile.querySelector(selector)!.getBoundingClientRect();
+          return {
+            x: (rect.left + rect.width / 2 - card.left) * 248 / card.width - 124.75,
+            y: (rect.top + rect.height / 2 - card.top) * 453 / card.height - 238.3,
+            target: Math.min(rect.width, rect.height),
+          };
+        });
+      });
+      for (const [i, pos] of positions.entries()) {
+        expect(pos.x).toBeCloseTo([-85.65, 86.05, 82.4][i], 0);
+        expect(pos.y).toBeCloseTo(i === 2 ? -190.5 : -97, 0);
+        if (i < 2) expect(pos.target).toBeGreaterThanOrEqual(44);
+      }
       await panel.locator('.hall-tabs [data-action="journey"]').tap();
       await page.getByRole('button', { name: 'Back to Hero Hall' }).tap();
       await gallery.locator('[data-action="hall-defence"]').tap();
       await expect(gallery.locator('#hall-defence')).toBeInViewport();
+      if (profile === 'boosted') {
+        await page.evaluate(() => {
+          const { model, hud } = window.__game;
+          model.state.wardenMode = 'ground';
+          hud.render();
+        });
+        await expect(gallery.locator('#hall-defence')).toBeInViewport();
+      }
       await gallery.locator('[data-action="hall-defence"]').tap();
       await gallery.locator('[data-action="hall-review:king"]').tap();
-      await expect(panel.locator('[data-hero="king"] .hero-hall-upgrade')).toBeFocused();
+      const review = panel.locator('[data-hero="king"] .hero-hall-upgrade');
+      await expect(review).toBeFocused();
+      if (profile === 'boosted') {
+        // A refreshed roster replaces the DOM while the player is reviewing a hero.
+        await review.evaluate(section => {
+          const { model, hud } = window.__game;
+          model.state.wardenMode = 'air';
+          hud.render();
+          if (section.isConnected) throw new Error('Expected a roster rebuild');
+        });
+        await expect(review).toBeFocused();
+      }
       await panel.locator('[data-action="hall-return:king"]').tap();
       await expect(gallery.locator('[data-action="hero-jump:king"]')).toBeFocused();
     }

@@ -38,6 +38,13 @@ def generate(archive):
     hall, (draw, asset) = scene('hero_tavern')
     card = placements(hall, hall.exports['hero_card_unlock'])['hero_card']['id']
     meta['buttons'] = {k: placements(hall, card)[k] for k in ('defending_button', 'attacking_button')}
+    info = placements(hall, card)['info_button']
+    clip = hall.clip(card)
+    transform, = [hall.matrix(clip['bank'], ref) for index, ref, _ in clip['frames'][0]
+                  if clip['children'][index] == info['id']]
+    require(transform[0, 1] == transform[1, 0] == 0 and transform[0, 0] == transform[1, 1],
+            'Review rotated or stretched Hero Hall info button')
+    meta['infoButton'] = dict(info, scale=float(transform[0, 0]))
     button = meta['buttons']['defending_button']['id']
     frame = hall.clip(button)['labels'].index('defending')
     layers = [417, 102]

@@ -126,7 +126,7 @@
     height: min(100%, 453px);
     min-width: 125px;
     flex: none;
-    aspect-ratio: 248/453;
+    aspect-ratio: var(--card-ratio);
     position: relative;
     isolation: isolate;
     &:first-child {
@@ -138,7 +138,7 @@
     &::before {
       content: '';
       position: absolute;
-      inset: 6% 3% 0;
+      inset: var(--wood-inset);
       background: url('/assets/hud-native/v19/hall-card.png') center / 100% 100%;
     }
     span,
@@ -191,9 +191,11 @@
     font-size: max(11px, 7cqi);
   }
   .hall-info {
-    width: 15%;
-    top: 2%;
-    right: 4%;
+    position: absolute;
+    inset: var(--info-inset);
+    width: var(--info-width);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
   .hall-level {
     text-align: center;
@@ -209,12 +211,11 @@
   .hall-defending,
   .hall-attacking {
     position: absolute;
-    right: 6%;
-    top: 31%;
-    transform: translateY(-50%);
-    width: max(44px, 18%);
+    inset: var(--attacking_button);
+    transform: translate(-50%, -50%);
+    width: max(44px, var(--role-size));
     aspect-ratio: 1;
-    background: url('/assets/hud-native/v19/hall-attacking.png') right center / 82% auto no-repeat;
+    background: url('/assets/hud-native/v19/hall-attacking.png') center / var(--role-size) auto no-repeat;
     &[aria-pressed='false'] {
       filter: grayscale(1) brightness(.7);
     }
@@ -224,10 +225,8 @@
     }
   }
   .hall-defending {
-    left: 6%;
-    right: auto;
+    inset: var(--defending_button);
     background-image: url('/assets/hud-native/v19/banner-defend.png');
-    background-position: left center;
   }
   .hall-max {
     background: url('/assets/hud-native/v19/hall-cap.png') center / 100% 100%;
