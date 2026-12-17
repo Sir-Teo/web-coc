@@ -123,7 +123,7 @@ const firstRaidArt = [
 ];
 const warmArt = Object.keys(hashes).filter((url) =>
   url === starterHall || firstRaidArt.some((pattern) => pattern.test(url)) ||
-  /^\/assets\/hud-native\/v19\/(?:deployment-.+|siege-track|siege-fill|defender-health)\.webp$/.test(url) ||
+  /^\/assets\/hud-native\/v19\/(?:editor-placement(?:-arrows)?|deployment-.+|siege-track|siege-fill|defender-health)\.webp$/.test(url) ||
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
 

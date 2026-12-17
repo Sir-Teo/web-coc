@@ -4,12 +4,41 @@ import argparse
 import json
 from zipfile import ZipFile
 
+from PIL import Image
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
+from native_art.deployment_layout import crop
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
 from native_art.ui_atlas import frame_layers, ui_renderer
+
+
+def placement_art(ui, draw, asset):
+    pair = ui.exports['building_placement_hud']
+    slots = placements(ui, pair)
+    require(pair == 6680 and slots == placements(ui, pair, 1) and
+            list(slots) == ['cancel', 'accept'], 'Review building placement actions')
+    layers = list(ui.draw_list(pair, 0))
+    bounds = crop(layers)
+    faces = {inst['name']: crop(list(ui.draw_list(inst['id'], 0, inst['matrix'], inst['color'])))
+             for inst in ui.instances(pair, 0)}
+    require(faces == {'cancel': [-77, -84, -14, -20], 'accept': [16, -84, 79, -20]},
+            'Review placement artwork spacing')
+    yield asset('placement', draw(layers), dict(clip=pair, slots=slots, bounds=bounds, faces=faces))
+
+    # Preserve each pivot relative to its own crop, including asymmetric tips.
+    arrows = []
+    strip = Image.new('RGBA', (128, 28))
+    for index, direction in enumerate(('up_right', 'down_right', 'down_left', 'up_left')):
+        clip = ui.exports['move_arrow_' + direction]
+        parts = list(ui.draw_list(clip, 0))
+        image = draw(parts)
+        require(image.size == (32, 28), 'Review footprint arrows')
+        strip.paste(image, (index * 32, 0))
+        arrows.append(dict(direction=direction, clip=clip, bounds=crop(parts)))
+    yield asset('placement-arrows', strip, arrows)
 
 
 def generate(archive):
@@ -50,6 +79,7 @@ def generate(archive):
                 unfinished=strings['TID_EDIT_MODE_SAVE_FIRST'], inventory=inventory,
                 textures={}, assets={})
     draw, asset = ui_renderer(archive, ui, meta, 'editor')
+    yield from placement_art(ui, draw, asset)
     for name, parent, layers, frame in [
             ('erase', erase, [10424, 10423], 1),
             ('erase-active', erase, [10422, 10423], 0),

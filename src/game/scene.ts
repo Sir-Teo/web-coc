@@ -1,6 +1,7 @@
 import { ARMY_KEYS } from './army';
 import { armyBodies, withSquadMembers } from './squads';
 import { BuildingTimer, preloadBuildingTimer } from './building-timer';
+import { assets as editorArt } from '../../reference/hud/editor-views-19.json' with { type: 'json' };
 import indicators from '../../reference/hud/collection-19.json' with { type: 'json' };
 import { collectionIndicator, isCollector } from './collector-production';
 import { setStartupState, startupProgress, startupActions, startupReloadButton } from '../ui/startup-view';
@@ -667,6 +668,13 @@ export async function prepareHomeArt(buildings: Building[]) {
 /** A kind's base (Level 1) fallback sprite, keyed by the kind itself. */
 const baseAsset = (kind: string) =>
   kind === 'darkdrill' ? '/assets/buildings/darkdrill.webp' : asset(kind);
+export interface GhostScreenPoint {
+  x: number;
+  y: number;
+  valid: boolean;
+  footprint: { left: number; right: number; top: number; bottom: number };
+}
+
 export const iso = (x: number, y: number) =>
   new Phaser.Math.Vector2(WORLD.ox + (x - y) * 32, WORLD.oy + (x + y) * 16);
 export { typingTarget } from '../ui/keyboard';
@@ -834,7 +842,7 @@ export class VillageScene extends Phaser.Scene {
   /** A tap on the Trader's camp or the Super Troop building, for the HUD to open what it opens. */
   onVillageObject: (opens: VillageObjectDef['opens']) => void = () => {};
   /** Notifies the HUD when the placement ghost's viewport anchor changes. */
-  onGhostScreen: (point: { x: number; y: number; valid: boolean } | null) => void = () => {};
+  onGhostScreen: (point: GhostScreenPoint | null) => void = () => {};
   /** Called on changes to the illustrated Practice step or its camera. */
   onGuideScreen?: (point: { x: number; y: number } | null) => void;
   /** Pooled world-space nameplate centered above the selected building. */
@@ -847,7 +855,7 @@ export class VillageScene extends Phaser.Scene {
   /** Short-lived expanding deploy chevrons/ripples on troop/hero drop. */
   private deployRipples: { x: number; y: number; at: number; color: number }[] = [];
   /** Last reported floating placement button screen coordinates (throttled). */
-  private lastGhostScreen?: { x: number; y: number; valid: boolean } | null;
+  private lastGhostScreen?: GhostScreenPoint | null;
   /** Per-battle loot delta tracker for floating combat loot popups. */
   private battleLootSeen?: {
     battle: Battle;
@@ -1018,6 +1026,10 @@ export class VillageScene extends Phaser.Scene {
           if (!queued.has(file)) this.bootFamilyFiles.set(file, family);
       } else this.deferredFamilies.push(family);
     preloadBuildingTimer(this);
+    this.load.spritesheet('placement-arrows', '/' + editorArt['placement-arrows'].path, {
+      frameWidth: 32,
+      frameHeight: 28,
+    });
     this.load.spritesheet('collection', '/' + indicators.path, {
       frameWidth: indicators.frameWidth,
       frameHeight: indicators.frameHeight,
@@ -6052,9 +6064,11 @@ export class VillageScene extends Phaser.Scene {
       if (preview) {
         const color = preview.valid ? 0x8fff73 : 0xff6464;
         this.diamond(g, preview.x, preview.y, preview.size, color, 0.28);
-        this.drawPlacementArrows(g, preview.x, preview.y, preview.size, color);
+        this.drawPlacementArrows(preview.x, preview.y, preview.size, preview.valid);
       }
     } else {
+      if (this.placementArrows?.[0].visible)
+        for (const arrow of this.placementArrows) arrow.setVisible(false);
       this.lastGhostTile = undefined;
       this.notifyGhostScreen();
     }
@@ -6064,33 +6078,26 @@ export class VillageScene extends Phaser.Scene {
     this.drawSpellTargetPreview(g);
     this.syncSelectedNameplate(b);
   }
-  /** Classic Clash 4-edge directional placement arrowheads around a building footprint. */
-  private drawPlacementArrows(
-    g: Phaser.GameObjects.Graphics,
-    x: number,
-    y: number,
-    s: number,
-    color: number,
-  ) {
-    const mid = s / 2;
-    const edges: [number, number, number, number][] = [
-      [x + mid, y, 0, -1],
-      [x + s, y + mid, 1, 0],
-      [x + mid, y + s, 0, 1],
-      [x, y + mid, -1, 0],
-    ];
-    for (const [ex, ey, dx, dy] of edges) {
-      const base = iso(ex + dx * 0.14, ey + dy * 0.14);
-      const tip = iso(ex + dx * 0.62, ey + dy * 0.62);
-      const left = iso(ex + dx * 0.14 - dy * 0.24, ey + dy * 0.14 + dx * 0.24);
-      const right = iso(ex + dx * 0.14 + dy * 0.24, ey + dy * 0.14 - dx * 0.24);
-      g.fillStyle(0x162211, 0.65);
-      g.fillTriangle(tip.x, tip.y + 2, left.x, left.y + 2, right.x, right.y + 2);
-      g.fillStyle(color, 0.96);
-      g.fillTriangle(tip.x, tip.y, left.x, left.y, right.x, right.y);
-      g.lineStyle(1.5, 0xffffff, 0.85);
-      g.strokeTriangle(tip.x, tip.y, left.x, left.y, right.x, right.y);
-      void base;
+  private placementArrows?: Phaser.GameObjects.Image[];
+  private drawPlacementArrows(x: number, y: number, size: number, valid: boolean) {
+    if (!this.placementArrows) {
+      if (!this.textures.exists('placement-arrows')) return;
+      this.placementArrows = editorArt['placement-arrows'].source.map(({ bounds }, frame) =>
+        this.add.image(0, 0, 'placement-arrows', frame)
+          .setDisplayOrigin(-bounds[0], -bounds[1])
+          .setDepth(this.overlay.depth + 1),
+      );
+    }
+    // The clip origins sit on the edge midpoints, clockwise from the upper right.
+    const center = iso(x + size / 2, y + size / 2);
+    const scale = Math.max(1, 0.5 / this.viewZoom);
+    for (const [i, arrow] of this.placementArrows.entries()) {
+      const dx = i < 2 ? 1 : -1;
+      const dy = i === 1 || i === 2 ? 1 : -1;
+      arrow.setPosition(center.x + dx * 16 * size, center.y + dy * 8 * size)
+        .setScale(scale)
+        .setAlpha(valid ? 1 : 0.55)
+        .setVisible(true);
     }
   }
   private selectionArc = Array.from({ length: 98 }, () => new Phaser.Math.Vector2());
@@ -8258,7 +8265,7 @@ export class VillageScene extends Phaser.Scene {
     return this.nameplate?.visible ? this.nameplateText : '';
   }
   /** Viewport screen coordinates directly below the active placement ghost footprint. */
-  ghostScreenPoint(): { x: number; y: number; valid: boolean } | null {
+  ghostScreenPoint(): GhostScreenPoint | null {
     const ghost = this.lastGhostTile;
     if (
       !ghost ||
@@ -8268,7 +8275,20 @@ export class VillageScene extends Phaser.Scene {
     )
       return null;
     const pt = this.screenFor(ghost.x + ghost.size, ghost.y + ghost.size);
-    return { x: pt.x, y: pt.y, valid: ghost.valid };
+    // Keep the footprint and all four arrow tips clear when the pair moves
+    // away from its preferred position near a screen edge or the HUD.
+    const radius = ghost.size * 32 * this.viewZoom;
+    const scale = Math.max(this.viewZoom, 0.5);
+    const halfWidth = Math.max(radius, radius / 2 + 30 * scale);
+    const centerY = pt.y - radius / 2;
+    const halfHeight = Math.max(radius / 2, radius / 4 + 27 * scale);
+    return {
+      ...pt, valid: ghost.valid,
+      footprint: {
+        left: pt.x - halfWidth, right: pt.x + halfWidth,
+        top: centerY - halfHeight, bottom: centerY + halfHeight,
+      },
+    };
   }
   private notifyGhostScreen() {
     const next = this.ghostScreenPoint();
@@ -8278,6 +8298,7 @@ export class VillageScene extends Phaser.Scene {
       (prev &&
         next &&
         prev.valid === next.valid &&
+        Math.abs(prev.footprint.top - next.footprint.top) < 0.75 &&
         Math.abs(prev.x - next.x) < 0.75 &&
         Math.abs(prev.y - next.y) < 0.75)
     )

@@ -1275,7 +1275,21 @@ balances. Practice, Ladder and the opening defense omit campaign loot.
 ## Editor previews
 
 Run `python scripts/import-apk-editor-views.py "$APK" --check` to validate
-[editor-views-19.json](editor-views-19.json) and all 35 editor images.
+[editor-views-19.json](editor-views-19.json) and all 37 editor images.
+
+Both frames of `building_placement_hud` (6680) show Cancel (6679) at
+(−47, −53) and Accept (6678) at (47, −53). The painted faces measure
+63 × 64 each with a 30-unit gap. The browser keeps the 156 × 64 crop
+intact, shrinking it to 75% on smaller screens. These positions are local
+to the clip. The browser picks a free space near the ghost using
+[the projected footprint and HUD controls](../../src/ui/floating-placement.ts).
+
+The four `move_arrow_*` exports (15195, 15199, 15201, 15197 clockwise)
+have different origins. The importer preserves their individual bounds
+in a single 128 × 28 sheet. Attaching them to the footprint midpoints,
+setting a minimum screen size and dimming them on invalid tiles are web
+presentation choices. The package does not establish those runtime rules.
+
 The web editor uses nine controls from `ui_bottom_right_edit_mode` in source
 order. Erase and Remove All lead the stack, 65.05 and 61 units above the
 actions that follow them. Move All, View Walls, Check Gaps, Scout View and Photo Mode have

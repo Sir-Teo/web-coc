@@ -388,6 +388,7 @@ test('floating placement actions never cover the instruction or fixed controls a
           scene.drawOverlay(performance.now());
           const floating = document.querySelector<HTMLElement>('#canvas-place-actions')!;
           const box = floating.getBoundingClientRect();
+          const footprint = scene.ghostScreenPoint()!.footprint;
           const blockers = [...document.querySelectorAll('#hud button, .placement-banner')].flatMap(
             (el) => {
               const r = el.getBoundingClientRect();
@@ -400,7 +401,17 @@ test('floating placement actions never cover the instruction or fixed controls a
                 : [];
             },
           );
-          const usable = [...floating.querySelectorAll('button')].every((el) => {
+          if (
+            box.left < footprint.right && box.right > footprint.left &&
+            box.top < footprint.bottom && box.bottom > footprint.top
+          ) blockers.push('footprint');
+          const buttons = [...floating.querySelectorAll('button')];
+          const [cancel, accept] = buttons;
+          if (
+            !cancel.matches('.cancel') || !accept.matches('.confirm') ||
+            cancel.getBoundingClientRect().right >= accept.getBoundingClientRect().left
+          ) blockers.push('button order');
+          const usable = buttons.every((el) => {
             const r = el.getBoundingClientRect();
             return (
               r.width >= 44 &&

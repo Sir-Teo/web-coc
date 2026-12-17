@@ -185,16 +185,109 @@
     }
   },
   "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
     "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
-    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
-    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
   },
   "assets": {
+    "placement": {
+      "source": {
+        "clip": 6680,
+        "slots": {
+          "cancel": {
+            "id": 6679,
+            "x": -47.0,
+            "y": -53.0
+          },
+          "accept": {
+            "id": 6678,
+            "x": 47.0,
+            "y": -53.0
+          }
+        },
+        "bounds": [
+          -77,
+          -84,
+          79,
+          -20
+        ],
+        "faces": {
+          "cancel": [
+            -77,
+            -84,
+            -14,
+            -20
+          ],
+          "accept": [
+            16,
+            -84,
+            79,
+            -20
+          ]
+        }
+      },
+      "path": "assets/hud-native/v19/editor-placement.png",
+      "size": [
+        156,
+        64
+      ],
+      "sha256": "b81fa712bba30736b1f7a9703df230ebff2df1b86fc8a798529fb401ccbb4576"
+    },
+    "placement-arrows": {
+      "source": [
+        {
+          "direction": "up_right",
+          "clip": 15195,
+          "bounds": [
+            -2,
+            -24,
+            30,
+            4
+          ]
+        },
+        {
+          "direction": "down_right",
+          "clip": 15199,
+          "bounds": [
+            -3,
+            -1,
+            29,
+            27
+          ]
+        },
+        {
+          "direction": "down_left",
+          "clip": 15201,
+          "bounds": [
+            -27,
+            -1,
+            5,
+            27
+          ]
+        },
+        {
+          "direction": "up_left",
+          "clip": 15197,
+          "bounds": [
+            -30,
+            -24,
+            2,
+            4
+          ]
+        }
+      ],
+      "path": "assets/hud-native/v19/editor-placement-arrows.png",
+      "size": [
+        128,
+        28
+      ],
+      "sha256": "182814743e96e90b0e997e2039150e0ec77c97eb2c284a51432a0237a658d77f"
+    },
     "erase": {
       "source": [
         10531,

@@ -398,7 +398,7 @@ const SPELL_TOWER_LABEL: Record<SpellTowerMode, string> = {
   invisibility: 'Invisibility',
   earthquake: 'Earthquake',
 };
-import { BATTLE_READY_RETRY, VillageScene } from '../game/scene';
+import { BATTLE_READY_RETRY, type GhostScreenPoint, VillageScene } from '../game/scene';
 import { AudioManager } from '../game/audio';
 import {
   saveFileName,
@@ -1143,7 +1143,10 @@ export class HUD {
     private audio: AudioManager,
   ) {
     this.root = document.querySelector('#ui')!;
-    this.root.innerHTML = `<div id="hud"></div><div id="achievement-notice" role="status" aria-atomic="true"></div><div id="star-callout" class="star-callout" aria-hidden="true" hidden></div><div id="canvas-place-actions" class="canvas-place-actions" hidden><button class="canvas-place-btn confirm" data-action="confirm-place" aria-label="Place here">${icon('Check', 20)}</button><button class="canvas-place-btn cancel" data-action="cancel" aria-label="Discard placement">${icon('X', 20)}</button></div><div id="coach-ring" aria-hidden="true" hidden></div><div id="coach-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div><div id="context"></div><div id="drawer"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div id="save-state" role="status" aria-live="polite" aria-atomic="true"></div><div id="map-announcer" class="visually-hidden" aria-live="polite"></div><button class="skip-link" data-action="buildings" aria-label="Open Buildings list (B)" aria-description="Press M separately to enter map cursor mode">Building list (B) · Map cursor: M</button><div id="safe-probe" aria-hidden="true"></div><input id="import-file" type="file" accept="application/json,.json" hidden><input id="import-replay-file" type="file" accept="application/json,.json" hidden>`;
+    this.root.innerHTML = `<div id="hud"></div><div id="achievement-notice" role="status" aria-atomic="true"></div><div id="star-callout" class="star-callout" aria-hidden="true" hidden></div><div id="canvas-place-actions" class="canvas-place-actions" hidden>
+      <button class="canvas-place-btn cancel" data-action="cancel" aria-label="Discard placement"></button>
+      <button class="canvas-place-btn confirm" data-action="confirm-place" aria-label="Place here"></button>
+    </div><div id="coach-ring" aria-hidden="true" hidden></div><div id="coach-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div><div id="context"></div><div id="drawer"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div id="save-state" role="status" aria-live="polite" aria-atomic="true"></div><div id="map-announcer" class="visually-hidden" aria-live="polite"></div><button class="skip-link" data-action="buildings" aria-label="Open Buildings list (B)" aria-description="Press M separately to enter map cursor mode">Building list (B) · Map cursor: M</button><div id="safe-probe" aria-hidden="true"></div><input id="import-file" type="file" accept="application/json,.json" hidden><input id="import-replay-file" type="file" accept="application/json,.json" hidden>`;
     this.hudEl = this.root.querySelector<HTMLElement>('#hud')!;
     this.contextEl = this.root.querySelector<HTMLElement>('#context')!;
     this.drawerEl = this.root.querySelector<HTMLElement>('#drawer')!;
@@ -1597,7 +1600,7 @@ export class HUD {
     this.clouds.destroy();
     this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.positionContext, this);
   }
-  private positionCanvasPlaceActions(point: { x: number; y: number; valid: boolean } | null) {
+  private positionCanvasPlaceActions(point: GhostScreenPoint | null) {
     if (!point || this.model.battle || this.panel || this.drawerPanel || this.dragging) {
       if (!this.canvasPlaceEl.hidden) this.canvasPlaceEl.hidden = true;
       return;
@@ -1624,12 +1627,13 @@ export class HUD {
     const next = floatingPlacementPosition({
       left: safe.left + 8, top: safe.top + 8,
       right: innerWidth - safe.right - 8, bottom: innerHeight - safe.bottom - 8,
-    }, this.canvasPlacementBoxes, point);
+    }, [...this.canvasPlacementBoxes, point.footprint], point);
     if (!next) {
       // Tap/drop, keyboard placement and the main Cancel action remain usable.
       this.canvasPlaceEl.hidden = true;
       return;
     }
+    this.canvasPlaceEl.style.width = `${next.width}px`;
     this.canvasPlaceEl.style.left = `${Math.round(next.x)}px`;
     this.canvasPlaceEl.style.top = `${Math.round(next.y)}px`;
     const confirmBtn = this.canvasPlaceEl.querySelector<HTMLButtonElement>('.confirm');

@@ -1,3 +1,5 @@
+import { assets } from '../../reference/hud/editor-views-19.json' with { type: 'json' };
+
 export interface PlacementBox {
   left: number;
   top: number;
@@ -11,8 +13,9 @@ export function floatingPlacementPosition(
   protectedBoxes: readonly PlacementBox[],
   point: { x: number; y: number },
 ) {
-  const width = 98; // Two 44px buttons and their 10px gap.
-  const height = 44;
+  // Keep the source gap between the faces. At 75% each button is still 47.25 × 48.
+  const scale = area.right - area.left >= 960 && area.bottom - area.top >= 600 ? 1 : 0.75;
+  const [width, height] = assets.placement.size.map((value) => value * scale);
   const gap = 8;
   if (area.right - area.left < width || area.bottom - area.top < height) return null;
   const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(n, high));
@@ -30,7 +33,7 @@ export function floatingPlacementPosition(
         top < box.bottom + gap &&
         top + height > box.top - gap,
     );
-  if (fits(preferredLeft, preferredTop)) return { x: preferredLeft + width / 2, y: preferredTop };
+  if (fits(preferredLeft, preferredTop)) return { x: preferredLeft + width / 2, y: preferredTop, width };
 
   // Every usable rectangular region has an edge at a safe-area boundary or
   // at a protected HUD edge. Test just those edges and the preferred position.
@@ -53,5 +56,5 @@ export function floatingPlacementPosition(
       const distance = (left - preferredLeft) ** 2 + (top - preferredTop) ** 2;
       if (!best || distance < best.distance) best = { x: left + width / 2, y: top, distance };
     }
-  return best && { x: best.x, y: best.y };
+  return best && { x: best.x, y: best.y, width };
 }

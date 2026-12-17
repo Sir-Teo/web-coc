@@ -8,6 +8,10 @@ const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8')
 const hallBoosts = JSON.parse(await fs.readFile('reference/hud/townhall-boosts-19.json', 'utf8'));
 const laboratory = JSON.parse(await fs.readFile('reference/hud/laboratory-19.json', 'utf8'));
 const deployment = JSON.parse(await fs.readFile('reference/hud/deployment-19.json', 'utf8'));
+const editor = JSON.parse(await fs.readFile('reference/hud/editor-views-19.json', 'utf8'));
+const placementImages = ['placement', 'placement-arrows'].map(
+  (name) => '/' + editor.assets[name].path.replace(/\.png$/, '.webp'),
+);
 const trayImages = [
   ...Object.values(deployment.assets).map(({ path }) => '/' + path),
   '/assets/hud-native/v19/siege-track.png',
@@ -903,13 +907,14 @@ for (const [name, engine] of Object.entries(engines)) {
     // Decode each face offline even when onboarding has not unlocked that unit.
     await page.evaluate(async (urls) => {
       for (const url of urls) {
-        if (!(await caches.match(url))?.ok) throw Error(`Missing offline deployment art ${url}`);
+        if (!(await caches.match(url))?.ok) throw Error(`Missing offline control art ${url}`);
         const img = new Image();
         img.src = url;
         await img.decode();
       }
-    }, trayImages);
+    }, [...trayImages, ...placementImages]);
     report.offline = {
+      placementImages: placementImages.length,
       deploymentImages: trayImages.length,
       nativeFonts: await checkNativeFonts(page, true),
       nativeHud: await checkNativeHud(page, true),
