@@ -3,6 +3,7 @@ import type { PresetHero } from '../game/army';
 import type { GameModel } from '../game/model';
 import { HERO_KINDS } from '../game/native-hero-data';
 import { isSiege } from '../game/special-troops';
+import { SQUAD_KEYS } from '../game/squads';
 import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
 import { quickArmyCapacity } from './quick-armies';
 
@@ -44,7 +45,7 @@ export function recipeReviewView(model: GameModel, recipe: ArmyRecipe) {
   const plan = model.presetHeroPlan(recipe);
   const before = quickArmyCapacity(model, current.army, current.spells);
   const after = quickArmyCapacity(model, recipe.army, recipe.spells);
-  const troops = TROOP_ORDER.filter((kind) => current.army[kind] || recipe.army[kind]).map(
+  const troops = [...TROOP_ORDER, ...SQUAD_KEYS].filter((kind) => current.army[kind] || recipe.army[kind]).map(
     (kind) => ({
       kind,
       family: isSiege(kind) ? ('siege' as const) : ('troops' as const),

@@ -1,4 +1,4 @@
-import { squadHousing } from './squads';
+import { SQUAD_KEYS, squadHousing } from './squads';
 import { isSiege } from './special-troops';
 import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, LATE_TROOP_KEYS, type TroopKind, type SpellKind } from './data';
 import { EXTRA_TROOP_KINDS } from './extra-troops';
@@ -40,9 +40,10 @@ export function moveSlotEntries<T>(map: Map<number, T>, from: number, to: number
 
 /** Replays keep the original roster for deterministic state hashes. Later units
  * count as zero. Recall can return troops, so callers apply their own adjustment. */
-export const deployedCount = (battle: Pick<Battle, 'carriedArmy' | 'remaining'>, kind: TroopKind) =>
+export const deployedCount = (battle: Pick<Battle, 'carriedArmy' | 'remaining'>, kind: keyof Army) =>
   (battle.carriedArmy[kind] ?? 0) - (battle.remaining[kind] ?? 0);
 
+export const ARMY_KEYS = [...TROOP_KEYS, ...SQUAD_KEYS];
 export const unitsThatFit = (free: number, size: number) => Math.max(0, Math.floor(free / size));
 export const armySpace = (army: Army) =>
   squadHousing(army) + TROOP_KEYS.reduce((n, k) => n + (isSiege(k) ? 0 : (army[k] ?? 0) * TROOPS[k].space), 0);

@@ -1,3 +1,4 @@
+import { SQUADS, SQUAD_KEYS } from '../game/squads';
 import { labels } from '../../reference/hud/battle-log-19.json';
 import { SPELL_KEYS, SPELLS, TROOP_KEYS, TROOPS } from '../game/data';
 import { GEM_TEXTS } from '../game/gem-costs';
@@ -48,6 +49,9 @@ function lineup(view: Row) {
       image: rosterIcon(k),
       count: r.deployed[k],
       level: levels[k] ? levels[k]! + (superOriginal(k) ? superLevelOffset(k) : 0) : undefined,
+    })),
+    ...SQUAD_KEYS.filter(k => r.deployed[k]).map(k => ({
+      name: SQUADS[k].name, image: '/' + SQUADS[k].icon, count: r.deployed[k]!, level: 1,
     })),
     ...view.heroes.map((h) => ({
       name: HERO_SOURCE[h.kind],

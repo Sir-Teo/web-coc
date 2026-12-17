@@ -1,4 +1,4 @@
-import { armySpace, spellSpace, type ArmyPreset } from '../game/army';
+import { ARMY_KEYS, armySpace, spellSpace, type ArmyPreset } from '../game/army';
 import type { Army, SpellBook, GameModel } from '../game/model';
 import { TROOP_KEYS, SPELL_KEYS } from '../game/data';
 import { isSiege } from '../game/special-troops';
@@ -27,7 +27,7 @@ export function quickArmySlot(model: GameModel, slot: number) {
   const issue = preset ? model.armyPreparationIssue(preset.army, preset.spells) : null;
   const matches =
     !!preset &&
-    TROOP_KEYS.every((kind) => (preset.army[kind] ?? 0) === (model.state.army[kind] ?? 0)) &&
+    ARMY_KEYS.every((kind) => (preset.army[kind] ?? 0) === (model.state.army[kind] ?? 0)) &&
     SPELL_KEYS.every((kind) => (preset.spells[kind] ?? 0) === (model.state.spells[kind] ?? 0));
   const state = !preset ? 'empty' : issue ? 'blocked' : matches ? 'matching' : 'ready';
   const label =

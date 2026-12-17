@@ -1,3 +1,4 @@
+import { SQUADS, SQUAD_KEYS } from '../game/squads';
 import { leagueName } from './league-badge';
 import { deployedUnit as card } from './deployed-unit';
 import { bonusReceiptSummary } from './treasury-view';
@@ -65,6 +66,8 @@ function deployed(m: GameModel, v: Result) {
     ...TROOP_KEYS.filter((k) => u.army[k]).map((k) =>
       card(TROOPS[k].name, rosterIcon(k), u.army[k], m.troopDisplayLevel(k)),
     ),
+    ...SQUAD_KEYS.filter(k => u.army[k]).map(k =>
+      card(SQUADS[k].name, '/' + SQUADS[k].icon, u.army[k]!, 1)),
     ...u.heroes.map((h) => card(HERO_SOURCE[h.kind], heroRosterIcon(h.kind, wardenMode), 1, h.level)),
     ...SPELL_KEYS.filter((k) => u.spells[k]).map((k) =>
       card(SPELLS[k].name, rosterIcon(k), u.spells[k], m.spellLevel(k)),

@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
+import { decodeArmy, encodeArmy } from '../src/game/army-share';
+import { RecipeEditor } from '../src/ui/recipe-editor';
+import { quickArmySlot } from '../src/ui/quick-armies';
+import { battleResultView } from '../src/ui/battle-result-view';
+import { battleLogRow } from '../src/ui/battle-log-view';
 import { emptyArmy } from '../src/game/army';
 import { SQUAD_KEYS, SQUADS, squadGroups, formationAt } from '../src/game/squads';
 import { validateSave } from '../src/game/save';
@@ -119,6 +124,8 @@ it('spends one command in a raid and refills the same squads', () => {
   m.finishBattle();
   expect(m.state.army.barchersquad).toBe(1);
   expect(m.state.raidLog![0].deployed.barchersquad).toBe(1);
+  expect(battleResultView(m)!.usage.troops).toBe(1);
+  expect(battleLogRow(m, m.state.raidLog![0], 0).troops).toBe(1);
   m.returnHome();
   expect(m.retrain()).toBe(true);
   expect(m.state.army.barchersquad).toBe(2);
@@ -126,4 +133,27 @@ it('spends one command in a raid and refills the same squads', () => {
   expect(m.armySize).toBe(0);
   m.state.army.barchersquad = -2;
   expect(validateSave(m.state)).toBe(false);
+});
+
+it('retains squad-only recipes through edits, links, reloads and preparation gates', () => {
+  const m = village();
+  m.trainSquad('healersquad');
+  m.saveArmyPreset(0, 'Air support');
+  const original = m.state.armyPresets![0]!;
+  expect(quickArmySlot(m, 0).state).toBe('matching');
+  const editor = new RecipeEditor(0, original, false, original.name);
+  editor.adjust('healersquad', 1);
+  expect(editor.commit(m)).toBe(true);
+  expect(quickArmySlot(m, 0).state).toBe('ready');
+  const code = encodeArmy(m.state.armyPresets![0]!)!;
+  expect(decodeArmy(code)?.army.healersquad).toBe(2);
+  const other = village(8);
+  expect(other.saveSharedArmy(code, 0)).toBe(true);
+  expect(quickArmySlot(other, 0).state).toBe('blocked');
+  other.loadArmyPreset(0);
+  expect(other.armySize).toBe(0);
+  expect(validateSave(m.state)).toBe(true);
+  const restored = new GameModel(structuredClone(m.state));
+  restored.loadArmyPreset(0);
+  expect(restored.armySize).toBe(140);
 });

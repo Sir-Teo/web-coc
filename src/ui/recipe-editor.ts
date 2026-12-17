@@ -1,3 +1,4 @@
+import { SQUADS, SQUAD_KEYS, isSquad, hasSquads, squadSpace, type SquadKind } from '../game/squads';
 import { castlePlanView } from './recipe-castle';
 import army from '../../reference/hud/army-19.json';
 import { isSpellKind, SPELLS, TROOPS, type ResearchKind } from '../game/data';
@@ -10,7 +11,7 @@ import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
 import { recipeCapacity } from './recipe-card';
 
 const { labels } = army.recipe;
-const kinds: ResearchKind[] = [...TROOP_ORDER, ...SPELL_ORDER];
+const kinds: (ResearchKind | SquadKind)[] = [...TROOP_ORDER, ...SQUAD_KEYS, ...SPELL_ORDER];
 
 /** Nothing in this working copy enters a village save until the player commits. */
 export class RecipeEditor {
@@ -27,8 +28,8 @@ export class RecipeEditor {
     if (!deleting) this.draft.name = name;
   }
 
-  private count(k: ResearchKind) {
-    return isSpellKind(k) ? this.draft.spells[k] : this.draft.army[k];
+  private count(k: ResearchKind | SquadKind) {
+    return isSpellKind(k) ? this.draft.spells[k] : (this.draft.army[k] ?? 0);
   }
   adjust(key: string, delta: number) {
     const k = kinds.find((kind) => kind === key);
@@ -73,7 +74,7 @@ export class RecipeEditor {
     if ((m.state.armyPresets?.[this.slot] ?? null) !== this.source)
       return 'This slot changed. Reopen it to review the new recipe.';
     if (this.deleting) return null;
-    if (!TROOP_ORDER.some((k) => this.draft.army[k])) return 'Add troops or a Siege Machine first.';
+    if (!hasSquads(this.draft.army) && !TROOP_ORDER.some((k) => this.draft.army[k])) return 'Add troops or a Siege Machine first.';
     return m.armyPreparationIssue(this.draft.army, this.draft.spells);
   }
   commit(m: GameModel) {
@@ -95,13 +96,13 @@ export class RecipeEditor {
       kinds
         .flatMap((k) => {
           const count = this.count(k);
-          const available = isSpellKind(k) ? m.spellUnlocked(k) : m.troopUnlocked(k);
+          const available = isSquad(k) ? m.squadBarracksLevel >= SQUADS[k].unlock : isSpellKind(k) ? m.spellUnlocked(k) : m.troopUnlocked(k);
           if (!count && !available) return [];
-          const name = html(isSpellKind(k) ? SPELLS[k].name : TROOPS[k].name);
+          const name = html(isSquad(k) ? SQUADS[k].name : isSpellKind(k) ? SPELLS[k].name : TROOPS[k].name);
           const meter = meters[isSpellKind(k) ? 1 : isSiege(k) ? 2 : 0];
-          const space = isSpellKind(k) ? SPELLS[k].space : isSiege(k) ? 1 : TROOPS[k].space;
+          const space = isSquad(k) ? squadSpace(k) : isSpellKind(k) ? SPELLS[k].space : isSiege(k) ? 1 : TROOPS[k].space;
           const room = available ? `data-room="${meter.kind}" data-space="${space}"` : '';
-          return `<div class="recipe-unit" data-recipe-unit="${k}"><img src="${image(k)}" alt=""><strong>${name}</strong>
+          return `<div class="recipe-unit" data-recipe-unit="${k}"><img src="${isSquad(k) ? '/' + SQUADS[k].icon : image(k)}" alt=""><strong>${name}</strong>
         ${button(`recipe-adjust:${k},-1`, '−', 'game-btn stone', `data-minus data-repeat aria-label="Remove one ${name}" ${count ? '' : 'disabled'}`)}
         <output aria-label="${name} count">${count}</output>
         ${button(`recipe-adjust:${k},1`, '+', 'recipe-action', `data-repeat ${room} aria-label="Add one ${name}" ${available && meter.amount + space <= meter.limit ? '' : 'disabled'}`)}</div>`;

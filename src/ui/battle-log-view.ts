@@ -1,3 +1,4 @@
+import { ARMY_KEYS } from '../game/army';
 import { raidHeroes, type GameModel, type RaidRecord } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
@@ -132,7 +133,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
     loot,
     lost: loot.some((row) => row.lost > 0),
     heroes: raidHeroes(record),
-    troops: TROOP_KEYS.filter((k) => !isSiege(k)).reduce(
+    troops: ARMY_KEYS.filter((k) => !isSiege(k)).reduce(
       (n, k) => n + (record.deployed[k] ?? 0),
       0,
     ),

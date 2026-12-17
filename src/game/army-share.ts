@@ -1,7 +1,7 @@
 import { counts, readCastlePlan } from './army-counts';
 import { decodeNativeArmyCode } from './native-army-code';
-import { emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
-import { TROOP_KEYS, SPELL_KEYS } from './data';
+import { ARMY_KEYS, emptyArmy, emptySpells, type ArmyPreset, type PresetHero } from './army';
+import { SPELL_KEYS } from './data';
 import { isSiege } from './special-troops';
 import { HERO_KINDS, validHero, validItem, itemHero, validPet } from './native-hero-data';
 
@@ -27,7 +27,7 @@ function composition(value: unknown): Composition | null {
     value.name.length > 32
   )
     return null;
-  const troops = counts(value.troops, TROOP_KEYS),
+  const troops = counts(value.troops, ARMY_KEYS),
     spells = counts(value.spells, SPELL_KEYS);
   if (
     !troops?.length ||
@@ -77,7 +77,7 @@ function composition(value: unknown): Composition | null {
 export function encodeArmy(preset: ArmyPreset): string | null {
   const data = composition({
     name: preset.name,
-    troops: TROOP_KEYS.filter((kind) => preset.army[kind] > 0).map((kind) => [
+    troops: ARMY_KEYS.filter((kind) => (preset.army[kind] ?? 0) > 0).map((kind) => [
       kind,
       preset.army[kind],
     ]),

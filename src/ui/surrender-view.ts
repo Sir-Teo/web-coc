@@ -1,9 +1,10 @@
+import { ARMY_KEYS } from '../game/army';
 import type { GameModel } from '../game/model';
 import { TROOP_KEYS, SPELL_KEYS } from '../game/data';
 import { isSiege } from '../game/special-troops';
 import { battleLiveView } from './battle-live-view';
 
-const troops = TROOP_KEYS.filter((k) => !isSiege(k));
+const troops = ARMY_KEYS.filter((k) => !isSiege(k));
 const siege = TROOP_KEYS.filter(isSiege);
 
 /** Consequences are a live, non-mutating quote of the current attack, never a promise of future damage. */
@@ -17,7 +18,7 @@ export function surrenderView(model: GameModel, live = battleLiveView(model)) {
       label: 'Troops',
       carried: troops.reduce((n, k) => n + (battle.carriedArmy[k] ?? 0), 0),
       retained: troops.reduce((n, k) => n + (battle.remaining[k] ?? 0), 0),
-      home: troops.reduce((n, k) => n + model.state.army[k], 0),
+      home: troops.reduce((n, k) => n + (model.state.army[k] ?? 0), 0),
     },
     {
       kind: 'siege',

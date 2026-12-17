@@ -9468,15 +9468,15 @@ export class HUD {
     spells: import('../game/model').SpellBook,
     levels?: Pick<PracticeLevel, 'troopLevels' | 'spellLevels'> & Partial<Pick<PracticeLevel, 'lineup'>>,
   ) {
-    const stack = (kind: TroopKind | SpellKind, name: string, count: number, level?: number) => {
+    const stack = (kind: TroopKind | SpellKind | SquadKind, name: string, count: number, level?: number) => {
       const label = level ? `${name} · Level ${level}` : name;
-      return `<span title="${label}" aria-label="${count} ${label}"><img src="${hudAsset(kind)}" alt=""><b>×${count}</b>${level ? `<small class="composition-level">Lvl ${level}</small>` : ''}</span>`;
+      return `<span title="${label}" aria-label="${count} ${label}"><img src="${isSquad(kind) ? '/' + SQUADS[kind].icon : hudAsset(kind)}" alt=""><b>×${count}</b>${level ? `<small class="composition-level">Lvl ${level}</small>` : ''}</span>`;
     };
     const troop = (k: TroopKind) => stack(k, TROOPS[k].name, army[k], levels?.troopLevels[k]);
     const spell = (k: SpellKind) => stack(k, SPELLS[k].name, spells[k], levels?.spellLevels[k]);
     const cards = levels?.lineup
       ? levels.lineup.map((card) => 'troop' in card ? troop(card.troop) : 'spell' in card ? spell(card.spell) : '')
-      : [...TROOP_ORDER.filter((k) => army[k]).map(troop), ...SPELL_ORDER.filter((k) => spells[k]).map(spell)];
+      : [...TROOP_ORDER.filter((k) => army[k]).map(troop), ...SQUAD_KEYS.filter(k => army[k]).map(k => stack(k, SQUADS[k].name, army[k]!, 1)), ...SPELL_ORDER.filter((k) => spells[k]).map(spell)];
     return `<div class="composition">${cards.join('')}</div>`;
   }
   private castleComposition(castle?: ArmyRecipe['castle'], named = false, key = 'castle') {
@@ -9504,15 +9504,15 @@ export class HUD {
   }
   /** Visible names and separate housing families, without changing recipe or battle-log cards. */
   private quickArmyComposition(army: Army, spells: SpellBook, key: string) {
-    const tile = (kind: ResearchKind, count: number) => {
-      const name = isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
-      return `<span data-composition-kind="${kind}" role="listitem" title="${html(name)}" aria-label="${count} ${html(name)}"><img src="${hudAsset(kind)}" alt=""><b>×${n(count)}</b><small>${html(name)}</small></span>`;
+    const tile = (kind: ResearchKind | SquadKind, count: number) => {
+      const name = isSquad(kind) ? SQUADS[kind].name : isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
+      return `<span data-composition-kind="${kind}" role="listitem" title="${html(name)}" aria-label="${count} ${html(name)}"><img src="${isSquad(kind) ? '/' + SQUADS[kind].icon : hudAsset(kind)}" alt=""><b>×${n(count)}</b><small>${html(name)}</small></span>`;
     };
     const heading = key === 'shared' || key.startsWith('castle') ? 'h5' : 'h4';
-    const group = (name: string, family: string, kinds: ResearchKind[]) => kinds.length
-      ? `<div class="quick-composition-group"><${heading}>${name} · ${family === 'siege' ? `${presetSiege(army)} siege` : `${kinds.length} ${kinds.length === 1 ? 'type' : 'types'}`}${kinds.length > 4 ? ' · Scroll to see all' : ''}</${heading}><div class="composition quick-composition-strip" data-composition-family="${family}" role="list" aria-label="${name} in composition" id="quick-composition-${key}-${family}" tabindex="0">${kinds.map((kind) => tile(kind, isSpellKind(kind) ? spells[kind] : army[kind])).join('')}</div></div>`
+    const group = (name: string, family: string, kinds: (ResearchKind | SquadKind)[]) => kinds.length
+      ? `<div class="quick-composition-group"><${heading}>${name} · ${family === 'siege' ? `${presetSiege(army)} siege` : `${kinds.length} ${kinds.length === 1 ? 'type' : 'types'}`}${kinds.length > 4 ? ' · Scroll to see all' : ''}</${heading}><div class="composition quick-composition-strip" data-composition-family="${family}" role="list" aria-label="${name} in composition" id="quick-composition-${key}-${family}" tabindex="0">${kinds.map((kind) => tile(kind, isSpellKind(kind) ? spells[kind] : army[kind]!)).join('')}</div></div>`
       : '';
-    return `<div class="quick-composition">${group('Troops', 'troops', TROOP_ORDER.filter(k => !isSiege(k) && army[k]))}${group('Spells', 'spells', SPELL_ORDER.filter(k => spells[k]))}${group('Siege machines', 'siege', TROOP_ORDER.filter(k => isSiege(k) && army[k]))}</div>`;
+    return `<div class="quick-composition">${group('Troops', 'troops', TROOP_ORDER.filter(k => !isSiege(k) && army[k]))}${group('Squads', 'squads', SQUAD_KEYS.filter(k => army[k]))}${group('Spells', 'spells', SPELL_ORDER.filter(k => spells[k]))}${group('Siege machines', 'siege', TROOP_ORDER.filter(k => isSiege(k) && army[k]))}</div>`;
   }
   private quickCapacity(army: Army, spells: SpellBook) {
     return `<div class="quick-capacities">${quickArmyCapacity(this.model, army, spells).map((v) =>
@@ -9703,9 +9703,9 @@ export class HUD {
         const units = review.units.filter(unit => unit.family === kind);
         if (!units.length) return '';
         return `<section class="recipe-review-unit-group" aria-label="${title}"><h4>${title}</h4>${units.map(unit => {
-          const name = isSpellKind(unit.kind) ? SPELLS[unit.kind].name : TROOPS[unit.kind].name;
+          const name = isSquad(unit.kind) ? SQUADS[unit.kind].name : isSpellKind(unit.kind) ? SPELLS[unit.kind].name : TROOPS[unit.kind].name;
           const change = unit.after - unit.before;
-          return `<div class="recipe-review-unit" data-review-unit="${unit.kind}" data-review-family="${kind}" data-before="${unit.before}" data-after="${unit.after}"><img src="${hudAsset(unit.kind)}" alt=""><strong>${html(name)}</strong><div class="recipe-review-count"><b aria-label="${unit.before} prepared, ${unit.after} after use">${n(unit.before)} → ${n(unit.after)}</b><small data-delta="${change > 0 ? 'added' : change < 0 ? 'removed' : 'same'}">${change > 0 ? `+${n(change)} added` : change < 0 ? `−${n(-change)} removed` : 'Unchanged'}</small></div></div>`;
+          return `<div class="recipe-review-unit" data-review-unit="${unit.kind}" data-review-family="${kind}" data-before="${unit.before}" data-after="${unit.after}"><img src="${isSquad(unit.kind) ? '/' + SQUADS[unit.kind].icon : hudAsset(unit.kind)}" alt=""><strong>${html(name)}</strong><div class="recipe-review-count"><b aria-label="${unit.before} prepared, ${unit.after} after use">${n(unit.before)} → ${n(unit.after)}</b><small data-delta="${change > 0 ? 'added' : change < 0 ? 'removed' : 'same'}">${change > 0 ? `+${n(change)} added` : change < 0 ? `−${n(-change)} removed` : 'Unchanged'}</small></div></div>`;
         }).join('')}</section>`;
       };
       return `<section class="recipe-review-intro"><span class="eyebrow">TOWN HALL ${m.townhallLevel} · RECIPE</span><h2>${html(recipe.name)}</h2><p>Use replaces your prepared army. No resources or gems are spent.</p></section>${issue ? `<p class="recipe-review-blocked" role="status">${html(issue)}</p>` : ''}<section class="recipe-review-section" data-recipe-comparison><h3>Army composition</h3><p class="recipe-review-caption">Prepared now → after using the recipe</p><div class="recipe-review-capacities">${review.capacities.map(cap => `<div class="quick-capacity" data-review-capacity="${cap.kind}" data-before="${cap.before}" data-after="${cap.amount}" data-limit="${cap.limit}" data-capacity-state="${cap.state}"><small>${cap.label}</small><b>${n(cap.before)} → ${n(cap.amount)}</b><small>Capacity ${n(cap.limit)}</small><span class="quick-capacity-meter" aria-hidden="true"><i style="width:${cap.percent}%"></i></span>${cap.state === 'over-capacity' ? '<small class="quick-capacity-note">Above capacity</small>' : ''}</div>`).join('')}</div>${review.queuedTroops || review.queuedSpells ? `<p class="recipe-review-queue" data-review-queue>Waiting preparation will be cleared: ${n(review.queuedTroops)} troop spaces · ${n(review.queuedSpells)} spell spaces.</p>` : ''}${family('troops','Troops')}${family('spells','Spells')}${family('siege','Siege machines')}</section><section class="recipe-review-section"><h3>Hero lineup and equipment</h3><div class="recipe-review-hero-grid">${this.reviewLineup('Current lineup','current',review.currentHeroes)}${this.reviewLineup('After using recipe','after',review.afterHeroes)}</div><div class="recipe-review-notes"><h4>Lineup adjustments</h4>${review.notes.length ? `<ul>${review.notes.map(note => `<li data-review-note>${html(note)}</li>`).join('')}</ul>` : '<p>No substitutions are currently needed.</p>'}</div></section>${this.castleComposition(recipe.castle,true,`castle-review-${recipe.id}`)}`;
