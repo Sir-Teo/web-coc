@@ -1,6 +1,13 @@
 # Skeleton Traps and defending units
 
-## Primary reference
+## Town Hall 19
+
+The [supplied content](../reference/full-client/home-19.json) adds level 6.
+The coffin releases six level 2 Skeletons with the existing first-spawn delay
+and cadence. The web game uses the air or ground scene for the selected mode,
+including the portrait, placement preview and activation.
+
+## Earlier levels
 
 The numerical reference is Supercell's immutable public client bundle `18.400.21`, content hash `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`:
 

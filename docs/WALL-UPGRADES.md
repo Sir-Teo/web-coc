@@ -13,6 +13,17 @@ Wall selection now supports connected straight rows and groups of same-level wal
 
 Sources checked September 11, 2026; the community wall pages were available through indexed excerpts. Current prices and health read [the native Wall rows](../src/game/wall-stats.ts), with count limits in [the tier catalog](TOWNHALL-TIERS.md); new placement is free. The initial eight-level audit is preserved in [Wall progression](WALL-PROGRESSION.md). Eight original level sprites are documented in [WALL-ART.md](WALL-ART.md).
 
+## Town Hall 19
+
+The [supplied package](../reference/full-client/home-19.json) sets `AmountCanBeUpgraded`
+to 150 for the 350 available pieces. Each level 19 to 20 upgrade costs
+10 million gold, 10 million elixir or 10 Wall Rings and raises health to 15,000.
+The web game limits same-level selection to the remaining allowance. If a connected
+row would exceed the allowance, the whole purchase waits for a smaller selection.
+This is a local choice to keep the quoted price and the charged price identical.
+Older walls can still reach level 19. Ends, turns and T-junctions use the package's
+corner exports. The orientation of each arm follows the artwork in its scene.
+
 ## Purchase and selection rules
 
 Both new wall placement and gold/elixir upgrades require one available builder. Wall Ring upgrades require no free builder. All wall actions complete immediately and create no timed builder reservation. Ordinary building construction retains its timed reservation. Older saved wall timers still settle through the existing completion path without charging again.

@@ -1,6 +1,8 @@
 # Trap progression and spring behavior
 
-Checked September 11, 2026. The current Home Village tables below come from the [Bomb](https://clashofclans.fandom.com/wiki/Bomb), [Giant Bomb](https://clashofclans.fandom.com/wiki/Giant_Bomb), [Air Bomb](https://clashofclans.fandom.com/wiki/Air_Bomb), and [Spring Trap](https://clashofclans.fandom.com/wiki/Spring_Trap) wiki pages, with no Gold Pass modifier. The indexed pages include the post-2025 roster and 2026 updates. Costs and times are destination-level values.
+The [Town Hall 19 additions](TOWNHALL-TIERS.md#defense-upgrades) use the supplied 19.32.20 content rows for Air Bomb 14, Spring Trap 14 and Skeleton Trap 6.
+
+Checked September 11, 2026. The earlier Home Village tables below come from the [Bomb](https://clashofclans.fandom.com/wiki/Bomb), [Giant Bomb](https://clashofclans.fandom.com/wiki/Giant_Bomb), [Air Bomb](https://clashofclans.fandom.com/wiki/Air_Bomb), and [Spring Trap](https://clashofclans.fandom.com/wiki/Spring_Trap) wiki pages, with no Gold Pass modifier. The indexed pages include the post-2025 roster and 2026 updates. Costs and times are destination-level values.
 
 ## Source reconciliation
 
