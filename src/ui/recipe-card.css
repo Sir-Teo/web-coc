@@ -310,7 +310,7 @@
     font-size: 19px;
   }
 }
-.recipe-review-actions {
+footer.recipe-review-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

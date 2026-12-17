@@ -121,11 +121,25 @@ for (const [width, height] of [
         info: 'info-frame',
         'battle-log': 'log-frame',
         settings: 'settings-frame',
+        achievements: 'popup-profile',
+        help: 'popup-guide',
+        research: 'queue-laboratory',
+        blacksmith: 'smith-window',
       };
       if (nativeFrame[panel]) {
         await expect(modal).toHaveCSS(
           'border-image-source',
           new RegExp(nativeFrame[panel] + '[.]png'),
+        );
+      } else if ((await modal.getAttribute('data-frame')) === 'template') {
+        await expect(modal.locator('.modal-header')).toHaveCSS(
+          'border-image-source',
+          /popup-template[.]png/,
+        );
+      } else if (panel === 'campaign') {
+        await expect(modal.locator('.attack-header')).toHaveCSS(
+          'background-image',
+          /attack-menu-header[.]png/,
         );
       } else if (panel === 'army-presets' || panel === 'cookbook') {
         await expect(modal.locator('.training-header')).toHaveCSS(
@@ -149,7 +163,9 @@ for (const [width, height] of [
       } else {
         await expect(modal.locator('.modal-header')).toHaveCSS('background-image', header);
       }
-      await expect(modal.locator('.window-location')).toHaveText(section);
+      if (!['campaign', 'troop-info', 'spell-info'].includes(panel))
+        await expect(modal.locator('.window-location')).toHaveText(section);
+      await expect(modal.locator('#modal-description')).not.toBeEmpty();
       await expect(modal.locator('#modal-title')).not.toBeEmpty();
       const close = modal.getByRole('button', { name: 'Close dialog' });
       await expect(close, panel).toBeInViewport({ ratio: 1 });

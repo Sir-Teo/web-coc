@@ -9734,7 +9734,7 @@ export class HUD {
     const plan = this.model.lastArmyReplacement();
     const keep = button('close', 'Keep current', 'game-btn stone');
     if (!plan)
-      return `<div class="modal-body">Your army or capacity changed. Check the current lineup before trying again.</div><footer class="modal-footer">${keep}</footer>`;
+      return `<div class="modal-body restore-army-body">Your army or capacity changed. Check the current lineup before trying again.</div><footer class="modal-footer restore-army-actions">${keep}</footer>`;
     const { army, spells, removed, removedSpells, reason } = plan;
     return `<div class="modal-body restore-army-body">
       <p>Keeping your current units would exceed capacity. ${html(reason)}</p>

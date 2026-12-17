@@ -7,6 +7,60 @@ import { button, closeButton, html } from './menu-controls';
 import { PANELS, type PanelId, type PanelText } from './panel-catalog';
 import { villageArt, villageIcon } from './village-controls';
 
+// A dedicated panel keeps its own title and navigation geometry. The
+// remaining full windows share the APK popup template and its action slots.
+type WindowFrame = 'template' | 'profile' | 'guide' | 'painted' | 'custom';
+
+function windowFrame(id: PanelId): WindowFrame {
+  switch (id) {
+    case 'achievements':
+      return 'profile';
+    case 'help':
+      return 'guide';
+    case 'magic-items':
+    case 'shortfall':
+    case 'treasure':
+    case 'work-potion':
+    case 'research-review':
+    case 'castle-repair':
+    case 'bonus-info':
+    case 'bonus-tiers':
+    case 'treasury':
+    case 'change-name':
+    case 'deployment-size':
+    case 'settings':
+    case 'speedup':
+    case 'building-upgrade':
+    case 'info':
+    case 'layouts':
+    case 'battle-log':
+      return 'painted';
+    case 'trader':
+    case 'trader-equipment':
+    case 'build-filter':
+    case 'league-guide':
+    case 'starter':
+    case 'crafting':
+    case 'helpers':
+    case 'progression':
+    case 'campaign-scout':
+    case 'practice-cargo':
+    case 'import-confirm':
+    case 'buildings':
+    case 'restore-army':
+    case 'recipe-confirm':
+    case 'merge-details':
+    case 'merge-confirm':
+    case 'troop-info':
+    case 'spell-info':
+    case 'squad-info':
+    case 'roster-info':
+      return 'template';
+    default:
+      return 'custom';
+  }
+}
+
 interface FrameOptions {
   parent?: PanelId;
   attack?: AttackNavigation;
@@ -135,7 +189,7 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
     ? ''
     : `<span class="panel-badge">${typeof badge === 'string' ? villageIcon(badge) : villageArt(badge.src)}</span>`;
   return `<div class="modal-backdrop">
-    <section class="modal${variant}" data-panel="${id}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+    <section class="modal${variant}" data-panel="${id}" data-frame="${windowFrame(id)}" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
       <header class="modal-header">
         ${back}${emblem}
         <div class="panel-heading">

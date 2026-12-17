@@ -133,7 +133,7 @@
   border-width: var(--head) 12px 14px;
   border-image: url('/assets/hud-native/v19/potion-frame.png') 69 12 14 fill stretch;
   .modal-header {
-    padding-inline: 10px 2px;
+    padding-inline: 2px;
   }
   .panel-heading h1 {
     font-size: clamp(14px, 5.2cqi, 21px);

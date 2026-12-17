@@ -4044,13 +4044,13 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
-.recipe-review-actions {
+.recipe-review-footer .recipe-review-actions {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 8px;
   margin: 0;
 }
-.recipe-review-actions .game-btn {
+.recipe-review-footer .recipe-review-actions .game-btn {
   min-height: 44px;
   min-width: 44px;
   padding: 8px;
@@ -7697,7 +7697,12 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   .guide-controls-list > div { grid-template-columns: 1fr; gap: 3px; }
 }
 @media (max-height:450px) and (orientation:landscape) {
-  .help-body { padding: 9px 14px; }
+  .help-body { padding: 6px 10px; gap: 6px; }
+  .help-body .guide-hero { grid-template-columns: 48px minmax(0,1fr); gap: 7px; padding: 6px; }
+  .help-body .guide-hero img { width: 48px; height: 60px; }
+  .help-body .guide-hero h2 { font-size: 16px; }
+  .help-body .guide-hero p { margin-top: 2px; font-size: 11px; line-height: 1.2; }
+  .guide-nav .game-btn { font-size: 11px; padding: 4px 2px; }
   .guide-footer { padding: 5px 12px; }
 }
 

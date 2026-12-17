@@ -72,6 +72,8 @@
   }
   .restore-army-actions {
     display: flex;
+    justify-content: center;
+    button:only-child { max-width: 240px; }
     background: #4c4b50;
     gap: 6px;
     padding: 7px;
