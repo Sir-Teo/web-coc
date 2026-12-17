@@ -41,7 +41,7 @@ def generate(archive):
         require(children['info'] == slots['info'], 'Review information button')
         if label != 'locked':
             require(all(value == children[name] for name, value in slots.items()
-                        if name.startswith(('star', 'reward', 'button_')) and 'tooltip' not in name), 'Review strip positions')
+                        if name.startswith(('star', 'reward', 'button_'))), 'Review strip positions')
         states[label] = {k: v for k, v in children.items() if 'bounds' in v}
     # The same star symbol is positioned five times, with a common scale.
     for slot, transform, _ in movie['frames'][0]:
@@ -91,6 +91,40 @@ def generate(archive):
     layers = [(idx, vertices, rotate @ m, color) for idx, vertices, m, color in
               placed_layer(scene, 2154, rotate.T @ matrix, scene.color(badge['bank'], tint))]
     yield save('stack', slots['stacked']['id'], [2154], layers=layers)
+    # Both milestone tips use the same child timeline. The five-star pack
+    # starts a new cycle immediately on payout, so only the small one stays claimed.
+    milestones = [stars['smallChestStars'], stars['stars']]
+    tips = [slots['reward_tooltip_'+str(count)] for count in milestones]
+    require(all(p['id'] == 2163 for p in tips), 'Review reward timeline')
+    timeline = scene.clip(2163)
+    labels = {name: i for i, name in enumerate(timeline['labels']) if name}
+    require(labels == dict(appear_start=0, appear_end=29, disappear_start=30, disappear_end=49),
+            'Review reward tip markers')
+    frames = []
+    for frame in range(len(timeline['frames'])):
+        child, = scene.instances(2163, frame)
+        m, (mul, add) = child['matrix'], child['color']
+        require(child['id'] == 2162 and m[0, 1] == m[1, 0] == 0 and
+                (mul[:3] == 1).all() and not add.any(), 'Review reward tip placement')
+        frames.append([round(float(v), 6) for v in (m[0, 2], m[1, 2], m[0, 0], m[1, 1], mul[3])])
+    item, icon = scene.clip(2162), scene.clip(2161)
+    require(item['labels'] == ['available', 'claimed'] and
+            icon['labels'] == [str(n)+'star' for n in milestones], 'Review reward tip variants')
+    back, glow, pack = scene.instances(2162, 0)
+    require([back['id'], glow['id'], pack['id']] == [477, 2158, 2161] and
+            glow['blend'] == 8, 'Review reward tip layers')
+    spin = scene.clip(glow['id'])
+    require(spin['children'] == [478] and len(spin['frames']) == 239 and
+            np.array_equal(next(scene.instances(2158, 238))['matrix'][:2, :2], -np.eye(2)),
+            'Review half-turn of reward glow')
+    meta['tips'] = dict(points=tips, milestones=milestones, fps=timeline['fps'], labels=labels,
+                        frames=frames, glowSeconds=len(spin['frames'])/spin['fps'])
+    yield save('tip', 2162, [477])
+    yield save('glow', 2162, [2158])
+    for frame, count in enumerate(milestones):
+        layers = list(scene.draw_list(pack['id'], frame, pack['matrix'], pack['color']))
+        yield save('pack'+str(count), 2161, [icon['children'][frame]], frame, layers)
+    yield save('claimed', 2162, [481, 2161, 482], 1)
     yield 'reference/hud/attack-footer-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 
