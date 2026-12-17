@@ -1,6 +1,9 @@
 """Register exported card layers and slot text against the painted face."""
+import json
+
 import numpy as np
 
+from .bundle import ROOT
 from .sc6 import require
 from .ui_atlas import extent, frame_layers, pixel_bounds
 
@@ -26,6 +29,46 @@ def rect(box, parent):
     l, t, r, b = box
     return (f'left: {(l-x)*100/w:.4f}%; top: {(t-y)*100/h:.4f}%; '
             f'width: {(r-l)*100/w:.4f}%; height: {(b-t)*100/h:.4f}%;')
+
+
+def meter_layout(ui, meta, lines):
+    # Each exported icon carries its own live health track. Preserve the empty
+    # space above the cropped portrait, particularly for Workshop machines.
+    track = crop(frame_layers(ui, 'track', 9151, [8738]))
+    fill = crop(frame_layers(ui, 'fill', 9151, [9150], len(ui.clip(9151)['frames'])-1))
+    meters = meta['meters'] = dict(track=track, fill=fill, portraits={})
+    siege = json.loads((ROOT/'reference/hud/siege-controls-19.json').read_bytes())
+    require(siege['displaySha256'] == meta['displaySha256'], 'Refresh siege controls first')
+
+    def meter(key, selector, kind, asset):
+        source = asset['source']
+        clip = source['clip']
+        art = crop(frame_layers(ui, key, clip, source['layers']))
+        bar = project(placement(ui, clip, kind+'_health_bar'), track)
+        require(list(asset['size']) == [art[2]-art[0], art[3]-art[1]], 'Review '+key+' portrait')
+        require(np.allclose(np.subtract(bar[2:], bar[:2]), np.subtract(track[2:], track[:2])),
+                'Review meter scale')
+        meters['portraits'][key] = dict(clip=clip, art=art, bar=bar)
+        l, t, r, b = [op(x, y) for op, x, y in zip((min, min, max, max), art, bar)]
+        lines.extend([
+            f'#deployment-cards {selector} {{',
+            f'  --content-w: {r-l:g}; --content-h: {b-t:g};',
+            f'  --image-x: {art[0]-l:g}; --image-y: {art[1]-t:g};',
+            f'  --image-w: {art[2]-art[0]}; --image-h: {art[3]-art[1]};',
+            f'  --meter-x: {bar[0]-l:g}; --meter-y: {bar[1]-t:g};', '}'])
+
+    for key, ability in meta['abilities'].items():
+        meter(key, f"[data-deploy-hero='{key}']", 'hero', meta['assets'][ability['asset']])
+    for name, controls in siege['machines'].items():
+        key = 'skywagon' if name == 'Air Troop Launcher' else name.lower().replace(' ', '')
+        meter(key, f"[data-siege-kind='{key}']", 'siege', siege['assets'][controls['release']['asset']])
+    w, h = track[2]-track[0], track[3]-track[1]
+    # The live width is the HP fraction. Scale it into the track's authored fill region.
+    lines += ['#deployment-cards {', f'  --meter-w: {w}; --meter-h: {h};',
+              '  .hero-health i {',
+              f'    left: {100*(fill[0]-track[0])/w:.4f}%; top: {100*(fill[1]-track[1])/h:.4f}%;',
+              f'    height: {100*(fill[3]-fill[1])/h:.4f}%; transform: scaleX({(fill[2]-fill[0])/w:.6f});',
+              '  }', '}']
 
 
 def layout_css(ui, meta):
@@ -65,26 +108,32 @@ def layout_css(ui, meta):
         "    &[data-slot='hero'] .troop-level { "+rect(hero, face)+' }',
         "    &[data-slot='hero'] .slot-rank { "+rect(level, hero)+' }',
     ]
-    for kind in ('spell', 'hero', 'siege'):
+    require(slots['hero_slot']['icon']['bounds'] == slots['unit_slot']['icon']['bounds'],
+            'Review normal hero icon')
+    for kind in ('spell', 'siege'):
         fields = slots[kind+'_slot']
         for name, selector in [('text', '.troop-count'), ('icon', '> img')]:
-            if fields[name]['bounds'] != slots['unit_slot'][name]['bounds'] and kind != 'hero':
+            if fields[name]['bounds'] != slots['unit_slot'][name]['bounds']:
                 lines.append(f"    &[data-slot='{kind}'] {selector} {{ "+rect(fields[name]['bounds'], face)+' }')
     lines.extend(['  }', '}'])
     for kind, selector in [('hero', "[data-hero-state='ability-ready']"), ('siege', '.siege-release-card')]:
         active = asset_box(kind+'-active')
         h = active[3]-active[1]
+        l, t, r, b = slots[kind+'_slot']['icon_ability']['bounds']
+        x, y = (l+r)/2 - active[0], (t+b)/2 - active[1]
         lines += [
             f"#deployment-cards:not([data-rows='2']) {selector} {{",
             f'  height: calc(var(--slot-height) * {h} / {sh});', '}',
             f'#deployment-cards {selector} .deployment-face {{',
-            '  > img { '+rect(slots[kind+'_slot']['icon_ability']['bounds'], active)+' }',
+            f'  --center-x: {100*x/sw:.5f}%; --center-y: {100*y/h:.5f}%;',
+            f'  --icon-w: {100*(r-l)/sw:.5f}cqw; --icon-h: {100*(b-t)/h:.5f}cqh;',
             '  .troop-level { '+rect(hero if kind == 'hero' else troop, active)+' }',
             '  .troop-key { '+rect(slots['unit_slot']['hotkey']['bounds'], active)+' }',
             '  .slot-pet { '+rect(boxes['pet'], active)+' }', '}']
     lines += [
         '#deployment-cards .troop-card.selected:not(:disabled) .deployment-face::after {',
         '  '+rect(boxes['highlight'], face), '}']
+    meter_layout(ui, meta, lines)
     return ('\n'.join(lines)+'\n').encode()
 
 

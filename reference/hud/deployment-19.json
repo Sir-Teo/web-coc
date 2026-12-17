@@ -1433,37 +1433,43 @@
       "hero": "Barbarian King",
       "export": "icon_hero_barbarianKing_ability1",
       "clip": 9290,
-      "asset": "ability-king"
+      "asset": "ability-king",
+      "normalClip": 9315
     },
     "queen": {
       "hero": "Archer Queen",
       "export": "icon_hero_archerQueen_ability1",
       "clip": 9278,
-      "asset": "ability-queen"
+      "asset": "ability-queen",
+      "normalClip": 9316
     },
     "warden": {
       "hero": "Grand Warden",
       "export": "icon_hero_grandwarden_ability1",
       "clip": 9284,
-      "asset": "ability-warden"
+      "asset": "ability-warden",
+      "normalClip": 9273
     },
     "prince": {
       "hero": "Minion Prince",
       "export": "icon_hero_minionprince_ability1",
       "clip": 9203,
-      "asset": "ability-prince"
+      "asset": "ability-prince",
+      "normalClip": 9204
     },
     "champion": {
       "hero": "Royal Champion",
       "export": "icon_hero_warriorPrincess_ability1",
       "clip": 9288,
-      "asset": "ability-champion"
+      "asset": "ability-champion",
+      "normalClip": 9274
     },
     "duke": {
       "hero": "Dragon Duke",
       "export": "icon_hero_dragonDuke_ability1",
       "clip": 9173,
-      "asset": "ability-duke"
+      "asset": "ability-duke",
+      "normalClip": 9174
     }
   },
   "registration": {
@@ -1491,5 +1497,246 @@
       39.0,
       49.0
     ]
+  },
+  "meters": {
+    "track": [
+      -57,
+      -37,
+      93,
+      -12
+    ],
+    "fill": [
+      -53,
+      -33,
+      90,
+      -15
+    ],
+    "portraits": {
+      "king": {
+        "clip": 9290,
+        "art": [
+          -87,
+          -138,
+          89,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "queen": {
+        "clip": 9278,
+        "art": [
+          -85,
+          -138,
+          89,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "warden": {
+        "clip": 9284,
+        "art": [
+          -82,
+          -133,
+          84,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "prince": {
+        "clip": 9203,
+        "art": [
+          -87,
+          -135,
+          89,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "champion": {
+        "clip": 9288,
+        "art": [
+          -87,
+          -130,
+          89,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "duke": {
+        "clip": 9173,
+        "art": [
+          -82,
+          -125,
+          84,
+          133
+        ],
+        "bar": [
+          -77.15,
+          -135.0,
+          72.85,
+          -110.0
+        ]
+      },
+      "wallwrecker": {
+        "clip": 9158,
+        "art": [
+          -83,
+          -82,
+          84,
+          140
+        ],
+        "bar": [
+          -71.4,
+          -125.05,
+          78.6,
+          -100.05
+        ]
+      },
+      "battleblimp": {
+        "clip": 9157,
+        "art": [
+          -90,
+          -104,
+          91,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "stoneslammer": {
+        "clip": 9160,
+        "art": [
+          -70,
+          -102,
+          75,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "siegebarracks": {
+        "clip": 9159,
+        "art": [
+          -85,
+          -103,
+          85,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "loglauncher": {
+        "clip": 9156,
+        "art": [
+          -74,
+          -108,
+          88,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "flameflinger": {
+        "clip": 9155,
+        "art": [
+          -73,
+          -112,
+          80,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "battledrill": {
+        "clip": 9154,
+        "art": [
+          -70,
+          -106,
+          81,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "trooplauncher": {
+        "clip": 9153,
+        "art": [
+          -73,
+          -107,
+          76,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      },
+      "skywagon": {
+        "clip": 9152,
+        "art": [
+          -65,
+          -109,
+          73,
+          115
+        ],
+        "bar": [
+          -71.4,
+          -145.05,
+          78.6,
+          -120.05
+        ]
+      }
+    }
   }
 }

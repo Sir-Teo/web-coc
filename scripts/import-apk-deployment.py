@@ -70,6 +70,9 @@ def hero_controls(archive, ui, meta, draw, asset):
     for kind, name in heroes.items():
         row = roster[name][0]
         require(row['IconSWF'] == 'sc/ui.sc', 'Review '+name+' ability source')
+        normal = ui.exports[row['IconExportName']]
+        require(not any(p['id'] == 9151 for p in ui.instances(normal, 0)),
+                'Review normal hero portrait health')
         export = row['AbilityIcon']
         clip = ui.exports[export]
         layers = list(ui.instances(clip, 0))
@@ -79,7 +82,8 @@ def hero_controls(archive, ui, meta, draw, asset):
         parts = [layer['id'] for layer in layers if layer['id'] not in (9151, 9272)]
         require(all(not layer['blend'] for layer in layers), 'Review ability blending')
         key = 'ability-'+kind
-        meta['abilities'][kind] = dict(hero=name, export=export, clip=clip, asset=key)
+        meta['abilities'][kind] = dict(hero=name, export=export, clip=clip, asset=key,
+                                       normalClip=normal)
         yield asset(key, draw(frame_layers(ui, key, clip, parts)),
                     dict(clip=clip, layers=parts, frame=0))
 

@@ -1028,7 +1028,7 @@ share progression, remaining loot and the scout and attack handlers.
 ## Attack tray
 
 Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
-[the slot and motion data](deployment-19.json) and 28 images from
+[the slot and motion data](deployment-19.json) and 31 images from
 `sc/ui.sc`. The three attack menu variants share a horizontal item area
 with mirrored edge fades and scroll hints. The standard menu has a
 1020 × 118 item area inside a 1024 × 123 strip. The web strip takes the
@@ -1037,12 +1037,23 @@ available width between the battle controls.
 `unit_slot`, `hero_slot`, `siege_slot` and `spell_slot` share an 80 × 106
 face with a level badge near the lower left and a shortcut at the lower
 right. Hero cards can also carry the `hero_slot_with_pet` companion.
+The [card layout](../../src/ui/deployment-layout.css) applies the slot matrices
+to the atlas crops, including the 0.6699 badge scale and the relative
+placement of `hero` and `pet_icon`. Both font files match the APK byte for
+byte. The level uses CCBackBeat Light. Counts and keyboard shortcuts use
+Supercell Magic. Full-size cards use the package's field sizes. The web
+game hides shortcut text on phones and clips portraits to the rounded face.
+
 The importer generates [card motion](../../src/ui/deployment-motion.css)
 from the 10 selection and 5 deselection poses in `unit_slot_anim` at
 60 fps. The pivot sits 52 pixels down the 106-pixel face. The clickable
 rectangle stays fixed. A rebuild preserves the selected pose without
-restarting the bounce. Reduced motion skips both transitions. Temporary, maxed and ordinary level badges use the
-first static layers without additive particles.
+restarting the bounce. Layer 5193 sits behind the moving face. Its opacity
+and horizontal scale follow the same 15 frames. Reduced motion skips both
+transitions. The package also has an `appear_start` sequence at frame 15.
+Its runtime trigger remains unverified and the web game leaves it unused.
+Temporary, maxed and ordinary level badges use the first static layers
+without additive particles.
 
 The web version keeps the action and health indicators for heroes and
 active siege machines, the AIR marker, and a separate shortcut to the
@@ -1067,8 +1078,18 @@ fixed lesson armies locked. This choice affects the current raid only.
 Replays retain the final pre-deployment stance alongside the Warden's
 equipment. Hero Hall still controls the village default.
 
-The service worker loads the 28 deployment textures and both health-bar
-layers after boot. `npm run test:production` decodes those 30 WebPs
+The ability and release faces measure 80 × 130 and 80 × 117 respectively.
+The importer reads `hero_health_bar` from all six ability exports and
+`siege_health_bar` from all nine [Workshop controls](siege-controls-19.json).
+It verifies the ordinary hero icons omit clip 9151. Each live meter retains
+its own offset from the image crop and uses the fill bounds inside the
+150 × 25 track. The web renderer fits their combined bounds into the
+`icon_ability` field and bottom-aligns the taller cards in a single row.
+Two-row mode keeps equal row heights. This fit, the activation hints,
+and the local status captions are web choices.
+
+The service worker loads the 31 deployment textures and both health-bar
+layers after boot. `npm run test:production` decodes those 33 WebPs
 offline. `npm run test:heroes:production` checks the King's ability
 portrait during a live practice raid and plays the recording back.
 
