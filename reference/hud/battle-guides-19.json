@@ -1,0 +1,907 @@
+{
+  "version": "19.32.20",
+  "uiSha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "clip": 4862,
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  },
+  "assets": {
+    "window": {
+      "source": {
+        "clip": 4862,
+        "bounds": [
+          -484,
+          -290,
+          484,
+          290
+        ],
+        "frame": 0,
+        "layers": [
+          4857,
+          3831,
+          3831
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-window.png",
+      "size": [
+        968,
+        580
+      ],
+      "sha256": "00d475a1d68d07877b6ca959ff7c4fcbc9462d95d5fee8376c051dc7dc4d21fc"
+    },
+    "content": {
+      "source": {
+        "clip": 4862,
+        "bounds": [
+          -463,
+          -165,
+          462,
+          266
+        ],
+        "frame": 0,
+        "layers": [
+          4396
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-content.png",
+      "size": [
+        925,
+        431
+      ],
+      "sha256": "09b99ed22de8f4d0eaa67bac772ccd2964c9558f2db369933267d99ec0671204"
+    },
+    "selected": {
+      "source": {
+        "clip": 4859,
+        "bounds": [
+          -110,
+          -36,
+          110,
+          36
+        ],
+        "frame": 0,
+        "layers": [
+          4396
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-selected.png",
+      "size": [
+        220,
+        72
+      ],
+      "sha256": "ed620e3457c18759902d85b40c2a8fd41387adf5627f94b80d31843cfce92b0f"
+    },
+    "deselected": {
+      "source": {
+        "clip": 4859,
+        "bounds": [
+          -110,
+          -36,
+          110,
+          36
+        ],
+        "frame": 1,
+        "layers": [
+          4396
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-deselected.png",
+      "size": [
+        220,
+        72
+      ],
+      "sha256": "47470c2ec67e03db91b96839ebe7a3c866ff86e12efe592218602b54f206bf93"
+    },
+    "close": {
+      "source": {
+        "clip": 4861,
+        "bounds": [
+          -23,
+          -23,
+          23,
+          23
+        ],
+        "frame": 0,
+        "layers": [
+          4860,
+          3831,
+          649
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-close.png",
+      "size": [
+        46,
+        46
+      ],
+      "sha256": "27642f39fac83e269096d676a76947a18294d08b72c57254b433c2b3d45b6fc0"
+    },
+    "row": {
+      "source": {
+        "clip": 4402,
+        "bounds": [
+          -194,
+          -199,
+          448,
+          -71
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-row.png",
+      "size": [
+        642,
+        128
+      ],
+      "sha256": "28718313dcbef7b7555dfa3cd9213f0b79580e8ec1e6e869cf30a9765bd8472d"
+    },
+    "battle-overview": {
+      "source": {
+        "clip": 4402,
+        "bounds": [
+          -450,
+          -199,
+          -202,
+          204
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-battle-overview.png",
+      "size": [
+        248,
+        403
+      ],
+      "sha256": "99869a35cd4bea448770e3af9b490c4fbce63c4c9a2dc9eea8c7e44a3936aebd"
+    },
+    "battle-shield": {
+      "source": {
+        "clip": 4405,
+        "bounds": [
+          -450,
+          -199,
+          -202,
+          204
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-battle-shield.png",
+      "size": [
+        248,
+        403
+      ],
+      "sha256": "809fd535f58686ce46a596bd5565b06a0ad0039391b09936d82d3f150120fba0"
+    },
+    "battle-revenge": {
+      "source": {
+        "clip": 4407,
+        "bounds": [
+          -450,
+          -199,
+          -202,
+          204
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-battle-revenge.png",
+      "size": [
+        248,
+        403
+      ],
+      "sha256": "a415deb482905697c96c09da20f18374d71052b50515688f074af02820751b71"
+    },
+    "ranked": {
+      "source": {
+        "clip": 4409,
+        "bounds": [
+          -450,
+          -199,
+          -202,
+          204
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-ranked.png",
+      "size": [
+        248,
+        403
+      ],
+      "sha256": "7bb782bd2b78fc8d2c90393cfede503e6988ccd0ef1d35094ba07893b1c5e8a6"
+    },
+    "ranked-overview": {
+      "source": {
+        "clip": 4415,
+        "bounds": [
+          -398,
+          -90,
+          -248,
+          50
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-ranked-overview.png",
+      "size": [
+        150,
+        140
+      ],
+      "sha256": "32b67910e7c73632f1a6797da97401335f700a8b7cdb0f7f07c58ff7a50a6ce1"
+    },
+    "ranked-prep": {
+      "source": {
+        "clip": 4417,
+        "bounds": [
+          -371,
+          -72,
+          -282,
+          22
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-ranked-prep.png",
+      "size": [
+        89,
+        94
+      ],
+      "sha256": "14d072e90363e638c2f34dc0af70e2e44cc72546cec8d0951b97b22b9c68be28"
+    },
+    "ranked-battle": {
+      "source": {
+        "clip": 4418,
+        "bounds": [
+          -370,
+          -56,
+          -288,
+          15
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-ranked-battle.png",
+      "size": [
+        82,
+        71
+      ],
+      "sha256": "922523882a78697f2f069039daeb2e555cbdec27b0ed3de75b29302107749bf8"
+    },
+    "ranked-results": {
+      "source": {
+        "clip": 4420,
+        "bounds": [
+          -371,
+          -56,
+          -288,
+          20
+        ]
+      },
+      "path": "assets/hud-native/v19/battle-guide-ranked-results.png",
+      "size": [
+        83,
+        76
+      ],
+      "sha256": "058f55b4faae076a4f7a5562787caca1e292afbf1dd320a1b1f8136de5b525f6"
+    }
+  },
+  "guides": {
+    "battle": {
+      "title": "Battle Info",
+      "slots": {
+        "bounds": {
+          "id": 2777,
+          "x": -481.45,
+          "y": -283.25,
+          "bounds": [
+            -504.45,
+            -322.25,
+            502.55,
+            321.75
+          ]
+        },
+        "tab_1": {
+          "id": 4859,
+          "x": -231.95,
+          "y": -186.3
+        },
+        "tab_2": {
+          "id": 4859,
+          "x": -2.3,
+          "y": -186.3
+        },
+        "tab_3": {
+          "id": 4859,
+          "x": 227.95,
+          "y": -186.3
+        },
+        "content_area": {
+          "id": 1810,
+          "x": -461.9,
+          "y": -177.15,
+          "bounds": [
+            -461.9,
+            -164.15,
+            460.1,
+            264.85
+          ]
+        },
+        "title": {
+          "id": 2780,
+          "x": 48.2,
+          "y": -271.75,
+          "bounds": [
+            -383.8,
+            -273.75,
+            378.2,
+            -242.75
+          ]
+        },
+        "close_button": {
+          "id": 4861,
+          "x": 453.0,
+          "y": -261.5
+        },
+        "previous": {
+          "id": 3950,
+          "x": -443.25,
+          "y": 241.95
+        },
+        "next": {
+          "id": 3950,
+          "x": 439.4,
+          "y": 241.95
+        }
+      },
+      "pages": [
+        {
+          "export": "info_content_battle_overview",
+          "clip": 4402,
+          "key": "battle-overview",
+          "label": "Overview",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_BATTLE_MODE_INFO_OVERVIEW_1",
+              "text": "Take part in unlimited battles to earn resources, practice strategies, and get revenge on attackers!",
+              "bounds": [
+                -176.8,
+                -194.7,
+                434.2,
+                -75.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -71
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_OVERVIEW_2",
+              "text": "Use the \u2018Next\u2019 button to find the right opponent for you. Some villages will have more resources than others.",
+              "bounds": [
+                -176.8,
+                -58.25,
+                434.2,
+                60.75
+              ],
+              "plate": [
+                -194,
+                -62,
+                448,
+                66
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_OVERVIEW_3",
+              "text": "You can\u2019t lose Trophies in regular battles, so have fun!",
+              "bounds": [
+                -176.8,
+                79.0,
+                434.2,
+                198.0
+              ],
+              "plate": [
+                -194,
+                75,
+                448,
+                203
+              ]
+            }
+          ]
+        },
+        {
+          "export": "info_content_battle_shield",
+          "clip": 4405,
+          "key": "battle-shield",
+          "label": "Shield",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_BATTLE_MODE_INFO_SHIELD_1",
+              "text": "Use Magic Shield to protect your resources from attackers.",
+              "bounds": [
+                -176.8,
+                -194.7,
+                434.2,
+                -75.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -71
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_SHIELD_2",
+              "text": "You get an 8h Magic Shield after your village is attacked.",
+              "bounds": [
+                -176.8,
+                -58.25,
+                434.2,
+                60.75
+              ],
+              "plate": [
+                -194,
+                -62,
+                448,
+                66
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_SHIELD_3",
+              "text": "Attacking doesn't affect your Magic Shield's duration, so get out there and battle!",
+              "bounds": [
+                -176.8,
+                79.0,
+                434.2,
+                198.0
+              ],
+              "plate": [
+                -194,
+                75,
+                448,
+                203
+              ]
+            }
+          ]
+        },
+        {
+          "export": "info_content_battle_revenge",
+          "clip": 4407,
+          "key": "battle-revenge",
+          "label": "Revenge",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_BATTLE_MODE_INFO_REVENGE_1",
+              "text": "Want payback on an opponent who took your resources? Get revenge on attackers by selecting them from your Defense Log.",
+              "bounds": [
+                -176.8,
+                -194.7,
+                434.2,
+                -75.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -71
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_REVENGE_2",
+              "text": "Even Magic Shields can\u2019t stop Revenge attacks.",
+              "bounds": [
+                -176.8,
+                -58.25,
+                434.2,
+                60.75
+              ],
+              "plate": [
+                -194,
+                -62,
+                448,
+                66
+              ]
+            },
+            {
+              "tid": "TID_BATTLE_MODE_INFO_REVENGE_3",
+              "text": "The village you attack will hold at least the same amount of resources that were taken from you.",
+              "bounds": [
+                -176.8,
+                79.0,
+                434.2,
+                198.0
+              ],
+              "plate": [
+                -194,
+                75,
+                448,
+                203
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ranked": {
+      "title": "Ranked Battle Info",
+      "slots": {
+        "bounds": {
+          "id": 2777,
+          "x": -481.45,
+          "y": -283.25,
+          "bounds": [
+            -504.45,
+            -322.25,
+            502.55,
+            321.75
+          ]
+        },
+        "tab_1": {
+          "id": 4859,
+          "x": -344.45,
+          "y": -186.3
+        },
+        "tab_2": {
+          "id": 4859,
+          "x": -116.7,
+          "y": -186.3
+        },
+        "tab_3": {
+          "id": 4859,
+          "x": 110.95,
+          "y": -186.3
+        },
+        "tab_4": {
+          "id": 4859,
+          "x": 339.0,
+          "y": -186.3
+        },
+        "content_area": {
+          "id": 1810,
+          "x": -461.9,
+          "y": -177.15,
+          "bounds": [
+            -461.9,
+            -164.15,
+            460.1,
+            264.85
+          ]
+        },
+        "title": {
+          "id": 2780,
+          "x": 48.2,
+          "y": -271.75,
+          "bounds": [
+            -383.8,
+            -273.75,
+            378.2,
+            -242.75
+          ]
+        },
+        "close_button": {
+          "id": 4861,
+          "x": 453.0,
+          "y": -261.5
+        },
+        "previous": {
+          "id": 3950,
+          "x": -443.25,
+          "y": 241.95
+        },
+        "next": {
+          "id": 3950,
+          "x": 439.4,
+          "y": 241.95
+        }
+      },
+      "pages": [
+        {
+          "export": "info_content_ranked_overview",
+          "clip": 4415,
+          "key": "ranked-overview",
+          "label": "Overview",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_RANKED_MODE_INFO_OVERVIEW_1",
+              "text": "Take part in Ranked Battles and compete in weekly Tournaments against other players.",
+              "bounds": [
+                -176.8,
+                -197.7,
+                434.2,
+                -72.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -71
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_OVERVIEW_2",
+              "text": "Win battles to climb the leaderboard and achieve a higher League for better rewards and bigger bragging rights!",
+              "bounds": [
+                -176.8,
+                -59.4,
+                434.2,
+                63.6
+              ],
+              "plate": [
+                -194,
+                -62,
+                448,
+                67
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_OVERVIEW_3",
+              "text": "Tournaments are divided into three phases: Sign-up, Battle, and Results.",
+              "bounds": [
+                -176.8,
+                77.5,
+                434.2,
+                199.5
+              ],
+              "plate": [
+                -194,
+                75,
+                448,
+                204
+              ]
+            }
+          ]
+        },
+        {
+          "export": "info_content_ranked_prep",
+          "clip": 4417,
+          "key": "ranked-prep",
+          "label": "Sign-up",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_RANKED_MODE_INFO_PREP_1",
+              "text": "Sign up for a Tournament to be placed in a group and start competing.",
+              "bounds": [
+                -176.8,
+                -194.7,
+                434.2,
+                -107.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -103
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_PREP_2",
+              "text": "You can enable auto sign-up to never miss a Tournament.",
+              "bounds": [
+                -176.8,
+                -93.0,
+                434.2,
+                -6.0
+              ],
+              "plate": [
+                -194,
+                -97,
+                448,
+                0
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_PREP_3",
+              "text": "After signing up, you can prepare your defense Layout and Clan Castle Troops.",
+              "bounds": [
+                -176.8,
+                10.3,
+                434.2,
+                97.3
+              ],
+              "plate": [
+                -194,
+                6,
+                448,
+                102
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_PREP_4",
+              "text": "Your defense Layout for Ranked Battles can differ from your regular village.",
+              "bounds": [
+                -176.8,
+                111.2,
+                434.2,
+                198.2
+              ],
+              "plate": [
+                -194,
+                108,
+                448,
+                204
+              ]
+            }
+          ]
+        },
+        {
+          "export": "info_content_ranked_battle",
+          "clip": 4418,
+          "key": "ranked-battle",
+          "label": "Battle",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_RANKED_MODE_INFO_BATTLE_1",
+              "text": "Once the battle begins, you can start performing a set number of attacks based on your League.",
+              "bounds": [
+                -176.8,
+                -194.7,
+                434.2,
+                -107.7
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -103
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_BATTLE_2",
+              "text": "You will be attacked by other players in your group.",
+              "bounds": [
+                -176.8,
+                -93.0,
+                434.2,
+                -6.0
+              ],
+              "plate": [
+                -194,
+                -97,
+                448,
+                0
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_BATTLE_3",
+              "text": "You earn Trophies based on your performance, and you keep the resources that you raid!",
+              "bounds": [
+                -176.8,
+                10.3,
+                434.2,
+                97.3
+              ],
+              "plate": [
+                -194,
+                6,
+                448,
+                102
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_BATTLE_4",
+              "text": "Trophies determine your place on the leaderboard.",
+              "bounds": [
+                -176.8,
+                111.2,
+                434.2,
+                198.2
+              ],
+              "plate": [
+                -194,
+                108,
+                448,
+                204
+              ]
+            }
+          ]
+        },
+        {
+          "export": "info_content_ranked_results",
+          "clip": 4420,
+          "key": "ranked-results",
+          "label": "Results",
+          "bounds": [
+            -461.15,
+            -215.5,
+            460.85,
+            213.5
+          ],
+          "lines": [
+            {
+              "tid": "TID_RANKED_MODE_INFO_RESULTS_1",
+              "text": "When the battle phase ends, the results are in!",
+              "bounds": [
+                -176.8,
+                -194.9,
+                434.2,
+                -105.9
+              ],
+              "plate": [
+                -194,
+                -199,
+                448,
+                -103
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_RESULTS_2",
+              "text": "Top-performing players are promoted, lower-performing players are demoted, while the rest stay in the same League.",
+              "bounds": [
+                -176.8,
+                -93.85,
+                434.2,
+                -3.85
+              ],
+              "plate": [
+                -194,
+                -97,
+                448,
+                -1
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_RESULTS_3",
+              "text": "When the Tournament ends, Trophies are converted to Ranked Medals that can be spent on exclusive items in the Ranked tab of the Prestige Shop.",
+              "bounds": [
+                -176.8,
+                8.0,
+                434.2,
+                98.0
+              ],
+              "plate": [
+                -194,
+                5,
+                448,
+                101
+              ]
+            },
+            {
+              "tid": "TID_RANKED_MODE_INFO_RESULTS_4",
+              "text": "You can take a four-week break and still keep your rank, but be sure to sign up for the following Tournament to avoid demotion.",
+              "bounds": [
+                -176.8,
+                109.4,
+                434.2,
+                199.4
+              ],
+              "plate": [
+                -194,
+                107,
+                448,
+                203
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
