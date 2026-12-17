@@ -1,0 +1,397 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "d39371814d8d40161b60f25487b674efb9e24a89517b3213bddee3b38236adb8",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "labels": {
+    "ARMY_SCREEN_ARMY_BUTTON": "Edit Army",
+    "MULTIPLAYER_STAR_BONUS": "Star Bonus",
+    "STARBONUS_LOCKED_TEXT": "Rebuild Clan Castle to unlock Star Bonus",
+    "STARBONUS_STACK_ACTIVE": "+<num>",
+    "BUTTON_USE": "Use",
+    "MULTIPLAYER_STAR_BONUS_BOOST_ACTIVE": "<c66CC00><num>x Star Bonus boost!</c>"
+  },
+  "entry": {
+    "id": 2169,
+    "x": 0.0,
+    "y": 341.65
+  },
+  "controls": {
+    "button_edit_army": {
+      "id": 2152,
+      "x": -575.55,
+      "y": -44.85
+    },
+    "starbonus": {
+      "id": 2168,
+      "x": -292.15,
+      "y": -46.8
+    }
+  },
+  "armyText": {
+    "id": 1237,
+    "x": 34.45,
+    "y": -17.25,
+    "bounds": [
+      -37.55,
+      -19.25,
+      35.45,
+      16.75
+    ]
+  },
+  "states": {
+    "available": {
+      "text_available": {
+        "id": 1238,
+        "x": -184.15,
+        "y": -5.9,
+        "bounds": [
+          -176.15,
+          -7.9,
+          29.85,
+          11.1
+        ]
+      }
+    },
+    "pending": {
+      "timer": {
+        "id": 1241,
+        "x": -277.5,
+        "y": 0.6,
+        "bounds": [
+          -176.5,
+          1.6,
+          38.5,
+          22.6
+        ]
+      },
+      "text_available": {
+        "id": 1238,
+        "x": -184.5,
+        "y": -17.75,
+        "bounds": [
+          -176.5,
+          -19.75,
+          29.5,
+          -0.75
+        ]
+      }
+    },
+    "multiply": {
+      "text_available_multiply": {
+        "id": 1242,
+        "x": -184.35,
+        "y": -7.6,
+        "bounds": [
+          -176.35,
+          -9.6,
+          29.65,
+          9.4
+        ]
+      }
+    },
+    "multiply_pending": {
+      "timer": {
+        "id": 1241,
+        "x": -277.5,
+        "y": 0.6,
+        "bounds": [
+          -176.5,
+          1.6,
+          38.5,
+          22.6
+        ]
+      },
+      "text_available_multiply": {
+        "id": 1242,
+        "x": -184.35,
+        "y": -17.65,
+        "bounds": [
+          -176.35,
+          -19.65,
+          29.65,
+          -0.65
+        ]
+      }
+    },
+    "locked": {
+      "text_locked": {
+        "id": 1243,
+        "x": -279.75,
+        "y": -20.85,
+        "bounds": [
+          -172.75,
+          -19.85,
+          251.25,
+          -0.85
+        ]
+      }
+    }
+  },
+  "stars": [
+    {
+      "id": 1422,
+      "x": 57.95,
+      "y": -0.2,
+      "scale": 0.8623046875
+    },
+    {
+      "id": 1422,
+      "x": 94.1,
+      "y": -0.2,
+      "scale": 0.8623046875
+    },
+    {
+      "id": 1422,
+      "x": 130.5,
+      "y": -0.2,
+      "scale": 0.8623046875
+    },
+    {
+      "id": 1422,
+      "x": 166.4,
+      "y": -0.2,
+      "scale": 0.8623046875
+    },
+    {
+      "id": 1422,
+      "x": 202.3,
+      "y": -0.2,
+      "scale": 0.8623046875
+    }
+  ],
+  "info": {
+    "id": 1724,
+    "x": -196.65,
+    "y": 1.15
+  },
+  "stacked": {
+    "id": 2155,
+    "x": 243.7,
+    "y": -4.4
+  },
+  "snack": {
+    "id": 2166,
+    "x": 253.0,
+    "y": -0.25,
+    "scale": 0.8427734375
+  },
+  "starLift": -1.0,
+  "snackText": {
+    "id": 1240,
+    "x": -28.15,
+    "y": 3.15,
+    "bounds": [
+      -30.15,
+      1.15,
+      31.85,
+      27.15
+    ]
+  },
+  "textures": {
+    "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
+    "map_1.sctx": "97f09db85489e859bb66fbe9f962b9398534bc289376d706fc72eeeb614e19fc",
+    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
+    "map_2.sctx": "6b078bf5c7e5a0e39341d36de1dc52947c0df8870576b9db195214e3c37694ff"
+  },
+  "assets": {
+    "army": {
+      "source": {
+        "clip": 2152,
+        "layers": [
+          1395,
+          473
+        ],
+        "frame": 0,
+        "bounds": [
+          -85,
+          -28,
+          51,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-army.png",
+      "size": [
+        136,
+        56
+      ],
+      "sha256": "2233329e668447bb54bb400b3bd0cfd52979fe8a9ba48efdad2240a4f6f62541"
+    },
+    "panel": {
+      "source": {
+        "clip": 2168,
+        "layers": [
+          1686
+        ],
+        "frame": 0,
+        "bounds": [
+          -223,
+          -26,
+          263,
+          29
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-panel.png",
+      "size": [
+        486,
+        55
+      ],
+      "sha256": "cb915fbb2ec5feed27bb45719e980284fb34c0e6063db4cf5462076eb53771e9"
+    },
+    "locked": {
+      "source": {
+        "clip": 2168,
+        "layers": [
+          1686,
+          2167,
+          1418,
+          1418,
+          1418,
+          1418,
+          1418
+        ],
+        "frame": 4,
+        "bounds": [
+          -223,
+          -26,
+          263,
+          29
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-locked.png",
+      "size": [
+        486,
+        55
+      ],
+      "sha256": "db1499aa8bfe3ca79290e85929afd9979dabd80e74afa66cbe852ba079a27925"
+    },
+    "info": {
+      "source": {
+        "clip": 1724,
+        "layers": [
+          215
+        ],
+        "frame": 0,
+        "bounds": [
+          -14,
+          -14,
+          14,
+          14
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-info.png",
+      "size": [
+        28,
+        28
+      ],
+      "sha256": "c0d7ac24286089034952bbd4cefb589ddf697e877215d65fc3744af4cb430ff9"
+    },
+    "snack": {
+      "source": {
+        "clip": 2166,
+        "layers": [
+          2164,
+          484
+        ],
+        "frame": 0,
+        "bounds": [
+          -47,
+          -33,
+          38,
+          35
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-snack.png",
+      "size": [
+        85,
+        68
+      ],
+      "sha256": "f208aea8fe79f9e9cbd0a9636ab8b7c603373ca6eeb5be26b45265ddab3ae88c"
+    },
+    "empty": {
+      "source": {
+        "clip": 1422,
+        "layers": [
+          54
+        ],
+        "frame": 0,
+        "bounds": [
+          -21,
+          -21,
+          21,
+          21
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-empty.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "db127e720cd637bdba94d42f2a1d0319d80ecfebb6c4639c2595cff2efbb6140"
+    },
+    "earned": {
+      "source": {
+        "clip": 1421,
+        "layers": [
+          54,
+          55
+        ],
+        "frame": 17,
+        "bounds": [
+          -21,
+          -21,
+          21,
+          21
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-earned.png",
+      "size": [
+        42,
+        42
+      ],
+      "sha256": "919f56ee42c38ef6701c5571b1761556babfdbc3f6b9faa6cbaded0da3e68176"
+    },
+    "highlights": {
+      "source": {
+        "clip": 2168,
+        "layers": [
+          2153,
+          2153
+        ],
+        "frame": 0,
+        "bounds": [
+          72,
+          -29,
+          224,
+          29
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-highlights.png",
+      "size": [
+        152,
+        58
+      ],
+      "sha256": "2036887c796e8f030dab5cfbefa0b473f62c0e3ac7b6bb796f321d221eed95c4"
+    },
+    "stack": {
+      "source": {
+        "clip": 2155,
+        "layers": [
+          2154
+        ],
+        "frame": 0,
+        "bounds": [
+          -20,
+          -22,
+          18,
+          33
+        ]
+      },
+      "path": "assets/hud-native/v19/attack-footer-stack.png",
+      "size": [
+        38,
+        55
+      ],
+      "sha256": "ae03ba7e430a25d316ff033886461a2fd9202efde89c63ee1ae39cc4ae41a109"
+    }
+  }
+}
