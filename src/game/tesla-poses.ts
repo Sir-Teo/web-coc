@@ -5,6 +5,7 @@ import {
   type NativeScenePose,
 } from './native-mesh';
 import { TESLA_ART } from './tesla-art';
+import { withTowerLevel } from './tower-expansion';
 import { LazyGraph, artBoxBounds } from './lazy-graph';
 
 type TeslaSource = NativeMeshGraph & {
@@ -14,7 +15,13 @@ type TeslaSource = NativeMeshGraph & {
 /** The Tesla graph (with its sounds and level rows) loads with the Tesla art family. */
 const TESLA_SOURCE = new LazyGraph<TeslaSource>(
   'Hidden Tesla',
-  () => import('../../reference/tesla/runtime.json'),
+  async () => {
+    const [base, extra] = await Promise.all([
+      import('../../reference/tesla/runtime.json'),
+      import('../../reference/tesla/expansion-19.json'),
+    ]);
+    return { default: withTowerLevel(base.default as unknown as TeslaSource, extra.default) };
+  },
 );
 export const loadTeslaArt = () => TESLA_SOURCE.load();
 export const teslaArtLoaded = () => TESLA_SOURCE.loaded;

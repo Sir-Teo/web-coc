@@ -64,6 +64,7 @@ import {
 import {
   villageWallet, ResourceDetails, patchStorageMeter, storageMeter, walletAmountClass,
 } from './village-wallet';
+import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait } from './building-portrait-art';
 import { clashStarsMarkup } from './clash-emblems';
 import {
@@ -11226,5 +11227,6 @@ export class HUD {
 function hudAsset(...args: Parameters<typeof asset>) {
   if (args[0] === 'archertower') return archerTowerPortrait(args[1] ?? 1);
   if (args[0] === 'cannon') return cannonIconAsset(args[1] ?? 1);
-  return buildingPortrait(args[0], args[1] ?? 1, args[2]) ?? rosterIcon(args[0]) ?? asset(...args);
+  const mode = portraitMode(args[0], args[2], args[3], args[6]);
+  return buildingPortrait(args[0], args[1] ?? 1, mode) ?? rosterIcon(args[0]) ?? asset(...args);
 }

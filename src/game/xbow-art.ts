@@ -1,3 +1,4 @@
+import { expandedPortrait } from './home-expansion';
 import { XBOW_LEVELS, type XbowMode } from './xbow-stats';
 
 export const XBOW_ART = {
@@ -10,7 +11,7 @@ export const XBOW_ART = {
   originY: 110 / 170,
 };
 export const xbowAsset = (level: number, mode: XbowMode = 'ground') =>
-  `/assets/buildings/xbow-native/preview-${level}-${mode}.png`;
+  expandedPortrait('xbow', level, mode) ?? `/assets/buildings/xbow-native/preview-${level}-${mode}.png`;
 export const xbowTexture = (level: number, mode: XbowMode = 'ground') => `xbow-${level}-${mode}`;
 export function xbowExport(level: number, mode: XbowMode, upgrading = false) {
   if (!XBOW_LEVELS[level - 1]) throw Error(`Unsupported native X-Bow level: ${level}`);

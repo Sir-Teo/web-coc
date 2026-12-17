@@ -114,3 +114,69 @@ test('level 20 walls join and the level 6 coffin changes mode without a second s
   expect(await banner.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow modes', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (res) => { if (res.status() >= 400) errors.push(res.url()); });
+  await openVillage(page, 'tap');
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { iso } = await import('/src/game/scene.ts');
+    const { model: m, scene, hud } = window.__game;
+    m.state.obstacles = [];
+    m.state = structuredClone(m.state);
+    m.state.decorations = [];
+    m.state.buildings = [
+      makeBuilding(1, 'townhall', 17, 17, 19),
+      makeBuilding(2, 'builder', 22, 18, 9),
+      makeBuilding(3, 'multigeartower', 22, 22, 4),
+      makeBuilding(4, 'xbow', 18, 23, 14),
+      makeBuilding(5, 'tesla', 26, 18, 18),
+      makeBuilding(6, 'ricochetcannon', 26, 22, 5),
+      makeBuilding(7, 'multiarchertower', 19, 28, 5),
+    ];
+    m.state.nextId = 8;
+    m.selected = 3;
+    m.changed();
+    scene.sync();
+    hud.render();
+    const center = iso(22, 22);
+    scene.cameras.main.centerOn(center.x, center.y - 35);
+  });
+  const modes = () => page.evaluate(() => {
+    const scene = window.__game.scene as any;
+    const views = scene.villageNativePresentation.views;
+    return {
+      missing: [2, 3, 6, 7].filter(id => !views.get(id)?.size || scene.sprites.get(id)?.visible),
+      mode: views.get(3)?.values().next().value?.signature,
+      residents: [0, 1, 2].filter(i => scene.nativeDefenses.views.get(`7:defender:${i}`)?.prefix.includes('/residents/')).length,
+      tesla: scene.teslaPresentation.towers.has(5),
+      xbow: scene.xbowPresentation.signatures.get(4),
+    };
+  });
+  await expect.poll(modes, { timeout: 20000 }).toMatchObject({
+    missing: [], residents: 3, tesla: true, xbow: expect.stringContaining('14:ground'),
+    mode: expect.stringContaining('merged_cat_archer_lvl4'),
+  });
+  await page.screenshot({ path: 'output/menu-evidence/townhall-19/towers.png' });
+  await page.getByRole('button', { name: 'Switch Multi-Gear Tower to Fast Attack mode' }).tap();
+  await expect.poll(modes).toMatchObject({ mode: expect.stringContaining('merged_cat_cannon_lvl4') });
+  await page.locator('.building-menu [data-action="info"]').tap();
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/multigeartower/alternate.png');
+  await expect(page.locator('.info-table tr').filter({ hasText: 'Damage per second' })).toContainText('770');
+  await expect(page.locator('.info-table tr').filter({ hasText: 'Shots per burst' })).toContainText('4');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.selected = 4;
+    m.changed();
+    hud.render();
+  });
+  await page.locator('[data-action="xbow-mode"]').tap();
+  await expect.poll(modes).toMatchObject({ xbow: expect.stringContaining('14:both') });
+  await page.locator('.building-menu [data-action="info"]').tap();
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/xbow/alternate.png');
+  await expect(page.locator('.info-table')).toContainText('11.5 tiles');
+  expect(errors).toEqual([]);
+});

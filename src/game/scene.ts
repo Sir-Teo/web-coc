@@ -19,6 +19,7 @@ import { SUPER_WIZARD_EFFECTS } from './super-wizard-effects';
 import { ELECTRO_DRAGON_EFFECTS } from './electro-dragon-effects';
 import { ELECTROMITE_EFFECTS } from './electromite-effects';
 import { carriedMiteArt, MITE_SPAWN_PARENTS } from './native-mite-jumps';
+import { expandedLevel } from './home-expansion';
 import { builderHutArt } from './builder-hut-art';
 import { phoenixLifeFraction } from './native-status';
 import { HeroNativePresentation } from './hero-native-scene';
@@ -4316,7 +4317,7 @@ export class VillageScene extends Phaser.Scene {
         .setDisplaySize(BUILDINGS[kind].width, (BUILDINGS[kind].width * im.height) / im.width);
     }
     if (im.texture.key !== texture) im.setTexture(texture);
-    if (kind === 'builder' && level >= 5) {
+    if (kind === 'builder' && level >= 5 && !expandedLevel(kind, level)) {
       const art = builderHutArt(level);
       return im
         .setOrigin(art.originX, art.originY)

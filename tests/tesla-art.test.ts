@@ -11,13 +11,15 @@ const TESLA_GRAPH = teslaGraph();
 
 const registration = [1.2, 0, 0, 0, 1.2, -48] as const;
 
-it('uses all 17 native portraits with the same world registration as their source meshes', () => {
-  expect(TESLA_ART_LEVELS).toEqual(Array.from({ length: 17 }, (_, i) => i + 1));
+it('uses all 18 native portraits with the same world registration as their source meshes', () => {
+  expect(TESLA_ART_LEVELS).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
   expect(TESLA_ART.width / 320).toBe(TESLA_ART.height / 380);
   expect(TESLA_ART.width / 320).toBe(TESLA_ART.scale / 2);
   expect(TESLA_ART.originY * TESLA_ART.height).toBe(150);
   for (const level of TESLA_ART_LEVELS) {
-    expect(asset('tesla', level)).toBe(`/assets/buildings/tesla-native/preview-${level}.png`);
+    expect(asset('tesla', level)).toBe(
+      level === 18 ? '/assets/home-19/tesla/portrait.png' : `/assets/buildings/tesla-native/preview-${level}.png`,
+    );
     expect(asset('tesla', level)).toBe(teslaAsset(level));
     expect(buildingTexture('tesla', level)).toBe(teslaTexture(level));
   }
@@ -26,7 +28,7 @@ it('uses all 17 native portraits with the same world registration as their sourc
 it.each(TESLA_ART_LEVELS)(
   'plays level %i trapdoors once and holds the raised body through idle loops and seeks',
   (level) => {
-    const row = runtime.levels[level - 1];
+    const row = level === 18 ? { ExportNameTriggered: 'teslatower_lvl18' } : runtime.levels[level - 1];
     const root = TESLA_GRAPH.exports[row.ExportNameTriggered];
     const idle = TESLA_GRAPH.clips[root].names.indexOf('idle_electricity');
     const body = (poses: NativeScenePose[]) =>
@@ -73,5 +75,6 @@ it('uses native construction, upgrade scaffolds and a fixed damaged variant with
     expect(top).toBeLessThan(bottom);
   }
   expect(teslaBodyBounds(17, 'constructing')[1]).toBeGreaterThan(teslaBodyBounds(17)[1]);
-  expect(() => teslaPoses(18, 'setup', 0)).toThrow('Unsupported native Tesla level');
+  expect(teslaPoses(18, 'setup', 0).length).toBeGreaterThan(0);
+  expect(() => teslaPoses(19, 'setup', 0)).toThrow('Unsupported native Tesla level');
 });

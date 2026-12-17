@@ -2,6 +2,7 @@ import { labels, assets } from '../../reference/hud/layouts-19.json';
 import { WORLD, TERRAIN_SCALE, isoInto } from '../game/village-projection';
 import { asset, BUILDINGS } from '../game/data';
 import type { Building, GameModel, Layout } from '../game/model';
+import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait } from './building-portrait-art';
 import { button, html, n } from './menu-controls';
 import { icon } from './icons';
@@ -44,7 +45,7 @@ function villagePreview(layout: Layout, buildings: Map<number, Building>) {
       continue;
     }
     const src =
-      buildingPortrait(b.kind, b.level, p.skeletonMode) ??
+      buildingPortrait(b.kind, b.level, portraitMode(b.kind, p.skeletonMode, p.xbowMode, p.gearMode)) ??
       asset(
         b.kind,
         b.level,

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import defenseArt from '../../reference/full-client/defense-art.json' with { type: 'json' };
+import { homeLevels } from './home-expansion';
 import { BUILDINGS } from './data';
 import type { Battle, Building, FX } from './model';
 import { nativeScenePoses, type NativeMatrix, type NativeMeshGraph } from './native-mesh';
@@ -43,8 +44,11 @@ export interface NativeDefensePack extends NativeArtPack {
   beams: Record<string, string>;
 }
 const index = defenseArt as unknown as { kinds: Record<string, { path: string }> };
-export const nativeDefensePack = (kind: string) =>
-  Object.hasOwn(index.kinds, kind) ? index.kinds[kind].path : undefined;
+export function nativeDefensePack(kind: string, level?: number) {
+  if (kind === 'multiarchertower' && level === homeLevels.multiarchertower.level)
+    return homeLevels.multiarchertower.residents;
+  return Object.hasOwn(index.kinds, kind) ? index.kinds[kind].path : undefined;
+}
 
 /** Local layout: several rooftop defenders stand a source pace apart across the platform. */
 const DEFENDER_SPREAD = 22;
@@ -204,8 +208,8 @@ export class NativeDefensePresentation {
     this.layer = new NativeEffectLayer(scene, effects, 'defense');
     this.log = new NativeDefenseEventLog((effect) => this.layer.duration(effect));
   }
-  pack(kind: string) {
-    const path = nativeDefensePack(kind);
+  pack(kind: string, level?: number) {
+    const path = nativeDefensePack(kind, level);
     return path ? this.packs.get(path) : undefined;
   }
   clear() {
@@ -230,7 +234,7 @@ export class NativeDefensePresentation {
   /** A loaded defense graph does not imply its separately fetched zap effects are ready. */
   coversZap(tower: Building | undefined, chain = false) {
     if (!tower) return false;
-    const pack = this.pack(tower.kind);
+    const pack = this.pack(tower.kind, tower.level);
     if (!pack) return false;
     const effects = this.effectsFor(pack, tower);
     const names = [
@@ -272,7 +276,7 @@ export class NativeDefensePresentation {
     const at = battle.elapsed;
     const tower = fx.sourceId === undefined ? undefined : buildingIndex(battle).get(fx.sourceId);
     if (fx.type === 'defense-zap' && tower) {
-      const pack = this.pack(tower.kind);
+      const pack = this.pack(tower.kind, tower.level);
       if (!pack) return;
       const effects = this.effectsFor(pack, tower);
       const chain = fx.text === 'chain';
@@ -306,7 +310,7 @@ export class NativeDefensePresentation {
       return;
     }
     if (fx.type === 'impact' && fx.weapon === 'native' && tower) {
-      const pack = this.pack(tower.kind);
+      const pack = this.pack(tower.kind, tower.level);
       const effects = pack ? this.effectsFor(pack, tower) : undefined;
       if (!effects?.hit || fx.toX === undefined || fx.toY === undefined) return;
       const target = iso(fx.toX, fx.toY);
@@ -328,7 +332,7 @@ export class NativeDefensePresentation {
           Math.abs(b.x + BUILDINGS[b.kind].size / 2 - fx.x) < 0.01 &&
           Math.abs(b.y + BUILDINGS[b.kind].size / 2 - fx.y) < 0.01,
       );
-      const pack = source ? this.pack(source.kind) : undefined;
+      const pack = source ? this.pack(source.kind, source.level) : undefined;
       if (!source || !pack) return;
       const effects = this.effectsFor(pack, source);
       const ground = iso(fx.x, fx.y);
@@ -368,7 +372,7 @@ export class NativeDefensePresentation {
     ).cameras?.main;
     const view = cam?.worldView;
     for (const tower of buildings) {
-      const pack = this.pack(tower.kind);
+      const pack = this.pack(tower.kind, tower.level);
       if (!pack) continue;
       const point = iso(center(tower).x, center(tower).y);
       // Same worldView early-out the village natives use; never derive tables for culled towers.
@@ -591,7 +595,7 @@ export class NativeDefensePresentation {
         shown.add(
           this.draw(
             key,
-            nativePackPrefix(nativeDefensePack(tower.kind)!, sceneName),
+            nativePackPrefix(nativeDefensePack(tower.kind, tower.level)!, sceneName),
             nativeScenePoses(graph, name, frame / fps, {}, [
               NATIVE_ART_SCALE,
               0,
@@ -622,8 +626,10 @@ export class NativeDefensePresentation {
     if (tower.hp <= 0 || tower.constructing) return;
     const states = pack.defenders[effects.defender!];
     const count = Math.max(1, effects.defenderCount);
+    // Match the half-unit rooftop height used by the Archer Tower renderer.
+    const height = effects.defenderZ * (tower.kind === 'multiarchertower' ? NATIVE_ART_SCALE / 2 : NATIVE_ALTITUDE);
     const state = battle?.nativeDefenses?.[tower.id];
-    const path = nativeDefensePack(tower.kind)!;
+    const path = nativeDefensePack(tower.kind, tower.level)!;
     const units = battle && !battle.finished ? unitIndex(battle) : undefined;
     for (let i = 0; i < count; i++) {
       const targetId = state?.targets?.[i] ?? state?.target ?? state?.targets?.[0];
@@ -664,7 +670,7 @@ export class NativeDefensePresentation {
           nativePackPrefix(path, source.scene),
           nativeScenePoses(graph, chosen.name, seconds, {}, matrix),
           point.x + offset,
-          point.y - effects.defenderZ * NATIVE_ALTITUDE,
+          point.y - height,
           point.y + 3,
         ),
       );
@@ -684,7 +690,7 @@ export class NativeDefensePresentation {
       const seen = this.pierced.get(shot.id) ?? 0;
       if (shot.hit.length <= seen) continue;
       const tower = buildings.get(shot.sourceId);
-      const pack = tower ? this.pack(tower.kind) : undefined;
+      const pack = tower ? this.pack(tower.kind, tower.level) : undefined;
       if (!tower || !pack) continue;
       this.pierced.set(shot.id, shot.hit.length);
       const effects = this.effectsFor(pack, tower);

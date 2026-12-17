@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 
 from native_art.opaque_mask import OpaqueMaskScene, clip_triangle, convex_strip, cross
+from native_art.reveal_mask import RevealMaskScene
 from native_art.scene_graph import capture_graph, graph_draws
 
 
@@ -52,6 +53,34 @@ class Fixture:
 def compiled(source, texture=None):
     scene = OpaqueMaskScene(source, 'crystal', lambda _: texture or Image.new('RGBA', (4, 4), (255, 255, 255, 255)))
     return capture_graph(scene, scene.exports)
+
+
+class RevealMaskTests(unittest.TestCase):
+    def test_tower_rises_through_aperture_and_holds_last_pose(self):
+        source = Fixture()
+        source.child['frames'] = [[[0, 65535, 65535]]]
+        source.matrix = lambda bank, i: np.array([[1, 0, 0], [0, 1, 1 if i == 1 else 0], [0, 0, 1]])
+        before = [[i, 65535, 65535] for i in range(3)]
+        end = [[4, 65535, 65535]]
+        source.root['frames'] = [[], before + end] + [
+            before + [[3, transform, 1]] + end for transform in (1, 0, 0)]
+        source.root['labels'] = [''] * 5
+        sheets = {0: np.ones((4, 4, 4))}
+        scene = RevealMaskScene(source, 'crystal', sheets)
+        graph = capture_graph(scene, source.exports)
+        self.assertEqual(scene.reveal['frames'][-2], scene.reveal['frames'][-1])
+        for frame, expected in enumerate([0, 0, .5, 1, 1]):
+            area = 0
+            for _, vertices, matrix, color, _ in graph_draws(graph, 100, frame):
+                xy = np.column_stack([vertices[:, :2], np.ones(len(vertices))]) @ matrix[:2].T
+                self.assertTrue((xy >= -1e-12).all() and (xy <= 1+1e-12).all())
+                np.testing.assert_allclose(vertices[:, 2:], (vertices[:, :2]+.5)/2*65535, atol=1e-8)
+                self.assertEqual(color[0][3], .5)
+                area += abs(cross(xy[1]-xy[0], xy[2]-xy[0]))/2
+            self.assertAlmostEqual(area, expected)
+        sheets[0][:, :, 3] = .5
+        with self.assertRaisesRegex(ValueError, 'translucent'):
+            RevealMaskScene(source, 'crystal', sheets)
 
 
 class OpaqueMaskTests(unittest.TestCase):

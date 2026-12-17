@@ -20,13 +20,26 @@ const pages = new Set();
 for (const [kind, row] of Object.entries(home.levels)) {
   const dir = 'dist/assets/home-19/' + kind;
   await fs.access(dir + '/portrait.webp');
-  const pack = JSON.parse(await fs.readFile(dir + '/scene.json', 'utf8'));
+  const family = kind === 'builder' ? 'builder-hut' : kind;
+  const bundled = row.specialized || kind === 'builder';
+  const file = bundled ? `reference/${family}/expansion-19.json` : dir + '/scene.json';
+  const pack = JSON.parse(await fs.readFile(file, 'utf8'));
   const level = pack.levels.find((entry) => entry.level === row.level);
   expect(level.refs.ExportName.export).toBe(row.export);
   for (const ref of Object.values(level.refs)) {
     expect(pack.scenes[ref.scene].exports[ref.export]).toBeDefined();
   }
-  collectPages(pack);
+  if (level.refs.AlternateExportName) await fs.access(dir + '/alternate.webp');
+  if (row.residents) {
+    const residents = JSON.parse(await fs.readFile('dist/' + row.residents, 'utf8'));
+    const states = residents.defenders[residents.levels[0].DefenderCharacter];
+    for (const action of [states.idle, states.attack]) {
+      expect(action.exports).toHaveLength(3);
+      for (const root of action.exports) expect(residents.scenes[action.scene].exports[root]).toBeDefined();
+    }
+    collectPages(residents);
+  }
+  collectPages(pack, bundled);
 }
 await fs.access('dist/assets/home-19/skeletontrap/air.webp');
 for (const [name, path] of Object.entries(home.projectiles)) {
@@ -35,11 +48,12 @@ for (const [name, path] of Object.entries(home.projectiles)) {
     expect(pack.scenes.buildings.exports[root]).toBeDefined();
   collectPages(pack);
 }
-function collectPages(pack) {
+function collectPages(pack, bundled = false) {
   for (const scene of Object.values(pack.scenes)) {
     for (const texture of Object.values(scene.textures)) {
-      expect(texture.path).toMatch(/\.webp$/);
-      pages.add(texture.path);
+      const path = bundled ? texture.path.replace(/\.png$/, '.webp') : texture.path;
+      expect(path).toMatch(/\.webp$/);
+      pages.add(path);
     }
   }
 }

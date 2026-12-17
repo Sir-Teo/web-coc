@@ -1,3 +1,4 @@
+import { expandedPortrait } from './home-expansion';
 import { TESLA_LEVELS } from './tesla-stats';
 
 export const TESLA_ART_LEVELS = TESLA_LEVELS.map((row) => row.level);
@@ -12,4 +13,5 @@ export const TESLA_ART = {
   originY: 125 / 190,
 };
 export const teslaTexture = (level = 1) => (level === 1 ? 'tesla' : `tesla-${level}`);
-export const teslaAsset = (level = 1) => `/assets/buildings/tesla-native/preview-${level}.png`;
+export const teslaAsset = (level = 1) =>
+  expandedPortrait('tesla', level) ?? `/assets/buildings/tesla-native/preview-${level}.png`;

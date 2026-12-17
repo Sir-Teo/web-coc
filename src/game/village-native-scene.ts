@@ -41,8 +41,10 @@ const packs = { ...index.buildings } as unknown as Record<
 >;
 // Versioned families share the normal pack cache and release policy. An
 // older storage and its upgraded neighbor may need both packs at once.
-for (const kind of Object.keys(homeLevels))
-  packs[`home19-${kind}`] = { path: `assets/home-19/${kind}/scene.json` };
+for (const [kind, row] of Object.entries(homeLevels)) {
+  if (!('specialized' in row))
+    packs[`home19-${kind}`] = { path: `assets/home-19/${kind}/scene.json` };
+}
 const familyFor = (kind: string, level: number) =>
   expandedLevel(kind, level) ? `home19-${kind}` : sourceKind(kind);
 export const hasVillageNativeArt = (kind: string, level = 1) =>
@@ -59,6 +61,8 @@ function fetchPack(key: string, path: string) {
   let pending = fetched.get(key);
   if (pending) return pending;
   pending = (async () => {
+    if (key === 'home19-builder')
+      return (await import('../../reference/builder-hut/expansion-19.json')).default as unknown as Pack;
     const response = await fetch('/' + path);
     if (!response.ok) throw Error(`HTTP ${response.status}`);
     return (await response.json()) as Pack;
@@ -642,6 +646,8 @@ export class VillageNativePresentation {
       }
       // Battle bodies (turret aim, attack, activation and mode) of the Town Hall 11-18 defenses.
       const source = (field: string, variant?: string) => {
+        // New mode exports may share the main pack instead of a separate download.
+        if (variant && level.refs[field]) variant = undefined;
         const from = variant ? this.packs.get(packKey(family, variant)) : pack;
         if (!from) {
           if (variant) void this.load(family, variant);

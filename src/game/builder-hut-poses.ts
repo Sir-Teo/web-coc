@@ -1,3 +1,5 @@
+import { withTowerLevel } from './tower-expansion';
+import extra from '../../reference/builder-hut/expansion-19.json' with { type: 'json' };
 import runtime from '../../reference/builder-hut/runtime.json' with { type: 'json' };
 import {
   nativeScenePoses,
@@ -16,7 +18,7 @@ import {
   builderHutWeapon,
 } from './builder-hut-stats';
 
-export const BUILDER_HUT_GRAPH = runtime as unknown as NativeMeshGraph;
+export const BUILDER_HUT_GRAPH = withTowerLevel(runtime as unknown as NativeMeshGraph, extra);
 const SCALE = BUILDER_HUT_SOURCE.worldScale;
 const ALTITUDE = 0.6;
 type Point = { x: number; y: number };
