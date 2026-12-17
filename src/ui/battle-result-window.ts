@@ -86,7 +86,7 @@ function actions(v: Result) {
       'raid-again',
       html(v.repeatLabel),
       'result-retry',
-      `aria-description="${html(v.rematchNote)}"`,
+      `${v.searchCost ? `data-search-cost="${v.searchCost}" aria-label="Find a Match"` : ''} aria-description="${v.searchCost ? `${v.searchCost} gold. ` : ''}${html(v.rematchNote)}"`,
     ),
     v.mode === 'trial'
       ? button('home', 'Back to details', 'result-home')

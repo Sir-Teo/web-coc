@@ -37,17 +37,14 @@
     span,
     b {
       position: absolute;
-      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       paint-order: stroke fill;
     }
-    span {
-      top: 32%;
-      left: 62%;
-    }
     b {
-      top: 69%;
-      left: 54%;
-      font-size: 0.88em;
+      justify-content: flex-end;
+      font-size: clamp(9px, 1.45vw, 18px);
     }
   }
 }

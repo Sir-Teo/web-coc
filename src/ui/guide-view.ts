@@ -22,7 +22,7 @@ export function guideBattleModes(model: GameModel) {
     { key:'campaign', title:'Campaign', badge:'No time limit', detail:'Raid villages with your own army. Stars unlock later villages. Loot is finite and does not refill; excess over your storage capacity is lost. Trophies do not change.', state:ready },
     { key:'guided', title:'Guided Practice', badge:'No time limit', detail:`Lessons begin at Town Hall ${PRACTICE_TOWN_HALL}; each has its own Town Hall requirement and supplied army. Follow deployment steps or skip the guide. Loot and stars follow Campaign rules; your home army stays intact.`, state:model.townhallLevel < PRACTICE_TOWN_HALL ? `Opens at Town Hall ${PRACTICE_TOWN_HALL}` : 'Lessons available by Town Hall' },
     { key:'home', title:'Practice your defense', badge:timed, detail:'Attack your own village to test defenses, traps and your army. No loot or trophies are awarded, and your army and village are unchanged.', state:ready },
-    { key:'casual', title:'Find a Match', badge:timed, detail:'Scout local villages for free with Next. Deployed troops leave your army. Wins pay a resource bonus and trophies stay unchanged.', state:ready },
+    { key:'casual', title:'Find a Match', badge:timed, detail:'Find a Match and Next each cost Gold based on your Town Hall. Deployed troops leave your army. Wins pay a resource bonus and trophies stay unchanged.', state:ready },
     { key:'ladder', title:'Ladder match', badge:timed, detail:'A local opponent chosen for your Town Hall and trophies. This is not online multiplayer. Win or lose trophies. Victories also earn resources for your storages.', state:ready },
   ] as const;
 }

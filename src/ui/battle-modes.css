@@ -83,6 +83,23 @@
         sans-serif;
     }
   }
+  .mode-find {
+    span,
+    b,
+    img {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    b {
+      justify-content: flex-end;
+      font-size: 0.88em;
+    }
+    img {
+      object-fit: contain;
+    }
+  }
   .mode-note,
   .mode-unlock {
     font:

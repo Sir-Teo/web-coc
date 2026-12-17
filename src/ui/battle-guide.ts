@@ -1,5 +1,4 @@
 import guide from '../../reference/hud/battle-guides-19.json' with { type: 'json' };
-import controls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import type { GameModel } from '../game/model';
 import { button, html, n } from './menu-controls';
 import { slot } from './map-layout';
@@ -47,11 +46,10 @@ export function battleGuide(mode: Mode, index: number, m: GameModel) {
     </div>`,
     )
     .join('');
-  const cost = controls.attackCost[String(m.townhallLevel) as keyof typeof controls.attackCost];
   const note =
     mode === 'ranked'
       ? `Online tournaments are unavailable in this village. ${button('league-guide', 'View leagues', 'guide-leagues')}`
-      : `Mobile search costs ${n(cost)} gold at Town Hall ${m.townhallLevel}. Local search is free. Shields and Revenge require online play.`;
+      : `Find a Match and Next each cost ${n(m.searchCost)} gold. Ladder is free. Shields and Revenge require online play.`;
   return `<nav class="guide-tabs" aria-label="${html(guides[mode].title)}">${tabs}</nav>
     <div id="guide-content" class="modal-body guide-content" aria-live="polite">
       <article data-guide-page="${page.key}">

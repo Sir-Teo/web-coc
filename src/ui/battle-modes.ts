@@ -43,13 +43,17 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
   const opponent = html(NATIVE_CAMPAIGN[index].name);
   const prepare = 'Prepare a deployable army first.';
   const log = action(plate, slots.button_log, 'log', 'campaign-log', '', 'aria-label="Battle log"');
+  const face = assets.find.source.bounds;
+  const price = modes.find.coin_cost;
   const find = action(
     plate,
     slots.button_attack,
     'find',
     'casual',
-    labels.PVP_BUTTON,
-    `${ready ? '' : 'disabled'} aria-label="${labels.PVP_BUTTON}" aria-description="${ready ? 'Local battle. No trophy changes. Victories earn a resource bonus.' : prepare}"`,
+    `<span style="${slot(face, modes.find.TID_PVP_BUTTON.bounds)}">${labels.PVP_BUTTON}</span>
+     <b style="${slot(face, modes.cost.cost_amount.bounds, price)}">${n(m.searchCost)}</b>
+     <img style="${slot(face, assets.gold.source.bounds, price)}" alt="gold" src="/${assets.gold.path}">`,
+    `${ready ? '' : 'disabled'} data-search-cost="${m.searchCost}" aria-label="${labels.PVP_BUTTON}" aria-description="${ready ? `${m.searchCost} gold per opponent. No trophy changes. Victories earn a resource bonus.` : prepare}"`,
   );
   const ladder = button(
     'ladder',
@@ -60,7 +64,7 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
   const casual = `<section class="battle-card" data-mode="${key}" style="${art(key)}">
  ${log}${info(plate, slots.info)}
  <h2 style="${slot(plate, slots.TID_MODE_SELECT_CASUAL.bounds)}">${labels.MODE_SELECT_CASUAL}</h2>
- ${find}<span class="mode-note">Free · No trophy loss</span></section>`;
+ ${find}<span class="mode-note">No trophy loss</span></section>`;
   const right = locked ? 'locked' : 'ranked';
   const base = assets[right].source.bounds;
   const r = cards[right].slots;

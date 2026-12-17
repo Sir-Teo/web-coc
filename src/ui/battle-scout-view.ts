@@ -100,6 +100,8 @@ export function battleScoutView(model: GameModel, artNotice: string | null = nul
           ? 'Combat begins when the countdown reaches zero.'
           : 'No time limit; first deployment begins the attack.',
     speedNote: 'Battle pace applies after scouting. Scouting stays at 1×.',
-    exitNote: 'Leave before combat without spending troops, spells or resources.',
+    exitNote: battle.ladder?.casual
+      ? 'Leave without spending troops or spells. Search gold has already been spent.'
+      : 'Leave before combat without spending troops, spells or resources.',
   };
 }

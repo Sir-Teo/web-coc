@@ -164,12 +164,13 @@ export function battleResultView(model: GameModel) {
     replay: b.trial ? { id: null, reason: '' } : replay,
     next,
     nextLesson: nextPracticeLevel(model),
+    searchCost: b.ladder?.casual ? model.searchCost : undefined,
     repeatLabel: b.fixedArmy
       ? labels.BUTTON_TRY_AGAIN
       : b.practice
         ? 'Practice again'
         : b.ladder
-          ? b.ladder.casual ? 'Find a Match' : 'Next ladder match'
+          ? b.ladder.casual ? `Find a Match · ${model.searchCost} gold` : 'Next ladder match'
           : 'Prepare & attack again',
     rematchNote: b.trial
       ? 'Try the same troop again with a fresh army.'

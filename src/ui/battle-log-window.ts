@@ -121,7 +121,7 @@ function attack(view: Row, clock: (seconds: number) => string) {
         retry.action,
         html(retry.label),
         'log-button log-retry',
-        `id="log-retry-${r.id}" ${retry.enabled ? '' : 'disabled'} aria-description="${html(retry.reason)}"`,
+        `id="log-retry-${r.id}" ${view.searchCost ? `data-search-cost="${view.searchCost}"` : ''} ${retry.enabled ? '' : 'disabled'} aria-description="${html(retry.reason)}"`,
       )
     : '';
   const note =

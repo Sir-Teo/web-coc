@@ -203,3 +203,46 @@ test('Find a Match, Next, retry and log stay in regular battles after a defeat',
   await record.locator('[data-action="casual"]').tap();
   await verify(4);
 });
+
+test('regular search shows the charged price and a refused skip keeps the scout', async ({
+  page,
+  browserName,
+}) => {
+  await openVillage(page, 'tap');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.locator('.attack-btn').tap();
+  const find = page.locator('.mode-find');
+  await expect(find.locator('b')).toHaveText('10');
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.townhall!.level = 19;
+    model.state.gold = 1800;
+    // Trigger the old button before the next UI update.
+    document.querySelector<HTMLButtonElement>('.mode-find')!.click();
+    if (model.battle || model.state.gold !== 1800) throw Error('Stale price charged');
+    hud.render();
+  });
+  await expect(find.locator('b')).toHaveText('1,800');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
+  await find.locator('img').evaluate((img) => (img as HTMLImageElement).decode());
+  await page.screenshot({ path: `${out}/th19-find-${browserName}.png` });
+  await find.tap();
+  const next = page.locator('.next-match-btn');
+  await expect(next.locator('b')).toHaveText('1,800');
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
+  await page.screenshot({ path: `${out}/th19-next-${browserName}.png` });
+  const current = () =>
+    page.evaluate(() => {
+      const m = window.__game.model;
+      return [m.state.gold, m.state.ladderSeed, m.battle?.index, m.battle?.started];
+    });
+  const seen = await current();
+  expect(seen[0]).toBe(0);
+  expect(seen[1]).toBe(1);
+  await next.tap();
+  await expect(page.locator('#toast')).toContainText("don't have enough Gold");
+  expect(await current()).toEqual(seen);
+  await page.locator('#battle-exit').tap();
+  await expect(page.locator('.attack-btn')).toBeVisible();
+  expect((await current())[0]).toBe(0);
+});

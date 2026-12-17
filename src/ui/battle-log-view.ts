@@ -55,6 +55,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
   const ready = model.armyReady;
   const home = !model.battle;
   const gate = native ? campaignGate(model, record.index) : null;
+  const searchCost = record.ladder?.casual && ready ? model.searchCost : undefined;
   const retry =
     mode === 'legacy'
       ? null
@@ -62,7 +63,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
         ? {
             action: record.ladder?.casual ? 'casual' : 'ladder',
             label: record.ladder?.casual
-              ? ready ? 'Find a Match' : 'Prepare army'
+              ? ready ? `Find a Match · ${searchCost} gold` : 'Prepare army'
               : ready ? 'Next ladder match' : 'Prepare army for Ladder',
             enabled: home,
             reason: ready
@@ -145,6 +146,7 @@ export function battleLogRow(model: GameModel, record: RaidRecord, position: num
     spellCount: SPELL_KEYS.reduce((n, k) => n + (record.spells[k] ?? 0), 0),
     canReplay,
     replayReason,
+    searchCost,
     retry,
   };
 }

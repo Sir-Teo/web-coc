@@ -6,6 +6,7 @@ import { TREASURY_NAMES } from './treasury-view';
 import { icon, resource } from './icons';
 import { button, html, n, setText } from './menu-controls';
 import { battleClockValue, clock } from './battle-clock';
+import { slot } from './map-layout';
 import { surrenderView } from './surrender-view';
 
 const { labels } = data;
@@ -24,7 +25,7 @@ const finish = {
 // The local settlement awards victory as soon as the first star is earned.
 export const exitCopy = (stars: number) => (stars > 0 ? finish : retreat);
 
-export function battleControls(battle: Battle, exitNote?: string) {
+export function battleControls(battle: Battle, searchCost: number, exitNote?: string) {
   const exit = button(
     battle.started ? 'surrender' : 'home',
     html(
@@ -38,14 +39,19 @@ export function battleControls(battle: Battle, exitNote?: string) {
     `id="battle-exit" aria-description="${html(exitNote ?? 'Review the current attack before ending it')}"`,
   );
   if (battle.started || !battle.ladder) return exit;
-  // Local Ladder skips do not debit the village. The town hall fee table is for reference.
+  const cost = battle.ladder.casual ? searchCost : 0;
+  const {
+    nextBounds,
+    slots: { next },
+  } = data;
   return (
     exit +
     button(
       'next-ladder',
-      `<span>${html(labels.NEXT_MATCH)}</span><b>0</b>`,
+      `<span style="${slot(nextBounds, next.TID_NEXT_MATCH.bounds)}">${html(labels.NEXT_MATCH)}</span>
+       <b style="${slot(nextBounds, next.cost.bounds)}">${n(cost)}</b>`,
       'next-match-btn',
-      'aria-label="Next opponent" aria-description="Skip this opponent for 0 gold before the attack starts"',
+      `${cost ? `data-search-cost="${cost}"` : ''} aria-label="Next opponent" aria-description="Skip this opponent for ${cost} gold before the attack starts"`,
     )
   );
 }
@@ -100,9 +106,16 @@ export function practiceRestartWindow(mode: PracticeRestart) {
   const cancel = perfect
     ? button('practice-restart:on', 'Guided attack', 'decision-no')
     : button('close', 'Cancel', 'decision-no');
-  const action = perfect ? 'Attack without guide'
-    : mode === 'on' ? labels.BUTTON_ENABLE_TUTORIAL : labels.BUTTON_DISABLE_TUTORIAL;
-  const confirm = button(`practice-restart:${mode === 'on' ? 'on' : 'off'}`, html(action), 'decision-yes');
+  const action = perfect
+    ? 'Attack without guide'
+    : mode === 'on'
+      ? labels.BUTTON_ENABLE_TUTORIAL
+      : labels.BUTTON_DISABLE_TUTORIAL;
+  const confirm = button(
+    `practice-restart:${mode === 'on' ? 'on' : 'off'}`,
+    html(action),
+    'decision-yes',
+  );
   return {
     title,
     body: `<div class="modal-body"><p>${html(question)}</p>${perfect ? '' : '<p>This attempt will be discarded, including any loot.</p>'}</div>

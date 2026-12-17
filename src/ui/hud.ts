@@ -2436,6 +2436,11 @@ export class HUD {
       this.render();
       return;
     }
+    const reviewedCost = this.actionSource?.dataset.searchCost;
+    if (reviewedCost !== undefined && !m.checkSearchCost(Number(reviewedCost))) {
+      this.render();
+      return;
+    }
     const logCard = this.actionSource?.closest<HTMLElement>('[data-raid-id]');
     if (logCard) {
       const id = Number(logCard.dataset.raidId);
@@ -7974,7 +7979,7 @@ export class HUD {
   ${
     m.replay
       ? ''
-      : `<div class="battle-bottom">${scout ? '' : battleScore(b, fillScale(b.destruction))}${battleControls(b, scout?.exitNote)}${button('battle-speed', `${icon('FastForward', 20)} ${scout ? `<span class="scout-speed-content"><b>${m.battleSpeed}×</b><small>Battle</small></span>` : `<b>${m.battleSpeed}×</b>`}`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"${scout ? ` aria-description="${html(scout.speedNote)}" title="${html(scout.speedNote)}"` : live ? ' aria-description="Change combat speed between 1×, 2× and 4×"' : ''}`)}${deploymentShortcut()}<div class="deploy-tray"><div class="deploy-label" role="status">${this.deployHint()}</div><div class="deployment-strip"><div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`
+      : `<div class="battle-bottom">${scout ? '' : battleScore(b, fillScale(b.destruction))}${battleControls(b, m.searchCost, scout?.exitNote)}${button('battle-speed', `${icon('FastForward', 20)} ${scout ? `<span class="scout-speed-content"><b>${m.battleSpeed}×</b><small>Battle</small></span>` : `<b>${m.battleSpeed}×</b>`}`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"${scout ? ` aria-description="${html(scout.speedNote)}" title="${html(scout.speedNote)}"` : live ? ' aria-description="Change combat speed between 1×, 2× and 4×"' : ''}`)}${deploymentShortcut()}<div class="deploy-tray"><div class="deploy-label" role="status">${this.deployHint()}</div><div class="deployment-strip"><div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`
   }`;
   }
 
@@ -9455,10 +9460,12 @@ export class HUD {
       ? button(
           'repeat-adjusted-attack',
           repeat.match
-            ? 'Find next match'
+            ? repeat.match === 'casual' ? `Find next match · ${m.searchCost} gold` : 'Find next match'
             : `Attack ${html(campaignStage(repeat.index, repeat.catalog).name)}`,
           'game-btn green',
-          m.armyReady && !overCapacity ? '' : 'disabled',
+          m.armyReady && !overCapacity
+            ? repeat.match === 'casual' ? `data-search-cost="${m.searchCost}"` : ''
+            : 'disabled',
         )
       : '';
     const power = levelBoost(m, 'army');
