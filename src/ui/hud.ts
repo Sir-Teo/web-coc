@@ -1994,11 +1994,7 @@ export class HUD {
     this.render();
     if (!this.model.battle) {
       if (panel === 'layouts') this.onSharedPreviewShown('layout');
-      if (panel === 'army-presets' && this.pendingArmyPreview && !this.recipeEditor) {
-        this.modalEl.querySelector('.army-import-preview')?.scrollIntoView({ block: 'start' });
-        this.pendingArmyPreview = false;
-        this.onSharedPreviewShown('army');
-      }
+      if (panel === 'army-presets') this.revealIncomingArmy();
     }
   }
   private closePanel() {
@@ -9579,7 +9575,7 @@ export class HUD {
     const { slot } = this.recipeEditor;
     this.recipeEditor = undefined;
     this.render();
-    this.focusPresetSection(String(slot));
+    if (!this.revealIncomingArmy(true)) this.focusPresetSection(String(slot));
   }
   private armyPresets() {
     if (this.recipeEditor) return this.recipeEditor.markup(this.model, hudAsset);
@@ -9639,6 +9635,19 @@ export class HUD {
     field?.select();
     this.model.notify('Copy the army link from the field below.');
   }
+  private revealIncomingArmy(fromEditor = false) {
+    if (!this.pendingArmyPreview) return false;
+    const preview = this.modalEl.querySelector('.army-import-preview');
+    if (!preview) return false;
+    if (fromEditor) {
+      const target = preview.querySelector<HTMLElement>('.shared-strip') ?? this.modalEl.querySelector<HTMLInputElement>('#army-code');
+      target?.focus({ preventScroll: true });
+    }
+    preview.scrollIntoView({ block: 'start' });
+    this.pendingArmyPreview = false;
+    this.onSharedPreviewShown('army');
+    return true;
+  }
   receiveArmy(code: string) {
     this.pendingArmyPreview = true;
     this.sharedArmyCode = code;
@@ -9647,7 +9656,7 @@ export class HUD {
       this.model.notify('Shared army ready. Return home and open Saved Recipes to use it.');
       return;
     }
-    this.show('army-presets');
+    if (!this.recipeEditor) this.show('army-presets');
   }
   private moveRecipe(from: number, to: number) {
     if (this.panel !== 'army-presets' || !this.model.moveArmyPreset(from, to)) return;

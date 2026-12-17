@@ -1,5 +1,5 @@
 import type { ArmyPreset, CastlePlan } from '../game/army';
-import { armyFromLink, decodeSharedArmy } from '../game/army-share';
+import { armyFromLink, decodeSharedArmy, MAX_ARMY_CODE_LENGTH } from '../game/army-share';
 import type { ResearchKind } from '../game/data';
 import type { GameModel } from '../game/model';
 import army from '../../reference/hud/army-19.json';
@@ -25,7 +25,7 @@ export function sharedArmyField(input: string, copy: boolean, preview: string) {
     <h3 id="quick-shared-heading" tabindex="-1" data-quick-heading>${icon('Download', 18)} Shared army</h3>
     <p id="shared-hint" class="quick-current-note" data-army-link-hint>${sharedArmyHint(copy)}</p>
     <div class="quick-link-field">
-      <input id="army-code" aria-label="Army link" aria-describedby="shared-hint" inputmode="url" autocomplete="off" spellcheck="false" maxlength="8192" placeholder="Paste a Crown &amp; Clan or Clash army link" value="${html(input)}">
+      <input id="army-code" aria-label="Army link" aria-describedby="shared-hint" inputmode="url" autocomplete="off" spellcheck="false" maxlength="${MAX_ARMY_CODE_LENGTH}" placeholder="Paste a Crown &amp; Clan or Clash army link" value="${html(input)}">
       ${button('army-code-clear', 'Clear link', 'game-btn stone', input ? '' : 'disabled')}
     </div>
     <div class="army-import-preview" aria-live="polite">${preview}</div>

@@ -33,7 +33,8 @@ current assignments alone. An unavailable pet still follows the existing
 substitution notice.
 
 A link received during an attack waits for the player to return home and open
-Quick armies. It does not interrupt or alter combat. The link leaves the address
+Saved Recipes. It does not interrupt or alter combat. A link received while
+editing a recipe waits until you save or dismiss the draft. The link leaves the address
 after being offered, so reloading does not offer it repeatedly. Hosted subpaths
 are retained, while transient query parameters are omitted from outgoing links.
 

@@ -31,9 +31,9 @@ foreign equipment, repeated pets and oversized siege reserves. It accepts only
 Warden ground/air mode values zero and one, retaining them as preview metadata.
 
 The game applies the receiving village's own housing, unlocks and hero fallback
-rules. It does not apply the imported Clan Castle roster or Warden mode: those
-limitations appear before Use and in the completion message. This adds no
-account, donation, research transfer or transport system. Outgoing shares retain
+rules. The [shared panel](../hud/README.md) lists Castle requests and Warden
+mode exclusions before **Copy** and in the completion message. Saving a recipe
+retains its Castle plan for later use. Outgoing shares retain
 the separate local composition format, and save/combat versions are unchanged.
 See [player controls and link boundaries](../../docs/ARMY-SHARING.md).
 
@@ -52,7 +52,7 @@ landscape and desktop previews, explicit exclusions, intact village progress,
 invalid-link recovery and initial navigation. Existing local sharing scenarios
 exercise the shared preview boundary.
 
-![Original-game army preview on a phone](../../docs/screenshots/army-code-phone.png)
+![Web preview of an original-game link on a phone](../../docs/screenshots/army-code-phone.png)
 
 ## Warden code mapping evidence
 

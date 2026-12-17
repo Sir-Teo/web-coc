@@ -227,3 +227,38 @@ for (const [width, height] of [
     await expect(field).toHaveValue('');
   });
 }
+
+test('a link arriving during a recipe edit waits for the draft and keeps large armies scrollable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openArmies(page);
+  await page.locator('[data-action="recipe-edit:0"]').click();
+  await page.locator('[data-action="recipe-adjust:swordsman,1"]').click();
+  const title = page.locator('#recipe-title');
+  await title.fill('Keep this draft');
+  const squads = Array.from({ length: 12 }, (_, i) => `1x${195 + i}`).join('-');
+  const code = `u1x0-1x1-1x6-1x7-${squads}s1x1-1x2`;
+  await page.evaluate((value) => {
+    location.hash = 'army=' + value;
+  }, code);
+  await page.waitForFunction(() => !location.hash);
+  await expect(title).toBeFocused();
+  await expect(title).toHaveValue('Keep this draft');
+  await page.locator('[data-action="recipe-commit"]').click();
+  await expect(page.locator('#army-code')).toHaveValue(code);
+  await expect(page.locator('.shared-panel')).toBeInViewport({ ratio: 0.98 });
+  const strip = page.locator('.shared-strip');
+  await expect(strip).toBeFocused();
+  await expect(strip.getByRole('listitem')).toHaveCount(18);
+  const last = strip.getByRole('listitem').last();
+  await expect(last).not.toBeInViewport();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__game.model.state.armyPresets?.[0])).toMatchObject({
+    name: 'Keep this draft',
+    army: { swordsman: 1 },
+  });
+  expect(await page.evaluate(() => window.__game.model.state.army.swordsman)).toBe(3);
+});
