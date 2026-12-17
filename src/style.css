@@ -572,14 +572,7 @@ h3 {
   gap: 15px;
 }
 .collect-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 8px;
-  padding: 9px 10px;
-  font-size: 12px;
-  font-weight: 800;
+  position: relative;
 }
 .control-hint {
   position: absolute;
@@ -1322,17 +1315,6 @@ h3 {
   .bottom-right {
     right: 11px;
     bottom: calc(119px + env(safe-area-inset-bottom));
-  }
-  .collect-btn {
-    bottom: 87px;
-    padding: 5px 7px;
-    font-size: 10px;
-  }
-  .collect-btn .coin {
-    width: 16px;
-    height: 18px;
-    font-size: 12px;
-    line-height: 13px;
   }
   .bottom-center {
     bottom: calc(16px + env(safe-area-inset-bottom));

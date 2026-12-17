@@ -97,9 +97,46 @@
     sans-serif;
 }
 
-.collect-btn .village-icon {
-  width: 19px;
-  height: 19px;
+/* Keep the web shortcut distinct from a selected producer's Collect face. */
+.collect-btn {
+  display: grid;
+  place-items: center;
+  width: var(--tool-size, 44px);
+  height: var(--tool-size, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 15%;
+  box-shadow: none;
+  background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+  .village-icon {
+    width: 62%;
+    height: 62%;
+    margin-bottom: 25%;
+  }
+  .collect-label {
+    position: absolute;
+    bottom: 6%;
+    color: white;
+    font: calc(var(--tool-size, 44px) * 0.22)/1 var(--heading);
+    text-shadow: 0 2px #3b240e;
+    -webkit-text-stroke: 2.5px #38210e;
+    paint-order: stroke fill;
+  }
+  &:is([data-collect-state='ready'], [data-collect-state='blocked'])::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #a7d789;
+    border: 1px solid #172922;
+    pointer-events: none;
+  }
+  &[data-collect-state='blocked']::after {
+    background: #ffc07b;
+  }
 }
 .left-tools .square-btn > .village-icon {
   width: 68%;
@@ -393,41 +430,15 @@
     }
     .collect-btn {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: var(--tool-size);
-      width: var(--tool-size);
-      min-height: var(--tool-size);
-      height: var(--tool-size);
-      padding: 2px 2px 10px;
-      gap: 1px;
-      font: 11px/1 var(--heading);
-      text-shadow: none;
-      color: #482f19;
       inset: auto;
       margin-right: calc(var(--tool-size) + 9px);
     }
-    .collect-btn .village-icon {
-      height: 72%;
-      width: 83%;
-    }
-    .collect-label {
-      position: absolute;
-      bottom: 1px;
-      color: white;
-      font-size: clamp(10px, 1.9vh, 14px);
-      white-space: nowrap;
-    }
-    .village-store .tool-label,
-    .collect-label {
+    .village-store .tool-label {
       text-shadow: 0 2px #3b240e;
       -webkit-text-stroke: 2.5px #38210e;
       paint-order: stroke fill;
     }
-    .left-tools [data-action='battle-log'],
-    .collect-btn {
+    .left-tools [data-action='battle-log'] {
       border: 0;
       border-radius: 15%;
       box-shadow: none;
@@ -436,13 +447,6 @@
     :is(.attack-btn, .shop-btn, .square-btn, .train-add, .roster-toggle, .collect-btn):active {
       translate: 0 2px;
       filter: brightness(0.95);
-    }
-    .collect-btn .village-icon {
-      margin-bottom: 6px;
-    }
-    .collect-label::after {
-      top: -21px;
-      right: -4px;
     }
     .roster-toggle[aria-expanded='false'] + .army-tray {
       display: none;

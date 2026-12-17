@@ -144,9 +144,10 @@ try {
     }
     await shot('town-hall-1');
     await tap('close');
-    // Collect overlaps the center of this saved Town Hall in short portrait.
-    // Hit the upper tile of the footprint through the canvas.
-    await fieldTap(22.5, 21.5);
+    await shot('field');
+    // The old shortcut obscures the middle of this save's Town Hall.
+    if (baselineDist) await fieldTap(22.5, 21.5);
+    else await fieldTap(24, 23);
     await expect(page.locator('.building-context h2')).toHaveText('Town Hall');
     await tap('upgrade:1');
     if (!baselineDist) await tap('confirm-upgrade');

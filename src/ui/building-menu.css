@@ -340,6 +340,10 @@
     &:has(.context-actions > :nth-child(6)) {
       --tile: clamp(64px, min(20vh, (var(--available) - 20px) / 6), 100px);
     }
+    /* Town Hall can show both Guardians and the active defender. */
+    &:has(.context-actions > :nth-child(7)) {
+      --tile: clamp(54px, min(20vh, (var(--available) - 25px) / 7), 100px);
+    }
     --base: var(--edge-b);
     --corner: calc(var(--action-size) + 2 * var(--tool-size) + 34px);
     --left: calc(var(--edge-l) + var(--corner));

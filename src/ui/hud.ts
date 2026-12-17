@@ -6595,7 +6595,10 @@ export class HUD {
     const roster = this.villageArmy();
     const awards = m.achievements;
     const ready = awards.reduce((count, entry) => count + Number(entry.ready), passReady);
-    this.achievementNotice.observe(m, awards, this.panel === 'achievements', !this.panel && !this.drawerPanel && !m.placement);
+    this.achievementNotice.observe(
+      m, awards, this.panel === 'achievements',
+      !this.panel && !this.drawerPanel && !m.placement && !m.selected,
+    );
     return `
  ${villageProfile(m, hudAsset('townhall', m.townhallLevel))}
  <div class="village-status"><div class="status-chips">${workerCounter(m)}<button data-action="help" aria-label="How to play" title="How to play">${icon('Info', 20)} <b>Village guide</b></button></div></div>

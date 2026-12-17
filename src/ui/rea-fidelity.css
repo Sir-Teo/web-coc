@@ -385,37 +385,6 @@ textarea:focus-visible,
   background: #ffffff38;
 }
 
-.collect-btn {
-  background: linear-gradient(180deg, #374b2fec 0%, #21301cf2 100%);
-  border: 1px solid #e6d5918c;
-  border-bottom: 3px solid #152112;
-  color: #fff8de;
-  text-shadow: var(--coc-outline-sm);
-  box-shadow:
-    inset 0 1px 0 #ffffff2a,
-    0 3px 7px #101b0e66;
-  transition: filter 0.14s ease, transform 0.1s ease;
-}
-
-.collect-btn.has-loot {
-  border-color: #ffe270;
-  border-bottom-color: #6b4508;
-  box-shadow:
-    0 0 10px #ffd84d40,
-    inset 0 1px 0 #fff5b866,
-    0 3px 7px #101b0e66;
-}
-
-.collect-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.collect-btn:active:not(:disabled) {
-  transform: translateY(2px);
-}
-
-
-
 .control-hint {
   color: #f3f7e3e6;
   text-shadow: var(--coc-outline-sm);

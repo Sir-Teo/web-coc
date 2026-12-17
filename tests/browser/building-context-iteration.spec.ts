@@ -705,4 +705,8 @@ test('building menu keeps the title and action faces centered as the camera move
     .locator('.game-btn')
     .evaluateAll((buttons) => new Set(buttons.map((b) => b.getBoundingClientRect().top)).size);
   expect(rows).toBe(1);
+  // The newly earned Town Hall achievement must wait for the action strip to close.
+  await expect(page.locator('[data-award-notice]')).toHaveCount(0);
+  await menu.locator('.context-close').tap();
+  await expect(page.locator('[data-award-notice]')).toBeVisible();
 });

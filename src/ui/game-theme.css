@@ -141,7 +141,6 @@
 :is(
   .status-chips button,
   .camera-tools,
-  .collect-btn,
   .army-tray,
   .edit-toolbar,
   .placement-banner,
@@ -625,27 +624,6 @@
 }
 .resource-amount[data-wallet-size='long'] {
   font-size: 17px;
-}
-.collect-btn .collect-label {
-  position: relative;
-}
-.collect-btn .collect-label::after {
-  content: '';
-  position: absolute;
-  right: -6px;
-  top: -3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #a7d789;
-  border: 1px solid #172922;
-  pointer-events: none;
-}
-.collect-btn[data-collect-state='waiting'] .collect-label::after {
-  display: none;
-}
-.collect-btn[data-collect-state='blocked'] .collect-label::after {
-  background: #ffc07b;
 }
 @media (max-width: 700px), (max-height: 600px) and (min-aspect-ratio: 4/3) {
   .resource-topline {

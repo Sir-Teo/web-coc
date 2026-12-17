@@ -57,8 +57,7 @@
   }
 }
 
-/* Between the corner actions, keep Collect and Edit Army on separate lines.
-   The Town Hall level is already shown beside the player name. */
+/* Put Collect beside Build so the central field stays tappable above Edit Army. */
 @media (max-width: 700px) and (aspect-ratio < 4/3) {
   #hud {
     --action-offset: calc((var(--hud-left) - var(--hud-right)) / 2);
@@ -76,11 +75,8 @@
   }
   .collect-btn {
     position: fixed;
-    left: calc(50% + var(--action-offset));
-    right: auto;
+    right: calc(var(--hud-right) + var(--village-action-width) + 8px);
     bottom: calc(163px + env(safe-area-inset-bottom));
-    translate: -50% 0;
-    min-height: 44px;
   }
 }
 
@@ -211,17 +207,6 @@
   }
   .collect-btn {
     position: static;
-    translate: none;
-    min-height: 44px;
-    padding: 6px 8px;
-    font-size: 11px;
-    gap: 5px;
-  }
-  .collect-btn .coin {
-    width: 16px;
-    height: 18px;
-    font-size: 12px;
-    line-height: 13px;
   }
   .bottom-center {
     /* The right group also carries Collect and its 8px gap. */
