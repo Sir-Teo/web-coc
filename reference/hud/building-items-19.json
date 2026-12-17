@@ -1,0 +1,276 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "boostersSha256": "afa50681f165f5b9f652ba2fdfd9bbc990726eea23e4c7909e9f244cc4ccd947",
+  "buildingsSha256": "46f73aabc8d422d067fadc6431c70066d3ec94dafc6789a65a167971d96afaae",
+  "storage": {
+    "goldstorage": {
+      "item": "rune-of-gold",
+      "resource": "gold",
+      "column": "MaxStoredGold"
+    },
+    "elixirstorage": {
+      "item": "rune-of-elixir",
+      "resource": "elixir",
+      "column": "MaxStoredElixir"
+    },
+    "darkstorage": {
+      "item": "rune-of-dark-elixir",
+      "resource": "dark",
+      "column": "MaxStoredDarkElixir"
+    }
+  },
+  "actions": {
+    "fill": {
+      "label": "Fill",
+      "tid": "TID_BUTTON_USE_FILL_STORAGE_BOOSTER",
+      "standard": {
+        "export": "buildingbutton_magic_item_fill_storage",
+        "clip": 24563,
+        "size": 100,
+        "icon": [
+          -34.4,
+          -38.45,
+          37.58,
+          33.53
+        ],
+        "amount": [
+          -46.0,
+          -46.0,
+          48.0,
+          -20.0
+        ],
+        "caption": [
+          -45.0,
+          12.0,
+          46.0,
+          44.0
+        ]
+      },
+      "phone": {
+        "export": "iphone_buildingbutton_magic_item_fill_storage",
+        "clip": 24466,
+        "size": 114,
+        "icon": [
+          -39.8,
+          -42.9,
+          41.15,
+          38.05
+        ],
+        "amount": [
+          -52.0,
+          -51.0,
+          54.0,
+          -25.0
+        ],
+        "caption": [
+          -51.0,
+          13.0,
+          54.0,
+          49.0
+        ]
+      }
+    },
+    "upgrade": {
+      "label": "Upgrade",
+      "tid": "TID_BUTTON_UPGRADE",
+      "standard": {
+        "export": "buildingbutton_magic_item_upgrade",
+        "clip": 24562,
+        "size": 100,
+        "icon": [
+          -34.4,
+          -38.45,
+          37.58,
+          33.53
+        ],
+        "amount": [
+          -46.0,
+          -46.0,
+          48.0,
+          -20.0
+        ],
+        "caption": [
+          -45.0,
+          12.0,
+          46.0,
+          44.0
+        ]
+      },
+      "phone": {
+        "export": "iphone_buildingbutton_magic_item_upgrade",
+        "clip": 24465,
+        "size": 114,
+        "icon": [
+          -39.8,
+          -42.9,
+          41.15,
+          38.05
+        ],
+        "amount": [
+          -52.0,
+          -51.0,
+          54.0,
+          -25.0
+        ],
+        "caption": [
+          -51.0,
+          13.0,
+          54.0,
+          49.0
+        ]
+      }
+    },
+    "finish": {
+      "label": "Finish Now",
+      "tid": "TID_BUTTON_SPEEDUP",
+      "standard": {
+        "export": "booster_button_speed_up",
+        "clip": 24578,
+        "size": 100,
+        "icon": [
+          -34.4,
+          -38.45,
+          37.58,
+          33.53
+        ],
+        "amount": [
+          -46.0,
+          -46.0,
+          48.0,
+          -20.0
+        ],
+        "caption": [
+          -45.0,
+          12.0,
+          46.0,
+          44.0
+        ]
+      },
+      "phone": {
+        "export": "iphone_booster_button_speed_up",
+        "clip": 24489,
+        "size": 114,
+        "icon": [
+          -39.9,
+          -42.95,
+          41.05,
+          38.0
+        ],
+        "amount": [
+          -50.0,
+          -51.0,
+          53.0,
+          -25.0
+        ],
+        "caption": [
+          -53.0,
+          13.0,
+          55.0,
+          49.0
+        ]
+      }
+    },
+    "resources": {
+      "label": "Boost All",
+      "tid": "TID_BUTTON_BOOST_ALL",
+      "standard": {
+        "export": "booster_button_boost_all",
+        "clip": 24581,
+        "size": 100,
+        "icon": [
+          -34.4,
+          -38.45,
+          37.58,
+          33.53
+        ],
+        "amount": [
+          -46.0,
+          -46.0,
+          48.0,
+          -20.0
+        ],
+        "caption": [
+          -45.0,
+          12.0,
+          46.0,
+          44.0
+        ]
+      },
+      "phone": {
+        "export": "iphone_booster_button_boost_all",
+        "clip": 24494,
+        "size": 114,
+        "icon": [
+          -39.8,
+          -42.9,
+          41.15,
+          38.05
+        ],
+        "amount": [
+          -52.0,
+          -51.0,
+          54.0,
+          -25.0
+        ],
+        "caption": [
+          -51.0,
+          13.0,
+          54.0,
+          49.0
+        ]
+      }
+    },
+    "builders": {
+      "label": "Boost Builders",
+      "tid": "TID_BUTTON_BOOST_BUILDERS",
+      "standard": {
+        "export": "booster_button_boost_builders",
+        "clip": 24580,
+        "size": 100,
+        "icon": [
+          -34.4,
+          -38.45,
+          37.58,
+          33.53
+        ],
+        "amount": [
+          -46.0,
+          -46.0,
+          48.0,
+          -20.0
+        ],
+        "caption": [
+          -45.0,
+          12.0,
+          46.0,
+          44.0
+        ]
+      },
+      "phone": {
+        "export": "iphone_booster_button_boost_builders",
+        "clip": 24493,
+        "size": 114,
+        "icon": [
+          -39.8,
+          -42.9,
+          41.15,
+          38.05
+        ],
+        "amount": [
+          -52.0,
+          -51.0,
+          54.0,
+          -25.0
+        ],
+        "caption": [
+          -51.0,
+          13.0,
+          54.0,
+          49.0
+        ]
+      }
+    }
+  }
+}

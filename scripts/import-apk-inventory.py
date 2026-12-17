@@ -14,6 +14,56 @@ from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import frame_layers, ui_renderer
 
 
+def building_items(archive, sc, meta, rows, labels, draw):
+    # These controls have a selectable item and a live amount in the same
+    # background. Verify each export before reusing the existing action sheet.
+    keys = {
+        'fill': ('buildingbutton_magic_item_fill_storage', 'USE_FILL_STORAGE_BOOSTER'),
+        'upgrade': ('buildingbutton_magic_item_upgrade', 'UPGRADE'),
+        'finish': ('booster_button_speed_up', 'SPEEDUP'),
+        'resources': ('booster_button_boost_all', 'BOOST_ALL'),
+        'builders': ('booster_button_boost_builders', 'BOOST_BUILDERS'),
+    }
+    table = archive.read('assets/logic/buildings.csv')
+    buildings = records(decoded_rows(table))
+    output = {k: meta[k] for k in ('version', 'displaySha256', 'textsSha256', 'boostersSha256')}
+    output.update(buildingsSha256=digest(table), storage={}, actions={})
+    for building, key, resource in [('Gold Storage', 'goldstorage', 'gold'),
+                                    ('Elixir Storage', 'elixirstorage', 'elixir'),
+                                    ('Dark Elixir Storage', 'darkstorage', 'dark')]:
+        item = 'rune-of-' + building.split(' Storage')[0].lower().replace(' ', '-')
+        row, = rows['Rune of ' + building.split(' Storage')[0]]
+        column = 'MaxStored' + row['FillStorageResource']
+        require(all(int(level.get(column) or 0) > 0 for level in buildings[building]),
+                'Review storage for ' + item)
+        require(meta['items'][item]['export'] == row['IconExportName'], 'Review rune icon')
+        output['storage'][key] = dict(item=item, resource=resource, column=column)
+    for key, (name, tid) in keys.items():
+        label = 'TID_BUTTON_' + tid
+        output['actions'][key] = dict(label=labels[label], tid=label)
+    for variant, prefix, sheet in [('standard', '', 'building-menu-19'),
+                                    ('phone', 'iphone_', 'phone-building-menu-19')]:
+        grid = json.loads((ROOT / 'reference/hud' / (sheet + '.json')).read_bytes())
+        base = grid['faces']['magic_item_upgrade']
+        for key, (name, tid) in keys.items():
+            export = prefix + name
+            root = sc.exports[export]
+            slots = placements(sc, root)
+            label = 'TID_BUTTON_' + tid
+            require(set(slots) == {'booster_icon', 'amount', label}, 'Review slots ' + export)
+            clip = sc.clip(root)
+            layers = [clip['children'][slot] for slot, _, _ in clip['frames'][0]]
+            require(layers == [24218, slots['booster_icon']['id'], slots['amount']['id'],
+                               slots[label]['id']], 'Review action layers ' + export)
+            image = draw(frame_layers(sc, export, root, [24218]))
+            require(image.size == (grid['cell'], grid['cell']) and
+                    digest(image.tobytes()) == base['rgbaSha256'], 'Review background ' + export)
+            output['actions'][key][variant] = dict(export=export, clip=root, size=grid['cell'],
+                icon=slots['booster_icon']['bounds'], amount=slots['amount']['bounds'],
+                caption=slots[label]['bounds'])
+    return ROOT / 'reference/hud/building-items-19.json', (json.dumps(output, indent=2)+'\n').encode()
+
+
 def generate(archive):
     _, source = attachment_source(archive, 'sc/ui.sc')
     sc = SC6(source)
@@ -91,6 +141,7 @@ def generate(archive):
         img = draw(frame_layers(sc, name, clip, layers, index))
         yield asset(name, img, [clip, *layers])
     yield ROOT / 'reference/hud/inventory-19.json', (json.dumps(meta, indent=2)+'\n').encode()
+    yield building_items(archive, sc, meta, rows, labels, draw)
 
 
 if __name__ == '__main__':
