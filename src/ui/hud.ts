@@ -2815,8 +2815,9 @@ export class HUD {
         this.audio.playModeToggle();
         break;
       case 'gear-mode':
-        this.model.toggleGearMode();
-        this.audio.playModeToggle();
+        if (arg === 'fast' || arg === 'long') {
+          if (m.toggleGearMode(arg)) this.audio.playModeToggle();
+        } else if (!arg && m.toggleGearMode()) this.audio.playModeToggle();
         break;
       case 'wall-rotate':
         m.rotateWallMove();
@@ -9671,21 +9672,31 @@ export class HUD {
   private spellInfo() {
     return spellInfo(this.model, this.inspectedSpell);
   }
-  private xbowModeOptions(b: Building) {
-    return `<div class="xbow-mode-options" role="group" aria-label="X-Bow targeting">${(
-      [
-        ['ground', 'Ground only'],
-        ['both', 'Ground & air'],
-      ] as const
-    ).map(([mode, label]) => {
-      const active = mode === (b.xbowMode ?? 'ground');
-      return button(
-        `xbow-mode:${mode}`,
-        `<span>${label}</span><small>${xbowRange(mode)} tiles</small>`,
-        `game-btn ${active ? 'green' : 'stone'}`,
-        `aria-pressed="${active}"`,
-      );
-    }).join('')}</div>`;
+  private buildingModeOptions(b: Building) {
+    if (b.constructing) return '';
+    if (b.geared && isGearable(b.kind))
+      return `<p class="building-mode"><b>${b.kind === 'archertower' ? 'Fast Attack' : 'Burst'} mode</b></p>`;
+    if (b.kind !== 'xbow' && b.kind !== 'multigeartower') return '';
+    const xbow = b.kind === 'xbow';
+    const current = xbow ? b.xbowMode ?? 'ground' : b.gearMode ?? 'long';
+    const options = xbow
+      ? ([
+          ['ground', 'Ground only', xbowRange('ground')],
+          ['both', 'Ground & air', xbowRange('both')],
+        ] as const)
+      : ([
+          ['long', 'Long Range', weaponFor({ ...b, gearMode: 'long' })!.range],
+          ['fast', 'Fast Attack', weaponFor({ ...b, gearMode: 'fast' })!.range],
+        ] as const);
+    const controls = options.map(([mode, label, range]) =>
+      button(
+        `${xbow ? 'xbow' : 'gear'}-mode:${mode}`,
+        `<span>${label}</span><small>${range} tiles</small>`,
+        `game-btn ${mode === current ? 'green' : 'stone'}`,
+        `aria-pressed="${mode === current}"`,
+      ),
+    ).join('');
+    return `<div class="building-mode" role="group" aria-label="${xbow ? 'X-Bow targeting' : 'Multi-Gear Tower attack mode'}">${controls}</div>`;
   }
   private facilityUnlockNames(b: Building) {
     if (b.kind === 'barracks' || b.kind === 'darkbarracks' || b.kind === 'workshop') {
@@ -9797,8 +9808,7 @@ export class HUD {
       return `<tr><td><span class="info-stat-label">${statIcon(b.kind, label, ic, 15)} <span>${html(label)}</span></span></td><td>${html(current)}</td>${comparison}</tr>`;
     }).join('')}</tbody></table></div>
  ${b.kind === 'townhall' && m.starBonusBoosted ? hallBoostTiles(b.level, { end: m.starBonus.boostUntil!, now: m.clock }) : ''}
- ${b.kind === 'xbow' && !b.constructing ? this.xbowModeOptions(b) : ''}
- ${b.kind === 'multigeartower' ? `<p class="building-mode"><b>${b.gearMode === 'fast' ? 'Fast Attack' : 'Long Range'} mode</b></p>` : b.geared && isGearable(b.kind) ? `<p class="building-mode"><b>${b.kind === 'archertower' ? 'Fast Attack' : 'Burst'} mode</b></p>` : ''}
+ ${this.buildingModeOptions(b)}
  ${b.kind === 'clancastle' && !b.constructing && !b.npc ? castleDefense(m, hudAsset) : ''}
  ${destination && !b.improving && nextUnlocks.length ? `<p class="upgrade-unlocks">Unlocks at level ${b.level + 1}: <b>${nextUnlocks.join(', ')}</b></p>` : ''}
  ${merges.length ? `<p class="upgrade-unlocks townhall-merge-consequence">Starting this upgrade permanently merges ${merges.map(({ kind, level }) => `level ${level} ${BUILDINGS[kind].name}`).join(', ')} into the Town Hall${b.level === 16 ? '. Inferno Artillery becomes available when Town Hall 17 completes' : ''}.</p>` : ''}

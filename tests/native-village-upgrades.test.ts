@@ -151,7 +151,11 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(m.cycleSpellTowerMode()).toBe(true);
     expect(m.state.buildings.find((b) => b.id === 10)!.spellMode).toBe('poison');
     select(m, 11);
+    expect(m.toggleGearMode('long')).toBe(false);
     expect(m.toggleGearMode()).toBe(true);
+    expect(m.toggleGearMode('fast')).toBe(false);
+    expect(m.toggleGearMode('long')).toBe(true);
+    expect(m.toggleGearMode('fast')).toBe(true);
     expect(m.state.buildings.find((b) => b.id === 11)!.gearMode).toBe('fast');
     select(m, 12);
     expect(m.rotateSweeper()).toBe(true);

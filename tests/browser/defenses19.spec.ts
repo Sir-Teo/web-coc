@@ -157,6 +157,18 @@ test('Town Hall 19 defenses share the map and follow both Multi-Gear and X-Bow m
   await page.locator('.building-menu [data-action="info"]').tap();
   await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/multigeartower/alternate.png');
   await expect(page.locator('.info-table tr').filter({ hasText: 'Damage per second' })).toContainText('770');
+  const gear = page.getByRole('group', { name: 'Multi-Gear Tower attack mode' });
+  const fast = gear.getByRole('button', { name: 'Fast Attack 8 tiles' });
+  const long = gear.getByRole('button', { name: 'Long Range 12 tiles' });
+  await expect(fast).toHaveAttribute('aria-pressed', 'true');
+  await fast.tap();
+  await expect(fast).toHaveAttribute('aria-pressed', 'true');
+  await long.tap();
+  await expect(long).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', '/assets/home-19/multigeartower/portrait.png');
+  await expect(page.locator('.info-table tr').filter({ hasText: 'Damage per second' })).toContainText('430');
+  await expect.poll(modes).toMatchObject({ mode: expect.stringContaining('merged_cat_archer_lvl4') });
+  await fast.tap();
   await expect(page.locator('.info-table tr').filter({ hasText: 'Shots per burst' })).toContainText('4');
   await expect(page.locator('.info-table th')).toHaveCount(2);
   await expect(page.locator('.info-upgrade')).toBeInViewport({ ratio: 0.99 });

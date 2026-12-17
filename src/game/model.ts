@@ -4383,12 +4383,15 @@ export class GameModel {
     return true;
   }
   /** Multi-Gear Tower: Long Range or Fast Attack. */
-  toggleGearMode() {
+  toggleGearMode(mode?: GearMode) {
     if (this.battle || this.placement || this.wallMove) return false;
     const b = this.state.buildings.find((v) => v.id === this.selected);
     if (!b || b.kind !== 'multigeartower' || b.constructing) return false;
+    const current = b.gearMode ?? 'long';
+    const next = mode ?? (current === 'fast' ? 'long' : 'fast');
+    if (next === current) return false;
     if (this.editing) this.recordPositions();
-    b.gearMode = b.gearMode === 'fast' ? 'long' : 'fast';
+    b.gearMode = next;
     this.changed();
     return true;
   }

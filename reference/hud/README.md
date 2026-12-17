@@ -589,10 +589,13 @@ The browser checks write previews to `output/menu-evidence/upgrade-window-19`.
 
 The `max_level` control in `info_screen_new` uses a 475 × 77 background.
 Its two frames position a single title or a title plus a Supercharge note.
-The web game aligns this banner under the stats and extends the portrait
-alongside it. Narrow screens stack the panels. Buildings with extra controls
-keep the banner after those controls in reading order. The English heading
-is local. Air Defense 16 retains earlier charges and can finish a pending charge.
+On wide screens the banner sits below the stats. The X-Bow and Multi-Gear
+Tower have a pair of mode buttons under the portrait. This web layout lets
+players change a mode while comparing the portrait, weapon and range. The
+buttons use the simulation's current range. Selecting an active mode leaves
+the tower unchanged. Narrow screens stack these panels in reading order.
+The heading and mode controls are local choices. Air Defense 16 retains
+earlier charges and can finish a pending charge.
 The web game removes them when level 17 completes.
 
 ## Supercharge review
