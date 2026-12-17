@@ -4,12 +4,32 @@ import {
   collectorProduction,
   produceCollector,
 } from '../src/game/collector-production';
+import { BUILDINGS } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
 
 describe('collector production', () => {
+  it.each([
+    ['goldmine', 18, 8190, 455000],
+    ['collector', 18, 8190, 455000],
+    ['darkdrill', 12, 220, 5060],
+  ] as const)('retains stored %s through a charged upgrade and produces only after completion', (kind, level, perHour, capacity) => {
+    const m = offlineCollector(kind, level - 1);
+    const b = m.state.buildings[0];
+    b.supercharge = 1;
+    b.stored = 100;
+    b.upgradeEnd = m.clock + HOUR;
+    m.tick(m.clock + 2 * HOUR);
+    expect(b.level).toBe(level);
+    expect(b.supercharge).toBeUndefined();
+    expect(b.stored).toBe(100 + perHour);
+    m.tick(m.clock + 100 * HOUR);
+    expect(b.stored).toBe(capacity);
+    expect(collectionIndicator(kind, level, b.stored)).toBe('full');
+  });
+
   it('never loses income across an upgrade', () => {
     for (const kind of ['goldmine', 'collector', 'darkdrill'] as const) {
-      const max = kind === 'darkdrill' ? 11 : 17;
+      const max = BUILDINGS[kind].maxLevel;
       for (let level = 1; level < max; level++) {
         const now = collectorProduction(kind, level),
           next = collectorProduction(kind, level + 1);
@@ -47,7 +67,7 @@ describe('collector production', () => {
 
 const HOUR = 3_600_000;
 const START = 1_000_000;
-function offlineCollector(kind: 'goldmine' | 'collector', level = 12) {
+function offlineCollector(kind: 'goldmine' | 'collector' | 'darkdrill', level = 12) {
   const model = new GameModel();
   model.state.lastTick = START;
   model.state.buildings = [makeBuilding(9000, kind, 30, 30, level)];

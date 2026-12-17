@@ -97,6 +97,7 @@ import { DarkDrillPresentation, preloadDarkDrills } from './dark-drill-scene';
 import type { LateCampaignPresentation } from './late-campaign-scene';
 import { hasLateArt, lateArt, lateAsset, lateTexture } from './late-campaign-art';
 import { isLateBuilding, isLateCampaignBuilding, lateUnitTimeLost } from './late-campaign';
+import { usesDrillBody } from './dark-drill-stats';
 import { darkDrillArtLoaded, darkDrillBounds, loadDarkDrillArt } from './dark-drill-art';
 import { loadXbowArt, xbowArtLoaded } from './xbow-poses';
 import { infernoSoundCues } from './inferno-sounds';
@@ -3314,7 +3315,7 @@ export class VillageScene extends Phaser.Scene {
         this.model.battle,
         this.model.reducedMotion,
       );
-    if (b.kind === 'darkdrill')
+    if (usesDrillBody(b))
       return darkDrillBounds(
         b,
         this.model.reducedMotion ? 0 : (this.model.battle?.elapsed ?? this.renderClock / 1000),
@@ -3929,7 +3930,7 @@ export class VillageScene extends Phaser.Scene {
     if (b.hp <= 0) {
       this.renderRuin(b, im);
     }
-    if (b.kind === 'clancastle' || b.kind === 'inferno' || b.kind === 'darkdrill') im.setAlpha(0);
+    if (b.kind === 'clancastle' || b.kind === 'inferno' || usesDrillBody(b)) im.setAlpha(0);
     // Late campaign families draw their own bodies, foundations and ruins; until their art has
     // loaded (in battle or in a home village that owns one), the fallback sprites have no
     // texture to show either.
@@ -3976,7 +3977,7 @@ export class VillageScene extends Phaser.Scene {
       c.setFrame(frame);
     }
     const y =
-      b.kind === 'darkdrill'
+      usesDrillBody(b)
         ? p.y + darkDrillBounds(b, 0)[1] - 13
         : p.y - im.displayHeight * 0.86 - 13;
     const reduced = this.model.reducedMotion;
@@ -4003,7 +4004,7 @@ export class VillageScene extends Phaser.Scene {
     const span = (bounds: readonly number[]) => bounds[3] - bounds[1];
     if (b.kind === 'archertower' && (!this.model.battle || this.model.battle.nativeArcherTowers))
       return span(villageArcherTowerBounds(intact, 0));
-    if (b.kind === 'darkdrill') return span(darkDrillBounds(intact, 0));
+    if (usesDrillBody(b)) return span(darkDrillBounds(intact, 0));
     if (b.kind === 'inferno') return span(infernoBounds(b.level, 'setup', 0, b.infernoMode));
     if (b.kind === 'clancastle') return span(castleBounds(b.level));
     if (b.kind === 'cannon' && !b.npc) return span(cannonBounds(b.level));

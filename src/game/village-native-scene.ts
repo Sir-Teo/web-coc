@@ -21,10 +21,7 @@ import { DecodedImageCache } from './decoded-image-cache';
 import { goblinMap, NATIVE_CAMPAIGN } from './native-campaign';
 import { campaignStorageFill } from './campaign-storage-fill';
 import { runtimeBudget } from './runtime-budget';
-import progressionSource from '../../reference/full-client/progression.json' with { type: 'json' };
-const progression = progressionSource as unknown as {
-  buildings: Record<string, (typeof progressionSource.buildings)['townhall']>;
-};
+import { collectorProduction, isCollector } from './collector-production';
 import { homeLevels, homeFamilies, expandedLevel } from './home-expansion';
 import index from '../../reference/full-client/village-art.json' with { type: 'json' };
 
@@ -742,11 +739,9 @@ export class VillageNativePresentation {
             ? goblinBattle
               ? campaignStorageFill(b, goblinBattle, storage)
               : storage === 'dark' && battle?.practice ? 1 : this.storageFill(storage)
-            : b.stored /
-              Math.max(
-                1,
-                progression.buildings[b.kind].levels[b.level - 1]?.productionCapacity ?? 1,
-              );
+            : isCollector(b.kind)
+              ? b.stored / collectorProduction(b.kind, b.level, b.supercharge).capacity
+              : 0;
           controls.resource = Math.round(Math.max(0, Math.min(1, fraction)) * (resource - 1));
         }
         const key = `${packKey(family, variant)}:${ref.scene}`;

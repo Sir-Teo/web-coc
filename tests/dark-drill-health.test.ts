@@ -4,11 +4,11 @@ import { GameModel, makeBuilding } from '../src/game/model';
 import { emptyArmy, emptySpells, defaultSpellLevels } from '../src/game/army';
 import { replayBattle, validateReplay, type ReplayData } from '../src/game/replay';
 
-it('uses original Drill health across all eleven tiers', () => {
-  expect(Array.from({ length: 11 }, (_, i) => buildingHp('darkdrill', i + 1))).toEqual([
-    800, 860, 920, 980, 1060, 1160, 1280, 1380, 1480, 1550, 1600,
+it('uses original Drill health across all twelve tiers', () => {
+  expect(Array.from({ length: 12 }, (_, i) => buildingHp('darkdrill', i + 1))).toEqual([
+    800, 860, 920, 980, 1060, 1160, 1280, 1380, 1480, 1550, 1600, 1650,
   ]);
-  for (let level = 1; level <= 11; level++)
+  for (let level = 1; level <= 12; level++)
     expect(makeBuilding(1, 'darkdrill', 10, 10, level).maxHp).toBe(buildingHp('darkdrill', level));
 });
 it('preserves damage fraction in old village saves and uses source health for new practice battles', () => {

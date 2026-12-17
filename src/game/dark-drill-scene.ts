@@ -18,7 +18,7 @@ import {
   darkDrillBuildingPoses,
   drillReservoir,
 } from './dark-drill-art';
-import { darkDrillStats } from './dark-drill-stats';
+import { darkDrillStats, usesDrillBody } from './dark-drill-stats';
 import { registerCachedSample } from './sample-audio';
 import { presentationLive, presentationTime } from './presentation-clock';
 import { guardRender } from './render-guard';
@@ -128,7 +128,7 @@ export class DarkDrillPresentation {
     const zoom = quantizedDensity(Math.max(1, camera.zoomX, camera.zoomY));
     for (const building of buildings) {
       // Until the family's graph arrives the fallback sprite stands in for the native body.
-      if (building.kind !== 'darkdrill' || !darkDrillArtLoaded()) continue;
+      if (!usesDrillBody(building) || !darkDrillArtLoaded()) continue;
       wanted.add(building.id);
       let view = this.drills.get(building.id);
       if (!view)

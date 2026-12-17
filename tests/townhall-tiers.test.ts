@@ -55,12 +55,15 @@ describe('Town Hall tier catalog', () => {
   it('matches archived tiers through 18 plus verified new building levels', () => {
     // The families the native roster added carry their own client tier columns, which
     // tests/native-village-upgrades.test.ts checks against the same source.
+    const additions: Partial<Record<BuildingKind, number>> = {
+      blacksmith: 11, goldmine: 18, collector: 18, darkdrill: 12,
+    };
     for (const kind of BUILDING_KEYS.filter((k) => SOURCE_NAME[k])) {
       const name = SOURCE_NAME[kind]!;
       expect(name, kind).toBeTruthy();
       for (let th = 1; th <= 18; th++) {
         const archived = name === 'Town Hall' ? MAX_TOWNHALL : sourceCeiling(name, th);
-        const level = kind === 'blacksmith' && th === 18 ? 11 : archived;
+        const level = th === 18 ? additions[kind] ?? archived : archived;
         const count = name === 'Town Hall' ? 1 : level ? sourceCount(name, th) : 0;
         expect(maxCountFor(kind, th), `${name} count TH${th}`).toBe(count);
         expect(maxLevelFor(kind, th), `${name} level TH${th}`).toBe(count ? level : 0);

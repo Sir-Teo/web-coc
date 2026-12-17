@@ -54,10 +54,11 @@ it('adapts all captured Drill tiers alongside home progression', () => {
   } finally {
     stage.buildings = original;
   }
-  // Town Hall 9 buys levels 4-6 and the ladder reaches every captured tier by Town Hall 16.
-  expect(BUILDINGS.darkdrill.maxLevel).toBe(11);
+  // The campaign ends at 11. Home Village adds a twelfth tier at Town Hall 18.
+  expect(BUILDINGS.darkdrill.maxLevel).toBe(12);
   expect(maxLevelFor('darkdrill', 9)).toBe(6);
-  expect(maxLevelFor('darkdrill', MAX_TOWNHALL)).toBe(11);
+  expect(maxLevelFor('darkdrill', 17)).toBe(11);
+  expect(maxLevelFor('darkdrill', MAX_TOWNHALL)).toBe(12);
 });
 it('admits Midnight Oil with its resolved Drill and defenses', () => {
   expect(nativeCampaignIssues(58)).not.toContain('Dark Elixir Drill');

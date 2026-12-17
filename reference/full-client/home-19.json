@@ -31,6 +31,7 @@
     "sc/buildings_25.sctx": "cb4e760d794f900b28713ba0fb9244c530d071de28dcb4ba770a4ee93956d6de",
     "sc/buildings_28.sctx": "e7ab25157d6073485622f519ca20b155a22db5e82008466d96af9a168990b375",
     "sc/buildings_4.sctx": "0ce3c7f0531567e092b3a1df8dbffceae0a77a97a44659b24662342e493327b9",
+    "sc/buildings_43.sctx": "9786639e32735620fbd7e4e99a8ab32c1afde56913b7a41d775ec220cc91bc85",
     "sc/buildings_68.sctx": "f88d9be327583f426997f9a39dcc6e663b2e1fc26e50e3c09d6395f75984e4fa",
     "sc/buildings_31.sctx": "da0be2ebfab9f8151706ca5a7de156589216d8c8b5264b6c0ee89cbf16792b5e",
     "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
@@ -282,6 +283,39 @@
       "shiny": 50000,
       "glowy": 5000,
       "starry": 1000
+    },
+    "goldmine": {
+      "name": "Gold Mine",
+      "level": 18,
+      "townhall": 18,
+      "hp": 1450,
+      "size": 3,
+      "export": "goldmine_lvl18",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0
+    },
+    "collector": {
+      "name": "Elixir Collector",
+      "level": 18,
+      "townhall": 18,
+      "hp": 1450,
+      "size": 3,
+      "export": "elixir_pump_lvl18",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0
+    },
+    "darkdrill": {
+      "name": "Dark Elixir Drill",
+      "level": 12,
+      "townhall": 18,
+      "hp": 1650,
+      "size": 3,
+      "export": "darkelixir_pump_lvl12",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0
     }
   },
   "treasury": {

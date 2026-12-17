@@ -21,7 +21,7 @@ const nativeProgression = nativeProgressionSource as unknown as {
   buildings: Record<string, (typeof nativeProgressionSource.buildings)['townhall']>;
   troopDefs: Record<string, { Name: string }>;
 };
-import { darkDrillStats, MAX_DARK_DRILL_LEVEL } from './dark-drill-stats';
+import { darkDrillStats } from './dark-drill-stats';
 import { hasLateArt, lateAsset, lateTexture } from './late-campaign-art';
 import drillPortraits from '../../reference/dark-drill/portraits.json' with { type: 'json' };
 import { infernoStats, type InfernoMode } from './inferno-weapon';
@@ -78,7 +78,7 @@ import {
 } from './spell-progression';
 import { nativeRow, spellRow, type SpellRules, num, seconds as nativeSeconds, tiles as nativeTiles } from './native-data';
 import { FACILITY_LEVELS, facilityProgression } from './facility-progression';
-import { sourceLevel, sourceLevels } from './townhall-catalog';
+import { sourceLevel } from './townhall-catalog';
 import { construction, WORKER_GEMS } from './construction';
 export { upgradeCost, upgradeSeconds } from './construction';
 import { SKELETON_TRAP_LEVELS } from './skeleton-stats';
@@ -86,14 +86,6 @@ import { BUILDER_HUT_LEVELS } from './builder-hut-stats';
 import { builderHutAsset, builderHutTexture } from './builder-hut-art';
 import { CRAFTING_STATION, craftedArt, type CraftedKind } from './crafted-defenses';
 import { BLACKSMITH_MAX_LEVEL } from './equipment';
-/** Original row counts for the buildings whose ceiling is simply the end of their table. */
-const SOURCE_ROWS = {
-  goldmine: sourceLevels('goldmine')!.length,
-  collector: sourceLevels('collector')!.length,
-  goldstorage: homeLevels.goldstorage.level,
-  elixirstorage: homeLevels.elixirstorage.level,
-  herohall: homeLevels.herohall.level,
-};
 export type BuildingKind = LegacyBuildingKind | ExtraBuildingKind;
 export type LegacyBuildingKind =
   | 'craftingstation'
@@ -444,7 +436,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 187,
     hp: 1500,
     category: 'Army',
-    maxLevel: SOURCE_ROWS.herohall,
+    maxLevel: homeLevels.herohall.level,
     singleArtwork: true,
   },
   darkdrill: {
@@ -456,7 +448,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     hp: darkDrillStats(1).hp,
     category: 'Resources',
     // Source levels 4-6 arrive together at Town Hall 9; level 7 belongs to Town Hall 10.
-    maxLevel: MAX_DARK_DRILL_LEVEL,
+    maxLevel: homeLevels.darkdrill.level,
     singleArtwork: true,
   },
   darkstorage: {
@@ -487,7 +479,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 122,
     hp: 650,
     category: 'Resources',
-    maxLevel: SOURCE_ROWS.goldmine,
+    maxLevel: homeLevels.goldmine.level,
   },
   collector: {
     name: 'Elixir Collector',
@@ -496,7 +488,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 115,
     hp: 650,
     category: 'Resources',
-    maxLevel: SOURCE_ROWS.collector,
+    maxLevel: homeLevels.collector.level,
   },
   goldstorage: {
     name: 'Gold Storage',
@@ -505,7 +497,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 115,
     hp: 1200,
     category: 'Resources',
-    maxLevel: SOURCE_ROWS.goldstorage,
+    maxLevel: homeLevels.goldstorage.level,
   },
   elixirstorage: {
     name: 'Elixir Storage',
@@ -514,7 +506,7 @@ const specs: Record<BuildingKind, BuildingSpec> = {
     width: 114,
     hp: 1200,
     category: 'Resources',
-    maxLevel: SOURCE_ROWS.elixirstorage,
+    maxLevel: homeLevels.elixirstorage.level,
   },
   barracks: {
     name: 'Barracks',

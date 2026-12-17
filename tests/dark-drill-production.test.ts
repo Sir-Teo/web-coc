@@ -5,13 +5,14 @@ import { collectorProduction, produceCollector } from '../src/game/collector-pro
 it('converts the source per-100-hour units and caps production at every tier', () => {
   expect(collectorProduction('darkdrill', 1)).toEqual({ perHour: 20, capacity: 160 });
   expect(collectorProduction('darkdrill', 11)).toEqual({ perHour: 200, capacity: 4600 });
-  for (let level = 1; level <= 11; level++) {
+  expect(collectorProduction('darkdrill', 12)).toEqual({ perHour: 220, capacity: 5060 });
+  for (let level = 1; level <= 12; level++) {
     const { perHour, capacity } = collectorProduction('darkdrill', level);
     expect(produceCollector('darkdrill', level, 0, 3600)).toBe(perHour);
     expect(produceCollector('darkdrill', level, 0, 1e8)).toBe(capacity);
     expect(produceCollector('darkdrill', level, capacity + 500, 3600)).toBe(capacity + 500);
   }
-  expect(() => collectorProduction('darkdrill', 12)).toThrow();
+  expect(() => collectorProduction('darkdrill', 13)).toThrow();
 });
 it('uses elapsed home time and produces only after an upgrade completes', () => {
   const model = new GameModel();

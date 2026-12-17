@@ -20,13 +20,6 @@ export function expandedPortrait(kind: string, level: number, mode?: string) {
   return `/assets/home-19/${kind}/portrait.png`;
 }
 
-// The last level of each retired Supercharge line keeps its historical bonus.
-export function retiredChargeLevel(kind: string) {
-  const row = homeLevels[kind as keyof typeof homeLevels];
-  if (row && Object.hasOwn(homeCombat.buildings, row.name)) return row.level - 1;
-  return undefined;
-}
-
 // A family can have older levels in the archived art and combat tables.
 // Only the exact added row uses this level's portrait, scene and stats.
 export function expandedLevel(kind: string, level: number) {

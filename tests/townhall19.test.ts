@@ -211,6 +211,9 @@ it.each([
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
   ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
   ['squadbarracks', 12, 32_000_000, 16, 1160, 317],
+  ['goldmine', 18, 8_500_000, 3, 1450, 325],
+  ['collector', 18, 8_500_000, 3, 1450, 325],
+  ['darkdrill', 12, 12_500_000, 6.5, 1650, 325],
   ['blacksmith', 11, 31_000_000, 15.5, 1700, 324],
   ['laboratory', 17, 30_500_000, 15, 1550, 315],
   ['herohall', 13, 30_500_000, 15.5, 6200, 315],
@@ -222,7 +225,7 @@ it.each([
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
     const currency = BUILDINGS[kind].resource;
-    const gate = kind === 'blacksmith' ? 18 : 19;
+    const gate = ['blacksmith', 'goldmine', 'collector', 'darkdrill'].includes(kind) ? 18 : 19;
     m.state[currency] = cost;
     m.townhall!.level = gate - 1;
     expect(m.upgradeIssue(item)?.kind).toBe('townhall');
@@ -260,6 +263,7 @@ it.each([
 );
 
 it.each([
+  ['goldmine', 17], ['collector', 17], ['darkdrill', 11],
   ['tesla', 17], ['xbow', 13], ['multigeartower', 3], ['ricochetcannon', 4], ['multiarchertower', 4],
 ] as const)('retains a charged %s at the previous cap through a version 312 replay', (kind, level) => {
   const m = village();

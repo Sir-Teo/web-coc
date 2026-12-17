@@ -91,7 +91,8 @@ const LABORATORY_17_VERSION = 321;
 const SHIELD_BROOCH_VERSION = 322;
 const PORTAL_PENDANT_VERSION = 323;
 const BLACKSMITH_11_VERSION = 324;
-export const REPLAY_VERSION = BLACKSMITH_11_VERSION;
+const COLLECTORS_19_VERSION = 325;
+export const REPLAY_VERSION = COLLECTORS_19_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -107,6 +108,10 @@ function firstExpandedVersion(kind: string, level: number) {
   if (kind === 'spikytower') return SPIKY_TOWER_VERSION;
   if (kind === 'firecrackertower') return FIRECRACKER_VERSION;
   switch (kind) {
+    case 'goldmine':
+    case 'collector':
+    case 'darkdrill':
+      return COLLECTORS_19_VERSION;
     case 'blacksmith':
       return BLACKSMITH_11_VERSION;
     case 'laboratory':
@@ -1615,7 +1620,8 @@ export function validateReplay(value: unknown): value is ReplayData {
         npcMaxLevel(b.npc) ??
           (b.kind === 'archertower' && value.version >= 42
             ? MAX_ARCHER_TOWER_LEVEL
-            : b.kind === 'darkdrill' && value.version >= 40
+            : b.kind === 'darkdrill' && value.version >= 40 &&
+                (!s.practice || value.version < COLLECTORS_19_VERSION)
               ? MAX_DARK_DRILL_LEVEL
               : ((value.version < 44 ? PRE_LATE_CAMPAIGN_LEVELS[b.kind] : undefined) ??
                 (value.version < 45 ? PRE_TOWNHALL_9_LEVELS[b.kind] : undefined) ??

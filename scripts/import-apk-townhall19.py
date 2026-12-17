@@ -39,6 +39,9 @@ LEVELS = {
     'herohall': ('Hero Hall', 13),
     'laboratory': ('Laboratory', 17),
     'blacksmith': ('Blacksmith', 11),
+    'goldmine': ('Gold Mine', 18),
+    'collector': ('Elixir Collector', 18),
+    'darkdrill': ('Dark Elixir Drill', 12),
 }
 
 
