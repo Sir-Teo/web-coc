@@ -265,6 +265,7 @@ export const PANELS = {
     'Combat statistics and unlock requirements.',
     'army',
   ),
+  'squad-info': panel('Army', 'Squads', 'Members, deployment and housing.', 'army'),
   'troop-info': panel(
     'Army · Troops',
     (s) => s.troop(),

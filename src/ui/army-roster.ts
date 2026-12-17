@@ -4,7 +4,7 @@ import { superOriginal } from '../game/special-troops';
 
 // Elixir troops first, then dark troops, siege machines and finally super troops: each group
 // keeps its own facility order, so the shared hotkeys stay on the core barracks roster.
-export type ArmyFamily = 'all' | 'elixir' | 'dark' | 'super' | 'siege' | 'spells';
+export type ArmyFamily = 'all' | 'elixir' | 'dark' | 'super' | 'siege' | 'squads' | 'spells';
 export const troopFamily = (kind: TroopKind) =>
   (['elixir', 'dark', 'siege', 'super'] as const)[troopGroup(kind)];
 const troopGroup = (kind: TroopKind) =>

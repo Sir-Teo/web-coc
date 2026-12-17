@@ -1,6 +1,7 @@
 import type { GameModel } from '../game/model';
 import { SPELLS, TROOPS, type ResearchKind } from '../game/data';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
+import { SQUADS, SQUAD_KEYS } from '../game/squads';
 import { isSiege } from '../game/special-troops';
 import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { icon } from './icons';
@@ -114,6 +115,13 @@ export function updateLineup(
         count,
         level: m.troopDisplayLevel(k) + m.armyLevel(k) - m.troopLevel(k),
       });
+  }
+  for (const k of SQUAD_KEYS) {
+    const count = m.state.army[k];
+    if (count) stacks.push({
+      action: 'remove-squad:' + k, label: SQUADS[k].name, family: 'troop',
+      image: '/' + SQUADS[k].icon, count, level: 1,
+    });
   }
   for (const k of SPELL_ORDER) {
     const count = m.state.spells[k];

@@ -16,7 +16,7 @@ import type { spellDetailAvailability } from './spell-details';
 
 interface Details {
   kind: string;
-  type: 'troop' | 'spell' | 'hero' | 'pet' | 'guardian';
+  type: 'troop' | 'squad' | 'spell' | 'hero' | 'pet' | 'guardian';
   name: string;
   portrait: string;
   preview: boolean;

@@ -92,6 +92,8 @@ import { recipeReviewView } from './recipe-review';
 import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
+import { SQUAD_KEYS, SQUADS, isSquad, squadSpace, type SquadKind } from '../game/squads';
+import { squadInfo, squadCard, squadSelected } from './squad-cards';
 import { trainingCards, type ArmyFill } from './training-card';
 import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
 import { isSiege } from '../game/special-troops';
@@ -838,7 +840,11 @@ export function statRows(
     for (const [i, module] of craftedModules(building.crafted).entries())
       rows.push(['Hammer', `${module.name} level`, String(levels[i])]);
   }
-  if (kind === 'barracks' || kind === 'darkbarracks' || kind === 'workshop')
+  if (kind === 'squadbarracks') {
+    rows.push(['UsersRound', 'Squads unlocked', String(level)]);
+    rows.push(['Swords', 'New squad', SQUADS[SQUAD_KEYS[level - 1]].name]);
+  }
+  if (kind === 'barracks' || kind === 'darkbarracks' || kind === 'workshop' || kind === 'squadbarracks')
     rows.push(['Swords', 'Preparation', 'Free and instant']);
   if (kind === 'townhall') {
     rows.push(
@@ -966,6 +972,7 @@ export class HUD {
   private boostReview?: BoostReview;
   private stopBoostReview?: StopReview;
   private inspectedRoster: RosterKind = 'king';
+  private inspectedSquad: SquadKind = 'barchersquad';
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
   private inspectedSmithHero: HeroKind = 'king';
@@ -3650,6 +3657,20 @@ export class HUD {
         if (arg === 'gold' || arg === 'elixir' || arg === 'dark')
           this.revealShopTile(`[data-pack="${arg}-10"]`);
         break;
+      case 'squad-catalog':
+        if (m.battle || !isSquad(arg)) break;
+        if (this.panel === 'squad-info') this.closePanel();
+        this.armyFilter = { query: '', show: 'all', family: 'squads' };
+        if (this.drawerPanel === 'army') this.render();
+        else this.showDrawer('army');
+        this.drawerEl.querySelector<HTMLButtonElement>(`[data-action="squad-info:${arg}"]`)?.focus();
+        break;
+      case 'squad-info':
+        if (isSquad(arg)) {
+          this.inspectedSquad = arg;
+          this.show('squad-info');
+        }
+        break;
       case 'army-unit': {
         if (m.battle || this.drawerPanel || this.panel) break;
         const kind = TROOP_ORDER.find((k) => k === arg) ?? SPELL_ORDER.find((k) => k === arg);
@@ -3670,7 +3691,7 @@ export class HUD {
           break;
         }
         const family = this.actionSource?.dataset.armyFamily as ArmyFamily | undefined;
-        if (family && ['all', 'elixir', 'dark', 'siege', 'spells'].includes(family))
+        if (family && ['all', 'elixir', 'dark', 'siege', 'squads', 'spells'].includes(family))
           this.armyFilter = { query: '', show: 'all', family };
         this.showDrawer('army');
         break;
@@ -4021,7 +4042,8 @@ export class HUD {
         m.finishResearch();
         break;
       case 'train-five':
-        m.train(arg as TroopKind, 5);
+        if (isSquad(arg)) m.trainSquad(arg, 5);
+        else m.train(arg as TroopKind, 5);
         break;
       case 'brew':
         // The model announces the change; its scheduled render covers the drawer.
@@ -4258,6 +4280,10 @@ export class HUD {
       case 'lineup-spell':
         if (this.drawerPanel === 'army') m.removeSpell(arg as SpellKind);
         break;
+      case 'remove-squad':
+      case 'remove-all-squad':
+        if (isSquad(arg)) m.removeSquad(arg, verb === 'remove-all-squad');
+        break;
       case 'remove-troop':
         m.removeTroop(arg as TroopKind);
         break;
@@ -4271,7 +4297,9 @@ export class HUD {
         m.removeSpell(arg as SpellKind, Infinity);
         break;
       case 'train-fill':
-        m.fillTroop(arg as TroopKind);
+        if (isSquad(arg))
+          m.trainSquad(arg, Math.floor((m.capacity - m.armySize - m.queuedSize) / squadSpace(arg)));
+        else m.fillTroop(arg as TroopKind);
         break;
       case 'brew-fill':
         m.fillSpell(arg as SpellKind);
@@ -5134,7 +5162,8 @@ export class HUD {
         break;
       }
       case 'train':
-        m.train(arg as TroopKind);
+        if (isSquad(arg)) m.trainSquad(arg);
+        else m.train(arg as TroopKind);
         break;
       case 'attack': {
         const index = Number(arg);
@@ -5174,6 +5203,13 @@ export class HUD {
             Number(this.actionSource.dataset.siegeId) === m.deployedSiege.id)
         )
           m.endSiege();
+        break;
+      case 'squad':
+        if (!isSquad(arg) || !m.selectSquad(arg)) break;
+        this.scene.interruptDeploymentInput();
+        this.audio.playCardSelect('troop');
+        this.updateLive();
+        this.deploymentPager.reveal(`squad:${arg}`);
         break;
       case 'troop':
         if (
@@ -6416,7 +6452,8 @@ export class HUD {
       .map((k) => villageCard(m,k,spells[k],hudAsset(k)))
       .join('');
 
-    return villageRoster(m, this.rosterExpanded, this.rosterCards() + troops + magic);
+    const squads = SQUAD_KEYS.filter(k => army[k]).map(k => squadCard(m, k)).join('');
+    return villageRoster(m, this.rosterExpanded, this.rosterCards() + troops + squads + magic);
   }
   private homeHUD() {
     const m = this.model,
@@ -6516,6 +6553,7 @@ export class HUD {
     const spells = SPELL_ORDER.filter(k => b.carried[k]);
     return heroes.map(heroCard).join('') +
       [...troops, ...recalled].map(k => this.carriedTroop(k)).join('') +
+      SQUAD_KEYS.filter(k => b.carriedArmy[k]).map(k => squadCard(this.model, k)).join('') +
       (spells.length ? '<span class="tray-divider"></span>' : '') +
       spells.map(k => deploymentCard(this.model, k, hudAsset(k))).join('');
   }
@@ -7405,6 +7443,7 @@ export class HUD {
 
   private contextArmyButton(b: Building) {
     const family: ArmyFamily | undefined =
+      b.kind === 'squadbarracks' ? 'squads' :
       b.kind === 'barracks'
         ? 'elixir'
         : b.kind === 'darkbarracks'
@@ -7426,6 +7465,7 @@ export class HUD {
             ? 'Army'
             : 'Train';
     const name =
+      family === 'squads' ? 'Train squads' :
       family === 'all'
         ? 'Manage army from camp'
         : family === 'spells'
@@ -7841,6 +7881,8 @@ export class HUD {
     if (m.activeSpell === 'revive' && b.nativeReviveTargets)
       return 'Revive · Tap a knocked-out Hero card or the battlefield';
     if (m.activeSpell) return `Tap the battlefield to cast ${SPELLS[m.activeSpell].name}`;
+    if (m.activeSquad)
+      return `${SQUADS[m.activeSquad].name} · ${b.remaining[m.activeSquad] ? 'Tap to deploy' : 'All deployed'}`;
     if (!m.troopSelected) return 'Select a troop, hero or spell';
     if (isSplitHog(m.activeTroop))
       return `${TROOPS[m.activeTroop].name} · ${m.troopRemaining(m.activeTroop) ? 'Recalled · Tap, hold or drag to redeploy' : 'All redeployed'}`;
@@ -9156,18 +9198,23 @@ export class HUD {
     const f = this.armyFilter;
     const option = (value: string, label: string, current: string) =>
       `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
-    return `<div class="army-filters" role="search"><input id="army-search" type="search" placeholder="Search" aria-label="Search troops and spells" maxlength="40" autocomplete="off" value="${html(f.query)}"><select id="army-show" aria-label="Army availability">${option('all', 'All', f.show)}${option('unlocked', 'Unlocked', f.show)}${option('ready', 'Prepared', f.show)}</select><select id="army-family" aria-label="Army family">${option('all', 'Any family', f.family)}${option('elixir', 'Elixir', f.family)}${option('dark', 'Dark', f.family)}${option('super', 'Super', f.family)}${option('siege', 'Siege', f.family)}${option('spells', 'Spells', f.family)}</select></div>`;
+    return `<div class="army-filters" role="search"><input id="army-search" type="search" placeholder="Search" aria-label="Search troops and spells" maxlength="40" autocomplete="off" value="${html(f.query)}"><select id="army-show" aria-label="Army availability">${option('all', 'All', f.show)}${option('unlocked', 'Unlocked', f.show)}${option('ready', 'Prepared', f.show)}</select><select id="army-family" aria-label="Army family">${option('all', 'Any family', f.family)}${option('elixir', 'Elixir', f.family)}${option('dark', 'Dark', f.family)}${option('super', 'Super', f.family)}${option('siege', 'Siege', f.family)}${option('squads', 'Squads', f.family)}${option('spells', 'Spells', f.family)}</select></div>`;
   }
   /** Whether a catalog tile passes the Army drawer's search and filters. */
-  private armyShown(kind: TroopKind | SpellKind, spell: boolean) {
+  private armyShown(kind: TroopKind | SpellKind | SquadKind, spell: boolean) {
     const m = this.model,
       f = this.armyFilter;
-    if (f.family !== 'all' && (spell ? 'spells' : troopFamily(kind as TroopKind)) !== f.family)
+    if (f.family !== 'all' && (isSquad(kind) ? 'squads' : spell ? 'spells' : troopFamily(kind as TroopKind)) !== f.family)
       return false;
     if (f.query) {
-      const name = (spell ? SPELLS[kind as SpellKind] : TROOPS[kind as TroopKind]).name;
+      const name = (isSquad(kind) ? SQUADS[kind] : spell ? SPELLS[kind as SpellKind] : TROOPS[kind as TroopKind]).name;
       const key = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
       if (!key(name).includes(key(f.query))) return false;
+    }
+    if (isSquad(kind)) {
+      if (f.show === 'unlocked') return m.squadBarracksLevel >= SQUADS[kind].unlock;
+      if (f.show === 'ready') return !!m.state.army[kind];
+      return true;
     }
     if (f.show === 'unlocked')
       return spell ? m.spellUnlocked(kind as SpellKind) : m.troopUnlocked(kind as TroopKind);
@@ -9288,6 +9335,8 @@ export class HUD {
         : '';
     const cards = trainingCards(m, troopSpace, spellRoomSpace, siegeCapacity - siegeCount);
     const troopTiles = TROOP_ORDER.filter((k) => this.armyShown(k, false)).map(cards.troop);
+    if (m.townhallLevel >= 8 || this.armyFilter.family === 'squads')
+      troopTiles.push(...SQUAD_KEYS.filter(k => this.armyShown(k, false)).map(cards.squad));
     const spellTiles = SPELL_ORDER.filter((k) => this.armyShown(k, true)).map(cards.spell);
     return {
       body: '<div class="drawer-body army-strip" id="preset-panel-training-army" role="tabpanel" aria-labelledby="preset-tab-training-army">',
@@ -9344,6 +9393,7 @@ export class HUD {
     'guardian-guide': guardianGuide,
     'roster-info': () => rosterInfo(this.model, this.inspectedRoster, this.menuPath.backFrom(this.panel)?.panel === 'guardians'),
     'spell-info': () => this.spellInfo(),
+    'squad-info': () => squadInfo(this.model, this.inspectedSquad),
     'troop-info': () => this.troopInfo(),
     campaign: () => this.campaignPanel.render(this.model, this.campaignFilter),
     'campaign-scout': () => this.campaignScout(),
@@ -9723,6 +9773,8 @@ export class HUD {
     return `<div class="building-mode" role="group" aria-label="${xbow ? 'X-Bow targeting' : 'Multi-Gear Tower attack mode'}">${controls}</div>`;
   }
   private facilityUnlockNames(b: Building) {
+    if (b.kind === 'squadbarracks')
+      return SQUAD_KEYS.filter(k => SQUADS[k].unlock === b.level + 1).map(k => SQUADS[k].name);
     if (b.kind === 'barracks' || b.kind === 'darkbarracks' || b.kind === 'workshop') {
       const available = facilityUnlocks(b.kind, b.level + 1);
       return TROOP_ORDER.filter((kind) => available.includes(kind)).map((kind) => TROOPS[kind].name);
@@ -10727,7 +10779,7 @@ export class HUD {
       trayButtons: tray
         ? Array.from(
             tray.querySelectorAll<HTMLButtonElement>(
-              '[data-action^="troop:"],[data-action^="spell:"],[data-action="siege-end"]',
+              '[data-action^="troop:"],[data-action^="squad:"],[data-action^="spell:"],[data-action="siege-end"]',
             ),
           )
         : [],
@@ -11001,6 +11053,7 @@ export class HUD {
           }
           continue;
         }
+        const squad = action.startsWith('squad:') ? action.slice(6) : null;
         const troop = action.startsWith('troop:')
           ? (action.slice('troop:'.length) as DeployTroopKind)
           : null;
@@ -11014,7 +11067,11 @@ export class HUD {
           continue;
         }
         const spell = troop ? null : (action.slice('spell:'.length) as SpellKind);
-        const view = troop ? battleTroopView(m, troop) : battleSpellView(m, spell!);
+        const view = isSquad(squad)
+          ? { count: b.remaining[squad] ?? 0, selected: squadSelected(m, squad), level: 1,
+              canSelect: !!b.remaining[squad], state: b.remaining[squad] ? 'ready' : 'empty',
+              reason: b.remaining[squad] ? 'Tap to deploy the squad' : 'All deployed' }
+          : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!);
         const { count, selected, state } = view;
         const unavailable = !view.canSelect;
         setText(el.querySelector('.slot-rank'), String(view.level));
@@ -11027,7 +11084,8 @@ export class HUD {
         if (el.classList.contains('empty') !== unavailable) el.classList.toggle('empty');
         patchDeploymentSelection(el, selected);
         if (el.disabled !== unavailable) el.disabled = unavailable;
-        const label = deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
+        const label = isSquad(squad) ? `${SQUADS[squad].name}, ${count} available` :
+          deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
         if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
       }
       if (siegeCardsChanged) refs = this.liveRefs = this.collectLiveRefs();
@@ -11078,7 +11136,7 @@ export class HUD {
     for (const el of refs.armyCounts) {
       const [type, kind] = el.dataset.armyCount!.split(':');
       const ready =
-        type === 'troop'
+        type === 'troop' || type === 'squad'
           ? (m.state.army[kind as TroopKind] ?? 0)
           : (m.state.spells[kind as SpellKind] ?? 0);
       setText(el, String(ready));

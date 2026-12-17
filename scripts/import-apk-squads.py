@@ -10,6 +10,7 @@ from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, inherited_levels, records
+from native_art.ui_atlas import portrait as info_picture
 from native_art.static_icon import IconTextures, static_pose
 
 
@@ -64,7 +65,16 @@ def generate(archive):
         image = BytesIO()
         pose.save(image, format='PNG')
         yield 'public/' + path, image.getvalue()
+        picture = unit['BigPictureSWF']
+        blob = attachment_source(archive, picture)[1]
+        pins[picture] = digest(blob)
+        art = SC6(blob)
+        portrait = 'assets/home-19/squadbarracks/' + key + '-info.webp'
+        image = BytesIO()
+        info_picture(art, art.exports[unit['BigPicture']]).save(image, 'WEBP', quality=92, method=4)
+        yield 'public/' + portrait, image.getvalue()
         entries[key] = dict(name=labels[unit['TID']], source=name, id=int(unit['GlobalID']),
+                            portrait=portrait,
                             unlock=int(unit['BarrackLevel']), icon=path, groups=groups,
                             housing=[int(row['HousingSpace']) for row in inherited_levels(levels)])
     require(sorted(e['unlock'] for e in entries.values()) == list(range(1, 13)),

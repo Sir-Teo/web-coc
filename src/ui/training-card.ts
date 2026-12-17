@@ -1,3 +1,4 @@
+import { SQUADS, squadGroups, squadSpace, type SquadKind } from '../game/squads';
 import { levelBoost } from './level-boost';
 import { unitsThatFit } from '../game/army';
 import { barrelStats } from '../game/barrel-stats';
@@ -15,8 +16,8 @@ import { troopSummonsOnly } from './troop-combat-guide';
 
 export type ArmyFill = { room: number; description: string };
 type Card = {
-  type: 'spell' | 'troop';
-  kind: SpellKind | TroopKind;
+  type: 'spell' | 'troop' | 'squad';
+  kind: SpellKind | TroopKind | SquadKind;
   name: string;
   art: string;
   level: number;
@@ -112,7 +113,7 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
       ${info}
     </div>
     <h3>${spell ? name.replace(' Spell', '') : name} <small ${powered ? `class="potion-level" title="${powered}"` : ''}><span>★</span>${level}</small></h3>
-    <small class="shop-count">${stats}</small>
+    ${type === 'squad' && reason ? '' : `<small class="shop-count">${stats}</small>`}
     ${reason ? `<span class="training-reason">${html(reason)}</span>` : ''}
     ${controls.actions}
     <span class="army-bulk add-row">${five}${button(fill, 'Fill', 'train-extra', 'data-army-fill')}</span>
@@ -156,6 +157,18 @@ export function trainingCards(
   const fills = new Map<string, ArmyFill>();
   return {
     fills,
+    squad(kind: SquadKind) {
+      const { name, icon, unlock } = SQUADS[kind];
+      const total = squadGroups(kind).reduce((n, g) => n + g.count, 0);
+      return trainingCard({
+        type: 'squad', kind, name, level: 1, art: '/' + icon,
+        space: squadSpace(kind), prepared: m.state.army[kind] ?? 0, available: troopSpace,
+        issue: m.squadBarracksLevel >= unlock ? null : {
+          label: `Squad Barracks ${unlock}`, message: `Requires Squad Barracks level ${unlock}`,
+        },
+        stats: `${total} troops`, role: 'Squad',
+      }, fills);
+    },
     troop(kind: TroopKind) {
       const level = m.armyLevel(kind);
       const research = m.troopLevel(kind);

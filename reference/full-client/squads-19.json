@@ -5,6 +5,18 @@
     "logic/characters.csv": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
     "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/info_squad_barcher.sc": "de2f66c1214f44cdb2e71f0596723433456a8ad8f7166835ccc305a7e57e0d4a",
+    "sc/info_squad_giant_wizard.sc": "d2875c11e5f182a467c9c7cc5f8fced37532d758bb1430fcb9394d6ac41b9dee",
+    "sc/info_squad_wall_breaker.sc": "a7277f5e32998e987b17465c90fe5de95ace3c751de973ff5c7d8edd3d75f914",
+    "sc/info_squad_minion.sc": "e55f09986303731f3f05cc5b02a74145397639b242fc0aa425cc9b218862549a",
+    "sc/info_squad_balloon.sc": "e83c0b953b218488b7bada0d1ccd116e6fbc8ab0afd1f027814b05817c95b3c5",
+    "sc/info_squad_golem_witch.sc": "14cf38b5ae95a56dc1654d4f1cfd67636ba2b9331a77e5ed6737b336be8cd605",
+    "sc/info_squad_hog_rider.sc": "26304c7ff44d5259770f682ae4c34bbd64e6905ab4174ddf8167846d06344456",
+    "sc/info_squad_miner.sc": "263cc2d58dd55ab2c4c272163fad8415c97eacb4232bde2e244ab7abe04289da",
+    "sc/info_squad_healer.sc": "68bbcbbc75743992aaf3749b376b1d2504c98f75bd6a332a7da68c04d581284f",
+    "sc/info_squad_pekka_etitan.sc": "2fe1392c7d2850acf78e931a059ffdc5093ed03fec5c55d3559828b6a3e59ac1",
+    "sc/info_squad_dragon.sc": "fc0df1228a2bc2907e061b92a817e0bf6b7e5ac2606bc0028efe47a645ac95fa",
+    "sc/info_squad_baby_dragon.sc": "52ba87773faf911f9b1c901b4339d521d2f9d199eff5c8287e54a139c13acf30",
     "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
   },
   "title": "Squads",
@@ -13,6 +25,7 @@
       "name": "Barch Squad",
       "source": "Barcher Squad",
       "id": 4000195,
+      "portrait": "assets/home-19/squadbarracks/barchersquad-info.webp",
       "unlock": 1,
       "icon": "assets/home-19/squadbarracks/barchersquad.png",
       "groups": [
@@ -45,6 +58,7 @@
       "name": "Giant Wizard Squad",
       "source": "Giant Wizard Squad",
       "id": 4000196,
+      "portrait": "assets/home-19/squadbarracks/giantwizardsquad-info.webp",
       "unlock": 2,
       "icon": "assets/home-19/squadbarracks/giantwizardsquad.png",
       "groups": [
@@ -77,6 +91,7 @@
       "name": "Wall Breaker Squad",
       "source": "Wall Breaker Squad",
       "id": 4000197,
+      "portrait": "assets/home-19/squadbarracks/wallbreakersquad-info.webp",
       "unlock": 3,
       "icon": "assets/home-19/squadbarracks/wallbreakersquad.png",
       "groups": [
@@ -104,6 +119,7 @@
       "name": "Minion Squad",
       "source": "Minion Squad",
       "id": 4000198,
+      "portrait": "assets/home-19/squadbarracks/minionsquad-info.webp",
       "unlock": 4,
       "icon": "assets/home-19/squadbarracks/minionsquad.png",
       "groups": [
@@ -127,6 +143,7 @@
       "name": "Balloon Squad",
       "source": "Balloon Squad",
       "id": 4000199,
+      "portrait": "assets/home-19/squadbarracks/balloonsquad-info.webp",
       "unlock": 5,
       "icon": "assets/home-19/squadbarracks/balloonsquad.png",
       "groups": [
@@ -153,6 +170,7 @@
       "name": "Golem Witch Squad",
       "source": "Golemwitch Squad",
       "id": 4000200,
+      "portrait": "assets/home-19/squadbarracks/golemwitchsquad-info.webp",
       "unlock": 6,
       "icon": "assets/home-19/squadbarracks/golemwitchsquad.png",
       "groups": [
@@ -185,6 +203,7 @@
       "name": "Hog Rider Squad",
       "source": "Hog Rider Squad",
       "id": 4000201,
+      "portrait": "assets/home-19/squadbarracks/hogridersquad-info.webp",
       "unlock": 7,
       "icon": "assets/home-19/squadbarracks/hogridersquad.png",
       "groups": [
@@ -208,6 +227,7 @@
       "name": "Miner Squad",
       "source": "Miner Squad",
       "id": 4000202,
+      "portrait": "assets/home-19/squadbarracks/minersquad-info.webp",
       "unlock": 8,
       "icon": "assets/home-19/squadbarracks/minersquad.png",
       "groups": [
@@ -231,6 +251,7 @@
       "name": "Healer Squad",
       "source": "Healer Squad",
       "id": 4000203,
+      "portrait": "assets/home-19/squadbarracks/healersquad-info.webp",
       "unlock": 9,
       "icon": "assets/home-19/squadbarracks/healersquad.png",
       "groups": [
@@ -267,6 +288,7 @@
       "name": "P.E.K.K.A Titan Squad",
       "source": "PEKKA Etitan Squad",
       "id": 4000204,
+      "portrait": "assets/home-19/squadbarracks/pekkaetitansquad-info.webp",
       "unlock": 10,
       "icon": "assets/home-19/squadbarracks/pekkaetitansquad.png",
       "groups": [
@@ -299,6 +321,7 @@
       "name": "Dragons Squad",
       "source": "Dragon Squad",
       "id": 4000205,
+      "portrait": "assets/home-19/squadbarracks/dragonsquad-info.webp",
       "unlock": 11,
       "icon": "assets/home-19/squadbarracks/dragonsquad.png",
       "groups": [
@@ -331,6 +354,7 @@
       "name": "Baby Dragon Squad",
       "source": "Baby Dragon Squad",
       "id": 4000206,
+      "portrait": "assets/home-19/squadbarracks/babydragonsquad-info.webp",
       "unlock": 12,
       "icon": "assets/home-19/squadbarracks/babydragonsquad.png",
       "groups": [

@@ -96,6 +96,11 @@
     background: #655e54;
     overflow-wrap: anywhere;
   }
+  &[data-army-category='squads'] :is(.shop-count, .training-reason) {
+    min-height: 18px;
+    padding-block: 2px;
+    align-content: center;
+  }
   .training-picture {
     position: relative;
     aspect-ratio: 112/116;
