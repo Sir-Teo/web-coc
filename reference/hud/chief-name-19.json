@@ -1,0 +1,559 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
+  "rules": {
+    "prices": [
+      0,
+      500,
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      3500,
+      4000,
+      4500,
+      5000,
+      5500,
+      6000,
+      6500,
+      7000,
+      7500,
+      8000,
+      8500,
+      9000,
+      9500,
+      10000
+    ],
+    "townHall": 4,
+    "cooldownHours": 168
+  },
+  "labels": {
+    "CHANGE_NAME_TITLE": "Change Name",
+    "CHANGE_NAME_BUTTON": "Change Name",
+    "SETTINGS_PLAYERNAME_CURRENT": "Current Name:",
+    "NAME_CHANGE_TH_LEVEL_TOO_LOW": "Name change is available starting from Town Hall level <level>",
+    "NAME_CHANGED_SUCCESS": "Your name was changed!",
+    "NAME_CHANGE_ON_COOLDOWN": "You need to wait another <time> to change your name again.",
+    "NAME_CHANGE_LIMIT_EXCEEDED": "You have exceeded the maximum number of allowed name changes.",
+    "POPUP_NOT_ENOUGH_DIAMONDS_TITLE": "Not enough Gems",
+    "INVALID_NAME": "Invalid name! Please try another one.",
+    "NAME_TOO_SHORT": "Name is too short!",
+    "ERROR_NAMES_DONT_MATCH": "Names don't match. Please try again.",
+    "CONFIRM_WORD": "CONFIRM",
+    "CONTINUE": "Continue",
+    "BUTTON_CONFIRM": "Okay",
+    "NAMECHANGE_WARNING": "Remember to choose an appropriate name",
+    "SETTINGS_PLAYERNAME_ENTERNEW": "Enter new name:",
+    "SETTINGS_PLAYERNAME_REENTERNEW": "Re-enter your new name:",
+    "SETTINGS_PLAYERNAME_CONFIRM_NEW": "Are you sure you want to change your name?\nYour new name will be:",
+    "FREE_NAME_CHANGE_INTRO_TEXT": "You only get one free name change. Use it wisely as future name changes will cost you Gems.",
+    "PAID_NAME_CHANGE_INTRO_TEXT": "Use Gems to start changing name?\nIf you choose an inappropriate name we reserve the right to change this without refunding your Gems.",
+    "CONFIRM_CONFIRM": "Please type in \"<confirmword>\" and press the Okay button to complete the action"
+  },
+  "exports": {
+    "window": "change_name_window",
+    "account": "settings_playeraccount",
+    "free": "change_name_dialog_intro_free",
+    "paid": "change_name_dialog_intro_paid",
+    "enter": "change_name_dialog_1",
+    "repeat": "change_name_dialog_2",
+    "confirm": "change_name_dialog_3"
+  },
+  "clips": {
+    "window": 19413,
+    "account": 19258,
+    "free": 19367,
+    "paid": 19365,
+    "enter": 19400,
+    "repeat": 19419,
+    "confirm": 19418
+  },
+  "slots": {
+    "window": {
+      "item_area": {
+        "id": 19140,
+        "x": -206.0,
+        "y": -67.0,
+        "bounds": [
+          -208.0,
+          -69.0,
+          212.0,
+          208.0
+        ]
+      },
+      "close_button": {
+        "id": 19252,
+        "x": 193.0,
+        "y": -105.0
+      },
+      "Title": {
+        "id": 19189,
+        "x": -178.0,
+        "y": -125.0,
+        "bounds": [
+          -153.0,
+          -127.0,
+          160.0,
+          -82.0
+        ]
+      }
+    },
+    "account": {
+      "button_change": {
+        "id": 19255,
+        "x": 198.5,
+        "y": 133.3
+      },
+      "player_name": {
+        "id": 19043,
+        "x": 20.0,
+        "y": 49.5,
+        "bounds": [
+          18.0,
+          47.5,
+          371.0,
+          68.5
+        ]
+      }
+    },
+    "free": {
+      "button_continue": {
+        "id": 19366,
+        "x": 208.0,
+        "y": 276.95
+      },
+      "TID_FREE_NAME_CHANGE_INTRO_TEXT": {
+        "id": 19145,
+        "x": 40.0,
+        "y": -34.5,
+        "bounds": [
+          22.0,
+          26.5,
+          398.0,
+          247.5
+        ]
+      }
+    },
+    "paid": {
+      "button_continue": {
+        "id": 19360,
+        "x": 208.0,
+        "y": 266.0
+      },
+      "TID_PAID_NAME_CHANGE_INTRO_TEXT": {
+        "id": 19142,
+        "x": 12.0,
+        "y": 69.5,
+        "bounds": [
+          24.0,
+          23.5,
+          399.0,
+          234.5
+        ]
+      }
+    },
+    "enter": {
+      "names_not_matching": {
+        "id": 19170,
+        "x": 5.0,
+        "y": 166.0,
+        "bounds": [
+          3.0,
+          164.0,
+          417.0,
+          202.0
+        ]
+      },
+      "button_continue": {
+        "id": 19366,
+        "x": 208.0,
+        "y": 234.0
+      },
+      "name_background": {
+        "id": 19338,
+        "x": 61.5,
+        "y": 121.15
+      },
+      "TID_SETTINGS_PLAYERNAME_ENTERNEW": {
+        "id": 19171,
+        "x": 12.0,
+        "y": 93.0,
+        "bounds": [
+          10.0,
+          91.0,
+          411.0,
+          112.0
+        ]
+      },
+      "name_field": {
+        "id": 19137,
+        "x": 67.0,
+        "y": 135.5,
+        "bounds": [
+          65.0,
+          133.5,
+          352.0,
+          154.5
+        ]
+      },
+      "TID_NAMECHANGE_WARNING": {
+        "id": 19173,
+        "x": 17.0,
+        "y": 20.0,
+        "bounds": [
+          15.0,
+          18.0,
+          400.0,
+          64.0
+        ]
+      }
+    },
+    "repeat": {
+      "names_not_matching": {
+        "id": 19170,
+        "x": 5.0,
+        "y": 166.0,
+        "bounds": [
+          3.0,
+          164.0,
+          417.0,
+          202.0
+        ]
+      },
+      "button_continue": {
+        "id": 19366,
+        "x": 208.0,
+        "y": 234.0
+      },
+      "name_background": {
+        "id": 19338,
+        "x": 61.5,
+        "y": 121.15
+      },
+      "TID_SETTINGS_PLAYERNAME_REENTERNEW": {
+        "id": 19199,
+        "x": 12.0,
+        "y": 81.0,
+        "bounds": [
+          10.0,
+          79.0,
+          411.0,
+          120.0
+        ]
+      },
+      "name_field": {
+        "id": 19137,
+        "x": 67.0,
+        "y": 135.5,
+        "bounds": [
+          65.0,
+          133.5,
+          352.0,
+          154.5
+        ]
+      },
+      "TID_NAMECHANGE_WARNING": {
+        "id": 19173,
+        "x": 17.0,
+        "y": 20.0,
+        "bounds": [
+          15.0,
+          18.0,
+          400.0,
+          64.0
+        ]
+      }
+    },
+    "confirm": {
+      "typein_box": {
+        "id": 19414,
+        "x": 123.0,
+        "y": 174.0
+      },
+      "button_confirm": {
+        "id": 19417,
+        "x": 329.0,
+        "y": 162.0
+      },
+      "Text": {
+        "id": 16785,
+        "x": 22.0,
+        "y": 168.0,
+        "bounds": [
+          20.0,
+          166.0,
+          227.0,
+          187.0
+        ]
+      },
+      "TID_CONFIRM_CONFIRM": {
+        "id": 16781,
+        "x": 14.0,
+        "y": 225.0,
+        "bounds": [
+          12.0,
+          223.0,
+          409.0,
+          292.0
+        ]
+      },
+      "TID_SETTINGS_PLAYERNAME_CONFIRM_NEW": {
+        "id": 19195,
+        "x": 12.0,
+        "y": 13.0,
+        "bounds": [
+          10.0,
+          11.0,
+          409.0,
+          64.0
+        ]
+      },
+      "village_name": {
+        "id": 19196,
+        "x": 35.0,
+        "y": 83.0,
+        "bounds": [
+          33.0,
+          81.0,
+          383.0,
+          107.0
+        ]
+      }
+    }
+  },
+  "textures": {
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+  },
+  "assets": {
+    "continue": {
+      "source": {
+        "clip": 19378,
+        "frame": 0,
+        "layers": [
+          18915
+        ]
+      },
+      "path": "assets/hud-native/v19/settings-on.png",
+      "size": [
+        188,
+        49
+      ],
+      "sha256": "e219646300072583dabaa97344fa737c505edc0c9cd26b870bdb2a1e4c523095"
+    },
+    "frame": {
+      "source": {
+        "clip": 19413,
+        "layers": [
+          178,
+          179,
+          179,
+          180,
+          181,
+          181,
+          182,
+          178,
+          183,
+          18910,
+          18910,
+          18910,
+          18910,
+          10418,
+          10418,
+          10418,
+          209,
+          210,
+          210
+        ],
+        "bounds": [
+          -223,
+          -136,
+          229,
+          260
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-frame.png",
+      "size": [
+        452,
+        396
+      ],
+      "sha256": "fccc0d9bb9d8bdc34f5a338e08674b4adfcd1b17d87ce4c21fd4017dda67ad5b"
+    },
+    "close": {
+      "source": {
+        "clip": 19252,
+        "layers": [
+          10449
+        ],
+        "bounds": [
+          -25,
+          -21,
+          25,
+          28
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-close.png",
+      "size": [
+        50,
+        49
+      ],
+      "sha256": "b184fec68ee8e9e5a2a8675fc8656f0c68513aeda3d17c195561cbd649c5b270"
+    },
+    "intro": {
+      "source": {
+        "clip": 19367,
+        "layers": [
+          18987,
+          5315
+        ],
+        "bounds": [
+          -7,
+          -53,
+          102,
+          27
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-intro.png",
+      "size": [
+        109,
+        80
+      ],
+      "sha256": "26aaf92d05ce096365c74c0264f0bce686bd1eba17d1159db6559c46c82f2e8f"
+    },
+    "gem": {
+      "source": {
+        "clip": 19360,
+        "layers": [
+          18986
+        ],
+        "bounds": [
+          32,
+          -17,
+          57,
+          15
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-gem.png",
+      "size": [
+        25,
+        32
+      ],
+      "sha256": "e7073f8afd71567912831b8de331790219ee5cc89697d47de4ebae918df088e9"
+    },
+    "field": {
+      "source": {
+        "clip": 19338,
+        "layers": [
+          19337
+        ],
+        "bounds": [
+          0,
+          -1,
+          295,
+          53
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-field.png",
+      "size": [
+        295,
+        54
+      ],
+      "sha256": "5ce143243ee84547253891b8bc402d4b1b80856a679668b3d4d4ec70d63adcab"
+    },
+    "warning": {
+      "source": {
+        "clip": 19398,
+        "layers": [
+          83,
+          83,
+          83,
+          83,
+          19003
+        ],
+        "bounds": [
+          0,
+          0,
+          405,
+          66
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-warning.png",
+      "size": [
+        405,
+        66
+      ],
+      "sha256": "99875164c04deb701dadcf6f0881d7ed9b2bc561b13a91d649f9919c97691380"
+    },
+    "line": {
+      "source": {
+        "clip": 19418,
+        "layers": [
+          19007
+        ],
+        "bounds": [
+          1,
+          126,
+          420,
+          131
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-line.png",
+      "size": [
+        419,
+        5
+      ],
+      "sha256": "eeffc267817cb4c8f758e0e1d70eb612a4064bd9ba1712bf9ca8f777f7675416"
+    },
+    "word": {
+      "source": {
+        "clip": 19414,
+        "layers": [
+          19008
+        ],
+        "bounds": [
+          -157,
+          -23,
+          157,
+          26
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-word.png",
+      "size": [
+        314,
+        49
+      ],
+      "sha256": "73acbbbf83fb89d7b836f60d68d05b3db0b785732af2f26224b4c492243273f1"
+    },
+    "okay": {
+      "source": {
+        "clip": 19417,
+        "layers": [
+          96,
+          96,
+          19009
+        ],
+        "bounds": [
+          -84,
+          -25,
+          83,
+          55
+        ]
+      },
+      "path": "assets/hud-native/v19/chief-name-okay.png",
+      "size": [
+        167,
+        80
+      ],
+      "sha256": "4728b72d7ef883dce4521ff9dee0dd2dd77d23f3d747b6eb9eb5d97bfbd16c28"
+    }
+  }
+}
