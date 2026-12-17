@@ -1,0 +1,271 @@
+import source from '../../reference/hud/unit-previews-19.json' with { type: 'json' };
+import { emptyArmy, emptySpells } from './army';
+import {
+  BUILDINGS,
+  TROOPS,
+  SPELLS,
+  TROOP_KEYS,
+  SPELL_KEYS,
+  isSpellKind,
+  maxTroopLevel,
+  type BuildingKind,
+  type ResearchKind,
+} from './data';
+import { makeBuilding } from './model';
+import {
+  HERO_KINDS,
+  HERO_SOURCE,
+  PET_DISPLAY,
+  PET_SOURCE,
+  validHero,
+  validPet,
+  heroMaxLevel,
+  petMaxLevel,
+  type HeroKind,
+  type PetKind,
+} from './native-hero-data';
+import { TROOP_SOURCE } from './native-units';
+import { REPLAY_VERSION, type ReplayAction, type ReplayData, type ReplaySetup } from './replay';
+import { SPELL_NAMES, maxSpellLevelFor } from './troop-progression';
+import { superLevelOffset, superOriginal } from './special-troops';
+import { isGuardianKind, GUARDIAN_NAMES, type GuardianKind } from './native-guardians';
+import { guardianPreview } from './guardian-preview';
+import type { SiegeCargoSetup } from './siege-cargo';
+
+export type PreviewKind = ResearchKind | HeroKind | PetKind | GuardianKind;
+export interface PreviewContext {
+  family: 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
+  title: string;
+  level: number;
+  cameraScale?: number;
+  cargo?: SiegeCargoSetup;
+  balloons?: { x: number; y: number; step: number }[];
+  petStart?: { x: number; y: number };
+}
+interface Scene {
+  camera: [number, number, number][];
+  buildings: [string, number, number, boolean, number][];
+  actors: [string, number, number, number, boolean, string][];
+  spells: [string, number, number, number][];
+  passengers: [string, string][];
+}
+const structures: Record<string, BuildingKind> = {
+  'Air Defense': 'airdefense',
+  'Air Sweeper': 'airsweeper',
+  'Archer Tower': 'archertower',
+  'Army Camp': 'camp',
+  Barracks: 'barracks',
+  Cannon: 'cannon',
+  'Clan Castle': 'clancastle',
+  'Dark Elixir Drill': 'darkdrill',
+  'Dark Elixir Storage': 'darkstorage',
+  'Eagle Artillery': 'eagleartillery',
+  'Elixir Collector': 'collector',
+  'Elixir Storage': 'elixirstorage',
+  'Giant Bomb': 'giantbomb',
+  'Gold Mine': 'goldmine',
+  'Gold Storage': 'goldstorage',
+  'Hidden Tesla': 'tesla',
+  'Inferno Tower': 'inferno',
+  Monolith: 'monolith',
+  Mortar: 'mortar',
+  'Ricochet Cannon': 'ricochetcannon',
+  'Seeking Air Mine': 'seekingairmine',
+  'Skeleton Trap': 'skeletontrap',
+  'Town Hall': 'townhall',
+  Wall: 'wall',
+  'Wizard Tower': 'wizardtower',
+  'X-Bow': 'xbow',
+};
+
+function subject(kind: Exclude<PreviewKind, GuardianKind>, level: number) {
+  if (validHero(kind))
+    return {
+      name: HERO_SOURCE[kind],
+      title: HERO_SOURCE[kind],
+      family: 'hero' as const,
+      max: heroMaxLevel(kind),
+      level,
+    };
+  if (validPet(kind))
+    return {
+      name: PET_SOURCE[kind],
+      title: PET_DISPLAY[kind],
+      family: 'pet' as const,
+      max: petMaxLevel(kind),
+      level,
+    };
+  if (isSpellKind(kind))
+    return {
+      name: SPELL_NAMES[kind],
+      title: SPELLS[kind].name,
+      family: 'spell' as const,
+      max: maxSpellLevelFor(kind),
+      level,
+    };
+  return {
+    name: TROOP_SOURCE[kind],
+    title: TROOPS[kind].name,
+    family: 'troop' as const,
+    max: maxTroopLevel(kind),
+    level: level + (superOriginal(kind) ? superLevelOffset(kind) : 0),
+  };
+}
+
+export function previewScene(name: string, level: number): Scene | undefined {
+  const changes = source.levels[name as keyof typeof source.levels] as
+    [number, string][] | undefined;
+  const entry = changes
+    ?.slice()
+    .reverse()
+    .find(([from]) => level >= from);
+  if (entry) return source.scenes[entry[1] as keyof typeof source.scenes] as unknown as Scene;
+}
+
+export function unitPreview(
+  kind: PreviewKind,
+  level: number,
+): { data: ReplayData; context: PreviewContext } | null {
+  if (!Number.isInteger(level) || level < 1) return null;
+  if (isGuardianKind(kind)) {
+    const data = guardianPreview(kind, level);
+    return data && { data, context: { family: 'guardian', title: GUARDIAN_NAMES[kind], level } };
+  }
+  const unit = subject(kind, level);
+  if (level > unit.max) return null;
+  const scene = previewScene(unit.name, level);
+  if (!scene) return null;
+  const context: PreviewContext = {
+    family: unit.family,
+    title: unit.title,
+    level: unit.level,
+    cameraScale: scene.camera[0][0] / 100,
+  };
+  // The scenarios give level offsets, not absolute defense levels. Match the
+  // selected unit's progression through its range, including at level one.
+  const scale = (max: number) =>
+    1 + Math.round(((max - 1) * (level - 1)) / Math.max(1, unit.max - 1));
+  const initial: ReplaySetup = {
+    index: 0,
+    practice: true,
+    buildings: [],
+    nextId: 1,
+    townhall: 18,
+    army: emptyArmy(),
+    spells: emptySpells(),
+    troopLevels: emptyArmy(),
+    spellLevels: emptySpells(),
+  };
+  for (const k of TROOP_KEYS) initial.troopLevels[k] = scale(maxTroopLevel(k));
+  for (const k of SPELL_KEYS) initial.spellLevels![k] = scale(maxSpellLevelFor(k));
+  for (const [name, x, y, alt, offset] of scene.buildings) {
+    if (name === 'EmptyHeroFlag') continue; // The defending hero itself carries this anchor.
+    const id = structures[name];
+    if (!id) return null;
+    const max = BUILDINGS[id].maxLevel;
+    const b = makeBuilding(initial.nextId++, id, x, y, Math.min(max, scale(max) + offset));
+    if (id === 'xbow') b.xbowMode = alt ? 'both' : 'ground';
+    if (id === 'inferno') b.infernoMode = alt ? 'multi' : 'single';
+    initial.buildings.push(b);
+  }
+  const events: { ms: number; action: ReplayAction }[] = [];
+  const balloons: { x: number; y: number; ms: number }[] = [];
+  for (const [raw, ms, x, y, defense, master] of scene.actors) {
+    const name = raw === '<selected>' ? unit.name : raw;
+    if (master) {
+      if (!validPet(kind) || master !== 'Barbarian King') return null;
+      context.petStart = { x, y };
+      continue;
+    }
+    const hero = HERO_KINDS.find((k) => HERO_SOURCE[k] === name);
+    if (hero) {
+      // The Queen must fall before Revive resolves. A fully upgraded Queen
+      // can destroy the tower before the scheduled cast.
+      const tier = scale(kind === 'revive' ? 50 : heroMaxLevel(hero));
+      if (defense) {
+        (initial.defendingHeroes ??= []).push({ kind: hero, level: tier, x, y });
+        continue;
+      }
+      (initial.heroes ??= []).push({
+        kind: hero,
+        level: tier,
+        items: [],
+        ...(validPet(kind) ? { pet: { kind, level } } : {}),
+      });
+      events.push({ ms, action: { step: 0, type: 'hero', hero, x, y } });
+    } else if (defense) {
+      if (name !== 'Balloon') return null;
+      balloons.push({ x, y, ms });
+    } else {
+      const troop = TROOP_KEYS.find((k) => TROOP_SOURCE[k] === name);
+      if (!troop) return null;
+      initial.army[troop]++;
+      events.push({ ms, action: { step: 0, type: 'troop', kind: troop, x, y } });
+    }
+  }
+  if (balloons.length) {
+    const castle = initial.buildings.find((b) => b.kind === 'clancastle');
+    if (!castle) return null;
+    // Declare the reserve for combat rules and on-demand character art.
+    // The defensive simulator has two Balloon tiers.
+    initial.garrisons = [
+      {
+        castleId: castle.id,
+        mode: 'guard',
+        troops: [
+          {
+            kind: 'balloon',
+            level: initial.troopLevels.balloon <= 6 ? 5 : 8,
+            count: balloons.length,
+          },
+        ],
+      },
+    ];
+  }
+  if (scene.passengers.length) {
+    const [[carrier, passenger]] = scene.passengers;
+    const troop = TROOP_KEYS.find((k) => TROOP_SOURCE[k] === passenger);
+    if (
+      !troop ||
+      carrier !== unit.name ||
+      scene.passengers.some(([a, b]) => a !== carrier || b !== passenger)
+    )
+      return null;
+    context.cargo = {
+      castleLevel: BUILDINGS.clancastle.maxLevel,
+      troops: [{ kind: troop, level: initial.troopLevels[troop], count: scene.passengers.length }],
+    };
+  }
+  for (const [raw, ms, x, y] of scene.spells) {
+    const spell = SPELL_KEYS.find(
+      (k) => SPELL_NAMES[k] === (raw === '<selected>' ? unit.name : raw),
+    );
+    if (!spell) return null;
+    // The second Recall marker places the returned troop at its new position.
+    if (spell === 'recall' && initial.spells.recall) {
+      events.push({ ms, action: { step: 0, type: 'troop', kind: 'electrodragon', x, y } });
+      continue;
+    }
+    initial.spells[spell]++;
+    events.push({ ms, action: { step: 0, type: 'spell', kind: spell, x, y } });
+  }
+  const data: ReplayData = { version: REPLAY_VERSION, initial, steps: [], actions: [] };
+  let time = 0;
+  function advance(to: number) {
+    while (time < to) {
+      const dt = Math.min(50, to - time);
+      data.steps.push(dt / 1000);
+      time += dt;
+    }
+  }
+  for (const event of [...events, ...balloons].sort((a, b) => a.ms - b.ms)) {
+    advance(event.ms);
+    const step = data.steps.length;
+    if ('action' in event) data.actions.push({ ...event.action, step });
+    else (context.balloons ??= []).push({ x: event.x, y: event.y, step });
+  }
+  // Keep the viewer responsive. Playback advances only while the preview is visible.
+  advance(time + 15000);
+  data.actions.push({ type: 'end', step: data.steps.length });
+  return { data, context };
+}

@@ -78,7 +78,7 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { barrelStats } from '../game/barrel-stats';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
-import { guardianPreview } from '../game/guardian-preview';
+import { unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
@@ -129,7 +129,7 @@ import { battleClock, battleClockLabel, battleClockValue, clock } from './battle
 import { battleResultView, nextResultScout } from './battle-result-view';
 import { battleLogWindow } from './battle-log-window';
 import { battleLogRow, recordedCargoDraft } from './battle-log-view';
-import { nextReplayMarker, replayTransportView, type ReplayArtState } from './replay-transport-view';
+import { nextReplayMarker, replayOriginFor, replayTransportView, type ReplayArtState } from './replay-transport-view';
 import { sweeperStats } from '../game/air-control-stats';
 import {
   nativeRow,
@@ -237,6 +237,7 @@ import {
   itemRarity,
   petLevelCap,
   petUnlockHouse,
+  validHero,
   validPet,
   validItem,
   itemHero,
@@ -943,7 +944,7 @@ export class HUD {
       };
   private repeatAttack?: RepeatAttack;
   private replayLogReturn?: BattleLogReturn;
-  private guardianReturn?: PanelReturn;
+  private previewReturn?: PanelReturn;
   private tab = 'All';
   private buildFilter: BuildFilter = defaultBuildFilter;
   private draftFilter: BuildFilter = defaultBuildFilter;
@@ -1042,6 +1043,7 @@ export class HUD {
   private shownGuideStep: PracticeStep | null = null;
   private readonly deploymentPager = new DeploymentPager();
   private hudReplay: GameModel['replay'] = null;
+  private hudReplayDuration?: number;
   private contextMarkup = '';
   private lastPanel: Panel = null;
   private lastDrawer: Drawer = null;
@@ -2757,16 +2759,23 @@ export class HUD {
         }
         break;
       }
-      case 'guardian-preview': {
-        if (this.panel !== 'roster-info' || m.battle || arg !== this.inspectedRoster || !isGuardianKind(arg)) break;
+      case 'unit-preview': {
+        if (m.battle || !this.panel) break;
+        const kind = this.panel === 'troop-info' ? this.inspectedTroop
+          : this.panel === 'spell-info' ? this.inspectedSpell
+          : this.panel === 'roster-info' ? this.inspectedRoster : null;
+        if (!kind || arg !== kind) break;
         const origin = this.capturePanel(this.panel);
-        const { level } = guardianView(m, arg);
-        const data = guardianPreview(arg, level);
-        if (!data || !m.openReplay(data, null, { kind: arg, level })) {
+        const level = isGuardianKind(kind) ? guardianView(m, kind).level
+          : validHero(kind) ? heroDisplaySetup(m, kind).level
+          : validPet(kind) ? petHouseView(m, kind).level ?? 1
+          : isSpellKind(kind) ? m.armySpellLevel(kind) : m.armyLevel(kind);
+        const preview = unitPreview(kind, level);
+        if (!preview || !m.openReplay(preview.data, null, preview.context)) {
           this.toast('This preview is unavailable.');
           break;
         }
-        this.guardianReturn = origin;
+        this.previewReturn = origin;
         this.panel = null;
         this.render();
         this.hudEl.querySelector<HTMLElement>('[data-action="replay-exit"]')?.focus({ preventScroll: true });
@@ -4265,6 +4274,7 @@ export class HUD {
         if (this.replayView()?.canFirst) m.skipReplayScouting();
         break;
       case 'replay-export': {
+        if (m.replay?.preview) break;
         try {
           const data = m.replayRecording(arg ? Number(arg) : undefined);
           if (data) void deliverFile(replayFileText(data), REPLAY_FILE_NAME, 'Crown & Clan replay');
@@ -4283,8 +4293,8 @@ export class HUD {
         const raid = m.goblinRaid;
         const recordId = m.replay?.recordId;
         const previous = this.replayLogReturn;
-        const details = m.replay.guardianPreview && this.guardianReturn;
-        this.guardianReturn = undefined;
+        const details = m.replay.preview && this.previewReturn;
+        this.previewReturn = undefined;
         this.replayLogReturn = undefined;
         m.returnHome();
         this.resultShown = false;
@@ -5823,8 +5833,9 @@ export class HUD {
     if (b || m.editing || m.selected || m.placement) this.rosterExpanded = false;
     if (b || m.editing || this.drawerPanel) this.cameraExpanded = false;
     if (b || m.editing || m.wallMove) this.achievementNotice.clear();
-    const replayOrigin = m.replay ? (m.goblinRaid ? 'opening' : m.replay.recordId === null ? 'shared' : 'local') : '';
+    const replayOrigin = m.replay ? replayOriginFor(m) : '';
     const retainReplay = !!m.replay && this.hudReplay === m.replay &&
+      this.hudReplayDuration === m.replay.duration &&
       this.hudEl.querySelector<HTMLElement>('.battle-replay-top')?.dataset.replayOrigin === replayOrigin &&
       !!this.hudEl.querySelector('.replay-controls');
     // Time, status and seek controls are patched in place while a replay is mounted.
@@ -5866,6 +5877,7 @@ export class HUD {
       this.replayInputAt = -Infinity;
     }
     this.hudReplay = m.replay;
+    this.hudReplayDuration = m.replay?.duration;
     const contextMarkup = this.context();
     if (contextMarkup !== this.contextMarkup) {
       const oldCard = this.contextEl.querySelector<HTMLElement>('.building-context[data-anchor]');

@@ -51,6 +51,7 @@
     sans-serif;
 }
 .troop-info-hero {
+  position: relative;
   min-width: 0;
   background: url('/assets/hud-native/v19/unit-panel.png') center/100% 100% no-repeat;
   border-radius: 7px;
@@ -374,4 +375,14 @@
     font-size: 11px;
     width: 50%;
   }
+}
+
+.unit-preview {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  background: url('/assets/hud-native/v19/replay-play.png') center/contain no-repeat;
+  padding: 0;
 }

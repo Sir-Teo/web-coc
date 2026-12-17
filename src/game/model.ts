@@ -1,3 +1,4 @@
+import { spawnGarrisonDefender } from './garrison-combat';
 import { occupancy, validArrangement } from './layout-migration';
 import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import layoutSource from '../../reference/hud/layouts-19.json' with { type: 'json' };
@@ -1701,6 +1702,9 @@ export class GameModel {
   private recording: ReplayData | null = null;
   private recordingLimitReached = false;
   private recordBattles = true;
+  // Only an isolated, locally generated demonstration can have scripted spawns.
+  private demo?: ReplayPlayback['preview'];
+  private pendingWave = false;
   /** Keep display receipts outside the deterministic combat object and persisted saves. */
   private battleReceipts = new WeakMap<Battle, BattleReceipt>();
   private battleCargoSetups = new WeakMap<Battle, SiegeCargoSetup>();
@@ -7388,8 +7392,8 @@ export class GameModel {
         id: hero.petId,
         kind: petUnitKind(hero.pet.kind),
         level: hero.pet.level,
-        x: x + 0.6,
-        y: y + 0.4,
+        x: this.demo?.petStart?.x ?? x + 0.6,
+        y: this.demo?.petStart?.y ?? y + 0.4,
         hp: recalledPet ?? pet.hp,
         maxHp: pet.hp,
         cooldown: 0,
@@ -8046,6 +8050,7 @@ export class GameModel {
       y > battleMapSize(b) - 1
     )
       return true;
+    if (this.demo) return false;
     return b.buildings.some(
       (v) =>
         v.hp > 0 &&
@@ -9449,6 +9454,7 @@ export class GameModel {
       b.units = b.units.filter((u) => !u.native?.recalled);
     this.refreshBattleScore();
     const stalled = b.stalledSupportEnds ? this.trackBattleProgress(b) : false;
+    if (this.pendingWave || (this.demo && b.nativeSpells?.some(cast => !cast.ended))) return;
     if (
       b.destruction === 100 ||
       (timedBattle(b) && b.elapsed >= BATTLE_SECONDS) ||
@@ -10033,7 +10039,7 @@ export class GameModel {
   openReplay(
     data: ReplayData,
     recordId: number | null = null,
-    guardianPreview?: ReplayPlayback['guardianPreview'],
+    preview?: ReplayPlayback['preview'],
   ) {
     if (this.state.editorStored || this.state.editorSlot !== undefined) return false;
     if (
@@ -10053,7 +10059,7 @@ export class GameModel {
       ? data.steps.slice(0, firstDeployment.step).reduce((n, dt) => n + dt, 0)
       : null;
     this.replay = {
-      ...(guardianPreview ? { guardianPreview } : {}),
+      ...(preview ? { preview } : {}),
       recordId,
       paused: false,
       speed: 1,
@@ -10081,7 +10087,14 @@ export class GameModel {
     runner.state.spells = { ...data.initial.spells };
     runner.state.troopLevels = { ...data.initial.troopLevels };
     runner.state.nextId = data.initial.nextId;
-    runner.battle = replayBattle(data.initial, data.version);
+    const demo = this.replay?.preview;
+    runner.demo = demo;
+    runner.battle = replayBattle(
+      demo?.cargo ? { ...data.initial, siegeCargo: demo.cargo } : data.initial,
+      data.version,
+    );
+    // The preview table schedules each release instead of proximity searches.
+    if (demo?.balloons) runner.battle.garrisons![0].nextSearch = Infinity;
     resetPathCaches();
     runner.onEffect = (fx) => {
       if (!this.replay?.seeking) this.onEffect(fx);
@@ -10102,8 +10115,8 @@ export class GameModel {
   }
   restartReplay() {
     if (!this.replayData || !this.replay) return false;
-    const { recordId, speed, guardianPreview } = this.replay;
-    if (!this.openReplay(this.replayData, recordId, guardianPreview)) return false;
+    const { recordId, speed, preview } = this.replay;
+    if (!this.openReplay(this.replayData, recordId, preview)) return false;
     if (speed !== 1) this.setReplaySpeed(speed);
     return true;
   }
@@ -10174,7 +10187,7 @@ export class GameModel {
     const deadline = performance.now() + MAX_REPLAY_UPDATE_MS;
     // Stop on the last recorded simulation boundary at or before the requested time.
     while (
-      this.replayStep < data.steps.length &&
+      !r.complete && this.replayStep < data.steps.length &&
       r.time + data.steps[this.replayStep] <= r.seekTarget + 1e-9 &&
       work < MAX_REPLAY_STEPS_PER_UPDATE &&
       (work === 0 || performance.now() < deadline)
@@ -10187,7 +10200,7 @@ export class GameModel {
       this.maybeKeyframe();
     }
     if (
-      this.replayStep === data.steps.length ||
+      r.complete || this.replayStep === data.steps.length ||
       r.time + data.steps[this.replayStep] > r.seekTarget + 1e-9
     ) {
       r.seeking = false;
@@ -10256,7 +10269,32 @@ export class GameModel {
       else if (a.type === 'siege-end') runner.endSiege();
       else runner.finishBattle();
     }
-    if (this.replayStep === data.steps.length) {
+    if (runner.demo) {
+      const battle = runner.battle!;
+      const reserve = battle.garrisons?.[0];
+      if (reserve && runner.demo.balloons) {
+        const next = runner.demo.balloons[reserve.released];
+        if (next?.step === this.replayStep) {
+          spawnGarrisonDefender(battle, 'balloon', reserve.troops[0].level, reserve.castleId,
+            next.x, next.y, battle.elapsed);
+          reserve.released++;
+        }
+      }
+      runner.pendingWave = this.replayAction < data.actions.length - 1;
+      // The table specifies spawn times but no stop time. Trim only the
+      // local copy when the battle ends before the allotted final sequence.
+      if (runner.battle?.finished && this.replayStep < data.steps.length) {
+        // Replay markers are cached by recording identity. Publish a new
+        // recording when the actual duration becomes known.
+        this.replayData = {
+          ...data,
+          steps: data.steps.slice(0, this.replayStep),
+          actions: [...data.actions.slice(0, this.replayAction), { type: 'end', step: this.replayStep }],
+        };
+        this.replay!.duration = this.replay!.time;
+      }
+    }
+    if (this.replayStep === this.replayData!.steps.length) {
       this.replay!.complete = true;
       this.replay!.paused = true;
       if (!this.replay!.seeking) this.changed();
@@ -10274,7 +10312,7 @@ export class GameModel {
     let work = 0;
     const deadline = performance.now() + MAX_REPLAY_UPDATE_MS;
     while (
-      this.replayStep < data.steps.length &&
+      !replay.complete && this.replayStep < data.steps.length &&
       this.replayBudget + 1e-9 >= data.steps[this.replayStep] &&
       work < MAX_REPLAY_STEPS_PER_UPDATE &&
       (work === 0 || performance.now() < deadline)

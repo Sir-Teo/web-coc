@@ -16,7 +16,7 @@ interface Details {
   type: 'troop' | 'spell' | 'hero' | 'pet' | 'guardian';
   name: string;
   portrait: string;
-  preview?: string;
+  preview: boolean;
   aria: string;
   summary: string;
   actions: string;
@@ -224,6 +224,7 @@ export function unitWindow(m: GameModel, view: UnitView) {
     aria,
     superUnit: !!base,
     portrait: unitPortrait(kind),
+    preview: !m.battle,
     facts: stats(view, spell),
     summary: boostNote + availability(view.availability, type, m.clock) + research,
     actions: `${button('army', spell ? 'Brew spells' : 'Train troops', 'unit-barracks', `title="Return to ${name} in the Army catalog" aria-description="Opens the Army catalog at this ${type}"`)}
@@ -253,7 +254,7 @@ export function detailWindow(details: Details) {
       <div class="unit-summary">
         <div class="troop-info-hero${superUnit ? ' super-unit' : ''}">
           <img src="${portrait}" alt="${name}" draggable="false">
-          ${details.preview ?? ''}
+          ${details.preview ? button(`unit-preview:${kind}`, '', 'unit-preview', `aria-label="Watch ${name} ${type === 'guardian' ? 'defend' : 'in action'}"`) : ''}
           <div><span class="eyebrow">${html(role)} · LEVEL ${level}</span>
           <p>${html(description)}</p></div>
         </div>

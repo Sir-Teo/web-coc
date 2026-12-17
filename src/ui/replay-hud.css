@@ -242,7 +242,8 @@
   }
   .replay-shortcuts {
     grid-area: shortcuts;
-    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(44px, 1fr);
     border-radius: 12px;
     background: #161209ab;
     box-shadow:
@@ -269,9 +270,6 @@
   /* Promote the existing Restart action into the play slot at the end.
      Keeping both button nodes preserves keyboard focus through a seek. */
   &.replay-transport[data-replay-phase='complete'] {
-    .replay-shortcuts {
-      grid-template-columns: repeat(5, minmax(44px, 1fr));
-    }
     .replay-toggle {
       visibility: hidden;
     }

@@ -119,7 +119,7 @@ function replayHeader(model: GameModel, v: View) {
       : v.opening
         ? '<small class="practice-note">Watch your defenses fight back. No resources or troops are spent.</small>'
         : '';
-  const safety = v.opening
+  const safety = v.opening || v.origin === 'preview'
     ? ''
     : `<small class="replay-safe-note">${v.firstDeployment === null ? 'No deployments recorded.' : 'No home rewards or cost.'}</small>`;
   return `<div class="battle-replay-top" data-replay-origin="${v.origin}" data-replay-mode="${v.mode}">
@@ -158,7 +158,7 @@ function timeline(model: GameModel, v: View) {
   </div>`;
 }
 
-function shortcuts() {
+function shortcuts(preview: boolean) {
   const replayShortcut = (name: string, content: string, label: string) =>
     button(name, content, 'replay-link', `aria-label="${label}"`);
   return `<div class="replay-shortcuts">
@@ -166,13 +166,13 @@ function shortcuts() {
     ${replayShortcut('replay-jump:10', '+10s', 'Forward 10 seconds')}
     ${replayShortcut('replay-skip', replayButtonLabel('SkipBack', 'First deployment', 'First'), 'First deployment')}
     ${replayShortcut('replay-next-event', replayButtonLabel('SkipForward', 'Next event', 'Next'), 'Next event')}
-    ${replayShortcut('replay-export', replayButtonLabel('Download', 'Export replay', 'Export'), 'Export replay')}
+    ${preview ? '' : replayShortcut('replay-export', replayButtonLabel('Download', 'Export replay', 'Export'), 'Export replay')}
     ${replayShortcut('replay-restart', replayButtonLabel('RotateCcw', 'Restart', 'Restart'), 'Restart')}
   </div>`;
 }
 
 export function replayHUD(model: GameModel, v: View) {
-  const preview = v.origin === 'guardian';
+  const preview = v.origin === 'preview';
   const back = preview ? 'Back to details' : v.opening ? 'Back to village' : 'Back to log';
   const exit = button(
     'replay-exit',
@@ -193,7 +193,7 @@ export function replayHUD(model: GameModel, v: View) {
     <section class="replay-controls ${kind}" data-replay-phase="${v.phase}" aria-label="${v.opening ? 'Goblin raid' : 'Replay playback'}">
       ${battleScore(model.battle!, '', 'replay')}
       ${status}
-      ${v.opening ? '' : timeline(model, v) + shortcuts()}
+      ${v.opening ? '' : timeline(model, v) + shortcuts(preview)}
       <div class="replay-buttons">
         <span aria-hidden="true">${html(labels.REPLAY_SPEED)}</span>
         ${v.opening ? '' : pause}${speed}
@@ -275,5 +275,5 @@ export function patchReplayHUD(root: HTMLElement, v: View, pressed: boolean, las
     transport.querySelector('.replay-buttons > span'),
     again ? labels.REPLAY_PLAY_AGAIN : labels.REPLAY_SPEED,
   );
-  control('replay-export', v.canExport, 'Export a portable replay file (512 KB limit).');
+  if (v.origin !== 'preview') control('replay-export', v.canExport, 'Export a portable replay file (512 KB limit).');
 }

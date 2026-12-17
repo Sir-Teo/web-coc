@@ -1,4 +1,3 @@
-import { GUARDIAN_NAMES } from '../game/native-guardians';
 import type { GameModel } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
@@ -23,6 +22,12 @@ export function nextReplayMarker(model: GameModel) {
   return model.replay ? nextReplayEventTime(replayMarkers(model), model.replay.time) : null;
 }
 
+export function replayOriginFor(model: GameModel) {
+  if (model.replay?.preview) return 'preview';
+  if (model.goblinRaid) return 'opening';
+  return model.replay?.recordId === null ? 'shared' : 'local';
+}
+
 export type ReplayArtState = 'ready' | 'loading' | 'offline';
 
 /** Read-only playback display. It never uses the viewer's resource balances to calculate the recording. */
@@ -35,8 +40,8 @@ export function replayTransportView(
     b = model.battle;
   if (!r || !b) return null;
   const opening = model.goblinRaid;
-  const preview = r.guardianPreview;
-  const origin = preview ? 'guardian' : opening ? 'opening' : r.recordId === null ? 'shared' : 'local';
+  const preview = r.preview;
+  const origin = replayOriginFor(model);
   const modeInfo = battleModeInfo(b);
   const mode = !b.practice && !b.ladder && b.catalog !== 'goblin-v1' ? 'legacy' : modeInfo.mode;
   const modeLabel = opening
@@ -44,8 +49,11 @@ export function replayTransportView(
     : mode === 'legacy'
       ? 'LEGACY VALLEY RAID'
       : modeInfo.modeLabel;
-  const name = preview ? `${GUARDIAN_NAMES[preview.kind]} · Level ${preview.level}`
-    : b.practice && origin === 'shared' ? 'Shared village' : modeInfo.name;
+  const name = preview
+    ? `${preview.title} · Level ${preview.level}`
+    : b.practice && origin === 'shared'
+      ? 'Shared village'
+      : modeInfo.name;
   const scrubbing = scrub !== undefined;
   const position = Math.max(0, Math.min(r.duration, scrub ?? (r.seeking ? r.seekTarget : r.time)));
   const phase =
@@ -121,9 +129,19 @@ export function replayTransportView(
     : undefined;
   return {
     origin,
-    originLabel: preview ? 'GUARDIAN PREVIEW' : opening ? 'GOBLIN RAID' : origin === 'shared' ? 'SHARED REPLAY' : 'ATTACK REPLAY',
+    originLabel: preview
+      ? `${preview.family.toUpperCase()} PREVIEW`
+      : opening
+        ? 'GOBLIN RAID'
+        : origin === 'shared'
+          ? 'SHARED REPLAY'
+          : 'ATTACK REPLAY',
     mode,
-    modeLabel: preview ? 'TOWN HALL 18' : modeLabel,
+    modeLabel: preview
+      ? preview.family === 'guardian'
+        ? 'TOWN HALL 18'
+        : 'DEMONSTRATION'
+      : modeLabel,
     name,
     phase,
     status,
@@ -148,6 +166,6 @@ export function replayTransportView(
     canFirst: jumps && first !== null,
     canNext: jumps && replayMarkers(model).length > 0,
     canRestart: !opening && !scrubbing,
-    canExport: !opening && !!model.replayRecording(),
+    canExport: !preview && !opening && !!model.replayRecording(),
   };
 }

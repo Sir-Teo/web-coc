@@ -217,15 +217,7 @@ export function rosterInfo(m: GameModel, kind: RosterKind, manage = false) {
     level,
     name: html(name),
     portrait: '/' + source.path,
-    preview:
-      type === 'guardian' && !m.battle
-        ? button(
-            `guardian-preview:${kind}`,
-            '',
-            'guardian-preview',
-            `aria-label="Watch ${html(name)} defend"`,
-          )
-        : '',
+    preview: !m.battle,
     aria: `${name} statistics and requirements`,
     role: view.owned ? type.toUpperCase() : 'LOCKED · PREVIEW',
     description: source.description,

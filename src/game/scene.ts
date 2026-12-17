@@ -788,7 +788,7 @@ export class VillageScene extends Phaser.Scene {
   }
   private atOpeningView(x: number, y: number, zoom: number) {
     const view = this.scoutCamera;
-    return (this.canFrameScout || !!this.model.replay?.guardianPreview) && view &&
+    return (this.canFrameScout || !!this.model.replay?.preview) && view &&
       Math.abs(x - view.x) < 0.01 && Math.abs(y - view.y) < 0.01 &&
       Math.abs(zoom - view.zoom) < 0.0001;
   }
@@ -2608,25 +2608,35 @@ export class VillageScene extends Phaser.Scene {
     this.setZoom(this.baseZoom);
     const battle = this.model.battle;
     this.scoutCamera = undefined;
-    if (battle && this.model.replay?.guardianPreview) {
-      // Fit the Town Hall roof through the furthest spawn above the replay controls.
-      // Playback is independent of the village camera, including on rotation.
+    if (battle && this.model.replay?.preview) {
+      // Use the source scale as a ceiling. Fit the actual roofs and deployment
+      // points to the space between the clock and the transport on this screen.
       const { width, height } = this.scale.canvasBounds;
-      const fieldTop = 48;
-      const fieldBottom = height - (width < 540 ? 160 : 118);
-      const positions = this.model.replayRecording()!.actions.flatMap((action) =>
-        action.type === 'troop' ? [iso(action.x, action.y)] : [],
-      );
-      const buildings = battle.buildings.map(b => {
+      const fieldTop = 52;
+      const fieldBottom = height - (width < 540 ? 174 : 114);
+      const preview = this.model.replay.preview;
+      const recording = this.model.replayRecording()!;
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      const include = (x: number, y: number, radius: number, rise: number) => {
+        const p = iso(x, y);
+        left = Math.min(left, p.x - radius);
+        right = Math.max(right, p.x + radius);
+        top = Math.min(top, p.y - rise);
+        bottom = Math.max(bottom, p.y + radius / 2);
+      };
+      for (const b of battle.buildings) {
         const half = BUILDINGS[b.kind].size / 2;
-        return iso(b.x + half, b.y + half);
-      });
-      const all = [...positions, ...buildings];
-      const left = Math.min(...all.map(p => p.x)) - 76;
-      const right = Math.max(...all.map(p => p.x)) + 130;
-      const top = Math.min(...buildings.map(p => p.y)) - 185;
-      const bottom = Math.max(...all.map(p => p.y)) + 32;
-      this.setZoom(Math.min((width - 24) / (right - left), (fieldBottom - fieldTop) / (bottom - top)));
+        include(b.x + half, b.y + half, half * WORLD.tw, b.kind === 'wall' ? 48 : 84 + half * 44);
+      }
+      for (const action of recording.actions) {
+        if (!('x' in action)) continue;
+        const flying = action.type === 'troop' && TROOPS[action.kind].flying;
+        include(action.x, action.y, 42, flying || action.type === 'hero' ? 118 : 62);
+      }
+      for (const hero of recording.initial.defendingHeroes ?? []) include(hero.x, hero.y, 44, 118);
+      if (preview.petStart) include(preview.petStart.x, preview.petStart.y, 42, 96);
+      const ceiling = (preview.cameraScale ?? 1) * Math.min(width, height) / 190;
+      this.setZoom(Math.min(ceiling, (width - 24) / (right - left), (fieldBottom - fieldTop) / (bottom - top)));
       this.cameras.main.centerOn((left + right) / 2,
         (top + bottom) / 2 + (height - fieldTop - fieldBottom) / (2 * this.viewZoom));
     } else if (battle?.catalog === 'goblin-v1') {
@@ -2661,7 +2671,7 @@ export class VillageScene extends Phaser.Scene {
       );
     } else this.cameras.main.centerOn(896, 570);
     this.clampCamera();
-    if (this.canFrameScout || this.model.replay?.guardianPreview) {
+    if (this.canFrameScout || this.model.replay?.preview) {
       const c = this.cameras.main;
       this.scoutCamera = {
         x: c.scrollX + c.width / 2,
@@ -2928,7 +2938,8 @@ export class VillageScene extends Phaser.Scene {
     }
   }
   setZoom(value: number) {
-    const zoom = Phaser.Math.Clamp(value, this.minZoom, this.baseZoom * 2);
+    const maxZoom = this.model.replay?.preview ? Math.max(2, this.baseZoom * 2) : this.baseZoom * 2;
+    const zoom = Phaser.Math.Clamp(value, this.minZoom, maxZoom);
     this.cameras.main.setZoom(zoom * this.scale.displayScale.x, zoom * this.scale.displayScale.y);
     this.clampCamera();
   }
@@ -3613,7 +3624,7 @@ export class VillageScene extends Phaser.Scene {
     this.reducedCombatMotion = reduced;
     if (this.model.reducedMotion) this.resourceFlights.clear();
     for (const im of this.homeDecorations)
-      im.setVisible(!this.model.editing && !this.model.replay?.guardianPreview && this.model.battle?.catalog !== 'goblin-v1');
+      im.setVisible(!this.model.editing && !this.model.replay?.preview && this.model.battle?.catalog !== 'goblin-v1');
     const mode = this.model.battle ? 'battle' : 'home';
     if (mode !== this.mode || this.renderedBattle !== this.model.battle) {
       if (this.mode === 'home' && mode === 'battle' && this.cameraFramed && !this.homeCamera) {
@@ -5986,7 +5997,7 @@ export class VillageScene extends Phaser.Scene {
     const scoutEdit =
       !battle && this.model.editing && this.model.editScoutView && !this.model.editPhotoMode;
     const preview = scoutEdit ? this.model.scoutBoundary : undefined;
-    const edges = active && !this.model.replay?.guardianPreview ? this.battleBoundary() : preview?.edges;
+    const edges = active && !this.model.replay?.preview ? this.battleBoundary() : preview?.edges;
     const markGaps = !!preview && this.model.editCheckGaps;
     if (edges !== this.drawnBoundary || markGaps !== this.markedGaps) {
       this.drawnBoundary = edges;
