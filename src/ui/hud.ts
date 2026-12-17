@@ -7944,6 +7944,9 @@ export class HUD {
     const tome = battle && hero ? eternalTomeRemaining(battle, hero, unit) : 0;
     const vial = battle ? rageVialRemaining(battle, unit) : 0;
     const name = HERO_SOURCE[kind];
+    const shield = unit?.native?.effects?.brooch;
+    if (shield && unit && unit.hp > 0)
+      return `${name} · Shield Brooch · ${shield.remaining ? n(Math.ceil(shield.remaining)) + ' remaining' : 'Burst'}`;
     const status =
       !battle || !hero || hero.unitId === null
         ? 'Tap outside the red boundary to deploy'

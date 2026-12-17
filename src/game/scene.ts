@@ -221,6 +221,7 @@ import { LIMITED_WALL_LEVEL } from './wall-stats';
 import { wallArt, wallBodyFields, wallTexture } from './wall-art';
 import { chargeTargets, type ChargeTarget } from './charge-effects';
 import { SPARKY } from './sparky-stones';
+import { ShieldBroochView } from './shield-brooch-view';
 import { LazyTextures } from './lazy-textures';
 import { OBSTACLES, obstacleArtPlacement } from './obstacles';
 import {
@@ -360,6 +361,7 @@ const SPELL_COLOR: Record<string, number> = {
 };
 /** Ring colors for client spell rows cast through the version 45 spell engine. */
 const NATIVE_SPELL_COLOR: Record<string, number> = {
+  ShieldBroochBurst: 0xff8833,
   Jump: 0x9be86a,
   Freeze: 0x9fe3ff,
   Clone: 0x7ee0ff,
@@ -696,6 +698,7 @@ export class VillageScene extends Phaser.Scene {
   private detail!: Phaser.GameObjects.Graphics;
   private defenderMarkers!: Phaser.GameObjects.Graphics;
   private unitBars!: Phaser.GameObjects.Graphics;
+  private readonly brooch = new ShieldBroochView();
   private ghost?: Phaser.GameObjects.Image;
   wallGhosts = new Map<number, Phaser.GameObjects.Image>();
   private wallGhostLinks?: Phaser.GameObjects.Graphics;
@@ -3676,8 +3679,12 @@ export class VillageScene extends Phaser.Scene {
         this.model.buildings.filter((b) => b.kind === 'archertower').map((b) => b.level),
       );
       void this.prefetchDeferredArt(this.model.buildings);
-      for (const hero of this.model.battle?.nativeHeroes ?? [])
+      this.brooch.clear();
+      for (const hero of this.model.battle?.nativeHeroes ?? []) {
         void this.deferredArt.request(heroKey(hero.kind), heroPortraitImage(hero.kind));
+        if (hero.items.some((item) => item.slug === 'shield-brooch'))
+          this.brooch.prefetch(this.deferredArt);
+      }
       // The army's walk sheets, while scouting, so deployed troops never wait on them.
       for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);
       this.troopNativePresentation.clear();
@@ -6429,6 +6436,7 @@ export class VillageScene extends Phaser.Scene {
     const reduced = this.model.reducedMotion;
     this.unitMarks.begin();
     this.unitBars.clear();
+    this.brooch.hide();
     this.fallbackMarks.length = 0;
     if (battle) this.drawBattleUnits(battle, reduced);
     this.troopNativePresentation.render(
@@ -6766,6 +6774,12 @@ export class VillageScene extends Phaser.Scene {
       if (im.x !== x || im.y !== y) im.setPosition(x, y);
       const angle = flying ? impulse * 4 : facing * impulse * 9;
       if (im.angle !== angle) im.setAngle(angle);
+      const barrier = u.native?.effects?.brooch;
+      if (barrier && u.hp > 0) {
+        this.brooch.draw(this, this.deferredArt, p.x, y - 27, barrier, battle.elapsed, reduced);
+        this.bar(p.x, y - KING_ART.healthHeight * bodyScale - 10, 22,
+          barrier.remaining / barrier.capacity, 0xffbd38, this.unitBars);
+      }
       if (u.hp < u.maxHp)
         this.bar(
           p.x,

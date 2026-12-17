@@ -16,9 +16,11 @@ The web panel uses the six-hero version as a guide. Its title is centered, its i
 
 Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch to the original 42 items. Portal Pendant (Cosmic Portal) and Blizzard Axe are still outside the playable roster.
 
+The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. Comparing the item table alone cannot establish whether an ability's behavior changed.
+
 ### Royal Champion’s Shield Brooch
 
-The [equipment data](../reference/equipment/shield-brooch-19.json) links all 27 item levels to their shield ability and burst spell. Verify the data and icon with the supplied package.
+The [equipment data](../reference/equipment/shield-brooch-19.json) links all 27 item levels to their shield ability and burst spell. Verify the data, icon and shield animation with the supplied package.
 
 ```sh
 python3 scripts/import-apk-shield-brooch.py "/path/to/Clash of Clans 19.32.21.apk" --check
@@ -28,7 +30,7 @@ The item is marked claimable and Epic. The web shop uses its usual 1,500 gem pri
 
 Replay version 322 allows the Brooch on the Royal Champion. It absorbs 2,650 to 8,500 damage. After the last hit, a 192 ms delay precedes one burst dealing 1,250 to 4,000 damage within 4.5 to 6 tiles. The web simulation applies other protection first, blocks the entire final hit, keeps protection through the delay, and centers the burst on the Champion when it fires. Recall removes the barrier with the old body. These interactions are implementation choices pending an in-game comparison.
 
-The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. Comparing the item table alone cannot establish whether an ability's behavior changed.
+The shield dome comes from three clips in `vfx_character.sc`. They share one mask and two 60-frame opacity tracks at 30 fps. The web renderer changes color at thirds of the remaining charge and positions the mask over the Champion. Those thresholds and placement are estimates. Reduced motion keeps the color changes and freezes the pulse. The deployment card shows protection separately from health.
 
 ## Equipment balance and replay compatibility
 

@@ -153,8 +153,10 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
                   : guideIssue
                     ? 'guide-locked'
                     : 'ability-ready';
-  const label =
-    state === 'revive-eligible'
+  const barrier = state === 'ability-used' ? unit?.native?.effects?.brooch : undefined;
+  const label = barrier
+    ? barrier.remaining ? `Shield ${Math.ceil(100 * barrier.remaining / barrier.capacity)}%` : 'Burst'
+    : state === 'revive-eligible'
       ? `Revive ${short}`
       : state === 'reviving'
         ? 'Reviving'
@@ -188,8 +190,9 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
           ? 'ability'
           : 'none';
   const enabled = intent !== 'none' && !b.finished && !model.replay;
-  const accessibleLabel =
-    tome && revive === 'off'
+  const accessibleLabel = barrier
+    ? `Shield Brooch, ${Math.ceil(barrier.remaining)} of ${barrier.capacity} protection remaining`
+    : tome && revive === 'off'
       ? `Eternal Tome active, ${tome} seconds remaining`
       : vialActive
         ? `Rage Vial active, ${vial} seconds remaining`

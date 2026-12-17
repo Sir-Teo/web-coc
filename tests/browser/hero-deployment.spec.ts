@@ -105,3 +105,97 @@ test('changing the Warden stance on a compact two-row tray does not select or de
   await page.keyboard.press('h');
   await expect(hero).toBeDisabled();
 });
+
+test('Shield Brooch tracks remaining protection separately from health and clears after one burst', async ({
+  page,
+  browserName,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await prepare(page, ['champion']);
+  expect(await page.evaluate(() => window.__game.scene.textures.exists('shield-brooch-dome'))).toBe(
+    false,
+  );
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    model.returnHome();
+    model.state.gear = model.gear;
+    model.state.gear.levels['shield-brooch'] = 1;
+    model.state.gear.loadouts.champion = ['shield-brooch'];
+    model.startBattle(0, true);
+    if (model.battleHero('champion')?.items[0]?.slug !== 'shield-brooch')
+      throw new Error('Expected a Shield Brooch in the practice lineup');
+    model.changed();
+    scene.sync();
+  });
+  await page.waitForFunction(
+    () =>
+      window.__game.scene.textures.exists('shield-brooch-dome') &&
+      !window.__game.scene.battleArtPending(),
+  );
+  const hero = card(page, 'champion');
+  await hero.tap();
+  expect(
+    await page.evaluate(async () => {
+      const { model, scene } = window.__game;
+      const { iso } = await import('/src/game/scene.ts');
+      const deployed = model.deploy(18, 21);
+      const p = iso(18, 21);
+      scene.cameras.main.setZoom(1.55).centerOn(p.x, p.y - 12);
+      scene.sync();
+      return deployed;
+    }),
+  ).toBe(true);
+  await expect(hero).toHaveAttribute('data-hero-intent', 'ability');
+  await hero.tap();
+  await expect(hero).toBeDisabled();
+  await expect(hero).toHaveAccessibleName(/Shield Brooch, 2650 of 2650/);
+  const hit = (amount: number) =>
+    page.evaluate(async (amount) => {
+      const { model, scene, hud } = window.__game;
+      const { hurtUnit } = await import('/src/game/native-status.ts');
+      const battle = model.battle!;
+      const champion = battle.units.find((u) => u.hero === 'champion')!;
+      hurtUnit(battle, champion, amount);
+      model.step(0.05);
+      model.changed(true);
+      scene.sync();
+      hud.render();
+      scene.drawOverlay(0);
+      return scene.brooch.layers?.filter((img) => img.visible).map((img) => img.tintTopLeft);
+    }, amount);
+  const first = await hit(0);
+  expect(first).toHaveLength(2);
+  const half = await hit(1325);
+  expect(half).toHaveLength(2);
+  expect(half).not.toEqual(first);
+  await expect(hero.locator('.troop-name')).toHaveText('Shield 50%');
+  await expect(hero.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByText('Royal Champion · Shield Brooch · 1,325 remaining')).toBeVisible();
+  await page.evaluate(async () => {
+    // Allow the activation text to expire on the paused simulation clock.
+    const { model, scene } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    for (let i = 0; i < 21; i++) model.step(0.05);
+    const unit = model.battle!.units.find((u) => u.hero === 'champion')!;
+    const p = iso(unit.x, unit.y);
+    scene.cameras.main.centerOn(p.x, p.y - 12);
+    scene.drawOverlay(0);
+  });
+  await page.screenshot({ path: `output/menu-evidence/shield-brooch/battle-${browserName}.png` });
+  expect(await hit(1325)).not.toEqual(half);
+  await expect(hero.locator('.troop-name')).toHaveText('Burst');
+  await page.evaluate(() => {
+    const { model, scene, hud } = window.__game;
+    for (let i = 0; i < 4; i++) model.step(0.05);
+    model.changed(true);
+    scene.sync();
+    hud.render();
+    scene.drawOverlay(0);
+  });
+  await expect(hero.locator('.troop-name')).toHaveText('Ability used');
+  expect(await page.evaluate(() => window.__game.scene.brooch.layers?.some((i) => i.visible))).toBe(
+    false,
+  );
+  expect(errors).toEqual([]);
+});

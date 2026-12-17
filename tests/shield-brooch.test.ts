@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import profile from '../reference/equipment/shield-brooch-19.json' with { type: 'json' };
+import { broochFrame } from '../src/game/shield-brooch-view';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { decodeNativeArmyCode } from '../src/game/native-army-code';
 import { encodeArmy, decodeArmy } from '../src/game/army-share';
@@ -150,4 +151,19 @@ it('replays actual defensive hits, shield break and burst across seeks and rejec
     while (viewer.replay!.seeking) viewer.step(0.05);
     expect(JSON.parse(JSON.stringify(viewer.battle))).toEqual(sample.snapshot);
   }
+});
+
+it('keeps the three-stage pulse on the battle clock and freezes motion without hiding charge', () => {
+  const data = readFileSync(new URL('../public/' + profile.dome.path, import.meta.url));
+  expect(createHash('sha256').update(data).digest('hex')).toBe(profile.dome.sha256);
+  const { model, battle, champion, until } = deploy();
+  until(0.5);
+  model.activateNativeHeroAbility('champion');
+  const barrier = unitEffects(champion).brooch!;
+  expect(broochFrame(barrier, 0.5, false)).toEqual({ stage: 0, frame: 0 });
+  hurtUnit(battle, champion, 1325);
+  expect(broochFrame(barrier, 1.5, false)).toEqual({ stage: 1, frame: 30 });
+  hurtUnit(battle, champion, 1000);
+  expect(broochFrame(barrier, 2.7, false)).toEqual({ stage: 2, frame: 6 });
+  expect(broochFrame(barrier, 2.7, true)).toEqual({ stage: 2, frame: 0 });
 });

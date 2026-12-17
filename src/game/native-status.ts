@@ -32,6 +32,7 @@ export interface UnitEffects {
   shield?: { until: number; percent: number };
   /** Royal Champion barrier. A full charge protects through its release delay. */
   brooch?: {
+    start: number;
     remaining: number;
     capacity: number;
     radius: number;

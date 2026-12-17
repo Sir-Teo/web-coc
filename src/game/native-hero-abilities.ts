@@ -128,6 +128,7 @@ function applyAbility(
   if (ability.name === 'ShieldBroochShield') {
     const capacity = num(row, 'AbsorbChargeMax');
     effects.brooch = {
+      start: at,
       capacity,
       remaining: capacity,
       radius: tiles(row, 'BarrierRadius'),
