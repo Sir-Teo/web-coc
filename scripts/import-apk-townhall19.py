@@ -16,7 +16,7 @@ from native_art.sc6 import SC6, require
 from native_art.source_csv import animation_blocks, decoded_rows, inherited_levels, records
 from native_art.static_icon import IconTextures, static_pose
 from native_art.ui_atlas import Atlas
-from native3d.rocket import rocket_pose
+from native3d.rocket import rocket_pose, rocket_trail
 
 LEVELS = {
     'townhall': ('Town Hall', 19),
@@ -296,7 +296,12 @@ def generate(archive):
     graph['textures'][str(texture)] = dict(path=path, width=image.width, height=image.height)
     graph['shapes'][str(node)] = [[texture, vertices]]
     graph['exports'][export] = node
-    flight_data = dict(kind=kind, scenes=dict(buildings=graph), effects={}, emitters={},
+    trail = rocket_trail(source, model)
+    scenes['vfx_env'] = SC6(source('sc/vfx_env.sc'))
+    roots = sorted({part['export'] for part in trail.values()})
+    effects = yield from pack('vfx_env', roots, flight)
+    flight_data = dict(kind=kind, scenes=dict(buildings=graph, vfx_env=effects),
+                       trail=trail, effects={}, emitters={},
                        projectiles={key: dict(shot, exports=[export]) for key, shot in shots.items()})
     path = flight+'/graph.json'
     yield 'public/'+path, json.dumps(flight_data, separators=(',', ':')).encode()

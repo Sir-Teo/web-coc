@@ -1,3 +1,4 @@
+import { rocketTrailPoses } from './rocket-trail';
 import { garrisonBowlerImpactEvents } from './bowler-impact-effects';
 import { superArcherEffectEvents } from './super-archer-effects';
 import { fireballEffectEvents, fireballProfile } from './fireball-effects';
@@ -560,7 +561,12 @@ export class NativeProjectilePresentation {
           );
       }
       const trails = detail >= 2 ? false : detail === 1 ? (hashId(id) & 1) === 0 : true;
-      if (row.ParticleEmitter && trails)
+      if (pack.trail && trails) {
+        const poses = rocketTrailPoses(pack.scenes.vfx_env, pack.trail, span, elapsed, flight, flightAt, hashId(id));
+        if (poses.length)
+          shown.add(this.draw(`${id}:plume`, nativePackPrefix(snap.packPath, 'vfx_env'),
+            poses, flight.x, flight.y, FLIGHT_DEPTH - 1));
+      } else if (row.ParticleEmitter && trails)
         this.layer.emitterTrail(
           row.ParticleEmitter,
           `${id}:trail`,

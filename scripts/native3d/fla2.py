@@ -241,6 +241,36 @@ def flex_decode(blob):
     return _flex_value(blob, len(blob) - 2 - width, width, packed)
 
 
+def flex_map_fields(blob, names):
+    """Decode selected entries of a sorted root map without expanding the other values."""
+    require(len(blob) >= 3 and blob[-2] >> 2 == 9, 'Expected a FlexBuffers map')
+    width = 1 << (blob[-2] & 3)
+    root = len(blob) - 2 - blob[-1]
+    start = root - _flex_int(blob, root, blob[-1], False)
+    count = _flex_int(blob, start - width, width, False)
+    types = start + count * width
+    require(types + count <= root, 'Unexpected root map size')
+    keys_start = start - 3 * width
+    keys = keys_start - _flex_int(blob, keys_start, width, False)
+    stride = _flex_int(blob, start - 2 * width, width, False)
+    require(_flex_int(blob, keys - stride, stride, False) == count, 'Invalid map keys')
+    def key(i):
+        at = keys + i * stride
+        return _flex_key(blob, at - _flex_int(blob, at, stride, False))
+    result = {}
+    for name in names:
+        lo, hi = 0, count
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if key(mid) < name:
+                lo = mid + 1
+            else:
+                hi = mid
+        require(lo < count and key(lo) == name, 'Missing FlexBuffers field ' + name)
+        result[name] = _flex_value(blob, start + lo * width, width, blob[types + lo])
+    return result
+
+
 def _flex_int(blob, at, width, signed):
     require(0 <= at and at + width <= len(blob) and width in (1, 2, 4, 8), 'FlexBuffer read outside buffer')
     return int.from_bytes(blob[at:at + width], 'little', signed=signed)

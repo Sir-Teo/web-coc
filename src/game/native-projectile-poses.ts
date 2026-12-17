@@ -1,3 +1,4 @@
+import type { RocketTrail } from './rocket-trail';
 import { homeProjectiles } from './home-expansion';
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import projectileArt from '../../reference/full-client/projectile-art.json' with { type: 'json' };
@@ -42,6 +43,7 @@ export interface NativeProjectileRow {
 }
 export interface NativeProjectilePack extends NativeArtPack {
   projectiles: Record<string, NativeProjectileRow>;
+  trail?: RocketTrail;
 }
 const index = projectileArt as unknown as {
   projectiles: Record<string, string>;

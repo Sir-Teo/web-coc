@@ -1,13 +1,38 @@
 """Bake a rigid +X rocket once. The web projectile renderer points +Y along the flight tangent."""
 import math
 
+import zstandard
+
 import numpy as np
 from PIL import Image
 
 from native_art.sc6 import require
 from native_art.source_csv import decoded_rows, records
-from native3d.fla2 import Document
+from native3d.fla2 import Document, flex_map_fields
 from native3d.sctx3d import decode_sctx3d
+
+
+def rocket_trail(source, model):
+    row, = records(decoded_rows(source('csv/3d.csv')))[model]
+    bindings = records(decoded_rows(source('csv/particle_effects_3d.csv')))[row['ParticleEffect3D']]
+    blob = zstandard.ZstdDecompressor().decompress(source('data/particle_emitters_3d.zflex'),
+                                                   max_output_size=8 * 1024**2)
+    emitters = flex_map_fields(blob, [binding['Emitter'] for binding in bindings])
+    parts = {}
+    for key, data in emitters.items():
+        emitter, render = data['emitter'], data['render']
+        clip, = data['movieclip']
+        require(clip['swf'] == 'sc/vfx_env.sc' and data['emitterDataVersion'] == 2,
+                'Review projectile particle scene')
+        _, part = key.rsplit('_', 1)
+        offset, = emitter['spawnPointOffset'].values()
+        parts[part] = dict(export=clip['name'], scale=render['globalScale'], offset=offset,
+                           color=render['color'])
+        if part == 'sparks':
+            rate, = [c['spawnRate'] for c in emitter['components'] if c['__class'] == 'SpawnRate']
+            parts[part].update(rate=rate, lifetime=emitter['lifetime'], gravity=emitter['gravity'][2])
+    require(set(parts) == {'smoketrail', 'trailfire', 'source', 'sparks'}, 'Review rocket trail')
+    return parts
 
 
 def rocket_pose(source, model):

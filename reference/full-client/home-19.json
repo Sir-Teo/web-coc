@@ -32,7 +32,11 @@
     "csv/3d.csv": "0cc80959f6b4620acb8b510fb83a333beda0bdcbb52df22355840e8d3aa29a41",
     "csv/client_globals.csv": "ee6df48b22735261ce63a962ab1ff7cb0495154bfaeac4310f6c4561379141eb",
     "sc3d/merged_archer_scattershot_projectile_lvl1.glb": "9f08c534fb8e9b3d17fdfa5ab8133d13e2b0d564cb22ab6e2bd26688e2e2b352",
-    "sc3d/merged_archer_scattershot_projectile_lvl1_tex.sctx": "050372ffa2636b00d3135f7c1c7ba75b6f79be4896edd1d5a913e5cdd6997055"
+    "sc3d/merged_archer_scattershot_projectile_lvl1_tex.sctx": "050372ffa2636b00d3135f7c1c7ba75b6f79be4896edd1d5a913e5cdd6997055",
+    "csv/particle_effects_3d.csv": "e48c9c206984148d7b896d534621dac2385081a4f6fc185a55023c8da8da290c",
+    "data/particle_emitters_3d.zflex": "3868af7b2e7226cd8098876720124974c37a3a8965245215e4c5bb12138edad4",
+    "sc/vfx_env.sc": "ef98ba3854453aa4ae5e714acd3605e56e0c3c29ef2321775ec2d868844bcc90",
+    "sc/vfx_env_5.sctx": "41e9e21b9cba21ebe1556229b064e8c72120bdd5128087561bafb2ebc673587f"
   },
   "levels": {
     "townhall": {
