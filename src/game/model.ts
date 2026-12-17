@@ -5464,12 +5464,21 @@ export class GameModel {
     this.state.spells[kind] -= Math.min(this.state.spells[kind], Math.floor(count));
     this.changed();
   }
-  clearArmy() {
+  clearArmy(group: 'all' | 'troops' | 'siege' | 'spells' = 'all') {
     if (this.battle) return;
-    this.state.army = emptyArmy();
-    this.state.spells = emptySpells();
-    this.state.queue = [];
-    this.state.spellQueue = [];
+    if (group === 'all') {
+      this.state.army = emptyArmy();
+      this.state.queue = [];
+    } else if (group === 'troops' || group === 'siege') {
+      // Siege shares the troop record, including in older saves with paid queues.
+      const belongs = (kind: TroopKind) => isSiege(kind) === (group === 'siege');
+      for (const kind of TROOP_KEYS) if (belongs(kind)) this.state.army[kind] = 0;
+      this.state.queue = this.state.queue.filter(({ kind }) => !belongs(kind));
+    }
+    if (group === 'all' || group === 'spells') {
+      this.state.spells = emptySpells();
+      this.state.spellQueue = [];
+    }
     this.changed();
   }
   /** Shared validation for preparation controls and atomic composition changes. */
