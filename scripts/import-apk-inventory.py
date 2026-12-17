@@ -4,6 +4,7 @@ import argparse
 import json
 from zipfile import ZipFile
 
+import numpy as np
 from PIL import Image
 
 from native_art.apk import attachment_source
@@ -11,7 +12,7 @@ from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
 
 
 def building_items(archive, sc, meta, rows, labels, draw):
@@ -140,7 +141,11 @@ def generate(archive):
             ('confirm', 18180, [15264], 0),
             ('cancel', 17635, [658], 0),
             ('close', 17561, [7963], 0)]:
-        img = draw(frame_layers(sc, name, clip, layers, index))
+        draws = frame_layers(sc, name, clip, layers, index)
+        img = draw(draws)
+        if name in ('review', 'arrow', 'gems', 'confirm', 'cancel', 'close'):
+            bounds = [int(v) for v in pixel_bounds(np.array([extent(d) for d in draws]))]
+            meta.setdefault('reviewBounds', {})[name] = bounds
         yield asset(name, img, [clip, *layers])
     yield ROOT / 'reference/hud/inventory-19.json', (json.dumps(meta, indent=2)+'\n').encode()
     yield building_items(archive, sc, meta, rows, labels, draw)

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import inventory from '../../reference/hud/inventory-19.json' with { type: 'json' };
 import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../../src/game/magic-items';
 
 test.use({
@@ -433,6 +434,35 @@ test('all contextual item routes and return controls', async ({ page }) => {
   await expect(page.locator(`[data-action="obstacle-shovel:${id}"]`)).toBeVisible();
 });
 
+async function checkReview(page: Page, sale: boolean) {
+  const { reviewBounds: bounds, slots } = inventory;
+  const { button, no_button, Text } = slots.pop_up_use_magic_item;
+  const [left, top, right, bottom] = bounds.review;
+  const popup = panel(page);
+  const frame = (await popup.boundingBox())!;
+  const controls: [string, number[], { x: number; y: number }?][] = [
+    ['.inventory-confirm', bounds.confirm, button],
+    ['.inventory-cancel', bounds.cancel, no_button],
+  ];
+  if (sale) {
+    controls.push(
+      ['.inventory-exchange .inventory-icon', slots.pop_up_sell_to_gems.icon.bounds],
+      ['.inventory-exchange b', slots.pop_up_sell_to_gems.amount.bounds],
+      ['.inventory-exchange > img:nth-child(2)', bounds.arrow],
+      ['.inventory-exchange > img:nth-child(3)', bounds.gems],
+    );
+  } else controls.push(['.inventory-question', Text.bounds]);
+  for (const [selector, [l, t, r, b], origin = { x: 0, y: 0 }] of controls) {
+    const box = (await popup.locator(selector).boundingBox())!;
+    const dx = frame.width / (right - left),
+      dy = frame.height / (bottom - top);
+    expect(box.x - frame.x, selector).toBeCloseTo((l + origin.x - left) * dx, 0);
+    expect(box.y - frame.y, selector).toBeCloseTo((t + origin.y - top) * dy, 0);
+    expect(box.width, selector).toBeCloseTo((r - l) * dx, 0);
+    expect(box.height, selector).toBeCloseTo((b - t) * dy, 0);
+  }
+}
+
 test('APK inventory grid, sale dismissal and stale Rune receipt', async ({ page }) => {
   await boot(page);
   await page.evaluate(async () => {
@@ -475,12 +505,17 @@ test('APK inventory grid, sale dismissal and stale Rune receipt', async ({ page 
     await expect(dialog.locator('.inventory-card')).toHaveCount(1);
     await expect(dialog.locator('.inventory-tile')).toHaveCount(MAGIC_ITEM_KINDS.length);
     await ctl(page, 'rune-of-gold', 'item-sell:rune-of-gold').tap();
+    await checkReview(page, true);
+    await dialog.locator('.inventory-exchange img').evaluateAll(async (images) => {
+      await Promise.all(images.map((image) => (image as HTMLImageElement).decode()));
+    });
     await page.screenshot({ path: `${dir}/sell-${width}.png` });
     await expect(dialog.locator('.inventory-confirm')).toBeInViewport({ ratio: 1 });
     await dialog.locator('[data-action="item-cancel"]').tap();
     await expect(ctl(page, 'rune-of-gold', 'item-sell:rune-of-gold')).toBeFocused();
     await ctl(page, 'rune-of-gold', 'item-rune:rune-of-gold').tap();
     await expect(dialog).toContainText('almost full');
+    await checkReview(page, false);
     await page.screenshot({ path: `${dir}/fill-${width}.png` });
     await page.keyboard.press('Escape');
     await expect(ctl(page, 'rune-of-gold', 'item-rune:rune-of-gold')).toBeFocused();

@@ -34,6 +34,8 @@ Super Giant, Super Hog Rider, Clone, Freeze and Healing, source-tier facts, poti
 research, advancing note/footer countdowns, mounted dialogs and automatic expiry.
 Existing model checks verify that battles record the boosted levels.
 
+## Inventory
+
 Open **Items** from the Town Hall. The [inventory grid](../reference/hud/inventory-19.json)
 puts held items first. Choose a tile to see the item's limits, effects and actions.
 The [Star Bonus packs](TREASURY.md#snack-packs) add ten types of consumables,
@@ -49,6 +51,33 @@ capacity and gain, existing potion expiry or the selected job and Book priority
 again before spending. Cancel, Close and Escape return to the selected item.
 The browser shows the package’s near-full Rune warning when at most 10% of
 capacity remains free. This threshold is a web choice.
+
+## Using Magic Items from a building
+
+The [building controls](../reference/hud/building-items-19.json) record the
+standard and phone clips for Fill, Upgrade, Finish Now, Boost All and Boost
+Builders. The APK uses identical background pixels across those five actions
+within each size. Each control has its own icon, amount and caption slots.
+The [inventory record](../reference/hud/inventory-19.json) also records the
+Use and Sell frames, local button bounds, sale artwork and text slots.
+Run `python3 scripts/import-apk-inventory.py "$APK" --check` to verify both
+records against the supplied package.
+
+In this web version, select a storage to fill the village's available capacity
+with its Rune. A working producer offers the Resource Potion for all producers.
+The blue item action shows the number held. The separate Gem offer applies to
+one producer or the indicated group. A job in progress offers the Builder
+Potion and the applicable Book. The inventory and building shortcuts share
+the same payout and spending checks.
+
+The package proves the layouts and labels. The choice of when to show each
+action, their order, the count format, the 10% free space warning threshold
+and the return path after confirmation still need a live device comparison.
+On short portrait screens the side tools temporarily give way to a crowded
+building menu. Closing the selection restores them.
+
+A Book on the selected building still finishes the current job immediately.
+The inventory route opens a confirmation with the job details.
 
 ## Source
 
@@ -90,6 +119,12 @@ so offline completion cannot combine separately capped savings into an earlier f
 Other timers retain their ordinary potion rates and each interval is applied once.
 
 ## Tests
+
+`tests/building-items.test.ts` covers all three storage kinds and rejects
+outdated confirmations. `tests/browser/building-items.spec.ts` measures each
+button against the package and checks the effects of spending an item.
+`tests/browser/magic-inventory-iteration.spec.ts` checks the positions of
+the Use and Sell controls, the sale icon, the Gem amount and the message.
 
 `tests/magic-items.test.ts` checks the 21 rows against the wiki's limits and sell prices, the potions' rates, the client's descriptions and the icon sizes; overflow sales and selling; Runes on room, full and missing storages; which Book finishes which upgrade and when the Book of Everything stands in; Hammers keeping the builder rule, refusing walls and running research, and spending nothing; Hammer and Super Potion observers seeing completed actions and real balances, normal payments and callbacks after Hammer success or refusal; ring counts, upgrades with every builder busy, capped and unfinished walls, and change callbacks observing the spent ring with unchanged resources; Builder Potion timers finishing at the boosted rate offline; potions extending; doubled production; battles fielding Town Hall maximum troop, spell and King levels under the Power and Hero Potions, and a Hero Potion kept without heroes; a shoveled obstacle moving onto the edge but not onto other things; and save validation of items and boosts. `tests/browser/magic-items.spec.ts` uses a Rune, sells a Wall Ring and drinks a Builder Potion from the Town Hall's item list at phone size (44-pixel buttons), finishes and then raises a Gold Mine with a Book and a Hammer from its card, and shovels an obstacle from its card and moves it with a tap. The Super Potion phone case boosts with zero dark elixir, trains the boosted troop and reloads with its boost, army and consumed potion intact. The wall-upgrade browser suite also uses a Ring with every builder busy, keeps gold and elixir upgrades disabled, and checks the result after reloading.
 

@@ -333,76 +333,130 @@
     }
   }
 
+  /* pop_up_use_magic_item and pop_up_sell_to_gems share a 446 × 299
+     frame. Leave space for the title at y=10..55 and the close target. */
   &:has(.inventory-review) {
-    width: 446px;
-    height: min(296px, 100%);
-    --head: clamp(48px, 15dvh, 69px);
-    border-image-source: url('/assets/hud-native/v19/inventory-review.png');
-    border-image-slice: 69 12 14 fill;
-    .modal-header h1 {
-      font-size: clamp(14px, 5cqi, 21px);
+    position: relative;
+    width: min(446px, calc((100dvh - 24px) * 446 / 299));
+    aspect-ratio: 446 / 299;
+    height: auto;
+    border: 0;
+    background: url('/assets/hud-native/v19/inventory-review.png') center / 100% 100% no-repeat;
+    .modal-header {
+      position: absolute;
+      inset: 0 0 77% 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      .panel-heading {
+        position: absolute;
+        inset: 0 14% 5% 3%;
+        padding: 0;
+        display: grid;
+        place-items: center;
+      }
+      h1 {
+        font-size: clamp(13px, 4.04cqi, 18px);
+      }
+      .close-btn {
+        position: absolute;
+        right: 8.08%;
+        top: 50%;
+        translate: 50% -50%;
+        width: max(44px, 11.21cqi);
+        height: max(44px, 11.21cqi);
+      }
     }
   }
   .inventory-review {
-    grid-template-rows: minmax(0, 1fr) auto;
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
     text-align: center;
-    > div {
-      overflow: auto;
-      align-content: center;
-      padding: 3px 6px;
-    }
-    strong {
-      display: block;
-      margin-top: 3px;
-      font-size: 13px;
-    }
-    small {
-      color: #961715;
-      display: block;
-    }
-    footer {
-      display: flex;
-      justify-content: center;
-      gap: 6%;
-      padding: 3px 6px 6px;
+    footer button,
+    .inventory-question {
+      position: absolute;
+      pointer-events: auto;
     }
     footer button {
-      width: 44%;
-      height: clamp(44px, 13dvh, 75px);
-      font-size: clamp(13px, 4.3cqi, 19px);
+      width: auto;
+      height: auto;
+      font-size: clamp(13px, 4.04cqi, 18px);
+    }
+    .inventory-confirm {
+      inset: var(--accept);
+    }
+    .inventory-cancel {
+      inset: var(--cancel);
+    }
+    strong,
+    small {
+      font-size: clamp(11px, 3cqi, 13px);
+    }
+    small:not(:empty) {
+      position: absolute;
+      inset: 58% 3% auto;
+      color: #961715;
+    }
+    &:has(small:not(:empty)) {
+      .inventory-question {
+        bottom: 43%;
+      }
+      strong,
+      .inventory-exchange {
+        display: none;
+      }
     }
   }
-  .inventory-exchange,
   .inventory-question {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    gap: 6px;
-    > img,
-    > span:not(.inventory-icon) img {
-      width: min(27cqi, 25dvh);
-      max-height: 100px;
-      object-fit: contain;
+    inset: var(--question);
+    overflow: auto;
+    align-content: center;
+    p {
+      font-size: clamp(12px, 3.59cqi, 16px);
+      margin: 0;
+      text-wrap: balance;
     }
   }
   .inventory-exchange {
-    > img:nth-child(2) {
-      width: 15%;
+    > *,
+    + strong {
+      position: absolute;
     }
-    > span {
-      position: relative;
+    .inventory-icon {
+      inset: var(--item);
+      aspect-ratio: auto;
+      width: auto;
+    }
+    > img {
+      width: auto;
+      height: auto;
+      max-height: none;
+      max-width: none;
+    }
+    > img:nth-child(2) {
+      inset: var(--arrow);
+      width: var(--arrow-width);
+      height: var(--arrow-height);
+    }
+    > img:nth-child(3) {
+      inset: var(--gems);
+      width: var(--gems-width);
+      height: var(--gems-height);
     }
     b {
-      position: absolute;
-      inset: 40% 0 auto;
+      inset: var(--amount);
+      display: grid;
+      place-items: center;
       color: white;
-      font: 22px var(--heading);
+      font: clamp(13px, 4.04cqi, 18px) var(--heading);
       paint-order: stroke fill;
       -webkit-text-stroke: 4px #21380d;
     }
-  }
-  .inventory-question p {
-    font-size: clamp(13px, 4cqi, 17px);
-    margin: 0;
+    + strong {
+      inset: 60% 24% auto;
+      line-height: 1;
+    }
   }
 }

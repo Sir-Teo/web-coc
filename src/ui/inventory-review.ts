@@ -131,11 +131,38 @@ export function useReviewedItem(m: GameModel, review: InventoryReview) {
   }
 }
 
+// The frame, arrow and Gem pile are in popup coordinates. Button meshes
+// are local to their named clips. Keep the registration offset for each.
+const bounds = inventory.reviewBounds;
+const use = inventory.slots.pop_up_use_magic_item;
+const sell = inventory.slots.pop_up_sell_to_gems;
+function slot(name: string, box: number[], { x, y } = { x: 0, y: 0 }) {
+  const [left, top, right, bottom] = bounds.review;
+  const horizontal = (v: number) => (100 * v) / (right - left);
+  const vertical = (v: number) => (100 * v) / (bottom - top);
+  const [l, t, r, b] = box;
+  const inset = `${vertical(t + y - top)}% ${horizontal(right - r - x)}% ${vertical(bottom - b - y)}% ${horizontal(l + x - left)}%`;
+  // Reserve the exact image area before the browser decodes either texture.
+  const size =
+    name === 'arrow' || name === 'gems'
+      ? `--${name}-width:${horizontal(r - l)}%;--${name}-height:${vertical(b - t)}%;`
+      : '';
+  return `--${name}:${inset};${size}`;
+}
+const controls =
+  slot('accept', bounds.confirm, use.button) + slot('cancel', bounds.cancel, use.no_button);
+const exchange =
+  slot('item', sell.icon.bounds) +
+  slot('arrow', bounds.arrow) +
+  slot('gems', bounds.gems) +
+  slot('amount', sell.amount.bounds);
+const question = slot('question', use.Text.bounds);
+
 export function inventoryPrompt(review: InventoryReview) {
   const { kind, operation, title, prompt, target, boostEnd } = review;
   const d = MAGIC_ITEMS[kind];
   const name = html(d.name);
-  const icon = inventoryIcon(kind);
+
   const sale = operation === 'sell';
   const verb = sale
     ? labels.BOOSTER_SELL_BUTTON
@@ -145,12 +172,12 @@ export function inventoryPrompt(review: InventoryReview) {
         ? 'Extend'
         : labels.BOOSTER_USE_BUTTON;
   const content = sale
-    ? `<div class="inventory-exchange">${icon}<img src="${art}arrow.png" alt="for"><span><img src="${art}gems.png" alt=""><b>${d.gemValue}</b><span class="visually-hidden"> gems</span></span></div><strong>1 × ${name}</strong>`
-    : `<div class="inventory-question">${icon}<p>${html(prompt)}</p></div><strong>${target ? html(target.detail) : boostEnd ? 'Adds time to the current boost' : name}</strong>`;
+    ? `<div class="inventory-exchange">${inventoryIcon(kind)}<img src="${art}arrow.png" alt="for"><img src="${art}gems.png" alt=""><b>${d.gemValue}<span class="visually-hidden"> gems</span></b></div><strong>1 × ${name}</strong>`
+    : `<div class="inventory-question"><p>${html(prompt)}</p>${target ? `<strong>${html(target.detail)}</strong>` : boostEnd ? '<strong>Adds time to the current boost</strong>' : ''}</div>`;
   return {
     title,
     confirm: '',
-    body: `<div class="modal-body inventory-review">
+    body: `<div class="modal-body inventory-review" style="${controls}${sale ? exchange : question}">
     <div>${content}<small data-inventory-message role="status"></small></div>
     <footer>${button('item-cancel', labels.BUTTON_CANCEL, 'inventory-cancel')}
       ${button('item-confirm', verb, 'inventory-confirm', `aria-label="${verb} ${name}"`)}</footer>

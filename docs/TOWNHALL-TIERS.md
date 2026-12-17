@@ -234,6 +234,10 @@ A new village starts with 750 gold, 750 elixir and 250 gems. The simulation and 
 
 ### Production boosts bought with Gems
 
+The blue [Resource Potion action](MAGIC-ITEMS.md#using-magic-items-from-a-building)
+on a producer spends an item and applies to the village. The Gem controls below
+can target one producer or a group of the same type.
+
 The [production boost record](../reference/hud/collector-boost-19.json) captures
 `BoostCost` for all 48 producer levels, the multiplier and duration, prompts,
 and the separate phone and standard controls. Run
