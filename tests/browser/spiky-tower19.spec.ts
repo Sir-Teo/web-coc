@@ -72,7 +72,20 @@ for (const level of [1, 2]) test(`Spiky Tower ${level} loads its counter demo fr
   const pack = await (await page.request.get(root + 'battle/scene.json')).json();
   for (const t of Object.values(pack.scenes.buildings.textures) as { path: string; levels: number[] }[])
     expect(requests.includes(t.path.slice(root.length - 1))).toBe(t.levels.includes(level));
+  const clockClearance = () => page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const tower = model.battle!.buildings[0];
+    const center = scene.screenFor(tower.x + 1.5, tower.y + 1.5);
+    const body = scene.sprites.get(tower.id)!;
+    const rise = body.y - scene['buildingHealthBarY'](tower, body);
+    const top = center.y - (rise + 2) * scene.viewZoom;
+    return top - document.querySelector('.battle-clock')!.getBoundingClientRect().bottom;
+  });
+  await expect.poll(clockClearance).toBeGreaterThan(4);
   await page.screenshot({ path: evidence + '-battle.png', animations: 'disabled' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(clockClearance).toBeGreaterThan(4);
+  await page.setViewportSize({ width: 1024, height: 720 });
   await page.getByRole('button', { name: 'Back to details' }).tap();
   await expect(play).toBeFocused();
   await expect.poll(() => body(2)).toContain(`log_spinner_lvl${level}_home`);

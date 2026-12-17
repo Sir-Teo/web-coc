@@ -2615,9 +2615,9 @@ export class VillageScene extends Phaser.Scene {
       // Use the source scale as a ceiling. Fit the actual roofs and deployment
       // points to the space between the clock and the transport on this screen.
       const { width, height } = this.scale.canvasBounds;
-      const fieldTop = 52;
-      const fieldBottom = height - (width < 540 ? 174 : 114);
       const preview = this.model.replay.preview;
+      const fieldTop = preview.family === 'defense' ? 68 : 52;
+      const fieldBottom = height - (width < 540 ? 174 : 114);
       const recording = this.model.replayRecording()!;
       let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
       const include = (x: number, y: number, radius: number, rise: number) => {
@@ -2629,7 +2629,9 @@ export class VillageScene extends Phaser.Scene {
       };
       for (const b of battle.buildings) {
         const half = BUILDINGS[b.kind].size / 2;
-        include(b.x + half, b.y + half, half * WORLD.tw, b.kind === 'wall' ? 48 : 84 + half * 44);
+        // The extended tower and its health bar rise above a normal 3×3 roof.
+        const rise = b.kind === 'spikytower' ? this.spikeBarRise + 2 : b.kind === 'wall' ? 48 : 84 + half * 44;
+        include(b.x + half, b.y + half, half * WORLD.tw, rise);
       }
       for (const action of recording.actions) {
         if (!('x' in action)) continue;
@@ -6206,6 +6208,18 @@ export class VillageScene extends Phaser.Scene {
   private auraPoint = { x: 0, y: 0 };
   /** The guide step whose spot the camera last brought into view. */
   private guideFocus = '';
+  // The first extended idle pose reaches 171 world pixels above the base.
+  // Hold the bar above the gear through the rotating sparks and smoke.
+  private readonly spikeBarRise = 171 + 14;
+
+  private buildingHealthBarY(v: Building, im: Phaser.GameObjects.Image) {
+    if (v.kind === 'spikytower') return im.y - this.spikeBarRise;
+    const bounds = this.nativeBuildingBounds(v);
+    if (bounds) return im.y + bounds[1] - 6;
+    const anchored = ['camp', 'xbow', 'darkstorage'].includes(v.kind) || isGoblinBuilding(v.npc);
+    return im.y - im.displayHeight * (anchored ? im.originY : 0.88);
+  }
+
   /** Health and upgrade bars, skeleton coffins, and frozen or rooted footprints. */
   private drawBuildingDetail(battle: GameModel['battle'], reduced: boolean) {
     this.detail.clear();
@@ -6243,8 +6257,8 @@ export class VillageScene extends Phaser.Scene {
       const needsBar = !!v.upgradeEnd || (!!battle && v.hp < v.maxHp);
       if (!needsBar) continue;
       // Bounds need the full pose (Archer Towers especially); only bars pay for them.
-      const nativeBounds = this.nativeBuildingBounds(v);
       if (v.upgradeEnd) {
+        const nativeBounds = this.nativeBuildingBounds(v);
         const barY = nativeBounds
           ? im.y + nativeBounds[1] - 6
           : im.y - im.displayHeight *
@@ -6287,13 +6301,7 @@ export class VillageScene extends Phaser.Scene {
         const hpColor = ratio >= 0.55 ? 0x6ce03b : ratio >= 0.25 ? 0xf5b82e : 0xea4e3d;
         this.bar(
           im.x,
-          nativeBounds
-            ? im.y + nativeBounds[1] - 6
-            : im.y -
-              im.displayHeight *
-                (['camp', 'xbow', 'darkstorage'].includes(v.kind) || isGoblinBuilding(v.npc)
-                  ? im.originY
-                  : 0.88),
+          this.buildingHealthBarY(v, im),
           44,
           ratio,
           hpColor,
