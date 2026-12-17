@@ -1,3 +1,4 @@
+import { recovered as layoutRecovered } from '../reference/hud/editor-views-19.json';
 import { armyFromLink } from './game/army-share';
 import Phaser from 'phaser';
 import './app.css';
@@ -205,6 +206,7 @@ async function boot() {
         savesInFlight.delete(revision);
       }
     };
+    hud.onLayoutFinished = () => { void persist(true); };
     // 'none' | 'active' | 'finished': a finished raid's result and the return home
     // are written as soon as they happen rather than on the next timed save.
     const battlePhase = () =>
@@ -256,6 +258,7 @@ async function boot() {
     });
     scene.onReady = () => {
       hud.showMapUpgrade();
+      if (model.editing) hud.toast(layoutRecovered);
       void saveGame(model.state);
       // After the boot preload, on idle: the worker install must not compete with it.
       if (!import.meta.env.DEV) registerOfflineSupport();

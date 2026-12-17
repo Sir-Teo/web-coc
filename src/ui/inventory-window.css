@@ -1,0 +1,405 @@
+/* treasury_window and treasury_boosters_content in sc/ui.sc. Five 119px slots
+   across the 614px tray. Keep the selected item's actions within thumb reach. */
+#modal-root .modal:is([data-panel='magic-items'], [data-panel='treasury']) {
+  --head: clamp(48px, 12dvh, 62px);
+  width: 690px;
+  height: min(604px, 100%);
+  max-height: 100%;
+  max-width: 100%;
+  container: inventory / inline-size;
+  padding: 0;
+  border-width: var(--head) 12px 14px;
+  border-image: url('/assets/hud-native/v19/inventory-window.png') 62 12 14 fill stretch;
+  .modal-header {
+    padding-inline: 5px;
+    &:not(:has(.panel-back-btn)) .panel-heading {
+      padding-left: clamp(44px, 8cqi, 50px);
+    }
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/inventory-close.png');
+    }
+  }
+  .modal-body {
+    display: grid;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font:
+      700 14px/1.22 'Clash Text',
+      sans-serif;
+    color: #3c342d;
+  }
+  .inventory-body {
+    grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+  button:not(.frame-button) {
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 44px;
+    &:disabled {
+      filter: grayscale(1);
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: 3px solid #2286d5;
+      outline-offset: -3px;
+    }
+    &:enabled:hover {
+      filter: brightness(1.08);
+    }
+    &:enabled:active {
+      scale: 0.97;
+    }
+  }
+  .inventory-tray,
+  .inventory-card {
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    min-width: 0;
+    min-height: 0;
+  }
+  .inventory-tray {
+    grid-auto-rows: max-content;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px 3.5%;
+    scroll-padding-block: 5px;
+    align-content: start;
+    gap: 5px;
+    background: linear-gradient(#c9c6bd, #d9d7ce 5%, #d9d7ce 95%, #c9c6bd);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 4px #24181245;
+  }
+  .inventory-icon {
+    position: relative;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    width: min(26cqi, 24dvh, 100px);
+    aspect-ratio: 1;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .inventory-sheet {
+      position: absolute;
+      width: 700%;
+      height: 300%;
+      max-width: none;
+      max-height: none;
+    }
+  }
+  .inventory-tile {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font: clamp(10px, 2.85cqi, 17px)/1 var(--heading);
+    -webkit-text-stroke: 0.2em #211713;
+    paint-order: stroke fill;
+    text-shadow: 0 0.1em #211713;
+    border-radius: 10%;
+    &[aria-pressed='true'] {
+      box-shadow:
+        inset 0 0 0 3px #ffa818,
+        inset 0 0 0 4px #fff9b8;
+      background-color: #fff1bb;
+    }
+    .inventory-icon {
+      position: absolute;
+      inset: 3% 9% auto;
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 1px #38261555);
+    }
+    b {
+      position: absolute;
+      bottom: 4%;
+      inset-inline: 0;
+      paint-order: inherit;
+      white-space: nowrap;
+    }
+    small {
+      position: absolute;
+      top: 4%;
+      left: 10%;
+      font-size: 0.78em;
+      paint-order: inherit;
+    }
+    .inventory-clock {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 26%;
+    }
+  }
+  .inventory-tile-held {
+    background: url('/assets/hud-native/v19/inventory-tile.png') center 88% / 86% auto no-repeat;
+  }
+  .inventory-tile-empty {
+    background: url('/assets/hud-native/v19/inventory-empty.png') center / 78% auto no-repeat;
+    .inventory-icon {
+      filter: grayscale(0.8);
+      opacity: 0.48;
+    }
+  }
+  .inventory-tile-snack,
+  .inventory-tile-active {
+    background: url('/assets/hud-native/v19/inventory-snack.png') center / 95% auto no-repeat;
+    .inventory-icon {
+      inset: 14% 16% auto;
+      width: 68%;
+      height: 63%;
+    }
+    small {
+      top: 6%;
+      left: 7%;
+      width: 48%;
+      font-size: 0.92em;
+    }
+    b {
+      bottom: 8%;
+      font-size: 0.93em;
+      line-height: 1.15;
+    }
+    .snack-label {
+      display: block;
+      font-size: 0.91em;
+      paint-order: inherit;
+    }
+  }
+  .inventory-tile-active {
+    background-image: url('/assets/hud-native/v19/inventory-active.png');
+  }
+  .inventory-card {
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 10px 3.5%;
+    text-align: left;
+    overflow-wrap: anywhere;
+    &:not(:has(.inventory-actions > *)) {
+      grid-template-columns: 1fr;
+    }
+    h3 {
+      font: clamp(14px, 3.2cqi, 19px)/1.18 var(--heading);
+      margin: 0;
+    }
+    h3 b {
+      font-size: 0.84em;
+      white-space: nowrap;
+      color: #706455;
+    }
+    h3:focus-visible {
+      outline: 2px solid #2286d5;
+    }
+    p {
+      margin: 5px 0;
+    }
+    small {
+      color: #655438;
+    }
+  }
+  .inventory-actions {
+    display: grid;
+    gap: 5px;
+    align-content: start;
+  }
+  .inventory-dual:has(.inventory-sell) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    .inventory-use {
+      display: contents;
+    }
+    .inventory-use > :not(button) {
+      grid-column: 1/-1;
+    }
+    button {
+      height: clamp(44px, 9cqi, 54px);
+    }
+  }
+  .inventory-use {
+    padding: 0;
+    border: 0;
+  }
+  .inventory-summary {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 2px solid #bebbb2;
+    padding: 5px 2%;
+    font-size: clamp(10px, 2.8cqi, 14px);
+    img {
+      width: 20px;
+      vertical-align: middle;
+    }
+    span:nth-child(2) {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+  }
+  :is(.inventory-body, .inventory-review, .treasury-body)
+    :is(.game-btn, .inventory-sell, .inventory-cancel, .inventory-confirm) {
+    border: 0;
+    padding: 5px 10px;
+    background: url('/assets/hud-native/v19/inventory-confirm.png') center / 100% 100% no-repeat;
+    color: white;
+    font: clamp(12px, 3.3cqi, 16px)/1.1 var(--heading);
+    -webkit-text-stroke: 0.18em #2b2016;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #2b2016;
+    box-shadow: none;
+    white-space: normal;
+    &.inventory-confirm,
+    &.inventory-cancel {
+      font-size: clamp(14px, 4.5cqi, 20px);
+    }
+    &.blue {
+      background-image: url('/assets/hud-native/v19/potion-button.png');
+    }
+    &.orange,
+    &.inventory-sell,
+    &.inventory-cancel {
+      background-image: url('/assets/hud-native/v19/inventory-cancel.png');
+    }
+    &.inventory-sell img {
+      height: 22px;
+      vertical-align: middle;
+    }
+  }
+  @container inventory (width < 480px) {
+    .inventory-card {
+      grid-template-columns: 1fr;
+      font-size: 12px;
+    }
+    .inventory-tray {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px;
+    }
+    .inventory-body {
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+    .inventory-summary .game-btn {
+      padding-inline: 4px;
+      max-width: 36%;
+    }
+  }
+  @container inventory (width < 300px) {
+    .inventory-body {
+      grid-template-rows: minmax(0, 0.86fr) minmax(0, 1fr) auto;
+    }
+    .inventory-card {
+      padding-block: 6px;
+      gap: 5px;
+    }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    .inventory-body {
+      grid-template-columns: 43% minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .inventory-tray {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 5px;
+    }
+    .inventory-card {
+      grid-template-columns: 1fr;
+      font-size: 12px;
+      padding: 6px;
+    }
+    .inventory-summary {
+      grid-column: 1/-1;
+      padding-block: 2px;
+    }
+    .inventory-tile {
+      font-size: 11px;
+    }
+  }
+
+  &:has(.inventory-review) {
+    width: 446px;
+    height: min(296px, 100%);
+    --head: clamp(48px, 15dvh, 69px);
+    border-image-source: url('/assets/hud-native/v19/inventory-review.png');
+    border-image-slice: 69 12 14 fill;
+    .modal-header h1 {
+      font-size: clamp(14px, 5cqi, 21px);
+    }
+  }
+  .inventory-review {
+    grid-template-rows: minmax(0, 1fr) auto;
+    text-align: center;
+    > div {
+      overflow: auto;
+      align-content: center;
+      padding: 3px 6px;
+    }
+    strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+    }
+    small {
+      color: #961715;
+      display: block;
+    }
+    footer {
+      display: flex;
+      justify-content: center;
+      gap: 6%;
+      padding: 3px 6px 6px;
+    }
+    footer button {
+      width: 44%;
+      height: clamp(44px, 13dvh, 75px);
+      font-size: clamp(13px, 4.3cqi, 19px);
+    }
+  }
+  .inventory-exchange,
+  .inventory-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 6px;
+    > img,
+    > span:not(.inventory-icon) img {
+      width: min(27cqi, 25dvh);
+      max-height: 100px;
+      object-fit: contain;
+    }
+  }
+  .inventory-exchange {
+    > img:nth-child(2) {
+      width: 15%;
+    }
+    > span {
+      position: relative;
+    }
+    b {
+      position: absolute;
+      inset: 40% 0 auto;
+      color: white;
+      font: 22px var(--heading);
+      paint-order: stroke fill;
+      -webkit-text-stroke: 4px #21380d;
+    }
+  }
+  .inventory-question p {
+    font-size: clamp(13px, 4cqi, 17px);
+    margin: 0;
+  }
+}

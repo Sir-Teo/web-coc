@@ -169,18 +169,21 @@ export interface BattleStarMilestones {
 /** Derive which of the 3 Clash star conditions (50%, Town Hall, 100%) are met. */
 export function battleStarMilestones(input: {
   destruction: number;
+  stars?: number;
   buildings: readonly { kind: string; npc?: string; hp: number }[];
 }): BattleStarMilestones {
+  // The simulation already counted the two percentage awards. Use its third
+  // condition for live and recorded battles, even for a legacy NPC layout.
+  const half = input.destruction >= 50;
+  const full = input.destruction >= 100;
+  if (input.stars !== undefined)
+    return { half, full, townHall: input.stars > Number(half) + Number(full) };
   const townHall = input.buildings.some(
     (b) =>
       (b.kind === 'townhall' || b.npc === 'goblin-hall' || b.npc === 'goblin-townhall') &&
       b.hp <= 0,
   );
-  return {
-    half: input.destruction >= 50,
-    townHall,
-    full: input.destruction >= 100,
-  };
+  return { half, townHall, full };
 }
 
 export type CampaignBiomeId =

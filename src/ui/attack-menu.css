@@ -1,0 +1,379 @@
+/* attack_menu_2025_header uses three adjacent wooden tabs and two art states. */
+.attack-header {
+  background: linear-gradient(#5c3f32, #362017);
+  padding: 4px 6px 0;
+  border-color: #392315;
+  gap: 4px;
+  /* The edge extension used by standalone dialogs would cover part of Log. */
+  .close-btn::after {
+    inset: 0;
+  }
+  .campaign-log {
+    img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+  }
+  .frame-button {
+    margin-bottom: 4px;
+  }
+}
+.attack-tabs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+.attack-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: clamp(50px, 8.8cqi, 66px);
+  color: #f8ebe0;
+  font: clamp(12px, 2cqi, 17px)/1.08 var(--heading);
+  background: transparent url('/assets/hud-native/v19/attack-menu-inactive.png') center/100% 100%
+    no-repeat;
+  padding: 4px 3px 1px;
+  -webkit-text-stroke: 0.18em #281409;
+  text-shadow: 0 2px #281409;
+  paint-order: stroke fill;
+  &[aria-selected='true'] {
+    background-image: url('/assets/hud-native/v19/attack-menu-active.png');
+    color: white;
+    padding-bottom: 5px;
+  }
+  .attack-tab-icon {
+    width: clamp(25px, 5.4cqi, 43px);
+    height: auto;
+    flex: none;
+  }
+  .practice-score,
+  .goblin-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font:
+      bold clamp(11px, 1.9cqi, 15px)/1.1 'Clash Text',
+      sans-serif;
+    color: white;
+    white-space: nowrap;
+    img {
+      width: 1.1em;
+    }
+  }
+  &[aria-selected='true'] .practice-score {
+    display: none;
+  }
+  .goblin-score img {
+    filter: sepia(1) saturate(5);
+  }
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+@container heading (max-width:510px) {
+  .attack-tab {
+    font-size: clamp(10px, 2.8cqi, 13px);
+    gap: 2px;
+    .attack-tab-icon {
+      width: 21px;
+    }
+    .practice-score,
+    .goblin-score {
+      font-size: 10px;
+    }
+  }
+}
+@container heading (max-width:396px) {
+  .attack-tab {
+    flex-direction: column;
+    font:
+      bold 11px/1 'Clash Text',
+      sans-serif;
+    padding-inline: 1px;
+    gap: 1px;
+    height: 61px;
+    .attack-tab-icon {
+      width: 22px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .goblin-score img,
+    .practice-score img {
+      display: none;
+    }
+  }
+}
+#attack-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.campaign-modal:has(.practice-lessons) {
+  width: 680px;
+  height: 100%;
+  background: #54372b;
+}
+/* content_practice_2025 places the 656 × 414 scroll area between two fixed bands. */
+#attack-content:has(.practice-lessons) {
+  container: lessons / size;
+  padding-inline: 1.3%;
+  color: #fff3ce;
+}
+.lesson-summary {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(4px, 1.2cqw, 9px) 1.5%;
+  h2,
+  b {
+    margin: 0;
+    font: clamp(13px, 3.1cqw, 20px)/1.2 var(--heading);
+    text-shadow: 0 2px #261209;
+  }
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45em;
+    min-width: 41%;
+    color: white;
+    font: bold clamp(11px, 2.5cqw, 16px)/1.2 'Clash Text', sans-serif;
+    padding: 0.42em 0.65em;
+    background: #2b1a13 url('/assets/hud-native/v19/attack-menu-counter.png') center/100% 100%;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  b {
+    color: #fff3ce;
+    margin-left: auto;
+  }
+  img {
+    width: clamp(18px, 4.5cqw, 30px);
+  }
+}
+.lesson-description {
+  flex: none;
+  margin: 0;
+  padding: clamp(5px, 1.8cqh, 14px) 3%;
+  text-align: center;
+  text-wrap: balance;
+  font: bold clamp(12px, min(2.8cqw, 3.5cqh), 18px)/1.2 'Clash Text', sans-serif;
+  text-shadow: 0 2px #301b15;
+}
+.practice-lessons {
+  padding: 0 1.5% 8px;
+  gap: clamp(4px, 1.4cqw, 10px);
+  color: white;
+  container-type: inline-size;
+  background: url('/assets/hud-native/v19/attack-menu-list.png') center/100% 100% no-repeat;
+  scrollbar-color: #cd9272 #42261c;
+  > h2 {
+    margin: 0;
+    padding: 3.4% 0 2%;
+    background: url('/assets/hud-native/v19/attack-menu-divider.png') bottom center/100% 26% no-repeat;
+    text-align: center;
+    color: #fff3ce;
+    font: clamp(13px, 2.9cqw, 18px)/1.1 var(--heading);
+    text-shadow: 0 2px #301b15;
+  }
+}
+@container lessons (max-height: 340px) {
+  .lesson-summary {
+    padding-block: 3px;
+    h2, b {
+      font-size: 14px;
+    }
+    span {
+      font-size: 12px;
+      padding-block: 4px;
+    }
+    img {
+      width: 18px;
+    }
+  }
+  .lesson-description {
+    padding: 4px;
+    font-size: 11px;
+  }
+  .practice-lessons {
+    padding-inline: max(1.5%, (100cqw - max(330px, 168cqh)) / 2);
+    gap: 4px;
+    > h2 {
+      padding: 5px 0 6px;
+    }
+  }
+}
+/* am_training_level_asset_02 places the star ribbon opposite the name,
+   resources on the second line and the supplied army beside the action. */
+.lesson-card {
+  width: 100%;
+  background: url('/assets/hud-native/v19/attack-menu-card.png') center/100% 100% no-repeat;
+  aspect-ratio: 616 / 212;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: 20% 19% 1fr;
+  align-items: center;
+  gap: 1% 4%;
+  padding: 1% 3% 3%;
+  color: white;
+  font:
+    bold clamp(12px, 3.1cqw, 19px)/1.2 'Clash Text',
+    sans-serif;
+  -webkit-text-stroke: 0.16em #3d2113;
+  paint-order: stroke fill;
+  text-shadow: 0 0.1em #361e12;
+  * {
+    paint-order: stroke fill;
+  }
+  h3 {
+    margin: 0;
+    grid-column: 1/-1;
+    grid-row: 1;
+    font: clamp(13px, 3.6cqw, 23px)/1.08 var(--heading);
+    padding-right: 25%;
+  }
+  .campaign-stars {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    gap: 0;
+    i {
+      background-image: url('/assets/hud-native/v19/attack-menu-empty.png');
+      width: clamp(16px, 5.5cqw, 34px);
+      &.earned {
+        background-image: url('/assets/hud-native/v19/attack-menu-star.png');
+      }
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+  .lesson-loot,
+  .lesson-loot span {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .lesson-loot {
+    gap: 10%;
+    font-family: var(--heading);
+    font-weight: normal;
+    font-size: clamp(10px, 2.55cqw, 16px);
+    span {
+      width: 46%;
+    }
+    [data-campaign-loot='gold']::before {
+      background-image: url('/assets/hud-native/v19/attack-menu-gold.png');
+    }
+    [data-campaign-loot='elixir']::before {
+      background-image: url('/assets/hud-native/v19/attack-menu-elixir.png');
+    }
+    [data-campaign-loot='dark']::before {
+      background-image: url('/assets/hud-native/v19/attack-menu-dark.png');
+    }
+    &:has([data-campaign-loot='dark']) {
+      font-size: clamp(10px, 2.4cqw, 15px);
+      gap: 2%;
+      span {
+        width: auto;
+        gap: 1px;
+      }
+      span::before {
+        width: clamp(12px, 3.6cqw, 22px);
+      }
+    }
+    span::before {
+      flex: none;
+      width: clamp(15px, 4cqw, 25px);
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+  small {
+    text-align: center;
+    font-size: 0.86em;
+  }
+  .lesson-attack,
+  .lesson-army {
+    min-height: 44px;
+    height: 84%;
+    padding: 0;
+    color: inherit;
+    background: transparent center/100% 100% no-repeat;
+  }
+  .lesson-attack {
+    background-image: url('/assets/hud-native/v19/attack-menu-play.png');
+    font: clamp(15px, 4cqw, 24px) var(--heading);
+    text-shadow: inherit;
+    -webkit-text-stroke: 0.15em #59270b;
+    &:disabled {
+      background-image: url('/assets/hud-native/v19/attack-menu-locked.png');
+      opacity: 1;
+    }
+  }
+  .lesson-army {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2%;
+    background-image: url('/assets/hud-native/v19/attack-menu-troops.png');
+    font: inherit;
+    text-shadow: inherit;
+    padding: 0 3%;
+    span {
+      position: relative;
+      width: 18%;
+      max-width: 58px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+    span b {
+      position: absolute;
+      left: 0;
+      bottom: -0.45em;
+      font-size: 0.9em;
+    }
+  }
+}
+@container (max-width:440px) {
+  .lesson-card {
+    aspect-ratio: auto;
+    height: 132px;
+    grid-template-rows: 21% 25% 1fr;
+    .lesson-loot {
+      gap: 4%;
+    }
+    .lesson-loot:has([data-campaign-loot='dark']) {
+      font-family: 'Clash Text', sans-serif;
+      font-weight: bold;
+    }
+    .lesson-loot span {
+      gap: 1px;
+    }
+    .lesson-army {
+      padding-inline: 2%;
+    }
+    small {
+      font-size: 11px;
+    }
+  }
+}
+
+@container (max-width: 340px) {
+  .lesson-card {
+    grid-template-columns: 64% 34%;
+    column-gap: 2%;
+  }
+}

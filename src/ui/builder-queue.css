@@ -1,0 +1,415 @@
+/* ui_top.worker uses a 119 × 56 counter with a separate plus at x=38. */
+#hud .status-chips {
+  margin-top: 0;
+  align-items: center;
+  .worker-counter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    --worker-size: 94px;
+  }
+  .worker-counter button {
+    position: relative;
+    justify-content: center;
+    flex: none;
+    min-height: 44px;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+    color: white;
+  }
+  :is(.worker-count, .researcher-count) {
+    width: var(--worker-size);
+    height: calc(var(--worker-size) * 0.47);
+    /* The native glass is translucent. Keep world pickups from showing
+       through the count without darkening either portrait. */
+    &::before {
+      content: '';
+      position: absolute;
+      right: 2%;
+      width: 73%;
+      height: calc(var(--worker-size) * 0.224);
+      border-radius: 5px;
+      background: #130e09a8;
+    }
+    img {
+      position: relative;
+      width: 100%;
+      pointer-events: none;
+    }
+    b {
+      position: absolute;
+      left: 41%;
+      width: 45%;
+      text-align: center;
+      font: max(10px, var(--worker-size) * 0.14)/1 var(--heading);
+      -webkit-text-stroke: 2.5px #221509;
+      paint-order: stroke fill;
+      text-shadow: 0 2px #26190f;
+    }
+    &:is([data-builder-state='busy'], [data-researcher-state='busy']) b {
+      color: #ffb3a0;
+    }
+  }
+  .researcher-count {
+    margin-right: var(--research-gap, 4px);
+    img {
+      translate: 0 -3%;
+    }
+  }
+  .worker-counter .worker-plus {
+    width: 44px;
+    display: none;
+    img {
+      width: 33px;
+      translate: -6px 0;
+      pointer-events: none;
+    }
+  }
+}
+@media (max-width: 700px) and (aspect-ratio < 4/3) {
+  #hud .village-status {
+    left: var(--hud-left);
+    top: 91px;
+    transform: none;
+    .worker-counter {
+      --worker-size: 80px;
+      &:has(.researcher-count) {
+        --worker-size: clamp(46px, calc((100vw - 230px) / 2), 80px);
+      }
+    }
+    [data-action='help'] {
+      width: 44px;
+      justify-content: center;
+      b {
+        display: none;
+      }
+    }
+  }
+}
+@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+  .village-view #hud .worker-counter {
+    --worker-size: clamp(86px, 14vh, 119px);
+    position: absolute;
+    top: var(--hud-top);
+    left: max(
+      calc(var(--settings-left) + var(--tool-size) + var(--badge-size) + 12px),
+      calc((100% + var(--edge-l) - var(--edge-r) - var(--worker-size)) / 2)
+    );
+  }
+  /* ui_top puts the two centers 143.9 units apart for 119-unit faces. */
+  @media (min-width: 670px) {
+    .village-view #hud .worker-counter:has(.researcher-count) {
+      --research-gap: calc(var(--worker-size) * 0.209);
+      --tools-end: calc(var(--settings-left) + var(--tool-size) + var(--badge-size) + 18px);
+      --wallet-start: calc(100vw - var(--edge-r) - clamp(134px, 29vh, 200px) - 56px);
+      --extra: 0px;
+      --worker-size: clamp(
+        52px,
+        (var(--wallet-start) - var(--tools-end) - var(--extra)) / 2.209,
+        clamp(86px, 14vh, 119px)
+      );
+      left: max(
+        var(--tools-end),
+        calc((100% + var(--edge-l) - var(--edge-r)) / 2 - var(--worker-size) * 1.709)
+      );
+    }
+  }
+  @media (min-width: 792px) {
+    .village-view #hud .worker-counter:has(.researcher-count) {
+      --extra: 44px;
+    }
+    .village-view #hud .worker-counter .worker-plus {
+      display: flex;
+    }
+  }
+  @media (min-width: 871px) {
+    .village-view #hud .coach-banner {
+      top: calc(var(--hud-top) + 60px);
+    }
+  }
+  @media (max-width: 669px) {
+    .village-view #hud .worker-counter {
+      --worker-size: 76px;
+      left: calc((100% + var(--edge-l) - var(--edge-r) - var(--worker-size)) / 2 - 24px);
+      top: calc(var(--hud-top) + var(--profile) + 5px);
+    }
+    .village-view #hud .worker-counter:has(.researcher-count) {
+      left: calc((100% + var(--edge-l) - var(--edge-r)) / 2 - var(--worker-size) - 30px);
+    }
+    .village-view #hud:has(.coach-banner) .worker-counter {
+      left: auto;
+      top: auto;
+      bottom: var(--above-action);
+      right: var(--edge-r);
+    }
+  }
+}
+
+/* On phones the translucent list can cover the side tools and roster.
+   Keep the counter visible as its anchor and the village as its backdrop. */
+@media (max-width: 730px), (aspect-ratio < 4/3) {
+  #ui:has(:is([data-panel='builders'], [data-panel='research-queue'])) {
+    #hud
+      > :is(.left-tools, .right-tools, .bottom-left, .bottom-right, .bottom-center, .coach-banner),
+    #context {
+      visibility: hidden;
+    }
+  }
+}
+
+/* The frame is 400 units wide with the tail at x=186..214. Stretch the two
+   sides independently so the point stays under the worker, even at a notch. */
+#modal-root .modal-backdrop:has(> :is([data-panel='builders'], [data-panel='research-queue'])) {
+  --queue-width: min(400px, calc(100vw - var(--hud-left) - var(--hud-right)));
+  --queue-top: clamp(var(--hud-top), var(--worker-y, 62px), calc(100% - var(--hud-bottom) - 180px));
+  --queue-left: clamp(
+    var(--hud-left),
+    calc(var(--worker-x, 50vw) - var(--queue-width) / 2),
+    calc(100vw - var(--queue-width) - var(--hud-right))
+  );
+  padding: 0;
+  background: #0d0f1273;
+  backdrop-filter: none;
+  animation: none;
+  .modal:is([data-panel='builders'], [data-panel='research-queue']) {
+    position: absolute;
+    inset: var(--queue-top) auto auto var(--queue-left);
+    isolation: isolate;
+    width: var(--queue-width);
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    max-height: min(620px, calc(100% - var(--queue-top) - var(--hud-bottom)));
+    margin: 0;
+    padding: 22px 10px 10px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: white;
+    animation: none;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-style: solid;
+      border-color: transparent;
+      border-image-source: url('/assets/hud-native/v19/queue-frame.png');
+    }
+    &::before {
+      --tip: clamp(
+        22px,
+        calc(var(--worker-x, 50vw) - var(--queue-left)),
+        calc(var(--queue-width) - 22px)
+      );
+      bottom: auto;
+      border-width: 22px calc(var(--queue-width) - var(--tip) - 14px) 0 calc(var(--tip) - 14px);
+      border-image-slice: 22 186 10;
+    }
+    &::after {
+      top: 22px;
+      border-width: 0 10px 10px;
+      border-image-slice: 22 10 10 fill;
+    }
+  }
+  .modal-header {
+    min-height: 44px;
+    background: none;
+    border: 0;
+    padding: 0 0 0 10px;
+    box-shadow: none;
+    gap: 4px;
+  }
+  .panel-badge,
+  .panel-heading p,
+  .window-location {
+    display: none;
+  }
+  .panel-heading h1 {
+    font: 18px/1.2 var(--heading);
+  }
+}
+
+#modal-root .work-queue {
+  --body: 'Clash Text', sans-serif;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 10px 6px;
+  background: linear-gradient(#08060585, #08060599);
+  border: none;
+  box-shadow: none;
+  font: 14px/1.18 var(--body);
+  color: #fff;
+  text-shadow: 0 1px 2px black;
+  scrollbar-color: #eee8 #0002;
+  scrollbar-width: thin;
+  .builder-overview,
+  .builder-directory-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .builder-overview small {
+    font-size: 12px;
+  }
+  .builder-overview b {
+    color: #c8fd7b;
+  }
+  .builder-overview[data-builder-availability='busy'] b {
+    color: #ffae95;
+  }
+  .builder-directory-entry {
+    margin-top: 14px;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    .game-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 5px;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    small {
+      display: block;
+      font: 11px/1.25 var(--body);
+    }
+  }
+  h3 {
+    font: 14px/1.3 var(--heading);
+    color: #ffe691;
+    text-shadow: 0 2px #1e130a;
+    margin: 12px 0 3px;
+  }
+  .builder-idle {
+    margin: 0;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+  .builder-list {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .builder-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(82px, 30%);
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    min-height: 44px;
+    width: 100%;
+    color: white;
+    background: none;
+    border: 0;
+    border-top: 1px solid #ffffff29;
+    border-radius: 0;
+    box-shadow: none;
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font: inherit;
+    text-shadow: inherit;
+    &:hover {
+      background: #ffffff1c;
+    }
+    &:active {
+      background: #0003;
+    }
+    b,
+    small {
+      display: block;
+    }
+    b {
+      font-size: 15px;
+    }
+    b img {
+      width: 14px;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    small {
+      font-size: 12px;
+      color: #eee;
+    }
+    .builder-option-status {
+      color: #ffdb9b;
+    }
+    .builder-option-facts {
+      display: grid;
+      justify-items: end;
+      gap: 2px;
+      min-width: 0;
+    }
+    em {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      font: bold 14px/1.1 var(--body);
+      font-style: normal;
+      max-width: 100%;
+      img {
+        width: 16px;
+        height: 18px;
+        object-fit: contain;
+      }
+    }
+    em.short {
+      color: #ffafa2;
+    }
+    progress {
+      appearance: none;
+      width: 82px;
+      height: 14px;
+      border: 0;
+      background: url('/assets/hud-native/v19/queue-empty.png') center / 100% 100%;
+    }
+    progress::-webkit-progress-bar {
+      background: none;
+    }
+    progress::-webkit-progress-value {
+      background: url('/assets/hud-native/v19/queue-filled.png') center / 100% 100%;
+    }
+    progress::-moz-progress-bar {
+      background: url('/assets/hud-native/v19/queue-filled.png') center / 100% 100%;
+    }
+  }
+  @media (max-width: 364px) {
+    padding-inline: 4px;
+    .builder-option {
+      grid-template-columns: minmax(0, 1fr) 94px;
+      b {
+        font-size: 14px;
+      }
+      em {
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+#modal-root .research-queue .builder-option-main {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  .research-portrait {
+    object-fit: contain;
+    width: 34px;
+    height: 34px;
+    flex: none;
+  }
+}

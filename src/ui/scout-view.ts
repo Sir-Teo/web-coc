@@ -34,6 +34,12 @@ function defenseMode(b: Building): string | null {
   }
   return null;
 }
+export function scoutDefenseName(b: Building) {
+  return (
+    (b.npc ? NPC_BUILDINGS[b.npc].name : BUILDINGS[b.kind].name) +
+    (b.geared ? (b.kind === 'archertower' ? ' · Fast Attack' : ' · Burst mode') : '')
+  );
+}
 function readScoutDefenses(index: number) {
   if (!NATIVE_CAMPAIGN[index] || nativeCampaignPending(index)) return [];
   const groups = new Map<
@@ -42,9 +48,7 @@ function readScoutDefenses(index: number) {
   >();
   for (const b of nativeBuildings(index)) {
     if (!visibleScoutDefense(b)) continue;
-    const label =
-      (b.npc ? NPC_BUILDINGS[b.npc].name : BUILDINGS[b.kind].name) +
-      (b.geared ? (b.kind === 'archertower' ? ' · Fast Attack' : ' · Burst mode') : '');
+    const label = scoutDefenseName(b);
     const group = groups.get(label) ?? {
       name: label,
       count: 0,

@@ -1,0 +1,792 @@
+/* Equipment is one workspace. The inventory and inspector share a row when
+   there is room, and each becomes a swipeable page on smaller screens. */
+.modal.blacksmith-modal {
+  width: 1040px;
+  height: min(780px, 100%);
+  container: forge / inline-size;
+  --forge-pad: 10px;
+}
+.blacksmith-modal .panel-heading {
+  text-align: center;
+}
+.blacksmith-toolbar {
+  flex: none;
+  padding: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: linear-gradient(#817061, #403328);
+}
+.smith-heroes,
+.blacksmith-toolbar .shop-tabs {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(var(--heroes), minmax(0, 1fr));
+}
+.smith-heroes {
+  --portrait: clamp(52px, 10cqi, 104px);
+  --socket: clamp(44px, 6cqi, 60px);
+  width: max(100%, calc(var(--heroes) * (var(--socket) * 2 + 14px)));
+  max-width: max(100%, calc(var(--heroes) * 200px));
+  margin: auto;
+}
+.blacksmith-toolbar .shop-tabs {
+  grid-area: 1 / 1 / 2 / -1;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.blacksmith-toolbar .tab {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  grid-template-rows: var(--portrait) var(--socket);
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 5px;
+  margin: 0;
+  border-radius: 10px;
+  border: 2px solid #37271d;
+  background: linear-gradient(#a68e77, #715944 55%, #483628 56%);
+  box-shadow:
+    inset 0 2px #ffffff50,
+    inset 0 -3px #20171188;
+  color: #fff;
+  text-shadow: 0 2px #2c1a12;
+}
+.blacksmith-toolbar .tab.active {
+  background: linear-gradient(#ffe387, #d78928 55%, #624a35 56%);
+  border-color: #ffe75a;
+  color: white;
+  box-shadow:
+    inset 0 2px #fff9,
+    0 0 4px #ffa514;
+}
+.smith-portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+}
+.smith-portrait img {
+  height: calc(100% - 16px);
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #39220c99);
+}
+.smith-portrait b {
+  font-size: clamp(10px, 1.35cqi, 13px);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-text-stroke: 2px #42281c;
+  paint-order: stroke fill;
+}
+.smith-pair {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.equipment-slots {
+  grid-area: 1 / var(--current);
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 7px;
+  z-index: 1;
+}
+.equipment-slot,
+.equipment-face {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 2px solid #342a31;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #69c5f7, #2a75be 70%, #21579c);
+  box-shadow:
+    inset 0 2px #fff8,
+    inset 0 -3px #102b6059,
+    0 2px #25160740;
+  color: white;
+}
+.equipment-slot {
+  width: var(--socket);
+  height: var(--socket);
+  padding: 2px;
+  font-size: 14px;
+}
+.equipment-slot[data-rarity='EPIC'],
+[data-rarity='EPIC'] .equipment-face {
+  background: linear-gradient(145deg, #e090fc, #9346c4 65%, #692fb1);
+}
+.equipment-slot img,
+.equipment-face img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  padding: 4px;
+  filter: drop-shadow(0 1px 2px #30243177);
+}
+.equipment-slot small,
+.equipment-level {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  background: #1b1b28eb;
+  padding: 1px 4px;
+  border: 1px solid #fff7;
+  border-radius: 5px;
+  color: white;
+  font-weight: bold;
+  text-shadow: none;
+}
+.ore-wallet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: white;
+  flex: none;
+  background: #574b41;
+  padding: 5px var(--forge-pad);
+}
+.blacksmith-overview,
+.ore-balance {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  background: #292831;
+  border-radius: 8px;
+  box-shadow:
+    0 1px #fff4,
+    inset 0 2px #0004;
+}
+.blacksmith-overview {
+  flex-direction: column;
+  gap: 1px;
+  color: #ffdf8d;
+}
+.blacksmith-overview span,
+.ore-balance > span,
+.equipment-price span,
+.missing-ores strong {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ore-balance > span {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.ore-balance img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.ore-balance small {
+  color: #e0dacf;
+  font-size: 11px;
+}
+.ore-name {
+  width: 100%;
+  font-size: 11px;
+  color: #98dfff;
+}
+.glowy .ore-name {
+  color: #e4abff;
+}
+.starry .ore-name {
+  color: #ffda76;
+}
+.blacksmith-overview .resource-icon {
+  width: 15px;
+  height: 15px;
+}
+.blacksmith-body.modal-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #423120;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.equipment-pages {
+  display: flex;
+  height: 100%;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.equipment-detail,
+.equipment-inspect,
+.ore-confirm-body {
+  display: flex;
+  flex: none;
+}
+.equipment-inventory,
+.equipment-inspect,
+.ore-confirm-body {
+  scroll-snap-align: start;
+  width: 100cqi;
+}
+.equipment-inventory,
+.equipment-scroll {
+  padding: var(--forge-pad);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-y: contain;
+}
+.equipment-inventory {
+  flex: none;
+  background: #efdfbe;
+}
+.equipment-scroll {
+  flex: 1;
+}
+.equipment-inspect,
+.ore-confirm-body {
+  flex-direction: column;
+  background: #fffaed;
+}
+@container forge (min-width:680px) {
+  .equipment-inventory {
+    width: 47cqi;
+    border-right: 2px solid #bca784;
+  }
+  .equipment-inspect {
+    width: 53cqi;
+    scroll-snap-align: end;
+  }
+}
+.blacksmith-body :is(h2, h3, p) {
+  margin: 0;
+}
+.blacksmith-body p {
+  margin-block: 7px;
+}
+.blacksmith-body button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.blacksmith-body .game-btn {
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.18;
+  padding: 4px 7px 7px;
+}
+.blacksmith-body :focus-visible,
+.blacksmith-toolbar :focus-visible {
+  outline: 3px solid #2286c8;
+  outline-offset: -3px;
+}
+.equipment-locked,
+.equipment-actions,
+.equipment-detail-heading,
+.equipment-cost > div,
+.missing-ores > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.equipment-locked {
+  margin-bottom: 6px;
+}
+.equipment-locked .game-btn {
+  flex: 0 0 40%;
+}
+.equipment-cost {
+  display: grid;
+  gap: 6px;
+}
+.equipment-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(93px, 31%), 1fr));
+  gap: 8px 5px;
+  margin-block: 8px;
+}
+.equipment-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  padding: 2px;
+  background: none;
+  color: #433122;
+  font-size: 12px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.equipment-face {
+  width: min(100%, 112px);
+  aspect-ratio: 125 / 121;
+}
+.equipment-face img {
+  padding: 7%;
+}
+.equipment-card[data-item-state='locked'] .equipment-face {
+  background: linear-gradient(#a89b88, #685c52);
+}
+.equipment-card[data-item-state='locked'] img {
+  filter: grayscale(0.85);
+}
+.equipment-card[aria-pressed='true'] .equipment-face {
+  border-color: #674200;
+  outline: 3px solid #ffcf30;
+  outline-offset: -4px;
+  box-shadow: 0 1px 4px #965107;
+}
+.equipment-badge {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  background: linear-gradient(#ace73e, #4a9517);
+  border: 2px solid #2e5416;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px #fff7,
+    0 1px 2px #18121155;
+}
+[data-upgrade-item]:not([aria-description]) .equipment-badge {
+  display: none;
+}
+.equipment-badge svg {
+  stroke-width: 3px;
+}
+[data-item-state='equipped'] .equipment-badge {
+  background: linear-gradient(#ffc14d, #d3780d);
+  border-color: #793a09;
+}
+[data-item-state='locked'] .equipment-badge,
+[data-item-state='epic'] .equipment-badge {
+  background: #483444;
+  border-color: #282128;
+}
+.blacksmith-body .equipment-catalog-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+.equipment-catalog-title span,
+.equipment-hint {
+  color: #705638;
+}
+.equipment-type {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.equipment-cost small,
+.missing-ores small {
+  display: block;
+  font-size: 11px;
+  color: #725e47;
+}
+.equipment-card:active,
+button.equipment-slot:active {
+  filter: brightness(1.18);
+}
+
+.equipment-detail-heading > img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  padding: 3px;
+  background: linear-gradient(#589bdc, #245d9c);
+  border: 2px solid #22587a;
+  border-radius: 10px;
+}
+.equipment-detail-heading :is(h2, h3) {
+  font-size: clamp(15px, 3cqi, 21px);
+  line-height: 1.15;
+}
+.equipment-detail-heading p {
+  margin: 2px 0 0;
+}
+.equipment-scroll [role='status'] {
+  color: #68532e;
+}
+.equipment-scroll [role='status'].ore-insufficient {
+  color: #9c3422;
+}
+@container forge (min-width:460px) {
+  .missing-ores {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+@media (max-height: 480px) {
+  @container forge (min-width:460px) {
+    .ore-confirm-body .equipment-scroll {
+      width: min(100%, 840px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4px 10px;
+      align-content: safe center;
+    }
+    .ore-confirm-body .equipment-scroll p {
+      margin: 0;
+    }
+    .ore-confirm-body .missing-ores {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-content: center;
+      grid-template-columns: auto;
+    }
+  }
+}
+[data-equipment-receipt],
+.equipped-label,
+.equipment-stats .better {
+  color: #366511;
+  font-weight: bold;
+}
+.equipment-stats {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+.equipment-stats :is(th, td) {
+  padding: 6px 4px;
+  text-align: right;
+}
+.equipment-stats :is(th, td):first-child {
+  text-align: left;
+  width: 46%;
+}
+.equipment-stat-name {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.equipment-stat-name svg {
+  flex: none;
+  color: #79491a;
+  stroke-width: 2.5px;
+}
+.equipment-stats .stat-bar {
+  margin-left: 21px;
+  height: 6px;
+}
+.equipment-stats th {
+  background: #574938;
+  color: white;
+}
+.equipment-stats tbody tr:nth-child(odd) {
+  background: #eee2c8;
+}
+.equipment-scroll > h3 {
+  margin-top: 10px;
+}
+.equipment-cost {
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  margin-top: 5px;
+}
+.equipment-cost > div,
+.missing-ores > div {
+  padding: 6px;
+  background: #f0e5cd;
+  border-radius: 6px;
+}
+.equipment-cost img,
+.missing-ores img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.equipment-cost .short,
+.ore-insufficient,
+[data-equipment-state='capped'],
+[data-equipment-state='preview'] {
+  color: #9c3422;
+}
+.equipment-actions {
+  flex: none;
+  padding: 6px;
+  background: #e7d5b3;
+  border-top: 1px solid #baa479;
+  align-items: stretch;
+  justify-content: center;
+}
+.equipment-actions button {
+  flex: 1;
+  max-width: 280px;
+}
+.equipment-actions .blacksmith-upgrade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1.8;
+}
+.equipment-price {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.equipment-price img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.ore-confirm-body .equipment-scroll {
+  width: min(100%, 620px);
+  margin: auto;
+}
+.missing-ores {
+  display: grid;
+  gap: 4px;
+}
+.missing-ores strong {
+  margin-left: auto;
+}
+.ore-confirm-body .gem-balance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ore-confirm-body [data-action='native-ore-buy'] {
+  flex: 2;
+}
+@container forge (max-width:679px) {
+  .blacksmith-overview {
+    font-size: 10px;
+  }
+  .ore-balance {
+    gap: 2px;
+    padding: 3px;
+  }
+  .ore-balance img {
+    width: 20px;
+    height: 20px;
+  }
+  .ore-balance small,
+  .ore-balance span {
+    font-size: 10px;
+  }
+  .equipment-card {
+    font-size: 11px;
+  }
+}
+@container forge (max-width:465px) {
+  .ore-wallet {
+    gap: 2px;
+  }
+  .ore-balance {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .ore-balance > span {
+    justify-content: center;
+    text-align: center;
+  }
+  .blacksmith-overview span {
+    flex-direction: column;
+  }
+  .equipment-actions {
+    gap: 4px;
+    padding: 4px;
+  }
+  .equipment-actions .game-btn {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+}
+@media (max-height: 550px), (max-width: 400px) {
+  .modal.blacksmith-modal {
+    --forge-pad: 6px;
+  }
+  .equipment-actions {
+    padding-block: 4px;
+  }
+  .equipment-detail-heading > img {
+    width: 40px;
+    height: 40px;
+  }
+  .equipment-stats :is(th, td) {
+    padding: 4px 3px;
+  }
+}
+@media (max-height: 550px) {
+  .smith-heroes {
+    --socket: 44px;
+    --portrait: 44px;
+  }
+  .smith-portrait {
+    flex-direction: row;
+    gap: 3px;
+  }
+  .smith-portrait img {
+    height: 40px;
+    width: 36px;
+  }
+  .smith-portrait b {
+    font-size: 10px;
+    white-space: normal;
+  }
+  .blacksmith-toolbar {
+    padding-block: 2px;
+  }
+  .blacksmith-toolbar .tab {
+    padding-block: 0 3px;
+  }
+  .equipment-slots {
+    margin-bottom: 5px;
+  }
+  .blacksmith-body p {
+    margin-block: 4px;
+  }
+  .equipment-catalog {
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    gap: 5px;
+  }
+  .equipment-face {
+    width: min(100%, 74px);
+  }
+  .equipment-card {
+    font-size: 11px;
+  }
+  .ore-wallet {
+    padding-block: 3px;
+  }
+  .ore-balance,
+  .blacksmith-overview {
+    padding: 2px;
+    font-size: 10px;
+  }
+  .ore-balance img {
+    width: 19px;
+    height: 19px;
+  }
+  .ore-confirm-body .gem-balance {
+    font-size: 11px;
+  }
+}
+@media (max-height: 400px) {
+  .blacksmith-body .equipment-hint {
+    font-size: 11px;
+  }
+  .ore-confirm-body .equipment-scroll {
+    row-gap: 2px;
+    padding-block: 2px;
+    font-size: 11px;
+  }
+  .ore-confirm-body .gem-balance .resource-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .ore-wallet {
+    padding-block: 2px;
+  }
+  .equipment-face {
+    width: 56px;
+  }
+  .equipment-badge {
+    width: 20px;
+    height: 20px;
+  }
+  .equipment-inventory {
+    padding-block: 4px;
+  }
+  .equipment-catalog {
+    margin-block: 4px;
+  }
+  .equipment-actions .game-btn {
+    min-height: 44px;
+    padding-block: 2px 4px;
+  }
+}
+
+/* Keep a focused edge action on its own page. Without the inner margin,
+   nearest scrolling can snap back to the previous item or payment page. */
+.equipment-actions button:first-child:not(:last-child),
+[data-action='equipment-catalog-back'] {
+  scroll-margin-inline-end: 50cqi;
+}
+.equipment-actions button:last-child {
+  scroll-margin-inline-start: 50cqi;
+}
+
+[data-equipment-drag] .equipment-face {
+  cursor: grab;
+  touch-action: none;
+}
+.equipment-card.dragging-item {
+  opacity: 0.55;
+}
+.equipment-slot.drop-target {
+  outline: 3px solid #d3ff45;
+  box-shadow: 0 0 9px #efff6a;
+}
+.equipment-drag-icon {
+  position: fixed;
+  top: -52px;
+  left: -26px;
+  z-index: 1000;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #241502bb);
+  pointer-events: none;
+}
+@media (max-height: 400px) {
+  /* A single row keeps the quote and both payment choices in reach. */
+  .smith-heroes {
+    width: max(100%, calc(var(--heroes) * 148px));
+  }
+  .blacksmith-toolbar .tab {
+    display: flex;
+    gap: 2px;
+    justify-content: space-between;
+    padding: 1px 3px;
+  }
+  .blacksmith-toolbar .tab.active {
+    width: 48px;
+    justify-self: start;
+    scroll-margin-inline-end: 96px;
+  }
+  .smith-portrait {
+    width: 38px;
+  }
+  .smith-portrait b {
+    display: none;
+  }
+  .equipment-slots {
+    justify-self: end;
+    align-self: center;
+    margin: 0 3px 0 0;
+  }
+  .equipment-catalog {
+    display: flex;
+    overflow: auto hidden;
+    padding: 2px;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+  .equipment-card {
+    flex: 0 0 78px;
+  }
+}

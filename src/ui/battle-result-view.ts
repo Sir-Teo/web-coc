@@ -10,6 +10,8 @@ import {
 import { compatibleReplayVersion } from '../game/replay';
 import { leagueFor, STAR_BONUS_STARS, TREASURY_RESOURCES } from '../game/leagues';
 import { ORE_KEYS, ORES } from '../game/equipment';
+import { PRACTICE_LEVELS } from '../game/practice-mode';
+import { labels } from '../../reference/hud/battle-result-19.json';
 import { battleModeInfo } from './battle-scout-view';
 
 export function nextResultScout(model: GameModel) {
@@ -35,6 +37,17 @@ export function nextResultScout(model: GameModel) {
       !campaignPending(index),
   );
   return next < 0 ? undefined : next;
+}
+
+// Follow the Practice menu order. Later lessons are interleaved with older stage IDs.
+function nextPracticeLevel(model: GameModel) {
+  const b = model.battle;
+  if (!b?.fixedArmy || !b.result?.stars) return;
+  const current = PRACTICE_LEVELS.findIndex((level) => level.stage === b.index + 1);
+  if (current < 0) return;
+  const next = PRACTICE_LEVELS[current + 1];
+  if (next && model.campaignOpen(next.stage - 1) && !campaignPending(next.stage - 1))
+    return next.stage - 1;
 }
 
 /** The local result is a receipt, not a new calculation against possibly changed wallet state. */
@@ -121,6 +134,8 @@ export function battleResultView(model: GameModel) {
     ...battleModeInfo(b),
     result: r,
     recordId: receipt?.recordId,
+    leagueReward: receipt?.leagueReward,
+    drops: receipt?.drops,
     duration: b.elapsed,
     title: b.practice ? 'Practice complete' : r.stars ? 'Victory!' : 'Defeat',
     loot,
@@ -148,14 +163,14 @@ export function battleResultView(model: GameModel) {
       : undefined,
     replay,
     next,
+    nextLesson: nextPracticeLevel(model),
     repeatLabel: b.fixedArmy
-      ? 'Attack without guide'
+      ? labels.BUTTON_TRY_AGAIN
       : b.practice
         ? 'Practice again'
         : b.ladder
           ? 'Next ladder match'
           : 'Prepare & attack again',
-    guided: !!b.fixedArmy,
     rematchNote: b.fixedArmy
       ? 'This lesson supplies its army again without spending your home troops or spells.'
       : b.practice

@@ -1,0 +1,208 @@
+import pass from '../../reference/starter-challenges/ui-19.json';
+import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../game/magic-items';
+import type { StarterGrant } from '../game/starter-challenges';
+import { html, n, button } from './menu-controls';
+import {
+  starterRewardName,
+  starterChallengeScope,
+  type starterPassView,
+} from './starter-pass-view';
+
+type Pass = ReturnType<typeof starterPassView>;
+type Tier = Pass['tiers'][number];
+const taskIcons: Readonly<Record<string, number>> = pass.icons;
+const { columns, cell } = pass.assets.tasks.source;
+const rows = pass.assets.tasks.size[1] / cell;
+
+export function starterLauncher(ready: number) {
+  return `<button class="hud-art-button starter-launch" data-action="starter-pass" aria-label="Starter Pass"
+    aria-haspopup="dialog" aria-description="${ready} ready to claim" title="Starter Pass">
+    <img src="/${pass.assets.silver.path}" alt="" draggable="false">
+    ${ready ? `<span class="notification" aria-hidden="true">${ready}</span>` : ''}
+  </button>`;
+}
+
+function starterGrantText(grant: StarterGrant) {
+  const name = starterRewardName(grant);
+  if (grant.reward.kind === 'item')
+    return `${n(grant.kept)}× ${name} kept${grant.sold ? ` · ${n(grant.sold)} sold for ${n(grant.gems)} gems` : ''}.`;
+  return `${n(grant.kept)} ${name} received${grant.lost ? ` · ${n(grant.lost)} did not fit` : ''}.`;
+}
+export function starterTierStatus(row: Tier) {
+  if (row.status === 'claimed') return 'Claimed';
+  if (row.status === 'ready') return 'Ready to claim';
+  if (row.status === 'points') return `Need ${n(row.needed)} more points`;
+  if (row.status === 'storage') return `Storage Full · Need ${n(row.missingRoom)} more room`;
+  return 'Unavailable';
+}
+export function starterTierNote(row: Tier) {
+  const grant = row.grant;
+  if (row.status === 'claimed' || row.status === 'inactive') return '';
+  if (grant.reward.kind === 'gold' || grant.reward.kind === 'elixir') {
+    const room = Math.max(0, Math.floor((grant.capacity ?? 0) - grant.held));
+    return grant.reward.amount > (grant.capacity ?? 0)
+      ? `Storage capacity ${n(grant.capacity ?? 0)} · Upgrade storage for this reward.`
+      : `Storage room: ${n(room)} · Reward needs ${n(grant.reward.amount)}.`;
+  }
+  if (grant.reward.kind === 'item')
+    return `Inventory: ${n(grant.held)} / ${n(grant.capacity ?? 0)} · ${n(grant.kept)} kept${grant.sold ? `, ${n(grant.sold)} converted to ${n(grant.gems)} gems` : ''}.`;
+  return `Gem wallet: ${n(grant.held)} · ${n(grant.gems)} added on claim.`;
+}
+function starterClaimLabel(row: Tier) {
+  return `Claim reward tier ${row.index + 1}: ${n(row.grant.reward.amount)} ${starterRewardName(row.grant)}`;
+}
+
+function rewardFace(grant: StarterGrant) {
+  const { kind, amount, item } = grant.reward;
+  const name = starterRewardName(grant);
+  const magic = kind === 'item' && MAGIC_ITEM_KINDS.find((k) => MAGIC_ITEMS[k].name === item);
+  const path = kind !== 'item' ? pass.assets[kind].path : magic && MAGIC_ITEMS[magic].icon?.path;
+  return `<span class="starter-reward-label">
+    ${path ? `<img src="/${path}" alt="" draggable="false" loading="lazy">` : ''}
+    <span>${n(amount)}${kind === 'item' ? '×' : ''} ${html(name)}</span>
+  </span>`;
+}
+
+export function starterTierCard(row: Tier, receipt?: StarterGrant) {
+  const status = starterTierStatus(row),
+    note = starterTierNote(row);
+  const hidden = row.status === 'claimed' || row.status === 'inactive';
+  return `<li class="starter-tier ${row.status}" data-tier="${row.index}" data-starter-tier-state="${row.status}">
+    <header><h3 tabindex="-1" data-starter-tier-heading>Tier ${row.index + 1}</h3>
+      <small class="starter-tier-score">${n(row.tier.score)} points</small></header>
+    <div class="starter-reward">
+      <div class="starter-prize">
+      ${rewardFace(row.grant)}
+      ${button(
+        `starter-claim:${row.index}`,
+        'Claim',
+        'starter-claim',
+        `data-starter-claim ${row.status === 'ready' ? '' : 'disabled'} ${hidden ? 'hidden' : ''}
+         aria-label="${html(starterClaimLabel(row))}" aria-description="${html(status + (note ? ' · ' + note : ''))}"`,
+      )}
+      </div>
+      <b class="starter-tier-status" data-starter-tier-status>${html(status)}</b>
+    </div>
+    <p class="starter-tier-note" data-starter-tier-note ${note ? '' : 'hidden'}>${html(note)}</p>
+    ${receipt ? `<p class="starter-tier-receipt" role="status">${html(starterGrantText(receipt))}</p>` : ''}
+  </li>`;
+}
+
+function taskIcon(id: string) {
+  const index = taskIcons[id];
+  const x = (index % columns) / (columns - 1),
+    y = Math.floor(index / columns) / (rows - 1);
+  return `<span class="starter-task-icon" aria-hidden="true" style="background-size:${columns * 100}% ${rows * 100}%;background-position:${x * 100}% ${y * 100}%"></span>`;
+}
+
+function challengeRow({
+  def,
+  progress,
+  done,
+  unavailable,
+}: Pass['groups'][number]['rows'][number]) {
+  const scope = starterChallengeScope(def);
+  const state = unavailable ? 'unavailable' : done ? 'done' : 'progress';
+  return `<article class="starter-challenge ${state}" data-challenge="${def.id}" data-starter-challenge-state="${state}">
+    ${taskIcon(def.id)}
+    <div><h4>${html(def.title)}</h4><p>${html(def.info)}</p>
+      ${
+        unavailable
+          ? `<small class="item-note">${html(unavailable)} · No progress in this village</small>`
+          : `<span class="journey-bar" role="progressbar" aria-label="${html(def.title)}" aria-valuemin="0" aria-valuemax="${def.quantity}" aria-valuenow="${progress}">
+          <i style="width:${(progress / def.quantity) * 100}%"></i></span>
+         <small data-starter-challenge-progress>${n(progress)} / ${n(def.quantity)}${done ? ' · Complete' : ''}</small>
+         ${scope ? `<small class="starter-scope">${html(scope)}</small>` : ''}`
+      }
+    </div>
+    <b class="starter-points" data-starter-challenge-points>${done ? 'Earned ' : ''}${n(def.score)} pts</b>
+  </article>`;
+}
+
+function starterGroups(groups: Pass['groups']) {
+  return groups
+    .map(
+      (group) => `<section class="starter-challenge-group">
+    <h3 class="starter-group" tabindex="-1" data-starter-group="${group.th}">Town Hall ${group.th}
+      <small data-starter-group-count>${group.done} / ${group.total} complete</small></h3>
+    ${group.rows.map(challengeRow).join('')}
+  </section>`,
+    )
+    .join('');
+}
+
+export function starterSummaries(view: Pass) {
+  return {
+    rewards: `${view.claimed} / ${view.tiers.length} rewards claimed${view.active ? ` · ${view.ready} ready · ${view.blocked} waiting for storage` : ''}`,
+    challenges: `${view.completed} / ${view.revealed} revealed challenges complete · ${view.unrevealed} at later Town Halls · ${view.unavailable} unavailable here`,
+    next: view.next
+      ? `${n(view.next.needed)} more points for tier ${view.next.index + 1}.`
+      : 'Final reward threshold reached.',
+  };
+}
+
+export function starterPassBody(
+  view: Pass,
+  options: {
+    summaryTitle: string;
+    status: string;
+    receipt: string;
+    tiers: string;
+    selectedTier: number;
+    selectedGroup: number;
+  },
+) {
+  const summary = starterSummaries(view);
+  const rewards = view.tiers
+    .map(
+      (
+        row,
+      ) => `<option value="${row.index}" ${row.index === options.selectedTier ? 'selected' : ''}>
+    Tier ${row.index + 1} · ${n(row.tier.score)} pts · ${html(starterRewardName(row.grant))}
+  </option>`,
+    )
+    .join('');
+  const groups = view.groups
+    .map(
+      (group) =>
+        `<option value="${group.th}" ${group.th === options.selectedGroup ? 'selected' : ''}>Town Hall ${group.th}</option>`,
+    )
+    .join('');
+  return `<div class="modal-body starter-body" data-starter-state="${view.state}">
+    <section class="starter-overview">
+      <h2 tabindex="-1" id="starter-summary-heading">${options.summaryTitle}</h2>
+      ${
+        view.active
+          ? `<div class="starter-summary">
+        <b data-starter-points>${n(view.points)}</b><small>/ ${n(view.target)} points for final reward</small>
+        <span class="journey-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${view.target}" aria-valuenow="${view.progress}" data-starter-progress>
+          <i style="width:${(view.progress / view.target) * 100}%"></i></span>
+      </div>`
+          : ''
+      }
+      <p data-starter-reward-summary>${summary.rewards}</p>
+      ${view.active ? `<p data-starter-next>${summary.next}</p>` : ''}
+      <p data-starter-status>${html(options.status)}</p>
+    </section>
+    ${options.receipt}
+    <section class="starter-reward-panel">
+      <h2>Reward track</h2>
+      <ol class="starter-track" aria-label="Rewards" tabindex="0">${options.tiers}</ol>
+      <div class="starter-track-tools">
+        <label for="starter-reward-jump">Go to reward tier<select id="starter-reward-jump">${rewards}</select></label>
+        ${button('starter-next-ready', 'Find ready reward', `game-btn ${view.ready ? 'blue' : 'stone'}`, view.ready ? '' : 'disabled')}
+      </div>
+      <p class="starter-track-hint">Swipe the track or choose a tier. Excess magic items convert to gems.</p>
+    </section>
+    ${
+      view.active
+        ? `<section class="starter-challenges-section">
+      <header><h2>Challenges</h2><label for="starter-group-jump">Town Hall group<select id="starter-group-jump">${groups}</select></label></header>
+      <p data-starter-challenge-summary>${summary.challenges}</p>
+      <p>Each new Town Hall reveals more challenges. You can earn ${n(view.availablePoints)} points here. Some tasks require online features.</p>
+      ${starterGroups(view.groups)}
+    </section>`
+        : ''
+    }
+  </div>`;
+}

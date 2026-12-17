@@ -1,0 +1,177 @@
+/* new_research_screen_2: 786 × 593 with a 57-unit title and 82-unit footer. */
+#modal-root .modal[data-panel='research-review'] {
+  --head: clamp(46px, 10dvh, 57px);
+  --foot: clamp(56px, 14dvh, 82px);
+  container: laboratory / inline-size;
+  width: 786px;
+  height: min(593px, 100%);
+  max-height: 100%;
+  padding: 0;
+  border-width: var(--head) 10px var(--foot);
+  border-image: url('/assets/hud-native/v19/queue-laboratory.png') 57 10 82 fill stretch;
+  .research-review {
+    display: grid;
+    grid-template-columns: 45% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--foot);
+    flex: 1;
+    min-height: 0;
+    background: none;
+    padding: 0;
+    margin: 0 0 calc(-1 * var(--foot));
+    border: 0;
+    box-shadow: none;
+    font:
+      clamp(13px, 2.4cqi, 18px)/1.25 'Clash Text',
+      sans-serif;
+    color: #38322e;
+    text-shadow: none;
+  }
+  h2,
+  h3 {
+    margin: 0;
+    font: clamp(14px, 3cqi, 22px)/1.25 var(--heading);
+  }
+  .lab-portrait {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    justify-items: center;
+    min-height: 0;
+    padding: clamp(6px, 2dvh, 17px) 3% 4px;
+    background: url('/assets/hud-native/v19/queue-portrait.png') center / 100% 100%;
+    text-align: center;
+    color: white;
+    text-shadow: 0 2px #23180e;
+    h3 {
+      -webkit-text-stroke: 3px #23180e;
+      paint-order: stroke fill;
+      overflow-wrap: anywhere;
+    }
+    img {
+      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      filter: drop-shadow(0 3px 2px #30190c66);
+    }
+  }
+  .lab-benefits {
+    overflow: auto;
+    padding: 3% 5%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(5px, 1.8dvh, 16px);
+    scrollbar-width: thin;
+    p {
+      margin: auto 0 0;
+    }
+  }
+  .lab-stats {
+    display: grid;
+    gap: 5px;
+    span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      background: #dad6ca;
+      border-radius: 7px;
+      flex-wrap: wrap;
+    }
+    b {
+      margin-left: auto;
+    }
+    em {
+      color: #316810;
+      font-style: normal;
+    }
+  }
+  .lab-balance {
+    display: flex;
+    justify-content: space-between;
+    border-top: 2px solid #c4bfb3;
+    padding-top: 4px;
+  }
+  .lab-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    grid-column: 1/-1;
+    gap: 1.5%;
+    color: white;
+    padding: 1px 1% 3px;
+    .game-btn {
+      padding: 2px 6px;
+      min-height: 44px;
+      min-width: 0;
+      font-size: clamp(11px, 2.2cqi, 16px);
+      line-height: 1.1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      flex: 0 1 174px;
+      height: calc(100% - 4px);
+    }
+    .game-btn.blue {
+      order: -1;
+      flex-basis: 96px;
+      img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+      }
+    }
+    [data-action^='research-start:'],
+    [data-action='research-finish'] {
+      background: url('/assets/hud-native/v19/upgrade-buy.png') center / 100% 100%;
+      box-shadow: none;
+      border: none;
+      -webkit-text-stroke: 2.5px #291e0b;
+      paint-order: stroke fill;
+      text-shadow: 0 2px #251a13;
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 2px 5px;
+      &:disabled {
+        filter: grayscale(1);
+      }
+      &.stone:enabled .research-price {
+        color: #ffb8ab;
+      }
+    }
+    [data-research-finish-note] {
+      order: -2;
+      font-size: 12px;
+    }
+  }
+  .lab-dial {
+    flex: 0 1 174px;
+    min-width: 0;
+    padding: 0 0 0 5%;
+    display: grid;
+    place-items: center;
+    text-shadow: 0 2px #241708;
+    font: clamp(10px, 2cqi, 15px)/1.2 var(--heading);
+    height: min(6cqi, 45px);
+    background: url('/assets/hud-native/v19/queue-dial.png') center / 100% 100%;
+  }
+  @container laboratory (width < 480px) {
+    .research-review {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 42%) minmax(0, 1fr) var(--foot);
+    }
+    .lab-controls {
+      .game-btn {
+        flex-direction: column;
+      }
+      [data-research-finish-note] {
+        display: none;
+      }
+      .game-btn.blue {
+        flex-basis: 78px;
+      }
+    }
+    .lab-dial {
+      height: 29px;
+      padding-left: 8%;
+    }
+  }
+}

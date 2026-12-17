@@ -1,0 +1,496 @@
+/* building_menu has a centered title above an 800 x 117 action area.
+   On phones, wrap the square actions inside the remaining safe width. */
+#context .building-menu {
+  --available: calc(100vw - var(--left) - var(--right));
+  --tile: clamp(68px, calc((100vw - 44px) / 4), 100px);
+  --base: calc(var(--hud-bottom) + 86px);
+  --left: var(--hud-left);
+  --right: var(--hud-right);
+  --outline: #29190e;
+  position: absolute;
+  inset: auto var(--right) var(--base) var(--left);
+  transform: none;
+  margin-inline: auto;
+  min-width: 0;
+  width: fit-content;
+  max-width: min(800px, calc(100% - var(--left) - var(--right)));
+  min-height: 0;
+  max-height: calc(100dvh - var(--hud-top) - var(--base));
+  overflow: hidden auto;
+  touch-action: pan-y;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  color: white;
+  text-align: center;
+  text-shadow: 0 2px var(--outline);
+  -webkit-text-stroke: 2.5px var(--outline);
+  paint-order: stroke fill;
+
+  .context-art,
+  .context-close {
+    position: static;
+    margin: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .context-art {
+    justify-self: end;
+    background: none;
+    border: none;
+    box-shadow: none;
+    filter: drop-shadow(0 2px 2px #281605ab);
+  }
+  .context-close {
+    display: grid;
+    place-items: center;
+    justify-self: start;
+  }
+  .context-info {
+    min-width: 0;
+    max-width: calc(100vw - var(--left) - var(--right) - 108px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    font-weight: 800;
+    .building-caption {
+      font: clamp(15px, calc(var(--tile) * 0.22), 22px)/1.2 var(--heading);
+      text-wrap: balance;
+      color: white;
+      text-shadow: inherit;
+      -webkit-text-stroke-width: 3px;
+      margin: 2px 0;
+      h2 {
+        display: inline;
+        margin: 0;
+        font: inherit;
+        color: inherit;
+        text-shadow: inherit;
+      }
+      span {
+        white-space: nowrap;
+      }
+    }
+    > span,
+    > small {
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+      letter-spacing: 0;
+      color: white;
+    }
+    .context-cap,
+    .context-job-label {
+      color: #ffeb85;
+    }
+  }
+  /* building_menu_mini_level places bolts 31 units apart at 80% scale. */
+  .building-charges {
+    display: flex;
+    justify-content: center;
+    i {
+      width: calc(var(--tile) * 0.248);
+      height: calc(var(--tile) * 0.256);
+      margin: 0;
+      background: var(--markers) right center / 200% 100% no-repeat;
+      &[data-earned='true'] {
+        background-position: left center;
+      }
+    }
+  }
+  .context-actions {
+    grid-column: 1 / -1;
+    justify-content: center;
+    border: none;
+    padding: 0;
+    gap: 4px;
+  }
+  .upgrade-control,
+  .upgrade-facts {
+    display: contents;
+  }
+  .game-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: var(--tile);
+    min-width: 0;
+    min-height: var(--tile);
+    padding: calc(var(--tile) * 0.6) 3px 0;
+    border: 0;
+    border-radius: 10%;
+    box-shadow: none;
+    background: none;
+    font: calc(var(--tile) * 0.14)/1.12 var(--heading);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: white;
+    -webkit-text-stroke: 2.5px var(--outline);
+    paint-order: stroke fill;
+    text-shadow: 0 1.5px var(--outline);
+    justify-content: center;
+    padding-bottom: calc(var(--tile) * 0.045);
+    isolation: isolate;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--tile);
+      z-index: -1;
+      background: url('/assets/hud-native/v19/building-menu.png') var(--face) / var(--sheet)
+        no-repeat;
+    }
+    &:disabled::before,
+    &[data-collect-state]:not([data-collect-state='ready'])::before {
+      filter: grayscale(1) brightness(0.78);
+    }
+    > img {
+      position: absolute;
+      inset: calc(var(--tile) * 0.04) 0 auto;
+      margin: auto;
+      width: 58%;
+      height: calc(var(--tile) * 0.56);
+      object-fit: contain;
+    }
+    > svg,
+    > span:first-child > svg {
+      position: absolute;
+      inset: calc(var(--tile) * 0.18) 0 auto;
+      margin: auto;
+      width: 42%;
+      height: calc(var(--tile) * 0.42);
+      color: #fff6c2;
+      filter: drop-shadow(0 2px 1px #462f17);
+    }
+    > span:not(.notification) {
+      justify-content: center;
+    }
+    > small:not(.upgrade-facts),
+    .upgrade-facts > span:not(:first-child) {
+      font: 900 11px/1.2 var(--body, sans-serif);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: normal;
+      color: white;
+      text-shadow: inherit;
+      svg {
+        width: 12px;
+        height: 12px;
+      }
+    }
+    > small:empty {
+      display: none;
+    }
+  }
+  .game-btn:has(.upgrade-facts, small:not(:empty)) {
+    justify-content: flex-start;
+    padding-top: calc(var(--tile) * 0.61);
+    > span:first-child {
+      min-height: calc(var(--tile) * 0.4);
+      max-width: 100%;
+    }
+  }
+  .game-btn:has(.upgrade-facts) {
+    display: block;
+    padding-inline: 1px;
+    line-height: 1;
+    .upgrade-facts > span {
+      margin-inline: 1px;
+    }
+    > small.context-quote-note {
+      display: block;
+    }
+  }
+  .upgrade-facts > span:first-child,
+  .game-btn > .finish-price {
+    position: absolute;
+    inset: calc(var(--tile) * 0.05) 4% auto;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    font: 900 calc(var(--tile) * 0.14)/1 sans-serif;
+    .resource-icon {
+      width: calc(var(--tile) * 0.17);
+      height: calc(var(--tile) * 0.18);
+    }
+    i {
+      font-style: normal;
+    }
+  }
+  [data-quote-state='short'] .upgrade-facts > span:first-child,
+  [data-quote-state='short'] .finish-price,
+  .game-btn .context-quote-note {
+    color: #ffac9d;
+  }
+  .upgrade-facts > .long-price:first-child {
+    font-size: calc(var(--tile) * 0.126);
+  }
+  .game-btn:is(
+    [data-action='progression'],
+    [data-action^='supercharge:'],
+    [data-face='blacksmith']
+  ) {
+    font-size: calc(var(--tile) * 0.126);
+  }
+  .game-btn > .finish-price {
+    font: calc(var(--tile) * 0.15)/1 var(--heading);
+  }
+  .context-collect .resource-icon {
+    display: none;
+  }
+  .upgrade-blocker {
+    order: 1;
+    flex-basis: 100%;
+    text-align: center;
+    color: #ffedb0;
+    text-shadow: inherit;
+    font-weight: 800;
+    line-height: 1.25;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    .replay-link {
+      min-height: 44px;
+      color: white;
+      text-decoration: underline;
+      white-space: normal;
+    }
+  }
+}
+@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+  #context .building-menu {
+    --tile: clamp(67px, min(20vh, (var(--available) - 16px) / 5), 100px);
+    &:has(.context-actions > :nth-child(6)) {
+      --tile: clamp(64px, min(20vh, (var(--available) - 20px) / 6), 100px);
+    }
+    --base: var(--edge-b);
+    --corner: calc(var(--action-size) + 2 * var(--tool-size) + 34px);
+    --left: calc(var(--edge-l) + var(--corner));
+    --right: calc(var(--edge-r) + var(--corner));
+  }
+}
+@media (min-width: 568px) and (max-width: 799px) and (min-aspect-ratio: 4/3) {
+  .village-view:has(.building-menu) #hud .collect-btn {
+    visibility: hidden;
+  }
+  #context .building-menu {
+    /* Inventory sits 9px beside Build. Keep a gutter for the menu. */
+    --corner: calc(var(--action-size) + var(--tool-size) + 15px);
+    /* Reserve the wallet's four rows and the expanded touch targets above the strip. */
+    max-height: calc(100dvh - var(--base) - var(--hud-top) - 104px);
+    &:has(.context-actions > :nth-child(5)) {
+      --tile: clamp(52px, min(20vh, (var(--available) - 17px) / 5), 100px);
+    }
+  }
+}
+/* Selecting a building clears the army tray. Reuse its space for the
+   corner controls so the action strip never sits on top of them. */
+@media (max-width: 567px), (aspect-ratio < 4/3) {
+  /* Keep the fifth action above the bottom HUD, including both safe insets. */
+  #context .building-menu:has(.context-actions > :nth-child(5)) {
+    --tile: clamp(52px, (var(--available) - 17px) / 5, 100px);
+  }
+  .village-view:has(.building-menu) #hud {
+    --village-action-width: 75px;
+    .bottom-left,
+    .bottom-right {
+      bottom: var(--hud-bottom);
+      transform: none;
+    }
+    .bottom-right {
+      right: var(--hud-right);
+    }
+    .bottom-left {
+      left: var(--hud-left);
+    }
+    .collect-btn {
+      position: fixed;
+      inset: auto auto calc(var(--hud-bottom) + 14px) 50%;
+      translate: -50% 0;
+      min-height: 44px;
+    }
+  }
+}
+/* The idle village anchors side tools above its army tray. With a building
+   selected, reserve the space beneath the resource bars for those tools. */
+@media (max-height: 700px) and (aspect-ratio < 4/3) {
+  .village-view:has(.building-menu) {
+    --tools-top: calc(var(--hud-top) + 162px);
+    #hud :is(.left-tools, .right-tools) {
+      top: var(--tools-top);
+      bottom: auto;
+      transform: none;
+    }
+    #context .building-menu {
+      max-height: max(156px, calc(100dvh - var(--tools-top) - 122px - var(--base)));
+    }
+  }
+}
+
+#context .building-menu.world-object-context {
+  .context-art {
+    grid-area: 1 / 1;
+  }
+  .context-info {
+    grid-area: 1 / 2;
+    .object-meta,
+    .context-job-label {
+      display: block;
+      font-size: clamp(10px, calc(var(--tile) * 0.13), 13px);
+      line-height: 1.2;
+    }
+  }
+  .context-close {
+    grid-area: 1 / 3;
+  }
+  .context-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    grid-row: 2;
+  }
+  .game-btn > .object-price {
+    position: absolute;
+    inset: calc(var(--tile) * 0.06) 0 auto;
+    min-height: 0;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font: calc(var(--tile) * 0.14)/1 var(--heading);
+    img {
+      width: 1.22em;
+    }
+    i {
+      font-style: normal;
+    }
+  }
+  .game-btn[data-face='speed_up'] > .object-price {
+    top: 28%;
+    font-size: calc(var(--tile) * 0.19);
+  }
+  [data-quote-state='short'] .object-price {
+    color: #ffac9d;
+  }
+  .game-btn:is(:has(.object-price), .object-shovel) > span:nth-child(2) {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--tile) * 0.37);
+  }
+  .game-btn.object-effect {
+    font-size: calc(var(--tile) * 0.123);
+  }
+  .game-btn[data-face='deco_vfx'] {
+    padding-block: calc(var(--tile) * 0.72) calc(var(--tile) * 0.01);
+    font-size: calc(var(--tile) * 0.115);
+    line-height: 1.03;
+    > span:nth-child(2) {
+      min-height: calc(var(--tile) * 0.26);
+    }
+  }
+  .game-btn > small.object-refund {
+    flex-direction: column;
+    white-space: nowrap;
+    gap: 0;
+    > span {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+  }
+  .game-btn > small .resource-icon {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.layouts-body .obstacle-inventory {
+  h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  > div {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  }
+  .game-btn {
+    min-width: 0;
+    white-space: normal;
+    text-align: left;
+    justify-content: flex-start;
+    img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    small {
+      display: block;
+      font-size: 11px;
+    }
+  }
+}
+
+.info-body .castle-defense {
+  background: #efece7 url('/assets/hud-native/v19/info-stats.png') center / 100% 100%;
+  border-radius: 10px;
+  padding: 10px;
+  margin-block: 10px;
+  color: #453328;
+  text-align: left;
+  & header {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & h3, & header b {
+    margin: 0;
+    font: 14px var(--heading);
+  }
+  & p {
+    font-size: 13px;
+    line-height: 1.3;
+    margin: 4px 0;
+  }
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 5px;
+    margin: 6px 0 0;
+    padding: 0;
+  }
+  & li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 44px 22px 44px;
+    gap: 3px;
+    background: url('/assets/hud-native/v19/info-stat.png') center / 100% 100%;
+    padding: 5px 6px 8px;
+    align-items: center;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  & li b { text-align: center; }
+  & small { display: block; font-size: 11px; }
+  & img { width: 100%; }
+  & .game-btn {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    font-size: 21px;
+  }
+}

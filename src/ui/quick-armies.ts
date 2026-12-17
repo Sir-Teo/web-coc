@@ -51,8 +51,8 @@ export function quickArmySlot(model: GameModel, slot: number) {
 
 export function quickArmyNameNote(slot: number, preset: ArmyPreset | null, value: string) {
   const saved = preset?.name ?? `Army ${slot + 1}`;
-  if (value !== saved) return 'Name draft · Save the current army to apply.';
+  if (value !== saved) return 'Name draft · Choose Edit to keep this lineup or Save Army to replace it.';
   return preset
-    ? 'Save current army replaces this slot. Undo save can restore the previous army.'
+    ? 'Save Army replaces this slot with the current army.'
     : 'Name this slot, then save your prepared army.';
 }

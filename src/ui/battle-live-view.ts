@@ -110,7 +110,8 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
   const health = unit
     ? unit.hp / unit.maxHp
     : recalled
-      ? hero.recalledHp! / heroStatsFor(hero, b.townhall ?? model.townhallLevel).hp
+      ? hero.recalledHp! /
+        heroStatsFor(hero, b.townhall ?? model.townhallLevel, true, b.equipmentVersion).hp
       : 1;
   const fraction = Math.max(0, Math.min(1, phoenixLife ?? health));
   const revive =

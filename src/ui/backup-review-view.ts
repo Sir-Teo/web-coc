@@ -18,7 +18,7 @@ function villageSummary(state: Save) {
   };
 }
 const rows = [
-  ['townhall','Town Hall'], ['buildings','Buildings & traps'], ['gold','Gold'], ['elixir','Elixir'], ['dark','Dark Elixir'], ['gems','Gems'], ['trophies','Trophies'], ['xp','Experience'], ['layouts','Saved layouts'], ['presets','Quick armies'], ['raids','Raid summaries'], ['recordings','Stored recordings'],
+  ['townhall','Town Hall'], ['buildings','Buildings & traps'], ['gold','Gold'], ['elixir','Elixir'], ['dark','Dark Elixir'], ['gems','Gems'], ['trophies','Trophies'], ['xp','Experience'], ['layouts','Saved layouts'], ['presets','Saved Recipes'], ['raids','Raid summaries'], ['recordings','Stored recordings'],
 ] as const;
 
 export function backupReviewView(current: Save, backup: Save) {

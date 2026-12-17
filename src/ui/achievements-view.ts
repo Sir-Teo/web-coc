@@ -29,20 +29,39 @@ export function achievementView(model: GameModel) {
   };
 }
 const RESOURCE_NAMES = { gold: 'Gold', elixir: 'Elixir', dark: 'Dark Elixir' } as const;
-export function starBonusView(model: GameModel, review: StarBonusReview = model.starBonusReview) {
-  const { deposit, stars, readyAt } = review;
+// The Treasury ticks this countdown alongside its own deposit projection.
+// Reading the timer must not price a second payout or build the ore table.
+export function starBonusProgress(model: GameModel, { stars, readyAt } = model.starBonus) {
   const waiting = Math.max(0, readyAt - model.clock);
   const missing = Math.max(0, STAR_BONUS_STARS - stars);
   const carried = Math.max(0, stars - STAR_BONUS_STARS);
-  const state = model.battle
-    ? 'battle'
-    : missing && waiting
-      ? 'waiting-stars'
-      : missing
-        ? 'stars'
-        : waiting
-          ? 'cooldown'
-          : 'ready';
+  const state = !model.starBonusUnlocked
+    ? 'locked'
+    : model.battle
+      ? 'battle'
+      : missing && waiting
+        ? 'waiting-stars'
+        : missing
+          ? 'stars'
+          : waiting
+            ? 'cooldown'
+            : 'ready';
+  return {
+    waiting,
+    missing,
+    carried,
+    state,
+    shown: Math.min(stars, STAR_BONUS_STARS),
+    stacked: model.starBonusStacked,
+    boostLeft: model.starBonusBoosted
+      ? Math.max(0, (model.starBonus.boostUntil ?? 0) - model.clock) / 1000
+      : 0,
+    canCollect: state === 'ready',
+  };
+}
+
+export function starBonusView(model: GameModel, review: StarBonusReview = model.starBonusReview) {
+  const { deposit } = review;
   const rows = [...TREASURY_RESOURCES, ...ORE_KEYS].map((kind) => ({
     kind,
     name:
@@ -57,16 +76,7 @@ export function starBonusView(model: GameModel, review: StarBonusReview = model.
   return {
     review,
     rows,
-    waiting,
-    missing,
-    carried,
-    state,
-    shown: Math.min(stars, STAR_BONUS_STARS),
-    stacked: model.starBonusStacked,
-    boostLeft: model.starBonusBoosted
-      ? Math.max(0, (model.starBonus.boostUntil ?? 0) - model.clock) / 1000
-      : 0,
-    canCollect: state === 'ready',
+    ...starBonusProgress(model, review),
     hasLoss: rows.some((r) => r.lost > 0),
   };
 }

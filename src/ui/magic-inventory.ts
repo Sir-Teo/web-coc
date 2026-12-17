@@ -1,3 +1,4 @@
+import inventory from '../../reference/hud/inventory-19.json';
 import { BUILDINGS, isSpellKind, SPELLS, TROOPS } from '../game/data';
 import { buildingJobDetail } from '../game/builder-menu';
 import { craftedName } from '../game/crafted-defenses';
@@ -80,7 +81,11 @@ export function magicBookTargets(m: GameModel): InventoryBookTarget[] {
   return targets.sort((a, b) => a.end - b.end);
 }
 
-export function magicInventoryView(m: GameModel, kind: MagicItemKind, jobs = magicBookTargets(m)) {
+export function magicInventoryView(
+  m: GameModel,
+  kind: MagicItemKind,
+  jobs?: InventoryBookTarget[],
+) {
   const definition = MAGIC_ITEMS[kind],
     effect = definition.effect;
   const held = m.magicItemCount(kind);
@@ -105,7 +110,9 @@ export function magicInventoryView(m: GameModel, kind: MagicItemKind, jobs = mag
         }
       : null;
   const matching =
-    'finish' in effect ? jobs.filter((job) => effect.finish.includes(job.category)) : [];
+    'finish' in effect
+      ? (jobs ?? magicBookTargets(m)).filter((job) => effect.finish.includes(job.category))
+      : [];
   const books = matching.filter((job) => m.booksFor(job.target)[0] === kind);
   return {
     definition,
@@ -125,7 +132,16 @@ export function magicInventorySummary(m: GameModel) {
     owned: MAGIC_ITEM_KINDS.filter((k) => m.magicItemCount(k) > 0).length,
     active: MAGIC_ITEM_KINDS.filter((k) => {
       const e = MAGIC_ITEMS[k].effect;
-      return 'boost' in e && m.boostLeft(e.boost) > 0;
+      return 'snack' in e ? m.snackActive(k) : 'boost' in e && m.boostLeft(e.boost) > 0;
     }).length,
   };
+}
+
+// All static meshes share one sheet. A snack has its own consumable symbol.
+export function inventoryIcon(kind: string) {
+  const item = inventory.items[kind as keyof typeof inventory.items];
+  const image = item
+    ? `<img class="inventory-sheet" src="/${inventory.assets.items.path}" alt="" style="left:-${item.column * 100}%;top:-${item.row * 100}%">`
+    : `<img src="/${MAGIC_ITEMS[kind].icon!.path}" alt="">`;
+  return `<span class="inventory-icon">${image}</span>`;
 }

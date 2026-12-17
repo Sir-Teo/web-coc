@@ -1,0 +1,131 @@
+.modal:is([data-panel='build-filter'], [data-panel='restore-army']) {
+  width: min(456px, 100%);
+  max-height: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 3px solid #373031;
+  background: #e1d9c8;
+}
+
+.modal[data-panel='restore-army'] {
+  width: min(560px, 100%);
+  .restore-army-body {
+    background: transparent;
+    padding: 12px;
+    color: #473622;
+  }
+  .restore-army-body p {
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 0 0 8px;
+  }
+  .restore-army-groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 7px;
+  }
+  .restore-army-groups section {
+    min-width: 0;
+    background: #fffcf4;
+    border: 1px solid #aa987b;
+    border-radius: 10px;
+    padding: 9px;
+    box-shadow: inset 0 -3px #78604533;
+  }
+  .restore-army-groups h3 {
+    font-size: 13px;
+    margin: 0;
+    color: #91452c;
+  }
+  .restore-army-groups section:last-child h3 {
+    color: #385d1f;
+  }
+  .composition {
+    margin: 6px 0;
+    gap: 4px;
+  }
+  .composition > span {
+    height: auto;
+    width: 68px;
+    display: grid;
+    grid-template-rows: 47px auto;
+    background: #eee0c0;
+  }
+  .composition b {
+    font-size: 13px;
+    -webkit-text-stroke: 2px #342612;
+    paint-order: stroke fill;
+  }
+  .composition > span::after {
+    content: attr(title);
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    align-self: end;
+    padding: 2px;
+    background: #fff8e9;
+  }
+  .quick-capacities {
+    margin-bottom: 0;
+  }
+  .restore-army-actions {
+    display: flex;
+    background: #4c4b50;
+    gap: 6px;
+    padding: 7px;
+  }
+  .restore-army-actions button {
+    flex: 1;
+    font-size: 14px;
+    padding: 5px;
+    min-height: 44px;
+  }
+  @media (max-width: 430px) {
+    .restore-army-groups section {
+      padding: 6px;
+    }
+    .composition > span {
+      grid-template-rows: 40px auto;
+      width: calc(50% - 2px);
+    }
+    .composition b {
+      font-size: 11px;
+    }
+    .restore-army-groups h3,
+    .restore-army-actions button {
+      font-size: 11px;
+    }
+    .restore-army-body {
+      padding: 8px;
+    }
+  }
+  @media (max-height: 390px) {
+    .restore-army-body {
+      padding: 5px 9px;
+    }
+    .restore-army-groups section {
+      padding: 5px;
+    }
+    .restore-army-body p {
+      font-size: 11px;
+      margin: 0 0 4px;
+    }
+    .restore-army-groups h3 {
+      font-size: 12px;
+    }
+    .quick-capacity {
+      padding: 4px;
+    }
+    .composition {
+      margin: 3px 0;
+    }
+    .composition > span {
+      grid-template-rows: 34px auto;
+    }
+    .restore-army-actions {
+      padding: 4px;
+    }
+  }
+}

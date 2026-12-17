@@ -1,0 +1,492 @@
+#hud .starter-launch {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  width: 44px;
+  height: 44px;
+}
+#hud .starter-launch .notification {
+  left: 86.11%;
+  top: 12.44%;
+  translate: -50% -50%;
+  width: clamp(18px, 29%, 24px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.starter-launch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+@media (max-width: 700px) and (aspect-ratio < 4/3) {
+  #hud .starter-launch {
+    bottom: auto;
+    top: calc(100% + 12px);
+    left: calc(50% - 22px);
+  }
+}
+@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+  #hud .starter-launch {
+    left: calc(100% + var(--pass-gap));
+    bottom: calc(var(--action-size) * 3.25 / 126);
+    width: var(--pass-size);
+    height: var(--pass-size);
+  }
+}
+.starter-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.starter-summary b {
+  font-size: 28px;
+  color: #4d5a2c;
+}
+.starter-summary .journey-bar {
+  grid-column: 1 / -1;
+}
+.starter-body {
+  display: grid;
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 14px;
+}
+.starter-body h2,
+.starter-body h3,
+.starter-body p {
+  margin: 0;
+}
+.starter-body h2 {
+  font-size: 18px;
+  color: #51432d;
+}
+.starter-overview,
+.starter-reward-panel,
+.starter-challenges-section {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.starter-overview {
+  align-content: start;
+  align-self: start;
+  background: #f2ecd8;
+  border: 1px solid #d4c6a5;
+  border-radius: 10px;
+  padding: 12px;
+}
+.starter-overview p,
+.starter-track-hint,
+.starter-challenges-section > p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #685639;
+}
+.starter-overview [data-starter-reward-summary],
+.starter-overview [data-starter-next] {
+  font-weight: 700;
+  color: #4e6036;
+}
+.starter-summary small {
+  font-size: 12px;
+  color: #685639;
+}
+.starter-summary b::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 22px;
+  height: 30px;
+  margin-right: 5px;
+  background: url('/assets/hud-native/v19/starter-point.png') center/contain no-repeat;
+}
+@media (min-width: 568px) {
+  .starter-body[data-starter-state='active'] {
+    grid-template-columns: clamp(154px, 24vw, 204px) minmax(0, 1fr);
+  }
+  .starter-challenges-section {
+    grid-column: 1/-1;
+  }
+  .starter-overview {
+    padding: 10px;
+    gap: 7px;
+  }
+  .starter-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.starter-track-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.starter-track-tools label,
+.starter-challenges-section label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #685639;
+}
+.starter-body select {
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  border: 1px solid #b6a57c;
+  background: #fff7df;
+  color: #51432d;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.starter-track-tools .game-btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 154px;
+}
+
+.starter-track {
+  display: flex;
+  margin: 0;
+  list-style: none;
+  gap: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 0 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #ae9c71 #e7dbbf;
+}
+.starter-reward {
+  position: relative;
+}
+.starter-tier {
+  flex: 0 0 clamp(162px, 21vw, 190px);
+  text-align: center;
+  color: #51432d;
+}
+.starter-tier > header,
+.starter-tier-score {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.starter-tier h3 {
+  font-size: 13px;
+}
+.starter-tier-score {
+  font-size: 12px;
+  font-weight: 700;
+  color: #685639;
+}
+.starter-tier-score::before {
+  content: '';
+  width: 17px;
+  height: 22px;
+  background: url('/assets/hud-native/v19/starter-point.png') center/contain no-repeat;
+}
+/* sp_reward_component has a 250 × 270 slot. Its reward and claim centers
+   are 54.3 units above and 74.1 units below the midpoint. */
+.starter-prize {
+  position: relative;
+  aspect-ratio: 250 / 270;
+  background: url('/assets/hud-native/v19/starter-card.png') center / 96% 96% no-repeat;
+  color: white;
+  font: 14px / 1.12 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+  margin-bottom: 4px;
+}
+.starter-reward-label img,
+.starter-reward-label > span,
+.starter-claim,
+.starter-tier:is(.inactive, .claimed) .starter-tier-status {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+}
+.starter-reward-label img {
+  top: 29.9%;
+  width: 42%;
+  height: 38%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #48240988);
+}
+.starter-reward-label > span {
+  top: 55%;
+  width: 92%;
+  font-size: 13px;
+  text-wrap: balance;
+}
+.starter-claim,
+.starter-tier:is(.inactive, .claimed) .starter-tier-status {
+  top: 77.45%;
+  width: 78%;
+  height: 26%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 16px / 1 var(--heading);
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+}
+.starter-claim {
+  border: 0;
+  background: url('/assets/hud-native/v19/starter-claim.png') center / 100% 100% no-repeat;
+  padding: 0 0 3px;
+  border-radius: 8px;
+}
+.starter-claim:disabled {
+  filter: grayscale(1);
+  opacity: 1;
+}
+.starter-claim:disabled::before {
+  content: '';
+  width: 19px;
+  height: 23px;
+  background: url('/assets/hud-native/v19/starter-lock.png') center/contain no-repeat;
+}
+.starter-claim:enabled:active {
+  scale: 0.96;
+}
+.starter-tier.claimed .starter-reward-label img {
+  opacity: 0.55;
+}
+.starter-tier.claimed .starter-prize::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  height: 32%;
+  top: 16%;
+  background: url('/assets/hud-native/v19/starter-check.png') center/contain no-repeat;
+}
+.starter-tier-status {
+  display: block;
+  color: #685639;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.starter-tier.ready .starter-tier-status {
+  color: #4e6036;
+}
+.starter-tier.storage .starter-tier-status {
+  color: #824724;
+}
+.starter-tier-note,
+.starter-tier-receipt {
+  padding-inline: 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #685639;
+  min-width: 0;
+}
+.starter-tier-receipt {
+  background: #f4f7e3;
+  border-radius: 5px;
+  padding: 5px;
+  color: #4e6036;
+  font-weight: 700;
+}
+.starter-body [hidden] {
+  display: none !important;
+}
+.starter-challenges-section > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 190px);
+  gap: 8px;
+  align-items: end;
+}
+.starter-challenge-group {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.starter-group {
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  color: #51432d;
+  padding: 8px 0 2px;
+}
+.starter-group small {
+  font-size: 12px;
+  color: #685639;
+}
+
+.starter-challenge {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+}
+.starter-task-icon {
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('/assets/hud-native/v19/starter-tasks.png') no-repeat;
+}
+.starter-challenge > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.starter-challenge h4 {
+  margin: 0;
+  color: #51432d;
+  font-size: 15px;
+}
+.starter-challenge p {
+  font-size: 13px;
+  color: #685639;
+}
+.starter-challenge small {
+  color: #685639;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.starter-challenge.done {
+  background: #eef6df;
+  border-color: #b9d39a;
+}
+.starter-challenge.unavailable {
+  background: #eee7d7;
+}
+.starter-challenge.unavailable .starter-points {
+  background: #756d5e;
+}
+.starter-points {
+  border-radius: 9px;
+  background: #5b6b33;
+  color: #fff;
+  max-width: 86px;
+  font-size: 11px;
+  text-align: center;
+  padding: 5px 7px;
+}
+.starter-final-receipt {
+  background: #e9edd4;
+  border: 1px solid #bdc69d;
+  border-radius: 9px;
+  padding: 12px;
+  color: #425633;
+}
+.starter-final-receipt h3 {
+  font-size: 16px;
+}
+.starter-final-receipt p {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 5px 0 8px;
+}
+.starter-final-receipt dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.starter-final-receipt dl > div {
+  min-width: 0;
+  border-radius: 6px;
+  padding: 6px;
+  background: #f6f6e6;
+}
+.starter-final-receipt dt {
+  font-size: 12px;
+  font-weight: 700;
+}
+.starter-final-receipt dd {
+  font-size: 15px;
+  font-weight: 750;
+  margin: 3px 0;
+}
+.starter-final-receipt small {
+  font-size: 11px;
+}
+.starter-body
+  :is(
+    #starter-summary-heading,
+    #starter-final-heading,
+    [data-starter-tier-heading],
+    [data-starter-group],
+    .starter-track
+  ):focus-visible {
+  outline: 2px solid #9b7026;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (max-width: 430px) {
+  .starter-body {
+    padding: 12px;
+    gap: 10px;
+  }
+  .starter-track-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .starter-track-tools .game-btn {
+    width: 100%;
+    max-width: none;
+  }
+  .starter-final-receipt dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .starter-challenge {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .starter-challenge > div {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .starter-task-icon {
+    align-self: end;
+  }
+  .starter-points {
+    align-self: start;
+    padding: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .starter-challenges-section > header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .starter-body {
+    padding: 8px 12px;
+    gap: 9px;
+  }
+  .starter-reward-panel {
+    gap: 3px;
+  }
+  .starter-tier {
+    flex-basis: 162px;
+  }
+  .starter-overview p {
+    font-size: 11px;
+  }
+  .starter-track-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 34%);
+  }
+}

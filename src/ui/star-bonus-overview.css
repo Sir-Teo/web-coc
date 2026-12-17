@@ -1,0 +1,262 @@
+#modal-root .bonus-overview-button {
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  background: url('/assets/hud-native/v19/hall-info.png') center / 34px no-repeat;
+}
+
+/* starbonus_townhall_info_popup has a 964 × 471 viewport. Each item has
+   a 245 × 397 background, with the Town Hall extending 45px above it. */
+#modal-root .modal[data-panel='bonus-tiers'] {
+  --head: clamp(50px, 13dvh, 74px);
+  width: 994px;
+  max-width: 100%;
+  height: min(568px, 100%);
+  max-height: 100%;
+  container: bonus / size;
+  border-width: var(--head) 15px 20px;
+  border-image: url('/assets/hud-native/v19/star-bonus-window.png') 74 15 20 fill stretch;
+  padding: 0;
+  .modal-header {
+    align-items: center;
+    .panel-heading p {
+      display: block;
+      margin: 0;
+      font: clamp(10px, 3.4cqi, 18px)/1.2 var(--heading);
+      color: #eedac9;
+      text-shadow: 0 2px #352820;
+    }
+    .panel-heading h1 {
+      margin: 0;
+      font-size: clamp(14px, min(5cqi, 6.2dvh), 26px);
+    }
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/inventory-close.png');
+    }
+  }
+  .bonus-track {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.5cqh, 10px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: white;
+    font-family: var(--heading);
+    text-shadow: 0 2px #2d211c;
+    -webkit-text-stroke: 0.13em #2d211c;
+    paint-order: stroke fill;
+  }
+  article {
+    isolation: isolate;
+    scroll-snap-align: center;
+    flex: none;
+    position: relative;
+    height: min(94cqh, 168cqi);
+    aspect-ratio: 255 / 446;
+    display: grid;
+    grid-template-rows: 31% 8% 8% 16% 9% 24%;
+    justify-items: center;
+    align-items: center;
+    font-size: clamp(11px, min(4.4cqh, 7cqi), 20px);
+    line-height: 1;
+    &::before {
+      position: absolute;
+      inset: 11% 2% 0;
+      content: '';
+      z-index: -1;
+      background: url('/assets/hud-native/v19/star-bonus-tier.png') center/100% 100%;
+    }
+    &[aria-current]::before {
+      inset: 10% 0 0;
+      background-image: url('/assets/hud-native/v19/star-bonus-current.png');
+    }
+    h2,
+    h3 {
+      font: inherit;
+      margin: 0;
+      white-space: nowrap;
+    }
+    h3 {
+      font-size: 0.92em;
+      color: #ffedc8;
+    }
+  }
+  .bonus-townhall {
+    height: 100%;
+    width: 58%;
+    object-fit: contain;
+  }
+  .bonus-amounts,
+  .bonus-ores {
+    width: 88%;
+    height: 100%;
+    display: grid;
+    grid-auto-rows: 1fr;
+    background: url('/assets/hud-native/v19/star-bonus-amount.png') center / 100% 100% no-repeat;
+  }
+  .bonus-ores {
+    background-image: url('/assets/hud-native/v19/star-bonus-ores.png');
+  }
+  [data-amount] {
+    display: grid;
+    grid-template-columns: 20% 1fr;
+    gap: 3%;
+    padding: 0 5%;
+    align-items: center;
+    min-height: 0;
+    font-size: 0.94em;
+    text-align: right;
+    img {
+      width: 100%;
+      height: min(5cqh, 8cqi);
+      object-fit: contain;
+    }
+  }
+  @media (max-height: 365px) {
+    article {
+      aspect-ratio: 285 / 446;
+    }
+  }
+}
+
+/* The two variants share the upper 360 source pixels. Use their original
+   aspect ratios and keep the title and navigation reachable in landscape. */
+#modal-root .modal[data-panel='bonus-info'] {
+  --head: 0px;
+  position: relative;
+  width: min(687px, 100%, calc((100dvh - 16px) * 1.0734));
+  aspect-ratio: 687/640;
+  height: auto;
+  max-height: 100%;
+  container: daily / inline-size;
+  padding: 0;
+  border: none;
+  background: url('/assets/hud-native/v19/snack-rewards-ore.png') center / 100% 100% no-repeat;
+  &:has([data-ores='false']) {
+    width: min(689px, 100%, calc((100dvh - 16px) * 1.2527));
+    aspect-ratio: 689/550;
+    background-image: url('/assets/hud-native/v19/snack-rewards.png');
+  }
+  .modal-header {
+    position: absolute;
+    inset: 0 1% auto;
+    height: max(44px, 14cqi);
+    padding: 0 1%;
+    z-index: 1;
+  }
+  .panel-heading h1 {
+    margin: 4cqi 0 0;
+    font-size: 4.65cqi;
+  }
+  .close-btn::before {
+    background-image: url('/assets/hud-native/v19/inventory-close.png');
+  }
+  .bonus-info {
+    position: absolute;
+    inset: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+    color: white;
+    text-shadow: 0 0.13em #28150e;
+    font: 3cqi/1.1 var(--heading);
+    -webkit-text-stroke: 0.14em #28150e;
+    paint-order: stroke fill;
+    > * {
+      position: absolute;
+      left: 6%;
+      margin: 0;
+      paint-order: inherit;
+    }
+    > strong {
+      top: 3.4cqi;
+      left: 20%;
+      width: 60%;
+      text-align: center;
+      color: #ffdd85;
+    }
+    [data-snack-pack='pack-2'] {
+      top: 21.6cqi;
+    }
+    [data-snack-pack='pack-5'] {
+      top: 41.6cqi;
+      font-size: 3.7cqi;
+    }
+    p {
+      top: 53cqi;
+      color: #ffe2ac;
+      font-size: 2.83cqi;
+    }
+    .bonus-delivery {
+      top: 68cqi;
+    }
+    .bonus-resources,
+    .bonus-metals {
+      top: 58.6cqi;
+      display: flex;
+      gap: 3cqi;
+      b {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        width: 27.25cqi;
+        height: 7.2cqi;
+        font-size: 2.95cqi;
+        paint-order: stroke fill;
+        background: url('/assets/hud-native/v19/snack-resource.png') center/100% 100%;
+      }
+      img,
+      .resource-icon {
+        width: 6cqi;
+        height: 6cqi;
+      }
+    }
+    .bonus-metals {
+      top: 73.5cqi;
+      b {
+        width: 18.8cqi;
+        background-image: url('/assets/hud-native/v19/snack-ore.png');
+      }
+    }
+    .bonus-tier-link {
+      left: 5%;
+      width: 90%;
+      height: max(44px, 10cqi);
+      bottom: min(1.5%, calc(6cqi - 22px));
+      padding: 0;
+      color: white;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font: 2.88cqi/1 var(--heading);
+      text-shadow: inherit;
+      -webkit-text-stroke: inherit;
+      &::before {
+        content: '';
+        display: inline-block;
+        width: 5cqi;
+        height: 5cqi;
+        margin-right: 1cqi;
+        vertical-align: middle;
+        background: url('/assets/hud-native/v19/hall-info.png') center/contain no-repeat;
+      }
+    }
+  }
+}

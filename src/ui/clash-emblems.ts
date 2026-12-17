@@ -2,18 +2,23 @@ import type { LeagueTier } from './rea-helpers';
 
 const svgCache = new Map<string, string>();
 
-/** Sculpted Clash-style bevelled 5-point star (gold when earned, recessed slate when empty). */
-export function clashStarSvg(earned: boolean, size = 22): string {
-  const key = `star:${earned ? 1 : 0}:${size}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
+// Bare paths can be instanced from <defs> in long, scrollable catalogs.
+export function starShape(earned: boolean) {
   const uid = earned ? 'csg' : 'cse';
-  const fill = earned
+  return earned
     ? `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8b3"/><stop offset="45%" stop-color="#ffd234"/><stop offset="100%" stop-color="#d67806"/></linearGradient></defs>
        <polygon points="16,2 20.2,10.5 29.6,11.8 22.8,18.4 24.4,27.8 16,23.3 7.6,27.8 9.2,18.4 2.4,11.8 11.8,10.5" fill="url(#${uid})" stroke="#3b1d04" stroke-width="2.1" stroke-linejoin="round"/>
        <polygon points="16,4.6 19.2,11.2 16,15.6 12.8,11.2" fill="#fffde0" opacity="0.72"/>`
     : `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5d6473"/><stop offset="100%" stop-color="#2c313b"/></linearGradient></defs>
        <polygon points="16,2 20.2,10.5 29.6,11.8 22.8,18.4 24.4,27.8 16,23.3 7.6,27.8 9.2,18.4 2.4,11.8 11.8,10.5" fill="url(#${uid})" stroke="#171b22" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>`;
+}
+
+/** Sculpted Clash-style bevelled 5-point star (gold when earned, recessed slate when empty). */
+export function clashStarSvg(earned: boolean, size = 22): string {
+  const key = `star:${earned ? 1 : 0}:${size}`;
+  const cached = svgCache.get(key);
+  if (cached) return cached;
+  const fill = starShape(earned);
   const markup = `<svg class="clash-star-svg ${earned ? 'earned' : 'empty'}" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">${fill}</svg>`;
   svgCache.set(key, markup);
   return markup;
@@ -28,16 +33,6 @@ export function clashStarsMarkup(earned: number, total = 3, size = 22): string {
     out += `<span class="clash-star ${isEarned ? 'earned' : 'empty'}" style="--star-i:${i}">${clashStarSvg(isEarned, size)}</span>`;
   }
   return out;
-}
-
-/** Clash 5-point glossy blue XP star rendered behind the Chief's level number. */
-export function xpStarSvg(size = 54): string {
-  const key = `xp:${size}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
-  const markup = `<svg class="xp-star-svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7ce4ff"/><stop offset="48%" stop-color="#2494f0"/><stop offset="100%" stop-color="#1149a6"/></linearGradient></defs><polygon points="32,3 40.6,20.5 60,23.2 46,36.8 49.4,56.2 32,47 14.6,56.2 18,36.8 4,23.2 23.4,20.5" fill="url(#xpg)" stroke="#0d2a5c" stroke-width="3.6" stroke-linejoin="round"/><polygon points="32,8 39,22 32,30 25,22" fill="#d4f6ff" opacity="0.58"/></svg>`;
-  svgCache.set(key, markup);
-  return markup;
 }
 
 const LEAGUE_PALETTE: Record<
@@ -74,16 +69,6 @@ export function leagueBadgeSvg(tier: LeagueTier, size = 22): string {
       ? `<polygon points="16,10.5 17.9,14.3 22,14.9 19,17.8 19.7,21.9 16,19.9 12.3,21.9 13,17.8 10,14.9 14.1,14.3" fill="${p.gem}" stroke="#3a1904" stroke-width="0.9"/>`
       : `<polygon points="16,10 21,16 16,23 11,16" fill="${p.gem}" opacity="0.88"/>`;
   const markup = `<svg class="league-badge-svg tier-${tier}" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.top}"/><stop offset="55%" stop-color="${p.mid}"/><stop offset="100%" stop-color="${p.bot}"/></linearGradient></defs>${wings}${crown}<path d="M16,5 L26,8.5 L25,18.5 C24.6,23.5 20.6,27.6 16,29.5 C11.4,27.6 7.4,23.5 7,18.5 L6,8.5 Z" fill="url(#${id})" stroke="${p.rim}" stroke-width="2.2" stroke-linejoin="round"/>${center}</svg>`;
-  svgCache.set(key, markup);
-  return markup;
-}
-
-/** Clash-style Builder helmet & hammer medallion for the top status chip. */
-export function builderBadgeSvg(size = 22): string {
-  const key = `builder:${size}`;
-  const cached = svgCache.get(key);
-  if (cached) return cached;
-  const markup = `<svg class="hud-badge-svg builder-badge-svg" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c98542"/><stop offset="100%" stop-color="#7a4217"/></linearGradient><linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5f8fc"/><stop offset="100%" stop-color="#8b99ab"/></linearGradient></defs><rect x="13" y="13" width="5" height="15" rx="2" transform="rotate(-35 15 20)" fill="url(#bhg)" stroke="#2b1707" stroke-width="1.8"/><rect x="7" y="5" width="16" height="8" rx="2.4" transform="rotate(-35 15 9)" fill="url(#bmg)" stroke="#232c38" stroke-width="1.8"/><path d="M10,8 L19,4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/></svg>`;
   svgCache.set(key, markup);
   return markup;
 }

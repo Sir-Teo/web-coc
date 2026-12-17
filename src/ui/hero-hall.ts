@@ -1,5 +1,4 @@
 import type { GameModel, Building } from '../game/model';
-import { heroNextRequirement, heroUpgradeCost, heroUpgradeSeconds } from '../game/heroes';
 import { heroMaxLevel, heroRow, heroUpgradeQuote, type HeroKind } from '../game/native-hero-data';
 import { num } from '../game/native-data';
 import { resourceGems } from '../game/gem-costs';
@@ -24,18 +23,12 @@ export function heroHallState(model: GameModel) {
 export function heroHallUpgradeView(model: GameModel, kind: HeroKind) {
   const hero = model.heroProgress(kind);
   if (!hero) return null;
-  const max = kind === 'king' ? model.heroMaxLevel : model.heroLevelMax(kind);
+  const max = model.heroLevelMax(kind);
   const capped = hero.level >= max;
   const next = hero.level < heroMaxLevel(kind) ? heroRow(kind, hero.level + 1) : undefined;
-  const requirement =
-    kind === 'king'
-      ? heroNextRequirement(hero.level)
-      : next
-        ? {
-            townhall: num(next, 'RequiredTownHallLevel'),
-            hall: num(next, 'RequiredHeroTavernLevel'),
-          }
-        : undefined;
+  const requirement = next
+    ? { townhall: num(next, 'RequiredTownHallLevel'), hall: num(next, 'RequiredHeroTavernLevel') }
+    : undefined;
   const missingGates = requirement
     ? [
         ...(requirement.townhall > model.townhallLevel
@@ -44,17 +37,7 @@ export function heroHallUpgradeView(model: GameModel, kind: HeroKind) {
         ...(requirement.hall > model.heroHallLevel ? [`Hero Hall ${requirement.hall}`] : []),
       ]
     : [];
-  const quote =
-    kind === 'king'
-      ? requirement
-        ? {
-            level: hero.level + 1,
-            resource: 'dark' as const,
-            cost: heroUpgradeCost(hero.level),
-            seconds: heroUpgradeSeconds(hero.level),
-          }
-        : null
-      : heroUpgradeQuote(kind, hero.level);
+  const quote = heroUpgradeQuote(kind, hero.level);
   const currency =
     quote?.resource === 'elixir' ? 'Elixir' : quote?.resource === 'gold' ? 'Gold' : 'Dark elixir';
   const balance = quote ? model.state[quote.resource] : 0,

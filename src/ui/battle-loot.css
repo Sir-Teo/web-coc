@@ -1,0 +1,232 @@
+/* ui_top_left_visit has text and resource symbols directly over the scene.
+   A compact outline keeps them readable on grass, water and stone. */
+#ui :is(.scouting-hud-top, .battle-live-top) .battle-enemy {
+  --symbol: clamp(20px, 3.6vh, 31px);
+  --number: clamp(11px, 1.75vh, 15px);
+  --caption: clamp(11px, 1.7vh, 14px);
+  width: fit-content;
+  max-width: min(100%, 280px);
+  padding: 0;
+  gap: 3px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: white;
+  text-shadow:
+    0 1.5px #1e140f,
+    0 2px 4px #170e07a1;
+  -webkit-text-stroke: 0.19em #211912;
+  &,
+  * {
+    paint-order: stroke fill;
+  }
+  h2 {
+    color: white;
+    font: clamp(14px, 2vh, 18px)/1.25 var(--heading);
+    text-shadow: inherit;
+    text-wrap: balance;
+    -webkit-text-stroke-width: 0.19em;
+  }
+  .eyebrow {
+    color: #ffebae;
+    letter-spacing: 0.03em;
+  }
+  > small,
+  .eyebrow,
+  .loot-head,
+  .ladder-stake span {
+    font:
+      bold var(--caption)/1.22 'Clash Text',
+      sans-serif;
+    text-shadow: inherit;
+    -webkit-text-stroke-width: 0.19em;
+  }
+  .eyebrow {
+    font-size: 0.65rem;
+  }
+  > small[hidden] {
+    display: none;
+  }
+  .loot-capacity-note {
+    color: #ffe5a4;
+    text-wrap: balance;
+    max-width: 19em;
+  }
+  .loot-head,
+  .loot-row {
+    display: grid;
+    grid-template-columns: var(--symbol) 1fr;
+    align-items: center;
+    gap: 4px;
+  }
+  .loot-head {
+    margin-block: 2px;
+  }
+  .loot-head span:first-child {
+    grid-column: 2;
+  }
+  .loot-row {
+    font: var(--number)/1.25 var(--heading);
+    min-height: calc(var(--symbol) + 2px);
+  }
+  .loot-row b,
+  .ladder-stake b {
+    font: var(--number)/1.25 var(--heading);
+    white-space: nowrap;
+    -webkit-text-stroke-width: 0.2em;
+  }
+  img {
+    width: var(--symbol);
+    height: var(--symbol);
+    object-fit: contain;
+  }
+  .ladder-stake {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 2px 7px;
+    width: fit-content;
+    span:last-child {
+      color: #ffbfbf;
+    }
+  }
+}
+#ui .battle-live-top .battle-enemy {
+  .loot-bars {
+    display: grid;
+    grid-template-columns: var(--symbol) auto auto;
+    column-gap: 5px;
+  }
+  .loot-head,
+  .loot-row {
+    grid-template-columns: subgrid;
+    grid-column: 1/-1;
+    column-gap: inherit;
+  }
+  .live-loot-keep,
+  .loot-head span:last-child {
+    color: #dbffa1;
+    text-align: right;
+  }
+  [data-live-ladder] {
+    color: #ffebae;
+  }
+}
+
+/* The three bars share a right anchor. Dark Elixir has a shorter track.
+   Only the reveal changes while attacking. Do not scale the end caps. */
+.attack-wallet {
+  grid-column: -2;
+  grid-row: 1;
+  justify-self: end;
+  width: min(100%, 186px);
+  container-type: inline-size;
+  pointer-events: auto;
+  touch-action: none;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+.attack-storage {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: end;
+  width: 100%;
+  height: max(22px, 20cqw);
+  color: white;
+  font: clamp(10px, 7.5cqw, 14px)/1.15 var(--heading);
+  -webkit-text-stroke: 0.2em #21160e;
+  text-shadow: 0 0.12em #21160e;
+  b {
+    position: relative;
+    paint-order: stroke fill;
+    font-weight: normal;
+  }
+  img {
+    height: 100%;
+    width: 20cqw;
+    object-fit: contain;
+    position: relative;
+  }
+  .attack-track,
+  i {
+    position: absolute;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .attack-track {
+    inset: 15% 7% 15% 0;
+  }
+  i {
+    inset: 0;
+  }
+  &[data-attack-storage='dark'] {
+    width: 79%;
+  }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  #ui .battle-live-top:has(.attack-wallet) {
+    grid-template-areas: 'enemy clock' 'enemy meter' 'banner banner';
+    grid-template-rows: auto auto auto;
+  }
+  #ui :is(.scouting-hud-top, .battle-live-top) .attack-wallet {
+    grid-area: meter;
+    max-width: 150px;
+  }
+}
+@media (max-height: 440px), (max-width: 400px) {
+  #ui :is(.scouting-hud-top, .battle-live-top) .battle-enemy {
+    --symbol: 17px;
+    --caption: 10px;
+    --number: 10px;
+    gap: 2px;
+    .eyebrow {
+      font-size: 9px;
+    }
+    .loot-head {
+      margin-block: 1px;
+    }
+  }
+  #ui .battle-live-top .battle-enemy {
+    .loot-bars {
+      column-gap: 3px;
+    }
+    .loot-head {
+      font-size: 9px;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  #ui .battle-live-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr) minmax(0, 1fr);
+  }
+  .attack-wallet {
+    max-width: 140px;
+  }
+}
+
+/* Untimed campaign scouting needs no countdown track. Keep the infinity
+   symbol next to the caption on compact portrait screens. */
+@media (orientation: portrait) and (max-width: 440px) {
+  #ui
+    :is(.scouting-hud-top, .battle-live-top):has(.attack-wallet)
+    .battle-clock:not(:has(.battle-prep-bar)) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 4px;
+    min-height: 44px;
+    font-size: 12px;
+    > small {
+      width: 100%;
+    }
+    > b {
+      font-size: 18px;
+    }
+  }
+  .attack-storage {
+    height: clamp(20px, 17cqw, 24px);
+  }
+}

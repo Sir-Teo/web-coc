@@ -1,4 +1,5 @@
-import { itemStats } from '../game/native-hero-data';
+import { equipmentAbilityRow, equipmentStatBars } from '../game/equipment-profile';
+import { ITEM_BY_SLUG, itemStats } from '../game/native-hero-data';
 import { flag, nativeRow, num, seconds, text, tiles } from '../game/native-data';
 
 /** Authored descriptions of the effects represented by the retained item/ability rows. */
@@ -64,10 +65,11 @@ const sec = (v: number) => `${f(v)}s`;
 const tile = (v: number) => `${f(v)} ${v === 1 ? 'tile' : 'tiles'}`;
 const bonus = (v: number) => `+${f(v)}`;
 type Attribute = [string, string];
+type Stat = [label: string, value: string, bar?: string];
 /** Player-facing attributes read directly from each item's linked ability and spell level. */
-export function equipmentAttributes(slug: string, level: number): Attribute[] {
+export function equipmentAttributes(slug: string, level: number, preview = false): Attribute[] {
   const stats = itemStats(slug, level),
-    rows = stats.abilities.map((a) => nativeRow('abilities', a.name, a.level));
+    rows = stats.abilities.map((a) => equipmentAbilityRow(a.name, a.level));
   const a = rows[0],
     extra = rows[1];
   const value = (key: string) => num(a, key),
@@ -78,11 +80,15 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
     : undefined;
   const sp = (key: string) => num(spell, key),
     radius = tile(tiles(spell, 'Radius'));
-  const base: Attribute[] = [
-    ['Hitpoint increase', stats.hp ? bonus(stats.hp) : '—'],
-    ['Damage per second', stats.dps ? bonus(stats.dps) : '—'],
-    ['Hitpoint recovery', stats.heal ? f(stats.heal) : '—'],
-    ['Attack speed', stats.attackSpeed ? `+${percent(stats.attackSpeed * 100)}` : '—'],
+  const base: Stat[] = [
+    ['Hitpoint increase', stats.hp ? bonus(stats.hp) : '—', 'HitPoints'],
+    ['Damage per second', stats.dps ? bonus(stats.dps) : '—', 'DamagePerSecond'],
+    ['Hitpoint recovery', stats.heal ? f(stats.heal) : '—', 'HeroAbilityHealthBoost'],
+    [
+      'Attack speed',
+      stats.attackSpeed ? `+${percent(stats.attackSpeed * 100)}` : '—',
+      'AttackSpeedPercentage',
+    ],
   ];
   const summon = (name: string): Attribute[] => [
     [`${name} summoned`, f(value('TroopCount'))],
@@ -93,7 +99,7 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
         : f(num(a, 'TroopLevel', 1)),
     ],
   ];
-  let effect: Attribute[] = [];
+  let effect: Stat[] = [];
   switch (slug) {
     case 'barbarian-puppet':
       effect = summon('Barbarians');
@@ -189,7 +195,11 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
       break;
     case 'monolith-arrow':
       effect = [
-        ['Target health damage · initial', percent(value('DamagePermilHp') / 10)],
+        [
+          'Target health damage · initial',
+          percent(value('DamagePermilHp') / 10),
+          'IncreasingAdditionalDamagePerTargetHp',
+        ],
         ['Target health damage · middle', percent(num(rows[1], 'DamagePermilHp') / 10)],
         ['Target health damage · final', percent(num(rows[2], 'DamagePermilHp') / 10)],
         ['First threshold (housing deployed)', f(value('DeactivateAfterHousingSpaceDeployed') - 1)],
@@ -197,7 +207,7 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
           'Second threshold (housing deployed)',
           f(num(rows[1], 'DeactivateAfterHousingSpaceDeployed') - 1),
         ],
-        ['Damage reduction', percent(value('ShieldProtectionPercent'))],
+        ['Damage reduction', percent(value('ShieldProtectionPercent')), 'ShieldPercent'],
       ];
       break;
     case 'henchmen-puppet':
@@ -225,23 +235,27 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
       ];
       break;
     case 'dark-crown':
-      effect = rows
-        .filter((r) => num(r, 'ActiveAfterFriendlyHousingSpaceDied'))
-        .sort(
-          (x, y) =>
-            num(x, 'ActiveAfterFriendlyHousingSpaceDied') -
-            num(y, 'ActiveAfterFriendlyHousingSpaceDied'),
-        )
-        .map((r) => [
-          `${f(num(r, 'ActiveAfterFriendlyHousingSpaceDied'))} housing lost`,
-          `+${percent(num(r, 'PercentHealthIncrease'))} HP · +${percent(num(r, 'BoostDamagePercentage'))} damage`,
-        ]);
+      effect = [
+        ['Maximum health bonus', percent(value('PercentHealthIncrease')), 'MaxHealthIncrease'],
+        ['Maximum damage bonus', percent(value('BoostDamagePercentage')), 'MaxDamageIncrease'],
+        ...rows
+          .filter((r) => num(r, 'ActiveAfterFriendlyHousingSpaceDied'))
+          .sort(
+            (x, y) =>
+              num(x, 'ActiveAfterFriendlyHousingSpaceDied') -
+              num(y, 'ActiveAfterFriendlyHousingSpaceDied'),
+          )
+          .map((r): Stat => [
+            `${f(num(r, 'ActiveAfterFriendlyHousingSpaceDied'))} housing lost`,
+            `+${percent(num(r, 'PercentHealthIncrease'))} HP · +${percent(num(r, 'BoostDamagePercentage'))} damage`,
+          ]),
+      ];
       break;
     case 'meteor-staff':
       effect = [
-        ['Meteor damage', f(sp('Damage'))],
-        ['Radius', radius],
-        ['Interval', sec(seconds(a, 'ActivationCooldown'))],
+        ['Meteor damage', f(sp('Damage')), 'AbilitySpellDamage'],
+        ['Radius', radius, 'DamageRadius'],
+        ['Interval', sec(seconds(a, 'ActivationCooldown')), 'AbilityCooldown'],
       ];
       break;
     case 'eternal-tome':
@@ -285,9 +299,9 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
       break;
     case 'heroic-torch':
       effect = [
-        ['Activation time', sec(duration)],
-        ['Movement bonus', percent(value('InfoScreenAttribute1'))],
-        ['Damage reduction', percent(sp('ShieldProtectionPercent'))],
+        ['Activation time', sec(duration), 'HeroAbilityDuration'],
+        ['Movement bonus', percent(value('InfoScreenAttribute1')), 'SpeedBoostFromSpell'],
+        ['Damage reduction', percent(sp('ShieldProtectionPercent')), 'DamageReductionFromSpell'],
         ['Aura radius', radius],
       ];
       break;
@@ -335,47 +349,63 @@ export function equipmentAttributes(slug: string, level: number): Attribute[] {
       break;
     case 'fire-heart':
       effect = [
-        ['Death explosion damage', f(sp('Damage'))],
-        ['Radius', radius],
-        ['Regeneration per pulse', f(num(extra, 'Regeneration'))],
+        ['Death explosion damage', f(sp('Damage')), 'SelfSpellDamage'],
+        ['Radius', radius, 'DamageRadius'],
+        ['Regeneration per pulse', f(num(extra, 'Regeneration')), 'RepairPerSecond'],
       ];
       break;
     case 'flame-blower':
       effect = [
-        ['Flame damage', f(sp('Damage'))],
+        ['Flame damage', f(sp('Damage')), 'SelfSpellDamage'],
         ['Range', radius],
         ['Cone angle', `${f(sp('ConeAngle'))}°`],
       ];
       break;
     case 'stun-blaster':
       effect = [
-        ['Blast damage', f(sp('Damage'))],
-        ['Radius', radius],
-        ['Stun duration', sec(seconds(spell, 'StunTimeMS'))],
+        ['Blast damage', f(sp('Damage')), 'SelfSpellDamage'],
+        ['Radius', radius, 'DamageRadius'],
+        ['Stun duration', sec(seconds(spell, 'StunTimeMS')), 'StunTime'],
       ];
       break;
     case 'electroattack':
       effect = [
-        ['Lightning damage', f(value('Damage'))],
-        ['Additional chain targets', f(value('ChainAttackDepth') - 1)],
+        ['Lightning damage', f(value('Damage')), 'Damage'],
+        ['Additional chain targets', f(value('ChainAttackDepth') - 1), 'NumberTargets'],
         ['Chain reach', tile(tiles(a, 'ChainAttackDistance'))],
         ['Damage reduction per jump', percent(value('ChainAttackDamageReductionPercent'))],
       ];
       break;
     case 'rocket-backpack':
       effect = [
-        ['Damage along path', f(value('ActAsPenetratingDamage'))],
+        ['Damage along path', f(value('ActAsPenetratingDamage')), 'ActAsPenetratingDamage'],
         ['Path radius', tile(tiles(a, 'ActAsPenetratingRadius'))],
+        ['Activation delay', sec(seconds(a, 'PreActivationDelayTime'))],
         ['Dash speed', `${f(tiles(a, 'Speed'))} tiles/s`],
       ];
       break;
     case 'draconic-counter':
       effect = [
-        ['Counterattack damage', f(value('ReflectedDamage'))],
-        ['Healing per counter', f(value('HealOnReflect'))],
+        ['Counterattack damage', f(value('ReflectedDamage')), 'ReflectedDamage'],
+        ['Healing per counter', f(value('HealOnReflect')), 'HealOnReflect'],
         ['Cooldown per attacker', sec(seconds(a, 'ReflectCooldownMS'))],
       ];
       break;
   }
-  return [...base, ...effect];
+  // The client defines the first rows for some items. Preserve the other
+  // effect details below them and omit bonuses the item never supplies.
+  const order = equipmentStatBars[ITEM_BY_SLUG.get(slug) ?? ''];
+  const bonuses = base.filter(([, value]) => value !== '—');
+  let rowsToShow = [...bonuses, ...effect];
+  if (order) {
+    const rank = ([, , bar]: Stat) => {
+      const index = bar ? order.indexOf(bar) : -1;
+      return index < 0 ? order.length : index;
+    };
+    rowsToShow.sort((left, right) => rank(left) - rank(right));
+  } else if (preview) {
+    rowsToShow = [...effect.slice(0, 2), ...bonuses.slice(0, 1)];
+  }
+  if (preview) rowsToShow = rowsToShow.slice(0, 3);
+  return rowsToShow.map(([label, value]) => [label, value]);
 }

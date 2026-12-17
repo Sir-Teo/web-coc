@@ -1,0 +1,654 @@
+/* Fixed actions and pickers share one scroll viewport with either presentation. */
+.campaign-modal {
+  --gutter: 12px;
+  --map-size: 94px;
+  --gap: 7px;
+  --caption: 12px;
+}
+
+.campaign-summary,
+.campaign-nav {
+  display: grid;
+  flex: none;
+  padding-inline: var(--gutter);
+  gap: var(--gap);
+}
+
+.campaign-summary {
+  padding-block: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.campaign-mode-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.campaign-modal .game-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 7px;
+  font-size: var(--caption);
+  gap: 5px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.campaign-mode-actions .village-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.campaign-mode-actions .game-btn > span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.campaign-mode-actions small {
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+.campaign-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: 11px;
+  align-items: center;
+  color: #685539;
+}
+
+.campaign-counts b {
+  color: #8b5410;
+}
+
+.campaign-counts svg {
+  fill: #ffd644;
+}
+
+.campaign-nav {
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+}
+
+.campaign-nav select {
+  width: 100%;
+  max-width: none;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+  padding-left: 7px;
+  font: inherit;
+  font-size: var(--caption);
+}
+
+.campaign-complete-note {
+  align-self: center;
+  font-size: var(--caption);
+  color: #506139;
+}
+
+.campaign-rules {
+  flex: none;
+  margin: 0;
+  background: var(--ui-paper-shade);
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  text-align: center;
+  padding: 5px var(--gutter);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.campaign-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: 9px;
+  padding: 8px var(--gutter) 12px;
+  overflow-wrap: anywhere;
+}
+
+.campaign-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--map-size) minmax(0, 1fr) 104px;
+  align-items: center;
+  padding: 10px;
+  gap: 12px;
+  border: 1px solid var(--ui-line);
+  border-bottom-width: 3px;
+  border-radius: 12px;
+  background: var(--ui-card-paint);
+  box-shadow: var(--ui-paper-shadow);
+  color: #51432d;
+}
+
+.campaign-card.locked {
+  background: var(--ui-paper-muted);
+  box-shadow: none;
+}
+
+.campaign-card[data-campaign-state='complete'] {
+  background: #edf0d5;
+  border-color: #a5b77c;
+}
+
+.campaign-number {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  pointer-events: none;
+  text-align: center;
+  padding: 2px 5px;
+  min-width: 24px;
+  color: white;
+  font-size: 13px;
+  text-shadow: 0 1px #2a251b;
+  background: var(--ui-forest);
+  border: 2px solid var(--ui-metal);
+  border-radius: 8px;
+}
+
+.locked .campaign-number {
+  background: #716554;
+}
+
+.campaign-map-button {
+  padding: 0;
+  position: relative;
+  border-radius: 10px;
+  background: #d9ccb0;
+  cursor: zoom-in;
+}
+
+.campaign-map-button .campaign-map {
+  display: block;
+  width: var(--map-size);
+  height: var(--map-size);
+  border: 2px solid var(--ui-metal);
+  border-radius: inherit;
+}
+
+.campaign-map:not([src]) {
+  opacity: 0;
+}
+
+.campaign-map-button:has(img:not([src]))::after {
+  content: 'Map';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #655438;
+}
+
+.campaign-info {
+  font-size: var(--caption);
+  line-height: 1.3;
+}
+
+.campaign-info h3 {
+  font-size: 18px;
+  line-height: 1.14;
+  margin: 2px 0;
+}
+
+.campaign-kind,
+.campaign-loot-caption {
+  display: block;
+  color: #766140;
+  text-transform: uppercase;
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+.campaign-info p,
+.campaign-info small {
+  display: block;
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+.campaign-info .campaign-stage-status {
+  display: inline-block;
+  padding: 2px 5px;
+  background: #e3e9cc;
+  border-radius: 5px;
+  color: #405325;
+}
+
+.locked .campaign-stage-status {
+  color: #685639;
+  background: #e5dac3;
+}
+
+.campaign-info .campaign-loot,
+.campaign-loot > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+}
+
+.campaign-loot > span {
+  gap: 3px;
+}
+
+:is(.campaign-info, .lesson-loot) [data-campaign-loot]::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: center / contain no-repeat;
+}
+:is(.campaign-info, .lesson-loot) [data-campaign-loot='gold']::before {
+  background-image: url('/assets/hud-native/v19/goblin-gold.png');
+}
+:is(.campaign-info, .lesson-loot) [data-campaign-loot='elixir']::before {
+  background-image: url('/assets/hud-native/v19/goblin-elixir.png');
+}
+:is(.campaign-info, .lesson-loot) [data-campaign-loot='dark']::before {
+  background-image: url('/assets/hud-native/v19/goblin-dark.png');
+}
+
+.campaign-star {
+  width: 21px;
+  height: 21px;
+  background: url('/assets/hud-native/v19/goblin-empty.png') center / contain no-repeat;
+  &.earned {
+    background-image: url('/assets/hud-native/v19/goblin-star.png');
+  }
+}
+
+.campaign-action {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.campaign-action .game-btn {
+  width: 100%;
+  &:enabled {
+    font: 13px var(--heading);
+    color: white;
+    -webkit-text-stroke: 0.2em #512506;
+    paint-order: stroke fill;
+    background: transparent url('/assets/hud-native/v19/goblin-attack.png') center/100% 100%
+      no-repeat;
+    box-shadow: none;
+    border: none;
+    padding-bottom: 8px;
+  }
+}
+
+.campaign-empty {
+  display: grid;
+  min-height: 95px;
+  place-content: center;
+  text-align: center;
+  gap: 5px;
+  color: #685639;
+  font-size: 12px;
+}
+
+.campaign-empty h2 {
+  font-size: 17px;
+}
+
+/* Regional totals remain available when the route is filtered. */
+.trail-frontier-pill {
+  display: none;
+}
+
+.campaign-trail-map {
+  background: linear-gradient(115deg, #aac76a, #d8df99 50%, #a5c065);
+  gap: 16px;
+}
+
+.trail-biome-banner {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 2px solid #453923;
+  border-radius: 9px;
+  color: #fffce6;
+  background: linear-gradient(#fff2, #0002), var(--biome, #53782c);
+  font-size: 14px;
+  text-shadow: 0 2px #231e1499;
+}
+
+.trail-biome-banner b {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #ffe878;
+}
+
+[data-biome='forest'] {
+  --biome: #236139;
+}
+[data-biome='highlands'] {
+  --biome: #615646;
+}
+[data-biome='volcano'] {
+  --biome: #8a341d;
+}
+[data-biome='citadel'] {
+  --biome: #593c74;
+}
+[data-biome='practice'] {
+  --biome: #256b87;
+}
+[data-biome='forged'] {
+  --biome: #905e21;
+}
+
+.campaign-trail-map .trail-frontier-pill {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 2px 6px;
+  color: white;
+  font-size: 10px;
+  background: #a54e17;
+}
+
+@media (max-width: 700px), (max-height: 420px) {
+  .campaign-modal {
+    --gutter: 7px;
+    --map-size: 64px;
+    --gap: 4px;
+    --caption: 11px;
+  }
+  .campaign-mode-actions .game-btn {
+    padding: 3px;
+    gap: 3px;
+  }
+  .campaign-mode-actions .village-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .campaign-ladder-opponent {
+    display: none;
+  }
+  .campaign-card {
+    grid-template-columns: var(--map-size) minmax(0, 1fr) 86px;
+    padding: 7px;
+    gap: 7px;
+  }
+  .campaign-info h3 {
+    font-size: 16px;
+  }
+  .campaign-rules {
+    padding-block: 3px;
+    font-size: 10px;
+  }
+  .campaign-list {
+    padding-block: 5px 8px;
+  }
+  .campaign-nav .game-btn > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 520px) {
+  .campaign-mode-actions .game-btn {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .campaign-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    [data-campaign-next] {
+      grid-column: 1/-1;
+    }
+  }
+  .campaign-nav .game-btn > span {
+    white-space: normal;
+  }
+  .campaign-counts {
+    font-size: 10px;
+  }
+  .campaign-card {
+    grid-template-columns: var(--map-size) minmax(0, 1fr);
+    align-items: start;
+  }
+  .campaign-action {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .campaign-action .game-btn {
+    width: auto;
+    min-width: 104px;
+  }
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+  .campaign-info .campaign-stage-status {
+    margin: 0 0 0 5px;
+  }
+  .campaign-info h3 {
+    display: inline;
+  }
+  .campaign-kind {
+    margin: 0;
+  }
+  .campaign-info .campaign-loot-caption {
+    display: inline;
+    margin-right: 5px;
+  }
+  .campaign-info .campaign-loot {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+}
+
+@media (max-width: 360px) {
+  .campaign-counts small {
+    display: none;
+  }
+  .campaign-nav .game-btn {
+    padding-inline: 3px;
+  }
+}
+.campaign-modal:has(.campaign-trail-map) {
+  width: 552px;
+  .campaign-summary,
+  .campaign-rules {
+    display: none;
+  }
+  .campaign-nav {
+    padding-block: 4px;
+  }
+}
+/* Each region is one grid row. Its background strip defines its height and
+   the original village cards occupy the same grid cell as positioned pins. */
+.goblin-route {
+  padding: 0;
+  gap: 0;
+  overflow-x: hidden;
+  background: #e7d1a7;
+  container-type: inline-size;
+  .goblin-terrain {
+    grid-column: 1;
+    position: relative;
+    overflow: hidden;
+    pointer-events: none;
+    width: 100%;
+    img {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+  }
+  .trail-biome-banner {
+    border-radius: 0;
+    border-width: 1px 0;
+  }
+  .goblin-terrain + .trail-biome-banner,
+  .trail-node[data-campaign-family='goblin'] + .trail-biome-banner {
+    margin-block: 8px 36px;
+  }
+  .trail-node[data-campaign-family='goblin'] {
+    --size: clamp(44px, 9cqw, 54px);
+    grid-column: 1;
+    grid-row: var(--route-row);
+    place-self: start;
+    display: block;
+    top: var(--pin-y);
+    left: var(--pin-x);
+    transform: translate(-50%, -50%);
+    width: var(--size);
+    height: var(--size);
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: none;
+    .campaign-number,
+    .campaign-map,
+    .campaign-map-button::after,
+    .campaign-info > :not(h3, .trail-frontier-pill),
+    .campaign-action .game-btn {
+      display: none;
+    }
+    .campaign-map-button {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: url('/assets/hud-native/v19/goblin-open.png') center / 8.6cqw auto no-repeat;
+    }
+    &.locked .campaign-map-button {
+      background-image: url('/assets/hud-native/v19/goblin-locked.png');
+    }
+    &:has(.trail-frontier-pill) .campaign-map-button,
+    &[data-route-selected] .campaign-map-button {
+      background-image: url('/assets/hud-native/v19/goblin-active.png');
+      background-size: 10.6cqw auto;
+    }
+    .campaign-info {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24cqw;
+      bottom: calc(50% + 8.4cqw);
+      pointer-events: none;
+      text-align: center;
+      color: #fffcd7;
+      -webkit-text-stroke: 0.19em #392816;
+      text-shadow: 0 1.3px #392816;
+      h3,
+      .trail-frontier-pill {
+        paint-order: stroke fill;
+        font:
+          bold clamp(10px, 3.1cqw, 17px)/1.06 'Clash Text',
+          sans-serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      .trail-frontier-pill {
+        padding: 1px 3px;
+        font-size: clamp(8px, 2.3cqw, 12px);
+        color: #ffeb86;
+      }
+    }
+    &.locked .campaign-info {
+      bottom: calc(50% + 4.8cqw);
+      color: #e7e3cb;
+    }
+    .campaign-stars {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -9cqw);
+      pointer-events: none;
+      gap: 0;
+      .campaign-star {
+        width: 5.3cqw;
+        height: 5cqw;
+        &:nth-child(2) {
+          transform: translateY(-1.1cqw);
+        }
+      }
+    }
+    &.locked .campaign-stars {
+      display: none;
+    }
+    &[data-route-selected] {
+      z-index: 2;
+      .campaign-action .game-btn:enabled {
+        position: absolute;
+        display: flex;
+        left: 50%;
+        transform: translateX(-50%);
+        top: calc(50% + 5.1cqw);
+        width: clamp(84px, min(26cqw, 32vh), 140px);
+        min-width: 0;
+        min-height: 44px;
+        aspect-ratio: 132/56;
+        font: clamp(12px, 3.1cqw, 17px) var(--heading);
+      }
+    }
+  }
+}
+
+.goblin-available:not([hidden]) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: white;
+  padding: 4px 7px;
+  background: #625a51 url('/assets/hud-native/v19/goblin-loot.png') center/100% 100% no-repeat;
+  text-shadow: 0 1px 2px #1e1713;
+  text-align: center;
+  font:
+    bold clamp(11px, 2.4vw, 14px)/1.2 'Clash Text',
+    sans-serif;
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+  strong {
+    display: block;
+  }
+  div div,
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 3px;
+  }
+  span {
+    font-family: var(--heading);
+    font-size: clamp(10px, 2vw, 13px);
+  }
+  img {
+    width: clamp(17px, 4vw, 24px);
+    height: auto;
+  }
+}
+
+@media (max-height: 380px) {
+  .modal-backdrop:has(.goblin-route) {
+    --backdrop-pad: 3px;
+  }
+  .goblin-route [data-route-selected] .trail-frontier-pill {
+    display: none;
+  }
+}

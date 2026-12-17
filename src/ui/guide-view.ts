@@ -9,10 +9,10 @@ export const GUIDE_TOPICS = [
   { key:'progress', label:'Save & review' },
 ] as const;
 export const GUIDE_VILLAGE = [
-  { title:'Build and upgrade', detail:'Open Shop, choose an available building, then confirm its placement on a clear tile. Select buildings for upgrades, information and collection. Builders and resources limit development.' },
+  { title:'Build and upgrade', detail:'Open Build, choose an available building, then confirm its placement on a clear tile. Select buildings for upgrades, information and collection. Builders and resources limit development.' },
   { title:'Collect and grow', detail:'Use Collect for resources waiting in your collectors. Each collector keeps producing until its own capacity is full. Upgrade your Town Hall, then check Town Hall progression for new buildings, troop unlocks and level caps.' },
   { title:'Arrange your base', detail:'Open Edit village to move buildings or wall rows. Undo and Redo work on layout changes. Save one of three arrangements or copy a shared layout link into a slot.' },
-  { title:'Prepare your army', detail:'Open Army to add unlocked troops and spells instantly, without a training cost, within housing capacity. Save or equip Quick armies. Use the Laboratory for permanent research.' },
+  { title:'Prepare your army', detail:'Open Army to add unlocked troops and spells instantly, without a training cost, within housing capacity. Use Saved Recipes to save or equip an army. Use the Laboratory for permanent research.' },
 ] as const;
 
 export function guideBattleModes(model: GameModel) {
@@ -22,7 +22,7 @@ export function guideBattleModes(model: GameModel) {
     { key:'campaign', title:'Campaign', badge:'No time limit', detail:'Raid villages with your own army. Stars unlock later villages. Loot is finite and does not refill; excess over your storage capacity is lost. Trophies do not change.', state:ready },
     { key:'guided', title:'Guided Practice', badge:'No time limit', detail:`Lessons begin at Town Hall ${PRACTICE_TOWN_HALL}; each has its own Town Hall requirement and supplied army. Follow deployment steps or skip the guide. Loot and stars follow Campaign rules; your home army stays intact.`, state:model.townhallLevel < PRACTICE_TOWN_HALL ? `Opens at Town Hall ${PRACTICE_TOWN_HALL}` : 'Lessons available by Town Hall' },
     { key:'home', title:'Practice your defense', badge:timed, detail:'Attack your own village to test defenses, traps and your army. No loot or trophies are awarded, and your army and village are unchanged.', state:ready },
-    { key:'ladder', title:'Ladder match', badge:timed, detail:'A local opponent chosen for your Town Hall and trophies. Win or lose trophies; no loot is awarded. This is not online multiplayer.', state:ready },
+    { key:'ladder', title:'Ladder match', badge:timed, detail:'A local opponent chosen for your Town Hall and trophies. Win or lose trophies. Victories also earn resources for your storages.', state:ready },
   ] as const;
 }
 export const GUIDE_TOUCH = [

@@ -1,0 +1,374 @@
+/* ui_top_left_replay and ui_top_right_replay mirror the two sets of
+   recorded amounts. Neither side reads the viewer's village balance. */
+#ui .battle-replay-top {
+  position: absolute;
+  inset: var(--hud-top) var(--hud-right) auto var(--hud-left);
+  display: grid;
+  pointer-events: none;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 26%) minmax(0, 1fr);
+  grid-template-areas: 'enemy clock attacker';
+  gap: 2px 6px;
+  .battle-enemy {
+    grid-area: enemy;
+    position: static;
+    justify-self: start;
+  }
+  /* Match the two loot baselines even when a long map name wraps. */
+  &:has(.replay-attacker) {
+    grid-template-rows: repeat(4, auto);
+    .battle-clock,
+    .battle-enemy,
+    .replay-attacker {
+      grid-row: 1 / -1;
+    }
+    .battle-enemy,
+    .replay-attacker {
+      grid-template-rows: subgrid;
+      align-self: stretch;
+      align-items: start;
+    }
+  }
+  .battle-enemy,
+  .replay-attacker {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    color: white;
+    width: fit-content;
+    max-width: min(100%, 265px);
+    min-width: 0;
+    font:
+      bold clamp(11px, 1.55vh, 15px)/1.25 'Clash Text',
+      sans-serif;
+    text-shadow:
+      0 1.6px #22180e,
+      0 2px 4px #100a0399;
+    -webkit-text-stroke: 0.19em #22180e;
+    pointer-events: auto;
+    touch-action: none;
+    overflow-wrap: anywhere;
+    small,
+    .eyebrow {
+      font: inherit;
+      letter-spacing: normal;
+      margin: 0;
+      text-shadow: inherit;
+      color: inherit;
+    }
+    * {
+      paint-order: stroke fill;
+    }
+    .eyebrow {
+      color: #ffe5a6;
+      letter-spacing: 0;
+    }
+    h2,
+    b.replay-mode-label {
+      font: clamp(14px, 2vh, 18px)/1.22 var(--heading);
+      text-shadow: inherit;
+      white-space: normal;
+      overflow: visible;
+      margin: 0;
+      text-wrap: balance;
+    }
+    [data-replay-loss] {
+      color: #ffde97;
+    }
+    .replay-safe-note {
+      color: #e8ffc1;
+    }
+  }
+  .replay-attacker {
+    grid-area: attacker;
+    justify-self: end;
+    text-align: right;
+    [data-replay-loot] {
+      flex-direction: row-reverse;
+    }
+  }
+  .replay-loot-rows {
+    margin-top: 3px;
+  }
+  [data-replay-loot] {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-block: 1px;
+    font: clamp(11px, 1.8vh, 15px)/1.18 var(--heading);
+    b {
+      font-weight: normal;
+      white-space: nowrap;
+    }
+    img {
+      width: clamp(17px, 3.6vh, 34px);
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+  }
+}
+@media (max-width: 480px), (max-height: 440px) {
+  #ui .battle-replay-top {
+    .battle-enemy,
+    .replay-attacker {
+      font-size: 10px;
+      h2,
+      b.replay-mode-label {
+        font-size: 12px;
+      }
+    }
+    .battle-clock {
+      font-size: 12px;
+    }
+  }
+}
+
+/* replay_hud places the two green controls on the same baseline with a
+   four-unit gap. The web timeline and event shortcuts fit between the edges. */
+.replay-controls {
+  --key: clamp(44px, 6.9vw, 72px);
+  --back: clamp(96px, 16vw, 174px);
+  position: absolute;
+  left: var(--hud-left);
+  right: var(--hud-right);
+  bottom: var(--hud-bottom);
+  display: grid;
+  align-items: end;
+  grid-template-areas: 'status track speed' 'exit shortcuts speed';
+  grid-template-columns: var(--back) minmax(0, 1fr) auto;
+  column-gap: 8px;
+  pointer-events: none;
+  color: white;
+  text-align: center;
+  button,
+  .replay-status,
+  .replay-track-wrap,
+  .replay-shortcuts {
+    pointer-events: auto;
+    touch-action: none;
+  }
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .replay-status,
+  .replay-buttons,
+  .replay-exit {
+    font:
+      bold clamp(11px, 1.5vh, 14px)/1.2 'Clash Text',
+      sans-serif;
+    -webkit-text-stroke: 0.19em #201508;
+    text-shadow: 0 1.7px #201508;
+    &,
+    * {
+      paint-order: stroke fill;
+    }
+  }
+  .replay-status {
+    grid-area: status;
+    display: grid;
+    align-content: center;
+    gap: 1px;
+    min-height: 44px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #replay-time {
+    font-variant-numeric: tabular-nums;
+  }
+  &:is([data-replay-phase='offline'], [data-replay-phase='loading']) strong {
+    color: #ffdb92;
+  }
+  .replay-buttons {
+    grid-area: speed;
+    display: grid;
+    gap: 1px 4px;
+    grid-template-columns: repeat(2, var(--key));
+    > span {
+      grid-column: 1/-1;
+      font-size: clamp(12px, 1.85vh, 18px);
+    }
+    button {
+      padding: 0 0 4px;
+      border-radius: 14%;
+      aspect-ratio: 72/79;
+      background: transparent center/100% 100% no-repeat;
+      font: clamp(15px, 2.1vw, 23px) var(--heading);
+    }
+    .replay-speed {
+      background-image: url('/assets/hud-native/v19/replay-speed.png');
+    }
+    [data-replay-intent='Play'] {
+      background-image: url('/assets/hud-native/v19/replay-play.png');
+    }
+    [data-replay-intent='Pause'] {
+      background-image: url('/assets/hud-native/v19/replay-pause.png');
+    }
+  }
+  .replay-exit {
+    grid-area: exit;
+    width: 100%;
+    aspect-ratio: 174/80;
+    font: clamp(11px, 1.5vw, 17px)/1.2 var(--heading);
+    border-radius: 12px;
+    padding: 0 5px 4px;
+    background: transparent url('/assets/hud-native/v19/result-home.png') center/100% 100% no-repeat;
+  }
+  .replay-track-wrap,
+  .replay-shortcuts {
+    width: min(100%, 780px);
+    min-width: 0;
+    justify-self: center;
+    display: grid;
+    align-items: center;
+  }
+  .replay-track-wrap {
+    grid-area: track;
+    position: relative;
+  }
+  input[type='range'] {
+    width: 100%;
+    min-width: 44px;
+    height: 44px;
+    position: relative;
+    z-index: 2;
+    touch-action: none;
+    cursor: pointer;
+    margin: 0;
+  }
+  .replay-shortcuts {
+    grid-area: shortcuts;
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    border-radius: 12px;
+    background: #161209ab;
+    box-shadow:
+      inset 0 1px 1px #19150f82,
+      0 1px #ffffff40;
+    font:
+      bold 12px/1.2 'Clash Text',
+      sans-serif;
+    text-shadow: 0 1px 2px #171005;
+  }
+  .replay-link {
+    color: #fff9e6;
+    font: inherit;
+    flex-direction: column;
+    padding: 2px;
+    gap: 1px;
+    &:disabled {
+      opacity: 0.62;
+    }
+  }
+  .replay-control-short {
+    display: none;
+  }
+  /* Promote the existing Restart action into the play slot at the end.
+     Keeping both button nodes preserves keyboard focus through a seek. */
+  &.replay-transport[data-replay-phase='complete'] {
+    .replay-shortcuts {
+      grid-template-columns: repeat(5, minmax(44px, 1fr));
+    }
+    .replay-toggle {
+      visibility: hidden;
+    }
+    [data-action='replay-restart'] {
+      position: absolute;
+      bottom: 0;
+      right: calc(var(--key) + 4px);
+      width: var(--key);
+      aspect-ratio: 72/79;
+      background: url('/assets/hud-native/v19/replay-again.png') center/contain no-repeat;
+      > * {
+        display: none;
+      }
+    }
+  }
+}
+.goblin-raid-controls {
+  grid-template-areas: 'exit status speed';
+  align-items: end;
+  .replay-buttons {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .replay-speed {
+    width: var(--key);
+  }
+}
+@media (max-width: 960px) {
+  .replay-controls {
+    .replay-control-label {
+      display: none;
+    }
+    .replay-control-short {
+      display: block;
+      font-size: 10px;
+    }
+  }
+}
+@media (max-height: 450px) {
+  .replay-controls {
+    --back: clamp(96px, 16vw, 118px);
+    --key: clamp(44px, 6.9vw, 66px);
+  }
+}
+@media (max-width: 519px) {
+  .replay-transport {
+    --back: clamp(86px, 26vw, 126px);
+    grid-template-columns: var(--back) minmax(0, 1fr) auto;
+    grid-template-areas: 'track track track' 'shortcuts shortcuts shortcuts' 'exit status speed';
+    gap: 3px;
+    .replay-buttons {
+      row-gap: 0;
+    }
+    .replay-status {
+      font-size: 10px;
+    }
+  }
+}
+
+.replay-markers {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.replay-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 9px;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  background: #ffba42;
+  box-shadow: 0 0 0 1px #1d291bcc;
+}
+
+.replay-marker.spell {
+  width: 4px;
+  height: 11px;
+  background: #e56dff;
+}
+
+.replay-marker.hero {
+  width: 5px;
+  height: 12px;
+  background: #ffe85e;
+  border-radius: 3px;
+}
+
+.replay-marker.ability {
+  width: 6px;
+  height: 6px;
+  background: #7df3ff;
+  transform: translate(-50%, -50%) rotate(45deg);
+}

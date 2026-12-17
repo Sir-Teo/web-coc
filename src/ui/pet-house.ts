@@ -218,16 +218,19 @@ export function petHouseView(model: GameModel, kind: PetKind) {
           ? 'capped'
           : research
             ? 'busy'
-            : missing
-              ? quote.cost > capacity
-                ? 'storage'
-                : 'short'
-              : 'ready';
+            : house?.upgradeEnd
+              ? 'house-upgrading'
+              : missing
+                ? quote.cost > capacity
+                  ? 'storage'
+                  : 'short'
+                : 'ready';
   const finishCost = upgrading ? model.finishCost({ upgradeEnd: research.end } as Building) : 0;
   const canResearch = !!house && !model.battle && state === 'ready',
     canReview = !!house && !model.battle && state === 'short',
     canHammer =
       !!house &&
+      !house.upgradeEnd &&
       !model.battle &&
       owned &&
       !upgrading &&

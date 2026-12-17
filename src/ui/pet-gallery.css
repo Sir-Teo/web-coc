@@ -1,0 +1,418 @@
+/* pet_shop_02. The frame includes the green ribbon and recessed list tray. */
+#modal-root .modal[data-panel='pets']:has(.pet-house-body) {
+  --head: clamp(48px, 13.6dvh, 76px);
+  width: 788px;
+  height: min(558px, 100%);
+  max-height: 100%;
+  padding: 0;
+  border-width: var(--head) 11px 16px;
+  border-image: url('/assets/hud-native/v19/pets-frame.png') 76 11 16 fill stretch;
+  container: pet-shop / inline-size;
+
+  background: #eae8e0 padding-box;
+  .modal-header:not(:has(.panel-back-btn)) .panel-heading {
+    padding-left: calc(clamp(44px, 8cqi, 50px) + 2px);
+  }
+  .panel-heading h1 {
+    transform: translateY(calc(-0.13 * var(--head)));
+  }
+  .pet-house-body {
+    flex: 1;
+    padding: 0;
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    scrollbar-width: thin;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .pet-gallery {
+    display: grid;
+    height: 100%;
+    min-height: 204px;
+    grid-template-rows: 44.6% minmax(0, 1fr);
+    padding-inline: 1.4%;
+    color: white;
+    text-shadow: 0 2px 1px #271c18;
+    font: clamp(14px, 3.2cqi, 24px)/1.25 var(--heading);
+    text-align: center;
+  }
+  .pet-banner {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 55%);
+    align-items: center;
+    justify-items: center;
+    background: url('/assets/hud-native/v19/pets-banner.png') center / 100% 100%;
+    margin-block: clamp(5px, 2.6dvh, 16px);
+    grid-template-rows: minmax(0, 1fr);
+    > img {
+      width: 100%;
+      height: 97%;
+      object-fit: contain;
+    }
+    > div {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2.5px #1c2018;
+    }
+    > div > small {
+      display: block;
+      font:
+        bold clamp(12px, 2.2cqi, 17px)/1.25 'Clash Text',
+        sans-serif;
+      -webkit-text-stroke: 0;
+      color: #e2ffda;
+    }
+    > div > small:nth-child(2) {
+      margin-top: 5%;
+    }
+  }
+  .pet-working {
+    grid-template-columns: 32% minmax(0, 1fr) 27%;
+    > img {
+      object-position: center bottom;
+      height: 100%;
+    }
+  }
+  .pet-job-controls {
+    display: grid;
+    width: 82%;
+    height: 94%;
+    align-content: center;
+    justify-items: center;
+    gap: 3%;
+    background: url('/assets/hud-native/v19/pets-controls.png') center / 100% 100%;
+    .pet-job-price,
+    .potion-control {
+      width: 90%;
+      height: clamp(44px, 10dvh, 60px);
+      min-height: 44px;
+      font: clamp(13px, 2.7cqi, 20px)/1 var(--heading);
+      border: none;
+      color: white;
+      text-shadow: 0 2px #23180e;
+      -webkit-text-stroke: 2.5px #23180e;
+      paint-order: stroke fill;
+    }
+    .pet-job-price {
+      padding: 0 24% 4% 0;
+      background: url('/assets/hud-native/v19/pets-finish.png') center / 100% 100%;
+    }
+    .potion-control {
+      padding: 1px 4px 4px;
+      background-image: url('/assets/hud-native/v19/pets-speedup.png');
+    }
+  }
+  .pet-working > .pet-job-controls > small {
+    color: #362f29;
+    text-shadow: none;
+    font-size: clamp(11px, 2cqi, 15px);
+  }
+  .pet-strip {
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    align-items: center;
+    gap: clamp(5px, 1.4cqi, 11px);
+    padding: 5px 1.5%;
+    margin-bottom: min(2%, 10px);
+    scrollbar-width: thin;
+    scrollbar-color: #857868 #bdb5a5;
+  }
+  .pet-tile {
+    container-type: inline-size;
+    position: relative;
+    flex: none;
+    height: min(95%, 218px);
+    min-width: 103px;
+    aspect-ratio: 160/218;
+  }
+  .pet-block {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: url('/assets/hud-native/v19/pets-card.png') center / 100% 100%;
+    font: inherit;
+    color: white;
+    text-shadow: inherit;
+    border-radius: 10px;
+    cursor: pointer;
+    &:active {
+      transform: scale(0.97);
+    }
+    &:focus-visible {
+      outline: 3px solid #248ade;
+      outline-offset: 1px;
+    }
+    span,
+    img {
+      position: absolute;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.15em #261e1b;
+      pointer-events: none;
+    }
+    &[data-state='locked'] {
+      background-image: url('/assets/hud-native/v19/pets-locked.png');
+      .pet-block-icon {
+        filter: grayscale(1) brightness(0.65);
+      }
+    }
+    &[data-state='working'] {
+      box-shadow: 0 0 7px 2px #ffdf51;
+    }
+  }
+  .pet-block-name,
+  .pet-block-status {
+    display: grid;
+    place-items: center;
+    inset: 0 2% auto;
+    height: 20%;
+    font-size: max(11px, 10cqi);
+  }
+  .pet-block-icon {
+    inset: 21% 1% auto;
+    width: 98%;
+    height: 72%;
+    object-fit: contain;
+    object-position: bottom;
+  }
+  .pet-block-hero {
+    position: absolute;
+    top: 22%;
+    left: 1%;
+    width: max(44px, 33%);
+    height: max(44px, 25%);
+    padding: 0;
+    display: grid;
+    place-items: start;
+    border: 0;
+    background: none;
+    img {
+      width: 30cqi;
+      aspect-ratio: 1;
+      object-fit: contain;
+      border-radius: 20%;
+      background: url('/assets/hud-native/v19/pets-hero.png') center / 100% 100%;
+    }
+  }
+  .pet-block-info {
+    right: 4%;
+    top: 24%;
+    width: 18%;
+  }
+  .pet-block-level {
+    bottom: 6%;
+    left: 4%;
+    background: url('/assets/hud-native/v19/pets-level.png') center / 100% 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 18%;
+    min-width: 17%;
+    font-size: 11cqi;
+  }
+  .pet-block-price,
+  .pet-block-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3%;
+    inset: auto 4% 6% auto;
+    height: 10%;
+    width: 71%;
+    font-size: max(10px, 9cqi);
+    background: url('/assets/hud-native/v19/pets-price.png') center / 100% 100%;
+    .resource-icon {
+      position: static;
+      width: 12cqi;
+      height: 14cqi;
+    }
+  }
+  .pet-block-status {
+    font-size: max(9px, 8cqi);
+    height: 14%;
+  }
+  [data-state='locked'] .pet-block-status,
+  [data-state='joining'] .pet-block-status {
+    width: 92%;
+    font-size: max(11px, 10cqi);
+  }
+  .pet-short .pet-block-price {
+    color: #ff8274;
+  }
+  .pet-return {
+    float: right;
+    min-height: 44px;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pet-house-toolbar {
+    margin-bottom: 10px;
+  }
+  @container pet-shop (width < 450px) {
+    .pet-banner {
+      grid-template-columns: 32% minmax(0, 64%);
+    }
+    .pet-working {
+      grid-template-columns: 32% minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+      padding-bottom: 6px;
+      > img {
+        grid-row: span 2;
+        object-position: center;
+      }
+      .pet-job-controls {
+        width: 96%;
+        padding: 4px;
+        height: auto;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        > small {
+          display: none;
+        }
+        button {
+          width: 100%;
+          font-size: 12px;
+          height: 44px;
+        }
+        .potion-control img {
+          width: 20px;
+          height: 22px;
+        }
+      }
+    }
+    .pet-return {
+      float: none;
+      margin-bottom: 8px;
+    }
+  }
+}
+@media (max-height: 440px) {
+  #modal-root .modal[data-panel='pets']:has(.pet-house-body) .pet-banner {
+    margin-block: 5px;
+    font-size: 14px;
+    > div > small {
+      font-size: 12px;
+    }
+    .pet-job-controls:has(.potion-control) > small {
+      display: none;
+    }
+    .pet-job-controls {
+      height: 100%;
+      gap: 0;
+    }
+    small:nth-child(2) {
+      margin-top: 0;
+    }
+  }
+}
+
+.pet-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+  gap: 8px 5px;
+}
+.pet-choice {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 4px;
+  gap: 3px;
+  font:
+    13px/1.2 'Clash Text',
+    sans-serif;
+  text-align: center;
+  color: #514437;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  span {
+    display: grid;
+    justify-items: center;
+    background: url('/assets/hud-native/v19/pets-choice.png') center top / 68px 70px no-repeat;
+    width: 68px;
+    height: 92px;
+  }
+  img {
+    width: 63px;
+    height: 63px;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+  img + img {
+    width: 36px;
+    height: 35px;
+    margin-top: -7px;
+    background: url('/assets/hud-native/v19/pets-companion.png') center / contain no-repeat;
+  }
+  &[aria-pressed='true'] {
+    background: #c9e594;
+    color: #244914;
+    opacity: 1;
+    filter: none;
+  }
+  &:enabled:hover {
+    background: #fff7ed;
+  }
+}
+.pet-clear img {
+  width: 50px;
+  height: 92px;
+}
+
+#modal-root .modal[data-panel='pets'] .pet-house-body:has(> .pet-quick) {
+  > :not(.pet-quick),
+  > .pet-quick > :not(.pet-return, .hero-overview, .pet-assignment) {
+    display: none;
+  }
+  > .pet-quick {
+    margin: 0;
+    min-height: 100%;
+    background: #eae8e0;
+    border: none;
+  }
+  .pet-assignment {
+    background: #d5cfc3;
+    border-color: #bcb5a8;
+  }
+  .hero-portrait {
+    flex-basis: 82px;
+  }
+  .hero-portrait img {
+    max-width: 82px;
+    height: 88px;
+  }
+  .hero-overview p,
+  .hero-overview .eyebrow {
+    display: none;
+  }
+  .pet-return {
+    float: right;
+  }
+  .pet-assignment h3:focus {
+    outline-offset: 3px;
+  }
+}
+@container pet-shop (width < 450px) {
+  #modal-root .modal[data-panel='pets'] .pet-house-body:has(> .pet-quick) {
+    .hero-portrait {
+      flex-basis: 50px;
+    }
+    .hero-portrait img {
+      max-width: 50px;
+      height: 52px;
+    }
+    .pet-assignment {
+      padding: 8px;
+    }
+    .pet-choices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .pet-choice {
+      padding: 1px;
+      font-size: 12px;
+    }
+  }
+}

@@ -122,3 +122,25 @@ export function changePracticeCargo(
   const remaining = draft.filter((entry) => entry.kind !== kind);
   return count ? [...remaining, { kind, level: row.level, count }] : remaining;
 }
+
+/** A practice draft borrows only the requested regular troops, at the
+ * player's own levels. Never silently trim a locked or oversized group. */
+export function recipeCargo(model: GameModel, slot: number) {
+  const plan = model.state.armyPresets?.[slot]?.castle;
+  const { castleLevel, issue } = cargoGate(model);
+  const troops: SiegeCargoEntry[] = [];
+  let reason = issue;
+  for (const [kind, count] of plan?.troops ?? []) {
+    if (isSiege(kind)) continue;
+    if (!regularSet.has(kind)) {
+      reason ||= 'Practice cargo only supports regular troops.';
+      continue;
+    }
+    reason ||= model.troopTrainingIssue(kind)?.message ?? '';
+    troops.push({ kind, count, level: model.troopLevel(kind) });
+  }
+  if (!troops.length) reason ||= 'No regular troops in this Castle plan.';
+  if (!reason && !prepareSiegeCargo({ castleLevel, troops }))
+    reason = 'These troops exceed your Clan Castle capacity.';
+  return { reason, troops: reason ? [] : troops };
+}

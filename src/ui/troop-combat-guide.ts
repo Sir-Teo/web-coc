@@ -1,7 +1,7 @@
 import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { splitTiming } from '../game/garrison-kinds';
 import { logLauncherStats } from '../game/native-log-launcher';
-import { troopLauncherStats } from '../game/native-troop-launcher';
+import { barrelStats } from '../game/barrel-stats';
 import { stoneSlammerSecondaryStats } from '../game/native-stone-slammer';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import type { TroopKind } from '../game/data';
@@ -64,10 +64,22 @@ export function troopCombatGuide(
 ) {
   const facts: [string, string][] = [];
   let tactic: string | undefined;
-  if (kind === 'trooplauncher' && rules.troopLauncherFriendly !== false) {
-    const barrel = troopLauncherStats(stats.level);
+  if (kind === 'skywagon') {
+    const barrel = barrelStats(kind, stats.level);
+    facts.push(
+      ['Barrel stock', String(barrel.count)],
+      ...barrel.payload.map((p) => [`${p.name}s per barrel`, String(p.count)] as [string, string]),
+      ['Payload troop levels', barrel.payload.map((p) => p.level).join(' / ')],
+      ['Barrel charge', `${barrel.charge} s`],
+      ['Barrel flight', `${barrel.flight} s`],
+      ['Can receive healing', stats.immuneToHealing ? 'No' : 'Yes'],
+    );
+    tactic = 'Keep it clear of Air Defenses. It drops its last barrel before releasing its cargo. Ending the siege early discards unused barrels.';
+  } else if (kind === 'trooplauncher' && rules.troopLauncherFriendly !== false) {
+    const barrel = barrelStats(kind, stats.level);
     facts.push(
       ['Barrel stock', `${barrel.count}`],
+      ['Base lifetime', `${stats.hp / barrel.healthLoss} s`],
       ['Deployment warmup', `${barrel.spawnIdle} s`],
       ['Barrel charge', `${barrel.charge} s`],
       ['Barrel flight', `${barrel.flight} s`],

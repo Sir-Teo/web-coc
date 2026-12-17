@@ -1,0 +1,356 @@
+/* battle_log_2025 has a 900 × 736 frame with 880 units of usable row width. */
+#modal-root .modal[data-panel='battle-log'] {
+  --head: clamp(52px, 10dvh, 74px);
+  container: log / inline-size;
+  width: 900px;
+  height: min(736px, 100%);
+  border-width: var(--head) 10px 16px;
+  border-image: url('/assets/hud-native/v19/log-frame.png') 80 10 16 fill stretch;
+  background: #544741;
+  color: white;
+  .modal-header {
+    padding: 0 4px;
+    .panel-heading {
+      flex: 0 1 250px;
+      align-self: end;
+      display: grid;
+      place-items: center;
+      background: url('/assets/hud-native/v19/log-tab.png') center / 100% 100%;
+      height: min(90%, 59px);
+      min-height: 44px;
+    }
+    .close-btn {
+      margin-left: auto;
+      background: none;
+    }
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/log-close.png');
+    }
+  }
+  .battle-log-body {
+    flex: 1;
+    min-height: 0;
+    padding: 5px;
+    scrollbar-width: thin;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    color: white;
+    font-size: clamp(12px, 1.55cqi, 14px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .log-button {
+    background: url('/assets/hud-native/v19/log-button.png') center / 100% 100% no-repeat;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    padding: 6px 10px 8px;
+    font: clamp(12px, 1.75cqi, 15px)/1.2 var(--heading);
+    color: white;
+    border: none;
+    text-shadow: 0 1.5px #302117;
+    -webkit-text-stroke: 2.5px #302117;
+    paint-order: stroke fill;
+    &:disabled {
+      filter: grayscale(1);
+      cursor: default;
+    }
+    &:active:enabled {
+      filter: brightness(0.86);
+    }
+    &[aria-expanded='true'] {
+      filter: hue-rotate(100deg);
+    }
+  }
+  .empty-log {
+    padding: clamp(12px, 6cqi, 54px);
+    text-align: center;
+    h2 {
+      font: clamp(16px, 3cqi, 25px) var(--heading);
+      margin: 0;
+    }
+    p {
+      margin: 8px 0 14px;
+    }
+  }
+}
+.battle-log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 8px;
+  padding: 4px 8px;
+  color: white;
+  h2 {
+    font: clamp(13px, 1.9cqi, 17px) var(--heading);
+    margin: 0;
+  }
+  small {
+    font-size: 11px;
+  }
+  #log-import {
+    max-width: 48%;
+  }
+}
+.raid-record {
+  margin-bottom: 8px;
+  .raid-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: 'head score' 'army score' 'actions score';
+    position: relative;
+    align-items: center;
+    background: url('/assets/hud-native/v19/log-row.png') center / 100% 100%;
+    padding: 4px;
+    gap: 3px 0;
+  }
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+  .raid-record-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 10px;
+    color: white;
+    span {
+      font-size: 10px;
+      text-align: right;
+    }
+  }
+  h3 {
+    font: clamp(13px, 2cqi, 18px)/1.15 var(--heading);
+    margin: 0;
+  }
+  .raid-army {
+    grid-area: army;
+    min-width: 0;
+    padding: 2px 9px;
+    h4 {
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    > p {
+      padding: 12px;
+    }
+    > p,
+    .raid-lineup {
+      background: #41372e80;
+      border-radius: 7px;
+      box-shadow:
+        inset 0 1px 2px #2a190d89,
+        0 1px #ffffff61;
+    }
+  }
+  .raid-lineup {
+    --unit: clamp(0.75px, 0.11cqi, 1px);
+    display: flex;
+    gap: 3px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+    padding: 5px;
+    text-align: center;
+    font-family: var(--heading);
+    text-shadow: 0 1px #22180d;
+    b {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2px #22180d;
+    }
+  }
+  .raid-outcome {
+    grid-area: score;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    background: url('/assets/hud-native/v19/log-win.png') center / 100% 100%;
+    padding: 9px;
+    gap: 4px;
+    &[data-outcome='loss'] {
+      background-image: url('/assets/hud-native/v19/log-loss.png');
+    }
+    &[data-outcome='practice'] {
+      background: #55483f70;
+      border-radius: 7px;
+    }
+  }
+  .raid-score,
+  .raid-wallet,
+  .raid-trophies,
+  h3,
+  .raid-army h4 {
+    color: white;
+    text-shadow: 0 1px 1px #261c13;
+    -webkit-text-stroke: 2px #261c13;
+    paint-order: stroke fill;
+    b,
+    strong {
+      paint-order: stroke fill;
+    }
+  }
+  .raid-score {
+    display: grid;
+    text-align: center;
+    font: clamp(12px, 1.7cqi, 15px) var(--heading);
+    gap: 4px;
+    b {
+      font: clamp(17px, 2.45cqi, 23px) var(--heading);
+    }
+    img {
+      width: 32%;
+      max-width: 33px;
+    }
+  }
+  .raid-loot {
+    font-weight: 700;
+    p:not(.raid-trophies) {
+      font-size: 12px;
+      line-height: 1.25;
+      text-shadow: 0 1px #3a2315;
+    }
+  }
+  .raid-wallet > span,
+  .raid-trophies {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    font: clamp(12px, 1.65cqi, 15px) var(--heading);
+    img {
+      width: clamp(19px, 2.95cqi, 26px);
+      height: 26px;
+      object-fit: contain;
+    }
+  }
+  .raid-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+    padding: 0 8px 4px;
+    .log-button {
+      width: min(22%, 104px);
+    }
+    .log-export {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      padding: 6px;
+    }
+    .log-retry {
+      width: auto;
+      max-width: 170px;
+    }
+  }
+  .raid-when {
+    grid-area: army;
+    justify-self: end;
+    align-self: start;
+    display: flex;
+    gap: 7px;
+    margin: 3px 10px;
+    font-size: 11px;
+    color: white;
+  }
+  .raid-stats,
+  .raid-overflow,
+  .raid-retry-note,
+  .replay-unavailable {
+    background: #463b36;
+    color: #fff6df;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .raid-stats {
+    h4 {
+      color: #ffe3a0;
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+      list-style: none;
+      gap: 3px;
+      padding: 0;
+      margin: 4px 0;
+    }
+  }
+}
+@container log (max-width: 735px) {
+  .raid-record {
+    .raid-entry {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-areas: 'head score' 'army score' 'when score' 'actions actions';
+    }
+    .raid-when {
+      grid-area: when;
+      justify-self: start;
+      flex-wrap: wrap;
+    }
+    .raid-actions {
+      padding: 2px 5px;
+    }
+    .raid-actions .log-retry {
+      flex: 1;
+      max-width: 220px;
+    }
+  }
+}
+@container log (max-width: 519px) {
+  .raid-record {
+    .raid-entry {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'score' 'army' 'when' 'actions';
+    }
+    .raid-outcome {
+      padding: 4px 9px;
+      margin: 0 3px;
+    }
+    .raid-wallet > span {
+      min-height: 22px;
+    }
+    .raid-score {
+      gap: 0;
+    }
+    .raid-actions {
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .raid-actions .log-button:not(.log-export) {
+      flex: 1;
+      width: auto;
+      padding-inline: 5px;
+    }
+    .raid-actions .log-retry {
+      min-width: 84px;
+    }
+    .raid-record-head {
+      background: #53433888;
+      border-radius: 5px;
+      padding: 5px;
+    }
+    .raid-army {
+      padding: 1px 4px;
+    }
+    .raid-when {
+      font-size: 10px;
+      margin: 1px 5px;
+    }
+  }
+  .battle-log-toolbar {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 420px) {
+  .battle-log-toolbar {
+    padding-block: 1px;
+  }
+  .battle-log-toolbar small {
+    display: none;
+  }
+}

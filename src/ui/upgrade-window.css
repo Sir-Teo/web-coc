@@ -1,0 +1,724 @@
+.building-stat-icon {
+  background: url('/assets/hud-native/v19/upgrade-stats.png') no-repeat;
+  aspect-ratio: 1;
+  display: block;
+}
+.info-stat-label > .building-stat-icon {
+  flex: 0 0 24px;
+}
+
+/* upgrade_window is 688 × 514. The outer edges and title bar retain the
+   source corners when the content is resized or scrolled. */
+#modal-root .modal[data-panel='building-upgrade'] {
+  --head: clamp(50px, 12dvh, 60px);
+  --tile-height: clamp(90px, 28dvh, 173px);
+  width: 688px;
+  height: min(100%, 514px);
+  max-height: 100%;
+  border-width: var(--head) 12px 15px;
+  border-image: url('/assets/hud-native/v19/upgrade-frame.png') 60 12 15 fill stretch;
+  container: upgrade / inline-size;
+  .modal-body {
+    min-height: 0;
+    flex: 1;
+    padding: 11px 3% 6px;
+    margin-inline: 3px;
+    text-align: center;
+    scrollbar-color: #968776 transparent;
+  }
+  h2,
+  h3 {
+    font: clamp(13px, 2.65cqi, 18px)/1.2 var(--heading);
+    margin: 0;
+  }
+  h3 {
+    margin: 9px 0 6px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .upgrade-preview {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-items: start;
+    gap: 4%;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #ccc9bf;
+  }
+  .upgrade-art {
+    display: grid;
+    justify-items: center;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: var(--tile-height);
+    img {
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 2px #361c0f55);
+    }
+  }
+  .upgrade-time {
+    background: url('/assets/hud-native/v19/upgrade-time.png') center / 100% 100%;
+    width: min(100%, 129px);
+    font-size: clamp(11px, 2cqi, 14px);
+    font-weight: 800;
+    padding: 4px;
+    b {
+      display: block;
+      font: clamp(13px, 2.5cqi, 17px)/1.2 var(--heading);
+    }
+  }
+  .upgrade-stats {
+    display: grid;
+    gap: 5px;
+    align-self: center;
+    li {
+      background: #d6d3ca;
+      border-radius: 7px;
+      box-shadow:
+        inset 0 2px #bdb9b2,
+        0 1px white;
+      display: grid;
+      grid-template-columns: clamp(24px, 6cqi, 38px) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 7px;
+      text-align: left;
+      padding: 5px 8px;
+      font-size: clamp(11px, 2.1cqi, 14px);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+    strong {
+      display: block;
+      font-size: clamp(13px, 2.65cqi, 18px);
+      overflow-wrap: anywhere;
+      em {
+        font-style: normal;
+        color: #31630c;
+      }
+    }
+    [data-change='changed'] em,
+    [data-stat='Attack speed'] em {
+      color: inherit;
+    }
+    [data-change='lower']:not([data-stat='Attack speed']) em {
+      color: #81310d;
+    }
+  }
+  .upgrade-bar {
+    background: #c2f331;
+    margin-top: 2px;
+    border: 1px solid #362719;
+    border-radius: 4px;
+    overflow: hidden;
+    b {
+      display: block;
+      height: 6px;
+      background: linear-gradient(#93dffb, #229bdf);
+    }
+  }
+  .upgrade-additions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    li {
+      width: calc((100% - 36px) / 10);
+      position: relative;
+      font-weight: 800;
+      font:
+        700 10px/1.15 system-ui,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    img {
+      display: block;
+      background: url('/assets/hud-native/v19/upgrade-item.png') center / 100% 100% no-repeat;
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 5%;
+      object-fit: contain;
+      margin-bottom: 2px;
+    }
+    strong {
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      color: white;
+      text-shadow: 0 1px #28170b;
+      -webkit-text-stroke: 2px #28170b;
+      paint-order: stroke fill;
+      font: 13px var(--heading);
+    }
+  }
+  .upgrade-description,
+  .upgrade-unlocks {
+    margin: 12px 0 0;
+    font-size: clamp(14px, 2.7cqi, 18px);
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .upgrade-footer {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    padding: 3px 8px 6px;
+    text-align: center;
+    p {
+      margin: 0 0 3px;
+      font-weight: 800;
+      color: #902a15;
+      font-size: 13px;
+    }
+    p:empty {
+      display: none;
+    }
+  }
+  .upgrade-purchase {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #70b20c url('/assets/hud-native/v19/upgrade-buy.png') center / 100% 100% no-repeat;
+    border-radius: 15px;
+    border: 0;
+    width: clamp(148px, 28cqi, 174px);
+    height: clamp(54px, 15dvh, 80px);
+    padding: 0 8px 5px;
+    gap: 5px;
+    color: white;
+    -webkit-text-stroke: 3px #261508;
+    text-shadow: 0 2px #261508;
+    paint-order: stroke fill;
+    font: clamp(15px, 3.1cqi, 21px) var(--heading);
+    .upgrade-currency {
+      display: grid;
+      place-items: center;
+      width: 22%;
+      height: 65%;
+      position: relative;
+      svg {
+        width: 65%;
+        height: 65%;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--currency) center / contain no-repeat;
+      }
+    }
+    &[data-quote-state='short'] {
+      color: #ff998a;
+    }
+    &[data-long-price] {
+      font-size: 14px;
+    }
+    &:disabled {
+      filter: grayscale(1);
+    }
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  }
+}
+@container upgrade (max-width: 520px) {
+  #modal-root .modal[data-panel='building-upgrade'] .upgrade-additions li {
+    width: calc((100% - 16px) / 5);
+  }
+}
+@container upgrade (max-width: 324px) {
+  #modal-root .modal[data-panel='building-upgrade'] .upgrade-additions li {
+    font-size: 9px;
+    letter-spacing: -0.25px;
+  }
+}
+@media (orientation: portrait) {
+  #modal-root .modal[data-panel='building-upgrade']:has(.upgrade-additions) {
+    height: min(100%, 590px);
+  }
+}
+@container upgrade (max-width:440px) {
+  #modal-root .modal[data-panel='building-upgrade'] {
+    .upgrade-preview {
+      gap: 2%;
+      grid-template-columns: 34% minmax(0, 1fr);
+    }
+    .upgrade-stats li {
+      padding: 5px;
+      column-gap: 4px;
+    }
+    .upgrade-art {
+      height: 155px;
+    }
+    .modal-body {
+      padding-inline: 6px;
+    }
+  }
+}
+@media (max-height: 450px) {
+  #modal-root .modal[data-panel='building-upgrade'] {
+    .modal-body {
+      padding-block: 4px;
+    }
+    .upgrade-preview {
+      padding-bottom: 4px;
+    }
+    .upgrade-art {
+      height: var(--tile-height);
+    }
+    h2,
+    h3 {
+      font-size: 14px;
+    }
+    h3 {
+      margin-block: 4px;
+    }
+    .upgrade-time {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      b {
+        font-size: 13px;
+      }
+    }
+    .upgrade-stats {
+      gap: 3px;
+      li {
+        padding-block: 3px;
+        font-size: 12px;
+        grid-template-columns: clamp(22px, 6dvh, 27px) minmax(0, 1fr);
+      }
+      strong {
+        display: inline;
+        float: right;
+        font-size: 13px;
+      }
+      .upgrade-bar {
+        clear: both;
+        b {
+          height: 4px;
+        }
+      }
+    }
+    .upgrade-footer {
+      padding-block: 1px;
+    }
+  }
+}
+@media (max-height: 350px) {
+  #modal-root .modal[data-panel='building-upgrade'] {
+    .upgrade-additions span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .upgrade-additions img {
+      margin: 0;
+    }
+    .upgrade-preview {
+      padding-bottom: 0;
+      border: 0;
+    }
+    .upgrade-stats li {
+      padding-block: 2px;
+    }
+    .upgrade-purchase {
+      height: 48px;
+      width: 141px;
+    }
+    .upgrade-footer p {
+      font-size: 11px;
+      margin-bottom: 1px;
+    }
+  }
+}
+
+/* info_screen_new places the building beside the stat panel, with the
+   Supercharge button and time box sharing the bottom of the right column. */
+#modal-root .modal:is([data-panel='info'], [data-panel='building-upgrade']:has(.charge-review)) {
+  --head: clamp(46px, 12dvh, 66px);
+  width: 901px;
+  height: min(100%, 586px);
+  position: relative;
+  gap: clamp(5px, 1.5dvh, 10px) 1%;
+  border-width: 24px 14px 20px;
+  border-image: url('/assets/hud-native/v19/info-frame.png') 24 24 25 fill stretch;
+  background: #675751;
+  .modal-header {
+    grid-column: 1 / -1;
+    margin-top: -19px;
+    min-height: var(--head);
+    padding: 0;
+    .panel-heading {
+      flex: 0 1 auto;
+      margin-left: auto;
+    }
+    .charge-progress {
+      margin: 0 auto 0 1%;
+    }
+    .close-btn {
+      background: transparent;
+      &::before {
+        background-image: url('/assets/hud-native/v19/info-close.png');
+      }
+    }
+    h1 {
+      font-size: clamp(14px, 3.6cqi, 26px);
+      text-wrap: balance;
+    }
+    .charge-title {
+      color: cyan;
+      white-space: nowrap;
+    }
+  }
+}
+#modal-root [data-panel='info'] {
+  container: building / inline-size;
+  max-height: 100%;
+  .modal-header:not(:has(.panel-back-btn))::before {
+    content: '';
+    flex: 0 0 clamp(44px, 8cqi, 50px);
+  }
+  .panel-heading {
+    margin-inline: auto;
+  }
+  .info-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 2px 6px;
+    > p {
+      padding: 8px;
+      border-radius: 8px;
+      background: #efece7;
+    }
+    scrollbar-width: thin;
+    color: #40352f;
+  }
+}
+.building-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 45.5fr) minmax(0, 54.5fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.info-hero {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  border-radius: 13px;
+  background: #eceae7 url('/assets/hud-native/v19/info-portrait.png') center / 100% 100%;
+  padding: clamp(9px, 2cqi, 18px);
+  overflow-wrap: anywhere;
+  img {
+    width: 100%;
+    height: clamp(94px, 21cqi, 186px);
+    object-fit: contain;
+    filter: drop-shadow(0 5px 4px #39130355);
+  }
+  > div {
+    min-width: 0;
+    width: 100%;
+  }
+  .eyebrow {
+    color: #605447;
+    text-shadow: none;
+    font-size: 11px;
+  }
+  h2 {
+    font: clamp(16px, 3.1cqi, 24px)/1.2 var(--heading);
+    margin: 3px 0 5px;
+  }
+  p {
+    font-size: clamp(12px, 1.8cqi, 15px);
+    line-height: 1.3;
+    margin: 0;
+  }
+  .info-meta {
+    margin-top: 5px;
+    color: #61584e;
+    font-size: 12px;
+  }
+}
+.info-levels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+  i {
+    height: 6px;
+    border-radius: 3px;
+    background: #bfbcb5;
+    &.on { background: linear-gradient(#b3e930, #509a0d); }
+  }
+}
+.info-table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0 4px;
+  align-self: start;
+  border-radius: 12px;
+  background: #efece7 url('/assets/hud-native/v19/info-stats.png') center / 100% 100%;
+  padding: 4px 7px;
+  font-size: clamp(12px, 1.7cqi, 14px);
+  text-align: right;
+  overflow-wrap: anywhere;
+  th { font-size: 11px; padding: 3px; }
+  th:first-child { width: 46%; }
+  :is(th, td):first-child { text-align: left; }
+  tbody tr {
+    background: url('/assets/hud-native/v19/info-stat.png') center / 100% 100%;
+  }
+  td {
+    padding: 7px 5px 10px;
+    font-weight: 800;
+    line-height: 1.24;
+    &.better { color: #245f10; }
+    &.same { color: #62564a; }
+    &.lower { color: #783e1c; }
+    &.changed { color: #164968; }
+  }
+}
+.info-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  > svg {flex: none;}
+  > span {min-width: 0;}
+}
+@container building (max-width: 630px) {
+  .building-profile {grid-template-columns: minmax(0, 1fr);}
+  .info-hero {
+    grid-template-columns: 26% minmax(0, 1fr);
+    text-align: left;
+    align-items: center;
+  }
+}
+@container building (max-width: 335px) {
+  .info-table {
+    font-size: 11px;
+    padding-inline: 4px;
+    td { padding-inline: 3px; }
+    .building-stat-icon { flex-basis: 19px; }
+  }
+}
+#modal-root .modal[data-panel='building-upgrade']:has(.charge-review) {
+  display: grid;
+  grid-template-columns: 45.5% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  .charge-review {
+    display: contents;
+  }
+  .charge-art {
+    grid-row: 2 / 4;
+    position: relative;
+    min-height: 0;
+    border-radius: 13px;
+    background: #eceae7 url('/assets/hud-native/v19/info-portrait.png') center / 100% 100%;
+    > img {
+      position: absolute;
+      inset: 12% 12% 22%;
+      width: 76%;
+      height: 66%;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 4px #39130355);
+    }
+  }
+  .charge-progress {
+    display: flex;
+    i {
+      width: clamp(17px, 3cqi, 26px);
+      aspect-ratio: 1;
+      background: url('/assets/hud-native/v19/info-charges.png') right center / 200% 100%;
+      &[data-earned='true'] {
+        background-position: left center;
+      }
+    }
+  }
+  .stone-reward {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: #183e59ed;
+    color: white;
+    white-space: nowrap;
+    font: 400 clamp(10px, 1.9cqi, 15px) var(--heading);
+    img {
+      width: 1.65em;
+    }
+  }
+  .charge-help {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+    summary {
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: #214f76;
+      font: bold 23px var(--heading);
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      list-style: none;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/assets/hud-native/v19/info-help.png') center / 32px 32px no-repeat;
+      }
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+    &[open] {
+      inset: 0;
+      background: #fffcf2;
+      border-radius: 12px;
+    }
+    div {
+      position: absolute;
+      inset: 0 0 0 48px;
+      overflow: auto;
+      font-weight: 700;
+      padding: 10px 10px 6px 0;
+      font-size: clamp(13px, 2.3cqi, 18px);
+      line-height: 1.2;
+      text-align: left;
+    }
+  }
+  .charge-stats {
+    border-radius: 12px;
+    background: #efece7 url('/assets/hud-native/v19/info-stats.png') center / 100% 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(6px, 1.5cqi, 14px);
+    scrollbar-width: thin;
+    .upgrade-stats {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+      gap: 6px;
+      li {
+        grid-template-columns: clamp(24px, 4cqi, 35px) minmax(0, 1fr);
+        background: url('/assets/hud-native/v19/info-stat.png') center / 100% 100%;
+        box-shadow: none;
+        min-height: clamp(48px, 7cqi, 59px);
+        font-size: clamp(12px, 1.8cqi, 15px);
+        line-height: 1.05;
+        padding: 6px 8px 8px;
+        overflow-wrap: anywhere;
+        &:not([data-change='same']) {
+          background-image: url('/assets/hud-native/v19/info-charged.png');
+        }
+      }
+      strong {
+        display: block;
+        float: none;
+        margin-top: 3px;
+        font: clamp(12px, 1.8cqi, 15px)/1.15 var(--heading);
+        color: white;
+        -webkit-text-stroke: 2.5px #201912;
+        paint-order: stroke fill;
+        text-shadow: 0 1.5px #201912;
+        em {
+          color: cyan;
+        }
+      }
+      .upgrade-bar {
+        border-color: transparent;
+        background:
+          url('/assets/hud-native/v19/info-extra.png') center / 100% 100% padding-box,
+          url('/assets/hud-native/v19/info-track.png') center / 100% 100% border-box;
+        b {
+          background: url('/assets/hud-native/v19/info-fill.png') center / 100% 100%;
+          height: 5px;
+        }
+      }
+    }
+    p {
+      font-size: clamp(13px, 2.2cqi, 18px);
+      line-height: 1.2;
+      margin: 0.7em 0 0;
+      font-weight: 700;
+      text-wrap: pretty;
+    }
+  }
+  .upgrade-footer {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 176px) minmax(0, 128px);
+    justify-content: end;
+    gap: 5px;
+    padding: 0;
+    p {
+      grid-column: 1 / -1;
+      color: #ffe19a;
+      margin: 0;
+    }
+  }
+  .upgrade-purchase,
+  .charge-time {
+    width: 100%;
+    height: clamp(57px, 16dvh, 80px);
+    display: grid;
+    align-items: center;
+    font-size: clamp(13px, 2.7cqi, 19px);
+  }
+  .upgrade-purchase {
+    background-image: url('/assets/hud-native/v19/info-buy.png');
+    grid-template-columns: minmax(0, 1fr) 21%;
+    grid-template-rows: 45% 55%;
+    padding: 6px 7% 9px;
+    gap: 0;
+    .charge-action {
+      grid-column: 1 / -1;
+      padding-right: 9%;
+      font-size: clamp(12px, 2.45cqi, 16px);
+      color: white;
+    }
+    .upgrade-currency {
+      width: 100%;
+      height: 100%;
+    }
+    &[data-long-price] {
+      font-size: clamp(12px, 2.6cqi, 16px);
+    }
+  }
+  .charge-time {
+    background: #443c38 url('/assets/hud-native/v19/info-time.png') center / 100% 100%;
+    border-radius: 8px;
+    color: white;
+    font-weight: 800;
+    font-size: clamp(11px, 2cqi, 15px);
+    align-content: center;
+    gap: 3px;
+    b {
+      font: clamp(12px, 2.3cqi, 17px)/1.1 var(--heading);
+    }
+  }
+}
+@media (max-width: 554px) {
+  #modal-root .modal[data-panel='building-upgrade']:has(.charge-review) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 0.85fr) minmax(0, 1fr) auto;
+    .charge-art {
+      grid-row: 2;
+    }
+    .upgrade-footer {
+      grid-column: 1;
+      grid-template-columns: minmax(0, 176px) minmax(0, 109px);
+    }
+  }
+}

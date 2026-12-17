@@ -1,0 +1,246 @@
+/* The training export has one window for all three pages. The Army
+   editor keeps its live drawer model, including the held preparation controls. */
+#drawer:has(> [data-drawer='army']),
+.modal-backdrop:has(> .training-window) {
+  --edge: clamp(3px, 1vw, 12px);
+  --training-height: min(690px, max(624px, 82vw));
+}
+.modal-backdrop:has(> .training-window) {
+  --backdrop-pad: var(--edge);
+  background: #0910049e;
+}
+#drawer:has(> [data-drawer='army']) {
+  --top-gap: max(var(--edge), env(safe-area-inset-top));
+  position: fixed;
+  inset: var(--top-gap) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  margin: auto;
+  padding: 0;
+  max-width: 1261px;
+  max-height: var(--training-height);
+  background: transparent;
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #0910049e;
+  }
+}
+#ui:has(.coach-banner) #drawer:has(> [data-drawer='army']) {
+  --top-gap: calc(76px + env(safe-area-inset-top));
+  &::before {
+    top: var(--top-gap);
+  }
+}
+#ui:has(#toast.show):not(:has(.coach-banner)) #drawer:has(> [data-drawer='army']) {
+  --top-gap: calc(64px + env(safe-area-inset-top));
+}
+#drawer .drawer-sheet[data-drawer='army'],
+.modal.training-window {
+  width: 100%;
+  height: 100%;
+  max-width: 1261px;
+  max-height: var(--training-height);
+  border: 3px solid #393132;
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  overflow: hidden;
+  animation: none;
+}
+#drawer .drawer-sheet[data-drawer='army'] {
+  .army-strip {
+    flex: 1;
+    margin-inline: 0;
+  }
+  .drawer-foot {
+    padding: 5px 12px;
+  }
+  .army-categories {
+    margin-left: 5px;
+  }
+  .army-filters {
+    margin-right: 5px;
+  }
+  .army-overview-bar {
+    margin-inline: 5px;
+  }
+  @media (max-width: 700px) {
+    .army-filters {
+      margin-left: 5px;
+    }
+    @media (orientation: landscape) {
+      .army-overview-bar {
+        margin-left: 0;
+      }
+    }
+  }
+}
+.modal.training-window .modal-body {
+  flex: 1;
+  min-height: 0;
+}
+/* training_screen_2025. The first face is 392 units wide. Both recipe
+   faces use the same 348-unit art. Keep their centers fixed on tab change. */
+.training-window .modal-header {
+  padding: 0;
+  border: 0;
+}
+.training-header {
+  --target: clamp(44px, 5vw, 54px);
+  --save: 44px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(92px, 1.126fr) repeat(2, minmax(0, 1fr)) var(--target);
+  column-gap: clamp(2px, 0.5vw, 7px);
+  width: 100%;
+  min-width: 0;
+  padding: 3px 5px 0;
+  border-radius: 12px 12px 0 0;
+  background: #55483e url('/assets/hud-native/v19/army-header.png') center / 100% 100% no-repeat;
+  border-bottom: 3px solid #794f36;
+  color: white;
+  container-type: inline-size;
+}
+.training-header .preset-tabs {
+  grid-column: 1 / 4;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: inherit;
+}
+.training-header button {
+  position: relative;
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  background: none;
+  box-shadow: none;
+  color: white;
+  text-shadow: 0 2px #301d10;
+  font: clamp(10px, 2.35cqi, 17px) / 1.15 var(--heading);
+  -webkit-text-stroke: 2.5px #28180e;
+  paint-order: stroke fill;
+  white-space: normal;
+}
+.training-header button:focus-visible {
+  outline: 2px solid #ffec81;
+  outline-offset: -3px;
+}
+.training-header button:hover:enabled {
+  filter: brightness(1.13);
+}
+.training-tab {
+  isolation: isolate;
+}
+.training-tab::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 0;
+  background: url('/assets/hud-native/v19/army-recipes-inactive.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.training-tab:first-child::before {
+  background-image: url('/assets/hud-native/v19/army-tab-inactive.png');
+}
+.training-tab[aria-selected='true']::before {
+  inset-block: -1px -3px;
+  background-image: url('/assets/hud-native/v19/army-recipes-active.png');
+}
+.training-tab:first-child[aria-selected='true'] {
+  margin-right: var(--save);
+}
+.training-tab:first-child[aria-selected='true']::before {
+  content: none;
+}
+.training-header:has(.training-save)::before {
+  content: '';
+  grid-area: 1 / 1;
+  margin-block: -1px -3px;
+  background: url('/assets/hud-native/v19/army-tab-active.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.training-header .training-save {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+  width: var(--save);
+  background: url('/assets/hud-native/v19/army-save.png') center / 82% auto no-repeat;
+}
+.training-save:disabled {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+.training-header .training-close {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: center;
+  width: var(--target);
+  height: var(--target);
+  border-radius: 10px;
+}
+.training-header .training-close::after {
+  content: none;
+}
+.training-close img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.quick-army-nav,
+.cookbook-nav {
+  flex-shrink: 0;
+  padding: 6px clamp(8px, 2vw, 18px);
+  border-bottom: 1px solid #cabc9f;
+  background: #ece3d0;
+}
+.cookbook-nav:empty {
+  display: none;
+}
+
+.recipe-handle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: #e7d2ac;
+  border: 1px solid #8d724c;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.recipe-handle img {
+  height: 28px;
+  pointer-events: none;
+}
+.recipe-destinations:not([hidden]) {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+.recipe-destinations button {
+  flex: 1;
+  padding-inline: 4px;
+  min-height: 44px;
+}
+.recipe-dragging .recipe-picked,
+.recipe-handle[aria-expanded='true'] {
+  background: #ffd36c;
+  cursor: grabbing;
+}
+.recipe-dragging .quick-army-jump [data-recipe-position] {
+  outline: 2px dashed #80502d;
+  outline-offset: -4px;
+}
+.recipe-dragging .recipe-drop,
+.recipe-dragging .quick-army-jump .recipe-drop {
+  outline: 3px solid #356422;
+  outline-offset: -3px;
+  background: #d5ec9e;
+}

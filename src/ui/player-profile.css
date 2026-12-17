@@ -1,0 +1,367 @@
+/* player_profile and iphone_player_profile_troop_item_2021 share the dialog scroller. */
+.modal[data-panel='achievements'] {
+  width: 980px;
+}
+.profile-overview {
+  container: profile / inline-size;
+  margin-bottom: 12px;
+}
+.chief-summary,
+.profile-army {
+  position: relative;
+  isolation: isolate;
+  border-radius: 11px;
+  display: grid;
+  gap: 10px;
+  padding: clamp(9px, 2cqi, 18px);
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  font: 14px/1.2 var(--heading);
+}
+.chief-summary::before,
+.profile-army::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-image: url('/assets/hud-native/v19/chief-panel.png') 14 14 36 fill / 14px 14px 36px;
+}
+.profile-army::before {
+  border-image: url('/assets/hud-native/v19/chief-army.png') 14 fill / 14px;
+}
+.chief-summary {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: start;
+}
+.chief-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 9px;
+}
+.chief-level {
+  background: url('/assets/hud-native/v19/chief-xp.png') center/contain no-repeat;
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 7cqi, 66px);
+  aspect-ratio: 1;
+  font-size: clamp(16px, 3cqi, 24px);
+}
+.chief-identity h2 {
+  font: clamp(18px, 3.3cqi, 26px)/1.3 var(--heading);
+  margin: 0;
+  color: white;
+}
+.chief-xp {
+  display: grid;
+  gap: 4px;
+  max-width: 255px;
+  margin-top: 4px;
+}
+.chief-xp .journey-bar {
+  background: #101435;
+  border: 1px solid #13112f;
+  margin: 0;
+  height: 10px;
+}
+.chief-xp .journey-bar > i {
+  background: linear-gradient(#bdf6ff, #48beff 51%, #1599e9 52%);
+}
+.chief-xp small,
+.chief-record {
+  font: bold 13px/1.2 system-ui;
+  color: white;
+  text-shadow: 0 1px 2px #000;
+}
+.chief-gems,
+.chief-score strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chief-gems {
+  grid-column: 2;
+  font-size: 13px;
+}
+.chief-gems img,
+.chief-score img {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+.chief-league {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  align-items: center;
+}
+.chief-badge {
+  position: relative;
+  container-type: inline-size;
+  z-index: 1;
+}
+.chief-badge img {
+  display: block;
+  width: 100%;
+}
+.chief-badge b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 17cqi/1 var(--heading);
+}
+.chief-score {
+  margin-left: -5%;
+  display: grid;
+  grid-template-rows: 40% 60%;
+  place-items: center;
+  background: url('/assets/hud-native/v19/chief-league.png') center/100% 100%;
+  height: clamp(56px, 9cqi, 76px);
+  font-size: clamp(11px, 1.9cqi, 16px);
+  text-align: center;
+}
+.chief-score strong {
+  font: clamp(17px, 3cqi, 24px)/1 var(--heading);
+}
+.chief-record {
+  grid-column: 1/-1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chief-record b {
+  font: 14px var(--heading);
+  background: #100f34;
+  border-radius: 5px;
+  padding: 3px 10px;
+}
+.profile-stats {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 4%;
+}
+.profile-stat {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 72% minmax(0, 1fr);
+  background: url('/assets/hud-native/v19/chief-stat.png') center/100% 100% no-repeat;
+  font: bold 14px/1.15 system-ui;
+  text-shadow: 0 1px 2px #030424;
+  min-height: 26px;
+}
+.profile-stat b {
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.achievement-jumps {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 2fr;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.achievement-jumps .game-btn {
+  font-size: clamp(11px, 2cqi, 15px);
+  padding-inline: 4px;
+}
+.profile-army {
+  grid-template-columns: minmax(0, 37fr) minmax(0, 59fr);
+  column-gap: 1.3%;
+  padding: clamp(7px, 1.2cqi, 12px);
+  scroll-margin-top: 4px;
+}
+.profile-army > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.profile-hall {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.profile-hall img {
+  height: clamp(60px, 12cqi, 108px);
+  object-fit: contain;
+  max-width: 100%;
+  background: url('/assets/hud-native/v19/chief-hall.png') center/contain no-repeat;
+}
+.profile-group {
+  position: relative;
+  padding: 7px;
+  border-radius: 8px;
+  background: url('/assets/hud-native/v19/chief-inset.png') center/100% 100% no-repeat;
+}
+.profile-group h3 small {
+  font: bold 12px/1.3 system-ui;
+  color: #fff2b8;
+  text-shadow: 0 1px 2px #101432;
+}
+.profile-group h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  flex-wrap: wrap;
+  color: white;
+  margin: 0 0 5px;
+  font: clamp(13px, 2.1cqi, 17px)/1.25 var(--heading);
+}
+.profile-group > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 3px;
+  justify-items: stretch;
+}
+.profile-unit {
+  display: block;
+  position: relative;
+  aspect-ratio: 50/51;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 5px;
+  background: url('/assets/hud-native/v19/chief-unit.png') center/100% 100% no-repeat;
+}
+.profile-unit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.profile-unit.locked {
+  filter: grayscale(1) brightness(0.65);
+}
+button.profile-unit:hover,
+button.profile-unit:focus-visible {
+  outline: 2px solid #fff;
+  filter: none;
+}
+button.profile-unit:active {
+  transform: scale(0.95);
+}
+.profile-unit b {
+  position: absolute;
+  left: 5%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  font: 11px/1 var(--heading);
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  width: 40%;
+  height: 39%;
+  background: url('/assets/hud-native/v19/chief-level.png') center/100% 100% no-repeat;
+}
+.profile-unit [data-badge='max'] {
+  background-image: url('/assets/hud-native/v19/chief-max.png');
+}
+.profile-unit [data-badge^='hero'] {
+  width: 52%;
+  background-image: url('/assets/hud-native/v19/chief-hero.png');
+}
+.profile-unit [data-badge='hero-max'] {
+  background-image: url('/assets/hud-native/v19/chief-hero-max.png');
+}
+@container profile (width >= 845px) {
+  .profile-army > div:first-child .profile-group > div {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .profile-army > div:last-child .profile-group > div {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+@container profile (width < 600px) {
+  .chief-summary {
+    grid-template-columns: 1fr 46%;
+  }
+  .chief-league {
+    grid-template-columns: 26% minmax(0, 1fr);
+  }
+  .chief-score {
+    height: 64px;
+    grid-template-rows: 44% 56%;
+  }
+  .chief-gems {
+    grid-column: 1/-1;
+  }
+  .profile-stat {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .profile-stat b {
+    font-size: 11px;
+  }
+  .profile-army {
+    gap: 10px;
+  }
+}
+@container profile (width < 465px) {
+  .chief-summary::before {
+    border-image: url('/assets/hud-native/v19/chief-army.png') 14 fill / 14px;
+  }
+  .chief-summary,
+  .profile-army {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chief-identity {
+    grid-template-columns: auto 1fr auto;
+    gap: 5px;
+  }
+  .chief-gems {
+    grid-column: 3;
+    font-size: 11px;
+  }
+  .chief-league {
+    grid-template-columns: 24% minmax(0, 1fr);
+  }
+  .chief-score {
+    font-size: 14px;
+    height: 54px;
+  }
+  .chief-badge {
+    width: min(100%, 74px);
+    justify-self: end;
+  }
+  .profile-stats {
+    gap: 5px 10px;
+  }
+  .profile-stat {
+    background: #16163c99;
+    border-radius: 6px;
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 3px;
+    padding: 4px 1px;
+  }
+  .profile-stat b {
+    font-size: 14px;
+  }
+  .profile-hall {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .achievement-jumps {
+    gap: 4px;
+    grid-template-columns: 1fr 1.2fr 1.85fr;
+  }
+  .achievement-jumps .game-btn {
+    font-size: 10px;
+  }
+}
+@container profile (width < 300px) {
+  .chief-identity {
+    grid-template-columns: auto 1fr;
+  }
+  .chief-gems {
+    grid-column: 2;
+  }
+}

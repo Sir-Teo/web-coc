@@ -1,0 +1,346 @@
+/* hero_tavern.content_rewards has a 1311 × 490 scroll area above the footer. */
+#modal-root .modal[data-panel='journey']:has(.journey-gallery) {
+  .journey-body {
+    margin: 0;
+    padding: 0;
+    display: block;
+    flex: 1;
+    background: #eae8df;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: auto;
+    border: 0;
+    box-shadow: none;
+  }
+  .journey-gallery {
+    display: grid;
+    height: 100%;
+    min-height: 225px;
+    grid-template-rows: minmax(0, 1fr) clamp(52px, 12dvh, 72px);
+    color: white;
+    background: #352047;
+    text-align: center;
+  }
+  .journey-stage {
+    container: stage / size;
+    display: grid;
+    grid-template-columns: clamp(44px, 6cqi, 78px) minmax(0, 1fr) clamp(44px, 6cqi, 78px);
+    background: url('/assets/hud-native/v19/journey-gallery.png') center / auto 100% repeat-x;
+  }
+  .journey-arrow {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    align-self: center;
+    height: max(44px, 20%);
+    img {
+      width: 100%;
+    }
+    &:active {
+      transform: scale(0.93);
+    }
+  }
+  .journey-track {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    overflow: auto hidden;
+    list-style: none;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #f0ca59 #241234;
+  }
+  /* Page in whole platforms, including the last platform beside the arrow. */
+  @container stage (width >= 410px) {
+    .journey-track {
+      --tiles: 2;
+    }
+  }
+  @container stage (width >= 540px) {
+    .journey-track {
+      --tiles: 3;
+    }
+  }
+  @container stage (width >= 800px) {
+    .journey-track {
+      --tiles: 4;
+    }
+  }
+  @container stage (width >= 1090px) {
+    .journey-track {
+      --tiles: 5;
+    }
+  }
+  .journey-tier {
+    flex: none;
+    width: calc(100% / var(--tiles, 1));
+    max-width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-rows: clamp(37px, 16cqh, 76px) minmax(0, 1fr) clamp(40px, 21cqh, 102px) clamp(
+        45px,
+        14cqh,
+        68px
+      );
+    padding-block: 1cqh 2cqh;
+    place-items: center;
+    &:focus-visible {
+      outline: 3px solid #ffdb76;
+      outline-offset: -3px;
+    }
+  }
+  .journey-caption strong,
+  .journey-level b,
+  .journey-progress b {
+    color: white;
+    font: clamp(12px, 4cqh, 18px)/1.18 var(--heading);
+    -webkit-text-stroke: 0.18em #21162a;
+    paint-order: stroke fill;
+    text-shadow: 0 0.12em #21162a;
+  }
+  .journey-level {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: url('/assets/hud-native/v19/journey-bar.png') center / 100% 24% no-repeat;
+    b {
+      display: grid;
+      place-items: center;
+      height: 90%;
+      aspect-ratio: 47/38;
+      padding-top: 5%;
+      background: url('/assets/hud-native/v19/journey-empty.png') center / contain no-repeat;
+    }
+  }
+  .reached .journey-level {
+    background-image: url('/assets/hud-native/v19/journey-fill.png');
+    b {
+      background-image: url('/assets/hud-native/v19/journey-reached.png');
+    }
+  }
+  .journey-platform {
+    position: relative;
+    aspect-ratio: 1.24;
+    width: min(86%, 50cqh);
+    max-height: 100%;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('/assets/hud-native/v19/journey-resource.png') center / contain no-repeat;
+    }
+    &[data-frame='quest']::before {
+      background-image: url('/assets/hud-native/v19/journey-quest.png');
+    }
+    &[data-frame='skin']::before {
+      background-image: url('/assets/hud-native/v19/journey-skin.png');
+    }
+    &[data-marker='check'] {
+      &::before {
+        opacity: var(--taken);
+      }
+      .journey-prize {
+        opacity: var(--prize);
+      }
+    }
+    > img {
+      position: absolute;
+      transform: translate(-50%, -50%);
+    }
+  }
+  .journey-prize {
+    position: absolute;
+    inset: 4% 19% 22%;
+    filter: drop-shadow(0 3px 2px #260e1855);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    span {
+      position: absolute;
+      left: -19%;
+      top: -12%;
+      width: 48%;
+      height: 58%;
+    }
+  }
+  .journey-caption,
+  .journey-action {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    height: 100%;
+    width: calc(100% - 10px);
+    min-height: 0;
+    font:
+      800 clamp(11px, 3cqh, 15px)/1.15 'Clash Text',
+      sans-serif;
+    text-shadow:
+      0 1px 2px #130f16,
+      0 0 4px #11051d;
+  }
+  @container stage (height >= 350px) {
+    .journey-platform {
+      transform: translateY(8%);
+    }
+    .journey-prize {
+      inset: -13% 17% 39%;
+    }
+    .journey-caption {
+      align-content: start;
+    }
+  }
+  .journey-caption small {
+    margin-top: 3px;
+    font-size: clamp(11px, 2.8cqh, 14px);
+    overflow: auto;
+    scrollbar-width: thin;
+    color: #fff1b4;
+  }
+  .journey-gallery .game-btn,
+  .journey-warning .game-btn {
+    background: url('/assets/hud-native/v19/hall-upgrade.png') center / 100% 100% no-repeat;
+    color: white;
+    border: 0;
+    box-shadow: none;
+    font-family: var(--heading);
+    -webkit-text-stroke: 0.18em #22181a;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #21170f;
+    &.blue {
+      background-image: url('/assets/hud-native/v19/potion-button.png');
+    }
+    &.stone,
+    &:disabled {
+      filter: grayscale(1);
+    }
+    &:enabled:hover {
+      filter: brightness(1.1);
+    }
+  }
+  .journey-action .game-btn {
+    min-width: 70%;
+    font-size: clamp(12px, 4cqh, 19px);
+    min-height: 44px;
+  }
+  .journey-progress {
+    display: flex;
+    align-items: center;
+    gap: clamp(3px, 1cqi, 14px);
+    padding-inline: clamp(4px, 2cqi, 25px);
+    background: linear-gradient(#604c69, #392845);
+    border-top: 2px solid #1d1424;
+    b {
+      flex: none;
+      display: grid;
+      align-items: center;
+      height: 100%;
+      aspect-ratio: 1;
+      background: url('/assets/hud-native/v19/journey-points.png') center / contain no-repeat;
+      font-size: clamp(14px, 3cqi, 20px);
+    }
+    .game-btn {
+      min-width: 44px;
+      min-height: 44px;
+      font-size: clamp(10px, 2.7cqi, 15px);
+      padding: 3px clamp(4px, 1.5cqi, 20px);
+    }
+  }
+  .journey-meter {
+    flex: 1;
+    font:
+      800 15px/1.1 'Clash Text',
+      sans-serif;
+    text-shadow: 0 2px #140419;
+    [role='progressbar'] {
+      padding: 2px;
+      margin-top: 3px;
+      height: 16px;
+      border-radius: 12px;
+      background: #40200e url('/assets/hud-native/v19/journey-bar.png') center / 100% 100%;
+      i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: url('/assets/hud-native/v19/journey-fill.png') center / auto 100%;
+      }
+    }
+  }
+  .journey-details {
+    padding: 12px;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journey-overview h2 {
+    margin: 0;
+    font: 16px var(--heading);
+  }
+  .journey-body:has(.journey-warning) > :not(.journey-warning) {
+    display: none;
+  }
+  .journey-warning {
+    margin: auto;
+    padding: clamp(8px, 3cqi, 32px);
+    max-width: 580px;
+    font:
+      700 clamp(13px, 3cqi, 17px)/1.25 'Clash Text',
+      sans-serif;
+    h2 {
+      font: clamp(16px, 4cqi, 25px) var(--heading);
+      margin: 0;
+    }
+    ul {
+      padding: 0;
+    }
+    li {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 28px 1fr auto auto;
+      gap: 6px;
+    }
+    img {
+      width: 28px;
+    }
+    strong:last-child {
+      color: #a02711;
+    }
+    div {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    button {
+      min-height: 44px;
+      font-size: clamp(11px, 3cqi, 15px);
+      padding: 5px 8px;
+    }
+  }
+  @container hero-hall (width < 720px) {
+    .journey-meter span {
+      display: none;
+    }
+  }
+  @container stage (height < 300px) {
+    .journey-caption {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .journey-caption strong {
+      font-size: 11px;
+    }
+    .journey-action .game-btn {
+      font-size: 12px;
+      padding-block: 3px;
+    }
+  }
+}
+
+.journey-body [data-morsel] .game-btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 12px;
+  white-space: normal;
+}

@@ -44,6 +44,7 @@ const DESCRIPTIONS: Partial<Record<TroopKind, string>> = {
     'A long-range siege machine that launches fiery projectiles and leaves persistent burn areas.',
   battledrill:
     'A burrowing siege machine that emerges near defenses, damaging walls and stunning enemies.',
+  skywagon: 'A flying siege machine that drops barrels of Minions, Balloons and Baby Dragons on enemy buildings.',
   trooplauncher:
     'A stationary siege machine that sends reinforcement barrels to groups of friendly troops.',
   superbarbarian: 'A frontline fighter with a brief opening Rage.',

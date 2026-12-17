@@ -1,0 +1,490 @@
+/* Match the square hit areas to the artwork. Secondary controls keep their
+   own touch targets even when the artwork is smaller than 44 CSS pixels. */
+#hud .hud-art-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 15%;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* The 120 × 59 counter starts 96 px above the center of the 126 px Battle
+   face. The artwork covers its lower edge and retains its square hit area. */
+.attack-btn:has(.battle-bonus-counter) {
+  isolation: isolate;
+  overflow: visible;
+}
+.battle-bonus-counter {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: calc(100% * 120 / 126);
+  aspect-ratio: 120 / 59;
+  left: calc(100% * 3 / 126);
+  top: calc(-100% * 33 / 126);
+  background: url('/assets/hud-native/v19/battle-stars.png') center top / 100% 600% no-repeat;
+}
+.village-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.camera-toggle,
+.shop-tabs .village-icon,
+.village-store,
+.roster-toggle {
+  display: none;
+}
+
+.village-icon {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  flex: none;
+  filter: drop-shadow(0 1px 1px #42221066);
+}
+.build-tools .village-icon {
+  width: 22px;
+  height: 22px;
+}
+/* Keep the action outside the scrolling cards, including on empty saves. */
+.army-label {
+  margin: 0 auto 5px;
+  width: max-content;
+}
+.train-add {
+  --army-size: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: white;
+  font: clamp(11px, 1.9vh, 15px) / 1.15 var(--heading);
+  text-shadow: var(--coc-outline-sm);
+}
+.train-add .village-icon {
+  width: var(--army-size);
+  height: var(--army-size);
+  position: relative;
+}
+.army-housing {
+  display: grid;
+  gap: 2px;
+  margin-left: -7px;
+  padding: 4px 7px 4px 11px;
+  border-radius: 0 7px 7px 0;
+  background: #191d17da;
+  box-shadow: inset 0 0 0 1px #20170a;
+  white-space: nowrap;
+}
+.army-manage-label {
+  color: #fff3cf;
+  font:
+    800 clamp(10px, 1.6vh, 14px) / 1 'Clash Text',
+    sans-serif;
+}
+.roster-empty {
+  padding: 6px;
+  color: white;
+  font:
+    700 12px 'Clash Text',
+    sans-serif;
+}
+
+.collect-btn .village-icon {
+  width: 19px;
+  height: 19px;
+}
+.left-tools .square-btn > .village-icon {
+  width: 68%;
+  height: 68%;
+}
+.camera-toggle.square-btn {
+  display: none;
+}
+@media (max-height: 550px) {
+  .build-tools .village-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Keep the village open between the two corner actions. Editors, combat,
+   and portrait have separate tool and tray requirements. */
+@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+  #ui.village-view {
+    --edge-l: max(var(--hud-left), 2.1vw);
+    --edge-r: max(var(--hud-right), 2.1vw);
+    --edge-b: max(var(--hud-bottom), 1.6vh);
+    --action-size: clamp(64px, 16vh, 114px);
+    --action-width: var(--action-size);
+    /* ui_bottom_left_02 offsets the pass center by (116.3, 14.75)
+       from Battle. Their square slots are 90 and 126 units wide. */
+    --pass-size: calc(var(--action-size) * 90 / 126);
+    --pass-gap: calc(var(--action-size) * 8.3 / 126);
+    --profile: clamp(49px, 11.5vh, 79px);
+    --tool-size: clamp(44px, 8.8vh, 62px);
+    --badge-size: clamp(26px, 5vh, 36px);
+    /* The taller Battle variant reserves the visible 33px of the star counter. */
+    --army-above-counter: calc(var(--action-size) * 159 / 126 + 5px);
+    /* Leave room for the status buttons' extended touch targets. */
+    --above-action: calc(var(--edge-b) + var(--action-size) + 5px);
+    --panel-width: calc(clamp(27vw, max(310px, 56vh), 42vw) + env(safe-area-inset-right));
+    --settings-left: calc(var(--edge-l) + var(--profile) + clamp(104px, 21vh, 158px));
+  }
+  .village-view #hud {
+    --village-action-width: var(--action-size);
+    .control-hint,
+    .resource-topline,
+    .status-chips span,
+    .status-chips [data-action='help'] b {
+      display: none;
+    }
+    .resources {
+      /* hud_resource_bars_bm uses 32 px tracks on a 44 px pitch. */
+      --track-height: clamp(23px, 4.5vh, 32px);
+      top: var(--hud-top);
+      right: calc(var(--edge-r) + 12px);
+      gap: calc(var(--track-height) * 12 / 32);
+      width: calc(var(--track-height) * 229 / 32);
+      transform: none;
+    }
+    .resource-bar {
+      height: var(--track-height);
+      margin: 0;
+    }
+    .resource-bar.gems {
+      margin-left: calc(100% * 59 / 229);
+    }
+    .resource-bar.dark {
+      margin-left: calc(100% * 60 / 229);
+    }
+    .resource-bar:has([data-wallet-size='long'], [data-wallet-size='wide']) {
+      margin-left: 0;
+    }
+    .resource-amount {
+      right: calc(var(--badge-size) - 9px);
+      font-size: clamp(15px, 3.3vh, 22px);
+      line-height: 1;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .resource-amount[data-wallet-size='long'] {
+      font-size: clamp(12px, 2.5vh, 17px);
+    }
+    .resource-bar > .resource-icon {
+      top: -4px;
+      right: -14px;
+      width: var(--badge-size);
+      height: var(--badge-size);
+    }
+    .resource-plus::after {
+      inset: -3px -14px;
+    }
+    .resource-plus {
+      left: -26px;
+      top: -2px;
+      width: 23px;
+      height: 23px;
+    }
+    .coach-banner {
+      top: var(--hud-top);
+      left: 50%;
+      max-width: min(560px, calc(100vw - var(--edge-l) - var(--edge-r) - 460px));
+    }
+    @media (max-width: 870px) {
+      .coach-banner {
+        top: calc(var(--hud-top) + 56px);
+        left: calc(var(--edge-l) + 112px);
+        transform: none;
+        max-width: calc(100vw - var(--edge-l) - var(--edge-r) - 302px);
+        padding: 6px;
+        gap: 4px;
+      }
+    }
+    .bottom-left,
+    .bottom-right,
+    .bottom-center {
+      bottom: var(--edge-b);
+      transform: none;
+      translate: none;
+      gap: 9px;
+    }
+    .bottom-left {
+      left: var(--edge-l);
+    }
+    .bottom-right {
+      right: var(--edge-r);
+      align-items: end;
+    }
+    .village-status,
+    .status-chips {
+      display: contents;
+    }
+    .status-chips button {
+      justify-content: center;
+      padding: 0 5px;
+      min-height: 0;
+      height: var(--badge-size);
+      gap: 4px;
+      border: 1px solid #20170a;
+      border-radius: 8px;
+      background: #191d17cf;
+      font-size: clamp(11px, 2vh, 15px);
+      letter-spacing: 0;
+      color: white;
+    }
+    .status-chips [data-action='help'] {
+      position: absolute;
+      top: var(--hud-top);
+      left: calc(var(--settings-left) + var(--tool-size) + 5px);
+      width: var(--badge-size);
+      border-radius: 50%;
+    }
+    .left-tools,
+    .right-tools {
+      display: contents;
+    }
+    .square-btn,
+    .square-btn.small {
+      display: flex;
+      position: absolute;
+      width: var(--tool-size);
+      height: var(--tool-size);
+    }
+    .left-tools .square-btn {
+      left: var(--edge-l);
+      top: calc(43% - var(--tool-size) / 2);
+    }
+    .left-tools [data-action='achievements'] {
+      margin-top: calc(-1 * var(--tool-size) - 7px);
+    }
+    .left-tools [data-action='edit'] {
+      margin-top: calc(var(--tool-size) + 7px);
+    }
+    .left-tools [data-action='inventory'] {
+      top: auto;
+      left: auto;
+      bottom: var(--edge-b);
+      right: calc(var(--edge-r) + var(--action-width) + 9px);
+    }
+    .left-tools .tool-label {
+      display: none;
+    }
+    .left-tools .square-btn > .village-icon {
+      width: 87%;
+      height: 87%;
+    }
+    .right-tools .native-settings-btn {
+      left: var(--settings-left);
+      top: var(--hud-top);
+    }
+    .village-store {
+      right: var(--edge-r);
+      top: calc(48% - var(--tool-size));
+      width: calc(var(--tool-size) * 1.08);
+      height: calc(var(--tool-size) * 1.08);
+    }
+    .village-store .tool-label {
+      background: none;
+      border: none;
+      bottom: 10%;
+      font-size: clamp(11px, 2.25vh, 16px);
+    }
+    .camera-toggle.square-btn {
+      display: flex;
+      top: calc(48% + 10px);
+      right: var(--edge-r);
+      border-radius: 50%;
+      background: #1c2323ad;
+      color: #fffdf1;
+      border: 2px solid #fffa;
+      box-shadow: 0 1px 3px #0007;
+    }
+    .right-tools .camera-tools {
+      position: absolute;
+      top: calc(48% + 9px);
+      right: calc(var(--edge-r) + var(--tool-size) + 5px);
+      display: flex;
+      flex-direction: row;
+      background: #171f19dc;
+      border: 1px solid #211c13;
+      z-index: 2;
+    }
+    .camera-toggle[aria-expanded='false'] + .camera-tools {
+      display: none;
+    }
+    .camera-tools button {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+    }
+    .native-settings-btn,
+    .camera-toggle {
+      z-index: 1;
+    }
+    /* The third row must clear Edit Army even with the Star Bonus unlocked. */
+    @media (max-height: 380px) {
+      .left-tools [data-action='achievements'] {
+        margin: 0;
+        left: calc(var(--edge-l) + 47px);
+      }
+      .left-tools .square-btn:not([data-action='inventory']) {
+        /* Two tool rows and the Army button, with a gap between each. */
+        top: min(
+          28%,
+          calc(100% - var(--edge-b) - var(--army-above-counter) - 3 * var(--tool-size) - 14px)
+        );
+      }
+      .village-store {
+        top: 33%;
+      }
+      .camera-toggle.square-btn,
+      .right-tools .camera-tools {
+        top: calc(33% + 51px);
+      }
+    }
+    .bottom-left:has(.starter-launch) + .bottom-center {
+      --pass-space: calc(var(--pass-size) + var(--pass-gap));
+    }
+    .bottom-center {
+      --pass-space: 0px;
+      left: calc(var(--edge-l) + var(--action-width) + 10px + var(--pass-space));
+      right: auto;
+      display: flex;
+      width: auto;
+      max-width: none;
+      align-items: end;
+    }
+    .army-label {
+      position: absolute;
+      bottom: calc(var(--action-size) + 5px);
+      left: calc(-1 * var(--action-width) - 10px - var(--pass-space));
+      margin: 0;
+    }
+    .bottom-left:has(.battle-bonus-counter) + .bottom-center .army-label {
+      bottom: var(--army-above-counter);
+    }
+    .train-add {
+      --army-size: var(--tool-size);
+    }
+    .bottom-center .roster-toggle {
+      display: grid;
+      place-items: center;
+      width: var(--tool-size);
+      height: var(--tool-size);
+      padding: 0;
+      background: #191d17b8;
+      border: 1px solid #20170a;
+      border-radius: 10px;
+    }
+    .roster-toggle img {
+      height: calc(var(--tool-size) * 0.5);
+      pointer-events: none;
+    }
+    .collect-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--tool-size);
+      width: var(--tool-size);
+      min-height: var(--tool-size);
+      height: var(--tool-size);
+      padding: 2px 2px 10px;
+      gap: 1px;
+      font: 11px/1 var(--heading);
+      text-shadow: none;
+      color: #482f19;
+      inset: auto;
+      margin-right: calc(var(--tool-size) + 9px);
+    }
+    .collect-btn .village-icon {
+      height: 72%;
+      width: 83%;
+    }
+    .collect-label {
+      position: absolute;
+      bottom: 1px;
+      color: white;
+      font-size: clamp(10px, 1.9vh, 14px);
+      white-space: nowrap;
+    }
+    .village-store .tool-label,
+    .collect-label {
+      text-shadow: 0 2px #3b240e;
+      -webkit-text-stroke: 2.5px #38210e;
+      paint-order: stroke fill;
+    }
+    .left-tools [data-action='battle-log'],
+    .collect-btn {
+      border: 0;
+      border-radius: 15%;
+      box-shadow: none;
+      background: url('/assets/hud-native/v19/utility.png') center / contain no-repeat;
+    }
+    :is(.attack-btn, .shop-btn, .square-btn, .train-add, .roster-toggle, .collect-btn):active {
+      translate: 0 2px;
+      filter: brightness(0.95);
+    }
+    .collect-btn .village-icon {
+      margin-bottom: 6px;
+    }
+    .collect-label::after {
+      top: -21px;
+      right: -4px;
+    }
+    .roster-toggle[aria-expanded='false'] + .army-tray {
+      display: none;
+    }
+    .roster-toggle[aria-expanded='true'] + .army-tray {
+      position: absolute;
+      left: calc(var(--tool-size) + 16px);
+      bottom: 0;
+      padding: 7px;
+      max-width: calc(
+        100vw - var(--edge-l) - var(--edge-r) - 2 * var(--action-width) - 3 * var(--tool-size) -
+          54px - var(--pass-space)
+      );
+      background: var(--ui-night);
+      border: 2px solid var(--ui-metal);
+    }
+  }
+
+  @media (max-height: 380px) {
+    .village-view #hud {
+      .resources {
+        --track-height: 21px;
+        gap: 3px;
+        top: max(6px, env(safe-area-inset-top));
+      }
+      .resource-plus {
+        height: 21px;
+      }
+      .resource-bar > .resource-icon {
+        width: 23px;
+        height: 23px;
+      }
+    }
+  }
+
+  #ui.drawer-open.village-view #hud [data-action='inventory'] {
+    display: none;
+  }
+  #ui.village-view:has(.army-strip) #hud .coach-banner {
+    top: var(--hud-top);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(560px, calc(100vw - var(--edge-l) - var(--edge-r)));
+  }
+}

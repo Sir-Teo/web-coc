@@ -67,12 +67,13 @@ export function shopPurchasePresentation(input: {
   locked?: boolean;
   full?: boolean;
   busy?: boolean;
-  resource: 'gold' | 'elixir' | 'dark' | 'gems';
+  resource: 'gold' | 'elixir' | 'dark' | 'gems' | 'sparkyStones';
   balance: number;
   cost: number;
   capacity: number;
 }) {
   const { locked, full, busy, resource, balance, cost, capacity } = input;
+  const canRefill = resource !== 'gems' && resource !== 'sparkyStones';
   const state = locked
     ? 'locked'
     : full
@@ -81,12 +82,16 @@ export function shopPurchasePresentation(input: {
         ? 'busy'
         : balance >= cost
           ? 'ready'
-          : resource !== 'gems' && cost > capacity
+          : canRefill && cost > capacity
             ? 'storage'
             : 'short';
   return {
     state,
-    canPurchase: state === 'ready' || (state === 'short' && resource !== 'gems'),
+    canPurchase: state === 'ready' || (state === 'short' && canRefill),
     canDrag: state === 'ready',
   } as const;
 }
+
+/** Horizontal fill as a compositor-only transform instead of a layout-triggering width. */
+export const fillScale = (percent: number) =>
+  `scaleX(${(Math.max(0, Math.min(100, Number.isNaN(percent) ? 0 : percent)) / 100).toFixed(4)})`;

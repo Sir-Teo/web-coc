@@ -1,0 +1,226 @@
+/* hud_resource_bars_bm in sc/hud.sc. The fill retreats toward the icon.
+   The overlay stays at full size as the balance changes. */
+.resource-bar,
+.deposit-row {
+  --track: url('/assets/hud-native/v19/wallet-long.png');
+  --shine: url('/assets/hud-native/v19/wallet-long-shine.png');
+  background: var(--track) center/100% 100% no-repeat;
+  &.gold {
+    --fill: url('/assets/hud-native/v19/wallet-gold-fill.png');
+  }
+  &.elixir {
+    --fill: url('/assets/hud-native/v19/wallet-elixir-fill.png');
+  }
+  &.dark {
+    --track: url('/assets/hud-native/v19/wallet-short.png');
+    --shine: url('/assets/hud-native/v19/wallet-short-shine.png');
+    --fill: url('/assets/hud-native/v19/wallet-dark-fill.png');
+  }
+  &.gems {
+    --track: url('/assets/hud-native/v19/wallet-gems-bar.png');
+  }
+  &:not(.gems)::after {
+    content: '';
+    position: absolute;
+    inset: 11% 3% 52%;
+    background: var(--shine) center/100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .resource-fill {
+    position: absolute;
+    inset: 7% 1.5%;
+    background: var(--fill) center/100% 100% no-repeat;
+    transform-origin: right center;
+    border-radius: 6px;
+  }
+}
+.resource-bar {
+  > img.resource-icon {
+    object-fit: contain;
+    filter: none;
+    background: none;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .resource-amount,
+  .resource-icon {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .resource-plus {
+    z-index: 2;
+  }
+  .resource-plus:not(.gems-earn) {
+    background: url('/assets/hud-native/v19/wallet-add.png') center/100% 100% no-repeat;
+    border: 0;
+    box-shadow: none;
+  }
+}
+.wallet-info {
+  position: absolute;
+  inset: 0 -7px 0 0;
+  background: none;
+  border-radius: 7px;
+  padding: 0;
+  &:focus-visible {
+    outline-offset: 1px;
+  }
+}
+
+/* hud_resource_bubble_item is 313 × 111 source pixels below the tail. */
+.wallet-details {
+  /* The panel and its tail have different containing blocks. Share viewport
+     coordinates so the tail still points to the balance at either edge. */
+  --w: min(313px, calc(100vw - var(--hud-left) - var(--hud-right)));
+  --left: clamp(
+    var(--hud-left),
+    calc(var(--wallet-x) - 0.5 * var(--w)),
+    calc(100vw - var(--hud-right) - var(--w))
+  );
+  position: fixed;
+  inset: var(--wallet-y) auto auto var(--left);
+  margin: 0;
+  padding: 13px 0 0;
+  width: var(--w);
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: #27221b;
+  font:
+    700 clamp(12px, 4vw, 14px)/1.1 'Clash Text',
+    sans-serif;
+  pointer-events: auto;
+  > .wallet-tail {
+    position: absolute;
+    width: 26px;
+    height: 18px;
+    top: 0;
+    left: clamp(12px, calc(var(--wallet-x) - var(--left) - 13px), calc(100% - 38px));
+  }
+  &.above {
+    transform: translateY(-100%);
+    padding: 0 0 13px;
+    > .wallet-tail {
+      top: auto;
+      bottom: 0;
+      transform: scaleY(-1);
+    }
+  }
+  > .wallet-frame {
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    height: 111px;
+    left: 0;
+    border-radius: 9px;
+    background-color: #cfcabe;
+    filter: drop-shadow(0 3px 3px #1e180944);
+  }
+  dl {
+    margin: 0;
+    padding: 3px 9px 7px 11px;
+    height: 111px;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+  }
+  dl > div,
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  dl > div {
+    justify-content: space-between;
+  }
+  dt img {
+    width: 22px;
+    height: 23px;
+    object-fit: contain;
+  }
+  dd {
+    margin: 0;
+    font: clamp(11px, 3.6vw, 13px)/1.12 var(--heading);
+    color: white;
+    -webkit-text-stroke: 2.6px #291e17;
+    paint-order: stroke fill;
+    text-shadow: 0 1px #291e17;
+    padding-right: 9px;
+  }
+  .wallet-treasury {
+    position: relative;
+    background: url('/assets/hud-native/v19/wallet-short.png') center/100% 100%;
+    min-width: 45%;
+    height: 25px;
+    display: grid;
+    align-items: center;
+    text-align: right;
+    b {
+      position: relative;
+      z-index: 1;
+      font: inherit;
+    }
+    img {
+      position: absolute;
+      inset: 7% 1.5%;
+      width: 97%;
+      height: 86%;
+      transform-origin: right center;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 11% 3% 52%;
+      background: url('/assets/hud-native/v19/wallet-short-shine.png') center/100% 100% no-repeat;
+    }
+  }
+}
+
+/* Both Treasury variants slide over the regular balances. The rest of the
+   right edge stays live, including the Gem shortcut. */
+#ui:has(> .treasury-deposit) #hud .resources .resource-bar:not(.gems) {
+  visibility: hidden;
+}
+.treasury-deposit {
+  position: absolute;
+  z-index: 4;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  width: calc(var(--unit) * var(--source-width));
+  height: calc(var(--unit) * var(--source-height));
+  padding: 0;
+  border: 0;
+  background: none;
+  .deposit-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--unit) * var(--width));
+    height: 100%;
+    max-width: none;
+  }
+}
+.deposit-row {
+  position: absolute;
+  left: calc(var(--x) * var(--unit));
+  top: calc((var(--y) - 16) * var(--unit));
+  width: calc(var(--width) * var(--unit));
+  height: calc(32 * var(--unit));
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding-right: calc(var(--inset) * var(--unit));
+  b {
+    z-index: 1;
+    color: white;
+    font: max(11px, calc(19 * var(--unit))) / 1 var(--heading);
+    -webkit-text-stroke: 2.6px #23180e;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 1px #24140e;
+  }
+  img {
+    position: absolute;
+    left: calc(var(--icon) * var(--unit));
+    width: calc(39 * var(--unit));
+  }
+}

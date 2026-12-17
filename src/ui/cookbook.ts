@@ -34,7 +34,15 @@ export function cookbookRecipeView(model: GameModel, recipe: ArmyRecipe) {
           hero.items.every((item, j) => item === source.items[j])
         );
       });
-    return countsMatch && lineupMatches ? [slot] : [];
+    const castleMatches = (['troops', 'spells'] as const).every((family) => {
+      const requested = preset.castle?.[family] ?? [];
+      const source = recipe.castle[family];
+      return (
+        requested.length === source.length &&
+        requested.every(([kind, count], i) => kind === source[i][0] && count === source[i][1])
+      );
+    });
+    return countsMatch && lineupMatches && castleMatches ? [slot] : [];
   });
   return { issue, changes, state, savedSlots };
 }

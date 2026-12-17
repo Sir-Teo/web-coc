@@ -1,0 +1,669 @@
+.result-settlement {
+  display: grid;
+  gap: 10px;
+}
+.result-settlement :is(h2, p) {
+  margin: 0;
+}
+.result-reward-section {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #a2bc805a;
+  border-radius: 10px;
+  background: #18342583;
+}
+.result-reward-section h2 {
+  font-size: 15px;
+  color: #fff0c7;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.result-reward-section p,
+.result-settlement .result-note,
+.result-replay-unavailable,
+.result-xp {
+  color: #d7e2c6;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.result-remaining {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+}
+.result-remaining > span {
+  display: inline-flex;
+  min-width: 0;
+  gap: 3px;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.result-remaining .resource-icon,
+.result-bonus-table :is(.resource-icon, .gear-image) {
+  width: 15px;
+  height: 16px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+.result-reward-section .ladder-result {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: #ffe19a;
+  font-size: 16px;
+  gap: 5px;
+}
+.result-reward-section .ladder-result b {
+  font-size: 20px;
+}
+.result-bonus-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 12px;
+  color: #fff4dc;
+  font-variant-numeric: tabular-nums;
+}
+.result-bonus-table :is(th, td) {
+  padding: 6px 2px;
+  text-align: right;
+  border-bottom: 1px solid #cad7ac30;
+  overflow-wrap: anywhere;
+}
+.result-bonus-table th:first-child {
+  text-align: left;
+  width: 40%;
+}
+.result-bonus-table thead th {
+  color: #c1d1ad;
+  font-size: 10px;
+}
+.result-bonus-table th img {
+  max-width: 15px;
+  max-height: 16px;
+  vertical-align: middle;
+}
+.result-bonus-table td:last-child {
+  color: #ffdc95;
+}
+.result-settlement .result-xp {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: #f6e0a4;
+}
+.result-settlement .result-note {
+  display: block;
+  margin: 0;
+  color: #ccdbbf;
+}
+.result-settlement .result-winnings {
+  --unit: 0.7px;
+  min-height: 0;
+  font-size: 13px;
+  h2 {
+    font-size: 15px;
+  }
+}
+.result-replay-unavailable {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: #ccdbbf;
+}
+.result-replay-unavailable svg {
+  flex: none;
+}
+.result-hero-use {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e5edce;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* The stage is centered on the exported 1111 × 770 safe area. The source
+   backdrop is wider than this so the battlefield can run out to both edges. */
+#modal-root .result-backdrop {
+  --backdrop-pad: 0px;
+  padding: 0;
+  background: url('/assets/hud-native/v19/result-sky.png') center / 102% 104% no-repeat;
+  overflow: hidden;
+}
+.result-modal {
+  container: result / size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: white;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.result-summary {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff6 transparent;
+  overscroll-behavior: contain;
+}
+.result-scene,
+.result-actions {
+  --unit: min(1.46px, 0.129cqh, 0.102cqw);
+  font-family: var(--heading);
+  line-height: 1.16;
+  text-align: center;
+  text-shadow: 0 0.13em #21170f;
+  -webkit-text-stroke: 0.15em #21170f;
+  paint-order: stroke fill;
+  * {
+    paint-order: inherit;
+  }
+  :is(h1, h2, p, b, small) {
+    font: inherit;
+    margin: 0;
+  }
+}
+.result-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 232px;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(transparent 75%, #04070377 95%, #070804c9);
+}
+.result-stage {
+  width: min(100%, calc(1111 * var(--unit)));
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: calc(10 * var(--unit));
+  font-size: clamp(12px, calc(21 * var(--unit)), 26px);
+  padding-bottom: min(32px, 3.5cqh);
+}
+.result-archer,
+.result-wizard {
+  z-index: -1;
+  pointer-events: none;
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px #0d0c0580);
+}
+.result-archer {
+  width: 39.8%;
+  right: 58%;
+  top: calc(245 * var(--unit));
+  transform: scaleX(-1);
+}
+.result-wizard {
+  width: 42.5%;
+  left: 59.5%;
+  top: calc(188 * var(--unit));
+}
+.result-heading {
+  width: calc(624 * var(--unit));
+  aspect-ratio: 624 / 274;
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -2;
+    top: calc(-458 * var(--unit));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(1180 * var(--unit));
+    aspect-ratio: 1;
+    background: url('/assets/hud-native/v19/result-rays.png') center / contain no-repeat;
+  }
+  .result-stars {
+    position: absolute;
+    inset: 0;
+  }
+  .result-star {
+    aspect-ratio: 176/174;
+    img {
+      width: 100%;
+      display: block;
+    }
+    width: 21.15%;
+    position: absolute;
+    left: 19.7%;
+    top: 23.4%;
+    &:nth-child(2) {
+      width: 28.2%;
+      left: 35.9%;
+      top: 0;
+    }
+    &:last-child {
+      left: 59.2%;
+    }
+  }
+  .result-damage {
+    position: absolute;
+    width: 40%;
+    top: 22%;
+    left: 30%;
+    font:
+      700 max(8px, calc(18 * var(--unit)))/1 'Clash Text',
+      sans-serif;
+    b {
+      display: block;
+      font: max(12px, calc(25 * var(--unit)))/1.2 var(--heading);
+      color: var(--score-color);
+    }
+  }
+  #result-title {
+    position: absolute;
+    width: 100%;
+    top: 49%;
+    aspect-ratio: 624 / 134;
+    padding-bottom: 2.7%;
+    background: url('/assets/hud-native/v19/result-banner.png') center / 100% 100% no-repeat;
+    display: grid;
+    place-items: center;
+    font: calc(36 * var(--unit))/1.08 var(--heading);
+    color: var(--title-color);
+    text-shadow: 0 0.11em #431f08;
+    -webkit-text-stroke: 0.17em #431f08;
+    outline: none;
+  }
+}
+.result-winnings {
+  display: grid;
+  justify-items: center;
+  gap: calc(5 * var(--unit));
+  min-height: calc(164 * var(--unit));
+  align-content: center;
+  h2 {
+    color: #fff1af;
+  }
+  :is(.result-loot, .result-ladder-loot) > div {
+    display: flex;
+    gap: 0.35em;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(44 * var(--unit));
+    font-size: 1.35em;
+    font-variant-numeric: tabular-nums;
+    img {
+      height: 1.26em;
+      width: 1.25em;
+      object-fit: contain;
+    }
+    small {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+  }
+  .loot-overflow-note {
+    background: #24160fbd;
+    color: #ffda82;
+    border-radius: 7px;
+    max-width: min(90cqw, 570px);
+    padding: 4px 10px;
+    font-size: clamp(10px, 0.72em, 15px);
+  }
+}
+.result-scene .result-training {
+  max-width: 48%;
+  margin: 1em auto;
+}
+.result-army {
+  max-width: 94%;
+  display: grid;
+  gap: calc(6 * var(--unit));
+  h2 {
+    font-size: 0.94em;
+  }
+  > small {
+    font-size: 0.85em;
+    color: #fff1af;
+  }
+}
+.result-army-list {
+  min-width: 0;
+  justify-content: safe center;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.result-unit {
+  position: relative;
+  flex: none;
+  width: clamp(29px, calc(47 * var(--unit)), 63px);
+  aspect-ratio: 47/65;
+  background: url('/assets/hud-native/v19/result-card.png') center / 100% 100%;
+  border-radius: 5px;
+  overflow: hidden;
+  font-size: clamp(10px, calc(13 * var(--unit)), 18px);
+  img {
+    position: absolute;
+    inset: 12% 0 0;
+    width: 100%;
+    height: 86%;
+    object-fit: cover;
+  }
+  b {
+    position: absolute;
+    top: 4%;
+    left: 0;
+    width: 100%;
+  }
+  small {
+    position: absolute;
+    left: 3%;
+    bottom: 5%;
+    padding: 1px 3px;
+    background: #282421ed;
+    border-radius: 4px;
+  }
+}
+.result-link {
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  font: clamp(11px, 1.55cqh, 16px)/1.1 var(--heading);
+  border: none;
+  min-height: 44px;
+  cursor: pointer;
+}
+.result-scene > .result-link {
+  position: absolute;
+  right: max(8px, 2cqw);
+  bottom: 0;
+}
+.result-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background:
+    url('/assets/hud-native/v19/result-ground.png') center top / 101% 100% no-repeat,
+    #070804c9;
+  padding: 4px 8px max(8px, 3cqh);
+  gap: clamp(5px, 1.35cqw, 18px);
+  button {
+    flex: 0 1 clamp(135px, calc(184 * var(--unit)), 235px);
+    min-width: 0;
+    height: clamp(48px, calc(80 * var(--unit)), 92px);
+    border: 0;
+    padding: 1px 9px 5px;
+    color: white;
+    background: var(--face) center / 100% 100% no-repeat;
+    font: clamp(11px, calc(16 * var(--unit)), 19px)/1.12 var(--heading);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    text-shadow: inherit;
+    -webkit-text-stroke: inherit;
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+  .result-home {
+    --face: url('/assets/hud-native/v19/result-home.png');
+  }
+  .result-retry {
+    --face: url('/assets/hud-native/v19/result-retry.png');
+  }
+  .result-play {
+    order: 1;
+    --face: url('/assets/hud-native/v19/result-replay.png');
+    padding-left: 4em;
+  }
+  .result-next {
+    order: 1;
+    --face: url('/assets/hud-native/v19/result-next.png');
+    padding-left: 4em;
+  }
+}
+.result-settlement {
+  margin: auto;
+  width: min(100%, 740px);
+  min-height: 100%;
+  padding: 18px;
+  background: #182d22f7;
+  align-content: start;
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    h2 {
+      font-size: 17px;
+    }
+    p {
+      font-size: 12px;
+      margin-top: 3px;
+    }
+    button {
+      flex: none;
+    }
+  }
+}
+@container result (max-aspect-ratio:1/1) {
+  .result-scene,
+  .result-actions {
+    --unit: min(0.11cqh, 0.154cqw, 1.24px);
+  }
+  .result-stage {
+    width: 100%;
+    gap: clamp(6px, 1.6cqh, 14px);
+  }
+  .result-archer,
+  .result-wizard {
+    width: 38%;
+    top: calc(315 * var(--unit));
+  }
+  .result-archer {
+    right: 63%;
+  }
+  .result-wizard {
+    left: 63%;
+  }
+  .result-winnings {
+    font-size: clamp(13px, 3.8cqw, 22px);
+  }
+  .result-army {
+    margin-top: min(1.5cqh, 14px);
+  }
+  .result-scene > .result-link {
+    right: auto;
+    justify-self: center;
+  }
+}
+@container result (max-width:519px) {
+  .result-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px 10px 9px;
+    button {
+      height: clamp(48px, 8.5cqh, 68px);
+      font-size: clamp(11px, 3.2cqw, 15px);
+    }
+  }
+  .result-modal:not([data-result-mode='provided']) .result-actions[data-count-actions='3'] {
+    :is(.result-play, .result-next) {
+      grid-column: span 2;
+      width: 50%;
+      justify-self: center;
+    }
+  }
+}
+@container result (max-height:460px) and (min-aspect-ratio:1/1) {
+  .result-scene {
+    --unit: 0.119cqh;
+  }
+  .result-stage {
+    align-self: stretch;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 0;
+  }
+  /* Reserve the 78-unit difference between the training and raid home slots. */
+  .result-scene[data-training='true'] .result-stage {
+    padding-bottom: calc(78 * var(--unit));
+  }
+  .result-archer,
+  .result-wizard {
+    top: auto;
+    bottom: 0;
+  }
+  .result-archer {
+    right: 60%;
+    width: 35.5%;
+  }
+  .result-wizard {
+    left: 61%;
+    width: 38%;
+  }
+  .result-winnings {
+    min-height: 0;
+    gap: 1px;
+    :is(.result-loot, .result-ladder-loot) > div {
+      font-size: clamp(13px, 3.9cqh, 17px);
+    }
+  }
+  .result-army {
+    gap: 2px;
+  }
+  .result-unit {
+    width: 25px;
+  }
+  .result-heading .result-damage {
+    font-size: clamp(7px, 2cqh, 11px);
+  }
+  .result-actions {
+    padding: 2px 5px 5px;
+  }
+}
+
+@container result (max-height:540px) and (max-aspect-ratio:1/1) {
+  .result-stage:has(.loot-overflow-note) {
+    gap: 4px;
+    padding-bottom: 33px;
+    .result-army {
+      margin-top: 0;
+    }
+    .result-winnings {
+      font-size: 12px;
+    }
+    .loot-overflow-note {
+      font-size: 10px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .result-arrival .result-star.earned {
+    --delay: 0ms;
+    &:nth-child(2) {
+      --delay: 115ms;
+    }
+    &:nth-child(3) {
+      --delay: 230ms;
+    }
+    img {
+      animation: result-reveal var(--spin-duration) var(--delay) backwards;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -28.74%;
+      width: 100%;
+      aspect-ratio: 110/150;
+      background: url('/assets/hud-native/v19/result-spin.png') left center / auto 100% no-repeat;
+      animation: result-roll var(--spin-duration) steps(var(--spin-steps)) var(--delay) backwards;
+      visibility: hidden;
+    }
+  }
+}
+@keyframes result-reveal {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes result-roll {
+  from {
+    background-position: 0% center;
+    visibility: visible;
+  }
+  to {
+    background-position: 100% center;
+    visibility: visible;
+  }
+}
+
+
+/* end_of_battle_screen_training has a centered second row for Next Level. */
+.result-modal[data-result-mode='provided'] {
+  .result-scene {
+    min-height: 0;
+  }
+  @container result (min-aspect-ratio: 1/1) and (min-height: 461px) {
+    .result-stage {
+      align-self: stretch;
+      justify-content: center;
+    }
+    .result-archer,
+    .result-wizard {
+      top: auto;
+      bottom: 0;
+      max-height: 80%;
+      object-position: bottom;
+    }
+  }
+  .result-actions {
+    background-image: url('/assets/hud-native/v19/result-training-ground.png');
+    --button-width: clamp(96px, min(30cqw, 26cqh), 220px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, var(--button-width)));
+    gap: clamp(4px, 1.3cqh, 14px);
+    padding-inline: 6px;
+    button {
+      height: clamp(44px, min(13cqw, 11.3cqh), 90px);
+      font-size: clamp(10px, min(3.2cqw, 2.4cqh), 19px);
+      padding-inline: 4px;
+    }
+    :is(.result-play, .result-next) {
+      padding-left: 31%;
+    }
+    .result-next {
+      grid-area: 2 / 2;
+    }
+    &:not(:has(.result-play)) {
+      grid-template-columns: repeat(4, minmax(0, calc(var(--button-width) / 2)));
+      button {
+        grid-column: span 2;
+      }
+      .result-next {
+        grid-column: 2 / span 2;
+      }
+    }
+  }
+}

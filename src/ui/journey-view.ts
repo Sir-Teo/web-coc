@@ -8,7 +8,7 @@ import {
   itemName,
   type HeroKind,
 } from '../game/native-hero-data';
-import { MAGIC_ITEMS } from '../game/magic-items';
+import { MAGIC_ITEMS, MORSEL, MORSEL_RULES } from '../game/magic-items';
 import {
   JOURNEY_TIERS,
   JOURNEY_ALL_OWNED_STARRY,
@@ -137,9 +137,12 @@ export function journeyRewardPreview(
         kept,
         sold,
         gems,
-        note: sold
-          ? `Inventory ${n(held)} / ${n(def.max)}. Keep ${n(kept)}; ${n(sold)} sold for ${n(gems)} gems.`
-          : `Inventory ${n(held)} / ${n(def.max)}. Keep all ${n(kept)}.`,
+        note:
+          kind === MORSEL && kept
+            ? `Each boosts ${MORSEL_RULES.battles} battles. Auto-activates in ${MORSEL_RULES.activationSeconds / 3600}h. Keep ${kept}.`
+            : sold
+              ? `Inventory ${n(held)} / ${n(def.max)}. Keep ${n(kept)}; ${n(sold)} sold for ${n(gems)} gems.`
+              : `Inventory ${n(held)} / ${n(def.max)}. Keep all ${n(kept)}.`,
       };
     }
     case 'equipment': {
@@ -202,13 +205,16 @@ export function journeyView(model: GameModel) {
         ? 'locked'
         : claimable.has(index)
           ? 'claimable'
-          : 'quest-blocked';
+          : quest
+            ? 'quest-blocked'
+            : 'blacksmith';
     return {
       index,
       tier,
       state,
       reached,
       taken,
+      chest: completed.has(index) ? model.journeyOreReceipt(index) : undefined,
       title: journeyRewardTitle(tier.reward, index),
       preview: state === 'claimable' ? journeyRewardPreview(model, index, snapshot) : null,
     };

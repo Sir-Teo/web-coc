@@ -1,0 +1,371 @@
+/* settings_window, middle_buttons and adv_settings_item in ui.sc.
+   The 828 × 548 scroll area contains 740-wide rows and two 300-wide sliders. */
+#modal-root .modal[data-panel='settings'] {
+  --head: clamp(50px, 10dvh, 69px);
+  width: 874px;
+  height: min(641px, 100%);
+  container: options / inline-size;
+  border-width: var(--head) 13px 14px;
+  border-image: url('/assets/hud-native/v19/settings-frame.png') 69 13 14 fill stretch;
+  .modal-header {
+    padding-inline: 4px 0;
+    .panel-heading {
+      position: absolute;
+      inset-inline: 54px;
+      h1 {
+        font-size: clamp(16px, 4.2cqi, 20px);
+      }
+    }
+    .close-btn {
+      margin-left: auto;
+      background: none;
+    }
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/settings-close.png');
+    }
+  }
+  .settings-body {
+    flex: 1;
+    min-height: 0;
+    padding: 10px max(8px, (100% - 740px) / 2) 20px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    color: #443a34;
+    background: none;
+    font-size: 13px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  section {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: clamp(14px, 2.4cqi, 17px)/1.4 var(--heading);
+    color: #50433b;
+  }
+  h3,
+  h4 {
+    font: clamp(12px, 2.1cqi, 14px)/1.35 var(--heading);
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 7px 7px 12px;
+    min-height: 64px;
+    border-radius: 8px;
+    background: url('/assets/hud-native/v19/settings-row.png') center/100% 100%;
+    color: white;
+    p {
+      margin-top: 3px;
+      font-size: 12px;
+      color: white;
+      text-shadow: 0 1px 2px #073367;
+    }
+  }
+  .settings-group h2 {
+    padding-bottom: 7px;
+    background: url('/assets/hud-native/v19/settings-divider.png') center bottom / 100% 5px
+      no-repeat;
+  }
+  .setting-copy {
+    flex: 1;
+    min-width: 0;
+    small {
+      font-size: 11px;
+      color: #6b3726;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &::after {
+        content: '';
+        flex: none;
+        width: 44px;
+        height: 44px;
+        background: url('/assets/hud-native/v19/settings-info.png') center no-repeat;
+      }
+    }
+  }
+  .setting-row h3,
+  .toggle {
+    color: white;
+    -webkit-text-stroke: 2.5px #231b18;
+    paint-order: stroke fill;
+    text-shadow: 0 1.5px #231b18;
+  }
+  .toggle {
+    flex: none;
+    width: clamp(72px, 23cqi, 188px);
+    height: 49px;
+    padding: 0 0 4px;
+    background: none;
+    border: solid transparent;
+    border-width: 0 12px;
+    border-image: url('/assets/hud-native/v19/settings-off.png') 0 12 fill stretch;
+    font: 13px var(--heading);
+    b {
+      font-weight: normal;
+      paint-order: stroke fill;
+    }
+    &.on {
+      border-image-source: url('/assets/hud-native/v19/settings-on.png');
+    }
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+  .settings-audio {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+    column-gap: clamp(14px, 7cqi, 58px);
+    h2 {
+      grid-column: 1/-1;
+    }
+  }
+  .audio-setting {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 5px;
+    background: none;
+    padding: 0;
+    output {
+      grid-area: 1/2;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #51463e;
+    }
+    .toggle {
+      width: 68px;
+      height: 44px;
+    }
+    input {
+      grid-column: 1/-1;
+      min-width: 0;
+      width: 100%;
+      height: 50px;
+      margin: 0;
+      cursor: pointer;
+      --knob: url('/assets/hud-native/v19/settings-music-muted.png');
+      --track:
+        url('/assets/hud-native/v19/settings-shine.png') center 3px/97% 6px no-repeat,
+        url('/assets/hud-native/v19/settings-fill.png') left center/var(--volume) 16px no-repeat,
+        url('/assets/hud-native/v19/settings-track.png') center/100% 18px no-repeat;
+    }
+    .toggle.on ~ input {
+      --knob: url('/assets/hud-native/v19/settings-music.png');
+    }
+    &[data-setting='sound'] input {
+      --knob: url('/assets/hud-native/v19/settings-sound-muted.png');
+    }
+    &[data-setting='sound'] .toggle.on ~ input {
+      --knob: url('/assets/hud-native/v19/settings-sound.png');
+    }
+  }
+  .settings-backup-actions {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    article {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 6px;
+    }
+  }
+  :is(.settings-save-status, .settings-rollback, article, .settings-offline [role='status']) {
+    background: #d9d6cd;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  [data-settings-save-state='failed'],
+  .settings-rollback,
+  [data-settings-offline='partial'] [role='status'] {
+    color: #72341d;
+    background: #f7d7b8;
+  }
+  .game-btn {
+    min-height: 44px;
+    font-size: 12px;
+    white-space: normal;
+    padding: 7px;
+    justify-content: center;
+  }
+  .settings-rollback .game-btn {
+    margin-top: 6px;
+  }
+  .settings-note {
+    font-size: 11px;
+    text-align: center;
+  }
+  @container options (max-width:520px) {
+    .settings-audio,
+    .settings-backup-actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .setting-row:not(.audio-setting) {
+      padding-left: 8px;
+    }
+    .settings-audio {
+      max-width: 300px;
+      margin-inline: auto;
+    }
+  }
+}
+
+/* attack_ui_size_popup separates the preview, slider and two-row control. */
+#modal-root .modal[data-panel='deployment-size'] {
+  --head: clamp(50px, 11dvh, 67px);
+  width: 800px;
+  height: min(600px, 100%);
+  border-width: var(--head) 10px 13px;
+  border-image: url('/assets/hud-native/v19/settings-size-frame.png') 67 10 13 stretch;
+  background: #cecac4;
+  .modal-header {
+    .close-btn {
+      background: none;
+    }
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/settings-size-close.png');
+    }
+  }
+  .size-body {
+    flex: 1;
+    min-height: 0;
+    padding: clamp(5px, 2dvh, 14px);
+    display: grid;
+    grid-template-rows: minmax(112px, 1fr) repeat(2, clamp(50px, 13dvh, 87px));
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(4px, 2dvh, 12px);
+    overflow: auto;
+    background: none;
+    > div {
+      border-radius: 10px;
+      background: #aba7a0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-inline: clamp(6px, 3vw, 24px);
+    }
+    .size-preview {
+      background: #eae9e1;
+      overflow: auto;
+      padding: 6px;
+    }
+  }
+  .size-samples {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 5px;
+    margin: auto;
+  }
+  [data-rows='2'] .size-samples {
+    grid-template-rows: repeat(2, auto);
+  }
+  .size-controls {
+    output {
+      font: 12px var(--heading);
+      min-width: 5ch;
+      text-align: center;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      height: 48px;
+      cursor: pointer;
+      --track:
+        url('/assets/hud-native/v19/settings-size-fill.png') left center/var(--fill) 19px no-repeat,
+        url('/assets/hud-native/v19/settings-size-track.png') center/100% 22px no-repeat;
+      --knob: url('/assets/hud-native/v19/settings-size-knob.png');
+      --track-height: 22px;
+      --thumb-height: 48px;
+      --thumb-width: 44px;
+    }
+    .size-reset {
+      width: 50px;
+      height: 50px;
+      background: url('/assets/hud-native/v19/settings-size-reset.png') center/contain no-repeat;
+    }
+  }
+  .size-rows {
+    justify-content: space-between;
+    color: white;
+    text-shadow: 0 2px #241c15;
+    -webkit-text-stroke: 3px #241c15;
+    h2 {
+      margin: 0;
+      font: clamp(13px, 3vw, 20px) var(--heading);
+      paint-order: stroke fill;
+    }
+    button {
+      background: none;
+      color: inherit;
+      text-shadow: inherit;
+      flex: none;
+      width: clamp(80px, 20vw, 148px);
+      height: clamp(44px, 11dvh, 62px);
+      font: 15px var(--heading);
+      border: solid transparent;
+      border-width: 0 12px;
+      border-image: url('/assets/hud-native/v19/settings-size-off.png') 0 12 fill stretch;
+      &[aria-checked='true'] {
+        border-image-source: url('/assets/hud-native/v19/settings-size-on.png');
+      }
+      b {
+        paint-order: stroke fill;
+      }
+    }
+  }
+}
+
+#modal-root :is(.size-controls, .audio-setting) input[type='range'] {
+  border-radius: 14px;
+  &::-webkit-slider-runnable-track {
+    height: var(--track-height, 18px);
+    background: var(--track);
+    border: 0;
+    box-shadow: none;
+  }
+  &::-moz-range-track {
+    height: var(--track-height, 18px);
+    background: var(--track);
+    border: 0;
+    box-shadow: none;
+  }
+  &::-webkit-slider-thumb {
+    width: var(--thumb-width, 50px);
+    height: var(--thumb-height, 50px);
+    margin-top: calc((var(--track-height, 18px) - var(--thumb-height, 50px)) / 2);
+    background: var(--knob) center/contain no-repeat;
+    border: 0;
+    box-shadow: none;
+  }
+  &::-moz-range-thumb {
+    width: var(--thumb-width, 50px);
+    height: var(--thumb-height, 50px);
+    background: var(--knob) center/contain no-repeat;
+    border: 0;
+    box-shadow: none;
+  }
+}

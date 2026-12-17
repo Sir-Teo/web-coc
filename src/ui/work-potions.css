@@ -1,0 +1,190 @@
+#modal-root .potion-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  box-shadow: none;
+  color: white;
+  background: url('/assets/hud-native/v19/potion-button.png') center / 100% 100%;
+  padding: 4px 8px;
+  min-height: 46px;
+  min-width: 44px;
+  font: 13px/1.12 var(--heading);
+  -webkit-text-stroke: 2.5px #122034;
+  paint-order: stroke fill;
+  text-shadow: 0 2px #122034;
+  text-align: center;
+  white-space: nowrap;
+  img {
+    height: 34px;
+    width: 30px;
+    object-fit: contain;
+  }
+  small {
+    font-size: 11px;
+    color: #fff5ba;
+  }
+  strong {
+    display: block;
+    font-size: 11px;
+    color: #bdff82;
+  }
+  &:disabled {
+    filter: none;
+    opacity: 1;
+    cursor: default;
+  }
+  &:hover:enabled {
+    filter: brightness(1.12);
+  }
+  &:active:enabled {
+    scale: 0.97;
+  }
+}
+
+#modal-root .potion-bottle {
+  position: relative;
+  display: flex;
+  small {
+    position: absolute;
+    top: -1px;
+    left: -3px;
+    color: white;
+  }
+}
+
+#modal-root .queue-potion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  gap: 6px;
+  font: 13px/1.2 var(--heading);
+  &.idle {
+    font-size: 11px;
+    img {
+      width: 25px;
+      height: 28px;
+      object-fit: contain;
+    }
+    strong {
+      margin-left: auto;
+      color: #bdff82;
+    }
+  }
+  .potion-control {
+    width: 108px;
+    flex: none;
+  }
+  .boosted-finish {
+    font:
+      13px/1.2 'Clash Text',
+      sans-serif;
+    color: #bdff82;
+  }
+}
+#modal-root .boosted-finish {
+  display: block;
+  color: #2a6616;
+  margin-top: 3px;
+}
+
+#modal-root .lab-controls .potion-control {
+  order: -2;
+  flex: 0 1 112px;
+  height: calc(100% - 4px);
+}
+
+#modal-root .lab-controls:has(.potion-control) [data-research-finish-note] {
+  display: none;
+}
+@container laboratory (width < 480px) {
+  #modal-root .lab-controls .potion-control {
+    flex-direction: column;
+    padding: 3px;
+    font-size: 10px;
+    gap: 1px;
+    img {
+      width: 23px;
+      height: 25px;
+    }
+    small,
+    strong {
+      font-size: 9px;
+    }
+  }
+  #modal-root .lab-controls:has(.potion-control) .lab-dial {
+    flex-basis: 116px;
+    padding-left: 6%;
+    font-size: 9px;
+    height: 22px;
+  }
+}
+
+/* pop_up_booster_purchase, 446 × 271. The prompt and held count are live. */
+#modal-root .modal[data-panel='work-potion'] {
+  --head: clamp(50px, 15dvh, 69px);
+  container: potion / inline-size;
+  width: 446px;
+  height: min(271px, 100%);
+  max-height: 100%;
+  padding: 0;
+  border-width: var(--head) 12px 14px;
+  border-image: url('/assets/hud-native/v19/potion-frame.png') 69 12 14 fill stretch;
+  .modal-header {
+    padding-inline: 10px 2px;
+  }
+  .panel-heading h1 {
+    font-size: clamp(14px, 5.2cqi, 21px);
+  }
+  .potion-review {
+    flex: 1;
+    min-height: 0;
+    align-content: space-evenly;
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    text-align: center;
+    font:
+      clamp(13px, 4.2cqi, 17px)/1.2 'Clash Text',
+      sans-serif;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    text-shadow: none;
+    color: #372f2a;
+    p {
+      margin: 0;
+    }
+  }
+  .potion-outcome {
+    font-size: clamp(12px, 3.65cqi, 15px);
+    b,
+    span {
+      display: block;
+    }
+    b {
+      color: #225883;
+    }
+  }
+  .potion-control {
+    width: 176px;
+    height: clamp(56px, 21dvh, 83px);
+    font-size: 18px;
+    gap: 9px;
+    img {
+      width: 44px;
+      height: 90%;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+    }
+    &:disabled {
+      filter: grayscale(1);
+    }
+  }
+}

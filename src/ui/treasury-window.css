@@ -1,0 +1,260 @@
+/* Authored 320 × 51 faces sit 334px apart in treasury_window. */
+#modal-root .treasury-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2%;
+  padding: 2px 1% 0;
+  flex: none;
+  .treasury-tab {
+    background: url('/assets/hud-native/v19/treasury-tab.png') center/100% 100% no-repeat;
+    height: clamp(44px, 8dvh, 51px);
+    border: 0;
+    color: #eee8e1;
+    font: clamp(12px, 4cqi, 18px)/1.1 var(--heading);
+    -webkit-text-stroke: 0.16em #372c25;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #372c25;
+    &[aria-current] {
+      background-image: url('/assets/hud-native/v19/treasury-selected.png');
+      color: white;
+    }
+  }
+}
+
+#modal-root .modal[data-panel='treasury'] {
+  height: min(507px, 100%);
+  @media (orientation: portrait) {
+    height: min(596px, 100%);
+  }
+  .treasury-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    padding: 12px 3%;
+    > * {
+      flex: none;
+    }
+  }
+  .treasury-overview {
+    min-height: 100%;
+    display: grid;
+    align-content: space-evenly;
+    gap: 8px;
+  }
+  .treasury-details {
+    position: absolute;
+    inset: 0 auto auto -6px;
+    border: 0;
+    background: url('/assets/hud-native/v19/hall-info.png') center / 34px no-repeat;
+  }
+  .treasury-bank {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-items: center;
+    min-height: 132px;
+  }
+  .treasury-loot {
+    width: 100%;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .treasury-row {
+    --liquid: #ffce1f;
+    &[data-treasury='elixir'] {
+      --liquid: #eb4aee;
+    }
+    &[data-treasury='dark'] {
+      --liquid: #483953;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      img {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+        margin-left: -24px;
+      }
+    }
+    summary:focus-visible,
+    summary:hover {
+      filter: brightness(1.1);
+    }
+  }
+  .treasury-meter {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    background: #61584e;
+    border: 2px solid #322c27;
+    box-shadow:
+      inset 0 3px 3px #0006,
+      0 1px 0 #fff9;
+    border-radius: 9px;
+    color: white;
+    padding: 5px 23px 5px 5px;
+    text-align: center;
+    white-space: nowrap;
+    font: clamp(11px, 3.55cqi, 16px)/1.2 var(--heading);
+    -webkit-text-stroke: 0.18em #211917;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #211917;
+    b {
+      font-weight: normal;
+    }
+    [data-treasury-bar] {
+      position: absolute;
+      inset: 1px;
+      z-index: -1;
+    }
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(#ffffff70, #fff4 44%, transparent 45%, #0002), var(--liquid);
+    }
+  }
+  .treasury-transfer {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 5px;
+    margin: 3px;
+    padding: 9px;
+    font-size: clamp(11px, 3.5cqi, 14px);
+    [data-treasury-over] {
+      grid-column: span 2;
+      color: #8c3424;
+      &:empty {
+        display: none;
+      }
+    }
+  }
+  .treasury-copy {
+    margin: 0;
+    font-size: clamp(14px, 4.3cqi, 21px);
+    line-height: 1.22;
+    text-align: center;
+  }
+  :is(
+    .treasury-summary,
+    .treasury-receipt,
+    .treasury-bonus-section,
+    .treasury-gate,
+    .treasury-transfer
+  ) {
+    background: #0000000f;
+    border-radius: 9px;
+    box-shadow:
+      inset 0 2px #0001,
+      0 1px #fff8;
+  }
+  :is(.treasury-summary, .treasury-receipt, .treasury-bonus-section, .treasury-gate) {
+    display: grid;
+    text-align: center;
+    gap: 6px;
+    padding: 10px;
+    h2,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    .game-btn {
+      justify-self: center;
+    }
+  }
+  .treasury-bonus-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 13px;
+    > div {
+      display: grid;
+      gap: 5px;
+      padding: 5px 2px;
+      background: #ffffff70;
+      border-radius: 6px;
+    }
+    strong {
+      display: block;
+    }
+    .loss [data-bonus-lost] {
+      color: #8b3316;
+    }
+  }
+  .treasury-retained {
+    display: grid;
+    gap: 5px;
+  }
+  .treasury-footer {
+    flex: none;
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+    color: #463b30;
+    padding: 5px 8px 0;
+    p {
+      font:
+        700 14px/1.14 'Clash Text',
+        sans-serif;
+      margin: 0;
+    }
+  }
+  .treasury-collect {
+    background: url('/assets/hud-native/v19/inventory-confirm.png') center/100% 100% no-repeat;
+    border: 0;
+    width: 174px;
+    height: 80px;
+    font: 22px/1 var(--heading);
+    color: white;
+    -webkit-text-stroke: 0.16em #352514;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #352514;
+  }
+  @container inventory (width < 485px) {
+    .treasury-bank {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .treasury-loot {
+      width: 150px;
+      justify-self: center;
+      margin-top: 0;
+    }
+  }
+  @media (max-height: 460px) {
+    .treasury-body {
+      padding-block: 4px;
+      gap: 6px;
+    }
+    .treasury-footer {
+      grid-template-columns: 1fr auto;
+      p {
+        font-size: 13px;
+      }
+    }
+    .treasury-collect {
+      width: 126px;
+      height: 52px;
+      font-size: 17px;
+    }
+    .treasury-copy {
+      font-size: 16px;
+    }
+  }
+}

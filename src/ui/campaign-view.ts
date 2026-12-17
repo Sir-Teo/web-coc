@@ -35,10 +35,13 @@ export const CAMPAIGN_RANGES = NATIVE_CAMPAIGN.reduce<
   else ranges.push({ family, first: index, last: index });
   return ranges;
 }, []);
+export const campaignScore = (model: GameModel, index: number) =>
+  Math.min(3, Math.max(0, model.state.nativeCampaign?.stars[index] ?? 0));
+
 export function campaignStageView(model: GameModel, index: number, armyReady = model.armyReady) {
   const stage = NATIVE_CAMPAIGN[index];
   const gate = campaignGate(model, index),
-    score = Math.min(3, Math.max(0, model.state.nativeCampaign?.stars[index] ?? 0)),
+    score = campaignScore(model, index),
     drill = practiceLevelAt(index);
   const loot = model.campaignLoot(index, 'goblin-v1');
   const hasLoot = loot.gold + loot.elixir + (loot.dark ?? 0) > 0;
@@ -77,9 +80,13 @@ export function campaignMatches(row: CampaignStageView, filter: CampaignFilter) 
         : row.score === 3)
   );
 }
-export function campaignView(model: GameModel, filter: CampaignFilter = 'all') {
+export function campaignView(model: GameModel, filter: CampaignFilter = 'all', goblinOnly = false) {
   const armyReady = model.armyReady;
-  const rows = NATIVE_CAMPAIGN.map((_, i) => campaignStageView(model, i, armyReady));
+  const rows = NATIVE_CAMPAIGN.flatMap((stage, i) =>
+    goblinOnly && (stage.family ?? 'goblin') !== 'goblin'
+      ? []
+      : [campaignStageView(model, i, armyReady)],
+  );
   const visible = rows.filter((row) => campaignMatches(row, filter));
   const counts = Object.fromEntries(
     CAMPAIGN_FILTERS.map((k) => [k, rows.filter((row) => campaignMatches(row, k)).length]),

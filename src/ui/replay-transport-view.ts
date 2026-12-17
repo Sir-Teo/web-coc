@@ -2,7 +2,25 @@ import type { GameModel } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
 import { ladderTrophies } from '../game/ladder';
+import { replayTimelineMarkers, nextReplayEventTime } from './rea-helpers';
 import { battleModeInfo } from './battle-scout-view';
+
+// The recording is immutable during playback. Rebuilding this index on every tick
+// would re-sum every simulation step even when the timeline is off screen.
+const timelines = new WeakMap<object, ReturnType<typeof replayTimelineMarkers>>();
+export function replayMarkers(model: GameModel) {
+  const recording = model.replayRecording();
+  if (!recording || !model.replay || model.goblinRaid) return [];
+  let events = timelines.get(recording);
+  if (!events) {
+    events = replayTimelineMarkers(recording.steps, recording.actions, model.replay.duration);
+    timelines.set(recording, events);
+  }
+  return events;
+}
+export function nextReplayMarker(model: GameModel) {
+  return model.replay ? nextReplayEventTime(replayMarkers(model), model.replay.time) : null;
+}
 
 export type ReplayArtState = 'ready' | 'loading' | 'offline';
 
@@ -125,6 +143,7 @@ export function replayTransportView(
     canBack: jumps && r.time > 1e-9,
     canForward: jumps && r.time < r.duration - 1e-9,
     canFirst: jumps && first !== null,
+    canNext: jumps && replayMarkers(model).length > 0,
     canRestart: !opening && !scrubbing,
     canExport: !opening && !!model.replayRecording(),
   };

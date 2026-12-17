@@ -1,0 +1,127 @@
+#modal-root .bonus-locked {
+  display: grid;
+  text-align: center;
+  > img {
+    width: 106px;
+    justify-self: center;
+  }
+  > p {
+    margin: 0;
+  }
+  .game-btn {
+    justify-self: center;
+    min-height: 44px;
+    white-space: normal;
+  }
+}
+#modal-root .modal[data-panel='castle-repair'] {
+  --head: clamp(48px, 13dvh, 65px);
+  width: 690px;
+  max-width: 100%;
+  height: min(518px, 100%);
+  max-height: 100%;
+  container: repair / size;
+  border-width: var(--head) 14px 22px;
+  border-image: url('/assets/hud-native/v19/castle-repair-window.png') 65 14 22 fill stretch;
+  padding: 0;
+  .modal-header {
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/inventory-close.png');
+    }
+    .panel-heading h1 {
+      font-size: clamp(12px, 3.7cqi, 25px);
+    }
+    &:not(:has(.panel-back-btn)) .panel-heading {
+      padding-left: 44px;
+    }
+  }
+  .castle-repair {
+    display: grid;
+    grid-template-columns: 50% 48%;
+    gap: 2%;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: none;
+    font:
+      700 clamp(12px, min(3.2cqi, 5cqh), 20px)/1.18 'Clash Text',
+      sans-serif;
+    section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      text-align: center;
+      padding: 4px 6%;
+      color: white;
+      gap: 5px;
+      min-width: 0;
+      img {
+        width: 100%;
+        height: 42cqh;
+        object-fit: contain;
+        min-height: 60px;
+      }
+      &:last-child img {
+        height: min(49cqh, calc(100cqh - 128px));
+      }
+    }
+    h2 {
+      font: 1.06em/1.15 var(--heading);
+      margin: 0;
+      color: #ffe597;
+    }
+    p {
+      margin: 0;
+    }
+    .castle-bonus {
+      background: url('/assets/hud-native/v19/castle-repair-bonus.png') center/100% 100% no-repeat;
+      width: min(100%, 262px);
+      padding: 5px 4px 6px;
+      &::before {
+        display: block;
+        content: '';
+        margin: 0 auto 4px;
+        width: min(127px, 84%, 32cqh);
+        aspect-ratio: 129 / 23;
+        background: url('/assets/hud-native/v19/castle-repair-stars.png') center / contain no-repeat;
+      }
+      color: #392f2a;
+      font-size: 0.92em;
+    }
+    button {
+      min-height: 44px;
+      max-width: 100%;
+      white-space: normal;
+    }
+    .castle-price {
+      background: url('/assets/hud-native/v19/castle-repair-price.png') center/100% 100% no-repeat;
+      width: min(100%, 174px, 44cqh);
+      aspect-ratio: 174/80;
+      font: clamp(11px, min(3.6cqi, 5cqh), 21px)/1 var(--heading);
+      padding: 0 11% 0 0;
+      border: none;
+      color: white;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.16em #352514;
+      text-shadow: 0 2px #352514;
+      cursor: pointer;
+      &:active {
+        scale: 0.97;
+      }
+    }
+  }
+  @container repair (width < 440px) {
+    .castle-repair section {
+      padding-inline: 5%;
+      img,
+      &:last-child img {
+        height: 27cqh;
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { isSpellKind, type TroopKind } from '../game/data';
+import { isSpellKind, type TroopKind, type SpellKind } from '../game/data';
 import { TROOP_SOURCE } from '../game/native-units';
 import { HERO_SOURCE, PET_SOURCE, type HeroKind, type PetKind } from '../game/native-hero-data';
 import { SPELL_NAMES } from '../game/troop-progression';
@@ -18,7 +18,23 @@ export function rosterIcon(kind: string) {
 export const heroRosterIcon = (kind: HeroKind) => iconPath('hero', HERO_SOURCE[kind]);
 export const petRosterIcon = (kind: PetKind) => iconPath('pet', PET_SOURCE[kind]);
 
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** The info screen uses BigPicture. Two exports are also present on the results screen. */
+export function unitPortrait(kind: TroopKind | SpellKind) {
+  if (isSpellKind(kind)) return rosterIcon(kind)!;
+  const picture =
+    kind === 'archer' || kind === 'wizard'
+      ? `result-${kind}.png`
+      : `units/${slug(TROOP_SOURCE[kind])}.webp`;
+  return `/assets/hud-native/v19/${picture}`;
+}
+
 function iconPath(category: 'hero' | 'spell' | 'troop' | 'pet', name: string) {
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  return `/assets/catalog-native/roster/${category}-${slug}.png`;
+  return `/assets/catalog-native/roster/${category}-${slug(name)}.png`;
+}
+
+/** Workshop cards and self-destruct controls use distinct exports from the siege slot. */
+export function siegeIcon(kind: TroopKind, role: 'train' | 'release') {
+  return `/assets/hud-native/v19/siege-${role}-${slug(TROOP_SOURCE[kind])}.png`;
 }

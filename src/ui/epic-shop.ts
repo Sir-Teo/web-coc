@@ -52,16 +52,10 @@ export function epicShopItemView(m: GameModel, slug: string) {
 
 /** A compact preview, using the authored details and the actual linked ability row. */
 export function epicShopPreview(slug: string, level: number) {
-  const stats = itemStats(slug, level),
-    attributes = equipmentAttributes(slug, level);
-  const effect = attributes
-    .slice(4)
-    .filter(([, value]) => value !== '—')
-    .slice(0, 2);
-  const bonus = attributes.slice(0, 4).find(([, value]) => value !== '—');
+  const stats = itemStats(slug, level);
   return {
     passive: stats.passive,
     description: EQUIPMENT_DESCRIPTIONS[slug] ?? 'See the linked equipment attributes in Details.',
-    attributes: [...effect, ...(bonus ? [bonus] : [])],
+    attributes: equipmentAttributes(slug, level, true),
   };
 }

@@ -1,0 +1,364 @@
+.modal:has(.troop-info-body) .modal-header {
+  display: grid;
+  grid-template-columns: clamp(56px, 16%, 94px) minmax(0, 1fr) clamp(56px, 16%, 94px);
+  text-align: center;
+}
+.modal:has(.troop-info-body) .panel-heading {
+  grid-column: 2;
+}
+.modal:has(.troop-info-body) .close-btn {
+  justify-self: end;
+}
+.modal:has(.troop-info-body) .panel-back-btn {
+  background: url('/assets/hud-native/v19/unit-back.png') left center/contain no-repeat;
+  width: 100%;
+  height: clamp(44px, 9cqi, 49px);
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.modal:has(.troop-info-body) .panel-back-btn:active {
+  transform: scale(0.96);
+}
+
+/* troop_info (18875) puts a 343px portrait well beside a 384px stats column. */
+.modal .troop-info-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #ebe9e4;
+  color: #343336;
+  gap: 0;
+}
+.troop-info-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 343fr) minmax(0, 384fr);
+  align-items: start;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  font:
+    600 14px/1.35 system-ui,
+    sans-serif;
+}
+.troop-info-hero {
+  min-width: 0;
+  background: url('/assets/hud-native/v19/unit-panel.png') center/100% 100% no-repeat;
+  border-radius: 7px;
+  text-align: center;
+  padding: 8px 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.troop-info-hero > img {
+  display: block;
+  width: 100%;
+  height: 286px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 4px #1d121444);
+}
+.troop-info-hero.super-unit > img {
+  background: url('/assets/hud-native/v19/unit-super.png') center/contain no-repeat;
+}
+.spell-info-body .troop-info-hero > img {
+  padding: 34px;
+}
+.troop-info-hero > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+}
+.troop-info-hero .eyebrow {
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  margin: 0;
+  font: 15px/1.25 var(--heading);
+  padding-top: 6px;
+  letter-spacing: 0;
+}
+.troop-info-hero p {
+  font-size: 14px;
+  margin: 0 0 14px;
+  max-width: 36ch;
+  color: #353136;
+}
+.troop-stats {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+}
+.troop-stats > div {
+  grid-column: 1/-1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42% minmax(0, 1fr);
+  min-width: 0;
+  gap: 4px;
+  padding: 4px 6px 6px;
+  background: url('/assets/hud-native/v19/unit-field.png') center bottom/100% 3px no-repeat;
+}
+.troop-stats dt,
+.troop-stats dd {
+  margin: 0;
+  min-width: 0;
+}
+.troop-stats dt {
+  font-size: 13px;
+  font-weight: 650;
+  color: #59565a;
+}
+.troop-stats dd {
+  font-weight: 800;
+  text-align: right;
+}
+.troop-stats > .unit-field dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.unit-field dt::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: var(--stat-icon) center/contain no-repeat;
+}
+.troop-stats > .unit-stat {
+  grid-column: auto;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  background: url('/assets/hud-native/v19/info-stat.png') center/100% 100% no-repeat;
+  gap: 0 6px;
+  padding: 6px 9px 9px;
+  position: relative;
+  min-height: 57px;
+}
+.troop-stats > .unit-stat::before {
+  content: '';
+  grid-row: 1/3;
+  aspect-ratio: 1;
+  background: var(--stat-icon) center/contain no-repeat;
+}
+.troop-stats > .unit-stat dt {
+  font-size: 12px;
+  line-height: 1.15;
+}
+.troop-stats > .unit-stat dd {
+  text-align: left;
+  line-height: 1.15;
+}
+.troop-stats > div:has(.unit-meter) {
+  padding-bottom: 15px;
+}
+.unit-meter {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  height: 7px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: url('/assets/hud-native/v19/info-track.png') center/100% 100%;
+}
+.unit-meter i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: url('/assets/hud-native/v19/info-fill.png') center/100% 100%;
+}
+.unit-summary,
+.unit-facts {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.troop-info-scroll
+  :is(.hero-stats-note, .troop-tactic, .troop-detail-research, .troop-availability) {
+  margin: 0;
+  min-width: 0;
+}
+.troop-tactic {
+  color: #48474c;
+  font-size: 14px;
+}
+.troop-availability,
+.troop-detail-research {
+  background: #d6d4cf;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 10px;
+  font-size: 13px;
+}
+.troop-availability small {
+  margin-left: auto;
+}
+.troop-availability strong {
+  color: #893922;
+}
+.troop-availability:is([data-troop-availability='ready'], [data-spell-availability='ready'])
+  strong {
+  color: #336414;
+}
+.troop-detail-research :is(.eyebrow, .detail-research-label) {
+  color: #535158;
+  font-weight: 800;
+  text-shadow: none;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.troop-detail-research small,
+.troop-availability small {
+  font-size: 12px;
+}
+.troop-research-quote {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.troop-research-quote .resource-icon {
+  width: 17px;
+  height: 19px;
+}
+.troop-info-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #d4d1cb;
+  border-top: 1px solid #b4b1ae;
+}
+.troop-info-actions button {
+  width: min(45%, 194px);
+  min-width: 44px;
+  min-height: 52px;
+  background: var(--unit-button) center/100% 100% no-repeat;
+  border-radius: 9px;
+  color: white;
+  text-shadow: var(--coc-outline-sm);
+  font: 14px/1.2 var(--heading);
+  padding: 6px 8px 10px;
+  white-space: normal;
+}
+.unit-barracks {
+  --unit-button: url('/assets/hud-native/v19/unit-barracks.png');
+}
+.unit-upgrade {
+  --unit-button: url('/assets/hud-native/v19/unit-upgrade.png');
+}
+.troop-info-actions button:hover {
+  filter: brightness(1.08);
+}
+.troop-info-actions button:active {
+  transform: scale(0.96);
+}
+@media (max-width: 730px), (max-height: 600px) {
+  .troop-info-scroll {
+    padding: 8px;
+    gap: 8px;
+    font-size: 12px;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  }
+  .troop-info-hero {
+    padding: 5px 6px 0;
+  }
+  .troop-info-hero > img {
+    height: clamp(120px, 25vw, 205px);
+  }
+  .spell-info-body .troop-info-hero > img {
+    padding: 14px;
+  }
+  .troop-info-hero .eyebrow {
+    font-size: 11px;
+    padding-top: 4px;
+  }
+  .troop-info-hero p,
+  .troop-tactic {
+    font-size: 12px;
+  }
+  .troop-stats {
+    gap: 3px;
+  }
+  .troop-stats > div {
+    padding: 3px 4px 5px;
+  }
+  .troop-stats > .unit-stat {
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding: 4px 5px 7px;
+    gap: 0 4px;
+    min-height: 46px;
+  }
+  .troop-stats dt,
+  .troop-stats > .unit-stat dt {
+    font-size: 11px;
+  }
+  .troop-info-actions {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .troop-info-actions button {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 4px 7px 8px;
+  }
+}
+@media (max-width: 520px) {
+  .unit-summary {
+    display: contents;
+  }
+  .troop-info-hero {
+    order: -2;
+  }
+  .unit-facts {
+    order: -1;
+  }
+  .troop-info-scroll {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .troop-info-hero {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .troop-info-hero > img {
+    width: 38%;
+    height: 138px;
+    flex-shrink: 0;
+  }
+  .troop-info-hero p {
+    color: #251f20;
+    background: #f5f3efcc;
+    padding: 5px;
+    border-radius: 5px;
+  }
+  .troop-info-hero > div {
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .troop-info-actions button {
+    font-size: 11px;
+    width: 50%;
+  }
+}

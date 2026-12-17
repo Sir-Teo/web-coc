@@ -1,8 +1,9 @@
+import { labels } from '../../reference/hud/settings-19.json';
 import type { GameModel } from '../game/model';
 import type { OfflineStatus } from '../offline';
 import { MUSIC_VOLUME } from '../game/music';
 
-export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'hero-ability-auto' | 'haptics' | 'fullscreen';
+export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'hero-ability-auto' | 'two-row-deployment' | 'haptics' | 'fullscreen';
 export interface SettingRow {
   key: SettingAction;
   title: string;
@@ -17,11 +18,12 @@ export function settingsRows(model: GameModel, platform: SettingPlatform) {
   const s = model.state.settings;
   const percent = (value: number) => Math.round(value * 100);
   const audio: SettingRow[] = [
-    { key: 'sound', title: 'Sound effects', description: 'Interface, village and battle sounds.', on: s.sound, volume: percent(s.effectsVolume ?? 1) },
-    { key: 'music', title: 'Music', description: 'Village and battle music.', on: s.music, volume: percent(s.musicVolume ?? MUSIC_VOLUME) },
+    { key: 'music', title: labels.MUSIC, description: 'Village and battle music.', on: s.music, volume: percent(s.musicVolume ?? MUSIC_VOLUME) },
+    { key: 'sound', title: labels.SFX, description: 'Interface, village and battle sounds.', on: s.sound, volume: percent(s.effectsVolume ?? 1) },
   ];
   const gameplay: SettingRow[] = [
     { key: 'hero-ability-auto', title: 'Automatic Hero abilities', description: 'Use an unspent Hero ability when the Hero takes lethal damage. Off means manual activation only.', on: !s.manualHeroAbilities },
+    { key: 'two-row-deployment', title: labels['2_ROW_DEPLOYMENT_BAR'], description: 'Show two rows of troops and spells in Main Village attacks.', on: !!s.twoRowDeployment },
     ...(platform.vibration ? [{ key: 'haptics' as const, title: 'Vibration', description: 'Light feedback on deployments, destroyed buildings and stars.', on: s.haptics !== false }] : []),
   ];
   const display: SettingRow[] = [

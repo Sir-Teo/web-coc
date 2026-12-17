@@ -1,7 +1,10 @@
+import { ORE_KEYS } from '../game/equipment';
 import { unlockTownHall } from '../game/data';
 import {
   TREASURY_RESOURCES,
   treasuryTransfer,
+  treasuryOutcome,
+  type StarBonusDeposit,
   type TreasuryResource,
   type Treasury,
 } from '../game/leagues';
@@ -11,6 +14,20 @@ export const TREASURY_NAMES: Record<TreasuryResource, string> = {
   elixir: 'Elixir',
   dark: 'Dark Elixir',
 };
+export function bonusReceiptSummary(deposit: StarBonusDeposit) {
+  const resources = {
+    banked: 'Resources sent to the Treasury.',
+    partial: 'Only part of the reward fit in the Treasury.',
+    full: 'The Treasury was full. No resources were banked.',
+    locked: 'The Treasury is locked.',
+  }[treasuryOutcome(deposit)];
+  if (!ORE_KEYS.some((k) => deposit.reward[k])) return resources;
+  return (
+    resources +
+    (ORE_KEYS.some((k) => deposit.taken[k]) ? ' Ore credited separately.' : ' No ore was added.')
+  );
+}
+
 export const TREASURY_DARK_TOWN_HALL = 7;
 /** Exact current deposit and collection projections, using the model's whole-unit transfer. */
 export function treasuryView(m: GameModel) {
@@ -35,8 +52,6 @@ export function treasuryView(m: GameModel) {
   const reward = deposit.reward;
   const rows = TREASURY_RESOURCES.map((k) => {
     const bankRoom = Math.max(0, capacity[k] - held[k]);
-    const bonusFit =
-      gate === 'ready' ? deposit.taken[k] : Math.min(reward[k], Math.floor(bankRoom));
     return {
       kind: k,
       name: TREASURY_NAMES[k],
@@ -50,8 +65,8 @@ export function treasuryView(m: GameModel) {
       move: gate === 'ready' ? quote.moved[k] : 0,
       remain: gate === 'ready' ? quote.remaining[k] : held[k],
       bonus: reward[k],
-      bonusFit,
-      bonusLost: reward[k] - bonusFit,
+      bonusFit: deposit.taken[k],
+      bonusLost: deposit.lost[k],
       visible: capacity[k] > 0 || held[k] > 0,
       full: held[k] > 0 && held[k] >= capacity[k],
     };

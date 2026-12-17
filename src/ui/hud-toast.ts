@@ -1,5 +1,6 @@
 type Insets = { top: number; right: number; bottom: number; left: number };
 type Box = { left: number; top: number; right: number; bottom: number };
+type Point = { x: number; y: number };
 const GAP = 8;
 const overlaps = (a: Box, b: Box) =>
   a.left < b.right + GAP &&
@@ -8,7 +9,11 @@ const overlaps = (a: Box, b: Box) =>
   a.bottom > b.top - GAP;
 
 /** Find space for a transient message without covering the active HUD labels or controls. */
-export function positionHudToast(root: HTMLElement, insets: Insets) {
+export function positionHudToast(
+  root: HTMLElement,
+  insets: Insets,
+  target?: { center: Point; extent: Point },
+) {
   const toast = root.querySelector<HTMLElement>('#toast');
   if (!toast) return;
   toast.removeAttribute('data-toast-anchor');
@@ -22,14 +27,18 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
   // The host has the drawer's final bounds even while the sheet animates in.
   const drawer = '#drawer:not(.dragging):not([inert]):has(.drawer-sheet)';
   const drawerOpen = !!root.querySelector(drawer);
-  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen) return;
+  // A landscape Shop notice has a reserved position in the wallet row.
+  if (drawerOpen && getComputedStyle(toast).getPropertyValue('--notice')) return;
+  const award = root.querySelector('#achievement-notice:not(:empty)');
+  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award) return;
   const protectedHud = battle
-    ? '.battle-enemy,.battle-clock,.destruction,.prep-banner,.practice-guide,' +
-      '.battle-bottom > button,.deploy-tray,.replay-controls'
+    ? '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-live-top > .tutorial-toggle,' +
+      '.battle-bottom > button,.deployment-shortcut button,.deploy-tray,.replay-controls'
     : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
       '.bottom-left,.bottom-right,.bottom-center' +
+      (award ? ',#achievement-notice,.starter-launch,.collect-btn,.train-add' : '') +
       (editor
-        ? ',.editor-heading,.editor-camera,.edit-toolbar,.wall-move-toolbar,.building-context'
+        ? ',.editor-heading,.editor-camera,.editor-rail,.editor-tray,.village-shift,.edit-toolbar,.wall-move-toolbar,.building-context'
         : '') +
       (coaching ? ',.coach-banner,.coach-target' : '') +
       (drawerOpen ? `,${drawer}` : '');
@@ -59,6 +68,12 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
           ];
     });
   const blockers = boxes(protectedHud);
+  if (target) {
+    const { center, extent } = target;
+    const x = center.x - bounds.left;
+    const y = center.y - bounds.top;
+    blockers.push({ left: x - extent.x, right: x + extent.x, top: y - extent.y, bottom: y + extent.y });
+  }
   // On a very short phone, the drawer or camera row can leave no large open
   // rectangle. A second pass still protects the instruction and its action.
   const priorities = coaching
@@ -67,7 +82,7 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
       ? [
           blockers,
           boxes(
-            '.editor-heading,.editor-camera,.edit-toolbar,.wall-move-toolbar,.building-context button,.placement-banner',
+            '.editor-heading,.editor-camera,.editor-rail,.editor-tray,.village-shift,.edit-toolbar,.wall-move-toolbar,.building-context button,.placement-banner',
           ),
         ]
       : placement
@@ -82,6 +97,7 @@ export function positionHudToast(root: HTMLElement, insets: Insets) {
     for (const width of new Set([
       originalWidth,
       ...[320, 260, 200, 180, 160, 140, 128, 120, 112].map((n) => Math.min(n, originalWidth)),
+      ...(award ? [84] : []),
     ])) {
       toast.style.setProperty('--toast-width', `${width}px`);
       const height = toast.getBoundingClientRect().height;

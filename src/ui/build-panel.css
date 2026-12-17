@@ -1,0 +1,892 @@
+/* shop2 uses a single row of portrait cards. The live village wallet moves
+   below that row on wide screens, keeping the storage shortcuts functional. */
+#drawer [data-drawer='shop'] {
+  --tabs: clamp(54px, 16vh, 92px);
+  --tools: clamp(46px, 11vh, 68px);
+  --card: clamp(180px, 33vh, 300px);
+  --heading-room: 0px;
+  --edge: max(7px, env(safe-area-inset-left));
+  --end: max(7px, env(safe-area-inset-right));
+  background: #ebe9e1;
+  max-height: none;
+  border: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  .drawer-head {
+    flex: none;
+    height: var(--tabs);
+    margin-bottom: var(--heading-room);
+    gap: 7px;
+    padding: 0 var(--end) 0 var(--edge);
+    border-bottom: none;
+    box-shadow: none;
+  }
+  .drawer-head h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    width: min(74vw, calc(var(--heading-room) * 8));
+    height: var(--heading-room);
+    padding-bottom: 0;
+    font-size: clamp(15px, 3.25vh, 25px);
+    background: url('/assets/shop-native/v19/heading-buildings.png') center top / 100% auto
+      no-repeat;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  h2[data-shop-heading='deco'] {
+    background-image: url('/assets/shop-native/v19/heading-deco.png');
+    background-size: 100% 113%;
+  }
+  h2[data-shop-heading='treasure'] {
+    background-image: url('/assets/shop-native/v19/heading-treasure.png');
+  }
+  .build-availability {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    background: #312d2a;
+    border-radius: 6px;
+    padding: 4px;
+    color: white;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .build-availability svg {
+    color: #ffd363;
+  }
+  .close-btn {
+    background: url('/assets/shop-native/v19/close.png') center / contain no-repeat;
+    border: 0;
+    box-shadow: none;
+    width: clamp(44px, 10vh, 60px);
+    height: clamp(44px, 10vh, 60px);
+  }
+  .close-btn svg {
+    display: none;
+  }
+  .shop-tabs {
+    display: flex;
+    gap: 0;
+    flex: 1;
+    height: 100%;
+    justify-content: safe center;
+    max-width: none;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+  .shop-tabs .tab {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 1 0 54px;
+    max-width: calc(var(--tabs) * 1.34);
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: url('/assets/shop-native/v19/inactive.png') center / 100% 100% no-repeat;
+    box-shadow: none;
+  }
+  .shop-tabs .tab.active {
+    background-image: url('/assets/shop-native/v19/active.png');
+  }
+  .shop-tabs .village-icon {
+    display: block;
+    width: 86%;
+    height: 58%;
+    position: absolute;
+    top: 30%;
+  }
+  .shop-tabs .active .village-icon {
+    top: 13%;
+    height: 63%;
+  }
+  .shop-tabs .tab > span {
+    position: absolute;
+    bottom: 5%;
+    color: white;
+    font-size: clamp(9px, 1.7vh, 13px);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 2px #32261c;
+    text-shadow: 0 1px #32261c;
+  }
+  .shop-tabs .tab:not(.active) > span {
+    display: none;
+  }
+  .shop-tabs .active {
+    flex-basis: 79px;
+  }
+  .build-tools {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-self: center;
+    flex: none;
+    width: min(100%, 840px);
+    height: var(--tools);
+    padding: 1px var(--end) 2px var(--edge);
+    gap: 3px;
+  }
+  .build-tools .game-btn {
+    min-width: 0;
+    min-height: 44px;
+    padding: 1px 3px;
+    gap: 3px;
+    font: 400 clamp(10px, 1.8vh, 15px)/1 var(--heading);
+    background: url('/assets/shop-native/v19/shortcut.png') center / 100% 100% no-repeat;
+    box-shadow: none;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    text-shadow: 0 1px #332b1d;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 1.6px #332b1d;
+  }
+  .build-tools .village-icon {
+    width: 28%;
+    height: 80%;
+  }
+  .shop-strip {
+    flex: none;
+    height: calc(var(--card) + 14px);
+    padding: 5px 12px 9px;
+    gap: clamp(4px, 0.65vw, 12px);
+    overscroll-behavior: contain;
+    scrollbar-color: #958f83 transparent;
+    background: #0002;
+  }
+  @media (max-width: 740px) {
+    .build-tools .game-btn {
+      flex-direction: column;
+      gap: 0;
+      font-size: 9px;
+    }
+    .build-tools .village-icon {
+      width: 30px;
+      height: 27px;
+    }
+  }
+  @media (max-width: 520px) {
+    --tabs: 62px;
+    --tools: 50px;
+    .build-availability {
+      display: none;
+    }
+    .shop-tabs .tab {
+      flex-basis: 70px;
+    }
+    .build-tools .game-btn {
+      font-size: clamp(7px, 2.1vw, 10px);
+    }
+  }
+}
+
+@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+  #ui.village-view:has([data-drawer='shop']) {
+    --wallet: clamp(44px, 11vh, 76px);
+    --bottom: calc(var(--wallet) + env(safe-area-inset-bottom));
+    --top: env(safe-area-inset-top);
+    &:has(.coach-banner) {
+      --top: calc(env(safe-area-inset-top) + clamp(60px, 10vh, 84px));
+    }
+    #hud :is(.player-hud, .village-status, .right-tools, .left-tools) {
+      display: none;
+    }
+    #hud .coach-banner {
+      max-height: calc(var(--top) - var(--hud-top));
+      overflow-y: auto;
+      top: var(--hud-top);
+      left: var(--edge-l);
+      transform: none;
+      max-width: calc(100vw - var(--edge-l) - var(--edge-r));
+    }
+    #drawer {
+      bottom: var(--bottom);
+    }
+    #drawer.dragging .drawer-sheet {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+    #drawer [data-drawer='shop'] {
+      --space: calc(
+        100dvh - var(--top) - var(--bottom) - var(--tabs) - var(--tools) - var(--heading-room)
+      );
+      @media (min-height: 385px) {
+        --heading-room: clamp(30px, 8vh, 72px);
+      }
+      --card: min(440px, var(--space) - 14px);
+      height: calc(100dvh - var(--top) - var(--bottom));
+
+      border-radius: 0;
+      padding-bottom: 0;
+      .drawer-head {
+        border-radius: 0;
+      }
+      .build-tools {
+        order: 1;
+      }
+      .shop-strip {
+        order: 2;
+        flex: 1;
+        align-items: center;
+        margin-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+        padding-inline: 7px;
+      }
+    }
+    #hud .resources {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: var(--bottom);
+      padding: 0 calc(env(safe-area-inset-right) + 14px) env(safe-area-inset-bottom)
+        calc(env(safe-area-inset-left) + 27px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(36px, 5vw, 72px);
+      background: linear-gradient(#f4f2eb, #dfdcd4);
+    }
+    /* There is no empty map area around the full-width catalog. Reserve
+       space beside the balances while a village notice is visible. */
+    &:has(#toast.show):has(#drawer:not(.dragging, [inert])):not(:has(.modal-backdrop)) {
+      --notice: min(29vw, 270px);
+      #hud .resources {
+        padding-right: calc(env(safe-area-inset-right) + 22px + var(--notice));
+      }
+      #toast {
+        top: auto;
+        left: auto;
+        right: calc(env(safe-area-inset-right) + 4px);
+        bottom: calc(env(safe-area-inset-bottom) + var(--wallet) / 2);
+        transform: translateY(50%);
+        width: var(--notice);
+        padding: 3px 5px;
+        font-size: clamp(10px, 1.7vh, 14px);
+        line-height: 1.14;
+        transition: opacity 0.2s;
+      }
+    }
+    #hud .resources .resource-bar {
+      flex: 1;
+      min-width: 0;
+      max-width: 190px;
+      margin: 0;
+      height: clamp(23px, 5.5vh, 36px);
+    }
+    #hud .resource-topline {
+      display: none;
+    }
+    #hud .resources .resource-plus {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    #hud .resources .resource-amount {
+      font-size: clamp(11px, 1.8vw, 21px);
+    }
+    #hud .resources .resource-amount[data-wallet-size='long'],
+    #hud .resources .resource-amount[data-wallet-size='wide'] {
+      font-size: clamp(9px, 1.43vw, 16px);
+    }
+    @media (max-width: 740px) {
+      #hud .resources .resource-bar > .resource-icon {
+        width: 22px;
+        height: 24px;
+        top: -2px;
+      }
+      #hud .resources .resource-amount {
+        right: 9px;
+      }
+    }
+    @media (max-height: 420px) {
+      &:has(.coach-banner) #drawer [data-drawer='shop'] {
+        --heading-room: 0px;
+      }
+    }
+    @media (max-height: 360px) {
+      #drawer [data-drawer='shop'] {
+        --tabs: 46px;
+      }
+      #drawer:has([data-drawer='shop']) .shop-strip {
+        scrollbar-width: none;
+      }
+      &:has(.coach-banner) #drawer .build-tools {
+        display: none;
+      }
+      &:has(.coach-banner) #drawer [data-drawer='shop'] {
+        --tools: 0px;
+      }
+    }
+  }
+}
+
+/* The sapphire frame carries the earning rules immediately under the title.
+   Keep the balance visible when the player scrolls through the cards. */
+#ui.village-view #drawer [data-drawer='shop']:has(.fancy-wallet) {
+  --heading-room: clamp(48px, 14vh, 94px);
+  --tools: 0px;
+  .build-tools {
+    display: none;
+  }
+  .shop-strip {
+    justify-content: safe center;
+  }
+  .fancy-wallet {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 8px;
+    background: #282526;
+    box-shadow: 0 1px #ffffff70;
+    padding: 2px 7px 2px 3px;
+    font: 400 clamp(12px, 2.2vh, 20px) var(--heading);
+    color: white;
+    img {
+      width: 2em;
+    }
+  }
+  h2[data-shop-heading] {
+    background: url('/assets/shop-native/v19/heading-sapphire.png') center / 100% auto no-repeat;
+    align-items: flex-start;
+    padding-top: calc(var(--heading-room) * 0.07);
+    width: min(98vw, max(442px, calc(var(--heading-room) * 8.6)));
+    font-size: clamp(14px, calc(var(--heading-room) * 0.26), 25px);
+  }
+  .fancy-description {
+    margin: 0;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + var(--heading-room) * 0.46);
+    translate: -50% 0;
+    width: min(98vw, calc(var(--heading-room) * 5.8));
+    text-align: center;
+    text-wrap: balance;
+    font:
+      700 clamp(11px, calc(var(--heading-room) * 0.187), 17px)/1.08 'Clash Text',
+      sans-serif;
+    color: #241f19;
+    text-shadow: 0 1px white;
+  }
+  @media (max-width: 520px) {
+    /* Keep both statues visible and leave the next offer in view. */
+    --card: min(clamp(180px, 33vh, 300px), calc((100vw - 52px) * 328 / 480));
+    --heading-room: 66px;
+    h2[data-shop-heading] {
+      background-size: auto 65%;
+      background-position: center -4px;
+    }
+  }
+}
+
+/* shop2_item has a 240 × 328 frame. Clamp only the touch targets and type
+   when the phone cannot fit the authored proportions. */
+.shop-strip .shop-tile {
+  --size: max(132px, calc(var(--card) * 240 / 328));
+  flex: 0 0 var(--size);
+  height: var(--card);
+  display: grid;
+  grid-template-rows: 21% minmax(0, 1fr) max(16%, 26px) max(20%, 44px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  background: url('/assets/shop-native/v19/card.png') center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 9px;
+  padding: 0;
+  gap: 0;
+  box-shadow: none;
+  cursor: default;
+  touch-action: pan-x;
+  color: white;
+  font-family: var(--heading);
+  &:is(.unavailable) {
+    filter: saturate(0.34);
+  }
+  &[data-drag] {
+    cursor: grab;
+  }
+  &[data-drag]:active {
+    cursor: grabbing;
+  }
+  h3 {
+    grid-row: 1;
+    color: #fffeca;
+    margin: 0;
+    padding: 4% 7% 0;
+    text-align: left;
+    font-size: clamp(10px, calc(var(--size) * 0.067), 20px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px #125568;
+  }
+  &:has(.shop-info) h3 {
+    padding-right: max(34px, 19%);
+  }
+  .shop-tile-art {
+    grid-row: 2;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    background: none;
+  }
+  .shop-tile-art img {
+    max-width: 93%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 3px #10394766);
+  }
+  .shop-count {
+    grid-row: 3;
+    padding: 0 7%;
+    justify-content: space-between;
+    font-weight: 400;
+    color: white;
+    font-size: clamp(10px, calc(var(--size) * 0.072), 19px);
+    text-shadow: 0 1px #164656;
+    line-height: 1.15;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .build-duration {
+    order: -1;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #fffeca;
+  }
+  .build-duration::before {
+    content: '';
+    width: 1.45em;
+    height: 1.45em;
+    background: url('/assets/shop-native/v19/clock.png') center / contain no-repeat;
+  }
+  .shop-status,
+  &.decoration-tile .shop-count span:nth-child(2) {
+    flex-basis: 100%;
+    color: #fff2a8;
+    font-size: 0.9em;
+  }
+  .shop-buy {
+    grid-row: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 92%;
+    justify-self: center;
+    height: 100%;
+    min-height: 44px;
+    padding: 0 2px 4%;
+    gap: 4px;
+    margin: 0;
+    color: white;
+    font: 400 clamp(12px, calc(var(--size) * 0.092), 25px)/1 var(--heading);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 2px #141414;
+    text-shadow: 0 2px #15242e;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .shop-buy:disabled {
+    color: #d7e1e3;
+    opacity: 1;
+  }
+  .shop-buy:active:enabled {
+    background: #fff2;
+  }
+  .shop-buy .shop-currency {
+    background: center / contain no-repeat;
+    width: 1.6em;
+    height: 1.6em;
+    flex: none;
+  }
+  &[data-shop-state='short'] .shop-buy {
+    color: #ff978b;
+  }
+  &.decoration-tile .shop-buy {
+    font-size: clamp(10px, calc(var(--size) * 0.076), 18px);
+  }
+  .shop-price-note {
+    font-size: 0.7em;
+    white-space: nowrap;
+  }
+  .shop-new-badge {
+    inset: auto 6% 37% auto;
+    background: url('/assets/shop-native/v19/new.png') center / 100% 100% no-repeat;
+    padding: 4px 6px;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+.shop-info {
+  cursor: auto;
+  summary {
+    position: absolute;
+    top: 1%;
+    right: 0;
+    width: max(20%, 44px);
+    height: max(16%, 44px);
+    background: url('/assets/shop-native/v19/info.png') 60% 48% / 62% auto no-repeat;
+    list-style: none;
+    cursor: pointer;
+    z-index: 3;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  &[open] summary {
+    background-image: url('/assets/shop-native/v19/close.png');
+  }
+  div {
+    position: absolute;
+    inset: max(21%, 43px) 6% 21%;
+    z-index: 3;
+    padding: 5px;
+    border-radius: 6px;
+    background: transparent;
+    text-shadow: 0 1px 2px #144668;
+    color: white;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font: 700 clamp(12px, 2vh, 18px)/1.22 system-ui;
+    text-align: left;
+  }
+}
+.shop-strip .shop-tile:has(.shop-info[open]) {
+  background-image:
+    url('/assets/shop-native/v19/back.png'), url('/assets/shop-native/v19/card.png');
+  touch-action: pan-x pan-y;
+  cursor: default;
+}
+.shop-strip .shop-tile:has(.shop-info[open]) :is(.shop-tile-art, .shop-count, .shop-new-badge) {
+  visibility: hidden;
+}
+/* The source merge card places its two inputs left of the arrow and the
+   result over the glow. Fit a whole recipe on narrow portrait displays. */
+.shop-strip .shop-tile.merge-tile {
+  background-image: url('/assets/shop-native/v19/merge.png');
+  flex-basis: min(calc(100vw - 30px), calc(var(--size) * 496 / 240));
+  h3 {
+    text-align: center;
+    padding: 1% 6% 0;
+  }
+  .shop-tile-art {
+    position: absolute;
+    grid-area: auto;
+    inset: 20% 0 23%;
+    height: auto;
+  }
+  .shop-tile-art img {
+    position: absolute;
+    width: 34%;
+    height: 92%;
+    top: 5%;
+    right: 7%;
+  }
+  .shop-tile-art .merge-source {
+    left: 2%;
+    top: -6%;
+    width: 16%;
+    height: 54%;
+  }
+  .shop-tile-art .merge-source:nth-child(2) {
+    left: 20%;
+    top: 49%;
+  }
+  /* The price recess and info icon open the same non-purchasing review. */
+  .shop-buy {
+    position: static;
+    justify-self: start;
+    width: 52%;
+    margin-left: 23%;
+    padding-bottom: 2%;
+    font-size: clamp(12px, calc(var(--size) * 0.09), 24px);
+  }
+  /* A transform would re-anchor the absolute icon to the price on touch-down. */
+  .shop-buy:active:enabled {
+    transform: none;
+  }
+  .shop-buy:active .merge-info {
+    filter: brightness(1.2);
+  }
+  .merge-info {
+    pointer-events: auto;
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: max(16%, 44px);
+    height: max(17%, 44px);
+    background: url('/assets/shop-native/v19/info.png') center 40% / 59% auto no-repeat;
+  }
+  .shop-count {
+    position: absolute;
+    grid-area: auto;
+    inset: auto 3% 6% 2%;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    padding: 0;
+    font-size: clamp(9px, calc(var(--size) * 0.062), 16px);
+  }
+  .shop-count > span {
+    max-width: 21%;
+    text-align: center;
+  }
+  .shop-count b {
+    display: block;
+    font-size: 1.15em;
+    font-weight: 400;
+  }
+  .build-duration {
+    flex-direction: column;
+    width: 19%;
+  }
+  .build-duration::before {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  .shop-new-badge {
+    inset: 6% auto auto 4%;
+  }
+}
+
+.build-filter-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid #342720;
+  background: linear-gradient(#fffdf2, #efdab0);
+  box-shadow:
+    inset 0 -4px #c1a06b,
+    inset 0 1px white;
+}
+.build-filter-toggle .village-icon {
+  width: 29px;
+  height: 29px;
+}
+.build-filter-toggle[data-filtered='true'] {
+  background: linear-gradient(#dcf787, #8ac429);
+  box-shadow:
+    inset 0 -4px #67931a,
+    inset 0 1px white;
+}
+.build-filter-toggle[data-filtered='true']::after {
+  content: '✓';
+  color: white;
+  font-size: 14px;
+  background: #357620;
+  border-radius: 50%;
+  width: 18px;
+  line-height: 18px;
+  position: absolute;
+  bottom: -1px;
+  right: -2px;
+}
+.build-empty {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 12px;
+  color: #574534;
+  font-size: 13px;
+  align-self: center;
+}
+.modal[data-panel='build-filter'] {
+  .build-filter-body {
+    background: transparent;
+    display: grid;
+    gap: 12px;
+    color: #392c22;
+    padding: 14px;
+  }
+  fieldset {
+    margin: 0;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+  legend {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  fieldset > div {
+    display: flex;
+    gap: 4px;
+  }
+  fieldset button.game-btn {
+    min-height: 46px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 1px 5px;
+    gap: 3px;
+    font-size: 12px;
+    background: linear-gradient(#fffef5, #ede3ce);
+    border: 2px solid #806f56;
+    color: #402e1c;
+    text-shadow: none;
+    box-shadow: inset 0 -3px #b5a58c;
+  }
+  fieldset button[aria-pressed='true'] {
+    background: linear-gradient(#ffe999, #ffbd28);
+    border-color: #814a1a;
+    box-shadow: inset 0 -3px #d68020;
+  }
+  fieldset button[data-action='build-choice:reverse'] {
+    flex: 0 0 46px;
+  }
+  .resource-icon {
+    width: 19px;
+    height: 19px;
+  }
+  .build-ready {
+    display: grid;
+    grid-template-columns: 27px auto;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 6px 10px;
+    color: #392c22;
+    background: #f7f1e2;
+    border: 1px solid #a69981;
+    text-align: left;
+    min-height: 48px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  .build-ready span {
+    grid-row: 1/3;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    border: 2px solid #716246;
+    height: 27px;
+    background: #e4dac3;
+  }
+  .build-ready[aria-pressed='true'] span {
+    background: #93ce30;
+    border-color: #415916;
+  }
+  .build-ready small {
+    font-size: 11px;
+    color: #644e35;
+  }
+  .build-filter-apply {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    background: #4c4b50;
+  }
+  .build-filter-apply .game-btn {
+    min-height: 44px;
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+  .build-filter-apply .green {
+    flex: 1;
+  }
+  @media (max-width: 460px) {
+    .build-filter-body {
+      padding: 10px;
+    }
+    fieldset button.game-btn {
+      flex-direction: column;
+      gap: 1px;
+      font-size: 10px;
+    }
+    .build-filter-apply .game-btn {
+      font-size: 12px;
+    }
+  }
+  @media (max-height: 390px) {
+    .build-filter-body {
+      gap: 5px;
+      padding: 6px 10px;
+    }
+    fieldset {
+      display: flex;
+      align-items: center;
+    }
+    legend {
+      float: left;
+      width: 68px;
+      margin: 0;
+      font-size: 12px;
+    }
+    fieldset > div {
+      flex: 1;
+    }
+    .build-ready {
+      grid-template-columns: 27px auto 1fr;
+      font-size: 12px;
+    }
+    .build-ready span {
+      grid-row: 1;
+    }
+    .build-filter-apply {
+      padding: 4px;
+    }
+  }
+}
+
+/* shop_item_deco_vfx_prestige has three 159 × 153 preview slots. */
+.shop-strip .shop-tile.effect-tile {
+  flex-basis: min(calc(100vw - 30px), calc(var(--size) * 506 / 240));
+  background-image: url('/assets/shop-native/v19/effect.png');
+  &:has(.shop-info[open]) {
+    background-image: url('/assets/shop-native/v19/effect-back.png');
+  }
+  h3 {
+    padding: 1% 16% 0;
+    text-align: center;
+    text-shadow: 0 2px #142875;
+  }
+  .shop-info summary {
+    width: max(10%, 44px);
+    right: 4%;
+  }
+  .shop-tile-art {
+    display: flex;
+    padding-inline: 3%;
+  }
+  .shop-tile-art span {
+    position: relative;
+    width: 33.33%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+  }
+  .shop-tile-art span::before {
+    position: absolute;
+    content: '';
+    width: 86%;
+    aspect-ratio: 84/68;
+    bottom: -8%;
+    z-index: -1;
+    background: url('/assets/hud-native/v19/fancy-effect.png') left top / 600% 500%;
+  }
+  .shop-tile-art img {
+    position: absolute;
+    bottom: 20%;
+    height: 78%;
+  }
+  .shop-count {
+    justify-content: center;
+    text-shadow:
+      0 2px 2px #151b0e,
+      0 0 4px black;
+  }
+}

@@ -1,0 +1,138 @@
+/* pop_up_window_small uses the two footer actions in place of a title-bar X. */
+#modal-root
+  .modal-backdrop:has(
+    :is(
+      [data-panel='surrender'],
+      [data-panel='practice-restart'],
+      [data-panel='stop-upgrade'],
+      [data-panel='edit-save'],
+      [data-panel='edit-discard'],
+      [data-panel='edit-collect'],
+      [data-panel='charge-effect'],
+      [data-panel='object-decision']
+    )
+  ) {
+  --backdrop-pad: 8px;
+  /* Keep the warning above notices arriving while the dialog is open. */
+  z-index: 31;
+  background: #0910049e;
+}
+
+#modal-root
+  :is(
+    [data-panel='surrender'],
+    [data-panel='practice-restart'],
+    [data-panel='stop-upgrade'],
+    [data-panel='edit-save'],
+    [data-panel='edit-discard'],
+    [data-panel='edit-collect'],
+    [data-panel='charge-effect'],
+    [data-panel='object-decision']
+  ) {
+  width: 450px;
+  height: min(280px, 100%);
+  max-height: 100%;
+  border: solid #5f5651;
+  border-width: 10px 12px 15px;
+  border-image: url('/assets/hud-native/v19/decision-frame.png') 10 12 15 fill stretch;
+  border-radius: 18px;
+  background: #eae8e0 padding-box;
+  color: #333;
+  box-shadow: none;
+  container: decision / inline-size;
+  text-align: center;
+  .modal-header {
+    min-height: 52px;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    padding: 0 4px;
+  }
+  .panel-heading h1 {
+    font: 20px/1.2 var(--heading);
+  }
+  .panel-badge,
+  .window-location,
+  .panel-heading p {
+    display: none;
+  }
+  .modal-body {
+    display: grid;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    padding: 0 10px;
+    font-size: clamp(15px, 4.3cqi, 18px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+    scrollbar-color: #968776 transparent;
+  }
+  p {
+    margin: 0;
+    text-wrap: balance;
+  }
+  strong {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font: clamp(13px, 3.5cqi, 15px)/1.2 var(--heading);
+  }
+  .refund-icon {
+    width: 23px;
+    height: 26px;
+    background: center / contain no-repeat;
+  }
+  footer {
+    display: grid;
+    grid-template-columns: minmax(0, 178px) minmax(0, 174px);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 5.4cqi, 23px);
+    padding: 6px 5% 11px;
+  }
+  footer button {
+    color: white;
+    font: clamp(15px, 4.3cqi, 18px) var(--heading);
+    -webkit-text-stroke: 3px #241a0e;
+    paint-order: stroke fill;
+    text-shadow: 0 2px #241a0e;
+    border: 0;
+    border-radius: 14px;
+    padding: 0 6px 4px;
+    min-height: 44px;
+    height: clamp(56px, 20cqi, 80px);
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    &:disabled {
+      filter: grayscale(1);
+    }
+  }
+  .decision-no {
+    background: #ca4818 url('/assets/hud-native/v19/decision-cancel.png') center / 100% 100%
+      no-repeat;
+  }
+  .decision-yes {
+    background: #76b70c url('/assets/hud-native/v19/upgrade-buy.png') center / 100% 100% no-repeat;
+  }
+}
+
+#modal-root :is([data-panel='charge-effect'], [data-panel='object-decision']) {
+  strong img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+  .decision-yes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    img {
+      width: 1.6em;
+    }
+  }
+}

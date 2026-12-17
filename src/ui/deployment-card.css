@@ -1,0 +1,272 @@
+@import './deployment-motion.css';
+
+/* ui.sc unit_slot, spell_slot, hero_slot and siege_slot share the same 80 × 106 hit area.
+   Zoom the cards and leave the tray in CSS pixels for scrolling and hit testing. */
+#deployment-cards,
+.size-preview {
+  --slot-width: 80px;
+  --slot-height: 106px;
+  @media (max-width: 700px), (max-height: 560px) {
+    --slot-width: 65px;
+    --slot-height: 85px;
+  }
+  @media (max-height: 360px) {
+    --slot-height: 74px;
+  }
+  @media (max-height: 560px) {
+    &[data-rows='2'] {
+      --slot-height: clamp(52px, 16dvh, 82px);
+    }
+  }
+  :is(.troop-card, .sample-card) {
+    display: block;
+    position: relative;
+    width: var(--slot-width);
+    height: var(--slot-height);
+    zoom: var(--deployment-scale, 1);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    transform: none;
+    border-radius: 8px;
+    &::after {
+      content: none;
+    }
+    &:disabled {
+      opacity: 0.84;
+    }
+    &:is(.tome-active, .vial-active) {
+      filter: none;
+      opacity: 1;
+    }
+  }
+  .deployment-face {
+    /* Scale only the paint. Adjacent cards keep their original hit boxes. */
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--face) center/100% 100% no-repeat;
+    --face: url('/assets/hud-native/v19/deployment-unit.png');
+    &[data-slot='hero'] {
+      --face: url('/assets/hud-native/v19/deployment-hero.png');
+    }
+    &[data-slot='siege'] {
+      --face: url('/assets/hud-native/v19/deployment-siege.png');
+    }
+    &[data-slot='spell'] {
+      --face: url('/assets/hud-native/v19/deployment-spell.png');
+    }
+    img {
+      position: absolute;
+      width: 94%;
+      height: 84%;
+      padding: 0;
+      object-fit: contain;
+      left: 3%;
+      bottom: 2%;
+      transform: none;
+      border-radius: 6px;
+      filter: none;
+    }
+    &[data-slot='siege'] img {
+      bottom: 8%;
+    }
+    .troop-count,
+    .troop-key,
+    .troop-level,
+    .troop-name {
+      color: white;
+      text-shadow: 0 1.5px #170e0a;
+      -webkit-text-stroke: 2.5px #170e0a;
+      paint-order: stroke fill;
+      line-height: 1.08;
+      font-family: var(--heading);
+    }
+    .troop-count {
+      position: absolute;
+      inset: 5% 5% auto;
+      font-size: calc(0.19 * var(--slot-width));
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .troop-level {
+      position: absolute;
+      left: 4%;
+      bottom: 6%;
+      right: auto;
+      width: 35%;
+      aspect-ratio: 1;
+      padding: 0;
+      font: bold calc(0.178 * var(--slot-width))/1 var(--heading);
+      display: grid;
+      place-items: center;
+      --badge: url('/assets/hud-native/v19/deployment-level-troop.png');
+      background: var(--badge) center/contain no-repeat;
+      border: none;
+      .slot-rank {
+        paint-order: stroke fill;
+      }
+      &.maxed {
+        --badge: url('/assets/hud-native/v19/deployment-level-maxed.png');
+      }
+    }
+    .troop-level.boosted {
+      --badge: url('/assets/hud-native/v19/deployment-level-temp-max.png');
+    }
+    &[data-slot='hero'] .troop-level {
+      width: 38%;
+      aspect-ratio: 46/42;
+      --badge: url('/assets/hud-native/v19/deployment-level-hero.png');
+      &.maxed {
+        --badge: url('/assets/hud-native/v19/deployment-level-hero-max.png');
+      }
+    }
+    .troop-key {
+      position: absolute;
+      z-index: 2;
+      @media (max-width: 700px), (hover: none) and (pointer: coarse) {
+        display: none;
+      }
+      bottom: 5%;
+      right: 5%;
+      min-width: 0;
+      padding: 0;
+      font-size: calc(0.18 * var(--slot-width));
+      background: none;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .air-tag {
+      left: auto;
+      right: 4%;
+      top: 26%;
+      padding: 1px 2px;
+      font-size: 8px;
+      letter-spacing: 0;
+    }
+    .slot-pet {
+      position: absolute;
+      width: 43%;
+      aspect-ratio: 35/37;
+      top: 23%;
+      left: 3%;
+      background:
+        var(--pet) center 40%/82% auto no-repeat,
+        url('/assets/hud-native/v19/deployment-pet.png') center/contain no-repeat;
+    }
+    .tray-identity {
+      display: none;
+    }
+    .troop-name {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      top: 2%;
+      inset-inline: 2px;
+      bottom: auto;
+      height: 21%;
+      padding: 0 1px;
+      font-size: clamp(8px, calc(0.12 * var(--slot-width)), 10px);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background: none;
+    }
+    .hero-health {
+      left: 6%;
+      right: 6%;
+      top: 24%;
+      bottom: auto;
+      height: 5px;
+    }
+    &:has(.slot-pet) .hero-health {
+      left: 48%;
+    }
+  }
+  .siege-release-card .deployment-face {
+    --face: url('/assets/hud-native/v19/deployment-siege-active.png');
+    &[data-slot='siege'] img {
+      height: 65%;
+      bottom: 3%;
+    }
+    .hero-health {
+      height: clamp(5px, 9%, 10px);
+      left: 10%;
+      right: 10%;
+      border: 0;
+      box-shadow: none;
+      background: url('/assets/hud-native/v19/siege-track.png') center/100% 100% no-repeat;
+      padding: 0 2%;
+      display: flex;
+      align-items: center;
+      i {
+        height: 68%;
+        background: url('/assets/hud-native/v19/siege-fill.png') center/100% 100% no-repeat;
+      }
+    }
+  }
+  [data-hero-state='ability-ready'] .deployment-face {
+    --face: url('/assets/hud-native/v19/deployment-hero-active.png');
+  }
+  [data-hero-state='revive-eligible'] .deployment-face {
+    box-shadow: 0 0 0 2px #ffbcce;
+  }
+  @media (max-height: 440px) {
+    &[data-rows='2'] .deployment-face {
+      .troop-level {
+        width: 29%;
+        bottom: 4%;
+        font-size: 10px;
+      }
+      .troop-name {
+        height: 18px;
+        font-size: 8px;
+      }
+      .hero-health {
+        top: 19px;
+      }
+      .slot-pet {
+        top: 35%;
+        width: min(28%, calc((var(--slot-height) - 38px) * 0.9));
+      }
+      .air-tag {
+        top: 38%;
+      }
+      .troop-count {
+        font-size: 11px;
+      }
+    }
+  }
+}
+
+#deployment-cards[data-rows='2'] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  row-gap: 8px;
+  overflow-y: hidden;
+  .tray-divider {
+    display: none;
+  }
+}
+
+#deployment-cards .troop-card {
+  &.empty {
+    filter: grayscale(0.75) brightness(0.82);
+  }
+  &.selected:not(:disabled) {
+    z-index: 3;
+    .deployment-face {
+      box-shadow: 0 0 0 2px #fbd339;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/assets/hud-native/v19/deployment-highlight.png') center/100% 100%;
+      }
+    }
+  }
+}
