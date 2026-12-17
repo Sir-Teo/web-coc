@@ -515,6 +515,9 @@ button.equipment-slot:active {
   height: 24px;
   object-fit: contain;
 }
+.equipment-cost > div:not(.short) .ore-shortfall {
+  display: none;
+}
 .equipment-cost .short,
 .ore-insufficient,
 [data-equipment-state='capped'],

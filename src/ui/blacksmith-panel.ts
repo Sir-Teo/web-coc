@@ -303,7 +303,7 @@ function inspect(view: View) {
     .map(
       (row) => `<div data-cost-ore="${row.kind}" class="${row.missing ? 'short' : ''}">
     ${gearImage(row.kind)}<span><b>${n(row.required)} ${ORES[row.kind].name}</b>
-    <small>Available <b data-cost-held>${n(row.held)}</b> · Missing <b data-cost-missing>${n(row.missing)}</b></small></span>
+    <small>Available <b data-cost-held>${n(row.held)}</b><span class="ore-shortfall"> · Missing <b data-cost-missing>${n(row.missing)}</b></span></small></span>
   </div>`,
     )
     .join('');

@@ -611,3 +611,41 @@ test('preview and construction routes, keyboard tabs and safe-area catalog contr
     await dialog.getByRole('button', { name: 'Close dialog' }).tap();
   }
 });
+
+test('Shield Brooch shows the linked upgrade, spends ore and equips on the Champion', async ({
+  page,
+  browserName,
+}) => {
+  await boot(page);
+  await setup(page, 'champion', 'shield-brooch');
+  const dialog = forge(page);
+  const slot = (action: string) => dialog.locator(`[data-action="${action}"]`);
+  await slot('native-item:shield-brooch').tap();
+  const detail = dialog.locator('[data-equipment-slug="shield-brooch"]');
+  await expect(detail.locator('h2')).toHaveText('Shield Brooch');
+  await expect(detail).toContainText('Damage absorbed');
+  await expect(detail).toContainText('4,100');
+  await expect(detail).toContainText('4,500');
+  await detail
+    .locator('img[src*="equipment-shield-brooch"]')
+    .first()
+    .evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({
+    path: `output/menu-evidence/shield-brooch/forge-${browserName}.png`,
+    animations: 'disabled',
+  });
+  const before = await page.evaluate(() => window.__game.model.ores);
+  await slot('native-upgrade:shield-brooch,8').tap();
+  await expect(detail).toContainText('4,500');
+  await slot('native-equip:shield-brooch,0').tap();
+  expect(
+    await page.evaluate(() => {
+      const { gear, ores } = window.__game.model;
+      return { level: gear.levels['shield-brooch'], slot: gear.loadouts.champion![0], ores };
+    }),
+  ).toEqual({
+    level: 9,
+    slot: 'shield-brooch',
+    ores: { shiny: before.shiny - 1800, glowy: before.glowy - 100, starry: before.starry - 10 },
+  });
+});
