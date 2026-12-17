@@ -1,0 +1,401 @@
+{
+  "version": "19.32.20",
+  "display": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "cards": {
+    "troop": {
+      "export": "train_item_2025",
+      "clip": 22499,
+      "slots": {
+        "bg3": {
+          "id": 22496,
+          "x": -56.0,
+          "y": -59.85
+        },
+        "bg": {
+          "id": 12192,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "bg2": {
+          "id": 22497,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "icon": {
+          "id": 9489,
+          "x": -51.5,
+          "y": -56.5,
+          "bounds": [
+            -53.5,
+            -58.5,
+            52.5,
+            48.5
+          ]
+        },
+        "text_2": {
+          "id": 21736,
+          "x": -23.5,
+          "y": 27.9,
+          "bounds": [
+            -35.5,
+            25.9,
+            33.5,
+            45.9
+          ]
+        },
+        "text": {
+          "id": 21737,
+          "x": -17.95,
+          "y": 27.85,
+          "bounds": [
+            -29.95,
+            25.85,
+            28.05,
+            45.85
+          ]
+        },
+        "lvlbadge": {
+          "id": 8084,
+          "x": -37.75,
+          "y": 9.25
+        },
+        "level": {
+          "id": 2511,
+          "x": -53.4,
+          "y": 1.0,
+          "bounds": [
+            -49.4,
+            -1.0,
+            -27.4,
+            19.0
+          ]
+        },
+        "boost": {
+          "id": 22487,
+          "x": 38.45,
+          "y": 6.8
+        },
+        "special_effect": {
+          "id": 22489,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "info_button": {
+          "id": 21944,
+          "x": 38.45,
+          "y": -42.2
+        },
+        "notification": {
+          "id": 4306,
+          "x": 38.3,
+          "y": -43.95
+        }
+      }
+    },
+    "spell": {
+      "export": "train_item_new_spell",
+      "clip": 22491,
+      "slots": {
+        "bg": {
+          "id": 18702,
+          "x": -1.7,
+          "y": -1.55
+        },
+        "bg2": {
+          "id": 18704,
+          "x": -1.7,
+          "y": -1.55
+        },
+        "icon": {
+          "id": 21734,
+          "x": -51.5,
+          "y": -56.5,
+          "bounds": [
+            -52.5,
+            -54.5,
+            51.5,
+            48.5
+          ]
+        },
+        "lvlbadge": {
+          "id": 8084,
+          "x": -37.75,
+          "y": 9.25
+        },
+        "level": {
+          "id": 2511,
+          "x": -53.4,
+          "y": 1.0,
+          "bounds": [
+            -49.4,
+            -1.0,
+            -27.4,
+            19.0
+          ]
+        },
+        "text_2": {
+          "id": 21736,
+          "x": -23.5,
+          "y": 27.9,
+          "bounds": [
+            -35.5,
+            25.9,
+            33.5,
+            45.9
+          ]
+        },
+        "text": {
+          "id": 21737,
+          "x": -17.95,
+          "y": 27.85,
+          "bounds": [
+            -29.95,
+            25.85,
+            28.05,
+            45.85
+          ]
+        },
+        "boost": {
+          "id": 22487,
+          "x": 38.7,
+          "y": 8.1
+        },
+        "special_effect": {
+          "id": 22489,
+          "x": -56.0,
+          "y": -60.0
+        },
+        "info_button": {
+          "id": 22490,
+          "x": 38.25,
+          "y": -40.0
+        },
+        "notification": {
+          "id": 4306,
+          "x": 38.3,
+          "y": -40.55
+        }
+      }
+    },
+    "siege": {
+      "export": "train_item_siege_2025",
+      "clip": 22537,
+      "slots": {
+        "icon": {
+          "id": 21782,
+          "x": -75.35,
+          "y": -121.05,
+          "bounds": [
+            -77.35,
+            -89.05,
+            79.65,
+            65.95
+          ]
+        },
+        "lvlbadge": {
+          "id": 8084,
+          "x": -72.1,
+          "y": 53.55
+        },
+        "text_2": {
+          "id": 21743,
+          "x": 7.8,
+          "y": 72.85,
+          "bounds": [
+            -74.2,
+            70.85,
+            64.8,
+            90.85
+          ]
+        },
+        "text": {
+          "id": 21744,
+          "x": 7.9,
+          "y": 72.8,
+          "bounds": [
+            -71.1,
+            70.8,
+            64.9,
+            90.8
+          ]
+        },
+        "level": {
+          "id": 2511,
+          "x": -87.75,
+          "y": 45.3,
+          "bounds": [
+            -83.75,
+            43.3,
+            -61.75,
+            63.3
+          ]
+        },
+        "special_effect": {
+          "id": 22489,
+          "x": -97.35,
+          "y": -133.55
+        },
+        "info_button": {
+          "id": 21944,
+          "x": 72.25,
+          "y": -83.7
+        }
+      }
+    }
+  },
+  "assets": {
+    "blue": {
+      "source": {
+        "clip": 22499,
+        "layers": [
+          12192
+        ]
+      },
+      "path": "assets/hud-native/v19/training-blue.png",
+      "size": [
+        112,
+        116
+      ],
+      "sha256": "86f1b616b93a08a97e2734455c33e4385bd5746ed7581dd6cf388cd184bfc7c2"
+    },
+    "silver": {
+      "source": {
+        "clip": 22499,
+        "layers": [
+          22497
+        ]
+      },
+      "path": "assets/hud-native/v19/training-silver.png",
+      "size": [
+        112,
+        116
+      ],
+      "sha256": "41139307a586d245c31bb96892eb79473d58edf5d42aee01f544b42fdd3dd1d2"
+    },
+    "red": {
+      "source": {
+        "clip": 22496,
+        "layers": [
+          21099,
+          22077
+        ]
+      },
+      "path": "assets/hud-native/v19/training-red.png",
+      "size": [
+        114,
+        114
+      ],
+      "sha256": "e52af23f0ab61643997e8ff74fbb319da9c033524588ae35f288533f21d2f313"
+    },
+    "troop-cost": {
+      "source": {
+        "clip": 22499,
+        "layers": [
+          21089,
+          21101
+        ]
+      },
+      "path": "assets/hud-native/v19/training-troop-cost.png",
+      "size": [
+        106,
+        29
+      ],
+      "sha256": "72d8cc4cbb48bd945b6e726dcfbf6d87c9a909bb847c8895181fe5aff545c14b"
+    },
+    "spell": {
+      "source": {
+        "clip": 22491,
+        "layers": [
+          18702
+        ]
+      },
+      "path": "assets/hud-native/v19/training-spell.png",
+      "size": [
+        113,
+        117
+      ],
+      "sha256": "e487fb969df2b821a2561419a825f15e7ec6097cee11cd7a7441a65bd317f1ff"
+    },
+    "spell-cost": {
+      "source": {
+        "clip": 22491,
+        "layers": [
+          21089,
+          21090
+        ]
+      },
+      "path": "assets/hud-native/v19/training-spell-cost.png",
+      "size": [
+        106,
+        30
+      ],
+      "sha256": "37a64339c5beec0db71fa1cbc2d7ad00ce8fc3478b8aefa23c7edee2831a6e02"
+    },
+    "siege": {
+      "source": {
+        "clip": 22537,
+        "layers": [
+          21096
+        ]
+      },
+      "path": "assets/hud-native/v19/training-siege.png",
+      "size": [
+        180,
+        204
+      ],
+      "sha256": "85eaec5262db29920d39341968027260307ffc00ce54056e97879645b8bd3c60"
+    },
+    "siege-cost": {
+      "source": {
+        "clip": 22537,
+        "layers": [
+          21097,
+          21098
+        ]
+      },
+      "path": "assets/hud-native/v19/training-siege-cost.png",
+      "size": [
+        172,
+        32
+      ],
+      "sha256": "2d78dac73cde31a310b8c3dd524537a1cd4639d40d88149f748c4e719b7b9426"
+    },
+    "info": {
+      "source": {
+        "clip": 21944,
+        "layers": [
+          16029
+        ]
+      },
+      "path": "assets/hud-native/v19/training-info.png",
+      "size": [
+        26,
+        27
+      ],
+      "sha256": "eefb6e4b6877c8a22ea4897e8cc00afb8d4b483a61b7f50bee1db7dd31f18385"
+    },
+    "timer": {
+      "source": {
+        "clip": 22487,
+        "layers": [
+          21091
+        ]
+      },
+      "path": "assets/hud-native/v19/training-timer.png",
+      "size": [
+        30,
+        34
+      ],
+      "sha256": "d6f58e47b8cea01daae1c9aa02ad62eb8b4646c47b8b615f8b70fcd157cabe83"
+    }
+  },
+  "textures": {
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+  }
+}
