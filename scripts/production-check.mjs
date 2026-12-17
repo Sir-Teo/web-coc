@@ -119,6 +119,8 @@ try {
   for (const slug of equipment) pictures.add(`/assets/catalog-native/roster/equipment-${slug}.png`);
   for (const { path } of Object.values(smith.assets)) pictures.add('/' + path);
   pictures.add('/' + brooch.dome.path);
+  const { default: axe } = await modules.ssrLoadModule('/reference/equipment/blizzard-axe-19.json');
+  pictures.add('/' + axe.storm.path);
   const { default: pendant } = await modules.ssrLoadModule('/reference/equipment/portal-pendant-19.json');
   pictures.add('/' + pendant.ring.path);
   const { default: heroic } = await modules.ssrLoadModule('/reference/troops/heroic-19.json');

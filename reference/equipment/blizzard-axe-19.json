@@ -6,9 +6,39 @@
     "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
     "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
-    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+    "sc/vfx_character.sc": "e06424bead2a45789e8de245f088f3a6d496d461fc7b979aff141eaf2c9f70f9",
+    "sc/ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "sc/vfx_character_1.sctx": "ddb9fc7d2f7881f129e406d07e4ca5e919dcd0946fb5131b27698e75bd672459"
   },
   "index": 63,
+  "storm": {
+    "path": "assets/hud-native/v19/blizzard-axe.png",
+    "frameWidth": 144,
+    "frameHeight": 144,
+    "frames": 16,
+    "fps": 24,
+    "layers": [
+      {
+        "export": "vfx_chr_bk_blizzardaxe_Surface",
+        "clip": 264,
+        "start": 0,
+        "span": 232
+      },
+      {
+        "export": "vfx_chr_bk_BlizzardAxe_WindA",
+        "clip": 259,
+        "start": 16,
+        "span": 432
+      },
+      {
+        "export": "vfx_chr_bk_BlizzardAxe_WindB",
+        "clip": 266,
+        "start": 32,
+        "span": 432
+      }
+    ],
+    "sha256": "4e092d4df7d5cb96eddaacc6818830e8651eb3c94e58410c1b3ba16c8a1d2bf2"
+  },
   "title": "Blizzard Axe",
   "info": "Summons blizzards that snag troops, boost Barbarian King\u2019s hitpoints, and damage and slow enemies to greater effect at their centers",
   "statBars": [

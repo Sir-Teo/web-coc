@@ -97,7 +97,20 @@ try {
           await page.evaluate(() => JSON.parse(window.render_game_to_text()).resources.gems),
         ).toBe(820);
       };
+      const previewAxe = async () => {
+        await page.locator('.equipment-card[data-action="native-item:blizzard-axe"]').click();
+        await expect(page.locator('[data-action="epic-buy:blizzard-axe"]')).toHaveCount(0);
+        const axe = page.getByRole('button', { name: 'Watch Blizzard Axe in action' });
+        const field = page.waitForResponse(r => r.url().endsWith('/hud-native/v19/blizzard-axe.webp'));
+        await axe.click();
+        await expect(page.locator('.battle-enemy')).toContainText('Blizzard Axe · Level 1');
+        expect((await field).ok()).toBe(true);
+        await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).replay?.time >= 4);
+        await page.getByRole('button', { name: 'Back to details' }).click();
+        await expect(axe).toBeFocused();
+      };
       await previewPuppet();
+      await previewAxe();
       await page.locator('.equipment-card[data-action="native-item:earthquake-boots"]').click();
       await page.locator('[data-action="native-equip:earthquake-boots,1"]').click();
       await expect(page.locator('.equipped-label')).toContainText('slot 2');
@@ -127,6 +140,7 @@ try {
       await expect(page.locator('[data-hero="king"] .hero-equipment')).toContainText('LEVEL 3');
       await page.locator('[data-hero="king"] [data-action="native-slot:barbarian-puppet"]').click();
       await previewPuppet();
+      await previewAxe();
       await page.locator('[data-action="panel-back"]').click();
       await page.locator('[data-action="practice"]').click();
       await page.getByRole('button', { name: 'Barbarian King, Deploy King', exact: true }).click();
@@ -193,6 +207,7 @@ try {
         oreUpgrade: true,
         gemUpgrade: true,
         equipmentPreview: true,
+        blizzardPreview: true,
         savedLoadout: true,
         timedSummons: 16,
         replay: true,

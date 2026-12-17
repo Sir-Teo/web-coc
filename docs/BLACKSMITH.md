@@ -25,7 +25,7 @@ The web panel uses the six-hero version as a guide. Its title is centered, its i
 
 The Blacksmith importer also writes [card and socket geometry](../src/ui/blacksmith-geometry.css). It measures the integer PNG crops, applies the parent transform for the tier fill and level badge, and expresses each overlay relative to that fill. The icon in `gear_selection_item` occupies 106 × 107 units. In `slot1` and `slot2` the icon field extends outside the fill. Those socket frames have no level badge. The web buttons retain the level in their accessible names and tooltips. The catalog keeps the visible level.
 
-Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The web game adds Shield Brooch and Portal Pendant (Cosmic Portal) to the original 42 items. Blizzard Axe remains outside the playable roster.
+Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 records from the earlier client, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The Blacksmith lists all 45 items. Shield Brooch and Portal Pendant (Cosmic Portal) follow the web Epic purchase rules. The unowned Legendary item is available for preview.
 
 The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. The inspector follows both versions’ Queen ability links under `comparison.queenArrows`. Giant Arrow references `ArcherQueenGiantArrow` and `QueenGiantArrowProjectile` in the APK. All seven tiers agree with the earlier data on damage, piercing radius, extra range, preferred building and bonus percentage. Frozen Arrow and the three Monolith Arrow variants use `ProjectileVisOverride` and `csv/skin_projectile_vis.csv`. Across all five references, 98 common metadata fields agree with the shipped projectile graphs. That comparison covers shared fields only. It cannot verify frame timing, texels or the native targeting algorithm.
 
@@ -55,15 +55,21 @@ The battle clock drives the 30-frame ring at 24 fps. The renderer reuses 15 pose
 
 Version 323 replays allow the Pendant. The web simulation protects the Prince during buildup, then samples nearby units at his current position. He gets priority and counts against capacity. The rest follow Recall Spell housing and pet rules. Healing uses each unit’s maximum HP and caps at full health. Time in the deployment bar does not consume Haste. Speed 56 uses the Haste Spell scale of eight units per tile per second. These choices need a live comparison.
 
-### Remaining Legendary equipment
+### Barbarian King's Blizzard Axe
+
+Run `python3 scripts/import-apk-blizzard-axe.py "/path/to/Clash of Clans 19.32.21.apk" --check` to verify the [axe profile](../reference/equipment/blizzard-axe-19.json) and artwork. The icon's `idle` label starts on frame 72. The card uses the `tier3` fill in `gear_selection_item` without its animated shimmer. The item is marked Legendary and claimable. The package gives no confirmed unlock route or price. The web game makes no offer. Owned copies in saved villages can be upgraded and equipped. The table index is 63, which the web army code reader uses for the King.
 
 Blizzard Axe links 33 item levels to twelve `BarbarianKingBlizzardAxe` tiers. It allows three activations, blocks use while active and starts a two-second cooldown on deactivation. The active window lasts 4.5 to 6 seconds. The linked `Blizzard Axe Aura` spell includes a pull, a 200 ms hit interval, separate inner and outer damage and slow values, and immunity for walls.
+
+Version 328 recordings permit the axe. The web game applies the King's heal and paired equipment only on the first activation. The heal row specifies one activation. Each swing casts an aura following the King, with the first pulse 400 ms later. The 22–30 pulses may outlast the activation window by 100–200 ms. The web game preserves the full pulse count while the owner is alive and deployed. It interpolates damage and slowing linearly between the inner three tiles and the outer radius, measures distance to a building's footprint and uses its Tornado Trap calculation to pull mobile defenders. These are simulation choices. The tables do not establish the exact falloff, collisions or interactions with other abilities.
+
+The storm uses `Surface`, `WindA` and `WindB` from `sc/vfx_character.sc`. Each has a 16-frame child at 24 fps. The web renderer shares one sheet, selects frames using battle time, and holds the first frame for reduced motion. Layer placement, alpha and projection are web choices. Native particle composition and sound are unverified.
 
 ## Playing equipment demonstrations
 
 The play button next to the selected item's name opens a read-only replay. Owned items use the inspected level. Unowned items use level 1. A pending payment disables playback. Returning restores the item and focus, and previews stay out of the raid log.
 
-`python3 scripts/import-apk-unit-previews.py "/path/to/Clash of Clans 19.32.21.apk" --equipment --check` compares the [49 equipment scenarios](../reference/hud/equipment-previews-19.json) against `logic/character_items.csv` and `csv/preview_scenarios.csv`. The importer keeps the building positions, modes and offsets, actor positions and times, camera fields, item names and activation markers. A blank marker and a literal −1 are both preserved. Neither schedules an ability. Each positive marker becomes an event at that millisecond on the preview clock.
+`python3 scripts/import-apk-unit-previews.py "/path/to/Clash of Clans 19.32.21.apk" --equipment --check` compares the [51 equipment scenarios](../reference/hud/equipment-previews-19.json) against `logic/character_items.csv` and `csv/preview_scenarios.csv`. The importer keeps the building positions, modes and offsets, actor positions and times, camera fields, item names and activation markers. A blank marker and a literal −1 are both preserved. Neither schedules an ability. Each positive marker becomes an event at that millisecond on the preview clock.
 
 | Item | Levels that begin a new scenario |
 | --- | --- |
@@ -71,8 +77,11 @@ The play button next to the selected item's name opens a read-only replay. Owned
 | Dark Crown | 1, 6 |
 | Portal Pendant | 1, 13, 19 |
 | Shield Brooch | 1, 13 |
+| Blizzard Axe | 1, 7 |
 
-The Prince's second deployment is at (18, 24) at 4,990, 5,070 or 4,740 ms respectively. The preview reuses the recalled hero. The 44 playable items cover 972 levels. The two Blizzard Axe scenarios require the separate Legendary ability and defending troop scripts.
+The Prince's second deployment is at (18, 24) at 4,990, 5,070 or 4,740 ms respectively. The preview reuses the recalled hero. The 45 items cover 1,005 levels.
+
+Both axe scenarios place the King at (22, 17) at 100 ms, with ability inputs at 3,000 and 13,000 ms. The identical placement is emitted once. Two defending Giants appear at 100 ms. Levels 1–6 deploy four attacking Wizards at 6,000 ms. From level 7, a defending Wizard and Valkyrie join the Giants at 100 ms. The Giants and Wizard use the regular troop tables and walk sheets. The web demo uses the supported level 7 defensive Valkyrie. None of these preview troops require a Clan Castle.
 
 The APK does not specify absolute hero or defense levels in these scenarios. The web player reuses the unit preview level curve, applies building offsets within supported levels and uses the listed item on its own. It frames the whole field with the source scale as a ceiling and allows 15 seconds after the last marker. This is web simulation of the recorded inputs. Native camera offsets, default gear behavior and automatic restart still need a running client for comparison.
 
@@ -150,19 +159,19 @@ Equipment upgrades are instant and can run while all builders are busy. They cha
 
 Combat version 24 snapshots all three item levels and both equipped keys. Replay imports require that snapshot, and portable exports copy only known combat fields. Old result records remain readable, but previous-version playback expires. Home upgrades, reload, replay seeking and practice do not alter the snapshot or spend more ore. Puppet waves and their boosts use its own level, and removing the Vial removes its passive DPS/recovery and King rage while preserving Puppet boosts. Earthquake pulses originate at the activation position and continue there if the King moves or dies while the attack remains active. Hidden Teslas are immune until revealed; traps and air defenders are excluded. Ground defenders born after a scheduled pulse do not take damage from that past pulse.
 
-The Blacksmith is available through its building action and through either equipped item in the Hero Hall; it opens on each hero's native loadout (the separate classic King tab is retired). The UI has the three ore balances/caps, two equipped slots, all three available items, current/next attribute values, instant upgrade costs and the exact gem shortfall. Locked and unaffordable states explain their requirement. Starry Ore is stored but not spent on Common gear. Narrow screens stack the wallet content, slot row and upgrade action; short landscape screens retain a scrolling modal.
+The Blacksmith is available through its building action and through either equipped item in the Hero Hall; it opens on each hero's native loadout (the separate classic King tab is retired). The UI has the three ore balances/caps, two equipped slots, the selected hero's equipment, current/next attribute values, instant upgrade costs and the exact gem shortfall. Locked and unaffordable states explain their requirement. Starry Ore is stored but not spent on Common gear. Narrow screens stack the wallet content, slot row and upgrade action; short landscape screens retain a scrolling modal.
 
 ## Artwork and remaining fidelity
 
 The building uses the [original generated artwork](../art/source/blacksmith-v1/README.md). Verify its alpha and registration with `node scripts/blacksmith-assets.mjs --check`. The equipment catalog supplies the item images. The [Blacksmith importer](../scripts/import-apk-blacksmith.py) reads the three ore exports named in `logic/resources.csv` and the socket, counter and inventory artwork from `sc/ui.sc`. The [manifest](../reference/hud/blacksmith-19.json) records their source clips, placements and hashes. The level and maximum-level badge fills match the existing deployment images byte for byte.
 
-Earthquake graphics are local battle-clock fractures and a fading ring, with reduced-motion support and cleanup on exit. They are not native particle/ground-deformation assets. Exact first-pulse native sequencing, percentage rounding, one-millisecond wall-damage modifiers, native targeting and overkill ordering remain open. Blacksmith levels 2+, later Common/Epic gear, actual ore reward systems, multiplayer, Clan Wars, Hero Journey and physical-device performance still need implementation/verification. The production-clone goal is incomplete.
+Earthquake graphics are local battle-clock fractures and a fading ring, with reduced-motion support and cleanup on exit. They are not native particle/ground-deformation assets. Exact first-pulse native sequencing, percentage rounding, one-millisecond wall-damage modifiers, native targeting and overkill ordering remain open. Live item availability, ore rewards and physical-device performance still need verification.
 
 
 ## Full roster UI audit
 
 The [Blacksmith iteration](UI-PAGE-ITERATIONS.md#22--hero-equipment--blacksmith)
-checks all 44 playable equipment items. Player-facing attributes are projected from the
+checks all 45 equipment items. Player-facing attributes are projected from the
 linked level's ability and spell rows, and the UI distinguishes the forge cap
 from the item maximum. The inline ore review retains the quoted item, level
 and approved ceiling, displays the actual current missing ore cost, and

@@ -12,6 +12,7 @@ import { NativeRecallPresentation } from './native-recall-scene';
 import { needsRecallPresentation } from './native-recall';
 import { ReviveTargetPresentation } from './revive-target-scene';
 import { JumpSpellPresentation } from './jump-spell-scene';
+import { drawBlizzard, prefetchBlizzard } from './blizzard-field';
 import { drawHeroicField, prefetchHeroicField } from './heroic-field';
 import { jumpWalls } from './native-spells';
 import { FreezeSpellPresentation } from './freeze-spell-scene';
@@ -3686,6 +3687,8 @@ export class VillageScene extends Phaser.Scene {
       this.brooch.clear();
       for (const hero of this.model.battle?.nativeHeroes ?? []) {
         void this.deferredArt.request(heroKey(hero.kind), heroPortraitImage(hero.kind));
+        if (hero.items.some((item) => item.slug === 'blizzard-axe'))
+          prefetchBlizzard(this.deferredArt);
         if (hero.items.some((item) => item.slug === 'shield-brooch'))
           this.brooch.prefetch(this.deferredArt);
         if (hero.items.some((item) => item.slug === 'cosmic-portal'))
@@ -6099,6 +6102,9 @@ export class VillageScene extends Phaser.Scene {
         const pulse = reduced ? 1 : 1 + Math.sin((active.elapsed - cast.castAt) / 0.22) * 0.03;
         const w = radius * 64 * Math.SQRT2,
           h = radius * 32 * Math.SQRT2;
+        if (cast.name === 'Blizzard Axe Aura' && drawBlizzard(
+          this.deferredArt, fills, p.x, p.y, w, h, active.elapsed - cast.castAt, reduced,
+        )) continue;
         if (cast.name === 'Heroic Spell' && drawHeroicField(
           this.deferredArt, fills, p.x, p.y, w, h, active.elapsed - cast.firstHit, reduced,
         )) {

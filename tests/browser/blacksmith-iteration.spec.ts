@@ -73,6 +73,8 @@ async function boot(page: Page) {
         m.state.buildings.push(b);
       }
       const gear = m.gear;
+      // The action tour starts with the Legendary item already owned. It has no verified shop offer.
+      if (profile === 'actions') gear.levels['blizzard-axe'] = 1;
       if (['ready', 'cap', 'max', 'short', 'review', 'review-poor'].includes(profile)) {
         gear.levels[slug] =
           profile === 'cap'
@@ -778,6 +780,11 @@ test('equipment previews play the selected level, return to details and leave th
     await panel.locator('[data-action="native-item:' + slug + '"]').tap();
     const play = panel.getByRole('button', { name: 'Watch ' + name + ' in action' });
     await expect(play).toBeInViewport({ ratio: 1 });
+    if (hero === 'king') {
+      await expect(panel.locator('.equipment-detail-heading')).toHaveAttribute('data-rarity', 'LEGENDARY');
+      await expect(panel.locator('.equipment-detail-heading > img')).toHaveCSS('background-image', /smith-legendary/);
+      await page.screenshot({ path: 'output/menu-evidence/apk-native/axe-forge-' + browserName + '.png' });
+    }
     const before = await stock();
     await play.tap();
     await page.evaluate(() => {
