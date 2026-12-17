@@ -1470,7 +1470,8 @@ export function validateReplay(value: unknown): value is ReplayData {
     (s.fixedArmy !== true || s.practice || s.ladder !== undefined || s.catalog !== 'goblin-v1')
   )
     return false;
-  // A ladder match fights a native layout with nothing to loot.
+  // Earlier regular scouts and trophy matches recorded zero. A regular battle
+  // with loot must carry exactly the native inventory, never a campaign remainder.
   if (
     s.ladder !== undefined &&
     (value.version < 54 ||
@@ -1478,7 +1479,10 @@ export function validateReplay(value: unknown): value is ReplayData {
       s.practice ||
       s.catalog !== 'goblin-v1' ||
       !object(s.availableLoot) ||
-      Object.values(s.availableLoot).some((amount) => amount !== 0))
+      (Object.values(s.availableLoot).some((amount) => amount !== 0) &&
+        (!s.ladder.casual || NATIVE_CAMPAIGN[s.index]?.family === 'forged' ||
+          (['gold', 'elixir', 'dark'] as const).some(kind =>
+            campaignAmount(s.availableLoot!, kind) !== campaignAmount(NATIVE_CAMPAIGN[s.index], kind)))))
   )
     return false;
   if (

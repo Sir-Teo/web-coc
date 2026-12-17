@@ -554,6 +554,11 @@
     "available": "Available Loot:",
     "defeat": "Defeat:"
   },
+  "npcLoot": {
+    "npcsSha256": "78e53575226808ce0d757a9d4c6b76a603d0f788792feea958a84877501ba678",
+    "rows": 109,
+    "lootSha256": "16f5c0f2de4e07aa989771e400e764e13bc6c33dca02692df30b4b854fcdb070"
+  },
   "loss": {
     "points": {
       "id": 23921,

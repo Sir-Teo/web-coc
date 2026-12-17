@@ -7,7 +7,7 @@ import {
   LADDER_SPREAD,
   validLadderMatch,
 } from '../src/game/ladder';
-import { NATIVE_CAMPAIGN, nativeCampaignIssues } from '../src/game/native-campaign';
+import { NATIVE_CAMPAIGN, nativeCampaignIssues, freshNativeCampaign } from '../src/game/native-campaign';
 import { validateSave } from '../src/game/save';
 import { replayBattle, validateReplay } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -127,8 +127,48 @@ describe('regular battles', () => {
     expect(m.battle!.ladder!.loss).toBeGreaterThan(0);
   });
 
+  it('uses the NPC amount even after campaign depletion and limits the combined receipt', () => {
+    const m = new GameModel();
+    const { index } = m.ladderPreview;
+    m.state.nativeCampaign = freshNativeCampaign();
+    m.state.nativeCampaign.remaining[index].gold = 0;
+    const campaign = structuredClone(m.state.nativeCampaign);
+    const cap = m.resourceCap('gold');
+    m.state.gold = cap;
+    m.startLocalMatch('casual');
+    expect(m.battle!.availableLoot!.gold).toBe(NATIVE_CAMPAIGN[index].gold);
+    expect(m.battle!.lootRoom!.gold).toBe(m.searchCost);
+    m.discardRecording();
+    for (const v of m.battle!.buildings) m.damage(v, v.hp);
+    m.refreshBattleScore();
+    expect(m.battleSettlementQuote()?.gold).toBe(m.searchCost);
+    expect(m.ladderReward?.rows.find(row=>row.kind==='gold')?.received).toBe(0);
+    m.finishBattle();
+    m.finishBattle();
+    expect(m.state.gold).toBe(cap);
+    expect(m.state.nativeCampaign).toEqual(campaign);
+    expect(m.state.raidLog![0].result.lostLoot?.gold).toBe(NATIVE_CAMPAIGN[index].gold - m.searchCost);
+    expect(validateSave(m.state)).toBe(true);
+  });
+
+  it('accepts old empty scouts and exact NPC inventories but rejects modified raid amounts', () => {
+    const m = new GameModel();
+    m.startLocalMatch('casual');
+    m.finishBattle();
+    const replay = structuredClone(m.state.raidLog![0].replay!);
+    const setup = replay.initial;
+    expect(setup.availableLoot!.gold).toBe(NATIVE_CAMPAIGN[setup.index].gold);
+    expect(validateReplay(replay)).toBe(true);
+    setup.lootRoom = { gold: 0, elixir: 0 };
+    setup.availableLoot!.gold -= 1;
+    expect(validateReplay(replay)).toBe(false);
+    setup.availableLoot = {gold: 0, elixir: 0};
+    expect(validateReplay(replay)).toBe(true);
+  });
+
   it('pays the victory bonus without changing trophies or the campaign', () => {
     const m = new GameModel();
+    m.townhall!.level = 6;
     const before = m.state.trophies;
     m.startLocalMatch('casual');
     m.discardRecording();
@@ -138,7 +178,9 @@ describe('regular battles', () => {
     const bonus = m.ladderReward!.rows.find(row => row.kind === 'gold')!.received;
     expect(bonus).toBeGreaterThan(0);
     m.finishBattle();
-    expect(m.state.gold).toBe(gold + bonus);
+    const amount = NATIVE_CAMPAIGN[m.battle!.index].gold;
+    expect(m.battle!.result!.gold).toBe(amount);
+    expect(m.state.gold).toBe(gold + amount + bonus);
     expect(m.battle!.result).toMatchObject({ stars: 3, trophies: 0 });
     expect(m.state.trophies).toBe(before);
     expect(m.state.nativeCampaign).toBeUndefined();

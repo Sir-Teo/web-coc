@@ -12,6 +12,27 @@ from native_art.source_csv import decoded_rows
 from native_art.ui_atlas import frame_layers, ui_renderer
 
 
+def verify_npc_loot(archive):
+    """The game already ships the village values. Check them against this APK in place."""
+    raw = archive.read('assets/logic/npcs.csv')
+    fields, _, *rows = decoded_rows(raw)
+    source = {r[0]: dict(zip(fields, r)) for r in rows if r[0]}
+    folder = ROOT / 'reference/campaign'
+    catalog = json.loads((folder / 'catalog.json').read_bytes())['stages']
+    stages = json.loads((folder / 'runtime.json').read_bytes())['stages']
+    require(len(catalog) == len(stages) == 109, 'Review NPC roster')
+    verified = []
+    for record, stage in zip(catalog, stages):
+        row = source[record['id']]
+        amounts = [int(row[k] or 0) for k in ('Gold', 'Elixir', 'DarkElixir')]
+        require(record['stage'] == stage['stage'] and row['SinglePlayer'] == 'TRUE'
+                and amounts == [stage[k] for k in ('gold', 'elixir', 'darkElixir')],
+                'Review village loot for ' + record['id'])
+        verified.append([stage['stage'], record['id'], *amounts])
+    return dict(npcsSha256=digest(raw), rows=len(verified),
+                lootSha256=digest(json.dumps(verified, separators=(',', ':')).encode()))
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(display)
@@ -29,6 +50,7 @@ def generate(archive):
                 visit=visit, player=placements(ui, visit['player_name']['id']),
                 available=two, availableDark=three, storage=pair, storageDark=right, meters={}, colors={},
                 labels=dict(available=labels['TID_AVAILABLE_LOOT'], defeat=labels['TID_IF_LOST']))
+    meta['npcLoot'] = verify_npc_loot(archive)
     draw, asset = ui_renderer(archive, ui, meta, 'raid')
     for key, source_name, backing, gloss in [
             ('gold', 'gold', 23047, [23052]),

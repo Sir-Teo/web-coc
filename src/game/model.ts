@@ -3183,8 +3183,8 @@ export class GameModel {
     }
   }
   /**
-   * A finished raid's Starter Challenge events. Loot counts from campaign raids, the only ones
-   * that carry it; ladder matches stand in for the client's Multiplayer Battles.
+   * Campaign and regular battle loot count before storage limits. Local matches
+   * also advance the multiplayer tasks.
    */
   private starterBattle(b: Battle, deployed: Army, spells: SpellBook) {
     for (const [subject, key] of [
@@ -6364,7 +6364,14 @@ export class GameModel {
     const b = this.battle;
     if (!b?.ladder || !b.stars || !this.recordBattles || b.practice || this.replay) return;
     if (b.result) return this.battleReceipt?.leagueReward;
-    return winBonus(this.townhallLevel, b.destruction, b.bake, this.state, {
+    // Reserve storage for the raid quote first. Both payouts share the same cap.
+    const loot = b.ladder.casual ? this.battleSettlementQuote() : null;
+    const balance = loot ? {
+      gold: this.state.gold + loot.gold,
+      elixir: this.state.elixir + loot.elixir,
+      dark: this.state.dark + (loot.dark ?? 0),
+    } : this.state;
+    return winBonus(this.townhallLevel, b.destruction, b.bake, balance, {
       gold: this.resourceCap('gold'), elixir: this.resourceCap('elixir'), dark:this.resourceCap('dark')
     });
   }
@@ -7811,11 +7818,13 @@ export class GameModel {
   }
   /** Maximum whole units of this village's remaining loot that could fit at attack entry. */
   campaignLootRoom(index: number, catalog?: CampaignCatalog): CampaignResources {
-    const available = this.campaignLoot(index, catalog);
+    return this.raidLootRoom(this.campaignLoot(index, catalog));
+  }
+  private raidLootRoom(available: CampaignResources, goldSpent = 0): CampaignResources {
     const fit = (kind: 'gold' | 'elixir' | 'dark') =>
       Math.min(
         campaignAmount(available, kind),
-        Math.max(0, Math.floor(this.resourceCap(kind) - this.state[kind])),
+        Math.max(0, Math.floor(this.resourceCap(kind) - this.state[kind] + (kind === 'gold' ? goldSpent : 0))),
       );
     return {
       gold: fit('gold'),
@@ -8222,11 +8231,14 @@ export class GameModel {
           inside(home.y + BUILDINGS[home.kind].size / 2 + Math.sin((i * Math.PI) / 2) * 3),
       };
     });
-    // A ladder layout carries no loot: only trophies are at stake.
-    const noLoot = campaignResources(
-      { gold: 0, elixir: 0, dark: 0 },
-      this.campaignLoot(index, catalog).dark !== undefined,
-    );
+    // Regular scouts get a fresh copy of the packaged NPC inventory. Only campaign
+    // raids read and later deplete the village's saved campaign balance.
+    const stage = campaignStage(index, catalog);
+    const availableLoot = ladder?.casual
+      ? campaignResources(stage)
+      : ladder || trial
+        ? campaignResources({ gold: 0, elixir: 0 }, campaignAmount(stage, 'dark') > 0)
+        : this.campaignLoot(index, catalog);
     const initial = {
       ...(defendingHeroes.length ? { defendingHeroes } : {}),
       ...(banners?.length ? { heroBanners: banners } : {}),
@@ -8248,13 +8260,7 @@ export class GameModel {
         ? { ...drill.spellLevels }
         : (Object.fromEntries(SPELL_KEYS.map((k) => [k, this.armySpellLevel(k)])) as SpellBook),
       nextId: this.state.nextId,
-      ...(ladder || trial ? { availableLoot: noLoot, lootRoom: { ...noLoot } } : {}),
-      ...(!practice && !ladder && !trial
-        ? {
-            availableLoot: this.campaignLoot(index, catalog),
-            lootRoom: this.campaignLootRoom(index, catalog),
-          }
-        : {}),
+      ...(!practice ? { availableLoot, lootRoom: this.raidLootRoom(availableLoot, fee) } : {}),
       ...(siegeCargo ? { siegeCargo } : {}),
       townhall: trial?.townHall ?? this.townhallLevel,
       ...(heroes.length ? { heroes } : {}),
