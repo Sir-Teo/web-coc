@@ -103,6 +103,28 @@ in an isolated village. Its replay has no persistent raid log entry.
 python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+### Super Troop comparison and Playground
+
+The [trial importer](../../scripts/import-apk-super-trials.py) follows
+`TrialNPC` from `logic/super_licences.csv` to the corresponding
+`logic/npcs.csv` rows. The [manifest](super-trials-19.json) also records
+the slots for `super_troop_info_block` (18869) and the Try button (18873).
+Try and Barracks share layer 18872. On Super Troop details Try occupies
+that slot. The comparison keeps the base and boosted icons separate
+from the frame, so research updates the two badges independently.
+The badge from clip 17862 matches the Army badge byte for byte.
+The web game uses the emblem's opening frame and omits the later shine.
+
+The browser uses the original comparison proportions and adapts the size
+above the footer on short screens. The free trial line explains the
+supplied army, whose level can differ from permanent research.
+See [Playground](../../docs/PRACTICE-MODE.md#super-troop-playground)
+for the board substitution and game rules.
+
+```sh
+python3 scripts/import-apk-super-trials.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
 ### Unit demonstrations
 
 The [importer](../../scripts/import-apk-unit-previews.py) follows the

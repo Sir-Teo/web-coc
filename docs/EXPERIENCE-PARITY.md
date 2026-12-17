@@ -20,10 +20,15 @@ The [Town Hall Guardian menu](../reference/hud/README.md#guardian-details)
 supports selection, separate upgrade levels and replacement during training.
 The [unit demonstrations](../reference/hud/README.md#unit-demonstrations)
 cover all 58 troops and siege machines, 18 spells, six heroes and twelve
-pets in the profile. Tap Play on a detail portrait to watch the selected
-level. Back returns to that portrait. The same controls work for locked
+pets across the Army catalog and player profile. Tap Play on a detail
+portrait to watch the selected level. Back returns to that portrait. The same controls work for locked
 units at their first level. These local demonstrations do not consume
 troops, award loot or add attacks to the Battle Log.
+
+All 17 Super Troop details also offer [Playground](PRACTICE-MODE.md#super-troop-playground)
+through Try. The package supplies each trial army. It names a separate
+layout that is absent here, so the web version uses Bane of the Ring
+and names that board on the scout screen.
 
 The Play button on a Guardian portrait runs one of four
 [demonstrations](../reference/hud/guardian-previews-19.json) in the battle

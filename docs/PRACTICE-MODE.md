@@ -8,6 +8,37 @@ The original's Practice Mode is a set of single-player villages for Town Halls 4
 
 All 19 lessons are playable. Stages 91–103 keep their original numbers. Angry Babies (151), Flying Circus (152), Whirl Power (153), Yeti Smash (154), Miner Mania (155) and Bane of the Ring (156) follow the 47 forged layouts. Existing saves keep their stars and remaining loot.
 
+## Super Troop Playground
+
+Open Army, choose a Super Troop and tap its information button. **Try**
+starts a playable trial with supplied troops and spells, even if the
+boost is locked. The Play icon on the portrait shows a demonstration.
+The comparison panel above the statistics shows the base and Super
+Troop levels. The free trial line gives the separate trial count and
+level. Ice Hound also brings 25 Balloons.
+
+The supplied Android package links each Super Troop to a `TROOP_INTRO`
+record. The [trial manifest](../reference/hud/super-trials-19.json)
+retains the NPC names, levels, counts and deployment order. For example,
+Super Barbarian gets 56 level-nine troops, three Jump spells, two Healing
+spells and one Freeze. The web game accounts for each Super Troop's
+displayed starting level when it looks up combat statistics.
+
+All 17 records request the same full-size Town Hall 13 board,
+`level/challenge_super_troop_tryout.json`. Neither the supplied archive
+nor the local campaign files contain it. The web version uses the
+existing Bane of the Ring board and its defenses. The regular lesson,
+its guide and its reward history stay separate. The trial has no timer,
+loot, trophy changes, boost cost, saved replay or raid log entry.
+**Play Again** resets the supplied army. **Back to details** restores
+the selected troop. Close returns to the Army catalog with the same search.
+
+The [simulation checks](../tests/super-trial.test.ts) exercise all 17
+armies, including spell use and a forced three-star settlement.
+The [touch checks](../tests/browser/super-trial.spec.ts) verify all 17
+icon pairs across five screen sizes and play a Super Barbarian trial
+through deployment, surrender, retry and return.
+
 ## Source
 
 `python3 scripts/import-native-practice.py` reads the 19 `TUTORIAL` rows named `CHALLENGE_TH<level>_<army>` in `logic/npcs.csv` into `reference/practice/catalog.json`; `--check` verifies the catalog reproduces. For each level the catalog holds:

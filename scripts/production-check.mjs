@@ -644,6 +644,25 @@ for (const [name, engine] of Object.entries(engines)) {
     await research.locator('#loading').waitFor({ state: 'hidden' });
     report[name].unitPortraits = await checkUnitPortraits(research);
     await research.locator('.train-add').click();
+    // Super Troops are reached through the Army catalog, including before unlock.
+    await research.locator('#army-search').fill('Super Barbarian');
+    await research.locator('[data-action="troop-info:superbarbarian"]').click();
+    const trial = research.getByRole('button', { name: 'Try Super Barbarian', exact: true });
+    const comparison = research.locator('.super-comparison');
+    await expect(comparison.locator('.super-tile')).toHaveCount(2);
+    await comparison.evaluate(async (block) => {
+      const panel = new Image();
+      panel.src = getComputedStyle(block).backgroundImage.slice(5, -2);
+      await Promise.all([panel, ...block.querySelectorAll('img')].map((pic) => pic.decode()));
+    });
+    await trial.click();
+    await expect(research.locator('.battle-enemy')).toContainText('PLAYGROUND');
+    await expect(research.locator('[data-action="troop:superbarbarian"]')).toContainText('56');
+    await research.locator('#battle-exit').click();
+    await expect(trial).toBeFocused();
+    await research.locator('[data-panel=troop-info] [data-action=close]').click();
+    await expect(research.locator('#army-search')).toHaveValue('Super Barbarian');
+    report[name].superTrial = true;
     await research.locator('[data-action="research"]').click();
     await expect(research.locator('.research-banner')).toContainText('LABORATORY LEVEL 1');
     await research.screenshot({ path: `output/playtest/production-research-${name}.png` });
