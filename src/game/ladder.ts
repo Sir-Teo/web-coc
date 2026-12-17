@@ -9,6 +9,8 @@ import { NATIVE_CAMPAIGN, nativeCampaignPending } from './native-campaign';
  * settled separately from raid loot, leaving the campaign map unchanged.
  */
 export interface LadderMatch {
+  /** Regular battles share the local opponent pool but carry no trophy stake. */
+  casual?: true;
   /** The opponent's invented trophy count. */
   opponent: number;
   /** Trophies for three stars. */
@@ -38,7 +40,7 @@ export function ladderOffer(trophies: number, opponent: number): LadderMatch {
 
 /** The trophy change for finishing a match with `stars`. */
 export const ladderTrophies = (match: LadderMatch, stars: number) =>
-  stars > 0 ? Math.round((match.win * Math.min(3, stars)) / 3) : -match.loss;
+  match.casual ? 0 : stars > 0 ? Math.round((match.win * Math.min(3, stars)) / 3) : -match.loss;
 
 /** A small integer hash, so the same seed always finds the same opponent. */
 function mix(seed: number) {
@@ -84,7 +86,10 @@ export const validLadderMatch = (value: unknown): value is LadderMatch => {
   const match = value as Record<string, unknown>;
   return (
     integer(match.opponent, 0, LADDER_MAX_TROPHIES) &&
-    integer(match.win, 1, LADDER_MAX_WIN) &&
-    integer(match.loss, 1, LADDER_MAX_LOSS)
+    (match.casual === true
+      ? match.win === 0 && match.loss === 0
+      : match.casual === undefined &&
+        integer(match.win, 1, LADDER_MAX_WIN) &&
+        integer(match.loss, 1, LADDER_MAX_LOSS))
   );
 };

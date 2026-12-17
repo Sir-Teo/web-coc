@@ -36,7 +36,14 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         ...(siegeCargo ? { siegeCargo } : {}),
         ...(s.manualHeroAbilities ? { manualHeroAbilities: s.manualHeroAbilities } : {}),
         ...(s.ladder
-          ? { ladder: { opponent: s.ladder.opponent, win: s.ladder.win, loss: s.ladder.loss } }
+          ? {
+              ladder: {
+                opponent: s.ladder.opponent,
+                win: s.ladder.win,
+                loss: s.ladder.loss,
+                ...(s.ladder.casual ? { casual: true as const } : {}),
+              },
+            }
           : {}),
         ...(s.heroBanners ? { heroBanners: s.heroBanners.map(({ kind, x, y }) => ({ kind, x, y })) } : {}),
         ...(s.defendingHeroes

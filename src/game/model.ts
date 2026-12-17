@@ -8038,6 +8038,9 @@ export class GameModel {
   }
   /** Attack the next ladder opponent. Each match started moves on to a new opponent. */
   startLadder(reviewed?: { index: number; match: LadderMatch }) {
+    this.startLocalMatch('ladder', reviewed);
+  }
+  startLocalMatch(mode: 'ladder' | 'casual', reviewed?: { index: number; match: LadderMatch }) {
     if (this.battle) return;
     const { index, match } = this.ladderPreview;
     if (
@@ -8050,7 +8053,10 @@ export class GameModel {
       this.notify('The local Ladder offer changed. Review the current opponent before attacking.');
       return;
     }
-    this.startBattle(index, false, 'goblin-v1', match);
+    const offer: LadderMatch = mode === 'casual'
+      ? { opponent: match.opponent, win: 0, loss: 0, casual: true }
+      : match;
+    this.startBattle(index, false, 'goblin-v1', offer);
     // startBattle may refuse (no army); the same opponent then waits for the next try.
     if ((this.battle as Battle | null)?.ladder)
       this.state.ladderSeed = (this.state.ladderSeed ?? 0) + 1;
@@ -8061,7 +8067,7 @@ export class GameModel {
     if (!b || !b.ladder || b.started || b.finished || this.replay) return false;
     this.battle = null;
     this.recording = null;
-    this.startLadder();
+    this.startLocalMatch(b.ladder.casual ? 'casual' : 'ladder');
     return Boolean(this.battle);
   }
   startSuperTrial(kind: TroopKind) {

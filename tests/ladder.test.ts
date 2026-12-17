@@ -51,6 +51,56 @@ describe('ladder offers', () => {
   });
 });
 
+describe('regular battles', () => {
+  it('preserves the no-loss mode on Next, save and replay without changing the Ladder offer', () => {
+    const m = new GameModel();
+    const old = m.ladderPreview;
+    const before = m.state.trophies;
+    m.startLocalMatch('casual', old);
+    expect(m.nextLadderMatch()).toBe(true);
+    expect(m.state.ladderSeed).toBe(2);
+    const match = m.battle!.ladder!;
+    expect(match).toMatchObject({ casual: true, win: 0, loss: 0 });
+    expect([0, 1, 2, 3].map(stars => ladderTrophies(match, stars))).toEqual([0, 0, 0, 0]);
+    expect(validLadderMatch({ ...match, loss: 1 })).toBe(false);
+    expect(validLadderMatch({ ...match, casual: undefined })).toBe(false);
+    expect(validLadderMatch({ ...old.match, casual: true })).toBe(false);
+    expect(m.battleSettlementQuote()?.trophies).toBe(0);
+    m.finishBattle();
+    const record = m.state.raidLog![0];
+    expect(record.result.trophies).toBe(0);
+    expect(m.state.trophies).toBe(before);
+    expect(validateSave(JSON.parse(JSON.stringify(m.state)))).toBe(true);
+    const exported = parseReplayFile(JSON.stringify(makeReplayFile(record.replay!)));
+    expect(exported.initial.ladder).toEqual(match);
+    expect(replayBattle(exported.initial, exported.version).ladder).toEqual(match);
+    m.returnHome();
+    m.startLocalMatch('casual', old);
+    expect(m.battle).toBeFalsy();
+    expect(m.state.ladderSeed).toBe(2);
+    m.startLadder(m.ladderPreview);
+    expect(m.battle!.ladder!.loss).toBeGreaterThan(0);
+  });
+
+  it('pays the victory bonus without changing trophies or the campaign', () => {
+    const m = new GameModel();
+    const before = m.state.trophies;
+    m.startLocalMatch('casual');
+    m.discardRecording();
+    for (const v of m.battle!.buildings) m.damage(v, v.hp);
+    m.refreshBattleScore();
+    const gold = m.state.gold;
+    const bonus = m.ladderReward!.rows.find(row => row.kind === 'gold')!.received;
+    expect(bonus).toBeGreaterThan(0);
+    m.finishBattle();
+    expect(m.state.gold).toBe(gold + bonus);
+    expect(m.battle!.result).toMatchObject({ stars: 3, trophies: 0 });
+    expect(m.state.trophies).toBe(before);
+    expect(m.state.nativeCampaign).toBeUndefined();
+    expect(validateSave(m.state)).toBe(true);
+  });
+});
+
 describe('ladder matches', () => {
   it('starts a timed, loot-free match and moves trophies without touching the campaign', () => {
     const m = new GameModel();
