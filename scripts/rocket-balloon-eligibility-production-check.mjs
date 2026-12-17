@@ -134,7 +134,21 @@ try {
       console.log({ label, townHall, blocked, state: await read() });
     } else {
       await boost.tap();
-      if (!baselineDist) await page.locator('[data-action="super-buy:rocketballoon"]').tap();
+      if (!baselineDist) {
+        const panel = page.locator('[data-panel="super-boost"]');
+        await expect(panel.locator('[data-offer="both"]')).toBeVisible();
+        await panel.evaluate(async (root) => {
+          const elements = [root, ...root.querySelectorAll('.boost-pay')];
+          const backgrounds = elements.map((element) => {
+            const image = new Image();
+            image.src = getComputedStyle(element).backgroundImage.slice(5, -2);
+            return image;
+          });
+          await Promise.all([...backgrounds, ...root.querySelectorAll('img')].map((i) => i.decode()));
+        });
+        await shot('payment');
+        await panel.locator('[data-action="super-buy:rocketballoon"]').tap();
+      }
       await expect(tile.locator('.boost-left')).toContainText('Boosted');
       await tile.locator('[data-action="train:rocketballoon"]').tap();
       const prepared = await read();
@@ -165,6 +179,9 @@ try {
       await tap('end');
       await expect(page.locator('.result-modal')).toBeVisible();
       await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
+      // The scene clock is frozen for touch playback. Back is disabled at the origin.
+      await steps(10);
+      expect((await read()).replay.time).toBeGreaterThan(0);
       const pause = page.locator('[data-action="replay-pause"]');
       if ((await pause.getAttribute('aria-label')) === 'Pause' && await pause.isEnabled())
         await pause.tap();
