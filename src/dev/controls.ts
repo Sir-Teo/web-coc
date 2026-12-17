@@ -1,3 +1,5 @@
+import { buildingMaxHp, superchargeLevel } from '../game/native-supercharge';
+import { LIMITED_WALL_LEVEL, WALL_UPGRADE_LIMIT } from '../game/wall-stats';
 import { freshNativeCampaign, NATIVE_CAMPAIGN } from '../game/native-campaign';
 import { GameModel, makeBuilding, type Save } from '../game/model';
 import {
@@ -268,15 +270,17 @@ export class DeveloperControls {
     this.edit((m) => {
       const owned = m.state.buildings.filter((b) => b.kind === kind);
       if (!owned.length) throw Error(`This village has no ${BUILDINGS[kind].name}.`);
+      if (kind === 'wall' && level === LIMITED_WALL_LEVEL && owned.length > WALL_UPGRADE_LIMIT)
+        throw Error(`Only ${WALL_UPGRADE_LIMIT} walls can reach level ${level}.`);
       for (const b of owned) {
         b.level = level;
-        b.hp = b.maxHp = buildingHp(kind, level);
+        if (level !== superchargeLevel(kind)) delete b.supercharge;
+        b.hp = b.maxHp = buildingMaxHp(b);
         delete b.upgradeEnd;
         delete b.upgradeStart;
         delete b.upgradePayment;
         delete b.constructing;
-        // A supercharge only exists at the catalog ceiling, and a weapon level with it.
-        if (level !== BUILDINGS[kind].maxLevel) delete b.supercharge;
+        delete b.improving;
       }
       if (kind === 'townhall') m.tick(Date.now());
     });

@@ -23,7 +23,7 @@ import {
   legacyWeaponUpgrade,
 } from './native-defense-stats';
 import { isGearable } from './native-merges';
-import { superchargeCount } from './native-supercharge';
+import { superchargeCount, superchargeLevel } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
 import { remainingWallUpgrades } from './wall-stats';
@@ -473,14 +473,14 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
             (b.improving === 'guardian' && housesGuardians(b)) ||
             (b.improving === 'module' && b.kind === 'craftingstation') ||
             (b.improving === 'supercharge' &&
-              b.level === BUILDINGS[b.kind].maxLevel &&
+              b.level === superchargeLevel(b.kind) &&
               (b.supercharge ?? 0) < superchargeCount(b.kind))
           ))) ||
       (b.supercharge !== undefined &&
         (!Number.isInteger(b.supercharge) ||
           b.supercharge < 1 ||
           b.supercharge > superchargeCount(b.kind) ||
-          b.level !== BUILDINGS[b.kind].maxLevel)) ||
+          b.level !== superchargeLevel(b.kind))) ||
       (b.geared !== undefined && (b.geared !== true || !isGearable(b.kind))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
         (!retainsGuardians(b) ||

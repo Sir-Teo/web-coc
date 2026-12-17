@@ -3364,6 +3364,7 @@ export class GameModel {
           stones = awardStones(this.state, 'module');
         } else if (b.improving !== 'module' && !b.constructing) {
           b.level++;
+          delete b.supercharge;
           if (b.kind === 'townhall') {
             // A paid weapon level belonged to the previous Hall only.
             delete b.weaponLevel;

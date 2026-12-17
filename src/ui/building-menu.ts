@@ -1,7 +1,7 @@
 import menu from '../../reference/hud/building-menu-19.json';
 import { BUILDINGS, type BuildingKind } from '../game/data';
 import type { Building } from '../game/model';
-import { superchargeCount, superchargeQuote } from '../game/native-supercharge';
+import { superchargeCount, superchargeLevel, superchargeQuote } from '../game/native-supercharge';
 import { button, html } from './menu-controls';
 
 export type BuildingFace = keyof typeof menu.faces;
@@ -15,7 +15,7 @@ export function buildingTitle(b: Building) {
 }
 
 export function chargeMarkers(b: Building) {
-  if (b.level !== BUILDINGS[b.kind].maxLevel || b.constructing) return '';
+  if (b.level !== superchargeLevel(b.kind) || b.constructing) return '';
   const earned = b.supercharge ?? 0;
   // Retained charges still count on older buildings that no longer sell new ones.
   if (!earned && b.improving !== 'supercharge' && !superchargeQuote(b.kind)) return '';

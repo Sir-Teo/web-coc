@@ -34,7 +34,7 @@ interface CombatTables {
   superLicences: Record<string, Record<string, string>[]>;
   superchargeRows: Record<string, Record<string, string>[]>;
 }
-// Only add the new Workshop tables. Keep the original roster and saved army keys intact.
+// Clone the tables extended by the supplied release. Keep archived data intact.
 const combat = {
   ...source,
   buildings: { ...source.buildings },

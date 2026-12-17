@@ -9,7 +9,7 @@ import { heroSummonLevels } from './hero-summon-prefetch';
 import { isSplitHog, type SplitHogKind } from './recalled-split-troops';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { validGearMode, validSpellTowerMode, validWeaponLevel } from './native-defense-stats';
-import { superchargeCount } from './native-supercharge';
+import { superchargeCount, superchargeLevel } from './native-supercharge';
 import { expandedDefense, expandedLevel } from './home-expansion';
 import { remainingWallUpgrades } from './wall-stats';
 import { guardianLevels, housesGuardians, validGuardian, validGuardianHousing } from './native-guardians';
@@ -1527,7 +1527,7 @@ export function validateReplay(value: unknown): value is ReplayData {
           (b.guardianLevel !== undefined &&
             !integer(b.guardianLevel, 1, guardianLevels(b.guardian ?? 'longshot'))))) ||
       (b.supercharge !== undefined &&
-        (!integer(b.supercharge, 1, superchargeCount(b.kind)) || b.level !== d.maxLevel)) ||
+        (!integer(b.supercharge, 1, superchargeCount(b.kind)) || b.level !== superchargeLevel(b.kind))) ||
       (b.infernoAmmo !== undefined && (b.kind !== 'inferno' || value.version < 43)) ||
       (b.infernoMode !== undefined && b.kind !== 'inferno') ||
       ((b.kind === 'inferno' || b.infernoMode !== undefined) && value.version < 39) ||

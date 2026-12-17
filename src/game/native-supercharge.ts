@@ -1,5 +1,6 @@
 import profile from '../../reference/shop/construction-19.json' with { type: 'json' };
-import { buildingHp, type BuildingKind } from './data';
+import { homeLevels } from './home-expansion';
+import { BUILDINGS, buildingHp, type BuildingKind } from './data';
 import { craftedStats, type CraftedKind, type ModuleLevels } from './crafted-defenses';
 import {
   durationSeconds,
@@ -27,6 +28,11 @@ const retained: Partial<Record<BuildingKind, readonly NativeRow[]>> = {
   ricochetcannon: nativeSupercharges('Ricochet Cannon'),
   multigeartower: nativeSupercharges('Multi Gear Tower'),
 };
+// A retired charge belongs to the last level that offered it. A newer
+// destination must not invalidate that village or its recorded battles.
+export const superchargeLevel = (kind: BuildingKind) =>
+  kind === 'airdefense' ? homeLevels.airdefense.level - 1 : BUILDINGS[kind].maxLevel;
+
 const rows = (kind: BuildingKind) => offers[kind] ?? retained[kind] ?? [];
 export const superchargeCount = (kind: BuildingKind) => rows(kind).length;
 

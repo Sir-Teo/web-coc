@@ -181,6 +181,39 @@ it.each([
   },
 );
 
+it('keeps charged Air Defense 16 saves and replays until the level 17 upgrade completes', () => {
+  const m = village();
+  const tower = makeBuilding(m.state.nextId++, 'airdefense', 30, 24, 16);
+  m.state.buildings.push(tower);
+  tower.improving = 'supercharge';
+  tower.upgradeStart = m.clock;
+  tower.upgradeEnd = m.clock + 1000;
+  expect(validateSave(m.state)).toBe(true);
+  m.tick(tower.upgradeEnd);
+  expect(tower.supercharge).toBe(1);
+  expect(m.superchargeOffer(tower)).toBeNull();
+  expect(validateSave(m.state)).toBe(true);
+  m.startBattle(0, true);
+  m.activeTroop = 'swordsman';
+  expect(m.deploy(46, 46)).toBe(true);
+  m.step(0.05);
+  m.finishBattle();
+  const replay = m.state.raidLog![0].replay!;
+  expect(validateReplay({ ...replay, version: 311 })).toBe(true);
+  m.returnHome();
+  m.townhall!.level = 19;
+  m.state.gold = 28_500_000;
+  m.upgrade(tower.id);
+  expect(tower.supercharge).toBe(1);
+  expect(validateSave(m.state)).toBe(true);
+  m.tick(tower.upgradeEnd!);
+  expect(tower).toMatchObject({ level: 17, hp: 2150 });
+  expect(tower.supercharge).toBeUndefined();
+  expect(validateSave(m.state)).toBe(true);
+  tower.supercharge = 1;
+  expect(validateSave(m.state)).toBe(false);
+});
+
 it('fires a 790 damage rocket against an airborne target in practice', () => {
   const m = new GameModel();
   m.state.buildings = [
