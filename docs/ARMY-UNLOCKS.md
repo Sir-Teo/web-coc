@@ -55,6 +55,8 @@ The [supplied spell rows](../reference/troops/heroic-19.json) give the spell two
 
 Ground troops can cross walls during the boost. This duration is an interpretation of `NoClipping` and the localized description. Movement follows the existing preferred-target and hero rules. The supplied `SpellHeroicSpell` demonstration deploys a Golem, casts at three seconds and sends in two Wizards at nine seconds.
 
+The field uses four poses from `sc/vfx_spells.sc` in a shared 384 × 384 sheet. The radius marker projects onto the same five-tile footprint as the simulation. Opacity, layering and flash timing are web approximations. Reduced motion holds the field steady and skips the flash.
+
 To reproduce the import, run `scripts/import-apk-heroic.py`, `scripts/import-apk-unit-info.py` and `scripts/import-apk-unit-previews.py` in that order with the APK path and `--check`.
 
 ## Behavior

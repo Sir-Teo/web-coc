@@ -4,7 +4,37 @@
     "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
     "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
-    "sc/ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+    "sc/vfx_spells.sc": "135027d6645ed0902f051cee3db8e5573a584bfdf7702db307810760a5cb099d",
+    "sc/ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "sc/vfx_spells_2.sctx": "e28cb83ae389dc148b9c12252b2ad40479c797e66d0a0d2325a8f098d777ed8c"
+  },
+  "field": {
+    "path": "assets/hud-native/v19/heroic-spell.png",
+    "frameWidth": 192,
+    "frameHeight": 192,
+    "frames": {
+      "radiusmarker": {
+        "export": "vfx_spell_heroic_radiusmarker",
+        "clip": 268,
+        "frame": 0
+      },
+      "groundglow_02": {
+        "export": "vfx_spell_heroic_groundglow_02",
+        "clip": 241,
+        "frame": 1
+      },
+      "floorglow_01": {
+        "export": "vfx_spell_heroic_floorglow_01",
+        "clip": 257,
+        "frame": 2
+      },
+      "impactflash_01": {
+        "export": "vfx_spell_heroic_impactflash_01",
+        "clip": 245,
+        "frame": 3
+      }
+    },
+    "sha256": "22c35fc907179161e5aef08ded5db288cc231f4671702f963d94662b36ad44f6"
   },
   "title": "Heroic Spell",
   "info": "Wizard conquered the eight corners of the magical realm to craft the bravest brew in existence.\\n\\nThe Heroic Spell comes in bottle form and gives units within its bloom increased resilience, speed, and wall-ignorability.",

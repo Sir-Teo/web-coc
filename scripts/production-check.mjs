@@ -121,6 +121,8 @@ try {
   pictures.add('/' + brooch.dome.path);
   const { default: pendant } = await modules.ssrLoadModule('/reference/equipment/portal-pendant-19.json');
   pictures.add('/' + pendant.ring.path);
+  const { default: heroic } = await modules.ssrLoadModule('/reference/troops/heroic-19.json');
+  pictures.add('/' + heroic.field.path);
   for (const url of trayImages) pictures.add(url);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
@@ -139,7 +141,7 @@ try {
     makeBuilding(towerSave.nextId++, 'spellfactory', 26, 13, 10),
     makeBuilding(towerSave.nextId++, 'goldmine', 14, 13, 18),
     makeBuilding(towerSave.nextId++, 'collector', 18, 13, 18),
-    makeBuilding(towerSave.nextId++, 'darkdrill', 22, 13, 12),
+    makeBuilding(towerSave.nextId++, 'darkdrill', 30, 13, 12),
     makeBuilding(towerSave.nextId++, 'blacksmith', 30, 18, 11),
     makeBuilding(towerSave.nextId++, 'laboratory', 14, 17, 17),
     makeBuilding(towerSave.nextId++, 'herohall', 22, 26, 13),

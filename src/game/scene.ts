@@ -12,6 +12,7 @@ import { NativeRecallPresentation } from './native-recall-scene';
 import { needsRecallPresentation } from './native-recall';
 import { ReviveTargetPresentation } from './revive-target-scene';
 import { JumpSpellPresentation } from './jump-spell-scene';
+import { drawHeroicField, prefetchHeroicField } from './heroic-field';
 import { jumpWalls } from './native-spells';
 import { FreezeSpellPresentation } from './freeze-spell-scene';
 import { OvergrowthPresentation } from './overgrowth-scene';
@@ -3689,6 +3690,7 @@ export class VillageScene extends Phaser.Scene {
         if (hero.items.some((item) => item.slug === 'cosmic-portal'))
           this.recallPresentation.prefetchPortal();
       }
+      if (this.model.battle?.carried.heroic) prefetchHeroicField(this.deferredArt);
       // The army's walk sheets, while scouting, so deployed troops never wait on them.
       for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);
       this.troopNativePresentation.clear();
@@ -6096,6 +6098,13 @@ export class VillageScene extends Phaser.Scene {
         const pulse = reduced ? 1 : 1 + Math.sin((active.elapsed - cast.castAt) / 0.22) * 0.03;
         const w = radius * 64 * Math.SQRT2,
           h = radius * 32 * Math.SQRT2;
+        if (cast.name === 'Heroic Spell' && drawHeroicField(
+          this.deferredArt, fills, p.x, p.y, w, h, active.elapsed - cast.firstHit, reduced,
+        )) {
+          g.lineStyle(2, 0x5bfaff, 0.86);
+          g.strokeEllipse(p.x, p.y, w, h);
+          continue;
+        }
         fills.put(ellipse, p.x, p.y, w / 64, h / 32, color, (aura ? 0.06 : 0.15) * pulse);
         g.lineStyle(aura ? 1.5 : 2, color, (aura ? 0.35 : 0.75) * pulse);
         g.strokeEllipse(p.x, p.y, w, h);

@@ -55,6 +55,9 @@ test('unit previews play on touch and return through details to the original til
     if (kind === 'heroic') {
       expect(await page.evaluate(() => window.__game.model.battle!.nativeSpells
         ?.some(c => c.name === 'Heroic Spell' && c.hits > 0))).toBe(true);
+      await expect.poll(() => page.evaluate(() => window.__game.scene.children.list.filter(
+        o => o.visible && o.texture?.key === 'heroic-spell-field',
+      ).length)).toBe(3);
       await page.screenshot({ path: 'output/menu-evidence/heroic/preview.png' });
     }
     if (kind === 'poison') {
