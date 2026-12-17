@@ -3321,6 +3321,7 @@ export class GameModel {
         : elapsedHomeSeconds;
       if (b.upgradeEnd && b.upgradeEnd <= now) {
         const xp = completionXp(b.upgradeStart, b.upgradeEnd);
+        const training = trainingGuardian(b);
         let stones = 0;
         if (b.improving === 'weapon') b.weaponLevel = (b.weaponLevel ?? 1) + 1;
         else if (b.improving === 'gearup') b.geared = true;
@@ -3349,7 +3350,7 @@ export class GameModel {
         b.maxHp = buildingMaxHp(b);
         b.hp = b.maxHp;
         structural = true;
-        completed.push(`${BUILDINGS[b.kind].name} is ready!${xp ? ` +${xp} XP` : ''}${stones ? ` +${stones} ${SPARKY.texts.name}` : ''}`);
+        completed.push(`${training ? GUARDIAN_NAMES[training] : BUILDINGS[b.kind].name} is ready!${xp ? ` +${xp} XP` : ''}${stones ? ` +${stones} ${SPARKY.texts.name}` : ''}`);
         this.gainXp(xp, completed);
         this.finishedAt(b);
         changed = true;
@@ -4116,13 +4117,14 @@ export class GameModel {
     this.changed();
     return true;
   }
-  /** Town Hall 18: upgrade the selected Guardian with its own builder quote. */
-  upgradeGuardian() {
+  /** A named upgrade leaves the defending Guardian in place. */
+  upgradeGuardian(requested?: GuardianKind) {
     if (this.battle) return false;
     const th = this.townhall;
     if (!th || th.level < 18 || th.upgradeEnd || th.constructing) return false;
-    const reviewedGuardian = th.guardian ?? 'longshot',
-      reviewedLevel = th.guardianLevel ?? 1;
+    const reviewedGuardian = requested ?? th.guardian ?? 'longshot';
+    if (!GUARDIAN_KINDS.includes(reviewedGuardian)) return false;
+    const reviewedLevel = guardianLevelFor(th, reviewedGuardian);
     const next = guardianUpgrade(reviewedGuardian, reviewedLevel);
     if (!next) return false;
     if (this.busy >= this.builders) {
@@ -4134,15 +4136,15 @@ export class GameModel {
         next.resource,
         next.cost,
         `You need ${next.cost.toLocaleString()} ${next.resource}.`,
-        () => this.upgradeGuardian(),
+        () => this.upgradeGuardian(requested),
         () => {
           if (
             this.townhall !== th ||
             th.level < 18 ||
             th.upgradeEnd ||
             th.constructing ||
-            (th.guardian ?? 'longshot') !== reviewedGuardian ||
-            (th.guardianLevel ?? 1) !== reviewedLevel
+            (!requested && (th.guardian ?? 'longshot') !== reviewedGuardian) ||
+            guardianLevelFor(th, reviewedGuardian) !== reviewedLevel
           )
             return 'The Guardian upgrade has changed. Review it again.';
           return this.busy >= this.builders ? 'All builders are busy.' : null;
@@ -4154,7 +4156,7 @@ export class GameModel {
     this.startBuildingUpgrade(th, next);
     th.improving = 'guardian';
     th.guardianTraining = reviewedGuardian;
-    this.notify(`Upgrading ${GUARDIAN_NAMES[th.guardian ?? 'longshot']} to level ${next.level}.`);
+    this.notify(`Upgrading ${GUARDIAN_NAMES[reviewedGuardian]} to level ${next.level}.`);
     this.changed();
     return true;
   }

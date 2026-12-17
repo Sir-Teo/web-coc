@@ -243,3 +243,27 @@ it.each([false, true])(
     expect(guardianOf(viewer)?.guardian).toBe(switched ? 'longshot' : undefined);
   },
 );
+
+it('trains a benched Guardian at its own price while the chosen defender fights', () => {
+  const m = guardianVillage();
+  const th = m.townhall!;
+  th.guardianRoster = { longshot: 1, smasher: 2, logger: 5 };
+  expect(m.upgradeGuardian('logger')).toBe(false);
+  expect(m.upgradeGuardian('longshot')).toBe(true);
+  expect(m.state.elixir).toBe(32_000_000);
+  expect(th.guardian).toBe('smasher');
+  expect(th.guardianTraining).toBe('longshot');
+  expect(m.upgradeGuardian('smasher')).toBe(false);
+  expect(m.selectGuardian('longshot')).toBe(false);
+  expect(validateSave(m.state)).toBe(true);
+  const practice = new GameModel(structuredClone(m.state));
+  practice.startBattle(0, true);
+  practice.activeTroop = 'giant';
+  expect(practice.deploy(10, 14)).toBe(true);
+  run(practice, 0.2);
+  expect(guardianOf(practice)).toMatchObject({ guardian: 'smasher', level: 2 });
+  m.tick(th.upgradeEnd!);
+  expect(th.guardianRoster).toEqual({ longshot: 2, smasher: 2, logger: 5 });
+  expect(th.guardian).toBe('smasher');
+  expect(validateSave(m.state)).toBe(true);
+});

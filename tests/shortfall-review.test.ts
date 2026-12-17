@@ -189,6 +189,24 @@ const routes: Route[] = [
     },
   },
   {
+    name: 'Guardian upgrade by name',
+    fixture: () => {
+      const { m } = village();
+      const th = m.townhall!;
+      th.guardian = 'logger';
+      th.guardianLevel = 3;
+      th.guardianRoster = { longshot: 5, smasher: 1, logger: 3 };
+      return {
+        m,
+        launch: () => m.upgradeGuardian('smasher'),
+        invalidate: () => {
+          th.guardianRoster!.smasher++;
+        },
+        done: () => th.guardianTraining === 'smasher' && th.guardian === 'logger',
+      };
+    },
+  },
+  {
     name: 'Guardian upgrade',
     fixture: () => {
       const { m } = village();
