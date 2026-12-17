@@ -90,28 +90,48 @@ async function checkUnitPortraits(page) {
   return Object.keys(portraits).length;
 }
 
-async function checkTrainingCards(page) {
-  const { assets } = JSON.parse(await fs.readFile('reference/hud/training-cards-19.json', 'utf8'));
-  const strip = page.locator('.army-strip');
-  await expect(strip.locator('.training-face')).toHaveCount(catalogSize);
-  const count = await strip.evaluate(async (root, assets) => {
+async function checkArmyArtwork(surface, assets, selector) {
+  return surface.evaluate(async (root, { assets, selector }) => {
     const seen = new Set();
-    for (const element of root.querySelectorAll('.training-face, .training-cost, .troop-info-button')) {
+    for (const element of root.querySelectorAll(selector)) {
       const background = getComputedStyle(element).backgroundImage;
       const url = new URL(background.slice(5, -2));
       if (seen.has(url.pathname)) continue;
       const expected = Object.values(assets).find(({ path }) =>
         url.pathname === '/' + path.replace(/\.png$/, '.webp'));
-      if (!expected) throw Error(`Unexpected training artwork ${url.pathname}`);
+      if (!expected) throw Error(`Unexpected Army artwork ${url.pathname}`);
       const image = new Image();
       image.src = url.href;
       await image.decode();
       if (image.naturalWidth !== expected.size[0] || image.naturalHeight !== expected.size[1])
-        throw Error(`Changed training dimensions for ${url.pathname}`);
+        throw Error(`Changed Army dimensions for ${url.pathname}`);
       seen.add(url.pathname);
     }
     return seen.size;
-  }, assets);
+  }, { assets, selector });
+}
+
+async function checkArmyOverview(page) {
+  const { assets } = JSON.parse(await fs.readFile('reference/hud/army-19.json', 'utf8'));
+  await page.locator('[data-action="army-overview"]').click();
+  const summary = page.locator('.army-summary');
+  await expect(summary.locator('.summary-lane')).toHaveCount(5);
+  const count = await checkArmyArtwork(
+    summary, assets, '.summary-lane, .summary-attack, .army-chip, .army-chip-minus',
+  );
+  expect(count).toBeGreaterThanOrEqual(6);
+  await summary.locator('img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  await summary.locator('[data-action="army-catalog"]').click();
+  await expect(page.locator('#army-search')).toBeVisible();
+}
+
+async function checkTrainingCards(page) {
+  const { assets } = JSON.parse(await fs.readFile('reference/hud/training-cards-19.json', 'utf8'));
+  const strip = page.locator('.army-strip');
+  await expect(strip.locator('.training-face')).toHaveCount(catalogSize);
+  const count = await checkArmyArtwork(
+    strip, assets, '.training-face, .training-cost, .troop-info-button',
+  );
   // The developed save has regular, locked and spell cards, three cost strips and info.
   expect(count).toBeGreaterThanOrEqual(7);
   const portrait = strip.locator('[data-action="train:swordsman"]');
@@ -644,6 +664,7 @@ for (const [name, engine] of Object.entries(engines)) {
     await page.locator('.drawer-sheet').waitFor();
     await page.waitForTimeout(400);
     await page.screenshot({ path: 'output/playtest/offline-army.png' });
+    await checkArmyOverview(page);
     expect(await checkDecorationTextures(page)).toBe(4);
     expect(await checkRosterHeroPortraits(page)).toBe(rosterHeroPortraits.length);
     expect(await checkRegisteredPortraits(page, craftedPortraits, 'crafted-defense')).toBe(12);
@@ -680,6 +701,7 @@ for (const [name, engine] of Object.entries(engines)) {
     report[name].unitPortraits = await checkUnitPortraits(research);
     await research.locator('.train-add').click();
     report[name].trainingArtwork = await checkTrainingCards(research);
+    await checkArmyOverview(research);
     // Super Troops are reached through the Army catalog, including before unlock.
     await research.locator('#army-search').fill('Super Barbarian');
     await research.locator('[data-action="troop-info:superbarbarian"]').click();

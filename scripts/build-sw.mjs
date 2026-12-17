@@ -3,7 +3,7 @@
 // The application shell and the two Payback landmark atlas pages are precached.
 // The previous complete cache keeps serving if a required download fails.
 // The page sends the art it used during boot (see src/offline.ts) for best-effort
-// caching before activation. Other files are cached the first time they are fetched. Every build file has
+// caching alongside the Army overview before activation. Other files are cached the first time they are fetched. Every build file has
 // a content hash in the manifest, so an update copies unchanged files from the
 // previous cache instead of downloading them again.
 //
@@ -104,11 +104,18 @@ for (const url of starterArt) {
 if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
+// A first visit to Overview can happen offline, including after rotation.
+// Warm only the shared window and lane artwork. Portraits and full recipe
+// cards stay on demand, and a missing optional texture cannot block install.
+const armyArt = Object.keys(hashes).filter((url) =>
+  /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
+);
+
 // A policy-only change must install beside the active cache, even with identical assets.
 const required = [...shell, ...starterArt];
 const version = crypto
   .createHash('sha256')
-  .update(JSON.stringify({ hashes, required }))
+  .update(JSON.stringify({ hashes, required, armyArt }))
   .digest('hex')
   .slice(0, 12);
 const manifestUrl = `/sw-manifest.${version}.json`;
@@ -120,6 +127,7 @@ const CACHE = 'crown-clan-' + VERSION;
 const MANIFEST_URL = ${JSON.stringify(manifestUrl)};
 const MANIFEST_KEY = '/__crown-sw-manifest';
 const REQUIRED = ${JSON.stringify(required)};
+const ARMY_ART = ${JSON.stringify(armyArt)};
 const BOOT_LIST_WAIT = 3000;
 
 let manifest;
@@ -174,9 +182,9 @@ async function putVerified(cache, url, response, expected) {
 async function inBatches(items, size, task) {
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(task));
 }
-/** Best-effort: files the page already loaded, limited to build files not cached yet. */
+/** Warm requested assets and both Army layouts, skipping files already cached. */
 async function warm(cache, hashes, urls) {
-  const wanted = [...new Set(urls)].filter((url) => hashes[url]);
+  const wanted = [...new Set([...urls, ...ARMY_ART])].filter((url) => hashes[url]);
   let added = 0,
     failed = 0;
   await inBatches(wanted, 4, async (url) => {
@@ -278,7 +286,7 @@ self.addEventListener('message', (event) => {
       const cache = await caches.open(CACHE);
       const { added, failed } = await warm(cache, await loadManifest(), urls);
       // The shell is complete by construction (the install requires it); failed counts the
-      // boot art that could not be stored, so the page can say what offline play lacks.
+      // optional art that could not be stored, so the page can offer a retry.
       event.source?.postMessage({ type: 'warmed', version: VERSION, added, failed });
     })(),
   );

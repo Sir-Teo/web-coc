@@ -20,6 +20,11 @@ preview server.
 The smoke suite covers village boot from a malformed shared-layout URL (with the damaged
 layout reported and copying disabled), collection, required artwork, shop, research,
 replay controls and transfer of save ownership between tabs in Chromium and WebKit.
+The Army checks verify image dimensions and return from Overview to training.
+Chromium opens Overview for the first time after disconnecting. The worker
+caches the shared controls and both overview layouts in the background.
+The rest of the roster and recipe artwork still loads on demand.
+
 The four animated decoration packs must also load their converted WebP textures
 with the declared dimensions. Chromium repeats that check offline, alongside
 offline reload and cached gameplay flows. Console errors,

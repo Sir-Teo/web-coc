@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const code = 'export const ready = true;';
+const army = '/assets/hud-native/v19/army-';
 let directory: string;
 let worker: string;
 let manifest: string;
@@ -18,6 +19,9 @@ beforeAll(async () => {
   await fs.mkdir(goblinArt, { recursive: true });
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
   await fs.writeFile(path.join(goblinArt, 'texture-37.webp'), 'second atlas page');
+  await fs.mkdir(path.join(directory, 'assets/hud-native/v19'), { recursive: true });
+  for (const name of ['area-troops', 'area-troops-wide', 'title-heroes', 'summary-minus', 'recipe'])
+    await fs.writeFile(path.join(directory, army + name + '.webp'), code);
   await fs.writeFile(path.join(directory, 'index.html'), '<html></html>');
   await fs.writeFile(path.join(directory, 'assets/main.js'), 'export {};');
   await fs.writeFile(path.join(directory, 'assets/late.js'), code);
@@ -73,6 +77,14 @@ function runtime(body = code) {
     offline: () => {
       online = false;
     },
+    async warm() {
+      const pending: Promise<unknown>[] = [];
+      listeners.get('message')!({
+        data: { type: 'warm', urls: [] },
+        waitUntil: (value) => pending.push(value),
+      });
+      await Promise.all(pending);
+    },
     async request(suffix: string) {
       let response: Promise<Response>;
       const pending: Promise<unknown>[] = [];
@@ -120,3 +132,16 @@ it.each(['?theme=dark', '?art-retry=1&variant=other', '?art-retry=invalid'])(
     expect(worker.stored.has('/assets/late.js')).toBe(false);
   },
 );
+
+it('warms both Army layouts and verifies hashes without downloading recipe cards', async () => {
+  const good = runtime();
+  const stale = runtime('old version');
+  await good.warm();
+  await stale.warm();
+  for (const name of ['area-troops', 'area-troops-wide', 'title-heroes', 'summary-minus']) {
+    const url = army + name + '.webp';
+    expect(good.stored.has(url)).toBe(true);
+    expect(stale.stored.has(url)).toBe(false);
+  }
+  expect(good.stored.has(army + 'recipe.webp')).toBe(false);
+});
