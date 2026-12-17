@@ -58,8 +58,10 @@ for (const [width, height] of [
       // Its level out of every level the client lists, and the next one.
       await expect(card.locator('.role-tag')).toContainText(/LEVEL 1 OF \d+ → 2/);
       await expect(card.locator('.research-stats')).toHaveText(stats);
-      await expect(card.locator('button')).toContainText(cost);
-      await expect(card.locator('button')).toBeEnabled();
+      const purchase = card.locator(`[data-action="research-start:${kind}"]`);
+      await expect(purchase).toContainText(cost);
+      await expect(purchase).toBeEnabled();
+      await expect(card.locator(`[data-action="research-review:${kind}"]`)).toBeEnabled();
     }
     await page.locator('[data-action="research-start:healer"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.kind)).toBe('healer');

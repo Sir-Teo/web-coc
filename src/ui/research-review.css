@@ -1,5 +1,5 @@
 /* new_research_screen_2: 786 × 593 with a 57-unit title and 82-unit footer. */
-#modal-root .modal[data-panel='research-review'] {
+#modal-root .modal:is([data-panel='research-review'], [data-panel='research']:has(.research-grid)) {
   --head: clamp(46px, 10dvh, 57px);
   --foot: clamp(56px, 14dvh, 82px);
   container: laboratory / inline-size;
@@ -9,6 +9,8 @@
   padding: 0;
   border-width: var(--head) 10px var(--foot);
   border-image: url('/assets/hud-native/v19/queue-laboratory.png') 57 10 82 fill stretch;
+}
+#modal-root .modal[data-panel='research-review'] {
   .research-review {
     display: grid;
     grid-template-columns: 45% minmax(0, 1fr);

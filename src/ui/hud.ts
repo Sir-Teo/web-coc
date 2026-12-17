@@ -67,7 +67,8 @@ import {
   boostedFinish, potionControl, potionCurrent, potionDialog, reviewPotion, updatePotionDialog,
   type PotionReview, type WorkBoost,
 } from './work-potions';
-import { researchQueue, researchQuote, researchReview } from './research-queue';
+import { laboratoryCatalog, laboratoryReview, moveLabPage, updateLabPages } from './laboratory';
+import { researchQueue, researchQuote } from './research-queue';
 import { builderJobProgress, builderQueue, workerCounter } from './builder-queue';
 import { CloudTransition } from './cloud-transition';
 import { heroRosterIcon, petRosterIcon, rosterIcon, siegeIcon } from './roster-art';
@@ -76,7 +77,6 @@ import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
 import { armyFromLink, armyLink, decodeSharedArmy } from '../game/army-share';
-import { spellCombatGuide } from './spell-combat-guide';
 import { unitPreview } from '../game/unit-preview';
 import { guardianGuide, guardianLabels, guardianMenu, guardianOffer, guardianView, remainingTraining } from './guardian-menu';
 import { rosterInfo, rosterName, isRosterKind, type RosterKind } from './roster-info';
@@ -89,9 +89,8 @@ import { createMergeReview, mergeReviewView, type PendingMergeReview } from './m
 import type { PresetHero } from '../game/army';
 import { trainingCards, type ArmyFill } from './training-card';
 import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
-import { isSiege, superOriginal, superMinimum } from '../game/special-troops';
+import { isSiege } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
-import { nativeUnitStats } from '../game/native-units';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
 import { archerTowerPortrait } from './archer-tower-portrait';
 import { guideRingExtent } from '../game/practice-framing';
@@ -164,15 +163,7 @@ import {
   skeletonSpawnLevel,
   skeletonStats,
 } from '../game/skeleton-stats';
-import {
-  SPELL_LEVELS,
-  HEAL_PULSES,
-  freezeSeconds,
-  jumpSeconds,
-  cloneHousing,
-  recallHousing,
-  reviveFraction,
-} from '../game/spell-progression';
+import { SPELL_LEVELS } from '../game/spell-progression';
 import { OBSTACLES } from '../game/obstacles';
 import { DECORATIONS, DECORATION_TEXTS } from '../game/decorations';
 import { TRADER_GEM_TOWN_HALL, TRADER_TOWN_HALL, traderWeek } from '../game/trader';
@@ -190,16 +181,11 @@ import { constructionTime } from '../game/building-timer';
 import { reviewShortfall, shortfallReviewView } from './shortfall-review';
 import { builderOptionKey, builderMenu, buildingJobDetail } from '../game/builder-menu';
 import Phaser from 'phaser';
-import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
-import {
-  troopCombatGuide,
-  troopSummonsOnly,
-} from './troop-combat-guide';
+import { TROOP_ORDER, SPELL_ORDER, troopFamily, type ArmyFamily } from './army-roster';
 import {
   SPELL_UNLOCK,
   facilityUnlocks,
   spellFactory,
-  troopFacility,
 } from '../game/army-unlocks';
 import {
   parseReplayFile,
@@ -861,16 +847,6 @@ type DrawerParts = {
 };
 /** Elements updateLive() patches, looked up once per rebuild instead of every 250 ms. */
 type ArmyShow = 'all' | 'unlocked' | 'ready';
-type ArmyFamily = 'all' | 'elixir' | 'dark' | 'super' | 'siege' | 'spells';
-/** A troop's catalog family: where it is trained, or a boost for super troops. */
-const troopFamily = (kind: TroopKind): Exclude<ArmyFamily, 'all' | 'spells'> =>
-  superOriginal(kind)
-    ? 'super'
-    : troopFacility(kind) === 'workshop'
-      ? 'siege'
-      : troopFacility(kind) === 'darkbarracks'
-        ? 'dark'
-        : 'elixir';
 type LiveRefs = {
   journey?: { timer: HTMLElement | null; notes: HTMLElement[]; balances?: string };
   buildingListRows: { button: HTMLButtonElement; status: HTMLElement }[];
@@ -1146,8 +1122,8 @@ export class HUD {
         // A vertical mouse wheel should browse the strip without zooming the map.
         if (e.ctrlKey || e.shiftKey || e.deltaX || !e.deltaY) return;
         const target = e.target as HTMLElement;
-        const strip = target.closest<HTMLElement>('.shop-strip,.editor-cards,#deployment-cards');
-        if (!strip || target.closest('.shop-info[open]')) return;
+        const strip = target.closest<HTMLElement>('.shop-strip,.editor-cards,#deployment-cards,.research-grid');
+        if (!strip || strip.scrollWidth <= strip.clientWidth || target.closest('.shop-info[open]')) return;
         const step = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? strip.clientWidth : 1;
         e.preventDefault();
         strip.scrollLeft += e.deltaY * step;
@@ -1158,7 +1134,9 @@ export class HUD {
     this.drawerEl.addEventListener('animationend', (e) => {
       if (e.animationName === 'drawer-in') this.markCoachTarget();
     }, { signal });
-    this.root.addEventListener('scroll', () => {
+    this.root.addEventListener('scroll', (event) => {
+      if (this.panel === 'research' && event.target instanceof HTMLElement && event.target.id === 'lab-units')
+        updateLabPages(this.modalEl);
       if (!this.model.state.tutorial && !this.model.battle) this.markCoachTarget();
     }, { capture: true, passive: true, signal });
     this.root.addEventListener(
@@ -1308,6 +1286,7 @@ export class HUD {
         // Narrowing the viewport can leave the selected deployment card offscreen.
         // Move only the tray, keeping both the selection and the battlefield in place.
         this.deploymentPager.revealSelected();
+        if (this.panel === 'research') updateLabPages(this.modalEl);
         if (this.drawerPanel === 'shop') this.revealShopCategory();
         // The card's size and the HUD floor are measured again on the next frame.
         this.anchorCard = null;
@@ -1814,7 +1793,7 @@ export class HUD {
   }
   private modalScrollBody() {
     return (
-      this.modalEl.querySelector('.troop-info-scroll') ?? this.modalEl.querySelector('.result-summary') ?? this.modalEl.querySelector('.modal-body')
+      this.modalEl.querySelector('.research-grid') ?? this.modalEl.querySelector('.troop-info-scroll') ?? this.modalEl.querySelector('.result-summary') ?? this.modalEl.querySelector('.modal-body')
     );
   }
   private capturePanel(panel: NonNullable<Panel>): PanelReturn {
@@ -1837,6 +1816,7 @@ export class HUD {
         : null;
     this.show(previous.panel, previous.path);
     this.modalScrollBody()?.scrollTo(...previous.scroll);
+    if (previous.panel === 'research') updateLabPages(this.modalEl);
     restoreFocusMark(previous.focus);
     if (
       previous.panel === 'achievements' &&
@@ -3951,7 +3931,7 @@ export class HUD {
         this.show('spell-info');
         break;
       case 'research-review': {
-        if (this.panel !== 'research-queue' || m.battle) break;
+        if ((this.panel !== 'research-queue' && this.panel !== 'research') || m.battle) break;
         this.reviewedResearch = arg as ResearchKind;
         this.show('research-review');
         this.modalEl.querySelector<HTMLElement>('.lab-portrait h3')?.focus({ preventScroll: true });
@@ -3965,10 +3945,13 @@ export class HUD {
           this.researchFilter.family = 'all';
           this.patchResearchFilter();
         }
-        card?.scrollIntoView({ block: 'nearest' });
+        card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         card?.querySelector('h3')?.focus({ preventScroll: true });
         break;
       }
+      case 'lab-page':
+        moveLabPage(this.modalEl, arg === 'next' ? 1 : -1);
+        break;
       case 'research-filter':
         this.researchFilter.open = !this.researchFilter.open;
         if (!this.researchFilter.open) {
@@ -5878,7 +5861,9 @@ export class HUD {
       return;
     }
     const drawerBody = this.drawerEl.querySelector('.drawer-body');
-    const modalScroll = this.modalScrollBody()?.scrollTop ?? 0;
+    const scrollBody = this.modalScrollBody();
+    const modalScroll = scrollBody?.scrollTop ?? 0;
+    const catalogLeft = scrollBody?.matches('.research-grid') ? scrollBody.scrollLeft : 0;
     const rewardTrack = this.panel === 'starter' ? '.starter-track' : this.panel === 'journey' ? '.journey-track' : null;
     const trackScroll = rewardTrack ? this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollLeft ?? 0 : 0;
     const previousStarterState =
@@ -6083,7 +6068,7 @@ export class HUD {
       }
       // A different window starts at its own beginning; a live update must
       // not move the reader. Back/confirmation routes restore their own view.
-      this.modalScrollBody()?.scrollTo(0, updatingOpenDialog ? modalScroll : 0);
+      this.modalScrollBody()?.scrollTo(updatingOpenDialog ? catalogLeft : 0, updatingOpenDialog ? modalScroll : 0);
       if (this.panel === 'bonus-tiers') showCurrentBonus(this.modalEl);
       if (rewardTrack && updatingOpenDialog)
         this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollTo(trackScroll, 0);
@@ -9346,7 +9331,7 @@ export class HUD {
     research: () => this.research(),
     'research-review': () => {
       this.researchWalletKey = this.researchWalletSignature();
-      return this.researchCard(this.reviewedResearch, true);
+      return laboratoryReview(this.model, this.reviewedResearch, () => this.researchFinishActions(true));
     },
     'edit-collect': collectDecision,
     'edit-save': () => saveDecision(this.model),
@@ -9958,7 +9943,8 @@ export class HUD {
     );
     const empty = modal.querySelector<HTMLElement>('.research-empty');
     if (empty) empty.hidden = count !== 0;
-    if (resetScroll) modal.querySelector('.modal-body')?.scrollTo(0, 0);
+    if (resetScroll) this.modalScrollBody()?.scrollTo(0, 0);
+    updateLabPages(modal);
   }
   private researchWalletSignature() {
     const m = this.model;
@@ -9996,164 +9982,6 @@ export class HUD {
     const reason = missing ? `Need ${n(missing)} more gems` : 'Finish research now';
     return { cost, missing, reason };
   }
-  private researchCard(kind: ResearchKind, review = false) {
-    const m = this.model,
-      spell = isSpellKind(kind);
-    const name = spell ? SPELLS[kind].name : TROOPS[kind].name;
-    const original = spell ? undefined : superOriginal(kind);
-    const family = spell ? 'spells' : troopFamily(kind);
-    const identity = `data-research-kind="${kind}" data-research-family="${family}" data-research-name="${html(name)}"`;
-    if (original)
-      return `<article class="training-card" ${identity} data-research-state="derived"><span class="role-tag">SUPER TROOP</span><div class="training-art"><img src="${hudAsset(kind)}" alt=""></div><h3 tabindex="-1">${name}</h3><p>Research ${TROOPS[original].name} to upgrade this Super Troop. Boost requires level ${superMinimum(kind as TroopKind)} of the original troop.</p></article>`;
-    const quote = researchQuote(m, kind);
-    const {
-      level,
-      maximum,
-      max,
-      nextLevel,
-      unlockIssue,
-      requiredLab,
-      gated,
-      researchResource,
-      currency,
-      cost,
-      short,
-      active,
-      state,
-      disabled,
-      reason,
-      priced,
-      hammerCount,
-    } = quote;
-    const label = active
-      ? 'In progress'
-      : max
-        ? '★ Fully researched'
-        : unlockIssue
-          ? `Requires ${html(unlockIssue.label)}`
-          : gated
-            ? `Requires laboratory ${requiredLab}`
-            : `<span class="research-action-label">Research</span> <span class="research-price">${resource(researchResource)} <span>${n(cost)}</span></span>`;
-    const priceLabel = priced
-      ? ` aria-label="Research ${html(name)}, ${n(cost)} ${researchResource === 'dark' ? 'Dark elixir' : 'Elixir'}"`
-      : '';
-    let rows: [string, string, string, string][];
-    if (isSpellKind(kind)) {
-      const d = m.spellStats(kind),
-        next = m.spellStats(kind, nextLevel);
-      rows =
-        kind === 'lightning'
-          ? [
-              ['Zap', 'Damage', damageNumber(d.damage), damageNumber(next.damage)],
-              ['Scan', 'Radius', `${d.radius}`, `${next.radius}`],
-            ]
-          : kind === 'heal'
-            ? [
-                ['Heart', 'Healing', n(d.heal * HEAL_PULSES), n(next.heal * HEAL_PULSES)],
-                ['Scan', 'Radius', `${d.radius}`, `${next.radius}`],
-              ]
-            : kind === 'rage'
-              ? [
-                  ['Swords', 'Damage', `+${d.damageBoost}%`, `+${next.damageBoost}%`],
-                  ['Wind', 'Speed', `+${d.speedBoost / 8}`, `+${next.speedBoost / 8}`],
-                ]
-              : kind === 'freeze'
-                ? [
-                    [
-                      'Clock3',
-                      'Freeze duration',
-                      `${freezeSeconds(level)} s`,
-                      `${freezeSeconds(nextLevel)} s`,
-                    ],
-                  ]
-                : kind === 'jump'
-                  ? [
-                      [
-                        'Clock3',
-                        'Jump duration',
-                        `${jumpSeconds(level)} s`,
-                        `${jumpSeconds(nextLevel)} s`,
-                      ],
-                    ]
-                  : kind === 'clone'
-                    ? [
-                        [
-                          'Users',
-                          'Cloned housing',
-                          n(cloneHousing(level)),
-                          n(cloneHousing(nextLevel)),
-                        ],
-                      ]
-                    : kind === 'recall'
-                      ? [
-                          [
-                            'Users',
-                            'Recall capacity',
-                            n(recallHousing(level)),
-                            n(recallHousing(nextLevel)),
-                          ],
-                        ]
-                      : kind === 'revive'
-                        ? [
-                            [
-                              'HeartPulse',
-                              'Restored health',
-                              `${damageNumber(reviveFraction(level) * 100)}%`,
-                              `${damageNumber(reviveFraction(nextLevel) * 100)}%`,
-                            ],
-                          ]
-                        : [['Sparkles', 'Effect', d.effect, next.effect]];
-      const currentFacts = spellCombatGuide(kind, level)?.facts ?? [];
-      const nextFacts = new Map(spellCombatGuide(kind, nextLevel)?.facts ?? []);
-      const changes: [string, string, string, string][] = currentFacts
-        .filter(
-          ([label, value]) =>
-            nextFacts.has(label) &&
-            nextFacts.get(label) !== value &&
-            !rows.some((row) => row[1] === label),
-        )
-        .map(([label, value]) => ['Sparkles', label, value, nextFacts.get(label)!]);
-      if (changes.length && rows[0]?.[1] === 'Effect' && kind !== 'poison') rows = changes;
-      else rows.push(...changes);
-    } else {
-      const d = m.troopStats(kind),
-        next = m.troopStats(kind, nextLevel);
-      // Damage scaled by a rate can carry float noise (209.00000000000003): print it rounded,
-      // or a narrow phone card overflows.
-      const source = nativeUnitStats(kind, level);
-      rows = [
-        ['Heart', 'Health', `${d.hp}`, `${next.hp}`],
-        troopSummonsOnly(source)
-          ? ['Swords', 'Direct attack', 'None', 'None']
-          : d.healer
-            ? [
-                'HeartPulse',
-                'Healing/s',
-                damageNumber(d.heal! / d.rate),
-                damageNumber(next.heal! / next.rate),
-              ]
-            : ['Swords', 'Damage', damageNumber(d.damage), damageNumber(next.damage)],
-      ];
-      const currentFacts = troopCombatGuide(kind, source).facts;
-      const nextFacts = new Map(troopCombatGuide(kind, nativeUnitStats(kind, nextLevel)).facts);
-      rows.push(
-        ...currentFacts
-          .filter(([label, value]) => nextFacts.has(label) && nextFacts.get(label) !== value)
-          .map(([label, value]): [string, string, string, string] => [
-            'Sparkles',
-            label,
-            value,
-            nextFacts.get(label)!,
-          ]),
-      );
-    }
-    const stats = rows.map(([glyph, label, value, next]) => `<span>${icon(glyph, 16)} ${html(label)} <b>${html(value)}${max || value === next ? '' : ` <em>→ ${html(next)}</em>`}</b></span>`).join('');
-    const hammer = spell ? 'hammer-of-spells' : 'hammer-of-fighting';
-    const actions = `${button(`research-start:${kind}`, label, 'game-btn ' + (disabled || short ? 'stone' : 'green'), `${disabled ? 'disabled' : ''} title="${html(reason)}" aria-description="${html(reason)}"${priceLabel}`)}${hammerCount ? button(`hammer-research:${kind}`, review ? this.researchItem(hammer) : `${icon('Hammer', 15)} Hammer · ${hammerCount}`, 'game-btn blue', `aria-label="Upgrade ${name} instantly with the ${spell ? 'Hammer of Spells' : 'Hammer of Fighting'}"`) : ''}`;
-    if (review)
-      return researchReview(m, kind, quote, stats, active ? this.researchFinishActions(true) : actions, hudAsset(kind));
-    return `<article class="training-card" ${identity} data-research-state="${state}"><span class="role-tag">${active ? `RESEARCHING · L${level} → ${level + 1}` : `LEVEL ${level} OF ${maximum}${max ? ' · MAX' : ` → ${level + 1}`}`}</span><div class="training-art"><img src="${hudAsset(kind)}" alt=""></div><h3 tabindex="-1">${name.replace(' Spell', '')}</h3><div class="research-stats">${stats}</div><div class="research-actions">${actions}</div><small class="research-card-note"><span data-research-reason>${html(reason)}</span>${max ? '' : `<span>${time(m.researchSeconds(kind))} research · ${currency}</span>`}</small></article>`;
-  }
   private researchItem(key: Parameters<GameModel['magicItemCount']>[0]) {
     return `<img src="/assets/magic-items-native/${key}.png" alt="${html(MAGIC_ITEMS[key].name)}"> ×${this.model.magicItemCount(key)}`;
   }
@@ -10188,18 +10016,8 @@ export class HUD {
           : this.facilityLink();
       return `<div class="modal-body confirm-body"><h2>${title}</h2><p>${detail}</p>${action}</div>`;
     }
-    const name = r
-      ? isSpellKind(r.kind)
-        ? SPELLS[r.kind].name.replace(' Spell', '')
-        : TROOPS[r.kind].name
-      : '';
     this.researchWalletKey = this.researchWalletSignature();
-    const filters = this.researchFilter.open
-      ? `<div class="research-filters"><label for="research-search">Find research<input id="research-search" type="text" inputmode="search" autocomplete="off" maxlength="64" placeholder="Troop or spell"></label><label for="research-family">Category<select id="research-family"><option value="all">All</option><option value="elixir">Elixir troops</option><option value="dark">Dark troops</option><option value="siege">Siege machines</option><option value="super">Super troops</option><option value="spells">Spells</option></select></label>${button('research-filter-reset', 'Reset', 'game-btn stone', 'aria-label="Reset research filters"')}<small role="status" data-research-count></small></div>`
-      : '';
-    const wallet = (kind: 'elixir' | 'dark' | 'gems', title: string) =>
-      `<div class="research-wallet-item">${resource(kind)}<div><small>${title}</small><b data-resource="${kind}">${n(m.state[kind])}</b></div></div>`;
-    return `${filters}<div class="modal-body research-body"><div class="research-banner"><img src="${hudAsset(r?.kind ?? 'laboratory', r ? undefined : (lab?.level ?? 1))}" alt=""><div><span class="eyebrow">LABORATORY LEVEL ${lab?.level ?? 0}</span><h2>${r ? `${name} research` : 'Available research'}</h2><p>${r ? `Level ${m.researchLevel(r.kind)} → ${m.researchLevel(r.kind) + 1} · Research in progress` : 'Research permanently improves troops and spells. Upgrade the laboratory to unlock higher levels.'}</p>${r ? `<div class="research-status"><strong data-research>${time((r.end - m.clock) / 1000)}</strong>${this.researchFinishActions()}</div>` : ''}${lab?.upgradeEnd ? `<p class="facility-research-note">Upgrading to level ${lab.level + 1}. Research remains available at level ${lab.level}.</p>` : ''}</div></div><div class="training-grid research-grid">${[...TROOP_ORDER, ...SPELL_ORDER].map((kind) => this.researchCard(kind)).join('')}<p class="research-empty" hidden>No matching research. Change your search or reset the filters.</p></div></div><footer class="modal-footer research-wallet">${wallet('elixir', 'Elixir')}${wallet('dark', 'Dark elixir')}${wallet('gems', 'Gems')}<span>One research project at a time</span></footer>`;
+    return laboratoryCatalog(m, this.researchFilter.open, r ? this.researchFinishActions() : '');
   }
   private campaignMapObserver?: IntersectionObserver;
   private observeCampaignMaps() {

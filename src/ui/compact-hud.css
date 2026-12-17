@@ -260,38 +260,6 @@
   }
 }
 
-@media (max-width: 360px) and (orientation: portrait) {
-  .research-banner {
-    flex-wrap: wrap;
-  }
-  .research-banner > div {
-    flex: 1 1 min-content;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  .research-status {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-  }
-  .research-status .game-btn {
-    max-width: 100%;
-    white-space: normal;
-  }
-  .research-grid .training-art,
-  .research-grid .training-art img {
-    max-width: 100%;
-  }
-  .research-grid .training-card {
-    overflow-wrap: anywhere;
-  }
-  .research-grid .research-stats {
-    width: 100%;
-  }
-  .research-grid .research-stats > span {
-    flex-wrap: wrap;
-  }
-}
-
 /* iOS Safari zooms the whole page when a field under 16px takes focus, and leaves it
    zoomed after the keyboard closes. Touch screens get 16px text in the army search and
    the army pickers. */

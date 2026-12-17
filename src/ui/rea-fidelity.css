@@ -1115,64 +1115,10 @@ textarea:focus-visible,
     0 2px 3px #14223844;
 }
 
-/* Laboratory Research Cards */
-.research-banner {
-  background: linear-gradient(180deg, #fffdf2 0%, #efe1bc 100%);
-  border: 2px solid #c4b082;
-  border-bottom-width: 3px;
-  border-radius: 14px;
-}
-
 @media (max-height: 460px) and (orientation: landscape) {
   .modal {
     border-width: 2px;
   }
-
-  .research-body .research-banner {
-    border-width: 1.5px;
-    border-radius: 10px;
-    padding: 6px 8px;
-  }
-
-  .research-body .research-banner h2 {
-    font-size: 14px;
-    margin: 2px 0;
-  }
-
-  .research-body .facility-research-note {
-    margin: 2px 0;
-    line-height: 1.2;
-  }
-
-  .research-body .research-status {
-    margin-top: 4px;
-    gap: 3px;
-  }
-}
-
-.training-card {
-  background: linear-gradient(180deg, #fffdf4 0%, #f3e6c4 100%);
-  border: 2px solid #bfa97a;
-  border-bottom-width: 3px;
-  box-shadow: inset 0 2px 0 #ffffffcc;
-}
-
-.training-art {
-  background:
-    radial-gradient(ellipse at 50% 62%, #ffffff66 0%, transparent 72%),
-    linear-gradient(180deg, #a7dcff 0%, #5da5e0 54%, #3169a3 100%);
-  border: 2px solid #7ca4c4;
-  border-radius: 10px;
-}
-
-.training-art img {
-  filter: drop-shadow(0 3px 3px #14223370);
-}
-
-.research-stats em {
-  color: #2c7a16;
-  font-style: normal;
-  font-weight: 800;
 }
 
 /* Magic Items, Trader, Treasury, Helpers & Crafting */

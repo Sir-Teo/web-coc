@@ -115,7 +115,8 @@ test('every research and hammer action charges the actual resource, advances the
   });
   expect(result.derivedCount).toBe(17);
   expect(result.invalidDerived).toBe(0);
-  expect(result.results).toHaveLength(58);
+  expect(result.results).toHaveLength(59);
+  expect(result.results.map((entry) => entry.kind)).toContain('skywagon');
   expect(
     result.results.filter(({ kind, ...checks }) => Object.values(checks).some((ok) => !ok)),
   ).toEqual([]);
@@ -151,11 +152,11 @@ test('filter, search, empty state, reset, passive quotes and Finish remain actio
   }
   await search.fill('Poison');
   await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(1);
-  await expect(dialog.locator('[data-research-count]')).toContainText('Showing 1 of 75');
+  await expect(dialog.locator('[data-research-count]')).toContainText('Showing 1 of 76');
   await search.fill('no matching research');
   await expect(dialog.locator('.research-empty')).toBeVisible();
   await dialog.getByRole('button', { name: 'Reset research filters' }).click();
-  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(75);
+  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(76);
   await search.fill('Barbarian');
   const start = dialog.locator('[data-action="research-start:swordsman"]');
   await expect(start).toBeEnabled();
@@ -191,7 +192,7 @@ test('filter, search, empty state, reset, passive quotes and Finish remain actio
   await expect(search).toHaveValue('Barbarian');
   await filter.click();
   await expect(search).toHaveCount(0);
-  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(75);
+  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(76);
   await dialog.getByRole('button', { name: 'Close dialog' }).click();
   await expect(dialog).toHaveCount(0);
 });
@@ -274,8 +275,11 @@ test('all research cards and controls fit six village states at five screen size
             };
           },
         );
-        const controls = Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).map(
-          (el) => {
+        // Narrow portrait grids scroll vertically and omit the two horizontal arrows.
+        const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('button'));
+        const controls = buttons
+          .filter((el) => !el.classList.contains('lab-arrow') || el.offsetWidth)
+          .map((el) => {
             el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             const r = el.getBoundingClientRect(),
               p = panel.getBoundingClientRect();
@@ -292,15 +296,14 @@ test('all research cards and controls fit six village states at five screen size
                 el.disabled ||
                 el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
             };
-          },
-        );
+          });
         data.push({ profile, cards, controls, overflow: body.scrollWidth > body.clientWidth + 2 });
         hud.closePanel();
       }
       return data;
     });
     for (const sample of samples) {
-      expect(sample.cards).toHaveLength(75);
+      expect(sample.cards).toHaveLength(76);
       expect(sample.cards.filter((c) => c.overflow || c.overlap)).toEqual([]);
       expect(
         sample.controls.filter((c) => c.width < 44 || c.height < 44 || !c.fit || !c.hit),
@@ -360,4 +363,64 @@ test('spell research jumps to the intended item and Back and Filter remain reach
   await dialog.locator('[data-action="panel-back"]').click();
   await expect(page.locator('[data-panel="spell-info"]')).toBeVisible();
   await expect(page.locator('[data-action="research-view:poison"]')).toBeFocused();
+});
+
+test('paging opens a no-spend review and returns to the same column before and after research', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await boot(page);
+  await prepare(page);
+  const catalog = page.locator('[data-panel="research"]');
+  const grid = catalog.locator('.research-grid');
+  const shot = (name: string) =>
+    catalog.screenshot({ path: `output/menu-evidence/laboratory/${name}.png` });
+  const scroll = () => grid.evaluate((el) => el.scrollLeft);
+  await expect(catalog.locator('.research-banner')).toContainText(
+    'Select what you want to upgrade',
+  );
+  await expect(catalog.locator('[data-action="lab-page:previous"]')).toBeDisabled();
+  await shot('idle');
+  const next = catalog.getByRole('button', { name: 'Show next upgrades' });
+  await next.click();
+  const offset = await scroll();
+  expect(offset).toBeGreaterThan(0);
+  const review = grid.locator('.lab-inspect').nth(12);
+  await expect(review).toBeInViewport({ ratio: 0.98 });
+  const kind = (await review.getAttribute('data-action'))!.split(':')[1];
+  const read = () =>
+    page.evaluate(() => {
+      const { model: m } = window.__game;
+      return {
+        elixir: m.state.elixir,
+        dark: m.state.dark,
+        project: m.state.research?.kind ?? null,
+      };
+    });
+  const before = await read();
+  await review.click();
+  const details = page.locator('[data-panel="research-review"]');
+  await expect(details.locator('.lab-stats')).toBeVisible();
+  const back = details.locator('[data-action="panel-back"]');
+  await back.click();
+  expect(await read()).toEqual(before);
+  await expect(review).toBeFocused();
+  expect(await scroll()).toBe(offset);
+  await page.keyboard.press('Enter');
+  await details.locator(`[data-action="research-start:${kind}"]`).click();
+  await expect(details.locator('[data-action="research-finish"]')).toBeVisible();
+  expect((await read()).project).toBe(kind);
+  await back.click();
+  await expect(review).toBeFocused();
+  await expect(catalog.locator(`[data-research-kind="${kind}"]`)).toHaveAttribute(
+    'data-research-state',
+    'active',
+  );
+  expect(await scroll()).toBe(offset);
+  await shot('project');
+  await catalog.getByRole('button', { name: 'Show previous upgrades' }).click();
+  expect(await scroll()).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(catalog.locator('.lab-arrow').first()).toBeHidden();
+  await shot('portrait');
 });

@@ -1,0 +1,513 @@
+/* upgrade_troops shares the review frame. The shelf extends into its footer. */
+#modal-root .modal[data-panel='research']:has(.research-grid) {
+  --foot: clamp(32px, 8dvh, 52px);
+  .research-body {
+    background: none;
+    border: 0;
+    padding: 10px 8px 0;
+    display: grid;
+    grid-template-rows: minmax(0, 0.64fr) minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    box-shadow: none;
+    font:
+      15px/1.2 'Clash Text',
+      sans-serif;
+  }
+  .research-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 2%;
+    overflow: auto;
+    background: #818baa url('/assets/hud-native/v19/lab-idle.png') center/100% 100%;
+    border-radius: 10px;
+    color: white;
+    text-shadow: 0 1px 2px #1c1931;
+    .lab-illustration {
+      width: 30%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .lab-message {
+      flex: 1;
+      min-width: 0;
+      margin-block: auto;
+    }
+    .lab-message > span {
+      font-weight: bold;
+      font-size: 13px;
+    }
+    h2,
+    strong {
+      font: clamp(15px, 3cqi, 23px)/1.16 var(--heading);
+      margin: 5px 0;
+      color: white;
+      -webkit-text-stroke: 3px #241c1a;
+      paint-order: stroke fill;
+      text-shadow: 0 2px #241c1a;
+      overflow-wrap: anywhere;
+    }
+    p {
+      margin: 4px 0 0;
+    }
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    strong img {
+      height: 1.1em;
+    }
+    &:has(.research-status) {
+      background-image: url('/assets/hud-native/v19/lab-project.png');
+      color: #2b3916;
+      text-shadow: none;
+      .lab-illustration {
+        width: 21%;
+      }
+    }
+  }
+  .research-status {
+    width: 31%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-block: auto;
+    align-items: center;
+    .game-btn {
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      font-size: 13px;
+      padding: 4px 8px;
+      white-space: normal;
+    }
+    small {
+      font-size: 12px;
+    }
+  }
+  .lab-shelf {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    background: #85847e url('/assets/hud-native/v19/lab-area.png') center / 100% 100%;
+    border-radius: 8px;
+    padding: 6px 0;
+  }
+  .lab-arrow {
+    width: 44px;
+    height: 56px;
+    flex: none;
+    background: url('/assets/hud-native/v19/deployment-scroll.png') center / 83% auto no-repeat;
+    border: 0;
+    &:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+    &:first-child {
+      transform: scaleX(-1);
+    }
+    &:active {
+      filter: brightness(1.3);
+    }
+  }
+  .research-grid {
+    --cols: 6;
+    --rows: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% + 4px) / var(--cols) - 4px);
+    grid-template-rows: repeat(var(--rows), minmax(107px, 1fr));
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scroll-padding: 1px;
+    &:has(.research-empty:not([hidden])) {
+      display: block;
+    }
+  }
+  .research-empty {
+    text-align: center;
+    color: white;
+    font-weight: bold;
+  }
+  .training-card {
+    display: grid;
+    grid-template-rows: minmax(44px, 1fr) 44px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+    padding: 3px 3px 6px;
+    background: url('/assets/hud-native/v19/lab-available.png') center/100% 100%;
+    color: white;
+    font: 12px/1.1 var(--heading);
+    -webkit-text-stroke: 2px #271d18;
+    paint-order: stroke fill;
+    text-shadow: 0 1px #271d18;
+    text-align: center;
+    &[hidden] {
+      display: none;
+    }
+    &:focus-within {
+      outline: 3px solid #ffe358;
+      outline-offset: -3px;
+      border-radius: 10px;
+    }
+    h3 {
+      position: absolute;
+      top: 4px;
+      left: 3px;
+      right: 3px;
+      z-index: 2;
+      pointer-events: none;
+      margin: 0;
+      font: inherit;
+      paint-order: stroke fill;
+      overflow-wrap: anywhere;
+    }
+    .lab-inspect {
+      border: 0;
+      background: none;
+      position: relative;
+      min-width: 0;
+      min-height: 44px;
+      color: inherit;
+      padding: 0;
+      display: block;
+      z-index: 1;
+    }
+    .lab-inspect b {
+      position: absolute;
+      bottom: -11px;
+      left: 0;
+      width: 27px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: url('/assets/hud-native/v19/army-level.png') center / contain no-repeat;
+      font: 13px var(--heading);
+    }
+    .lab-unit {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 100%;
+      height: calc(100% + 31px);
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .lab-price {
+      z-index: 2;
+      min-height: 44px;
+      min-width: 0;
+      padding: 11px 1px 0;
+      font: inherit;
+      color: white;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background:
+        linear-gradient(transparent 4%, #0d1117aa 60%),
+        url('/assets/hud-native/v19/lab-price.png') bottom/100% 68% no-repeat;
+      border: 0;
+      border-radius: 0 0 8px 8px;
+      box-shadow: none;
+      opacity: 1;
+      filter: none;
+      text-shadow: 0 1px 1px black;
+      &:enabled:hover {
+        filter: brightness(1.3);
+      }
+      &:enabled:active {
+        transform: translateY(1px);
+      }
+    }
+    .research-price {
+      font:
+        bold clamp(13px, 1.9cqi, 15px)/1 'Clash Text',
+        sans-serif;
+      -webkit-text-stroke: 0;
+      gap: 2px;
+    }
+    .research-price img {
+      order: 1;
+      width: 17px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .lab-hammer {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      position: absolute;
+      bottom: 51px;
+      right: 2px;
+      z-index: 3;
+      gap: 1px;
+      padding: 0;
+      font-size: 10px;
+    }
+    .lab-hammer img {
+      width: 21px;
+      height: 24px;
+      object-fit: contain;
+    }
+    &:has(.lab-hammer) .lab-inspect {
+      margin-right: 44px;
+    }
+    &:has(.lab-hammer) .lab-unit {
+      width: calc(100% + 44px);
+    }
+    &:is([data-research-state='locked'], [data-research-state='derived']) {
+      background-image: url('/assets/hud-native/v19/lab-locked.png');
+      .lab-unit {
+        filter: grayscale(1);
+        opacity: 0.75;
+      }
+      .lab-inspect b {
+        bottom: 0;
+      }
+      .lab-price,
+      p {
+        background: url('/assets/hud-native/v19/lab-requirement.png') center/100% 100%;
+        padding: 2px 1px;
+        font:
+          bold 12px/1.1 'Clash Text',
+          sans-serif;
+        -webkit-text-stroke: 0;
+      }
+    }
+    &[data-research-state='derived'] {
+      .lab-unit {
+        height: 75%;
+        top: 8%;
+        z-index: -1;
+      }
+      p {
+        grid-row: 2;
+        margin: 0;
+        align-content: center;
+      }
+    }
+    &[data-research-state='max'] .lab-price {
+      background-image: url('/assets/hud-native/v19/lab-max.png');
+      background-size: 100% 100%;
+      color: #ffe267;
+    }
+    &[data-research-state='storage'] .lab-price,
+    &[data-research-state='short'] .lab-price {
+      color: #ffb3a4;
+    }
+    &[data-research-state='active'] {
+      outline: 3px solid #a2ed43;
+      outline-offset: -3px;
+      border-radius: 10px;
+    }
+  }
+  .research-wallet {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    height: var(--foot);
+    margin: 0 0 calc(-1 * var(--foot));
+    font:
+      bold clamp(11px, 2.5cqi, 18px) 'Clash Text',
+      sans-serif;
+    color: white;
+    text-shadow: 0 1px 2px #281c14;
+    span {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .resource-icon {
+      width: clamp(14px, 4cqi, 27px);
+      height: clamp(15px, 4cqi, 28px);
+    }
+  }
+  .research-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 2px 6px;
+    margin: 4px 5px 0;
+    align-items: end;
+    font:
+      bold 12px/1.2 'Clash Text',
+      sans-serif;
+    color: #302c28;
+    label {
+      min-width: 0;
+    }
+    input,
+    select {
+      width: 100%;
+      display: block;
+      font:
+        16px 'Clash Text',
+        sans-serif;
+      border-radius: 6px;
+      border: 1px solid #777;
+      height: 38px;
+      background: white;
+      color: #211;
+    }
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+    small {
+      grid-column: 1/-1;
+      font-size: 12px;
+    }
+  }
+  &:has(.research-filters) .research-grid {
+    --rows: 1;
+    max-height: 158px;
+  }
+  @container laboratory (width < 735px) {
+    .research-grid {
+      --cols: 5;
+    }
+  }
+  @container laboratory (width < 630px) {
+    .research-grid {
+      --cols: 4;
+    }
+  }
+  @container laboratory (width < 535px) {
+    .research-grid {
+      --cols: 3;
+    }
+  }
+  @container laboratory (width < 520px) {
+    .research-body {
+      padding: 5px 0 0;
+      gap: 4px;
+      grid-template-rows: minmax(0, min(39%, 152px)) minmax(0, 1fr);
+    }
+    .research-banner {
+      font-size: 13px;
+      flex-wrap: wrap;
+      align-content: safe center;
+      gap: 4px;
+      .lab-illustration {
+        height: 94px;
+      }
+      &:has(.research-status) .lab-illustration {
+        height: 64px;
+      }
+      .lab-message {
+        margin: auto 0;
+      }
+      .lab-message > span {
+        font-size: 11px;
+      }
+    }
+    .research-status {
+      width: 100%;
+    }
+    .lab-arrow {
+      display: none;
+    }
+    .lab-shelf {
+      padding: 4px;
+    }
+    &:has(.research-filters) .research-grid {
+      max-height: none;
+    }
+    .research-grid {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: repeat(auto-fit, minmax(min(108px, 100%), 1fr));
+      grid-template-rows: none;
+      grid-auto-rows: 138px;
+      align-content: start;
+    }
+    .training-card {
+      max-width: 158px;
+      width: 100%;
+      justify-self: center;
+    }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .research-body {
+      padding: 4px 0 0;
+      grid-template-columns: 31% minmax(0, 1fr);
+      grid-template-rows: 1fr;
+      gap: 5px;
+    }
+    .research-banner {
+      flex-direction: column;
+      justify-content: safe center;
+      gap: 2px;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 12px;
+      .lab-illustration {
+        width: 100%;
+        height: 32%;
+        flex: none;
+      }
+      .lab-message {
+        flex: none;
+      }
+      .lab-message > span {
+        font-size: 10px;
+      }
+      h2 {
+        font-size: 14px;
+        margin: 2px 0;
+      }
+      p:not(.facility-research-note),
+      &:has(.research-status) .lab-illustration {
+        display: none;
+      }
+      strong {
+        justify-content: center;
+      }
+    }
+    .research-status {
+      width: 100%;
+      flex: none;
+      small {
+        font-size: 10px;
+      }
+    }
+    .research-grid {
+      --cols: 2;
+      --rows: 1;
+      align-content: center;
+      grid-template-rows: minmax(105px, min(100%, 156px));
+    }
+    @container laboratory (width >= 605px) {
+      .research-grid {
+        --cols: 3;
+      }
+    }
+    @container laboratory (width >= 740px) {
+      .research-grid {
+        --cols: 4;
+      }
+    }
+    .research-filters {
+      grid-template-columns: 1fr 1fr auto 80px;
+      small {
+        grid-column: auto;
+        align-self: center;
+      }
+    }
+  }
+}
