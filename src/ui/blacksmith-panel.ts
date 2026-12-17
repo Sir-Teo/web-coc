@@ -194,6 +194,10 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
 }
 
 const statIcons: Record<string, string> = {
+  'Recall healing': 'HeartPulse',
+  'Recall capacity': 'Users',
+  'Movement speed': 'Gauge',
+  'Haste duration': 'Timer',
   'Damage absorbed': 'ShieldCheck',
   'Burst damage': 'Zap',
   'Burst radius': 'Radar',

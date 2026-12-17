@@ -8736,7 +8736,9 @@ export class GameModel {
   /** Return one original body to its card, preserving the source of any redeployment bonus. */
   private recallUnit(b: Battle, u: Unit, at = b.elapsed, portalTier?: number) {
     const hp = recallHealth(u, portalTier);
-    const original = recordRecallEvent(b, u, 'disappear', at);
+    const roster = b.nativeHeroes?.find((hero) => hero.unitId === u.id);
+    const original = recordRecallEvent(b, u, 'disappear', at,
+      portalTier && roster?.kind === 'prince' ? roster.abilityAt : undefined);
     if (b.nativeRevengeDeck && u.native) delete u.native.revengeHits;
     for (const cast of b.nativeSpellCastHistory ?? [])
       if (cast.owner === u.id && cast.activationOrigin) {
@@ -8745,7 +8747,6 @@ export class GameModel {
       }
     (u.native ??= {}).recalled = true;
     u.attacking = false;
-    const roster = b.nativeHeroes?.find((hero) => hero.unitId === u.id);
     if (roster) {
       recallPhoenix(b, roster, u);
       roster.unitId = null;

@@ -199,3 +199,79 @@ test('Shield Brooch tracks remaining protection separately from health and clear
   );
   expect(errors).toEqual([]);
 });
+
+test('Portal Pendant pulls nearby troops back and starts Haste on redeployment', async ({
+  page,
+  browserName,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await prepare(page, ['prince']);
+  expect(await page.evaluate(() => window.__game.scene.textures.exists('portal-pendant'))).toBe(
+    false,
+  );
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    model.returnHome();
+    model.state.gear = model.gear;
+    // Give the Prince enough HP to survive the defending heroes during Haste.
+    model.state.heroes = { ...model.state.heroes, prince: { level: 80 } };
+    model.state.gear.levels['cosmic-portal'] = 1;
+    model.state.gear.loadouts.prince = ['cosmic-portal'];
+    model.state.settings.reducedMotion = false;
+    model.state.settings.fullMotion = true;
+    model.startBattle(0, true);
+    model.activeTroop = 'archer';
+    if (!model.deploy(17, 21)) throw Error('No Archer');
+    model.changed();
+    scene.sync();
+  });
+  await page.waitForFunction(
+    () =>
+      window.__game.scene.textures.exists('portal-pendant') &&
+      !window.__game.scene.battleArtPending(),
+  );
+  const hero = card(page, 'prince');
+  const deploy = async (x: number, y: number) => {
+    await hero.tap();
+    expect(await page.evaluate(([x, y]) => window.__game.model.deploy(x, y), [x, y])).toBe(true);
+  };
+  const advance = async (steps: number) =>
+    page.evaluate(async (steps) => {
+      const { model, scene, hud } = window.__game;
+      const { iso } = await import('/src/game/scene.ts');
+      for (let i = 0; i < steps; i++) model.step(0.05);
+      model.changed(true);
+      scene.sync();
+      const p = iso(18, 21);
+      scene.cameras.main.setZoom(1.35).centerOn(p.x, p.y + 8);
+      scene.drawWorld();
+      scene.drawOverlay(0);
+      hud.render();
+      const ring = scene.recallPresentation.portal;
+      return {
+        visible: ring?.visible,
+        pose: ring?.frame.name,
+        archers: model.battle!.remaining.archer,
+      };
+    }, steps);
+  await deploy(18, 21);
+  await expect(hero).toHaveAttribute('data-hero-intent', 'ability');
+  await hero.tap();
+  const open = await advance(6);
+  expect(open.visible).toBe(true);
+  expect(Number(open.pose)).toBe(3);
+  await expect(hero.locator('.troop-name')).toHaveText('Recalling');
+  await page.screenshot({ path: `output/menu-evidence/portal-pendant/open-${browserName}.png` });
+  const pulled = await advance(5);
+  expect(pulled.archers).toBe(open.archers + 1);
+  await expect(hero).toHaveAccessibleName(/Redeploy Prince.*Haste/);
+  await expect(hero).toBeEnabled();
+  await deploy(2, 2);
+  expect((await advance(15)).visible).toBe(false);
+  await expect(hero.locator('.troop-name')).toHaveText('Haste 3s');
+  await expect(hero).toBeDisabled();
+  await advance(60);
+  await expect(hero.locator('.troop-name')).toHaveText('Ability used');
+  expect(errors).toEqual([]);
+});

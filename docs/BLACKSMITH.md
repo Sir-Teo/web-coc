@@ -37,9 +37,11 @@ The shield dome comes from three clips in `vfx_character.sc`. They share one mas
 
 The item rows link to `logic/special_abilities.csv` through `MainAbilities` and `MainAbilityLevels`. The [Portal Pendant profile](../reference/equipment/portal-pendant-19.json) retains the item name Cosmic Portal for saves. The army link `h6e61u1x0` infers index 61 from row order. The web shop applies the 1,500 gem Epic price. The live price and availability are unconfirmed.
 
-`python3 scripts/import-apk-portal-pendant.py "/path/to/Clash of Clans 19.32.21.apk" --check` verifies the item and icon.
+`python3 scripts/import-apk-portal-pendant.py "/path/to/Clash of Clans 19.32.21.apk" --check` verifies the item, icon and portal ring.
 
 Portal Pendant links 27 item levels to ten `MPCosmicPortal` tiers. The localized description sends the Minion Prince and nearby allies back to the deployment bar. Recall housing ranges from 160 to 400, healing from 22% to 35%, and the speed boost lasts 3.5 to 8 seconds. The ability table gives a 500 ms activation delay.
+
+The battle clock drives the 30-frame ring at 24 fps. The renderer reuses 15 poses from `vfx_chr_mp_cosmicportal_portalring_01` in `sc/vfx_character.sc`. The ring follows the Prince until recall, then stays at the departure point even if he immediately redeploys. Reduced motion holds a single pose. The ground scale and additive lighting are web approximations.
 
 Version 323 replays allow the Pendant. The web simulation protects the Prince during buildup, then samples nearby units at his current position. He gets priority and counts against capacity. The rest follow Recall Spell housing and pet rules. Healing uses each unit’s maximum HP and caps at full health. Time in the deployment bar does not consume Haste. Speed 56 uses the Haste Spell scale of eight units per tile per second. These choices need a live comparison.
 

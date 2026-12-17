@@ -1267,7 +1267,7 @@ export class VillageScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.decorationNativePresentation.destroy(),
     );
-    this.recallPresentation = new NativeRecallPresentation(this, this.nativeEffectPacks);
+    this.recallPresentation = new NativeRecallPresentation(this, this.nativeEffectPacks, this.deferredArt);
     this.reviveTargets = new ReviveTargetPresentation(this, this.nativeEffectPacks);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.reviveTargets.destroy());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.recallPresentation.destroy());
@@ -3684,6 +3684,8 @@ export class VillageScene extends Phaser.Scene {
         void this.deferredArt.request(heroKey(hero.kind), heroPortraitImage(hero.kind));
         if (hero.items.some((item) => item.slug === 'shield-brooch'))
           this.brooch.prefetch(this.deferredArt);
+        if (hero.items.some((item) => item.slug === 'cosmic-portal'))
+          this.recallPresentation.prefetchPortal();
       }
       // The army's walk sheets, while scouting, so deployed troops never wait on them.
       for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);

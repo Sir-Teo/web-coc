@@ -119,6 +119,8 @@ try {
   for (const slug of equipment) pictures.add(`/assets/catalog-native/roster/equipment-${slug}.png`);
   for (const { path } of Object.values(smith.assets)) pictures.add('/' + path);
   pictures.add('/' + brooch.dome.path);
+  const { default: pendant } = await modules.ssrLoadModule('/reference/equipment/portal-pendant-19.json');
+  pictures.add('/' + pendant.ring.path);
   for (const url of trayImages) pictures.add(url);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(

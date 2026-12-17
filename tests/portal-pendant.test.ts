@@ -10,6 +10,7 @@ import { hurtUnit, unitSpeedBonus, unitHidden } from '../src/game/native-status'
 import { REPLAY_VERSION, replayBattle, validateReplay, type ReplayData } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { equipmentAttributes } from '../src/ui/equipment-attributes';
+import { portalFrame } from '../src/game/native-recall';
 import { battleHeroView } from '../src/ui/battle-live-view';
 
 const slug = 'cosmic-portal';
@@ -216,4 +217,34 @@ it('a Recall Spell landing during buildup cannot take the Prince or duplicate hi
   until(hit + 0.55);
   expect(hero.recalledPortalTier).toBe(1);
   expect(battle.nativeRecallEvents?.filter((e) => e.unitId === old.id)).toHaveLength(1);
+});
+
+it('plays the portal at its original location and keeps reduced motion static during buildup', () => {
+  expect(
+    createHash('sha256')
+      .update(readFileSync('public/' + profile.ring.path))
+      .digest('hex'),
+  ).toBe(profile.ring.sha256);
+  const { model, battle, until } = raid();
+  expect(portalFrame(battle, false)).toBeUndefined();
+  model.activateNativeHeroAbility('prince');
+  expect(battleHeroView(model, 'prince')?.label).toBe('Recalling');
+  until(0.1);
+  expect(portalFrame(battle, false)?.pose).toBe(1);
+  expect(portalFrame(battle, true)?.pose).toBe(7);
+  until(0.45);
+  expect(portalFrame(battle, true)?.pose).toBe(7);
+  until(0.5);
+  expect(portalFrame(battle, true)).toBeUndefined();
+  const origin = portalFrame(battle, false)!;
+  expect(origin.pose).toBe(6);
+  expect(battleHeroView(model, 'prince')?.accessibleLabel).toMatch(/Redeploy Prince.*Haste/);
+  model.deployNativeHero('prince', 22, 10);
+  until(0.75);
+  expect(portalFrame(battle, false)).toMatchObject({ pose: 9, x: origin.x, y: origin.y });
+  expect(battleHeroView(model, 'prince')?.label).toBe('Haste 4s');
+  until(1.25);
+  expect(portalFrame(battle, false)).toBeUndefined();
+  until(4);
+  expect(battleHeroView(model, 'prince')?.label).toBe('Ability used');
 });

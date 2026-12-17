@@ -93,6 +93,16 @@ export function heroRevivalPending(battle: Battle, hero: NativeBattleHero, unit?
 export function shortHeroName(kind: HeroKind) {
   return HERO_SOURCE[kind].replace(/^(Barbarian|Archer|Grand|Royal|Minion|Dragon) /, '');
 }
+export function portalFeedback(hero: NativeBattleHero, unit: Unit | undefined, now: number) {
+  if (hero.recalledPortalTier !== undefined)
+    return { hint: 'Redeploy outside the red boundary to gain Haste' };
+  if (!unit || unit.hp <= 0) return;
+  const fx = unit.native?.effects;
+  if (fx?.portal) return { label: 'Recalling', hint: 'Portal Pendant · Recalling nearby allies' };
+  const haste = Math.ceil((fx?.boost?.sources?.portal?.until ?? 0) - now - 1e-9);
+  if (haste > 0) return { label: `Haste ${haste}s`, hint: `Portal Pendant · Haste ${haste}s` };
+}
+
 export function battleHeroView(model: GameModel, kind: HeroKind) {
   const b = model.battle,
     hero = b?.nativeHeroes?.find((h) => h.kind === kind);
@@ -154,8 +164,11 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
                     ? 'guide-locked'
                     : 'ability-ready';
   const barrier = state === 'ability-used' ? unit?.native?.effects?.brooch : undefined;
+  const portal = portalFeedback(hero, unit, b.elapsed);
   const label = barrier
-    ? barrier.remaining ? `Shield ${Math.ceil(100 * barrier.remaining / barrier.capacity)}%` : 'Burst'
+    ? barrier.remaining
+      ? `Shield ${Math.ceil((100 * barrier.remaining) / barrier.capacity)}%`
+      : 'Burst'
     : state === 'revive-eligible'
       ? `Revive ${short}`
       : state === 'reviving'
@@ -177,7 +190,7 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
                       : state === 'vial'
                         ? `Vial ${vial}s`
                         : state === 'ability-used'
-                          ? 'Ability used'
+                          ? (portal?.label ?? 'Ability used')
                           : state === 'guide-locked'
                             ? 'Follow guide'
                             : 'Activate ability';
@@ -190,13 +203,18 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
           ? 'ability'
           : 'none';
   const enabled = intent !== 'none' && !b.finished && !model.replay;
-  const accessibleLabel = barrier
-    ? `Shield Brooch, ${Math.ceil(barrier.remaining)} of ${barrier.capacity} protection remaining`
-    : tome && revive === 'off'
-      ? `Eternal Tome active, ${tome} seconds remaining`
-      : vialActive
-        ? `Rage Vial active, ${vial} seconds remaining`
-        : label;
+  const accessibleLabel =
+    portal && (state === 'recalled' || state === 'ability-used' || state === 'ability-ready')
+      ? state === 'ability-used'
+        ? portal.hint
+        : `${label}, ${portal.hint}`
+      : barrier
+        ? `Shield Brooch, ${Math.ceil(barrier.remaining)} of ${barrier.capacity} protection remaining`
+        : tome && revive === 'off'
+          ? `Eternal Tome active, ${tome} seconds remaining`
+          : vialActive
+            ? `Rage Vial active, ${vial} seconds remaining`
+            : label;
   return {
     kind,
     name,
@@ -220,7 +238,10 @@ export function battleHeroViews(model: GameModel) {
 }
 
 /** The badge and H dispatch both resolve the actual next actionable hero. */
-export function battleHeroHotkey(model: GameModel, roster = battleHeroViews(model)): HeroKind | null {
+export function battleHeroHotkey(
+  model: GameModel,
+  roster = battleHeroViews(model),
+): HeroKind | null {
   const views = roster.filter((v) => v.enabled);
   if (!views.length) return null;
   if (model.activeSpell === 'revive' && model.battle?.nativeReviveTargets)

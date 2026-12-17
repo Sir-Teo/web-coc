@@ -672,3 +672,37 @@ test('Shield Brooch shows the linked upgrade, spends ore and equips on the Champ
     ores: { shiny: before.shiny - 1800, glowy: before.glowy - 100, starry: before.starry - 10 },
   });
 });
+
+test('Portal Pendant displays its linked tier at the Prince’s level 9 upgrade', async ({
+  page,
+  browserName,
+}) => {
+  await boot(page);
+  await setup(page, 'prince', 'cosmic-portal');
+  const dialog = forge(page);
+  const tile = dialog.locator('[data-action="native-item:cosmic-portal"]');
+  await expect(tile).toHaveAccessibleName(/Portal Pendant.*Level 8/);
+  await tile.tap();
+  const detail = dialog.locator('[data-equipment-slug="cosmic-portal"]');
+  await expect(detail.locator('h2')).toHaveText('Portal Pendant');
+  const values = (label: string) =>
+    detail.locator('tbody tr').filter({ hasText: label }).locator('td');
+  await expect(values('Recall capacity')).toHaveText(['Recall capacity', '190', '205']);
+  await expect(values('Recall healing')).toHaveText(['Recall healing', '26%', '28%']);
+  await expect(values('Haste duration')).toHaveText(['Haste duration', '4.5s', '5s']);
+  await detail
+    .locator('.equipment-detail-heading > img')
+    .first()
+    .evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({
+    path: `output/menu-evidence/portal-pendant/upgrade-${browserName}.png`,
+    animations: 'disabled',
+  });
+  await detail.locator('[data-action="native-upgrade:cosmic-portal,8"]').tap();
+  await detail.locator('[data-action="native-equip:cosmic-portal,1"]').tap();
+  await expect(
+    dialog
+      .locator('.equipment-slots')
+      .getByRole('button', { name: /Slot 2: Portal Pendant, level 9/ }),
+  ).toBeVisible();
+});

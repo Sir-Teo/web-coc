@@ -1,3 +1,4 @@
+import pendant from '../../reference/equipment/portal-pendant-19.json' with { type: 'json' };
 import source from '../../reference/recall/effects.json' with { type: 'json' };
 import { nativeRow, num, seconds } from './native-data';
 import { mergeBoost } from './native-boost';
@@ -35,6 +36,7 @@ export interface RecallEvent {
   key: string;
   unitId: number;
   phase: 'disappear' | 'redeploy';
+  portalStart?: number;
   at: number;
   x: number;
   y: number;
@@ -45,18 +47,39 @@ export function recordRecallEvent(
   unit: Pick<Unit, 'id' | 'x' | 'y'>,
   phase: RecallEvent['phase'],
   at = battle.elapsed,
+  portalStart?: number,
 ) {
   if (!battle.nativeRecallPresentation) return false;
   (battle.nativeRecallEvents ??= []).push({
     key: `recall:${unit.id}:${phase}`,
     unitId: unit.id,
     phase,
+    ...(portalStart === undefined ? {} : { portalStart }),
     at,
     x: unit.x,
     y: unit.y,
   });
   return true;
 }
+export function portalFrame(battle: Battle, reduced: boolean) {
+  const hero = battle.nativeHeroes?.find((h) => h.kind === 'prince');
+  if (!hero || hero.abilityAt === undefined || !hero.abilityUsed) return;
+  const { ring } = pendant;
+  const age = battle.elapsed - hero.abilityAt;
+  const frame = Math.floor(age * ring.fps + 1e-9);
+  if (frame < 0 || frame >= ring.timeline.length) return;
+  // After the pull, the portal closes at the original location even if the
+  // player redeploys the Prince immediately. Never attach it to his new body.
+  const event = battle.nativeRecallEvents?.find((e) => e.portalStart === hero.abilityAt);
+  const owner = event ? undefined : battle.units.find((u) => u.id === hero.unitId);
+  if (!event && !owner?.native?.effects?.portal) return;
+  if (event && reduced) return;
+  const point = event ?? owner!;
+  const tick = reduced ? Math.floor(ring.timeline.length / 2) : frame;
+  const [sx, sy, dx, dy, flash] = ring.timeline[tick];
+  return { x: point.x, y: point.y, pose: Math.floor(tick / 2), sx, sy, dx, dy, flash };
+}
+
 export function retireRecallEvents(battle: Battle) {
   if (battle.nativeRecallEvents)
     battle.nativeRecallEvents = battle.nativeRecallEvents.filter(
@@ -69,7 +92,8 @@ export function needsRecallPresentation(battle: Battle | null | undefined) {
     !!battle?.nativeRecallPresentation &&
     (battle.spells.recall > 0 ||
       battle.nativeHeroes?.some(
-        (hero) => hero.recalledHp !== undefined || hero.items.some((item) => item.slug === 'cosmic-portal'),
+        (hero) =>
+          hero.recalledHp !== undefined || hero.items.some((item) => item.slug === 'cosmic-portal'),
       ) ||
       (battle.nativeRecallEvents?.length ?? 0) > 0 ||
       Object.values(battle.recalledHp ?? {}).some((hp) => (hp?.length ?? 0) > 0) ||
