@@ -19,7 +19,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { cpus } from 'node:os';
+import { availableParallelism } from 'node:os';
 import sharp from 'sharp';
 import { createWebpCache } from './webp-cache.mjs';
 
@@ -60,7 +60,9 @@ async function worker() {
     webpBytes += webp.length;
   }
 }
-await Promise.all(Array.from({ length: Math.max(1, cpus().length) }, worker));
+// Bound the number of full-resolution PNG and WebP buffers held at once.
+const workers = Math.min(availableParallelism(), sharp.concurrency(), 4);
+await Promise.all(Array.from({ length: workers }, worker));
 
 // Every PNG under assets/ now has a WebP beside it, so any path to one can switch, including
 // template literals whose tail is `.png` (`.../level-${level}.png`).
@@ -73,11 +75,23 @@ const TEMPLATE = /(`\/?assets\/(?:[^`$]|\$\{(?:[^{}]|\{[^{}]*\})*\})*?)\.png`/g;
 // exists.
 const SIBLING = /"([^"/\\]+)\.png"/g;
 const converted = new Set(pngs);
+// The UI chunk (vite.config.ts) also joins asset directories to relative names,
+// including nested template literals. Check static names against the converted
+// files. Dynamic suffixes are local to this chunk's menu artwork.
+const uiName = /([\w@%$./{}-]+)\.png(?=["'`])/g;
+const basenames = new Set(pngs.map((file) => path.basename(file)));
+function menuTexture(match, name) {
+  const local = name.includes('/')
+    ? converted.has(path.join(assets, match))
+    : name.includes('}') || basenames.has(match);
+  return local ? name + '.webp' : match;
+}
 let rewritten = 0;
 for (const file of files) {
   if (!/\.(js|json|css|html)$/.test(file)) continue;
   const text = await fs.readFile(file, 'utf8');
   let next = text.replace(REFERENCE, '$1.webp').replace(TEMPLATE, '$1.webp`');
+  if (/^ui-[\w-]+\.js$/.test(path.basename(file))) next = next.replace(uiName, menuTexture);
   if (file.endsWith('.json') && file.startsWith(assets + path.sep))
     next = next.replace(SIBLING, (match, name) =>
       converted.has(path.join(path.dirname(file), name + '.png')) ? `"${name}.webp"` : match,

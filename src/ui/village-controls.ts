@@ -1,4 +1,5 @@
 import { leagueName } from './league-badge';
+import queue from '../../reference/builder-menu/queue-19.json';
 import village from '../../reference/hud/v19.json';
 import type { GameModel } from '../game/model';
 import { armyCapacityView } from './army-lineup';
@@ -27,18 +28,21 @@ const drawings = {
 export function villageIcon(name: keyof typeof drawings | 'army' | 'log' | 'awards') {
   if (name === 'awards') return villageArt('hud-native/v19/chief-trophy.png');
   if (name === 'log')
-    return '<img class="village-icon" src="/assets/hud-native/v19/queue-log.png" alt="" draggable="false">';
+    return `<img class="village-icon" src="/${queue.assets.log.path}" alt="" draggable="false">`;
   if (name === 'army')
     return `<img class="village-icon" src="/${village.army.assets.edit.path}" alt="" draggable="false">`;
   return `<svg class="village-icon" aria-hidden="true" viewBox="0 0 48 48" width="34" height="34"
     fill="none" stroke="#422817" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">${drawings[name]}</svg>`;
 }
 
+const faces = new Map(village.controls.map(({ role, path }) => [role, path]));
+faces.set('log', queue.assets.log.path);
+
 /** These static faces include the frame, lighting and pictogram. The DOM owns text and state. */
 export function villageFace(
   role: 'battle' | 'build' | 'settings' | 'shop' | 'items' | 'awards' | 'edit' | 'log',
 ) {
-  return `<img class="village-face" data-hud-face="${role}" src="/assets/hud-native/v19/${role === 'log' ? 'queue-log' : role}.png" alt="" draggable="false">`;
+  return `<img class="village-face" data-hud-face="${role}" src="/${faces.get(role)}" alt="" draggable="false">`;
 }
 
 export const CHIEF_NAME = 'Oakheart';

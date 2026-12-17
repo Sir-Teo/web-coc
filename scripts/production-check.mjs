@@ -5,6 +5,11 @@ const baseURL = process.env.PRODUCTION_BASE_URL ?? 'http://127.0.0.1:4173';
 const nativeFonts = JSON.parse(await fs.readFile('reference/fonts/native.json', 'utf8')).fonts;
 const nativeHud = JSON.parse(await fs.readFile('reference/hud/v19.json', 'utf8'));
 
+// The Battle Log button uses the queue export alongside the seven village controls.
+const queue = JSON.parse(await fs.readFile('reference/builder-menu/queue-19.json', 'utf8'));
+const [width, height] = queue.assets.log.size;
+nativeHud.controls.push({ role: 'log', path: queue.assets.log.path, width, height });
+
 // Seed the unlocked Research check in its own profile. The primary profile stays fresh
 // for the onboarding lock, session handoff, replay and offline checks.
 const modules = await createServer({
@@ -32,10 +37,12 @@ async function checkNativeHud(page, cached = false) {
         const source = document.querySelector(`[data-hud-face="${role}"]`);
         if (!(source instanceof HTMLImageElement)) throw Error(`Native HUD ${role} missing`);
         await source.decode();
+        if (new URL(source.currentSrc).pathname !== '/' + asset.path.replace(/\.png$/, '.webp'))
+          throw Error(`Wrong production image for HUD ${role}: ${source.currentSrc}`);
         if (source.naturalWidth !== asset.width || source.naturalHeight !== asset.height)
-          throw Error(`Native campaign ${role} dimensions changed`);
+          throw Error(`Native HUD ${role} dimensions changed`);
         if (cached && !(await caches.match(source.currentSrc || source.src))?.ok)
-          throw Error(`Native campaign ${role} missing from offline cache`);
+          throw Error(`Native HUD ${role} missing from offline cache`);
         const canvas = document.createElement('canvas');
         canvas.width = source.naturalWidth;
         canvas.height = source.naturalHeight;
@@ -340,7 +347,9 @@ for (const [name, engine] of Object.entries(engines)) {
   );
   await page.locator('.train-add').click();
   await page.locator('[data-action="research"]').click();
-  await expect(page.getByRole('heading', { name: 'Research unlocks at Town Hall 3' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Research unlocks at Town Hall 3' }),
+  ).toBeVisible();
   await expect(page.locator('.research-banner')).toHaveCount(0);
   await page.locator('[data-action="close"]').click();
   // Exercise the shipping replay UI without development globals or state writes.
@@ -499,20 +508,23 @@ for (const [name, engine] of Object.entries(engines)) {
     await expect
       .poll(
         () =>
-          page.evaluate(async ({ fonts, controlCount }) => {
-            if (!navigator.serviceWorker.controller) return false;
-            const images = [...document.querySelectorAll('[data-hud-face]')];
-            if (images.length !== controlCount || images.some((image) => !image.currentSrc))
-              return false;
-            const urls = [
-              '/index.html',
-              ...images.map((image) => image.currentSrc),
-              ...fonts.map((font) => '/' + font.path),
-            ];
-            return (
-              await Promise.all(urls.map(async (url) => !!(await caches.match(url))?.ok))
-            ).every(Boolean);
-          }, { fonts: nativeFonts, controlCount: nativeHud.controls.length }),
+          page.evaluate(
+            async ({ fonts, controlCount }) => {
+              if (!navigator.serviceWorker.controller) return false;
+              const images = [...document.querySelectorAll('[data-hud-face]')];
+              if (images.length !== controlCount || images.some((image) => !image.currentSrc))
+                return false;
+              const urls = [
+                '/index.html',
+                ...images.map((image) => image.currentSrc),
+                ...fonts.map((font) => '/' + font.path),
+              ];
+              return (
+                await Promise.all(urls.map(async (url) => !!(await caches.match(url))?.ok))
+              ).every(Boolean);
+            },
+            { fonts: nativeFonts, controlCount: nativeHud.controls.length },
+          ),
         { timeout: 30000, message: 'Wait for the service worker and offline shell assets' },
       )
       .toBe(true);

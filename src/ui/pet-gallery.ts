@@ -8,7 +8,7 @@ import { petAssignmentView, type petHouseView } from './pet-house';
 import { heroRosterIcon, petRosterIcon } from './roster-art';
 
 type PetView = ReturnType<typeof petHouseView>;
-const art = '/assets/hud-native/v19/pets-';
+const art = data.assets;
 
 function petBlock(view: PetView) {
   const { kind, assigned, level, state, quote, missing } = view;
@@ -32,7 +32,7 @@ function petBlock(view: PetView) {
   const hero = view.owned
     ? button(
         `pet-assignment:${kind}`,
-        `<img src="${assigned ? heroRosterIcon(assigned) : art + 'hero.png'}" alt="">`,
+        `<img src="${assigned ? heroRosterIcon(assigned) : '/' + art.hero.path}" alt="">`,
         'pet-block-hero',
         `aria-label="Choose a hero for ${name}${assigned ? ', assigned to ' + html(HERO_SOURCE[assigned]) : ''}"`,
       )
@@ -41,7 +41,7 @@ function petBlock(view: PetView) {
     `pet-jump:${kind}`,
     `<span class="pet-block-name">${name}</span>
       <img class="pet-block-icon" src="${petRosterIcon(kind)}" alt="">
-      <img class="pet-block-info" src="${art}info.png" alt="">
+      <img class="pet-block-info" src="/${art.info.path}" alt="">
       ${level ? `<span class="pet-block-level" aria-label="Level ${level}">${level}</span>` : ''}
       ${price}`,
     `pet-block${missing ? ' pet-short' : ''}`,
@@ -76,7 +76,7 @@ export function petGallery(m: GameModel, views: PetView[]) {
         <small>${title.TROOP_UPGRADE_TIME}</small>
         <strong data-pet-job-left>${formatTime((job.end - m.clock) / 1000)}</strong></div>
         ${actions}`
-    : `<img src="${art}paw.png" alt=""><div>${house.upgradeEnd ? title.PET_SHOP_UPGRADING : title.PET_DESCRIPTION}${upgrade}</div>`;
+    : `<img src="/${art.paw.path}" alt=""><div>${house.upgradeEnd ? title.PET_SHOP_UPGRADING : title.PET_DESCRIPTION}${upgrade}</div>`;
   return `<section class="pet-gallery">
     <div class="pet-banner${job ? ' pet-working' : ''}">${banner}</div>
     <div class="pet-strip" role="group" aria-label="Pets">${views.map(petBlock).join('')}</div>
@@ -93,7 +93,7 @@ export function petAssignment(m: GameModel, view: PetView, deployment: string) {
     const desc = selected
       ? 'Already assigned to this hero.'
       : `${previous ? `Move from ${HERO_SOURCE[previous]}. ` : ''}${replaced ? `Replaces ${replaced}, which becomes unassigned.` : 'This hero has an empty pet slot.'}`;
-    const badge = current ? petRosterIcon(current) : art + 'companion.png';
+    const badge = current ? petRosterIcon(current) : '/' + art.companion.path;
     return button(
       `pet-assign:${kind},${hero}`,
       `<span><img src="${heroRosterIcon(hero)}" alt=""><img src="${badge}" alt=""></span>
@@ -106,7 +106,7 @@ export function petAssignment(m: GameModel, view: PetView, deployment: string) {
     choices.push(
       button(
         `pet-assign:${kind},none`,
-        `<img src="${art}clear.png" alt=""><b>Unassign</b>`,
+        `<img src="/${art.clear.path}" alt=""><b>Unassign</b>`,
         'pet-choice pet-clear',
         `aria-description="Remove ${pet} from ${html(HERO_SOURCE[assigned])}" ${m.battle ? 'disabled' : ''}`,
       ),
