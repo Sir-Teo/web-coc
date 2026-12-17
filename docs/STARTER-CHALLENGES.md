@@ -24,9 +24,21 @@ Omit `--check` to regenerate the images and the record.
   track. In narrow portrait layouts it sits below Battle to clear Edit.
   Awards remains a second entry point.
 - In `ui/sc/goldpass_ui.sc`, `sp_reward_component` supplies a 250 × 270 slot,
-  the reward frame, claim button and checkmark. The free pass uses that layout
-  with live rewards and storage messages. The association with the Starter
-  Pass is inferred from the exports. A live Android screen has not confirmed it.
+  the reward frame, claim button, reward name and checkmark. Its quantity
+  plate scales from 100 × 30 to 120 × 36 and sits at (0, 14.75). The text
+  starts 26.7 units into the unscaled plate to clear the package icon.
+- The shared `ui/seasonpass/seasonpass_rewards_view.json` declares a
+  horizontal scroll area with left and right buttons. The button timeline
+  names three states, `check`, `drop` and `trophy`. The progress bar uses a
+  20-unit track with a one-unit inset for the fill. The left frame of
+  `gp_current_points` supplies the points badge.
+- The web game uses these shared components for its single free track. The
+  APK does not establish which screen a live Starter Pass uses. On the web,
+  each arrow reveals the nearest tier beyond the visible edge. A check
+  indicates a claimable reward, a drop indicates missing points and the
+  trophy covers other states. The tier selector, focus rules and these
+  mappings are local decisions. Android launch still stops during native
+  loading before the pass can be observed.
 - `logic/resources.csv` names the Gold, Elixir and Gems icons. The task table
   matches the pinned task file byte for byte. Its 60 mapped tasks share 48
   distinct icons on a single sheet rendered at import time.
@@ -37,6 +49,9 @@ Omit `--check` to regenerate the images and the record.
 
 `tests/browser/starter-hud.spec.ts` checks touch access, claim counts, return
 focus, the Town Hall range and the full set of task icons.
+`tests/browser/starter-pass-iteration.spec.ts` checks button states, changes
+to storage, horizontal scrolling, rotation and the fit of the 1,000,000
+quantity on the package plate.
 
 ## How progress counts
 

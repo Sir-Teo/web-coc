@@ -89,6 +89,12 @@ test('the free pass has a reachable village shortcut, live claims and a Town Hal
     await expect(body.locator('[data-action="starter-claim:0"]')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath(`rewards-${width}.png`) });
   }
+  await body.locator('#starter-reward-jump').selectOption('5');
+  await expect(body.locator('[data-action="starter-move:right"] img')).toHaveAttribute(
+    'src',
+    '/' + pass.assets['right-drop'].path,
+  );
+  await body.locator('#starter-reward-jump').selectOption('0');
   await body.locator('[data-action="starter-claim:0"]').tap();
   await expect(body.locator('[data-tier="0"]')).toContainText('Claimed');
   expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(2000);

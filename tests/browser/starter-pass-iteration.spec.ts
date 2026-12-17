@@ -302,3 +302,83 @@ test('Town Hall 7 completion grants remaining rewards and leaves a truthful fina
   await expect(page.locator('.starter-card')).toHaveCount(0);
   await expect(page.locator('[data-action="achievement-jump:awards"]')).toBeFocused();
 });
+
+test('pass arrows follow the visible tiers, live storage and rotation without charging a claim', async ({
+  page,
+  browserName,
+}) => {
+  await boot(page);
+  await open(page);
+  const pass = panel(page);
+  const left = pass.getByRole('button', { name: 'Previous reward', exact: true });
+  const right = pass.getByRole('button', { name: 'Next reward', exact: true });
+  const jump = pass.locator('#starter-reward-jump');
+  const track = pass.locator('.starter-track');
+  await expect(left).toBeDisabled();
+  await expect(right.locator('img')).toHaveAttribute('src', /starter-right-check\.png$/);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(tile(page, 1).locator('[data-starter-claim]')).not.toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gold = m.resourceCap('gold');
+    hud.updateLive();
+  });
+  await expect(right.locator('img')).toHaveAttribute('src', /starter-right-trophy\.png$/);
+  await right.tap();
+  await expect(jump).toHaveValue('1');
+  await expect(left).toBeInViewport({ ratio: 1 });
+  await expect(tile(page, 1).locator('[data-starter-tier-heading]')).toBeFocused();
+  await expect(tile(page, 1).locator('[data-starter-claim]')).toBeDisabled();
+  await left.tap();
+  await expect(left).toBeDisabled();
+  await expect(jump).toHaveValue('0');
+  await track.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await expect(right).toBeDisabled();
+  await expect(jump).toHaveValue('25');
+  await expect(left).toBeEnabled();
+  await left.tap();
+  await expect(jump).toHaveValue('24');
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await jump.selectOption('21');
+    const amount = tile(page, 21).locator('.starter-amount');
+    await expect(amount).toHaveText('1,000,000');
+    const placement = await amount.evaluate((el) => {
+      const plate = el.getBoundingClientRect();
+      const slot = el.closest('.starter-prize')!.getBoundingClientRect();
+      const text = el.querySelector('b')!;
+      return {
+        centerError: Math.abs(
+          plate.top + plate.height / 2 - slot.top - (slot.height * (135.1 + 14.75)) / 270,
+        ),
+        widthError: Math.abs(plate.width - (slot.width * 120) / 250),
+        overflow: text.scrollWidth - text.clientWidth,
+      };
+    });
+    // WebKit snaps percentage positions to device pixels.
+    expect(placement.centerError).toBeLessThan(1);
+    expect(placement.widthError).toBeLessThan(1);
+    expect(placement.overflow).toBeLessThanOrEqual(1);
+    await expect(amount).toHaveCSS('background-image', /starter-amount\.png/);
+    await expect(right).toBeInViewport({ ratio: 1 });
+    await expect(amount).toBeInViewport({ ratio: 1 });
+    await expect(right).toBeEnabled();
+    await jump.selectOption('25');
+    await expect(right).toBeDisabled();
+    await expect(left).toBeInViewport({ ratio: 1 });
+    await expect(tile(page, 25).locator('[data-starter-claim]')).toBeInViewport({ ratio: 1 });
+    await pass
+      .locator('img')
+      .evaluateAll((imgs) => Promise.all(imgs.map((img) => (img as HTMLImageElement).decode())));
+    await page.screenshot({
+      path: `output/menu-evidence/starter-track/last-${width}-${browserName}.png`,
+    });
+  }
+  expect(await page.evaluate(() => window.__game.model.state.starter?.claimed)).toEqual([]);
+});

@@ -54,18 +54,18 @@ function starterClaimLabel(row: Tier) {
 
 function rewardFace(grant: StarterGrant) {
   const { kind, amount, item } = grant.reward;
-  const name = starterRewardName(grant);
   const magic = kind === 'item' && MAGIC_ITEM_KINDS.find((k) => MAGIC_ITEMS[k].name === item);
   const path = kind !== 'item' ? pass.assets[kind].path : magic && MAGIC_ITEMS[magic].icon?.path;
   return `<span class="starter-reward-label">
-    ${path ? `<img src="/${path}" alt="" draggable="false" loading="lazy">` : ''}
-    <span>${n(amount)}${kind === 'item' ? '×' : ''} ${html(name)}</span>
+    ${path ? `<img src="/${path}" alt="" draggable="false">` : ''}
+    <span class="starter-amount"><b class="${amount >= 100000 ? 'long' : ''}">${n(amount)}</b></span>
   </span>`;
 }
 
 export function starterTierCard(row: Tier, receipt?: StarterGrant) {
   const status = starterTierStatus(row),
     note = starterTierNote(row);
+  const name = html(starterRewardName(row.grant));
   const hidden = row.status === 'claimed' || row.status === 'inactive';
   return `<li class="starter-tier ${row.status}" data-tier="${row.index}" data-starter-tier-state="${row.status}">
     <header><h3 tabindex="-1" data-starter-tier-heading>Tier ${row.index + 1}</h3>
@@ -75,11 +75,12 @@ export function starterTierCard(row: Tier, receipt?: StarterGrant) {
       ${rewardFace(row.grant)}
       ${button(
         `starter-claim:${row.index}`,
-        'Claim',
+        name,
         'starter-claim',
         `data-starter-claim ${row.status === 'ready' ? '' : 'disabled'} ${hidden ? 'hidden' : ''}
          aria-label="${html(starterClaimLabel(row))}" aria-description="${html(status + (note ? ' · ' + note : ''))}"`,
       )}
+      <span class="starter-reward-name">${name}</span>
       </div>
       <b class="starter-tier-status" data-starter-tier-status>${html(status)}</b>
     </div>
@@ -141,6 +142,73 @@ export function starterSummaries(view: Pass) {
   };
 }
 
+type Direction = 'left' | 'right';
+
+function trackArrow(side: Direction) {
+  return button(
+    `starter-move:${side}`,
+    `<img src="/${pass.assets[`${side}-trophy`].path}" alt="" draggable="false">`,
+    'starter-arrow',
+    `disabled aria-controls="starter-rewards" aria-label="${side === 'left' ? 'Previous' : 'Next'} reward"`,
+  );
+}
+
+// Navigate from the visible edge, even after a swipe or a change of orientation.
+// The package provides the three faces. Their assignment here is local to the free track.
+export function updateStarterArrows(root: HTMLElement, move?: Direction) {
+  const track = root.querySelector<HTMLElement>('.starter-track');
+  if (!track) return;
+  const cards = track.children;
+  if (cards.length < 2) return;
+  // Preserve fractional steps across all 26 tiers at intermediate viewport sizes.
+  const box = track.getBoundingClientRect();
+  const first = cards[0].getBoundingClientRect();
+  const step = cards[1].getBoundingClientRect().left - first.left;
+  if (step <= 0) return;
+  const left = Math.max(0, box.left - first.left);
+  const right = Math.min(left + box.width, (cards.length - 1) * step + first.width);
+  const targets = {
+    left: Math.ceil((left - 1) / step) - 1,
+    right: Math.floor((right + 1 - first.width) / step) + 1,
+  };
+  const select = root.querySelector<HTMLSelectElement>('#starter-reward-jump');
+  if (select && (select.selectedIndex <= targets.left || select.selectedIndex >= targets.right)) {
+    const center = Math.round((left + right - first.width) / (2 * step));
+    select.selectedIndex = Math.max(0, Math.min(cards.length - 1, center));
+  }
+  for (const side of ['left', 'right'] as const) {
+    const arrow = root.querySelector<HTMLButtonElement>(`[data-action="starter-move:${side}"]`);
+    if (!arrow) continue;
+    const card = cards[targets[side]] as HTMLElement | undefined;
+    const status = card?.dataset.starterTierState;
+    const face = status === 'ready' ? 'check' : status === 'points' ? 'drop' : 'trophy';
+    const disabled = !card;
+    if (arrow.disabled !== disabled) arrow.disabled = disabled;
+    if (arrow.dataset.face !== face) {
+      arrow.dataset.face = face;
+      arrow.querySelector('img')!.src = '/' + pass.assets[`${side}-${face}`].path;
+    }
+  }
+  if (move && cards[targets[move]]) return targets[move];
+}
+
+export function focusStarterReward(root: HTMLElement, index: number) {
+  const track = root.querySelector<HTMLElement>('.starter-track');
+  const tile = track?.children[index] as HTMLElement | undefined;
+  const select = root.querySelector<HTMLSelectElement>('#starter-reward-jump');
+  if (!track || !tile || !select) return;
+  select.value = String(index);
+  // Scrolling a whole stretched list item into view can bury the arrows above
+  // the viewport. Only reveal the prize and controls on the vertical axis.
+  track.scrollLeft = tile.offsetLeft - (track.clientWidth - tile.offsetWidth) / 2;
+  (
+    tile.querySelector('.starter-tier-receipt') ?? tile.querySelector('.starter-prize')
+  )?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  select.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  tile.querySelector<HTMLElement>('[data-starter-tier-heading]')?.focus({ preventScroll: true });
+  updateStarterArrows(root);
+}
+
 export function starterPassBody(
   view: Pass,
   options: {
@@ -158,7 +226,7 @@ export function starterPassBody(
       (
         row,
       ) => `<option value="${row.index}" ${row.index === options.selectedTier ? 'selected' : ''}>
-    Tier ${row.index + 1} · ${n(row.tier.score)} pts · ${html(starterRewardName(row.grant))}
+    Tier ${row.index + 1} · ${n(row.tier.score)} pts
   </option>`,
     )
     .join('');
@@ -174,8 +242,8 @@ export function starterPassBody(
       ${
         view.active
           ? `<div class="starter-summary">
-        <b data-starter-points>${n(view.points)}</b><small>/ ${n(view.target)} points for final reward</small>
-        <span class="journey-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${view.target}" aria-valuenow="${view.progress}" data-starter-progress>
+        <b data-starter-points>${n(view.points)}</b><small>of ${n(view.target)} points</small>
+        <span class="starter-bar" role="progressbar" aria-label="Starter Pass points" aria-valuemin="0" aria-valuemax="${view.target}" aria-valuenow="${view.progress}" data-starter-progress>
           <i style="width:${(view.progress / view.target) * 100}%"></i></span>
       </div>`
           : ''
@@ -186,13 +254,16 @@ export function starterPassBody(
     </section>
     ${options.receipt}
     <section class="starter-reward-panel">
-      <h2>Reward track</h2>
-      <ol class="starter-track" aria-label="Rewards" tabindex="0">${options.tiers}</ol>
       <div class="starter-track-tools">
-        <label for="starter-reward-jump">Go to reward tier<select id="starter-reward-jump">${rewards}</select></label>
+        ${trackArrow('left')}
+        <select id="starter-reward-jump" aria-label="Go to reward tier">${rewards}</select>
+        ${trackArrow('right')}
+      </div>
+      <ol id="starter-rewards" class="starter-track" aria-label="Rewards" tabindex="0">${options.tiers}</ol>
+      <div class="starter-track-foot">
+        <p class="starter-track-hint">Excess magic items convert to gems.</p>
         ${button('starter-next-ready', 'Find ready reward', `game-btn ${view.ready ? 'blue' : 'stone'}`, view.ready ? '' : 'disabled')}
       </div>
-      <p class="starter-track-hint">Swipe the track or choose a tier. Excess magic items convert to gems.</p>
     </section>
     ${
       view.active

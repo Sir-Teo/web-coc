@@ -435,7 +435,7 @@ import {
   type StarterGrant,
 } from '../game/starter-challenges';
 import { starterPassView, starterRewardName } from './starter-pass-view';
-import { starterLauncher, starterTierCard, starterTierStatus, starterTierNote, starterPassBody, starterSummaries } from './starter-pass';
+import { starterLauncher, starterTierCard, starterTierStatus, starterTierNote, starterPassBody, starterSummaries, updateStarterArrows, focusStarterReward } from './starter-pass';
 // A facility gate and its destination share the same catalog key.
 const FACILITIES: Partial<Record<NonNullable<Panel>, BuildingKind>> = {
   research: 'laboratory',
@@ -1178,6 +1178,8 @@ export class HUD {
       if (e.animationName === 'drawer-in') this.markCoachTarget();
     }, { signal });
     this.root.addEventListener('scroll', (event) => {
+      if (this.panel === 'starter' && event.target instanceof HTMLElement && event.target.matches('.starter-track'))
+        updateStarterArrows(this.modalEl);
       if (this.panel === 'research' && event.target instanceof HTMLElement && event.target.id === 'lab-units')
         updateLabPages(this.modalEl);
       if (!this.model.state.tutorial && !this.model.battle) this.markCoachTarget();
@@ -1330,6 +1332,7 @@ export class HUD {
         // Move only the tray, keeping both the selection and the battlefield in place.
         this.deploymentPager.revealSelected();
         if (this.panel === 'research') updateLabPages(this.modalEl);
+        if (this.panel === 'starter') updateStarterArrows(this.modalEl);
         if (this.drawerPanel === 'shop') this.revealShopCategory();
         // The card's size and the HUD floor are measured again on the next frame.
         this.anchorCard = null;
@@ -3168,6 +3171,12 @@ export class HUD {
           this.show('magic-items');
           this.focusMagicCard(deal.good.item);
         } else this.show('blacksmith');
+        break;
+      }
+      case 'starter-move': {
+        if (this.panel !== 'starter' || (arg !== 'left' && arg !== 'right')) break;
+        const index = updateStarterArrows(this.modalEl, arg);
+        if (index !== undefined) this.focusStarterTier(index);
         break;
       }
       case 'starter-next-ready': {
@@ -6280,6 +6289,7 @@ export class HUD {
       if (this.panel === 'bonus-tiers') showCurrentBonus(this.modalEl);
       if (rewardTrack && updatingOpenDialog)
         this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollTo(trackScroll, 0);
+      if (this.panel === 'starter') updateStarterArrows(this.modalEl);
       rebuilt = true;
     }
     // A Town Hall upgrade can change the selected pin's warning even when the
@@ -10755,14 +10765,7 @@ export class HUD {
   private focusStarterTier(index: number) {
     if (!Number.isInteger(index) || index < 0 || index >= STARTER_TIERS.length) return;
     this.starterRewardJump = index;
-    const select = this.modalEl.querySelector<HTMLSelectElement>('#starter-reward-jump');
-    if (select) select.value = String(index);
-    const tile = this.modalEl.querySelector<HTMLElement>(`[data-tier="${index}"]`);
-    // Reveal the entire card horizontally, then the heading vertically, independent of body scroll.
-    tile?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    const heading = tile?.querySelector<HTMLElement>('[data-starter-tier-heading]');
-    heading?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    heading?.focus({ preventScroll: true });
+    focusStarterReward(this.modalEl, index);
   }
   private focusStarterGroup(th: number) {
     const heading = this.modalEl.querySelector<HTMLElement>(`[data-starter-group="${th}"]`);
@@ -10842,12 +10845,16 @@ export class HUD {
       if (focused && next.disabled)
         body.querySelector<HTMLElement>('#starter-reward-jump')?.focus({ preventScroll: true });
     }
+    let tierChanged = false;
     for (const row of view.tiers) {
       const tile = body.querySelector<HTMLElement>(`[data-tier="${row.index}"]`);
       if (!tile) continue;
       for (const status of ['ready', 'points', 'storage', 'claimed', 'inactive'])
         tile.classList.toggle(status, row.status === status);
-      tile.dataset.starterTierState = row.status;
+      if (tile.dataset.starterTierState !== row.status) {
+        tile.dataset.starterTierState = row.status;
+        tierChanged = true;
+      }
       const status = starterTierStatus(row),
         note = starterTierNote(row);
       setText(tile.querySelector('[data-starter-tier-status]'), status);
@@ -10868,6 +10875,7 @@ export class HUD {
             ?.focus({ preventScroll: true });
       }
     }
+    if (tierChanged) updateStarterArrows(body);
     if (view.active)
       for (const group of view.groups) {
         setText(

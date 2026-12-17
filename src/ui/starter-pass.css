@@ -38,15 +38,31 @@
 .starter-summary {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: baseline;
-  gap: 4px 8px;
+  align-items: center;
+  gap: 5px 8px;
 }
 .starter-summary b {
-  font-size: 28px;
-  color: #4d5a2c;
+  width: 106px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  padding: 0 10px 4px 37px;
+  background: url('/assets/hud-native/v19/starter-current.png') center/contain no-repeat;
+  color: white;
+  font: 16px / 1 var(--heading);
+  text-shadow: var(--coc-outline-sm);
 }
-.starter-summary .journey-bar {
+.starter-bar {
+  display: block;
   grid-column: 1 / -1;
+  height: 20px;
+  padding: 1px;
+  background: url('/assets/hud-native/v19/starter-bar-empty.png') center/100% 100% no-repeat;
+}
+.starter-bar > i {
+  display: block;
+  height: 100%;
+  background: url('/assets/hud-native/v19/starter-bar-fill.png') left center/100% 100% no-repeat;
 }
 .starter-body {
   display: grid;
@@ -96,15 +112,6 @@
   font-size: 12px;
   color: #685639;
 }
-.starter-summary b::before {
-  content: '';
-  display: inline-block;
-  vertical-align: middle;
-  width: 22px;
-  height: 30px;
-  margin-right: 5px;
-  background: url('/assets/hud-native/v19/starter-point.png') center/contain no-repeat;
-}
 @media (min-width: 568px) {
   .starter-body[data-starter-state='active'] {
     grid-template-columns: clamp(154px, 24vw, 204px) minmax(0, 1fr);
@@ -120,13 +127,46 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.starter-reward-panel {
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
 .starter-track-tools {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 6px;
+}
+.starter-arrow {
+  width: 48px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.starter-arrow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.starter-arrow:disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+.starter-arrow:active:enabled {
+  scale: 0.95;
+}
+.starter-track-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
-.starter-track-tools label,
+.starter-track-foot .game-btn {
+  flex-shrink: 0;
+}
 .starter-challenges-section label {
   display: grid;
   gap: 4px;
@@ -140,14 +180,14 @@
   min-width: 44px;
   width: 100%;
   border: 1px solid #b6a57c;
-  background: #fff7df;
+  background-color: #fff7df;
   color: #51432d;
   border-radius: 7px;
-  padding: 5px 9px;
-  font: inherit;
+  padding: 5px 26px 5px 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
 }
-.starter-track-tools .game-btn {
+.starter-track-foot .game-btn {
   min-height: 44px;
   min-width: 44px;
   font-size: 13px;
@@ -157,6 +197,7 @@
 }
 
 .starter-track {
+  position: relative;
   display: flex;
   margin: 0;
   list-style: none;
@@ -197,57 +238,74 @@
   height: 22px;
   background: url('/assets/hud-native/v19/starter-point.png') center/contain no-repeat;
 }
-/* sp_reward_component has a 250 × 270 slot. Its reward and claim centers
-   are 54.3 units above and 74.1 units below the midpoint. */
+/* sp_reward_component uses a 250 × 270 slot with its origin at (125,135.1).
+   The quantity child scales its 100 × 30 plate by 1.2 around (0,14.75). */
 .starter-prize {
   position: relative;
   aspect-ratio: 250 / 270;
-  background: url('/assets/hud-native/v19/starter-card.png') center / 96% 96% no-repeat;
+  background: url('/assets/hud-native/v19/starter-card.png') center / 96% 96.296% no-repeat;
   color: white;
   font: 14px / 1.12 var(--heading);
   text-shadow: var(--coc-outline-sm);
   margin-bottom: 4px;
 }
 .starter-reward-label img,
-.starter-reward-label > span,
+.starter-amount,
 .starter-claim,
-.starter-tier:is(.inactive, .claimed) .starter-tier-status {
+.starter-reward-name,
+.starter-tier.claimed .starter-prize::after {
   position: absolute;
   left: 50%;
   translate: -50% -50%;
 }
 .starter-reward-label img {
-  top: 29.9%;
-  width: 42%;
-  height: 38%;
+  top: 29.93%;
+  width: 48%;
+  height: 43%;
   object-fit: contain;
   filter: drop-shadow(0 2px 1px #48240988);
 }
-.starter-reward-label > span {
-  top: 55%;
-  width: 92%;
-  font-size: 13px;
-  text-wrap: balance;
+.starter-amount {
+  top: 55.5%;
+  width: 48%;
+  height: 13.333%;
+  background: url('/assets/hud-native/v19/starter-amount.png') center/100% 100% no-repeat;
+}
+.starter-amount b {
+  position: absolute;
+  inset: 0 9.3% 0 26.7%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.starter-amount .long {
+  font:
+    bold 10.5px / 1 Arial,
+    sans-serif;
 }
 .starter-claim,
-.starter-tier:is(.inactive, .claimed) .starter-tier-status {
-  top: 77.45%;
-  width: 78%;
-  height: 26%;
-  min-height: 44px;
+.starter-reward-name {
+  top: 77.48%;
+  width: 78.4%;
+  height: 25.93%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font: 16px / 1 var(--heading);
+  font: 13px / 1.12 var(--heading);
   color: white;
   text-shadow: var(--coc-outline-sm);
+  text-wrap: balance;
 }
 .starter-claim {
+  min-height: 44px;
   border: 0;
   background: url('/assets/hud-native/v19/starter-claim.png') center / 100% 100% no-repeat;
-  padding: 0 0 3px;
+  padding: 0 5px 3px;
   border-radius: 8px;
+}
+.starter-claim:not([hidden]) + .starter-reward-name {
+  display: none;
 }
 .starter-claim:disabled {
   filter: grayscale(1);
@@ -255,8 +313,9 @@
 }
 .starter-claim:disabled::before {
   content: '';
-  width: 19px;
-  height: 23px;
+  flex: 0 0 16px;
+  height: 21px;
+  margin-right: 4px;
   background: url('/assets/hud-native/v19/starter-lock.png') center/contain no-repeat;
 }
 .starter-claim:enabled:active {
@@ -267,11 +326,9 @@
 }
 .starter-tier.claimed .starter-prize::after {
   content: '';
-  position: absolute;
-  left: 30%;
-  width: 40%;
-  height: 32%;
-  top: 16%;
+  width: 24.8%;
+  height: 24.44%;
+  top: 32.15%;
   background: url('/assets/hud-native/v19/starter-check.png') center/contain no-repeat;
 }
 .starter-tier-status {
@@ -439,12 +496,8 @@
     padding: 12px;
     gap: 10px;
   }
-  .starter-track-tools {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .starter-track-tools .game-btn {
-    width: 100%;
-    max-width: none;
+  .starter-track-foot .game-btn {
+    max-width: 47%;
   }
   .starter-final-receipt dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -486,7 +539,7 @@
   .starter-overview p {
     font-size: 11px;
   }
-  .starter-track-tools {
-    grid-template-columns: minmax(0, 1fr) minmax(100px, 34%);
+  .starter-track {
+    padding-top: 0;
   }
 }
