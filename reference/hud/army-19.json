@@ -656,6 +656,126 @@
       ],
       "sha256": "6dca0c2ff16b8e1773d27dd3e826df59633b6e138c8ffcb6a07f7dba7c5ed5b9"
     },
+    "shared-singlerow": {
+      "source": {
+        "clip": 20464,
+        "layer": 20309
+      },
+      "path": "assets/hud-native/v19/army-shared-singlerow.png",
+      "size": [
+        373,
+        71
+      ],
+      "sha256": "e2e225ba3597ba1b0fc12401620e2cb8b47acde59b84180648776c3a30f3ed5c"
+    },
+    "shared-multirow": {
+      "source": {
+        "clip": 20455,
+        "layer": 20309
+      },
+      "path": "assets/hud-native/v19/army-shared-multirow.png",
+      "size": [
+        373,
+        137
+      ],
+      "sha256": "daa31e41512d26ab04ce1e01828db71cf799770b0ef8449195576f4e85080d3f"
+    },
+    "shared-troops": {
+      "source": {
+        "clip": 20457,
+        "layers": [
+          20373,
+          19613
+        ]
+      },
+      "path": "assets/hud-native/v19/army-shared-troops.png",
+      "size": [
+        69,
+        31
+      ],
+      "sha256": "98b5eec0996acee6588313d9695685473cfa8b6c6a0071c5081a2f5d930153ba"
+    },
+    "shared-spells": {
+      "source": {
+        "clip": 20458,
+        "layers": [
+          20373,
+          19494
+        ]
+      },
+      "path": "assets/hud-native/v19/army-shared-spells.png",
+      "size": [
+        69,
+        34
+      ],
+      "sha256": "ec8e2e7ef0bcbfe8295cf3af3efca93e4c80bd9120d7236c23aa0e92752a69a8"
+    },
+    "shared-siege": {
+      "source": {
+        "clip": 20459,
+        "layers": [
+          20373,
+          19614
+        ]
+      },
+      "path": "assets/hud-native/v19/army-shared-siege.png",
+      "size": [
+        57,
+        31
+      ],
+      "sha256": "85ae367b975ee08e357e588e95a2f4cde089c02170968257852ce1bcbba5008c"
+    },
+    "shared-cc": {
+      "source": {
+        "clip": 20461,
+        "layers": [
+          20373,
+          15376
+        ]
+      },
+      "path": "assets/hud-native/v19/army-shared-cc.png",
+      "size": [
+        70,
+        30
+      ],
+      "sha256": "856bcd0d725b5cc2fb7484a1d010387e57a937c30e9c6a76f3aa6c3fa9023980"
+    },
+    "shared-copy": {
+      "source": {
+        "clip": 20456,
+        "layer": 20258
+      },
+      "path": "assets/hud-native/v19/army-shared-copy.png",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "35d89dd10618920756fff0c340fa62fde08831b3fd0fdef4cef3e948f0db72db"
+    },
+    "shared-troop": {
+      "source": {
+        "clip": 18480,
+        "layer": 16025
+      },
+      "path": "assets/hud-native/v19/army-shared-troop.png",
+      "size": [
+        50,
+        65
+      ],
+      "sha256": "966beb442578aa0e03cca976d4c2c20803c34f602445fa5e2109ce519e2b6f75"
+    },
+    "shared-spell": {
+      "source": {
+        "clip": 18481,
+        "layer": 16026
+      },
+      "path": "assets/hud-native/v19/army-shared-spell.png",
+      "size": [
+        50,
+        66
+      ],
+      "sha256": "8d857cbbee876bb6d23059ae92ca335f4e7586cf4f721c84d333351db4748741"
+    },
     "tab-active": {
       "source": {
         "clip": 22584,
@@ -1217,6 +1337,259 @@
       },
       "gear": 22341
     }
+  },
+  "shared": {
+    "layouts": {
+      "singlerow": {
+        "root": 20465,
+        "slots": {
+          "bound": {
+            "id": 19931,
+            "x": 2.0,
+            "y": 2.0,
+            "bounds": [
+              0.0,
+              0.0,
+              376.0,
+              153.0
+            ]
+          },
+          "shared_army": {
+            "id": 20464,
+            "x": -27.2,
+            "y": 23.6
+          },
+          "TID_STREAM_SHARED_ARMY": {
+            "id": 19925,
+            "x": 17.5,
+            "y": -134.0,
+            "bounds": [
+              0.5,
+              1.0,
+              339.5,
+              24.0
+            ]
+          },
+          "button_copy_previous": {
+            "id": 20456,
+            "x": 332.7,
+            "y": 130.0
+          },
+          "army_size": {
+            "id": 20462,
+            "x": 0.6,
+            "y": 113.65
+          }
+        },
+        "contents": {
+          "bounds": {
+            "id": 19923,
+            "x": 2.0,
+            "y": -1.45,
+            "bounds": [
+              27.0,
+              3.55,
+              403.0,
+              82.55
+            ]
+          },
+          "background": {
+            "id": 20309,
+            "x": 28.6,
+            "y": 6.7
+          },
+          "container": {
+            "id": 19933,
+            "x": 36.25,
+            "y": 12.3,
+            "bounds": [
+              33.29,
+              10.3,
+              398.95,
+              73.3
+            ]
+          }
+        }
+      },
+      "multirow": {
+        "root": 20463,
+        "slots": {
+          "bound": {
+            "id": 19922,
+            "x": 2.0,
+            "y": 2.0,
+            "bounds": [
+              0.0,
+              0.0,
+              376.0,
+              215.0
+            ]
+          },
+          "shared_army": {
+            "id": 20455,
+            "x": -27.2,
+            "y": 23.6
+          },
+          "TID_STREAM_SHARED_ARMY": {
+            "id": 19925,
+            "x": 17.5,
+            "y": -134.0,
+            "bounds": [
+              0.5,
+              1.0,
+              339.5,
+              24.0
+            ]
+          },
+          "button_copy_previous": {
+            "id": 20456,
+            "x": 332.7,
+            "y": 196.6
+          },
+          "army_size": {
+            "id": 20462,
+            "x": 0.6,
+            "y": 180.25
+          }
+        },
+        "contents": {
+          "bounds": {
+            "id": 19923,
+            "x": 2.0,
+            "y": -1.45,
+            "bounds": [
+              27.0,
+              3.55,
+              403.0,
+              82.55
+            ]
+          },
+          "background": {
+            "id": 20309,
+            "x": 29.5,
+            "y": 8.8
+          },
+          "container": {
+            "id": 19924,
+            "x": 32.4,
+            "y": 11.25,
+            "bounds": [
+              34.4,
+              9.25,
+              401.4,
+              144.25
+            ]
+          }
+        }
+      }
+    },
+    "capacities": {
+      "troops": {
+        "id": 20457,
+        "x": 43.0,
+        "y": 16.0,
+        "amount": {
+          "id": 19927,
+          "x": -10.7,
+          "y": -7.15,
+          "bounds": [
+            -12.7,
+            -9.15,
+            24.3,
+            8.85
+          ]
+        }
+      },
+      "spells": {
+        "id": 20458,
+        "x": 120.4,
+        "y": 16.1,
+        "amount": {
+          "id": 19928,
+          "x": -2.7,
+          "y": -7.25,
+          "bounds": [
+            -4.7,
+            -9.25,
+            21.3,
+            8.75
+          ]
+        }
+      },
+      "siege": {
+        "id": 20459,
+        "x": 190.0,
+        "y": 16.35,
+        "amount": {
+          "id": 19929,
+          "x": 0.65,
+          "y": -7.5,
+          "bounds": [
+            -1.35,
+            -9.5,
+            14.65,
+            8.5
+          ]
+        }
+      },
+      "cc": {
+        "id": 20461,
+        "x": 262.7,
+        "y": 15.85,
+        "amount": {
+          "id": 19927,
+          "x": -15.85,
+          "y": -7.15,
+          "bounds": [
+            -17.85,
+            -9.15,
+            19.15,
+            8.85
+          ]
+        }
+      }
+    },
+    "card": {
+      "troop_icon": {
+        "id": 17018,
+        "x": -20.5,
+        "y": -21.0,
+        "bounds": [
+          -22.5,
+          -23.0,
+          22.5,
+          37.0
+        ]
+      },
+      "amount": {
+        "id": 17019,
+        "x": -20.5,
+        "y": -26.4,
+        "bounds": [
+          -22.5,
+          -28.4,
+          22.5,
+          -7.4
+        ]
+      },
+      "lvlbadge": {
+        "id": 17862,
+        "x": -12.2,
+        "y": 18.8
+      },
+      "level": {
+        "id": 16624,
+        "x": -28.65,
+        "y": 12.65,
+        "bounds": [
+          -24.65,
+          10.65,
+          -2.65,
+          27.65
+        ]
+      }
+    },
+    "copy": "Copy"
   },
   "navigation": {
     "root": 22592,

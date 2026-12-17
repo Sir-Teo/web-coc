@@ -102,6 +102,44 @@ def recipe_cards(ui, meta, draw, asset, labels):
     yield asset('recipe-action', face, dict(clip=action, frame=0, layer=grid))
 
 
+def shared_army(ui, meta, draw, asset, labels):
+    # The single- and multi-row streams share the same button and counter strip.
+    layouts = {}
+    for pose in ('singlerow', 'multirow'):
+        root = ui.exports['iphone_stream_shared_army_' + pose]
+        slots = placements(ui, root)
+        lane = slots['shared_army']['id']
+        contents = placements(ui, lane)
+        layouts[pose] = dict(root=root, slots=slots, contents=contents)
+        background = contents['background']['id']
+        yield asset('shared-'+pose, draw(frame_layers(ui, pose, lane, [background])),
+                    dict(clip=lane, layer=background))
+    single, double = [row['slots'] for row in layouts.values()]
+    for control in ['army_size', 'button_copy_previous']:
+        require(single[control]['id'] == double[control]['id'] and
+                single[control]['x'] == double[control]['x'], 'Review shared ' + control)
+    button = single['button_copy_previous']['id']
+    badges = placements(ui, single['army_size']['id'])
+    require(list(badges) == ['troops', 'spells', 'siege', 'cc'], 'Review shared capacities')
+    for name, layers in [('troops', [20373, 19613]), ('spells', [20373, 19494]),
+                         ('siege', [20373, 19614]), ('cc', [20373, 15376])]:
+        clip = badges[name]['id']
+        badges[name]['amount'] = placements(ui, clip)['amount']
+        yield asset('shared-'+name, draw(frame_layers(ui, name, clip, layers)),
+                    dict(clip=clip, layers=layers))
+    yield asset('shared-copy', draw(frame_layers(ui, 'copy', button, [20258])),
+                dict(clip=button, layer=20258))
+    cards = {}
+    for kind, layer in [('troop', 16025), ('spell', 16026)]:
+        clip = ui.exports['army_preset_'+kind]
+        cards[kind] = placements(ui, clip)
+        yield asset('shared-'+kind, draw(frame_layers(ui, kind, clip, [layer])),
+                    dict(clip=clip, layer=layer))
+    require(cards['troop'] == cards['spell'], 'Review preset card geometry')
+    meta['shared'] = dict(layouts=layouts, capacities=badges, card=cards['troop'],
+                          copy=labels['TID_COPY_ACTION_BUTTON'])
+
+
 def navigation(archive, ui, meta, draw, asset):
     root = ui.exports['training_screen_2025']
     slots = placements(ui, root)
@@ -109,7 +147,7 @@ def navigation(archive, ui, meta, draw, asset):
     poses = ['active', 'inactive']
     titles = ['TID_TRAINING_TAB_TITLE_' + key for key in ('ARMY', 'PRESETS', 'COMMUNITY_PRESETS')]
     texts = archive.read('assets/localization/texts.csv')
-    keys = {*titles, *RECIPE_LABELS.values(), 'TID_INFO_ARMY_PRESET_DRAG'}
+    keys = {*titles, *RECIPE_LABELS.values(), 'TID_INFO_ARMY_PRESET_DRAG', 'TID_COPY_ACTION_BUTTON'}
     labels = {row[0]: row[1] for row in decoded_rows(texts) if row and row[0] in keys}
     for i, tab in enumerate(tabs):
         tab['label'] = labels[titles[i]]
@@ -124,6 +162,7 @@ def navigation(archive, ui, meta, draw, asset):
     require(close['source'] == slots['close_button']['id'] and
             digest((ROOT/'public'/close['path']).read_bytes()) == close['sha256'], 'Review shared close')
     yield from recipe_cards(ui, meta, draw, asset, labels)
+    yield from shared_army(ui, meta, draw, asset, labels)
     meta['navigation'] = dict(root=root, tabs=tabs, save=save, close=slots['close_button'],
                               bounds=slots['bounds']['bounds'], content=slots['content']['bounds'],
                               closePath=close['path'], textsSha256=digest(texts))
