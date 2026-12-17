@@ -1,0 +1,79 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "sc/buildings.sc": "a811e5c247bcbed4e48c56d9e2eb2fc9432be4a846e50192b071dff34172592a",
+    "sc/building_bases.sc": "6c80a63cec32993169e1f5c3d9380fe11e38e3d6f21b4b9c0253a65c69965c8c",
+    "logic/buildings.csv": "46f73aabc8d422d067fadc6431c70066d3ec94dafc6789a65a167971d96afaae",
+    "logic/townhall_levels.csv": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/buildings_23.sctx": "c0f3cd225342b5a58fd146103f53f47d489fd802c9bcae0bd8d98678df8fa226",
+    "sc/building_bases_0.sctx": "6bc35b86398b457643446ed8d86e24a1fe68d1daadf9155cfe94e13c4840d9fd",
+    "sc/buildings_8.sctx": "93ff1ca7c70292a434104983064acdb601af1d561d6669ec264fda9f39391764",
+    "sc/buildings_24.sctx": "1c7b06301e279998362f43222af339635e399e08649adaf81d87b04ac8c658fd",
+    "sc/buildings_44.sctx": "de74fa62f9a932b3fbf6d7a16f0f88fd6a7c095c57f1e19f16c386c0a9947d4e"
+  },
+  "levels": {
+    "townhall": {
+      "name": "Town Hall",
+      "level": 19,
+      "townhall": 18,
+      "hp": 11200,
+      "size": 4,
+      "export": "town_hall_lvl19_default",
+      "storedGold": 5000000,
+      "storedElixir": 5000000,
+      "storedDark": 50000
+    },
+    "guardianshrine": {
+      "name": "Guardian Building",
+      "level": 1,
+      "townhall": 19,
+      "hp": 2000,
+      "size": 3,
+      "export": "guardian_house_lvl1",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0,
+      "title": "Guardian Shrine",
+      "description": "Guardians didn\u2019t appreciate Builder\u2019s Town Hall renovations, so they hauled their hunk of meteorite elsewhere. Visit the Guardian Shrine to upgrade Guardians and choose which one defends your village. Think of it as a Hero Banner, but cooler, just look at that glowing space rock for P.E.K.K.A\u2019s sake!"
+    },
+    "goldstorage": {
+      "name": "Gold Storage",
+      "level": 20,
+      "townhall": 19,
+      "hp": 4400,
+      "size": 3,
+      "export": "gold_storage_lvl20",
+      "storedGold": 7000000,
+      "storedElixir": 0,
+      "storedDark": 0
+    },
+    "elixirstorage": {
+      "name": "Elixir Storage",
+      "level": 20,
+      "townhall": 19,
+      "hp": 4400,
+      "size": 3,
+      "export": "elixir_storage_level20",
+      "storedGold": 0,
+      "storedElixir": 7000000,
+      "storedDark": 0
+    },
+    "darkstorage": {
+      "name": "Dark Elixir Storage",
+      "level": 14,
+      "townhall": 19,
+      "hp": 4900,
+      "size": 3,
+      "export": "darkelixir_storage_level14",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 480000
+    }
+  },
+  "treasury": {
+    "gold": 6400000,
+    "elixir": 6400000,
+    "dark": 34000
+  }
+}
