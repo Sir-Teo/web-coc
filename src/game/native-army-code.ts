@@ -1,3 +1,4 @@
+import heroic from '../../reference/troops/heroic-19.json' with { type: 'json' };
 import { addedEquipment } from './equipment-additions';
 import index from '../../reference/army-codes/index.json' with { type: 'json' };
 import { emptyArmy, emptySpells, type ArmyPreset, type CastlePlan, type PresetHero } from './army';
@@ -39,6 +40,7 @@ function unitIds<K extends string>(
 
 const troops = unitIds(index.troops, TROOP_SOURCE, TROOP_KEYS);
 const spells = unitIds(index.spells, SPELL_NAMES, SPELL_KEYS);
+spells.set(heroic.id, 'heroic');
 // Squads have character IDs but DisableDonate is true on all twelve rows.
 // Only the prepared army can carry one. Castle requests keep the individual roster.
 const prepared = new Map<number, TroopKind | SquadKind>(troops);

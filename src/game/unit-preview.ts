@@ -75,6 +75,7 @@ const structures: Record<string, BuildingKind> = {
   'Inferno Tower': 'inferno',
   Monolith: 'monolith',
   Mortar: 'mortar',
+  'Multi Gear Tower': 'multigeartower',
   'Ricochet Cannon': 'ricochetcannon',
   'Seeking Air Mine': 'seekingairmine',
   'Skeleton Trap': 'skeletontrap',

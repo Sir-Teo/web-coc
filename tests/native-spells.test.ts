@@ -17,7 +17,7 @@ import { SPELL_UNLOCK } from '../src/game/army-unlocks';
 import { replayBattle, validateReplay, type ReplayData } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { validateSave } from '../src/game/save';
-import { hurtUnit, unitEffects } from '../src/game/native-status';
+import { hurtUnit, unitEffects, unitSpeedBonus } from '../src/game/native-status';
 import { spawnSkeleton } from '../src/game/defenders';
 import { castNativeSpell } from '../src/game/native-spells';
 
@@ -77,8 +77,8 @@ describe('complete spell roster', () => {
     expect(soldier.native?.effects?.boost?.damage).toBeGreaterThan(0);
   });
 
-  it('exposes all 18 Home Village spells with factory unlocks and native research', () => {
-    expect(SPELL_KEYS).toHaveLength(18);
+  it('exposes all 19 Home Village spells with factory unlocks and native research', () => {
+    expect(SPELL_KEYS).toHaveLength(19);
     for (const kind of SPELL_KEYS) {
       const row = nativeRow('spells', SPELL_SOURCE[kind], 1);
       expect(SPELLS[kind].space, kind).toBe(num(row, 'HousingSpace'));
@@ -90,6 +90,93 @@ describe('complete spell roster', () => {
     expect(spellFactory('poison')).toBe('darkspellfactory');
     expect(spellFactory('angry')).toBe('darkspellfactory');
     expect(maxSpellLevel('overgrowth')).toBe(5);
+  });
+
+  it('unlocks Heroic at Factory 10, charges two spaces and saves the paid research deadline', () => {
+    const m = new GameModel();
+    const factory = makeBuilding(m.state.nextId++, 'spellfactory', 30, 30, 9);
+    const lab = makeBuilding(m.state.nextId++, 'laboratory', 34, 30, 14);
+    m.state.buildings.push(factory, lab);
+    m.state.obstacles = [];
+    m.townhall!.level = 17;
+    m.brew('heroic');
+    expect(m.state.spells.heroic).toBe(0);
+    factory.level = 10;
+    m.brew('heroic');
+    expect(m.state.spells.heroic).toBe(1);
+    expect(m.spellStats('heroic').space).toBe(2);
+    m.state.elixir = 21_000_000;
+    m.research('heroic');
+    expect(m.state.research).toBeUndefined();
+    lab.level = 15;
+    m.research('heroic');
+    expect(m.state.research).toEqual({ kind: 'heroic', end: m.clock + 312 * 3600000 });
+    expect(m.state.elixir).toBe(0);
+    expect(validateSave(m.state)).toBe(true);
+    const restored = new GameModel(structuredClone(m.state), m.state.research!.end);
+    expect(restored.spellLevel('heroic')).toBe(2);
+    expect(restored.researchCost('heroic')).toBe(25_500_000);
+  });
+
+  it.each([
+    [1, 36, 34, 5, 2],
+    [2, 40, 36, 6, 3],
+    [3, 44, 38, 7, 3],
+    [4, 48, 40, 8, 4],
+  ])('applies Heroic level %i to allies for exactly the pulse window and linger', (level, pulses, percent, speed, preferred) => {
+    const m = arena([], { swordsman: 1, giant: 1, balloon: 1, wallwrecker: 1 }, { heroic: 1 }, level);
+    for (const kind of ['swordsman', 'giant', 'balloon', 'wallwrecker'] as const) {
+      m.activeTroop = kind;
+      expect(m.deploy(5, 5)).toBe(true);
+    }
+    run(m, 0.05);
+    const b = m.battle!;
+    for (const u of b.units) unitEffects(u).frozenUntil = 20;
+    const at = b.elapsed + 1.5;
+    cast(m, 'heroic', 5, 5);
+    expect(b.nativeSpells!.find(s => s.name === 'Heroic Spell')).toMatchObject({
+      firstHit: at, interval: 0.25, total: pulses,
+    });
+    run(m, 1.45);
+    const sword = b.units.find(u => u.kind === 'swordsman')!;
+    expect(unitEffects(sword).shield).toBeUndefined();
+    run(m, 0.1);
+    expect(unitSpeedBonus(sword, b.elapsed)).toBe(speed / 8);
+    const giant = b.units.find(u => u.kind === 'giant')!;
+    expect(unitSpeedBonus(giant, b.elapsed)).toBe(preferred / 8);
+    expect(hurtUnit(b, giant, 100)).toBeCloseTo(100 - percent);
+    const air = b.units.find(u => u.kind === 'balloon')!;
+    expect(unitEffects(air).shield?.percent).toBe(percent / 100);
+    expect(unitEffects(air).wallPassUntil).toBeUndefined();
+    const siege = b.units.find(u => u.kind === 'wallwrecker')!;
+    expect(unitEffects(siege).shield).toBeUndefined();
+    expect(unitSpeedBonus(siege, b.elapsed)).toBe(0);
+    const until = at + (pulses - 1) * 0.25 + 1;
+    run(m, until - b.elapsed - 0.05);
+    expect(unitEffects(sword).wallPassUntil).toBeCloseTo(until);
+    expect(unitSpeedBonus(sword, b.elapsed)).toBe(speed / 8);
+    run(m, 0.1);
+    expect(unitSpeedBonus(sword, b.elapsed)).toBe(0);
+    expect(hurtUnit(b, giant, 100)).toBe(100);
+  });
+
+  it('crosses a wall without damaging it and limits the cast to current recordings', () => {
+    const walls = Array.from({ length: 17 }, (_, y): Placement => ['wall', 10, y, 12]);
+    const m = arena([...walls, ['goldstorage', 14, 4]], { swordsman: 1 }, { heroic: 1 }, 4);
+    m.activeTroop = 'swordsman';
+    expect(m.deploy(5, 5)).toBe(true);
+    cast(m, 'heroic', 10, 5);
+    run(m, 4);
+    expect(m.battle!.units[0].x).toBeGreaterThan(11);
+    expect(m.battle!.buildings.filter(b => b.kind === 'wall').every(b => b.hp === b.maxHp)).toBe(true);
+    m.finishBattle();
+    const record = m.state.raidLog![0].replay!;
+    expect(validateReplay(record)).toBe(true);
+    expect(validateReplay({ ...record, version: 326 })).toBe(false);
+    const viewer = new GameModel();
+    expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(record))))).toBe(true);
+    while (!viewer.replay!.complete) viewer.step(0.05);
+    expect(viewer.battle!.units).toEqual(m.battle!.units);
   });
 
   it('brews and researches dark spells only with a Dark Spell Factory and dark elixir', () => {

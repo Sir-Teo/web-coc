@@ -93,7 +93,8 @@ const PORTAL_PENDANT_VERSION = 323;
 const BLACKSMITH_11_VERSION = 324;
 const COLLECTORS_19_VERSION = 325;
 const SPELL_FACTORY_10_VERSION = 326;
-export const REPLAY_VERSION = SPELL_FACTORY_10_VERSION;
+const HEROIC_SPELL_VERSION = 327;
+export const REPLAY_VERSION = HEROIC_SPELL_VERSION;
 
 // Replay validation and the information panel must compare against the same roster.
 export const troopLimitForVersion = (version = REPLAY_VERSION) =>
@@ -322,6 +323,7 @@ const PRE_ROSTER_SPELL_LEVEL = 5;
  * book it was written with rather than today's.
  */
 const SPELLS_ADDED_AT: Readonly<Record<number, readonly SpellKind[]>> = {
+  [HEROIC_SPELL_VERSION]: ['heroic'],
   48: ['freeze'],
   49: ['invisibility'],
   50: ['jump', 'clone', 'recall', 'revive'],
@@ -350,10 +352,14 @@ export const spellKeysAt = (version: number): readonly SpellKind[] =>
  * is part of the result and cannot be rebuilt from today's key list.
  */
 const PRE_VERSION_48_SPELL_LEVELS = { lightning: 1, heal: 1, rage: 1 } as unknown as SpellBook;
-const spellLevelsAt = (version: number): SpellBook =>
-  version < 48
-    ? PRE_VERSION_48_SPELL_LEVELS
-    : (Object.fromEntries(spellKeysAt(version).map((k) => [k, 1])) as SpellBook);
+// Construct the same book for direct playback, seeks and portable files.
+// A current village can have extra keys that the recorded version never had.
+export function recordedSpellBook(version: number, book: SpellBook | undefined, initial: 0 | 1) {
+  const keys = version < 48 && initial === 1
+    ? (Object.keys(PRE_VERSION_48_SPELL_LEVELS) as SpellKind[])
+    : spellKeysAt(version);
+  return Object.fromEntries(keys.map((key) => [key, book?.[key] ?? initial])) as SpellBook;
+}
 /** Ceilings before version 47 reconstructed the fifth coffin tier. */
 const PRE_VERSION_47_LEVELS: Readonly<Record<string, number>> = { skeletontrap: 4 };
 /** Ceilings before version 46 carried the home catalog to Town Hall 18. */
@@ -487,6 +493,7 @@ function canRecall(spells: ReplaySetup['spells'], heroes: ReplaySetup['heroes'],
 }
 
 export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Battle {
+  const spells = recordedSpellBook(version, setup.spells, 0);
   const practiceCargo =
     version >= SIEGE_CARGO_REPLAY_VERSION && setup.practice
       ? prepareSiegeCargo(setup.siegeCargo)?.troops
@@ -1268,13 +1275,13 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(cargo ? { siegeCargo: { troops: cargo } } : {}),
     carriedArmy: armyAt(setup.army, version),
     remaining: armyAt(setup.army, version),
-    carried: { ...s.spells },
-    spells: { ...s.spells },
+    carried: { ...spells },
+    spells,
     ...(version >= SQUAD_RESEARCH_VERSION && s.squadLevels ? { squadLevels: { ...s.squadLevels } } : {}),
     troopLevels: armyAt(s.troopLevels, version),
     // A spell added after a recording was written has no level in it, and adding one would
     // change that recording's archived battle state.
-    spellLevels: { ...spellLevelsAt(version), ...s.spellLevels },
+    spellLevels: recordedSpellBook(version, s.spellLevels, 1),
     hero: s.hero
       ? { ...structuredClone(s.hero), unitId: null, abilityUsed: false, rageUntil: 0 }
       : undefined,
@@ -1367,6 +1374,8 @@ export function validateReplay(value: unknown): value is ReplayData {
     (value.version < SQUADS_VERSION && SQUAD_KEYS.some(k => s.army[k] !== undefined)) ||
     (value.version < SKY_WAGON_VERSION && s.army.skywagon !== undefined && s.army.skywagon !== 0) ||
     !counts(s.spells, spellKeys, 0, 999) ||
+    (value.version < HEROIC_SPELL_VERSION &&
+      ((s.spells.heroic ?? 0) !== 0 || (s.spellLevels?.heroic ?? 1) !== 1)) ||
     !counts(s.troopLevels, troopKeys, 1, MAX_TROOP_LEVEL) ||
     // The roster reached each troop's own original ceiling in version 47; before that every
     // troop stopped at five and the Healer, Dragon and P.E.K.K.A at three.

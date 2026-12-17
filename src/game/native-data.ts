@@ -1,3 +1,4 @@
+import heroic from '../../reference/troops/heroic-19.json' with { type: 'json' };
 import { addedRows } from './equipment-additions';
 import { homeCombat } from './home-expansion';
 import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
@@ -48,7 +49,7 @@ const combat = {
   projectiles: { ...source.projectiles, ...wagon.projectiles, ...homeCombat.projectiles, ...laboratory.combat.projectiles },
   items: { ...source.items, ...addedRows('items') },
   abilities: { ...source.abilities, ...wagon.abilities, ...addedRows('abilities') },
-  spells: { ...source.spells, ...wagon.spells, ...homeCombat.spells, ...addedRows('spells') },
+  spells: { ...source.spells, ...heroic.spells, ...wagon.spells, ...homeCombat.spells, ...addedRows('spells') },
 } as unknown as CombatTables &
   Record<NativeTable, Record<string, Record<string, string>[]>>;
 

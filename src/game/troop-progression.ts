@@ -1,3 +1,4 @@
+import heroic from '../../reference/troops/heroic-19.json' with { type: 'json' };
 import { TROOP_SOURCE } from './native-units';
 import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import catalog from '../../reference/troops/catalog.json' with { type: 'json' };
@@ -129,7 +130,7 @@ export interface SpellRosterEntry {
 }
 /** Every producible spell the source defines, by its original name. */
 export const SPELL_ROSTER = withResearch(
-  catalog.spellRoster as unknown as Record<string, SpellRosterEntry>,
+  { ...catalog.spellRoster, ...heroic.spellRoster } as unknown as Record<string, SpellRosterEntry>,
   research.spellRoster,
   laboratory.spellRoster as Record<string, SpellLevel>,
 );
@@ -148,6 +149,7 @@ const NATIVE_SPELL_NAMES = {
   overgrowth: 'Overgrowth',
   iceblock: 'Ice Block',
   angry: 'AngrySpell',
+  heroic: 'Heroic Spell',
 } as const;
 export const SPELL_NAMES = { ...catalog.spells, ...NATIVE_SPELL_NAMES } as Readonly<
   Record<SpellKind, string>
@@ -160,5 +162,5 @@ export const maxSpellLevelFor = (kind: SpellKind) => SPELL_LEVELS[kind].length;
 export const archivedTroopLimit = (kind: TroopKind) =>
   catalog.roster[TROOP_NAMES[kind] as keyof typeof catalog.roster].levels.length;
 export const archivedSpellLimit = (kind: SpellKind) =>
-  catalog.spellRoster[SPELL_NAMES[kind] as keyof typeof catalog.spellRoster].levels.length;
+  catalog.spellRoster[SPELL_NAMES[kind] as keyof typeof catalog.spellRoster]?.levels.length ?? 0;
 export const MAX_SPELL_LEVEL = Math.max(...Object.values(SPELL_LEVELS).map((r) => r.length));

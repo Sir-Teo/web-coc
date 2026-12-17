@@ -151,7 +151,7 @@ The [importer](../../scripts/import-apk-unit-previews.py) follows the
 `PreviewScenario` column in the supplied character, spell, hero, pet
 and squad tables. The [manifest](unit-previews-19.json) lists the level at which
 each reference first appears. A blank cell inherits the preceding value.
-The 106 entries share 103 scenes. Guardians have their own four scenes above.
+The 107 entries share 104 scenes. Guardians have their own four scenes above.
 All 36 squad levels share nineteen scenes. The Miner and Hog Rider
 squads attack the same layout. The details screen supplies the player's
 member levels to the preview. The preview issues the same timed squad
@@ -245,12 +245,12 @@ For every playable troop, the importer resolves `BigPictureSWF` and
 `BigPicture` from the package's character table. It reads just the needed
 atlas blocks from each embedded texture. The Archer and Wizard reuse
 pixel-identical battle result images. The remaining 56 portraits are
-individual WebP files. All 18 spells use their catalog icon export.
+individual WebP files. All 19 spells use their catalog icon export.
 The manifest is used for auditing and tests. The browser requests only the
 current portrait when the player opens a detail window.
 
 The [StatBars lists](unit-stat-bars-19.json) give a preferred field order
-for eight troops and eight spells. The web view fits up to two pairs of
+for eight troops and nine spells. The web view fits up to two pairs of
 short stats in the bar region. It uses available values in that order,
 then fills open slots with other combat stats. The Troop Launcher shows
 the four payload counts in spell order with their matching roster icons,

@@ -31,11 +31,11 @@ function village() {
     ['spellfactory', 22, 8],
     ['darkspellfactory', 26, 8],
   ] as const)
-    m.state.buildings.push(makeBuilding(m.state.nextId++, kind, x, y, m.maxLevel(kind)));
+    m.state.buildings.push(makeBuilding(m.state.nextId++, kind, x, y, kind === 'spellfactory' ? 9 : m.maxLevel(kind)));
   m.state.troopLevels = emptyArmy();
   for (const kind of TROOP_KEYS) m.state.troopLevels[kind] = archivedTroopLimit(kind);
   m.state.spellLevels = defaultSpellLevels();
-  for (const kind of SPELL_KEYS) m.state.spellLevels[kind] = archivedSpellLimit(kind);
+  for (const kind of SPELL_KEYS) m.state.spellLevels[kind] = archivedSpellLimit(kind) || 1;
   return m;
 }
 

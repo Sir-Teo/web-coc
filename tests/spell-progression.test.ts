@@ -5,7 +5,7 @@ import { BUILDINGS, SPELL_KEYS, type SpellKind } from '../src/game/data';
 import { requiredTownHall } from '../src/game/progression';
 import { SPELL_UNLOCK } from '../src/game/army-unlocks';
 import { validateSave } from '../src/game/save';
-import { REPLAY_VERSION, validateReplay } from '../src/game/replay';
+import { REPLAY_VERSION, spellKeysAt, validateReplay } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import { stepSpellAuras } from '../src/game/spell-effects';
 import { maxSpellLevelFor } from '../src/game/spell-progression';
@@ -442,7 +442,7 @@ describe('native spell effects', () => {
     expect(record.replay!.version).toBe(51);
     const data = parseReplayFile(JSON.stringify(makeReplayFile(record.replay!)));
     expect(data.initial.spellLevels).toEqual({
-      ...defaultSpellLevels(),
+      ...Object.fromEntries(spellKeysAt(51).map((k) => [k, 1])),
       lightning: 4,
       heal: 3,
       rage: 2,

@@ -148,8 +148,7 @@ export type LegacyTroopKind =
 export type LegacySpellKind = 'rage' | 'heal' | 'lightning';
 /**
  * Appended, never reordered: an archived battle's spell book is hashed with its keys in this
- * order, so every spell a released version carried keeps the place it had. The last nine
- * arrived with the native roster in version 51.
+ * order. Version 51 added nine spells. Version 327 added Heroic Spell.
  */
 export type SpellKind =
   | LegacySpellKind
@@ -167,7 +166,8 @@ export type SpellKind =
   | 'bat'
   | 'overgrowth'
   | 'iceblock'
-  | 'angry';
+  | 'angry'
+  | 'heroic';
 export type ResearchKind = TroopKind | SpellKind;
 export type LabKind = ResearchKind | import('./squads').SquadKind;
 export type Resource = 'gold' | 'elixir' | 'dark';
@@ -1018,6 +1018,7 @@ export const SPELL_HOTKEYS = [
   'x',
   'c',
   'v',
+  'n',
 ];
 export const isResourceBuilding = (kind: BuildingKind) =>
   [
@@ -1106,6 +1107,11 @@ const NATIVE_SPELL_TEXT: Record<Exclude<SpellKind, LegacySpellKind>, [string, st
     'Ice Block Spell',
     'SUPPORT',
     'Encases your troops in ice; they pause but block most incoming damage.',
+  ],
+  heroic: [
+    'Heroic Spell',
+    'SUPPORT',
+    'Allies in the field take less damage, move faster and can cross walls.',
   ],
   angry: [
     'Angry Spell',
@@ -1251,6 +1257,9 @@ export function spellStatsAt(kind: SpellKind, level = 1, battle?: SpellRules | n
     ...stats,
     // The released spells keep the radius they shipped with; the native ones read the client row.
     ...(RELEASED_SPELL_KEYS.includes(kind) ? {} : { radius: nativeSpellRadius(kind, level) }),
+    ...(kind === 'heroic'
+      ? { duration: (stats.mechanics!.pulses! - 1) * stats.mechanics!.interval! }
+      : {}),
     effect: spellEffectText(kind, level, stats, battle),
   };
 }
@@ -1305,6 +1314,8 @@ function spellEffectText(
       const block = nativeRow('abilities', 'IceBlockSpell', level);
       return `${num(row, 'FreezeTimeMS') / 1000}s · ${num(block, 'ShieldProtectionPercent')}% damage blocked`;
     }
+    case 'heroic':
+      return `${num(row, 'ShieldProtectionPercent')}% damage blocked · +${stats.speedBoost / 8} tiles/s · crosses walls`;
     case 'angry': {
       const anger = nativeRow('abilities', 'AngrySpellAnger', level);
       return `Targets defenses for ${num(anger, 'DeactivateAfterTime') / 1000}s`;
@@ -1352,6 +1363,7 @@ export const SPELL_KEYS: SpellKind[] = [
   'overgrowth',
   'iceblock',
   'angry',
+  'heroic',
 ];
 export { spellFactory };
 export const isSpellKind = (kind: unknown): kind is SpellKind =>

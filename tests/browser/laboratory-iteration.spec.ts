@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 test.use({ reducedMotion: 'reduce' });
+const researchCount = 58 + 19 + 12; // Troops and siege machines, spells, squads.
 const evidence = 'output/ui-page-iterations/13-laboratory';
 
 async function boot(page: Page) {
@@ -115,7 +116,7 @@ test('every research and hammer action charges the actual resource, advances the
   });
   expect(result.derivedCount).toBe(17);
   expect(result.invalidDerived).toBe(0);
-  expect(result.results).toHaveLength(59);
+  expect(result.results).toHaveLength(60);
   expect(result.results.map((entry) => entry.kind)).toContain('skywagon');
   expect(
     result.results.filter(({ kind, ...checks }) => Object.values(checks).some((ok) => !ok)),
@@ -152,11 +153,11 @@ test('filter, search, empty state, reset, passive quotes and Finish remain actio
   }
   await search.fill('Poison');
   await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(1);
-  await expect(dialog.locator('[data-research-count]')).toContainText('Showing 1 of 76');
+  await expect(dialog.locator('[data-research-count]')).toContainText(`Showing 1 of ${researchCount}`);
   await search.fill('no matching research');
   await expect(dialog.locator('.research-empty')).toBeVisible();
   await dialog.getByRole('button', { name: 'Reset research filters' }).click();
-  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(76);
+  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(researchCount);
   await search.fill('Barbarian');
   const start = dialog.locator('[data-action="research-start:swordsman"]');
   await expect(start).toBeEnabled();
@@ -192,7 +193,7 @@ test('filter, search, empty state, reset, passive quotes and Finish remain actio
   await expect(search).toHaveValue('Barbarian');
   await filter.click();
   await expect(search).toHaveCount(0);
-  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(76);
+  await expect(dialog.locator('[data-research-kind]:visible')).toHaveCount(researchCount);
   await dialog.getByRole('button', { name: 'Close dialog' }).click();
   await expect(dialog).toHaveCount(0);
 });
@@ -303,7 +304,8 @@ test('all research cards and controls fit six village states at five screen size
       return data;
     });
     for (const sample of samples) {
-      expect(sample.cards).toHaveLength(76);
+      // The gated Town Hall 3 village predates the squad section.
+      expect(sample.cards).toHaveLength(sample.profile === 'gated' ? 58 + 19 : researchCount);
       expect(sample.cards.filter((c) => c.overflow || c.overlap)).toEqual([]);
       expect(
         sample.controls.filter((c) => c.width < 44 || c.height < 44 || !c.fit || !c.hit),

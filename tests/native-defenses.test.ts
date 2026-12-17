@@ -50,7 +50,7 @@ function arena(
   m.state.troopLevels = Object.fromEntries(
     TROOP_KEYS.map((k) => [k, Math.min(options.troopLevel ?? 1, (options.archived ? archivedTroopLimit : maxTroopLevel)(k))]),
   ) as Record<TroopKind, number>;
-  m.state.spellLevels = Object.fromEntries(SPELL_KEYS.map((k) => [k, (options.archived ? archivedSpellLimit : maxSpellLevel)(k)])) as Record<
+  m.state.spellLevels = Object.fromEntries(SPELL_KEYS.map((k) => [k, options.archived ? archivedSpellLimit(k) || 1 : maxSpellLevel(k)])) as Record<
     SpellKind,
     number
   >;

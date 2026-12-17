@@ -480,6 +480,12 @@
         "BrainwashSpell"
       ]
     ],
+    "Heroic Spell": [
+      [
+        1,
+        "SpellHeroicSpell"
+      ]
+    ],
     "Barbarian King": [
       [
         1,
@@ -762,6 +768,7 @@
     "SpellBooster": {"buildings":[["Archer Tower",24,24,false,0]],"actors":[["Balloon",100,25,18,false,""],["Balloon",7000,23,18,false,""]],"spells":[["<selected>",1000,24,21]],"passengers":[],"camera":[[90,-300,-600]]},
     "SpellFreeze": {"buildings":[["Air Sweeper",24,24,false,0],["X-Bow",21,24,false,0]],"actors":[["Balloon",100,30,24,false,""],["Balloon",1050,30,25,false,""],["Giant",2000,23,18,false,""]],"spells":[["<selected>",1000,24,24]],"passengers":[],"camera":[[80,-100,-200]]},
     "SpellHeal": {"buildings":[["Wizard Tower",24,24,false,0]],"actors":[["Balloon",100,25,18,false,""],["Balloon",500,25,18,false,""],["Balloon",800,24,18,false,""]],"spells":[["<selected>",1000,24,21]],"passengers":[],"camera":[[90,-300,-600]]},
+    "SpellHeroicSpell": {"buildings":[["X-Bow",24,24,false,0],["Multi Gear Tower",21,24,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Golem",100,25,18,false,""],["Wizard",9000,23,17,false,""],["Wizard",9050,23,16,false,""]],"spells":[["<selected>",3000,24,20]],"passengers":[],"camera":[[70,-300,-450]]},
     "SpellIceBlock": {"buildings":[["X-Bow",24,24,true,0]],"actors":[["Balloon",100,33,24,false,""],["Giant",200,33,27,false,""],["Dragon",3000,23,20,false,""]],"spells":[["<selected>",1000,30,25]],"passengers":[],"camera":[[80,-100,-200]]},
     "SpellInvisibility": {"buildings":[["Archer Tower",24,24,false,0],["Cannon",24,21,false,0]],"actors":[["Balloon",100,25,18,false,""],["Balloon",7000,23,18,false,""]],"spells":[["<selected>",1000,24,21]],"passengers":[],"camera":[[90,-300,-500]]},
     "SpellJump": {"buildings":[["Cannon",24,24,false,0],["Gold Storage",21,24,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Golem",100,25,18,false,""],["Wizard",9000,23,17,false,""],["Wizard",9050,23,16,false,""]],"spells":[["<selected>",3000,24,20]],"passengers":[],"camera":[[70,-300,-450]]},

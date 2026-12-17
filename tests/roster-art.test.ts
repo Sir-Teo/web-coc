@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import heroic from '../reference/troops/heroic-19.json';
 import catalog from '../reference/full-client/roster.json';
 import { SPELL_KEYS, TROOP_KEYS, asset } from '../src/game/data';
 import { TROOP_SOURCE } from '../src/game/native-units';
@@ -13,6 +14,12 @@ describe('standalone roster artwork', () => {
       ['spell', SPELL_KEYS.map((kind) => [kind, SPELL_NAMES[kind]] as const)],
     ] as const) {
       for (const [kind, name] of rows) {
+        if (kind === 'heroic') {
+          expect(heroic.icon.export).toBe('icon_spell_heroic');
+          expect(rosterIcon(kind)).toBe('/' + heroic.icon.path);
+          expect(asset(kind)).toBe(rosterIcon(kind));
+          continue;
+        }
         const source = catalog.portraits.find((p) => p.category === category && p.name === name);
         expect(source, kind).toMatchObject({ source: 'sc/ui.sc', frame: 0 });
         if (category === 'spell') {

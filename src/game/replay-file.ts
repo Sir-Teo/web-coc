@@ -1,7 +1,7 @@
 import { SQUAD_KEYS } from './squads';
 import { prepareSiegeCargo } from './siege-cargo';
-import { compatibleReplayVersion, spellKeysAt, validateReplay, type ReplayData } from './replay';
-import { TROOP_KEYS, SPELL_KEYS } from './data';
+import { compatibleReplayVersion, recordedSpellBook, validateReplay, type ReplayData } from './replay';
+import { TROOP_KEYS } from './data';
 import { EQUIPMENT_KEYS, type KingEquipment } from './equipment';
 import { campaignResources } from './campaign-loot';
 
@@ -20,7 +20,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
   const siegeCargo = prepareSiegeCargo(s.siegeCargo);
   const army = (v: typeof s.army) =>
     Object.fromEntries(TROOP_KEYS.map((k) => [k, v[k]])) as typeof v;
-  const spells = Object.fromEntries(SPELL_KEYS.map((k) => [k, s.spells[k]])) as typeof s.spells;
+  const spells = recordedSpellBook(replay.version, s.spells, 0);
   return {
     format: 'crown-clan-replay',
     version: 1,
@@ -58,9 +58,7 @@ export function makeReplayFile(replay: ReplayData): ReplayFile {
         // Pre-v17 recordings carry no spell levels: default each of the
         // version's own spells to 1. Keep the version's key set so JSON
         // round-trips stay byte-identical for all other recordings.
-        spellLevels: Object.fromEntries(
-          spellKeysAt(replay.version).map((k) => [k, s.spellLevels?.[k] ?? 1]),
-        ) as typeof s.spells,
+        spellLevels: recordedSpellBook(replay.version, s.spellLevels, 1),
         ...(s.hero
           ? {
               hero: {

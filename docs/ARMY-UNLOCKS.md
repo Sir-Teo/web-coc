@@ -34,18 +34,28 @@ use the levels shown in the machine's info panel.
 | 1 | Lightning | 5 |
 | 2 | Healing | 6 |
 | 3 | Rage | 7 |
-| 4 | Freeze | 8 |
-| 4 | Jump | 8 |
-| 5 | Clone | 9 |
-| 6 | Invisibility | 10 |
-| 7 | Recall | 11 |
-| 8 | Revive | 12 |
+| 4 | Freeze | 9 |
+| 4 | Jump | 9 |
+| 5 | Clone | 10 |
+| 6 | Invisibility | 11 |
+| 7 | Recall | 13 |
+| 8 | Revive | 15 |
+| 9 | Totem | 16 |
+| 10 | Heroic | 17 |
 
 Every gate in that table is now read from the source's own `SpellForgeLevel` rather than written here: `SPELL_UNLOCK` is derived from the [pinned spell roster](../reference/troops/README.md), so a gate cannot drift from the client. The three original rows reproduce exactly what was hand-checked below.
 
 The troop sequence and early Barracks caps were checked against [ClashDaddy's Barracks table](https://clashdaddy.com/barracks-max-levels-and-upgrade-cost-clash-of-clans). Its article is dated December 2023; its later roster and historical prices are not adopted here. The spell sequence and Town Hall requirements were checked against [CoC Guide's Spell Factory table](https://coc.guide/army/spell-forge). Sources inspected September 11, 2026. [Facility upgrade behavior](FACILITY-UPGRADES.md) separately documents the official production changes.
 
 The [facility progression audit](FACILITY-PROGRESSION.md) now provides native prices, timers, health and count gates. One Barracks is available from TH1, one Laboratory from TH3 and one Spell Factory from TH5. Multiple imported factories retain their buildings and prepared spells but use only the highest completed factory’s housing.
+
+### Heroic Spell
+
+The [supplied spell rows](../reference/troops/heroic-19.json) give the spell two housing spaces and a five-tile radius. The first pulse lands 1.5 seconds after casting. Levels 1 through 4 pulse 36, 40, 44 or 48 times at quarter-second intervals. Damage reduction rises from 34% to 40%. The shield and movement boost last one second after the last pulse that reaches the unit. Siege Machines and Totems are immune.
+
+Ground troops can cross walls during the boost. This duration is an interpretation of `NoClipping` and the localized description. Movement follows the existing preferred-target and hero rules. The supplied `SpellHeroicSpell` demonstration deploys a Golem, casts at three seconds and sends in two Wizards at nine seconds.
+
+To reproduce the import, run `scripts/import-apk-heroic.py`, `scripts/import-apk-unit-info.py` and `scripts/import-apk-unit-previews.py` in that order with the APK path and `--check`.
 
 ## Behavior
 

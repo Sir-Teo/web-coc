@@ -137,5 +137,14 @@
     "GivenAbilityDuration",
     "Radius",
     "HousingSpace"
+  ],
+  "Heroic Spell": [
+    "DamageReductionFromSpell",
+    "MovementSpeed",
+    "SpellTime",
+    "Radius",
+    "DamageType",
+    "HousingSpace",
+    "TargetType"
   ]
 }

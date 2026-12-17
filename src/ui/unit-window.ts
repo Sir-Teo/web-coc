@@ -74,13 +74,14 @@ const fieldLabels: Record<string, string[]> = {
   StunTime: ['Stun duration'],
   Damage: ['Damage', 'Damage increase'],
   DamagePoison: ['Maximum DPS'],
+  DamageReductionFromSpell: ['Damage blocked'],
   GivenAbilityShieldPercent: ['Damage blocked'],
   GivenAbilityDuration: ['Freeze duration', 'Defense priority duration'],
   Radius: ['Effect radius'],
   UnitsSpawnedByChainSpellHP: ['Totem maximum hitpoints'],
   DuplicateCapacity: ['Housing copied'],
   DuplicateDuration: ['Each copy lives'],
-  SpellTime: ['Spell duration'],
+  SpellTime: ['Spell duration', 'Field duration'],
   SpellTimeExtraTick: ['Spell duration'],
 };
 

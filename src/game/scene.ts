@@ -379,6 +379,7 @@ const NATIVE_SPELL_COLOR: Record<string, number> = {
   Overgrowth: 0x57c95b,
   'Ice Block': 0xbfeaff,
   AngrySpell: 0xff6a5c,
+  'Heroic Spell': 0xffcd4e,
   'Electro Titan Aura': 0x8fd8ff,
   'Apprentice Aura': 0xffe07a,
   TreantWallDamageAura: 0x7cc46a,

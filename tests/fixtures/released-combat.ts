@@ -6,6 +6,8 @@ export function useReleasedCombat(model: GameModel) {
   if (!model.battle) return;
   if (recording) {
     recording.version = 51;
+    recording.initial.spells.heroic = 0;
+    if (recording.initial.spellLevels) recording.initial.spellLevels.heroic = 1;
     delete recording.initial.defendingHeroes;
     model.battle = replayBattle(recording.initial, 51);
   } else {

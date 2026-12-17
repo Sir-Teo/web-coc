@@ -30,12 +30,12 @@ describe('archived rosters with Laboratory 17 destinations', () => {
   });
 
   it('carries every spell the home village can produce', () => {
-    expect(Object.keys(SPELL_ROSTER)).toHaveLength(23);
+    expect(Object.keys(SPELL_ROSTER)).toHaveLength(24);
     expect(by(SPELL_ROSTER, (s) => s.building)).toEqual({
-      'Spell Factory': 15,
+      'Spell Factory': 16,
       'Dark Spell Factory': 8,
     });
-    expect(Object.values(SPELL_ROSTER).reduce((n, s) => n + s.levels.length, 0)).toBe(161 + 6);
+    expect(Object.values(SPELL_ROSTER).reduce((n, s) => n + s.levels.length, 0)).toBe(161 + 6 + 4);
     for (const name of ['Jump', 'Freeze', 'Clone', 'Poison', 'Earthquake', 'Haste'])
       expect(SPELL_ROSTER[name].levels.length).toBeGreaterThan(0);
   });

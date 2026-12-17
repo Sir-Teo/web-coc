@@ -972,6 +972,10 @@
     "AngrySpell": {
       "export": "icon_spell_brainwash",
       "path": "assets/catalog-native/roster/spell-angryspell.png"
+    },
+    "Heroic Spell": {
+      "export": "icon_spell_heroic",
+      "path": "assets/catalog-native/roster/spell-heroic-spell.png"
     }
   },
   "clip": 18875,

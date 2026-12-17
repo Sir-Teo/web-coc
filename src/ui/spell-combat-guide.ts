@@ -188,6 +188,22 @@ export function spellCombatGuide(
           'Siege machines are unaffected.',
       };
     }
+    case 'heroic': {
+      const speed = (hero: boolean, preferred: boolean) =>
+        `+${number(rageModifiers(row, hero, preferred).speed)} tiles/s`;
+      return {
+        targets: 'Allied ground and air units except Siege Machines and Totems',
+        facts: [
+          ['Damage blocked', `${num(row, 'ShieldProtectionPercent')}%`],
+          ['Movement speed', speed(false, false)],
+          ['Preferred-target speed', speed(false, true)],
+          ['Hero speed', speed(true, false)],
+          ['Field duration', `${number((hits - 1) * seconds(row, 'TimeBetweenHitsMS'))} s`],
+          ['Effect after last pulse', `${number(seconds(row, 'BoostTimeMS'))} s`],
+        ],
+        tactic: 'Cast ahead of a wall so the first pulse reaches your troops before they stop to attack it.',
+      };
+    }
     case 'angry': {
       const ability = nativeRow(
         'abilities',

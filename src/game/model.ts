@@ -466,6 +466,7 @@ import {
   statsFor,
   stepNativeBattle,
   stepNativeUnit,
+  temporaryWallPass,
   type NativeUnitState,
   type NativeDeathBlast,
   type NativeChainHop,
@@ -8984,6 +8985,7 @@ export class GameModel {
       }
     }
     let siegeRoutes: NativeTroopContext | undefined;
+    let wallFreeRoutes: Building[] | undefined;
     // The legacy loop spends from the shared budget the native phase used first.
     const repathState = pathBudget ?? { count: 0, limit: Number.POSITIVE_INFINITY };
     // All-buildings scope (concealed included): distinct from the native maps above.
@@ -9140,6 +9142,7 @@ export class GameModel {
         stepNativeUnit(routes, u, { damage, speed, heal }, unitDt, actionDt * poison.attack);
         continue;
       }
+      const wallPass = !!native && temporaryWallPass(native, u);
       const legacyAttack = !!(
         native &&
         ((b.nativePekkaWindup && u.kind === 'pekka') ||
@@ -9165,7 +9168,10 @@ export class GameModel {
       if (u.defenderTarget !== undefined || hasDefenderCandidates(b)) {
         let traits: DefenderFightTraits | undefined;
         const route: DefenderRoute = {
-          buildings: routeBuildings,
+          buildings: wallPass
+            ? (wallFreeRoutes ??= routeBuildings.filter((building) => building.kind !== 'wall'))
+            : routeBuildings,
+          jumpWalls: wallPass,
           wallTile,
           passableWalls,
           budget: repathState,
@@ -9325,7 +9331,7 @@ export class GameModel {
         }
         continue;
       }
-      if (troop.flying || troop.wallJumper) {
+      if (troop.flying || troop.wallJumper || wallPass) {
         // Flying and wall-jumping units move directly while retaining their target layer.
         const cx = Math.max(target.x, Math.min(u.x, target.x + BUILDINGS[target.kind].size)),
           cy = Math.max(target.y, Math.min(u.y, target.y + BUILDINGS[target.kind].size));

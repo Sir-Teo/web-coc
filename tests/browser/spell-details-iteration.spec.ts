@@ -32,7 +32,7 @@ async function prepare(page: Page) {
   });
 }
 
-test('all eighteen spells show correct preparation, source effects and permanent research at five screen sizes', async ({
+test('all nineteen spells show correct preparation, source effects and permanent research at five screen sizes', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -149,7 +149,7 @@ test('all eighteen spells show correct preparation, source effects and permanent
       }
       return samples;
     });
-    expect(cases).toHaveLength(90);
+    expect(cases).toHaveLength(95);
     expect(
       cases
         .filter((s) => Object.values(s.checks).some((ok) => !ok))
@@ -204,7 +204,7 @@ test('every spell Info, Research, Back, Brew and Close navigation returns the ex
     }
     return results;
   });
-  expect(result).toHaveLength(18);
+  expect(result).toHaveLength(19);
   expect(result.filter(({ kind, ...checks }) => Object.values(checks).some((ok) => !ok))).toEqual(
     [],
   );

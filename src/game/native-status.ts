@@ -28,6 +28,8 @@ export interface UnitEffects {
     tickAt?: number;
   };
   jumpUntil?: number;
+  /** Heroic follows the unit for one boost interval after it leaves the field. */
+  wallPassUntil?: number;
   invisibleUntil?: number;
   shield?: { until: number; percent: number };
   /** The Prince remains protected until the recall pulse. */

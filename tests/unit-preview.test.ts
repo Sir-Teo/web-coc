@@ -16,8 +16,8 @@ const roster: [PreviewKind, number][] = [
   ...PET_KINDS.map((k) => [k, petMaxLevel(k)] as [PreviewKind, number]),
 ];
 it('resolves all level changes and keeps each selected combat tier', () => {
-  expect(roster.length).toBe(106);
-  expect(Object.keys(source.scenes)).toHaveLength(103);
+  expect(roster.length).toBe(107);
+  expect(Object.keys(source.scenes)).toHaveLength(104);
   for (const [name, changes] of Object.entries(source.levels)) {
     for (const [level, id] of changes)
       expect(previewScene(name, Number(level))).toBe(source.scenes[id]);

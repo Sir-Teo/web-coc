@@ -877,6 +877,25 @@ export interface NativeStepStats {
   speed: number;
   heal?: number;
 }
+// Both movement loops must discard their route when wall collisions change.
+// Keep the ordinary Jump Spell tied to the walls it opens, not to the unit.
+export function temporaryWallPass(ctx: NativeTroopContext, unit: Unit, stickHorse = false) {
+  const state = unit.native;
+  if (!state || !(stickHorse || state.effects?.wallPassUntil || state.equipmentJumping)) return false;
+  const at = ctx.battle.elapsed + 1e-9;
+  const jumping = (state.effects?.wallPassUntil ?? 0) > at ||
+    (stickHorse && (state.effects?.jumpUntil ?? 0) > at);
+  if (jumping !== !!state.equipmentJumping) {
+    unit.path = [];
+    unit.pathAt = 0;
+    if (jumping) {
+      state.equipmentJumping = true;
+      if (ctx.buildingsById.get(unit.target ?? -1)?.kind === 'wall') unit.target = null;
+    } else delete state.equipmentJumping;
+  }
+  return jumping;
+}
+
 /**
  * One simulation sample for a native-roster attacker. `boosted` carries the legacy Rage aura
  * multiplier already applied by the caller.
@@ -909,18 +928,7 @@ export function stepNativeUnit(
   );
   if ((u.kind === 'royalchampion' && battle.nativeChampionHaste) || nativeStickHorse)
     s = { ...s, rate: heroAttackInterval(u, at, s.rate) };
-  if (nativeStickHorse) {
-    const jumping = (state.effects?.jumpUntil ?? 0) > at + 1e-9;
-    if (jumping !== !!state.equipmentJumping) {
-      u.path = [];
-      u.pathAt = 0;
-      if (jumping) {
-        state.equipmentJumping = true;
-        if (ctx.buildingsById.get(u.target ?? -1)?.kind === 'wall') u.target = null;
-      } else delete state.equipmentJumping;
-    }
-    if (jumping) s = { ...s, jumper: true };
-  }
+  if (temporaryWallPass(ctx, u, nativeStickHorse)) s = { ...s, jumper: true };
   const nativeChampion = !!(
     battle.nativeChampionRocketSpears &&
     u.kind === 'royalchampion' &&

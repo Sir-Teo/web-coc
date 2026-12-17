@@ -47,8 +47,10 @@ def generate(archive):
         yield asset(suffix, draw(list(ui.draw_list(clip, 0))), dict(clip=clip, export=export))
 
     catalog = json.loads((ROOT / 'reference/troops/catalog.json').read_bytes())
+    heroic = json.loads((ROOT/'reference/troops/heroic-19.json').read_bytes())
+    catalog['spellRoster'].update(heroic['spellRoster'])
     bars = {}
-    for table, group, count in [('characters', 'roster', 58), ('spells', 'spellRoster', 18)]:
+    for table, group, count in [('characters', 'roster', 58), ('spells', 'spellRoster', 19)]:
         data = archive.read('assets/logic/' + table + '.csv')
         meta['tables'][table] = digest(data)
         chosen = {}

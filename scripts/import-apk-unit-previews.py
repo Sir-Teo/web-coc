@@ -33,7 +33,7 @@ def generate(apk):
             require(changes and changes[0][0] == 1, 'Missing scenario for ' + name)
             links[name] = changes
             used.update(key for _, key in changes)
-    require(len(links) == 94, 'Review supported roster')
+    require(len(links) == 95, 'Review supported roster')
     squads = json.loads((ROOT / 'reference/full-client/squads-19.json').read_bytes())
     for squad in squads['squads'].values():
         name = squad['source']

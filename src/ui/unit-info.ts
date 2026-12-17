@@ -293,6 +293,12 @@ function spellMeters(
       return { 'Bats summoned': column('UnitsToSpawn') };
     case 'skeleton':
       return { 'Skeletons summoned': column('UnitsToSpawn') };
+    case 'heroic':
+      return {
+        'Damage blocked': column('ShieldProtectionPercent'),
+        'Movement speed': column('SpeedBoost'),
+        'Field duration': compare((l) => m.spellStats(kind, l).duration),
+      };
     case 'iceblock':
       return { 'Freeze duration': column('FreezeTimeMS') };
     case 'overgrowth':

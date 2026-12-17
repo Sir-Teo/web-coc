@@ -22,6 +22,7 @@ test('unit previews play on touch and return through details to the original til
   for (const [action, kind, portrait] of [
     ['troop-info', 'swordsman', false],
     ['spell-info', 'poison', true],
+    ['spell-info', 'heroic', true],
     ['roster-info', 'queen', false],
     ['roster-info', 'unicorn', true],
     ['troop-info', 'skywagon', false],
@@ -37,15 +38,25 @@ test('unit previews play on touch and return through details to the original til
     const name = await page.locator('.troop-info-hero img').getAttribute('alt');
     if (kind === 'swordsman' || kind === 'poison')
       await page.screenshot({ path: info.outputPath(kind + '-details.png') });
+    if (kind === 'heroic')
+      await page.screenshot({ path: 'output/menu-evidence/heroic/details.png' });
     await play.tap();
     await expect(page.locator('.battle-enemy')).toContainText(name + ' · Level 1');
     await expect(page.locator('[data-action=replay-export]')).toHaveCount(0);
     const track = await page.locator('#replay-progress').elementHandle();
     await page.evaluate(() => window.__game.model.setReplaySpeed(4));
-    await page.waitForFunction(() => (window.__game.model.replay?.time ?? 0) > 2.1);
+    await page.waitForFunction(
+      (delay) => (window.__game.model.replay?.time ?? 0) > delay,
+      kind === 'heroic' ? 5 : 2.1,
+    );
     expect(await track!.evaluate((el) => el.isConnected)).toBe(true);
     await page.locator('[data-action=replay-pause]').tap();
     await expect.poll(() => page.evaluate(() => window.__game.model.replay?.paused)).toBe(true);
+    if (kind === 'heroic') {
+      expect(await page.evaluate(() => window.__game.model.battle!.nativeSpells
+        ?.some(c => c.name === 'Heroic Spell' && c.hits > 0))).toBe(true);
+      await page.screenshot({ path: 'output/menu-evidence/heroic/preview.png' });
+    }
     if (kind === 'poison') {
       await expect
         .poll(() =>

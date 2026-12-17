@@ -593,6 +593,7 @@ function supportAttackers(
   const heroScale = num(row, 'HeroDamageMultiplier', 100) / 100;
   const boostTime = seconds(row, 'BoostTimeMS');
   const jump = seconds(row, 'JumpBoostMS');
+  const wallPass = flag(row, 'NoClipping');
   const invisible = seconds(row, 'InvisibilityTime');
   const shieldTime = seconds(row, 'ShieldTime');
   const extraPermil = num(row, 'ExtraHealthPermil');
@@ -665,6 +666,10 @@ function supportAttackers(
               damage: boostDamage,
               attackSpeed: num(row, 'AttackSpeedBoost') / 100,
             };
+    }
+    if (wallPass && !flying) {
+      const e = unitEffects(u);
+      e.wallPassUntil = Math.max(e.wallPassUntil ?? 0, at + boostTime);
     }
     if (jump && !flying) {
       const e = unitEffects(u);

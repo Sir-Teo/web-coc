@@ -5,6 +5,10 @@ import { decodeNativeArmyCode } from '../src/game/native-army-code';
 import { armyFromLink, decodeArmy, decodeSharedArmy } from '../src/game/army-share';
 import { GameModel } from '../src/game/model';
 
+it('reads spell 153 from a shared army', () => {
+  expect(decodeNativeArmyCode('u1x0s2x153')?.preset.spells.heroic).toBe(2);
+});
+
 for (const recipe of ARMY_RECIPES)
   it(`decodes the original ${recipe.id} code exactly like the pinned Cookbook catalog`, () => {
     const decoded = decodeNativeArmyCode(codes[recipe.id as keyof typeof codes]);
