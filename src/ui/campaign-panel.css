@@ -76,6 +76,9 @@
 }
 
 .campaign-nav select {
+  /* Keep the raised lower edge inside WebKit's native control box. */
+  border-bottom-width: 2px;
+  box-shadow: inset 0 -1px #a89060, inset 0 2px 3px #6b56301a, 0 1px #ffffffb3;
   width: 100%;
   max-width: none;
   min-width: 44px;

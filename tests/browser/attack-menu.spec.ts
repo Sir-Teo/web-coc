@@ -143,7 +143,8 @@ test('Attack and Practice controls fit short, narrow and large viewports', async
             item.scrollWidth > item.clientWidth + 2 ||
             item.scrollHeight > item.clientHeight + 2
           )
-            errors.push(item.className);
+            errors.push(`${item.id || item.className} ${item.offsetWidth}×${item.offsetHeight} ` +
+              `content ${item.scrollWidth}×${item.scrollHeight} inside ${item.clientWidth}×${item.clientHeight}`);
         }
         for (const amounts of el.querySelectorAll<HTMLElement>('.lesson-loot')) {
           if (amounts.scrollWidth > amounts.clientWidth + 1) errors.push('loot');
