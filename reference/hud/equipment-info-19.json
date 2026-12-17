@@ -1,0 +1,214 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "export": "info_screen_new",
+  "frame": [
+    -447,
+    -285,
+    454,
+    301
+  ],
+  "area": {
+    "id": 12339,
+    "x": -33.8,
+    "y": -202.95
+  },
+  "field": [
+    3.1,
+    5.1,
+    469.1,
+    384.1
+  ],
+  "videoTransform": [
+    [
+      1.0,
+      0.0,
+      0.15
+    ],
+    [
+      0.0,
+      0.810547,
+      -0.05
+    ]
+  ],
+  "window": [
+    416.45,
+    86.13,
+    882.45,
+    393.33
+  ],
+  "rarity": {
+    "COMMON": {
+      "label": "Common",
+      "asset": "common"
+    },
+    "EPIC": {
+      "label": "Epic",
+      "asset": "epic"
+    },
+    "LEGENDARY": {
+      "label": "Legendary",
+      "asset": "legendary"
+    }
+  },
+  "resources": [
+    {
+      "slot": "resource1",
+      "center": [
+        777.73,
+        439.93
+      ]
+    },
+    {
+      "slot": "resource2",
+      "center": [
+        656.53,
+        439.93
+      ]
+    },
+    {
+      "slot": "resource3",
+      "center": [
+        534.66,
+        439.93
+      ]
+    }
+  ],
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "border": {
+      "source": {
+        "clip": 12339,
+        "layers": [
+          12262
+        ],
+        "frame": 0,
+        "bounds": [
+          0,
+          0,
+          475,
+          318
+        ]
+      },
+      "path": "assets/hud-native/v19/gear-info-border.png",
+      "size": [
+        475,
+        318
+      ],
+      "sha256": "d3387f176fbe9360f417390a7aa28004f8a2f0e7a55459cfea1fc6d70219ea81"
+    },
+    "common": {
+      "source": {
+        "clip": 12279,
+        "layers": [
+          12276
+        ],
+        "frame": 0,
+        "bounds": [
+          -53,
+          -19,
+          47,
+          20
+        ]
+      },
+      "path": "assets/hud-native/v19/gear-info-common.png",
+      "size": [
+        100,
+        39
+      ],
+      "sha256": "eba96e67b3e670332f38aafa58d948930aedc53e931b20b9f25ca6552e9e1e97"
+    },
+    "epic": {
+      "source": {
+        "clip": 12279,
+        "layers": [
+          12277
+        ],
+        "frame": 1,
+        "bounds": [
+          -53,
+          -19,
+          47,
+          20
+        ]
+      },
+      "path": "assets/hud-native/v19/gear-info-epic.png",
+      "size": [
+        100,
+        39
+      ],
+      "sha256": "a5094bc1d1a02d2f2d73c4eefe0b9970d87b96416946203507eba6a29ab66a09"
+    },
+    "legendary": {
+      "source": {
+        "clip": 12279,
+        "layers": [
+          12278
+        ],
+        "frame": 2,
+        "bounds": [
+          -78,
+          -19,
+          46,
+          19
+        ]
+      },
+      "path": "assets/hud-native/v19/gear-info-legendary.png",
+      "size": [
+        124,
+        38
+      ],
+      "sha256": "143f1386fc5c9361e823d3c9a9a823f85ae27ffafd85df14807898f57b7db41c"
+    },
+    "ore": {
+      "source": {
+        "clip": 12324,
+        "layers": [
+          12025
+        ],
+        "frame": 0,
+        "bounds": [
+          -67,
+          -24,
+          47,
+          21
+        ]
+      },
+      "path": "assets/hud-native/v19/gear-info-ore.png",
+      "size": [
+        114,
+        45
+      ],
+      "sha256": "2854e9cb01091be127ffe25a9a2352bd455b8e686551387141bd8014d5d6f9d0"
+    }
+  },
+  "counter": {
+    "scale": 0.849609375,
+    "slots": {
+      "icon": {
+        "id": 11913,
+        "x": -83.15,
+        "y": -24.25,
+        "bounds": [
+          -84.89,
+          -25.99,
+          -36.93,
+          21.97
+        ]
+      },
+      "text": {
+        "id": 11914,
+        "x": -64.6,
+        "y": -7.7,
+        "bounds": [
+          -33.6,
+          -17.7,
+          39.4,
+          15.3
+        ]
+      }
+    }
+  }
+}
