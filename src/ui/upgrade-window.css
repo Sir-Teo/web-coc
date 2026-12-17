@@ -523,6 +523,18 @@
   .info-action-note { color: white; }
 }
 @container building (width > 630px) {
+  /* Keep a normal upgrade quote and its action on the same row. The
+     blocking reason stays with the price, including after a live refresh. */
+  .info-action-content:has(> #info-upgrade-note) {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+    align-items: center;
+    gap: 4px 10px;
+    > .game-btn {
+      grid-area: 1 / 2 / 3;
+      min-width: 0;
+      width: 100%;
+    }
+  }
   .info-body:has(
     > .building-profile + .info-upgrade .building-maximum,
     > .building-profile + .building-mode + .info-upgrade .building-maximum

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import type { MergedKind } from '../../src/game/native-merges';
+import { MERGED_KINDS as kinds, type MergedKind } from '../../src/game/native-merges';
 test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -8,12 +8,6 @@ test.use({
   reducedMotion: 'reduce',
 });
 const evidence = 'output/ui-page-iterations/20-merge-review';
-const kinds: MergedKind[] = [
-  'ricochetcannon',
-  'multiarchertower',
-  'multigeartower',
-  'superwizardtower',
-];
 const sizes = [
   [320, 568],
   [390, 844],

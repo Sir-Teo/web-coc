@@ -17,9 +17,14 @@ const trayImages = [
 // The new level packs are loaded on demand. Fresh onboarding never requests them.
 const home = JSON.parse(await fs.readFile('reference/full-client/home-19.json', 'utf8'));
 const pages = new Set();
-for (const [kind, row] of Object.entries(home.levels)) {
+const homeRows = [
+  ...Object.entries(home.levels),
+  ...Object.entries(home.families).flatMap(([kind, family]) =>
+    family.levels.map((level) => [kind, level])),
+];
+for (const [kind, row] of homeRows) {
   const dir = 'dist/assets/home-19/' + kind;
-  await fs.access(dir + '/portrait.webp');
+  await fs.access(row.portrait ? 'dist/' + row.portrait.replace(/\.png$/, '.webp') : dir + '/portrait.webp');
   const family = kind === 'builder' ? 'builder-hut' : kind;
   const bundled = row.specialized || kind === 'builder';
   const file = bundled ? `reference/${family}/expansion-19.json` : dir + '/scene.json';
@@ -58,7 +63,7 @@ function collectPages(pack, bundled = false) {
   }
 }
 for (const path of pages) await fs.access('dist/' + path);
-console.log(`Verified ${Object.keys(home.levels).length} Home Village packs and ${pages.size} texture pages`);
+console.log(`Verified ${new Set(homeRows.map(([kind]) => kind)).size} Home Village packs and ${pages.size} texture pages`);
 
 // The Battle Log button uses the queue export alongside the seven village controls.
 const queue = JSON.parse(await fs.readFile('reference/builder-menu/queue-19.json', 'utf8'));
@@ -104,6 +109,8 @@ try {
   researchSave = JSON.stringify(save);
   const { towerVillage } = await modules.ssrLoadModule('/tests/fixtures/towers19.ts');
   towerSave = towerVillage();
+  const { makeBuilding } = await modules.ssrLoadModule('/src/game/model.ts');
+  towerSave.buildings.push(makeBuilding(towerSave.nextId++, 'firecrackertower', 15, 22, 2));
   expect(validateSave(towerSave)).toBe(true);
 } finally {
   await modules.close();
