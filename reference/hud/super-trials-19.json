@@ -1,0 +1,421 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/super_licences": "3a6997383474321afeb7f53c191efead5cc8c594e50124c2d2b488a6dc5aba09",
+    "logic/npcs": "78e53575226808ce0d757a9d4c6b76a603d0f788792feea958a84877501ba678",
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+  },
+  "button": {
+    "id": 18873,
+    "x": 86.85,
+    "y": 160.05,
+    "layer": 18872,
+    "text": "Try"
+  },
+  "title": "Playground",
+  "levelFile": "level/challenge_super_troop_tryout.json",
+  "townHall": 13,
+  "trials": {
+    "Super Barbarian": {
+      "npc": "SUPER_BARB_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Barbarian",
+          "level": 9,
+          "count": 56
+        },
+        {
+          "unit": "Jump",
+          "level": 4,
+          "count": 3
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Sneaky Goblin": {
+      "npc": "SUPER_GOBLIN_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Sneaky Goblin",
+          "level": 7,
+          "count": 93
+        },
+        {
+          "unit": "Jump",
+          "level": 4,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Clone",
+          "level": 5,
+          "count": 1
+        }
+      ]
+    },
+    "Super Giant": {
+      "npc": "SUPER_GIANT_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Giant",
+          "level": 9,
+          "count": 28
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 3
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Super Wall Breaker": {
+      "npc": "SUPER_WALLBREAKER_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Wall Breaker",
+          "level": 9,
+          "count": 35
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 5
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Super Archer": {
+      "npc": "SUPER_ARCHER_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Archer",
+          "level": 9,
+          "count": 23
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 5
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Super Witch": {
+      "npc": "SUPER_WITCH_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Witch",
+          "level": 5,
+          "count": 7
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 3
+        },
+        {
+          "unit": "Jump",
+          "level": 4,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Inferno Dragon": {
+      "npc": "INFERNO_DRAGON_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Inferno Dragon",
+          "level": 6,
+          "count": 18
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 5
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Super Valkyrie": {
+      "npc": "SUPER_VALKYRIE_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Valkyrie",
+          "level": 8,
+          "count": 14
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 1
+        }
+      ]
+    },
+    "Super Minion": {
+      "npc": "SUPER_MINION_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Minion",
+          "level": 9,
+          "count": 23
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Super Wizard": {
+      "npc": "SUPER_WIZARD_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Wizard",
+          "level": 10,
+          "count": 30
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Ice Hound": {
+      "npc": "SUPER_LAVAHOUND_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Ice Hound",
+          "level": 6,
+          "count": 4
+        },
+        {
+          "unit": "Balloon",
+          "level": 9,
+          "count": 25
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Rocket Balloon": {
+      "npc": "SUPER_BALLOON_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Rocket Balloon",
+          "level": 9,
+          "count": 37
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 3
+        },
+        {
+          "unit": "Invisibility",
+          "level": 4,
+          "count": 3
+        }
+      ]
+    },
+    "Super Bowler": {
+      "npc": "SUPER_BOWLER_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Bowler",
+          "level": 5,
+          "count": 10
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Super Dragon": {
+      "npc": "SUPER_DRAGON_INTRO_TH13",
+      "army": [
+        {
+          "unit": "Super Dragon",
+          "level": 8,
+          "count": 7
+        },
+        {
+          "unit": "Haste",
+          "level": 5,
+          "count": 3
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Super Miner": {
+      "npc": "SUPER_MINER_INTRO",
+      "army": [
+        {
+          "unit": "Super Miner",
+          "level": 8,
+          "count": 12
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Super Hog Rider": {
+      "npc": "SUPER_HOG_INTRO",
+      "army": [
+        {
+          "unit": "Super Hog Rider",
+          "level": 12,
+          "count": 25
+        },
+        {
+          "unit": "Healing",
+          "level": 8,
+          "count": 2
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Freeze",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    },
+    "Super Yeti": {
+      "npc": "SUPER_YETI_INTRO",
+      "army": [
+        {
+          "unit": "Super Yeti",
+          "level": 4,
+          "count": 8
+        },
+        {
+          "unit": "Rage",
+          "level": 6,
+          "count": 2
+        },
+        {
+          "unit": "Clone",
+          "level": 7,
+          "count": 2
+        }
+      ]
+    }
+  }
+}
