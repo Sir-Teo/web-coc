@@ -458,10 +458,20 @@ and a content-hashed manifest. The service
 worker precaches the application shell (the page and only the bundles its entry imports
 statically, read from Vite's build manifest; lazy chunks such as the late campaign scene and
 the developer panel are cached when first used). It also installs two atlas pages for
-Payback's Goblin landmarks under a separate 128 KiB budget. The worker warms assets
-observed during boot and caches other files as they are fetched. On a first offline visit
-to Payback, other scene art can still use fallbacks. Later boards may require a connection
-to download their scene before players can deploy.
+Payback's Goblin landmarks under a separate 128 KiB budget. During installation the
+worker also makes a best-effort pass over assets observed at boot, Battle mode cards,
+Army and deployment controls, Payback scenery, results, log entries and replay controls.
+It fetches at most four of these files concurrently and reuses verified cache entries.
+If this pass misses a file, the game can fetch it on demand. The Goblin map strips,
+reward tips and later village scenes stay on demand. Players may need a connection
+before they can deploy on a later board.
+
+After `npm run build`, run `npm run test:campaign:offline` to check a cold offline
+visit in Chromium. Each fixture warms only the home village before its first test.
+The starter and developed saves must complete a Payback deployment, settlement, reload
+and replay with no unavailable requests. Run `npm run test:campaign:offline -- starter developed`
+to repeat just those cases. The full check also exercises a missing and a cached Ladder
+opponent, reconnection on Bowling Alley, and recovery of an uncached recording.
 
 Each worker serves one release: navigations get the `index.html` its own cache holds, and a
 runtime fetch is cached only when its bytes match that release's manifest hash (a host

@@ -1,3 +1,4 @@
+import { openCampaignList } from './open-campaign-list.mjs';
 // Exercise a first campaign raid after the production worker warms only the village.
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -72,6 +73,11 @@ try {
   await modules.close();
 }
 
+// Pass fixture names to rerun just the affected paths during an offline audit.
+const requested = new Set(process.argv.slice(2));
+for (const name of requested)
+  if (!Object.hasOwn(fixtures, name)) throw Error(`Unknown offline fixture ${name}`);
+
 const server = await preview({
   preview: { host: '127.0.0.1', port: 0, strictPort: true },
   logLevel: 'warn',
@@ -81,6 +87,7 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM });
   try {
     for (const [name, save] of Object.entries(fixtures)) {
+      if (requested.size && !requested.has(name)) continue;
       const context = await browser.newContext({
         viewport: { width: 390, height: 844 },
         isMobile: true,
@@ -131,7 +138,7 @@ try {
           const start = await summary();
           const title = page.locator('.battle-enemy h2');
           const status = page.locator('.prep-banner [role="status"]');
-          const ready = 'Tap a defense to see its range · Deploy to start';
+          const ready = 'Tap a defense to see its range · Select a card to deploy';
           const homeButton = page.locator('.end-battle[data-action="home"]');
           const enterLadder = async (stake) => {
             await page.locator('.attack-btn').tap();
@@ -144,7 +151,7 @@ try {
           const atlas = '/assets/buildings/scattershot-native/texture-45.webp';
           expect(await cached(atlas)).toBe(false);
           if (name === 'ladderWarm') {
-            await enterLadder('Defeat −12');
+            await enterLadder('Defeat: −12');
             await expect(status).toHaveText(ready, { timeout: 45000 });
             await expect.poll(() => cached(atlas)).toBe(true);
             await homeButton.tap();
@@ -156,7 +163,7 @@ try {
           const warmed = name === 'ladderWarm';
           const before = await summary();
           expect(before).toEqual({ ...start, seed: warmed ? 90 : 89 });
-          await enterLadder(warmed ? 'Defeat −15' : 'Defeat −12');
+          await enterLadder(warmed ? 'Defeat: −15' : 'Defeat: −12');
           const card = page.locator('[data-action="troop:swordsman"]');
           // Open grass near the upper-right edge at this fixed phone viewport.
           // Use one touch in each profile to test the exact same deployment point.
@@ -227,7 +234,22 @@ try {
           name !== 'starter',
         );
         const enter = async (index, title) => {
-          await page.locator('.attack-btn').tap();
+          if (name === 'starter') {
+            await page.locator('.attack-btn').tap();
+            await expect(page.locator('[data-mode="wide"]')).toBeVisible();
+            await expect(page.locator('[data-mode="locked"]')).toBeVisible();
+            await page.locator('.battle-modes').evaluate(async (root) => {
+              const images = Array.from(root.querySelectorAll('.battle-card'), (el) => {
+                const url = getComputedStyle(el).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+                if (!url) throw Error('Missing Battle artwork');
+                const image = new Image();
+                image.src = url;
+                return image.decode();
+              });
+              await Promise.all(images);
+            });
+            await page.locator('[data-action="campaign-view:list"]').tap();
+          } else await openCampaignList(page, 'tap');
           await page.locator(`[data-action="attack:${index}"]`).tap();
           await expect(page.locator('.prep-banner')).toBeVisible();
           await expect(page.locator('.battle-enemy h2')).toHaveText(title);
@@ -363,7 +385,7 @@ try {
           await reload();
           expect((await snapshot()).army).toEqual(settled.army);
           await enter(63, 'Bowling Alley');
-          await expect(scoutingHint).toContainText('Deploy to start', { timeout: 25000 });
+          await expect(scoutingHint).toContainText('Select a card to deploy', { timeout: 25000 });
           await expect
             .poll(
               async () => {
@@ -438,8 +460,7 @@ try {
         expect((await snapshot()).army.swordsman).toBe(home.army.swordsman - 1);
         expect(errors).toEqual([]);
         console.log(`${name}: offline deployment, settlement, reload and replay passed`);
-        console.log(`${name}: ${misses.size} distinct unavailable request paths`);
-        for (const path of [...misses].slice(0, 12)) console.log(`  ${path}`);
+        expect([...misses].sort(), `${name} first raid must load entirely offline`).toEqual([]);
       } finally {
         await context.close();
       }

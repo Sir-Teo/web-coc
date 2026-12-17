@@ -18,6 +18,7 @@
     "check": "npm run typecheck:tests && npm run test:docs && npm test && npm run build",
     "deploy": "gh workflow run deploy.yml --repo Sir-Teo/web-coc --ref main",
     "test:blacksmith:production": "node scripts/blacksmith-production-check.mjs",
+    "test:campaign:offline": "node scripts/offline-campaign-check.mjs",
     "test:campaign:production": "node scripts/campaign-production-check.mjs",
     "test:late-campaign:production": "node scripts/late-campaign-production-check.mjs",
     "test:goblin:production": "node scripts/goblin-production-check.mjs",

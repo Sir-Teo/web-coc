@@ -8,7 +8,19 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const code = 'export const ready = true;';
-const army = '/assets/hud-native/v19/army-';
+const hud = '/assets/hud-native/v19/';
+const army = hud + 'army-';
+const firstRaid = [
+  'battle-mode-wide',
+  'battle-mode-locked',
+  'attack-footer-army',
+  'goblin-attack',
+  'log-row',
+  'result-home',
+  'score-panel',
+  'replay-speed',
+];
+const onDemand = ['goblin-route-5', 'attack-footer-pack5', 'army-recipe'];
 let directory: string;
 let worker: string;
 let manifest: string;
@@ -22,6 +34,8 @@ beforeAll(async () => {
   await fs.mkdir(path.join(directory, 'assets/hud-native/v19'), { recursive: true });
   for (const name of ['area-troops', 'area-troops-wide', 'title-heroes', 'summary-minus', 'recipe'])
     await fs.writeFile(path.join(directory, army + name + '.webp'), code);
+  for (const name of [...firstRaid, ...onDemand])
+    await fs.writeFile(path.join(directory, hud + name + '.webp'), code);
   await fs.writeFile(path.join(directory, 'index.html'), '<html></html>');
   await fs.writeFile(path.join(directory, 'assets/main.js'), 'export {};');
   await fs.writeFile(path.join(directory, 'assets/late.js'), code);
@@ -144,4 +158,17 @@ it('warms both Army layouts and verifies hashes without downloading recipe cards
     expect(stale.stored.has(url)).toBe(false);
   }
   expect(good.stored.has(army + 'recipe.webp')).toBe(false);
+});
+
+it('warms verified Battle and first-raid controls without fetching the map or pack tips', async () => {
+  const good = runtime();
+  const stale = runtime('old version');
+  await good.warm();
+  await stale.warm();
+  for (const name of firstRaid) {
+    const path = hud + name + '.webp';
+    expect(good.stored.has(path), name).toBe(true);
+    expect(stale.stored.has(path), name).toBe(false);
+  }
+  for (const name of onDemand) expect(good.stored.has(hud + name + '.webp'), name).toBe(false);
 });

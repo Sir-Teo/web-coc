@@ -3,7 +3,7 @@
 // The application shell and the two Payback landmark atlas pages are precached.
 // The previous complete cache keeps serving if a required download fails.
 // The page sends the art it used during boot (see src/offline.ts) for best-effort
-// caching alongside the Army overview and deployment controls before activation.
+// caching alongside Battle, the Army overview and deployment controls before activation.
 // Other files are cached on first use. Every build file has a content hash in
 // the manifest, so updates can copy unchanged files from the previous cache.
 //
@@ -104,10 +104,25 @@ for (const url of starterArt) {
 if (starterArtBytes > 128 * 1024)
   throw new Error('Payback atlas pages exceed the 128 KiB offline budget.');
 
-// Overview and first deployment can happen offline. Warm the two layouts,
-// card faces, ability icons and health bars without blocking install on a
-// missing texture. Full recipe cards and unit art stay on demand.
-const armyArt = Object.keys(hashes).filter((url) =>
+// A first raid can start before the player has opened any of these screens.
+// Keep this warm-up optional. Later villages, map strips and recipes stay on demand.
+// Vite fingerprints the Town Hall atlas directory on every art revision.
+const hallGraph = '/assets/village-native/townhall/graph.json';
+const starterHall = hashes[hallGraph]
+  ? '/' + JSON.parse(await fs.readFile(path.join(dist, hallGraph), 'utf8')).scenes.buildings.textures[0].path
+  : null;
+const firstRaidArt = [
+  /^\/assets\/hud-native\/v19\/(?:battle-mode-.+|attack-footer-(?:army|panel|locked|info|empty|earned|highlights|stack|snack))\.webp$/,
+  /^\/assets\/hud-native\/v19\/(?:attack-menu-(?:active|inactive|battle|battle-small|single-small|practice|check)|goblin-(?:tab|star|gold|elixir|dark|empty|attack))\.webp$/,
+  /^\/assets\/hud-native\/v19\/(?:(?:combat|decision|log|raid|replay|score)-.+|result-(?!spin).+|settings-info|upgrade-buy)\.webp$/,
+  /^\/assets\/hud-native\/campaign\.webp$/,
+  /^\/assets\/buildings\/goblin-native\/goblin_(?:townhall|hut)_(?:base|lvl1)\.webp$/,
+  /^\/assets\/environment\/(?:ruins-(?:stone|wood)|campaign\/(?:pine|sharp-rock|torch)-v1)\.webp$/,
+  /^\/assets\/(?:decorations-native\/torch|obstacles-native\/(?:sharp-stone-[1-5]|pine-tree))\.webp$/,
+  /^\/assets\/(?:effects-native\/rage-deploy-top|field-spells-native\/(?:heal|rage))\/.+\.(?:webp|json)$/,
+];
+const warmArt = Object.keys(hashes).filter((url) =>
+  url === starterHall || firstRaidArt.some((pattern) => pattern.test(url)) ||
   /^\/assets\/hud-native\/v19\/(?:deployment-.+|siege-track|siege-fill|defender-health)\.webp$/.test(url) ||
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
@@ -116,7 +131,7 @@ const armyArt = Object.keys(hashes).filter((url) =>
 const required = [...shell, ...starterArt];
 const version = crypto
   .createHash('sha256')
-  .update(JSON.stringify({ hashes, required, armyArt }))
+  .update(JSON.stringify({ hashes, required, warmArt }))
   .digest('hex')
   .slice(0, 12);
 const manifestUrl = `/sw-manifest.${version}.json`;
@@ -128,7 +143,7 @@ const CACHE = 'crown-clan-' + VERSION;
 const MANIFEST_URL = ${JSON.stringify(manifestUrl)};
 const MANIFEST_KEY = '/__crown-sw-manifest';
 const REQUIRED = ${JSON.stringify(required)};
-const ARMY_ART = ${JSON.stringify(armyArt)};
+const WARM_ART = ${JSON.stringify(warmArt)};
 const BOOT_LIST_WAIT = 3000;
 
 let manifest;
@@ -183,9 +198,9 @@ async function putVerified(cache, url, response, expected) {
 async function inBatches(items, size, task) {
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(task));
 }
-/** Warm requested assets, Army layouts and deployment controls, skipping files already cached. */
+/** Warm requested assets, Army layouts and first-raid controls, skipping files already cached. */
 async function warm(cache, hashes, urls) {
-  const wanted = [...new Set([...urls, ...ARMY_ART])].filter((url) => hashes[url]);
+  const wanted = [...new Set([...urls, ...WARM_ART])].filter((url) => hashes[url]);
   let added = 0,
     failed = 0;
   await inBatches(wanted, 4, async (url) => {
