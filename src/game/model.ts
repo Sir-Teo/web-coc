@@ -10349,6 +10349,10 @@ export class GameModel {
     );
     // The preview table schedules each release instead of proximity searches.
     if (demo?.balloons) runner.battle.garrisons![0].nextSearch = Infinity;
+    // These actors start on the field without a Castle. Register them before
+    // the scene collects its art, with the source spawn time as their gate.
+    for (const guard of demo?.guards ?? [])
+      spawnGarrisonDefender(runner.battle, guard.kind, guard.level, 0, guard.x, guard.y, guard.ms / 1000);
     resetPathCaches();
     runner.onEffect = (fx) => {
       if (!this.replay?.seeking) this.onEffect(fx);

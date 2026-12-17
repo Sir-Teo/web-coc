@@ -1,3 +1,4 @@
+import { nativeLevelCount, nativeRow } from './native-data';
 import { characterRow19 } from './troop-balance';
 import {
   characterRows,
@@ -46,20 +47,26 @@ export const GARRISON_KINDS = {
   string,
   { character: string; levels: Record<number, number>; timing?: 'split'; spawned?: true }
 >;
-export type GarrisonKind = keyof typeof GARRISON_KINDS;
-export const isGarrisonKind = (value: unknown): value is GarrisonKind =>
+// These two preview actors use the regular troop table and walk sheets.
+// They are never valid as donated Castle troops or campaign records.
+const previewTroops = { giant: 'Giant', wizard: 'Wizard' } as const;
+export type PreviewGuard = keyof typeof previewTroops;
+export const isPreviewGuard = (kind: string): kind is PreviewGuard => Object.hasOwn(previewTroops, kind);
+type CastleKind = keyof typeof GARRISON_KINDS;
+export type GarrisonKind = CastleKind | PreviewGuard;
+export const isGarrisonKind = (value: unknown): value is CastleKind =>
   typeof value === 'string' && Object.hasOwn(GARRISON_KINDS, value);
 /** Secondary, summoned and trap-spawned kinds: never loaded into a bunker. */
 export const isSpawnedGarrisonKind = (kind: GarrisonKind) =>
-  (GARRISON_KINDS[kind] as { spawned?: true }).spawned === true;
+  isPreviewGuard(kind) || (GARRISON_KINDS[kind] as { spawned?: true }).spawned === true;
 export function garrisonKindForCharacter(character: string): GarrisonKind | undefined {
-  return (Object.keys(GARRISON_KINDS) as GarrisonKind[]).find(
+  return (Object.keys(GARRISON_KINDS) as CastleKind[]).find(
     (kind) => GARRISON_KINDS[kind].character === character && !isSpawnedGarrisonKind(kind),
   );
 }
 /** The spawned-only kind for a secondary, summoned or trap-spawned character. */
 export function spawnedGarrisonKind(character: string): GarrisonKind | undefined {
-  return (Object.keys(GARRISON_KINDS) as GarrisonKind[]).find(
+  return (Object.keys(GARRISON_KINDS) as CastleKind[]).find(
     (kind) => GARRISON_KINDS[kind].character === character && isSpawnedGarrisonKind(kind),
   );
 }
@@ -108,7 +115,11 @@ const textField = (row: SourceRow, key: string) =>
 
 const statsCache = new Map<string, ReturnType<typeof resolveStats>>();
 function resolveStats(kind: GarrisonKind, level: number, splitMelee: boolean, revised: boolean) {
-  const resolved = defendingCharacterLevel(GARRISON_KINDS[kind].character, level);
+  const resolved = isPreviewGuard(kind)
+    ? { character: previewTroops[kind], row: {
+        ...nativeRow('characters', previewTroops[kind], level), row: level, VisualLevel: level,
+      } as SourceRow }
+    : defendingCharacterLevel(GARRISON_KINDS[kind].character, level);
   if (!resolved) throw new Error(`Unsupported garrison troop: ${kind} ${level}`);
   const { character, row: source } = resolved;
   const row = revised ? characterRow19(character, sourceNumber(source,'row'), source) : source;
@@ -117,9 +128,11 @@ function resolveStats(kind: GarrisonKind, level: number, splitMelee: boolean, re
   const ability = specialAbilityFor(row);
   const projectile =
     typeof row.Projectile === 'string' && row.Projectile ? row.Projectile : undefined;
+  const projectileData = projectile && (isPreviewGuard(kind)
+    ? nativeRow('projectiles', projectile, 1) : projectileRow(projectile));
   const heroMultiplier = sourceNumber(row, 'HeroDamageMultiplier');
   const split =
-    (GARRISON_KINDS[kind] as { timing?: 'split' }).timing === 'split' ||
+    isPreviewGuard(kind) || (GARRISON_KINDS[kind] as { timing?: 'split' }).timing === 'split' ||
     (splitMelee && (kind === 'pekka' || kind === 'valkyrie'));
   const timing = splitTiming(row);
   const secondary = textField(row, 'SecondaryTroop');
@@ -159,9 +172,9 @@ function resolveStats(kind: GarrisonKind, level: number, splitMelee: boolean, re
     deathDelay: sourceNumber(row, 'DieDamageDelay') / 1000,
     /** Source projectile row; troops without one resolve damage at the attack event. */
     projectile,
-    projectileSpeed: projectile ? sourceNumber(projectileRow(projectile), 'Speed') / 100 : 0,
+    projectileSpeed: projectileData ? sourceNumber(projectileData, 'Speed') / 100 : 0,
     /** `DontTrackTarget`: the landing point is fixed when the shot is launched (Witch). */
-    projectileFixed: projectile ? sourceFlag(projectileRow(projectile), 'DontTrackTarget') : false,
+    projectileFixed: projectileData ? sourceFlag(projectileData, 'DontTrackTarget') : false,
     preferHeroes: sourceFlag(row, 'PreferHeroes'),
     /** HeroDamageMultiplier is a percentage of the attack's damage; absent means 100%. */
     heroDamageScale: heroMultiplier ? heroMultiplier / 100 : 1,
@@ -224,7 +237,9 @@ function resolveStats(kind: GarrisonKind, level: number, splitMelee: boolean, re
  * Versioned battles opt PEKKA/Valkyrie into split timing with the third argument.
  */
 export function garrisonStats(kind: GarrisonKind, level: number, splitMelee = false, revised = false) {
-  if (garrisonTroopVersion(kind, level) === undefined)
+  if (isPreviewGuard(kind)
+    ? !Number.isInteger(level) || level < 1 || level > nativeLevelCount('characters', previewTroops[kind])
+    : garrisonTroopVersion(kind, level) === undefined)
     throw new Error(`Unsupported garrison troop: ${kind} ${level}`);
   const melee = splitMelee && (kind === 'pekka' || kind === 'valkyrie');
   const key = `${kind}:${level}${melee ? ':split' : ''}${revised ? ':19' : ''}`;

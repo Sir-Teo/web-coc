@@ -12,8 +12,8 @@ from native_art.source_csv import decoded_rows, records
 def equipment_links(items, inputs):
     links = {}
     for name, levels in items.items():
-        if levels[0].get('Deprecated', '').upper() == 'TRUE' or name == 'Blizzard Axe':
-            continue  # The Legendary axe has no playable hero setup yet.
+        if levels[0].get('Deprecated', '').upper() == 'TRUE':
+            continue
         owner = levels[0]['AllowedCharacters'].rstrip(';')
         changes = []
         for level, row in enumerate(levels, 1):
@@ -27,7 +27,7 @@ def equipment_links(items, inputs):
         require(changes and changes[0][0] == 1, 'Missing preview for ' + name)
         # Retain the internal save key, including the Queen's renamed Giant Arrow.
         links['Piercing Arrow' if name == 'Giant Arrow' else name] = changes
-    require(len(links) == 44, 'Review equipment roster')
+    require(len(links) == 45, 'Review equipment roster')
     return links
 
 
@@ -102,7 +102,9 @@ def generate(apk, equipment=False):
                     'Review scripting in ' + key)
             if equipment:
                 require('RemoveDefaultCharacterItem' not in row and not row.get('CharacterMaster')
-                        and row.get('CharacterDefense') != 'TRUE', 'Review actor setup in ' + key)
+                        and (row.get('CharacterDefense') != 'TRUE' or
+                             row['Character'] in ('Giant', 'Wizard', 'Valkyrie')),
+                        'Review actor setup in ' + key)
             if 'CharacterItem' in row or 'CharacterAbilityTimeMS' in row:
                 require(equipment and 'CharacterX' in row, 'Review equipment in ' + key)
         if equipment:

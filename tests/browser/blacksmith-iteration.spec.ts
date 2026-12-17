@@ -769,6 +769,7 @@ test('equipment previews play the selected level, return to details and leave th
       return { gear, ores, gems, army, spells, raidLog };
     });
   for (const [hero, slug, name, profile, level] of [
+    ['king', 'blizzard-axe', 'Blizzard Axe', 'ready', 8],
     ['prince', 'cosmic-portal', 'Portal Pendant', 'ready', 8],
     ['champion', 'shield-brooch', 'Shield Brooch', 'default', 1],
   ] as const) {
@@ -791,6 +792,15 @@ test('equipment previews play the selected level, return to details and leave th
       (hero) => window.__game.model.battle?.nativeHeroes?.find((h) => h.kind === hero)?.abilityUsed,
       hero,
     );
+    if (hero === 'king') {
+      await page.waitForFunction(() => (window.__game.model.replay?.time ?? 0) > 4);
+      await page.locator('[data-action=replay-pause]').tap();
+      expect(await page.evaluate(() => window.__game.model.battle?.defenders?.map(d => d.kind)))
+        .toEqual(['giant', 'giant', 'wizard', 'valkyrie']);
+      await page.screenshot({ path: 'output/menu-evidence/apk-native/axe-web-' + browserName + '.png' });
+      await page.locator('[data-action=replay-pause]').tap();
+      await page.waitForFunction(() => window.__game.model.battle?.nativeHeroes?.[0].repeat?.remaining === 1);
+    }
     if (hero === 'prince') {
       await page.waitForFunction(() => (window.__game.model.replay?.time ?? 0) > 5.1);
       await page.locator('[data-action=replay-pause]').tap();

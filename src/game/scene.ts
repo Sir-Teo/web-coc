@@ -128,7 +128,7 @@ import {
   troopSoundCues,
 } from './troop-sounds';
 import { SPELL_SOURCE } from './spell-progression';
-import { garrisonStats, isGarrisonKind } from './garrison-kinds';
+import { garrisonStats, isGarrisonKind, isPreviewGuard } from './garrison-kinds';
 import { nativeMeshTexture } from './native-mesh';
 import { characterBarHeight } from './character-poses';
 import {
@@ -363,6 +363,7 @@ const SPELL_COLOR: Record<string, number> = {
 };
 /** Ring colors for client spell rows cast through the version 45 spell engine. */
 const NATIVE_SPELL_COLOR: Record<string, number> = {
+  'Blizzard Axe Aura': 0x85e8ff,
   ShieldBroochBurst: 0xff8833,
   Jump: 0x9be86a,
   Freeze: 0x9fe3ff,
@@ -6838,6 +6839,33 @@ export class VillageScene extends Phaser.Scene {
       dot = this.dotShape();
     const p = this.unitPoint;
     for (const d of defenders) {
+      if (isPreviewGuard(d.kind)) {
+        let sprite = this.defenderSprites.get(d.id);
+        if (d.hp <= 0 || battle.elapsed < d.spawnedAt || !this.walkSheet(d.kind)) {
+          sprite?.setVisible(false);
+          continue;
+        }
+        const art = troopArt(d.kind);
+        const width = TROOPS[d.kind].width * art.displayScale;
+        if (!sprite) {
+          sprite = this.add.image(0, 0, `${d.kind}-walk`, art.idleFrame)
+            .setOrigin(0.5, 122 / 128).setDisplaySize(width, width).setData('defender', d.id);
+          this.defenderSprites.set(d.id, sprite);
+        }
+        this.interpolation.projectInto(p, d.x, d.y);
+        const target = d.path[0] ?? units.get(d.target ?? -1);
+        const frame = reduced || battle.finished || !d.path.length ? art.idleFrame
+          : Math.floor(battle.elapsed * 1000 / art.frameMs + Math.abs(d.id)) % 4;
+        if (target) sprite.setFlipX((target.x - d.x - target.y + d.y) * art.nativeFacing < 0);
+        if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
+        sprite.setPosition(p.x, p.y).setVisible(true);
+        if (sprite.depth !== p.y + 1) sprite.setDepth(p.y + 1);
+        const status = defenderStatusTint(d, battle.elapsed);
+        if (status) sprite.setTint(status.color);
+        else if (sprite.tintTopLeft !== 0xffffff) sprite.clearTint();
+        this.bar(p.x, p.y - width, 28, d.hp / d.maxHp, 0xea654d, markers);
+        continue;
+      }
       if (isGarrisonDefender(d)) {
         if (battle.elapsed >= d.spawnedAt && d.hp > 0) {
           this.interpolation.projectInto(p, d.x, d.y);

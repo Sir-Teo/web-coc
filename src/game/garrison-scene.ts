@@ -132,6 +132,8 @@ export class GarrisonPresentation {
     const wanted = new Set<number>();
     for (const defender of battle?.defenders ?? []) {
       if (
+        defender.kind === 'giant' ||
+        defender.kind === 'wizard' ||
         defender.kind === 'skeleton' ||
         defender.kind === 'guardian' ||
         defender.kind === 'repairer' ||

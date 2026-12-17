@@ -115,7 +115,7 @@ export function garrisonShotPoses(
   const result: GarrisonShotPose[] = [];
   if (!battle || reduced || !presentationLive(battle)) return result;
   for (const defender of battle.defenders ?? []) {
-    if (!isGarrisonDefender(defender) || !defender.shots?.length) continue;
+    if (!isGarrisonDefender(defender) || defender.kind === 'wizard' || !defender.shots?.length) continue;
     const flying = garrisonStats(defender.kind, defender.level).flying;
     for (const shot of defender.shots) {
       const pose = garrisonShotPose(

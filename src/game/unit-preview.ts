@@ -47,6 +47,7 @@ export interface PreviewContext {
   level: number;
   cameraScale?: number;
   cargo?: SiegeCargoSetup;
+  guards?: { kind: 'giant' | 'wizard' | 'valkyrie'; x: number; y: number; ms: number; level: number }[];
   balloons?: { x: number; y: number; step: number }[];
   petStart?: { x: number; y: number };
 }
@@ -243,13 +244,23 @@ function scenarioPreview(
           ...(validPet(kind) ? { pet: { kind, level } } : {}),
         });
       }
-      events.push({ ms, action: { step: 0, type: 'hero', hero, x, y } });
+      // Two King rows at one timestamp carry separate activation inputs.
+      // A later deployment (Portal Pendant) must still be emitted.
+      if (!events.some(e => e.ms === ms && e.action.type === 'hero' &&
+          e.action.hero === hero && e.action.x === x && e.action.y === y))
+        events.push({ ms, action: { step: 0, type: 'hero', hero, x, y } });
       if (activation != null && activation >= 0) {
         events.push({ ms: activation, action: { step: 0, type: 'ability', hero } });
       }
     } else if (defense) {
-      if (name !== 'Balloon') return null;
-      balloons.push({ x, y, ms });
+      if (name === 'Balloon') balloons.push({ x, y, ms });
+      else {
+        const guard = TROOP_KEYS.find(k => TROOP_SOURCE[k] === name);
+        if (guard !== 'giant' && guard !== 'wizard' && guard !== 'valkyrie') return null;
+        // Valkyrie 7 is the captured defending variant.
+        const level = guard === 'valkyrie' ? 7 : initial.troopLevels[guard];
+        (context.guards ??= []).push({ kind: guard, x, y, ms, level });
+      }
     } else {
       const troop = TROOP_KEYS.find((k) => TROOP_SOURCE[k] === name);
       if (!troop) return null;

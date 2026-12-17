@@ -45,8 +45,8 @@ it('uses the level-linked equipment scene and ordered activation times for every
       levels++;
     }
   }
-  expect(scenes.size).toBe(49);
-  expect(levels).toBe(972);
+  expect(scenes.size).toBe(51);
+  expect(levels).toBe(1005);
 });
 
 it('runs every equipment scenario with no village spend', () => {
@@ -124,3 +124,41 @@ it.each([
   });
   expect(princeAt(redeploy - 1).recalledHp).toBe(hp);
 });
+
+it.each([1, 6, 7, 33])(
+  'plays two inputs on one King and restores the defending wave at level %i',
+  (level) => {
+    const { data, context } = equipmentPreview('blizzard-axe', level)!;
+    const guards = [
+      ['giant', 31, 31],
+      ['giant', 32, 31],
+    ];
+    if (level >= 7) guards.push(['wizard', 30, 31], ['valkyrie', 29, 29]);
+    expect(context.guards?.map((g) => [g.kind, g.x, g.y])).toEqual(guards);
+    expect(data.actions.filter((a) => a.type === 'hero')).toEqual([
+      { type: 'hero', hero: 'king', step: 2, x: 22, y: 17 },
+    ]);
+    const viewer = new GameModel();
+    expect(viewer.openReplay(data, null, context)).toBe(true);
+    const at = (ms: number) => {
+      expect(viewer.seekReplay(ms / 1000)).toBe(true);
+      for (let i = 0; i < 100 && viewer.replay!.seeking; i++) viewer.step(0.05);
+      expect(viewer.replay!.seeking).toBe(false);
+      return viewer.battle!;
+    };
+    const start = at(100);
+    expect(start.defenders?.map((d) => [d.kind, d.x, d.y])).toEqual(guards);
+    expect(start.defenders?.every((d) => d.spawnedAt === 0.1)).toBe(true);
+    const id = start.nativeHeroes![0].unitId;
+    expect(at(2999).nativeHeroes![0].abilityUsed).toBeFalsy();
+    expect(at(3000).nativeHeroes![0].repeat?.remaining).toBe(2);
+    expect(at(6000).units.filter((u) => u.kind === 'wizard')).toHaveLength(level < 7 ? 4 : 0);
+    expect(at(12999).nativeHeroes![0].repeat?.remaining).toBe(2);
+    const end = at(13000);
+    expect(end.nativeHeroes![0]).toMatchObject({ unitId: id, repeat: { remaining: 1 } });
+    const wave = structuredClone(end.defenders);
+    expect(at(3000).nativeHeroes![0].repeat?.remaining).toBe(2);
+    expect(at(13000).defenders).toEqual(wave);
+    expect(at(100).defenders?.map((d) => [d.kind, d.x, d.y])).toEqual(guards);
+  },
+);
