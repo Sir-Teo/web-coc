@@ -60,12 +60,30 @@ as Sweet Victory, including after a Ladder loss.
 
 The compact layout, section shortcuts and links into unit details are web
 adaptations. On narrow screens the columns stack. The profile uses local
-village statistics in place of online clan and social fields. Guardians
-share the saved Town Hall upgrade level. Opening the roster leaves the
-selected defender in place. Temporary Super Troop boosts are excluded.
+village statistics in place of online clan and social fields. Opening
+the roster leaves the selected defender in place. Temporary Super Troop boosts are excluded.
 
 ```sh
 python3 scripts/import-apk-player-profile.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+### Guardian details
+
+The [Guardian records](guardian-sources-19.json) trace the portraits to
+each `BannerExportName` in the supplied package. The importer skips the
+bounds layer and checks combat data against the existing tables. The
+[menu data](guardians-19.json) includes descriptions, selection labels,
+Logger's new pushback and upgrade costs through Town Hall 18. Smasher's
+additional levels require Town Hall 19 and are outside the web game's cap.
+
+Each Guardian has its own level. Existing saves retain their earned level
+for all three until the first separate upgrade finishes. The profile offers
+a preview at level one before unlock. Select changes the defender, including
+while a different Guardian trains. Training starts at the Town Hall.
+The shared detail panel is a web adaptation.
+
+```sh
+python3 scripts/import-apk-guardians.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
 ### Hero and pet details

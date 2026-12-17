@@ -87,9 +87,13 @@ and Lightning are covered by [the Builder tests](../tests/defending-builder.test
   1-tile same-layer splash, 1000 death damage. Smasher: 1.25-tile swing with 2.5-tile splash that
   reaches air, enrages (+60% damage, +1.5 tiles/s) when its Town Hall falls, releases
   `SmasherRageArea` on death. Logger: 7-tile log that rolls 5–6 tiles past the target, striking and
-  pushing every unit within 1.8 tiles of its path by 1.5 tiles. Poison affects Guardians at the
-  client's 30%; defensive Rage applies fully. Guardians are chosen and upgraded (upgrade_data
-  `GuardianGeneral`) from the Town Hall. Longshot search radius is 16 tiles in the client versus
+  pushing every unit within 1.8 tiles of its path by one tile in replay version 308.
+  Older replays keep the 1.5-tile push. Poison affects Guardians at the client's 30%.
+  Defensive Rage applies fully. [Version 19 upgrade data](../reference/hud/guardians-19.json)
+  uses `GuardianSmasher` for Smasher and `GuardianGeneral` for Longshot and Logger.
+  Each Guardian trains separately at the Town Hall. You can change defenders during
+  training, but the Guardian in training cannot defend.
+  Longshot search radius is 16 tiles in the client versus
   17 on the wiki.
 
 ## Traps
