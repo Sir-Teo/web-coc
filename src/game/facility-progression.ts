@@ -14,18 +14,19 @@ const housed = (name: string) =>
     capacity: row.production!,
   }));
 
+function addedFacility(kind: 'laboratory' | 'spellfactory') {
+  const { hp, level } = homeLevels[kind];
+  return { hp, cost: upgradeCost(kind, level - 1), seconds: upgradeSeconds(kind, level - 1) };
+}
+
 /** Undiscounted Home Village army facilities. Sources: docs/FACILITY-PROGRESSION.md. */
 export const FACILITY_LEVELS = {
   barracks: rows('Barracks'),
-  laboratory: [
-    ...rows('Laboratory'),
-    {
-      hp: homeLevels.laboratory.hp,
-      cost: upgradeCost('laboratory', homeLevels.laboratory.level - 1),
-      seconds: upgradeSeconds('laboratory', homeLevels.laboratory.level - 1),
-    },
+  laboratory: [...rows('Laboratory'), addedFacility('laboratory')],
+  spellfactory: [
+    ...housed('Spell Factory'),
+    { ...addedFacility('spellfactory'), capacity: homeLevels.spellfactory.capacity },
   ],
-  spellfactory: housed('Spell Factory'),
   darkbarracks: native.buildings.darkbarracks.levels,
   darkspellfactory: native.buildings.darkspellfactory.levels,
 };
@@ -42,4 +43,4 @@ export function facilityProgression(kind: BuildingKind, level: number) {
 
 /** No completed factory means no housing; imported extra factories do not stack. */
 export const spellFactoryCapacity = (level: number) =>
-  native.buildings.spellfactory.levels[level - 1]?.capacity ?? 0;
+  FACILITY_LEVELS.spellfactory[level - 1]?.capacity ?? 0;

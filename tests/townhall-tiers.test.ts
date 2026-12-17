@@ -63,7 +63,9 @@ describe('Town Hall tier catalog', () => {
       expect(name, kind).toBeTruthy();
       for (let th = 1; th <= 18; th++) {
         const archived = name === 'Town Hall' ? MAX_TOWNHALL : sourceCeiling(name, th);
-        const level = th === 18 ? additions[kind] ?? archived : archived;
+        const level = kind === 'spellfactory' && th >= 17
+          ? 10
+          : th === 18 ? additions[kind] ?? archived : archived;
         const count = name === 'Town Hall' ? 1 : level ? sourceCount(name, th) : 0;
         expect(maxCountFor(kind, th), `${name} count TH${th}`).toBe(count);
         expect(maxLevelFor(kind, th), `${name} level TH${th}`).toBe(count ? level : 0);

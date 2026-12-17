@@ -34,7 +34,7 @@ it('uses each playable destination exactly once, including instant projects', ()
       ).toEqual(quotes[level]);
     destinations += quotes.length;
   }
-  expect(destinations).toBe(586);
+  expect(destinations).toBe(587);
   expect([1, 2, 3, 4].map((n) => buildPrice('builder', n))).toEqual(
     [0, 500, 1000, 2000].map((cost) => ({ resource: 'gems', cost })),
   );

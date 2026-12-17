@@ -136,6 +136,7 @@ try {
   towerSave.buildings.push(
     makeBuilding(towerSave.nextId++, 'firecrackertower', 15, 22, 2),
     makeBuilding(towerSave.nextId++, 'clancastle', 22, 14, 15),
+    makeBuilding(towerSave.nextId++, 'spellfactory', 26, 13, 10),
     makeBuilding(towerSave.nextId++, 'goldmine', 14, 13, 18),
     makeBuilding(towerSave.nextId++, 'collector', 18, 13, 18),
     makeBuilding(towerSave.nextId++, 'darkdrill', 22, 13, 12),

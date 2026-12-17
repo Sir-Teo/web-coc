@@ -109,7 +109,9 @@ describe('native army facility progression', () => {
     ] as const)
       for (let th = 10; th <= MAX_TOWNHALL; th++) {
         counts[kind].push(sourceCount(name, th));
-        caps[kind].push(kind === 'laboratory' && th === 19 ? 17 : sourceCeiling(name, th));
+        if (kind === 'laboratory' && th === 19) caps[kind].push(17);
+        else if (kind === 'spellfactory' && th >= 17) caps[kind].push(10);
+        else caps[kind].push(sourceCeiling(name, th));
       }
     for (const kind of ['barracks', 'laboratory', 'spellfactory'] as const)
       for (let th = 1; th <= MAX_TOWNHALL; th++) {
@@ -144,6 +146,10 @@ describe('native army facility progression', () => {
 
   it('uses completed factory housing without multiplying it for imported extra factories', () => {
     expect([0, 1, 2, 3, 4, 5].map(spellFactoryCapacity)).toEqual([0, 2, 4, 6, 8, 10]);
+    expect(FACILITY_LEVELS.spellfactory[9]).toEqual({
+      hp: 1220, cost: 18_500_000, seconds: 10.5 * 86400, capacity: 10,
+    });
+    expect(spellFactoryCapacity(10)).toBe(10);
     expect(FACILITY_LEVELS.spellfactory.slice(3, 5)).toEqual([
       { hp: 600, cost: 1200000, seconds: 172800, capacity: 8 },
       { hp: 720, cost: 2000000, seconds: 259200, capacity: 10 },

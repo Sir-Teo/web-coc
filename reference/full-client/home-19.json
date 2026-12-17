@@ -316,6 +316,18 @@
       "storedGold": 0,
       "storedElixir": 0,
       "storedDark": 0
+    },
+    "spellfactory": {
+      "name": "Spell Factory",
+      "level": 10,
+      "townhall": 17,
+      "hp": 1220,
+      "size": 3,
+      "export": "spell_factory_lvl10",
+      "storedGold": 0,
+      "storedElixir": 0,
+      "storedDark": 0,
+      "capacity": 10
     }
   },
   "treasury": {

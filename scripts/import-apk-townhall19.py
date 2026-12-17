@@ -42,6 +42,7 @@ LEVELS = {
     'goldmine': ('Gold Mine', 18),
     'collector': ('Elixir Collector', 18),
     'darkdrill': ('Dark Elixir Drill', 12),
+    'spellfactory': ('Spell Factory', 10),
 }
 
 
@@ -231,6 +232,9 @@ def generate(archive):
             stats['specialized'] = True
         if kind == 'builder':
             stats.update(base=row['ExportNameBase'], ruin=row['ExportNameDamaged'])
+        if kind == 'spellfactory':
+            require(row['HousingSpaceAlt'] == row['UnitProduction'], 'Review spell housing')
+            stats.update(capacity=int(row['HousingSpaceAlt']))
         if kind == 'blacksmith':
             require(stats['townhall'] == 18, 'Review Blacksmith unlock')
             stats.update(shiny=int(row['MaxStoredCommonOre']), glowy=int(row['MaxStoredRareOre']),

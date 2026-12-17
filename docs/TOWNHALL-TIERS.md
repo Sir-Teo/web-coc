@@ -206,7 +206,7 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 | 14   | **Builder's Hut 2–4**, the first armed huts — Bomb 8×10, Giant Bomb 7×8, Air Bomb 7×9, Wall 325×15, Air Defense 12         |
 | 15   | **Monolith 1×1** and **Spell Tower 2×1**, Cannon 21 and Archer Tower 21 — the last of both — Spell Factory 8, Army Camp 12 |
 | 16   | Gold Mine and Elixir Collector 17, Spell Factory 9, Dark Elixir Drill 11                                                   |
-| 17   | Archer Tower ×9, Seeking Air Mine 9×7, Giant Bomb 8×11, Barracks 19                                                        |
+| 17   | Archer Tower ×9, Seeking Air Mine 9×7, Giant Bomb 8×11, Barracks 19, Spell Factory 10                                                        |
 | 18   | Wizard Tower ×6, Air Bomb 8×13, Wall 19, Laboratory 16, Hero Hall 12, King 110, Skeleton Trap 5, Blacksmith 11, Gold Mine and Elixir Collector 18, Dark Elixir Drill 12                     |
 | 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Builder's Hut 9, Hidden Tesla 18, X-Bow 14, Ricochet Cannon 5, Multi-Archer Tower 5, Multi-Gear Tower 4, Firecracker Tower ×2 at level 2, Spiky Tower ×2 at level 2, Clan Castle 15, Hero Hall 13, Laboratory 17, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
 

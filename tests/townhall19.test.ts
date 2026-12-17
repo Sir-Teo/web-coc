@@ -211,21 +211,25 @@ it.each([
   ['ricochetcannon', 5, 28_000_000, 14, 6500, 313],
   ['firecrackertower', 2, 32_000_000, 15, 6700, 314],
   ['squadbarracks', 12, 32_000_000, 16, 1160, 317],
-  ['goldmine', 18, 8_500_000, 3, 1450, 325],
-  ['collector', 18, 8_500_000, 3, 1450, 325],
-  ['darkdrill', 12, 12_500_000, 6.5, 1650, 325],
-  ['blacksmith', 11, 31_000_000, 15.5, 1700, 324],
+  ['spellfactory', 10, 18_500_000, 10.5, 1220, 326, 17],
+  ['goldmine', 18, 8_500_000, 3, 1450, 325, 18],
+  ['collector', 18, 8_500_000, 3, 1450, 325, 18],
+  ['darkdrill', 12, 12_500_000, 6.5, 1650, 325, 18],
+  ['blacksmith', 11, 31_000_000, 15.5, 1700, 324, 18],
   ['laboratory', 17, 30_500_000, 15, 1550, 315],
   ['herohall', 13, 30_500_000, 15.5, 6200, 315],
   ['clancastle', 15, 31_500_000, 16, 6200, 315],
 ] as const)(
   'upgrades %s, reloads it and gates its practice replay at the first compatible version',
-  (kind, level, cost, days, hp, version = 312) => {
+  (kind, level, cost, days, hp, version = 312, gate = 19) => {
     const m = village();
     const item = makeBuilding(m.state.nextId++, kind, 30, 24, level - 1);
     m.state.buildings.push(item);
     const currency = BUILDINGS[kind].resource;
-    const gate = ['blacksmith', 'goldmine', 'collector', 'darkdrill'].includes(kind) ? 18 : 19;
+    if (gate < 18) {
+      // Guardians only move into the Town Hall at level 18.
+      m.state.buildings[0] = makeBuilding(1, 'townhall', 20, 20, gate);
+    }
     m.state[currency] = cost;
     m.townhall!.level = gate - 1;
     expect(m.upgradeIssue(item)?.kind).toBe('townhall');
