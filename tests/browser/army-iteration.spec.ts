@@ -534,3 +534,81 @@ test('every Super Troop quote, availability filter, cancellation and potion acti
   await expect(page.locator('.army-over-capacity')).toContainText('Power Potion');
   await expect(page.locator('[data-siege-reserve]')).toBeVisible();
 });
+
+test('every trainable stack can be added, filled and removed from the tile and lineup', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await lateVillage(page);
+  await page.evaluate(async () => {
+    const { model: m } = window.__game;
+    const { maxLevelFor } = await import('/src/game/data.ts');
+    m.townhall!.level = 19;
+    for (const b of m.state.buildings) {
+      if (
+        [
+          'barracks',
+          'darkbarracks',
+          'workshop',
+          'spellfactory',
+          'darkspellfactory',
+          'squadbarracks',
+        ].includes(b.kind)
+      )
+        b.level = maxLevelFor(b.kind, 19);
+    }
+    m.clearArmy();
+  });
+  await page.locator('.train-add').tap();
+  const rows = await page.evaluate(async () => {
+    const { model: m, hud } = window.__game;
+    const { TROOP_KEYS, SPELL_KEYS, TROOPS, SPELLS, isSpellKind } =
+      await import('/src/game/data.ts');
+    const { SQUAD_KEYS, SQUADS, isSquad } = await import('/src/game/squads.ts');
+    const { superOriginal } = await import('/src/game/special-troops.ts');
+    const rows = [];
+    for (const kind of [...TROOP_KEYS, ...SQUAD_KEYS, ...SPELL_KEYS]) {
+      const spell = isSpellKind(kind);
+      const squad = isSquad(kind);
+      if (!spell && !squad && superOriginal(kind))
+        m.state.superBoosts = { [kind]: m.clock + 3600000 };
+      const type = spell ? 'spell' : squad ? 'squad' : 'troop';
+      const verb = spell ? 'brew' : 'train';
+      const name = (spell ? SPELLS[kind] : squad ? SQUADS[kind] : TROOPS[kind]).name;
+      const stock = () => (spell ? m.state.spells[kind] : (m.state.army[kind] ?? 0));
+      const room = spell ? m.spellRoom(kind) : m.troopRoom(kind);
+      if (!room || stock()) throw Error(`${kind}: expected an empty unlocked stack`);
+      // Filter before exercising each stack so the drawer only patches matching cards.
+      const field = document.querySelector<HTMLInputElement>('#army-search')!;
+      field.value = name;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      const actions: string[] = [];
+      function use(action: string, expected: number, parent = '.army-tile') {
+        const button = document.querySelector<HTMLButtonElement>(
+          `${parent} [data-action="${action}:${kind}"]`,
+        );
+        if (!button || button.disabled || !button.offsetWidth)
+          throw Error(`${kind}: unavailable ${action}`);
+        button.click();
+        hud.render();
+        const count = document.querySelector(`[data-army-count="${type}:${kind}"]`);
+        if (stock() !== expected || count?.textContent !== String(expected))
+          throw Error(
+            `${kind} after ${action}: expected ${expected}, got ${stock()} / ${count?.textContent}`,
+          );
+        actions.push(action);
+      }
+      use(verb, 1);
+      use(squad ? 'remove-squad' : 'lineup-' + type, 0, '.army-overview-chips');
+      if (!spell && room >= 5) use('train-five', 5);
+      if (spell || room !== 5) use(verb + '-fill', room);
+      const full = document.querySelector<HTMLButtonElement>(`[data-action="${verb}:${kind}"]`);
+      if (!full?.disabled) throw Error(kind + ' still enabled at capacity');
+      use('remove-' + type, room - 1);
+      if (room > 1) use('remove-' + (room > 2 ? 'all-' : '') + type, 0);
+      rows.push({ kind, name, room, type, actions });
+    }
+    return rows;
+  });
+  writeFileSync(info.outputPath('preparation.json'), JSON.stringify(rows, null, 2));
+});
