@@ -24,7 +24,7 @@ async function boot(page: Page) {
   });
 }
 
-test('all 154 scout panels render the actual stage and applicable controls', async ({ page }) => {
+test('all scout panels render the actual stage and applicable controls', async ({ page }) => {
   await boot(page);
   const problems = await page.evaluate(async () => {
     const { model: m, hud } = window.__game;
@@ -49,8 +49,17 @@ test('all 154 scout panels render the actual stage and applicable controls', asy
         : nativeBuildings(i).filter(
             (b) => b.kind !== 'tesla' && b.kind !== 'wall' && !isTrap(b.kind),
           );
-      if (panel.querySelectorAll('.scout-marker').length !== visible.length)
+      if (panel.querySelectorAll('.scout-marker:not([data-scout-post])').length !== visible.length)
         errors.push(`${i}: concealed or missing marker`);
+      const banners = view.row.gate.pending ? [] : view.row.drill?.heroFlags ?? [];
+      if (panel.querySelectorAll('[data-scout-post]').length !== banners.length)
+        errors.push(`${i}: banner count`);
+      for (const post of banners) {
+        const marker = panel.querySelector<HTMLImageElement>(`[data-scout-post="${post.kind}"]`);
+        const control = panel.querySelector(`[data-action="scout-highlight:hero-${post.kind}"]`);
+        if (!marker || !control || !marker.src.endsWith(`banner-${post.kind}.png`))
+          errors.push(`${i}: missing ${post.kind}`);
+      }
       view.defenses.forEach(({ count }, group) => {
         if (panel.querySelectorAll(`[data-defense-group="${group}"]`).length !== count)
           errors.push(`${i}: defense highlights for group ${group}`);
@@ -185,4 +194,61 @@ test('scout Close dismisses the preview while Back restores the campaign row', a
   await thumbnail.tap();
   await page.locator('.campaign-scout').getByRole('button', { name: 'Back to campaign' }).tap();
   await expect(thumbnail).toBeFocused();
+});
+
+test('Practice banners locate the same four defenders in Scout and battle', async ({ page, browserName }) => {
+  await boot(page);
+  const out = 'output/menu-evidence/practice-posts';
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.locator('.attack-btn').tap();
+  await page.getByRole('tab', { name: 'Practice', exact: true }).tap();
+  await page.getByRole('button', { name: 'Scout Bane of the Ring' }).tap();
+  const board = page.locator('.scout-board');
+  await expect(board.locator('[data-scout-post]')).toHaveCount(4);
+  const queen = page.getByRole('button', { name: 'Locate Archer Queen, level 70' });
+  const warden = page.getByRole('button', { name: 'Locate Grand Warden, level 50' });
+  const tower = page.locator('[data-action="scout-highlight:0"]');
+  await tower.tap();
+  await expect(board.locator('.located')).toHaveCount(8);
+  await queen.tap();
+  await expect(tower).toHaveAttribute('aria-pressed', 'false');
+  await expect(board.locator('.located')).toHaveAttribute('data-scout-post', 'queen');
+  await expect(board).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: `${out}/queen-${browserName}.png` });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await warden.tap();
+  await expect(queen).toHaveAttribute('aria-pressed', 'false');
+  await expect(board.locator('.located')).toHaveAttribute('data-scout-post', 'warden');
+  await expect(page.locator('[data-map-caption]')).toContainText('Grand Warden · Level 50');
+  await page.screenshot({ path: `${out}/warden-${browserName}.png` });
+  await page.evaluate(() => {
+    const { scene, game } = window.__game;
+    scene.paused = false;
+    game.loop.wake();
+  });
+  await page.locator('[data-scout-primary]').tap();
+  await page.waitForFunction(() => {
+    const { model, scene } = window.__game;
+    return model.battle?.heroBanners?.length === 4 && scene.artSettled && !scene.scoutingArtNotice();
+  });
+  await expect.poll(() => page.evaluate(() => {
+    const { scene, model } = window.__game;
+    return model.battle!.heroBanners!.map(({ kind }, i) => {
+      const image = scene.decorationSprites.get(-i - 1);
+      return image?.visible && image.texture.key === 'hero-banner-' + kind;
+    });
+  })).toEqual([true, true, true, true]);
+  await page.evaluate(async () => {
+    const { scene } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    // Grand Warden at source tile (33, 37) plus border and half a footprint.
+    const point = iso(36, 40);
+    scene.setZoom(1);
+    scene.cameras.main.centerOn(point.x, point.y);
+    scene.clampCamera();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.screenshot({ path: `${out}/battle-${browserName}.png` });
+  expect(errors).toEqual([]);
 });

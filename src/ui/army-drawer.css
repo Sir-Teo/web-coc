@@ -446,6 +446,9 @@
     0 0 0 3px #7b3a16,
     0 0 9px 4px #ffdc0077;
 }
+.scout-marker.located[data-scout-post] {
+  transform: scale(1.6);
+}
 .campaign-scout-defenses li:has(button) {
   display: grid;
   padding: 0;
@@ -467,6 +470,13 @@
     inset 0 1px white,
     0 2px #b39868;
   cursor: pointer;
+}
+.scout-heroes button {
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  img {
+    object-fit: contain;
+  }
 }
 .campaign-scout-defenses button[aria-pressed='true'] {
   background: linear-gradient(#ffec98, #ffd051);

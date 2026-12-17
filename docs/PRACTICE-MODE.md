@@ -75,7 +75,19 @@ star. The Campaign tab retains the same lessons at their saved stage numbers.
 - **Cards.** The campaign card is labelled "PRACTICE" and says what the level brings ("Fought with its own army: 26 troops. Yours stays home."). The scout page lists the army, troop by troop, under "Army provided". The section picker calls the part of the list "Practice".
 - **Starter Challenges.** Their two Practice tasks ("Win 3x/9x total Stars from Practice Levels") now count the best stars on each level (see [STARTER-CHALLENGES.md](STARTER-CHALLENGES.md)).
 
-- **Defending heroes.** Sixteen levels defend with heroes, from Hot Stuff's level 5 King to the King, Queen, Warden and Royal Champion in Bane of the Ring. Each stands guard on the hero flag its level file places (Hog Rush's King at the client's 17, 24, so at 20, 27 here), not round the Hero Hall.
+- **Defending heroes.** Sixteen lessons contain 34 Hero Banners. In Scout, tap a defender's
+  name and level to highlight the corresponding post. The same post appears in battle.
+  Hog Rush places the King's banner at source tile (17, 24). After the two-tile board
+  border, its footprint starts at (19, 26) and the King guards its center at (20, 27).
+  Banners survive attacks and stay out of the destruction total. The web game applies its
+  1.5-tile building deployment margin to these posts. The native margin remains unverified.
+
+Version 330 restores the posts from recorded defender centers that match the lesson's
+source positions. Older recordings keep their original deployment boundaries. Exported
+files preserve `fixedArmy` so importing a lesson restores its full board, supplied
+reinforcements and deployment rules. Files previously exported without that field cannot
+reliably distinguish the original mode. The [round-trip test](../tests/practice-mode.test.ts)
+deploys at tile (51, 1) in all 19 lessons and plays the imported recordings.
 
 A battle fought this way is marked `fixedArmy` in its replay setup. Its army and levels are recorded as fought, so the replay plays back the level's army. A replay may carry `fixedArmy` only for a campaign village, not with `practice` (your own village) or a ladder match.
 
@@ -172,7 +184,8 @@ The guide sits beside the battle, not in its replay setup. A frozen moment is si
 
 `python3 scripts/import-native-practice.py --check --apk "$APK"` verifies the
 19 lesson records, the deployment table and the English titles and prompts
-against the package. The 19.32.20 package agrees with the pinned catalog
+against the package. It also checks the defender names and levels against the runtime
+rosters and pairs each pinned `heroFlags` entry with its defender and package art. The 19.32.20 package agrees with the pinned catalog
 on 171 army rows and 417 ordered steps after normalizing explicit false
 Castle flags. The two added layouts downloaded from the package's asset
 bundle have the same SHA-256 hashes as the pinned layouts. Level JSON files
