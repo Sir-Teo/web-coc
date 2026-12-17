@@ -1,4 +1,5 @@
 import profile from '../../reference/full-client/squads-19.json' with { type: 'json' };
+import type { Army } from './model';
 import type { TroopKind } from './data';
 import { TROOP_SOURCE, unitKindForName } from './native-units';
 
@@ -31,6 +32,18 @@ export const squadGroups = (kind: SquadKind) => formations.get(kind)!;
 export const squadUnits = (army: SquadStock) => SQUAD_KEYS.reduce(
   (n, k) => n + (army[k] ?? 0) * squadGroups(k).reduce((sum, g) => sum + g.count, 0), 0,
 );
+
+/** Count actual bodies for camps and combat flags without changing deployable stock. */
+export function withSquadMembers(army: Army): Army {
+  if (!hasSquads(army)) return army;
+  const counts = { ...army };
+  for (const k of SQUAD_KEYS) {
+    const stacks = army[k];
+    if (stacks)
+      for (const group of squadGroups(k)) counts[group.troop] += group.count * stacks;
+  }
+  return counts;
+}
 
 /** Renderers and audio load the individual units. The squad itself only has a card. */
 export function* armyBodies(army: Record<string, number>) {

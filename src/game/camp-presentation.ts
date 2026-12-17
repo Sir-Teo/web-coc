@@ -1,4 +1,5 @@
 import { OBSTACLES, type Obstacle } from './obstacles';
+import { withSquadMembers } from './squads';
 import { campCapacity } from './camp-stats';
 import { MAP_SIZE } from './grid';
 import { BUILDINGS, isTrap, TROOPS, TROOP_KEYS, type TroopKind } from './data';
@@ -14,16 +15,17 @@ export type CampActor = {
   offsetX: number;
   offsetY: number;
 };
-// Preserve the visible roster of old saves that could prepare 660 one-space troops.
+// Four level 14 camps fit 23 Barch Squads and seven single troops, or 697 bodies.
 // This is a rendering safety limit, not camp capacity or a training allowance.
-export const MAX_CAMP_ACTORS = 660;
+export const MAX_CAMP_ACTORS = 700;
 
 export function campPlan(
-  army: Army,
+  stock: Army,
   buildings: Building[],
   obstacles: readonly Obstacle[] = [],
 ): CampActor[] {
   const camps = buildings.filter((b) => b.kind === 'camp' && !b.constructing);
+  const army = withSquadMembers(stock);
   if (!camps.length || !TROOP_KEYS.some((k) => army[k] > 0)) return [];
   const occupied = new Set<string>();
   for (const b of buildings) {

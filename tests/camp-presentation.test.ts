@@ -17,6 +17,16 @@ describe('camp occupants', () => {
     expect(army).toEqual(original);
   });
 
+  it('shows all squad members alongside individually trained troops without spending stock', () => {
+    const army = { ...emptyArmy(), barchersquad: 23, archer: 7 };
+    const camps = [2, 10, 18, 26].map((x, i) => makeBuilding(i + 1, 'camp', x, 10, 14));
+    const actors = campPlan(army, camps);
+    expect(actors.filter(a => a.kind === 'archer')).toHaveLength(352);
+    expect(actors.filter(a => a.kind === 'swordsman')).toHaveLength(345);
+    expect(new Set(actors.map(a => a.id)).size).toBe(697);
+    expect(army).toEqual({ ...emptyArmy(), barchersquad: 23, archer: 7 });
+  });
+
   it('distributes housing across all completed camps in proportion to their actual capacity', () => {
     const buildings = [
       makeBuilding(1, 'camp', 3, 3, 1),

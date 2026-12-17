@@ -69,8 +69,9 @@ test('train, inspect and deploy a mixed squad from the barracks', async ({ page 
   await page.locator('.modal [data-action="squad-catalog:barchersquad"]').tap();
   await page.locator('.army-tile [data-action="remove-squad:giantwizardsquad"]').tap();
   await expect(page.locator('[data-army-capacity="troops"]')).toContainText('15/');
-  await control('train:wallbreakersquad').tap();
+  for (let i = 0; i < 3; i++) await control('train:wallbreakersquad').tap();
   await control('close-drawer').tap();
+  await expect.poll(() => page.evaluate(() => window.__game.scene.ambientUnits.length)).toBe(45);
   await page.evaluate(() => window.__game.model.startBattle(0, true));
   await expect(control('squad:barchersquad')).toBeVisible();
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
@@ -90,6 +91,11 @@ test('train, inspect and deploy a mixed squad from the barracks', async ({ page 
   await expect(control('squad:barchersquad')).toBeDisabled();
   await expect.poll(() => page.evaluate(() => window.__game.model.battle?.units.length)).toBe(30);
   await page.screenshot({ path: evidence + 'battle.png', animations: 'disabled' });
+  await control('squad:wallbreakersquad').tap();
+  await page.touchscreen.tap(spot.x, spot.y);
+  await page.touchscreen.tap(spot.x, spot.y);
+  await expect.poll(() => page.evaluate(() =>
+    window.__game.model.battle?.remaining.wallbreakersquad)).toBe(1);
   await page.evaluate(() => window.__game.model.finishBattle());
   await expect(page.locator('.result-army-list .result-unit[aria-label*="Barch Squad"]')).toHaveCount(1);
   expect(errors).toEqual([]);

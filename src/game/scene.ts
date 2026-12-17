@@ -1,4 +1,5 @@
-import { armyBodies } from './squads';
+import { ARMY_KEYS } from './army';
+import { armyBodies, withSquadMembers } from './squads';
 import { BuildingTimer, preloadBuildingTimer } from './building-timer';
 import indicators from '../../reference/hud/collection-19.json' with { type: 'json' };
 import { collectionIndicator, isCollector } from './collector-production';
@@ -1046,8 +1047,9 @@ export class VillageScene extends Phaser.Scene {
     // Walk sheets of the classic troops the village's army holds: they walk around its camps.
     // The others load when a camp or a battle first shows one (see walkSheet); the dev server
     // loads them all, as it does every art family.
+    const occupants = withSquadMembers(this.model.state.army);
     for (const k of TROOP_KEYS)
-      if (hasWalkSheet(k) && (EAGER_FAMILIES || this.model.state.army[k] > 0))
+      if (hasWalkSheet(k) && (EAGER_FAMILIES || occupants[k] > 0))
         this.load.spritesheet(`${k}-walk`, walkSheetUrl(k), WALK_FRAMES);
     // Extra / siege / super troops have no walk spritesheet and no scene texture: battle and
     // camp sprites fall back to the transparent `troop-fallback` texture (plus a ground marker)
@@ -3116,12 +3118,13 @@ export class VillageScene extends Phaser.Scene {
       const hit = this.pickBuilding(world.x, world.y, grid);
       if (this.model.deployBlocked(grid.x, grid.y) && this.inspectBattleDefense(hit)) return;
       if (!this.model.deploymentSelected) return;
-      // A second tap on the same spot commits a full squad, the way rapid taps do in Clash.
+      // Rapid taps batch individual troops. A squad tap already deploys a full formation.
       const now = performance.now();
       const kind =
         this.model.activeHero || this.model.activeHeroKind ? null : this.model.activeSquad ?? this.model.activeTroop;
       const lastTap = this.lastTap;
       const repeat =
+        !this.model.activeSquad &&
         lastTap?.kind === kind &&
         now - lastTap.t < 380 &&
         Math.hypot(grid.x - lastTap.x, grid.y - lastTap.y) < 1.4;
@@ -4422,7 +4425,7 @@ export class VillageScene extends Phaser.Scene {
     const buildings = this.model.buildings;
     const obstacles = this.model.obstacles;
     const signature =
-      TROOP_KEYS.map((k) => army[k]).join(',') +
+      ARMY_KEYS.map((k) => army[k]).join(',') +
       '|' +
       buildings
         .map((b) => `${b.id}:${b.kind}:${b.x}:${b.y}:${b.level}:${!!b.constructing}`)

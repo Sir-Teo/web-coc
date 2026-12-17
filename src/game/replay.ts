@@ -1,4 +1,4 @@
-import { SQUAD_KEYS, isSquad, squadUnits, squadGroups, validSquadStock, type SquadKind } from './squads';
+import { SQUAD_KEYS, isSquad, squadUnits, withSquadMembers, validSquadStock, type SquadKind } from './squads';
 import type { TroopKind } from './data';
 import { practiceLevelAt } from './practice-mode';
 import { prepareSiegeCargo, SIEGE_CARGO_REPLAY_VERSION, type SiegeCargoSetup } from './siege-cargo';
@@ -470,10 +470,9 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const cargo = practiceCargo ?? lessonCargo;
   // Cargo enables the same per-troop combat rules as the army without adding deployable stock.
   const wagon = version >= SKY_WAGON_VERSION && setup.army.skywagon > 0;
-  const squads = version >= SQUADS_VERSION ? SQUAD_KEYS.filter(k => setup.army[k]) : [];
-  const s = cargo || wagon || squads.length ? { ...setup, army: { ...setup.army } } : setup;
-  for (const k of squads)
-    for (const group of squadGroups(k)) s.army[group.troop] += group.count * setup.army[k]!;
+  const roster = version >= SQUADS_VERSION ? withSquadMembers(setup.army) : setup.army;
+  const s = roster !== setup.army ? { ...setup, army: roster }
+    : cargo || wagon ? { ...setup, army: { ...setup.army } } : setup;
   // Barrel occupants use the same combat rules as deployed units, without tray stock.
   if (wagon) {
     s.army.minion++;
