@@ -76,14 +76,15 @@ test('Town Hall 2 has one camp; Town Hall 3 can buy the second for 200 elixir', 
   const camp = page
     .locator('.shop-tile')
     .filter({ has: page.getByRole('heading', { name: 'Army Camp', exact: true }) });
-  await expect(camp.locator('.shop-count')).toHaveText('1/1');
+  await expect(camp.locator('.shop-count > span:first-child')).toHaveText('1/1');
   await expect(camp.locator('[data-action="build:camp"]')).toBeDisabled();
   await page.evaluate(() => {
     const m = window.__game.model;
     m.townhall.level = 3;
     m.changed();
   });
-  await expect(camp.locator('.shop-count')).toHaveText('1/2');
+  await expect(camp.locator('.shop-count > span:first-child')).toHaveText('1/2');
+  await expect(camp.locator('.build-duration')).toHaveText('1m');
   await expect(camp.locator('[data-action="build:camp"]')).toHaveText('200');
   await expect(camp.locator('[data-action="build:camp"]')).toBeEnabled();
 });
@@ -130,7 +131,7 @@ test('legacy over-capacity armies remain visible, reload intact, and recover cap
   ]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('.army-over-capacity')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('.army-over-capacity > span')).toBeVisible();
+    await expect(page.locator('.army-over-capacity .army-footer-status')).toBeVisible();
     await expect(page.locator('.army-over-capacity')).toContainText('Your troops are kept');
     await expect(page.locator('[data-action="train:swordsman"]')).toBeDisabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
