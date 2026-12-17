@@ -113,6 +113,170 @@
       ],
       "sha256": "aed9e91bcf8b4235e12667a477de6f1a5020d5f28772ae960c816731a7efbd08"
     },
+    "left-check": {
+      "source": {
+        "clip": 753,
+        "layers": [
+          188,
+          529
+        ],
+        "state": "check"
+      },
+      "path": "assets/hud-native/v19/starter-left-check.png",
+      "size": [
+        84,
+        78
+      ],
+      "sha256": "cc626a499ceeb7995af438383afa016bf5de5646b2a1a7252755601b6e87c77b"
+    },
+    "left-drop": {
+      "source": {
+        "clip": 753,
+        "layers": [
+          188,
+          408
+        ],
+        "state": "drop"
+      },
+      "path": "assets/hud-native/v19/starter-left-drop.png",
+      "size": [
+        84,
+        78
+      ],
+      "sha256": "04e6bcb41122b2a1e1da0bac83bdeaa0122d452885c23b2562f24f490fab557b"
+    },
+    "left-trophy": {
+      "source": {
+        "clip": 753,
+        "layers": [
+          188,
+          752
+        ],
+        "state": "trophy"
+      },
+      "path": "assets/hud-native/v19/starter-left-trophy.png",
+      "size": [
+        84,
+        78
+      ],
+      "sha256": "ff1310a4978127847c599953272ee531f9bff181b6b01b34c826720ced98d554"
+    },
+    "right-check": {
+      "source": {
+        "clip": 754,
+        "layers": [
+          190,
+          529
+        ],
+        "state": "check"
+      },
+      "path": "assets/hud-native/v19/starter-right-check.png",
+      "size": [
+        85,
+        78
+      ],
+      "sha256": "cafc229c2df9402197fa7004336f3ef7bb5fd49988745a57f9bac8c98983ad9b"
+    },
+    "right-drop": {
+      "source": {
+        "clip": 754,
+        "layers": [
+          190,
+          408
+        ],
+        "state": "drop"
+      },
+      "path": "assets/hud-native/v19/starter-right-drop.png",
+      "size": [
+        85,
+        78
+      ],
+      "sha256": "637c5ac29dd4ba6cd01b93770dd50c79648ff4fb1c5644349fd5ef227e64e295"
+    },
+    "right-trophy": {
+      "source": {
+        "clip": 754,
+        "layers": [
+          190,
+          752
+        ],
+        "state": "trophy"
+      },
+      "path": "assets/hud-native/v19/starter-right-trophy.png",
+      "size": [
+        85,
+        78
+      ],
+      "sha256": "c3b4436fdae74cbd90bfea5e27db5756d66c9e59d80e05ffb02db67f9651b4a3"
+    },
+    "amount": {
+      "source": {
+        "clip": 750,
+        "layers": [
+          749,
+          109
+        ],
+        "crop": [
+          -50,
+          -15,
+          50,
+          15
+        ],
+        "scale": 1.2,
+        "text": [
+          -23.3,
+          -10.1,
+          40.7,
+          9.9
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-amount.png",
+      "size": [
+        100,
+        30
+      ],
+      "sha256": "713fd1ddab2204a9b6c7e76c9a7823a8f762f7f050f86adab5b97a713de77436"
+    },
+    "current": {
+      "source": {
+        "clip": 746,
+        "frame": 0,
+        "layers": [
+          186,
+          408
+        ]
+      },
+      "path": "assets/hud-native/v19/starter-current.png",
+      "size": [
+        106,
+        45
+      ],
+      "sha256": "73b6062f437436ab67ef435c003256c2ba68cf9a2716819a505910401e38a658"
+    },
+    "bar-empty": {
+      "source": {
+        "clip": 566,
+        "inset": 0
+      },
+      "path": "assets/hud-native/v19/starter-bar-empty.png",
+      "size": [
+        1000,
+        20
+      ],
+      "sha256": "60f0c4db8262c1b7d7b9c960a7f76ca22fca27585e32237c8a91e71ee83f41e7"
+    },
+    "bar-fill": {
+      "source": {
+        "clip": 705,
+        "inset": 1
+      },
+      "path": "assets/hud-native/v19/starter-bar-fill.png",
+      "size": [
+        998,
+        18
+      ],
+      "sha256": "7660d18a6f84b30373ff5de5dbf60c4a4a8c2346b574d813e28aa7dd9a5617ba"
+    },
     "gold": {
       "source": {
         "file": "sc/ui.sc",
@@ -633,6 +797,38 @@
         42.3,
         9.55
       ]
+    }
+  },
+  "track": {
+    "schemas": {
+      "ui/seasonpass/seasonpass_rewards_view.json": "7045b1bd6121441fd38414ef1b6a52c7a1822b1e2fc7d0ea8138153cee58aef8",
+      "ui/seasonpass/timeline_track_button_states.json": "49ff3d93988a827b61a7eb9c10cd138900bf177a422c61c88ed0fad64533ba5d",
+      "ui/seasonpass/seasonpass_track_button_left.json": "486c8db785d5f50baf428adbce4b7fabcfac7a42b318925e03844df241e5c4e2",
+      "ui/seasonpass/seasonpass_track_button_right.json": "495e21a9ea68ab5de32a0724c8ede80a4b4de6ab265e41e9efb5805a5f58c0a8",
+      "ui/seasonpass/seasonpass_progress_bar.json": "6b29b80596f8f038bedb7e44df39116a42eb773f2fc2e5b43d5fe16805a07e60"
+    },
+    "states": [
+      "check",
+      "drop",
+      "trophy"
+    ],
+    "current": {
+      "icon": {
+        "id": 408,
+        "x": -36.95,
+        "y": -11.85
+      },
+      "amount": {
+        "id": 355,
+        "x": 36.05,
+        "y": -9.85,
+        "bounds": [
+          -15.95,
+          -11.85,
+          43.05,
+          11.15
+        ]
+      }
     }
   },
   "resourcesSha256": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",

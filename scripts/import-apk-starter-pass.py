@@ -4,6 +4,7 @@ import argparse
 import json
 from zipfile import ZipFile
 
+import numpy as np
 from PIL import Image
 
 from native_art.apk import attachment_source
@@ -12,11 +13,86 @@ from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
 from native_art.static_scene import FrameZeroScene
-from native_art.ui_atlas import frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, placed_layer, ui_renderer
 from native_art.static_icon import IconTextures, static_pose
 
 CELL = 96
 COLUMNS = 8
+
+
+def reward_track(archive, panel, meta, draw, asset):
+    # These schemas describe the shared season pass UI. Starter-specific tier
+    # eligibility and payouts still come from the pinned free-track catalog.
+    track = meta['track'] = dict(schemas={})
+
+    def schema(name):
+        path = f'ui/seasonpass/{name}.json'
+        data = archive.read('assets/' + path)
+        track['schemas'][path] = digest(data)
+        return json.loads(data)
+
+    view = schema('seasonpass_rewards_view')['root']
+    container, = view['children']
+    nodes = {c['name']: c for c in container['children']}
+    scroll = nodes['rewards_scroll_area']['comps'][0]
+    require(scroll['horizontal'] and scroll['pan'], 'Review pass scrolling')
+    timeline = schema('timeline_track_button_states')
+    states = [state for _, state in timeline['labels']]
+    require(states == ['check', 'drop', 'trophy'] and
+            timeline['anims']['nodes'][1:] == ['button_base/_clip/' + k for k in states],
+            'Review track button states')
+    track['states'] = states
+    for side, face in [('left', 188), ('right', 190)]:
+        name = 'track_button_' + side
+        path = nodes[name]['base'].split(' | ')[0]
+        require(path == 'ui/seasonpass/seasonpass_' + name, 'Review track button path')
+        button = schema('seasonpass_' + name)['root']
+        canvas, manager = button['comps']
+        require(canvas['properties']['leftwards'] == (side == 'left') and
+                manager['timelines'][0]['asset'].startswith('ui/seasonpass/timeline_track_button_states |'),
+                'Review track button direction or states')
+        root = panel.exports[name]
+        icons = placements(panel, root)
+        for state in states:
+            key = f'{side}-{state}'
+            layers = [face, icons[state]['id']]
+            yield asset(key, draw(frame_layers(panel, key, root, layers)),
+                        dict(clip=root, layers=layers, state=state))
+
+    # Keep the quantity plate and its package icon together. The text
+    # field is local to the plate's parent, which itself is scaled on the card.
+    card = panel.clip(panel.exports['sp_reward_component'])
+    slot, transform, _ = next(row for row in card['frames'][0]
+                              if card['names'][row[0]] == 'reward_amount')
+    matrix = panel.matrix(card['bank'], transform)
+    root = card['children'][slot]
+    layers = frame_layers(panel, 'amount', root, [749, 109])
+    crop = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+    bounds = placements(panel, root)['amount']['bounds']
+    require(crop == [-50, -15, 50, 15] and bounds == [-23.3, -10.1, 40.7, 9.9]
+            and np.allclose(matrix[:2, :2], np.eye(2)*1.2, atol=.001), 'Review quantity plate')
+    yield asset('amount', draw(layers), dict(clip=root, layers=[749, 109], crop=crop,
+                                            scale=1.2, text=bounds))
+    current = panel.exports['gp_current_points']
+    require(panel.clip(current)['labels'] == ['left', 'right'], 'Review points badge')
+    track['current'] = placements(panel, current)
+    yield asset('current', draw(frame_layers(panel, 'current', current, [186, 408])),
+                dict(clip=current, frame=0, layers=[186, 408]))
+
+    bar = schema('seasonpass_progress_bar')['root']
+    width, height = bar['comps'][0]['local_bounds']['s']
+    fill = bar['children'][1]['comps'][1]
+    require([width, height] == [1000, 20] and all(
+        (fill[axis]['offset_min'], fill[axis]['offset_max']) == (1, -1)
+        for axis in ('x', 'y')), 'Review progress bar insets')
+    for key, inset in [('empty', 0), ('fill', 1)]:
+        clip = panel.exports['gp_bar_' + key]
+        f, t = panel.clips[clip]
+        shape, = f.values(t, 5, 'H')
+        size = np.max(np.vstack([v[:, :2] for _, v in panel.commands(shape)]), axis=0)
+        scale = [width - 2*inset, height - 2*inset] / size
+        layers = list(placed_layer(panel, clip, np.diag([*scale, 1.]), panel.color(0, 65535)))
+        yield asset('bar-' + key, draw(layers), dict(clip=clip, inset=inset))
 
 
 def generate(archive):
@@ -65,6 +141,8 @@ def generate(archive):
         ('lock', panel.exports['icon_lock'], [37]),
     ]:
         yield asset(name, draw(frame_layers(panel, name, root, layers)), dict(clip=root, layers=layers))
+
+    yield from reward_track(archive, panel, meta, draw, asset)
 
     # The APK also lists three tasks absent from the local progression table.
     # Do not assign a Town Hall or reward to those without a mapping.
