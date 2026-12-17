@@ -134,6 +134,7 @@ try {
       console.log({ label, townHall, blocked, state: await read() });
     } else {
       await boost.tap();
+      if (!baselineDist) await page.locator('[data-action="super-buy:rocketballoon"]').tap();
       await expect(tile.locator('.boost-left')).toContainText('Boosted');
       await tile.locator('[data-action="train:rocketballoon"]').tap();
       const prepared = await read();

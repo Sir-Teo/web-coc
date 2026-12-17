@@ -88,6 +88,7 @@ try {
     await page.locator('.train-add').tap();
     await page.locator('#army-search').fill('Super Bowler');
     await tap('super-potion:superbowler');
+    if (!baselineDist) await tap('super-use:superbowler');
     await expect(page.locator('.army-tile .boost-left')).toContainText('Boosted');
     await tap('train-five:superbowler');
     const ready = page.locator('[data-army-count="troop:superbowler"]');

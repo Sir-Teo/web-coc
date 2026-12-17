@@ -88,7 +88,8 @@ import { recipeReviewView } from './recipe-review';
 import { mergeDetailsView, mergeFundingView } from './merge-details';
 import { createMergeReview, mergeReviewView, type PendingMergeReview } from './merge-review';
 import type { PresetHero } from '../game/army';
-import { isSiege, superOriginal, superMinimum, superLicence } from '../game/special-troops';
+import { boostOptions, boostControls, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
+import { isSiege, superOriginal, superMinimum } from '../game/special-troops';
 import { phoenixLifeFraction } from '../game/native-status';
 import { nativeUnitStats } from '../game/native-units';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
@@ -963,7 +964,8 @@ export class HUD {
   private heroHallJump: HeroKind = 'king';
   private petHouseJump: PetKind = 'lassi';
   private journeyJump = -1;
-  private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
+  private boostReview?: BoostReview;
+  private stopBoostReview?: StopReview;
   private inspectedRoster: RosterKind = 'king';
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
@@ -1906,7 +1908,6 @@ export class HUD {
       if ('panel' in next) return this.restorePanel(next);
       this.menuPath = next;
     }
-    this.superCancelConfirm = null;
     if (panel !== 'heroes') this.heroCancelConfirm = null;
     if (panel !== 'blacksmith') this.nativeOrePurchase = null;
     this.rememberCampaign();
@@ -1953,6 +1954,8 @@ export class HUD {
     if (panel !== 'magic-items') this.inventoryReview = undefined;
     if (panel === 'magic-items' && this.panel !== panel && !returning) this.magicSelection = undefined;
     if (panel !== 'speedup') this.speedup = undefined;
+    if (panel !== 'super-stop') this.stopBoostReview = undefined;
+    if (panel !== 'super-boost') this.boostReview = undefined;
     if (panel !== 'stop-upgrade') this.pendingStop = undefined;
     if (panel !== 'object-decision') this.objectReview = undefined;
     this.panel = panel;
@@ -2003,6 +2006,8 @@ export class HUD {
     }
     this.pendingStop = undefined;
     const closingBuildings = this.panel === 'buildings';
+    this.boostReview = undefined;
+    this.stopBoostReview = undefined;
     const closingShortfall = this.panel === 'shortfall';
     const treasureReturn = this.panel === 'treasure' ? this.treasureConfirm : null;
     if (this.panel === 'merge-confirm' && this.pendingMerge) {
@@ -2018,7 +2023,6 @@ export class HUD {
       return;
     }
     if (this.panel === 'blacksmith') this.nativeOrePurchase = null;
-    this.superCancelConfirm = null;
     this.heroCancelConfirm = null;
     this.rememberCampaign();
     if (this.panel === 'shortfall') {
@@ -3225,10 +3229,6 @@ export class HUD {
         break;
       case 'wall-ring-group':
         m.useWallRings(m.selectedWalls.map((wall) => wall.id));
-        break;
-      case 'super-potion':
-        m.useSuperPotion(arg as TroopKind);
-        this.render();
         break;
       case 'crafting':
         this.craftingStation = Number(arg);
@@ -5031,30 +5031,49 @@ export class HUD {
         }
         break;
       case 'boost-super':
-        m.boostSuperTroop(arg as TroopKind);
-        break;
+      case 'super-potion':
       case 'super-cancel-request': {
+        if (this.panel || this.drawerPanel !== 'army' || !Object.hasOwn(TROOPS, arg)) break;
         const kind = arg as TroopKind;
-        const end = m.state.superBoosts?.[kind] ?? 0;
-        if (superOriginal(kind) && end > m.clock) {
-          this.superCancelConfirm = { kind, end };
-          this.render();
+        if (verb === 'super-cancel-request') {
+          const review = stopReview(m, kind);
+          if (!review) break;
+          this.stopBoostReview = review;
+          this.show('super-stop');
+        } else {
+          const offer = boostOptions(m, kind);
+          if (!offer || !(verb === 'super-potion' ? offer.potion : offer.dark)) break;
+          this.boostReview = offer;
+          this.show('super-boost');
         }
         break;
       }
-      case 'super-cancel-keep':
-        this.superCancelConfirm = null;
-        this.render();
+      case 'super-use':
+      case 'super-buy': {
+        const review = this.boostReview;
+        if (this.panel !== 'super-boost' || !review || arg !== review.kind) break;
+        const { kind } = review;
+        const potion = verb === 'super-use';
+        if (!sameBoost(review, boostOptions(m, kind)) || !(potion ? review.potion : review.dark)) {
+          this.closePanel();
+          this.toast('Boost options changed. Choose again.');
+          break;
+        }
+        if (potion) m.useSuperPotion(kind);
+        else m.boostSuperTroop(kind);
+        if (m.shortfall) break;
+        this.closePanel();
+        this.drawerEl.querySelector<HTMLElement>(`[data-action="train:${kind}"]:enabled, [data-action="super-cancel-request:${kind}"]`)?.focus({ preventScroll: true });
         break;
+      }
       case 'super-cancel-confirm': {
-        const confirmation = this.superCancelConfirm;
-        this.superCancelConfirm = null;
-        if (
-          !confirmation ||
-          confirmation.kind !== arg ||
-          !m.cancelSuperBoost(confirmation.kind, confirmation.end)
-        )
-          this.render();
+        const review = this.stopBoostReview;
+        if (this.panel !== 'super-stop' || !review || review.kind !== arg) break;
+        const current = stopReview(m, review.kind);
+        const stopped = current?.count === review.count && m.cancelSuperBoost(review.kind, review.end);
+        this.closePanel();
+        if (!stopped) this.toast('Boost or army changed. Review again.');
+        this.drawerEl.querySelector<HTMLElement>(`[data-action="troop-info:${review.kind}"]`)?.focus({ preventScroll: true });
         break;
       }
       case 'train':
@@ -9327,24 +9346,10 @@ export class HUD {
             : k === 'flameflinger' && (!m.battle || m.battle.nativeFlameFlingerBursts)
               ? damageNumber(flameFlingerBurstStats(level).damage)
               : d.damage;
-      const boostEnd = m.state.superBoosts?.[k] ?? 0;
-      const activeBoost = boostEnd > m.clock && !!superOriginal(k);
-      const boostStatus = activeBoost
-        ? `<small class="boost-left">${icon('Clock3', 11)} Boosted · <b data-boost-end="${boostEnd}">${time((boostEnd - m.clock) / 1000)}</b> left</small>`
-        : '';
-      const cancelBoost = activeBoost
-        ? this.superCancelConfirm?.kind === k && this.superCancelConfirm.end === boostEnd
-          ? `<small class="army-boost-requirement">Remove all prepared ${d.name} troops and end the boost without a refund?</small>${button('super-cancel-keep', 'Keep boost', 'game-btn stone shop-buy')}${button(`super-cancel-confirm:${k}`, 'Confirm cancellation', 'game-btn red shop-buy')}`
-          : button(`super-cancel-request:${k}`, 'Cancel boost', 'game-btn stone shop-buy')
-        : '';
+      const boost = boostOptions(m, k, darkCapacity);
+      const controls = boostControls(boost);
       const issue = m.troopTrainingIssue(k);
       const unlocked = !issue;
-      const superBase = superOriginal(k);
-      const boostTownHall = m.superMinimumTownHall(k);
-      const boostRequirementsMet =
-        superBase && m.townhallLevel >= boostTownHall && m.troopLevel(superBase) >= superMinimum(k);
-      const boostCapacity =
-        boostRequirementsMet && boostEnd <= m.clock ? m.superBoostCapacityIssue(k) : null;
       const siege = isSiege(k);
       const room =
         m.battle || !unlocked
@@ -9369,39 +9374,7 @@ export class HUD {
             ? 'Remove a Siege Machine or upgrade the Workshop to make room.'
             : 'Remove troops or upgrade an Army Camp to make room.'
           : 'Hold to keep adding');
-      const offerBoost = !!superBase && boostEnd <= m.clock;
-      const boostPrice = Number(superLicence(k)?.ResourceCost ?? 0);
-      const boostShort = m.state.dark < boostPrice;
-      const boostStorage = boostShort && boostPrice > darkCapacity;
-      const boostRestriction = !boostRequirementsMet
-        ? (issue?.message ?? 'Research the original troop first')
-        : (boostCapacity ??
-          (boostStorage
-            ? 'Upgrade Dark Elixir Storage'
-            : boostShort
-              ? 'Need Dark Elixir — review a gem offer'
-              : 'Activate for 3 days'));
-      const potionCount = offerBoost ? m.magicItemCount('super-potion') : 0;
-      const boostActions = offerBoost
-        ? button(
-            `boost-super:${k}`,
-            `<span>Boost</span> <span class="catalog-price">${resource('dark')} ${n(boostPrice)}</span>`,
-            `game-btn ${boostShort ? 'stone' : 'purple'} shop-buy catalog-wrap`,
-            `${boostCapacity || !boostRequirementsMet || boostStorage ? 'disabled' : ''} aria-label="Boost ${html(d.name)} for ${n(boostPrice)} Dark Elixir for 3 days" aria-description="${html(boostRestriction)}" title="${html(boostRestriction)}"`,
-          ) +
-          (potionCount
-            ? button(
-                `super-potion:${k}`,
-                `<span>Super Potion (${potionCount})</span>`,
-                'game-btn blue shop-buy catalog-wrap',
-                `${boostCapacity || !boostRequirementsMet ? 'disabled' : ''} aria-label="Boost ${html(d.name)} with a Super Potion" aria-description="${html(!boostRequirementsMet ? (issue?.message ?? 'Research the original troop first') : (boostCapacity ?? 'Activate for 3 days'))}"`,
-              )
-            : '')
-        : '';
-      const boostDetails = offerBoost
-        ? `<small class="army-boost-requirement">3 days · TH${boostTownHall} · ${TROOPS[superBase!].name} level ${superMinimum(k)}</small>${boostCapacity ? `<small class="army-boost-requirement">${html(boostCapacity)}</small>` : boostStorage && boostRequirementsMet ? '<small class="army-boost-requirement">Upgrade storage</small>' : boostShort && boostRequirementsMet ? '<small class="army-boost-requirement">Need Dark Elixir</small>' : ''}`
-        : '';
-      return `<article class="shop-tile army-tile ${unlocked ? '' : 'army-locked'}" data-army-category="troops" data-army-super="${!!superBase}" data-army-prepared="${prepared > 0}" data-army-state="${issue ? 'locked' : blocked ? 'capacity' : m.state.army[k] ? 'prepared' : 'ready'}"><div class="shop-tile-art"${blocked ? '' : ` data-add="train:${k}" data-repeat`}><img src="${siege ? siegeIcon(k, 'train') : hudAsset(k)}" alt="" draggable="false">${d.flying ? '<span class="air-tag">AIR</span>' : ''}${readyCount('troop', k, prepared)}</div><h3>${d.name} ${level > researchLevel ? `<small class="potion-level" title="Power Potion">★${m.troopDisplayLevel(k) + level - researchLevel}</small>` : `<small>★${m.troopDisplayLevel(k)}</small>`}</h3>${button(`troop-info:${k}`, `${armyGlyph('info')} ${direct ? d.role : 'SUMMONER'}`, 'troop-info-button', `aria-label="About ${d.name}"`)}<small class="shop-count army-stats"><span title="Hitpoints">${icon('Heart', 11)} ${d.hp}</span><span title="${launcher ? 'Barrels' : direct ? 'Damage' : 'Summons'}">${launcher ? `${icon('Sparkles', 11)} ${launcher.count} barrels` : direct ? `${icon('Swords', 11)} ${hit}` : `${icon('Sparkles', 11)} Summons`}</span><span title="${siege ? 'Siege reserve space' : 'Housing space'}">${icon('Users', 11)} ${d.space}</span></small>${boostStatus}${boostActions}${button(`train:${k}`, issue ? `${icon('LockKeyhole', 13)} <span>${html(issue.label)}</span>` : (capacityLabel ?? '+ Add'), `game-btn ${blocked ? 'stone' : 'green'} shop-buy catalog-wrap`, `${blocked ? 'disabled' : ''} data-repeat title="${html(addHint)}" aria-description="${html(addHint)}" aria-label="${html(issue ? `${d.name}: ${issue.label}` : capacityLabel ? `${d.name}: ${capacityLabel}` : `Add one ${d.name}`)}"`)}<span class="army-bulk">${button(`train-five:${k}`, `×5`, 'game-btn stone shop-buy tiny', `${room < 5 ? 'disabled' : ''} aria-label="Add five ${html(d.name)}"`)}${fill(`train-fill:${k}`, room, `Fill: add ${room} ${d.name}${siege ? '' : `, ${room * d.space} housing space${room * d.space === 1 ? '' : 's'}`}`)}</span><span class="army-bulk">${button(`remove-troop:${k}`, `${icon('Minus', 12)} 1`, 'army-remove', `aria-label="Remove one ${d.name}" title="Remove one ${d.name}" data-repeat ${m.state.army[k] ? '' : 'disabled'}`)}${button(`remove-all-troop:${k}`, `${icon('Minus', 12)} All`, 'army-remove', `aria-label="Remove every ${d.name}" title="Remove every ${d.name}" ${m.state.army[k] > 1 ? '' : 'disabled'}`)}</span><small class="shop-note">${siege ? `Reserve ${siegeCount}/${siegeCapacity} · one per battle` : `${d.space} housing space${d.space === 1 ? '' : 's'}`}</small>${boostDetails}${cancelBoost}</article>`;
+      return `<article class="shop-tile army-tile ${unlocked ? '' : 'army-locked'}" data-army-category="troops" data-army-super="${!!boost}" data-army-prepared="${prepared > 0}" data-army-state="${issue ? 'locked' : blocked ? 'capacity' : m.state.army[k] ? 'prepared' : 'ready'}"><div class="shop-tile-art"${blocked ? '' : ` data-add="train:${k}" data-repeat`}><img src="${siege ? siegeIcon(k, 'train') : hudAsset(k)}" alt="" draggable="false">${d.flying ? '<span class="air-tag">AIR</span>' : ''}${readyCount('troop', k, prepared)}</div><h3>${d.name} ${level > researchLevel ? `<small class="potion-level" title="Power Potion">★${m.troopDisplayLevel(k) + level - researchLevel}</small>` : `<small>★${m.troopDisplayLevel(k)}</small>`}</h3>${button(`troop-info:${k}`, `${armyGlyph('info')} ${direct ? d.role : 'SUMMONER'}`, 'troop-info-button', `aria-label="About ${d.name}"`)}<small class="shop-count army-stats"><span title="Hitpoints">${icon('Heart', 11)} ${d.hp}</span><span title="${launcher ? 'Barrels' : direct ? 'Damage' : 'Summons'}">${launcher ? `${icon('Sparkles', 11)} ${launcher.count} barrels` : direct ? `${icon('Swords', 11)} ${hit}` : `${icon('Sparkles', 11)} Summons`}</span><span title="${siege ? 'Siege reserve space' : 'Housing space'}">${icon('Users', 11)} ${d.space}</span></small>${controls.actions}${button(`train:${k}`, issue ? `${icon('LockKeyhole', 13)} <span>${html(issue.label)}</span>` : (capacityLabel ?? '+ Add'), `game-btn ${blocked ? 'stone' : 'green'} shop-buy catalog-wrap`, `${blocked ? 'disabled' : ''} data-repeat title="${html(addHint)}" aria-description="${html(addHint)}" aria-label="${html(issue ? `${d.name}: ${issue.label}` : capacityLabel ? `${d.name}: ${capacityLabel}` : `Add one ${d.name}`)}"`)}<span class="army-bulk">${button(`train-five:${k}`, `×5`, 'game-btn stone shop-buy tiny', `${room < 5 ? 'disabled' : ''} aria-label="Add five ${html(d.name)}"`)}${fill(`train-fill:${k}`, room, `Fill: add ${room} ${d.name}${siege ? '' : `, ${room * d.space} housing space${room * d.space === 1 ? '' : 's'}`}`)}</span><span class="army-bulk">${button(`remove-troop:${k}`, `${icon('Minus', 12)} 1`, 'army-remove', `aria-label="Remove one ${d.name}" title="Remove one ${d.name}" data-repeat ${m.state.army[k] ? '' : 'disabled'}`)}${button(`remove-all-troop:${k}`, `${icon('Minus', 12)} All`, 'army-remove', `aria-label="Remove every ${d.name}" title="Remove every ${d.name}" ${m.state.army[k] > 1 ? '' : 'disabled'}`)}</span><small class="shop-note">${siege ? `Reserve ${siegeCount}/${siegeCapacity} · one per battle` : `${d.space} housing space${d.space === 1 ? '' : 's'}`}</small>${controls.details}</article>`;
     };
     const spellTile = (k: SpellKind) => {
       const level = m.armySpellLevel(k),
@@ -9448,6 +9421,8 @@ export class HUD {
     'magic-items': () => this.inventoryReview
       ? inventoryPrompt(this.inventoryReview)
       : treasuryTabs('magic-items') + inventoryWindow(this.model, this.magicSelection),
+    'super-boost': () => boostDialog(this.model, this.boostReview!),
+    'super-stop': () => stopDialog(this.stopBoostReview!),
     shortfall: () => this.shortfallBody(),
     treasure: () => this.treasureBody(),
     builders: () => this.builderMenu(),

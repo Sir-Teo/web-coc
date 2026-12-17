@@ -78,7 +78,8 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
   const footer =
     id === 'stop-upgrade'
       ? stopUpgradeActions()
-      : id === 'charge-effect' ||
+      : id === 'super-stop' ||
+          id === 'charge-effect' ||
           id === 'object-decision' ||
           id === 'edit-save' ||
           id === 'edit-discard' ||

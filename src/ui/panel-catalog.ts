@@ -1,3 +1,4 @@
+import superBoost from '../../reference/hud/super-boost-19.json' with { type: 'json' };
 import guardianData from '../../reference/hud/guardians-19.json' with { type: 'json' };
 import profile from '../../reference/hud/player-profile-19.json' with { type: 'json' };
 import settingsData from '../../reference/hud/settings-19.json' with { type: 'json' };
@@ -55,6 +56,8 @@ export const PANELS = {
   'trader-equipment': panel('Village · Market', 'Epic Equipment', (s) => s.epicPrice(), {
     src: 'magic-items-native/hammer-of-heroes.png',
   }),
+  'super-boost': panel('Army', superBoost.texts.PURCHASE_TITLE, 'Choose a payment for the Super Troop boost.', { src: 'hud-native/v19/super-emblem.png' }),
+  'super-stop': panel('Army', superBoost.texts.CANCEL_TITLE, 'Review removal of prepared Super Troops.', { src: 'hud-native/v19/super-emblem.png' }),
   shortfall: panel(
     'Village · Resources',
     (s) => s.shortfall(),

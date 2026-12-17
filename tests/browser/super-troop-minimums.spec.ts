@@ -58,10 +58,8 @@ for (const c of [
       await page.screenshot({
         path: `output/playtest/super-minimum-${c.kind}-${method}-${c.width}.png`,
       });
-      await page
-        .locator('.troop-info-body')
-        .getByRole('button', { name: 'Train troops', exact: true })
-        .click();
+      await expect(page.getByRole('button', { name: `Try ${c.name}`, exact: true })).toBeVisible();
+      await page.locator('.modal [data-action="close"]').click();
       expect(
         await page.evaluate(() => ({
           dark: window.__game.model.state.dark,
@@ -77,6 +75,8 @@ for (const c of [
       await expect(potion).toBeEnabled();
       const earliest = await page.evaluate(() => window.__game.model.clock);
       await (method === 'dark' ? currency : potion).click();
+      const payment = method === 'dark' ? 'super-buy' : 'super-use';
+      await page.locator(`[data-action="${payment}:${c.kind}"]`).click();
       await expect(tile.locator('.boost-left')).toContainText('Boosted');
       const result = await page.evaluate((kind) => {
         const m = window.__game.model;
@@ -98,12 +98,13 @@ for (const c of [
       await expect(tile.locator(`[data-army-count="troop:${c.kind}"]`)).toHaveText('1');
       if (c.width === 390 && method === 'dark') {
         await tile.getByRole('button', { name: 'Cancel boost' }).click();
-        await expect(tile).toContainText('without a refund');
-        await tile.getByRole('button', { name: 'Keep boost' }).click();
+        const stop = page.locator('[data-panel=super-stop]');
+        await expect(stop).toContainText('You will not be refunded');
+        await stop.getByRole('button', { name: 'Cancel' }).click();
         await expect(tile.locator(`[data-army-count="troop:${c.kind}"]`)).toHaveText('1');
         await tile.getByRole('button', { name: 'Cancel boost' }).click();
         await page.screenshot({ path: 'output/playtest/super-boost-cancel.png' });
-        await tile.getByRole('button', { name: 'Confirm cancellation' }).click();
+        await stop.getByRole('button', { name: 'Stop boost' }).click();
         await expect(tile.locator(`[data-army-count="troop:${c.kind}"]`)).toHaveText('0');
         await expect(tile.locator(`[data-action="train:${c.kind}"]`)).toBeDisabled();
         expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(75000);
@@ -123,6 +124,7 @@ for (const c of [
         await expect(currency).toBeEnabled();
         await expect(potion).toBeEnabled();
         await currency.click();
+        await page.locator(`[data-action="super-buy:${c.kind}"]`).click();
         await expect(tile.locator('.boost-left')).toContainText('Boosted');
       }
       expect(errors).toEqual([]);

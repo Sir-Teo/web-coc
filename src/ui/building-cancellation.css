@@ -4,6 +4,7 @@
     :is(
       [data-panel='surrender'],
       [data-panel='practice-restart'],
+      [data-panel='super-stop'],
       [data-panel='stop-upgrade'],
       [data-panel='edit-save'],
       [data-panel='edit-discard'],
@@ -22,6 +23,7 @@
   :is(
     [data-panel='surrender'],
     [data-panel='practice-restart'],
+    [data-panel='super-stop'],
     [data-panel='stop-upgrade'],
     [data-panel='edit-save'],
     [data-panel='edit-discard'],

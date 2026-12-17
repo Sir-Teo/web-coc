@@ -68,13 +68,14 @@ test('Workshop and super boost controls prepare their new troops', async ({ page
     m.state.dark = 50000;
     m.state.buildings.push(makeBuilding(900, 'workshop', 30, 30, 8));
     m.state.troopLevels ??= {};
-    m.state.troopLevels.swordsman = 7;
+    m.state.troopLevels.swordsman = 8;
     m.changed();
   });
   await page.locator('.train-add').click();
   await page.locator('[data-action="train:wallwrecker"]').click();
   await expect.poll(() => page.evaluate(() => window.__game.model.state.army.wallwrecker)).toBe(1);
   await page.locator('[data-action="boost-super:superbarbarian"]').click();
+  await page.locator('[data-action="super-buy:superbarbarian"]').click();
   await page.locator('[data-action="train:superbarbarian"]').click();
   await expect
     .poll(() => page.evaluate(() => window.__game.model.state.army.superbarbarian))

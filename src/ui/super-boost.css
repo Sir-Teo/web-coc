@@ -1,0 +1,138 @@
+/* Coordinates in the 501 × 401 purchase export, scaled as one panel. */
+#modal-root .modal-backdrop:has([data-panel='super-boost']) {
+  --backdrop-pad: 8px;
+  z-index: 31;
+  background: #0910049e;
+}
+#modal-root [data-panel='super-boost'] {
+  position: relative;
+  display: block;
+  container: boost / inline-size;
+  width: min(501px, 100%, calc((100dvh - 20px) * 501 / 401));
+  height: auto;
+  aspect-ratio: 501 / 401;
+  max-height: 100%;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: url('/assets/hud-native/v19/super-boost-panel.png') center / 100% 100% no-repeat;
+  color: #333;
+  text-align: center;
+  .modal-header {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 16%;
+    padding: 0 12%;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .panel-heading h1 {
+    font: clamp(17px, 6.3cqi, 24px)/1.15 var(--heading);
+  }
+  .panel-badge,
+  .window-location,
+  .panel-heading p {
+    display: none;
+  }
+  .close-btn {
+    position: absolute;
+    top: max(2px, calc(50% - 25px));
+    right: 2%;
+    width: clamp(44px, 13cqi, 51px);
+    height: clamp(44px, 13cqi, 51px);
+  }
+  .boost-review {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .boost-portrait {
+    position: absolute;
+    left: 21.8%;
+    top: 23.4%;
+    width: 18.4%;
+    aspect-ratio: 1;
+    & + .boost-portrait {
+      left: 60.2%;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 11%;
+    }
+    b {
+      position: absolute;
+      bottom: 1%;
+      left: 1%;
+      width: 32%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: url('/assets/hud-native/v19/army-level.png') center / contain no-repeat;
+      color: white;
+      font: 3.2cqi/1 var(--heading);
+      text-shadow: 0 1px 2px black;
+    }
+  }
+  .boost-review p {
+    position: absolute;
+    inset: 50% 8% 30%;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    text-wrap: balance;
+    font-size: clamp(13px, 4.1cqi, 21px);
+    font-weight: bold;
+    line-height: 1.1;
+  }
+  .boost-payments {
+    position: absolute;
+    top: 71%;
+    width: 100%;
+    height: 20.7%;
+    display: flex;
+    gap: 1%;
+    justify-content: center;
+  }
+  .boost-pay {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4%;
+    width: 35.13%;
+    height: 100%;
+    border: 0;
+    padding: 0 0 1%;
+    color: white;
+    font: 4.3cqi/1 var(--heading);
+    text-shadow: 0 2px #322822;
+    -webkit-text-stroke: 0.55cqi #322822;
+    paint-order: stroke fill;
+    background: url('/assets/hud-native/v19/super-boost-dark.png') center / 100% 100% no-repeat;
+    img {
+      height: 53%;
+      width: auto;
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+    &.boost-potion {
+      background-image: url('/assets/hud-native/v19/potion-button.png');
+      img {
+        height: 70%;
+      }
+    }
+  }
+  .boost-review > small {
+    position: absolute;
+    bottom: 3.4%;
+    inset-inline: 0;
+    font-size: clamp(10px, 2.8cqi, 14px);
+  }
+}

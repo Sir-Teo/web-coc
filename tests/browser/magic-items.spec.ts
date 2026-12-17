@@ -188,6 +188,7 @@ test('a Super Potion boosts the army card without dark elixir and survives reloa
   const potion = tile.locator('[data-action="super-potion:superbarbarian"]');
   await expect(potion).toBeEnabled();
   await potion.click();
+  await page.locator('[data-action="super-use:superbarbarian"]').click();
   await expect(tile.locator('.boost-left')).toContainText('Boosted');
   await expect(potion).toHaveCount(0);
   expect(

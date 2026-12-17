@@ -5239,37 +5239,44 @@ export class GameModel {
       ? 'Use or remove one of your prepared Super Troop types before boosting another.'
       : null;
   }
+  superBoostOffer(kind: TroopKind) {
+    const row = superLicence(kind), original = superOriginal(kind);
+    if (!row || !original) return;
+    const townHall = this.superMinimumTownHall(kind);
+    const minimum = superMinimum(kind);
+    const eligible = this.townhallLevel >= townHall && this.troopLevel(original) >= minimum;
+    const end = this.state.superBoosts?.[kind] ?? 0;
+    const active = end > this.clock;
+    const issue = !eligible
+      ? `Requires Town Hall ${townHall} and ${TROOPS[original].name} level ${minimum}.`
+      : active ? 'Already boosted' : this.superBoostCapacityIssue(kind);
+    return { kind, original, townHall, minimum, eligible, end, active, issue,
+      cost: Number(row.ResourceCost), hours: Number(row.DurationH) };
+  }
   boostSuperTroop(kind: TroopKind): void {
     if (this.battle) return;
-    const row = superLicence(kind),
-      original = superOriginal(kind);
-    if (!row || !original) return this.notify('Choose a Super Troop to boost.');
-    const townHall = this.superMinimumTownHall(kind);
-    if (this.townhallLevel < townHall || this.troopLevel(original) < superMinimum(kind))
-      return this.notify(
-        `Requires Town Hall ${townHall} and ${TROOPS[original].name} level ${superMinimum(kind)}.`,
-      );
-    const now = this.clock;
-    if ((this.state.superBoosts?.[kind] ?? 0) > now) return;
-    const capacityIssue = this.superBoostCapacityIssue(kind);
-    if (capacityIssue) return this.notify(capacityIssue);
-    const cost = Number(row.ResourceCost);
+    const offer = this.superBoostOffer(kind);
+    if (!offer) return this.notify('Choose a Super Troop to boost.');
+    if (offer.active) return;
+    if (offer.issue) return this.notify(offer.issue);
+    const { cost, hours } = offer;
     if (!this.itemCoversCost && this.state.dark < cost)
       return this.lacking(
         'dark',
         cost,
         'Not enough dark elixir.',
         () => this.boostSuperTroop(kind),
-        () =>
-          this.townhallLevel < townHall ||
-          this.troopLevel(original) < superMinimum(kind) ||
-          (this.state.superBoosts?.[kind] ?? 0) > this.clock
+        () => {
+          const latest = this.superBoostOffer(kind);
+          return !latest || this.battle || !latest.eligible || latest.active ||
+            latest.cost !== cost || latest.hours !== hours
             ? 'The Super Troop boost is no longer available.'
-            : this.superBoostCapacityIssue(kind),
+            : latest.issue;
+        },
         `Boost ${TROOPS[kind].name}`,
       );
     if (!this.itemCoversCost) this.state.dark -= cost;
-    (this.state.superBoosts ??= {})[kind] = now + Number(row.DurationH) * 3600000;
+    (this.state.superBoosts ??= {})[kind] = this.clock + hours * 3600000;
     this.countAchievements('activate_super_licence');
     this.changed();
   }

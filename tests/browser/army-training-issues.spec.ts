@@ -51,6 +51,7 @@ for (const width of [390, 1440])
       'Activate the Super Minion boost before training.',
     );
     await tile.locator('[data-action="boost-super:superminion"]').click();
+    await page.locator('[data-action="super-buy:superminion"]').click();
     await expect(train).toBeEnabled();
     await expect(train).toHaveText('+ Add');
     await expect(train).toHaveAttribute('title', 'Hold to keep adding');
