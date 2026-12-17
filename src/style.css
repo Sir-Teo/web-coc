@@ -7748,19 +7748,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 :is(.scouting-hud-top, .battle-live-top) [data-scout-defense][hidden] {
   display: none;
 }
-.scout-speed-content {
-  display: grid;
-  line-height: 1;
-  gap: 3px;
-  text-align: center;
-}
-.scout-speed-content b {
-  font-size: 17px;
-}
-.scout-speed-content small {
-  font-size: 9px;
-  font-weight: 700;
-}
 @media (max-width: 700px) and (orientation: portrait) {
   :is(.scouting-hud-top, .battle-live-top) {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);

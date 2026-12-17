@@ -36,10 +36,11 @@ test('Hero Hall, dark buildings, and King art load with accurate unlock labels',
   await boot(page);
   await heroes(page);
   await expect(page.locator('.hero-body')).toContainText('Town Hall 4');
-  await page.locator('.hero-body [data-action="shop"]').click();
+  await page.locator('.hero-body [data-action="find-building"]').click();
   await expect(page.locator('.shop-tile').filter({ hasText: 'Hero Hall' })).toContainText(
     'Town Hall 4',
   );
+  await page.locator('[data-action="tab:Resources"]').click();
   await expect(page.locator('.shop-tile').filter({ hasText: 'Dark Elixir Drill' })).toContainText(
     'Town Hall 7',
   );
@@ -65,7 +66,7 @@ test('Hero Hall, dark buildings, and King art load with accurate unlock labels',
     .filter({ has: page.getByRole('heading', { name: 'Town Hall 5', exact: true }) });
   await expect(
     th5.locator('.progression-unlock').filter({ hasText: /^Wall/ }).locator('img'),
-  ).toHaveAttribute('src', /walls-v1\/level-5.webp$/);
+  ).toHaveAttribute('src', /catalog-native\/wall\/level-5\.png$/);
   await expect(
     th5
       .locator('.progression-unlock')
@@ -116,13 +117,14 @@ test('deploy King by pointer, activate with H, and start a fresh practice from t
   await page.locator('[data-action="clear-army"]').click();
   await page.locator('[data-action="practice"]').click();
   await page.getByRole('button', { name: 'Barbarian King, Deploy King' }).click();
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
   const point = await page.evaluate(() => window.__game.scene.screenFor(2.5, 13.5));
   await page.mouse.click(point.x, point.y);
   await expect(
     page.getByRole('button', { name: 'Barbarian King, Activate ability' }),
   ).toBeEnabled();
   await page.keyboard.press('h');
-  await expect(page.getByRole('button', { name: 'Barbarian King, Ability used' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Barbarian King, Rage Vial active/ })).toBeDisabled();
   await expect
     .poll(() =>
       page.evaluate(() => window.__game.model.battle!.units.filter((u) => u.summoned).length),
@@ -213,7 +215,7 @@ test.describe('phone Hero ability settings', () => {
     await boot(page);
     await unlock(page);
     const settings = page.getByRole('button', { name: 'Settings', exact: true });
-    const automatic = page.getByRole('switch', { name: 'Automatic Hero abilities' });
+    const automatic = page.getByRole('switch', { name: 'Automatically use Abilities on KO' });
     await settings.tap();
     await expect(automatic).toBeChecked();
     await automatic.tap();

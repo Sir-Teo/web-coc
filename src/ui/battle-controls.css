@@ -64,13 +64,9 @@
       max-width: 156px;
       justify-self: end;
     }
-    .battle-speed {
-      grid-area: speed;
-      padding: 0;
-      svg,
-      small {
-        display: none;
-      }
+    &:not(:has(.battle-speed)) {
+      grid-template-columns: 1fr 1fr minmax(84px, 1.1fr);
+      grid-template-areas: 'exit jump next' 'tray tray tray';
     }
     .deployment-shortcut button {
       gap: 1px;

@@ -92,7 +92,7 @@ lesson’s identity and resolves release using the recorded siege action.
 Through version 285, Electro Surgery retains its original merged tray with
 no Blimp cargo. No save field was added.
 
-Version 248 captures the **Automatic Hero abilities** setting at attack entry.
+Version 248 captures the **Automatically use Abilities on KO** setting at attack entry.
 A manual-only recording carries that choice through export, import and seeking.
 Earlier recordings and recordings made with automatic activation enabled keep
 their established lethal-damage behavior regardless of the viewer's setting.

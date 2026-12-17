@@ -25,6 +25,20 @@ const finish = {
 // The local settlement awards victory as soon as the first star is earned.
 export const exitCopy = (stars: number) => (stars > 0 ? finish : retreat);
 
+export function battleSpeedControl(model: GameModel, scoutNote?: string) {
+  if (!model.battleFastForward || model.replay) return '';
+  const { speedBounds, speedFont, slots, assets } = data;
+  const speed = model.battleSpeed + '×';
+  const note = html(scoutNote ?? 'Change combat speed between 1×, 2× and 4×');
+  const fontSize = (100 * speedFont) / assets.speed.size[0];
+  return button(
+    'battle-speed',
+    `<b style="${slot(speedBounds, slots.speed.Text.bounds)};font-size:${fontSize}cqw">${speed}</b>`,
+    'battle-speed',
+    `style="background-image:url('/${assets.speed.path}')" aria-label="Battle speed ${speed}, tap to change" aria-description="${note}" title="${note}"`,
+  );
+}
+
 export function battleControls(battle: Battle, searchCost: number, exitNote?: string) {
   const exit = button(
     battle.started ? 'surrender' : 'home',

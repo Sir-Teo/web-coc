@@ -48,7 +48,7 @@ const grassPoint = (page: Page) =>
     return best!;
   });
 
-test('a deployed troop taps the phone, and the Vibration switch turns it off', async ({ page }) => {
+test('a deployed troop taps the phone, and the Haptic Feedback switch turns it off', async ({ page }) => {
   await stubVibrate(page);
   await boot(page);
   await page.locator('[data-action="settings"]').first().tap();
@@ -65,6 +65,7 @@ test('a deployed troop taps the phone, and the Vibration switch turns it off', a
     m.changed();
   });
   await expect(page.locator('.battle-enemy')).toBeVisible();
+  await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
   const p = await grassPoint(page);
   await page.touchscreen.tap(p.x, p.y);
   await expect.poll(() => vibrations(page)).toEqual([8]);
@@ -122,7 +123,7 @@ test('replays stay still and only a starred result celebrates', async ({ page })
   expect(await vibrations(page)).toHaveLength(1);
 });
 
-test('browsers without vibration show no Vibration switch', async ({ page }) => {
+test('browsers without vibration show no Haptic Feedback switch', async ({ page }) => {
   await stubVibrate(page, false);
   await boot(page);
   await page.locator('[data-action="settings"]').first().tap();

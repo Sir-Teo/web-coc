@@ -1595,20 +1595,6 @@ textarea:focus-visible,
   box-shadow: 0 3px 10px #0a140859;
 }
 
-.battle-bottom > .battle-speed {
-  background: linear-gradient(180deg, #fffbe8 0%, #e4d3a7 55%, #c9b27d 100%);
-  border-color: #5c4b30;
-  color: #3d2e1b;
-  font-variant-numeric: tabular-nums;
-}
-
-.battle-bottom > .battle-speed.green {
-  background: linear-gradient(180deg, #baf068 0%, #74bd2e 48%, #52991b 100%);
-  border-color: #2e5714;
-  color: #ffffff;
-  text-shadow: var(--coc-outline-sm);
-}
-
 /* ============================================================================
    Clash Keyframes (GPU-friendly transform & opacity only)
    ============================================================================ */

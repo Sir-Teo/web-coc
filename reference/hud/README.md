@@ -944,6 +944,16 @@ The web controls use its separate track, fill and highlight layers, with
 the 50-unit knobs from the Music and Sound Effects on/off states.
 `adv_settings_item` provides the 740 × 64 row, info button and switch faces.
 
+The English settings table names Show Fast Forward Battle Button, Screen
+Shake and Hide Decorations and Obstacles during battle. Their defaults
+are web choices that preserve existing saves. The button is shown, shake
+is enabled unless Reduced motion overrides it, and scenery is hidden.
+The package describes hiding scenery in Home Village battles. Only local
+practice has the matching village state here. Turning hiding off snapshots
+its cosmetic objects for rendering at practice entry. Hero Banners come
+from the battle itself. Other villages and recordings never inherit the
+player's current decorations.
+
 The web version groups supported controls in one scroll area, keeps its
 own mute switches, local backups and offline status, and stacks the audio
 controls on narrow screens. It omits account and online service actions.
@@ -1073,6 +1083,14 @@ the row above the cards in portrait to keep the village tappable.
 The importer records `AttackCost` by Town Hall level. The table alone
 doesn't establish which matchmaking modes charge it. Local Ladder still
 charges zero gold for a skip.
+
+The `fast_forward_item` clip places `fast_forward_button` (6325) at
+(−45.35, −272.95) in local coordinates. Its 73 × 79 face has one `Text`
+field (5921) at font size 23. The package does not establish the screen
+anchor, speed sequence or a cooldown duration. The browser uses the right
+rail and its existing 1×, 2× and 4× choices. Hiding the button forces 1×
+without clearing the previous speed. Scouting and replays keep independent
+timing.
 
 In `sc/ui.sc`, `tutorial_item` places purple `enable_tutorial` (6104)
 and gold `disable_tutorial` (6107) in the same slot. Each face measures

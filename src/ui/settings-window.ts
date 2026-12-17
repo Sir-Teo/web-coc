@@ -78,7 +78,7 @@ export function settingsWindow(
   return `<div class="modal-body settings-body">
     <section class="settings-audio"><h2>Audio</h2>${rows.audio.map(control).join('')}</section>
     ${group(
-      'Gameplay',
+      labels.GROUP_ATTACK,
       rows.gameplay,
       `${nameControl}<div class="setting-row">
       <h3>${labels.SIZE}</h3>

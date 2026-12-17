@@ -74,7 +74,6 @@
     padding: 0;
     line-height: 1.3;
   }
-  .battle-speed,
   .deployment-shortcut button {
     position: static;
     width: 100%;
@@ -88,11 +87,28 @@
     line-height: 1.1;
   }
   .battle-speed {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
     grid-area: speed;
+    justify-self: end;
+    position: relative;
+    container-type: inline-size;
+    width: clamp(44px, 8vh, 73px);
+    min-width: 44px;
+    max-width: 100%;
+    aspect-ratio: 73 / 79;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent center / 100% 100% no-repeat;
+    color: white;
+    b {
+      position: absolute;
+      display: grid;
+      place-content: center;
+      font: 14px/1 var(--heading);
+      -webkit-text-stroke: 2.6px #23180f;
+      paint-order: stroke fill;
+      text-shadow: 0 2px #23180f;
+    }
   }
   &:has(.deployment-shortcut button[hidden]) .battle-speed {
     grid-area: jump;
@@ -198,6 +214,10 @@
   #ui .battle-bottom {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.88fr);
     grid-template-areas: 'exit jump speed' 'tray tray tray';
+    &:not(:has(.battle-speed, .next-match-btn)) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: 'exit jump' 'tray tray';
+    }
     &:has(.deployment-shortcut button[hidden]) .battle-speed {
       grid-area: speed;
     }

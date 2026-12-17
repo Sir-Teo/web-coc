@@ -139,7 +139,7 @@ import {
   battleLegacyHeroView,
   heroRevivalPending,
 } from './battle-live-view';
-import { battleControls, practiceGuideBanner, practiceRestartAvailable, practiceRestartWindow, type PracticeRestart, playTutorialButton, exitCopy, placementHint, surrenderWindow, patchSurrender } from './battle-controls';
+import { battleSpeedControl, battleControls, practiceGuideBanner, practiceRestartAvailable, practiceRestartWindow, type PracticeRestart, playTutorialButton, exitCopy, placementHint, surrenderWindow, patchSurrender } from './battle-controls';
 import { battleClock, battleClockLabel, battleClockValue, clock } from './battle-clock';
 import { battleResultView, nextResultScout } from './battle-result-view';
 import { battleLogWindow } from './battle-log-window';
@@ -5506,6 +5506,15 @@ export class HUD {
           }
           break;
         }
+      case 'battle-fast-forward':
+        m.toggleDefaultOnSetting('battleFastForward');
+        break;
+      case 'screen-shake':
+        m.toggleDefaultOnSetting('screenShake');
+        break;
+      case 'hide-battle-decorations':
+        m.toggleDefaultOnSetting('hideBattleDecorations');
+        break;
       case 'two-row-deployment':
         m.state.settings.twoRowDeployment = !m.state.settings.twoRowDeployment;
         m.changed();
@@ -7964,7 +7973,7 @@ export class HUD {
   ${
     m.replay
       ? ''
-      : `<div class="battle-bottom">${scout ? '' : battleScore(b, fillScale(b.destruction))}${battleControls(b, m.searchCost, scout?.exitNote)}${button('battle-speed', `${icon('FastForward', 20)} ${scout ? `<span class="scout-speed-content"><b>${m.battleSpeed}×</b><small>Battle</small></span>` : `<b>${m.battleSpeed}×</b>`}`, `game-btn ${m.battleSpeed > 1 ? 'green' : 'stone'} battle-speed`, `aria-label="Battle speed ${m.battleSpeed}×, tap to change"${scout ? ` aria-description="${html(scout.speedNote)}" title="${html(scout.speedNote)}"` : live ? ' aria-description="Change combat speed between 1×, 2× and 4×"' : ''}`)}${deploymentShortcut()}<div class="deploy-tray"><div class="deploy-label" role="status">${this.deployHint()}</div><div class="deployment-strip"><div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`
+      : `<div class="battle-bottom">${scout ? '' : battleScore(b, fillScale(b.destruction))}${battleControls(b, m.searchCost, scout?.exitNote)}${battleSpeedControl(m, scout?.speedNote)}${deploymentShortcut()}<div class="deploy-tray"><div class="deploy-label" role="status">${this.deployHint()}</div><div class="deployment-strip"><div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div></div></div><div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b><br>Drag the base to move the camera</span></div></div>`
   }`;
   }
 

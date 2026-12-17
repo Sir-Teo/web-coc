@@ -3,7 +3,7 @@ import type { GameModel } from '../game/model';
 import type { OfflineStatus } from '../offline';
 import { MUSIC_VOLUME } from '../game/music';
 
-export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'hero-ability-auto' | 'two-row-deployment' | 'haptics' | 'fullscreen';
+export type SettingAction = 'sound' | 'music' | 'motion' | 'battery' | 'hero-ability-auto' | 'two-row-deployment' | 'battle-fast-forward' | 'screen-shake' | 'hide-battle-decorations' | 'haptics' | 'fullscreen';
 export interface SettingRow {
   key: SettingAction;
   title: string;
@@ -22,9 +22,12 @@ export function settingsRows(model: GameModel, platform: SettingPlatform) {
     { key: 'sound', title: labels.SFX, description: 'Interface, village and battle sounds.', on: s.sound, volume: percent(s.effectsVolume ?? 1) },
   ];
   const gameplay: SettingRow[] = [
-    { key: 'hero-ability-auto', title: 'Automatic Hero abilities', description: 'Use an unspent Hero ability when the Hero takes lethal damage. Off means manual activation only.', on: !s.manualHeroAbilities },
-    { key: 'two-row-deployment', title: labels['2_ROW_DEPLOYMENT_BAR'], description: 'Show two rows of troops and spells in Main Village attacks.', on: !!s.twoRowDeployment },
-    ...(platform.vibration ? [{ key: 'haptics' as const, title: 'Vibration', description: 'Light feedback on deployments, destroyed buildings and stars.', on: s.haptics !== false }] : []),
+    { key: 'hero-ability-auto', title: labels.AUTO_USE_HERO_ABILITIES, description: 'Use an unspent Hero ability when the Hero takes lethal damage. Off means manual activation only.', on: !s.manualHeroAbilities },
+    { key: 'two-row-deployment', title: labels['2_ROW_DEPLOYMENT_BAR'], description: labels['2_ROW_DEPLOYMENT_BAR_INFO'], on: !!s.twoRowDeployment },
+    { key: 'battle-fast-forward', title: labels.BATTLE_FAST_FORWARD, description: `${labels.BATTLE_FAST_FORWARD_INFO} When hidden, attacks run at 1×.`, on: model.battleFastForward },
+    { key: 'screen-shake', title: labels.SCREEN_SHAKE, description: labels.SCREEN_SHAKE_INFO + (model.reducedMotion ? ' Reduced motion currently prevents camera shake.' : ''), on: s.screenShake !== false },
+    { key: 'hide-battle-decorations', title: labels.HIDE_DECO_IN_BATTLE, description: `${labels.HIDE_DECO_IN_BATTLE_INFO}. Applies to practice in your own village. Defender banners stay visible.`, on: s.hideBattleDecorations !== false },
+    ...(platform.vibration ? [{ key: 'haptics' as const, title: labels.HAPTIC_FEEDBACK, description: 'Light feedback on deployments, destroyed buildings and stars.', on: s.haptics !== false }] : []),
   ];
   const display: SettingRow[] = [
     { key: 'motion', title: 'Reduced motion', description: `Reduce camera shake and decorative movement.${model.systemReducedMotion ? s.fullMotion && !s.reducedMotion ? ' Your device requests reduced motion; you chose full motion.' : ' Your device requests reduced motion.' : ''}`, on: model.reducedMotion },
