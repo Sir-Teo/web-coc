@@ -7646,7 +7646,8 @@ export class HUD {
     builders = false,
   ) {
     const m = this.model;
-    return `<small class="upgrade-facts"><span class="${quote.cost >= 10000000 ? 'long-price' : ''}" title="${GEM_TEXTS[quote.resource]}">${resource(quote.resource)} ${n(quote.cost)}</span><span title="Duration">${icon('Clock3', 12)} ${projectTime(quote.seconds)}</span>${builders ? `<span title="Free builders">${icon('Hammer', 12)} ${Math.max(0, m.builders - m.busy)}/${m.builders}</span>` : ''}</small>`;
+    const currency = quote.resource === 'dark' ? 'dark_elixir' : quote.resource;
+    return `<small class="upgrade-facts"><span class="${quote.cost >= 10000000 ? 'long-price' : ''}" title="${GEM_TEXTS[quote.resource]}"><img class="action-price" src="/assets/hud-native/v19/action-price-${currency}.png" alt=""> ${n(quote.cost)}</span><span title="Duration">${icon('Clock3', 12)} ${projectTime(quote.seconds)}</span>${builders ? `<span title="Free builders">${icon('Hammer', 12)} ${Math.max(0, m.builders - m.busy)}/${m.builders}</span>` : ''}</small>`;
   }
   private contextPaidButton(
     face: BuildingFace,

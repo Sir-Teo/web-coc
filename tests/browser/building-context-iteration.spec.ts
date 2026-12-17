@@ -127,12 +127,11 @@ test('all building kinds, every quote state and every contextual control fit at 
                 rect.right <= bounds.right + 1 &&
                 rect.top >= bounds.top - 1 &&
                 rect.bottom <= bounds.bottom + 1;
-              if (
-                !inside ||
-                control.scrollWidth > control.clientWidth + 1 ||
-                (!control.disabled && !control.contains(hit))
-              )
-                issues.push(`unreachable or clipped: ${control.dataset.action}`);
+              if (!inside) issues.push(`${control.dataset.action} outside the card`);
+              if (control.scrollWidth > control.clientWidth + 1)
+                issues.push(`${control.dataset.action} needs ${control.scrollWidth}px within ${control.clientWidth}px`);
+              if (!control.disabled && !control.contains(hit))
+                issues.push(`${control.dataset.action} covered by ${hit?.tagName}.${hit?.getAttribute('class')}`);
               if (
                 control.matches('.game-btn,.context-close') &&
                 (rect.width < 43.5 || rect.height < 43.5)

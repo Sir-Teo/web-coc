@@ -258,6 +258,11 @@
     gap: 2px;
     white-space: nowrap;
     font: 900 calc(var(--tile) * 0.14)/1 sans-serif;
+    .action-price {
+      width: 16%;
+      height: auto;
+      flex: none;
+    }
     .resource-icon {
       width: calc(var(--tile) * 0.17);
       height: calc(var(--tile) * 0.18);

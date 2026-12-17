@@ -182,6 +182,35 @@ def action_sheet(archive, sc, manifest, textures, controls, cell, prefix=''):
     return png
 
 
+def action_prices(archive, sc, textures, standard, phone):
+    # Neither building sheet includes the price. Only the game knows which
+    # currency to show. Both layouts use identical texels in different slots.
+    meta = dict(version=standard['version'], displaySha256=standard['displaySha256'],
+                textures={}, assets={})
+    for kind in ('gold', 'elixir', 'dark_elixir'):
+        frames = {}
+        image = None
+        for sheet in (standard, phone):
+            face = sheet['faces']['upgrade']
+            clip = sc.exports[face['export']]
+            layer = face['slots'][kind]['id']
+            draws = frame_layers(sc, face['export'], clip, [layer])
+            load_textures(archive, sc, meta, textures, draws)
+            box = list(map(int, pixel_bounds(np.array([extent(d) for d in draws]))))
+            icon = rasterize(draws, textures, box)
+            require(icon.size == (16, 19) and (image is None or image.tobytes() == icon.tobytes()),
+                    'Review action price ' + kind)
+            frames[face['export']] = dict(layer=layer, bounds=box)
+            image = icon
+        path = 'assets/hud-native/v19/action-price-' + kind + '.png'
+        output = BytesIO()
+        image.save(output, format='PNG')
+        png = output.getvalue()
+        meta['assets'][kind] = dict(path=path, frames=frames, sha256=digest(png))
+        yield ROOT / 'public' / path, png
+    yield ROOT / 'reference/hud/action-prices-19.json', (json.dumps(meta, indent=2)+'\n').encode()
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     sc = SC6(display)
@@ -247,6 +276,7 @@ def generate(archive):
     yield ROOT / 'public' / phone['path'], data
     yield ROOT / 'reference/hud/phone-building-menu-19.json', (json.dumps(phone, indent=2)+'\n').encode()
     yield markers
+    yield from action_prices(archive, sc, textures, manifest, phone)
     yield from gameplay_rules(archive, sc, manifest, labels)
 
 

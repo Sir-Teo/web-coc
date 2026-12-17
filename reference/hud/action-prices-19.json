@@ -1,0 +1,82 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "gold": {
+      "path": "assets/hud-native/v19/action-price-gold.png",
+      "frames": {
+        "buildingbutton_upgrade": {
+          "layer": 24326,
+          "bounds": [
+            31,
+            -44,
+            47,
+            -25
+          ]
+        },
+        "iphone_buildingbutton_upgrade": {
+          "layer": 24326,
+          "bounds": [
+            37,
+            -49,
+            53,
+            -30
+          ]
+        }
+      },
+      "sha256": "a383a988eaa47119b18c4cbb32a037161fd326120b403a0eba949c8cbd6d32d8"
+    },
+    "elixir": {
+      "path": "assets/hud-native/v19/action-price-elixir.png",
+      "frames": {
+        "buildingbutton_upgrade": {
+          "layer": 24325,
+          "bounds": [
+            31,
+            -45,
+            47,
+            -26
+          ]
+        },
+        "iphone_buildingbutton_upgrade": {
+          "layer": 24325,
+          "bounds": [
+            37,
+            -50,
+            53,
+            -31
+          ]
+        }
+      },
+      "sha256": "1d91db092a56e4fd79bd72f471fa65a3c011a08ad64fc46166785500ba466288"
+    },
+    "dark_elixir": {
+      "path": "assets/hud-native/v19/action-price-dark_elixir.png",
+      "frames": {
+        "buildingbutton_upgrade": {
+          "layer": 24369,
+          "bounds": [
+            31,
+            -45,
+            47,
+            -26
+          ]
+        },
+        "iphone_buildingbutton_upgrade": {
+          "layer": 24369,
+          "bounds": [
+            37,
+            -50,
+            53,
+            -31
+          ]
+        }
+      },
+      "sha256": "d4d303bcf1f226eff6d3751ce485e9092ccdb09671a7614f13debd87aacced6d"
+    }
+  }
+}
