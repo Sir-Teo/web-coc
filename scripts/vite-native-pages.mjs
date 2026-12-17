@@ -52,7 +52,7 @@ const BUNDLED = {
 };
 const PAGES = '/assets/native-pages/';
 // Bump when page layout or encoding changes: published page URLs are immutable.
-const PAGE_CACHE_VERSION = 1;
+const PAGE_CACHE_VERSION = 2;
 
 /** Reads source textures as RGBA bytes, once per path, from `dir`. */
 function imageReader(dir) {

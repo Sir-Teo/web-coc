@@ -66,20 +66,27 @@ function rectOf(vertices, texture) {
   };
 }
 const overlaps = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-/** Merge intersecting rectangles until none intersect. */
+const area = (r) => (r.x1 - r.x0) * (r.y1 - r.y0);
+/** Avoid filling a large empty corner when two thin strips share a gutter. */
 function merge(rects) {
   const out = [];
   for (const rect of rects) {
     let r = { ...rect };
     for (let i = 0; i < out.length;) {
       if (overlaps(r, out[i])) {
-        const o = out.splice(i, 1)[0];
-        r = {
+        const o = out[i];
+        const union = {
           x0: Math.min(r.x0, o.x0),
           y0: Math.min(r.y0, o.y0),
           x1: Math.max(r.x1, o.x1),
           y1: Math.max(r.y1, o.y1),
         };
+        if (area(union) > area(r) + area(o)) {
+          i++;
+          continue;
+        }
+        out.splice(i, 1);
+        r = union;
         i = 0;
       } else i++;
     }

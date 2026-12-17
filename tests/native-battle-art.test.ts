@@ -380,15 +380,19 @@ describe('native defense bodies', () => {
     expect(loading.controls.turret_load).toBeGreaterThan(labels.load_start);
     expect(loading.controls.turret_load).toBeLessThan(labels.load_end);
   });
-  it('draws Town Hall weapon levels and their source activation segments', () => {
+  it('uses the sole APK Town Hall 17 body and its activation segments even for legacy weapon levels', () => {
     const graph = village('townhall').scenes.buildings;
-    const labels = nativeLabels(graph, graph.exports.town_hall_lvl17_t1);
-    const info = { frames: graph.clips[graph.exports.town_hall_lvl17_t1].timeline.length, fps: 30 };
+    const labels = nativeLabels(graph, graph.exports.town_hall_lvl17_t5);
+    const info = { frames: graph.clips[graph.exports.town_hall_lvl17_t5].timeline.length, fps: 30 };
     const tower = { ...makeBuilding(4, 'townhall', 20, 20, 17), weaponLevel: 3 };
     const battle = battleWith([tower], [], 30);
     battle.nativeDefenses![tower.id] = { clock: 30, readyAt: 31 };
     const body = nativeDefenseBody(tower, battle, 30, resolverFor('townhall')(17))!;
-    expect(body.field).toBe('Weapon3');
+    expect(body.field).toBeUndefined();
+    const level = village('townhall').levels[16];
+    expect(level.refs.ExportName.export).toBe('town_hall_lvl17_t5');
+    expect(level.refs.Weapon1).toEqual(level.refs.ExportName);
+    expect(level.refs.Weapon3).toBeUndefined();
     const deactivated = townHallFrame({ clock: 30, readyAt: 31 }, labels, info, 30, tower);
     expect(deactivated).toBeGreaterThanOrEqual(labels.deactive_idle);
     expect(deactivated).toBeLessThanOrEqual(labels.deactive_end);

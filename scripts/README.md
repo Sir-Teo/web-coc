@@ -74,16 +74,15 @@ PYTHONPATH=scripts .venv/bin/python -m unittest native_art.test_static_scene
 .venv/bin/python scripts/import-native-crafted-art.py --check
 ```
 
-The expanded village timeline importer preserves shared pages and established scene order
-before serializing each graph and its index hash. With the source archive fingerprint and
-source files available in the archive or source cache:
+The village importer reads the supplied 19.32.21 APK and shares identical texture crops by
+dimensions and RGBA hash. Set `APK` to the package path before rebuilding or checking.
 
 ```sh
-.venv/bin/python scripts/import-native-village-art.py --check
-.venv/bin/python scripts/import-native-village-art.py --check --only goldmine
+.venv/bin/python scripts/import-native-village-art.py "$APK" --check
+.venv/bin/python scripts/import-native-village-art.py "$APK" --check --only goldmine
 ```
 
-The troop, projectile and effect importers use the same alias pins:
+The troop, projectile and effect importers use archived alias pins.
 
 ```sh
 .venv/bin/python scripts/import-native-troop-art.py --check

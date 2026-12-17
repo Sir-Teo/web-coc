@@ -1,3 +1,4 @@
+import townHall from '../../public/assets/village-native/townhall/graph.json' with { type: 'json' };
 import { test, expect, type Page } from '@playwright/test';
 
 const drawn = (page: Page, kind: string) =>
@@ -20,8 +21,10 @@ test('a starter village and its army load only their own levels’ pages', async
   for (const kind of ['townhall', 'builder', 'goldstorage', 'barracks'])
     await expect.poll(() => drawn(page, kind)).toBeGreaterThan(0);
   expect(requests.some((r) => r.startsWith('/assets/native-pages/'))).toBe(true);
-  // Neither the 3002×3066 Town Hall atlas nor the all-level Barbarian atlas is fetched.
-  expect(requests).not.toContain('/assets/village-native/townhall/buildings/texture-25.png');
+  // Neither the all-level Town Hall atlases nor the Barbarian atlas is fetched.
+  for (const graph of Object.values(townHall.scenes))
+    for (const texture of Object.values(graph.textures))
+      expect(requests).not.toContain('/' + texture.path);
   expect(requests).not.toContain('/assets/troops-native/swordsman/chr_barbarian/texture-0.png');
   // Starting an upgrade draws the same level's construction art from pages already loaded.
   await page.evaluate(() => {

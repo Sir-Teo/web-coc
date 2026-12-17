@@ -44,7 +44,7 @@ Set `ASSET_LIBRARY_URL` when using another port. The check covers Chromium and W
 
 Building PNGs compose the original declared base and body at source frame zero. Shared base exports resolve in the declared scene first, then the original shared-base/secondary-building libraries. Empty layout text fields remain nonpainting. Normal, multiply, screen and additive composition use the existing CPU source renderer. No AI generation, recoloring, invented higher-level silhouettes or replacement of original pixels is involved.
 
-The runtime now loads original mesh/timeline packs for 32 additional building families (348 level records) and all 32 trainable troop families (305 level records). Each troop level retains declared walk, idle, attack and death roots, direction variants, native transforms, color changes and texture sampling. Building packs retain base, body, construction, upgrade, damaged and triggered references when declared by the source. Existing specialized native defense renderers remain in use.
+The runtime now loads original mesh/timeline packs for 34 building families (355 level records) and all 32 trainable troop families (305 level records). Each troop level retains declared walk, idle, attack and death roots, direction variants, native transforms, color changes and texture sampling. Building packs retain base, body, construction, upgrade, damaged and triggered references when declared by the source. Existing specialized native defense renderers remain in use.
 
 TH9–18 progression tables, new normal/dark troops, research gates and resource capacities are connected to the village. Storage artwork follows resource fill. New recordings use version 44; compatible earlier recordings retain their historical validation boundaries. This is asset and progression coverage, not full live-game simulation parity: additional heroes, pets, equipment and spells have catalog artwork and original archived sources, while their corresponding gameplay systems remain separate work. New specialized defense and troop abilities are not all simulated by the generic combat paths. See [experience coverage](../../docs/EXPERIENCE-PARITY.md).
 
@@ -54,7 +54,7 @@ The 1.9 GiB original archive stays outside `public/` and is ignored by Git. The 
 
 ```sh
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-progression.py --check
-PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-village-art.py --check
+PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-village-art.py "$APK" --check
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-troop-art.py --check
 npm test -- --maxWorkers=2
 GAME_URL=http://localhost:5191 node scripts/th18-playtest.mjs
