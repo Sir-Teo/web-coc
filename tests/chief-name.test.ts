@@ -7,7 +7,7 @@ import {
   nameOffer,
   reviewName,
 } from '../src/game/chief-name';
-import { validateSave } from '../src/game/save';
+import { parseSaveFile, saveFileText, validateSave } from '../src/game/save';
 
 function ready() {
   const m = new GameModel();
@@ -31,7 +31,10 @@ test('an older village keeps its default until a confirmed name change at TH4', 
   expect(m.state.chief).toBeUndefined();
   expect(changeChiefName(m, review, 'Juniper', 'CONFIRM')).toBe(true);
   expect(validateSave(m.state)).toBe(true);
-  const copy = new GameModel(JSON.parse(JSON.stringify(m.state)), m.clock + nameCooldown - 1);
+  const backup = parseSaveFile(saveFileText(m.state).text);
+  expect(backup?.chief).toEqual(m.state.chief);
+  expect(parseSaveFile(saveFileText(m.state, false).text)?.chief).toEqual(m.state.chief);
+  const copy = new GameModel(backup!, m.clock + nameCooldown - 1);
   expect(copy.chiefName).toBe('Juniper');
   expect(nameOffer(copy).wait).toBe(1);
   copy.state.gems = 500;

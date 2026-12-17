@@ -1,3 +1,4 @@
+import { nameText } from '../game/chief-name';
 import { collectorBoostTexts } from '../game/collector-boost';
 import guideData from '../../reference/hud/battle-guides-19.json' with { type: 'json' };
 import modes from '../../reference/hud/battle-modes-19.json' with { type: 'json' };
@@ -186,6 +187,7 @@ export const PANELS = {
     'Local loadout for one practice battle. Your village army is kept.',
     { src: 'catalog-native/siege-workshop/level-1.png' },
   ),
+  'change-name': panel('Options', nameText.CHANGE_NAME_TITLE, 'Change this village’s local player name.', { src: 'hud-native/settings.png' }),
   'deployment-size': panel('Options', settingsData.labels.SIZE, 'Adjust the size and rows of your attack cards.', { src: 'hud-native/settings.png' }),
   settings: panel('Options', settingsData.labels.SCREEN_TITLE, 'Audio, display and village backups.', {
     src: 'hud-native/settings.png',

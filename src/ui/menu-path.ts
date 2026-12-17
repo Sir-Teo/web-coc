@@ -9,7 +9,7 @@ export type Panel = PanelId | null;
 const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
   campaign: ['battle-info', 'ranked-info', 'league-guide', 'battle-log', 'castle-repair', 'bonus-info', 'achievements', 'magic-items'],
   'ranked-info': ['league-guide'],
-  settings: ['deployment-size'],
+  settings: ['deployment-size', 'change-name'],
   guardians: ['roster-info', 'guardian-guide'],
   'roster-info': ['heroes', 'pets'],
   'spell-info': ['research'],

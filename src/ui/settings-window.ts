@@ -13,6 +13,7 @@ import {
 } from './settings-view';
 
 interface WindowState {
+  nameControl: string;
   save: ReturnType<typeof settingsSaveStatus>;
   offline: OfflineStatus;
   replaced: ReturnType<typeof replacedVillage>;
@@ -57,7 +58,7 @@ function group(title: string, items: SettingRow[], extra = '') {
 
 export function settingsWindow(
   rows: ReturnType<typeof settingsRows>,
-  { save, offline: status, replaced, installHint }: WindowState,
+  { nameControl, save, offline: status, replaced, installHint }: WindowState,
 ) {
   const offline = offlineSettingsView(status);
   const rollback = replaced
@@ -79,7 +80,7 @@ export function settingsWindow(
     ${group(
       'Gameplay',
       rows.gameplay,
-      `<div class="setting-row">
+      `${nameControl}<div class="setting-row">
       <h3>${labels.SIZE}</h3>
       ${button('deployment-size', `<b>${labels.ADJUST}</b>`, 'toggle on', `aria-label="${labels.ADJUST} ${labels.SIZE}"`)}
     </div>`,

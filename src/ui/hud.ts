@@ -427,6 +427,8 @@ import { musicScene, MUSIC_VOLUME } from '../game/music';
 import { layoutLink } from '../game/layout-share';
 import { savedLayouts, type LayoutCopy } from './saved-layouts';
 import { layoutSlotView, sharedLayoutView } from './layout-slot-view';
+import { nameText } from '../game/chief-name';
+import { NameDialog, nameSetting, updateNameSetting } from './chief-name';
 import { settingsRows, settingsSaveStatus } from './settings-view';
 import { deploymentAttributes, deploymentSizeWindow, settingsWindow, updateDeploymentSize } from './settings-window';
 import { backupReviewView } from './backup-review-view';
@@ -1117,6 +1119,7 @@ export class HUD {
   private readonly fullscreen = new Fullscreen();
   private fullscreenPending = false;
   private settingsRenderedState?: Save;
+  private nameDialog?: NameDialog;
   private settingsRollbackAt?: number;
   private readonly resourceDetails: ResourceDetails;
   private readonly treasuryDeposit: TreasuryDeposit;
@@ -1894,6 +1897,7 @@ export class HUD {
   private show(panel: Panel, returning?: MenuPath) {
     if (this.applyingVillage && panel !== 'import-confirm') return;
     if (this.panel !== panel) this.backupImportTicket++;
+    if (panel !== 'change-name') this.nameDialog = undefined;
     if (panel !== 'army-presets') this.recipeEditor = undefined;
     if (this.panel === 'layouts' || panel === 'layouts') {
       this.layoutShareTicket++;
@@ -2019,6 +2023,10 @@ export class HUD {
   }
   private closePanel() {
     if (this.applyingVillage) return;
+    if (this.panel === 'change-name') {
+      this.nameDialog = undefined;
+      if (!this.model.battle && this.menuPath.backFrom(this.panel)) return this.panelBack();
+    }
     if (this.panel === 'army-presets' && this.recipeEditor) return this.leaveRecipeEditor();
     if (this.panel === 'magic-items' && this.inventoryReview) return this.leaveInventoryReview();
     this.backupImportTicket++;
@@ -5467,6 +5475,24 @@ export class HUD {
         this.audio.music(m.state.settings.music);
         m.changed();
         break;
+      case 'change-name':
+        if (this.panel !== 'settings' || this.settingsRenderedState !== m.state) break;
+        this.nameDialog = NameDialog.open(m);
+        if (this.nameDialog) this.show('change-name');
+        break;
+      case 'chief-next': {
+        if (this.panel !== 'change-name' || !this.nameDialog ||
+            this.actionSource !== this.modalEl.querySelector('.chief-next:enabled')) break;
+        const result = this.nameDialog.advance(this.modalEl, m, arg);
+        if (result === 'done') {
+          this.closePanel();
+          this.toast(nameText.NAME_CHANGED_SUCCESS);
+        } else if (result === 'next') {
+          this.render();
+          this.modalEl.querySelector<HTMLInputElement>('#chief-input')?.focus();
+        }
+        break;
+      }
       case 'deployment-size':
         if (this.panel === 'settings' && this.settingsRenderedState === m.state && !m.battle)
           this.show('deployment-size');
@@ -5897,6 +5923,12 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert) return;
+    if (this.panel === 'change-name' && e.key === 'Enter' && !e.isComposing &&
+        e.target instanceof HTMLInputElement && e.target.id === 'chief-input') {
+      e.preventDefault();
+      if (!e.repeat) this.modalEl.querySelector<HTMLButtonElement>('.chief-next:enabled')?.click();
+      return;
+    }
     if (e.key === 'Escape' && this.panel === 'heroes') {
       const picker = this.modalEl.querySelector<HTMLElement>('#hall-swap:popover-open');
       if (picker) {
@@ -9519,6 +9551,7 @@ export class HUD {
     campaign: () => this.campaignPanel.render(this.model, this.campaignFilter),
     'campaign-scout': () => this.campaignScout(),
     settings: () => this.settings(),
+    'change-name': () => this.nameDialog?.body() ?? '',
     'deployment-size': () => {
       this.settingsRenderedState = this.model.state;
       return deploymentSizeWindow(this.model.state.settings);
@@ -9571,7 +9604,7 @@ export class HUD {
     const content = this.panelBodies[panel]();
     return panelFrame(panel, typeof content === 'string' ? content : content.body, this.panelText, {
       attack: this.campaignPanel.navigation,
-      parent: this.inventoryReview ? undefined : this.menuPath.backFrom(panel)?.panel,
+      parent: this.inventoryReview || panel === 'change-name' ? undefined : this.menuPath.backFrom(panel)?.panel,
       tabs: panel === 'guardians'
         ? button('guardian-guide', '<img src="/assets/hud-native/v19/info-help.png" alt="">', 'guardian-help', 'aria-label="How Guardians work"')
         : (panel === 'heroes' || panel === 'journey') && this.model.journeyOpen ? hallTabs(panel) : undefined,
@@ -10597,6 +10630,7 @@ export class HUD {
     this.settingsRenderedState = this.model.state;
     this.settingsRollbackAt = replaced?.at;
     return settingsWindow(this.settingsControlRows(), {
+      nameControl: nameSetting(this.model),
       save: settingsSaveStatus(this.saveOk),
       offline: offlineStatus(),
       replaced,
@@ -11191,6 +11225,8 @@ export class HUD {
     }
     if (this.panel === 'research-review' || (this.panel === 'research' && this.modalEl.querySelector('.research-grid')))
       this.updateResearchQuotes();
+    if (this.panel === 'settings') updateNameSetting(this.modalEl, m);
+    if (this.panel === 'change-name') this.nameDialog?.update(this.modalEl, m);
     if (this.panel === 'merge-details') this.patchMergeFunding();
     if (this.panel === 'merge-confirm') this.patchMergeReview();
     if (this.panel === 'heroes') this.patchHeroHall();

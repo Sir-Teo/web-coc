@@ -1,0 +1,319 @@
+/* change_name_window spans (-223,-136) to (229,260). Its inset paper
+   starts at (15,67). Keep the fields tappable on narrow screens. */
+#modal-root .modal[data-panel='settings'] .name-setting {
+  .toggle {
+    width: clamp(106px, 32cqi, 188px);
+    font-size: clamp(11px, 3cqi, 14px);
+    &:disabled {
+      filter: grayscale(1);
+    }
+  }
+  p:empty {
+    display: none;
+  }
+}
+
+#modal-root .modal[data-panel='change-name'] {
+  --head: clamp(48px, 16dvh, 67px);
+  width: min(452px, 122dvh);
+  height: min(396px, 100%);
+  padding: 0;
+  border-width: var(--head) 16px 22px 15px;
+  border-image: url('/assets/hud-native/v19/chief-name-frame.png') 67 16 22 15 fill stretch;
+  container: chief-name / inline-size;
+  .modal-header {
+    padding: 0;
+    .panel-heading {
+      position: absolute;
+      inset-inline: 42px;
+    }
+    .panel-heading h1 {
+      font-size: clamp(14px, 4.3cqi, 18px);
+    }
+    .close-btn {
+      margin-left: auto;
+      width: clamp(44px, 12cqi, 50px);
+      height: clamp(44px, 12cqi, 50px);
+      background: none;
+      &::before {
+        background-image: url('/assets/hud-native/v19/chief-name-close.png');
+      }
+    }
+  }
+  &:has([data-name-step='free'], [data-name-step='paid']) .modal-header::before {
+    content: '';
+    position: absolute;
+    top: 21%;
+    left: -2%;
+    width: min(109px, 23cqi);
+    aspect-ratio: 109 / 80;
+    background: url('/assets/hud-native/v19/chief-name-intro.png') center / contain no-repeat;
+    pointer-events: none;
+  }
+  .chief-change {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: space-between;
+    overflow: auto;
+    color: #333;
+    font:
+      700 clamp(13px, 4.25cqi, 18px)/1.22 'Clash Text',
+      sans-serif;
+    padding: 6px;
+    margin: 0;
+    gap: 4px;
+    border: none;
+    box-shadow: none;
+    background: none;
+    > * {
+      flex: none;
+    }
+    p,
+    label {
+      margin: 0;
+      white-space: pre-line;
+      text-wrap: balance;
+    }
+    small {
+      font-size: 0.85em;
+    }
+    button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: max(132px, 45%);
+      min-height: 44px;
+      height: min(49px, 16%);
+      background: url('/assets/hud-native/v19/settings-on.png') center/100% 100% no-repeat;
+      border: 0;
+      box-shadow: none;
+      padding: 0 5px 3px;
+      color: white;
+      font: clamp(13px, 3.9cqi, 16px)/1.1 var(--heading);
+      -webkit-text-stroke: 3px #2b2016;
+      paint-order: stroke fill;
+      text-shadow: 0 2px #2b2016;
+      &:disabled {
+        filter: grayscale(1);
+      }
+      &:active:enabled {
+        transform: translateY(1px);
+      }
+      img {
+        height: 63%;
+      }
+    }
+    input {
+      min-width: 0;
+      width: min(100%, 295px);
+      height: clamp(44px, 12cqi, 48px);
+      background: url('/assets/hud-native/v19/chief-name-field.png') center/100% 100% no-repeat;
+      padding-inline: 10px;
+      border: none;
+      text-align: center;
+      color: #161412;
+      font: 16px var(--heading);
+      &:focus-visible {
+        outline: 2px solid #1a72b6;
+        border-radius: 9px;
+      }
+    }
+    #name-error {
+      color: #a31d10;
+      line-height: 1.12;
+      font-size: clamp(12px, 3.5cqi, 15px);
+      &:empty {
+        display: none;
+      }
+    }
+    &[data-name-step='free'],
+    &[data-name-step='paid'] {
+      p {
+        margin: auto 4%;
+      }
+      > small {
+        margin: 0 4% auto;
+      }
+    }
+    &[data-name-step='enter'],
+    &[data-name-step='repeat'] {
+      justify-content: center;
+      p {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        min-height: clamp(42px, 15cqi, 66px);
+        padding: 4px 12px;
+        background: url('/assets/hud-native/v19/chief-name-warning.png') center/100% 100% no-repeat;
+        color: white;
+        font-size: clamp(13px, 4cqi, 16px);
+        margin-bottom: auto;
+      }
+      label {
+        font-size: clamp(13px, 4cqi, 16px);
+      }
+      input {
+        margin-top: 3px;
+      }
+      #name-error {
+        display: grid;
+        place-items: center;
+        min-height: 26px;
+      }
+      button {
+        margin-bottom: auto;
+      }
+    }
+    &[data-name-step='confirm'] {
+      display: grid;
+      grid-template-columns: minmax(0, 55fr) minmax(0, 42fr);
+      grid-template-rows: auto 1fr auto auto auto;
+      justify-items: center;
+      align-content: center;
+      > p,
+      strong,
+      label,
+      #name-error {
+        grid-column: 1/-1;
+      }
+      strong {
+        font: clamp(13px, 3.8cqi, 16px)/1.25 var(--heading);
+        overflow-wrap: anywhere;
+        min-width: 0;
+        width: 100%;
+        padding-bottom: 8px;
+        background: url('/assets/hud-native/v19/chief-name-line.png') center bottom/100% 4px
+          no-repeat;
+      }
+      input {
+        grid-area: 3/1;
+        background-image: url('/assets/hud-native/v19/chief-name-word.png');
+      }
+      button {
+        grid-area: 3/2;
+        flex-direction: column;
+        width: 100%;
+        height: clamp(46px, 16dvh, 80px);
+        background-image: url('/assets/hud-native/v19/chief-name-okay.png');
+      }
+      label {
+        grid-row: 5;
+        cursor: text;
+      }
+      #name-error {
+        grid-row: 4;
+      }
+    }
+    /* At the authored size the three dialogs all start at item_area.
+       Smaller windows keep the same order with reflow and 44px targets. */
+    @media (min-height: 430px) {
+      @container chief-name (min-width: 420px) {
+        position: relative;
+        > * {
+          position: absolute;
+          margin: 0;
+        }
+        &[data-name-step='free'],
+        &[data-name-step='paid'] {
+          p {
+            inset: 26px 23px 60px;
+            display: grid;
+            place-items: center;
+            margin: 0;
+          }
+          > small {
+            top: 174px;
+          }
+        }
+        &[data-name-step='paid'] p {
+          bottom: 98px;
+        }
+        button {
+          width: 188px;
+          height: 49px;
+          left: 114px;
+          top: 209px;
+        }
+        &[data-name-step='free'] button {
+          top: 252px;
+        }
+        &[data-name-step='paid'] button {
+          top: 241px;
+        }
+        &[data-name-step='enter'],
+        &[data-name-step='repeat'] {
+          p {
+            left: 6px;
+            top: 7px;
+            width: 405px;
+            height: 66px;
+          }
+          label {
+            top: 91px;
+          }
+          input {
+            left: 61.5px;
+            top: 120px;
+            margin: 0;
+          }
+          #name-error {
+            top: 170px;
+          }
+        }
+        &[data-name-step='confirm'] {
+          display: flex;
+          p {
+            top: 11px;
+            left: 10px;
+            width: 399px;
+          }
+          strong {
+            display: grid;
+            align-items: center;
+            top: 61px;
+            height: 70px;
+            padding-bottom: 8px;
+          }
+          input {
+            left: 13px;
+            top: 152px;
+            width: 220px;
+          }
+          button {
+            left: 245px;
+            top: 137px;
+            width: 167px;
+            height: 80px;
+          }
+          label {
+            inset: 223px 12px 15px;
+            display: grid;
+            align-items: center;
+          }
+          #name-error {
+            left: 5px;
+            top: 198px;
+            width: 230px;
+          }
+        }
+        &:has(.chief-next:disabled) #name-error {
+          inset: auto 6px 0;
+          width: auto;
+        }
+      }
+    }
+    @media (max-height: 365px) {
+      padding: 4px;
+      font-size: 13px;
+      gap: 3px;
+      &[data-name-step='confirm'] button {
+        height: 46px;
+      }
+    }
+  }
+}

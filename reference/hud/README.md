@@ -41,6 +41,29 @@ available from its tooltip and accessible description. The red badge counts
 claimable achievement and Starter Pass rewards. The web game has no separate
 online leaderboard.
 
+### Change Name
+
+The [name change record](chief-name-19.json) contains the player account
+button, window, five dialog layouts, English prompts and the 21 prices in
+`NAME_CHANGE_GEM_COST`. The game reads a Town Hall 4 unlock and a 168-hour
+cooldown from `globals.csv`. The first change is free. Later prices increase
+by 500 Gems up to the last entry of 10,000 Gems. Check the package using
+`python3 scripts/import-apk-chief-name.py "$APK" --check`.
+
+In Settings, choose **Change Name**, enter the new name twice, then type
+**CONFIRM** and press **Okay**. Only the last step spends Gems. Closing the
+window discards the draft. The name, change count and time of the last
+change travel with the village in both kinds of backup. Older saves keep
+Oakheart until their first change.
+
+The web version places the button in Settings, fits the window to small
+screens, and keeps the first frame of the animated warning art. It uses
+the local army preset limit of 32 UTF-16 code units, trims both entries,
+rejects invisible names, control characters and unchanged names, and stops
+at the end of the price table. The package does not establish the server's
+validation rules or how it treats later changes. No online account is updated.
+The paid prompt explains when this local game spends Gems.
+
 ### My Profile
 
 The [profile manifest](player-profile-19.json) records the named slots from

@@ -45,6 +45,7 @@
 @import './ui/battle-result-window.css';
 @import './ui/battle-log-window.css';
 @import './ui/settings-window.css';
+@import './ui/chief-name.css';
 @import './ui/battle-score.css';
 @import './ui/battle-loot.css';
 @import './ui/replay-hud.css';
