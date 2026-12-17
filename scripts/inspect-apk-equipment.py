@@ -231,6 +231,34 @@ branch. The active layout and device scale are unknown.</p>
     return html + '</html>\n'
 
 
+def charge_controls(ui, items, abilities):
+    """Report slot timelines separately from activation limits. Neither table binds the two."""
+    def timeline(export, path):
+        clip = ui.exports[export]
+        slots = []
+        for name in path:
+            slot = placements(ui, clip)[name]
+            slots.append(dict(name=name, **slot))
+            clip = slot['id']
+        data = ui.clip(clip)
+        return dict(export=export, slots=slots, frames=len(data['frames']),
+                    labels={label: i for i, label in enumerate(data['labels']) if label})
+
+    limits = []
+    for item, rows in items.items():
+        if rows[0].get('Deprecated', '').lower() == 'true':
+            continue
+        for field in ('MainAbilities', 'ExtraAbilities'):
+            names = {name for row in rows for name in row.get(field, '').split(';') if name}
+            for name in sorted(names):
+                values = sorted({int(r['MaxActivations']) for r in abilities[name] if 'MaxActivations' in r})
+                if values and values[-1] > 1:
+                    limits.append(dict(item=item, field=field, ability=name, maxActivations=values))
+    return dict(hero=timeline('hero_slot', ['hero_ability_charges']),
+                gear=timeline('gear_deployment_slot', ['bars_charges', 'ability_charges']),
+                repeatedAbilities=limits)
+
+
 def inspect(archive, panels=None, *, profile_only=False):
     key, blob = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(blob, max_decompressed_bytes=512 * 1024 ** 2)
@@ -292,6 +320,7 @@ def inspect(archive, panels=None, *, profile_only=False):
                 attachment=key, uiSha256=sha256(blob).hexdigest(), variants=variants,
                 itemControls=tile, detail=detail, dragHint=tip, comparison=comparison,
                 profile=profile,
+                chargeControls=None if profile_only else charge_controls(ui, items, abilities),
                 iconExports=icons)
 
 

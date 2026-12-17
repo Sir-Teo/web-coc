@@ -91,6 +91,12 @@ Both axe scenarios place the King at (22, 17) at 100 ms, with ability inputs at 
 
 The APK does not specify absolute hero or defense levels in these scenarios. The web player reuses the unit preview level curve, applies building offsets within supported levels and uses the listed item on its own. It frames the whole field with the source scale as a ceiling and allows 15 seconds after the last marker. This is web simulation of the recorded inputs. Native camera offsets, default gear behavior and automatic restart still need a running client for comparison.
 
+### Deployment charge indicators
+
+The equipment inspector reports `chargeControls` from `sc/ui.sc` and the two logic tables. In `hero_slot`, the `hero_ability_charges` clip has 72 frames. The three charge sequences start at frames 0, 24 and 48 and finish at frames 23, 47 and 71. The separate `gear_deployment_slot` contains `bars_charges → ability_charges` with four frames labeled `charge_01`, `charge_02`, `charge_03` and `no_charge` in that order.
+
+Of the abilities linked from the 45 current items, two have explicit `MaxActivations` values above one. Blizzard Axe has a limit of three. Snake Bracelet's damage-triggered ability ranges from 11 to 54 across ability levels. These are activation limits. Neither table specifies which charge indicator the running client displays for each item.
+
 ## Equipment balance and replay compatibility
 
 The [equipment profile](../reference/equipment/profile-19.json) contains the selected columns of the supplied package’s item and ability tables and their source hashes. Replay version 305 uses the same profile as the shop, Blacksmith and Hero Hall. Recordings through version 304 keep the original 18.400.21 equipment rules.
