@@ -7,12 +7,13 @@
     "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
-    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
   },
   "path": "assets/hud-native/v19/phone-building-menu.png",
   "cell": 114,
   "columns": 5,
-  "rows": 7,
+  "rows": 8,
   "faces": {
     "magic_item_upgrade": {
       "x": 0,
@@ -1320,7 +1321,136 @@
         "icon_unit_guardian_logger",
         "icon_unit_guardian_melee"
       ]
+    },
+    "select_more": {
+      "x": 0,
+      "y": 7,
+      "export": "iphone_buildingbutton_select_more",
+      "layers": [
+        24218,
+        23146
+      ],
+      "slots": {
+        "TID_BUTTON_SELECT_MORE": {
+          "id": 9473,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            53.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "56ab5074595d43ef5dad83f012b062822a96ebe59a2686d5dc8e8aba4f0eb6a8"
+    },
+    "rotaterow": {
+      "x": 1,
+      "y": 7,
+      "export": "iphone_buildingbutton_rotaterow",
+      "layers": [
+        24218,
+        23148
+      ],
+      "slots": {
+        "TID_BUTTON_ROTATE_MORE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "7440eda4edb6297c11e0cce2f6139949ffca9b63c921326a758c68a6ebc2fde5"
+    },
+    "upgrade_multi": {
+      "x": 2,
+      "y": 7,
+      "export": "iphone_buildingbutton_upgrade_multi",
+      "layers": [
+        24218,
+        23136
+      ],
+      "slots": {
+        "amount": {
+          "id": 23619,
+          "x": -50.25,
+          "y": -47.25,
+          "bounds": [
+            -46.25,
+            -49.25,
+            34.75,
+            -32.25
+          ]
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 23551,
+          "x": -48.0,
+          "y": 15.0,
+          "bounds": [
+            -50.0,
+            13.0,
+            52.0,
+            49.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 37.0,
+          "y": -49.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 36.0,
+          "y": -49.0
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23529,
+          "x": -51.25,
+          "y": -47.5,
+          "bounds": [
+            -53.25,
+            -49.5,
+            55.75,
+            -32.5
+          ]
+        }
+      },
+      "rgbaSha256": "a1aa072dab5ff8c95f88c1e1e4813111f647284a5eaa27c70ce8b5ace8381853"
+    },
+    "edit_remove": {
+      "x": 3,
+      "y": 7,
+      "export": "iphone_buildingbutton_edit_remove",
+      "layers": [
+        24218,
+        23156
+      ],
+      "slots": {
+        "TID_EDIT_MODE_REMOVE_BUTTON": {
+          "id": 23551,
+          "x": -48.5,
+          "y": 15.0,
+          "bounds": [
+            -50.5,
+            13.0,
+            51.5,
+            49.0
+          ]
+        }
+      },
+      "rgbaSha256": "ac1a55d22acf80de7b86a2be734150aa2fc795e1cc88637ede494d400f4867c8"
     }
   },
-  "sha256": "4d345647c70fc80ef4467d93b17fa918f103c99b0714a51f283896fea3d72583"
+  "sha256": "4180068c677bbf81a9f28f37cac8a75cf48ec46777926ba3bb58fd3d19e69fbe"
 }

@@ -16,7 +16,7 @@
   "path": "assets/hud-native/v19/building-menu.png",
   "cell": 100,
   "columns": 5,
-  "rows": 7,
+  "rows": 8,
   "menu": {
     "button_area": {
       "id": 23969,
@@ -1367,7 +1367,141 @@
         "icon_unit_guardian_logger",
         "icon_unit_guardian_melee"
       ]
+    },
+    "select_more": {
+      "x": 0,
+      "y": 7,
+      "export": "buildingbutton_select_more",
+      "layers": [
+        24218,
+        23146
+      ],
+      "slots": {
+        "TID_BUTTON_SELECT_MORE": {
+          "id": 23777,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            46.0
+          ]
+        }
+      },
+      "rgbaSha256": "fd659a2d48e7f938f0cbbf9e1c1e2b92e0b98adb9459ea719db26e9908a779e1"
+    },
+    "rotaterow": {
+      "x": 1,
+      "y": 7,
+      "export": "buildingbutton_rotaterow",
+      "layers": [
+        24218,
+        23183
+      ],
+      "slots": {
+        "TID_BUTTON_ROTATE_MORE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "9fbc34dae7e0f65508d0c043e67e62f3c66590f1e53831539b3367f0fbf18439"
+    },
+    "upgrade_multi": {
+      "x": 2,
+      "y": 7,
+      "export": "buildingbutton_upgrade_multi",
+      "layers": [
+        24218,
+        23180
+      ],
+      "slots": {
+        "amount": {
+          "id": 23763,
+          "x": -46.0,
+          "y": -41.0,
+          "bounds": [
+            -39.0,
+            -43.0,
+            30.0,
+            -27.0
+          ]
+        },
+        "elixir": {
+          "id": 24325,
+          "x": 30.5,
+          "y": -44.0
+        },
+        "dark_elixir": {
+          "id": 24369,
+          "x": 31.0,
+          "y": -44.0
+        },
+        "gold": {
+          "id": 24326,
+          "x": 30.0,
+          "y": -44.0
+        },
+        "TID_BUTTON_UPGRADE": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        },
+        "TID_BUTTON_FREE": {
+          "id": 23399,
+          "x": -51.25,
+          "y": -41.0,
+          "bounds": [
+            -47.25,
+            -43.0,
+            48.75,
+            -26.0
+          ]
+        }
+      },
+      "rgbaSha256": "6d7a83021d3076fecb38a4e5de6d98adf29cbeb49fdb1d5d134fd67111688d05"
+    },
+    "edit_remove": {
+      "x": 3,
+      "y": 7,
+      "export": "buildingbutton_edit_remove",
+      "layers": [
+        24218,
+        23188
+      ],
+      "slots": {
+        "TID_EDIT_MODE_REMOVE_BUTTON": {
+          "id": 9474,
+          "x": -42.0,
+          "y": 14.0,
+          "bounds": [
+            -44.0,
+            12.0,
+            46.0,
+            44.0
+          ]
+        }
+      },
+      "rgbaSha256": "64a3d927cd0b23769b5fe5487f62487c4f6721c1760ba4e2c52e3a0cae4d82db"
     }
+  },
+  "wall": {
+    "select": "Select row",
+    "rotate": "Rotate row",
+    "remove": "Remove"
   },
   "castle": {
     "guard": "Guard",
@@ -1389,7 +1523,7 @@
     "removeTitle": "Confirm removal",
     "removeText": "Are you sure you want to remove movable <obstacle>? Used <booster> won't be refunded."
   },
-  "sha256": "669ffe5f33dce5866db1baf5fa2762f41ef25fb4e49cd9c00ab0eaa4321d7146",
+  "sha256": "bf808bd90abde0aae8068d2c06f8bd98db51abe6dfab2a9d9eb56bef39b55b53",
   "charges": {
     "path": "assets/hud-native/v19/building-charges.png",
     "rows": {

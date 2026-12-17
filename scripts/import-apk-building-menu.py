@@ -35,6 +35,7 @@ ARROWS = ['move_arrow_' + direction for direction in ('up_left', 'up_right', 'do
 # iPhone exports sometimes use a different static symbol, even for
 # controls sharing a label and a background. Preserve repeated placements.
 PHONE_LAYERS = {
+    'rotaterow': [23148], 'edit_remove': [23156], 'upgrade_multi': [23136],
     'rotate': [23149], 'collect_gold': [24221, 24221], 'collect_elixir': [24222],
     'pets': [23151], 'chiefs_journey': [23157], 'upgrade_weapon': [23134], 'gearup': [23076],
 }
@@ -231,6 +232,8 @@ def generate(archive):
     for state, layer in [('guard', 'icon_patrol'), ('sleep', 'icon_zzz')]:
         controls['castle_' + state] = ('button_cc_defend', [defend[layer]['id']])
     controls['guardians'] = ('guardians', [])
+    controls.update(select_more=('select_more', [23146]), rotaterow=('rotaterow', [23183]),
+                    upgrade_multi=('upgrade_multi', [23180]), edit_remove=('edit_remove', [23188]))
     rows = (len(controls) + COLUMNS - 1) // COLUMNS
     manifest = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                     textsSha256=digest(source), title=labels['TID_ITEM_LEVEL'],
@@ -239,6 +242,9 @@ def generate(archive):
                     cell=CELL, columns=COLUMNS, rows=rows,
                     menu=placements(sc, sc.exports['building_menu']),
                     miniMenu=placements(sc, sc.exports['building_menu_mini_level']), faces={})
+    manifest['wall'] = dict(select=labels['TID_BUTTON_SELECT_MORE'],
+                            rotate=labels['TID_BUTTON_ROTATE_MORE'],
+                            remove=labels['TID_EDIT_MODE_REMOVE_BUTTON'])
     manifest['castle'] = dict(guard=labels['TID_CLAN_CASTLE_DEFEND'],
                               sleep=labels['TID_CLAN_CASTLE_SLEEP'],
                               troops=labels['TID_UNIT_STORAGE_CAPACITY'].split(':')[0],
