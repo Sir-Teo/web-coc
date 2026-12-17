@@ -1,5 +1,16 @@
 # Hidden Tesla audit
 
+## Town Hall 19
+
+Level 18 has 1,950 HP and 210 DPS at a cost of 27.5 million gold over 14 days.
+The [importer](../scripts/import-apk-townhall19.py) follows the supplied
+setup and triggered exports. The 18-frame reveal moves the tower through an
+opaque mask. [Mesh clipping](../scripts/native_art/reveal_mask.py) intersects
+each moving triangle with the aperture and interpolates its texture coordinates.
+The runtime retains the final raised frame for the rest of the attack.
+
+## Earlier levels
+
 The game uses native Tesla polygons, texture pixels, attack/impact clips and original reveal/zap audio for all 17 source levels. Home Village purchases retain the existing Town Hall 7–9 ceilings: two towers up to level 3 at TH7, three up to level 6 at TH8 and four up to level 7 at TH9. Higher levels are supported entities in campaign data and portable replays. The playable native campaign remains its first 50 villages; Invaders still requires the unsupported Bomb Tower level 3.
 
 ## Pinned source and combat values

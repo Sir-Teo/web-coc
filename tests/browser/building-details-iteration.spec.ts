@@ -393,8 +393,13 @@ test.describe('touch building details', () => {
           makeBuilding(1002, 'townhall', 20, 20, 18),
           makeBuilding(1003, 'builder', 5, 5, 1),
         ];
+        // The next orientation reloads this village after autosave.
+        m.state.nextId = Math.max(m.state.nextId, 1004);
         m.state.gold = 1e9;
         m.state.obstacles = [];
+        m.state.decorations = [];
+        const { validateSave } = await import('/src/game/save.ts');
+        if (!validateSave(m.state)) throw Error('Invalid safe-area fixture');
         m.selected = 1001;
         hud.show('info');
         hud.render();

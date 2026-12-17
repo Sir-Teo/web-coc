@@ -12,7 +12,7 @@ The [18.400.21 reference](../reference/townhall/README.md) remains available for
 
 ## Town Hall 19
 
-The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town Hall, Guardian Shrine, three storage upgrades, walls, Air Defense and three traps from the supplied package. The [manifest](../reference/full-client/home-19.json) records source hashes and export names. Each building uses its own texture pages and scene graph. Older levels retain their original pages.
+The [Home Village importer](../scripts/import-apk-townhall19.py) reads the Town Hall, Guardian Shrine, three storage upgrades, walls, seven armed buildings and three traps from the supplied package. The [manifest](../reference/full-client/home-19.json) records source hashes and export names. Each building uses its own texture pages and scene graph. Older levels retain their original pages.
 
 The upgrade costs 27 million gold and takes 13 days. It moves Guardian housing out of the Town Hall. In the web game, the village keeps the roster on the Hall until the player places the free Shrine. A Guardian can defend or train again as soon as placement succeeds. This timing and the direct placement shortcut are local choices. The package establishes the two housing flags and the Shrine's zero cost and duration.
 
@@ -20,7 +20,7 @@ A village with all upgraded stores holds 33 million each of gold and elixir plus
 
 ### Defense upgrades
 
-The package adds these five destinations. Each price is in gold. Walls also accept elixir or Wall Rings.
+These upgrades use the supplied package values. Each price is in gold. Walls also accept elixir or Wall Rings.
 
 | Upgrade | Price | Duration | Battle effect |
 | --- | ---: | --- | --- |
@@ -29,6 +29,12 @@ The package adds these five destinations. Each price is in gold. Walls also acce
 | Air Bomb 14 | 17,500,000 | 8 days 12 hours | 450 damage in a three-tile radius |
 | Spring Trap 14 | 17,000,000 | 8 days | 18 housing space, 1,500 damage to larger targets |
 | Skeleton Trap 6 | 18,000,000 | 9 days | Six level 2 Skeletons in the selected mode |
+| Builder's Hut 9 | 26,000,000 | 14 days | 78 damage per nail, worker restores 75 HP every 0.75 seconds |
+| Hidden Tesla 18 | 27,500,000 | 14 days | 126 damage every 0.6 seconds |
+| X-Bow 14 | 28,000,000 | 14 days | 34.56 damage per bolt, ground or ground and air |
+| Ricochet Cannon 5 | 28,000,000 | 14 days | 352 damage, one bounce at 70% |
+| Multi-Archer Tower 5 | 29,000,000 | 14 days 12 hours | Three arrows at 82 damage each |
+| Multi-Gear Tower 4 | 30,000,000 | 14 days 12 hours | 430 DPS at 12 tiles or 770 DPS in four-shot bursts at 8 tiles |
 
 Run [the tier audit](../scripts/audit-apk-townhall.py) with the supplied package and `--tier 19` to compare available levels, gates and quotes. The audit counts individual destination rows. It cannot establish screen layout or battle behavior.
 
@@ -97,7 +103,7 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 | 16   | Gold Mine and Elixir Collector 17, Spell Factory 9, Dark Elixir Drill 11                                                   |
 | 17   | Archer Tower ×9, Seeking Air Mine 9×7, Giant Bomb 8×11, Barracks 19                                                        |
 | 18   | Wizard Tower ×6, Air Bomb 8×13, Wall 19, Laboratory 16, Hero Hall 12, King 110 and **Skeleton Trap 5**                     |
-| 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
+| 19   | Guardian Shrine, Crafting Station, Wall ×350 (150 at level 20), Air Defense 17 ×5, Spring Trap 14 ×10, Air Bomb 14, Skeleton Trap 6, Builder's Hut 9, Hidden Tesla 18, X-Bow 14, Ricochet Cannon 5, Multi-Archer Tower 5, Multi-Gear Tower 4, Gold and Elixir Storage 20, Dark Elixir Storage 14 |
 
 Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches **level 110** behind a Hero Hall 12; both the Town Hall and the Hero Hall have to permit a level, so neither alone raises the ceiling.
 

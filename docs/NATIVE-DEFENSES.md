@@ -1,4 +1,17 @@
-# Native Town Hall 11–18 defenses
+# Native Town Hall defenses
+
+## Town Hall 19
+
+The [upgrade table](TOWNHALL-TIERS.md#defense-upgrades) gives the new prices
+and firing profiles. The [importer](../scripts/import-apk-townhall19.py)
+captures each level from the supplied 19.32.20 content. The Multi-Archer
+Tower uses the `Archer14` block in `animations.csv` for its three rooftop
+defenders. Each has three directional idle and attack clips. The web game
+uses the Archer Tower height convention and local horizontal spacing.
+The Multi-Gear Tower switches between two bodies in the same pack. Its
+long-range projectile has a separate flight pack.
+
+## Town Halls 11–18
 
 Version 45 battles (`REPLAY_VERSION` 45) run the Town Hall 11–18 defenses, Town Hall weapons,
 Guardians, traps and village upgrade systems from the pinned client 18.400.21 tables in

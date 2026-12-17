@@ -1,5 +1,12 @@
 # Native X-Bow integration
 
+The [Town Hall 19 update](TOWNHALL-TIERS.md#defense-upgrades) adds level 14
+with 5,450 HP and 270 DPS. Its [source scene](../reference/xbow/expansion-19.json)
+contains separate ground and ground-and-air bodies and upgrade clips. The renderer
+uses the existing 128 ms interval and seventh projectile with both modes.
+
+## Earlier levels
+
 The home-village X-Bow uses the pinned client 18.400.21 values and artwork documented in [the source reconstruction](../reference/xbow/README.md). All 13 levels have their own health, DPS, destination upgrade cost/time and projectile tier. The model imports only `reference/xbow/combat.json`; the large polygon graph belongs to the scene renderer.
 
 ## Combat and persistence
