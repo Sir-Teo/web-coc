@@ -45,9 +45,12 @@ previously shown for all spells.
 Each shielded Skeleton is replaced by one unshielded Skeleton when its shield
 breaks. Both source bodies have 30 HP and 25 DPS. Bats have 20 HP, 30 DPS and
 60 damage per hit at a two-second interval. Every spell research tier creates
-the same tier-one bodies; the increased spell count and spawn duration remain
+the same tier-one bodies. The increased spell count and spawn duration remain
 separate from those child stats. Base and maximum research checks cover these
-facts in each viewport.
+facts in each viewport. [Version 310](REPLAYS.md#version-310-and-bat-spell)
+uses the [APK counts](../reference/troops/research-gaps-19.json) for the
+last three playable Bat Spell levels. The importer checks 20 numeric columns
+for all 18 playable spells at shared levels.
 
 Both kinds of summon deal 15% of their normal damage to resource buildings,
 matching their existing 85% reduction. The panels show that rate separately

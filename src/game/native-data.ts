@@ -1,3 +1,4 @@
+import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import petChanges from '../../reference/full-client/pets-19.json' with { type: 'json' };
 import source from '../../reference/full-client/combat.json' with { type: 'json' };
@@ -66,11 +67,27 @@ export function nativeLevels(table: NativeTable, name: string): readonly NativeR
   }
   return rows;
 }
-/** Level rows are ordered from level one; out-of-range requests clamp to the declared table. */
+/** Level rows are ordered from level one. Clamp to the declared table. */
+function rowAt(rows: readonly NativeRow[], level: number): NativeRow {
+  return rows[Math.max(1, Math.min(rows.length, Math.floor(level) || 1)) - 1];
+}
 export function nativeRow(table: NativeTable, name: string, level = 1): NativeRow {
-  const rows = nativeLevels(table, name);
-  const index = Math.max(1, Math.min(rows.length, Math.floor(level) || 1)) - 1;
-  return rows[index];
+  return rowAt(nativeLevels(table, name), level);
+}
+
+export type SpellRules = { nativeBatSwarm19?: true };
+const batCounts: Record<number, { UnitsToSpawn: number[] }> = research.spellChanges['Bat Spell'];
+let batRows: NativeRow[] | undefined;
+
+/** Use the same cast size for release timing, end-of-battle checks and previews. */
+export function spellRow(name: string, level: number, battle?: SpellRules | null): NativeRow {
+  if (name !== 'Bat Spell' || (battle && !battle.nativeBatSwarm19))
+    return nativeRow('spells', name, level);
+  batRows ??= nativeLevels('spells', name).map((row, i) => {
+    const delta = batCounts[i + 1];
+    return delta ? Object.freeze({ ...row, UnitsToSpawn: String(delta.UnitsToSpawn[1]) }) : row;
+  });
+  return rowAt(batRows, level);
 }
 export const nativeLevelCount = (table: NativeTable, name: string) =>
   nativeLevels(table, name).length;

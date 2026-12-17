@@ -71,7 +71,8 @@ import {
 const SKY_WAGON_VERSION = 307;
 const GUARDIAN_VERSION = 308;
 const TROOP_BALANCE_VERSION = 309;
-export const REPLAY_VERSION = TROOP_BALANCE_VERSION;
+const BAT_SWARM_VERSION = 310;
+export const REPLAY_VERSION = BAT_SWARM_VERSION;
 const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
 
 /** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
@@ -450,6 +451,10 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
   const campaignEagle =
     s.catalog === 'goblin-v1' && s.buildings.some(({ kind }) => kind === 'eagleartillery');
   return {
+    // Lower tiers also compare their current count to the new maximum in the guide.
+    ...(version >= BAT_SWARM_VERSION && s.spells.bat > 0
+      ? { nativeBatSwarm19: true as const }
+      : {}),
     // Heroes and siege reinforcements can introduce units outside the initial army.
     ...(version >= TROOP_BALANCE_VERSION ? { nativeTroopBalance19: true as const } : {}),
     // Keep historical snapshots byte-identical when there is no equipment to resolve.

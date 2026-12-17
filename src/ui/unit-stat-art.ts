@@ -44,7 +44,7 @@ export const statIcons: Record<string, string> = {
   'Housing copied': 'capacity_housing',
   'Housing recalled': 'capacity_housing',
   'Hero returns with': 'hp_percentage',
-  'Bats summoned': 'capacity_housing',
+  'Bats summoned': 'spawntroops',
   'Skeletons summoned': 'skeleton',
   'Totem maximum hitpoints': 'hp',
   'First cast building damage': 'damage',

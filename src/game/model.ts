@@ -958,6 +958,8 @@ export interface Battle {
   nativeLoggerPushback?: true;
   /** Version 309 uses package 19.32.20 character attributes and summons. */
   nativeTroopBalance19?: true;
+  /** Version 310 uses the revised Bat Spell counts at levels 6–8. */
+  nativeBatSwarm19?: true;
   /** Version 69: penetrating equipment damages each spawned defender directly once. */
   nativeEquipmentDashHits?: true;
   /** Version 69: defending heroes act only for the unfrozen/unstunned part of a step. */
@@ -2786,7 +2788,7 @@ export class GameModel {
     return this.battle?.spellLevels?.[kind] ?? this.state.spellLevels?.[kind] ?? 1;
   }
   spellStats(kind: SpellKind, level = this.spellLevel(kind)) {
-    return spellStatsAt(kind, level);
+    return spellStatsAt(kind, level, this.battle);
   }
   researchLevel(kind: ResearchKind) {
     return isSpellKind(kind) ? this.spellLevel(kind) : this.troopLevel(kind);
@@ -9561,7 +9563,7 @@ export class GameModel {
         !b.nativeSeekingShieldCasts?.some((cast) => !cast.released) &&
         !b.nativePendingSpawns?.length &&
         !Object.values(b.recalledSplits ?? {}).some((stock) => stock.length > 0) &&
-        !b.nativeSpells?.some((cast) => nativeSpellCanStillFight(cast)) &&
+        !b.nativeSpells?.some((cast) => nativeSpellCanStillFight(cast, b)) &&
         !TROOP_KEYS.some(
           (k) => b.remaining[k] > 0 && !(isSiege(k) && b.siegeDeployed) && !this.supportOnly(b, k),
         ) &&

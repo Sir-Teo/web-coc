@@ -27,9 +27,15 @@ def audit(archive, research):
     cols = ['Hitpoints', 'DPS', 'Speed', 'HousingSpace', 'AttackSpeed', 'AttackRange',
             'DamageRadius', 'CoolDownOverride', 'HeroDamageMultiplier',
             'SummonLimit', 'SummonLifetimeLimit', 'LoseHpPerTick', 'LoseHpInterval']
+    spell_cols = ['UnitsToSpawn', 'SpawnFirstGroupSize', 'SpawnUpgradeLevel', 'SpawnDuration',
+                  'HitTimeMS', 'ChargingTimeMS', 'DeployTimeMS', 'NumberOfHits', 'TimeBetweenHitsMS',
+                  'Radius', 'Damage', 'FreezeTimeMS', 'SpeedBoost', 'DamageBoostPercent', 'PoisonDPS',
+                  'BuildingDamagePermil', 'TroopDamagePermil', 'DuplicateHousing', 'RecallHousing',
+                  'JumpBoostMS']
     result = dict(version=research['version'], sources=dict(
         **research['sources'], buildings=digest(buildings), combat=digest(COMBAT.read_bytes()),
-        wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={}, removedSpawnLevels={}, extraLevels={})
+        wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={},
+        comparedSpellColumns=spell_cols, spellChanges={}, removedSpawnLevels={}, extraLevels={})
     for table, names, baseline in [('characters', characters, characters),
                                    ('spells', roster['spells'], pinned['spells'])]:
         rows = records(decoded_rows(archive.read(f'assets/logic/{table}.csv')))
@@ -38,16 +44,16 @@ def audit(archive, research):
             if len(current) < len(old):
                 require(table == 'characters' and name not in units, 'Removed levels for ' + name)
                 result['removedSpawnLevels'][name] = list(range(len(current)+1, len(old)+1))
-            if table == 'characters':
-                for level, (before, after) in enumerate(zip(old, current), 1):
-                    changes = {k: [int(before.get(k, 0)), int(after.get(k, 0))] for k in cols
-                               if int(before.get(k, 0)) != int(after.get(k, 0))}
-                    if changes:
-                        result['changes'].setdefault(name, {})[level] = changes
-                # Only the training roster consumes a Laboratory level. The other
-                # characters have their own level rules, including visual offsets.
-                if name not in units:
-                    continue
+            fields, output = (cols, 'changes') if table == 'characters' else (spell_cols, 'spellChanges')
+            for level, (before, after) in enumerate(zip(old, current), 1):
+                changes = {k: [int(before.get(k, 0)), int(after.get(k, 0))] for k in fields
+                           if int(before.get(k, 0)) != int(after.get(k, 0))}
+                if changes:
+                    result[output].setdefault(name, {})[level] = changes
+            # Only the training roster consumes a Laboratory level. The other
+            # characters have their own level rules, including visual offsets.
+            if table == 'characters' and name not in units:
+                continue
             for i in range(len(old), len(current)):
                 row, price = current[i], current[i-1]
                 entry = dict(level=i+1)

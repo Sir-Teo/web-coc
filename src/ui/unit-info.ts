@@ -15,7 +15,7 @@ import { isSiege, superMinimum, superOriginal } from '../game/special-troops';
 import { combatUnitStats } from '../game/native-units';
 import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { superDragonBurstStats } from '../game/native-super-dragon';
-import { nativeRow, num } from '../game/native-data';
+import { nativeRow, spellRow, num } from '../game/native-data';
 import { rageModifiers } from '../game/native-rage';
 import {
   maxSpellLevelFor,
@@ -261,7 +261,7 @@ function spellMeters(
   const max = maxSpellLevelFor(kind);
   const compare = (read: (level: number) => number): [number, number] => [read(level), read(max)];
   const column = (field: string) =>
-    compare((l) => num(nativeRow('spells', SPELL_SOURCE[kind], l), field));
+    compare((l) => num(spellRow(SPELL_SOURCE[kind], l, m.battle), field));
   switch (kind) {
     case 'lightning':
       return { Damage: column('Damage') };
@@ -307,6 +307,7 @@ export function spellInfo(m: GameModel, kind: SpellKind) {
     battle = m.battle,
     currentRules = !battle || !!battle.nativeContentExpansion,
     guide = spellCombatGuide(kind, level, {
+      battle,
       fullHaste: !battle || !!battle.nativeHasteTroopSpeed,
       iceBlockBuildingImmunity: !battle || !!battle.nativeIceBlockBuildingImmunity,
     }),

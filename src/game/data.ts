@@ -76,7 +76,7 @@ import {
   REVIVE_RADIUS,
   reviveFraction,
 } from './spell-progression';
-import { nativeRow, num, seconds as nativeSeconds, tiles as nativeTiles } from './native-data';
+import { nativeRow, spellRow, type SpellRules, num, seconds as nativeSeconds, tiles as nativeTiles } from './native-data';
 import { FACILITY_LEVELS, facilityProgression } from './facility-progression';
 import { sourceLevel, sourceLevels } from './townhall-catalog';
 import { construction, WORKER_GEMS } from './construction';
@@ -1207,14 +1207,14 @@ export const SPELLS: Record<SpellKind, SpellDef> = {
     effect: '60% hero health',
   },
 };
-export function spellStatsAt(kind: SpellKind, level = 1) {
+export function spellStatsAt(kind: SpellKind, level = 1, battle?: SpellRules | null) {
   const stats = spellProgression(kind, level) ?? spellProgression(kind, 1);
   return {
     ...SPELLS[kind],
     ...stats,
     // The released spells keep the radius they shipped with; the native ones read the client row.
     ...(RELEASED_SPELL_KEYS.includes(kind) ? {} : { radius: nativeSpellRadius(kind, level) }),
-    effect: spellEffectText(kind, level, stats),
+    effect: spellEffectText(kind, level, stats, battle),
   };
 }
 const nativeSpellRadius = (kind: SpellKind, level: number) => {
@@ -1225,8 +1225,9 @@ function spellEffectText(
   kind: SpellKind,
   level: number,
   stats: { damage: number; heal: number; damageBoost: number; speedBoost: number },
+  battle?: SpellRules | null,
 ) {
-  const row = nativeRow('spells', SPELL_SOURCE[kind], level);
+  const row = spellRow(SPELL_SOURCE[kind], level, battle);
   const hits = Math.max(1, num(row, 'NumberOfHits', 1));
   const span = ((hits - 1) * num(row, 'TimeBetweenHitsMS')) / 1000;
   switch (kind) {

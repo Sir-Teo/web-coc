@@ -93,7 +93,7 @@ const profiles = [
     targets: ['Summons air troops', 'Summons air troops'],
     tactic: 'Bats prefer defenses',
     facts: [
-      ['Bats summoned', '7', '25'],
+      ['Bats summoned', '7', '27'],
       ['First group', '2', '2'],
       ['Spawn duration', '3 s', '13.8 s'],
       ['Summon attack targets', 'Ground and air', 'Ground and air'],

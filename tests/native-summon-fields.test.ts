@@ -7,7 +7,9 @@ import type { NativeScenePose } from '../src/game/native-mesh';
 import { nativeEffectDuration, nativeEffectPoses } from '../src/game/native-effects';
 import { capturedSpellEffectEvents } from '../src/game/native-spell-effects';
 import { fieldSpellHistoryUntil } from '../src/game/field-spell-effects';
-import { spellRow, spellEndTime } from '../src/game/native-spells';
+import { researchBenefits } from '../src/ui/research-benefits';
+import { spellInfo } from '../src/ui/unit-info';
+import { spellRow, spellEndTime, nativeSpellCanStillFight } from '../src/game/native-spells';
 import { seconds, num } from '../src/game/native-data';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
 import {
@@ -157,3 +159,39 @@ for (const { name, bottle, edge, glow } of configs) {
     },
   );
 }
+
+it.each([
+  [5, 21, 21],
+  [6, 22, 23],
+  [7, 23, 25],
+  [8, 25, 27],
+])(
+  'Bat Spell level %i keeps the last spawn and meter synchronized across versions',
+  (level, old, current) => {
+    const viewer = new GameModel();
+    for (const version of [310, 309]) {
+      const count = version < 310 ? old : current;
+      const r = nativeFieldSpellRecording('Bat Spell', level, version);
+      const at = (time: number) => r.snapshots.find((s) => s.at === time)!.battle as Battle;
+      const before = at(r.beforeEnd);
+      expect(before.units).toHaveLength(count - 1);
+      expect(nativeSpellCanStillFight(before.nativeSpells![0], before)).toBe(true);
+      const after = at(r.afterLive);
+      expect(after.units).toHaveLength(count);
+      expect(after.units.at(-1)!.spawnedAt).toBeCloseTo(r.end, 8);
+      expect(after.nativeSpells).toEqual([]);
+      expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(r.data))))).toBe(true);
+      for (const time of [r.afterLive, r.beforeEnd, r.landing]) {
+        viewer.seekReplay(time);
+        while (viewer.replay!.seeking) viewer.step(0.05);
+        expect(JSON.parse(JSON.stringify(viewer.battle))).toEqual(at(time));
+      }
+      expect(viewer.spellStats('bat').effect).toBe(`${count} Bats`);
+      const info = spellInfo(viewer, 'bat');
+      expect(info).toContain(`Bats summoned</dt><dd>${count}`);
+      const maximum = version < 310 ? 25 : 27;
+      expect(info).toContain(`scaleX(${(count / maximum).toFixed(4)})`);
+    }
+    expect(researchBenefits('bat', level - 1, level).summary).toContain(`→ ${current}`);
+  },
+);

@@ -1,5 +1,5 @@
 import type { SpellKind } from '../game/data';
-import { nativeRow, num, seconds, text } from '../game/native-data';
+import { nativeRow, spellRow, type SpellRules, num, seconds, text } from '../game/native-data';
 import { nativeUnitStats, unitKindForName } from '../game/native-units';
 import { rageModifiers } from '../game/native-rage';
 import { invisibilitySeconds, INVISIBILITY_LINGER, SPELL_SOURCE } from '../game/spell-progression';
@@ -17,9 +17,9 @@ const number = (value: number) => value.toLocaleString('en-US', { maximumFractio
 export function spellCombatGuide(
   kind: SpellKind,
   level: number,
-  rules: { fullHaste?: boolean; iceBlockBuildingImmunity?: boolean } = {},
+  rules: { battle?: SpellRules | null; fullHaste?: boolean; iceBlockBuildingImmunity?: boolean } = {},
 ): SpellCombatGuide | undefined {
-  const row = nativeRow('spells', SPELL_SOURCE[kind], level);
+  const row = spellRow(SPELL_SOURCE[kind], level, rules.battle);
   const hits = Math.max(1, num(row, 'NumberOfHits', 1));
   const fullHaste = rules.fullHaste !== false;
   const iceBlockBuildingImmunity = rules.iceBlockBuildingImmunity !== false;

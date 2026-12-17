@@ -18,6 +18,7 @@ import { garrisonStats } from './garrison-kinds';
 import {
   flag,
   nativeGlobal,
+  spellRow,
   nativeRow,
   num,
   seconds,
@@ -88,8 +89,7 @@ export interface NativeSpellContext {
   recall?(unit: Unit, at?: number): void;
 }
 
-export const spellRow = (name: string, level: number): NativeRow =>
-  nativeRow('spells', name, level);
+export { spellRow };
 
 /** The client scales hero movement boosts (including signed Poison slows) with integer truncation. */
 function poisonMoveBoost(battle: Battle, row: NativeRow, hero: boolean) {
@@ -117,7 +117,7 @@ export function castNativeSpell(
     reviveTargetId?: number;
   } = {},
 ) {
-  const row = spellRow(name, level);
+  const row = spellRow(name, level, battle);
   const at = options.at ?? battle.elapsed;
   const delay = options.immediate
     ? seconds(row, 'HitTimeMS')
@@ -272,7 +272,7 @@ export function stepNativeSpells(ctx: NativeSpellContext) {
       resolvePulse(ctx, cast, at);
       cast.hits++;
     }
-    const row = spellRow(cast.name, cast.level);
+    const row = spellRow(cast.name, cast.level, battle);
     stepSpellSummons(ctx, cast, row);
     if (cast.hits >= cast.total && !pendingSummons(cast, row)) cast.ended = true;
   }
@@ -282,7 +282,7 @@ export function stepNativeSpells(ctx: NativeSpellContext) {
 
 function resolvePulse(ctx: NativeSpellContext, cast: NativeSpellCast, at: number) {
   const battle = ctx.battle;
-  const row = spellRow(cast.name, cast.level);
+  const row = spellRow(cast.name, cast.level, battle);
   const randomRadius = flag(row, 'RandomRadiusAffectsOnlyGfx') ? 0 : tiles(row, 'RandomRadius');
   let x = cast.x,
     y = cast.y;
@@ -973,12 +973,13 @@ function releaseSummons(
   }
   return released;
 }
-const pendingSummons = (cast: NativeSpellCast, row: NativeRow) =>
-  !!text(row, 'SummonTroop') &&
-  (cast.released ?? 0) <
-    text(row, 'UnitsToSpawn')
-      .split(';')
-      .reduce((sum, n) => sum + Number(n || 0), 0);
+function pendingSummons(cast: NativeSpellCast, row: NativeRow) {
+  if (!text(row, 'SummonTroop')) return false;
+  const total = text(row, 'UnitsToSpawn').includes(';')
+    ? splitSummons(row).reduce((sum, group) => sum + num(group, 'UnitsToSpawn'), 0)
+    : num(row, 'UnitsToSpawn');
+  return (cast.released ?? 0) < total;
+}
 
 /** Harmful effects of a defensive spell (Spell Tower, Town Hall weapons) on attackers. */
 function harmAttackers(
@@ -1137,7 +1138,7 @@ export const spellEndTime = (cast: NativeSpellCast) =>
 export function jumpWalls(battle: Battle) {
   const walls = new Set<number>();
   for (const cast of battle.nativeSpells ?? []) {
-    const row = spellRow(cast.name, cast.level);
+    const row = spellRow(cast.name, cast.level, battle);
     const linger = seconds(row, 'JumpBoostMS');
     if (!linger || cast.side !== 'attack' || cast.firstHit > battle.elapsed + 1e-9) continue;
     if (spellEndTime(cast) + linger < battle.elapsed - 1e-9) continue;
@@ -1154,9 +1155,9 @@ export function jumpWalls(battle: Battle) {
 }
 
 /** A cast that will still damage buildings or release attackers. */
-export function nativeSpellCanStillFight(cast: NativeSpellCast) {
+export function nativeSpellCanStillFight(cast: NativeSpellCast, battle: Battle) {
   if (cast.ended || cast.side !== 'attack' || cast.follow !== undefined) return false;
-  const row = spellRow(cast.name, cast.level);
+  const row = spellRow(cast.name, cast.level, battle);
   return (
     (cast.hits < cast.total &&
       (num(row, 'Damage') > 0 ||
