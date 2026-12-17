@@ -10,7 +10,8 @@ from native_art.apk import attachment_source
 from native_art.bundle import digest
 from native_art.static_icon import IconTextures
 
-from native_art.equipment import equipment, inventory_art, run, sparse
+from native_art.catalog_entry import inventory_art, run, sparse
+from native_art.equipment import equipment
 from native_art.sc6 import SC6, rasterize, require
 
 

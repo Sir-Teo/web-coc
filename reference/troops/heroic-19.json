@@ -1,0 +1,175 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/spells.csv": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+    "sc/ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  },
+  "title": "Heroic Spell",
+  "info": "Wizard conquered the eight corners of the magical realm to craft the bravest brew in existence.\\n\\nThe Heroic Spell comes in bottle form and gives units within its bloom increased resilience, speed, and wall-ignorability.",
+  "statBars": [
+    "DamageReductionFromSpell",
+    "MovementSpeed",
+    "SpellTime",
+    "Radius",
+    "DamageType",
+    "HousingSpace",
+    "TargetType"
+  ],
+  "icon": {
+    "path": "assets/catalog-native/roster/spell-heroic-spell.png",
+    "export": "icon_spell_heroic",
+    "clip": 24107,
+    "sha256": "a0c8072b828e21f3b76a6a83c63a8b3fa0f0f0d7bb7fbf05d7f829d557df8f10"
+  },
+  "id": 153,
+  "spellRoster": {
+    "Heroic Spell": {
+      "building": "Spell Factory",
+      "preferredTarget": "",
+      "immune": [
+        "siegeMachines",
+        "walls",
+        "totems"
+      ],
+      "forge": 10,
+      "levels": [
+        {
+          "level": 1,
+          "housing": 2,
+          "laboratory": 0,
+          "damage": 0,
+          "heal": 0,
+          "damageBoost": 0,
+          "speedBoost": 5,
+          "cost": 0,
+          "seconds": 0,
+          "resource": "elixir",
+          "mechanics": {
+            "radius": 5.0,
+            "pulses": 36,
+            "interval": 0.25,
+            "deploy": 0.8,
+            "boost": 1.0,
+            "speedBoost": 5,
+            "speedBoost2": 2
+          }
+        },
+        {
+          "level": 2,
+          "housing": 2,
+          "laboratory": 15,
+          "damage": 0,
+          "heal": 0,
+          "damageBoost": 0,
+          "speedBoost": 6,
+          "cost": 21000000,
+          "seconds": 1123200,
+          "resource": "elixir",
+          "mechanics": {
+            "radius": 5.0,
+            "pulses": 40,
+            "interval": 0.25,
+            "deploy": 0.8,
+            "boost": 1.0,
+            "speedBoost": 6,
+            "speedBoost2": 3
+          }
+        },
+        {
+          "level": 3,
+          "housing": 2,
+          "laboratory": 16,
+          "damage": 0,
+          "heal": 0,
+          "damageBoost": 0,
+          "speedBoost": 7,
+          "cost": 25500000,
+          "seconds": 1209600,
+          "resource": "elixir",
+          "mechanics": {
+            "radius": 5.0,
+            "pulses": 44,
+            "interval": 0.25,
+            "deploy": 0.8,
+            "boost": 1.0,
+            "speedBoost": 7,
+            "speedBoost2": 3
+          }
+        },
+        {
+          "level": 4,
+          "housing": 2,
+          "laboratory": 17,
+          "damage": 0,
+          "heal": 0,
+          "damageBoost": 0,
+          "speedBoost": 8,
+          "cost": 32000000,
+          "seconds": 1339200,
+          "resource": "elixir",
+          "mechanics": {
+            "radius": 5.0,
+            "pulses": 48,
+            "interval": 0.25,
+            "deploy": 0.8,
+            "boost": 1.0,
+            "speedBoost": 8,
+            "speedBoost2": 4
+          }
+        }
+      ]
+    }
+  },
+  "spells": {
+    "Heroic Spell": [
+      {
+        "Level": "1",
+        "SpellForgeLevel": "10",
+        "LaboratoryLevel": "1",
+        "HousingSpace": "2",
+        "DeployTimeMS": "800",
+        "ChargingTimeMS": "300",
+        "HitTimeMS": "400",
+        "BoostTimeMS": "1000",
+        "SpeedBoost": "5",
+        "SpeedBoost2": "2",
+        "Radius": "500",
+        "NumberOfHits": "36",
+        "TimeBetweenHitsMS": "250",
+        "ProductionBuilding": "Spell Factory",
+        "TargetInfoString": "TID_INFO_TARGET_TYPE_GROUND_AND_AIR",
+        "ShieldTime": "1000",
+        "ShieldProtectionPercent": "34",
+        "ImmunitySiegeMachines": "TRUE",
+        "ImmunityWalls": "TRUE",
+        "ImmunityTotems": "TRUE",
+        "NoClipping": "TRUE"
+      },
+      {
+        "Level": "2",
+        "LaboratoryLevel": "15",
+        "SpeedBoost": "6",
+        "SpeedBoost2": "3",
+        "NumberOfHits": "40",
+        "ShieldProtectionPercent": "36"
+      },
+      {
+        "Level": "3",
+        "LaboratoryLevel": "16",
+        "SpeedBoost": "7",
+        "NumberOfHits": "44",
+        "ShieldProtectionPercent": "38"
+      },
+      {
+        "Level": "4",
+        "LaboratoryLevel": "17",
+        "SpeedBoost": "8",
+        "SpeedBoost2": "4",
+        "NumberOfHits": "48",
+        "ShieldProtectionPercent": "40"
+      }
+    ]
+  }
+}
