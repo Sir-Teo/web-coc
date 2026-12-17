@@ -32,7 +32,11 @@ def generate(archive):
         require(live == progress and live['id'] == replay['id'] and live['x'] == replay['x']
                 and live['y'] - replay['y'] == 16, 'Review shared score positions')
     meter = slots[names[1]]
-    star = meter['star1']['id']
+    first, second, third = (meter[key] for key in ('star1', 'star2', 'star3'))
+    require(first['y'] == second['y'] == third['y'] and
+            round(second['x']-first['x'], 2) == round(third['x']-second['x'], 2) == 29,
+            'Review score socket spacing and flash size')
+    star = first['id']
     bar = meter['progress_bar']['id']
     feedback = ui.exports['attack_feedback_star_anim']
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
@@ -40,6 +44,8 @@ def generate(archive):
                 clientSha256=digest(client), replay=inspection,
                 title=strings['TID_OVERALL_DAMAGE'],
                 praise=[strings['TID_STAR'+str(i)] for i in range(1, 4)],
+                titleSize=ui.text_field(meter['TID_OVERALL_DAMAGE']['id'])['fontSize'],
+                valueSize=ui.text_field(meter['damage_text']['id'])['fontSize'],
                 slots=slots, textures={}, assets={})
     timer = placements(ui, ui.exports['attack_time'])
     replay_timer = placements(ui, ui.exports['attack_time_replay'])
@@ -60,8 +66,8 @@ def generate(archive):
             ('empty', star, 5440, 0), ('earned', star, 5440, 23),
             ('feedback', feedback, 5393, 0)]:
         layers = frame_layers(ui, name, parent, [shape], frame)
-        if name == 'progress':
-            meta['progressBounds'] = crop(layers)
+        if name != 'feedback':
+            meta[name+'Bounds'] = crop(layers)
         yield asset(name, draw(layers), [parent, shape])
     # Clip 6052 first shows an empty socket, then a blank separator. Keep
     # the flash, scale and tint on the star itself. Omit the additive flare.

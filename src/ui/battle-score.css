@@ -20,61 +20,39 @@
   aspect-ratio: 181/73;
   position: relative;
   background: url('/assets/hud-native/v19/score-progress.png') center/100% 100%;
-  font: 6.67cqw/1.2 var(--heading);
-  > span {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 21.8cqw;
-  }
+  font: 1em/1.2 var(--heading);
+  > span,
   > b {
     position: absolute;
-    right: 4%;
-    bottom: 3cqw;
-    font: 11cqw/1.3 var(--heading);
+    white-space: nowrap;
+  }
+  > b {
+    font-weight: normal;
+    text-align: right;
+    line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
 }
 .destruction:not([data-score-kind='progress']) .score-plate {
   aspect-ratio: 181/60;
   background-image: url('/assets/hud-native/v19/score-panel.png');
-  > span {
-    bottom: 20.5cqw;
-  }
-  > b {
-    bottom: 2cqw;
-  }
-  .battle-stars {
-    bottom: 3cqw;
-  }
 }
 .battle-stars {
   position: absolute;
   display: flex;
-  bottom: 5.1cqw;
-  left: 3.6%;
-  width: 48%;
   > span {
     position: relative;
     flex: 1;
-    aspect-ratio: 1;
   }
   img {
-    display: block;
-    width: 97%;
+    position: absolute;
   }
 }
 .destruction-bar {
   position: absolute;
-  top: 1.8%;
-  width: 92%;
-  left: 4%;
-  height: 14%;
-  padding: 1%;
   background: url('/assets/hud-native/v19/score-track.png') center/100% 100%;
   i {
-    display: block;
-    height: 100%;
+    position: absolute;
     background: url('/assets/hud-native/v19/score-fill.png') center/100% 100%;
     transform-origin: left;
   }

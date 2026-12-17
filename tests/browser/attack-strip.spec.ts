@@ -114,6 +114,24 @@ test('the attack strip uses the available width without crossing the controls', 
           height + end.y,
         );
         await checkBounds('.score-plate', score.progressBounds, width, height);
+        const { damage_text, TID_OVERALL_DAMAGE, progress_bar, star1, star2, star3 } =
+          score.slots.overall_damage_progress;
+        await checkBounds('.score-plate > span', TID_OVERALL_DAMAGE.bounds, width, height);
+        await checkBounds('#destruction-value', damage_text.bounds, width, height);
+        await checkBounds(
+          '.destruction-bar',
+          score.trackBounds,
+          width + progress_bar.x,
+          height + progress_bar.y,
+        );
+        for (const [i, star] of [star1, star2, star3].entries()) {
+          await checkBounds(
+            `.battle-stars > span:nth-child(${i + 1}) img`,
+            score.emptyBounds,
+            width + star.x,
+            height + star.y,
+          );
+        }
       }
       await expect(page.locator('#battle-exit span')).toHaveCSS(
         'font-size',

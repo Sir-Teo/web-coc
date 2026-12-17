@@ -13,6 +13,8 @@
     "Excellent!",
     "Perfect!"
   ],
+  "titleSize": 12,
+  "valueSize": 20,
   "slots": {
     "overall_damage": {
       "TID_OVERALL_DAMAGE": {
@@ -320,11 +322,41 @@
     "titleSize": 16,
     "timeSize": 24
   },
+  "panelBounds": [
+    -193,
+    -216,
+    -12,
+    -156
+  ],
   "progressBounds": [
     -193,
     -210,
     -12,
     -137
+  ],
+  "trackBounds": [
+    -31,
+    -22,
+    135,
+    -12
+  ],
+  "fillBounds": [
+    -29,
+    -20,
+    134,
+    -13
+  ],
+  "emptyBounds": [
+    -14,
+    -14,
+    14,
+    13
+  ],
+  "earnedBounds": [
+    -13,
+    -13,
+    15,
+    14
   ],
   "flash": {
     "frames": 22,

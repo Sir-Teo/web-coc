@@ -1260,7 +1260,11 @@ supplied package. The reader uses selected atlas blocks from `sc/ui.sc`.
 Scouting uses the plain plate next to the clock to keep buildings tappable.
 The live panel uses the milestone frame of `overall_damage_progress`. Replay
 uses `overall_damage_replay`. Their three star centers are 29 source units
-apart. The replay group is 16 units higher than `overall_damage`. Web placement
+apart. The replay group is 16 units higher than `overall_damage`. The browser
+projects each title, percentage and star from its own plate coordinates.
+The empty star crop begins at (−14, −14) and the earned star at (−13, −13)
+relative to the same animation origin. The 166 × 10 track and 163 × 7 fill
+use separate offsets from the progress bar in the live panel. Web placement
 follows the height of the deployment or playback controls. Portrait phones
 cap the live 181 × 73 plate at its source width and leave eight CSS pixels
 clear of the field center so the panel cannot absorb a centered deployment.

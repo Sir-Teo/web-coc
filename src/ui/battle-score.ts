@@ -1,4 +1,5 @@
-import { assets, title, praise, feedback, flash } from '../../reference/hud/battle-score-19.json';
+import score from '../../reference/hud/battle-score-19.json' with { type: 'json' };
+import { slot } from './map-layout';
 import { html, starCountLabel } from './menu-controls';
 import { battleStarMilestones } from './rea-helpers';
 import type { Battle, GameModel } from '../game/model';
@@ -14,6 +15,36 @@ export function scoreGoals(battle: Battle, result = false) {
   return result ? `<div class="result-milestones">${goals}</div>` : goals;
 }
 
+const { assets, title, praise, feedback, flash, slots } = score;
+
+function meterLayout(bounds: number[], fields: typeof slots.overall_damage_replay) {
+  const { star1, star2, star3, damage_text, TID_OVERALL_DAMAGE } = fields;
+  const radius = (star2.x - star1.x) / 2;
+  const label = (field: number[], size: number) =>
+    `${slot(bounds, field)};font-size:${(100 * size) / (bounds[2] - bounds[0])}cqw`;
+  return {
+    title: label(TID_OVERALL_DAMAGE.bounds, score.titleSize),
+    damage: label(damage_text.bounds, score.valueSize),
+    stars: slot(bounds, [star1.x - radius, star1.y - radius, star3.x + radius, star3.y + radius]),
+  };
+}
+
+const live = meterLayout(score.progressBounds, slots.overall_damage_progress);
+const plain = meterLayout(score.panelBounds, slots.overall_damage_replay);
+const track = slot(
+  score.progressBounds,
+  score.trackBounds,
+  slots.overall_damage_progress.progress_bar,
+);
+const barFill = slot(score.trackBounds, score.fillBounds);
+
+// The flash is centered on the clip origin. Its two still frames have
+// different crops, so preserve their offsets within the same socket.
+const pitch = slots.overall_damage.star2.x - slots.overall_damage.star1.x;
+const cell = [-pitch / 2, -pitch / 2, pitch / 2, pitch / 2];
+const empty = slot(cell, score.emptyBounds);
+const earned = slot(cell, score.earnedBounds);
+
 const duration = (1000 * feedback.frames) / feedback.fps;
 const spin = feedback.rotation.map(([frame, angle]) => ({
   offset: frame / feedback.frames,
@@ -23,7 +54,8 @@ const spin = feedback.rotation.map(([frame, angle]) => ({
 function sockets(count: number) {
   return [0, 1, 2]
     .map(
-      (i) => `<span><img alt="" src="/${(i < count ? assets.earned : assets.empty).path}"></span>`,
+      (i) =>
+        `<span><img alt="" style="${i < count ? earned : empty}" src="/${(i < count ? assets.earned : assets.empty).path}"></span>`,
     )
     .join('');
 }
@@ -34,16 +66,17 @@ export function battleScore(
   mode: 'scout' | 'progress' | 'replay' = 'progress',
 ) {
   const compact = mode !== 'progress';
+  const layout = compact ? plain : live;
   const bar = compact
     ? ''
-    : `<div class="destruction-bar" aria-hidden="true">
-    <i id="destruction-fill" style="transform:${fill}"></i>
+    : `<div class="destruction-bar" style="${track}" aria-hidden="true">
+    <i id="destruction-fill" style="${barFill};transform:${fill}"></i>
   </div>`;
   return `<div class="destruction" data-score-kind="${mode}">
     <div class="score-plate">
-      ${bar}<span>${html(title)}</span>
-      <div id="battle-stars" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${sockets(b.stars)}</div>
-      <b id="destruction-value" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}">${b.destruction}%</b>
+      ${bar}<span style="${layout.title}">${html(title)}</span>
+      <div id="battle-stars" style="${layout.stars}" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${sockets(b.stars)}</div>
+      <b id="destruction-value" style="${layout.damage}" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}">${b.destruction}%</b>
     </div>
     ${compact ? '' : `<small class="destruction-milestones">${scoreGoals(b)}</small>`}
   </div>`;
