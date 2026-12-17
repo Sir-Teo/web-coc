@@ -792,6 +792,7 @@ export class VillageScene extends Phaser.Scene {
   private homeArt: Promise<void> = Promise.resolve();
   onSelect = () => {};
   /** CSS pixel bounds of the field between the scouting HUD and the roster. */
+  equipmentViewport?: () => { x: number; y: number; width: number; height: number } | undefined;
   scoutViewport?: () => { top: number; bottom: number } | undefined;
   private scoutCamera?: { x: number; y: number; zoom: number };
   private get canFrameScout() {
@@ -807,7 +808,9 @@ export class VillageScene extends Phaser.Scene {
   }
   /** Scene sync and HUD mount can run in either order on the first frame. */
   scoutHudReady() {
-    if (!this.canFrameScout || this.renderedBattle !== this.model.battle) return;
+    if (this.renderedBattle !== this.model.battle) return;
+    if (this.model.replay?.preview?.equipmentSlug) return this.resetCamera();
+    if (!this.canFrameScout) return;
     const c = this.cameras.main;
     if (this.atOpeningView(c.scrollX + c.width / 2, c.scrollY + c.height / 2, this.viewZoom))
       this.resetCamera();
@@ -2628,8 +2631,11 @@ export class VillageScene extends Phaser.Scene {
       // points to the space between the clock and the transport on this screen.
       const { width, height } = this.scale.canvasBounds;
       const preview = this.model.replay.preview;
-      const fieldTop = preview.family === 'defense' ? 68 : 52;
-      const fieldBottom = height - (width < 540 ? 174 : 114);
+      const inset = preview.equipmentSlug ? this.equipmentViewport?.() : undefined;
+      const fieldTop = inset?.y ?? (preview.family === 'defense' ? 68 : 52);
+      const fieldBottom = inset ? inset.y + inset.height : height - (width < 540 ? 174 : 114);
+      const fieldWidth = inset?.width ?? width;
+      const offsetX = (width - fieldWidth) / 2 - (inset?.x ?? 0);
       const recording = this.model.replayRecording()!;
       let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
       const include = (x: number, y: number, radius: number, rise: number) => {
@@ -2652,9 +2658,13 @@ export class VillageScene extends Phaser.Scene {
       }
       for (const hero of recording.initial.defendingHeroes ?? []) include(hero.x, hero.y, 44, 118);
       if (preview.petStart) include(preview.petStart.x, preview.petStart.y, 42, 96);
+      if (inset) for (const guard of preview.guards ?? []) include(guard.x, guard.y, 42, 62);
       const ceiling = (preview.cameraScale ?? 1) * Math.min(width, height) / 190;
-      this.setZoom(Math.min(ceiling, (width - 24) / (right - left), (fieldBottom - fieldTop) / (bottom - top)));
-      this.cameras.main.centerOn((left + right) / 2,
+      const fit = Math.min(ceiling, (fieldWidth - 24) / (right - left), (fieldBottom - fieldTop) / (bottom - top));
+      // Only the inset must fit, so the village's full-canvas minimum zoom does not apply.
+      if (inset && fit > 0) this.cameras.main.setZoom(fit * this.scale.displayScale.x, fit * this.scale.displayScale.y);
+      else this.setZoom(fit);
+      this.cameras.main.centerOn((left + right) / 2 + offsetX / this.viewZoom,
         (top + bottom) / 2 + (height - fieldTop - fieldBottom) / (2 * this.viewZoom));
     } else if (battle?.catalog === 'goblin-v1') {
       // Concealed placements cannot influence the camera's center or scale.
@@ -2974,6 +2984,8 @@ export class VillageScene extends Phaser.Scene {
     this.setZoom(this.viewZoom * delta);
   }
   clampCamera() {
+    // A fixed inset view can legitimately put the canvas center beyond the map.
+    if (this.model.replay?.preview?.equipmentSlug) return;
     const c = this.cameras.main,
       vw = c.width / c.zoomX,
       vh = c.height / c.zoomY;

@@ -45,6 +45,7 @@ export interface PreviewContext {
   family: 'equipment' | 'squad' | 'defense' | 'guardian' | 'hero' | 'pet' | 'spell' | 'troop';
   title: string;
   level: number;
+  equipmentSlug?: string;
   cameraScale?: number;
   cargo?: SiegeCargoSetup;
   guards?: { kind: 'giant' | 'wizard' | 'valkyrie'; x: number; y: number; ms: number; level: number }[];
@@ -175,6 +176,7 @@ function scenarioPreview(
   if (!scene) return null;
   const context: PreviewContext = {
     family: unit.family,
+    equipmentSlug: unit.family === 'equipment' ? unit.slug : undefined,
     title: unit.title,
     level: unit.level,
     cameraScale: scene.camera[0][0] / 100,

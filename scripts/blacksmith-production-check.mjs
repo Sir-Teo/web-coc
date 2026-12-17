@@ -105,6 +105,16 @@ try {
         await axe.click();
         await expect(page.locator('.battle-enemy')).toContainText('Blizzard Axe · Level 1');
         expect((await field).ok()).toBe(true);
+        await expect(page.locator('[data-equipment-field]')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.gear-tier')).toHaveText('Legendary');
+        await expect(page.locator('.battle-replay-top, .destruction')).toHaveCount(0);
+        await page.evaluate(async () => {
+          await Promise.all(['gear-info-border', 'gear-info-legendary', 'gear-info-ore', 'info-frame'].map((name) => {
+            const img = new Image();
+            img.src = '/assets/hud-native/v19/' + name + '.webp';
+            return img.decode();
+          }));
+        });
         await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).replay?.time >= 4);
         await page.getByRole('button', { name: 'Back to details' }).click();
         await expect(axe).toBeFocused();

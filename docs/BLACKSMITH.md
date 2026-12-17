@@ -67,7 +67,13 @@ The storm uses `Surface`, `WindA` and `WindB` from `sc/vfx_character.sc`. Each h
 
 ## Playing equipment demonstrations
 
-The play button next to the selected item's name opens a read-only replay. Owned items use the inspected level. Unowned items use level 1. A pending payment disables playback. Returning restores the item and focus, and previews stay out of the raid log.
+The play button next to the selected item's name opens a read-only demonstration in the information panel. Owned items use the inspected level. Unowned items use level 1. A pending payment disables playback. Returning restores the item and focus, and previews stay out of the raid log.
+
+Run `python3 scripts/import-apk-equipment-info.py "/path/to/Clash of Clans 19.32.21.apk" --check` to verify the [panel measurements](../reference/hud/equipment-info-19.json), five image crops and [English equipment text](../reference/equipment/texts-19.json). The importer checks the same display and text hashes as the building information panel. It follows `character_items.csv` to each English title and description. Two descriptions contain variables. The Monolith Arrow deactivates its first two stages at 181 and 251 housing spaces, which gives “more than 180 and 250” in the text. Electro Fangs uses the 20% chain reduction. The importer checks that each value stays constant across levels.
+
+The `info_screen_new` export in `sc/ui.sc` contains `info_area_small`. That panel groups `info_video`, `video_border` and `herogear_resources`. Its video child scales height by 0.810546875. In the 901 × 586 frame, the resulting `video_field` runs from (416.45, 86.13) to (882.45, 393.33). The three tier labels and backgrounds come from `gear_rarity`. The web app reuses the frame, portrait background and close control from the same export.
+
+The Android client exited during native library loading on the test emulator. The package establishes the geometry and available controls. The choice of this panel during playback, the item portrait and description arrangement, ore ordering, portrait reflow and playback controls are web decisions pending a live comparison. The simulation uses one canvas. Its camera frames the buildings, deployment positions and scripted defenders inside the measured opening. The replay clock, seeking, speed and restart controls remain available without the raid score overlay.
 
 `python3 scripts/import-apk-unit-previews.py "/path/to/Clash of Clans 19.32.21.apk" --equipment --check` compares the [51 equipment scenarios](../reference/hud/equipment-previews-19.json) against `logic/character_items.csv` and `csv/preview_scenarios.csv`. The importer keeps the building positions, modes and offsets, actor positions and times, camera fields, item names and activation markers. A blank marker and a literal −1 are both preserved. Neither schedules an ability. Each positive marker becomes an event at that millisecond on the preview clock.
 

@@ -794,7 +794,9 @@ test('equipment previews play the selected level, return to details and leave th
       model.setReplaySpeed(2);
     });
     await expect(page.locator('.battle-enemy')).toContainText(name + ' · Level ' + level);
-    await expect(page.locator('[data-action=replay-export]')).toHaveCount(0);
+    await expect(page.locator('[data-action=replay-export], .battle-replay-top, .destruction')).toHaveCount(0);
+    await expect(page.locator('[data-equipment-field]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.gear-portrait > img')).toHaveAttribute('src', new RegExp(slug + '\\.png$'));
     await page.waitForFunction(
       (hero) => window.__game.model.battle?.nativeHeroes?.find((h) => h.kind === hero)?.abilityUsed,
       hero,
@@ -804,7 +806,45 @@ test('equipment previews play the selected level, return to details and leave th
       await page.locator('[data-action=replay-pause]').tap();
       expect(await page.evaluate(() => window.__game.model.battle?.defenders?.map(d => d.kind)))
         .toEqual(['giant', 'giant', 'wizard', 'valkyrie']);
-      await page.screenshot({ path: 'output/menu-evidence/apk-native/axe-web-' + browserName + '.png' });
+      for (const [width, height] of [[844, 390], [1280, 800], [568, 320], [320, 568], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        const demo = page.locator('.equipment-demo');
+        await expect(demo.locator('.gear-tier')).toHaveText('Legendary');
+        await expect(demo.locator('.gear-balances > span')).toHaveCount(3);
+        if (width > height) {
+          const bounds = await demo.evaluate((root) => {
+            const frame = root.querySelector('.gear-window')!.getBoundingClientRect();
+            const field = root.querySelector('[data-equipment-field]')!.getBoundingClientRect();
+            return [
+              (field.x - frame.x) * 901 / frame.width,
+              (field.y - frame.y) * 586 / frame.height,
+              field.width * 901 / frame.width,
+              field.height * 586 / frame.height,
+            ];
+          });
+          // info_area_small → info_video → video_field, after the parent's Y scale.
+          [416.45, 86.13, 466, 307.2].forEach((value, i) =>
+            expect(Math.abs(bounds[i] - value)).toBeLessThan(0.25));
+        }
+        await expect.poll(() => demo.evaluate(async (root) => {
+          const { scene, model } = window.__game;
+          const { iso } = await import('/src/game/scene.ts');
+          const field = root.querySelector('[data-equipment-field]')!.getBoundingClientRect();
+          const canvas = scene.game.canvas.getBoundingClientRect();
+          const camera = scene.cameras.main;
+          const points = [...model.battle!.buildings, ...model.replay!.preview!.guards!];
+          return points.every(({ x, y }) => {
+            const world = iso(x, y);
+            const px = canvas.left + canvas.width / 2 + (world.x - camera.scrollX - camera.width / 2) * scene.viewZoom;
+            const py = canvas.top + canvas.height / 2 + (world.y - camera.scrollY - camera.height / 2) * scene.viewZoom;
+            return px >= field.left && px <= field.right && py >= field.top && py <= field.bottom;
+          });
+        })).toBe(true);
+        for (const control of await demo.locator('button, input').all())
+          await expect(control).toBeInViewport({ ratio: 1 });
+        const label = width === 390 ? 'web' : String(width);
+        await page.screenshot({ path: `output/menu-evidence/apk-native/axe-${label}-${browserName}.png` });
+      }
       await page.locator('[data-action=replay-pause]').tap();
       await page.waitForFunction(() => window.__game.model.battle?.nativeHeroes?.[0].repeat?.remaining === 1);
     }

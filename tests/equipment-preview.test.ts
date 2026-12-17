@@ -26,6 +26,7 @@ it('uses the level-linked equipment scene and ordered activation times for every
       expect(validateReplay(data), slug + ' ' + level).toBe(true);
       expect(context).toMatchObject({
         family: 'equipment',
+        equipmentSlug: slug,
         title: itemName(slug),
         level,
         cameraScale: Number(scene.camera[0][0]) / 100,

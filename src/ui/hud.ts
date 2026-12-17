@@ -1521,6 +1521,12 @@ export class HUD {
       if (!action) return;
       this.deploymentPager.reveal(action);
     };
+    scene.equipmentViewport = () => {
+      const field = this.hudEl.querySelector('[data-equipment-field]')?.getBoundingClientRect();
+      if (!field?.width || !field.height) return;
+      const canvas = scene.game.canvas.getBoundingClientRect();
+      return { x: field.left - canvas.left, y: field.top - canvas.top, width: field.width, height: field.height };
+    };
     scene.scoutViewport = () => {
       if (this.hudBattle !== model.battle) return;
       const header = this.hudEl.querySelector('.scouting-hud-top');
@@ -1568,6 +1574,7 @@ export class HUD {
     this.stopLiveTimer?.();
     if (this.raf) cancelAnimationFrame(this.rafId);
     this.raf = false;
+    this.scene.equipmentViewport = undefined;
     this.scene.scoutViewport = undefined;
     this.listeners.abort();
     cancelAnimationFrame(this.toastFrame);
@@ -5928,6 +5935,7 @@ export class HUD {
       const spellIndex = SPELL_HOTKEYS.indexOf(e.key.toLowerCase());
       if (spellIndex >= 0 && !e.repeat) this.action(`spell:${SPELL_ORDER[spellIndex]}`);
     }
+    if (this.model.replay?.preview?.equipmentSlug) return;
     if (e.key === '+' || e.key === '=') this.scene.zoomBy(1.15);
     if (e.key === '-') this.scene.zoomBy(1 / 1.15);
   }
@@ -6022,7 +6030,7 @@ export class HUD {
     const replayOrigin = m.replay ? replayOriginFor(m) : '';
     const retainReplay = !!m.replay && this.hudReplay === m.replay &&
       this.hudReplayDuration === m.replay.duration &&
-      this.hudEl.querySelector<HTMLElement>('.battle-replay-top')?.dataset.replayOrigin === replayOrigin &&
+      this.hudEl.querySelector<HTMLElement>('[data-replay-origin]')?.dataset.replayOrigin === replayOrigin &&
       !!this.hudEl.querySelector('.replay-controls');
     // Time, status and seek controls are patched in place while a replay is mounted.
     if (!retainReplay) {
@@ -6112,12 +6120,13 @@ export class HUD {
       this.resultBattle = undefined;
       this.resultShown = false;
     }
-    // Drawers deliberately leave the map live; only real dialogs block it.
-    this.scene.uiBlocked = !!this.panel || !!result;
+    // The inset video locks the map but its controls belong to the HUD itself.
+    const modal = !!this.panel || !!result;
+    this.scene.uiBlocked = modal || !!m.replay?.preview?.equipmentSlug;
     if (this.scene.uiBlocked || b || m.editing) this.resourceDetails.close();
     else if (rebuilt) this.resourceDetails.position();
     this.hudEl.hidden = !!result;
-    this.hudEl.inert = this.scene.uiBlocked;
+    this.hudEl.inert = modal;
     const buildingShortcut = this.root.querySelector<HTMLButtonElement>('.skip-link');
     if (buildingShortcut) buildingShortcut.hidden = !!b || this.scene.uiBlocked;
     this.contextEl.inert = this.scene.uiBlocked;

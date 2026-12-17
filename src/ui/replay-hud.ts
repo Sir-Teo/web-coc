@@ -3,6 +3,7 @@ import loot from '../../reference/hud/battle-loot-19.json' with { type: 'json' }
 import { GEM_TEXTS } from '../game/gem-costs';
 import { nextBattleSpeed, type GameModel } from '../game/model';
 import { button, html, n, setText } from './menu-controls';
+import { equipmentDemo } from './equipment-demo';
 import { icon } from './icons';
 import { battleScore } from './battle-score';
 import { battleClock, clock } from './battle-clock';
@@ -188,6 +189,10 @@ export function replayHUD(model: GameModel, v: View) {
   );
   const speed = button('replay-speed', `${v.speed}×`, 'replay-speed', 'aria-keyshortcuts="1 2 4"');
   const status = `<div class="replay-status"><strong aria-live="polite">${html(v.status)}</strong><span id="replay-time">${html(replayTimeText(v))}</span></div>`;
+  const slug = model.replay?.preview?.equipmentSlug;
+  if (slug) {
+    return equipmentDemo(model, slug, { title: v.name, phase: v.phase, status, track: timeline(model, v), pause, speed });
+  }
   const kind = v.opening ? 'goblin-raid-controls' : 'replay-transport';
   return `${replayHeader(model, v)}
     <section class="replay-controls ${kind}" data-replay-phase="${v.phase}" aria-label="${v.opening ? 'Goblin raid' : 'Replay playback'}">
@@ -264,10 +269,12 @@ export function patchReplayHUD(root: HTMLElement, v: View, pressed: boolean, las
   const play = control('replay-pause', v.canPlay, replayPlayReason(v));
   attr(play, 'data-replay-intent', v.playbackAction);
   attr(play, 'aria-label', v.playbackAction);
-  control('replay-jump:-10', v.canBack, replayJumpReason(v, -10));
-  control('replay-jump:10', v.canForward, replayJumpReason(v, 10));
-  control('replay-skip', v.canFirst, replayFirstReason(v));
-  control('replay-next-event', v.canNext, 'Jump to the next deployment, spell or ability.');
+  if (transport.classList.contains('replay-transport')) {
+    control('replay-jump:-10', v.canBack, replayJumpReason(v, -10));
+    control('replay-jump:10', v.canForward, replayJumpReason(v, 10));
+    control('replay-skip', v.canFirst, replayFirstReason(v));
+    control('replay-next-event', v.canNext, 'Jump to the next deployment, spell or ability.');
+  }
   const again = v.phase === 'complete';
   const restart = control('replay-restart', v.canRestart, 'Restart at the current playback speed.');
   attr(restart, 'aria-label', again ? labels.REPLAY_PLAY_AGAIN : 'Restart');
