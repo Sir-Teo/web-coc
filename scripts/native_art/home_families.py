@@ -11,8 +11,8 @@ def home_families(pins):
     families['helperhut'] = dict(name='Helper Hut', levels=[dict(townhall=9)])
     families['craftingstation'] = dict(name='Crafting Station', levels=[dict(townhall=17)])
     additions = json.loads((ROOT / 'reference/full-client/home-19.json').read_bytes())
-    require(additions['sources']['logic/buildings.csv'] == pins['logic/buildings.csv']
-            and additions['sources']['logic/townhall_levels.csv'] == pins['logic/townhall_levels.csv'],
+    require(all(additions['sources'][path] == pins[path] for path in
+                ('logic/buildings.csv', 'logic/traps.csv', 'logic/townhall_levels.csv')),
             'Refresh the Town Hall expansion first')
     for kind, entry in additions['levels'].items():
         family = families.setdefault(kind, dict(name=entry['name'], levels=[]))
