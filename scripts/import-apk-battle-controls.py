@@ -86,9 +86,11 @@ def generate(archive):
     globals_csv = archive.read('assets/logic/globals.csv')
     columns, _, *rows = decoded_rows(globals_csv)
     numbers = {r[0]: r[1] for r in rows if r[0]}
-    warning = next(r[columns.index('BooleanValue')] for r in rows
-                   if r[0] == 'USE_DEPLOY_STEP_3STARS_WARNING_POPUP')
+    switches = {r[0]: r[columns.index('BooleanValue')] for r in rows if r[0]}
+    warning = switches['USE_DEPLOY_STEP_3STARS_WARNING_POPUP']
     require(warning in ('TRUE', 'FALSE'), 'Review perfect Practice restart prompt')
+    active_spells = switches['APPLY_ACTIVE_SPELLS_FOR_DEPLOYED_TROOPS']
+    require(active_spells == 'TRUE', 'Review active spell deployment and replay rules')
     spell_margin = int(numbers['SPELL_CAST_MAX_TILES_OUTSIDE_MAP'])
     require(spell_margin == 8, 'Review spell placement and recording bounds')
     prep = int(numbers['ATTACK_PREPARATION_LENGTH_SEC'])
@@ -111,7 +113,8 @@ def generate(archive):
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
                 globalsSha256=digest(globals_csv), prepSeconds=prep, battleSeconds=duration,
-                spellCastMargin=spell_margin, levelsSha256=digest(table), attackCost=prices,
+                spellCastMargin=spell_margin, applyActiveSpellsForDeployedTroops=active_spells == 'TRUE',
+                levelsSha256=digest(table), attackCost=prices,
                 threeStarWarning=warning == 'TRUE', nextPlacement=attack['next_match'], tutorial=tutorial,
                 speedPlacement=forward, speedFont=ui.text_field(speed_label['id'])['fontSize'],
                 hint=dict(**hint, fontSize=ui.text_field(hint['id'])['fontSize']),

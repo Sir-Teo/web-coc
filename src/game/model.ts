@@ -494,7 +494,7 @@ import {
   unitSpeedScale,
   type BuildingEffects,
 } from './native-status';
-import { jumpWalls, castNativeSpell, nativeSpellCanStillFight } from './native-spells';
+import { applyDeploymentSpells, jumpWalls, castNativeSpell, nativeSpellCanStillFight } from './native-spells';
 import {
   activeAsDefense,
   counterSpike,
@@ -1520,6 +1520,8 @@ export interface Battle {
   boardSize?: BattleMapSize;
   /** Version 331. Only cast centers can extend past the edge. */
   spellCastMargin?: number;
+  /** Version 332. New deployments can receive an ongoing spell between pulses. */
+  applyActiveSpellsOnDeploy?: true;
   scenery?: CampaignScenery[];
   heroBanners?: HeroBanner[];
   squadLevels?: SquadLevels;
@@ -7616,21 +7618,23 @@ export class GameModel {
       spawnedAt: b.elapsed,
       native: initialNativeState(unitKind, hero.level),
     });
+    const body = b.units.at(-1)!;
     const portalTier = hero.recalledPortalTier;
     if (portalTier !== undefined) {
-      portalHaste(b.units.at(-1)!, portalTier, b.elapsed);
+      portalHaste(body, portalTier, b.elapsed);
       delete hero.recalledPortalTier;
     }
     if (b.nativeSnakeBraceletRecall && hero.recalledDamageTaken !== undefined) {
-      b.units.at(-1)!.native!.damageTaken = hero.recalledDamageTaken;
+      body.native!.damageTaken = hero.recalledDamageTaken;
       delete hero.recalledDamageTaken;
     }
     if (b.nativeChargedHeroRecall && hero.recalledAttackExtra) {
-      unitEffects(b.units.find((u) => u.id === hero.unitId)!).extraDamage = {
+      unitEffects(body).extraDamage = {
         ...hero.recalledAttackExtra,
       };
       delete hero.recalledAttackExtra;
     }
+    applyDeploymentSpells(b, body);
     // A Raven that stayed in combat keeps its actor, including if it was defeated.
     if (hero.pet && !(b.nativeIndependentRavenRecall && hero.pet.kind === 'crow' && hero.petId !== null)) {
       const pet = petTroopStats(hero.pet);
@@ -7655,12 +7659,13 @@ export class GameModel {
       });
       if (portalTier !== undefined && recalledPet !== undefined)
         portalHaste(b.units.at(-1)!, portalTier, b.elapsed);
+      applyDeploymentSpells(b, b.units.at(-1)!);
       if (b.nativePhoenixResurrection && hero.pet.kind === 'phoenix') {
         const native = this.nativeContext(b, this.sharedWalls(b));
         initializePhoenix(
           native,
           hero,
-          b.units.find((u) => u.id === hero.unitId)!,
+          body,
           b.units.at(-1)!,
           (k, level, px, py, at, owner) => spawnNativeUnit(native, k, level, px, py, at, owner),
         );
@@ -7668,26 +7673,17 @@ export class GameModel {
     }
     if (b.nativeJellyBrainwash) {
       startJellyBrainwash(b, hero);
-      updateJellyAttachment(b, hero, b.units.find((u) => u.id === hero.unitId)!);
+      updateJellyAttachment(b, hero, body);
     }
     if (b.nativeSpiritFox) stepSpiritFox(b, hero);
     hero.deployed = true;
     let passiveActivationId: string | undefined;
     if (b.nativeHeroPassives) {
       const native = this.nativeContext(b, this.sharedWalls(b));
-      passiveActivationId = refreshHeroPassives(
-        native,
-        hero,
-        b.units.find((u) => u.id === hero.unitId)!,
-      );
+      passiveActivationId = refreshHeroPassives(native, hero, body);
     }
     const feedback: FX =
-      recalled !== undefined &&
-      recordRecallEvent(
-        b,
-        b.units.find((u) => u.id === hero.unitId)!,
-        'redeploy',
-      )
+      recalled !== undefined && recordRecallEvent(b, body, 'redeploy')
         ? { type: 'recall-unit', sourceId: hero.unitId, text: 'redeploy', x, y }
         : { type: 'spawn', x, y };
     if (passiveActivationId) feedback.abilityCastId = passiveActivationId;
@@ -7774,6 +7770,7 @@ export class GameModel {
       pathAt: 0,
       attacking: false,
     });
+    applyDeploymentSpells(b, b.units.at(-1)!);
     this.onEffect(
       recalled !== undefined && recordRecallEvent(b, b.units.at(-1)!, 'redeploy')
         ? { type: 'recall-unit', sourceId: h.unitId, text: 'redeploy', x, y }
@@ -8435,6 +8432,7 @@ export class GameModel {
         if (command.invisibleUntil) unitEffects(unit).invisibleUntil = command.invisibleUntil;
         if (command.shieldUntil) unitEffects(unit).shield = { until: command.shieldUntil, percent: 1 };
       }
+      applyDeploymentSpells(b, unit, at);
       this.onEffect({ type: 'spawn', sourceId: unit.id, x, y });
     }
     if (released === queue.length) delete b.squadArrivals;
@@ -8500,33 +8498,33 @@ export class GameModel {
       if (b.nativeMonolithHousing !== undefined)
         b.nativeMonolithHousing += isSiege(k) ? 1 : TROOPS[k].space;
     }
-    this.placeTroop(b, k, x, y, typeof recalled === 'object' ? recalled.hp : recalled);
-    if (typeof recalled === 'object') portalHaste(b.units.at(-1)!, recalled.portalTier, b.elapsed);
+    const unit = this.placeTroop(b, k, x, y, typeof recalled === 'object' ? recalled.hp : recalled);
+    if (typeof recalled === 'object') portalHaste(unit, recalled.portalTier, b.elapsed);
     if (
       recalled === undefined &&
       ((b.nativeSneakyGoblinDeploymentClock && k === 'sneakygoblin') ||
         (b.nativeRocketBalloonDeploymentClock && k === 'rocketballoon'))
     ) {
-      const unit = b.units.at(-1)!;
       applyDeploymentAbilities(b, unit, statsFor(b, unit), b.elapsed);
     }
     if (b.nativeYetiRecall && (k === 'yeti' || k === 'superyeti') && recalled !== undefined) {
       const stock = b.recalledYeti?.[k]?.shift();
-      if (stock) Object.assign(b.units.at(-1)!.native!, stock);
+      if (stock) Object.assign(unit.native!, stock);
     }
     if (b.nativeWitchRecall && (k === 'witch' || k === 'superwitch') && recalled !== undefined) {
       const caster = b.recalledWitches?.[k]?.shift();
       if (caster) {
-        const native = b.units.at(-1)!.native!;
+        const native = unit.native!;
         native.summonerId = caster.summonerId;
         if (caster.summoned !== undefined) native.summoned = caster.summoned;
         if (caster.summonAt !== undefined) native.summonAt = Math.max(b.elapsed, caster.summonAt);
       }
     }
+    applyDeploymentSpells(b, unit);
     this.onEffect(
-      recalled !== undefined && recordRecallEvent(b, b.units.at(-1)!, 'redeploy')
-        ? { type: 'recall-unit', sourceId: b.units.at(-1)!.id, text: 'redeploy', x, y }
-        : { type: 'spawn', sourceId: b.units.at(-1)!.id, x, y },
+      recalled !== undefined && recordRecallEvent(b, unit, 'redeploy')
+        ? { type: 'recall-unit', sourceId: unit.id, text: 'redeploy', x, y }
+        : { type: 'spawn', sourceId: unit.id, x, y },
     );
     this.guidePlaced({ troop: k });
     this.deployChanged(starting);
@@ -8564,6 +8562,7 @@ export class GameModel {
       );
     unit.hp = Math.min(unit.maxHp, returned.hp);
     if (returned.portalTier !== undefined) portalHaste(unit, returned.portalTier, battle.elapsed);
+    applyDeploymentSpells(battle, unit);
     this.onEffect(
       recordRecallEvent(battle, unit, 'redeploy')
         ? { type: 'recall-unit', sourceId: unit.id, text: 'redeploy', x: unit.x, y: unit.y }

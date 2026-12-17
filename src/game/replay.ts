@@ -100,7 +100,8 @@ const BLIZZARD_AXE_VERSION = 328;
 const HERO_BANNER_VERSION = 329;
 const LESSON_BANNER_VERSION = 330;
 const SPELL_CAST_MARGIN_VERSION = 331;
-export const REPLAY_VERSION = SPELL_CAST_MARGIN_VERSION;
+const DEPLOYMENT_SPELL_VERSION = 332;
+export const REPLAY_VERSION = DEPLOYMENT_SPELL_VERSION;
 
 const spellCastMargin = (version: number) =>
   version >= SPELL_CAST_MARGIN_VERSION ? attackControls.spellCastMargin : 0;
@@ -779,6 +780,8 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(petSpring ? { nativeSpringPetDamage: true as const } : {}),
     ...(fullMapPractice(s, version) ? { boardSize: FULL_MAP_SIZE } : {}),
     ...(margin ? { spellCastMargin: margin } : {}),
+    ...(version >= DEPLOYMENT_SPELL_VERSION && attackControls.applyActiveSpellsForDeployedTroops
+      ? { applyActiveSpellsOnDeploy: true as const } : {}),
     ...(version >= 232 && TROOP_KEYS.some((kind) => isSiege(kind) && s.army[kind] > 0)
       ? { nativeSiegeManualRelease: true as const }
       : {}),

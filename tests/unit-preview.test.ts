@@ -133,6 +133,34 @@ it('waits for the Queen to rise and returns the recalled Electro Dragon at the s
     expect(at(4).units[0]).toMatchObject({ kind: 'electrodragon', x: 21, y: 24, hp });
   }
 });
+it('applies active fields at the supplied Haste, Jump and Heroic arrival markers', () => {
+  const haste = watch('haste');
+  const boosted = haste.at(7);
+  const balloon = boosted.units.find((u) => u.kind === 'balloon' && u.x === 23 && u.y === 18);
+  const speed = boosted.nativeSpells!.find((cast) => cast.name === 'Haste')!;
+  const nextHit = speed.firstHit + speed.hits * speed.interval;
+  // The action is dispatched after the pulse at the very same timestamp.
+  expect(nextHit - speed.interval).toBeCloseTo(boosted.elapsed);
+  expect(nextHit - boosted.elapsed).toBeCloseTo(0.25);
+  expect(balloon?.native?.effects?.boost?.speed).toBeGreaterThan(0);
+
+  const jump = watch('jump');
+  const area = jump.at(9.05);
+  const wizards = area.units.filter((u) => u.kind === 'wizard');
+  expect(wizards).toHaveLength(2);
+  // The entry at (23,17) is inside the 3.5-tile ring at (24,20). The next one is outside.
+  expect(wizards[0].native?.effects?.jumpUntil).toBeGreaterThan(area.elapsed);
+  expect(wizards[1].native?.effects?.jumpUntil).toBeUndefined();
+
+  // SpellHeroicSpell repeats both markers with a wider five-tile radius.
+  const heroic = watch('heroic').at(9.05);
+  const field = heroic.nativeSpells!.find((cast) => cast.name === 'Heroic Spell')!;
+  expect(field.firstHit + (field.hits - 1) * field.interval).toBeCloseTo(heroic.elapsed - 0.05);
+  const second = heroic.units.filter((u) => u.kind === 'wizard')[1];
+  expect(second.native?.effects?.wallPassUntil).toBeGreaterThan(heroic.elapsed);
+  expect(second.native?.effects?.shield?.until).toBeGreaterThan(heroic.elapsed);
+});
+
 it('releases defenders exactly on the Poison markers and restarts without duplicates', () => {
   const { m, at } = watch('poison');
   expect(at(0.95).defenders ?? []).toHaveLength(0);

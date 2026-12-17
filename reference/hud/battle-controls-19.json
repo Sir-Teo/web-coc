@@ -610,6 +610,7 @@
   "prepSeconds": 30,
   "battleSeconds": 180,
   "spellCastMargin": 8,
+  "applyActiveSpellsForDeployedTroops": true,
   "levelsSha256": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
   "attackCost": {
     "1": 5,

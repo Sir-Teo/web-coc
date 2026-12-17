@@ -13,6 +13,31 @@ short landscape, leaving more of the recorded battlefield visible. Desktop contr
 retain their text labels. This presentation change adds no recording version.
 
 
+## Entering an active spell
+
+Version 332 reads `APPLY_ACTIVE_SPELLS_FOR_DEPLOYED_TROOPS` from the supplied
+`logic/globals.csv`. It is enabled. Troops, individual squad arrivals, heroes,
+pets and redeployed units receive timed friendly effects when they enter play
+inside an active field. The [spell engine](../src/game/native-spells.ts)
+uses the same radius, immunities, hero scaling and overlapping effects as
+it does for a scheduled pulse. An aura follows its living owner. Earlier
+recordings wait for the next scheduled pulse.
+
+Three [packaged previews](../reference/hud/unit-previews-19.json) give concrete
+arrival tests. `SpellBooster` places a Balloon at (23, 18) at 7000 ms after
+aiming Haste at (24, 21) at 1000 ms. `SpellJump` aims at (24, 20) and sends
+Wizards to (23, 17) at 9000 ms and (23, 16) at 9050 ms. Only the first Wizard
+is within 3.5 tiles. `SpellHeroicSpell` uses the same markers with a five-tile
+radius, so both receive the effect. The [preview tests](../tests/unit-preview.test.ts)
+run these sequences directly.
+
+The switch does not describe the interval endpoints. The web simulation
+uses the first resolved pulse through the last scheduled pulse, with the
+last excluded. A new status starts at the unit's arrival time. Deployment
+does not spend clone capacity, refresh other recipients, or trigger extra
+damage, healing or summons. See the [arrival tests](../tests/deployment-spells.test.ts)
+and the [browser cast and deployment check](../tests/browser/spell-cast-bounds.spec.ts).
+
 ## Spell targets beyond the field
 
 Version 331 reads `SPELL_CAST_MAX_TILES_OUTSIDE_MAP` from the supplied

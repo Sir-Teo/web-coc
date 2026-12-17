@@ -82,6 +82,35 @@ test('pointer preview and spell impact share the off-board limit', async ({
       await expect(page.locator('#toast.show')).toHaveCount(0);
     }
   }
+
+  // The ring crosses the edge. Land a real troop inside before Rage pulses again.
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const b = model.battle!;
+    const cast = b.nativeSpells!.find((c) => c.name === 'Rage')!;
+    while (!b.finished && b.elapsed < cast.firstHit + 0.05 - 1e-9) model.step(0.05);
+    scene.sync();
+  });
+  await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+  await page.locator('[data-action="troop:giant"]').click();
+  const spot = await target(page, 1.5);
+  await page.mouse.click(spot.x, spot.y);
+  const applied = await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    const b = model.battle!;
+    const unit = b.units.find((u) => u.kind === 'giant');
+    scene.sync();
+    scene.drawOverlay(0);
+    return {
+      hits: b.nativeSpells!.find((c) => c.name === 'Rage')!.hits,
+      damage: unit?.native?.effects?.boost?.damage,
+      x: unit?.x,
+    };
+  });
+  expect(applied.hits).toBe(1);
+  expect(applied.damage).toBeCloseTo(1.3);
+  expect(applied.x).toBeCloseTo(1.5, 1);
+  await page.screenshot({ path: `output/menu-evidence/spell-bounds/arrival-${browserName}.png` });
 });
 
 test('keyboard aiming can reach the last eight tile centers only with a spell', async ({

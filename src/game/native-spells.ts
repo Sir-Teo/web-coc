@@ -299,7 +299,7 @@ function resolvePulse(ctx: NativeSpellContext, cast: NativeSpellCast, at: number
   const inRange = (distance: number) => distance <= radius + 1e-9;
   if (cast.side === 'attack') {
     harmDefense(ctx, cast, row, at, x, y, radius);
-    supportAttackers(ctx, cast, row, at, x, y, radius);
+    supportAttackers(battle, cast, row, at, x, y, radius);
     if (flag(row, 'Overgrowth')) overgrow(ctx, row, at, x, y, radius, cast.id);
     if (num(row, 'DuplicateHousing')) cloneUnits(ctx, cast, row, at, radius);
     if (num(row, 'RecallHousing')) recallUnits(ctx, cast, at, radius);
@@ -611,17 +611,34 @@ function poisonDefender(battle: Battle, d: Defender, row: NativeRow, at: number,
   hurtDefender(battle, d, damage);
 }
 
-/** Friendly effects of an attacker's spell on attacking units. */
+/** A deployment joins active fields without advancing their clocks or resolving a new pulse. */
+export function applyDeploymentSpells(battle: Battle, unit: Unit, at = battle.elapsed) {
+  if (!battle.applyActiveSpellsOnDeploy || !battle.nativeSpells?.length) return;
+  for (const cast of battle.nativeSpells) {
+    if (cast.side !== 'attack' || cast.ended || !cast.hits || cast.hits >= cast.total) continue;
+    if (at < cast.firstHit - 1e-9 || at >= spellEndTime(cast) - 1e-9) continue;
+    let center: Pick<Unit, 'x' | 'y'> = cast;
+    if (cast.follow !== undefined) {
+      const owner = battle.units.find((u) => u.id === cast.follow);
+      if (!owner || !liveAttacker(owner, at)) continue;
+      center = owner;
+    }
+    const row = spellRow(cast.name, cast.level, battle);
+    supportAttackers(battle, cast, row, at, center.x, center.y, tiles(row, 'Radius'), unit);
+  }
+}
+
+/** Share target filters, stacking and status durations with ordinary pulses. */
 function supportAttackers(
-  ctx: NativeSpellContext,
+  battle: Battle,
   cast: NativeSpellCast,
   row: NativeRow,
   at: number,
   x: number,
   y: number,
   radius: number,
+  arrival?: Unit,
 ) {
-  const battle = ctx.battle;
   const damage = num(row, 'Damage');
   const heroScale = num(row, 'HeroDamageMultiplier', 100) / 100;
   const boostTime = seconds(row, 'BoostTimeMS');
@@ -639,7 +656,7 @@ function supportAttackers(
   const boostsAttackers = boostTime > 0 && !poison && given !== 'AngrySpellAnger';
   const freezeFriendly = given === 'IceBlockSpell' ? seconds(row, 'FreezeTimeMS') : 0;
   if (!(
-    damage < 0 ||
+    (!arrival && damage < 0) ||
     boostsAttackers ||
     jump ||
     (invisible && !overgrowth) ||
@@ -657,13 +674,13 @@ function supportAttackers(
     (battle.nativeInvisibilityTotem &&
       cast.name === 'Invisibility' &&
       !flag(row, 'ImmunityTotems'));
-  for (const u of battle.units) {
+  for (const u of arrival ? [arrival] : battle.units) {
     if (!liveAttacker(u, at) || u.native?.effects?.portal || (isTotem(u) && !affectsTotems)) continue;
     if (u.native?.siege && immuneSieges) continue;
     if (excludesOwner && u.id === cast.owner) continue;
     if (distance2D(u.x - x, u.y - y) > radius + 1e-9) continue;
     const flying = !!TROOPS[u.kind].flying;
-    if (damage < 0 && !(groundOnly && flying) && !u.native?.noHealing)
+    if (!arrival && damage < 0 && !(groundOnly && flying) && !u.native?.noHealing)
       healUnit(battle, u, -damage * (u.hero ? heroScale : 1));
     if (boostsAttackers) {
       const scale = u.hero ? 0.5 : 1;
