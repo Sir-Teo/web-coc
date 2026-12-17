@@ -6,6 +6,7 @@ from io import BytesIO
 import json
 from zipfile import ZipFile
 
+from native_art.squad_levels import research, squad_ability
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import SC6, require
@@ -27,6 +28,7 @@ def generate(archive):
         return records(decoded_rows(data))
 
     squads, characters = table('squads'), table('characters')
+    abilities = table('special_abilities')
     texts = archive.read('assets/localization/texts.csv')
     pins['localization/texts.csv'] = digest(texts)
     labels = {r[0]: r[1] for r in decoded_rows(texts)[2:] if len(r) > 1}
@@ -73,10 +75,15 @@ def generate(archive):
         image = BytesIO()
         info_picture(art, art.exports[unit['BigPicture']]).save(image, 'WEBP', quality=92, method=4)
         yield 'public/' + portrait, image.getvalue()
+        levels = inherited_levels(levels)
+        ranks = [squad_ability(r, abilities, labels) for r in rows]
+        require(not ranks[0] and all(ranks[1:]), 'Review ability gates for ' + key)
         entries[key] = dict(name=labels[unit['TID']], source=name, id=int(unit['GlobalID']),
                             portrait=portrait,
                             unlock=int(unit['BarrackLevel']), icon=path, groups=groups,
-                            housing=[int(row['HousingSpace']) for row in inherited_levels(levels)])
+                            housing=[int(row['HousingSpace']) for row in levels],
+                            research=[research(a, b) for a, b in zip(levels, levels[1:])],
+                            abilities=ranks[1:])
     require(sorted(e['unlock'] for e in entries.values()) == list(range(1, 13)),
             'Review Squad Barracks gates')
     pins.update({'sc/'+name: value for name, value in meta['textures'].items()})

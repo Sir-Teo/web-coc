@@ -9,6 +9,7 @@ from io import BytesIO
 import json
 from zipfile import ZipFile
 
+from native_art.squad_levels import research as research_quote, squad_ability
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.home_families import home_families
@@ -102,38 +103,29 @@ def training_requirements(archive, fingerprint, labels):
     return grouped, (characters, logic_table('squads'), logic_table('special_abilities'))
 
 
-def squad_ability(row, abilities, labels):
-    name = row.get('SquadSpecialAbilities')
-    if not name:
+def ability_summary(row, abilities, labels):
+    ability = squad_ability(row, abilities, labels)
+    if not ability:
         return '—'
-    level = row['SquadSpecialAbilitiesLevel']
-    ability = next(a for a in inherited_levels(abilities[name]) if a['Level'] == level)
-    title = labels[ability['TID']]
-    if 'SquadSplashDamageCap' in ability:
-        value = 'max ' + ability['SquadSplashDamageCap'] + ' hit per blast'
-    elif 'TrapShieldProtectionPercent' in ability:
-        value = ability['TrapShieldProtectionPercent'] + '% protection'
-    elif 'DeactivateAfterTime' in ability:
-        value = f"{int(ability['DeactivateAfterTime'])/1000:g} s"
-    elif ability.get('SquadSharedTargeting') == 'TRUE':
-        value = 'one target'
-    elif ability.get('ProximityIgnoreSquadMembers') == 'TRUE':
-        value = '+' + ability['BoostDamagePercentage'] + '% damage · ignores squadmates'
-    else:
-        raise ValueError('Review squad ability ' + name)
-    return f'{escape(title)} {int(level)}<br>{escape(value)}'
+    amount = ability['value']
+    value = {
+        'splash': f'max {amount} hit per blast',
+        'trap': f'{amount}% protection',
+        'invisible': f'{amount:g} s',
+        'shield': f'{amount:g} s',
+        'focus': 'one target',
+        'rage': f'+{amount}% damage · ignores squadmates',
+    }[ability['mode']]
+    return f"{escape(ability['name'])} {ability['rank']}<br>{escape(value)}"
 
 
 def squad_research(current, target, level):
-    # Upgrade fields quote the transition out of the current level. The
-    # laboratory requirement belongs to the level the player will reach.
-    resource = {'Elixir': 'elixir', 'DarkElixir': 'dark elixir'}[current['UpgradeResource']]
-    cost = int(current['UpgradeCost'])
-    days, hours = divmod(int(current['UpgradeTimeH']), 24)
-    minutes = int(current.get('UpgradeTimeM', 0))
+    quote = research_quote(current, target)
+    resource = 'dark elixir' if quote['resource'] == 'dark' else 'elixir'
+    cost, lab = quote['cost'], quote['laboratory']
+    days, remainder = divmod(quote['seconds'] // 60, 1440)
+    hours, minutes = divmod(remainder, 60)
     duration = ' '.join(f'{n}{unit}' for n, unit in [(days, 'd'), (hours, 'h'), (minutes, 'm')] if n)
-    lab = int(target['LaboratoryLevel'])
-    require(cost > 0 and duration and lab > 0, 'Review squad research quote')
     return (f'<p class="research">Level {level} · Laboratory {lab}<br>'
             f'{cost:,} {resource} · {duration}</p>')
 
@@ -170,7 +162,7 @@ def squad_table(characters, squads, abilities, labels, gate):
         research = ''.join(squad_research(previous, target, number)
                            for number, (previous, target) in enumerate(zip(levels, levels[1:]), 2))
         for number, (character, squad) in enumerate(zip(levels, formation), 1):
-            ability = squad_ability(squad, abilities, labels)
+            ability = ability_summary(squad, abilities, labels)
             body.append(f'<tr><th scope="row">{number}</th><td>{int(character["HousingSpace"])}</td>'
                         f'<td>{ability}</td></tr>')
         level = int(unit['BarrackLevel'])

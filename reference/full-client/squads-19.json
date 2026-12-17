@@ -3,6 +3,7 @@
   "sources": {
     "logic/squads.csv": "6feeb6e7e4f05ced6e595f7c1494cf32854b68ed4347b121ca0b590538df9653",
     "logic/characters.csv": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "logic/special_abilities.csv": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
     "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
     "sc/info_squad_barcher.sc": "de2f66c1214f44cdb2e71f0596723433456a8ad8f7166835ccc305a7e57e0d4a",
@@ -52,6 +53,34 @@
         15,
         15,
         15
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 23500000,
+          "seconds": 950400,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32500000,
+          "seconds": 1339200,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Splash Resistance",
+          "rank": 1,
+          "mode": "splash",
+          "value": 6
+        },
+        {
+          "name": "Splash Resistance",
+          "rank": 2,
+          "mode": "splash",
+          "value": 5
+        }
       ]
     },
     "giantwizardsquad": {
@@ -85,6 +114,34 @@
         25,
         25,
         25
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 25000000,
+          "seconds": 1036800,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32500000,
+          "seconds": 1382400,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Splash Resistance",
+          "rank": 1,
+          "mode": "splash",
+          "value": 5
+        },
+        {
+          "name": "Splash Resistance",
+          "rank": 2,
+          "mode": "splash",
+          "value": 4
+        }
       ]
     },
     "wallbreakersquad": {
@@ -113,6 +170,34 @@
         8,
         8,
         8
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 23000000,
+          "seconds": 907200,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 30500000,
+          "seconds": 1209600,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Stealthy Start",
+          "rank": 1,
+          "mode": "invisible",
+          "value": 3.0
+        },
+        {
+          "name": "Stealthy Start",
+          "rank": 2,
+          "mode": "invisible",
+          "value": 4.0
+        }
       ]
     },
     "minionsquad": {
@@ -137,6 +222,34 @@
         12,
         12,
         12
+      ],
+      "research": [
+        {
+          "resource": "dark",
+          "cost": 370000,
+          "seconds": 993600,
+          "laboratory": 17
+        },
+        {
+          "resource": "dark",
+          "cost": 465000,
+          "seconds": 1209600,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Splash Resistance",
+          "rank": 1,
+          "mode": "splash",
+          "value": 3
+        },
+        {
+          "name": "Splash Resistance",
+          "rank": 2,
+          "mode": "splash",
+          "value": 2
+        }
       ]
     },
     "balloonsquad": {
@@ -164,6 +277,34 @@
         16,
         16,
         16
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 28500000,
+          "seconds": 1166400,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32000000,
+          "seconds": 1339200,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Trap Sense",
+          "rank": 1,
+          "mode": "trap",
+          "value": 15
+        },
+        {
+          "name": "Trap Sense",
+          "rank": 2,
+          "mode": "trap",
+          "value": 20
+        }
       ]
     },
     "golemwitchsquad": {
@@ -197,6 +338,34 @@
         55,
         55,
         55
+      ],
+      "research": [
+        {
+          "resource": "dark",
+          "cost": 420000,
+          "seconds": 1123200,
+          "laboratory": 17
+        },
+        {
+          "resource": "dark",
+          "cost": 500000,
+          "seconds": 1382400,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Splash Resistance",
+          "rank": 1,
+          "mode": "splash",
+          "value": 3
+        },
+        {
+          "name": "Splash Resistance",
+          "rank": 2,
+          "mode": "splash",
+          "value": 2
+        }
       ]
     },
     "hogridersquad": {
@@ -221,6 +390,34 @@
         48,
         48,
         48
+      ],
+      "research": [
+        {
+          "resource": "dark",
+          "cost": 415000,
+          "seconds": 1080000,
+          "laboratory": 17
+        },
+        {
+          "resource": "dark",
+          "cost": 480000,
+          "seconds": 1296000,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Trap Sense",
+          "rank": 1,
+          "mode": "trap",
+          "value": 30
+        },
+        {
+          "name": "Trap Sense",
+          "rank": 2,
+          "mode": "trap",
+          "value": 40
+        }
       ]
     },
     "minersquad": {
@@ -245,6 +442,34 @@
         48,
         48,
         48
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 21000000,
+          "seconds": 864000,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 30500000,
+          "seconds": 1166400,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Trap Sense",
+          "rank": 1,
+          "mode": "trap",
+          "value": 30
+        },
+        {
+          "name": "Trap Sense",
+          "rank": 2,
+          "mode": "trap",
+          "value": 40
+        }
       ]
     },
     "healersquad": {
@@ -282,6 +507,34 @@
         70,
         70,
         70
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 29000000,
+          "seconds": 1188000,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32000000,
+          "seconds": 1360800,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Shielded Start",
+          "rank": 1,
+          "mode": "shield",
+          "value": 2.0
+        },
+        {
+          "name": "Shielded Start",
+          "rank": 2,
+          "mode": "shield",
+          "value": 3.0
+        }
       ]
     },
     "pekkaetitansquad": {
@@ -315,6 +568,34 @@
         46,
         46,
         44
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 28000000,
+          "seconds": 1144800,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32000000,
+          "seconds": 1317600,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Focus Attack",
+          "rank": 1,
+          "mode": "focus",
+          "value": 1
+        },
+        {
+          "name": "Focus Attack",
+          "rank": 1,
+          "mode": "focus",
+          "value": 1
+        }
       ]
     },
     "dragonsquad": {
@@ -348,6 +629,34 @@
         85,
         85,
         85
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 29500000,
+          "seconds": 1209600,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32000000,
+          "seconds": 1382400,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Shielded Start",
+          "rank": 1,
+          "mode": "shield",
+          "value": 2.0
+        },
+        {
+          "name": "Shielded Start",
+          "rank": 2,
+          "mode": "shield",
+          "value": 3.0
+        }
       ]
     },
     "babydragonsquad": {
@@ -372,6 +681,38 @@
         26,
         26,
         24
+      ],
+      "research": [
+        {
+          "resource": "elixir",
+          "cost": 27500000,
+          "seconds": 1123200,
+          "laboratory": 17
+        },
+        {
+          "resource": "elixir",
+          "cost": 32000000,
+          "seconds": 1296000,
+          "laboratory": 17
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Tantrum",
+          "rank": 1,
+          "mode": "rage",
+          "value": 100,
+          "radius": 4.5,
+          "attack": 50
+        },
+        {
+          "name": "Tantrum",
+          "rank": 1,
+          "mode": "rage",
+          "value": 100,
+          "radius": 4.5,
+          "attack": 50
+        }
       ]
     }
   }
