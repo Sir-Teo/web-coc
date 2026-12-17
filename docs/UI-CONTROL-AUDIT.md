@@ -8,12 +8,47 @@ screen or text treatment. The audit aligns the **purpose, availability and
 feedback** of the web controls to the documented gameplay and keeps the web
 interface's own design language.
 
+## Version 19 map and menu checks
+
+The extended Chromium audit opened all 64 registered panels across seven
+screen profiles, including two with simulated cutouts. It recorded 1,144
+screen states, 20,399 control instances and 288 distinct action families.
+Counts include repeated and disabled controls. The inventory checks names,
+dispatch, tab state and geometry. Separate interaction tests exercise selected
+journeys. The counts do not measure native screenshot parity.
+
+To reproduce the inventory and the 139-image landscape gallery, run
+
+```sh
+UI_AUDIT_EXTENDED=1 UI_AUDIT_CAPTURE_WIDTH=568 npx playwright test tests/browser/ui-control-audit.spec.ts --browser=chromium --workers=1 --trace=off --output=output/map-and-menu-audit
+node scripts/ui-audit-report.mjs output/map-and-menu-audit
+```
+
+Open `output/map-and-menu-audit/index.html` locally. Each profile also
+retains its own `controls.json`. Capturing one width keeps the other six
+profiles lightweight. The report and screenshots are ignored by Git.
+
+- [Map previews](../tests/browser/building-art.spec.ts) compare the placed
+  artwork and move preview across 587 building and trap levels, with separate
+  checks for alternate defenses and crafted tiers. The [portrait tests](../tests/building-portrait-art.test.ts)
+  check shipped paths and saved defense settings. Some levels share artwork.
+- [Placed objects](../tests/browser/map-placements.spec.ts) cover 20 decorations
+  and banners and 21 obstacles. [Storage checks](../tests/browser/storage-art.spec.ts)
+  cover the body, base and resource fill at all 20 Gold Storage levels.
+- [Deployment checks](../tests/browser/deployment-availability.spec.ts)
+  exercise 89 illustrated cards across both tray layouts. Spells share
+  the tray with troops, siege machines and squads.
+- The [building menu importer](../scripts/import-apk-building-menu.py)
+  checks both 39-action sheets against the supplied APK. Each sheet includes
+  33 static faces and six adaptations. The browser uses responsive wrapping
+  and makes room for placement controls on small screens.
+
 ## Scope and evidence
 
-All 35 named dialog destinations, both drawers, every Shop category, the
+The original audit covered all 35 named dialog destinations, both drawers, every Shop category, the
 first-session coach, the village and edit controls, the 50 supported building
 kinds, scouting, battle, surrender, results, populated Battle Log and replay
-transport were inventoried in a starter or developed test village. The
+transport in a starter or developed test village. The
 390×844 portrait and 568×320 landscape inventories include disabled controls
 and the late-game context states. The inventory also checks native inputs,
 links, tabs and switches; portrait taps and Shop drag handles are checked

@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-import { buildingTexture, type BuildingKind } from '../src/game/data';
+import { makeBuilding } from '../src/game/model';
+import { BUILDINGS, buildingTexture, type BuildingKind } from '../src/game/data';
 import { worldOrigin, worldPortrait } from '../src/game/world-portraits';
 import world from '../reference/full-client/world-portraits.json';
 import { expandedLevel } from '../src/game/home-expansion';
@@ -10,7 +11,7 @@ import catalog from '../reference/full-client/catalog.json';
 import barracks from '../public/assets/village-native/barracks/graph.json';
 import laboratory from '../public/assets/village-native/laboratory/graph.json';
 import spellFactory from '../public/assets/village-native/spellfactory/graph.json';
-import { buildingPortrait } from '../src/ui/building-portrait-art';
+import { buildingPortrait, ownedPortrait } from '../src/ui/building-portrait-art';
 
 it('binds resource and Army facility cards to the pinned body and base of each level', () => {
   let portraits = 0;
@@ -112,5 +113,32 @@ it('preserves transparent APK crops and all RGBA pixels for camps and wall posts
     expect([info.width, info.height, info.channels]).toEqual([row.width, row.height, 4]);
     expect(createHash('sha256').update(data).digest('hex'), row.id).toBe(row.rgbaSha256);
     expect(data[3]).toBe(0);
+  }
+});
+
+it('resolves a shipped menu portrait for every owned building and trap level', () => {
+  const missing: string[] = [];
+  for (const kind of Object.keys(BUILDINGS) as BuildingKind[]) {
+    for (let level = 1; level <= BUILDINGS[kind].maxLevel; level++) {
+      const image = ownedPortrait(makeBuilding(1, kind, 10, 10, level));
+      if (!existsSync('public' + image)) missing.push(`${kind} level ${level} → ${image}`);
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+it('uses the saved defense setting and current level when a layout differs from home', () => {
+  for (const [kind, option] of [
+    ['skeletontrap', { skeletonMode: 'air' }],
+    ['xbow', { xbowMode: 'both' }],
+    ['inferno', { infernoMode: 'multi' }],
+    ['multigeartower', { gearMode: 'fast' }],
+    ['spelltower', { spellMode: 'poison' }],
+  ] as const) {
+    const b = makeBuilding(1, kind, 10, 10, BUILDINGS[kind].maxLevel);
+    const saved = ownedPortrait(b, { id: 1, x: 12, y: 12, ...option });
+    expect(saved, kind).not.toBe(ownedPortrait(b));
+    expect(saved, kind).toBe(ownedPortrait({ ...b, ...option }));
+    expect(existsSync('public' + saved), saved).toBe(true);
   }
 });
