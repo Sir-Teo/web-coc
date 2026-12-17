@@ -1,0 +1,344 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "csv/preview_scenarios": "66c9162b55c6b457a5b6420bc98d19ecc824851513c52580e26b4456b070a6e8",
+    "logic/character_items": "492edd6f4585bb6b796c60c384fbabe5f650e2609afc6d5d69aaf14189848c3a"
+  },
+  "levels": {
+    "Barbarian Puppet": [
+      [
+        1,
+        "GearBarbarianCrown"
+      ]
+    ],
+    "Rage Vial": [
+      [
+        1,
+        "GearFist"
+      ]
+    ],
+    "Archer Puppet": [
+      [
+        1,
+        "GearArcherCrown"
+      ]
+    ],
+    "Invisibility Vial": [
+      [
+        1,
+        "GearRoyalCloak"
+      ]
+    ],
+    "Eternal Tome": [
+      [
+        1,
+        "GearEternalTome"
+      ]
+    ],
+    "Life Gem": [
+      [
+        1,
+        "GearLifeGem"
+      ]
+    ],
+    "Seeking Shield": [
+      [
+        1,
+        "GearSeekingShield"
+      ]
+    ],
+    "Royal Gem": [
+      [
+        1,
+        "GearProtective"
+      ]
+    ],
+    "Earthquake Boots": [
+      [
+        1,
+        "GearEQboots"
+      ]
+    ],
+    "Hog Rider Puppet": [
+      [
+        1,
+        "GearHogRiderPuppet"
+      ]
+    ],
+    "Giant Gauntlet": [
+      [
+        1,
+        "GearGauntlet"
+      ]
+    ],
+    "Vampstache": [
+      [
+        1,
+        "GearVampstache"
+      ]
+    ],
+    "Haste Vial": [
+      [
+        1,
+        "GearHasteVial"
+      ]
+    ],
+    "Rocket Spear": [
+      [
+        1,
+        "GearRocketSpears"
+      ]
+    ],
+    "Spiky Ball": [
+      [
+        1,
+        "GearFootball"
+      ]
+    ],
+    "Frozen Arrow": [
+      [
+        1,
+        "GearFrozenArrow"
+      ]
+    ],
+    "Monolith Arrow": [
+      [
+        1,
+        "GearAQMonolithArrow"
+      ],
+      [
+        15,
+        "GearAQMonolithArrowLVL15plus"
+      ]
+    ],
+    "Piercing Arrow": [
+      [
+        1,
+        "GearGiantArrow"
+      ]
+    ],
+    "Heroic Torch": [
+      [
+        1,
+        "GearHeroicTorch"
+      ]
+    ],
+    "Healer Puppet": [
+      [
+        1,
+        "GearHealerJar"
+      ]
+    ],
+    "Fireball": [
+      [
+        1,
+        "GearFireInCan"
+      ]
+    ],
+    "Rage Gem": [
+      [
+        1,
+        "GearAngryTome"
+      ]
+    ],
+    "Snake Bracelet": [
+      [
+        1,
+        "GearSnakeArmor"
+      ]
+    ],
+    "Healing Tome": [
+      [
+        1,
+        "GearHealingTome"
+      ]
+    ],
+    "Dark Crown": [
+      [
+        1,
+        "GearMPDarkCrownLVL1to5"
+      ],
+      [
+        6,
+        "GearMPDarkCrown"
+      ]
+    ],
+    "Magic Mirror": [
+      [
+        1,
+        "GearCloningCloack"
+      ]
+    ],
+    "Electro Boots": [
+      [
+        1,
+        "GearElectrifiedShield"
+      ]
+    ],
+    "Lavaloon Puppet": [
+      [
+        1,
+        "GearLavaloonPuppet"
+      ]
+    ],
+    "Henchmen Puppet": [
+      [
+        1,
+        "GearMPHenchmen"
+      ]
+    ],
+    "Dark Orb": [
+      [
+        1,
+        "GearMPDarkOrb"
+      ]
+    ],
+    "Metal Pants": [
+      [
+        1,
+        "GearMPMetalPants"
+      ]
+    ],
+    "Noble Iron": [
+      [
+        1,
+        "GearMPTurboStart"
+      ]
+    ],
+    "Action Figure": [
+      [
+        1,
+        "GearActionFigure"
+      ]
+    ],
+    "Meteor Staff": [
+      [
+        1,
+        "GearMPMeteorStaff"
+      ]
+    ],
+    "Frost Charm": [
+      [
+        1,
+        "GearFrostCharm"
+      ]
+    ],
+    "Stick Horse": [
+      [
+        1,
+        "GearStickHorse"
+      ]
+    ],
+    "Fire Heart": [
+      [
+        1,
+        "GearDragonCrown"
+      ]
+    ],
+    "Rocket Backpack": [
+      [
+        1,
+        "GearDeadlyDash"
+      ]
+    ],
+    "Stun Blaster": [
+      [
+        1,
+        "GearStunBlast"
+      ]
+    ],
+    "Flame Blower": [
+      [
+        1,
+        "GearFlameSneeze"
+      ]
+    ],
+    "ElectroAttack": [
+      [
+        1,
+        "GearElectroAttack"
+      ]
+    ],
+    "Draconic Counter": [
+      [
+        1,
+        "GearReflector"
+      ]
+    ],
+    "Cosmic Portal": [
+      [
+        1,
+        "GearMPCosmicPortalLVL1to12"
+      ],
+      [
+        13,
+        "GearMPCosmicPortalLVL13to18"
+      ],
+      [
+        19,
+        "GearMPCosmicPortalLVL19plus"
+      ]
+    ],
+    "Shield Brooch": [
+      [
+        1,
+        "GearShieldBroochLVL1to12"
+      ],
+      [
+        13,
+        "GearShieldBrooch"
+      ]
+    ]
+  },
+  "scenes": {
+    "GearAQMonolithArrow": {"buildings":[["Dark Elixir Storage",24,24,false,0],["Dark Elixir Storage",27,24,false,0],["Dark Elixir Storage",24,27,false,0],["Air Sweeper",18,19,false,0],["Wall",17,18,false,0],["Wall",18,18,false,0],["Wall",19,18,false,0],["Wall",20,18,false,0],["Wall",20,19,false,0],["Wall",20,20,false,0],["Wall",20,21,false,0],["Wall",19,21,false,0],["Wall",18,21,false,0],["Wall",17,21,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0]],"actors":[["Archer Queen",100,28,19,false,"","Monolith Arrow",null],["Golem",2200,16,15,false,"","",null],["Golem",2100,18,15,false,"","",null],["Golem",2000,20,15,false,"","",null],["Golem",2300,16,13,false,"","",null],["Golem",2400,18,13,false,"","",null],["Giant",2500,20,13,false,"","",null],["Golem",8000,14,21,false,"","",null],["Golem",8100,14,23,false,"","",null],["Giant",8300,12,21,false,"","",null],["Giant",8200,12,23,false,"","",null],["Archer",14000,19,24,false,"","",null]],"spells":[],"passengers":[],"camera":[[50,0,0]]},
+    "GearAQMonolithArrowLVL15plus": {"buildings":[["Dark Elixir Storage",24,24,false,0],["Dark Elixir Storage",27,24,false,0],["Dark Elixir Storage",24,27,false,0],["Dark Elixir Storage",27,27,false,0],["Air Sweeper",18,19,false,0],["Wall",17,18,false,0],["Wall",18,18,false,0],["Wall",19,18,false,0],["Wall",20,18,false,0],["Wall",20,19,false,0],["Wall",20,20,false,0],["Wall",20,21,false,0],["Wall",19,21,false,0],["Wall",18,21,false,0],["Wall",17,21,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0]],"actors":[["Archer Queen",100,28,19,false,"","Monolith Arrow",null],["Golem",2200,16,15,false,"","",null],["Golem",2100,18,15,false,"","",null],["Golem",2000,20,15,false,"","",null],["Golem",2300,16,13,false,"","",null],["Golem",2400,18,13,false,"","",null],["Giant",2500,20,13,false,"","",null],["Golem",8000,14,21,false,"","",null],["Golem",8100,14,23,false,"","",null],["Giant",8300,12,21,false,"","",null],["Giant",8200,12,23,false,"","",null],["Archer",14000,19,24,false,"","",null]],"spells":[],"passengers":[],"camera":[[50,0,0]]},
+    "GearActionFigure": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,23,14,false,"","Action Figure",1000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearAngryTome": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Giant Bomb",21,20,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Rage Gem",null],["Hog Rider",6000,22,14,false,"","",null],["Hog Rider",6300,22,14,false,"","",null],["Hog Rider",6600,22,14,false,"","",null],["Hog Rider",6900,22,14,false,"","",null],["Hog Rider",7200,22,14,false,"","",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearArcherCrown": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,19,15,false,"","Archer Puppet",5000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearBarbarianCrown": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Barbarian Puppet",5000]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]},
+    "GearCloningCloack": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,23,15,false,"","Magic Mirror",1000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearDeadlyDash": {"buildings":[["Dark Elixir Storage",21,16,false,0],["Air Defense",21,26,false,0],["Gold Mine",21,36,false,0]],"actors":[["Dragon Duke",100,27,16,false,"","Rocket Backpack",3000]],"spells":[],"passengers":[],"camera":[[30,600,600]]},
+    "GearDragonCrown": {"buildings":[["Air Sweeper",24,24,false,0],["Gold Storage",18,18,false,0],["Monolith",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0],["Seeking Air Mine",25,23,false,0],["Seeking Air Mine",23,25,false,0],["Seeking Air Mine",24,23,false,0],["Seeking Air Mine",23,24,false,0],["Seeking Air Mine",24,22,false,0]],"actors":[["Dragon Duke",100,16,14,false,"","Fire Heart",null]],"spells":[],"passengers":[],"camera":[[55,0,0]]},
+    "GearEQboots": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Earthquake Boots",5000]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]},
+    "GearElectrifiedShield": {"buildings":[["Archer Tower",24,24,false,0],["Skeleton Trap",21,24,false,0],["Skeleton Trap",23,18,false,0],["Skeleton Trap",22,25,false,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Barracks",18,21,false,0],["Air Defense",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,15,false,"","Electro Boots",null]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearElectroAttack": {"buildings":[["Dark Elixir Storage",24,24,false,0],["Dark Elixir Storage",24,27,false,0],["Dark Elixir Storage",24,30,false,0],["Dark Elixir Storage",24,33,false,0],["Dark Elixir Storage",24,36,false,0],["Dark Elixir Storage",24,39,false,0]],"actors":[["Dragon Duke",100,24,20,false,"","ElectroAttack",null]],"spells":[],"passengers":[],"camera":[[55,0,0]]},
+    "GearEternalTome": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Giant Bomb",21,20,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Eternal Tome",7500],["Hog Rider",6000,22,14,false,"","",null],["Hog Rider",6300,22,14,false,"","",null],["Hog Rider",6600,22,14,false,"","",null],["Hog Rider",6900,22,14,false,"","",null],["Hog Rider",7200,22,14,false,"","",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearFireInCan": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Archer Tower",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Fireball",1500]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearFist": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Rage Vial",5000]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]},
+    "GearFlameSneeze": {"buildings":[["Air Defense",24,24,false,0],["Dark Elixir Storage",18,18,false,0],["Archer Tower",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0],["Skeleton Trap",20,21,true,0]],"actors":[["Dragon Duke",100,16,14,false,"","Flame Blower",4500]],"spells":[],"passengers":[],"camera":[[55,0,0]]},
+    "GearFootball": {"buildings":[["Archer Tower",24,24,false,0],["Cannon",21,24,false,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Barracks",18,21,false,0],["Air Defense",18,24,false,0]],"actors":[["Barbarian King",100,18,15,false,"","Spiky Ball",1000]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearFrostCharm": {"buildings":[["Archer Tower",24,24,false,0],["Mortar",25,27,false,0],["Air Defense",28,29,false,0],["Air Defense",31,28,false,0],["Air Sweeper",34,27,false,0],["Air Sweeper",35,25,false,0]],"actors":[["Royal Champion",100,29,18,false,"","Frost Charm",700]],"spells":[],"passengers":[],"camera":[[60,0,-250]]},
+    "GearFrozenArrow": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,19,15,false,"","Frozen Arrow",5000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearGauntlet": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Giant Gauntlet",5000]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]},
+    "GearGiantArrow": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,19,15,false,"","Giant Arrow",5000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearHasteVial": {"buildings":[["Archer Tower",24,24,false,0],["Cannon",21,24,false,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Barracks",18,21,false,0],["Air Defense",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,15,false,"","Haste Vial",5000]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearHealerJar": {"buildings":[["X-Bow",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Air Defense",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,19,15,false,"","Healer Puppet",5000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearHealingTome": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Giant Bomb",21,20,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Healing Tome",7500],["Hog Rider",6000,22,14,false,"","",null],["Hog Rider",6300,22,14,false,"","",null],["Hog Rider",6600,22,14,false,"","",null],["Hog Rider",6900,22,14,false,"","",null],["Hog Rider",7200,22,14,false,"","",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearHeroicTorch": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Giant Bomb",21,20,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Heroic Torch",3500],["Giant",2000,22,14,false,"","",null],["PEKKA",2600,24,14,false,"","",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearHogRiderPuppet": {"buildings":[["Archer Tower",24,24,false,0],["Cannon",21,24,false,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Barracks",18,21,false,0],["Air Defense",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,15,false,"","Hog Rider Puppet",5000]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearLavaloonPuppet": {"buildings":[["Gold Mine",23,23,false,0],["Air Sweeper",20,21,false,0],["Air Defense",20,24,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Lavaloon Puppet",1500]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearLifeGem": {"buildings":[["Cannon",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Giant Bomb",21,20,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Grand Warden",100,16,12,false,"","Life Gem",null],["Hog Rider",6000,22,14,false,"","",null],["Hog Rider",6300,22,14,false,"","",null],["Hog Rider",6600,22,14,false,"","",null],["Hog Rider",6900,22,14,false,"","",null],["Hog Rider",7200,22,14,false,"","",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearMPCosmicPortalLVL13to18": {"buildings":[["Air Sweeper",24,24,false,0],["Air Defense",20,22,false,-2],["Inferno Tower",20,26,true,-2],["Gold Storage",26,24,false,0],["Gold Storage",26,20,false,0]],"actors":[["Barbarian King",200,34,22,false,"","",-1],["Archer Queen",300,34,26,false,"","",-1],["Dragon",300,30,24,false,"","",-1],["Dragon",410,31,24,false,"","",-1],["Dragon",520,32,24,false,"","",-1],["Dragon",630,30,22,false,"","",-1],["Dragon",740,31,22,false,"","",-1],["Balloon",850,32,22,false,"","",-1],["Balloon",960,30,26,false,"","",-1],["Balloon",1070,31,26,false,"","",-1],["Balloon",1180,32,26,false,"","",-1],["Minion",1290,30,21,false,"","",-1],["Minion",1400,31,21,false,"","",-1],["Minion",1510,32,21,false,"","",-1],["Minion",1620,30,27,false,"","",-1],["Minion",1730,31,27,false,"","",-1],["Giant",1840,33,22,false,"","",-1],["Giant",1950,33,26,false,"","",-1],["Giant",2060,34,21,false,"","",-1],["Giant",2170,33,21,false,"","",-1],["Giant",2280,34,27,false,"","",-1],["Giant",2390,33,27,false,"","",-1],["Giant",2500,32,27,false,"","",-1],["Giant",2610,34,20,false,"","",-1],["Minion Prince",2670,33,24,false,"","Cosmic Portal",3570],["Minion Prince",5070,18,24,false,"","",-1]],"spells":[],"passengers":[],"camera":[[42,0,-50]]},
+    "GearMPCosmicPortalLVL19plus": {"buildings":[["Air Sweeper",24,24,false,0],["Air Defense",20,22,false,-2],["Scattershot",20,26,false,-2],["Gold Storage",26,24,false,0],["Gold Storage",26,20,false,0]],"actors":[["Barbarian King",200,34,22,false,"","",-1],["Archer Queen",300,34,26,false,"","",-1],["Grand Warden",400,33,20,false,"","",-1],["Electro Dragon",300,30,24,false,"","",-1],["Electro Dragon",410,31,24,false,"","",-1],["Electro Dragon",520,32,24,false,"","",-1],["Electro Dragon",630,30,22,false,"","",-1],["Electro Dragon",740,31,22,false,"","",-1],["Dragon",850,32,22,false,"","",-1],["Dragon",960,30,26,false,"","",-1],["Dragon",1070,31,26,false,"","",-1],["Balloon",1180,32,26,false,"","",-1],["Balloon",1290,30,21,false,"","",-1],["Balloon",1400,31,21,false,"","",-1],["Balloon",1510,32,21,false,"","",-1],["Giant",1620,33,22,false,"","",-1],["Giant",1730,33,26,false,"","",-1],["Giant",1840,34,21,false,"","",-1],["Giant",1950,33,21,false,"","",-1],["Giant",2060,34,27,false,"","",-1],["Giant",2170,33,27,false,"","",-1],["Giant",2280,32,27,false,"","",-1],["Minion Prince",2340,33,24,false,"","Cosmic Portal",3240],["Minion Prince",4740,18,24,false,"","",-1]],"spells":[],"passengers":[],"camera":[[42,0,-50]]},
+    "GearMPCosmicPortalLVL1to12": {"buildings":[["Air Sweeper",24,24,false,0],["Air Defense",20,22,false,-2],["Wizard Tower",20,26,false,-2],["Gold Storage",26,24,false,0],["Gold Storage",26,20,false,0]],"actors":[["Barbarian King",250,34,26,false,"","",-1],["Dragon",300,30,24,false,"","",-1],["Dragon",430,31,24,false,"","",-1],["Dragon",560,32,24,false,"","",-1],["Dragon",690,30,22,false,"","",-1],["Balloon",820,31,22,false,"","",-1],["Balloon",950,32,22,false,"","",-1],["Balloon",1080,30,26,false,"","",-1],["Minion",1210,31,26,false,"","",-1],["Minion",1340,32,26,false,"","",-1],["Minion",1470,30,21,false,"","",-1],["Minion",1600,31,21,false,"","",-1],["Minion",1730,32,21,false,"","",-1],["Giant",1860,34,22,false,"","",-1],["Giant",1990,33,22,false,"","",-1],["Giant",2120,33,26,false,"","",-1],["Giant",2250,34,21,false,"","",-1],["Giant",2380,33,21,false,"","",-1],["Giant",2510,34,27,false,"","",-1],["Minion Prince",2590,33,24,false,"","Cosmic Portal",3490],["Minion Prince",4990,18,24,false,"","",-1]],"spells":[],"passengers":[],"camera":[[42,0,-50]]},
+    "GearMPDarkCrown": {"buildings":[["Gold Storage",24,24,false,0],["X-Bow",24,29,true,0],["Seeking Air Mine",14,22,false,0],["Seeking Air Mine",14,23,false,0],["Seeking Air Mine",14,25,false,0],["Seeking Air Mine",14,26,false,0],["Seeking Air Mine",14,28,false,0],["Seeking Air Mine",14,29,false,0],["Seeking Air Mine",18,22,false,0],["Seeking Air Mine",18,23,false,0],["Seeking Air Mine",18,25,false,0],["Seeking Air Mine",18,26,false,0],["Seeking Air Mine",18,28,false,0],["Seeking Air Mine",18,29,false,0],["Seeking Air Mine",21,22,false,0],["Seeking Air Mine",21,23,false,0],["Seeking Air Mine",21,25,false,0],["Seeking Air Mine",21,26,false,0],["Seeking Air Mine",21,28,false,0],["Seeking Air Mine",21,29,false,0]],"actors":[["Minion Prince",100,26,20,false,"","Dark Crown",null],["Dragon",2000,13,22,false,"","",null],["Dragon",2000,13,26,false,"","",null],["Dragon",2000,13,30,false,"","",null],["Dragon",5000,14,22,false,"","",null],["Dragon",5000,14,26,false,"","",null],["Dragon",5000,14,30,false,"","",null],["Dragon",8000,16,22,false,"","",null],["Dragon",8000,16,26,false,"","",null],["Dragon",8000,16,30,false,"","",null],["Dragon",11000,16,24,false,"","",null],["Dragon",11000,16,28,false,"","",null]],"spells":[],"passengers":[],"camera":[[50,100,-200]]},
+    "GearMPDarkCrownLVL1to5": {"buildings":[["Gold Storage",24,24,false,0],["Archer Tower",24,29,false,-1],["Seeking Air Mine",14,22,false,0],["Seeking Air Mine",14,23,false,0],["Seeking Air Mine",14,25,false,0],["Seeking Air Mine",14,26,false,0],["Seeking Air Mine",14,28,false,0],["Seeking Air Mine",14,29,false,0],["Seeking Air Mine",18,22,false,0],["Seeking Air Mine",18,23,false,0],["Seeking Air Mine",18,25,false,0],["Seeking Air Mine",18,26,false,0],["Seeking Air Mine",18,28,false,0],["Seeking Air Mine",18,29,false,0],["Seeking Air Mine",21,22,false,0],["Seeking Air Mine",21,23,false,0],["Seeking Air Mine",21,25,false,0],["Seeking Air Mine",21,26,false,0],["Seeking Air Mine",21,28,false,0],["Seeking Air Mine",21,29,false,0]],"actors":[["Minion Prince",100,26,20,false,"","Dark Crown",null],["Dragon",2000,13,22,false,"","",null],["Dragon",2000,13,26,false,"","",null],["Dragon",2000,13,30,false,"","",null],["Dragon",5000,14,22,false,"","",null],["Dragon",5000,14,26,false,"","",null],["Dragon",5000,14,30,false,"","",null],["Dragon",8000,16,22,false,"","",null],["Dragon",8000,16,26,false,"","",null],["Dragon",8000,16,30,false,"","",null],["Dragon",11000,16,24,false,"","",null],["Dragon",11000,16,28,false,"","",null]],"spells":[],"passengers":[],"camera":[[50,100,-200]]},
+    "GearMPDarkOrb": {"buildings":[["Army Camp",23,24,false,0],["Archer Tower",17,31,false,0],["Air Sweeper",29,32,false,0],["Wall",19,40,false,0],["Wall",20,40,false,0],["Wall",21,40,false,0],["Wall",22,40,false,0],["Wall",23,40,false,0],["Wall",24,40,false,0],["Wall",25,40,false,0],["Wall",26,40,false,0],["Wall",27,40,false,0],["Wall",28,40,false,0]],"actors":[["Minion Prince",100,25,20,false,"","Dark Orb",1500]],"spells":[],"passengers":[],"camera":[[45,0,0]]},
+    "GearMPHenchmen": {"buildings":[["Barracks",24,24,false,0],["Dark Barracks",21,24,false,0],["Gold Mine",18,21,false,0],["Air Defense",18,24,false,0],["Archer Tower",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Minion Prince",100,16,12,false,"","Henchmen Puppet",1500]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearMPMetalPants": {"buildings":[["Barracks",24,24,false,0],["Air Defense",18,24,false,0],["Archer Tower",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Minion Prince",100,16,12,false,"","Metal Pants",7500]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearMPMeteorStaff": {"buildings":[["Gold Storage",24,24,false,0],["Air Sweeper",24,29,false,0]],"actors":[["Minion Prince",100,26,20,false,"","Meteor Staff",null]],"spells":[],"passengers":[],"camera":[[60,100,-200]]},
+    "GearMPTurboStart": {"buildings":[["Gold Storage",24,24,false,0],["Dark Barracks",18,21,false,0],["Air Defense",18,24,false,0],["Archer Tower",21,21,false,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Minion Prince",100,16,12,false,"","Noble Iron",null]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearProtective": {"buildings":[["Air Defense",24,24,false,0],["Archer Tower",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Royal Champion",100,19,15,false,"","Royal Gem",15000]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearReflector": {"buildings":[["Air Defense",24,24,false,0],["Dark Elixir Storage",18,18,false,0],["X-Bow",21,21,true,0],["X-Bow",24,21,true,0],["X-Bow",21,24,true,0],["Wall",17,17,false,0],["Wall",21,17,false,0],["Wall",22,17,false,0],["Wall",23,17,false,0],["Wall",24,17,false,0],["Wall",25,17,false,0],["Wall",26,17,false,0],["Wall",27,17,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,17,false,0],["Wall",19,17,false,0],["Wall",20,17,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0],["Wall",17,20,false,0],["Wall",17,19,false,0],["Wall",17,18,false,0],["Wall",27,20,false,0],["Wall",27,19,false,0],["Wall",27,18,false,0]],"actors":[["Dragon Duke",100,16,14,false,"","Draconic Counter",null]],"spells":[],"passengers":[],"camera":[[55,0,0]]},
+    "GearRocketSpears": {"buildings":[["Archer Tower",24,24,false,0],["X-Bow",21,24,true,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Dark Elixir Storage",18,21,false,0],["Air Defense",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,9,false,"","Rocket Spear",700]],"spells":[],"passengers":[],"camera":[[55,-120,-450]]},
+    "GearRoyalCloak": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["X-Bow",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Archer Queen",100,19,15,false,"","Invisibility Vial",5000]],"spells":[],"passengers":[],"camera":[[70,-100,-150]]},
+    "GearSeekingShield": {"buildings":[["Archer Tower",24,24,false,0],["Cannon",21,24,false,0],["Air Sweeper",24,21,false,0],["Air Defense",21,21,false,0],["Barracks",18,21,false,0],["Air Defense",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,15,false,"","Seeking Shield",5000]],"spells":[],"passengers":[],"camera":[[70,-150,-150]]},
+    "GearShieldBrooch": {"buildings":[["Archer Tower",24,24,false,0],["X-Bow",21,24,true,3],["Monolith",24,21,false,0],["Archer Tower",21,21,false,0],["Dark Elixir Storage",18,21,false,0],["Archer Tower",18,24,false,0],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,9,false,"","Shield Brooch",700]],"spells":[],"passengers":[],"camera":[[55,-120,-450]]},
+    "GearShieldBroochLVL1to12": {"buildings":[["Archer Tower",24,24,false,3],["X-Bow",21,24,true,6],["Dark Elixir Drill",24,21,false,0],["Archer Tower",21,21,false,3],["Dark Elixir Storage",18,21,false,0],["Archer Tower",18,24,false,3],["Wall",17,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",27,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",17,21,false,0],["Wall",17,22,false,0],["Wall",17,23,false,0],["Wall",17,24,false,0],["Wall",17,25,false,0],["Wall",17,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0],["Wall",18,20,false,0],["Wall",19,20,false,0],["Wall",20,20,false,0],["Wall",19,27,false,0],["Wall",18,27,false,0],["Wall",17,27,false,0]],"actors":[["Royal Champion",100,18,9,false,"","Shield Brooch",700]],"spells":[],"passengers":[],"camera":[[55,-120,-450]]},
+    "GearSnakeArmor": {"buildings":[["Air Defense",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Snake Bracelet",null]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]},
+    "GearStickHorse": {"buildings":[["Archer Tower",24,24,false,0],["Gold Mine",24,18,false,0],["Wall",22,16,false,0],["Wall",22,17,false,0],["Wall",22,18,false,0],["Wall",22,19,false,0],["Wall",22,20,false,0],["Wall",22,21,false,0],["Wall",22,22,false,0],["Wall",22,23,false,0],["Wall",22,24,false,0],["Wall",22,25,false,0],["Wall",22,26,false,0],["Wall",22,27,false,0],["Wall",22,28,false,0],["Wall",29,16,false,0],["Wall",29,17,false,0],["Wall",29,18,false,0],["Wall",29,19,false,0],["Wall",29,20,false,0],["Wall",29,21,false,0],["Wall",29,22,false,0],["Wall",29,23,false,0],["Wall",29,24,false,0],["Wall",29,25,false,0],["Wall",29,26,false,0],["Wall",29,27,false,0],["Wall",29,28,false,0],["Wall",23,16,false,0],["Wall",24,16,false,0],["Wall",25,16,false,0],["Wall",26,16,false,0],["Wall",27,16,false,0],["Wall",28,16,false,0],["Wall",23,22,false,0],["Wall",24,22,false,0],["Wall",25,22,false,0],["Wall",26,22,false,0],["Wall",27,22,false,0],["Wall",28,22,false,0],["Wall",23,28,false,0],["Wall",24,28,false,0],["Wall",25,28,false,0],["Wall",26,28,false,0],["Wall",27,28,false,0],["Wall",28,28,false,0]],"actors":[["Barbarian King",100,27,12,false,"","Stick Horse",null]],"spells":[],"passengers":[],"camera":[[60,0,-100]]},
+    "GearStunBlast": {"buildings":[["Air Defense",24,24,false,0],["Air Defense",28,24,false,0],["Dark Elixir Storage",27,19,false,0]],"actors":[["Dragon Duke",100,24,16,false,"","Stun Blaster",1500]],"spells":[],"passengers":[],"camera":[[55,-100,-150]]},
+    "GearVampstache": {"buildings":[["Cannon",24,24,false,0],["Gold Mine",21,24,false,0],["Gold Mine",24,21,false,0],["Archer Tower",21,21,false,0],["Wall",20,20,false,0],["Wall",21,20,false,0],["Wall",22,20,false,0],["Wall",23,20,false,0],["Wall",24,20,false,0],["Wall",25,20,false,0],["Wall",26,20,false,0],["Wall",20,27,false,0],["Wall",21,27,false,0],["Wall",22,27,false,0],["Wall",23,27,false,0],["Wall",24,27,false,0],["Wall",25,27,false,0],["Wall",26,27,false,0],["Wall",27,27,false,0],["Wall",20,21,false,0],["Wall",20,22,false,0],["Wall",20,23,false,0],["Wall",20,24,false,0],["Wall",20,25,false,0],["Wall",20,26,false,0],["Wall",27,21,false,0],["Wall",27,22,false,0],["Wall",27,23,false,0],["Wall",27,24,false,0],["Wall",27,25,false,0],["Wall",27,26,false,0]],"actors":[["Barbarian King",100,22,17,false,"","Vampstache",null]],"spells":[],"passengers":[],"camera":[[75,-100,-150]]}
+  }
+}
