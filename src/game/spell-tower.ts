@@ -1,4 +1,5 @@
 import { hurtUnit } from './native-status';
+import { buildingsOfKind } from './building-lists';
 import { BUILDINGS, TROOPS, type TroopDef } from './data';
 import { distance2D } from './distance';
 import type { LateCombatContext, SpellTowerWeapon } from './late-campaign';
@@ -201,6 +202,8 @@ function attacksBuildingInside(
  * building inside its area and keeps that attacker while it lives.
  */
 function stepTowers({ battle, dt }: LateCombatContext) {
+  const towers = buildingsOfKind(battle, 'spelltower');
+  if (!towers.length) return;
   const start = battle.elapsed - dt;
   // Built on first use: only Invisibility towers with a damaged-building trigger read it.
   let byId: Map<number, Building> | undefined;
@@ -212,9 +215,8 @@ function stepTowers({ battle, dt }: LateCombatContext) {
     }
     return byId;
   };
-  for (const tower of battle.buildings) {
-    if (tower.kind !== 'spelltower' || !tower.spellTowerWeapon) continue;
-    if (nativeOwned(battle, tower)) continue;
+  for (const tower of towers) {
+    if (!tower.spellTowerWeapon || nativeOwned(battle, tower)) continue;
     const state = spellTowerState(battle, tower),
       stats = SPELL_TOWER[tower.spellTowerWeapon];
     if (tower.hp <= 0 || tower.constructing || tower.upgradeEnd) {

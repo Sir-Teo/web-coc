@@ -400,6 +400,7 @@
     .army-label {
       position: absolute;
       bottom: calc(var(--action-size) + 5px);
+      &:only-child { bottom: calc(var(--action-size) + 8px); }
       left: calc(-1 * var(--action-width) - 10px - var(--pass-space));
       margin: 0;
     }

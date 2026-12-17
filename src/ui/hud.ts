@@ -5558,6 +5558,12 @@ export class HUD {
         m.toggleReducedMotion();
         applyMotionPreference(m);
         break;
+      case 'compact-village':
+        this.rosterExpanded = false;
+        if (m.state.settings.compactVillage) delete m.state.settings.compactVillage;
+        else m.state.settings.compactVillage = true;
+        m.changed();
+        break;
       case 'battery':
         m.toggleBatterySaver();
         break;
@@ -6689,6 +6695,7 @@ export class HUD {
     if (m.selected || m.selectedDecoration || m.placement || m.decorationPlacement || m.movingObstacle !== null || this.drawerPanel)
       return '';
 
+    if (m.state.settings.compactVillage) return villageRoster(m, false, '');
     const { army, spells } = m.state;
     const troops = TROOP_ORDER.filter((k) => army[k] > 0)
       .map((k) => villageCard(m,k,army[k],hudAsset(k)))

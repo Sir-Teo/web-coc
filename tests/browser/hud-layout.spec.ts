@@ -46,9 +46,10 @@ async function obscuredControls(page: Page) {
         [0.8, 0.2],
         [0.2, 0.8],
         [0.8, 0.8],
-      ].filter(([x, y]) => {
+      ].flatMap(([x, y]) => {
         const target = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y);
-        return !target || !el.contains(target);
+        if (target && el.contains(target)) return [];
+        return [{ x, y, interceptedBy: target?.outerHTML.slice(0, 160) ?? 'outside viewport' }];
       });
       return misses.length ? [{ action: el.getAttribute('data-action'), misses }] : [];
     }),

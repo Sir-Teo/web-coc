@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
 type Sortable = Phaser.GameObjects.GameObject & { _depth: number };
 type DisplayList = Phaser.GameObjects.DisplayList & {
@@ -68,13 +68,33 @@ export function sortByDepth(list: Sortable[]) {
       }
       const middle = runs[r + 1],
         end = runs[r + 2];
-      let a = start,
-        b = middle,
-        out = start;
-      while (a < middle && b < end)
-        into[out++] = keys[from[a]] <= keys[from[b]] ? from[a++] : from[b++];
-      while (a < middle) into[out++] = from[a++];
-      while (b < end) into[out++] = from[b++];
+      // Adjacent merged runs that do not overlap need no per-element key comparisons.
+      if (keys[from[middle - 1]] <= keys[from[middle]]) {
+        into.set(from.subarray(start, end), start);
+      } else {
+        let a = start,
+          b = middle,
+          out = start;
+        let ai = from[a],
+          bi = from[b];
+        let ak = keys[ai],
+          bk = keys[bi];
+        for (;;) {
+          if (ak <= bk) {
+            into[out++] = ai;
+            if (++a === middle) break;
+            ai = from[a];
+            ak = keys[ai];
+          } else {
+            into[out++] = bi;
+            if (++b === end) break;
+            bi = from[b];
+            bk = keys[bi];
+          }
+        }
+        while (a < middle) into[out++] = from[a++];
+        while (b < end) into[out++] = from[b++];
+      }
       runs[merged] = start;
       merged++;
     }
@@ -91,7 +111,8 @@ export function sortByDepth(list: Sortable[]) {
     stamp = 1;
   }
   for (let i = 0; i < n; i++) {
-    if (placed[i] === stamp) continue;
+    const first = from[i];
+    if (first === i || placed[i] === stamp) continue;
     let at = i;
     const held = list[i];
     for (;;) {
@@ -126,20 +147,41 @@ type CameraManager = Phaser.Cameras.Scene2D.CameraManager & {
   ): Phaser.GameObjects.GameObject[];
   fastVisibleChildren?: boolean;
 };
+type FastChild = Phaser.GameObjects.GameObject & {
+  renderFlags: number;
+  cameraFilter: number;
+  displayList?: unknown;
+};
+
 /**
  * Replaces the camera manager's visible-children scan (`Array.filter` with a closure over
- * thousands of objects, every frame) with a plain loop. Same result, in the same order.
+ * thousands of objects, every frame) with an allocation-free inline loop. Same result, in the
+ * same order.
  */
 export function useFastVisibleChildren(scene: Phaser.Scene) {
   const cameras = scene.cameras as CameraManager | undefined;
   if (!cameras || cameras.fastVisibleChildren) return;
   cameras.fastVisibleChildren = true;
+  const displayList = scene.children;
+  const scratch: Phaser.GameObjects.GameObject[] = [];
+  scene.events?.once('shutdown', () => {
+    scratch.length = 0;
+  });
+  scene.events?.once('destroy', () => {
+    scratch.length = 0;
+  });
   cameras.getVisibleChildren = function (children, camera) {
-    const visible: Phaser.GameObjects.GameObject[] = [];
-    for (let i = 0; i < children.length; i++) {
-      const child = children[i];
-      if (child.willRender(camera)) visible.push(child);
+    const camId = camera.id;
+    const len = children.length;
+    let out = 0;
+    for (let i = 0; i < len; i++) {
+      const child = children[i] as FastChild;
+      if (child.renderFlags !== 15) continue;
+      if (child.cameraFilter !== 0 && (child.cameraFilter & camId) !== 0) continue;
+      if (child.displayList !== displayList && !child.willRender(camera)) continue;
+      scratch[out++] = child;
     }
-    return visible;
+    scratch.length = out;
+    return scratch;
   };
 }

@@ -78,6 +78,11 @@ test('all 156 mounted result receipts show exact score, loot, mode, saved record
       const v = battleResultView(m)!,
         panel = document.querySelector<HTMLElement>('.result-modal')!;
       if (
+        panel.querySelectorAll('.result-milestone.earned').length !== v.result.stars ||
+        !!panel.querySelector('.result-milestone.earned[data-milestone="th"]') !==
+          (v.result.stars > Number(b.destruction >= 50) + Number(b.destruction >= 100)) ||
+        panel.querySelectorAll('.result-stars .result-star').length !== 3 ||
+        panel.querySelectorAll('.result-stars .result-star.earned').length !== v.result.stars ||
         panel.dataset.resultMode !== v.mode ||
         Number(panel.dataset.resultRecord) !== v.recordId ||
         panel.querySelector('#result-title')?.textContent !== v.title ||

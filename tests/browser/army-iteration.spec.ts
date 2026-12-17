@@ -177,7 +177,18 @@ for (const profile of ['starter', 'late'] as const) {
           });
           const headerProblems = [...header.querySelectorAll<HTMLElement>('button,input,select')]
             .filter((el) => {
-              const r = el.getBoundingClientRect();
+              // The prepared army is a horizontal strip. Check each chip at its
+              // reachable position, including those beyond the initial viewport.
+              const rail = el.closest<HTMLElement>('.army-overview-chips');
+              if (rail && rail.clientWidth) {
+                const previous = rail.scrollLeft;
+                const bounds = rail.getBoundingClientRect();
+                rail.scrollLeft += el.getBoundingClientRect().left - bounds.left;
+                const chip = el.getBoundingClientRect();
+                rail.scrollLeft = previous;
+                if (chip.left < bounds.left - 1 || chip.right > bounds.right + 1) return true;
+              }
+              const r = (rail ?? el).getBoundingClientRect();
               return r.left < headerBox.left - 1 || r.right > headerBox.right + 1;
             })
             .map((el) => el.id || el.dataset.action);

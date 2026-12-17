@@ -4,7 +4,12 @@ import lab from '../../reference/troops/laboratory-17.json' with { type: 'json' 
 import wagon from '../../reference/full-client/sky-wagon-19.json' with { type: 'json' };
 import projectileArt from '../../reference/full-client/projectile-art.json' with { type: 'json' };
 import darkOrbArt from '../../reference/dark-orb/effects.json' with { type: 'json' };
-import { nativeScenePoses, type NativeMatrix, type NativeScenePose } from './native-mesh';
+import {
+  nativeScenePosesShared,
+  nativeScenePosesTransformed,
+  type NativeMatrix,
+  type NativeScenePose,
+} from './native-mesh';
 import { nativeSceneId, type NativeArtPack } from './native-art-pack';
 import { nativeRow } from './native-data';
 import {
@@ -193,14 +198,24 @@ export function nativeProjectilePoses(
     sn = Math.sin(flight.rotation) * s,
     f = root.flip ? -1 : 1;
   const matrix: NativeMatrix = [c * f, -sn, 0, sn * f, c, 0];
-  const poses = nativeScenePoses(graph, root.name, seconds, {}, matrix);
+  const poses =
+    sn === 0
+      ? (nativeScenePosesShared(graph, root.name, seconds, {}, matrix) as NativeScenePose[])
+      : nativeScenePosesTransformed(graph, root.name, seconds, matrix);
   const shadowScene = nativeSceneId(row.ShadowSWF || row.SWF);
   const shadowGraph = pack.scenes[shadowScene];
   const shadow =
     row.ShadowExportName && shadowGraph?.exports[row.ShadowExportName] !== undefined
       ? {
           scene: shadowScene,
-          poses: nativeScenePoses(shadowGraph, row.ShadowExportName, age, {}, [s, 0, 0, 0, s, 0]),
+          poses: nativeScenePosesShared(shadowGraph, row.ShadowExportName, age, {}, [
+            s,
+            0,
+            0,
+            0,
+            s,
+            0,
+          ]) as NativeScenePose[],
         }
       : undefined;
   return { scene, poses, shadow };

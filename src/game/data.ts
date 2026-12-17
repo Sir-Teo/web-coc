@@ -990,17 +990,17 @@ export const SPELL_HOTKEYS = [
   'v',
   'n',
 ];
-export const isResourceBuilding = (kind: BuildingKind) =>
-  [
-    'clancastle',
-    'townhall',
-    'goldmine',
-    'collector',
-    'goldstorage',
-    'elixirstorage',
-    'darkdrill',
-    'darkstorage',
-  ].includes(kind);
+const RESOURCE_BUILDINGS: ReadonlySet<BuildingKind> = new Set([
+  'clancastle',
+  'townhall',
+  'goldmine',
+  'collector',
+  'goldstorage',
+  'elixirstorage',
+  'darkdrill',
+  'darkstorage',
+]);
+export const isResourceBuilding = (kind: BuildingKind) => RESOURCE_BUILDINGS.has(kind);
 /** Which resource a building accumulates over time, if any. */
 export const producedResource = (kind: BuildingKind): Resource | null =>
   kind === 'goldmine'
@@ -1348,7 +1348,11 @@ export const isDefense = (kind: BuildingKind) =>
   kind === 'spelltower' ||
   // An empty Crafting Station already counts as a defense for defense-targeting troops.
   kind === 'craftingstation';
-export const isTrap = (kind: BuildingKind) => !!BUILDINGS[kind].trap;
+const TRAP_KIND_MAP: Record<string, true> = Object.create(null);
+for (const key of BUILDING_KEYS) {
+  if (BUILDINGS[key].trap) TRAP_KIND_MAP[key] = true;
+}
+export const isTrap = (kind: BuildingKind) => TRAP_KIND_MAP[kind] === true;
 /**
  * Traps, Builder's Huts (sold for gems, built instantly), the free, instant Crafting Station and
  * the instant Helper Hut are placed without a free builder. Rebuilding the Clan Castle also

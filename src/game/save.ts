@@ -222,7 +222,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       (k) => typeof s.settings[k as keyof Save['settings']] === 'boolean',
     ) ||
     ([
-      'manualHeroAbilities', 'fullMotion', 'twoRowDeployment', 'batterySaver',
+      'manualHeroAbilities', 'fullMotion', 'twoRowDeployment', 'batterySaver', 'compactVillage',
       'haptics', 'battleFastForward', 'screenShake', 'hideBattleDecorations',
     ] as const).some((key) => {
       const value = s.settings[key];

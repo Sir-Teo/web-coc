@@ -132,14 +132,18 @@ export type HeroUnitKey = keyof typeof HERO_UNIT_SOURCE;
 export type PetUnitKey = keyof typeof PET_UNIT_SOURCE;
 export const HERO_UNIT_KINDS = Object.keys(HERO_UNIT_SOURCE) as HeroUnitKey[];
 export const PET_UNIT_KINDS = Object.keys(PET_UNIT_SOURCE) as PetUnitKey[];
-export const isHeroUnitKind = (kind: string): kind is HeroUnitKey =>
-  Object.hasOwn(HERO_UNIT_SOURCE, kind);
-export const isPetUnitKind = (kind: string): kind is PetUnitKey =>
-  Object.hasOwn(PET_UNIT_SOURCE, kind);
+const HERO_KIND_MAP: Record<string, true> = Object.create(null);
+for (const k of HERO_UNIT_KINDS) HERO_KIND_MAP[k] = true;
+const PET_KIND_MAP: Record<string, true> = Object.create(null);
+for (const k of PET_UNIT_KINDS) PET_KIND_MAP[k] = true;
+export const isHeroUnitKind = (kind: string): kind is HeroUnitKey => HERO_KIND_MAP[kind] === true;
+export const isPetUnitKind = (kind: string): kind is PetUnitKey => PET_KIND_MAP[kind] === true;
 
 export type NativeTroopKey = keyof typeof TROOP_SOURCE;
 export type SpawnKind = keyof typeof SPAWN_SOURCE;
 export const SPAWN_KINDS = Object.keys(SPAWN_SOURCE) as SpawnKind[];
+const SPAWN_KIND_MAP: Record<string, true> = Object.create(null);
+for (const k of SPAWN_KINDS) SPAWN_KIND_MAP[k] = true;
 const SOURCE: Record<string, string> = {
   ...TROOP_SOURCE,
   ...SPAWN_SOURCE,
@@ -152,7 +156,7 @@ const UNIT_TABLE = (kind: string): NativeTable =>
 const KIND_BY_NAME = new Map(Object.entries(SOURCE).map(([kind, name]) => [name, kind]));
 KIND_BY_NAME.set(HERO_UNIT_SOURCE.grandwarden, 'grandwarden');
 export const unitKindForName = (name: string) => KIND_BY_NAME.get(name);
-export const isSpawnKind = (kind: string): kind is SpawnKind => Object.hasOwn(SPAWN_SOURCE, kind);
+export const isSpawnKind = (kind: string): kind is SpawnKind => SPAWN_KIND_MAP[kind] === true;
 export const nativeUnitLevels = (kind: string) =>
   SOURCE[kind] && hasNative(UNIT_TABLE(kind), SOURCE[kind])
     ? nativeLevelCount(UNIT_TABLE(kind), SOURCE[kind])
@@ -260,8 +264,18 @@ export interface NativeUnitStats {
   altRange: number;
   /** Group targeting minimum weight (Grand Warden). */
   groupMinWeight: number;
+  /** Group weight contributed when tallied by friendly group followers (Grand Warden). */
+  friendlyGroupWeight: number;
   /** Heat-map weight an enemy group-targeting defense (Eagle Artillery) assigns to this unit. */
   enemyGroupWeight: number;
+  /** Source `IncreasingDamage` flag cached to avoid table lookup per attack. */
+  increasingDamage: boolean;
+  /** Source `DoesNotOpenCC` flag cached for garrison release checks. */
+  doesNotOpenCC: boolean;
+  /** Cached `ActiveWhileAloneRadius` (tiles) from primary special ability; 0 when inapplicable. */
+  aloneRadius: number;
+  /** True when `stepLifecycle` has any active timer/aura/summon/bunker/evolve/damage-spawn work. */
+  hasLifecycle: boolean;
 }
 const statsCache = new Map<string, NativeUnitStats>();
 /** Parsed once per character level; values keep client units converted to tiles and seconds. */
@@ -405,8 +419,24 @@ function computeUnitStats(kind: string, level: number, revised: boolean): Native
     altFlying: flag(row, 'AltModeFlying'),
     altRange: tiles(row, 'AltAttackRange'),
     groupMinWeight: num(row, 'TargetGroupsMinWeight'),
+    friendlyGroupWeight: num(row, 'FriendlyGroupWeight'),
     enemyGroupWeight: num(row, 'EnemyGroupWeight', 100),
+    increasingDamage: flag(row, 'IncreasingDamage'),
+    doesNotOpenCC: flag(row, 'DoesNotOpenCC'),
+    aloneRadius: 0,
+    hasLifecycle: false,
   };
+  stats.aloneRadius = stats.ability
+    ? tiles(nativeRow('abilities', stats.ability, stats.abilityLevel), 'ActiveWhileAloneRadius')
+    : 0;
+  stats.hasLifecycle = !!(
+    stats.aura ||
+    (stats.loseHp > 0 && stats.loseHpInterval > 0) ||
+    (stats.summon && stats.summonCooldown > 0 && !stats.consumeDebris) ||
+    (stats.bunker && stats.bunkerCount > 0) ||
+    (stats.evolveTo && stats.evolveTime > 0) ||
+    (stats.ability && (stats.spawnWhenDamaged > 0 || kind === 'superyeti'))
+  );
   statsCache.set(key, stats);
   return stats;
 }

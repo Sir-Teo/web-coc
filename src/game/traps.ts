@@ -85,17 +85,31 @@ const nativeOwnedTrap = (battle: Battle, trap: Building) =>
  * Stats depend only on the trap row and the battle's catalog flags, so one row per battle
  * replaces a freshly spread object per trap per tick.
  */
-interface TrapBucket {
-  units: (Unit | undefined)[];
-  count: number;
-}
 interface TrapIndex {
   buildings: Building[];
   length: number;
-  traps: { trap: Building; stats: ReturnType<typeof battleTrapStats> | null }[];
-  grid: Map<number, TrapBucket>;
+  traps: {
+    trap: Building;
+    stats: ReturnType<typeof battleTrapStats> | null;
+    cx: number;
+    cy: number;
+  }[];
   nearby: (Unit | undefined)[];
+  /** Incremental unit-by-id lookup cached across ticks on the same battle.units array. */
+  unitMap: Map<number, Unit>;
+  unitMapUnits: Unit[] | null;
+  unitMapLen: number;
+  unitMapDup: boolean;
 }
+const TRAP_GRID_CELL = 4;
+const TRAP_GRID_OFFSET = 2; // covers gx/gy in [-2, 13] -> tiles [-8, 56)
+const TRAP_GRID_DIM = 16;
+const trapGridHead = new Int32Array(TRAP_GRID_DIM * TRAP_GRID_DIM).fill(-1);
+let trapGridNext = new Int32Array(1024);
+const trapGridTouched = new Int32Array(TRAP_GRID_DIM * TRAP_GRID_DIM);
+let trapGridTouchedCount = 0;
+const trapGridOverflow: Unit[] = [];
+
 const trapIndexes = new WeakMap<Battle, TrapIndex>();
 function trapIndex(battle: Battle): TrapIndex {
   const known = trapIndexes.get(battle);
@@ -103,18 +117,23 @@ function trapIndex(battle: Battle): TrapIndex {
     return known;
   const traps: TrapIndex['traps'] = [];
   for (const trap of battle.buildings) {
-    if (nativeOwnedTrap(battle, trap)) traps.push({ trap, stats: null });
+    const half = BUILDINGS[trap.kind].size / 2;
+    if (nativeOwnedTrap(battle, trap))
+      traps.push({ trap, stats: null, cx: trap.x + half, cy: trap.y + half });
     else if (!isLateBuilding(trap)) {
       const stats = battleTrapStats(trap, battle);
-      if (stats) traps.push({ trap, stats });
+      if (stats) traps.push({ trap, stats, cx: trap.x + half, cy: trap.y + half });
     }
   }
   const index: TrapIndex = {
     buildings: battle.buildings,
     length: battle.buildings.length,
     traps,
-    grid: new Map(),
     nearby: [],
+    unitMap: new Map(),
+    unitMapUnits: null,
+    unitMapLen: 0,
+    unitMapDup: false,
   };
   trapIndexes.set(battle, index);
   return index;
@@ -123,58 +142,90 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
   if (battle.finished) return false;
   let changed = false;
   const index = trapIndex(battle);
-  // Id lookup over the units present when the phase began (built on first use: most ticks
-  // have no armed homing, air or spring trap to resolve).
+  // Incremental id lookup over the units present when the phase began (reuses the map across
+  // ticks instead of rebuilding over all units every tick).
   const unitsAtStart = battle.units,
     unitCount = unitsAtStart.length;
-  let units: Map<number, Unit> | undefined;
+  let unitsSynced = false;
   const unitById = (id: number) => {
-    if (!units) {
-      units = new Map();
-      for (let i = 0; i < unitCount; i++) units.set(unitsAtStart[i].id, unitsAtStart[i]);
+    if (!unitsSynced) {
+      unitsSynced = true;
+      if (index.unitMapUnits !== unitsAtStart || index.unitMapLen > unitCount) {
+        index.unitMap.clear();
+        index.unitMapUnits = unitsAtStart;
+        index.unitMapLen = 0;
+        index.unitMapDup = false;
+      }
+      if (!index.unitMapDup && index.unitMapLen < unitCount) {
+        const map = index.unitMap;
+        for (let i = index.unitMapLen; i < unitCount; i++) {
+          const u = unitsAtStart[i];
+          if (map.has(u.id)) {
+            index.unitMapDup = true;
+            break;
+          }
+          map.set(u.id, u);
+        }
+        index.unitMapLen = unitCount;
+      }
+      if (index.unitMapDup) {
+        index.unitMap.clear();
+        for (let i = 0; i < unitCount; i++) index.unitMap.set(unitsAtStart[i].id, unitsAtStart[i]);
+      }
     }
-    return units.get(id);
+    return index.unitMap.get(id);
   };
-  // Unit position grid for trigger searches: every unresolved trap scans for units
-  // in its trigger circle each tick. Refs are shared so eligibility stays live;
-  // only positions can go stale. In-phase movers (bomb fling, native tornado
-  // pulls) clear it so later traps rebuild from live positions.
-  const CELL = 4;
-  // Numeric cell keys; units stay within a few tiles of the 48-tile map.
-  const cellKey = (cx: number, cy: number) => (cx + 1024) * 4096 + (cy + 1024);
-  let grid: TrapIndex['grid'] | null = null;
+  // Flat typed-array spatial hash for trigger searches: every unresolved trap scans for
+  // living, trap-triggering units in its trigger circle each tick. In-phase movers (bomb fling,
+  // native tornado pulls) invalidate it so later traps rebuild from live positions.
+  let gridBuilt = false;
+  let gridSkippedDead = false;
+  let gridUnits: Unit[] = battle.units;
+  let gridHasAir = false;
+  let gridHasGround = false;
   const ensureGrid = () => {
-    if (grid) return grid;
-    grid = index.grid;
-    // Keep normal map cells and array capacity across ticks, but drop unit references.
-    // An unusually wide snapshot must not leave an ever-growing set of cached cells.
-    if (grid.size > 512) grid.clear();
-    else
-      for (const bucket of grid.values()) {
-        for (let i = 0; i < bucket.count; i++) bucket.units[i] = undefined;
-        bucket.count = 0;
-      }
-    for (const u of battle.units) {
-      const key = cellKey(Math.floor(u.x / CELL), Math.floor(u.y / CELL));
-      let list = grid.get(key);
-      if (!list) grid.set(key, (list = { units: [], count: 0 }));
-      list.units[list.count++] = u;
+    if (gridBuilt) return;
+    gridBuilt = true;
+    gridSkippedDead = false;
+    gridHasAir = false;
+    gridHasGround = false;
+    for (let k = 0; k < trapGridTouchedCount; k++) trapGridHead[trapGridTouched[k]] = -1;
+    trapGridTouchedCount = 0;
+    trapGridOverflow.length = 0;
+    const list = battle.units;
+    gridUnits = list;
+    const len = list.length;
+    if (len > trapGridNext.length) {
+      let cap = trapGridNext.length;
+      while (cap < len) cap *= 2;
+      trapGridNext = new Int32Array(cap);
     }
-    return grid;
-  };
-  let nearbyCount = 0;
-  const nearUnits = (x: number, y: number, r: number) => {
-    const g = ensureGrid();
-    const out = index.nearby;
-    nearbyCount = 0;
-    for (let cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++)
-      for (let cy = Math.floor((y - r) / CELL); cy <= Math.floor((y + r) / CELL); cy++) {
-        const list = g.get(cellKey(cx, cy));
-        if (list) for (let i = 0; i < list.count; i++) out[nearbyCount++] = list.units[i];
+    for (let i = 0; i < len; i++) {
+      const u = list[i];
+      if (u.hp <= 0) {
+        gridSkippedDead = true;
+        continue;
       }
-    return out;
+      if (!unitTriggersTraps(u)) continue;
+      if (TROOPS[u.kind].flying) gridHasAir = true;
+      else gridHasGround = true;
+      const gx = Math.floor(u.x / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      const gy = Math.floor(u.y / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      if (gx >= 0 && gx < TRAP_GRID_DIM && gy >= 0 && gy < TRAP_GRID_DIM) {
+        const cell = gx * TRAP_GRID_DIM + gy;
+        const head = trapGridHead[cell];
+        if (head === -1) trapGridTouched[trapGridTouchedCount++] = cell;
+        trapGridNext[i] = head;
+        trapGridHead[cell] = i;
+      } else {
+        trapGridOverflow.push(u);
+      }
+    }
   };
-  for (const { trap, stats } of index.traps) {
+  const elapsed = battle.elapsed;
+  for (let ti = 0; ti < index.traps.length; ti++) {
+    const entry = index.traps[ti];
+    const { trap, stats } = entry;
     // From version 51 the native engine owns the Town Hall 11+ traps at home. A campaign
     // layout's own traps stay with the late family that has always stepped them.
     if (stats === null) {
@@ -182,7 +233,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
         if (stepNativeTrap(battle, trap, effect)) {
           changed = true;
           // A tornado pull moves units mid-loop; later traps rebuild from live positions.
-          grid = null;
+          gridBuilt = false;
         }
       }
       continue;
@@ -192,37 +243,90 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
     if (trap.constructing || trap.upgradeEnd || state?.resolved) continue;
     const d = stats!;
     const mode = trap.kind === 'skeletontrap' ? (trap.skeletonMode ?? 'ground') : d.targets;
-    const center = {
-      x: trap.x + BUILDINGS[trap.kind].size / 2,
-      y: trap.y + BUILDINGS[trap.kind].size / 2,
-    };
+    const cx = entry.cx,
+      cy = entry.cy;
+    const isShrink = trap.npc === 'shrink-trap';
+    const minHousing = d.minHousing ?? 0;
+    const springCap = d.springCapacity;
+    const modeBoth = mode === 'both';
+    const modeAir = mode === 'air';
     const mineTargetsSieges =
       trap.kind === 'seekingairmine' && battle.nativeSeekingMineAirSieges;
-    const canHit = (u: Unit) =>
-      u.hp > 0 &&
-      (trap.npc !== 'shrink-trap' || (!u.ejected && (u.spawnedAt ?? 0) <= battle.elapsed)) &&
-      (combatHousing(u) >= (d.minHousing ?? 0) ||
-        (mineTargetsSieges && (u.kind === 'battleblimp' || u.kind === 'stoneslammer'))) &&
-      (!d.springCapacity || (u.springUntil ?? 0) <= battle.elapsed) &&
-      (mode === 'both' || !!TROOPS[u.kind].flying === (mode === 'air'));
-    const eligible = (u: Unit) => canHit(u) && unitTriggersTraps(u);
     if (!state) {
-      // Min-scan with the old sort's winner (spring housing, distance, id).
+      ensureGrid();
+      if (!modeBoth && (modeAir ? !gridHasAir : !gridHasGround)) continue;
+      // Min-scan directly over flat grid cells without allocating per-trap filter closures.
       let pick: Unit | undefined;
       let pickSpace = -Infinity;
       let pickDist = Infinity;
-      const near = nearUnits(center.x, center.y, d.trigger);
-      for (let i = 0; i < nearbyCount; i++) {
-        const u = near[i]!;
-        if (!eligible(u)) continue;
-        const dist = distance2D(u.x - center.x, u.y - center.y);
-        if (dist > d.trigger) continue;
+      const trigger = d.trigger;
+      let minGx = Math.floor((cx - trigger) / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      let maxGx = Math.floor((cx + trigger) / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      let minGy = Math.floor((cy - trigger) / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      let maxGy = Math.floor((cy + trigger) / TRAP_GRID_CELL) + TRAP_GRID_OFFSET;
+      if (minGx < 0) minGx = 0;
+      if (maxGx >= TRAP_GRID_DIM) maxGx = TRAP_GRID_DIM - 1;
+      if (minGy < 0) minGy = 0;
+      if (maxGy >= TRAP_GRID_DIM) maxGy = TRAP_GRID_DIM - 1;
+      for (let gx = minGx; gx <= maxGx; gx++) {
+        const rowOff = gx * TRAP_GRID_DIM;
+        for (let gy = minGy; gy <= maxGy; gy++) {
+          for (let ui = trapGridHead[rowOff + gy]; ui !== -1; ui = trapGridNext[ui]) {
+            const u = gridUnits[ui];
+            if (u.hp <= 0) continue;
+            const dx = u.x - cx;
+            if (dx > trigger || dx < -trigger) continue;
+            const dy = u.y - cy;
+            if (dy > trigger || dy < -trigger) continue;
+            if (isShrink && (u.ejected || (u.spawnedAt ?? 0) > elapsed)) continue;
+            if (!modeBoth && !!TROOPS[u.kind].flying !== modeAir) continue;
+            if (springCap && (u.springUntil ?? 0) > elapsed) continue;
+            const space = combatHousing(u);
+            if (
+              space < minHousing &&
+              !(mineTargetsSieges && (u.kind === 'battleblimp' || u.kind === 'stoneslammer'))
+            )
+              continue;
+            if (!unitTriggersTraps(u)) continue;
+            const dist = distance2D(dx, dy);
+            if (dist > trigger) continue;
+            const lead = springCap ? space - pickSpace : 0;
+            if (
+              pick === undefined ||
+              lead > 0 ||
+              (lead === 0 && (dist < pickDist || (dist === pickDist && u.id < pick.id)))
+            ) {
+              pick = u;
+              pickSpace = space;
+              pickDist = dist;
+            }
+          }
+        }
+      }
+      for (let oi = 0; oi < trapGridOverflow.length; oi++) {
+        const u = trapGridOverflow[oi];
+        if (u.hp <= 0) continue;
+        const dx = u.x - cx;
+        if (dx > trigger || dx < -trigger) continue;
+        const dy = u.y - cy;
+        if (dy > trigger || dy < -trigger) continue;
+        if (isShrink && (u.ejected || (u.spawnedAt ?? 0) > elapsed)) continue;
+        if (!modeBoth && !!TROOPS[u.kind].flying !== modeAir) continue;
+        if (springCap && (u.springUntil ?? 0) > elapsed) continue;
         const space = combatHousing(u);
-        const lead = d.springCapacity ? space - pickSpace : 0;
+        if (
+          space < minHousing &&
+          !(mineTargetsSieges && (u.kind === 'battleblimp' || u.kind === 'stoneslammer'))
+        )
+          continue;
+        if (!unitTriggersTraps(u)) continue;
+        const dist = distance2D(dx, dy);
+        if (dist > trigger) continue;
+        const lead = springCap ? space - pickSpace : 0;
         if (
           pick === undefined ||
           lead > 0 ||
-          (lead === 0 && (dist < pickDist || (dist === pickDist && u.id < (pick as Unit).id)))
+          (lead === 0 && (dist < pickDist || (dist === pickDist && u.id < pick.id)))
         ) {
           pick = u;
           pickSpace = space;
@@ -232,28 +336,41 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
       const target = pick;
       if (!target) continue;
       state = battle.traps[trap.id] = {
-        activatedAt: battle.elapsed,
+        activatedAt: elapsed,
         resolved: false,
         targetId: target.id,
-        ...center,
+        x: cx,
+        y: cy,
       };
       if (trap.npc === 'santa-trap') state.santa = makeSantaState(state, trap.id, battle.seed);
-      if (trap.npc === 'shrink-trap') state.shrink = makeShrinkState(state);
+      if (isShrink) state.shrink = makeShrinkState(state);
       // The pinned AirTrapBalloon projectile has DontTrackTarget enabled.
       if (battle.nativeAirBombFixedAim && trap.kind === 'airbomb' && !trap.npc)
         state.impact = { x: target.x, y: target.y };
       if (d.homingSpeed) state.mine = { trail: [], nextTrail: 0 };
       // Springs resolve immediately and provide their own label and sound below.
-      if (!d.springCapacity && trap.npc !== 'santa-trap' && trap.npc !== 'shrink-trap')
+      if (!springCap && trap.npc !== 'santa-trap' && !isShrink) {
         effect({
           type: 'trap',
           sourceId: trap.id,
-          ...center,
+          x: cx,
+          y: cy,
           text: trap.npc ? NPC_BUILDINGS[trap.npc].name : BUILDINGS[trap.kind].name,
-          color: mode === 'air' ? 0xff746c : 0xffd175,
+          color: modeAir ? 0xff746c : 0xffd175,
         });
+        // A synchronous effect callback may change unit hitpoints mid-phase; invalidate if dead units were omitted.
+        if (gridSkippedDead) gridBuilt = false;
+      }
       changed = true;
     }
+    const canHit = (u: Unit) =>
+      u.hp > 0 &&
+      (!isShrink || (!u.ejected && (u.spawnedAt ?? 0) <= elapsed)) &&
+      ((combatHousing(u)) >= minHousing ||
+        (mineTargetsSieges && (u.kind === 'battleblimp' || u.kind === 'stoneslammer'))) &&
+      (!springCap || (u.springUntil ?? 0) <= elapsed) &&
+      (modeBoth || !!TROOPS[u.kind].flying === modeAir);
+    const eligible = (u: Unit) => canHit(u) && unitTriggersTraps(u);
     if (state.santa) {
       changed = stepSanta(battle, state) || changed;
       continue;
@@ -424,7 +541,7 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
               ((d as { pushbackHousing?: number }).pushbackHousing ?? 0)
           ) {
             fling(battle, u, state.x, state.y, d.pushback as number);
-            grid = null; // Positions moved: later trigger searches rebuild.
+            gridBuilt = false; // Positions moved: later trigger searches rebuild.
           }
         }
       effect({
@@ -437,7 +554,5 @@ export function stepTraps(battle: Battle, dt: number, effect: (fx: FX) => void) 
       });
     }
   }
-  // Retain storage, not references to a previous phase's units.
-  for (let i = 0; i < index.nearby.length; i++) index.nearby[i] = undefined;
   return changed;
 }

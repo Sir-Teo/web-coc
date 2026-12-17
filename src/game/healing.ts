@@ -3,7 +3,7 @@ import { TROOPS, unitSpace } from './data';
 import type { Battle, Unit } from './model';
 import { launchProjectile } from './projectiles';
 import type { FX } from './model';
-import { friendlyCombatant, healingEligible, troopHealingEligible } from './friendly-unit';
+import { findUnitById, friendlyCombatant, healingEligible, troopHealingEligible } from './friendly-unit';
 import { nativeUnitStats } from './native-units';
 import {
   advanceHealerWindup,
@@ -22,70 +22,149 @@ const groundAlly = (battle: Battle, u: Unit) =>
 const distance = (a: Unit, b: Unit) => distance2D(a.x - b.x, a.y - b.y);
 const distanceSq = (a: Unit, b: Unit) => distanceSquared2D(a.x - b.x, a.y - b.y);
 
+const healersScratch: Unit[] = [];
+const alliesScratch: Unit[] = [];
+const HEALER_GRID_DIM = 40; // 40 * 1.5 = 60 tiles (covers [-4.5, 55.5))
+const HEALER_GRID_OFFSET = 3;
+const HEALER_GRID_CELLS = HEALER_GRID_DIM * HEALER_GRID_DIM;
+const healerGridHead = new Int32Array(HEALER_GRID_CELLS).fill(-1);
+let healerGridNext = new Int32Array(512);
+const healerGridTouched = new Int32Array(HEALER_GRID_CELLS);
+let healerGridTouchedCount = 0;
+const healerGridOverflow: number[] = [];
+let healerClusterSpace = new Int32Array(512);
+
 /** Choose before movement so healers in the same update see the same group. */
 export function prepareHealerTargets(battle: Battle) {
-  const sharedHealer = (unit: Unit) =>
-    !!TROOPS[unit.kind].healer &&
-    !(battle.nativeTroopLauncherFriendly && unit.kind === 'trooplauncher');
-  // Early-return when no healers are on the field: avoids O(units²) clustering.
-  if (!battle.units.some((u) => sharedHealer(u) && u.hp > 0)) return;
-  const allies = battle.units.filter((u) => groundAlly(battle, u));
-  if (!allies.length) {
-    if (battle.nativeFriendlyEligibility)
-      for (const healer of battle.units)
-        if (sharedHealer(healer) && healer.hp > 0) delete healer.healTarget;
+  const units = battle.units;
+  const len = units.length;
+  const excludeLauncher = !!battle.nativeTroopLauncherFriendly;
+  healersScratch.length = 0;
+  let needsTarget = false;
+  for (let i = 0; i < len; i++) {
+    const u = units[i];
+    if (u.hp <= 0 || !TROOPS[u.kind].healer || (excludeLauncher && u.kind === 'trooplauncher'))
+      continue;
+    healersScratch.push(u);
+    if (!needsTarget) {
+      const existing = u.healTarget !== undefined ? findUnitById(battle, u.healTarget) : undefined;
+      if (!existing || !groundAlly(battle, existing)) needsTarget = true;
+    }
+  }
+  // Fast exit: no living healers, or every living healer already tracks a live ground ally.
+  if (healersScratch.length === 0 || !needsTarget) {
+    healersScratch.length = 0;
     return;
   }
-  const allyIds = new Set(allies.map((u) => u.id));
+  alliesScratch.length = 0;
+  for (let i = 0; i < len; i++) {
+    const u = units[i];
+    if (groundAlly(battle, u)) alliesScratch.push(u);
+  }
+  const allyCount = alliesScratch.length;
+  if (!allyCount) {
+    if (battle.nativeFriendlyEligibility)
+      for (let i = 0; i < healersScratch.length; i++) delete healersScratch[i].healTarget;
+    healersScratch.length = 0;
+    return;
+  }
   // Cluster housing is only read when a healer picks a new target, and only for allies that
-  // would win the pick: compute it lazily per ally from a spatial hash built on first use.
+  // would win the pick: compute it lazily per ally from a flat typed-array spatial hash.
   // Housing space is always an integer, so differently-ordered sums match exactly.
   const CELL = HEALER_RADIUS;
-  let cells: Map<number, Unit[]> | undefined;
-  const clusterSpace = new Map<number, number>();
-  const clusterOf = (target: Unit) => {
-    const known = clusterSpace.get(target.id);
-    if (known !== undefined) return known;
-    if (!cells) {
-      cells = new Map();
-      for (const u of allies) {
-        const key = Math.floor(u.x / CELL) * 4096 + Math.floor(u.y / CELL);
-        const bucket = cells.get(key);
-        if (bucket) bucket.push(u);
-        else cells.set(key, [u]);
+  let gridBuilt = false;
+  if (allyCount > healerClusterSpace.length) {
+    let cap = healerClusterSpace.length;
+    while (cap < allyCount) cap *= 2;
+    healerClusterSpace = new Int32Array(cap);
+  }
+  healerClusterSpace.fill(-1, 0, allyCount);
+  const clusterOf = (allyIndex: number, target: Unit) => {
+    const known = healerClusterSpace[allyIndex];
+    if (known >= 0) return known;
+    if (!gridBuilt) {
+      gridBuilt = true;
+      for (let k = 0; k < healerGridTouchedCount; k++) healerGridHead[healerGridTouched[k]] = -1;
+      healerGridTouchedCount = 0;
+      healerGridOverflow.length = 0;
+      if (allyCount > healerGridNext.length) {
+        let cap = healerGridNext.length;
+        while (cap < allyCount) cap *= 2;
+        healerGridNext = new Int32Array(cap);
+      }
+      for (let i = 0; i < allyCount; i++) {
+        const u = alliesScratch[i];
+        const gx = Math.floor(u.x / CELL) + HEALER_GRID_OFFSET;
+        const gy = Math.floor(u.y / CELL) + HEALER_GRID_OFFSET;
+        if (gx >= 0 && gx < HEALER_GRID_DIM && gy >= 0 && gy < HEALER_GRID_DIM) {
+          const cell = gx * HEALER_GRID_DIM + gy;
+          const head = healerGridHead[cell];
+          if (head === -1) healerGridTouched[healerGridTouchedCount++] = cell;
+          healerGridNext[i] = head;
+          healerGridHead[cell] = i;
+        } else {
+          healerGridOverflow.push(i);
+        }
       }
     }
-    const cx = Math.floor(target.x / CELL),
-      cy = Math.floor(target.y / CELL);
+    const tx = target.x,
+      ty = target.y;
+    const cx = Math.floor(tx / CELL) + HEALER_GRID_OFFSET,
+      cy = Math.floor(ty / CELL) + HEALER_GRID_OFFSET;
+    const minGx = cx > 0 ? cx - 1 : 0,
+      maxGx = cx + 1 < HEALER_GRID_DIM ? cx + 1 : HEALER_GRID_DIM - 1;
+    const minGy = cy > 0 ? cy - 1 : 0,
+      maxGy = cy + 1 < HEALER_GRID_DIM ? cy + 1 : HEALER_GRID_DIM - 1;
     let space = 0;
-    for (let gx = cx - 1; gx <= cx + 1; gx++)
-      for (let gy = cy - 1; gy <= cy + 1; gy++) {
-        const bucket = cells.get(gx * 4096 + gy);
-        if (!bucket) continue;
-        for (const u of bucket)
-          if (distanceSquared2D(u.x - target.x, u.y - target.y) <= HEALER_RADIUS_SQ)
-            space += unitSpace(u);
+    for (let gx = minGx; gx <= maxGx; gx++) {
+      const row = gx * HEALER_GRID_DIM;
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        for (let i = healerGridHead[row + gy]; i !== -1; i = healerGridNext[i]) {
+          const u = alliesScratch[i];
+          const dx = u.x - tx,
+            dy = u.y - ty;
+          if (dx * dx + dy * dy <= HEALER_RADIUS_SQ) space += unitSpace(u);
+        }
       }
-    clusterSpace.set(target.id, space);
+    }
+    for (let oi = 0; oi < healerGridOverflow.length; oi++) {
+      const u = alliesScratch[healerGridOverflow[oi]];
+      const dx = u.x - tx,
+        dy = u.y - ty;
+      if (dx * dx + dy * dy <= HEALER_RADIUS_SQ) space += unitSpace(u);
+    }
+    healerClusterSpace[allyIndex] = space;
     return space;
   };
-  for (const healer of battle.units) {
-    if (!sharedHealer(healer) || healer.hp <= 0) continue;
-    if (allyIds.has(healer.healTarget ?? -1)) continue;
+  for (let hi = 0; hi < healersScratch.length; hi++) {
+    const healer = healersScratch[hi];
+    const existing =
+      healer.healTarget !== undefined ? findUnitById(battle, healer.healTarget) : undefined;
+    if (existing && groundAlly(battle, existing)) continue;
     // The Healer chooses by distance, then ID. Older playback and other healers
     // keep the previous injury preference.
     const preferWounded = !battle.nativeHealerNearestTarget || healer.kind !== 'healer';
     let pick: Unit | undefined;
     let pickScore = Infinity;
-    for (const target of allies) {
-      const score = distance(healer, target) + (preferWounded && target.hp >= target.maxHp ? 0.75 : 0);
-      if (!(
-        pick === undefined ||
-        score < pickScore ||
-        (score === pickScore && target.id < pick.id)
-      ))
+    const hx = healer.x,
+      hy = healer.y;
+    for (let ai = 0; ai < allyCount; ai++) {
+      const target = alliesScratch[ai];
+      const penalty = preferWounded && target.hp >= target.maxHp ? 0.75 : 0;
+      const dx = target.x - hx;
+      const dy = target.y - hy;
+      const maxD = pickScore - penalty;
+      if (dx > maxD || dx < -maxD || dy > maxD || dy < -maxD) continue;
+      const score = distance2D(dx, dy) + penalty;
+      if (
+        !(
+          pick === undefined ||
+          score < pickScore ||
+          (score === pickScore && target.id < pick.id)
+        )
+      )
         continue;
-      if (!target.hero && clusterOf(target) <= 2) continue;
+      if (!target.hero && clusterOf(ai, target) <= 2) continue;
       pick = target;
       pickScore = score;
     }
@@ -93,6 +172,8 @@ export function prepareHealerTargets(battle: Battle) {
     healer.target = null;
     healer.path = [];
   }
+  healersScratch.length = 0;
+  alliesScratch.length = 0;
 }
 
 export function stepHealer(
@@ -105,7 +186,9 @@ export function stepHealer(
 ) {
   const phased = !!(battle.nativeHealerWindup && healer.kind === 'healer');
   const windup = phased ? advanceHealerWindup(battle, healer, dt, actionDt) : undefined;
-  const target = battle.units.find((u) => u.id === healer.healTarget && groundAlly(battle, u));
+  const candidate =
+    healer.healTarget !== undefined ? findUnitById(battle, healer.healTarget) : undefined;
+  const target = candidate && groundAlly(battle, candidate) ? candidate : undefined;
   if (!target) {
     if (phased) cancelHealerWindup(healer);
     return;
@@ -157,55 +240,74 @@ export function stepHealer(
   );
 }
 
-/** Unit lookup cached per battle tick: contributions run once per healed unit per pulse. */
-const contributionCache = new WeakMap<
-  Battle,
-  { tick: number; count: number; byId: Map<number, Unit> }
->();
+/** Healer list cached per battle tick: contributions run once per healed unit per pulse. */
+const contributionCache = new WeakMap<Battle, { count: number; healers: Unit[] }>();
+const smallerSources = new Set<number>();
+const HEALER_RANGE_SQ = (TROOPS.healer.range + 1e-9) ** 2;
+const UNICORN_RANGE_SQ = (TROOPS.unicorn.range + 1e-9) ** 2;
 /** Stable source order applies the native marginal stacking curve to each recipient. */
 export function healerContribution(battle: Battle, recipient: Unit, sourceId: number) {
   let cached = contributionCache.get(battle);
-  if (!cached || cached.tick !== battle.elapsed || cached.count !== battle.units.length) {
-    const byId = new Map<number, Unit>();
-    for (const u of battle.units) byId.set(u.id, u);
-    cached = { tick: battle.elapsed, count: battle.units.length, byId };
+  const units = battle.units;
+  if (!cached || cached.count !== units.length) {
+    const healers = cached ? cached.healers : [];
+    const start = cached ? cached.count : 0;
+    const excludeLauncher = !!battle.nativeTroopLauncherFriendly;
+    if (start > units.length) healers.length = 0;
+    for (let i = start > units.length ? 0 : start; i < units.length; i++) {
+      const u = units[i];
+      if (TROOPS[u.kind].healer && !(excludeLauncher && u.kind === 'trooplauncher'))
+        healers.push(u);
+    }
+    cached = { count: units.length, healers };
     contributionCache.set(battle, cached);
   }
-  const byId = cached.byId;
-  const sources = new Set([sourceId]);
-  for (const healer of battle.units) {
-    if (!TROOPS[healer.kind].healer || healer.hp <= 0) continue;
-    if (battle.nativeTroopLauncherFriendly && healer.kind === 'trooplauncher') continue;
-    if (battle.nativeUnicornController && !friendlyCombatant(healer, battle.elapsed)) continue;
-    const target = byId.get(healer.healTarget ?? -1);
-    if (battle.nativeUnicornController && healer.kind === 'unicorn') {
-      const range = TROOPS.unicorn.range + 1e-9;
+  const healers = cached.healers;
+  // Rank equals the number of distinct active contributor IDs strictly smaller than sourceId.
+  smallerSources.clear();
+  const unicornController = !!battle.nativeUnicornController;
+  for (let i = 0; i < healers.length; i++) {
+    const healer = healers[i];
+    if (healer.id >= sourceId || healer.hp <= 0) continue;
+    if (unicornController && !friendlyCombatant(healer, battle.elapsed)) continue;
+    const target =
+      healer.healTarget !== undefined ? findUnitById(battle, healer.healTarget) : undefined;
+    if (unicornController && healer.kind === 'unicorn') {
       if (
         target &&
         healingEligible(battle, target) &&
         target.id === recipient.id &&
-        distanceSq(healer, target) <= range * range
+        distanceSq(healer, target) <= UNICORN_RANGE_SQ
       )
-        sources.add(healer.id);
+        smallerSources.add(healer.id);
       continue;
     }
     if (!target || !groundAlly(battle, target)) continue;
-    const healerRange = TROOPS.healer.range + 1e-9;
     if (
-      target &&
-      distanceSq(healer, target) <= healerRange * healerRange &&
+      distanceSq(healer, target) <= HEALER_RANGE_SQ &&
       distanceSq(target, recipient) <= HEALER_RADIUS_SQ
     )
-      sources.add(healer.id);
+      smallerSources.add(healer.id);
   }
   // A launched pulse remains a contributor if its source dies before landing.
-  for (const shot of battle.projectiles ?? [])
-    if (
-      (shot.weapon === 'healing' &&
-        distance2D(shot.x - recipient.x, shot.y - recipient.y) <= HEALER_RADIUS) ||
-      (shot.native?.healing && shot.targetId === recipient.id)
-    )
-      sources.add(shot.sourceId);
-  const rank = [...sources].sort((a, b) => a - b).indexOf(sourceId);
+  const projectiles = battle.projectiles;
+  if (projectiles) {
+    const rx = recipient.x,
+      ry = recipient.y;
+    for (let i = 0; i < projectiles.length; i++) {
+      const shot = projectiles[i];
+      if (shot.sourceId >= sourceId) continue;
+      if (shot.weapon === 'healing') {
+        const dx = shot.x - rx;
+        if (dx > HEALER_RADIUS || dx < -HEALER_RADIUS) continue;
+        const dy = shot.y - ry;
+        if (dy > HEALER_RADIUS || dy < -HEALER_RADIUS) continue;
+        if (distance2D(dx, dy) <= HEALER_RADIUS) smallerSources.add(shot.sourceId);
+      } else if (shot.native?.healing && shot.targetId === recipient.id) {
+        smallerSources.add(shot.sourceId);
+      }
+    }
+  }
+  const rank = smallerSources.size;
   return HEALER_STACK[Math.min(rank, HEALER_STACK.length - 1)];
 }

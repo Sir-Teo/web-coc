@@ -15,7 +15,7 @@ import { XBOW_PROJECTILES } from './xbow-stats';
 import { WIZARD_TOWER_PROJECTILES } from './wizard-tower-stats';
 import { flag, nativeRow, num } from './native-data';
 import { hurtUnit } from './native-status';
-import { troopHealingEligible } from './friendly-unit';
+import { findUnitById, troopHealingEligible } from './friendly-unit';
 import { nativeProjectileBouncePause } from './native-projectile-step';
 
 export type Weapon =
@@ -314,6 +314,32 @@ export function projectileEffect(p: CombatProjectile, type: 'projectile' | 'impa
   };
 }
 
+/** Static table property: whether a native projectile tracks its target during flight. */
+const trackableByNative = new Map<string, boolean>();
+/** Persistent building ID map per buildings array: buildings are never added/removed in battle. */
+const buildingMaps = new WeakMap<readonly Building[], Map<number, Building>>();
+function findBuildingById(buildings: readonly Building[], id: number): Building | undefined {
+  let map = buildingMaps.get(buildings);
+  if (!map || map.size !== buildings.length) {
+    map = new Map();
+    for (let i = 0; i < buildings.length; i++) map.set(buildings[i].id, buildings[i]);
+    buildingMaps.set(buildings, map);
+  }
+  return map.get(id);
+}
+function findDefenderById(
+  defenders: readonly Defender[] | undefined,
+  count: number,
+  id: number,
+): Defender | undefined {
+  if (!defenders) return undefined;
+  for (let i = 0; i < count; i++) {
+    const d = defenders[i];
+    if (d.id === id) return d;
+  }
+  return undefined;
+}
+
 /** Resolve once even if the shooter died. Direct shots never switch targets. */
 export function stepProjectiles(
   battle: Battle,
@@ -321,60 +347,64 @@ export function stepProjectiles(
   emit: (fx: FX) => void,
   nativeImpact?: (projectile: CombatProjectile) => void,
 ) {
-  if (battle.nativeWitchShots)
-    battle.nativeWitchShots = battle.nativeWitchShots.filter(
-      (shot) => (shot.hitAt ?? shot.launched) + 10 >= battle.elapsed - 1e-9,
-    );
+  const cutoff10 = battle.elapsed - 10 - 1e-9;
+  if (battle.nativeWitchShots?.length) {
+    let expired = false;
+    for (let i = 0; i < battle.nativeWitchShots.length; i++) {
+      const shot = battle.nativeWitchShots[i];
+      if ((shot.hitAt ?? shot.launched) < cutoff10) {
+        expired = true;
+        break;
+      }
+    }
+    if (expired)
+      battle.nativeWitchShots = battle.nativeWitchShots.filter(
+        (shot) => (shot.hitAt ?? shot.launched) + 10 >= battle.elapsed - 1e-9,
+      );
+  }
   // The renderer keeps landed native flights for at most three seconds. Witch aim is fixed.
-  if (battle.nativeWitchFlights)
+  if (battle.nativeWitchFlights?.length && battle.nativeWitchFlights[0].impact + 3 < battle.elapsed - 1e-9)
     battle.nativeWitchFlights = battle.nativeWitchFlights.filter(
       (shot) => shot.impact + 3 >= battle.elapsed - 1e-9,
     );
-  if (battle.nativeBowlerImpacts)
+  if (battle.nativeBowlerImpacts?.length && battle.nativeBowlerImpacts[0].at < cutoff10)
     battle.nativeBowlerImpacts = battle.nativeBowlerImpacts.filter(
       (impact) => impact.at + 10 >= battle.elapsed - 1e-9,
     );
-  if (battle.nativeSuperBowlerImpacts)
+  if (battle.nativeSuperBowlerImpacts?.length && battle.nativeSuperBowlerImpacts[0].at < cutoff10)
     battle.nativeSuperBowlerImpacts = battle.nativeSuperBowlerImpacts.filter(
       (impact) => impact.at + 10 >= battle.elapsed - 1e-9,
     );
-  if (battle.nativeBowlerFlights)
-    battle.nativeBowlerFlights = battle.nativeBowlerFlights.filter(
-      (shot) => shot.impact + 10 >= battle.elapsed - 1e-9,
-    );
-  const bowlerFlights = battle.nativeBowlerFlights
-    ? new Map(battle.nativeBowlerFlights.map((shot) => [shot.id, shot]))
-    : undefined;
-  const pending: CombatProjectile[] = [];
+  if (battle.nativeBowlerFlights?.length) {
+    let expired = false;
+    for (let i = 0; i < battle.nativeBowlerFlights.length; i++)
+      if (battle.nativeBowlerFlights[i].impact < cutoff10) {
+        expired = true;
+        break;
+      }
+    if (expired)
+      battle.nativeBowlerFlights = battle.nativeBowlerFlights.filter(
+        (shot) => shot.impact + 10 >= battle.elapsed - 1e-9,
+      );
+  }
   // Ricochets launched while resolving impacts join the list after this sample.
-  const initial = battle.projectiles?.length ?? 0;
-  // Id lookups once per sample instead of a linear scan per projectile.
-  // Built on first use: most samples carry no tracking or landing projectile at all.
-  // Contents are the lists as they stood when the sample began, exactly as before.
-  const lazyIndex = <T extends { id: number }>(list: readonly T[] | undefined) => {
-    const items = list ? list.slice() : [];
-    let map: Map<number, T> | undefined;
-    return {
-      get: (id: number) => {
-        if (!map) {
-          map = new Map();
-          for (const item of items) map.set(item.id, item);
-        }
-        return map.get(id);
-      },
-    };
-  };
-  const hasShots = initial > 0;
-  const unitById = lazyIndex(hasShots ? battle.units : undefined);
-  const buildingById = lazyIndex(hasShots ? battle.buildings : undefined);
-  const defenderById = lazyIndex(hasShots ? battle.defenders : undefined);
-  const trackableByNative = new Map<string, boolean>();
+  const shots = battle.projectiles;
+  const initial = shots?.length ?? 0;
+  if (!initial) {
+    battle.projectiles = [];
+    return;
+  }
+  let bowlerFlights: Map<string, CombatProjectile> | undefined;
+  const hasBowlerFlights = !!battle.nativeBowlerFlights?.length;
+  const pending: CombatProjectile[] = [];
+  const defenderCount = battle.defenders?.length ?? 0;
   // Tracking bolts travel a bounded distance each sample. Moving a target does
   // not teleport the bolt or preserve an arrival deadline at its old position.
-  for (const p of battle.projectiles ?? []) {
+  for (let i = 0; i < initial; i++) {
+    const p = shots![i];
     if ((p.weapon !== 'xbowbolt' && !nativeCannon(p) && !nativeArcherTower(p)) || !p.flight)
       continue;
-    const target = unitById.get(p.targetId);
+    const target = findUnitById(battle, p.targetId);
     if (target && target.hp > 0) {
       p.x = target.x;
       p.y = target.y;
@@ -393,19 +423,25 @@ export function stepProjectiles(
     p.flight.y += (p.y - p.flight.y) * fraction;
     p.flight.at = Math.min(battle.elapsed, p.impact);
   }
-  const shots = battle.projectiles ?? [];
   // Historical ricochets join after the sample. Source equipment legs enter the ordered queue.
-  const ordered = shots.length < 2 ? shots.slice() : [...shots].sort((a, b) => a.impact - b.impact);
+  let sorted = true;
+  for (let i = 1; i < initial; i++) {
+    if (shots![i].impact < shots![i - 1].impact) {
+      sorted = false;
+      break;
+    }
+  }
+  const ordered = sorted ? shots!.slice() : [...shots!].sort((a, b) => a.impact - b.impact);
   const transferred =
     battle.nativeSpikyBall || battle.nativeSeekingShield ? new Set<CombatProjectile>() : undefined;
   let appendedAt = initial;
   for (let index = 0; index < ordered.length; index++) {
     const p = ordered[index];
     const target = p.targetDefender
-      ? defenderById.get(p.targetId)
+      ? findDefenderById(battle.defenders, defenderCount, p.targetId)
       : p.targetBuilding
-        ? buildingById.get(p.targetId)
-        : unitById.get(p.targetId);
+        ? findBuildingById(battle.buildings, p.targetId)
+        : findUnitById(battle, p.targetId);
     let trackable = true;
     if (
       (p.defense ||
@@ -440,8 +476,19 @@ export function stepProjectiles(
       p.x = aim.x;
       p.y = aim.y;
     }
-    const bowlerFlight = bowlerFlights?.get(p.id);
-    if (bowlerFlight) Object.assign(bowlerFlight, { x: p.x, y: p.y, impact: p.impact });
+    if (hasBowlerFlights && p.native?.kind === 'bowler') {
+      if (!bowlerFlights) {
+        bowlerFlights = new Map();
+        const flights = battle.nativeBowlerFlights!;
+        for (let fi = 0; fi < flights.length; fi++) bowlerFlights.set(flights[fi].id, flights[fi]);
+      }
+      const bowlerFlight = bowlerFlights.get(p.id);
+      if (bowlerFlight) {
+        bowlerFlight.x = p.x;
+        bowlerFlight.y = p.y;
+        bowlerFlight.impact = p.impact;
+      }
+    }
     if (battle.nativeEquipmentFlightHistory) recordNativeProjectileAim(p, battle.elapsed);
     if (battle.nativeFrostFlake && p.native?.frostFlake) {
       const own = p.native.frostFlake;
@@ -491,15 +538,25 @@ export function stepProjectiles(
     if (p.weapon === 'native') {
       nativeImpact?.(p);
     } else if (p.weapon === 'healing') {
-      for (const unit of battle.units)
+      const splash = p.splash ?? 0;
+      const px = p.x,
+        py = p.y;
+      const units = battle.units;
+      for (let i = 0; i < units.length; i++) {
+        const unit = units[i];
         if (
-          unit.hp > 0 &&
-          (unit.spawnedAt ?? 0) <= p.impact + 1e-9 &&
-          !TROOPS[unit.kind].flying &&
-          troopHealingEligible(battle, unit, p.impact) &&
-          !((unit.native?.effects?.phoenixRevive?.until ?? 0) > p.impact + 1e-9) &&
-          distance2D(unit.x - p.x, unit.y - p.y) <= (p.splash ?? 0)
+          unit.hp <= 0 ||
+          (unit.spawnedAt ?? 0) > p.impact + 1e-9 ||
+          TROOPS[unit.kind].flying ||
+          !troopHealingEligible(battle, unit, p.impact) ||
+          (unit.native?.effects?.phoenixRevive?.until ?? 0) > p.impact + 1e-9
         )
+          continue;
+        const dx = unit.x - px;
+        if (dx > splash || dx < -splash) continue;
+        const dy = unit.y - py;
+        if (dy > splash || dy < -splash) continue;
+        if (distance2D(dx, dy) <= splash)
           unit.hp = Math.min(
             unit.maxHp,
             unit.hp +
@@ -507,46 +564,69 @@ export function stepProjectiles(
                 healerContribution(battle, unit, p.sourceId) *
                 (unit.hero ? (p.healingHeroScale ?? HEALER_HERO_SCALE) : 1),
           );
+      }
     } else if (p.targetDefender) {
       if (p.splash) {
         damageDefenders(battle, p, p.damage, p.splash, p.toAir ? 'air' : 'ground');
-        if (!p.toAir)
-          for (const b of battle.buildings) {
+        if (!p.toAir) {
+          const splash = p.splash,
+            px = p.x,
+            py = p.y,
+            buildings = battle.buildings;
+          for (let i = 0; i < buildings.length; i++) {
+            const b = buildings[i];
             if (b.hp <= 0 || isTrap(b.kind)) continue;
             const size = BUILDINGS[b.kind].size;
-            if (
-              distance2D(
-                Math.max(b.x - p.x, 0, p.x - b.x - size),
-                Math.max(b.y - p.y, 0, p.y - b.y - size),
-              ) <= p.splash
-            )
-              damage(b, p.damage, p.impact, false, p.sourceId);
+            const dx = Math.max(b.x - px, 0, px - b.x - size);
+            if (dx > splash) continue;
+            const dy = Math.max(b.y - py, 0, py - b.y - size);
+            if (dy > splash) continue;
+            if (distance2D(dx, dy) <= splash) damage(b, p.damage, p.impact, false, p.sourceId);
           }
+        }
       } else if (target && target.hp > 0) hurtDefender(battle, target as Defender, p.damage);
     } else if (p.targetBuilding) {
       if (target && target.hp > 0) damage(target as Building, p.damage, p.impact, false, p.sourceId);
-      if (p.splash) damageDefenders(battle, p, p.damage, p.splash, 'ground');
-      if (p.splash)
-        for (const b of battle.buildings) {
+      if (p.splash) {
+        damageDefenders(battle, p, p.damage, p.splash, 'ground');
+        const splash = p.splash,
+          px = p.x,
+          py = p.y,
+          buildings = battle.buildings;
+        for (let i = 0; i < buildings.length; i++) {
+          const b = buildings[i];
           if (b.id === p.targetId || b.hp <= 0 || isTrap(b.kind)) continue;
           const size = BUILDINGS[b.kind].size;
-          const distance = distance2D(
-            Math.max(b.x - p.x, 0, p.x - b.x - size),
-            Math.max(b.y - p.y, 0, p.y - b.y - size),
-          );
-          if (distance <= p.splash) damage(b, p.damage, p.impact, false, p.sourceId);
+          const dx = Math.max(b.x - px, 0, px - b.x - size);
+          if (dx > splash) continue;
+          const dy = Math.max(b.y - py, 0, py - b.y - size);
+          if (dy > splash) continue;
+          if (distance2D(dx, dy) <= splash) damage(b, p.damage, p.impact, false, p.sourceId);
         }
+      }
     } else if (p.splash) {
       const canDamage = splashFilter(battle, target as Unit | undefined);
-      for (const u of battle.units)
+      const splash = p.splash,
+        px = p.x,
+        py = p.y,
+        toAir = !!p.toAir,
+        units = battle.units;
+      for (let i = 0; i < units.length; i++) {
+        const u = units[i];
         if (
-          u.hp > 0 &&
-          (u.spawnedAt ?? 0) <= p.impact + 1e-9 &&
-          !!TROOPS[u.kind].flying === !!p.toAir &&
-          distance2D(u.x - p.x, u.y - p.y) <= p.splash &&
-          !u.native?.burrowed && canDamage(u)
+          u.hp <= 0 ||
+          (u.spawnedAt ?? 0) > p.impact + 1e-9 ||
+          !!TROOPS[u.kind].flying !== toAir ||
+          u.native?.burrowed || !canDamage(u)
         )
+          continue;
+        const dx = u.x - px;
+        if (dx > splash || dx < -splash) continue;
+        const dy = u.y - py;
+        if (dy > splash || dy < -splash) continue;
+        if (distance2D(dx, dy) <= splash)
           hurtUnit(battle, u, p.damage, p.impact, p.sourceId, false, u.id !== p.targetId);
+      }
     } else if (
       target &&
       target.hp > 0 &&

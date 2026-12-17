@@ -62,6 +62,15 @@
   #hud {
     --action-offset: calc((var(--hud-left) - var(--hud-right)) / 2);
   }
+  #hud:has(.bottom-center .army-label:only-child) {
+    .bottom-left, .bottom-right {
+      bottom: var(--hud-bottom);
+    }
+    .starter-launch {
+      top: auto;
+      bottom: calc(100% + 10px);
+    }
+  }
   .bottom-center .army-label {
     translate: var(--action-offset) 0;
     width: max-content;

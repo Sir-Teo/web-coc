@@ -108,12 +108,14 @@ export function villageRoster(model: GameModel, expanded: boolean, cards: string
   const { label, assets } = village.army;
   const { amount: size, limit: capacity, description, meter } = armyCapacityView(model, 'troops');
   const arrow = expanded ? assets.close : assets.open;
-  return `<div class="army-label">
+  const manage = `<div class="army-label">
     <button class="train-add" data-action="army" aria-label="${html(label)}"
       data-capacity-state="${meter.state}" aria-description="${size} of ${capacity} housing spaces. ${description}">
       ${villageIcon('army')}<span class="army-housing"><span class="army-manage-label">${html(label)}</span>${size}/${capacity}</span>
     </button>
-  </div>
+  </div>`;
+  if (model.state.settings.compactVillage) return manage;
+  return `${manage}
   <button class="roster-toggle" data-action="toggle-roster" aria-label="Army roster" aria-expanded="${expanded}" aria-controls="village-roster">
     <img src="/${arrow.path}" alt="" draggable="false">
   </button>

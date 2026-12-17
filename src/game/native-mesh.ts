@@ -120,17 +120,32 @@ function placementAges(graph: NativeMeshGraph, id: number, slot: number) {
   let result = bySlot.get(slot);
   if (result) return result;
   const clip = graph.clips[id];
-  const present = clip.timeline.map((i) => clip.frames[i].some((p) => p[0] === slot));
-  const absent = present.indexOf(false);
-  result = new Array<number>(present.length);
+  const timeline = clip.timeline;
+  const len = timeline.length;
+  const frames = clip.frames;
+  let absent = -1;
+  const present = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    const placements = frames[timeline[i]];
+    let found = 0;
+    for (let p = 0; p < placements.length; p++) {
+      if (placements[p][0] === slot) {
+        found = 1;
+        break;
+      }
+    }
+    present[i] = found;
+    if (!found && absent < 0) absent = i;
+  }
+  result = new Array<number>(len);
   if (absent < 0) result.fill(-1);
   else {
     // Start after an absence so a run spanning the loop boundary has its full age.
     // One circular pass avoids scanning backwards from every visible source frame.
     let frame = absent,
       age = 0;
-    for (let count = 0; count < present.length; count++) {
-      if (++frame === present.length) frame = 0;
+    for (let count = 0; count < len; count++) {
+      if (++frame === len) frame = 0;
       result[frame] = present[frame] ? age++ : (age = 0);
     }
   }
@@ -223,7 +238,23 @@ export function nativeSceneLocator(
 }
 
 const SHARED_LIMIT = 512;
+const sharedPoseSet = new WeakSet<readonly NativeScenePose[]>();
+const EMPTY_CONTROLS: Readonly<Record<string, number | false>> = {};
 const shared = new WeakMap<NativeMeshGraph, Map<string, NativeScenePose[]>>();
+/** Zero-string-allocation fast cache for uncontrolled identity-root isolated samples (particles/beams/projectiles). */
+const fastShared = new WeakMap<NativeMeshGraph, Map<number, Map<number, NativeScenePose[]>>>();
+const fastSharedCount = new WeakMap<NativeMeshGraph, number>();
+
+/** Marks a pose array as memoized/immutable so downstream caches only track reusable lists. */
+export function markSharedPoses<T extends readonly NativeScenePose[]>(poses: T): T {
+  sharedPoseSet.add(poses);
+  return poses;
+}
+/** True for pose arrays created by shared memoization (safe to cache in WeakMaps/CompiledPlan). */
+export function isSharedPoses(poses: readonly NativeScenePose[]): boolean {
+  return sharedPoseSet.has(poses);
+}
+
 function controlsKey(controls: Readonly<Record<string, number | false>>) {
   let key = '';
   for (const name in controls) {
@@ -246,28 +277,133 @@ function sharedPoses(
 ) {
   const id = graph.exports[name];
   if (id === undefined) throw Error(`Unknown native export: ${name}`);
-  let cache = shared.get(graph);
-  if (!cache) shared.set(graph, (cache = new Map()));
-  const key =
-    (isolate ? 's|' : 'm|') +
-    name +
-    '|' +
-    nativeSharedFrame(graph, id, sourceFrame(graph, id, seconds)) +
-    '|' +
-    controlsKey(controls) +
-    '|' +
-    root.join(',');
-  let poses = cache.get(key);
-  if (poses) {
-    // Refresh recency.
-    cache.delete(key);
-    cache.set(key, poses);
+  const frame = nativeSharedFrame(graph, id, sourceFrame(graph, id, seconds));
+  // Fast integer-keyed path for uncontrolled identity-root isolated samples (100% of
+  // nativeScenePosesTransformed calls): avoids template strings, controlsKey, and Map churn.
+  if (isolate && controls === EMPTY_CONTROLS && root === NATIVE_IDENTITY) {
+    let byId = fastShared.get(graph);
+    if (!byId) {
+      byId = new Map();
+      fastShared.set(graph, byId);
+      fastSharedCount.set(graph, 0);
+    }
+    let byFrame = byId.get(id);
+    if (byFrame) {
+      const hit = byFrame.get(frame);
+      if (hit) return hit;
+    } else {
+      byFrame = new Map();
+      byId.set(id, byFrame);
+    }
+    const poses = markSharedPoses(
+      sampleNativeScene(graph, name, seconds, controls, root, true, 1),
+    );
+    const total = (fastSharedCount.get(graph) ?? 0) + 1;
+    if (total > SHARED_LIMIT) {
+      byId.clear();
+      byFrame = new Map();
+      byId.set(id, byFrame);
+      fastSharedCount.set(graph, 1);
+    } else {
+      fastSharedCount.set(graph, total);
+    }
+    byFrame.set(frame, poses);
     return poses;
   }
-  poses = sampleNativeScene(graph, name, seconds, controls, root, isolate, 1);
+  let cache = shared.get(graph);
+  if (!cache) shared.set(graph, (cache = new Map()));
+  const rootKey =
+    root === NATIVE_IDENTITY ||
+    (root[0] === 1 &&
+      root[1] === 0 &&
+      root[2] === 0 &&
+      root[3] === 0 &&
+      root[4] === 1 &&
+      root[5] === 0)
+      ? 'I'
+      : `${root[0]},${root[1]},${root[2]},${root[3]},${root[4]},${root[5]}`;
+  const cKey = controls === EMPTY_CONTROLS ? '' : controlsKey(controls);
+  const key = (isolate ? 's|' : 'm|') + name + '|' + frame + '|' + cKey + '|' + rootKey;
+  let poses = cache.get(key);
+  if (poses) return poses;
+  poses = markSharedPoses(sampleNativeScene(graph, name, seconds, controls, root, isolate, 1));
   cache.set(key, poses);
   if (cache.size > SHARED_LIMIT) cache.delete(cache.keys().next().value!);
   return poses;
+}
+
+function transformGroup(poses: readonly NativeScenePose[], root: NativeMatrix): NativeScenePose[] {
+  const out = new Array<NativeScenePose>(poses.length);
+  for (let i = 0; i < poses.length; i++) {
+    const p = poses[i];
+    if ('group' in p) {
+      out[i] = {
+        key: p.key,
+        group: transformGroup(p.group, root),
+        multiply: p.multiply,
+        add: p.add,
+        blend: p.blend,
+      };
+    } else {
+      const leaf: NativeMeshPose = {
+        key: p.key,
+        texture: p.texture,
+        vertices: p.vertices,
+        matrix: nativeMatrix(root, p.matrix),
+        multiply: p.multiply,
+        add: p.add,
+        blend: p.blend,
+      };
+      if (p.folded !== undefined) leaf.folded = p.folded;
+      out[i] = leaf;
+    }
+  }
+  return out;
+}
+
+/**
+ * Samples an uncontrolled export from the shared identity-root cache and applies `root` (plus
+ * optional top-level `alpha`) in a flat pass, avoiding repeated clip-graph traversal for particles,
+ * beams and projectiles whose root matrix varies per instance.
+ */
+export function nativeScenePosesTransformed(
+  graph: NativeMeshGraph,
+  name: string,
+  seconds: number,
+  root: NativeMatrix = NATIVE_IDENTITY,
+  alpha = 1,
+): NativeScenePose[] {
+  const base = sharedPoses(graph, name, seconds, EMPTY_CONTROLS, NATIVE_IDENTITY, true);
+  const len = base.length;
+  const out = new Array<NativeScenePose>(len);
+  const scaleAlpha = alpha !== 1;
+  for (let i = 0; i < len; i++) {
+    const p = base[i];
+    const m = p.multiply;
+    const multiply = scaleAlpha ? [m[0], m[1], m[2], m[3] * alpha] : m;
+    if ('group' in p) {
+      out[i] = {
+        key: p.key,
+        group: transformGroup(p.group, root),
+        multiply,
+        add: p.add,
+        blend: p.blend,
+      };
+    } else {
+      const leaf: NativeMeshPose = {
+        key: p.key,
+        texture: p.texture,
+        vertices: p.vertices,
+        matrix: nativeMatrix(root, p.matrix),
+        multiply,
+        add: p.add,
+        blend: p.blend,
+      };
+      if (p.folded !== undefined) leaf.folded = p.folded;
+      out[i] = leaf;
+    }
+  }
+  return out;
 }
 
 /**
@@ -323,25 +459,41 @@ function sampleNativeScene(
     if (ancestors.includes(id) || ancestors.length >= 32) throw Error('Recursive native scene');
     const commands = graph.shapes[id];
     if (commands) {
-      for (const [index, [texture, vertices]] of commands.entries())
-        output.push({ key: `${path}:${index}`, texture, vertices, matrix, multiply, add, blend });
+      for (let index = 0; index < commands.length; index++) {
+        const command = commands[index];
+        output.push({
+          key: `${path}:${index}`,
+          texture: command[0],
+          vertices: command[1],
+          matrix,
+          multiply,
+          add,
+          blend,
+        });
+      }
       return;
     }
     const clip = graph.clips[id];
     if (!clip) throw Error(`Missing native object: ${id}`);
     const f = frame % clip.timeline.length;
-    for (const [slot, transform, tint] of clip.frames[clip.timeline[f]]) {
-      const child = clip.children[slot];
-      const nested = graph.clips[child];
-      const age = placementAges(graph, id, slot)[f];
-      const elapsed = age < 0 ? frame : Math.min(frame, age);
+    const placements = clip.frames[clip.timeline[f]];
+    for (let pi = 0; pi < placements.length; pi++) {
+      const placement = placements[pi];
+      const slot = placement[0];
+      const transform = placement[1];
+      const tint = placement[2];
       const control = controls[clip.names[slot]];
       if (control === false) continue;
-      const phase = Number.isFinite(control)
-        ? Math.max(0, Math.floor(control))
-        : nested
-          ? Math.floor((elapsed * nested.fps) / clip.fps)
-          : 0;
+      const child = clip.children[slot];
+      const nested = graph.clips[child];
+      let phase = 0;
+      if (Number.isFinite(control)) {
+        phase = Math.max(0, Math.floor(control as number));
+      } else if (nested) {
+        const age = placementAges(graph, id, slot)[f];
+        const elapsed = age < 0 ? frame : Math.min(frame, age);
+        phase = Math.floor((elapsed * nested.fps) / clip.fps);
+      }
       const mode = clip.blending[slot];
       if (mode !== 0 && mode !== 3 && mode !== 4 && mode !== 8)
         throw Error('Unsupported native blend');

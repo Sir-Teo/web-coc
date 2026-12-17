@@ -79,6 +79,9 @@ test('all 154 mounted history rows report actual mode, score, loot loss, duratio
         if (
           !el ||
           el.dataset.logMode !== row.mode ||
+          el.querySelectorAll('.raid-score img').length !== 3 ||
+          el.querySelectorAll('.raid-score img[src$="log-star.png"]').length !== row.record.result.stars ||
+          /\b1 (troops|siege machines|spells)\b/.test(el.querySelector('.raid-army p')?.textContent ?? '') ||
           el.querySelector('h3')?.textContent !== row.name ||
           el.querySelector('.raid-score [role="img"]')?.getAttribute('aria-label') !==
             `${row.record.result.stars} of 3 stars` ||

@@ -1,5 +1,9 @@
 # Compact village controls
 
+**Settings → Display → Compact village** hides roster cards at home. Edit Army
+stays available and deployment still shows all cards. The saved preference
+also puts Battle and Build beside Edit Army on narrow portrait screens.
+
 The previous HUD positioned side tools using a percentage of screen height while independently anchoring Attack, Collect and Shop to the bottom. At 844×390, pressing the center of Zoom out actually hit Collect. Shorter portrait and landscape views also put activity buttons behind Attack or moved controls beyond the viewport. The old landscape breakpoint excluded phones narrower than 701 CSS pixels.
 
 `src/ui/compact-hud.css`, imported after the base stylesheet, gives short views explicit control rows and space for the army tray. Camera, Settings and activity buttons have 44×44 CSS-pixel targets. Their hit areas are checked directly; DOM visibility alone did not catch the old obstruction.

@@ -289,6 +289,7 @@ export interface NativeTroopContext extends NativeSpellContext {
   buildings: Building[];
   /** Same list by id: replaces the per-unit linear find on retarget. */
   buildingsById: Map<number, Building>;
+  targetBuildings?: readonly Building[];
   /** Walls inside active Jump Spells: every ground route passes over them. */
   passableWalls: Set<number>;
   /**
@@ -631,7 +632,7 @@ function chooseTarget(ctx: NativeTroopContext, u: Unit, base: NativeUnitStats) {
     favoriteDistance = Infinity,
     defense: Building | undefined,
     defenseDistance = Infinity;
-  for (const b of ctx.buildings) {
+  for (const b of ctx.targetBuildings ?? ctx.buildings) {
     if (b.kind === 'wall' || !targetable(b)) continue;
     const d = distanceTo(u, b);
     if (nearer(d, bestDistance, b, best)) {

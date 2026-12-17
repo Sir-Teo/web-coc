@@ -30,13 +30,14 @@ export function positionHudToast(
   // A landscape Shop notice has a reserved position in the wallet row.
   if (drawerOpen && getComputedStyle(toast).getPropertyValue('--notice')) return;
   const award = root.querySelector('#achievement-notice:not(:empty)');
-  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award) return;
+  const army = root.querySelector('.bottom-center .train-add');
+  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award && !army) return;
   const protectedHud = battle
     ? '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-live-top > .tutorial-toggle,' +
       '.battle-bottom > button,.deployment-message,.deploy-tray,.replay-controls'
     : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
-      '.bottom-left,.bottom-right,.bottom-center' +
-      (award ? ',#achievement-notice,.starter-launch,.collect-btn,.train-add' : '') +
+      '.bottom-left,.bottom-right,.bottom-center,.starter-launch,.collect-btn,.train-add,.roster-toggle' +
+      (award ? ',#achievement-notice' : '') +
       (editor
         ? ',.editor-heading,.editor-camera,.editor-rail,.editor-tray,.village-shift,.edit-toolbar,.wall-move-toolbar,.building-context'
         : '') +

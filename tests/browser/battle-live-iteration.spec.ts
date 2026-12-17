@@ -286,3 +286,45 @@ test('long opponent names and seven-digit loot keep both edges clear on phones',
     }
   }
 });
+
+test('score objectives follow a changing score without wrapping on small phones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await boot(page);
+  const states = await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.startCampaign(0, false);
+    const battle = model.battle!;
+    battle.started = true;
+    hud.render();
+    return [
+      [0, 0],
+      [35, 1],
+      [50, 1],
+      [65, 2],
+      [100, 3],
+      [0, 0],
+    ].map(([damage, stars]) => {
+      battle.destruction = damage;
+      battle.stars = stars;
+      hud.updateLive();
+      const panel = document.querySelector('.destruction')!;
+      const labels = Array.from(panel.querySelectorAll<HTMLElement>('.milestone-chip'));
+      return {
+        rows: new Set(labels.map((el) => el.offsetTop)).size,
+        earned: labels
+          .filter((el) => el.classList.contains('earned'))
+          .map((el) => el.dataset.milestone),
+        icons: panel.querySelectorAll('#battle-stars img[src$="score-earned.png"]').length,
+      };
+    });
+  });
+  expect(states).toEqual(
+    [[], ['th'], ['half'], ['half', 'th'], ['half', 'th', 'full'], []].map((earned) => ({
+      rows: 1,
+      earned,
+      icons: earned.length,
+    })),
+  );
+});

@@ -6,6 +6,8 @@ test.use({ isMobile: true, hasTouch: true });
 for (const viewport of [
   { width: 320, height: 568 },
   { width: 390, height: 650 },
+  { width: 480, height: 300 },
+  { width: 568, height: 320 },
   { width: 650, height: 390 },
 ]) {
   test(`campaign actions fit the list at ${viewport.width}×${viewport.height}`, async ({
@@ -19,6 +21,12 @@ for (const viewport of [
     await expect(list).toBeVisible();
     await expect(list.locator('[data-action="attack:0"]')).toBeEnabled();
     await expect(list.locator('[data-action="attack:2"]')).toBeDisabled();
+    const first = list.locator('[data-action="attack:0"]');
+    await expect(first).toBeInViewport({ ratio: 1 });
+    expect(await first.evaluate((button) => {
+      const r = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    })).toBe(true);
     const layout = await list.evaluate((element) => {
       const list = element.getBoundingClientRect();
       return {

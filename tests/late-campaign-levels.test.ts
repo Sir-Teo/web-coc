@@ -47,8 +47,8 @@ describe('late single-player campaign levels', () => {
     ]);
     expect(BUILDINGS.goldstorage.maxLevel).toBe(20);
     expect(BUILDINGS.elixirstorage.maxLevel).toBe(20);
-    expect(BUILDINGS.goldmine.maxLevel).toBe(17);
-    expect(BUILDINGS.collector.maxLevel).toBe(17);
+    expect(BUILDINGS.goldmine.maxLevel).toBe(18);
+    expect(BUILDINGS.collector.maxLevel).toBe(18);
   });
 
   it('accepts added levels only in version 44 recordings', () => {

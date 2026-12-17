@@ -673,14 +673,16 @@ test.describe('compact placement gestures', () => {
       await expect(banner).toBeVisible();
       const result = await banner.evaluate((el, insets) => {
         const b = el.getBoundingClientRect(),
-          btn = el.querySelector('button')!,
+          btn = document.querySelector('[aria-label="Cancel placement"]')!,
           r = btn.getBoundingClientRect();
         return {
           safe:
             b.left >= insets.left - 1 &&
             b.right <= innerWidth - insets.right + 1 &&
             b.top >= insets.top - 1 &&
-            b.bottom <= innerHeight - insets.bottom + 1,
+            b.bottom <= innerHeight - insets.bottom + 1 &&
+            r.left >= insets.left - 1 && r.right <= innerWidth - insets.right + 1 &&
+            r.top >= insets.top - 1 && r.bottom <= innerHeight - insets.bottom + 1,
           fit: el.scrollWidth <= el.clientWidth + 2 && el.scrollHeight <= el.clientHeight + 2,
           hit: btn.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
         };
@@ -694,4 +696,19 @@ test.describe('compact placement gestures', () => {
     }
     await cdp.detach();
   });
+});
+
+test('placement checkmark confirms the previewed tile', async ({ page }) => {
+  await openShopWithClearGround(page);
+  await page.locator('[data-action="build:goldmine"]').click();
+  const point = await mapPoint(page, true);
+  await page.mouse.move(point.x, point.y);
+  const confirm = page.getByRole('button', { name: 'Place here', exact: true });
+  await expect(confirm).toBeEnabled();
+  const tile = await page.evaluate(() => window.__game.scene.lastGhostTile);
+  await confirm.click();
+  await expect(page.locator('.placement-banner')).toBeHidden();
+  expect(await page.evaluate(({x, y}) => window.__game.model.state.buildings.some(
+    b => b.kind === 'goldmine' && b.x === x && b.y === y,
+  ), tile!)).toBe(true);
 });

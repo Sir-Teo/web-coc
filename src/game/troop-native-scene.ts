@@ -45,6 +45,8 @@ interface TroopView {
   kind: string;
   scene: string;
   view: NativeSceneView;
+  unit: Unit;
+  air: boolean;
   /** Clip state drawn by the last full render: walk, idle, attack or die. */
   state: string;
   /** Kept poses are valid only for the motion preference they sampled. */
@@ -86,6 +88,127 @@ const OTHER_DEATH_SECONDS = 1.5;
 const deathDuration = (name: string | undefined) =>
   name === COMMON_DEATH_EXPORT ? COMMON_DEATH_SECONDS : OTHER_DEATH_SECONDS;
 
+function windupOffsetFor(battle: Battle | null, u: Unit): number | undefined {
+  if (!battle || !u.native) return undefined;
+  switch (u.kind) {
+    case 'bowler':
+      return battle.nativeBowlerWindup ? u.native.bowler?.animationOffset : undefined;
+    case 'healer':
+      return battle.nativeHealerWindup ? u.native.healerWindup?.animationOffset : undefined;
+    case 'druid':
+      return battle.nativeDruidWindup ? u.native.healerWindup?.animationOffset : undefined;
+    case 'skywagon':
+      return u.native.attackWindup?.animationOffset;
+    case 'trooplauncher':
+      return battle.nativeTroopLauncherFriendly
+        ? u.native.healerWindup?.animationOffset
+        : undefined;
+    case 'golem':
+    case 'golemite':
+      return battle.nativeGolemWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'bear':
+      return battle.nativeBearWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'ruinknight':
+      return battle.nativeRuinKnightWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'spellbat':
+      return battle.nativeSpellBatWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'spellskeletonshielded':
+    case 'spellskeleton':
+      return battle.nativeSpellSkeletonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'skeleton':
+    case 'bigboy':
+      return battle.nativeWitchSummonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'lavapup':
+    case 'icehoundpup':
+      return battle.nativeHoundPupWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'pekka':
+      return battle.nativePekkaWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'giant':
+    case 'supergiant':
+      return battle.nativeGiantWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'icegolem':
+      return battle.nativeIceGolemWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'rootrider':
+      return battle.nativeRootRiderWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'electrotitan':
+      return battle.nativeElectroTitanWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'yeti':
+    case 'superyeti':
+      return battle.nativeYetiWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'miner':
+      return battle.nativeMinerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superminer':
+      return battle.nativeSuperMinerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'apprenticewarden':
+      return battle.nativeApprenticeWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'headhunter':
+      return battle.nativeHeadhunterWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'thrower':
+      return battle.nativeThrowerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'dragonrider':
+      return battle.nativeDragonRiderWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'rocketballoon':
+      return battle.nativeRocketBalloonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'balloon':
+      return battle.nativeBalloonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'stoneslammer':
+      return battle.nativeStoneSlammerAttacks ? u.native.attackWindup?.animationOffset : undefined;
+    case 'wallwrecker':
+      return battle.nativeWallWreckerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'battledrill':
+      return battle.nativeBattleDrillWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'flameflinger':
+      return battle.nativeFlameFlingerBursts ? u.native.attackWindup?.animationOffset : undefined;
+    case 'archer':
+      return battle.nativeArcherWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'swordsman':
+      return battle.nativeBarbarianWindup && !u.hero
+        ? u.native.attackWindup?.animationOffset
+        : undefined;
+    case 'goblin':
+      return battle.nativeGoblinWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'wizard':
+      return battle.nativeWizardWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superbarbarian':
+      return battle.nativeSuperBarbarianWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'sneakygoblin':
+      return battle.nativeSneakyGoblinWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superarcher':
+      return battle.nativeSuperArcherWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superwizard':
+      return battle.nativeSuperWizardWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superbowler':
+      return battle.nativeSuperBowlerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superwallbreaker':
+      return battle.nativeSuperWallBreakerWindup
+        ? u.native.attackWindup?.animationOffset
+        : undefined;
+    case 'wallbreaker':
+      return battle.nativeWallBreakerWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'babydragon':
+      return battle.nativeBabyDragonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'superminion':
+      return battle.nativeSuperMinionLongShots ? u.native.attackWindup?.animationOffset : undefined;
+    case 'minion':
+      return battle.nativeMinionWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'dragon':
+      return battle.nativeDragonWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'lavahound':
+    case 'icehound':
+      return battle.nativeHoundWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'witch':
+    case 'superwitch':
+      return battle.nativeWitchWindup ? u.native.attackWindup?.animationOffset : undefined;
+    case 'valkyrie':
+    case 'supervalkyrie':
+      return battle.nativeValkyrieWindup ? u.native.attackWindup?.animationOffset : undefined;
+    default:
+      return battle.nativeHogWindup && hogAttackKind(u.kind)
+        ? u.native.attackWindup?.animationOffset
+        : undefined;
+  }
+}
+
 export class TroopNativePresentation {
   private packs = new Map<string, Pack>();
   private pending = new Map<string, AbortController>();
@@ -107,6 +230,13 @@ export class TroopNativePresentation {
   private wanted = new Set<number>();
   private present = new Set<number>();
   private point = { x: 0, y: 0 };
+  /** Snapshot of the last full render for interpolated-only fast-follow between 20 Hz ticks. */
+  private lastBattle: Battle | null = null;
+  private lastElapsed = NaN;
+  private lastArtRevision = -1;
+  private lastDetail = -1;
+  private lastReduced = false;
+  private lastUnitCount = -1;
   /** Units drawn from a kept pose this frame (LOD), for probes. */
   lodFrozen = 0;
   /** A frozen replay must redraw when either the graph or its level pages become ready. */
@@ -233,6 +363,8 @@ export class TroopNativePresentation {
     this.views.clear();
     this.motion.clear();
     this.facings.clear();
+    this.lastBattle = null;
+    this.lastElapsed = NaN;
   }
   /**
    * Drop decoded packs (and their GPU textures) for kinds outside `keep`.
@@ -321,10 +453,46 @@ export class TroopNativePresentation {
     detail = 0,
     /** A paused replay may draw only once after a seek, so every visible pose must be current. */
     pausedReplay = false,
+    /**
+     * True only on live frames between 20 Hz simulation ticks when `sameBattleFrame` confirmed
+     * that battle clock, model revision, camera and art revisions are all unchanged, and only
+     * interpolated screen positions advanced.
+     */
+    interpolatedOnly = false,
   ) {
     this.frame++;
     const scratch = this.point;
     this.lodFrozen = 0;
+    if (
+      interpolatedOnly &&
+      battle &&
+      battle === this.lastBattle &&
+      battle.elapsed === this.lastElapsed &&
+      this.artRevision === this.lastArtRevision &&
+      detail === this.lastDetail &&
+      reduced === this.lastReduced &&
+      !pausedReplay &&
+      battle.units.length === this.lastUnitCount &&
+      this.pending.size === 0 &&
+      this.pendingLevels.size === 0 &&
+      this.views.size > 0
+    ) {
+      for (const owned of this.views.values()) {
+        const u = owned.unit;
+        if (u.hp <= 0 || u.native?.recalled) continue;
+        let pt: { x: number; y: number };
+        if (projectInto) {
+          projectInto(scratch, u.x, u.y);
+          pt = scratch;
+        } else pt = iso(u.x, u.y);
+        const wantX = pt.x;
+        const wantY = pt.y - (owned.air && u.kind !== 'skywagon' ? lift : 0);
+        const wantDepth = unitDepth(pt.y, u.id, owned.air, 1);
+        if (wantX !== owned.x || wantY !== owned.y || wantDepth !== owned.depth)
+          follow(owned, wantX, wantY, wantDepth);
+      }
+      return;
+    }
     const wanted = this.wanted;
     const present = this.present;
     wanted.clear();
@@ -363,6 +531,12 @@ export class TroopNativePresentation {
     // Near units resample every frame, or every other one under reduced detail.
     const nearEvery = detail ? 2 : 1;
     const elapsed = battle?.elapsed ?? 0;
+    this.lastBattle = battle;
+    this.lastElapsed = elapsed;
+    this.lastArtRevision = this.artRevision;
+    this.lastDetail = detail;
+    this.lastReduced = reduced;
+    this.lastUnitCount = total;
     for (const u of battle?.units ?? []) {
       // Booger shares the baked 3D character layer with Sneezy.
       if (u.hero || isPetUnitKind(u.kind) || u.kind === 'booger' || u.ejected) continue;
@@ -464,63 +638,7 @@ export class TroopNativePresentation {
         dragon.clock < dragon.animAt + TROOPS.electrodragon.rate - 1e-9
           ? Math.max(0, dragon.clock - dragon.animAt)
           : undefined;
-      let windupOffset =
-        battle?.nativeBowlerWindup && u.kind === 'bowler'
-          ? u.native?.bowler?.animationOffset
-          : (battle?.nativeGolemWindup && (u.kind === 'golem' || u.kind === 'golemite')) ||
-              (battle?.nativeBearWindup && u.kind === 'bear') ||
-              (battle?.nativeRuinKnightWindup && u.kind === 'ruinknight') ||
-              (battle?.nativeSpellBatWindup && u.kind === 'spellbat') ||
-              (battle?.nativeSpellSkeletonWindup &&
-                (u.kind === 'spellskeletonshielded' || u.kind === 'spellskeleton')) ||
-              (battle?.nativeWitchSummonWindup && (u.kind === 'skeleton' || u.kind === 'bigboy')) ||
-              (battle?.nativeHoundPupWindup &&
-                (u.kind === 'lavapup' || u.kind === 'icehoundpup')) ||
-              (battle?.nativePekkaWindup && u.kind === 'pekka') ||
-              (battle?.nativeGiantWindup && (u.kind === 'giant' || u.kind === 'supergiant')) ||
-              (battle?.nativeIceGolemWindup && u.kind === 'icegolem') ||
-              (battle?.nativeRootRiderWindup && u.kind === 'rootrider') ||
-              (battle?.nativeElectroTitanWindup && u.kind === 'electrotitan') ||
-              (battle?.nativeYetiWindup && (u.kind === 'yeti' || u.kind === 'superyeti')) ||
-              (battle?.nativeHogWindup && hogAttackKind(u.kind)) ||
-              (battle?.nativeMinerWindup && u.kind === 'miner') ||
-              (battle?.nativeSuperMinerWindup && u.kind === 'superminer') ||
-              (battle?.nativeApprenticeWindup && u.kind === 'apprenticewarden') ||
-              (battle?.nativeHeadhunterWindup && u.kind === 'headhunter') ||
-              (battle?.nativeThrowerWindup && u.kind === 'thrower') ||
-              (battle?.nativeDragonRiderWindup && u.kind === 'dragonrider') ||
-              (battle?.nativeRocketBalloonWindup && u.kind === 'rocketballoon') ||
-              (battle?.nativeBalloonWindup && u.kind === 'balloon') ||
-              u.kind === 'skywagon' ||
-              (battle?.nativeStoneSlammerAttacks && u.kind === 'stoneslammer') ||
-              (battle?.nativeWallWreckerWindup && u.kind === 'wallwrecker') ||
-              (battle?.nativeBattleDrillWindup && u.kind === 'battledrill') ||
-              (battle?.nativeFlameFlingerBursts && u.kind === 'flameflinger') ||
-              (battle?.nativeArcherWindup && u.kind === 'archer') ||
-              (battle?.nativeBarbarianWindup && u.kind === 'swordsman' && !u.hero) ||
-              (battle?.nativeGoblinWindup && u.kind === 'goblin') ||
-              (battle?.nativeWizardWindup && u.kind === 'wizard') ||
-              (battle?.nativeSuperBarbarianWindup && u.kind === 'superbarbarian') ||
-              (battle?.nativeSneakyGoblinWindup && u.kind === 'sneakygoblin') ||
-              (battle?.nativeSuperArcherWindup && u.kind === 'superarcher') ||
-              (battle?.nativeSuperWizardWindup && u.kind === 'superwizard') ||
-              (battle?.nativeSuperBowlerWindup && u.kind === 'superbowler') ||
-              (battle?.nativeSuperWallBreakerWindup && u.kind === 'superwallbreaker') ||
-              (battle?.nativeWallBreakerWindup && u.kind === 'wallbreaker') ||
-              (battle?.nativeBabyDragonWindup && u.kind === 'babydragon') ||
-              (battle?.nativeSuperMinionLongShots && u.kind === 'superminion') ||
-              (battle?.nativeMinionWindup && u.kind === 'minion') ||
-              (battle?.nativeDragonWindup && u.kind === 'dragon') ||
-              (battle?.nativeHoundWindup && (u.kind === 'lavahound' || u.kind === 'icehound')) ||
-              (battle?.nativeWitchWindup && (u.kind === 'witch' || u.kind === 'superwitch')) ||
-              (battle?.nativeValkyrieWindup &&
-                (u.kind === 'valkyrie' || u.kind === 'supervalkyrie'))
-            ? u.native?.attackWindup?.animationOffset
-            : (battle?.nativeHealerWindup && u.kind === 'healer') ||
-                (battle?.nativeDruidWindup && u.kind === 'druid') ||
-                (battle?.nativeTroopLauncherFriendly && u.kind === 'trooplauncher')
-              ? u.native?.healerWindup?.animationOffset
-              : undefined;
+      let windupOffset = windupOffsetFor(battle, u);
       // With no recovery, the next charge is already pending on the physical release tick.
       // Draw the source contact pose once; preserve the simulation's charge metadata.
       if (
@@ -646,6 +764,8 @@ export class TroopNativePresentation {
           kind: packKey,
           scene: state.scene,
           view,
+          unit: u,
+          air,
           state: requested,
           reduced,
           x: 0,
@@ -655,6 +775,8 @@ export class TroopNativePresentation {
         };
         this.views.set(u.id, owned);
       }
+      owned.unit = u;
+      owned.air = air;
       owned.state = requested;
       owned.reduced = reduced;
       if (poses !== last?.poses) owned.sample = { graph, name, frame, scale, mirror, poses };
@@ -677,8 +799,16 @@ export class TroopNativePresentation {
       );
       applyStatusTint(owned.view, u.hp > 0 ? unitStatusTint(u, battle!) : undefined);
       // Tag every drawn object: recycled meshes may arrive from another unit's view.
-      for (const object of owned.view.objects)
-        if (object.getData('nativeTroop') !== u.id) object.setData('nativeTroop', u.id);
+      const objects = owned.view.objects;
+      for (let oi = 0; oi < objects.length; oi++) {
+        const object = objects[oi];
+        const list = object.data?.list as Record<string, unknown> | undefined;
+        if (list) {
+          if (list['nativeTroop'] !== u.id) list['nativeTroop'] = u.id;
+        } else {
+          object.setData('nativeTroop', u.id);
+        }
+      }
       owned.tagged = owned.view.objects.length;
     }
     // Views of units that left the screen or died park their meshes for the next view: a

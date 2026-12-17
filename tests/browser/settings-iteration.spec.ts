@@ -1,3 +1,4 @@
+import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport:{width:320,height:480},isMobile:true,hasTouch:true,reducedMotion:'reduce' });
@@ -14,7 +15,7 @@ test('settings switches pair accessible states, visible labels and reachable tar
   await open(page);
   const dialog=page.getByRole('dialog',{name:'Settings'});
   await expect(dialog.getByRole('heading',{name:'Audio',exact:true})).toBeVisible();
-  for(const key of ['sound','music','hero-ability-auto','two-row-deployment','battle-fast-forward','screen-shake','hide-battle-decorations','haptics','motion','battery']) {
+  for(const key of ['sound','music','hero-ability-auto','two-row-deployment','battle-fast-forward','screen-shake','hide-battle-decorations','haptics','motion','compact-village','battery']) {
     const toggle=dialog.locator(`[data-action="${key}"]`);
     await toggle.scrollIntoViewIfNeeded();
     const before=await toggle.getAttribute('aria-checked');
@@ -80,4 +81,43 @@ test('save failures, rollback details and actual worker offline states have dist
   await page.evaluate(()=> (window as any).setWarm(false));
   await expect(offline).toHaveAttribute('data-settings-offline','ready');
   await expect(retry).toHaveCount(0);
+});
+
+test('compact village preserves Army access and battle deployment', async ({page}) => {
+  await open(page);
+  const toggle = page.getByRole('switch', {name: 'Compact village'});
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await page.locator('.modal-header [data-action="close"]').tap();
+  for (const [width,height] of [[320,568],[390,844],[440,320],[480,300],[568,320],[717,330],[1434,660]]) {
+    await page.setViewportSize({width,height});
+    await expect(page.locator('.bottom-center .army-tray')).toBeHidden();
+    const army = page.locator('.army-label button');
+    await expect(army).toBeInViewport({ratio:1});
+    const label = army.locator('.army-manage-label');
+    await expect(label).toHaveText('Edit Army');
+    expect(await label.evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
+    for (const selector of ['.attack-btn', '.shop-btn', '.collect-btn']) {
+      const button = page.locator(selector);
+      await expect(button).toBeInViewport({ratio:1});
+      await button.tap({trial:true});
+      const box = (await button.boundingBox())!;
+      const manage = (await army.boundingBox())!;
+      const gap = Math.max(
+        manage.x - box.x - box.width, box.x - manage.x - manage.width,
+        manage.y - box.y - box.height, box.y - manage.y - manage.height,
+      );
+      expect(gap, `${selector} clearance from Edit Army at ${width}×${height}`).toBeGreaterThanOrEqual(6);
+      if (height > width && selector !== '.collect-btn') {
+        expect(height - box.y - box.height).toBeLessThan(30);
+      }
+    }
+    await army.tap();
+    await expect(page.locator('[data-drawer="army"]')).toBeVisible();
+    await page.locator('[data-action="close-drawer"]').tap();
+  }
+  await openCampaignList(page, 'tap');
+  await page.locator('[data-action="attack:0"]').tap();
+  await expect(page.locator('.deploy-tray .army-tray')).toBeVisible();
 });
