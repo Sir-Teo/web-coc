@@ -2,6 +2,41 @@
 
 Numeric audit: September 12, 2026 UTC; native client 18.400.21. This work implements the Blacksmith through its original level 10 and the Barbarian Puppet, Rage Vial and Earthquake Boots through equipment level 18, all read from the pinned [equipment reference](../reference/equipment/README.md) rather than transcribed. Every value it produces for the nine levels and four ability tiers this game already shipped reproduces the previous constants exactly, so nothing existing changed. See [TOWNHALL-TIERS.md](TOWNHALL-TIERS.md).
 
+## Equipment menu in the supplied Android package
+
+The 19.32.21 APK reports content version 19.32.20. To repeat the static inspection from the repository root, use Python 3.11 in a virtual environment with the dependencies in [requirements.txt](../scripts/native_art/requirements.txt).
+
+```sh
+python3 scripts/inspect-apk-equipment.py "/path/to/Clash of Clans 19.32.21.apk" > equipment-layout.json
+```
+
+The [inspector](../scripts/inspect-apk-equipment.py) reads the first frame of each inventory export in the embedded `sc/ui.sc`. The SHA-256 of that file is `173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4`. The package includes three layouts. The unnumbered version has four counters, `_02` has four hero positions, and `_03` has six. Both numbered versions have a pair of slots per hero and three ore counters.
+
+The web panel uses the six-hero version as a guide. Its title is centered, its inventory area measures 1,274 × 200 authoring units, and its item icon measures 106 × 107. Level badges sit at lower left and equipment or upgrade indicators at upper right. The localized drag hint supports dragging equipment into slots. The web panel also provides buttons and keyboard navigation. Its split view, narrow-screen paging and purchase confirmation are web layout choices. Static exports alone cannot establish which layout the running game selects.
+
+Of 64 equipment records, 45 omit the deprecated flag or set it to false. Matching the allowed hero and icon export identifies all 42 active web records, including the internal name change from Piercing Arrow to Giant Arrow. Blizzard Axe, Cosmic Portal and Shield Brooch occur only in the newer table. Their presence does not establish availability in-game. The menu retains the existing 42-item roster and icons.
+
+The report compares 918 levels after applying the same inheritance rules as `nativeLevels`. Ore types, costs and required Blacksmith levels agree. Frozen Arrow differs in DPS at levels 21–27. Frost Charm (Frost Flake) differs in DPS at levels 1–27. Fire Heart differs in HP and DPS at levels 1–18. Giant Arrow also has a different ability identifier. Comparing the item table alone cannot establish whether an ability's behavior changed.
+
+## Equipment balance and replay compatibility
+
+The [equipment profile](../reference/equipment/profile-19.json) contains the selected columns of the supplied package’s item and ability tables and their source hashes. Replay version 305 uses the same profile as the shop, Blacksmith and Hero Hall. Recordings through version 304 keep the original 18.400.21 equipment rules.
+
+| Equipment | Changes in new battles |
+| --- | --- |
+| Frozen Arrow | Slow ranges from 30% to 70%. The level 27 damage bonus reaches 175 DPS. |
+| Frost Flake | Normal attacks gain 18 to 84 DPS. The active ability continues to use the existing projectile count and freeze duration. |
+| Fire Heart | The HP bonus ranges from 830 to 5,150. The passive DPS bonus is gone. Regeneration reaches 140 HP per second. |
+| Rocket Backpack | The dash starts 150 ms after activation. A step crossing that boundary moves the Duke only for the time remaining after the delay. |
+
+The inspector also reports the preview and stat fields in `sc/hero_gear.sc`. Ten shared items provide explicit stat ordering. The Blacksmith puts those values first and retains the other useful details beneath them. Green and gold bars compare the current value and next upgrade to the item's maximum for increasing numeric attributes.
+
+To compare the generated profile byte for byte, run the following from the project root.
+
+```sh
+python3 scripts/inspect-apk-equipment.py "/path/to/Clash of Clans 19.32.21.apk" --profile | cmp - reference/equipment/profile-19.json
+```
+
 ## Primary references
 
 Supercell's [equipment introduction](https://supercell.com/en/games/clashofclans/blog/news/introducing-hero-equipment/) establishes two equipment slots, instant ore upgrades and using gems to cover missing ore. Its original building costs are outdated. The current [support article](https://support.supercell.com/clash-of-clans/en/articles/hero-equipment-ore-5.html) confirms the TH8 unlock and that ore obtained before building a Blacksmith is retained.

@@ -21,13 +21,27 @@ It imports the twelve decorations the Shop sells for resources, the rows the [wi
 
 All twelve are 2×2. The tab's name, the Stash button and its confirmation ("Stash Decoration?" / "<item> will be moved to the Shop and can be placed again at no cost.") are the client's own strings (`TID_SHOP_CATEGORY_DECOS`, `TID_BUTTON_STORE_DECO`, `TID_POPUP_STORE_DECORATION`, `TID_POPUP_TEXT_STORE_DECORATION`).
 
-Left out: event, pass and purchase rewards (`NotInShop`), the national flags (removed from the game on June 27, 2022), the League-Medal statues (no Clan War Leagues here), the Crafted Statue and Builder Bust (bought with Sparky Stones, which this game does not have) and the free Town Hall 17 Eagle Monument (its art uses masks the compositor does not draw).
+## Fancy Shop
+
+Build → Fancy sells the Crafted Statue and Builder Bust for 500 Sparky Stones each. Both need a clear 2 × 2 space. Each village can own one of each, including any in storage. Picking up a statue reserves no stones. Placing it successfully pays the cost. Moving it or placing it again from storage is free.
+
+Finishing a Crafted Defense module earns 8 stones and a Supercharge earns 10. Older saves receive credit once for upgrades recorded in their achievement counts, before offline jobs finish. The [package notes](../reference/shop/README.md#fancy-shop) cover the data and artwork.
+
+### Charge Effect
+
+Choose **Add Charge Effect** in the Fancy Shop, then tap a highlighted object or pick it from the list. You can also start from the object's own menu. Any placed decoration or obstacle made movable with a Shovel qualifies unless the obstacle is being cleared. Confirming spends 100 stones once for that copy. Show Effect and Hide Effect are free. The effect is cosmetic and stays in the Home Village.
+
+Moving or stashing a decoration preserves its effect and visibility. Stored copies with a purchased effect return first, in the order they were stashed. The saved flags supplement the existing counts, so older villages require no conversion. The web game chose this ordering because the original stash order could not be verified.
+
+## Exclusions
+
+Left out: event, pass and purchase rewards (`NotInShop`), the national flags (removed from the game on June 27, 2022), the League-Medal statues (no Clan War Leagues here) and the free Town Hall 17 Eagle Monument (its art uses masks the compositor does not draw).
 
 ## Rules
 
 - **Buying.** A tile shows owned/limit, counting placed and stashed decorations together; one below its experience level shows the level it needs. Tapping it picks the decoration up; the tap that places it pays.
 - **Placement.** Anywhere on the map that is clear of buildings, obstacles and other decorations, including the two-tile edge outside the building area, which (as the wiki says) only obstacles and decorations may use. Buildings, edit-mode drags and wall-row moves cannot be put on a decoration.
-- **Move and Stash.** Selecting a decoration offers Move and the client's Stash. A stashed decoration returns to the Shop, where its tile reads "n in Shop" and places it again at no cost, even below its level or without the resources to buy another.
+- **Move and Stash.** The village action row offers Move and Stash. Stash opens a confirmation dialog tied to the selected decoration. Changing the selection or replacing the object invalidates the decision. A stashed decoration returns to the Shop, where its tile reads "n in Shop" and places it again at no cost, even below its level or without the resources to buy another.
 - **Layouts.** Restoring a saved layout, undo and redo place buildings where the layout says; any decoration under them is stashed and the toast says so.
 - **Obstacles.** Regrowing trees and the Gem Box keep their one-tile buffer from decorations, as from buildings.
 - **Saves.** `decorations` (id, kind, tile) and `stashedDecorations` (count by kind) are saved with the village. A save is rejected if a kind is unknown, a decoration leaves the map or overlaps a building, obstacle or another decoration, a stash count is not a positive integer, or a kind is owned past its limit. Only current-grid saves may hold decorations.

@@ -4,6 +4,39 @@ The game combines authored artwork and assets reconstructed from pinned native
 client data. The app has no runtime image-generation dependency. Ordinary development
 uses the committed shipping assets and does not need the original native client.
 
+## Checking a menu against the supplied APK
+
+Use the supplied package as the reference for the web implementation.
+Read the content version from `assets/fingerprint.json`. The 19.32.21
+filename currently contains version 19.32.20. Keep the package unchanged.
+
+1. Look up the [window manifest and importer](../reference/hud/README.md).
+   Follow named slots in the display clip for position and size. Check
+   character, spell and localization rows for the icon, title and values.
+2. Run the affected importer with `--check`. Use `attachment_source` to read
+   selected attachments from one open ZIP archive. It indexes offsets as it
+   scans, so a roster export can reuse the index without unpacking the game.
+3. If a value differs from older tables, preserve legacy replay behavior and
+   check the new behavior with a focused simulation test. Record any inferred
+   behavior separately from values measured in the package.
+4. Compare the web view in portrait and landscape. Use one browser worker.
+   A successful asset check verifies the recorded graphics and data.
+   Runtime positioning and timing still need a live client comparison.
+
+### Sky Wagon art
+
+The [importer](../scripts/import-apk-sky-wagon.py) reads the named animation
+blocks for all four levels. Each flight and attack has nine direction roots,
+including level 1 where a single unnumbered export is also available. The
+flight artwork includes the ground shadow. The mesh stays anchored to the
+ground and uses airborne depth.
+
+Run `python3 scripts/import-apk-sky-wagon.py "$APK" --art --check` to verify
+the source connections, mesh graphs, barrel and shadow. The browser loads
+one shared WebP page and at most one more per machine level. The importer
+preserves source dimensions, alpha and mesh coordinates and compresses
+the color channels at quality 94. The separate projectile pack uses PNG.
+
 ## Where files belong
 
 | Directory        | Purpose                                                                 |

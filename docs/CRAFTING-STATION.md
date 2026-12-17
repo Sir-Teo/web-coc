@@ -54,9 +54,13 @@ shortfalls that fit storage open the existing gem confirmation; stale offers
 are rechecked before any debit. See the [page-level UI iteration](UI-PAGE-ITERATIONS.md#26--crafting-station)
 for the full state, control and transaction audit.
 
+Completing a module upgrade earns 8 Sparky Stones. Finishing with gems or a
+Book gives the same reward as waiting. Canceling gives none. The station
+shows the balance, and [Build → Fancy](DECORATIONS.md#fancy-shop) accepts
+stones for two statues.
+
 ## Not implemented
 
 - Crafting phases ending and new defenses rotating in.
-- Sparky Stones.
 - Upgrading modules of two different defenses at once. Here one module job runs per station, since the station is one building.
 - The defense's matchmaking weight.

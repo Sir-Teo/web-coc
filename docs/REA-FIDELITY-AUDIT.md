@@ -544,7 +544,7 @@ existing layout, accessibility, or asset contracts:
 
 - **Sculpted vector Clash emblems (`src/ui/clash-emblems.ts`)**: Replaced plain
   geometric circles, text stars, and generic icons across the Home and Battle
-  HUD with beveled Clash emblems — cobalt 5-point XP star (`xpStarSvg`),
+  HUD with beveled Clash emblems — an early five-point XP star (superseded by the [v19 profile](../reference/hud/README.md#village-profile)),
   tier-colored League shield crests (`leagueCrestSvg`), gold/elixir/dark/gem
   resource emblems (`resourceEmblemSvg` wired through `src/ui/icons.ts`),
   Builder hammer badge (`builderHammerSvg`), village protection shield

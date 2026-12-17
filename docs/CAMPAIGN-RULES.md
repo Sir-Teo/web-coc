@@ -1,15 +1,15 @@
 # Single-player campaign rules
 
-Updated November 6, 2026. The campaign runs **154 villages** in three families, all playable and all in one list:
+Updated December 16, 2026. The campaign runs **156 villages** in three families, all playable and all in one list:
 
 | Villages | Family     | Source                                                               |
 | -------- | ---------- | -------------------------------------------------------------------- |
 | 1–90     | Goblin map | The pinned client's `npc1`–`npc90`, complete.                        |
 | 91–103   | Challenge  | 13 of the client's 19 Practice Mode levels.                          |
 | 104–150  | Forged     | This project's own, built by `scripts/generate-campaign-stages.mjs`. |
-| 151–154 | Challenge | Angry Babies, Flying Circus, Whirl Power and Yeti Smash, appended without renumbering existing villages. |
+| 151–156 | Challenge | Angry Babies, Flying Circus, Whirl Power, Yeti Smash, Miner Mania and Bane of the Ring, appended without renumbering existing villages. |
 
-## Challenge villages (91–103 and 151–154)
+## Challenge villages (91–103 and 151–156)
 
 The client ships 19 Challenge maps beside the Goblin map — ordinary Home Villages from Town Hall 4 to 13, each with its own layout, loot and defending heroes. They are the original's Practice Mode levels and play as such: each opens at its own Town Hall and is fought with the army it provides, not the player's (see [PRACTICE-MODE.md](PRACTICE-MODE.md)). They carry no `MapInstanceName` and no `MapDependencies`, so no star on the map opens them. Their Goblin-map GlobalIDs are read as ordinary Home buildings: a Challenge Town Hall is a Town Hall, not a Goblin Hall.
 
@@ -18,11 +18,11 @@ Two source facts these villages introduced:
 - **Defending heroes.** The `npcs.csv` rows name a hero and a level but no position. The level files do give one: a `heroFlags` entry per hero (a 2×2 hero flag, naming the hero by GlobalID), which `scripts/import-native-practice.py` reads. The 14 Practice levels with defending heroes, and only those, post each hero at its flag's centre. A hero without a flag would stand round the Hero Hall, as a practice attack on your own village stands yours, clamped inside the board.
 - **Geared defenses and loaded X-Bows.** A Cannon, Archer Tower or Mortar marked `gear=1` with the Alt attack is geared up. An X-Bow carrying at least the ammunition this game simulates is a loaded X-Bow; a shorter load is a starting state the simulation does not represent, and still closes the village.
 
-Two Challenges remain withheld rather than shipped locked. The [pinned readiness audit](PRACTICE-MODE.md#withheld-level-readiness) finds out-of-bounds footprints in **all six** against the legacy 48-cell board after the two-tile coordinate conversion, including the three previously listed only for missing garrison captures. Balloon 5 and Lava Hound 5 now have captured defender bodies and versioned combat support, and retain their complete source Castle rosters; Ice Golem 5 now has its captured body, defensive combat row, melee frost and defensive death-freeze (recording version 235), but Bane of the Ring’s guide waits for absent object `500000108`. Its missing-target semantics remain unverified. Baby Dragon 6 is already captured. Version 233 adds 52-cell bounds for source full-map Practice battles; Angry Babies and Flying Circus now retain their complete source layouts at stages 151–152; Whirl Power and Yeti Smash follow at 153–154. Miner Mania remains gated because its guide references missing source object `500000234`; its wait semantics require verification. The catalog records the remaining reasons. The runtime refuses footprints outside the selected board and missing source tables; it never shifts, clips or substitutes a building to make a level appear supported.
+The [layout audit](PRACTICE-MODE.md#full-map-layout-audit) covers six source villages whose buildings extend past the legacy 48-cell board. Full-map Practice battles use 52 cells. Miner Mania and Bane of the Ring each reference one absent building in their guide. These two waits advance immediately. Native timing remains unverified. The runtime still rejects out-of-bounds placements and missing source tables.
 
 ## Forged villages (104–150)
 
-The client has no more Home Village maps, so the tail past 103 is this project's own. `scripts/generate-campaign-stages.mjs` builds all 47 deterministically into `reference/campaign/generated.json`, and `--check` proves a rerun reproduces them byte for byte. The constraint that keeps them honest: **a forged village may place only a `(GlobalID, level)` pair that an imported village already places**, so every hitpoint, damage figure and piece of artwork is one the pinned source already proved. They carry no Goblin-only or late family, so none needs a source mode, inferno or late state.
+Stages 104–150 are this project's own villages. `scripts/generate-campaign-stages.mjs` builds all 47 deterministically into `reference/campaign/generated.json`, and `--check` proves a rerun reproduces them byte for byte. The constraint that keeps them honest: **a forged village may place only a `(GlobalID, level)` pair that an imported village already places**, so every hitpoint, damage figure and piece of artwork is one the pinned source already proved. They carry no Goblin-only or late family, so none needs a source mode, inferno or late state.
 
 Each is an ordinary walled base: a Town Hall in the middle, the garrison grown outward with a tile of walking room, half of each defensive family posted on the rim so a besieger cannot stand outside unopposed, traps in the gaps, and three wall rings inside a three-tile deployment margin. The tier climbs from Town Hall 9 to 16 and the loot with it; each opens on a star from the one before. `tests/forged-campaign.test.ts` holds the invariants.
 
@@ -141,8 +141,8 @@ floor policy and the existing Town Hall, 50% and 100% star thresholds.
 ### Campaign selection and navigation
 
 The [Campaign selection page audit](UI-PAGE-ITERATIONS.md#35--campaign)
-checks all 154 available stage cards: 90 Goblin villages, 17 provided-army
-Practice lessons (including the four appended after the forged tail), and
+checks all 156 available stage cards covering 90 Goblin villages, 19 provided-army
+Practice lessons (including the six appended after the forged tail), and
 47 authored fan-made raids. The list retains each stage's actual stars,
 remaining finite loot, alternative path prerequisites and Practice Town Hall
 gate. The direct village selector spans all stage indices; the filter counts

@@ -5,12 +5,38 @@ The previous HUD positioned side tools using a percentage of screen height while
 `src/ui/compact-hud.css`, imported after the base stylesheet, gives short views explicit control rows and space for the army tray. Camera, Settings and activity buttons have 44×44 CSS-pixel targets. Their hit areas are checked directly; DOM visibility alone did not catch the old obstruction.
 
 - Up to 700 pixels high, side tools use compact grids and explicit clearance above the bottom actions. Edit mode has a single row of three camera controls.
-- On narrow, short portrait views, Collect sits between Attack and Shop. The decorative village caption is omitted to leave that row clear. The camera/settings grid stays at the right edge and the activity grid at the left.
-- Landscape views up to 600 pixels high and at least 4:3 use one bottom row: Attack, army, Collect and Shop. Settings and the camera row sit above the right-hand actions. Explicit button sizes replace the previous blanket scale transforms in this layout.
-- The landscape army tray hugs a short roster instead of stretching an empty panel across the map. Larger rosters keep horizontal scrolling. Its available region reserves 114 pixels after the left inset and 196 before the right inset for the adjacent controls and their gaps.
+- On narrow portrait views, Collect and Manage stack between Battle and Build. The stack accounts for asymmetric safe areas. The decorative village caption is omitted to leave that row clear. The camera/settings grid stays at the right edge and the activity grid at the left.
+- Landscape views up to 600 pixels high and at least 4:3 place Battle, army, Collect and Build in one bottom row. Settings and the camera row sit above the right-hand actions. Explicit button sizes replace the previous blanket scale transforms in this layout.
+- The landscape army tray hugs a short roster instead of stretching an empty panel across the map. Larger rosters keep horizontal scrolling. Its available region reserves 103 pixels after the left inset and 207 before the right inset for the adjacent controls and their gaps.
 - Edge variables include browser safe-area insets. A touch regression reserves 44 pixels on each side and 21 at the bottom in a 568×320 view; this verifies the CSS spacing contract, not a physical notch/home-indicator device.
 
-The new rules preserve the existing game actions, modal/drawer behavior, art, camera coordinates, economy, save format and combat rules. Views taller than 700 CSS pixels retain their previous HUD layouts.
+The new rules preserve the existing game actions, modal/drawer behavior, art, camera coordinates, economy, save format and combat rules. Above 1050 pixels wide and 600 pixels tall, the army tray reserves space for Battle on the left and both Collect and Build on the right. A long roster scrolls inside those bounds.
+
+## Battle and Build
+
+The two corners use the same icon box, label size and button dimensions. The navigation follows [Supercell’s published interface guide](https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/). This comparison covers the grouping of actions. The Android package exited at startup on both test devices, so the screenshots and measurements come from Crown & Clan.
+
+- **Battle** opens Campaign with the existing army, practice and ladder routes. Log opens the raid history with a return to Campaign. The campaign alert travels with Battle. Items replaces the duplicate map shortcut.
+- **Build** opens All. The first group links to Upgrades, Research, Heroes, Gear, Pets and Layout. The building catalog remains in the same scroll strip. Closing a detail window restores focus to its launcher. The builder counter and Edit shortcut still work independently.
+- On short screens the six links occupy three columns. At widths of 414 pixels or less they use two columns to leave room for the first price. The catalog keeps its existing resource shortcuts and Treasure tab.
+
+`tests/browser/game-navigation.spec.ts` checks the routes and the first purchase across four touch sizes. `tests/browser/builder-menu.spec.ts` uses the builder counter for one upgrade and Build for the next one, then reloads to check the reservation and price.
+
+### Returning from linked menus
+
+`src/ui/menu-path.ts` keeps the panel names, their Back links and the path to the original launcher. Each linked panel records its parent before the HUD replaces the DOM. Army preparation, scouts and replays carry that path while the battle log is unmounted. Closing a directly opened Log still returns to the village. The path stays out of the saved game.
+
+`src/ui/hud-focus.ts` identifies the original control by ID or by action and occurrence. This lets focus follow a button whose label changes after training. The empty log action, for example, becomes Practice once the army is ready. The drawer heading receives focus when a dialog opens Army.
+
+For a missing facility, `FACILITIES` in `src/ui/hud.ts` maps the panel to its building key. Both the link label and destination use that key. Builder suggestions and facility links share the catalog lookup, which reads the category from the building definition. **Find** reveals the card without initiating placement. After closing the catalog the player can use Build again.
+
+`tests/browser/game-navigation.spec.ts` exercises Battle → Log → Army → Quick armies and the return after training. `tests/browser/first-raid-coach.spec.ts` covers the return through a completed replay. Facility tests check that the relevant price is fully in the viewport before Playwright can scroll to it on activation.
+
+## First village walkthrough
+
+`src/ui/village-coach.ts` chooses the next unfinished step and checks the visible hit area of its target. The highlight follows drawer scrolling and rotation. When the next action is offscreen, **Show All** returns to the full Build catalog and **Show troops** resets the Army filters. Both bring the next eligible control into view and leave the actual purchase or training to the player.
+
+`src/ui/village-coach.css` keeps the instructions above short drawers. During Army guidance at heights up to 760 CSS pixels the tutorial uses the header space until the drawer closes. Build keeps the wallet visible. The touch regression in `tests/browser/coach-iteration.spec.ts` taps the highlight by screen coordinates so automatic scrolling cannot conceal an unreachable button.
 
 ## Battle deployment controls
 
@@ -42,7 +68,7 @@ With a coarse pointer and a view taller than 700 pixels, Settings and the three 
 - Dialog close buttons: 45×47. A drawer's close button does not reach left over its scrolling tabs.
 - Settings switches: 53×45, within their own setting row.
 - The building card's borderless ×: 44×48 of open card, up from 24×28 on landscape phones. The wall card keeps its own 44-pixel close button.
-- The builders and village-shield chips at the top, 26–28 pixels tall and 4 pixels apart, grow only up and down, to at least 44. So does the 20-pixel trophy pill. Its neighbour, the level shield, opens the same Achievements.
+- The compact builder and help buttons expand vertically to make room for a 44-pixel touch. The [profile and trophy buttons](../reference/hud/README.md#village-profile) each reserve at least 44 pixels and open Achievements.
 
 Mouse layouts are unchanged. `tests/browser/touch-targets.spec.ts` hit-tests points just outside each drawn control. It checks that neighbouring "+" buttons do not overlap, and taps beside the art with a real touch. Without the rules, both cases fail. The dense touch case above still passes with the larger areas. Unlocked army tiles stretch taller than their content (287 against 248 pixels at 390×844). On tall touch views, Add and Brew grow to 40 pixels into that room, ×5, Fill, Remove and All grow to 36, and Remove and All sit 8 pixels apart. Locked tiles keep their size: they are already the tallest, and their controls are disabled. The army strip therefore scrolls no further than before (338 pixels of content in a 306-pixel strip, before and after). Shorter touch screens have less room, so their rows grow only as far as the measured space allows. In landscape from 375 to 700 pixels high, the bulk and remove rows are 31 pixels; tiles there have 13 to 64 spare pixels. On a 375×667 portrait phone, which has 18 spare pixels, they are 33. Remove and All sit 8 pixels apart on both. 568×320, 360×640 and 320×568 have no room and keep 25–27 pixels. Strip scrolling is unchanged at every measured size. `tests/browser/army-touch.spec.ts` checks the sizes on every unlocked tile of a developed village, at tall, landscape and 375×667 sizes, and checks that no tile's content spills out of its box. It also trains a troop with a tap and confirms mouse layouts keep the compact tiles. The Shop's category tabs grow from 30 to 44 pixels. The sheet sizes to its content, so it gets 14 pixels taller and its building strip keeps its 191 pixels; the same spec checks both.
 
@@ -103,9 +129,9 @@ banner layout regressions run alongside it in Chromium and WebKit.
 
 ## Verification
 
-`tests/browser/hud-layout.spec.ts` checks 19 viewports for both starter and developed villages, including both sides of the 700/701-pixel width and 799/800-pixel aspect-ratio boundaries. Five points inside each main HUD control must hit that control. Each viewport also clicks the measured center of Zoom out and requires a zoom change. Representative small views open Settings and collect resources without changing zoom. Side tools must remain at least 44 pixels in each dimension; short starter trays must not acquire unused trailing width.
+`tests/browser/hud-layout.spec.ts` checks 21 viewports for both starter and developed villages, including both sides of the 700/701-pixel width and 799/800-pixel aspect-ratio boundaries. Five points inside each main HUD control must hit that control. Each viewport also clicks the measured center of Zoom out and requires a zoom change. Representative small views open Settings and collect resources without changing zoom. Side tools must remain at least 44 pixels in each dimension; short starter trays must not acquire unused trailing width.
 
-A 3× touch case rotates between phone sizes, reserves inset space, scrolls the army tray to Train, opens Army and Shop, and uses the camera controls in Edit mode. A first-run case completes Collect, opens the highlighted Shop and uses Skip at three compact sizes. Existing gameplay, army-roster, resource-flight and placement-preview cases run alongside these checks in Chromium and WebKit. The density integration configuration and WebKit CI selection include this file.
+A 3× touch case rotates between phone sizes, reserves inset space, scrolls the army tray to Train, opens Army and Build, and uses the camera controls in Edit mode. A first-run case completes Collect, opens the highlighted Build menu and uses Skip at three compact sizes. Existing gameplay, army-roster, resource-flight and placement-preview cases run alongside these checks in Chromium and WebKit. The density integration configuration and WebKit CI selection include this file.
 
 Run the focused checks with:
 

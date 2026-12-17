@@ -10,7 +10,9 @@ The retained audit documents game data, available portrait/HUD slots and the
 observed web flows. It does **not** establish every original client's screen
 composition, interstitial transition or widget state. The interface is an
 authored Crown & Clan design, not a pixel-for-pixel reconstruction of that client.
-No source assets are extracted or added by this pass.
+Later passes use the supplied Android package for the [village controls](../reference/hud/README.md)
+and [Build and Shop](../reference/shop/README.md). Those records distinguish the extracted
+control positions from the responsive decisions made for the browser.
 
 ## Visual and UX system
 
@@ -21,12 +23,18 @@ structured around player actions rather than independent page designs:
 
 | Surface | Shared treatment |
 | --- | --- |
-| Village, edit mode, selected building, first-session coaching and placement | Enamel controls, readable resource and status indicators, consistent purchase and confirmation actions |
-| Shop, Army, research and troop/spell details | Shared catalog cards, tabs, locked/disabled treatments, preparation controls and readable state |
-| Builders, Town Hall progression, layouts, Treasury, Trader, Magic Items, Helpers and Crafting Station | Common document frame, section location, action hierarchy and paper detail cards |
+| Village, edit mode, selected building, first-session coaching and placement | [Editor controls, building inventory and session recovery](../reference/hud/README.md#editor-previews), readable resource and status indicators, consistent purchase and confirmation actions |
+| Player profile | [Town Hall portrait, level badge and trophy control](../reference/hud/README.md#village-profile) with the player name above the Town Hall level. |
+| Village wallet | [Storage meters and resource details](../reference/hud/README.md#village-resource-meters) show capacity, current hourly production and Treasury balance. The plus button opens matching Treasure offers. A [Treasury panel](../reference/hud/README.md#star-bonus-deposits) shows balances after a Star Bonus deposit. |
+| Build and Shop | Horizontal item cards, category artwork, price strips, building information and merge recipes. The wallet sits below the catalog in landscape. |
+| Army, research and troop/spell details | [Army, Saved Recipes and Cookbook](../reference/hud/README.md#army-controls) share the extracted training header, tab faces and close control. The empty and saved cards use separate APK artwork. Hold the grip to reorder or tap it to choose a destination. Edit works on a draft until saved, and Use applies the lineup. The village and catalog share one housing calculation. |
+| Saved layouts | [APK slot frames, selection states and action row](../reference/hud/README.md#saved-layouts) with projected building previews and blocked-building recovery |
+| Builders, Town Hall progression, Trader, Helpers and Crafting Station | Common document frame, section location, action hierarchy and paper detail cards |
+| Treasury and Magic Items | Shared window and tabs, resource meters, expandable transfer details and a scrollable item tray. See [the APK evidence](../reference/hud/README.md#treasury-and-magic-items). |
 | Hero Hall, Equipment, pets, Journey, starter rewards and achievements | Same frame and buttons; equipment rarity, ore and reward-specific presentation retained |
 | Campaign, Practice, scout and Ladder | Battle-colored actions, stage and lock states, remaining loot and compact filters |
-| Deployment, surrender, results, Battle Log and replay | Shared combat controls, selection rim, result frame and replay transport |
+| Deployment, surrender, Battle Log and replay | [APK timers, damage panels and star feedback](../reference/hud/README.md#live-battle-and-replay), replay defense ranges, recorded event markers and next-event seeking |
+| Battle results | [APK raid and training layouts](../reference/hud/README.md#battle-results) with earned stars, credited rewards, deployed units and a separate detailed receipt |
 | Settings, help and confirmations | Common structure and close control, accessible focus and semantic switches |
 
 Green is the default commit action, neutral parchment is secondary/cancel,

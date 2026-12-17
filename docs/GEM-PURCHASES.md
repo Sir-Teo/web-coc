@@ -16,11 +16,25 @@ Between two points the price follows a straight line, rounded to the nearest gem
 
 Speed-ups previously used this game's own curve, which rounded up and charged 130 gems a day past the first day. With the client's week point, two days now cost 383 gems instead of 390 and four hours 51 instead of 52.
 
+## Android package verification
+
+The supplied 19.32.21 package reports content version 19.32.20. The [offer manifest](../reference/gem-costs/offer-19.json) records hashes, named controls, text bounds and the three web images. Run the following with the native art dependencies installed. Omit `--check` to regenerate.
+
+```sh
+python3 scripts/import-apk-gem-offer.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
+The check compares all 16 time and resource price points, the missing-resource and pack prompts, and all nine Home Village pack names and shares to the existing catalog. The APK tables agree with those entries. These checks establish the price points. Interpolation and rounding between points remain web implementation choices.
+
+The two purchase dialogs use the 446 × 271 `pop_up_gem_purchase_new` frame, its 175 × 83 button and the gem frame of `currency_switcher` from `sc/ui.sc`. The importer expands the two button grids and samples only the required atlas blocks. The older `pop_up_gem_purchase` places the button, prompt and close control at the same coordinates. The export choice for these actions is inferred from the named controls and localized text. The Android app exited before live comparison.
+
+The web dialogs keep the wallet, subject and Cancel visible. Details reveals the storage breakdown and the pack's before and after meters. Long prompts, revised terms and narrow screens can expand the frame vertically. The footer stays reachable while the contents scroll. During a press, the control retains its action. Updated terms must still match the displayed quote at acceptance and again at payment. Unchanged live updates leave the dialog DOM untouched.
+
 ## Rules
 
 - **Where.** Every price that refuses for want of Gold, Elixir or Dark Elixir offers the purchase: Shop buildings and decorations, building, wall, Town Hall weapon, Guardian, Crafted Defense, merge, gear-up and supercharge upgrades, Laboratory and pet research, non-King hero upgrades, Super Troop boosts and clearing obstacles. The King retains the existing resource-only gate.
 - **Storages.** The offer stands only while the whole price fits the village's storages; a larger price only says what it needs. Gem prices (the gem decorations) never offer.
-- **Price.** The live offer is priced from the amount still missing, so resources collected meanwhile lower it. The resource review displays the original action, total cost, available resources, storage capacity, missing amount and gem wallet. A changed amount or gem price must be accepted before confirming; when the balance becomes sufficient, continuation costs zero gems. Buying checks the exact reviewed terms, adds only what is missing and retries the same action. Without enough gems the button stays disabled. If the action or capacity itself is no longer eligible, Return to review replaces payment without a charge. Renewed review and these extra comparisons are local interface choices, not documented native-client behavior.
+- **Price.** The live offer is priced from the amount still missing, so resources collected meanwhile lower it. The resource review displays the original action, missing amount and gem wallet. Details shows the total cost, available resources and storage capacity. A changed amount or gem price must be accepted before confirming; when the balance becomes sufficient, continuation costs zero gems. Buying checks the exact reviewed terms, adds only what is missing and retries the same action. Without enough gems the button stays disabled. If the action or capacity itself is no longer eligible, Return to review replaces payment without a charge. Renewed review and these extra comparisons are local interface choices, not documented native-client behavior.
 - **Phone input.** A tap on a Shop tile's price button or on an upgrade offers the purchase. Pressing a Shop tile to drag it out (or to scroll the sheet) never does; it only says what is missing. The dialog's buttons are at least 44 pixels tall.
 - **Battles.** Nothing is offered during a battle.
 

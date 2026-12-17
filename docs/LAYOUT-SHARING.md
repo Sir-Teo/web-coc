@@ -21,7 +21,7 @@ Opening a layout link starts the game with the layouts panel open, and so does p
 Broken URL escape sequences are reported as damaged layouts, including when a link opens
 a new tab. They do not prevent the village from starting.
 
-**Copy to Layout N** maps the layout onto this village and stores it in that slot. The village itself does not move until **Restore** applies the slot, which Undo reverses as before. Copying over a filled slot can be undone from its card, as a save can.
+**Copy to Layout N** maps the layout onto this village and stores it in that slot. The village itself does not move until **Set as active** applies the slot, which Undo reverses as before. Copying over a filled slot can be undone from its card, as a save can.
 
 The mapping works kind by kind. A village's buildings of each kind, in the order they were built, take that kind's places in the code in order. A building the code has no place for is set aside on the first free tiles, scanning from the top corner of the buildable field, clear of the other buildings and of obstacles; the original moves such buildings to its layout storage instead. This covers a village with more Cannons or walls than the layout's village, and a place now under an obstacle. A layout that leaves no room for every building is refused.
 
@@ -48,11 +48,33 @@ The mapping works kind by kind. A village's buildings of each kind, in the order
 
 ## Saved slot review
 
-The web slot cards distinguish Empty, Saved, Older layout and Needs attention.
-Save current and Overwrite store the current positions and defense settings;
-Undo overwrite recovers the previous slot within the session. Restore checks
-the entire current village before moving buildings and remains undoable in Edit.
-The shared-link preview uses the same fit calculation as Copy, identifies
-missing positions and free-tile placement, and keeps the current layout unchanged
-until Restore. Invalid or unfittable links disable copying. A delayed share
-fallback never overwrites newer text in the link field.
+Select a village preview to see its actions. Portrait phones put the actions
+under each preview. The active marker follows the village's building positions
+and defense settings. When several slots match, the most recently activated
+slot takes priority, including after a reload. Older saves without a slot
+preference use the first match.
+
+- **Save current** and **Overwrite** store the current village. **Undo overwrite**
+  recovers the previous slot during this session.
+- **Copy layout** duplicates the stored positions and modes into a different
+  slot without moving the village. A filled destination requires confirmation.
+  The active slot is protected from this operation.
+- **Set as active** checks the whole village before moving any buildings.
+  Edit mode can undo the move.
+- **Edit layout** opens the chosen slot. Confirming **Save** updates that
+  slot, including the defense settings. Editing the active slot also changes
+  the home village. Saving an inactive slot returns to the village that was
+  on the field when you entered the slot. Cancel leaves the slot unchanged.
+- **Finish later** is available if an inactive slot still has unplaced buildings
+  or traps. The game saves their IDs and settings in that slot. Its preview
+  shows the inventory count and omits the unplaced buildings. Reopen the
+  slot with **Edit layout** to put them back. The game disables activation,
+  copying and sharing until placement is complete.
+- A reload during an edit recovers the selected slot and the home positions.
+  A reload after **Finish later** opens the normal village with the unfinished
+  slot available in Saved layouts.
+
+The shared-link preview uses the same fit calculation as importing a link.
+It reports missing positions and free-tile placement. Invalid or unfittable
+links disable copying. A delayed share fallback preserves newer text in the
+link field.

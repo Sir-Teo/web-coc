@@ -1,6 +1,6 @@
 # Sharing an army
 
-Open **Quick armies** from the Army drawer. **Share current army** shares the
+Open **Edit Army** and select **Saved Recipes**. **Share current army** shares the
 active composition; each saved slot also has **Share**. A phone's share sheet
 opens where supported, otherwise the link is copied to the clipboard. If the
 share sheet cannot open, copying to the clipboard is tried next. If copying also
@@ -35,9 +35,8 @@ are retained, while transient query parameters are omitted from outgoing links.
 live game’s army codes. Incoming original-game codes use their pinned roster
 indices through a [dedicated adapter](../reference/army-codes/README.md). The link contains bounded UTF-8
 JSON encoded as URL-safe base64. It includes a short name, known troop/spell
-counts and optional hero loadouts. No account, village balances, permanent
-research, saved layouts or battle recordings are exported. Clan Castle donations
-and cargo are outside the current composition model.
+counts, optional hero loadouts and optional Clan Castle requests. No account, village balances, permanent
+research, saved layouts or battle recordings are exported. **Save to recipes** preserves a shared Castle plan even if you cannot train the army yet. A full list requires a numbered replacement. The optional `castle` field holds troop and spell lists, with Siege Machines in the troop list. Older links and saves without this field still work. No donations or practice inventory transfer with the recipe. See [Castle practice](ARMY-RECIPES.md#trying-castle-troops-in-practice).
 
 The decoder caps code length, rejects unsupported versions, malformed JSON/UTF-8,
 unknown roster entries, repeated entries, invalid counts, more than three siege

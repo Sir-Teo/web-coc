@@ -41,6 +41,8 @@ Sources inspected September 11, 2026. Some obstacle reference pages were only av
 
 ## Persistence and interaction
 
+The village action row uses the selected obstacle's removal currency. With a Shovel in inventory, **Use Shovel** opens **Transform Obstacle**. Confirming spends one Shovel and permanently unlocks Move. A movable obstacle requires a second decision before removal because the Shovel cannot be refunded. A pending gem offer expires if the obstacle changes kind, becomes movable or is replaced.
+
 Removal charges once and runs on village time for ten seconds. Players can cancel with a full refund or spend the displayed gem amount to finish immediately. Multiple removals may run concurrently. The obstacle continues to occupy its footprint until completion.
 
 Completion removes the saved object, frees its tiles, grants three XP and the current cycle's gem reward, advances the saved cycle position, clears its selection, and destroys its scene sprite. Expired removals settle once on load. Simultaneous/offline completions use completion time followed by obstacle ID, so array ordering cannot reshuffle rewards. Cancellation never advances the cycle.
@@ -48,6 +50,12 @@ Completion removes the saved object, frees its tiles, grants three XP and the cu
 Home obstacles remain outside combat snapshots, targeting, troop movement and destruction scoring. They are hidden while viewing battles; timers can still finish at home during an attack. Returning home restores the remaining obstacle sprites.
 
 Older saves without an obstacle field receive the authored obstacles only where their existing buildings leave clear ground. An explicit empty array starts clear and can receive new trees at future growth opportunities. Validation rejects unknown types, duplicate IDs, out-of-bounds or overlapping footprints, malformed timer pairs, and invalid reward-cycle indices. Existing buildings are never displaced during migration.
+
+### Stashing movable obstacles
+
+Stash frees the map tiles and preserves the obstacle ID, kind and Charge Effect setting. Edit → Layouts groups interchangeable items. Canceling a preview leaves the stash untouched. A valid placement restores the item for free. A stored Gem Box still prevents a second box from appearing.
+
+The [package rules](../reference/obstacles/shovel-19.json) give separate limits of 45 for growth and 500 for Shovel use. We count placed obstacles for growth and all shoveled items for Shovel use. The APK text specifies placement from the layout editor. The grouping, exact panel location, treatment of stashed boxes and interaction between the two limits are web choices pending live verification.
 
 ## Recurring growth
 
@@ -65,4 +73,4 @@ New trees render with the existing original artwork and support the same selecti
 
 Model tests cover blocked placement/moves/layouts, busy builders, resource charging and refunds, offline completion, gem finishing, cycle persistence, battle guards, legacy saves and malformed imports. Regrowth tests cover exact timing, spacing, cap enforcement, long offline equivalence, removal/growth ordering, skipped opportunities, persistent IDs, schedule validation, imported-state initialization and undo/redo collisions. Browser tests select an actual sprite, cancel and reload removal, finish it, build on the cleared footprint, and verify battle visibility on Chromium and WebKit. Additional browser cases reload an overdue schedule, inspect/select/remove the resulting tree, verify its persistent identity, and confirm growth during an attack appears only on returning home.
 
-Still missing: seasonal obstacles and their tombstones, shovel/stash behavior, dedicated villager work animations, and the official tutorial's initial reward sequence.
+Remaining gaps include seasonal obstacles and their tombstones, dedicated villager work animations and the official tutorial's initial reward sequence.

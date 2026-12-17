@@ -14,7 +14,7 @@ The chief level beside the village name now follows the client's own experience 
 
 Instant work earns nothing because its square root is zero: walls, trap placement and a gem-bought Builder's Hut. Laboratory and Pet House research, practice attacks and stars earn nothing either; none of them appears among the original's XP sources. Finishing early with gems or a Book of Heroes still pays the whole scheduled duration, because the original derives the award from the level's build time, not from the time waited. Older saves whose timers carry no start time finish without XP.
 
-Each level crossed shows a "Chief level N!" toast, and a completion toast names the XP it paid. The level shield fills from the bottom with the XP earned toward the next level; its label reads, for example, "Chief level 10, 20 of 450 XP to level 11". The profile shows the same progress as a bar.
+The completion notice includes the XP earned and the new level when it changes. The [village profile](../reference/hud/README.md#village-profile) shows the chief level on a blue badge over the Town Hall portrait. Its accessible name includes progress such as “Chief level 10, 20 of 450 XP to level 11”. Open the profile to see the progress bar. At level 500 it reads “Maximum chief level”.
 
 ## Saves
 

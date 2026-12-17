@@ -1,14 +1,30 @@
 # Builder menu
 
-Tapping the village builder counter opens the Builders page. The workforce summary shows free builders, total builders and active job count. It lists:
+The village counter opens a scrollable list directly under the builder. The pointer follows the counter as the screen rotates. The plus sign opens the next Builder's Hut in the Shop on wide screens.
 
-- **Upgrades in progress:** each building under construction or upgrade and each hero being upgraded, soonest first, with its portrait, job type, remaining time and progress (when a start time is known). A building's row selects it and shows its card (with Finish); a hero's opens the Hero Hall.
-- **Suggested upgrades:** the five cheapest upgrades and new buildings the village can afford; a separate status says whether a builder is available.
-- **Other upgrades:** the remaining regular building upgrades and construction choices, cheapest first. Each row shows a full name, level step or new construction, cost with named currency, time, and explicit readiness or a resource, storage or builder blocker. Unaffordable prices are also marked in red. Tapping one still shows the building, where its Upgrade offers the missing resources for gems (see [Gem purchases](GEM-PURCHASES.md)).
+- **Upgrades in progress** lists construction, upgrades, hero jobs and Supercharges in deadline order. Each row shows its job, time left and a progress bar when the start time is known. Selecting a job locates the building or opens the hero in the Hero Hall.
+- **Suggested upgrades** lists up to five affordable projects. Builder availability and affordability are separate checks.
+- **Other upgrades** lists the remaining eligible projects, cheapest first. Each row shows the name, level change or charge stage, duration and price. A shortage also appears in text. The accessible name includes the currency and readiness.
+- **Browse all buildings** and **More builders** sit below the list. At the hut limit the second button shows the owned count. Closing the Shop returns focus to the counter.
 
-Buildings of one kind at one level share a row (for instance "Cannon ×2 · Level 2 → 3"). As the wiki's [Builder](https://clashofclans.fandom.com/wiki/Builder) page (revision 625022, read through the MediaWiki API on October 6, 2026) describes, "Clicking on an upgrade shows the location of the structure (or if there are more than one of the same suggested upgrade available, the location of one of said structure; repeatedly clicking on the upgrade cycles between all such structures in this case)": each tap centres the next building of the row and opens its card. A new building's row opens the Shop on its tab, and **More builders** shows the actual next hut price, number owned, and any gem shortage. At the limit it becomes **Builder huts** with the owned count. Both open the corresponding Shop card; closing the Shop returns keyboard focus to the builder counter. **Browse all buildings** opens the directory and Back returns to the same menu control.
+Buildings of one kind, level and charge stage share a row. Repeated taps cycle through their eligible building IDs. Selecting an existing building opens its village actions. A new construction row opens its Shop tile. Neither selection spends resources. The normal upgrade review handles confirmation and [gem purchases](GEM-PURCHASES.md).
 
-The retained catalog in `reference/builder-menu/catalog.json` records the original section terminology. The visible section headings are the established functional labels; the current subtitle, workforce summary, row explanations, and visual treatment are authored for Crown & Clan. The interface uses the model's own building progression and wallet rules rather than claiming exact native visual or text parity.
+The neighboring [researcher counter](RESEARCH-QUEUE.md) shares the bubble frame and opens its own Laboratory queue.
+
+## Package evidence
+
+The [v19 manifest](../reference/builder-menu/queue-19.json) records the English headings and named slots in `sc/ui.sc`. The worker comes from `ui_top.worker`, the log from `ui_top_left.battle_log`. The `infobubble_builder` frame spans 400 units, with a 28-unit pointer centered at the top. The web layout stretches its upper edge separately to keep the pointer aligned on phones. The source job bar has 100 frames. The browser clips the filled state over the empty state using elapsed job time.
+
+The ordinary, available and mini-level row exports put the name on the left and the timer or price on the right. Both mini-level variants share the bolt. The [construction data](../reference/shop/construction-19.json) supplies costs, prerequisites and duration. The package does not establish the live client's exact scaling, row ordering, or cutoff for suggestions. The 44-pixel touch targets, Close button, second line of details and footer links are web choices.
+
+Regenerate by omitting `--check` from the first command. The importer reads the supplied package locally.
+
+```sh
+python3 scripts/import-apk-builder-queue.py "/path/to/Clash of Clans 19.32.21.apk" --check
+npx playwright test tests/browser/builder-queue.spec.ts --workers=1
+```
+
+Current previews are written to `output/menu-evidence/builder-queue-19/`.
 
 Building Details shows the active job and its remaining time. Its Finish
 button uses the same gem quote and completion action as the village card.
@@ -17,10 +33,10 @@ the available next action. This is Web CoC's Details behavior.
 
 ## Choices
 
-The client's tables do not say which upgrades its menu suggests; these rules are this game's:
+The web game uses these eligibility and ranking rules.
 
 - Suggested are affordable rows only, cheapest first, at most five; a gem price counts as dearer than any resource price.
-- Rows include regular building upgrades that could become available with a free builder, sufficient resources, or storage upgrades. Ones at their Town Hall's ceiling, at their last level, or held by a Town Hall merge or Hero Hall prerequisite are left out, even while builders are busy.
+- Rows include regular building upgrades that could become available with a free builder, sufficient resources, or storage upgrades. Regular upgrades at a level ceiling or blocked by a Town Hall merge or Hero Hall prerequisite stay out. A fully upgraded building can still offer an eligible Supercharge.
 - Resource-funded wall upgrades need a free builder but finish immediately without reserving a timed job; walls are not listed. New traps, Builder's Huts, the Crafting Station and the Helper Hut are built without a builder and are not offered as new buildings (trap upgrades, which take one, are listed); nor are kinds made by merging (their upgrades are).
 
 Every row and header action is at least 44 pixels tall. Narrow phones use two-column cards so full names and prices wrap instead of truncating. Timers update in place; changes in availability or deadline order retain the same action nodes and preserve keyboard focus and the scroll anchor.

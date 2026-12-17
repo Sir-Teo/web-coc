@@ -1,0 +1,31 @@
+# Laboratory research
+
+Once a Laboratory finishes construction, the researcher counter sits left of the [builders](BUILDER-MENU.md). Tap it to see the running project, affordable suggestions and other unlocked upgrades. The counter tracks the web village's single research slot. A Laboratory that is upgrading still offers research for its current level.
+
+Each row opens a single upgrade review. Compare the level, stats, currency, balance and duration before starting research. If storage can hold the price and the balance falls short, the game offers to buy the difference with gems. Back restores the queue. The Open Laboratory button leads to the full searchable catalog, including unlock requirements and derived troops. The catalog and the review use the same quote, stat changes and actions.
+
+## What the supplied package establishes
+
+The [display manifest](../reference/builder-menu/queue-19.json) records content version 19.32.20, the slot coordinates, asset hashes and English labels. In `ui_top`, the centers of the researcher and worker are 143.9 units apart. The two 119-unit counters compress on small screens to preserve touch targets. The review uses the 786 × 593 frame from `new_research_screen_2`. Its `research_content_2` places a portrait on the left, benefits on the right and time and purchase controls below. The buy button matches the building upgrade button byte for byte.
+
+The APK supplies the menu headings and named controls. The shared builder bubble, availability fraction, five affordable suggestions in roster order, portrait stacking on narrow phones and use of existing roster artwork are web choices. The Android client did not reach the village for a live comparison.
+
+## Research costs and deadlines
+
+The [research changes](../reference/troops/research-19.json) overlay the pinned [roster](../reference/troops/README.md) for existing levels. Each source row sells the next level. The importer carries forward blank cells and checks the destination Laboratory requirement and the currency before recording changed prices or times.
+
+The supplied tables revise 140 troop steps and 44 spell steps. The web roster uses all 184 changes, including two for Sky Wagon, called Air Troop Launcher in the source tables. Saved projects retain their existing end times.
+
+The [Sky Wagon records](../reference/full-client/sky-wagon-19.json) link Workshop level 9 at Town Hall 17 to four character levels, their attack animations, projectiles and the AirTroopSummon spell. The importer checks all three research quotes against the character rows. Sky Wagon uses a siege reserve slot and is playable from replay version 307.
+
+The spell simulation resolves the payload at each level. The APK declares a 1.5 second flight and zero initial group sizes. Minions have a 400 ms spawn duration, the Balloon has 200 ms and the Baby Dragon has 600 ms. The simulator spaces each group evenly over its own duration, with the last unit arriving at the end. This spacing is an inference pending live observation.
+
+Run these checks against the supplied APK. Omit `--check` to regenerate the exports.
+
+```sh
+python3 scripts/import-apk-builder-queue.py "$APK" --check
+python3 scripts/import-apk-research.py "$APK" --check
+python3 scripts/import-apk-sky-wagon.py "$APK" --art --check
+node_modules/.bin/vitest run --maxWorkers=1 tests/{research-economy,sky-wagon}.test.ts
+node_modules/.bin/playwright test --workers=1 tests/browser/research-queue.spec.ts
+```

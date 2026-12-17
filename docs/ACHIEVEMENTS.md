@@ -22,6 +22,22 @@ Event counts start when this version first runs; nothing earlier was recorded. L
 
 The other 15 need systems this village does not have: donations, Clan Wars and War Leagues, Clan Games, Season Challenges, defending against real attackers, the 2025 ranked leagues and account binding. The list says so in one line rather than showing goals nobody can reach.
 
+## In the village
+
+When a tier becomes ready, the village briefly displays the achievement name
+and earned stars. Opening an existing save skips previously earned notices.
+Reduced motion keeps the banner still. Only the Claim Reward button pays
+the XP and gems. The receipt stays with its row when the list reorders.
+
+The profile uses the [Android profile row and notification artwork](../reference/achievements/README.md#supplied-android-display-records).
+The two boss objectives omit numeric counters. Completed objectives with
+a record show its current value. Sweet Victory keeps the highest trophy count
+from before and after each Ladder match, including the first loss on a save
+that has no recorded peak.
+
+`tests/browser/achievement-profile.spec.ts` exercises obstacle completion,
+notice timing, claims, counter visibility and the largest loot progress values.
+
 ## Saves
 
 `achievements` holds per-achievement event counts and claimed tiers, keyed by achievement id. Validation rejects unknown ids, negative or non-integer counts and claims beyond an achievement's tiers. Older saves keep their `claimedQuests` list, which still validates but no longer pays or shows anything.

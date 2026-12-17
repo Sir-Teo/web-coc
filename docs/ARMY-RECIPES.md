@@ -1,6 +1,6 @@
 # Army recipes (Cookbook)
 
-The Quick armies window has a second tab, **Cookbook**, as the original's army screen does. It lists the ready-made Army Recipes for the village's Town Hall, and **Use army** makes a recipe the active army after any required confirmation. The wiki's [Version History/2025](https://clashofclans.fandom.com/wiki/Version_History/2025) page (revision 624584, read through the MediaWiki API on October 6, 2026) describes the Cookbook this way:
+Open **Edit Army** and select **Cookbook** beside **Saved Recipes**. It lists the ready-made Army Recipes for the village's Town Hall, and **Use army** makes a recipe the active army after any required confirmation. The wiki's [Version History/2025](https://clashofclans.fandom.com/wiki/Version_History/2025) page (revision 624584, read through the MediaWiki API on October 6, 2026) describes the Cookbook this way:
 
 - "Starter Armies: Simple Army Recipe suggestions catered to your current Town Hall level."
 - "Featured/ Creator Armies: Time-limited Army Recipe suggestions based on an on-going Event or hand-crafted by a Creator."
@@ -52,16 +52,20 @@ Each card shows:
 
 ## Saving a recipe
 
-The original's **Save** keeps a Cookbook recipe among the player's own recipes. Here it saves the recipe as a Quick army, with its name, army, spells, heroes, items and pets, in the first empty slot.
+**Save** puts the recipe in the first empty slot in **Saved Recipes**. With all three slots full, choose a numbered replacement. **Undo save** restores the previous contents during this session.
 
-When all three slots are full, the card shows "Save over 1 2 3" instead. Each slot button is 44 pixels square, and Quick armies' **Undo save** restores the army it replaced.
+The saved recipe includes the requested Clan Castle troops, Siege Machines and spells. The importer verifies all 37 codes and their Castle units against the [supplied package](../reference/hud/README.md#army-controls). The fourth badge compares troop housing against your Clan Castle. The lower row shows planned spell housing and Siege Machine slots separately. The main army and its capacity checks exclude the Castle plan.
+
+## Trying Castle troops in practice
+
+With a completed Castle and a Siege Machine prepared, select **Review cargo** on a saved card. This opens a draft with the plan's regular troops at your current levels. The entire group must be unlocked, fit inside the Castle and contain no Super Troops. Practice uses your existing machine and excludes planned Castle spells and machines. You can adjust the draft before starting or go back to the saved card. These controls are local practice features. The village receives no donations.
 
 ## Choices
 
 - **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook shows every row whose Town Hall range includes the village's.
 - **Starter Armies.** Town Halls 4 to 9 have names in `texts.csv` (`TID_STARTERARMY_*`) but no rows, because their armies come from the server. Below Town Hall 10 the Cookbook says when its recipes begin.
 - **Clan Castle.** Each recipe's Clan Castle troops and spells sit in a folded "Clan Castle · not used here" section. This game has no clan to send them.
-- **Warden mode.** Some codes give the Grand Warden a mode (`m1`). The importer records it but the game does not apply it, since this game's Warden has no mode switch.
+- **Warden mode.** Some codes give the Grand Warden a mode (`m1`). The importer records it. Loading a Cookbook recipe leaves your chosen Warden mode unchanged.
 - **Mass Dragons.** The client's Town Hall 11 row carries the same code as Root Titans (Town Hall 16), so a Town Hall 11 village cannot train it. It stays as the client has it.
 
 Every button and the Clan Castle toggle are at least 44 pixels tall at phone width, and the window does not scroll sideways.

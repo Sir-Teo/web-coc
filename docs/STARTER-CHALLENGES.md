@@ -13,6 +13,31 @@ The live game gives Town Halls 2 to 6 a free reward track, which the wiki calls 
 
 The 60 challenges are worth 5,600 points, as the wiki states. The tiers run from 100 to 5,000 points and pay Gold, Elixir, Gems and magic items, ending with a Book of Building. The client pays 250,000 Gold and 250,000 Elixir at 3,000 and 3,200 points, where the wiki's table says 200,000; this game follows the client.
 
+## Supplied Android package
+
+Run `python3 scripts/import-apk-starter-pass.py "$APK" --check` to verify the
+[19.32.20 display records and hashes](../reference/starter-challenges/ui-19.json).
+Omit `--check` to regenerate the images and the record.
+
+- The package places `button_battle_pass` beside Battle in `ui_bottom_left_02`.
+  The web village uses the silver frame of `hud_button_seasonpass` for the free
+  track. In narrow portrait layouts it sits below Battle to clear Edit.
+  Awards remains a second entry point.
+- In `ui/sc/goldpass_ui.sc`, `sp_reward_component` supplies a 250 × 270 slot,
+  the reward frame, claim button and checkmark. The free pass uses that layout
+  with live rewards and storage messages. The association with the Starter
+  Pass is inferred from the exports. A live Android screen has not confirmed it.
+- `logic/resources.csv` names the Gold, Elixir and Gems icons. The task table
+  matches the pinned task file byte for byte. Its 60 mapped tasks share 48
+  distinct icons on a single sheet rendered at import time.
+- `logic/starter_pass.csv` in 19.32.20 contains only headers. The 18.400.21
+  catalog still supplies reveal levels and all 26 payouts. The unassigned
+  rows `TH5_Home_UpgradeElixir`, `Daily_Battle` and `Daily_Donate` do not
+  contribute points.
+
+`tests/browser/starter-hud.spec.ts` checks touch access, claim counts, return
+focus, the Town Hall range and the full set of task icons.
+
 ## How progress counts
 
 Each Town Hall reveals its challenges, and revealed challenges never expire. A challenge is done when its progress reaches its quantity, and its points count from then on. The table names no prerequisites, so every challenge of a revealed Town Hall shows at once; the wiki says some are revealed by completing others.

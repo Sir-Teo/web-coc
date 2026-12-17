@@ -320,6 +320,8 @@ Commit: `Refine selected building controls and upgrade states`.
 
 ### 06 — Obstacle and decoration context controls
 
+**APK follow-up.** The village now shares the [building action row](../reference/hud/README.md#selected-building-actions) for buildings, decorations and obstacles. The editor keeps its anchored controls. Stash, Shovel use and removal of a movable obstacle open separate confirmation dialogs. The notes below describe the earlier layout. Current screenshots are in `output/menu-evidence/object-menu-19/`.
+
 This pass covers the selection cards, active removal and stash confirmation
 for the obstacle and decoration catalogs, with requirements checked against
 retained REA findings, [obstacle behavior](OBSTACLES.md),
@@ -428,15 +430,15 @@ composition and wording are not established by that evidence.
   toolbar at the bottom. The entire command strip owns its hit area, including
   the gaps. Selected cards are measured between these rails instead of
   covering editor buttons; long cards can scroll without exceeding the
-  viewport. All non-wall building kinds have an explicit Move and Close
-  action in the editor, with the seven existing defense mode controls kept
+  viewport. Single buildings have Move, Remove and Close actions in the editor, with the seven existing defense mode controls kept
   when eligible. Move is reachable by keyboard as well as direct drag.
 - An active direct drag shows the attempted footprint with the existing
   valid/blocked grid colors and a textual clear, occupied, boundary or HUD
   state. Releasing on blocked ground restores the original location, including
   feedback on the first rejected tile. Escape cancels the held gesture and
-  its later release without ending Edit. Done closes the editor and any
-  pending single-object preview; focus returns to the village Edit button.
+  its later release without ending Edit. Save finishes the layout and returns
+  focus to the village Edit button. Cancel opens the discard confirmation.
+  See [editor session recovery](../reference/hud/README.md#editor-previews).
 - A connected row has Info, Single wall, Other row and Move row controls
   together, with the alternate-row eligibility explained. Home row selection
   temporarily uses a dedicated camera strip and live Gold/Elixir/Gems balance
@@ -606,6 +608,8 @@ Commit: `Refine building details statistics and upgrade feedback`.
 
 
 ### 11 — Builders
+
+**APK follow-up.** The current [builder queue](BUILDER-MENU.md) uses the worker counter, anchored bubble, compact price rows, timers and Supercharge offers from the supplied package. Directory and hut shortcuts now follow the queue. The notes below describe the earlier page.
 
 The Builders page now starts with the actual workforce summary and quick
 routes to the building directory and Builder's Huts. The hut route discloses
@@ -1413,8 +1417,8 @@ This pass uses the retained [Crafting Station evidence](CRAFTING-STATION.md):
 all three defenses and their nine independent module tables, the pinned
 client's Town Hall and timing facts, actual damage/health/effect projections,
 visual tier thresholds and the existing station/builder model. The local
-one-module-at-a-time rule is unchanged; Sparky Stones and rotating crafting
-phases remain unimplemented.
+one-module-at-a-time rule is unchanged. Modules now award [Sparky Stones](DECORATIONS.md#fancy-shop).
+Rotating crafting phases remain unimplemented.
 
 - The fixed index shows the deployed defense, free builders and gem balance,
   and jumps to each defense. The empty platform explains its 1,000 hitpoints
@@ -2485,20 +2489,23 @@ Commit: `Refine replay transport, recorded context and seek-safe controls`.
 
 The retained [layout-sharing notes](LAYOUT-SHARING.md) establish the copy-link
 workflow and the difference between a stored arrangement and the active village.
-The three local slots, placement fitting and local backup behavior are this
-project’s implementation, not a captured native dialog.
+The [package controls](../reference/hud/README.md#saved-layouts) supply
+the selector, action faces and status indicators. The web game adds three
+local slots, placement fitting and local backup recovery. Named edits now
+save to the selected slot. An inactive slot with unplaced buildings supports
+[Finish later](../reference/hud/README.md#named-edits-and-unfinished-layouts).
 
 - Each slot now names its saved/empty/older/needs-attention state, the exact
   building count, and the consequence of Save current, Overwrite, Undo
-  overwrite, Share and Restore. The slot overwrite history is session-scoped;
-  restoring positions can be undone in the editor. A read-only restore preflight
+  overwrite, Share and Set as active. The slot overwrite history is session-scoped.
+  Restoring positions can be undone in the editor. A read-only restore preflight
   uses the same model fit checks, including blocked obstacles, newly placed
   buildings and village features. A blocked Restore can explain the issue
   without moving anything.
 - The shared link/code preview reports the source Town Hall and building count,
   actual fitted village count and buildings that will use free tiles. Damaged
   and unfittable links cannot be copied. Copying stores only a slot, explicitly
-  warns about an overwrite, and after success reveals and focuses its Restore
+  warns about an overwrite, and after success reveals and focuses its Set as active
   control. Defense modes remain local.
 - Held slot actions are checked against the village and current slot; late
   rejected share sheets cannot replace a newer pasted link or changed village.

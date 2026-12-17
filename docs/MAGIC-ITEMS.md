@@ -1,5 +1,21 @@
 # Magic items
 
+## Speeding up active work
+
+The [builder menu](BUILDER-MENU.md), [research queue and Laboratory](RESEARCH-QUEUE.md), and Pet House offer the matching potion when work is running. The bottle shows the held count. Open it to compare the finish time before and after using one. For several builders, the preview totals the time saved across jobs. The queue also shows when the next job will finish. The potion timer stays visible in idle queues after a short job finishes. A new job benefits from the remaining boost immediately.
+
+Close returns to the issuing panel without using an item. Confirming uses one potion. Using another extends the current boost at the same rate. Changes to the job list, held count or potion end time invalidate an open prompt. The preview runs the simulation's timing functions on a private deadline and a copy of the assigned helper. Forecasts assume no later purchases, helper changes or manual finishes.
+
+The [v19 manifest](../reference/hud/work-potions-19.json) records the 446 × 271 confirmation frame, the shared Laboratory button, three prompts and the duration and speed values checked against the inventory. The source does not specify when to offer these controls. The web game shows them for active work and adds the finish estimates. Direct potion use in the inventory is unchanged.
+
+```sh
+python3 scripts/import-apk-work-potions.py "$APK" --check
+node_modules/.bin/vitest run --maxWorkers=1 tests/work-potions.test.ts
+node_modules/.bin/playwright test --workers=1 tests/browser/work-potions.spec.ts
+```
+
+## Army and hero levels
+
 The Army catalog and troop/spell information panels preview Power Potion combat
 levels while it is active. Troop HP, damage and summoned-unit facts, as well as
 spell effects, use the same boosted tier that a new battle records. A note keeps
@@ -18,7 +34,21 @@ Super Giant, Super Hog Rider, Clone, Freeze and Healing, source-tier facts, poti
 research, advancing note/footer countdowns, mounted dialogs and automatic expiry.
 Existing model checks verify that battles record the boosted levels.
 
-The Town Hall card has an **Items** button that opens the village's magic items. Each item shows what it does, how many are held out of its limit, its use, and a Sell button that cashes one in for gems. The inventory index jumps to every card, shows the exact Rune fill and timed potion readiness/extension, and names every eligible Book target with its location or level and live work remaining. Contextual items have links to the appropriate upgrade picker or map target; the Super Troop catalog returns to the inventory. The retained Mighty Morsel has no sale or use. See the [Magic items page audit](UI-PAGE-ITERATIONS.md#27--magic-items) for the full state and control review.
+Open **Items** from the Town Hall. The [inventory grid](../reference/hud/inventory-19.json)
+puts held items first. Choose a tile to see the item's limits, effects and actions.
+The [Star Bonus packs](TREASURY.md#snack-packs) add ten types of consumables,
+including the [Mighty Morsel](HEROES-JOURNEY.md#mighty-morsel). Their tiles show
+the automatic activation deadline, remaining uses or time left. Snacks cannot be
+sold. The web inventory uses a limit of 99 per type and one for the unique Star
+Bonus Snack. See the [package data](../reference/hud/snacks-19.json) for
+the two reward tables, Town Hall requirements and effect durations.
+
+Selling an item, filling storage, using or extending a potion and finishing
+a job with a Book each open a confirmation. The game checks stock, Rune
+capacity and gain, existing potion expiry or the selected job and Book priority
+again before spending. Cancel, Close and Escape return to the selected item.
+The browser shows the package’s near-full Rune warning when at most 10% of
+capacity remains free. This threshold is a web choice.
 
 ## Source
 

@@ -2,6 +2,23 @@
 
 The supported roster now unlocks through completed army facilities. One shared table drives training, spell preparation, research eligibility, saved army validation, troop information, building upgrade previews, and the Town Hall progression sheet.
 
+### Sky Wagon
+
+A completed level 9 Siege Workshop at Town Hall 17 unlocks Sky Wagon.
+Like other siege machines it occupies one reserve slot and shares the
+one-machine deployment limit. The [APK tables](../reference/full-client/sky-wagon-19.json)
+supply its unlock, barrel stock and occupants. All three troop groups
+use the levels shown in the machine's info panel.
+
+| Machine level | Barrels | Minions | Balloon | Baby Dragon |
+| --- | --- | --- | --- | --- |
+| 1 | 4 | 2 at level 10 | 1 at level 9 | 1 at level 8 |
+| 2 | 4 | 3 at level 11 | 1 at level 10 | 1 at level 9 |
+| 3 | 5 | 4 at level 12 | 1 at level 11 | 1 at level 10 |
+| 4 | 5 | 4 at level 13 | 1 at level 12 | 1 at level 11 |
+
+### Barracks and spells
+
 | Barracks level | Troop | Earliest local Town Hall |
 | --- | --- | --- |
 | 1 | Barbarian | 1 |

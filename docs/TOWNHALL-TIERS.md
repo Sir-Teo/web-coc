@@ -1,30 +1,14 @@
 # Town Hall tiers
 
-The home village runs from Town Hall 1 to **Town Hall 18**, the last tier the pinned client defines. Every count, gate, price and duration on that ladder is an original value; nothing on it is invented.
-
-The source audit began with the recording-version 46–47 rollout. The catalog and builder
-limit below still drive the tier rules; the [content inventory](CONTENT-INVENTORY.md) records
-current feature coverage, including systems added after that rollout. The compatibility
-section preserves the original recording boundaries; [Replays](REPLAYS.md) describes the current compatibility rules.
+The playable Home Village covers Town Halls 1 through 18. The supplied 19.32.21 package has content version 19.32.20 and also includes Town Hall 19. Its [construction profile](../reference/shop/README.md) supplies active placement limits, level requirements, prices, timers and production for the supported levels.
 
 ## Source
 
-The original tier catalog comes from the pinned public client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`, and is committed as [reference/townhall](../reference/townhall/README.md): 18 tiers, 37 gated entities, 296 per-level rows and 110 Barbarian King records. The importer re-downloads the signed sources, verifies their SHA-256 values and reproduces the JSON byte for byte:
+`scripts/import-apk-construction.py` reads the package directly. Each tier inherits omitted count cells from the previous tier. A building needs both a placement slot and a level available at that Town Hall. The later requirement sets the unlock. For example, the Clan Castle has a slot from Town Hall 1 but can first be rebuilt at Town Hall 3.
 
-```sh
-python3 scripts/import-native-townhall.py --check
-```
+The Crafting Station’s level row specifies Town Hall 17. The package first allocates its slot at Town Hall 19. An existing station can still be used. New placements wait for that tier. Similarly, a save with more storages or producers than the current tier permits keeps its buildings and resources.
 
-`src/game/tiers.ts` derives both tier columns — how many of each building a tier permits, and how high each may be upgraded — from that reference rather than from transcribed arrays. Reading the source needs three separate inheritance rules, described in the [reference README](../reference/townhall/README.md) and asserted by the importer. Extra building families read their count and level columns from
-[the full client progression catalog](../reference/full-client/progression.json), as the same
-module's `EXTRA_BUILDING_KINDS` loop shows.
-
-For the original catalog, two rules define the tier columns:
-
-- A tier's count is the original count, except for the five buildings this game deliberately hands out differently before Town Hall 9 (below). All of them have converged on the original by Town Hall 9.
-- A tier's level ceiling is the original gate column, capped by what this game implements, and zero wherever the tier permits none of that building.
-
-Applying those rules reproduces every Town Hall 1–9 value this game shipped before, so no earlier tier changed.
+The [18.400.21 reference](../reference/townhall/README.md) remains available for historical comparisons, building stats and artwork. The [content inventory](CONTENT-INVENTORY.md) describes the implemented features and [Replays](REPLAYS.md) covers recording compatibility.
 
 ## Progression browser
 
@@ -72,9 +56,9 @@ Town Hall 9 unlocks the X-Bow and Hero Hall 3; see the per-tier highlights below
 
 Army housing rises from 220 at Town Hall 9 to **352** at Town Hall 18 (four Army Camps at level 14). Spell housing reaches 10. The Barbarian King reaches **level 110** behind a Hero Hall 12; both the Town Hall and the Hero Hall have to permit a level, so neither alone raises the ceiling.
 
-## What this game withholds
+## Supported levels
 
-Every home building now reaches its pinned source ceiling. Builder's Hut levels 5–8 have reconstructed previews, activation and aiming, so the former level-four artwork cap is removed. `tests/townhall-tiers.test.ts` asserts that `WITHHELD` is empty.
+Builder’s Hut levels 5–8 have reconstructed previews, activation and aiming. The construction importer reports additional levels outside the playable roster so that artwork, saves and combat can be updated together.
 
 The Clan Castle was the last of the others. It is buildable from Town Hall 3 and upgrades through all 14 original levels, with original hitpoints, prices, durations and reconstructed artwork, and it is damaged, destroyed and counted like any other building. What it does **not** do is hold reinforcements: in the original a home Castle is filled by clanmates' donations, and there is no original answer for a village with no clan. The roster the garrison system fields is a _defender_ roster with its own fixed levels, not the player's trained army, so loading it from the barracks would be this game's invention rather than the client's. An empty Clan Castle is an ordinary state in the original; the donation system behind reinforcements is a social feature, not missing content.
 
@@ -86,17 +70,11 @@ implementation coverage is tracked in [the content inventory](CONTENT-INVENTORY.
 Town Hall weapons are covered in [Native defenses](NATIVE-DEFENSES.md), and the full hero,
 equipment and pet roster in [Native heroes](NATIVE-HEROES.md).
 
-## The original economy
+## Village economy
 
-Hitpoints, prices, durations and capacities are now original for every home building. The eight buildings that never had a source table — the Town Hall, both resource buildings, both storages, the Builder's Hut, the Hero Hall and the Blacksmith — took their hitpoints from a local curve until this pass; they now read the same pinned rows as everything else.
+Town Hall storage contributes to each resource cap. A fully upgraded Town Hall 18 village holds 31,000,000 gold and 31,000,000 elixir. Each total includes 5,000,000 in the hall and 6,500,000 in each of four stores. The dark elixir cap is 500,000, including 50,000 in the hall. Storage under construction only contributes after it is complete.
 
-Storage is the original allowance rather than this game's own curve, and the Town Hall counts its own store toward every cap the way the original does. A Town Hall 18 village holds 27,000,000 gold: 5,000,000 in the hall plus 6,500,000 in each of four stores. The flat 100,000 base allowance is gone. Dark elixir works the same way, and the hall alone holds dark from Town Hall 7.
-
-That capacity is what makes the ladder work rather than merely what limits it: every purchase a tier permits fits inside the storage that tier allows, and the margin is often thin — a Town Hall 16 holds 26,000,000 elixir against a 24,000,000 Spell Factory 9. The local curve it replaces was far more forgiving, and without the hall's own store the ladder does not close.
-
-Because storage now holds the original allowance, a prototype-sized purse would overflow it several times over, so a new village is granted the original's own opening amounts — 750 gold, 750 elixir and the 250 gems this game already gave — with its mines and collectors still holding produce to collect. Raid loot is capped by the room left at home, which is the original rule and now actually binds.
-
-Gold Mines, Elixir Collectors and Dark Elixir Drills produce at the original hourly rate and hold the original capacity at every level (`src/game/collector-production.ts`); the simulation, Info panel and fill artwork read the same rows. Produce earned under the old prototype curve above the new capacity is kept until collected rather than clipped.
+A new village starts with 750 gold, 750 elixir and 250 gems. The simulation and Info panel share hourly rates and producer capacities from [the APK profile](../reference/shop/README.md). Each floating collection indicator appears at the level’s own resource threshold and changes to its full frame when the producer reaches capacity. Old saves keep excess produce until collected.
 
 ### Offline collector catch-up (November 17, 2026)
 
@@ -138,7 +116,7 @@ The campaign keeps one thing the home village does not. A campaign-only identity
 
 ## Where this game still differs
 
-- **Counts before Town Hall 9.** A starter village opens with two Cannons rather than one, and Gold Mines, Elixir Collectors and both storages arrive a tier or two earlier. `LOCAL_COUNTS` in `src/game/tiers.ts` holds the five affected columns; all of them have converged on the original by Town Hall 9.
+- **Starting layout.** New villages begin at Town Hall 2 with one Gold Mine and one Elixir Collector, leaving a free slot for each during the first Build task.
 - **Research.** The current native roster uses its source level ladders and Laboratory, Barracks and factory gates. The five-level research limit belonged to the initial tier rollout; current troop and spell coverage is listed in [the content inventory](CONTENT-INVENTORY.md).
 
 ## Compatibility
