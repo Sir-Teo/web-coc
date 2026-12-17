@@ -17,7 +17,7 @@ from native_art.apk import attachment_source
 from native_art.layout import placements
 from native_art.ui_atlas import extent, pixel_bounds, placed_layer, ui_renderer
 from native_art.sc6 import SC6, require
-from native_art.source_csv import decoded_rows, records
+from native_art.source_csv import decoded_rows, inherited_levels, records
 
 REFERENCE = Path(__file__).resolve().parents[1] / 'reference/full-client'
 
@@ -46,7 +46,7 @@ def compare_levels(old, current, matches):
                 changedLevels=changes)
 
 
-def equipment_profile(archive, items, comparison):
+def equipment_profile(archive, items, comparison, original, abilities, ability_sha):
     """Export only the reviewed balance fields. Keep the old rows for saved replays."""
     globals_blob = archive.read('assets/logic/globals.csv')
     globals_table = records(decoded_rows(globals_blob))
@@ -56,10 +56,6 @@ def equipment_profile(archive, items, comparison):
         value = int(row['NumberValue'])
         require(value > 0, 'Invalid ' + name)
         return value
-
-    ability_blob = archive.read('assets/logic/special_abilities.csv')
-    abilities = records(decoded_rows(ability_blob))
-    original = json.loads((REFERENCE / 'combat.json').read_text())
 
     def columns(table, base, selected):
         result = {}
@@ -79,7 +75,7 @@ def equipment_profile(archive, items, comparison):
     return dict(
         version=json.loads(archive.read('assets/fingerprint.json'))['version'],
         itemTableSha256=sha256(archive.read('assets/logic/character_items.csv')).hexdigest(),
-        abilityTableSha256=sha256(ability_blob).hexdigest(),
+        abilityTableSha256=ability_sha,
         globalsSha256=sha256(globals_blob).hexdigest(),
         orePrices=dict(
             shiny=[[n, ore_price(f'COMMON_ORE_DIAMOND_COST_{n}')] for n in (1, 10, 100)],
@@ -100,10 +96,59 @@ def equipment_profile(archive, items, comparison):
     )
 
 
-def compare_icons(icons, items):
+def compare_queen_arrows(archive, items, comparison, original, abilities):
+    """Follow actual item and ability links on both sides of the projectile rename."""
+    art = json.loads((REFERENCE / 'projectile-art.json').read_bytes())
+    sources, arrows = {}, []
+
+    def table(path):
+        blob = archive.read('assets/' + path + '.csv')
+        sources[path] = sha256(blob).hexdigest()
+        return records(decoded_rows(blob))
+
+    missiles = table('logic/projectiles')
+    visuals = table('csv/skin_projectile_vis')
+
+    def linked(row):
+        return [key.strip() for field in ('MainAbilities', 'ExtraAbilities')
+                for key in row.get(field, '').split(';') if key.strip()]
+
+    for name in ('Piercing Arrow', 'Frozen Arrow', 'Monolith Arrow'):
+        current = comparison['changedNames'].get(name, name)
+        previous = linked(original['items'][name][0])
+        active = linked(items[current][0])
+        require(len(previous) == len(active), 'Review ability links for ' + current)
+        for old, new in zip(previous, active):
+            left = inherited_levels(original['abilities'][old])
+            right = inherited_levels(abilities[new])
+            old_key = left[0].get('ProjectileOnActivation') or left[0]['Projectile']
+            direct = 'ProjectileOnActivation' in right[0]
+            field = 'ProjectileOnActivation' if direct else 'ProjectileVisOverride'
+            new_key = right[0][field]
+            require(all(row[field] == new_key for row in right), 'Review projectile tiers for ' + new)
+            source, = (missiles if direct else visuals)[new_key]
+            pack = art['packs'][art['projectiles'][old_key]]
+            graph = (REFERENCE.parents[1] / 'public' / pack['path']).read_bytes()
+            require(sha256(graph).hexdigest() == pack['sha256'], 'Stale projectile graph for ' + old)
+            shipped = json.loads(graph)['projectiles'][old_key]
+            common = sorted(shipped.keys() & source.keys())
+            row = dict(item=current, ability=new, webAbility=old, link=field,
+                       projectile=new_key, webProjectile=old_key, export=source['ExportName'],
+                       sharedFields=common,
+                       differences={k: [shipped[k], source[k]] for k in common if shipped[k] != source[k]})
+            if direct:
+                fields = ('Damage', 'PenetratingRadius', 'PenetratingExtraRange',
+                          'PreferedTargetBuildingClass', 'ExtraDamagePercentageAgainstTarget')
+                row['abilityFields'] = {k: [r[k] for r in right] for k in fields}
+                row['abilityDifferences'] = {k: [r.get(k) for r in left] for k in fields
+                                             if [r.get(k) for r in left] != row['abilityFields'][k]}
+            arrows.append(row)
+    return dict(sources=sources, arrows=arrows)
+
+
+def compare_icons(icons, items, old):
     """An export can be reused by a deprecated prototype. Exclude those before matching."""
     roster = json.loads((REFERENCE / 'roster.json').read_text())
-    old = json.loads((REFERENCE / 'combat.json').read_text())['items']
     art = {r['name']: r for r in roster['portraits'] if r['category'] == 'equipment'}
     active = {k: v for k, v in icons.items() if not v['deprecated']}
     matches, missing = {}, []
@@ -186,7 +231,7 @@ branch. The active layout and device scale are unknown.</p>
     return html + '</html>\n'
 
 
-def inspect(archive, panels=None):
+def inspect(archive, panels=None, *, profile_only=False):
     key, blob = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(blob, max_decompressed_bytes=512 * 1024 ** 2)
     variants = {}
@@ -235,11 +280,18 @@ def inspect(archive, panels=None):
         icons[name] = dict(export=export, id=ui.exports[export], rarity=first.get('Rarity'),
                            deprecated=first.get('Deprecated', '').lower() == 'true',
                            hero=first.get('AllowedCharacters', '').rstrip(';'))
-    comparison = compare_icons(icons, items)
+    original = json.loads((REFERENCE / 'combat.json').read_bytes())
+    ability_blob = archive.read('assets/logic/special_abilities.csv')
+    abilities = records(decoded_rows(ability_blob))
+    comparison = compare_icons(icons, items, original['items'])
+    profile = equipment_profile(archive, items, comparison, original, abilities,
+                                sha256(ability_blob).hexdigest())
+    if not profile_only:
+        comparison['queenArrows'] = compare_queen_arrows(archive, items, comparison, original, abilities)
     return dict(fingerprintVersion=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 attachment=key, uiSha256=sha256(blob).hexdigest(), variants=variants,
                 itemControls=tile, detail=detail, dragHint=tip, comparison=comparison,
-                profile=equipment_profile(archive, items, comparison),
+                profile=profile,
                 iconExports=icons)
 
 
@@ -251,5 +303,5 @@ if __name__ == '__main__':
     parser.add_argument('--profile', action='store_true', help='Emit the web equipment profile only')
     args = parser.parse_args()
     with ZipFile(args.apk) as source:
-        report = inspect(source, args.panels)
+        report = inspect(source, args.panels, profile_only=args.profile)
         print(json.dumps(report['profile'] if args.profile else report, indent=2, ensure_ascii=False))
