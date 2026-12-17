@@ -621,6 +621,15 @@ test('Shield Brooch shows the linked upgrade, spends ore and equips on the Champ
   const dialog = forge(page);
   const slot = (action: string) => dialog.locator(`[data-action="${action}"]`);
   const card = slot('native-item:shield-brooch');
+  expect(await dialog.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain(
+    'smith-stage.png',
+  );
+  await expect(dialog.locator('.close-btn')).toHaveCSS('background-image', /inventory-close\.png/);
+  await expect(dialog.locator('.ore-balance')).toHaveCount(3);
+  await expect(dialog.locator('.ore-balance').first()).toHaveCSS(
+    'border-image-source',
+    /smith-counter\.png/,
+  );
   await expect(card.locator('.equipment-face')).toHaveCSS('background-image', /smith-epic\.png/);
   await expect(card.locator('.equipment-badge')).toHaveCSS(
     'background-image',

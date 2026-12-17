@@ -4,6 +4,7 @@
   "resourcesSha256": "84f277fc3041667a00a3d69d71ae308adb6401916f664f6030ddd28c579bd2ca",
   "textures": {
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
@@ -23,6 +24,21 @@
         660
       ],
       "sha256": "66619cbff3867f0729a20793aaa8ec5b458e7f74c41ba7213fef967302ebc530"
+    },
+    "stage": {
+      "source": {
+        "clip": 17894,
+        "frame": 0,
+        "layers": [
+          15570
+        ]
+      },
+      "path": "assets/hud-native/v19/smith-stage.png",
+      "size": [
+        1291,
+        328
+      ],
+      "sha256": "9df193f2baab3520a9231ca205cba52b43159302a5b47a06307ab4e91416150b"
     },
     "panel": {
       "source": {
@@ -177,6 +193,21 @@
         45
       ],
       "sha256": "3e3f079db13f1daca8c4cf8ea1e2442521c3c5d2438b796cb583db2ca54576d2"
+    },
+    "close": {
+      "source": {
+        "clip": 17561,
+        "frame": 0,
+        "layers": [
+          7963
+        ]
+      },
+      "path": "assets/hud-native/v19/inventory-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "4610ccb1158ecf81a541a5d00135a5111e9b0385d3701fe32c4630dc4e06fbf1"
     },
     "level-troop": {
       "source": {

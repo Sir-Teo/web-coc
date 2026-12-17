@@ -19,7 +19,8 @@ def generate(archive):
     resources = records(decoded_rows(data))
     root = ui.exports['blacksmith_inventory_popup_03']
     popup = placements(ui, root)
-    hero = placements(ui, popup['hero_window']['id'])['hero1']['id']
+    stage = popup['hero_window']['id']
+    hero = placements(ui, stage)['hero1']['id']
     pair = placements(ui, hero)
     socket = placements(ui, pair['slot1']['id'])
     counters = placements(ui, popup['resources_3']['id'])
@@ -43,6 +44,7 @@ def generate(archive):
     draw, asset = ui_renderer(archive, ui, meta, 'smith')
     for name, clip, layers, frame in [
         ('window', root, [5965], 0),
+        ('stage', stage, [15570], 0),
         ('panel', root, [7540], 0),
         ('tray', root, [17811], 0),
         ('common', bg, [6163, 13038, 3867], 0),
@@ -56,6 +58,13 @@ def generate(archive):
     ]:
         image = draw(frame_layers(ui, name, clip, layers, frame))
         yield asset(name, image, dict(clip=clip, frame=frame, layers=layers))
+    # The inventory already ships this exact close glyph and button in one sprite.
+    close = popup['close_button']['id']
+    image = draw(frame_layers(ui, 'close', close, [7963]))
+    path, png = asset('close', image, dict(clip=close, frame=0, layers=[7963]))
+    shared = path.with_name('inventory-close.png')
+    require(shared.read_bytes() == png, 'Review shared close button')
+    meta['assets']['close']['path'] = shared.relative_to(ROOT/'public').as_posix()
     # These base layers already ship for the deployment tray. Omit the additive sparkle.
     for frame, name in enumerate(('troop', 'maxed')):
         level = tile['lvlbadge']['id']
