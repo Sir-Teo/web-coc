@@ -12,7 +12,7 @@ interface's own design language.
 
 The extended Chromium audit opened all 64 registered panels across seven
 screen profiles, including two with simulated cutouts. It recorded 1,144
-screen states, 20,399 control instances and 288 distinct action families.
+screen states, 20,404 control instances and 288 distinct action families.
 Counts include repeated and disabled controls. The inventory checks names,
 dispatch, tab state and geometry. Separate interaction tests exercise selected
 journeys. The counts do not measure native screenshot parity.
@@ -28,6 +28,11 @@ Open `output/map-and-menu-audit/index.html` locally. Each profile also
 retains its own `controls.json`. Capturing one width keeps the other six
 profiles lightweight. The report and screenshots are ignored by Git.
 
+- [Village button checks](../tests/browser/hud-layout.spec.ts) cover starter
+  and developed villages at 22 sizes in Chromium and WebKit. They measure
+  column edges, row alignment, tap coverage and clearance around the army.
+  [The APK anchors](../reference/hud/README.md#main-village-positions) document
+  which positions come from the package.
 - [Map previews](../tests/browser/building-art.spec.ts) compare the placed
   artwork and move preview across 587 building and trap levels, with separate
   checks for alternate defenses and crafted tiers. The [portrait tests](../tests/building-portrait-art.test.ts)
