@@ -96,6 +96,8 @@ test('the live strip reveals every spell with just the edge arrows', async ({ pa
   const forward = page.getByRole('button', { name: 'Scroll army right' });
   const back = page.getByRole('button', { name: 'Scroll army left' });
   const cards = tray.locator('.troop-card');
+  await expect(page.locator('.cloud-veil')).toBeHidden();
+  await expect(cards.first()).toBeVisible();
   const count = await cards.count();
   expect(count).toBeGreaterThan(10);
   const covered = new Set<string>();

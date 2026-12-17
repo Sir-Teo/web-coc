@@ -186,7 +186,17 @@ def attack_strips(ui, clips):
     texture = None
     strips = {}
     for name in ('attack_menu', 'iphone_attack_menu', 'iphone5_attack_menu'):
+        # Each menu exposes one item area. Check every control before
+        # sharing it between troops and spells on all three layouts.
+        expected = {'item_area', 'item_area_bg', 'next_match', 'gradient_left',
+                    'gradient_right', 'scroll_left', 'scroll_right'}
+        if name == 'iphone_attack_menu':
+            expected.add('divider')
+        clip = ui.clip(clips[name])
+        require(len(clip['frames']) == 1 and len(clip['frames'][0]) == len(expected),
+                'Review attack strip timeline')
         nodes = {node['name']: node for node in ui.instances(clips[name], 0)}
+        require(nodes.keys() == expected, 'Review attack strip controls')
 
         def draws(key):
             node = nodes[key]
