@@ -202,14 +202,37 @@
   }
 }
 .mode-guide {
+  --guide-padding: 16px;
+  padding: var(--guide-padding);
   font-size: 15px;
-  h2,
-  h3 {
+  h2 {
     margin: 4px 0 10px;
   }
-  img {
-    vertical-align: middle;
-    height: 1.4em;
+  .league-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .league-icon {
+    flex: none;
+    position: relative;
+    width: clamp(40px, 12vw, 64px);
+    aspect-ratio: 1;
+    color: #ccffff;
+    font:
+      bold clamp(12px, 3.6vw, 18px)/1 'Clash Text',
+      sans-serif;
+    -webkit-text-stroke: 0.18em #131017;
+    paint-order: stroke fill;
+    b {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+  .league-short {
+    display: none;
   }
   table {
     width: 100%;
@@ -225,6 +248,9 @@
     text-align: left;
   }
   thead {
+    position: sticky;
+    top: calc(-1 * var(--guide-padding));
+    z-index: 1;
     background: #51342a;
     color: white;
   }
@@ -250,5 +276,24 @@
   }
   .battle-card .mode-log {
     width: 57px !important;
+  }
+}
+
+@media (max-width: 500px) {
+  .mode-guide {
+    --guide-padding: 10px;
+    .league-name {
+      display: none;
+    }
+    .league-short {
+      display: inline;
+    }
+    th,
+    td {
+      padding: 3px;
+    }
+    table {
+      font-size: clamp(12px, 3.4vw, 15px);
+    }
   }
 }

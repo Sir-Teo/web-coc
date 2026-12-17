@@ -3,6 +3,7 @@
 import json
 
 import numpy as np
+from PIL import Image
 
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
@@ -83,6 +84,48 @@ def generate(archive):
     badge = ui.exports[source['IconExportName']]
     ui_draw, _ = ui_renderer(archive, ui, meta, 'battle-mode')
     yield save('unranked', badge, [655], ui, ui_draw)
+
+    # Pack the small HUD poses in one column. Levels remain live text so three
+    # divisions share a single icon. Legend I has an empty first shimmer frame.
+    badges = []
+    exports = {}
+    cells = {}
+    for league, row in zip(leagues[1:], rows[1:]):
+        item = dict(zip(fields, row))
+        export = item['LeagueBannerIconHUD']
+        require(item['IconSWF'] == source['IconSWF'], 'League moved to a different display')
+        clip = ui.exports[export]
+        if export not in exports:
+            m = ui.clip(clip)
+            base, field, *extra, level = m['children']
+            require(base in ui.shapes and field == 13502 and level in (13894, 13898)
+                    and extra in ([], [13783], [13856, 13783]), 'Review small league layers')
+            if 13856 in extra:
+                require(not list(ui.draw_list(13856, 0)), 'Review Legend I shimmer pose')
+            ids = [base] + ([13783] if 13783 in extra else [])
+            layers = frame_layers(ui, export, clip, ids)
+            box = list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+            image = ui_draw(layers)
+            require(min(box) >= -32 and max(box) <= 32, 'Badge exceeds cell')
+            cell = Image.new('RGBA', (64, 64))
+            cell.alpha_composite(image, (32 + box[0], 32 + box[1]))
+            key = digest(cell.tobytes())
+            if key not in cells:
+                cells[key] = len(badges)
+                badges.append(cell)
+            anchor = placements(ui, clip)['league_level']
+            text = placements(ui, level)['level']
+            position = [round(v + anchor[axis] + 32, 2)
+                        for v, axis in zip(text['bounds'], ['x', 'y', 'x', 'y'])]
+            exports[export] = dict(clip=clip, layers=ids, cell=cells[key], text=position)
+        number = labels[item['TIDShort']].split()[-1]
+        require(league['name'].endswith(' ' + number), 'Review division label')
+        league.update(icon=export, level=number, short=labels[item['TIDShort']])
+    sheet = Image.new('RGBA', (64, 64 * len(badges)))
+    for index, cell in enumerate(badges):
+        sheet.paste(cell, (0, 64 * index))
+    path, blob = asset('leagues', sheet, dict(exports=exports, cells=len(badges)))
+    yield str(path.relative_to(ROOT)), blob
     yield 'reference/hud/battle-modes-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 

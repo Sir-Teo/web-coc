@@ -89,16 +89,24 @@ export function battleModes(m: GameModel, offer: GameModel['ladderPreview']) {
  </div>${attackFooter(ready)}`;
 }
 
+function leagueRow(row: (typeof leagues)[number]) {
+  if (!row.icon || !row.level) return '';
+  const sheet = assets.leagues;
+  const { exports, cells } = sheet.source;
+  const icon = exports[row.icon as keyof typeof exports];
+  const pos = pct(icon.cell, cells - 1);
+  const level = slot([0, 0, 64, 64], icon.text);
+  const image = `background-image:url('/${sheet.path}');background-size:100% ${cells * 100}%;background-position:0 ${pos}`;
+  return `<tr><th scope="row"><span class="league-title">
+    <span aria-hidden="true" class="league-icon" style="${image}"><b style="${level}">${html(row.level)}</b></span>
+    <span class="league-name">${html(row.name)}</span><span class="league-short">${html(row.short!)}</span>
+    </span></th><td>${row.minPlayers ? `${row.minPlayers}–` : '≤'}${n(row.maxPlayers)}</td><td>${row.attacks}</td></tr>`;
+}
+
 export function leagueGuide(m: GameModel) {
   return `<div class="modal-body mode-guide">
  <h2>${m.townhallLevel < minTownHall ? unlock : leagues[0].name}</h2>
- <p>Ranked Battle uses online tournaments with sign-up, battle and results phases. This village plays locally. Local battles and Ladder matches do not enter you in a tournament.</p>
+ <p>These limits apply to online tournaments. Your local battles and Ladder matches leave your rank unchanged.</p>
  <table><thead><tr><th>League</th><th>Group size</th><th>Attacks</th></tr></thead>
- <tbody>${leagues
-   .slice(1)
-   .map(
-     (row) =>
-       `<tr><th scope="row">${html(row.name)}</th><td>${row.minPlayers ? `${row.minPlayers}–` : '≤'}${n(row.maxPlayers)}</td><td>${row.attacks}</td></tr>`,
-   )
-   .join('')}</tbody></table></div>`;
+ <tbody>${leagues.slice(1).map(leagueRow).join('')}</tbody></table></div>`;
 }

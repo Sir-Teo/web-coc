@@ -20,252 +20,360 @@
       "name": "Skeleton League 1",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_skeleton_level",
+      "level": "1",
+      "short": "Skeleton 1"
     },
     {
       "id": "Skeleton2",
       "name": "Skeleton League 2",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_skeleton_level",
+      "level": "2",
+      "short": "Skeleton 2"
     },
     {
       "id": "Skeleton1",
       "name": "Skeleton League 3",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_skeleton_level",
+      "level": "3",
+      "short": "Skeleton 3"
     },
     {
       "id": "Barbarian3",
       "name": "Barbarian League 4",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_barb_level",
+      "level": "4",
+      "short": "Barbarian 4"
     },
     {
       "id": "Barbarian2",
       "name": "Barbarian League 5",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_barb_level",
+      "level": "5",
+      "short": "Barbarian 5"
     },
     {
       "id": "Barbarian1",
       "name": "Barbarian League 6",
       "attacks": 6,
       "minPlayers": 15,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_barb_level",
+      "level": "6",
+      "short": "Barbarian 6"
     },
     {
       "id": "Archer3",
       "name": "Archer League 7",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_archer_level",
+      "level": "7",
+      "short": "Archer 7"
     },
     {
       "id": "Archer2",
       "name": "Archer League 8",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_archer_level",
+      "level": "8",
+      "short": "Archer 8"
     },
     {
       "id": "Archer1",
       "name": "Archer League 9",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_archer_level",
+      "level": "9",
+      "short": "Archer 9"
     },
     {
       "id": "Wizard3",
       "name": "Wizard League 10",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_wizard_level",
+      "level": "10",
+      "short": "Wizard 10"
     },
     {
       "id": "Wizard2",
       "name": "Wizard League 11",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_wizard_level",
+      "level": "11",
+      "short": "Wizard 11"
     },
     {
       "id": "Wizard1",
       "name": "Wizard League 12",
       "attacks": 8,
       "minPlayers": 20,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_wizard_level",
+      "level": "12",
+      "short": "Wizard 12"
     },
     {
       "id": "Valkyrie3",
       "name": "Valkyrie League 13",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_valkyrie_level",
+      "level": "13",
+      "short": "Valkyrie 13"
     },
     {
       "id": "Valkyrie2",
       "name": "Valkyrie League 14",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_valkyrie_level",
+      "level": "14",
+      "short": "Valkyrie 14"
     },
     {
       "id": "Valkyrie1",
       "name": "Valkyrie League 15",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_valkyrie_level",
+      "level": "15",
+      "short": "Valkyrie 15"
     },
     {
       "id": "Witch3",
       "name": "Witch League 16",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_witch_level",
+      "level": "16",
+      "short": "Witch 16"
     },
     {
       "id": "Witch2",
       "name": "Witch League 17",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_witch_level",
+      "level": "17",
+      "short": "Witch 17"
     },
     {
       "id": "Witch1",
       "name": "Witch League 18",
       "attacks": 10,
       "minPlayers": 25,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_witch_level",
+      "level": "18",
+      "short": "Witch 18"
     },
     {
       "id": "Golum3",
       "name": "Golem League 19",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_golem_level",
+      "level": "19",
+      "short": "Golem 19"
     },
     {
       "id": "Golum2",
       "name": "Golem League 20",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_golem_level",
+      "level": "20",
+      "short": "Golem 20"
     },
     {
       "id": "Golum1",
       "name": "Golem League 21",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_golem_level",
+      "level": "21",
+      "short": "Golem 21"
     },
     {
       "id": "Pekka3",
       "name": "P.E.K.K.A League 22",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_pekka_level",
+      "level": "22",
+      "short": "P.E.K.K.A 22"
     },
     {
       "id": "Pekka2",
       "name": "P.E.K.K.A League 23",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_pekka_level",
+      "level": "23",
+      "short": "P.E.K.K.A 23"
     },
     {
       "id": "Pekka1",
       "name": "P.E.K.K.A League 24",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_pekka_level",
+      "level": "24",
+      "short": "P.E.K.K.A 24"
     },
     {
       "id": "Titan3",
       "name": "Titan League 25",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_titan_level",
+      "level": "25",
+      "short": "Titan 25"
     },
     {
       "id": "Titan2",
       "name": "Titan League 26",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_titan_level",
+      "level": "26",
+      "short": "Titan 26"
     },
     {
       "id": "Titan1",
       "name": "Titan League 27",
       "attacks": 12,
       "minPlayers": 30,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_titan_level",
+      "level": "27",
+      "short": "Titan 27"
     },
     {
       "id": "dragon3",
       "name": "Dragon League 28",
       "attacks": 14,
       "minPlayers": 40,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon1_level",
+      "level": "28",
+      "short": "Dragon 28"
     },
     {
       "id": "dragon2",
       "name": "Dragon League 29",
       "attacks": 14,
       "minPlayers": 40,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon1_level",
+      "level": "29",
+      "short": "Dragon 29"
     },
     {
       "id": "dragon1",
       "name": "Dragon League 30",
       "attacks": 14,
       "minPlayers": 40,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon1_level",
+      "level": "30",
+      "short": "Dragon 30"
     },
     {
       "id": "superdragon3",
       "name": "Electro League 31",
       "attacks": 18,
       "minPlayers": 50,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon2_level",
+      "level": "31",
+      "short": "Electro 31"
     },
     {
       "id": "superdragon2",
       "name": "Electro League 32",
       "attacks": 18,
       "minPlayers": 50,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon2_level",
+      "level": "32",
+      "short": "Electro 32"
     },
     {
       "id": "superdragon1",
       "name": "Electro League 33",
       "attacks": 18,
       "minPlayers": 50,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon2_level",
+      "level": "33",
+      "short": "Electro 33"
     },
     {
       "id": "Legendary3",
       "name": "Legend League III",
       "attacks": 24,
       "minPlayers": 50,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon3_level",
+      "level": "III",
+      "short": "Legend III"
     },
     {
       "id": "Legendary2",
       "name": "Legend League II",
       "attacks": 30,
       "minPlayers": 50,
-      "maxPlayers": 100
+      "maxPlayers": 100,
+      "icon": "icon_2025_league_small_dragon3_level",
+      "level": "II",
+      "short": "Legend II"
     },
     {
       "id": "Legendary1",
       "name": "Legend League I",
       "attacks": 8,
       "minPlayers": 0,
-      "maxPlayers": 1500
+      "maxPlayers": 1500,
+      "icon": "icon_2025_league_small_dragon4_level",
+      "level": "I",
+      "short": "Legend I"
     }
   ],
   "labels": {
@@ -502,7 +610,9 @@
     "map_2.sctx": "6b078bf5c7e5a0e39341d36de1dc52947c0df8870576b9db195214e3c37694ff",
     "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
     "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e",
-    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc"
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
   },
   "assets": {
     "wide": {
@@ -713,6 +823,190 @@
         132
       ],
       "sha256": "8d71dc35422072df640a94fa7afd9a3acb0b178714dac8b678ce8132aa1cd898"
+    },
+    "leagues": {
+      "source": {
+        "exports": {
+          "icon_2025_league_small_skeleton_level": {
+            "clip": 13906,
+            "layers": [
+              13342
+            ],
+            "cell": 0,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_barb_level": {
+            "clip": 13900,
+            "layers": [
+              13337
+            ],
+            "cell": 1,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_archer_level": {
+            "clip": 13899,
+            "layers": [
+              13336
+            ],
+            "cell": 2,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_wizard_level": {
+            "clip": 13910,
+            "layers": [
+              13346
+            ],
+            "cell": 3,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_valkyrie_level": {
+            "clip": 13908,
+            "layers": [
+              13344
+            ],
+            "cell": 4,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_witch_level": {
+            "clip": 13909,
+            "layers": [
+              13345
+            ],
+            "cell": 5,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_golem_level": {
+            "clip": 13904,
+            "layers": [
+              13340
+            ],
+            "cell": 6,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_pekka_level": {
+            "clip": 13905,
+            "layers": [
+              13341
+            ],
+            "cell": 7,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_titan_level": {
+            "clip": 13907,
+            "layers": [
+              13343
+            ],
+            "cell": 8,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_dragon1_level": {
+            "clip": 13901,
+            "layers": [
+              13338
+            ],
+            "cell": 9,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_dragon2_level": {
+            "clip": 13902,
+            "layers": [
+              13339
+            ],
+            "cell": 10,
+            "text": [
+              18.3,
+              36.65,
+              56.3,
+              62.65
+            ]
+          },
+          "icon_2025_league_small_dragon3_level": {
+            "clip": 13903,
+            "layers": [
+              13241,
+              13783
+            ],
+            "cell": 11,
+            "text": [
+              37.35,
+              36.65,
+              59.35,
+              59.65
+            ]
+          },
+          "icon_2025_league_small_dragon4_level": {
+            "clip": 13895,
+            "layers": [
+              13241,
+              13783
+            ],
+            "cell": 11,
+            "text": [
+              37.35,
+              36.65,
+              59.35,
+              59.65
+            ]
+          }
+        },
+        "cells": 12
+      },
+      "path": "assets/hud-native/v19/battle-mode-leagues.png",
+      "size": [
+        64,
+        768
+      ],
+      "sha256": "839e86dcdb1e13178bce38e34002330a5617e0e0ae18441ef7a84bca1802e988"
     }
   },
   "find": {

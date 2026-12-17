@@ -112,7 +112,7 @@ const starterHall = hashes[hallGraph]
   ? '/' + JSON.parse(await fs.readFile(path.join(dist, hallGraph), 'utf8')).scenes.buildings.textures[0].path
   : null;
 const firstRaidArt = [
-  /^\/assets\/hud-native\/v19\/(?:battle-guide-(?:window|content|selected|deselected|row|close)|battle-mode-.+|attack-footer-(?:army|panel|locked|info|empty|earned|highlights|stack|snack))\.webp$/,
+  /^\/assets\/hud-native\/v19\/(?:battle-guide-(?:window|content|selected|deselected|row|close)|battle-mode-(?!leagues).+|attack-footer-(?:army|panel|locked|info|empty|earned|highlights|stack|snack))\.webp$/,
   /^\/assets\/hud-native\/v19\/(?:attack-menu-(?:active|inactive|battle|battle-small|single-small|practice|check)|goblin-(?:tab|star|gold|elixir|dark|empty|attack))\.webp$/,
   /^\/assets\/hud-native\/v19\/(?:(?:combat|decision|log|raid|replay|score)-.+|result-(?!spin).+|settings-info|upgrade-buy)\.webp$/,
   /^\/assets\/hud-native\/campaign\.webp$/,

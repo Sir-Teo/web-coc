@@ -41,6 +41,15 @@ async function openCampaign(page) {
     });
     await page.locator('[data-action="panel-back"]').click();
   }
+  await page.locator('.mode-signup').click();
+  await expect(page.locator('.league-icon')).toHaveCount(36);
+  await page.locator('.league-icon').first().evaluate(async (badge) => {
+    const image = new Image();
+    image.src = getComputedStyle(badge).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1] ?? '';
+    if (!image.src.endsWith('.webp')) throw Error('Missing league sheet');
+    await image.decode();
+  });
+  await page.locator('[data-action="panel-back"]').click();
   await page.locator('.attack-bonus').click();
   await expect(page.locator('[data-panel="castle-repair"]')).toBeVisible();
   await page.locator('[data-action="panel-back"]').click();

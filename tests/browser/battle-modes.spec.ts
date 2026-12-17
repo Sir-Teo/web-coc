@@ -94,6 +94,10 @@ test('Info buttons open the seven packaged pages with legible rows and a separat
   await openVillage(page, 'tap');
   await page.locator('.attack-btn').tap();
   const back = page.locator('[data-action="panel-back"]');
+  let sheets = 0;
+  page.on('request', (request) => {
+    if (request.url().includes('/battle-mode-leagues.')) sheets++;
+  });
   for (const mode of ['battle', 'ranked']) {
     await page.locator(`[data-action="${mode}-info"]`).tap();
     const tabs = page.locator('.guide-tabs button');
@@ -131,8 +135,31 @@ test('Info buttons open the seven packaged pages with legible rows and a separat
       }
     }
     if (mode === 'ranked') {
+      expect(sheets).toBe(0);
       await page.locator('.guide-leagues').tap();
       await expect(page.locator('.mode-guide tbody tr')).toHaveCount(36);
+      const guide = page.locator('.mode-guide');
+      await expect(guide.locator('.league-icon b')).toHaveText([
+        ...Array.from({ length: 33 }, (_, i) => String(i + 1)),
+        'III',
+        'II',
+        'I',
+      ]);
+      await page.setViewportSize({ width: 320, height: 480 });
+      expect(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await expect.poll(() => sheets).toBe(1);
+      await guide.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      await expect
+        .poll(() =>
+          guide.evaluate((el) =>
+            Math.abs(
+              el.querySelector('thead')!.getBoundingClientRect().top -
+                el.getBoundingClientRect().top,
+            ),
+          ),
+        )
+        .toBeLessThan(2);
+      await page.screenshot({ path: `${out}/leagues-320-${browserName}.png` });
       await back.tap();
       await expect(page.locator('[data-guide-page="ranked-results"]')).toBeVisible();
       await expect(page.locator('.guide-leagues')).toBeFocused();
