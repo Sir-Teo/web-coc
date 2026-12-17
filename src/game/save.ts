@@ -25,7 +25,7 @@ import { isGearable } from './native-merges';
 import { superchargeCount } from './native-supercharge';
 import { HERO_KINDS, heroMaxLevel, itemHero, validItem, validPet } from './native-hero-data';
 import { validGear, validHeroRoster, validPetProgress } from './native-hero-village';
-import { guardianLevels, validGuardian } from './native-guardians';
+import { guardianLevels, validGuardian, validGuardianProgress } from './native-guardians';
 import { validInfernoMode } from './inferno-weapon';
 import { validSpellTowerWeapon } from './late-campaign';
 import { campaignStage, campaignStages, validCampaignCatalog } from './campaign-catalog';
@@ -454,6 +454,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
       !validGearMode(b.gearMode, b.kind) ||
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
       !validCraftedFields(b) ||
+      !validGuardianProgress(b) ||
       (b.improving !== undefined &&
         (b.upgradeEnd === undefined ||
           !(

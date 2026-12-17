@@ -1,0 +1,55 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/guardians": "79dc7248fa4d6baf5b588f41aef4c2b597ffaee433cee2ca35f4dd73597bed69",
+    "logic/characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "logic/upgrade_data": "4f6e0937a02915b2995f3a19e05c2465625bcf8cbd3bc4d409b31628675f6148",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+  },
+  "textures": {
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+  },
+  "pictures": {
+    "Longshot": {
+      "export": "longshot_portrait",
+      "clip": 11043,
+      "path": "assets/hud-native/v19/roster/longshot.webp",
+      "size": [
+        259,
+        252
+      ],
+      "sha256": "4fc4c0cf9eaaf9075ea0b08ee4eb199c593e0aa4c53b643f66530d6fecb52cda",
+      "upgrades": "GuardianGeneral"
+    },
+    "Smasher": {
+      "export": "smasher_portrait",
+      "clip": 11042,
+      "path": "assets/hud-native/v19/roster/smasher.webp",
+      "size": [
+        312,
+        250
+      ],
+      "sha256": "e0e1d33b0c7b1e1e56656b83fc0aa32b3bf817b18fdba459d3594279f8b495c0",
+      "upgrades": "GuardianSmasher"
+    },
+    "Logger": {
+      "export": "logger_portrait",
+      "clip": 11041,
+      "path": "assets/hud-native/v19/roster/logger.webp",
+      "size": [
+        433,
+        308
+      ],
+      "sha256": "97e7425d9a40202167583cb22fcdd9a9e8749f720222bf041ee72fcce90ceb86",
+      "upgrades": "GuardianGeneral"
+    }
+  },
+  "instructions": [
+    "<cffcc33>Guardians defend your village</c> when attacked in their own unique ways.",
+    "Select and upgrade Guardians. You can <cffcc33>switch between them anytime</c>.",
+    "Guardians <cffcc33>cannot defend while upgrading</c>. Choose a free Guardian to defend!",
+    "Guardians always spawn from their home building, <cffcc33>so place it wisely</c>."
+  ]
+}

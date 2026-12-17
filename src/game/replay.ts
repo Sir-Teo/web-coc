@@ -69,7 +69,8 @@ import {
 
 // Bump when combat rules change; old results remain readable even if playback expires.
 const SKY_WAGON_VERSION = 307;
-export const REPLAY_VERSION = SKY_WAGON_VERSION;
+const GUARDIAN_VERSION = 308;
+export const REPLAY_VERSION = GUARDIAN_VERSION;
 const beforeSkyWagon = TROOP_KEYS.filter((kind) => kind !== 'skywagon');
 
 /** Preserve the original serialized battle shape for pre-Workshop-9 recordings. */
@@ -638,6 +639,9 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
       : {}),
     ...(version >= 242 && s.spells.totem > 0 && s.spells.heal > 0
       ? { nativeHealingTotem: true as const }
+      : {}),
+    ...(version >= GUARDIAN_VERSION && s.buildings.some((b) => b.kind === 'townhall' && b.guardian === 'logger')
+      ? { nativeLoggerPushback: true as const }
       : {}),
     ...(version >= 250 &&
     s.spells.freeze > 0 &&
@@ -1498,6 +1502,9 @@ export function validateReplay(value: unknown): value is ReplayData {
       !validWeaponLevel(b.weaponLevel, b.kind, b.level) ||
       (b.geared !== undefined &&
         (b.geared !== true || !['cannon', 'archertower', 'mortar'].includes(b.kind))) ||
+      (b.guardianTraining !== undefined &&
+        (value.version < GUARDIAN_VERSION || !s.practice || b.kind !== 'townhall' ||
+          b.level < 18 || b.upgradeEnd === undefined || !validGuardian(b.guardianTraining))) ||
       ((b.guardian !== undefined || b.guardianLevel !== undefined) &&
         (b.kind !== 'townhall' ||
           b.level < 18 ||

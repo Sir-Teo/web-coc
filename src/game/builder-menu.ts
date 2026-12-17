@@ -1,3 +1,4 @@
+import { guardianLevelFor, trainingGuardian, GUARDIAN_NAMES } from './native-guardians';
 import catalog from '../../reference/builder-menu/queue-19.json' with { type: 'json' };
 import { craftedModules } from './crafted-defenses';
 import { BUILDINGS, buildPrice, needsBuilder, type BuildingKind, type Payment } from './data';
@@ -49,8 +50,10 @@ export function buildingJobDetail(b: Building) {
       return 'Gear Up';
     case 'weapon':
       return `Weapon level ${(b.weaponLevel ?? 1) + 1}`;
-    case 'guardian':
-      return `Guardian level ${(b.guardianLevel ?? 1) + 1}`;
+    case 'guardian': {
+      const kind = trainingGuardian(b)!;
+      return `Guardian level ${guardianLevelFor(b, kind) + 1} · ${GUARDIAN_NAMES[kind]}`;
+    }
     case 'supercharge':
       return `Supercharge ${(b.supercharge ?? 0) + 1}`;
     case 'module': {

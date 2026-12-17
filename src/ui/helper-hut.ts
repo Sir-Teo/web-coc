@@ -10,7 +10,7 @@ import {
 } from '../game/helpers';
 import { boostItem, MAGIC_ITEMS } from '../game/magic-items';
 import type { GameModel } from '../game/model';
-import { GUARDIAN_NAMES } from '../game/native-guardians';
+import { GUARDIAN_NAMES, guardianLevelFor, trainingGuardian } from '../game/native-guardians';
 
 export const conversionResourceName = (r: ConvertResource) =>
   r === 'dark' ? 'Dark Elixir' : r === 'gold' ? 'Gold' : 'Elixir';
@@ -43,8 +43,11 @@ export function helperTargetDetail(model: GameModel, target: HelperTarget): stri
   if (building.constructing) return `Construction · Level ${building.level} · ${location}`;
   if (building.improving === 'weapon')
     return `Weapon · Level ${building.weaponLevel ?? 1} → ${(building.weaponLevel ?? 1) + 1} · ${location}`;
-  if (building.improving === 'guardian')
-    return `${GUARDIAN_NAMES[building.guardian ?? 'longshot']} · Level ${building.guardianLevel ?? 1} → ${(building.guardianLevel ?? 1) + 1} · ${location}`;
+  const training = trainingGuardian(building);
+  if (training) {
+    const level = guardianLevelFor(building, training);
+    return `${GUARDIAN_NAMES[training]} · Level ${level} → ${level + 1} · ${location}`;
+  }
   if (building.improving === 'supercharge')
     return `Supercharge ${building.supercharge ?? 0} → ${(building.supercharge ?? 0) + 1} · ${location}`;
   if (building.improving === 'gearup') return `Gear-up · Level ${building.level} · ${location}`;

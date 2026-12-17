@@ -4,7 +4,7 @@ import { moduleUpgrade } from './crafted-defenses';
 import { BUILDINGS, upgradeCost, upgradeSeconds, type Resource } from './data';
 import type { Building, GameModel } from './model';
 import { townHallWeaponUpgrade } from './native-defense-stats';
-import { guardianUpgrade } from './native-guardians';
+import { guardianUpgrade, guardianLevelFor, trainingGuardian } from './native-guardians';
 import { gearUpQuote, isGearable, townHallMergeInputs } from './native-merges';
 import { superchargeQuote } from './native-supercharge';
 
@@ -59,8 +59,10 @@ function catalogPrice(b: Building) {
       return isGearable(b.kind) ? gearUpQuote(b.kind) : null;
     case 'weapon':
       return townHallWeaponUpgrade(b.level, b.weaponLevel);
-    case 'guardian':
-      return guardianUpgrade(b.guardian ?? 'longshot', b.guardianLevel ?? 1);
+    case 'guardian': {
+      const kind = trainingGuardian(b)!;
+      return guardianUpgrade(kind, guardianLevelFor(b, kind));
+    }
     case 'module': {
       if (!b.moduleUpgrade) return null;
       const { kind, module } = b.moduleUpgrade;

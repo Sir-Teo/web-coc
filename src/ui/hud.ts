@@ -381,6 +381,7 @@ import {
   GUARDIAN_KINDS,
   GUARDIAN_NAMES,
   guardianStats,
+  trainingGuardian,
   guardianUpgrade,
 } from '../game/native-guardians';
 
@@ -2727,9 +2728,16 @@ export class HUD {
       }
       case 'guardian-next': {
         const current = m.townhall?.guardian ?? 'longshot';
-        m.selectGuardian(
-          GUARDIAN_KINDS[(GUARDIAN_KINDS.indexOf(current) + 1) % GUARDIAN_KINDS.length],
-        );
+        if (!m.townhall) break;
+        const training = trainingGuardian(m.townhall);
+        const index = GUARDIAN_KINDS.indexOf(current);
+        for (let offset = 1; offset < GUARDIAN_KINDS.length; offset++) {
+          const next = GUARDIAN_KINDS[(index + offset) % GUARDIAN_KINDS.length];
+          if (next !== training) {
+            m.selectGuardian(next);
+            break;
+          }
+        }
         break;
       }
       case 'guardian-upgrade':
@@ -6735,7 +6743,7 @@ export class HUD {
       'guardian-next',
       `<span>${GUARDIAN_NAMES[kind]}</span><small>Level ${b.guardianLevel ?? 1}</small>`,
       'game-btn',
-      `aria-label="Switch Town Hall Guardian (currently ${GUARDIAN_NAMES[kind]})" ${b.improving === 'guardian' ? 'disabled' : ''}`,
+      `aria-label="Switch Town Hall Guardian (currently ${GUARDIAN_NAMES[kind]})"`,
     )}${
       next
         ? this.contextPaidButton('upgrade', 'guardian-upgrade', `Guardian ${next.level}`, next)

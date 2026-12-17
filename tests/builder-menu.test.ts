@@ -88,7 +88,7 @@ describe('builder menu', () => {
   const specialJobs: [Building['kind'], Partial<Building>, string][] = [
     ['cannon', { level: 7, improving: 'gearup' }, 'Gear Up'],
     ['townhall', { level: 17, improving: 'weapon', weaponLevel: 3 }, 'Weapon level 4'],
-    ['townhall', { level: 18, improving: 'guardian', guardianLevel: 2 }, 'Guardian level 3'],
+    ['townhall', { level: 18, improving: 'guardian', guardianLevel: 2 }, 'Guardian level 3 · Longshot'],
     ['cannon', { level: 21, improving: 'supercharge', supercharge: 1 }, 'Supercharge 2'],
     [
       'craftingstation',

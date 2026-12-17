@@ -4,6 +4,8 @@ import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { emptyArmy, emptySpells } from '../src/game/army';
 import { guardianStats, guardianUpgrade, type GuardianKind } from '../src/game/native-guardians';
 import type { GuardianDefender } from '../src/game/defenders';
+import { replayBattle, REPLAY_VERSION, type ReplayData } from '../src/game/replay';
+import { buildingJobDetail } from '../src/game/builder-menu';
 import { validateSave } from '../src/game/save';
 import { guardianFreezeBattle } from './fixtures/guardian-freeze';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
@@ -29,7 +31,7 @@ const run = (m: GameModel, seconds: number, step = 0.05) => {
   for (let t = 0; t < seconds - 1e-9 && !m.battle!.finished; t += step) m.step(step);
 };
 const guardianOf = (m: GameModel) =>
-  m.battle!.defenders!.find((d) => d.kind === 'guardian') as GuardianDefender;
+  m.battle!.defenders?.find((d) => d.kind === 'guardian') as GuardianDefender;
 
 describe('Town Hall 18 Guardians', () => {
   it('reads Guardian stats and upgrades from the client rows', () => {
@@ -43,7 +45,7 @@ describe('Town Hall 18 Guardians', () => {
     expect(smasher.deathSpell?.name).toBe('SmasherRageArea');
     expect(smasher.homeRage).toEqual({ damage: 0.6, speed: 1.5 });
     const logger = guardianStats('logger', 5);
-    expect(logger).toMatchObject({ hp: 12000, range: 7, alert: 15, pushback: 1.5 });
+    expect(logger).toMatchObject({ hp: 12000, range: 7, alert: 15, pushback: 1 });
     expect(logger.damage).toBeCloseTo(875, 6);
     expect(logger.pierce).toEqual({ radius: 1.8, extra: 6 });
     expect(guardianUpgrade('longshot', 1)).toEqual({
@@ -156,3 +158,88 @@ describe('Town Hall 18 Guardians', () => {
     expect(validateSave(m.state)).toBe(true);
   });
 });
+
+it.each([
+  [307, 1.5],
+  [308, 1],
+])('pins Logger travel for recording %i', (version, distance) => {
+  const m = arena('logger');
+  const setup = (m as unknown as { recording: ReplayData }).recording.initial;
+  m.battle = replayBattle(setup, version);
+  m.activeTroop = 'golem';
+  expect(m.deploy(24, 18)).toBe(true);
+  const target = m.battle.units[0];
+  target.springUntil = 1e9;
+  const before = { x: target.x, y: target.y };
+  for (let i = 0; i < 120 && target.hp === target.maxHp; i++) m.step(0.05);
+  expect(target.hp).toBeLessThan(target.maxHp);
+  expect(target.airPush).toBeDefined();
+  target.springUntil = undefined;
+  run(m, 0.25);
+  expect(Math.hypot(target.x - before.x, target.y - before.y)).toBeCloseTo(distance, 6);
+});
+
+function guardianVillage() {
+  const m = new GameModel();
+  m.state.obstacles = [];
+  m.state.buildings = [
+    { ...makeBuilding(1, 'townhall', 20, 20, 18), guardian: 'smasher' as const, guardianLevel: 2 },
+    makeBuilding(2, 'builder', 3, 3, 1),
+    makeBuilding(3, 'builder', 6, 3, 1),
+  ];
+  m.state.nextId = 1000;
+  m.state.elixir = 50_000_000;
+  m.state.army = { ...emptyArmy(), giant: 1 };
+  return m;
+}
+
+it('keeps previously shared levels, price and training identity through switching and save reload', () => {
+  const m = guardianVillage();
+  const hall = m.townhall!;
+  expect(guardianUpgrade('smasher', 2)).toMatchObject({ cost: 16_000_000, seconds: 7 * 86400 });
+  expect(m.upgradeGuardian()).toBe(true);
+  expect(m.state.elixir).toBe(34_000_000);
+  expect(hall.upgradeEnd).toBe(m.clock + 7 * 86400000);
+  expect(m.selectGuardian('logger')).toBe(true);
+  expect(m.selectGuardian('smasher')).toBe(false);
+  expect(buildingJobDetail(hall)).toContain('Smasher');
+  expect(validateSave(m.state)).toBe(true);
+  const restored = new GameModel(JSON.parse(JSON.stringify(m.state)));
+  restored.tick(hall.upgradeEnd!);
+  expect(restored.townhall).toMatchObject({
+    guardian: 'logger',
+    guardianLevel: 2,
+    guardianRoster: { longshot: 2, smasher: 3, logger: 2 },
+  });
+  expect(restored.selectGuardian('smasher')).toBe(true);
+  expect(restored.townhall?.guardianLevel).toBe(3);
+  expect(validateSave(restored.state)).toBe(true);
+  restored.townhall!.guardianRoster!.smasher = 10;
+  expect(validateSave(restored.state)).toBe(false);
+});
+
+it.each([false, true])(
+  'keeps only the free defender in a portable attack (switched %s)',
+  (switched) => {
+    const m = guardianVillage();
+    expect(m.upgradeGuardian()).toBe(true);
+    if (switched) expect(m.selectGuardian('longshot')).toBe(true);
+    m.startBattle(0, true);
+    m.activeTroop = 'giant';
+    expect(m.deploy(10, 14)).toBe(true);
+    run(m, 0.2);
+    expect(guardianOf(m)?.guardian).toBe(switched ? 'longshot' : undefined);
+    m.finishBattle();
+    const data = parseReplayFile(JSON.stringify(makeReplayFile(m.state.raidLog[0].replay!)));
+    expect(data.version).toBe(REPLAY_VERSION);
+    expect(data.initial.buildings.find((b) => b.kind === 'townhall')?.guardianTraining).toBe(
+      'smasher',
+    );
+    const viewer = new GameModel();
+    viewer.battle = replayBattle(data.initial, data.version);
+    viewer.activeTroop = 'giant';
+    expect(viewer.deploy(10, 14)).toBe(true);
+    run(viewer, 0.2);
+    expect(guardianOf(viewer)?.guardian).toBe(switched ? 'longshot' : undefined);
+  },
+);

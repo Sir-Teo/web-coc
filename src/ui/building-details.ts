@@ -1,3 +1,4 @@
+import { finishGuardianLevel } from '../game/native-guardians';
 import { BUILDINGS } from '../game/data';
 import type { Building } from '../game/model';
 import type { ModuleLevels } from '../game/crafted-defenses';
@@ -63,7 +64,7 @@ export function buildingDetailDestination(
         next.supercharge = (b.supercharge ?? 0) + 1;
         break;
       case 'guardian':
-        next.guardianLevel = (b.guardianLevel ?? 1) + 1;
+        finishGuardianLevel(next);
         break;
       case 'module': {
         if (!b.moduleUpgrade) return null;

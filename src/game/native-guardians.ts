@@ -1,3 +1,4 @@
+import profile from '../../reference/hud/guardians-19.json' with { type: 'json' };
 import { battleMapSize } from './grid';
 import { nonWallBuildings } from './building-lists';
 import { defenderHitPoisonScales } from './defender-hit-poison';
@@ -47,6 +48,57 @@ export const validGuardian = (value: unknown) =>
 export const guardianLevels = (kind: GuardianKind) =>
   nativeLevelCount('guardians', GUARDIAN_SOURCE[kind]);
 
+// Before separate upgrades, the Town Hall stored one level for all three.
+// Seed every Guardian at that earned level on the first completed upgrade.
+export const guardianLevelFor = (hall: Building, kind: GuardianKind) =>
+  hall.guardianRoster?.[kind] ?? hall.guardianLevel ?? 1;
+
+export const trainingGuardian = (hall: Building) =>
+  hall.improving === 'guardian'
+    ? (hall.guardianTraining ?? hall.guardian ?? 'longshot')
+    : undefined;
+
+export function finishGuardianLevel(hall: Building) {
+  const kind = trainingGuardian(hall);
+  if (!kind) return;
+  const prior = hall.guardianLevel ?? 1;
+  const roster = hall.guardianRoster ?? { longshot: prior, smasher: prior, logger: prior };
+  hall.guardianRoster = { ...roster, [kind]: roster[kind] + 1 };
+  hall.guardianLevel = hall.guardianRoster[hall.guardian ?? 'longshot'];
+}
+
+export function validGuardianProgress(hall: Building) {
+  const roster = hall.guardianRoster;
+  if (
+    roster !== undefined &&
+    (hall.kind !== 'townhall' ||
+      hall.level < 18 ||
+      !roster ||
+      typeof roster !== 'object' ||
+      Array.isArray(roster) ||
+      Object.keys(roster).length !== GUARDIAN_KINDS.length ||
+      !GUARDIAN_KINDS.every(
+        (kind) =>
+          Object.hasOwn(roster, kind) &&
+          Number.isInteger(roster[kind]) &&
+          roster[kind] >= 1 &&
+          roster[kind] <= guardianLevels(kind),
+      ) ||
+      roster[hall.guardian ?? 'longshot'] !== hall.guardianLevel)
+  )
+    return false;
+  if (
+    hall.guardianTraining !== undefined &&
+    (hall.improving !== 'guardian' || !validGuardian(hall.guardianTraining))
+  )
+    return false;
+  const training = trainingGuardian(hall);
+  return (
+    !training ||
+    (validGuardian(training) && guardianLevelFor(hall, training) < guardianLevels(training))
+  );
+}
+
 export interface GuardianStats {
   kind: GuardianKind;
   level: number;
@@ -71,7 +123,7 @@ export interface GuardianStats {
 }
 const guardianRow = (kind: GuardianKind, level: number): NativeRow =>
   nativeRow('guardians', GUARDIAN_SOURCE[kind], level);
-export function guardianStats(kind: GuardianKind, level = 1): GuardianStats {
+export function guardianStats(kind: GuardianKind, level = 1, legacy = false): GuardianStats {
   const row = guardianRow(kind, level);
   const character = text(row, 'CharacterDatas');
   const c = nativeRow('characters', character, num(row, 'CharacterLevels', 1));
@@ -98,7 +150,7 @@ export function guardianStats(kind: GuardianKind, level = 1): GuardianStats {
       delay: seconds(c, 'DieDamageDelay'),
       air: flag(c, 'DieDamageAffectsAir'),
     },
-    pushback: tiles(c, 'Pushback'),
+    pushback: kind === 'logger' && !legacy ? profile.loggerPushback : tiles(c, 'Pushback'),
     ...(flag(c, 'PenetratingProjectile')
       ? {
           pierce: {
@@ -123,23 +175,12 @@ export function guardianStats(kind: GuardianKind, level = 1): GuardianStats {
   }
   return stats;
 }
-/** Builder upgrade from `level` to `level + 1` (upgrade_data.csv GuardianGeneral). */
+/** The level being left indexes the payment in upgrade_data.csv. */
 export function guardianUpgrade(kind: GuardianKind, level: number) {
-  if (level >= guardianLevels(kind)) return null;
-  const data = text(guardianRow(kind, 1), 'UpgradeData');
-  const row = nativeRow('upgrades', data, level);
-  return {
-    level: level + 1,
-    cost: num(row, 'UpgradeCost'),
-    seconds:
-      num(row, 'UpgradeTimeDays') * 86400 +
-      num(row, 'UpgradeTimeHours') * 3600 +
-      num(row, 'UpgradeTimeMinutes') * 60 +
-      num(row, 'UpgradeTimeSeconds'),
-    resource: ({ Gold: 'gold', Elixir: 'elixir', DarkElixir: 'dark' } as const)[
-      text(row, 'UpgradeResource') as 'Elixir'
-    ],
-  };
+  const quote = profile.guardians[GUARDIAN_SOURCE[kind]].upgrades[level - 1];
+  if (!quote) return null;
+  const [cost, seconds] = quote;
+  return { level: level + 1, cost, seconds, resource: 'elixir' as const };
 }
 export const guardianPoisonScale = () =>
   nativeGlobal('GUARDIAN_POISON_SPEED_MULTIPLIER', 100) / 100;
@@ -164,6 +205,7 @@ export function createGuardian(battle: Battle, th: Building, id: number): Guardi
   )
     return null;
   const kind = th.guardian ?? 'longshot';
+  if (th.guardianTraining === kind) return null;
   const stats = guardianStats(kind, th.guardianLevel ?? 1);
   const home = center(th);
   return {
@@ -194,7 +236,7 @@ export function createGuardian(battle: Battle, th: Building, id: number): Guardi
 export function stepGuardian(ctx: NativeTroopContext, g: GuardianDefender, dt: number) {
   const battle = ctx.battle;
   const at = battle.elapsed;
-  const stats = guardianStats(g.guardian, g.level);
+  const stats = guardianStats(g.guardian, g.level, !battle.nativeLoggerPushback);
   g.attacking = false;
   if (g.hp <= 0) {
     if (g.deathResolved || g.defeatedAt === undefined) return;

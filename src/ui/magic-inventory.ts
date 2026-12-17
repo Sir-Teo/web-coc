@@ -32,7 +32,7 @@ export function magicBookTargets(m: GameModel): InventoryBookTarget[] {
       target: { building: b.id },
       category: 'building',
       action: `book-building:${b.id}`,
-      key: `building.${b.id}.${b.level}.${b.improving ?? (b.constructing ? 'construct' : 'upgrade')}.${module?.kind ?? ''}.${module?.module ?? ''}.${moduleLevel}.${b.weaponLevel ?? ''}.${b.guardianLevel ?? ''}.${b.supercharge ?? ''}`,
+      key: `building.${b.id}.${b.level}.${b.improving ?? (b.constructing ? 'construct' : 'upgrade')}.${module?.kind ?? ''}.${module?.module ?? ''}.${moduleLevel}.${b.weaponLevel ?? ''}.${b.improving === 'guardian' ? buildingJobDetail(b) : ''}.${b.supercharge ?? ''}`,
       name: BUILDINGS[b.kind].name,
       detail: `${module ? `${craftedName(module.kind)} · ` : ''}${buildingJobDetail(b)}${b.constructing ? ` · Level ${b.level}` : ''} · Tile ${b.x}, ${b.y}`,
       end: b.upgradeEnd,

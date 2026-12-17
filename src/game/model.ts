@@ -555,6 +555,9 @@ import {
   GUARDIAN_KINDS,
   GUARDIAN_NAMES,
   guardianUpgrade,
+  guardianLevelFor,
+  trainingGuardian,
+  finishGuardianLevel,
   stepGuardians,
   type GuardianKind,
 } from './native-guardians';
@@ -644,6 +647,8 @@ export interface Building {
   /** Town Hall 18 Guardian selection and its level. */
   guardian?: GuardianKind;
   guardianLevel?: number;
+  guardianRoster?: Record<GuardianKind, number>;
+  guardianTraining?: GuardianKind;
   /** Geared-up Cannon, Archer Tower or Mortar: permanently uses the client Alt* attack. */
   geared?: true;
 }
@@ -944,6 +949,8 @@ export interface Battle {
   nativeDefenderFreezeCue?: true;
   /** Version 250: a Freeze on a waiting Guardian delays its launch. */
   nativeGuardianActivationFreeze?: true;
+  /** Version 308 uses the version 19 Logger displacement. */
+  nativeLoggerPushback?: true;
   /** Version 69: penetrating equipment damages each spawned defender directly once. */
   nativeEquipmentDashHits?: true;
   /** Version 69: defending heroes act only for the unfrozen/unstunned part of a step. */
@@ -3321,7 +3328,7 @@ export class GameModel {
           b.supercharge = (b.supercharge ?? 0) + 1;
           this.countAchievements('supercharge');
           stones = awardStones(this.state, 'supercharge');
-        } else if (b.improving === 'guardian') b.guardianLevel = (b.guardianLevel ?? 1) + 1;
+        } else if (b.improving === 'guardian') finishGuardianLevel(b);
         else if (b.improving === 'module' && b.moduleUpgrade) {
           const { kind, module } = b.moduleUpgrade;
           const levels = [...(b.craftedModules?.[kind] ?? [1, 1, 1])] as ModuleLevels;
@@ -3884,6 +3891,7 @@ export class GameModel {
     delete b.upgradeStart;
     delete b.upgradeEnd;
     delete b.upgradePayment;
+    delete b.guardianTraining;
     delete b.improving;
     delete b.moduleUpgrade;
   }
@@ -4027,11 +4035,14 @@ export class GameModel {
     if (this.battle) return false;
     const th = this.townhall;
     if (!th || th.level < 18 || !GUARDIAN_KINDS.includes(kind)) return false;
-    if (th.improving === 'guardian') {
-      this.notify('Finish the Guardian upgrade before switching Guardians.');
+    const training = trainingGuardian(th);
+    if (training === kind) {
+      this.notify(`${GUARDIAN_NAMES[kind]} is upgrading.`);
       return false;
     }
+    if (training) th.guardianTraining = training;
     th.guardian = kind;
+    th.guardianLevel = guardianLevelFor(th, kind);
     this.notify(`${GUARDIAN_NAMES[kind]} now guards your Town Hall.`);
     this.changed();
     return true;
@@ -4105,7 +4116,7 @@ export class GameModel {
     this.changed();
     return true;
   }
-  /** Town Hall 18: upgrade the selected Guardian with a builder (upgrade_data GuardianGeneral). */
+  /** Town Hall 18: upgrade the selected Guardian with its own builder quote. */
   upgradeGuardian() {
     if (this.battle) return false;
     const th = this.townhall;
@@ -4142,6 +4153,7 @@ export class GameModel {
     }
     this.startBuildingUpgrade(th, next);
     th.improving = 'guardian';
+    th.guardianTraining = reviewedGuardian;
     this.notify(`Upgrading ${GUARDIAN_NAMES[th.guardian ?? 'longshot']} to level ${next.level}.`);
     this.changed();
     return true;
@@ -7914,7 +7926,14 @@ export class GameModel {
     this.practiceGuide = null;
     const heroes = drill ? structuredClone(drill.heroes) : this.heroSetups();
     const buildings = practice
-      ? this.state.buildings.map((building) => ({ ...building, hp: building.maxHp, cooldown: 0 }))
+      ? this.state.buildings.map((building) => {
+          const copy = { ...building, hp: building.maxHp, cooldown: 0 };
+          // Only the selected defender and any unavailable Guardian enter the replay.
+          delete copy.guardianRoster;
+          const training = trainingGuardian(building);
+          if (training) copy.guardianTraining = training;
+          return copy;
+        })
       : catalog === 'goblin-v1'
         ? nativeBuildings(index)
         : enemyBase(index);
