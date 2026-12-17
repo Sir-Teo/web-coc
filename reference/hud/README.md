@@ -68,6 +68,27 @@ selected defender in place. Temporary Super Troop boosts are excluded.
 python3 scripts/import-apk-player-profile.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+### Hero and pet details
+
+The [portrait records](roster-sources-19.json) trace the six default hero
+skins through `heroes.csv` and `skins.csv`. The Dragon Duke's `BigPicture`
+points to the Battle Copter in this package. His default skin instead has
+his own portrait, `dd_original.sctx`. All twelve pets have dedicated large
+pictures. The [runtime data](roster-info-19.json) pairs each image with the
+description selected by its `InfoTID`.
+
+The web profile opens one portrait in the shared unit detail frame. The
+navigation and layout are browser choices. Locked heroes preview level one
+at the current Town Hall or the minimum required tier, whichever is higher.
+Owned heroes use their current equipment and permanent levels. Pets show
+their assigned hero and availability. The management button opens the
+matching Hero Hall or Pet House entry when the facility exists. Back returns
+to the same detail view, then to the original profile tile.
+
+```sh
+python3 scripts/import-apk-roster-info.py "/path/to/Clash of Clans 19.32.21.apk" --check
+```
+
 ### Siege machine controls
 
 The [Workshop manifest](siege-controls-19.json) records two additional

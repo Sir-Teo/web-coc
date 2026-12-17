@@ -35,7 +35,7 @@ export function panelFrame(id: PanelId, body: string, text: PanelText, options: 
     id === 'building-upgrade' && review?.charge
       ? chargeBolts(review.kind, review.charge - 1, 'charge-progress')
       : '';
-  const unitInfo = id === 'troop-info' || id === 'spell-info';
+  const unitInfo = id === 'troop-info' || id === 'spell-info' || id === 'roster-info';
   const backLabel = parent && `Back to ${resolve(PANELS[parent].title)}`;
   const back = backLabel
     ? button(

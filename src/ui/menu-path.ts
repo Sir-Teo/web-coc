@@ -9,6 +9,7 @@ export type Panel = PanelId | null;
 const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
   campaign: ['battle-log'],
   settings: ['deployment-size'],
+  'roster-info': ['heroes', 'pets'],
   'spell-info': ['research'],
   'troop-info': ['research'],
   'research-queue': ['research', 'research-review'],
@@ -26,7 +27,7 @@ const PANEL_DETAIL_LINKS: Partial<Record<PanelId, readonly PanelId[]>> = {
     'buildings',
     'progression',
   ],
-  achievements: ['troop-info', 'spell-info', 'heroes', 'pets', 'castle-repair', 'bonus-info', 'starter', 'treasury'],
+  achievements: ['roster-info', 'troop-info', 'spell-info', 'heroes', 'pets', 'castle-repair', 'bonus-info', 'starter', 'treasury'],
   'magic-items': ['treasury', 'trader', 'buildings', 'research', 'heroes', 'pets'],
   trader: ['trader-equipment', 'magic-items', 'blacksmith', 'progression'],
   'trader-equipment': ['trader', 'blacksmith', 'heroes', 'progression'],

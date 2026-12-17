@@ -5,6 +5,7 @@ import { panelFrame } from '../src/ui/panel-frame';
 
 describe('Shared dialog frame', () => {
   const state = {
+    roster: vi.fn(() => 'Archer Queen'),
     troop: vi.fn(() => 'A & B'),
     spell: vi.fn(() => 'Spell'),
     surrender: vi.fn(() => 'Surrender?'),

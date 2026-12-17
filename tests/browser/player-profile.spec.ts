@@ -59,7 +59,7 @@ test('chief profile uses real league labels and fits portrait and landscape', as
   await profile.locator('[data-action="achievement-jump:army"]').tap();
   await expect(profile.locator('.profile-army')).toBeFocused();
   await page.screenshot({ path: info.outputPath('army.png') });
-  for (const panel of ['troop-info', 'spell-info', 'heroes', 'pets']) {
+  for (const panel of ['troop-info', 'spell-info', 'roster-info']) {
     const tile = profile.locator(`button[data-action^="${panel}:"]`).first();
     await tile.tap();
     await page.locator(`[data-panel="${panel}"] [data-action="panel-back"]`).tap();
@@ -104,10 +104,12 @@ test('maxed research, hero levels and the active guardian follow village progres
   const profile = page.locator('.profile-overview');
   await expect(profile.locator('.chief-score')).toContainText('Legend League');
   await expect(profile.locator('.chief-badge b')).toHaveCount(0);
-  await expect(profile.locator('[data-action="heroes:king"] [data-badge=hero-max]')).toHaveText(
-    String(levels.king),
+  await expect(
+    profile.locator('[data-action="roster-info:king"] [data-badge=hero-max]'),
+  ).toHaveText(String(levels.king));
+  await expect(profile.locator('[data-action="roster-info:queen"] [data-badge=hero]')).toHaveText(
+    '23',
   );
-  await expect(profile.locator('[data-action="heroes:queen"] [data-badge=hero]')).toHaveText('23');
   await expect(profile.locator('[data-action="troop-info:swordsman"] [data-badge=max]')).toHaveText(
     String(levels.swordsman),
   );
@@ -115,7 +117,69 @@ test('maxed research, hero levels and the active guardian follow village progres
   await expect(profile.locator('[data-roster=guardians] b')).toHaveText(['2', '2', '2']);
   await profile.locator('[data-action="achievement-jump:army"]').tap();
   await page.screenshot({ path: info.outputPath('advanced-army.png') });
-  await profile.locator('[data-action="heroes:queen"]').tap();
+  await profile.locator('[data-action="roster-info:queen"]').tap();
+  await expect(page.locator('#modal-title')).toHaveText('Archer Queen');
+  await expect(page.locator('.troop-info-hero .eyebrow')).toContainText('LEVEL 23');
+  await page.locator('[data-action="heroes:queen"]').tap();
   await expect(page.locator('#hero-hall-heading-queen')).toBeFocused();
   expect(await page.evaluate(() => window.__game.model.townhall?.guardian)).toBe('logger');
+});
+
+test('locked heroes and pets retain identity, unlocks and profile focus before construction', async ({
+  page,
+}, info) => {
+  const seen = new Set<string>();
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/assets/hud-native/v19/roster/')) seen.add(path);
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openVillage(page, 'tap');
+  await page.locator('.village-profile').tap();
+  const profile = page.locator('.profile-overview');
+  await profile.locator('[data-action="achievement-jump:army"]').tap();
+  await expect(profile.locator('[data-action^="roster-info:"]')).toHaveCount(18);
+  expect(seen.size).toBe(0);
+  for (const [kind, name, file, gate, button, panel] of [
+    ['duke', 'Dragon Duke', 'dragon-duke', 'Hero Hall', 'Hero Hall', 'heroes'],
+    ['unicorn', 'Unicorn', 'unicorn', 'Pet House 4', 'Pet House', 'pets'],
+  ]) {
+    const tile = profile.locator(`[data-action="roster-info:${kind}"]`);
+    await tile.tap();
+    const dialog = page.locator('[data-panel="roster-info"]');
+    await expect(dialog.locator('#modal-title')).toHaveText(name);
+    const art = dialog.locator('.troop-info-hero img');
+    await art.evaluate((image: HTMLImageElement) => image.decode());
+    const path = `/assets/hud-native/v19/roster/${file}.webp`;
+    await expect(art).toHaveAttribute('src', path);
+    expect(seen.size).toBe(kind === 'duke' ? 1 : 2);
+    await expect(dialog.locator('.eyebrow')).toContainText('LOCKED');
+    await expect(dialog.locator('.troop-stats')).toContainText(gate);
+    await expect(dialog.locator('.unit-meter')).toHaveCount(2);
+    if (kind === 'unicorn')
+      await expect(dialog.locator('.troop-stats')).toContainText('Healing per second');
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+      [320, 480],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(dialog.getByRole('button', { name: button, exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      const overflow = await dialog
+        .locator('.troop-info-scroll,.troop-stats,.unit-stat')
+        .evaluateAll((nodes) =>
+          nodes.filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.className),
+        );
+      expect(overflow).toEqual([]);
+      await page.screenshot({ path: info.outputPath(`${kind}-${width}.png`) });
+    }
+    await dialog.getByRole('button', { name: button, exact: true }).tap();
+    const management = page.locator(`[data-panel="${panel}"]`);
+    await management.locator('[data-action="panel-back"]').tap();
+    await expect(dialog.locator('#modal-title')).toHaveText(name);
+    await dialog.locator('[data-action="panel-back"]').tap();
+    await expect(tile).toBeFocused();
+  }
 });

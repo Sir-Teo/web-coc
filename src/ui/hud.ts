@@ -78,6 +78,7 @@ import { flameFlingerBurstStats } from '../game/native-flame-flinger';
 import { barrelStats } from '../game/barrel-stats';
 import { superDragonBurstStats } from '../game/native-super-dragon';
 import { spellCombatGuide } from './spell-combat-guide';
+import { rosterInfo, rosterName } from './roster-info';
 import { spellInfo, troopInfo } from './unit-info';
 import { quickArmyCapacity, quickArmyNameNote } from './quick-armies';
 import { COOKBOOK_FILTERS, cookbookMatches, cookbookRecipeView, type CookbookFilter } from './cookbook';
@@ -207,7 +208,7 @@ import { deliverFile } from './share-file';
 import { Fullscreen, safariTab } from './fullscreen';
 import { trapDialogTab, typingTarget } from './keyboard';
 import { heroGallery, hallTabs, scrollHeroes, patchHeroTile, returnToHeroTile, toggleHallDefence } from './hero-gallery';
-import { heroHallState, heroHallUpgradeView } from './hero-hall';
+import { heroDisplaySetup, heroHallState, heroHallUpgradeView } from './hero-hall';
 import { journeyTrack, scrollJourney, dismissJourneyReview, requestJourneyReward } from './journey-track';
 import { journeyView, journeyRewardPreview, journeySnapshot } from './journey-view';
 import { petGallery, petAssignment, focusPetTile, openPetAssignment } from './pet-gallery';
@@ -234,6 +235,7 @@ import {
   itemRarity,
   petLevelCap,
   petUnlockHouse,
+  validHero,
   validPet,
   validItem,
   itemHero,
@@ -957,6 +959,7 @@ export class HUD {
   private petHouseJump: PetKind = 'lassi';
   private journeyJump = -1;
   private superCancelConfirm: { kind: TroopKind; end: number } | null = null;
+  private inspectedRoster: HeroKind | PetKind = 'king';
   private inspectedTroop: TroopKind = 'swordsman';
   private inspectedSpell: SpellKind = 'lightning';
   private inspectedSmithHero: HeroKind = 'king';
@@ -3824,6 +3827,12 @@ export class HUD {
         }
         break;
       }
+      case 'roster-info':
+        if (validHero(arg) || validPet(arg)) {
+          this.inspectedRoster = arg;
+          this.show('roster-info');
+        }
+        break;
       case 'troop-info':
         this.inspectedTroop = arg as TroopKind;
         this.show('troop-info');
@@ -8497,16 +8506,8 @@ export class HUD {
       lineup = m.heroLineup,
       inLineup = lineup.includes(kind),
       replace = inLineup ? undefined : this.heroSwapTarget(lineup, kind);
-    const gear = m.gear,
-      loadout = (gear.loadouts[kind] ?? [])
-        .filter((slug) => gear.levels[slug] !== undefined)
-        .slice(0, 2),
-      setup = {
-        kind,
-        level: progress.level,
-        items: loadout.map((slug) => ({ slug, level: gear.levels[slug] })),
-        ...(kind === 'warden' && m.wardenMode === 'air' ? { wardenAir: true as const } : {}),
-      };
+    const setup = heroDisplaySetup(m, kind),
+      loadout = setup.items;
     const native = heroStatsFor(setup, m.townhallLevel),
       upcoming = view.capped
         ? null
@@ -8520,7 +8521,7 @@ export class HUD {
       petStatus = pet
         ? `${PET_DISPLAY[pet]}${pets.research?.kind === pet ? ' (unavailable while upgrading)' : ''}`
         : 'None';
-    return `<section class="hero-section" data-hero="${kind}" data-hero-roster-state="${progress.upgradeEnd ? 'upgrading' : inLineup ? 'selected' : 'benched'}">${back}<article class="hero-overview"><div class="hero-portrait"><img src="${kind === 'king' ? hudAsset('king') : heroPortrait(kind)}" alt=""></div><div><span class="eyebrow">HERO HALL ${hall.level}${inLineup ? ` · SLOT ${lineup.indexOf(kind) + 1} OF ${m.heroSlotCount}` : ' · BENCHED'}</span><h2 ${heading}>${html(name)}</h2><p>Level ${progress.level} / ${view.max} · ${progress.upgradeEnd ? 'Upgrading · unavailable for attacks' : inLineup ? 'In battle lineup' : 'Benched'}</p>${battleLevel !== undefined && battleLevel > progress.level ? `<p class="hero-battle-level">Deploys at level ${battleLevel} with Hero Potion</p>` : ''}${!inLineup ? button(`hero-lineup:${kind}`, replace ? `Swap in for ${html(HERO_SOURCE[replace])}` : 'Add to lineup', 'game-btn blue') : ''}${kind === 'warden' ? button('warden-mode', m.wardenMode === 'air' ? 'Air mode' : 'Ground mode', 'game-btn stone', `aria-label="Grand Warden mode: ${m.wardenMode}" aria-description="Switch between air and ground attack mode"`) : ''}</div></article><h3>Combat stats${upcoming ? ` · Level ${progress.level} → ${progress.level + 1}` : ''}</h3><div class="hero-stat-grid">${stat('Hitpoints', native.hp, upcoming?.hp)}${stat('Damage per second', native.dps, upcoming?.dps)}${stat('Damage per hit', native.damage, upcoming?.damage)}${stat('Attack interval', native.rate, undefined, 's')}${stat('Attack range', native.range, undefined, native.range === 1 ? ' tile' : ' tiles')}${stat('Movement', native.speed, undefined, ' tiles/s')}</div>${scale < 1 ? `<p class="hero-scaling">Town Hall ${m.townhallLevel} strength: ${scale * 100}% health, damage and recovery. Full strength at Town Hall 6.</p>` : ''}<p class="hero-stats-note">Stats include equipped items. ${upcoming ? 'Arrows preview the next hero level.' : ''}</p>${this.heroUpgradeMarkup(kind, view)}<h3>Equipment</h3><p class="hero-activation"><b>Recover ${damageNumber(heal)} hitpoints on activation.</b> Tap a deployed hero’s card to use their active ability once per attack. Passive equipment works automatically.</p>${loadout.length ? `<div class="hero-equipment">${loadout.map((slug) => `<article class="hero-ability">${nativeItemImage(slug, 'hero-gear-icon')}<div><span class="eyebrow">EQUIPPED · LEVEL ${gear.levels[slug]}</span><h3>${html(nativeItemName(slug))}</h3>${button(`native-slot:${slug}`, 'View equipment', 'replay-link')}</div></article>`).join('')}</div>` : '<p class="hero-stats-note">No equipment assigned.</p>'}<div class="hero-hall-pet"><div><b>Pet</b><p>${html(petStatus)}</p></div>${button('pets', 'Manage pets', 'replay-link')}</div></section>`;
+    return `<section class="hero-section" data-hero="${kind}" data-hero-roster-state="${progress.upgradeEnd ? 'upgrading' : inLineup ? 'selected' : 'benched'}">${back}<article class="hero-overview"><div class="hero-portrait"><img src="${kind === 'king' ? hudAsset('king') : heroPortrait(kind)}" alt=""></div><div><span class="eyebrow">HERO HALL ${hall.level}${inLineup ? ` · SLOT ${lineup.indexOf(kind) + 1} OF ${m.heroSlotCount}` : ' · BENCHED'}</span><h2 ${heading}>${html(name)}</h2><p>Level ${progress.level} / ${view.max} · ${progress.upgradeEnd ? 'Upgrading · unavailable for attacks' : inLineup ? 'In battle lineup' : 'Benched'}</p>${battleLevel !== undefined && battleLevel > progress.level ? `<p class="hero-battle-level">Deploys at level ${battleLevel} with Hero Potion</p>` : ''}${!inLineup ? button(`hero-lineup:${kind}`, replace ? `Swap in for ${html(HERO_SOURCE[replace])}` : 'Add to lineup', 'game-btn blue') : ''}${kind === 'warden' ? button('warden-mode', m.wardenMode === 'air' ? 'Air mode' : 'Ground mode', 'game-btn stone', `aria-label="Grand Warden mode: ${m.wardenMode}" aria-description="Switch between air and ground attack mode"`) : ''}</div></article><h3>Combat stats${upcoming ? ` · Level ${progress.level} → ${progress.level + 1}` : ''}</h3><div class="hero-stat-grid">${stat('Hitpoints', native.hp, upcoming?.hp)}${stat('Damage per second', native.dps, upcoming?.dps)}${stat('Damage per hit', native.damage, upcoming?.damage)}${stat('Attack interval', native.rate, undefined, 's')}${stat('Attack range', native.range, undefined, native.range === 1 ? ' tile' : ' tiles')}${stat('Movement', native.speed, undefined, ' tiles/s')}</div>${scale < 1 ? `<p class="hero-scaling">Town Hall ${m.townhallLevel} strength: ${scale * 100}% health, damage and recovery. Full strength at Town Hall 6.</p>` : ''}<p class="hero-stats-note">Stats include equipped items. ${upcoming ? 'Arrows preview the next hero level.' : ''}</p>${this.heroUpgradeMarkup(kind, view)}<h3>Equipment</h3><p class="hero-activation"><b>Recover ${damageNumber(heal)} hitpoints on activation.</b> Tap a deployed hero’s card to use their active ability once per attack. Passive equipment works automatically.</p>${loadout.length ? `<div class="hero-equipment">${loadout.map(({ slug, level }) => `<article class="hero-ability">${nativeItemImage(slug, 'hero-gear-icon')}<div><span class="eyebrow">EQUIPPED · LEVEL ${level}</span><h3>${html(nativeItemName(slug))}</h3>${button(`native-slot:${slug}`, 'View equipment', 'replay-link')}</div></article>`).join('')}</div>` : '<p class="hero-stats-note">No equipment assigned.</p>'}<div class="hero-hall-pet"><div><b>Pet</b><p>${html(petStatus)}</p></div>${button('pets', 'Manage pets', 'replay-link')}</div></section>`;
   }
   private patchHeroHall() {
     const m = this.model;
@@ -9379,6 +9380,7 @@ export class HUD {
     'restore-army': () => this.restoreArmyReview(),
     cookbook: () => this.cookbook(),
     'battle-log': () => battleLogWindow(this.model, clock),
+    'roster-info': () => rosterInfo(this.model, this.inspectedRoster),
     'spell-info': () => this.spellInfo(),
     'troop-info': () => this.troopInfo(),
     campaign: () => this.campaignPanel.render(this.model, this.campaignFilter),
@@ -9421,6 +9423,7 @@ export class HUD {
   };
 
   private readonly panelText: PanelText = {
+    roster: () => rosterName(this.inspectedRoster),
     troop: () => TROOPS[this.inspectedTroop].name,
     spell: () => SPELLS[this.inspectedSpell].name,
     upgrade: () => upgradeTitle(this.pendingUpgrade),

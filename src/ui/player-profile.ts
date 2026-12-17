@@ -108,7 +108,7 @@ function army(m: GameModel, portrait: string) {
             native(kind),
             m.heroProgress(kind)?.level,
             heroMaxLevel(kind),
-            `heroes:${kind}`,
+            `roster-info:${kind}`,
             true,
           ),
         ),
@@ -121,7 +121,7 @@ function army(m: GameModel, portrait: string) {
             petRosterIcon(kind),
             pets[kind],
             petMaxLevel(kind),
-            `pets:${kind}`,
+            `roster-info:${kind}`,
           ),
         ),
       )}

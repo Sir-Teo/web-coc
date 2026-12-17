@@ -19,6 +19,7 @@ const { labels: layoutLabels } = layoutData;
 const { discardTitle, collectTitle } = editorData;
 
 export type PanelText = {
+  roster(): string;
   troop(): string;
   spell(): string;
   shortfall(): string;
@@ -252,6 +253,12 @@ export const PANELS = {
   surrender: panel('Battle · Confirm', (state) => state.surrender(), 'This review does not pause combat.', {
     src: 'hud-native/campaign.png',
   }),
+  'roster-info': panel(
+    'Army',
+    (s) => s.roster(),
+    'Combat statistics and unlock requirements.',
+    'army',
+  ),
   'troop-info': panel(
     'Army · Troops',
     (s) => s.troop(),

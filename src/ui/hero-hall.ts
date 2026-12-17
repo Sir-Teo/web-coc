@@ -3,6 +3,24 @@ import { heroMaxLevel, heroRow, heroUpgradeQuote, type HeroKind } from '../game/
 import { num } from '../game/native-data';
 import { resourceGems } from '../game/gem-costs';
 
+// Stored level and items, before temporary potion or snack boosts.
+export function heroDisplaySetup(model: GameModel, kind: HeroKind) {
+  const progress = model.heroProgress(kind);
+  const gear = progress && model.gear;
+  const items = gear
+    ? (gear.loadouts[kind] ?? [])
+        .filter((slug) => gear.levels[slug] !== undefined)
+        .slice(0, 2)
+        .map((slug) => ({ slug, level: gear.levels[slug] }))
+    : [];
+  return {
+    kind,
+    level: progress?.level ?? 1,
+    items,
+    ...(kind === 'warden' && model.wardenMode === 'air' ? { wardenAir: true as const } : {}),
+  };
+}
+
 export function heroHallState(model: GameModel) {
   const hall = model.heroHall;
   const building = model.state.buildings.find((b) => b.kind === 'herohall');

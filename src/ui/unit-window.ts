@@ -11,14 +11,33 @@ import { fillScale } from './hud-state';
 import type { troopDetailAvailability } from './troop-details';
 import type { spellDetailAvailability } from './spell-details';
 
-interface UnitView {
+interface Details {
+  kind: string;
+  type: 'troop' | 'spell' | 'hero' | 'pet';
+  name: string;
+  portrait: string;
+  aria: string;
+  summary: string;
+  actions: string;
+  superUnit?: boolean;
+  facts: string;
+  level: number;
+  role: string;
+  description: string;
+  tactic: string;
+}
+
+export interface StatList {
+  core: number;
+  rows: [string, string][];
+  meters: Record<string, [number, number]>;
+}
+
+interface UnitView extends StatList {
   kind: ResearchKind;
   level: number;
   role: string;
   description: string;
-  core: number;
-  rows: [string, string][];
-  meters: Record<string, [number, number]>;
   tactic: string;
   availability?:
     ReturnType<typeof troopDetailAvailability> | ReturnType<typeof spellDetailAvailability>;
@@ -117,9 +136,6 @@ const fieldLabels: Record<string, string[]> = {
 function stats(view: UnitView, spell: boolean) {
   const kind = view.kind;
   const fields = sourceOrder[isSpellKind(kind) ? SPELL_NAMES[kind] : TROOP_SOURCE[kind]];
-  const candidates = view.rows
-    .filter(([label, value]) => statIcons[label] && value !== 'None' && value.length <= 24)
-    .map(([label]) => label);
   const cargoIcons = new Map<string, string>();
   const cargoFields: Record<string, string[]> = {};
   if (kind === 'trooplauncher' || kind === 'skywagon') {
@@ -133,6 +149,18 @@ function stats(view: UnitView, spell: boolean) {
   const priority =
     fields?.flatMap((field) => fieldLabels[field] ?? cargoFields[field] ?? []) ??
     Object.keys(view.meters);
+  return statRows(view, priority, spell, cargoIcons);
+}
+
+export function statRows(
+  view: StatList,
+  priority: readonly string[],
+  spell = false,
+  cargoIcons = new Map<string, string>(),
+) {
+  const candidates = view.rows
+    .filter(([label, value]) => statIcons[label] && value !== 'None' && value.length <= 24)
+    .map(([label]) => label);
   const ranked = [
     ...new Set([...priority.filter((label) => candidates.includes(label)), ...candidates]),
   ];
@@ -184,26 +212,56 @@ export function unitWindow(m: GameModel, view: UnitView) {
   const researchText = spell ? 'Research spell' : base ? 'Research base troop' : 'Research troop';
   const researchName = base ? html(TROOPS[base].name) : name;
   const aria = spell ? 'Spell effects and requirements' : 'Troop statistics and requirements';
+  return detailWindow({
+    kind,
+    role,
+    level,
+    description,
+    tactic,
+    type,
+    name,
+    aria,
+    superUnit: !!base,
+    portrait: unitPortrait(kind),
+    facts: stats(view, spell),
+    summary: boostNote + availability(view.availability, type, m.clock) + research,
+    actions: `${button('army', spell ? 'Brew spells' : 'Train troops', 'unit-barracks', `title="Return to ${name} in the Army catalog" aria-description="Opens the Army catalog at this ${type}"`)}
+      ${m.battle ? '' : button(`research-view:${base ?? kind}`, researchText, 'unit-upgrade', spell ? `title="Review ${name} research"` : `aria-label="${researchText}: ${researchName}"`)}`,
+  });
+}
+
+export function detailWindow(details: Details) {
+  const {
+    type,
+    kind,
+    name,
+    role,
+    level,
+    portrait,
+    description,
+    tactic,
+    aria,
+    superUnit,
+    summary,
+    facts,
+    actions,
+  } = details;
+  const spell = type === 'spell';
   return `<div class="modal-body troop-info-body${spell ? ' spell-info-body' : ''}" data-${type}-kind="${kind}">
     <div class="troop-info-scroll" id="${type}-details-scroll" role="region" aria-label="${aria}" tabindex="0">
       <div class="unit-summary">
-        <div class="troop-info-hero${base ? ' super-unit' : ''}">
-          <img src="${unitPortrait(kind)}" alt="${name}" draggable="false">
+        <div class="troop-info-hero${superUnit ? ' super-unit' : ''}">
+          <img src="${portrait}" alt="${name}" draggable="false">
           <div><span class="eyebrow">${html(role)} · LEVEL ${level}</span>
           <p>${html(description)}</p></div>
         </div>
-        ${boostNote}
-        ${availability(view.availability, type, m.clock)}
-        ${research}
+        ${summary}
       </div>
       <div class="unit-facts">
-        <dl class="troop-stats">${stats(view, spell)}</dl>
+        <dl class="troop-stats">${facts}</dl>
         <p class="troop-tactic">${html(tactic)}</p>
       </div>
     </div>
-    <div class="troop-info-actions">
-      ${button('army', spell ? 'Brew spells' : 'Train troops', 'unit-barracks', `title="Return to ${name} in the Army catalog" aria-description="Opens the Army catalog at this ${type}"`)}
-      ${m.battle ? '' : button(`research-view:${base ?? kind}`, researchText, 'unit-upgrade', spell ? `title="Review ${name} research"` : `aria-label="${researchText}: ${researchName}"`)}
-    </div>
+    <div class="troop-info-actions">${actions}</div>
   </div>`;
 }
