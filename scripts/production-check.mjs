@@ -69,10 +69,14 @@ async function checkUnitPortraits(page) {
     const picture = page.locator('.troop-info-hero img');
     await expect(picture).toHaveAttribute('src', path);
     await picture.evaluate((image) => image.decode());
-    if (action === 'roster-info:logger') {
-      const launch = page.getByRole('button', { name: 'Watch Logger defend' });
+    // Exercise one preview per family on the shipping bundle. Portraits are
+    // checked separately so a missing battle asset cannot hide a missing image.
+    if (action !== 'troop-info:archer' && action !== 'troop-info:wizard') {
+      const name = await picture.getAttribute('alt');
+      const verb = action === 'roster-info:logger' ? 'defend' : 'in action';
+      const launch = page.getByRole('button', { name: `Watch ${name} ${verb}` });
       await launch.click();
-      await expect(page.locator('.battle-enemy')).toContainText('Logger · Level 1');
+      await expect(page.locator('.battle-enemy')).toContainText(`${name} · Level `);
       await page.waitForFunction(() => Number(document.querySelector('#replay-progress')?.value) > 0,
         undefined, { timeout: 30000 });
       await page.getByRole('button', { name: 'Back to details' }).click();
