@@ -5,6 +5,7 @@ import json
 from math import ceil, floor
 from zipfile import ZipFile
 
+import numpy as np
 from PIL import Image
 
 from native_art.apk import attachment_source
@@ -12,7 +13,7 @@ from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, rasterize, require
 from native_art.source_csv import decoded_rows
-from native_art.ui_atlas import Atlas, extent, frame_layers, ui_renderer
+from native_art.ui_atlas import Atlas, extent, frame_layers, pixel_bounds, ui_renderer
 
 
 def terrain(sc, clip):
@@ -63,7 +64,8 @@ def generate(archive):
     source = archive.read('assets/logic/npcs.csv')
     texts = archive.read('assets/localization/texts.csv')
     labels = {r[0]: r[1] for r in decoded_rows(texts)[2:] if len(r) > 1}
-    keys = ['SINGLEPLAYER', 'NPC_ATTACK_BUTTON', 'STARS_TOTAL', 'SINGLE_PLAYER_AVAILABLE_LOOT']
+    keys = ['SINGLEPLAYER', 'NPC_ATTACK_BUTTON', 'STARS_TOTAL', 'SINGLE_PLAYER_AVAILABLE_LOOT',
+            'SINGLE_PLAYER_LEVEL_WARNING_HEADER', 'SINGLE_PLAYER_LEVEL_WARNING']
     clip = sc.exports['map']
     slots = placements(sc, clip)
     require(slots == placements(sc, sc.exports['map_02']), 'Review map variants')
@@ -78,6 +80,8 @@ def generate(archive):
         stage = villages[len(pins)]
         require(key == f"npc{stage['stage']}" and labels[npc['TID']] == stage['name']
                 and slots[key]['id'] == sc.exports['inactive_hotspot'], 'Review NPC ' + key)
+        require(int(npc.get('minRecommendedTHLevel') or 0) == (stage['recommendedTownHall'] or 0),
+                'Review Town Hall recommendation for ' + key)
         pins.append([slots[key]['x'], slots[key]['y']])
     require(len(pins) == 90, 'Review Goblin stage count')
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
@@ -85,10 +89,39 @@ def generate(archive):
                 clip=clip, width=512, height=round(slots['area2']['bounds'][3]),
                 stones=sum(x['id'] == 366 for x in sc.instances(clip, 0)), pins=pins,
                 labels={k: labels['TID_'+k] for k in keys}, textures={}, assets={}, strips=[])
-    layout = placements(sc, sc.exports['am_singleplayer_content'])
+    # Follow the same generation of the Attack window as the Practice tab.
+    layout = placements(sc, sc.exports['content_singleplayer_2025'])
     regular = layout['single_player_available_loot']['id']
     dark = layout['single_player_available_loot_de']['id']
-    meta['available'] = dict(regular=placements(sc, regular), dark=placements(sc, dark))
+    header = placements(sc, layout['singleplayer_header']['id'])
+    stars = header['stars_asset']['id']
+    warning = placements(sc, regular)['level_warning_container']['id']
+    require(warning == placements(sc, dark)['level_warning_container']['id']
+            and labels['TID_SINGLE_PLAYER_LEVEL_WARNING'].count('<number>') == 1,
+            'Review Single Player warnings')
+
+    def bounds(parent, shape):
+        layers = frame_layers(sc, 'map panel', parent, [shape])
+        return list(map(int, pixel_bounds(np.array([extent(d) for d in layers]))))
+
+    def panel(parent):
+        fields = placements(sc, parent)
+        for field in fields.values():
+            if field['id'] in sc.textfields:
+                text = sc.text_field(field['id'])
+                field.update(fontSize=text['fontSize'], font=text['font'], color=text['fontColor'])
+        return dict(clip=parent, plate=bounds(parent, 1553), fields=fields)
+
+    def loot(parent):
+        icons = dict(gold=bounds(parent, 46), elixir=bounds(parent, 47))
+        if parent == dark:
+            icons['dark'] = bounds(parent, 45)
+        return dict(**panel(parent), icons=icons)
+
+    meta.update(layout=layout, heading=header, stars=panel(stars), warning=panel(warning),
+                available=dict(regular=loot(regular), dark=loot(dark)))
+    require(meta['stars']['fields']['star']['id'] == 1610, 'Review total star')
+    require(sc.clip(warning)['children'][:2] == [1553, 175], 'Review warning layers')
     draw, asset = ui_renderer(archive, sc, meta, 'goblin')
     for name, symbol, layers, frame in [
             ('open', 'inactive_hotspot', [367], 0),
@@ -101,6 +134,8 @@ def generate(archive):
             ('elixir', dark, [47], 0),
             ('dark', dark, [45], 0),
             ('loot', dark, [1553], 0),
+            ('warning', warning, [1553, 175], 0),
+            ('total', stars, [1553, 1610], 0),
             ('tab', 2180, [493], 0)]:
         i = sc.exports[symbol] if isinstance(symbol, str) else symbol
         image = draw(frame_layers(sc, name, i, layers, frame))

@@ -373,14 +373,16 @@
     "SINGLEPLAYER": "Single Player",
     "NPC_ATTACK_BUTTON": "Attack",
     "STARS_TOTAL": "Stars Total:",
-    "SINGLE_PLAYER_AVAILABLE_LOOT": "Available loot:"
+    "SINGLE_PLAYER_AVAILABLE_LOOT": "Available loot:",
+    "SINGLE_PLAYER_LEVEL_WARNING_HEADER": "Warning!",
+    "SINGLE_PLAYER_LEVEL_WARNING": "At least Town Hall level <number> is recommended for this fight."
   },
   "textures": {
     "map_5.sctx": "e5e0246fda1d9db74c8357d4745440e95f84d55582d873bc9c0cbe00ddd3037e",
     "map_2.sctx": "6b078bf5c7e5a0e39341d36de1dc52947c0df8870576b9db195214e3c37694ff",
     "map_3.sctx": "68f6f7645b71659cbe3c39ef905c1de4c1f19e4d4d772b84c79fd85c4fbe7331",
-    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
     "map_1.sctx": "97f09db85489e859bb66fbe9f962b9398534bc289376d706fc72eeeb614e19fc",
+    "map_0.sctx": "af88be519f95555c482f6b81dbbf2e48ffde7cee26d216c44128755d18ade11c",
     "map_4.sctx": "5aa7daf6335acb8b86b9487c334f6b5edcf0a5cee4b15f7a8054b66a7720d568"
   },
   "assets": {
@@ -479,7 +481,7 @@
     },
     "gold": {
       "source": {
-        "clip": 1648,
+        "clip": 1741,
         "frame": 0,
         "layers": [
           46
@@ -494,7 +496,7 @@
     },
     "elixir": {
       "source": {
-        "clip": 1648,
+        "clip": 1741,
         "frame": 0,
         "layers": [
           47
@@ -509,7 +511,7 @@
     },
     "dark": {
       "source": {
-        "clip": 1648,
+        "clip": 1741,
         "frame": 0,
         "layers": [
           45
@@ -524,7 +526,7 @@
     },
     "loot": {
       "source": {
-        "clip": 1648,
+        "clip": 1741,
         "frame": 0,
         "layers": [
           1553
@@ -532,10 +534,42 @@
       },
       "path": "assets/hud-native/v19/goblin-loot.png",
       "size": [
-        655,
-        84
+        599,
+        73
       ],
-      "sha256": "ac9a63a8ad8bb9b8db04ee3611e5106ffef7007d8b7338094f4520176a1e7b7d"
+      "sha256": "2f993acef61756be032ef48551efd930f8dffeaa1fde71d22f31976d931197c5"
+    },
+    "warning": {
+      "source": {
+        "clip": 1740,
+        "frame": 0,
+        "layers": [
+          1553,
+          175
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-warning.png",
+      "size": [
+        599,
+        75
+      ],
+      "sha256": "c83947b84475638e526090adb2c93bf3a29ca14f0a692207ac15c6ba783814ed"
+    },
+    "total": {
+      "source": {
+        "clip": 1743,
+        "frame": 0,
+        "layers": [
+          1553,
+          1610
+        ]
+      },
+      "path": "assets/hud-native/v19/goblin-total.png",
+      "size": [
+        265,
+        35
+      ],
+      "sha256": "2bf795681958ddaa3e2cecd6f70ca8455454d1b7777a48b43080c311be971bfb"
     },
     "tab": {
       "source": {
@@ -651,96 +685,319 @@
       "sha256": "0aaf25069cf3376079c2b3ef31a4f84b437572d62a84766529e598d24cf72f8c"
     }
   ],
-  "available": {
-    "regular": {
-      "single_player_loot_gold": {
-        "id": 705,
-        "x": -201.05,
-        "y": 10.65,
+  "layout": {
+    "content_area": {
+      "id": 853,
+      "x": -292.8,
+      "y": -275.35,
+      "bounds": [
+        -330.8,
+        -277.35,
+        328.2,
+        276.65
+      ]
+    },
+    "area": {
+      "id": 854,
+      "x": -285.75,
+      "y": -239.5,
+      "bounds": [
+        -315.75,
+        -225.5,
+        309.25,
+        266.5
+      ]
+    },
+    "gradient_top": {
+      "id": 1739,
+      "x": 322.85,
+      "y": -199.9
+    },
+    "gradient_bottom": {
+      "id": 1739,
+      "x": -325.9,
+      "y": 240.2
+    },
+    "single_player_available_loot_de": {
+      "id": 1741,
+      "x": 2.45,
+      "y": 234.95
+    },
+    "single_player_available_loot": {
+      "id": 1742,
+      "x": 9.2,
+      "y": 234.4
+    },
+    "singleplayer_header": {
+      "id": 1744,
+      "x": -265.55,
+      "y": -311.0
+    }
+  },
+  "heading": {
+    "stars_asset": {
+      "id": 1743,
+      "x": 398.2,
+      "y": 1.2
+    },
+    "TID_SINGLEPLAYER": {
+      "id": 866,
+      "x": -103.3,
+      "y": 46.15,
+      "bounds": [
+        -64.3,
+        44.15,
+        216.7,
+        70.15
+      ]
+    }
+  },
+  "stars": {
+    "clip": 1743,
+    "plate": [
+      -71,
+      39,
+      194,
+      74
+    ],
+    "fields": {
+      "TID_STARS_TOTAL": {
+        "id": 864,
+        "x": -90.95,
+        "y": 45.9,
         "bounds": [
-          -203.05,
-          8.65,
-          -63.05,
-          30.65
-        ]
+          -60.95,
+          43.9,
+          24.05,
+          69.9
+        ],
+        "fontSize": 18,
+        "font": "CCBackBeat Light",
+        "color": 4294967295
       },
-      "single_player_loot_elixir": {
-        "id": 706,
-        "x": -5.05,
-        "y": 10.65,
+      "star": {
+        "id": 1610,
+        "x": 158.8,
+        "y": 43.35
+      },
+      "star_amount": {
+        "id": 865,
+        "x": -16.3,
+        "y": 51.1,
         "bounds": [
-          -27.05,
-          8.65,
-          111.95,
-          30.65
-        ]
-      },
-      "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
-        "id": 747,
+          34.7,
+          44.1,
+          153.7,
+          70.1
+        ],
+        "fontSize": 20,
+        "font": "Supercell-Magic",
+        "color": 4294963641
+      }
+    }
+  },
+  "warning": {
+    "clip": 1740,
+    "plate": [
+      -306,
+      -40,
+      293,
+      35
+    ],
+    "fields": {
+      "TID_SINGLE_PLAYER_LEVEL_WARNING_HEADER": {
+        "id": 859,
         "x": -95.95,
-        "y": -27.8,
+        "y": -36.15,
         "bounds": [
           -234.95,
-          -29.8,
+          -38.15,
           233.05,
-          -8.8
-        ]
+          -15.15
+        ],
+        "fontSize": 18,
+        "font": "Supercell-Magic",
+        "color": 4294967295
       },
-      "level_warning_container": {
-        "id": 1647,
-        "x": 0.0,
-        "y": -78.25
+      "warning_text": {
+        "id": 860,
+        "x": -89.5,
+        "y": -6.6,
+        "bounds": [
+          -228.5,
+          -25.6,
+          271.5,
+          19.4
+        ],
+        "fontSize": 18,
+        "font": "CCBackBeat Light",
+        "color": 4294967295
+      }
+    }
+  },
+  "available": {
+    "regular": {
+      "clip": 1742,
+      "plate": [
+        -307,
+        -44,
+        292,
+        29
+      ],
+      "fields": {
+        "single_player_loot_gold": {
+          "id": 705,
+          "x": -213.05,
+          "y": -4.35,
+          "bounds": [
+            -215.05,
+            -6.35,
+            -75.05,
+            15.65
+          ],
+          "fontSize": 15,
+          "font": "Supercell-Magic",
+          "color": 4294967295
+        },
+        "single_player_loot_elixir": {
+          "id": 706,
+          "x": -17.05,
+          "y": -4.35,
+          "bounds": [
+            -39.05,
+            -6.35,
+            99.95,
+            15.65
+          ],
+          "fontSize": 15,
+          "font": "Supercell-Magic",
+          "color": 4294967295
+        },
+        "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
+          "id": 863,
+          "x": -178.9,
+          "y": -35.8,
+          "bounds": [
+            -306.9,
+            -37.8,
+            289.1,
+            -13.8
+          ],
+          "fontSize": 18,
+          "font": "CCBackBeat Light",
+          "color": 4294967295
+        },
+        "level_warning_container": {
+          "id": 1740,
+          "x": -0.15,
+          "y": -81.25
+        }
+      },
+      "icons": {
+        "gold": [
+          -70,
+          -10,
+          -44,
+          16
+        ],
+        "elixir": [
+          106,
+          -10,
+          129,
+          16
+        ]
       }
     },
     "dark": {
-      "single_player_loot_gold": {
-        "id": 705,
-        "x": -262.95,
-        "y": 11.0,
-        "bounds": [
-          -264.95,
-          9.0,
-          -124.95,
-          31.0
-        ]
+      "clip": 1741,
+      "plate": [
+        -300,
+        -44,
+        299,
+        29
+      ],
+      "fields": {
+        "single_player_loot_gold": {
+          "id": 705,
+          "x": -289.95,
+          "y": -4.0,
+          "bounds": [
+            -291.95,
+            -6.0,
+            -151.95,
+            16.0
+          ],
+          "fontSize": 15,
+          "font": "Supercell-Magic",
+          "color": 4294967295
+        },
+        "single_player_loot_elixir": {
+          "id": 706,
+          "x": -93.95,
+          "y": -4.0,
+          "bounds": [
+            -115.95,
+            -6.0,
+            23.05,
+            16.0
+          ],
+          "fontSize": 15,
+          "font": "Supercell-Magic",
+          "color": 4294967295
+        },
+        "single_player_loot_dark_elixir": {
+          "id": 707,
+          "x": 80.0,
+          "y": -4.35,
+          "bounds": [
+            60.0,
+            -6.35,
+            197.0,
+            15.65
+          ],
+          "fontSize": 15,
+          "font": "Supercell-Magic",
+          "color": 4294967295
+        },
+        "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
+          "id": 858,
+          "x": -242.9,
+          "y": -35.8,
+          "bounds": [
+            -297.9,
+            -37.8,
+            295.1,
+            -13.8
+          ],
+          "fontSize": 18,
+          "font": "CCBackBeat Light",
+          "color": 4294967295
+        },
+        "level_warning_container": {
+          "id": 1740,
+          "x": 6.85,
+          "y": -81.25
+        }
       },
-      "single_player_loot_elixir": {
-        "id": 706,
-        "x": -66.95,
-        "y": 11.0,
-        "bounds": [
-          -88.95,
-          9.0,
-          50.05,
-          31.0
+      "icons": {
+        "gold": [
+          -147,
+          -9,
+          -121,
+          16
+        ],
+        "elixir": [
+          29,
+          -10,
+          52,
+          16
+        ],
+        "dark": [
+          203,
+          -10,
+          226,
+          16
         ]
-      },
-      "single_player_loot_dark_elixir": {
-        "id": 707,
-        "x": 107.0,
-        "y": 10.65,
-        "bounds": [
-          87.0,
-          8.65,
-          224.0,
-          30.65
-        ]
-      },
-      "TID_SINGLE_PLAYER_AVAILABLE_LOOT": {
-        "id": 747,
-        "x": -95.95,
-        "y": -27.8,
-        "bounds": [
-          -234.95,
-          -29.8,
-          233.05,
-          -8.8
-        ]
-      },
-      "level_warning_container": {
-        "id": 1647,
-        "x": 0.0,
-        "y": -78.25
       }
     }
   }
