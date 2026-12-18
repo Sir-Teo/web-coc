@@ -1,37 +1,29 @@
 # Crown & Clan
 
-A browser village-building and strategy game built with TypeScript, Phaser and Vite.
-Build a village, train an army, raid campaign maps and replay battles. Saves stay in
-your browser; there is no backend or account system.
+**[Play now in your browser](https://coc.teozeng.dev)** · Desktop and mobile · No account required
 
-**[Play the game](https://coc.teozeng.dev)**
+Can your village survive your own army? Build your defenses, train a raiding party, and put both to the test in practice mode. Then take on the campaign and replay your best attacks.
+
+Progress saves in your browser on each device.
+
+## Town Hall 18
+
+<table>
+  <tr><th>Desktop</th><th>Mobile</th></tr>
+  <tr>
+    <td width="78%"><img src="docs/screenshots/village-desktop.jpg" alt="Town Hall 18 village and main menu on desktop"></td>
+    <td width="22%"><img src="docs/screenshots/village-mobile.jpg" alt="Town Hall 18 village and touch controls on mobile"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/raid-desktop.jpg" alt="A practice raid on the Town Hall 18 village on desktop"></td>
+    <td><img src="docs/screenshots/raid-mobile.jpg" alt="A practice raid with the mobile troop deployment bar"></td>
+  </tr>
+</table>
 
 ## Run locally
 
-Use Node.js 24 (`nvm use` if you have nvm).
+With Node.js 24, run `npm ci` and `npm run dev`, then open [localhost:5173](http://localhost:5173).
 
-```sh
-npm ci
-npm run dev
-```
+[Contribute](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/QA.md) · [Releases](docs/RELEASE-VERIFICATION.md) · [All docs](docs/README.md)
 
-Open <http://localhost:5173>. No environment variables or asset rebuild is needed.
-
-## Check and build
-
-```sh
-npm run check           # Types, documentation links, unit tests and build
-npm run preview         # Serve dist/ locally
-```
-
-For browser and offline checks, see the [testing guide](docs/QA.md).
-
-## Contribute
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), the [architecture guide](docs/ARCHITECTURE.md)
-and the [documentation index](docs/README.md). [Release instructions](docs/RELEASE-VERIFICATION.md)
-cover hosting, verification and rollback.
-
-This is an independent educational fan project. Clash of Clans assets and trademarks
-belong to Supercell. No project-wide open-source license has been granted; do not assume
-code or bundled artwork is licensed for redistribution.
+Independent educational fan project. Clash of Clans assets and trademarks belong to Supercell. No project-wide open-source license has been granted. Do not assume permission to redistribute code or artwork.
